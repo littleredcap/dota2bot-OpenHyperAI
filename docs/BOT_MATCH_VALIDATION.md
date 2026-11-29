@@ -1,5 +1,7 @@
 # Dota 2 客户端对局验证
 
+遇到离线通过但实战复发时，先用 [7.42 引擎边界与实战验收](BOT_ENGINE_VALIDATION_7_42.md) 定位装载、仲裁、发令或实际结果中的首个断点，再改策略。
+
 
 每次客户端 Bot 对局均须按 [对局记录规范](BOT_MATCH_RECORDING.md) 完成单局报告并更新 [对局索引](BOT_MATCH_INDEX.md)。
 
