@@ -1220,8 +1220,8 @@ function J.GetHeroesTargetingUnit(tUnits, hUnit)
     return tAttackingUnits
 end
 
-function J.GetVisibleThreatAt(bot, enemies, point, seconds, checkInterrupt)
-    return VisibleThreat.Evaluate(J, bot, enemies, point, seconds, checkInterrupt)
+function J.GetVisibleThreatAt(bot, enemies, point, seconds, checkInterrupt, burstMana)
+    return VisibleThreat.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana)
 end
 
 local function GetNonHeroDamageAt(bot, units, point, seconds, seen, landing, retreating)
@@ -1348,7 +1348,7 @@ function J.CanStartTeleportHere(bot)
         lostContact = #J.GetLastSeenEnemiesNearLoc(location, reach) > 0
     end
     if #enemies == 0 and not lostContact and not projectile and inFlight == 0 and focused == 0 then return true end
-    local damage, interrupt, contacts = J.GetVisibleThreatAt(bot, enemies, location, channel, true)
+    local damage, interrupt, contacts = J.GetVisibleThreatAt(bot, enemies, location, channel, true, recentlyHit and hp <= 0.70)
     damage = damage + inFlight + focused
     local health = bot:GetHealth() + channel * bot:GetHealthRegen()
     -- Keep a margin for attack variance and damage already ticking in a contested lane.

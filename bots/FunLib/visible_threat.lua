@@ -24,14 +24,29 @@ local function travelTime(distance, reach, enemy, rooted)
     return rooted + (distance - reach) / math.max(1, enemy:GetCurrentMovementSpeed())
 end
 
-local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkInterrupt, immune)
+local function oneVisibleManaCharge(enemy)
+    if not enemy.GetItemInSlot then return 0 end
+    for slot = 0, 5 do
+        local item = enemy:GetItemInSlot(slot)
+        if item and not item:IsNull() then
+            local name = item:GetName()
+            if (name == 'item_magic_stick' or name == 'item_magic_wand') and item:GetCurrentCharges() > 0 then
+                -- Count only one public charge. Enemy item cooldown is not available.
+                return math.max(0, item:GetSpecialValueInt('restore_per_charge') or 0)
+            end
+        end
+    end
+    return 0
+end
+
+local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkInterrupt, immune, burstMana)
     local earliest, physicalSpell, interrupt = math.huge, math.huge, false
-    local mana = enemy:GetMana()
+    local mana, charge = enemy:GetMana(), nil
     local hasStun = checkInterrupt and (enemy:GetStunDuration(true) > 0 or enemy:IsSilenced())
     for slot = 0, 8 do
         local spell = enemy:GetAbilityInSlot(slot)
         if spell and not spell:IsNull() and spell:IsTrained() and not spell:IsHidden()
-            and not spell:IsPassive() and mana >= spell:GetManaCost() then
+            and not spell:IsPassive() and (burstMana or mana >= spell:GetManaCost()) then
             local behavior = spell:GetBehavior()
             local unitTarget = J.Utils.AbilityBehaviorHasFlag(behavior, ABILITY_BEHAVIOR_UNIT_TARGET)
             local aimed = J.Utils.AbilityBehaviorHasFlag(behavior, ABILITY_BEHAVIOR_POINT)
@@ -45,9 +60,12 @@ local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkIn
                 -- reachable control if the visible caster can pay for it.
                 local ready = math.max(silence, contact)
                 if ready + cast < seconds then
-                    earliest = math.min(earliest, ready)
-                    if spell.GetDamageType and spell:GetDamageType() == DAMAGE_TYPE_PHYSICAL then
-                        physicalSpell = math.min(physicalSpell, ready)
+                    local cost = spell:GetManaCost()
+                    if mana >= cost then
+                        earliest = math.min(earliest, ready)
+                        if spell.GetDamageType and spell:GetDamageType() == DAMAGE_TYPE_PHYSICAL then
+                            physicalSpell = math.min(physicalSpell, ready)
+                        end
                     end
                     if checkInterrupt and (not immune or J.Utils.AbilityBehaviorHasFlag(spell:GetTargetFlags(),
                         ABILITY_TARGET_FLAG_MAGIC_IMMUNE_ENEMIES or 16)) then
@@ -55,9 +73,14 @@ local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkIn
                         local stun = J.IsStunProjectileSpell(name) or hasStun and spell:GetSpecialValueFloat('stun_duration') > 0
                         local otherControl = name == 'shadow_shaman_shackles' or name == 'shadow_shaman_voodoo'
                             or name == 'lion_voodoo' or spell:GetSpecialValueFloat('root_duration') > 0
-                        -- The aggregate engine estimate can omit a named, known disable.
-                        -- Mana and contact time still bound it.
-                        if stun or otherControl then interrupt = true end
+                        if stun or otherControl then
+                            if mana >= cost then
+                                interrupt = true
+                            elseif burstMana and ready + cast + 0.15 < seconds then
+                                if charge == nil then charge = oneVisibleManaCharge(enemy) end
+                                if mana + charge >= cost then interrupt = true end
+                            end
+                        end
                     end
                 end
             end
@@ -66,7 +89,7 @@ local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkIn
     return earliest, physicalSpell, interrupt
 end
 
-function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt)
+function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana)
     local damage, interrupt, contacts = 0, false, 0
     for _, enemy in ipairs(enemies) do
         if enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
@@ -86,7 +109,7 @@ function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt)
                 local silence = enemy:IsSilenced() and math.max(0, restrictionTime(enemy, silenceEffects) - delay) or 0
                 if silence < available then
                     local spellTime, physicalSpell
-                    spellTime, physicalSpell, stop = spellWindow(J, enemy, distance, available, rooted, silence, checkInterrupt, bot:IsMagicImmune())
+                    spellTime, physicalSpell, stop = spellWindow(J, enemy, distance, available, rooted, silence, checkInterrupt, bot:IsMagicImmune(), burstMana)
                     if spellTime < available then
                         local window = available - spellTime
                         estimate = enemy:GetEstimatedDamageToTarget(true, bot, window, DAMAGE_TYPE_MAGICAL + DAMAGE_TYPE_PURE)

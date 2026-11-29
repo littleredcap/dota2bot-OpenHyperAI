@@ -93,6 +93,36 @@ do
     enemies, j.GetLastSeenEnemiesNearLoc = {dk}, function() return {} end
 end
 do
+    local wandCharges, wandSlot = 1, 0
+    local dk = caster(7, 790, 57, 225, 70, 'dragon_knight_dragon_tail')
+    local wand = {IsNull=no, GetName=value('item_magic_wand'),
+        GetCurrentCharges=function() return wandCharges end,
+        GetSpecialValueInt=function(_,name) assert(name=='restore_per_charge'); return 15 end,
+        IsFullyCastable=function() error('do not ask an enemy item for cooldown information') end}
+    dk.GetItemInSlot=function(_,slot) if slot==wandSlot then return wand end end
+    local prev, previousHit = enemies, bot.WasRecentlyDamagedByAnyHero
+    enemies, bot.WasRecentlyDamagedByAnyHero = {dk}, yes
+    local function allow()
+        bot.ohaUnsafeChannel=nil
+        return j.CanStartTeleportHere(bot)
+    end
+    assert(not allow(),'6:12: one visible Wand charge funds a reachable Dragon Tail before TP finishes')
+    wandCharges=0
+    assert(allow(),'keep the quiet escape with no visible charges')
+    wandCharges,wandSlot=1,6
+    assert(allow(),'a visible Wand in the backpack is not an immediate refill')
+    wandSlot,dk.mana=0,54
+    assert(allow(),'one charge cannot fund a farther mana shortfall')
+    dk.mana,dk.x=57,1250
+    assert(allow(),'the affordable control must be able to reach the stationary channel')
+    dk.x,dk.visible=790,false
+    assert(allow(),'do not use fogged inventory, mana or position')
+    dk.visible,bot.IsMagicImmune=true,yes
+    assert(allow(),'a non-piercing funded stun does not stop a protected escape')
+    enemies,bot.WasRecentlyDamagedByAnyHero,bot.IsMagicImmune=prev,previousHit,no
+end
+
+do
     local sniper = caster(10, 2120, 700, 3000, 175, 'sniper_assassinate')
     sniper:GetAbilityInSlot(0).GetCastPoint = value(2)
     j.GetEnemiesNearLoc = function(point, radius)
