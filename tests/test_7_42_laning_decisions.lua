@@ -1418,6 +1418,30 @@ print('PASS: stagger fountain resets and choose safe teleport destinations for l
 
 do
     local s, env, creep, enemy, bot = fixture(true)
+    local j = env.J
+    bot.GetAttackRange = function() return 150 end
+    creep.x, enemy.x = 500, 920
+    creep.GetLocation = function() return creep.x end
+    local rival = setmetatable({x=1020}, {__index=enemy})
+    s.allies = {{x=360}, {x=440}}
+    j.GetLastSeenEnemiesNearLoc = empty
+    local oldThreat = j.GetVisibleThreatAt
+    j.GetVisibleThreatAt = function(_, _, point)
+        if point > 100 and point < 330 then return bot:GetHealth() * 0.30, false, 2 end
+        return 0, false, 0
+    end
+    assert(not j.GetLaningCreepPosition(bot, env.LANE_BOT, {creep}, nil, {enemy,rival}, true),
+        'do not walk through the two-hero trade corridor just because the final point is clear')
+    assert(j.GetLaningCreepPosition(bot, env.LANE_BOT, {creep}, nil, {enemy}, true),
+        'do not make a safe single-opponent last hit more passive')
+    j.GetVisibleThreatAt = function() return 0, false, 0 end
+    assert(j.GetLaningCreepPosition(bot, env.LANE_BOT, {creep}, nil, {enemy,rival}, true),
+        'two visible enemies alone are not a veto if neither can punish the path')
+    j.GetVisibleThreatAt = oldThreat
+end
+
+do
+    local s, env, creep, enemy, bot = fixture(true)
     bot.GetAttackRange = function() return 150 end
     creep.x = 950
     creep.GetLocation = function() return creep.x end

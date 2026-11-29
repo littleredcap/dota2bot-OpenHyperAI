@@ -3067,11 +3067,36 @@ function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approaching
     end
     local inRange = distance <= range - (melee and 12 or 55)
     if inRange and (not melee or lane == LANE_MID) then return bot:GetLocation() end
+    -- A legal endpoint is not a safe melee approach. In a visible two-hero
+    -- lane, check both the crossing and the time spent winding up at the
+    -- destination. Never apply this to standing still or backing away.
+    local function forwardStepIsSafe(point)
+        if not melee or not core or (lane ~= LANE_TOP and lane ~= LANE_BOT) or #enemies < 2 then return true end
+        local travel = GetUnitToLocationDistance(bot, point)
+        if travel < 100 or GetUnitToLocationDistance(closest, point) + 75 >= distance then return true end
+        local origin = bot:GetLocation()
+        local speed = math.max(1, bot:GetCurrentMovementSpeed())
+        local crossing = J.VectorTowards(origin, point, travel / 2)
+        if not IsLocationVisible(crossing) or not IsLocationPassable(crossing)
+            or not IsLocationVisible(point) then return false end
+        for index, at in ipairs({crossing,point}) do
+            local time = math.min(2.5, (index == 1 and travel * 0.5 or travel) / speed + 0.8)
+            local damage, control, contacts = J.GetVisibleThreatAt(bot, enemies, at, time, true)
+            if (contacts or 0) >= 2 and damage >= bot:GetHealth() * (control and 0.15 or 0.24) then
+                if J.Customize and J.Customize.TraceEngineDispatch then
+                    require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-step-danger', 2,
+                        index == 1 and 'crossing' or 'arrival', math.floor(damage), math.floor(bot:GetHealth()), contacts, control)
+                end
+                return false
+            end
+        end
+        return true
+    end
     local rear = GetLaneFrontLocation(GetTeam(), lane, -1450)
     if not inRange and GetUnitToLocationDistance(closest, rear) < range then
         if IsLocationPassable(rear) and not (J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower, rear) <= 850)
             and #J.GetEnemiesNearLoc(rear, 800) == 0
-            and #J.GetLastSeenEnemiesNearLoc(rear, 850) == 0 then return rear end
+            and #J.GetLastSeenEnemiesNearLoc(rear, 850) == 0 and forwardStepIsSafe(rear) then return rear end
         return nil
     end
     local hold = inRange and bot:GetLocation()
@@ -3098,7 +3123,7 @@ function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approaching
         end
         return safe
     end
-    return hold
+    if forwardStepIsSafe(hold) then return hold end
 end
 
 function J.CanSupportTakeLaneLastHit(bot, creep)
