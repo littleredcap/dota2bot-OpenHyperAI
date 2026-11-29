@@ -285,6 +285,67 @@ do
 end
 print('PASS: an impossible first response does not steal a timely second-lane defender')
 
+-- Early outer-lane catch-up only activates on a visible, meaningful wave
+-- when no healthy defender can receive it. It never pulls from a live source wave.
+do
+    local oldNow,oldTowers,oldWave,oldX,oldOther=now,towers,wave,bot.x,ally.x
+    local oldNear,oldPressure,oldSafe,oldSource = j.GetAlliesNearLoc,j.GetOuterTowerThreat,j.CanCommitToLaneTeleport,j.ShouldKeepLaningWave
+    local oldVisible, oldBarracks = env.IsLocationVisible, env.GetBarracks
+    now,towers=420,{[env.TOWER_BOT_1]=tower}
+    env.GetBarracks=function() return nil end
+    bot.x,ally.x=-1700,-3400
+    wave={waveSize=3,eta=7,count=0,clearAt=190}
+    j.GetOuterTowerThreat=function() return wave end
+    j.GetAlliesNearLoc=function(point,r)
+        local found={}
+        for _,a in ipairs({bot,ally}) do if math.abs(a.x-point)<=r then found[#found+1]=a end end
+        return found
+    end
+    env.IsLocationVisible=yes
+    local function side()
+        local result=j.GetPostFightCoverage(2)
+        for _,x in ipairs(result and result.lanes or {}) do if x.lane==env.LANE_BOT then return x end end
+    end
+    local first=side()
+    assert(first and first.primary and first.primary.hero==bot and not first.backup and not first.primary.teleport,
+        'reserve one safe clearer before the uncovered early side wave hits')
+    assert(first.primary.arrival <= wave.eta, 'first damage, not feet at the hold point, must beat wave arrival')
+    assert(j.CanTakePostFightTrip(ally,ally.x,false), 'a speculative early catch leaves other heroes alone')
+    bot.x=-1350; now=421; wave.eta=6
+    assert(side() and side().primary.hero==bot, 'continue the same assignment when its defender crosses the presence radius')
+    bot.x=-1700
+    j.ShouldKeepLaningWave=function(hero) return hero==bot end
+    assert(not (side() and side().primary), 'do not leave an active source wave for a speculative side assignment')
+    j.ShouldKeepLaningWave=oldSource
+    j.CanCommitToLaneTeleport=no
+    assert(not (side() and side().primary), 'do not enter an unsafe route')
+    j.CanCommitToLaneTeleport=oldSafe
+    bot.x=-3200
+    assert(not (side() and side().primary), 'a late walking clearer must not claim the wave')
+    bot.x,ally.x=-1700,-950
+    assert(not side(), 'leave a healthy nearby defender in charge')
+    ally.x=-3400
+    env.IsLocationVisible=no
+    assert(not side(), 'fog cannot trigger a preemptive assignment')
+    env.IsLocationVisible=yes
+    wave.waveSize=2
+    assert(not side(), 'do not rotate for an ordinary two-creep wave')
+    wave.waveSize=3
+    local urgent=unit(50,1,88)
+    urgent.structure=true
+    towers[env.TOWER_MID_1]=urgent
+    j.GetOuterTowerThreat=function(b) return b==urgent and {waveSize=3,count=2,eta=5,clearAt=150} or wave end
+    assert(not side(), 'an actual tower defense, including its backup, outranks a speculative catch')
+    towers[env.TOWER_MID_1]=nil
+    j.GetOuterTowerThreat=function() return wave end
+    now=650
+    assert(not side(), 'the new case is limited to the early lane period')
+    now,towers,wave,bot.x,ally.x=oldNow,oldTowers,oldWave,oldX,oldOther
+    j.GetAlliesNearLoc,j.GetOuterTowerThreat,j.CanCommitToLaneTeleport,j.ShouldKeepLaningWave=oldNear,oldPressure,oldSafe,oldSource
+    env.IsLocationVisible,env.GetBarracks=oldVisible,oldBarracks
+end
+print('PASS: only a timely safe local clearer catches the otherwise unattended early side wave')
+
 do
     objective=true
     wave={waveSize=3,eta=2,count=2,clearAt=1200}

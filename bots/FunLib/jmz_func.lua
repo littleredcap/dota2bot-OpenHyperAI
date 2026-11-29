@@ -8681,11 +8681,13 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 		end
 	end
 	if demand.rear then deadline = math.min(12, deadline + 4) end
+	if demand.earlyCatch then deadline = math.min(deadline, sight.eta) end
 	local waveSize = sight.waveSize or 0
 	local needsBackup = (sight.count or 0) >= 2 or deadline <= 10 and
 		(waveSize >= 3 or waveSize >= 2 and sight.siege
 			or waveSize == 0 and enemies >= 2 and reinforcement <= 5)
-	local plan = {building=building, lane=lane, hold=hold, deadline=deadline, needsBackup=not demand.watch and needsBackup == true,
+	local plan = {building=building, lane=lane, hold=hold, deadline=deadline, needsBackup=not demand.watch and not demand.earlyCatch and needsBackup == true,
+		earlyCatch=demand.earlyCatch,
 		waveDefense=not demand.open and waveSize > 0 and (sight.count or 0) <= 1}
 	local unsafe = #J.GetEnemiesNearLoc(hold, 800) >= 2
 	local rows, incumbent = {}, nil
@@ -8704,7 +8706,9 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 	end
 	for _, ally in ipairs(J.GetAlliesNearLoc(hold, demand.watch and 750 or unsafe and 2000 or 24000)) do
 		if J.IsValidHero(ally) and ally:IsBot() and not ally:IsIllusion() and not claimed[ally:GetPlayerID()]
-			and J.GetHP(ally) >= 0.50 and not J.IsRetreating(ally) and not J.IsDisabled(ally) then
+			and J.GetHP(ally) >= 0.50 and not J.IsRetreating(ally) and not J.IsDisabled(ally)
+			and (not demand.earlyCatch or not J.ShouldKeepLaningWave(ally, lane, {count=0, towerHP=1})
+				and not ally:HasModifier('modifier_teleporting') and not ally:WasRecentlyDamagedByAnyHero(2)) then
 			local tp = ally:HasModifier('modifier_teleporting') and incoming[ally:GetPlayerID()]
 			if tp or not ally:IsChanneling() and not ally:HasModifier('modifier_teleporting') then
 				local point = ally:GetLocation()
@@ -8726,7 +8730,7 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 					arrival = 0
 				elseif tp and not unsafe then
 					arrival = tp.time_remaining + math.max(0, J.GetLocationToLocationDistance(tp.location, hold) - 550) / speed * 1.25
-				elseif not demand.watch and not unsafe and arrival > deadline
+				elseif not demand.watch and not demand.earlyCatch and not unsafe and arrival > deadline
 					and J.CanCastAbility(J.GetItem2(ally, 'item_tpscroll'))
 					and #J.GetLastSeenEnemiesNearLoc(point, 1600) == 0
 					and not J.ShouldKeepLaningWave(ally, lane, sight) then
@@ -8833,6 +8837,23 @@ function J.GetPostFightCoverage(team)
 				and (sight.siege or count >= 1)
 			local unattendedMid = not open and lane == LANE_MID and wave >= 3 and (sight.eta or 99) <= 7
 				and #J.GetAlliesNearLoc(building:GetLocation(),1600)==0
+			-- Treat a visible unescorted wave as a low-priority early catch only
+			-- if nobody healthy is already near this side T1 to receive it.
+			local earlyCatch = not immediate and not open and lane ~= LANE_MID and building == GetTower(team, ids[2])
+				and now >= 4 * 60 and now < 10 * 60 and count == 0 and wave >= 3
+				and (sight.eta or 99) > 0 and sight.eta <= 7 and sight.clearAt and IsLocationVisible(sight.clearAt)
+			if earlyCatch then
+				local active = building.ohaEarlyCatch
+				for _, resident in ipairs(J.GetAlliesNearLoc(building:GetLocation(), 1500)) do
+					if J.IsValidHero(resident) and not resident:IsIllusion() and J.GetHP(resident) >= 0.50
+						and not J.IsRetreating(resident) and not J.IsDisabled(resident)
+						and not resident:HasModifier('modifier_teleporting') and not resident:IsChanneling()
+						and not (active and active.expires > now and active.id == resident:GetPlayerID()) then
+						earlyCatch = false; break
+					end
+				end
+			end
+			if not earlyCatch then building.ohaEarlyCatch = nil end
 			-- After a favorable fight, leave a real response for a visible
 			-- return wave before the push mode sends every healthy core away.
 			local enemiesAlive = J.GetNumOfAliveHeroes(true)
@@ -8840,7 +8861,7 @@ function J.GetPostFightCoverage(team)
 				and wave >= 2 and (sight.eta or 99) <= 14
 			local baseWave = wave >= 3 and (sight.eta or 99) <= 12 and (open
 				or ids[4] and GetTower(team, ids[4]) == building)
-			if immediate or unattendedMid or nextMid or baseWave or open and lane == LANE_MID then
+			if immediate or unattendedMid or nextMid or baseWave or earlyCatch or open and lane == LANE_MID then
 				local life = sight.damageRate and sight.damageRate > 0 and building:GetHealth() / sight.damageRate or math.huge
 				local rear = false
 				if not open and sight.underAttack and life < 3.5 and not building:HasModifier('modifier_fountain_glyph') then
@@ -8854,7 +8875,8 @@ function J.GetPostFightCoverage(team)
 				end
 				local value=(immediate and 40 or 0)+(open and 24 or 0)+(sight.underAttack and 20 or 0)
 					+math.min(count,5)*5-math.min(sight.eta or 12,12)
-				demands[#demands+1]={lane=lane,building=building,sight=sight,open=open,rear=rear,value=value}
+				if earlyCatch then value = -100 end
+				demands[#demands+1]={lane=lane,building=building,sight=sight,open=open,rear=rear,value=value,earlyCatch=earlyCatch}
 			elseif not open and wave == 0 and count <= 1 and (sight.towerHP or 1) <= 0.35
 				and GetTower(team, ids[4]) == building then
 				local hit = building.ohaSiegeWatch and building.ohaSiegeWatch.lastHit
@@ -8868,7 +8890,7 @@ function J.GetPostFightCoverage(team)
 		if a.value == b.value then return a.lane < b.lane end
 		return a.value > b.value
 	end)
-	if #demands == 0 then
+	local function holdBetweenWaves()
 		-- Between two waves at a damaged T3, retain one nearby, ready clearer.
 		-- An empty wave never spends a TP or reserves the rest of the team.
 		local plan = watch and BuildDefenseLanePlan(team, watch, {}, now)
@@ -8880,13 +8902,25 @@ function J.GetPostFightCoverage(team)
 		J.Utils.SetCachedVars(key,false)
 		return nil
 	end
+	if #demands == 0 then return holdBetweenWaves() end
 	local lanes, claimed = {}, {}
 	-- Reserve distinct clearers before optional cover on any lower-value front.
 	for i=1,math.min(3,#demands) do
-		local plan=BuildDefenseLanePlan(team,demands[i],claimed,now)
-		lanes[#lanes+1]=plan
-		if plan.primary then claimed[plan.primary.id]=true end
+		local demand = demands[i]
+		-- A speculative early catch must not take a hero from an actual defense,
+		-- including somebody who may only be useful as its backup.
+		if not demand.earlyCatch or demands[1].earlyCatch then
+			local plan=BuildDefenseLanePlan(team,demand,claimed,now)
+			if not demand.earlyCatch or plan.primary then lanes[#lanes+1]=plan end
+			if demand.earlyCatch then
+				local prior = demand.building.ohaEarlyCatch
+				demand.building.ohaEarlyCatch = plan.primary and {id=plan.primary.id,
+					expires=prior and math.min(prior.expires, now + plan.deadline) or now + plan.deadline} or nil
+			end
+			if plan.primary then claimed[plan.primary.id]=true end
+		end
 	end
+	if #lanes == 0 then return holdBetweenWaves() end
 	for _,plan in ipairs(lanes) do
 		plan.backup=nil
 		if plan.needsBackup and plan.primary then
@@ -8908,7 +8942,7 @@ function J.GetPostFightCoverage(team)
 				..':'..(plan.primary and plan.primary.onStation and 'ready' or 'pending')..':'..math.floor(deadline/4)
 			if tower.ohaCoverLog~=stamp then
 				tower.ohaCoverLog=stamp
-				print('[OHA cover]',now,team,plan.lane,tower:GetUnitName(),stamp,deadline)
+				print('[OHA cover]',now,team,plan.lane,tower:GetUnitName(),stamp,deadline,plan.earlyCatch and 'early-catch' or '')
 			end
 		end
 	end
@@ -8947,7 +8981,7 @@ end
 
 function J.CanTakePostFightTrip(bot, point, spendTeleport, localResource)
 	local role, plan = J.GetPostFightDuty(bot)
-	if not plan then return true end
+	if not plan or not role and plan.earlyCatch then return true end
 	local covered, nearestDeadline = true, plan
 	for _, other in ipairs(plan.lanes or {plan}) do
 		local primary, backup = other.primary, other.backup
