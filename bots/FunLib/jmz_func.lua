@@ -11551,7 +11551,10 @@ function J.CheckBotIdleState()
 	if J.IsDefending(bot) or J.IsDoingRoshan(bot) or J.IsDoingTormentor(bot)
 		or (bot.ohaOuterTowerHoldUntil or 0) > now or bot:WasRecentlyDamagedByAnyHero(3)
 		or J.IsRetreating(bot) and (J.GetHP(bot) < 0.80 or J.GetMP(bot) < 0.40)
-		or #J.GetEnemiesNearLoc(location, 1400) > 0 or #J.GetLastSeenEnemiesNearLoc(location, 1200) > 0 then return false end
+		or #J.GetEnemiesNearLoc(location, 1400) > 0
+		-- Match GetStalledWatcherExit's origin guard so a temporarily blocked
+		-- escape does not consume the entire recovery window without an order.
+		or #J.GetLastSeenEnemiesNearLoc(location, watching and 1300 or 1200) > 0 then return false end
 	if J.HasQueuedAction(bot) and not bot:GetAttackTarget() then bot:Action_ClearActions(false) end
 	bot.ohaIdleRecoveryUntil = now + 15
 	if watching then bot.ohaWatcherRecoveryUntil = now + 12 end

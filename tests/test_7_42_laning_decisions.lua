@@ -316,15 +316,21 @@ do
     env.J.HasQueuedAction = no
     for t=0,3 do state.time=80+t; env.J.CheckBotIdleState() end
     assert(not bot.ohaWatcherRecoveryUntil, 'leave time for the first Watcher interaction')
+    -- Between the old start radius (1200) and the exit radius (1300).
+    env.J.GetLastSeenEnemiesNearLoc = function(_, range) return range >= 1250 and {6} or {} end
     state.time = 84
+    assert(not env.J.CheckBotIdleState() and not bot.ohaWatcherRecoveryUntil,
+        'a Watcher exit blocked by recent contact must not reserve the idle recovery window')
+    env.J.GetLastSeenEnemiesNearLoc = function() return {} end
+    state.time = 84.5
     env.J.CheckBotIdleState()
-    assert(bot.ohaWatcherRecoveryUntil > state.time, 'a stalled native Watcher order can yield sooner')
+    assert(bot.ohaWatcherRecoveryUntil > state.time, 'retry as soon as the last-seen contact clears')
     local untilTime = bot.ohaWatcherRecoveryUntil
-    bot.ohaMoveSample.mode, state.time = env.BOT_MODE_NONE, 84.6
+    bot.ohaMoveSample.mode, state.time = env.BOT_MODE_NONE, 85.1
     env.J.CheckBotIdleState()
     assert(bot.ohaWatcherRecoveryUntil == untilTime, 'reentering Watcher does not clear a live escape')
     env.J.IsTryingtoUseAbility = yes
-    state.time = 85
+    state.time = 85.7
     env.J.CheckBotIdleState()
     assert(not bot.ohaWatcherRecoveryUntil, 'an actual channel stops the Watcher recovery')
 
