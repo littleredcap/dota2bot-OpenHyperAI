@@ -2425,3 +2425,53 @@ do
     assert(farm.GetDesire()==0,'farming also respects the assigned clearing duty')
 end
 print('PASS: shared coverage is consumed by production push, farm and defend modes')
+
+do
+    local opts = {direct=true, laning=true, time=361.5, farmBot=1, outerSiege=true, safeSiege=true}
+    local _, _, members, _, lane, _, buildings, j = fixture(opts)
+    local env = getfenv(j.CanTakeLaneDefenseTeleport)
+    local tower, bot = buildings.outerTower, members[1]
+    tower.x = bot.x + 9000
+    tower.GetLocation = function(self) return {x=self.x,y=0} end
+    local landing = tower:GetLocation()
+    local mid = {GetLocation=function() return {x=bot.x + 3350,y=0} end}
+    local wave = {count=2, near=0, underAttack=false, heroAttacking=false, siegeAttacking=false,
+        waveSize=3, eta=5.1, siege=true, towerHP=1, damageRate=0}
+    local liveRescue = false
+    j.GetTeleportHomeLane=function() return lane.Mid end
+    j.IsCore=function() return true end
+    j.GetHP=function() return 0.88 end
+    j.GetEnemiesNearLoc=function() return {} end
+    j.GetAlliesNearLoc=function() return {} end
+    j.ShouldKeepLaningWave=function() return false end
+    j.ShouldKeepMidOpportunity=function() return false end
+    j.CanJoinObservedFightByTeleport=function(_, point)
+        assert(point==landing)
+        return liveRescue
+    end
+    bot.DistanceFromFountain=function() return 4400 end
+    local towerBefore, validBefore = env.GetTower, j.IsValidBuilding
+    env.GetTower=function(team, id)
+        if id==env.TOWER_MID_1 then return mid end
+        return towerBefore(team,id)
+    end
+    j.IsValidBuilding=function(unit) return unit==mid or validBefore(unit) end
+    for _, planned in ipairs({true,false}) do
+        local function take()
+            return j.CanTakeLaneDefenseTeleport(bot,lane.Bot,landing,tower,nil,planned,850,wave)
+        end
+        local allowed, why = take()
+        assert(not allowed and why=='early-mid-hold',
+            'R45 6:01: a healthy mid on the return corridor does not TP to a speculative side wave: '..tostring(allowed)..'/'..tostring(why))
+        wave.underAttack,wave.heroAttacking=true,true
+        local legal, whyLive = take(); assert(legal,'actual side-tower attack can still release the same mid: '..tostring(whyLive))
+        wave.underAttack,wave.heroAttacking=false,false
+        liveRescue=true
+        assert(take(),'a timely live rescue near the landing remains eligible')
+        liveRescue=false
+        wave.count,wave.near,wave.eta=2,2,2.5
+        assert(take(),'an imminent escorted siege reaching the tower need not land the first shot')
+        wave.count,wave.near,wave.eta=2,0,5.1
+    end
+end
+print('PASS: R45 6:01 keeps the solo mid for a weak side TP but releases for real tower defense or rescue.')

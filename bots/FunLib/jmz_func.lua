@@ -7532,6 +7532,24 @@ function J.CanTakeLaneDefenseTeleport(bot, lane, landing, tower, rear, planned, 
 	local limit = planned and threat.count >= 3 and 2 or 1
 	if planned and threat.middleGroup and threat.eta <= 8 then pressure, urgent = true, true end
 	if not pressure then return false, 'no-live-pressure' end
+	-- Don't pull the mid core off a viable return just because two side
+	-- opponents and their wave are visible. Leave real pressure and peel eligible.
+	local now = DotaTime()
+	if home == LANE_MID and lane ~= LANE_MID and now >= 0 and now < 600
+		and J.IsCore(bot) and J.GetHP(bot) >= 0.65 and bot:DistanceFromFountain() > 1400
+		and threat.towerHP >= 0.65 and not threat.underAttack
+		and not (threat.count >= 3 or (threat.near or 0) >= 2 and threat.eta <= 3) then
+		local mid = LaneTower(bot:GetTeam(), LANE_MID, 1)
+		if J.IsValidBuilding(mid) and GetUnitToLocationDistance(bot, mid:GetLocation()) <= 3800
+			and not J.CanJoinObservedFightByTeleport(bot, landing) then
+			if J.Customize and J.Customize.TraceLaneDecisions and now >= (bot.ohaEarlyMidTPTrace or -math.huge) then
+				bot.ohaEarlyMidTPTrace = now + 4
+				print(string.format('[OHA lane-tp-hold] %.2f player=%d reason=early-mid-hold target=%d wave=%d eta=%.1f foes=%d near=%d',
+					now, bot:GetPlayerID(), lane, threat.waveSize, threat.eta, threat.count, threat.near or 0))
+			end
+			return false, 'early-mid-hold'
+		end
+	end
 	for _, tp in ipairs(GetIncomingTeleports()) do
 		if tp.playerid ~= nil and tp.playerid ~= bot:GetPlayerID() and tp.location ~= nil
 			and tp.time_remaining ~= nil and tp.time_remaining >= 0 and tp.time_remaining <= 5
