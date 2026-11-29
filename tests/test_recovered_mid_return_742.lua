@@ -106,3 +106,59 @@ state.now,state.order=421,nil
 defend.DefendThink(bot,2)
 assert(state.assigned and not state.order, 'assigned mid coverage owns the order')
 print('PASS: real mid defense uses the return route without overriding an assigned defender')
+
+-- Exercise the real global callback, not a scripted lane Think that native
+-- mids deliberately do not install. Existing safety checks own the route.
+local skills=0
+local ancientThreat=false
+bot.ohaEngineMid=true
+bot.IsHero=yes
+bot.IsIllusion=no
+bot.IsInvulnerable=no
+bot.IsRooted=function()return state.rooted end
+bot.NumQueuedActions=function()return state.queue or 0 end
+bot.GetAttackTarget=function()return state.attack end
+bot.ohaMidCover=nil
+bot.ohaProbeLoaded=true
+bot.frameProcessTime=0
+bot.x=-3300
+J.IsValid=function(unit)return unit~=nil end
+J.IsLaning=function()return not state.otherMode end
+J.IsInLaningPhase=yes
+J.GetEnemiesAroundAncient=function()return ancientThreat and 2 or 0 end
+J.CheckBotIdleState=function()end
+J.TrySecureNativeMidLastHit=function()return state.lastHit end
+J.IsNoAbilityIllution=no
+local ae=setmetatable({
+    bot=bot, botName='npc_dota_hero_test', RefreshBotHandle=no, GetGameState=function()return 5 end,
+    GAME_STATE_PRE_GAME=4, Customize={ThinkLess=0},
+    BotBuild={SkillsComplement=function()skills=skills+1 end}, X={},
+}, {__index=e})
+install('bots/ability_item_usage_generic.lua','function AbilityUsageThink()', 'function BuybackUsageThink()',ae)
+local function tick()
+    state.now=(state.now or 420)+0.5
+    state.tag,state.order=nil,nil
+    ae.AbilityUsageThink()
+    return state.order
+end
+assert(tick() and state.order.x==-360 and state.tag=='mid-recovery-walk' and skills==0,
+    'eligible native mid must issue the protected move through the live ability callback')
+for _,q in ipairs({
+    {'otherMode',true}, {'queue',1}, {'rooted',true}, {'pending',true}, {'lastHit',true},
+    {'heroes',true}, {'duty','clear'}, {'hp',.66}, {'tp',true}, {'noWave',true},
+}) do
+    local key,value=q[1],q[2]
+    local old=state[key]
+    state[key]=value
+    assert(not tick(), 'native return must not override '..key)
+    state[key]=old
+end
+ancientThreat=true
+assert(not tick(), 'ancient defense veto')
+ancientThreat=false
+bot.ohaMidCover={tower=tower,lane=2,expires=state.now+2}
+assert(not tick(), 'an active tower role owns the order')
+bot.ohaMidCover=nil
+bot.ohaEngineMid=false
+assert(not tick(), 'scripted laners retain their own route')
+print('PASS: native mid dispatches safe recovery without interrupting native last hits, casts, or defense.')

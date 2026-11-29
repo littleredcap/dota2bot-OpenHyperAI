@@ -8647,6 +8647,13 @@ function AbilityUsageThink()
 			and not J.IsLaningUnderPressure(bot, enemies, bot:GetNearbyTowers(1200, true)[1])) then return end
 	end
 	if bot.ohaEngineMid and J.TrySecureNativeMidLastHit(bot) then return end
+	-- Native laning has no Lua mode Think. Use its existing ability callback
+	-- to consume the same vetted mid rejoin point, after protecting last hits.
+	if bot.ohaEngineMid and J.IsLaning(bot) and bot:NumQueuedActions() == 0
+		and not bot:IsRooted()
+		and (not bot.ohaMidCover or bot.ohaMidCover.expires <= DotaTime())
+		and J.GetEnemiesAroundAncient(bot, 3200) == 0
+		and J.RunRecoveredMidReturn(bot, LANE_MID) then return end
 	if BotBuild ~= nil and not J.IsNoAbilityIllution(bot) then BotBuild.SkillsComplement() end
 end
 
