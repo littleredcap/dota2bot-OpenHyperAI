@@ -1719,3 +1719,31 @@ do
     ranged.GetHealth = function() return 100 end
     assert(mode.J.CanSpendLaneTradeTime(bot, nil, {}, 0.3), 'still allow the cast when no deny is opening')
 end
+
+do
+    local state, mode, creep, _, bot = fixture(false, false)
+    local j = mode.J
+    state.partner, state.finishingDamageAt = true, 0.85
+    local partner = j.GetLanePartner(bot)
+    local other = setmetatable({x=230}, {__index=creep})
+    local previousShot = state.time - 2
+    partner.GetLastAttackTime = function() return previousShot end
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep),
+        'a free core owns its collectible last hit')
+    partner.ohaLaningAttackTarget = other
+    partner.ohaLaningAttackPreviousShot = partner:GetLastAttackTime()
+    partner.ohaLaningAttackOrderedAt = state.time - 0.04
+    partner.ohaLaningAttackUntil = state.time + 0.31
+    partner.GetAttackTarget = function() return other end
+    assert(j.HasPendingLaningLastHit(partner), 'the core is winding up on another creep')
+    assert(j.CanSupportTakeLaneLastHit(bot, creep),
+        'the support can secure an expiring second last hit while the core is committed elsewhere')
+    mode.GetDesire()
+    expect(state, mode, 'attack', creep)
+    state.finishingDamageAt = 2.5
+    partner.ohaLaningAttackUntil = state.time + 0.31
+    assert(j.HasPendingLaningLastHit(partner), 'the first shot remains committed')
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep),
+        'leave the second last hit when the core recovers before it dies')
+end
+print('PASS: support covers a simultaneous last-hit window without stealing the core follow-up')

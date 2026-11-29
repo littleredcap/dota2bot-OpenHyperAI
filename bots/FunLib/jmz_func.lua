@@ -3085,7 +3085,15 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
             local canTake = J.IsInRange(ally, creep, ally:GetAttackRange()) or ally:GetAttackTarget() == creep
             if canTake and not displacement and not (J.GetHP(ally) < 0.48 and ally:WasRecentlyDamagedByAnyHero(4)) then
                 laneAttackers()
-                local delay = J.GetAttackProDelayTime(ally, creep)
+                local delay, release = J.GetAttackProDelayTime(ally, creep)
+                local committed = ally.ohaLaningAttackTarget
+                if committed ~= creep and J.HasPendingLaningLastHit(ally) then
+                    local _, committedRelease = J.GetAttackProDelayTime(ally, committed)
+                    local flight = math.max(0, delay - release)
+                    -- A core cannot land two windups at once. Its next release must
+                    -- wait one attack interval after the already-committed shot.
+                    delay = math.max(delay, committedRelease + ally:GetSecondsPerAttack() + flight)
+                end
                 local damage = LaneAttackDamage(ally, creep, J.GetLaningAttackDamage(ally))
                 local health = GetLaneCreepHealthAt(creep, delay, attackers, ally)
                 if (health > 0 and health <= damage) or (health > damage
