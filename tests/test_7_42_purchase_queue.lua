@@ -32,7 +32,7 @@ local function fixture(plan, opts)
         if opts.failure then return opts.failure end
         local inventory = from == 'courier' and courierSlots or slots
         if opts.lane or opts.detection then opts.gold = opts.gold - costs[name] end
-        for i = (opts.lane or opts.stashPurchases) and from == 'hero' and 9 or 0, 14 do
+        for i = ((opts.lane and not opts.localBuy) or opts.stashPurchases) and from == 'hero' and 9 or 0, 14 do
             if inventory[i] == nil then
                 inventory[i] = item(name, (opts.lane or opts.detection) and (name == 'item_tango' and 3 or 1) or nil)
                 break
@@ -292,7 +292,7 @@ local function laneFixture(o, plan)
     j.GetMP = function(unit) return unit:GetMana() / unit:GetMaxMana() end
     j.GetLanePartner = function() return o.partner end
     j.Role = {fLastGiveTangoTime = -90}
-    bot.GetAssignedLane = function() return o.partner and env.LANE_BOT or env.LANE_MID end
+    bot.GetAssignedLane = function() return (o.sideLane or o.partner) and env.LANE_BOT or env.LANE_MID end
     bot.GetTeam, bot.GetPlayerID, courier.GetPlayerID = function() return 2 end, function() return 4 end, function() return 4 end
     bot.IsNull, bot.GetNearbyTowers, bot.GetNearbyHeroes = no, empty, empty
     bot.GetLocation = function() return o.distance or 6000 end
@@ -353,6 +353,67 @@ local function laneFixture(o, plan)
     bot.lastCourierFrameProcessTime = 0
     return {tick = tick, orders = orders, slots = slots, carried = carried, bot = bot, env = env, j = j,
         tower = tower, commands = commands, advance = advance}
+end
+
+
+-- A side laner who actually returned to fountain can restock without a courier.
+do
+    local o = {time = 378, hp = 0.63, hitAgo = 2, sideLane = true, dead = true, gold = 340,
+        scrolls = 1, localBuy = true, probe = {}}
+    local s = laneFixture(o)
+    local b, update = s.bot, s.env.require('bots/FunLib/lane_supply').Update
+    s.j.Customize = {TraceEngineDispatch = true}
+    update(b)
+    assert(#s.orders == 0, 'no unsafe field delivery for the exposed lane')
+    s.advance(10)
+    o.distance, o.hp, o.hitAgo, o.modifier = 200, 0.97, 12, 'modifier_fountain_aura_buff'
+    assert(update(b) and s.orders[1][1] == 'hero' and s.orders[1][2] == 'item_tango',
+        'after confirmed recovery, buy one stack directly while already at the shop')
+    assert(s.slots[0] and s.slots[0]:GetCurrentCharges() == 3 and #s.commands == 0,
+        'the restock is carried, never creates a courier order or a wait assignment')
+    assert(not b.ohaLaneSupply, 'the purchase cannot hold or route the hero')
+    s.slots[0] = nil
+    update(b)
+    assert(#s.orders == 1, 'one attempt per observed reset even if slot no longer shows tango')
+end
+
+local function restockNegative(config, setup)
+    local o = {time=388, hp=0.62, hitAgo=1, sideLane=true, dead=true, gold=340, scrolls=1, localBuy=true}
+    local s = laneFixture(o)
+    local update=s.env.require('bots/FunLib/lane_supply').Update
+    if config ~= 'no-pressure' then update(s.bot) end
+    s.advance(config == 'stale' and 80 or 10)
+    o.distance, o.hp, o.hitAgo, o.modifier = 200, 0.97, 12, 'modifier_fountain_aura_buff'
+    if setup then setup(o,s) end
+    update(s.bot)
+    assert(#s.orders == 0, config..' must not generate an optional fountain purchase')
+end
+restockNegative('no-pressure')
+restockNegative('stale')
+restockNegative('no fountain aura', function(o) o.modifier=nil end)
+restockNegative('outside shop buffer', function(o) o.distance=950 end)
+restockNegative('cannot fund missing scroll', function(o,s) o.gold=155; s.slots[15]=nil end)
+restockNegative('existing held tango', function(_,s) s.slots[5]=item('item_tango',1) end)
+restockNegative('stored supply duplicate', function(_,s) s.slots[9]=item('item_flask',1) end)
+restockNegative('courier already carrying tango', function(_,s) s.carried[1]=item('item_tango',2) end)
+restockNegative('no usable slot', function(_,s) for k=0,5 do s.slots[k]=item('item_boots') end end)
+restockNegative('delays queued item', function(o,s) o.gold=535; s.bot.currBuyingBasicItemList={'item_boots'} end)
+restockNegative('mid lane', function(o) o.sideLane=false end)
+restockNegative('tower lost', function(o) o.lostTower=true end)
+restockNegative('sold out', function(o) o.soldOut='item_tango' end)
+restockNegative('still channeling', function(o,s) o.modifier='modifier_teleporting'; s.bot.HasModifier=function(_,m) return m==o.modifier or m=='modifier_fountain_aura_buff' end end)
+
+do
+    local o={time=384,hp=0.63,hitAgo=1,sideLane=true,dead=true,gold=350,scrolls=1,localBuy=true}
+    local s=laneFixture(o)
+    local b,update=s.bot,s.env.require('bots/FunLib/lane_supply').Update
+    update(b)
+    o.failure=FAILED
+    o.distance,o.hp,o.hitAgo,o.modifier=200,0.9,10,'modifier_fountain_aura_buff'
+    s.advance(6)
+    assert(not update(b) and #s.orders==1 and not b.ohaLaneSupply, 'failed receipt is not delivery or a reason to wait')
+    update(b)
+    assert(#s.orders==1, 'do not retry a rejected purchase each tick')
 end
 
 do

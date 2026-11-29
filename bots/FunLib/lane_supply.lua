@@ -218,6 +218,71 @@ local function lanePartnerCanShare(bot, health)
     return false
 end
 
+
+-- After a real reset, the hero is already at the shop. An exposed delivery
+-- route should not leave the next trip to lane without regeneration as well.
+local function sideRecoveryRestock(bot, now, distance)
+    if now < 180 or now >= 570 then
+        bot.ohaLaneRestock = nil
+        return
+    end
+    local reset = bot.ohaLaneRestock
+    local observe = distance >= 2300 and now >= (bot.ohaLaneRestockCooldown or 0)
+        and J.GetHP(bot) < 0.72 and bot:WasRecentlyDamagedByAnyHero(5)
+    if not observe and not reset then return end
+    local lane = bot:GetAssignedLane()
+    if lane ~= LANE_TOP and lane ~= LANE_BOT then
+        bot.ohaLaneRestock = nil
+        return
+    end
+    local tower = GetTower(bot:GetTeam(), lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
+    if not J.IsValidBuilding(tower) then
+        bot.ohaLaneRestock = nil
+        return
+    end
+    if distance >= 2300 then
+        if observe and J.IsInRange(bot, tower, 2600) then
+            bot.ohaLaneRestock = {lane=lane, expires=now + 65}
+        end
+        return
+    end
+    if not reset or reset.lane ~= lane or now >= reset.expires then
+        bot.ohaLaneRestock = nil
+        return
+    end
+    if distance > 750 or not bot:HasModifier('modifier_fountain_aura_buff')
+        or bot:HasModifier('modifier_teleporting') then return end
+    if findRegen(bot, bot, 0, 14, true) or findRegen(bot, bot.theCourier, 0, 5, true) then
+        trace(bot, 'supply-fountain-blocked', 3, lane, 'already-supplied')
+        bot.ohaLaneRestock = nil
+        return
+    end
+    -- Require an empty active slot. Do not buy into the stash, swap a
+    -- combat item, or postpone a queued purchase or necessary scroll.
+    local slot = usableSlot(bot)
+    if slot == nil or bot:GetItemInSlot(slot) ~= nil then
+        trace(bot, 'supply-fountain-blocked', 3, lane, 'no-active-slot')
+        return
+    end
+    local nextItem, remaining = Item.GetPendingPurchase(bot)
+    local scroll = bot:GetItemInSlot(15)
+    local name = 'item_tango'
+    if now >= 240 and (not scroll or scroll:GetCurrentCharges() <= 0)
+        and bot:GetGold() < GetItemCost(name) + GetItemCost('item_tpscroll') then
+        trace(bot, 'supply-fountain-blocked', 3, lane, 'reserve-scroll')
+        return
+    end
+    if GetItemStockCount(name) == 0 or not Item.CanBuyOptionalConsumable(bot, name, nextItem, remaining) then
+        trace(bot, 'supply-fountain-blocked', 3, lane, 'stock-or-build-budget')
+        return
+    end
+    bot.ohaLaneRestock = nil
+    bot.ohaLaneRestockCooldown = now + 75
+    local receipt = bot:ActionImmediate_PurchaseItem(name)
+    trace(bot, 'supply-fountain-restock', 0, lane, name, receipt, slot)
+    return receipt == PURCHASE_ITEM_SUCCESS
+end
+
 -- Called once per purchase tick. A purchase receipt alone never makes a hero wait.
 function Supply.Update(bot)
     local now, order = DotaTime(), bot.ohaLaneSupply
@@ -226,9 +291,15 @@ function Supply.Update(bot)
         if tracing then trace(bot, 'supply-gate-' .. reason, 8, ...) end
     end
     if order then order.waitUntil = 0 end
-    if now < 40 or not bot:IsAlive() or not J.IsInLaningPhase(bot) or bot:DistanceFromFountain() < 2300 then
-        bot.ohaLaneSupply = nil
+    if now < 40 or not bot:IsAlive() or not J.IsInLaningPhase(bot) then
+        bot.ohaLaneSupply, bot.ohaLaneRestock = nil, nil
         return
+    end
+    local distance = bot:DistanceFromFountain()
+    local restocked = sideRecoveryRestock(bot, now, distance)
+    if distance < 2300 then
+        bot.ohaLaneSupply = nil
+        return restocked
     end
     local health = needsHealth(bot)
     local held, slot = findRegen(bot, bot, 0, 8, true)
