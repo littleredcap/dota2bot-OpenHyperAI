@@ -8627,9 +8627,9 @@ function AbilityUsageThink()
 	if bot.lastAbilityFrameProcessTime == nil then bot.lastAbilityFrameProcessTime = DotaTime() end
 	if DotaTime() > 30 and (DotaTime() - bot.lastAbilityFrameProcessTime < (bot.frameProcessTime * (1 + Customize.ThinkLess))) and bot.isBear == nil then return end
 	bot.lastAbilityFrameProcessTime = DotaTime()
-	if Customize.TraceEngineDispatch and not bot.ohaProbeLoaded then
+	if J.Customize and J.Customize.TraceEngineDispatch and not bot.ohaProbeLoaded then
 		bot.ohaProbeLoaded = true
-		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'runtime', 0, GetScriptDirectory())
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'runtime', 0, GetScriptDirectory())
 	end
 	J.CheckBotIdleState()
 	-- Fountain protection must not disable safe movement recovery. Still

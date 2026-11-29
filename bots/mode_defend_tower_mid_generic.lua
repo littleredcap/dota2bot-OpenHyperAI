@@ -7,7 +7,7 @@ if bot:IsInvulnerable() or not bot:IsHero() or not string.find(botName, "hero") 
 	return
 end
 
-local Customize = require(GetScriptDirectory() .. '/Customize/general')
+local Customize = require(GetScriptDirectory() .. '/FunLib/custom_loader')
 
 function GetDesire()
 	local desire = Defend.GetDefendDesire(bot, LANE_MID)
