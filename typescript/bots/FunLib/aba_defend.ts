@@ -1317,6 +1317,10 @@ export function DefendThink(bot: Unit, lane: Lane) {
         const holdTower = ds.waveClearRearTower;
         const holdLocation = holdTower && jmz.IsValidBuilding(holdTower) ? holdTower.GetLocation() : hub;
         let issued: boolean;
+        const earlyTrace = (jmz as any).TraceEarlySideDefense;
+        if (earlyTrace && bld) earlyTrace(bot, lane, bld, holdTower ? "assigned-rear"
+            : ds.waveClearGather && threat ? "assigned-contest" : ds.waveClearCover ? "assigned-cover" : "assigned-clear",
+            threat?.count ?? 0);
         if (ds.waveClearGather && threat) {
             issued = jmz.RunOuterTowerContest(bot, bld!, threat, ds);
         } else {
@@ -1362,6 +1366,8 @@ export function DefendThink(bot: Unit, lane: Lane) {
         if (jmz.IsValidHero(enemiesAtHub[0]) && jmz.IsInRange(bot, enemiesAtHub[0], attackRange)) {
             bot.Action_AttackUnit(enemiesAtHub[0], true);
         } else {
+            const earlyTrace = (jmz as any).TraceEarlySideDefense;
+            if (earlyTrace && bld) earlyTrace(bot, lane, bld, "two-hostile-rear", enemiesAtHub.length);
             bot.Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(hub, 250));
         }
         return;

@@ -279,3 +279,52 @@ do
     env.print('[OHA unrelated spam]', 1)
     assert(#logs==6, 'do not enable arbitrary debug output')
 end
+
+do
+    local a = assert(source:find('function J.TraceEarlySideDefense(', 1, true))
+    local b = assert(source:find('function J.TryStageTowerWaveCast(', a, true))
+    local seen, time, damage, canStop, hidden = {}, 345, 34, false, false
+    local unit = {x = 0, y = 0, GetAssignedLane = function() return 1 end,
+        GetLocation = function() return {x=0,y=0} end, GetAttackRange = function() return 600 end,
+        GetCurrentMovementSpeed = function() return 300 end, GetHealth = function() return 800 end}
+    local laneCreep = {x=690, CanBeSeen=function() return not hidden end, GetHealth=function() return 120 end,
+        GetLocation=function(self) return {x=self.x,y=0} end, GetUnitName=function() return 'npc_dota_creep_badguys_ranged' end}
+    local tower = {x=260, GetLocation=function(self) return {x=self.x,y=0} end,
+        GetUnitName=function() return 'npc_dota_goodguys_tower1_top' end, GetHealth=function() return 1800 end}
+    unit.GetNearbyLaneCreeps = function() return {laneCreep} end
+    local jz = {
+        Customize={TraceEngineDispatch=true}, IsValidBuilding=function(t) return t==tower end,
+        IsValid=function(v) return v==laneCreep end, CanBeAttacked=function()
+            assert(not hidden, 'hidden creeps never enter attack evaluation'); return true
+        end,
+        GetHP=function() return 0.8 end, GetTeamFountain=function() return {x=-1000,y=0} end,
+        IsInRange=function(a,b,d) return math.abs(a.x-b.x)<=d end,
+        VectorTowards=function(a,b,d) return {x=a.x+d,y=0} end,
+        GetLocationToLocationDistance=function(a,b) return math.abs(a.x-b.x) end,
+        GetEnemiesNearLoc=empty, GetLastSeenEnemiesNearLoc=empty,
+        GetVisibleThreatAt=function() return damage,canStop end,
+    }
+    local te = setmetatable({J=jz, DotaTime=function() return time end, LANE_TOP=1, LANE_MID=2, LANE_BOT=3,
+        GetScriptDirectory=function() return 'bots' end,
+        IsLocationVisible=yes, IsLocationPassable=yes,
+        GetUnitToUnitDistance=function(a,b) return math.abs(a.x-b.x) end,
+        GetUnitToLocationDistance=function(a,b) return math.abs(a.x-b.x) end,
+        require=function() return {Emit=function(_,_,event,_,...) seen[#seen+1]={event,...} end} end,
+    }, {__index = _G})
+    setfenv(assert(loadstring(source:sub(a,b-1))),te)()
+    jz.TraceEarlySideDefense(unit,1,tower,'two-hostile-rear',2)
+    assert(seen[1][1]=='early-side-defense' and seen[1][2]=='two-hostile-rear'
+        and seen[1][15]=='screened-geometry' and seen[1][16]==34, 'record the branch and measured geometry, not an order')
+    jz.TraceEarlySideDefense(unit,1,tower,'assigned-rear',2)
+    assert(#seen==1, 'the same hero only emits one sample per interval')
+    time,canStop=time+2,true
+    jz.TraceEarlySideDefense(unit,1,tower,'assigned-rear',2)
+    assert(seen[2][15]=='route-threat' and seen[2][17]==true, 'log a visible route interrupt separately')
+    time,hidden=time+2,true
+    jz.TraceEarlySideDefense(unit,1,tower,'assigned-cover',2)
+    assert(seen[3][15]=='no-visible-wave', 'never read hidden target health and range')
+    time=time+2; jz.Customize.TraceEngineDispatch=false
+    jz.TraceEarlySideDefense(unit,1,tower,'assigned-cover',2)
+    assert(#seen==3, 'trace cannot affect normal games')
+end
+print('PASS: early side-defense dispatch traces only the opted-in observed branch and visible geometry')

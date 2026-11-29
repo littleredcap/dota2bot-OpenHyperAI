@@ -10157,6 +10157,62 @@ local function GetOuterTowerSpellStep(bot, tower, threat)
 	if bestTarget then return bestGap > 0 and bestPoint or nil, bestTarget end
 end
 
+-- Observe the original early side-defense branch without changing its orders.
+-- The probe's geometry is a shortlist for replay, not a last-hit decision.
+function J.TraceEarlySideDefense(bot, lane, tower, branch, enemyCount)
+    if not J.Customize or not J.Customize.TraceEngineDispatch or lane == LANE_MID
+        or lane ~= LANE_TOP and lane ~= LANE_BOT or not J.IsValidBuilding(tower)
+        or not string.find(tower:GetUnitName(), 'tower1_', 1, true) then return end
+    local now = DotaTime()
+    if now < 240 or now >= 600 or bot:GetAssignedLane() ~= lane
+        or (bot.ohaEarlySideDefenseProbe or 0) > now then return end
+    bot.ohaEarlySideDefenseProbe = now + 1.5
+    local hub = tower:GetLocation()
+    local distance = GetUnitToLocationDistance(bot, hub)
+    if distance > 1700 then return end
+    local origin, range = bot:GetLocation(), bot:GetAttackRange()
+    local closest, gap, count = nil, math.huge, 0
+    for _, creep in ipairs(bot:GetNearbyLaneCreeps(1600, true)) do
+        if J.IsValid(creep) and creep:CanBeSeen() and J.CanBeAttacked(creep)
+            and J.IsInRange(creep, tower, 1800) then
+            count = count + 1
+            local d = GetUnitToUnitDistance(bot, creep)
+            if d < gap then closest, gap = creep, d end
+        end
+    end
+    local clue, hitDamage, stop = 'no-visible-wave', '-', '-'
+    local wave = closest and closest:GetLocation()
+    local hitHP = closest and closest:GetHealth()
+    if closest then
+        local step = math.max(0, gap - range + 20)
+        local point = step > 0 and J.VectorTowards(origin, wave, step) or origin
+        local middle = step > 0 and J.VectorTowards(origin, point, step * 0.5) or origin
+        if step > 450 or GetUnitToLocationDistance(tower, point) > 500
+            or J.GetLocationToLocationDistance(point, J.GetTeamFountain())
+                > GetUnitToLocationDistance(tower, J.GetTeamFountain()) + 180 then
+            clue = 'beyond-tower-side'
+        elseif not IsLocationPassable(point) or not IsLocationPassable(middle)
+            or not IsLocationVisible(point) or not IsLocationVisible(middle) then
+            clue = 'unseen-or-unwalkable'
+        else
+            local foes = J.GetEnemiesNearLoc(point, 1750)
+            local eta = math.min(2.5, step / math.max(1, bot:GetCurrentMovementSpeed()) + 0.8)
+            local damage, control = J.GetVisibleThreatAt(bot, foes, point, eta, true)
+            local midDamage, midControl = J.GetVisibleThreatAt(bot, foes, middle, eta, true)
+            hitDamage, stop = math.floor(math.max(damage, midDamage)), control or midControl
+            if stop or hitDamage >= bot:GetHealth() * 0.20 or #J.GetLastSeenEnemiesNearLoc(point, 650) > 0 then
+                clue = 'route-threat'
+            else
+                clue = 'screened-geometry'
+            end
+        end
+    end
+    require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'early-side-defense', 0,
+        branch, lane, math.floor(distance), tower:GetHealth(), enemyCount, math.floor(J.GetHP(bot) * 100), count,
+        range, closest and math.floor(gap) or '-', closest and closest:GetUnitName() or '-',
+        wave and math.floor(wave.x) or '-', wave and math.floor(wave.y) or '-', hitHP or '-', clue, hitDamage, stop)
+end
+
 function J.TryStageTowerWaveCast(bot, tower, threat)
 	local point, target = GetOuterTowerSpellStep(bot, tower, threat)
 	if not target then return false end

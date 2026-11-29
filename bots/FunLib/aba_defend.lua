@@ -1690,6 +1690,11 @@ function ____exports.DefendThink(bot, lane)
         local holdTower = ds.waveClearRearTower
         local holdLocation = holdTower and jmz.IsValidBuilding(holdTower) and holdTower:GetLocation() or hub
         local issued
+        if jmz.TraceEarlySideDefense then
+            jmz.TraceEarlySideDefense(bot, lane, bld, holdTower and 'assigned-rear'
+                or ds.waveClearGather and threat and 'assigned-contest' or ds.waveClearCover and 'assigned-cover' or 'assigned-clear',
+                threat and threat.count or 0)
+        end
         if ds.waveClearGather and threat then
             issued = jmz.RunOuterTowerContest(bot, bld, threat, ds)
         else
@@ -1733,6 +1738,9 @@ function ____exports.DefendThink(bot, lane)
         if jmz.IsValidHero(enemiesAtHub[1]) and jmz.IsInRange(bot, enemiesAtHub[1], attackRange) then
             bot:Action_AttackUnit(enemiesAtHub[1], true)
         else
+            if jmz.TraceEarlySideDefense then
+                jmz.TraceEarlySideDefense(bot, lane, bld, 'two-hostile-rear', #enemiesAtHub)
+            end
             bot:Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(hub, 250))
         end
         return
