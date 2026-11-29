@@ -406,6 +406,33 @@ do
     assert(towardTower and towardTower.x == -1860, 'continue to the safe tower after passing the first escape distance')
     bot.GetLocation = function() return point(-1900) end
     assert(not j.GetStalledWatcherExit(bot, towardTower), 'end recovery at the safe tower')
+
+    local events = {}
+    env.require = function(name)
+        assert(name == 'bots/FunLib/engine_probe')
+        return {Emit=function(_, _, event, _, evidence) events[#events + 1] = {event, evidence} end}
+    end
+    j.Customize = {TraceEngineDispatch=true}
+    bot.GetLocation, env.LaneTower = function() return point(0) end, function() return nil end
+    env.GetUnitToLocationDistance = function(unit, dest) return j.GetLocationToLocationDistance(unit:GetLocation(), dest) end
+    env.IsLocationVisible = no
+    assert(not j.GetStalledWatcherExit(bot) and events[1][1] == 'watcher-route-veto'
+        and events[1][2] == 'point-fog=8', 'record route failures without issuing a move')
+    env.IsLocationVisible, j.CanTakePostFightTrip = yes, no
+    assert(not j.GetStalledWatcherExit(bot) and events[2][2] == 'coverage=8',
+        'distinguish an active coverage budget from map geometry')
+    j.GetEnemiesNearLoc = function() return {6} end
+    assert(not j.GetStalledWatcherExit(bot) and events[3][1] == 'watcher-exit-veto'
+        and events[3][2] == 'origin-visible-enemy', 'distinguish the live origin veto from a route rejection')
+    bot.ohaIdleRecoveryUntil, bot.ohaWatcherRecoveryUntil = nil, nil
+    bot.GetActiveMode = function() return 28 end
+    bot.ohaMoveSample = {sampled=state.time-1, time=state.time-7, attack=bot:GetLastAttackTime(), location=point(0), mode=28}
+    assert(not j.CheckBotIdleState() and not bot.ohaWatcherRecoveryUntil and events[4][1] == 'watcher-arm-veto'
+        and events[4][2] == 'origin-visible-enemy', 'trace the pre-arm veto without opening a recovery window')
+    j.GetEnemiesNearLoc, j.CanTakePostFightTrip = empty, yes
+    state.time = state.time + 1
+    assert(j.CheckBotIdleState() and j.GetStalledWatcherExit(bot).x == -700 and #events == 4,
+        'instrumentation never changes the successful quiet route')
 end
 
 do

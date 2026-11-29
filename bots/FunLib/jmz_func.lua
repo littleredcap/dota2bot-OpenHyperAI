@@ -11878,10 +11878,18 @@ end
 function J.CheckBotIdleState()
 	local bot = GetBot()
 	local now = DotaTime()
-	if now < 40 or not bot:IsAlive()
-		or bot:DistanceFromFountain() < 850 and (J.GetHP(bot) < 0.88 or J.GetMP(bot) < 0.65)
-		or J.CanNotUseAction(bot, false, true) or bot:IsRooted() or J.IsTryingtoUseAbility(bot)
-		or bot:HasModifier('modifier_teleporting') then
+	local resetReason
+	if now < 40 or not bot:IsAlive() then resetReason = 'inactive'
+	elseif bot:DistanceFromFountain() < 850 and (J.GetHP(bot) < 0.88 or J.GetMP(bot) < 0.65) then resetReason = 'fountain'
+	elseif J.CanNotUseAction(bot, false, true) then resetReason = 'cannot-use-action'
+	elseif bot:IsRooted() then resetReason = 'rooted'
+	elseif J.IsTryingtoUseAbility(bot) then resetReason = 'casting'
+	elseif bot:HasModifier('modifier_teleporting') then resetReason = 'teleporting' end
+	if resetReason then
+		if resetReason ~= 'inactive' and J.Customize and J.Customize.TraceEngineDispatch
+			and bot:GetActiveMode() == (BOT_MODE_WATCHER or 28) then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-sample-reset', 2, resetReason)
+		end
 		bot.ohaMoveSample, bot.ohaIdleRecoveryUntil, bot.ohaIdleReplanUntil = nil, nil, nil
 		bot.ohaWatcherRecoveryUntil, bot.ohaWatcherExitBreadcrumb = nil, nil
 		return false
@@ -11907,6 +11915,12 @@ function J.CheckBotIdleState()
 	end
 	-- The native mode can retake a bot while its recovery still has work to do.
 	if reset or enteredWatcher or displacement > 180 then
+		if watching and J.Customize and J.Customize.TraceEngineDispatch then
+			local why = sample == nil and 'new-sample' or elapsed < 0 and 'clock-rewind'
+				or elapsed > 2 and 'sample-gap' or sample.attack ~= attack and 'attack-changed'
+				or enteredWatcher and 'new-mode' or 'moved'
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-sample-reset', 2, why, elapsed or '-', math.floor(displacement))
+		end
 		if reset then bot.ohaIdleRecoveryUntil, bot.ohaWatcherRecoveryUntil = nil, nil end
 		bot.ohaMoveSample = {location=location, time=now, sampled=now, attack=attack, mode=mode}
 		bot.ohaIdleReplanUntil = nil
@@ -11920,13 +11934,21 @@ function J.CheckBotIdleState()
 	if now - sample.time < (watching and 4 or 9) or (bot.ohaIdleRecoveryUntil or 0) > now then
 		return (bot.ohaIdleRecoveryUntil or 0) > now
 	end
-	if J.IsDefending(bot) or J.IsDoingRoshan(bot) or J.IsDoingTormentor(bot)
-		or (bot.ohaOuterTowerHoldUntil or 0) > now or bot:WasRecentlyDamagedByAnyHero(3)
-		or J.IsRetreating(bot) and (J.GetHP(bot) < 0.80 or J.GetMP(bot) < 0.40)
-		or #J.GetEnemiesNearLoc(location, 1400) > 0
-		-- Match GetStalledWatcherExit's origin guard so a temporarily blocked
-		-- escape does not consume the entire recovery window without an order.
-		or #J.GetLastSeenEnemiesNearLoc(location, watching and 1300 or 1200) > 0 then return false end
+	local blocked
+	if J.IsDefending(bot) then blocked = 'defending'
+	elseif J.IsDoingRoshan(bot) or J.IsDoingTormentor(bot) then blocked = 'objective'
+	elseif (bot.ohaOuterTowerHoldUntil or 0) > now then blocked = 'tower-hold'
+	elseif bot:WasRecentlyDamagedByAnyHero(3) then blocked = 'recent-damage'
+	elseif J.IsRetreating(bot) and (J.GetHP(bot) < 0.80 or J.GetMP(bot) < 0.40) then blocked = 'retreat'
+	elseif #J.GetEnemiesNearLoc(location, 1400) > 0 then blocked = 'origin-visible-enemy'
+	-- Match the exit's origin guard: do not consume the entire window on a blocked escape.
+	elseif #J.GetLastSeenEnemiesNearLoc(location, watching and 1300 or 1200) > 0 then blocked = 'origin-last-seen' end
+	if blocked then
+		if watching and J.Customize and J.Customize.TraceEngineDispatch then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-arm-veto', 2, blocked, math.floor(now - sample.time))
+		end
+		return false
+	end
 	if J.HasQueuedAction(bot) and not bot:GetAttackTarget() then bot:Action_ClearActions(false) end
 	bot.ohaIdleRecoveryUntil = now + 15
 	if watching then bot.ohaWatcherRecoveryUntil = now + 12 end
@@ -11953,13 +11975,27 @@ local watcherExitSteps = {
 
 function J.GetStalledWatcherExit(bot, destination)
 	local now = DotaTime()
-	if (bot.ohaWatcherRecoveryUntil or 0) <= now or J.CanNotUseAction(bot, false, true)
-		or bot:IsRooted() or J.IsTryingtoUseAbility(bot) or bot:HasModifier('modifier_teleporting')
-		or J.IsDefending(bot) or J.IsDoingRoshan(bot) or J.IsDoingTormentor(bot)
-		or bot:WasRecentlyDamagedByAnyHero(3) or (bot.ohaOuterTowerHoldUntil or 0) > now then return nil end
+	if (bot.ohaWatcherRecoveryUntil or 0) <= now then return nil end
+	local blocked
+	if J.CanNotUseAction(bot, false, true) or bot:IsRooted() or J.IsTryingtoUseAbility(bot)
+		or bot:HasModifier('modifier_teleporting') then blocked = 'action-unavailable'
+	elseif J.IsDefending(bot) or J.IsDoingRoshan(bot) or J.IsDoingTormentor(bot) then blocked = 'objective'
+	elseif bot:WasRecentlyDamagedByAnyHero(3) then blocked = 'recent-damage'
+	elseif (bot.ohaOuterTowerHoldUntil or 0) > now then blocked = 'tower-hold' end
 	-- Keep replanning during a live recovery if another mode briefly interrupts the route.
-	local origin = bot:GetLocation()
-	if #J.GetEnemiesNearLoc(origin, 1400) > 0 or #J.GetLastSeenEnemiesNearLoc(origin, 1300) > 0 then return nil end
+	local origin
+	if not blocked then
+		origin = bot:GetLocation()
+		if #J.GetEnemiesNearLoc(origin, 1400) > 0 then blocked = 'origin-visible-enemy'
+		elseif #J.GetLastSeenEnemiesNearLoc(origin, 1300) > 0 then blocked = 'origin-last-seen' end
+	end
+	local trace = J.Customize and J.Customize.TraceEngineDispatch
+	if blocked then
+		if trace then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-exit-veto', 2, blocked)
+		end
+		return nil
+	end
 	local stuckAt = bot.ohaIdleRecoveryOrigin
 	local cleared = stuckAt and J.GetLocationToLocationDistance(origin, stuckAt) or 0
 	local rally
@@ -11979,13 +12015,25 @@ function J.GetStalledWatcherExit(bot, destination)
 		end
 	end
 	if (not rally and cleared >= 1100) or (rally and J.GetLocationToLocationDistance(origin, rally) <= 280) then return nil end
+	local lastRouteTrace = trace and bot.ohaEngineProbeTimes and bot.ohaEngineProbeTimes['watcher-route-veto']
+	local reasons = trace and (not lastRouteTrace or now < lastRouteTrace or now - lastRouteTrace >= 2) and {} or nil
 	local function SafeExit(point)
 		local distance = J.GetLocationToLocationDistance(origin, point)
-		if distance < 120 or distance > 850 then return false end
-		local middle = J.VectorTowards(origin, point, distance * 0.5)
-		return IsLocationVisible(point) and IsLocationVisible(middle) and IsLocationPassable(point) and IsLocationPassable(middle)
-			and #J.GetEnemiesNearLoc(point, 1300) == 0 and #J.GetLastSeenEnemiesNearLoc(point, 1250) == 0
-			and J.CanTakePostFightTrip(bot, point, false, true)
+		local reason
+		if distance < 120 or distance > 850 then reason = 'distance'
+		else
+			local middle = J.VectorTowards(origin, point, distance * 0.5)
+			if not IsLocationVisible(point) then reason = 'point-fog'
+			elseif not IsLocationVisible(middle) then reason = 'mid-fog'
+			elseif not IsLocationPassable(point) then reason = 'point-blocked'
+			elseif not IsLocationPassable(middle) then reason = 'mid-blocked'
+			elseif #J.GetEnemiesNearLoc(point, 1300) > 0 then reason = 'point-visible-enemy'
+			elseif #J.GetLastSeenEnemiesNearLoc(point, 1250) > 0 then reason = 'point-last-seen'
+			elseif not J.CanTakePostFightTrip(bot, point, false, true) then reason = 'coverage'
+			else return true end
+		end
+		if reasons then reasons[reason] = (reasons[reason] or 0) + 1 end
+		return false
 	end
 	if destination and SafeExit(destination) then return destination end
 
@@ -11993,13 +12041,19 @@ function J.GetStalledWatcherExit(bot, destination)
 	local anchor = rally or (ally and J.GetHP(bot) >= 0.55 and GetUnitToUnitDistance(bot, ally) > 700
 		and ally:GetActiveMode() ~= (BOT_MODE_WATCHER or 28) and ally:GetLocation()) or J.GetTeamFountain()
 	local distance = J.GetLocationToLocationDistance(origin, anchor)
-	if distance < (rally and 280 or 450) then return nil end
+	if distance < (rally and 280 or 450) then
+		if reasons then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-route-veto', 2, 'anchor-too-close', math.floor(distance))
+		end
+		return nil
+	end
 	for _, step in ipairs(watcherExitSteps) do
 		local ahead = J.VectorTowards(origin, anchor, math.min(distance, step[1]))
 		local dx, dy = ahead.x - origin.x, ahead.y - origin.y
 		local point = Vector(origin.x + dx * step[2] - dy * step[3], origin.y + dy * step[2] + dx * step[3], origin.z)
-		if (not stuckAt or J.GetLocationToLocationDistance(point, stuckAt) >= cleared + 180)
-			and SafeExit(point) then return point end
+		if not stuckAt or J.GetLocationToLocationDistance(point, stuckAt) >= cleared + 180 then
+			if SafeExit(point) then return point end
+		elseif reasons then reasons.progress = (reasons.progress or 0) + 1 end
 	end
 	-- If the fan points into a cliff or fog, try retracing an observed route.
 	-- It still has to pass the same current visibility, threat and path checks.
@@ -12007,6 +12061,15 @@ function J.GetStalledWatcherExit(bot, destination)
 	if breadcrumb and breadcrumb.expires > now
 		and (not stuckAt or J.GetLocationToLocationDistance(breadcrumb.location, stuckAt) >= cleared + 180)
 		and SafeExit(breadcrumb.location) then return breadcrumb.location end
+	if reasons then
+		local summary = {}
+		for reason, count in pairs(reasons) do summary[#summary + 1] = reason .. '=' .. count end
+		table.sort(summary)
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-route-veto', 2,
+			#summary > 0 and table.concat(summary, ',') or 'no-samples',
+			breadcrumb and (breadcrumb.expires > now and 'breadcrumb-current' or 'breadcrumb-expired') or 'breadcrumb-none',
+			math.floor(anchor.x), math.floor(anchor.y), math.floor(cleared))
+	end
 end
 
 function J.AreTreesBetween(bot, loc, r)
