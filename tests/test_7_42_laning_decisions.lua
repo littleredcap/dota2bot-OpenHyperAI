@@ -433,6 +433,47 @@ do
     state.time = state.time + 1
     assert(j.CheckBotIdleState() and j.GetStalledWatcherExit(bot).x == -700 and #events == 4,
         'instrumentation never changes the successful quiet route')
+
+    -- R85: an accepted short waypoint was reissued to almost the same spot
+    -- even though the observed displacement stayed below 46 units.
+    j.Customize = nil
+    local originalOrigin = point(0)
+    local failedPoint = point(-365, 0)
+    local current = originalOrigin
+    bot.GetLocation = function() return current end
+    j.GetTeamFountain = function() return point(-2200, 0) end
+    state.time = 90
+    bot.ohaIdleRecoveryOrigin, bot.ohaWatcherRecoveryUntil = originalOrigin, 102
+    assert(j.CanSendStalledWatcherMove and j.RecordStalledWatcherMove, 'Watcher route execution must retain attempted movement')
+    assert(j.GetStalledWatcherExit(bot, failedPoint) == failedPoint)
+    j.RecordStalledWatcherMove(bot, failedPoint)
+    state.time = 90.67
+    assert(not j.CanSendStalledWatcherMove(bot), 'brief Roam interruption does not reset the send cooldown')
+    assert(j.GetStalledWatcherExit(bot, failedPoint) == failedPoint, 'give a freshly issued order time to move')
+    state.time, current = 91.11, point(-23, 2)
+    local almostSame = point(-420, 10)
+    local alternative = j.GetStalledWatcherExit(bot, almostSame)
+    assert(alternative and j.GetLocationToLocationDistance(alternative, failedPoint) >= 125,
+        'a stuck hero must not retry an accepted coordinate or nearby variants')
+    assert(math.abs(alternative.y) > 150, 'a farther waypoint with the same blocked heading is no alternative')
+    j.GetLastSeenEnemiesNearLoc = function() return {6} end
+    assert(j.GetStalledWatcherExit(bot, alternative) == nil, 'route retry never relaxes origin threat')
+    j.GetLastSeenEnemiesNearLoc, j.CanTakePostFightTrip = empty, no
+    assert(j.GetStalledWatcherExit(bot, alternative) == nil, 'route retry never bypasses coverage or uses an unsafe alternate')
+    j.CanTakePostFightTrip = yes
+
+    bot.ohaWatcherMove, bot.ohaWatcherBadSteps = nil, nil
+    state.time, current = 93, point(0)
+    j.RecordStalledWatcherMove(bot, failedPoint)
+    state.time, current = 94.11, point(-190)
+    assert(j.GetStalledWatcherExit(bot, failedPoint) == failedPoint and not bot.ohaWatcherBadSteps,
+        'a genuinely progressing step remains valid across scheduler interruptions')
+    bot.ohaWatcherMove, bot.ohaWatcherBadSteps = nil, nil
+    state.time, current = 95, point(0)
+    j.RecordStalledWatcherMove(bot, failedPoint)
+    state.time, current = 96.11, point(0, 90)
+    assert(j.GetStalledWatcherExit(bot, failedPoint) == failedPoint and not bot.ohaWatcherBadSteps,
+        'a lateral visible detour with real displacement is not a failed step')
 end
 
 do

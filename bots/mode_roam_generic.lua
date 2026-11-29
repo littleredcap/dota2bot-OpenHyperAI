@@ -34,7 +34,7 @@ local nInRangeEnemy, nInRangeAlly, allyTowers, enemyTowers, trySeduce, shouldTem
 
 local tangoDesire, tangoTarget, tangoSlot
 local chronoAvoidanceLocation, shrapnelEscapeLocation
-local watcherExitLocation, nextWatcherMoveAt
+local watcherExitLocation
 
 local laneAndT1s = {
 	{LANE_TOP, TOWER_TOP_1, TOWER_TOP_2},
@@ -145,12 +145,12 @@ end
 function Think()
 	if watcherExitLocation ~= nil and chronoAvoidanceLocation == nil and shrapnelEscapeLocation == nil then
 		local point = J.GetStalledWatcherExit(bot, watcherExitLocation)
-		if point ~= nil and DotaTime() >= (nextWatcherMoveAt or 0) then
-			nextWatcherMoveAt = DotaTime() + 1.1
+		if point ~= nil and J.CanSendStalledWatcherMove(bot) then
 			if J.Customize and J.Customize.TraceLaneDecisions then
 				print('[OHA idle]', DotaTime(), bot:GetUnitName(), 'watcher-roam', math.floor(point.x), math.floor(point.y))
 			end
 			bot:Action_MoveToLocation(point)
+			J.RecordStalledWatcherMove(bot, point)
 			if J.Customize and J.Customize.TraceEngineDispatch then
 				require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-send', 0, math.floor(point.x), math.floor(point.y))
 			end
@@ -1131,7 +1131,7 @@ end
 function OnEnd()
 	EndLaneGank()
 	gankPlan = nil
-	watcherExitLocation, nextWatcherMoveAt = nil, nil
+	watcherExitLocation = nil
 	if shouldGoBackToFountain and IsInHealthyState() then
 		shouldGoBackToFountain = false
 	end

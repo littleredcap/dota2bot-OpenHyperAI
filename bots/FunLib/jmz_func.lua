@@ -11973,6 +11973,22 @@ local watcherExitSteps = {
 	{365, 0.34, 0.94}, {365, 0.34, -0.94},
 }
 
+-- Own the dispatch timer on the hero: Roam can end and restart between two
+-- engine frames while the same Watcher recovery remains armed.
+function J.CanSendStalledWatcherMove(bot)
+	local previous = bot.ohaWatcherMove
+	local now = DotaTime()
+	return not previous or previous.window ~= bot.ohaWatcherRecoveryUntil
+		or now < previous.sentAt or now - previous.sentAt >= 1.1
+end
+
+function J.RecordStalledWatcherMove(bot, point)
+	bot.ohaWatcherMove = {
+		window = bot.ohaWatcherRecoveryUntil, sentAt = DotaTime(),
+		origin = bot:GetLocation(), goal = point,
+	}
+end
+
 function J.GetStalledWatcherExit(bot, destination)
 	local now = DotaTime()
 	if (bot.ohaWatcherRecoveryUntil or 0) <= now then return nil end
@@ -12015,12 +12031,46 @@ function J.GetStalledWatcherExit(bot, destination)
 		end
 	end
 	if (not rally and cleared >= 1100) or (rally and J.GetLocationToLocationDistance(origin, rally) <= 280) then return nil end
+	-- Point and midpoint can both pass while the actual move makes no
+	-- progress. Retire the failed point and nearby retries, not the whole
+	-- recovery. Wait for a real dispatch to age and do not blacklist detours.
+	local last = bot.ohaWatcherMove
+	if last and last.window == bot.ohaWatcherRecoveryUntil and now - last.sentAt >= 1.1 and not last.evaluated then
+		last.evaluated = true
+		local moved = J.GetLocationToLocationDistance(last.origin, origin)
+		local gained = J.GetLocationToLocationDistance(last.origin, last.goal)
+			- J.GetLocationToLocationDistance(origin, last.goal)
+		if moved < 75 and gained < 55 then
+			local failures = bot.ohaWatcherBadSteps or {}
+			if #failures >= 2 then table.remove(failures, 1) end
+			failures[#failures + 1] = {origin=last.origin, goal=last.goal, expires=now + 5}
+			bot.ohaWatcherBadSteps = failures
+			if trace then
+				require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-stalled-step', 1,
+					math.floor(last.goal.x), math.floor(last.goal.y), math.floor(moved), math.floor(gained))
+			end
+		end
+	end
+	local failures = bot.ohaWatcherBadSteps
+	local function FailedDirection(point)
+		if not failures then return false end
+		for _, step in ipairs(failures) do
+			if step.expires > now and J.GetLocationToLocationDistance(origin, step.origin) < 180 then
+				local dx, dy = point.x - step.origin.x, point.y - step.origin.y
+				local gx, gy = step.goal.x - step.origin.x, step.goal.y - step.origin.y
+				if J.GetLocationToLocationDistance(point, step.goal) < 125
+					or dx * gx + dy * gy > 0.94 * math.sqrt((dx * dx + dy * dy) * (gx * gx + gy * gy)) then return true end
+			end
+		end
+		return false
+	end
 	local lastRouteTrace = trace and bot.ohaEngineProbeTimes and bot.ohaEngineProbeTimes['watcher-route-veto']
 	local reasons = trace and (not lastRouteTrace or now < lastRouteTrace or now - lastRouteTrace >= 2) and {} or nil
 	local function SafeExit(point)
 		local distance = J.GetLocationToLocationDistance(origin, point)
 		local reason
 		if distance < 120 or distance > 850 then reason = 'distance'
+		elseif FailedDirection(point) then reason = 'stalled-step'
 		else
 			local middle = J.VectorTowards(origin, point, distance * 0.5)
 			if not IsLocationVisible(point) then reason = 'point-fog'

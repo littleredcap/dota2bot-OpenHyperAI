@@ -281,6 +281,9 @@ do
 
     state.slowed, state.rooted, state.time = false, false, 520
     local watcherExit = pos(-700)
+    local firstSend = assert(source:find('function J.CanSendStalledWatcherMove(', 1, true))
+    local lastSend = assert(source:find('function J.GetStalledWatcherExit(', firstSend, true))
+    setfenv(assert(loadstring(source:sub(firstSend, lastSend - 1))), env)()
     bot.ohaWatcherRecoveryUntil = 528
     j.GetStalledWatcherExit = function() return not state.channeling and watcherExit or nil end
     assert(env.GetDesire() == 0.86, 'the scripted move competes with the stalled native Watcher mode')
@@ -289,7 +292,15 @@ do
     state.order, state.time = nil, 520.2
     env.Think()
     assert(not state.order, 'allow the walking order to run')
-    state.channeling, state.time = true, 522
+    env.OnEnd()
+    state.time = 520.67
+    assert(env.GetDesire() == 0.86)
+    env.Think()
+    assert(not state.order, 'leaving and reentering Roam cannot reissue the order after 0.67 seconds')
+    state.time = 521.12
+    env.Think()
+    assert(state.order == watcherExit, 'after the full interval the selected mode can act again')
+    state.order, state.channeling, state.time = nil, true, 522
     env.Think()
     assert(not state.order, 'the movement mode rechecks safety after selection')
 end
