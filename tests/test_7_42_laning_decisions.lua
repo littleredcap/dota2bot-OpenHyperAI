@@ -161,6 +161,8 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
     env.dofile = function(path) return setfenv(assert(loadfile(path .. '.lua')), env)() end
     modules['bots/FunLib/opening_rune'] = env.dofile('bots/FunLib/opening_rune')
     setfenv(laneSafety, env)()
+    -- This fixture uses one-dimensional positions; the production lateral route has its own two-dimensional fixture.
+    j.GetSideLaneFallbackStep = no
     j.GetVisibleThreatAt = function() return state.incomingDamage or 0 end
     j.GetCreepAttackProjectileWillRealDamage = function() return state.creepProjectiles or 0 end
     setfenv(assert(loadfile('bots/mode_laning_generic.lua')), env)()

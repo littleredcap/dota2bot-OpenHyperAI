@@ -650,6 +650,12 @@ local function ThinkLane()
 			GetLaneFrontLocation(GetTeam(), botAssignedLane, 0), nInRangeEnemy, "fallback")
 	then
 		TraceLaneDecision('side-fallback-danger')
+		local lateral, creep = J.GetSideLaneFallbackStep(bot, botAssignedLane, nEnemyCreeps, enemyTower, nInRangeEnemy)
+		if lateral then
+			TraceLaneDecision('side-fallback-lateral', creep)
+			bot:Action_MoveToLocation(lateral)
+			return
+		end
 		-- An earlier move can continue even when no attack target exists.
 		if bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then
 			bot:Action_ClearActions(true)

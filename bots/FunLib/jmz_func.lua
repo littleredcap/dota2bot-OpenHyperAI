@@ -3049,6 +3049,56 @@ function J.CanAdvanceSideLaneStep(bot, lane, point, wave, enemies, source)
     return true
 end
 
+-- A veto of the default straight approach must not strand the core when
+-- the near side of an allied wave offers a shorter, screened approach.
+function J.GetSideLaneFallbackStep(bot, lane, creeps, tower, enemies)
+    if (lane ~= LANE_TOP and lane ~= LANE_BOT) or #enemies < 2 or not J.IsCore(bot)
+        or J.GetHP(bot) < 0.52 or J.HasPendingLaningLastHit(bot) then return end
+    local range = bot:GetAttackRange()
+    if range >= 310 then return end
+    local origin = bot:GetLocation()
+    local creep, gap = nil, math.huge
+    for _, unit in ipairs(creeps) do
+        if J.IsValid(unit) and J.CanBeAttacked(unit) then
+            local distance = GetUnitToUnitDistance(bot, unit)
+            if distance < gap and IsLocationVisible(unit:GetLocation()) then creep, gap = unit, distance end
+        end
+    end
+    if creep == nil or gap <= range + 110 or gap > range + 500 then return end
+    local wave = creep:GetLocation()
+    local dx, dy = wave.x - origin.x, wave.y - origin.y
+    local planar = math.sqrt(dx * dx + dy * dy)
+    if planar < 1 then return end
+    local ux, uy = dx / planar, dy / planar
+    local forward = math.min(350, planar - range - 45)
+    local allied = bot:GetNearbyLaneCreeps(1050, false)
+    local best, bestScore
+    for _, lateral in ipairs({145, -145, 220, -220}) do
+        local point = Vector(origin.x + ux * forward - uy * lateral,
+                             origin.y + uy * forward + ux * lateral, origin.z)
+        local travel = GetUnitToLocationDistance(bot, point)
+        local remaining = J.GetLocationToLocationDistance(point, wave)
+        local crossing = J.VectorTowards(origin, point, travel * 0.5)
+        local screened = false
+        for _, ally in ipairs(allied) do
+            if J.IsValid(ally) and GetUnitToLocationDistance(ally, point) <= 375
+                and GetUnitToLocationDistance(ally, wave) <= 475 then
+                screened = true
+                break
+            end
+        end
+        if screened and travel >= 100 and travel <= 420 and remaining <= range + 165
+            and remaining + 100 < gap
+            and (not J.IsValidBuilding(tower) or (GetUnitToLocationDistance(tower, crossing) > 850
+                and GetUnitToLocationDistance(tower, point) > 850))
+            and J.CanAdvanceSideLaneStep(bot, lane, point, wave, enemies, 'fallback') then
+            local score = remaining + travel * 0.2
+            if bestScore == nil or score < bestScore then best, bestScore = point, score end
+        end
+    end
+    return best, best and creep or nil
+end
+
 function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approachingLastHit)
     local range = bot:GetAttackRange()
     local core = J.IsCore(bot)
@@ -3123,7 +3173,8 @@ function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approaching
         for _, enemy in ipairs(enemies) do
             if J.IsValidHero(enemy) and GetUnitToLocationDistance(enemy, safe) <= math.max(500, enemy:GetAttackRange() + 140) then return nil end
         end
-        return safe
+        if J.CanAdvanceSideLaneStep(bot, lane, safe, closest:GetLocation(), enemies, "setup") then return safe end
+        return nil
     end
     if J.CanAdvanceSideLaneStep(bot, lane, hold, closest:GetLocation(), enemies, "setup") then return hold end
 end
