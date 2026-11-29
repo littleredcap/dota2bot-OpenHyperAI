@@ -951,3 +951,63 @@ do
     assert(env.GetDesire() == 0, 'the accepted ward placement prevents an immediate repeat')
 end
 print('PASS: detection purchases account for real threats, local coverage, equipment, and the spending budget')
+
+do
+    local s = detectionFixture({position = 5, time = 561})
+    local env, j, bot, orders = s.env, s.j, s.bot, {}
+    local destination, available, pending = bot:GetLocation() + 680, true, false
+    local creep = {}
+    s.slots[0] = item('item_ward_observer', 1)
+    j.Utils = {IsTeamPushingSecondTierOrHighGround = no, CountEnemyHeroesNear = function() return 0 end,
+        IsBotThinkingMeaningfulAction = no}
+    j.CanNotUseAction, j.IsInLaningPhase, j.CanLeaveLane = no, yes, yes
+    j.CanCastAbility = function(ability) return ability and ability:IsFullyCastable() end
+    j.HasPendingLaningLastHit = function() return pending end
+    j.GetWardTravelLastHit = function(unit)
+        assert(unit == bot)
+        if available then return creep, 0.54 end
+    end
+    j.IssueLaningAttack = function(_, target)
+        assert(target == creep)
+        pending = true
+        orders[#orders + 1] = 'attack'
+    end
+    j.IsRealInvisible = no
+    env.GetOpposingTeam = function() return 3 end
+    env.GetAncient = function() return {GetLocation = function() return 0 end} end
+    env.RemapValClamped = function(_, _, _, _, result) return result end
+    env.BOT_MODE_NONE, env.BOT_MODE_DESIRE_NONE, env.BOT_MODE_DESIRE_VERYHIGH = 0, 0, 0.8
+    env.BOT_MODE_RUNE, env.BOT_MODE_DEFEND_ALLY = 1, 2
+    bot.GetActiveModeDesire = function() return 0 end
+    bot.GetNearbyHeroes = empty
+    bot.Action_MoveToLocation = function(_, at)
+        assert(at == destination)
+        orders[#orders + 1] = 'move'
+    end
+    bot.Action_UseAbilityOnLocation = function(_, _, at)
+        assert(at == destination)
+        orders[#orders + 1] = 'ward'
+    end
+    local req = env.require
+    env.require = function(name)
+        if name:find('aba_ward_utility', 1, true) then
+            return {GetAvailabeObserverWardSpots = empty,
+                GetClosestObserverWardSpot = function() return {location=destination} end}
+        end
+        return req(name)
+    end
+    assert(math.abs(bot:GetLocation() - destination) > 500)
+    setfenv(assert(loadfile('bots/mode_ward_generic.lua')), env)()
+    assert(env.GetDesire() == 0.8)
+    env.Think()
+    assert(orders[1] == 'attack', 'observer travel spends one immediately lethal lane attack before moving')
+    env.Think()
+    assert(#orders == 1, 'observer travel cannot cancel the attack windup it just ordered')
+    pending = false
+    env.Think()
+    assert(#orders == 2 and orders[2] == 'move', 'resume observer travel without indefinitely reserving the same wave')
+    destination = bot:GetLocation() + 250
+    assert(env.GetDesire() == 0.8)
+    env.Think()
+    assert(#orders == 3 and orders[3] == 'ward', 'do not delay an in-range placement')
+end

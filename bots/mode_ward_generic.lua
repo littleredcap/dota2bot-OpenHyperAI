@@ -131,6 +131,27 @@ function Think()
 				hTargetSpot.plant_time_obs = DotaTime()
 				return
 			else
+                if bot.ohaWardTravelShot and J.HasPendingLaningLastHit(bot) then return end
+                if DotaTime() >= (bot.ohaNextWardTravelShot or 0) then
+                    local target, impact = J.GetWardTravelLastHit(bot)
+                    if target then
+                        bot.ohaWardTravelShot = target
+                        bot.ohaNextWardTravelShot = DotaTime() + 5
+                        J.IssueLaningAttack(bot, target)
+                        if Customize.TraceEngineDispatch then
+                            local point = target:GetLocation()
+                            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'ward-lane-shot', 0,
+                                target:GetUnitName(), math.floor(point.x), math.floor(point.y), string.format('%.2f', impact),
+                                math.floor(hTargetSpot.location.x), math.floor(hTargetSpot.location.y))
+                        end
+                        return
+                    end
+                end
+                if bot.ohaWardTravelShot and Customize.TraceEngineDispatch then
+                    require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'ward-lane-resume', 0,
+                        math.floor(hTargetSpot.location.x), math.floor(hTargetSpot.location.y))
+                end
+                bot.ohaWardTravelShot = nil
 				bot:Action_MoveToLocation(hTargetSpot.location)
 				return
 			end

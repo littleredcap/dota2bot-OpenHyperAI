@@ -2304,6 +2304,42 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
     return approach, approach ~= nil, holdsAttack, urgentApproach, approachStep
 end
 
+-- Spend at most one already-in-range shot before a routine observer trip.
+-- Keep the ordinary last-hit ownership and prediction; never walk for this shot.
+function J.GetWardTravelLastHit(bot)
+    local lane, now = bot:GetAssignedLane(), DotaTime()
+    if (lane ~= LANE_TOP and lane ~= LANE_BOT) or now < 180 or now >= 600
+        or not J.IsInLaningPhase(bot) or J.IsCore(bot) or J.GetHP(bot) < 0.70
+        or bot:IsDisarmed() or bot:IsRooted() or bot:HasModifier('modifier_teleporting')
+        or bot:WasRecentlyDamagedByAnyHero(3) or J.HasPendingLaningLastHit(bot)
+        or J.IsAttacking(bot) then return end
+
+    local tower = GetTower(bot:GetTeam(), lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
+    if not J.IsValidBuilding(tower) or not J.IsInRange(bot, tower, 950)
+        or #J.GetEnemiesNearLoc(bot:GetLocation(), 1000) > 0
+        or #J.GetLastSeenEnemiesNearLoc(bot:GetLocation(), 650) > 0 then return end
+    local range = bot:GetAttackRange()
+    local creeps = bot:GetNearbyLaneCreeps(range, true)
+    local valuable = {}
+    for _, creep in ipairs(creeps) do
+        if J.IsValid(creep) and creep:CanBeSeen() and J.IsInRange(bot, creep, range)
+            and J.IsInRange(creep, tower, 1000) then
+            local _, highValue = J.GetLaneCreepGoldValue(bot, creep)
+            if highValue then valuable[#valuable + 1] = creep end
+        end
+    end
+    if #valuable == 0 then return end
+    local enemyTower = bot:GetNearbyTowers(1200, true)[1]
+    if J.IsValidBuilding(enemyTower) and J.IsInRange(bot, enemyTower, 850) then return end
+    local target, approach = J.GetLaningLastHitTarget(bot, valuable, enemyTower, J.GetLaningAttackDamage(bot), {})
+    if not target or approach then return end
+    local impact, _, recovery = J.GetAttackProDelayTime(bot, target)
+    if impact > 0.72 or recovery > 0.17 then return end
+    local threat = J.GetOuterTowerThreat(tower, lane)
+    if threat.heroAttacking or threat.siegeAttacking or (threat.underAttack and threat.towerHP < 0.45) then return end
+    return target, impact
+end
+
 function J.TrySecureNativeMidLastHit(bot)
     if not bot.ohaEngineMid or DotaTime() < 60 or not J.IsLaning(bot) or not J.IsInLaningPhase(bot)
         or GameTime() - bot:GetLastAttackTime() < math.max(2.7, bot:GetSecondsPerAttack() * 1.5)

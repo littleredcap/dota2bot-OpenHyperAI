@@ -1991,3 +1991,47 @@ do
         'an unseen prior target cannot be used as a current commitment')
 end
 print('PASS: confirm the engine windup before covering a second core last-hit window')
+
+do
+    local st, env, creep, enemy, bot, own = fixture(false)
+    local j = env.J
+    st.time, st.creepHP = 561.87, 128
+    creep.GetUnitName = function() return 'npc_dota_creep_badguys_ranged' end
+    creep.CanBeSeen = function() return not st.hidden end
+    env.GetTower = function() return own end
+    j.GetOuterTowerThreat = function()
+        return {heroAttacking=st.heroAttack, siegeAttacking=st.siegeAttack,
+            underAttack=st.towerHit, towerHP=st.towerHP or 1}
+    end
+    j.GetEnemiesNearLoc = function() return st.visibleEnemy and {enemy} or {} end
+    j.GetAttackProDelayTime = function(_, _, _) return st.eta or 0.54, 0.22, st.attackWait or 0.08 end
+    st.incomingDamage, st.incomingDamageAt = 89, 0.52
+    assert(j.GetWardTravelLastHit(bot) == creep, 'take the observed, forecast lethal ranged creep under the side tower')
+    st.creepHP = 200
+    assert(not j.GetWardTravelLastHit(bot), 'do not attack a healthy creep to postpone warding')
+    st.creepHP = 128
+    st.incomingDamage = 140
+    assert(not j.GetWardTravelLastHit(bot), 'a creep dying before impact is not available farm')
+    st.incomingDamage = 89
+    st.hidden = true
+    assert(not j.GetWardTravelLastHit(bot), 'do not forecast a creep whose state is hidden')
+    st.hidden, st.visibleEnemy = false, true
+    assert(not j.GetWardTravelLastHit(bot), 'nearby visible opponents preempt the optional shot')
+    st.visibleEnemy, st.towerDive = false, true
+    assert(not j.GetWardTravelLastHit(bot), 'respect recent nearby threat even without a live handle')
+    st.towerDive, st.siegeAttack = false, true
+    assert(not j.GetWardTravelLastHit(bot), 'do not supersede a siege response')
+    st.siegeAttack, st.eta = false, 0.80
+    assert(not j.GetWardTravelLastHit(bot), 'only take a shot with a short impact time')
+    st.eta, st.attackWait = 0.54, 0.20
+    assert(not j.GetWardTravelLastHit(bot), 'do not wait for the next attack cycle')
+    st.attackWait = 0.08
+    local ownership = j.CanSupportTakeLaneLastHit
+    j.CanSupportTakeLaneLastHit = no
+    assert(not j.GetWardTravelLastHit(bot), 'a reserved core last hit still wins')
+    j.CanSupportTakeLaneLastHit = ownership
+    creep.x = 451
+    assert(not j.GetWardTravelLastHit(bot), 'ward travel cannot detour for farm')
+    creep.x, st.time = 200, 600
+    assert(not j.GetWardTravelLastHit(bot), 'leave the post-laning program unchanged')
+end
