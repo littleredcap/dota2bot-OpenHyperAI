@@ -7780,9 +7780,27 @@ function J.CanTakeLaneDefenseTeleport(bot, lane, landing, tower, rear, planned, 
 	local limit = planned and threat.count >= 3 and 2 or 1
 	if planned and threat.middleGroup and threat.eta <= 8 then pressure, urgent = true, true end
 	if not pressure then return false, 'no-live-pressure' end
+	local now = DotaTime()
+	-- Near base, the generic source-wave check cannot see the value of
+	-- returning mid. Require a reachable wave action before sending the
+	-- displaced mid elsewhere, except for an observed rescue or critical siege.
+	if (lane == LANE_TOP or lane == LANE_BOT) and home == LANE_MID and now >= 240 and now < 600
+		and J.IsCore(bot) and bot:DistanceFromFountain() < 1400
+		and not (threat.underAttack and threat.towerHP <= 0.30)
+		and not J.CanJoinObservedFightByTeleport(bot, landing) then
+		local impact = J.GetEarlySideDefenseActionETA(bot, landing, tower, threat, speed)
+		if not impact or not LaneTeleportPolicy.CoversDeadline(impact, timeToFall) then
+			if J.Customize and J.Customize.TraceLaneDecisions and now >= (bot.ohaEarlySideActionTrace or -math.huge) then
+				bot.ohaEarlySideActionTrace = now + 4
+				print(string.format('[OHA lane-tp-hold] %.2f player=%d reason=no-timely-side-action lane=%d wave=%d impact=%.2f fall=%.2f',
+					now, bot:GetPlayerID(), lane, threat.waveSize or 0, impact or -1, math.min(999, timeToFall)))
+			end
+			return false, 'no-timely-side-action'
+		end
+		arrival = math.max(arrival, impact)
+	end
 	-- Don't pull the mid core off a viable return just because two side
 	-- opponents and their wave are visible. Leave real pressure and peel eligible.
-	local now = DotaTime()
 	if home == LANE_MID and lane ~= LANE_MID and now >= 0 and now < 600
 		and J.IsCore(bot) and J.GetHP(bot) >= 0.65 and bot:DistanceFromFountain() > 1400
 		and threat.towerHP >= 0.65 and not threat.underAttack
@@ -8729,6 +8747,38 @@ local function GetWaveClearScore(hero, travelTime, teleport)
 		end
 	end
 	return best, bestReach, bestDamage, bestImpact, bestCastRange, bestRadius
+end
+
+-- A scroll which only reaches the tower is not necessarily a defense.
+-- For early cross-lane trips from base, budget an actual wave hit after the
+-- scroll, including the mana, short safe walk and spell/attack impact time.
+function J.GetEarlySideDefenseActionETA(bot, landing, tower, threat, speed)
+    local wave = threat.clearAt
+    if not wave or not IsLocationVisible(wave) or (threat.waveSize or 0) < 1
+        or not threat.underAttack and (threat.eta or math.huge) > 6 then return nil end
+    local hub = tower:GetLocation()
+    if J.GetLocationToLocationDistance(hub, wave) > 1800 then return nil end
+    local gap = J.GetLocationToLocationDistance(landing, wave)
+    local function Impact(reach, lead)
+        local step = math.max(0, gap - reach)
+        if step > 450 then return math.huge end
+        if step > 0 then
+            local point = J.VectorTowards(landing, wave, step)
+            local midpoint = J.VectorTowards(landing, point, step * 0.5)
+            local fountain = J.GetTeamFountain()
+            if J.GetLocationToLocationDistance(point, fountain) > J.GetLocationToLocationDistance(hub, fountain) + 350
+                or not IsLocationVisible(point) or not IsLocationPassable(point) or not IsLocationPassable(midpoint)
+                or not J.CanCommitToLaneTeleport(bot, point, true, 650)
+                or not J.CanCommitToLaneTeleport(bot, midpoint, true, 650) then return math.huge end
+        end
+        return LaneTeleportPolicy.ActionETA(4.5, gap, reach, speed) + lead
+    end
+    local eta = not bot:IsDisarmed() and Impact(bot:GetAttackRange(), 0.65) or math.huge
+    if not bot:IsSilenced() then
+        local _, reach, damage, lead = GetWaveClearScore(bot, 4.5, true)
+        if damage > 0 then eta = math.min(eta, Impact(math.max(0, reach - 80), lead)) end
+    end
+    if eta < math.huge then return eta end
 end
 
 -- A rear rally is a safe place to assemble. Once the visible wave hits a
