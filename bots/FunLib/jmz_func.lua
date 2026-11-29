@@ -1775,6 +1775,7 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure)
     local cover = J.IsValidHero(partner) and J.GetHP(partner) >= 0.55 and not J.IsRetreating(partner)
         and not J.IsDisabled(partner) and not partner:HasModifier('modifier_teleporting')
 
+    local proactiveControl = pending and pending.avoidControl or false
     local function CanYieldTo(point, step)
         local mid = J.VectorTowards(origin, point, step / 2)
         if not IsLocationPassable(point) or not IsLocationPassable(mid) or not IsLocationVisible(point)
@@ -1790,28 +1791,38 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure)
         if #J.GetLastSeenEnemiesNearLoc(point, 520) > 0 then return false end
         local escapeTime = math.min(3, step / math.max(1, bot:GetCurrentMovementSpeed()) + 0.6)
         local damage, control = J.GetVisibleThreatAt(bot, enemies, point, escapeTime, true)
+        if proactiveControl then return not control and damage < bot:GetHealth() * 0.20 end
         return damage < bot:GetHealth() * (control and 0.20 or 0.35)
             and (not control or J.GetHP(bot) > 0.62)
     end
 
     if pending then
         local gap = GetUnitToLocationDistance(bot, pending.point)
-        if gap > 75 and CanYieldTo(pending.point, gap) then return pending.point end
+        if gap > 75 and CanYieldTo(pending.point, gap) then return pending.point, proactiveControl end
     end
+    proactiveControl = false
     if #enemies == 0 or not (core or linkedPair) then return nil end
     local early = underPressure == false
     if early then
-        if not linked and (bot:GetAttackRange() >= 310 or not bot:WasRecentlyDamagedByAnyHero(2)) then return nil end
+        local recentHit = bot:WasRecentlyDamagedByAnyHero(2)
+        if not linked and bot:GetAttackRange() >= 310 then return nil end
+        -- Visible contact can be dangerous before an attack target or damage
+        -- appears. Only a threatened melee core and a verified safe exit qualify.
+        local checkControl = core and not linked and #enemies == 2 and J.GetHP(bot) <= 0.70
+        if not linked and not recentHit and not checkControl then return nil end
+        local damage, control, contacts = J.GetVisibleThreatAt(bot, enemies, origin, 2.2, checkControl)
+        local pendingHit = not linked and bot.ohaLaningAttackTarget and J.HasPendingLaningLastHit(bot)
+        proactiveControl = checkControl and control and (contacts or 0) >= 2
+            and damage >= bot:GetHealth() * (pendingHit and 0.30 or 0.22)
+        if not linked and not recentHit and not proactiveControl then return nil end
         local focused = false
         for _, enemy in ipairs(J.GetHeroesTargetingUnit(enemies, bot)) do
             if J.IsInRange(bot, enemy, enemy:GetAttackRange() + 150) then focused = true; break end
         end
-        if not focused and not linked then return nil end
-        local limit = linked and 0.10 or 0.11
-        if not linked and bot.ohaLaningAttackTarget and J.HasPendingLaningLastHit(bot) then limit = 0.24 end
-        if J.GetVisibleThreatAt(bot, enemies, origin, 2.2) < bot:GetHealth() * limit then return nil end
+        if not focused and not linked and not proactiveControl then return nil end
+        local limit = linked and 0.10 or pendingHit and 0.24 or 0.11
+        if damage < bot:GetHealth() * limit then return nil end
     end
-    local partner = J.GetLanePartner(bot, true)
     if #enemies == 2 and not cover and not early then return nil end
     if J.GetLocationToLocationDistance(origin, rear) < 250 then rear = J.GetTeamFountain() end
     local pathLength = J.GetLocationToLocationDistance(origin, rear)
@@ -1819,7 +1830,7 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure)
     for _, offset in ipairs({360, 540, 720}) do
         local step = math.min(offset, pathLength)
         local point = J.VectorTowards(origin, rear, step)
-        if CanYieldTo(point, step) then return point end
+        if CanYieldTo(point, step) then return point, proactiveControl end
     end
 end
 

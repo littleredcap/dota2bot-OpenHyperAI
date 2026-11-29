@@ -310,12 +310,12 @@ local function ThinkLane()
 	local enemyTower = bot:GetNearbyTowers(1200, true)[1]
 	local underPressure = J.IsLaningUnderPressure(bot, nInRangeEnemy, enemyTower)
 	if not local_mode_laning_generic and J.GetSideLaneYieldPoint then
-		local point = J.GetSideLaneYieldPoint(bot, nInRangeEnemy, enemyTower, underPressure)
+		local point, avoidControl = J.GetSideLaneYieldPoint(bot, nInRangeEnemy, enemyTower, underPressure)
 		if point then
 			local pending = bot.ohaSideLaneYield
 			if not pending or pending.expires <= DotaTime() or pending.point ~= point then
 				local travel = GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed())
-				bot.ohaSideLaneYield = {point=point, expires=DotaTime() + math.min(3, travel + 0.6)}
+				bot.ohaSideLaneYield = {point=point, expires=DotaTime() + math.min(3, travel + 0.6), avoidControl=avoidControl}
 			end
 			TraceLaneDecision('short-yield')
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'short-yield') end

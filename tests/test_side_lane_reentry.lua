@@ -169,6 +169,39 @@ state.fog=true
 assert(not j.GetSideLaneYieldPoint(bot,{attacker}),'do not select a short retreat into fog')
 
 do
+    local caster = entity(2540)
+    caster.GetAttackRange = function() return 500 end
+    j.IsValidHero = function(x) return x==ally or x==attacker or x==caster end
+    state.hp, state.hit, state.fog = 0.60, false, false
+    j.GetHeroesTargetingUnit = empty
+    local reaches, control, safe = 2, true, true
+    j.GetVisibleThreatAt = function(_, _, point)
+        if point == bot.x then return 180, control, reaches end
+        return safe and 0 or 100, not safe, 0
+    end
+    local point, avoidControl = j.GetSideLaneYieldPoint(bot, {attacker, caster}, nil, false)
+    assert(point == 1440 and avoidControl,
+        'yield briefly before the first hit when two visible threats can close with control')
+    reaches = 1
+    assert(not j.GetSideLaneYieldPoint(bot, {attacker, caster}, nil, false),
+        'do not infer a second threat from a raw nearby handle')
+    reaches, control = 2, false
+    assert(not j.GetSideLaneYieldPoint(bot, {attacker, caster}, nil, false),
+        'do not leave before damage for two opponents without imminent control')
+    control,safe = true,false
+    assert(not j.GetSideLaneYieldPoint(bot, {attacker, caster}, nil, false),
+        'let normal retreat handle an unsafe escape corridor')
+    state.hp, bot.ohaSideLaneYield = 0.68, {point=1440, expires=302, avoidControl=avoidControl}
+    j.GetVisibleThreatAt = function() return 10, true, 0 end
+    assert(not j.GetSideLaneYieldPoint(bot, {}, nil, false),
+        'do not continue the early short step if the destination gains a hard disable')
+    bot.ohaSideLaneYield = nil
+    safe,state.hp = true,0.40
+    assert(not j.GetSideLaneYieldPoint(bot, {attacker, caster}, nil, false),
+        'do not replace a real escape when the core is low')
+end
+
+do
     local health, enemiesAtWave, availableAllies, recentHit = 178, 2, 0, 13
     local expectedDamage = 250
     local position, waveFront, attackRange, lane = 0, 3082, 150, 3
