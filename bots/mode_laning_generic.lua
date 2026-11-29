@@ -39,6 +39,19 @@ local function TraceLaneDecision(kind, target)
 		target and target:GetUnitName() or '-', target and math.floor(GetUnitToUnitDistance(bot, target)) or -1,
 		math.floor(J.GetHP(bot) * 100))
 end
+-- 'side-wave' records an evaluated creep, including evaluations outside Think.
+-- Keep the decision that actually reached lane Think independently observable.
+local function TraceLaneThinkResult(kind, target, approach, reserve, urgent)
+    if not J.Customize or not J.Customize.TraceEngineDispatch then return end
+    local now = DotaTime()
+    if now < 180 or now > 620 or bot:GetAssignedLane() == LANE_MID
+        or now < (bot.ohaNextSideThinkProbe or 0) then return end
+    bot.ohaNextSideThinkProbe = now + 1.5
+    local pos = target and target:GetLocation()
+    require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-think', 0,
+        kind, target and target:GetUnitName() or '-', approach == true, reserve == true, urgent == true,
+        target and math.floor(target:GetHealth()) or '-', pos and math.floor(pos.x) or '-', pos and math.floor(pos.y) or '-')
+end
 local laneTierOne = {[LANE_TOP] = TOWER_TOP_1, [LANE_MID] = TOWER_MID_1, [LANE_BOT] = TOWER_BOT_1}
 
 local function IssueLaneTradeShot(target, clash, reason, fromTower)
@@ -349,6 +362,7 @@ local function ThinkLane()
 				for _, creep in ipairs(wave) do if (pending or current) == creep then return end end
 			end
 			creep, approach, reserve = J.GetLaningLastHitTarget(bot, wave, nil, J.GetLaningAttackDamage(bot), nInRangeEnemy, true)
+			TraceLaneThinkResult('tower', creep, approach, reserve)
 			if creep ~= nil and not approach then J.IssueLaningAttack(bot, creep); return end
 			local together = not underPressure and J.GetLaningTowerJointHit(bot, holdTower, nInRangeEnemy)
 			if together then TraceLaneDecision('joint-tower-hit', together); J.IssueLaningAttack(bot, together); return end
@@ -472,6 +486,7 @@ local function ThinkLane()
 	botAssignedLane = bot:GetAssignedLane()
 	local hitCreep, moveToCreep, reserve, urgentApproach, approachStep = J.GetLaningLastHitTarget(bot, nEnemyCreeps, enemyTower,
 		J.GetLaningAttackDamage(bot), nInRangeEnemy)
+	TraceLaneThinkResult('lane', hitCreep, moveToCreep, reserve, urgentApproach)
 	-- Trace inputs as decision evidence, not as a claim that a creep was missed.
 	if J.IsCore(bot) and #nEnemyCreeps == 0 then TraceLaneDecision('no-near-wave')
 	elseif moveToCreep then TraceLaneDecision(approachStep and not urgentApproach and 'stage-last-hit' or 'approach-window', hitCreep)

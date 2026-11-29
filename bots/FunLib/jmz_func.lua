@@ -2097,10 +2097,11 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
         if not valuable then return end
         bot.ohaNextLaneWindowProbe = traceTime + 2
         traceTime = nil
+        local pos = creep:GetLocation()
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-wave', 0,
             creep:GetUnitName(), reason, math.floor(distance), range, math.floor(creep:GetHealth()),
             remaining and math.floor(remaining) or '-', damage and math.floor(damage) or '-',
-            delay and string.format('%.2f', delay) or '-', #(enemies or {}))
+            delay and string.format('%.2f', delay) or '-', #(enemies or {}), math.floor(pos.x), math.floor(pos.y))
     end
     for _, creep in ipairs(creeps) do
         local valid = J.IsValid(creep) and J.CanBeAttacked(creep)
