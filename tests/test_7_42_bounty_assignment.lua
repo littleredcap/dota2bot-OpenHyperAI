@@ -489,6 +489,27 @@ do
     order(h[1], 'move', s.spots[bounty2])
     assert(m[1].GetDesire() > 0, 'unavailable action time is not a persistent blocked path')
 end
+do
+    local s, h, m = fixture()
+    h[1].role, h[1].x, h[2].x = 4, -1200, -1700
+    assert(m[1].GetDesire() > 0 and m[2].GetDesire() == 0)
+    m[1].Think()
+    order(h[1], 'move', s.spots[bounty2])
+    s.time, h[2].x = s.time + 1, -600
+    assert(m[1].GetDesire() > 0 and m[2].GetDesire() == 0,
+        'the moving collector keeps a modest preference instead of thrashing')
+    m[1].OnEnd()
+    order(h[1], 'cancel')
+    assert(m[1].GetDesire() == 0 and m[2].GetDesire() > 0,
+        'a canceled route cannot keep its active-trip priority over the faster free collector')
+    m[2].Think()
+    order(h[2], 'move', s.spots[bounty2])
+    h[2].x = s.spots[bounty2] - 80
+    m[2].GetDesire()
+    m[2].Think()
+    order(h[2], 'pick', bounty2)
+end
+
 print('PASS: release a stationary bounty approach without canceling moving, interrupted, or pickup orders')
 
 do

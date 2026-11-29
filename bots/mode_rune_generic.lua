@@ -115,7 +115,11 @@ local function CancelBountyMove(keepTrip)
 	issuedBountySpot = nil
 	bountyApproach = nil
 	bountyPickupAt, retriedBountyPickup = -math.huge, false
-	if not keepTrip then bot.ohaBountyTask = nil end
+	if keepTrip and bot.ohaBountyTask then
+		bot.ohaBountyTask.interrupted = true
+	elseif not keepTrip then
+		bot.ohaBountyTask = nil
+	end
 end
 
 -- A live rune is not evidence that the route to it is still working.
@@ -458,13 +462,19 @@ function Think()
 				end
 				if IsBountyApproachStalled(assigned, now) then CancelBountyMove(); return end
 				bountyPickupAt, retriedBountyPickup = -math.huge, false
+				trip.interrupted = nil
 				bot:Action_MoveToLocation(location)
+				if J.Customize and J.Customize.TraceEngineDispatch then
+					require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
+						'bounty-move', 2, assigned, status, math.floor(distance))
+				end
 			elseif status == RUNE_STATUS_AVAILABLE then
 				bountyApproach = nil
 				local retry = picking and issuedBountySpot == assigned and bountyPickupAt > -math.huge
 					and now >= bountyPickupAt + 1.25 and not retriedBountyPickup
 				if issuedBountySpot ~= assigned or (not picking and now >= bountyPickupAt + 0.25) or retry then
-					bot:Action_PickUpRune(assigned)
+					trip.interrupted = nil
+				bot:Action_PickUpRune(assigned)
 					bountyPickupAt, retriedBountyPickup = now, retry
 					if J.Customize and J.Customize.TraceLaneDecisions then
 						print('[OHA bounty pickup]', now, bot:GetPlayerID(), assigned, math.floor(distance), retry and 'retry' or 'order')
@@ -634,7 +644,9 @@ local function BountyTravelCost(member, spot, location, distance, quickPickup)
 		end
 	end
 	local trip = member.ohaBountyTask
-	local kept = trip and trip.spot == spot and trip.expires > now and 4 or 0
+	-- Keep a still-valid plan eligible for resumption, but it cannot outbid a
+	-- faster teammate until this bot actually resumes issuing rune orders.
+	local kept = trip and not trip.interrupted and trip.spot == spot and trip.expires > now and 4 or 0
 	return distance / math.max(1, member:GetCurrentMovementSpeed()) + (core and 2 or 0) - kept
 end
 
