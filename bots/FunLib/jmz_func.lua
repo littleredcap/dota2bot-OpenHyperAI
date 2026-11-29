@@ -8345,13 +8345,20 @@ function J.ShouldKeepLaningWave(bot, targetLane, threat)
 	return false
 end
 
-local function GetWaveClearScore(hero, travelTime)
+local function GetWaveClearScore(hero, travelTime, teleport)
+	-- A new scroll spends mana before the clearer can cast. An active
+	-- teleport has already paid for the trip.
+	local travelMana = 0
+	if teleport and not hero:HasModifier('modifier_teleporting') then
+		local scroll = J.GetItem2(hero, 'item_tpscroll')
+		if scroll then travelMana = scroll:GetManaCost() end
+	end
 	local best, bestReach, bestDamage, bestImpact, bestCastRange = 0, 0, 0, math.huge, 0
 	local bestRadius = 0
 	for slot = 0, 8 do
 		local ability = hero:GetAbilityInSlot(slot)
 		if J.CanCastAbilitySoon(ability, travelTime + 3) and not ability:IsUltimate()
-			and hero:GetMana() >= ability:GetManaCost() then
+			and hero:GetMana() >= travelMana + ability:GetManaCost() then
 			local radius = math.max(ability:GetAOERadius() or 0, ability:GetSpecialValueInt('radius'),
 				ability:GetSpecialValueInt('damage_radius'), ability:GetSpecialValueInt('width'),
 				ability:GetSpecialValueInt('start_radius'), ability:GetSpecialValueInt('end_radius'))
@@ -8512,7 +8519,7 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 				end
 				if arrival < 24 and (not demand.watch or safe and not tp and gap <= 750
 					and GetUnitToLocationDistance(ally, hub) <= 1000 and not ally:WasRecentlyDamagedByAnyHero(2)) then
-					local score, reach, damage, castLead = GetWaveClearScore(ally, math.min(arrival, deadline))
+					local score, reach, damage, castLead = GetWaveClearScore(ally, math.min(arrival, deadline), teleport)
 					if damage == 0 and (demand.watch and ally:GetAttackRange() >= 350 or (sight.count or 0) == 0
 						and (sight.waveSize or 0) > 0 and (sight.waveSize or 0) <= 2) then
 						reach, damage, castLead = ally:GetAttackRange(), 1, 0.35
@@ -9126,7 +9133,7 @@ local function GetOuterTowerFightPlan(location, threat, fallback)
 		for _, candidate in ipairs(allies) do
 			local ally = candidate.hero
 			if ally:IsBot() and candidate.eta <= window then
-				local score, reach, damage = GetWaveClearScore(ally, candidate.eta)
+				local score, reach, damage = GetWaveClearScore(ally, candidate.eta, candidate.teleport)
 				local save = J.CanCastAbility(J.GetItem2(ally, 'item_force_staff'))
 					or J.CanCastAbility(J.GetItem2(ally, 'item_glimmer_cape'))
 				local hold = GetOuterTowerHoldPoint(location, reach, false)
@@ -9178,7 +9185,7 @@ local function GetOuterTowerFightPlan(location, threat, fallback)
 	for _, candidate in ipairs(allies) do
 		local ally = candidate.hero
 		if ally:IsBot() then
-			local _, reach = GetWaveClearScore(ally, candidate.eta)
+			local _, reach = GetWaveClearScore(ally, candidate.eta, candidate.teleport)
 			assignments[ally:GetPlayerID()] = {reach = math.max(reach, ally:GetAttackRange()), cover = false,
 				gather = gather, teleport = candidate.teleport, needsGlyph = candidate.eta > window}
 		end
@@ -9223,7 +9230,7 @@ function J.GetOuterTowerResponse(location, threat, fallback, highGround)
 					travel, tp = 4.5, fallback
 				end
 				if travel <= budget then
-					local score, reach, damage, impact = GetWaveClearScore(ally, travel)
+					local score, reach, damage, impact = GetWaveClearScore(ally, travel, tp)
 					if damage > 0 and travel + (impact or 0) <= budget then
 						candidates[#candidates + 1] = {id = ally:GetPlayerID(), score = score - travel * 25,
 						reach = reach, damage = damage, cover = false, teleport = tp, rally = fallback} end
@@ -9298,7 +9305,7 @@ function J.GetOuterTowerResponse(location, threat, fallback, highGround)
 				travelTime, landing = 4.5 + fromLanding / math.max(ally:GetCurrentMovementSpeed(), 250), tpPoint
 			end
 			if travelTime <= arrivalWindow and travelTime + 1.25 < timeToFall then
-				local score, reach, damage, impact = GetWaveClearScore(ally, travelTime)
+				local score, reach, damage, impact = GetWaveClearScore(ally, travelTime, landing)
 				if damage > 0 and travelTime + (impact or 0) >= timeToFall then damage = 0 end
 				if damage == 0 and (threat.count == 0 or threat.count == 1 and travelTime <= 5 and landing == nil) then
 					-- An uncontested catapult can be cleared with ordinary attacks, including after a safe TP.

@@ -7018,18 +7018,18 @@ X.ConsiderItemDesire['item_smoke_of_deceit'] = function(item)
 		if duty and plan and plan.waveDefense then return BOT_ACTION_DESIRE_NONE end
 	end
 
-	local isThereEnemyNearby = false
 	local nInRangeAlly = J.GetAllyList(bot, nRadius)
 	local nInRangeEnemy = J.GetNearbyHeroes(bot,nRadius, true, BOT_MODE_NONE)
 	local nInRangeTower = bot:GetNearbyTowers(nRadius, true)
+	local isThereEnemyNearby = (nInRangeEnemy ~= nil and #nInRangeEnemy > 0)
+		or (nInRangeTower ~= nil and #nInRangeTower > 0)
 
-	if now < 0 and now > -60
+	if now < 0 and now > -60 and not isThereEnemyNearby
 	then
 		return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
 	end
 
-	if (nInRangeEnemy ~= nil and #nInRangeEnemy == 0)
-	or (nInRangeTower ~= nil and #nInRangeTower == 0)
+	if not isThereEnemyNearby
 	then
 		for _, allyHero in pairs(nInRangeAlly)
 		do

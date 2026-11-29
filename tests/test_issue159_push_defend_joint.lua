@@ -286,7 +286,7 @@ local function fixture(opts)
     setfenv(assert(loadstring(source:sub(response, responseEnd - 1))), env)()
     if not opts.outerSiege then jmz.GetOuterTowerThreat = function() return {score=0} end end
     if opts.outerSiege then
-        local spell = {IsUltimate=no, GetManaCost=function() return 100 end,
+        local spell = {IsUltimate=no, GetManaCost=function() return opts.spellMana or 100 end,
             GetBehavior=function() return opts.unitTargetClear and 8 or 16 end,
             GetAOERadius=function() return 270 end, GetSpecialValueInt=function() return 0 end,
             GetAbilityDamage=function() return opts.spellDamage or 180 end, GetCastRange=function() return opts.spellRange or 750 end,
@@ -343,7 +343,7 @@ local function fixture(opts)
                 return nearby
             end
         end
-        local scroll = {}
+        local scroll = {GetManaCost = function() return 75 end}
         jmz.GetItem2 = function(ally, name)
             if name == 'item_tpscroll' and (opts.safeTP and ally == members[3] or opts.contest and ally.scroll) then return scroll end
         end
@@ -1247,6 +1247,19 @@ do
     members[3].x, opts.safeTP = 2800, true
     same(defend.GetDefendDesire(members[3], lane.Mid), 0.84, 'a distant clearer can reposition to an uncontested tower')
     same(members[3]._defend.waveClearTeleport.x, buildings.outerTower.x - 475, 'choose the tower side facing the base')
+    opts.spellMana = 135
+    local mana = 147
+    members[3].GetMana = function() return mana end
+    same(defend.GetDefendDesire(members[3], lane.Mid), 0.12, '147 mana cannot pay for a 75 mana TP and 135 mana clear')
+    members[3].x = 4800
+    same(defend.GetDefendDesire(members[3], lane.Mid), 0.7, 'the same clearer can walk and cast with 147 mana')
+    members[3].x, mana = 2800, 210
+    same(defend.GetDefendDesire(members[3], lane.Mid), 0.84, 'the combined scroll and spell budget is sufficient')
+    mana = 135
+    local previousModifier = members[3].HasModifier
+    members[3].HasModifier = function(_, name) return name == 'modifier_teleporting' end
+    same(defend.GetDefendDesire(members[3], lane.Mid), 0.84, 'an active channel has already spent the scroll mana')
+    members[3].HasModifier, mana = previousModifier, 210
     opts.unsafeLanding = true
     same(defend.GetDefendDesire(members[3], lane.Mid), 0.12, 'do not teleport the only clearer into danger')
     opts.unsafeLanding, members[3].x = false, 5200

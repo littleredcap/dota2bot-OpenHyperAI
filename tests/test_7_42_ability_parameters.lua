@@ -830,23 +830,34 @@ do
 end
 
 do
-    local tower = {x = 900, GetLocation = function() return 900 end, GetTeam = function() return 3 end, HasModifier = no}
+    local function point(x, y) return {x=x, y=y, z=0} end
+    local function distance(a, b) return math.sqrt((a.x-b.x)^2 + (a.y-b.y)^2) end
+    local function here(self) return self end
+    local tower = {x=900, y=0, z=0, GetLocation=here, GetTeam=function() return 3 end, HasModifier=no,
+        GetUnitName=function() return 'npc_dota_badguys_tower1_bot' end}
     local wave, towerGuarded, pushing, allies = true, false, true, 0
-    local shamanBot = {GetAttackTarget = function() end, WasRecentlyDamagedByAnyHero = no,
+    local shamanBot = {x=0, y=0, GetLocation=here, GetExtrapolatedLocation=here,
+        GetAttackTarget = function() end, WasRecentlyDamagedByAnyHero = no,
         GetNearbyTowers = function() return {tower} end, GetNearbyBarracks = empty,
         GetNearbyLaneCreeps = function() return wave and {{x = 800}, {x = 825}} or {} end}
+    local party = {shamanBot}
     local common = {IsRetreating = no, IsPushing = function() return pushing end,
         IsValidBuilding = function(unit) return unit == tower end, IsValid = yes, CanBeAttacked = yes,
         IsInRange = function(a, b, r) return math.abs(a.x - b.x) <= r end,
-        GetUnitTowardDistanceLocation = function(building, _, r) return building.x - r end,
+        GetUnitTowardDistanceLocation = function(a, b, r)
+            return point(a.x+(b.x-a.x)*r/distance(a,b), a.y+(b.y-a.y)*r/distance(a,b))
+        end,
+        GetLocationToLocationDistance = distance, GetAlliesNearLoc = function() return party end,
         GetEnemiesNearLoc = function() return towerGuarded and {enemy} or {} end,
         GetAvailableFightAllies = function() return allies end}
-    local shaman = loadHero('shadow_shaman', {}, shamanBot, common)
+    local ultimate = ability({})
+    ultimate.GetLevel, ultimate.GetManaCost, ultimate.GetAbilityDamage = function() return 1 end, function() return 200 end, function() return 0 end
+    local shaman = loadHero('shadow_shaman', {shadow_shaman_mass_serpent_ward=ultimate}, shamanBot, common, {[6]='shadow_shaman_mass_serpent_ward'})
     local env = getfenv(shaman.GetSiegeWardTarget)
-    env.GetUnitToLocationDistance = function(_, point) return point end
+    env.GetUnitToLocationDistance, env.GetUnitToUnitDistance, env.Vector = distance, distance, point
     env.GetAncient, env.GetOpposingTeam, env.IsLocationPassable = no, function() return 3 end, yes
     local building, location = shaman.GetSiegeWardTarget(700)
-    assert(building == tower and location == 660, 'place siege wards within cast range and near the tower')
+    assert(building == tower and location.x == 660 and location.y == 0, 'keep the normal ranged siege placement')
     tower.HasModifier = function(_, modifier) return modifier == 'modifier_backdoor_protection_in_base' end
     assert(shaman.GetSiegeWardTarget(700) == tower, 'the inactive backdoor marker does not block siege wards')
     tower.HasModifier = function(_, modifier) return modifier == 'modifier_backdoor_protection_active' end
@@ -862,6 +873,43 @@ do
     pushing = true
     towerGuarded, wave = false, false
     assert(shaman.GetSiegeWardTarget(700) == nil, 'wait for allied creeps before committing siege wards')
+
+    wave, shamanBot.x = true, 675
+    building, location = shaman.GetSiegeWardTarget(700, 0.3)
+    assert(building == tower and location.y == -240 and distance(shamanBot, location) >= 260,
+        '225 from the tower, choose a flank instead of placing wards 15 from the caster')
+    local partner = {x=900, y=-240, GetLocation=here, GetExtrapolatedLocation=here}
+    party[2] = partner
+    building, location = shaman.GetSiegeWardTarget(700, 0.3)
+    assert(building == tower and location.y == 240 and distance(partner, location) >= 260,
+        'protect the ally standing on the first flank')
+    partner.x, partner.y = 820, -495
+    partner.GetExtrapolatedLocation = function(_, seconds) assert(seconds == 0.3); return point(980, -495) end
+    env.PointToLineDistance = function(a, b, p)
+        assert(a.y == b.y and a.x < b.x)
+        return {within=p.x >= a.x and p.x <= b.x, distance=math.abs(a.y-p.y)}
+    end
+    building, location = shaman.GetSiegeWardTarget(700, 0.3)
+    assert(building == tower and location.y == 240, 'leave a moving ally room between the start and end of the cast')
+    env.IsLocationPassable = function(p) return p.x < 1100 and p.y <= 0 end
+    assert(shaman.GetSiegeWardTarget(700, 0.3) == nil, 'save the wards when every reachable footprint is blocked')
+    env.IsLocationPassable, party[2] = yes, nil
+
+    local queued, message
+    common.CanNotUseAbility, common.IsItemAvailable, common.GetProperTarget = no, no, no
+    common.GetNearbyHeroes, common.SetQueuePtToINT, common.SetReportMotive = empty, no, no
+    common.Customize = {TraceLaneDecisions=true}
+    shamanBot.IsInvisible, shamanBot.GetLevel = no, function() return 10 end
+    shamanBot.GetHealth, shamanBot.GetMaxHealth = function() return 930 end, function() return 930 end
+    shamanBot.GetMana, shamanBot.GetMaxMana = function() return 400 end, function() return 600 end
+    shamanBot.GetUnitName, shamanBot.GetPlayerID = function() return 'npc_dota_hero_shadow_shaman' end, function() return 3 end
+    shamanBot.ActionQueue_UseAbilityOnLocation = function(_, spell, p) assert(spell == ultimate); queued = p end
+    shaman.ConsiderW = function() return NONE end
+    env.print = function(line) assert(queued, 'trace only after the actual order'); message = line end
+    shaman.SkillsComplement()
+    assert(queued.x == 900 and queued.y == -240 and shamanBot.ohaSerpentWardSiegeTarget == tower)
+    assert(message == '[OHA lane-siege-wards] 100.00 player=3 hero=npc_dota_hero_shadow_shaman order=queued '
+        .. 'building=npc_dota_badguys_tower1_bot caster=675,0 point=900,-240 gap=329')
 
     local order
     local ward = {x = 515, GetAttackRange = function() return 600 end,

@@ -143,6 +143,15 @@ do
     local active=j.GetPostFightCoverage(2)
     assert(active.deadline==8 and active.primary and active.primary.teleport==-550 and active.backup,
         'a wave already hitting a healthy tower leaves time for a real teleport, cast and screen')
+    local previousScore=env.GetWaveClearScore
+    env.GetWaveClearScore=function(hero, travel, teleport)
+        if hero==bot and teleport then return 0,0,0,math.huge end
+        return previousScore(hero, travel)
+    end
+    local reassigned=j.GetPostFightCoverage(2)
+    assert(reassigned.primary and reassigned.primary.hero==ally and reassigned.backup and reassigned.backup.hero==bot,
+        'a clearer who cannot cast after the chosen TP may still cover an affordable replacement')
+    env.GetWaveClearScore=previousScore
     j.ShouldKeepLaningWave=yes
     assert(not j.GetPostFightCoverage(2).primary,'do not assume a remote defender will abandon a protected lane wave')
     j.ShouldKeepLaningWave=no

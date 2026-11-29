@@ -590,6 +590,21 @@ do
     env.bot._defend = nil
     env.J.GetPostFightDuty = function() return 'clear', {waveDefense=true} end
     assert(consider({}) == 0, 'assigned wave clear cannot be replaced with opportunistic smoke')
+
+    env.J.GetPostFightDuty = nil
+    env.BOT_MODE_ROAM, env.BOT_MODE_GANK = 1, 2
+    env.bot.GetActiveMode = function() return env.BOT_MODE_ROAM end
+    env.J.GetAllyList = function() return {team[1], team[3]} end
+    env.J.GetNearbyHeroes = function(hero) return hero.enemies or {} end
+    env.J.CheckTimeOfDay = function() return 'day' end
+    assert(consider({}) == 0.8, 'a smoke group away from enemy contact can leave on a roam')
+    env.bot.GetNearbyTowers = function() return {{distance = 309}} end
+    assert(consider({}) == 0, 'do not spend Smoke when the caster alone is under an enemy tower')
+    env.bot.GetNearbyTowers = empty
+    env.bot.enemies = {{}}
+    assert(consider({}) == 0, 'do not spend Smoke when the caster alone is in hero contact')
+    env.bot.enemies, team[1].enemies = nil, {{}}
+    assert(consider({}) == 0, 'do not spend Smoke when only a nearby teammate is in hero contact')
 end
 
 print('PASS: combat item timing, concealment, displacement, conflicting effects and cross-slot priority')

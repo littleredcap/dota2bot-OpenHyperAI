@@ -230,6 +230,12 @@ function X.SkillsComplement()
 
 		bot.ohaSerpentWardSiegeTarget = siegeTarget
 		bot:ActionQueue_UseAbilityOnLocation( abilityR, castRLocation )
+		if siegeTarget and J.Customize and J.Customize.TraceLaneDecisions then
+			local here = bot:GetLocation()
+			print(string.format('[OHA lane-siege-wards] %.2f player=%d hero=%s order=queued building=%s caster=%.0f,%.0f point=%.0f,%.0f gap=%.0f',
+				DotaTime(), bot:GetPlayerID(), bot:GetUnitName(), siegeTarget:GetUnitName(),
+				here.x, here.y, castRLocation.x, castRLocation.y, GetUnitToLocationDistance(bot, castRLocation)))
+		end
 		return
 
 	end
@@ -838,7 +844,7 @@ function X.ConsiderR()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange, true, BOT_MODE_NONE )
 	local targetLocation = nil
-	local building, location = X.GetSiegeWardTarget(nCastRange)
+	local building, location = X.GetSiegeWardTarget(nCastRange, nCastPoint)
 	if building ~= nil then
 		return BOT_ACTION_DESIRE_HIGH, location, 'R-Pushing', building
 	end
@@ -870,7 +876,38 @@ function X.ConsiderR()
 
 end
 
-function X.GetSiegeWardTarget(castRange)
+local function IsSiegeWardSpaceClear(allies, point, castPoint)
+	-- The ward formation extends roughly 190 units from its cast point. A
+	-- clearance greater than the 240 tower offset also leaves an outward exit.
+	local clearance = 260
+	for _, ally in ipairs(allies) do
+		local here = ally:GetLocation()
+		local nextPoint = ally:GetExtrapolatedLocation(castPoint)
+		if GetUnitToLocationDistance(ally, point) < clearance
+			or J.GetLocationToLocationDistance(nextPoint, point) < clearance then return false end
+		if J.GetLocationToLocationDistance(here, nextPoint) > 1 then
+			local path = PointToLineDistance(here, nextPoint, point)
+			if path and path.within and path.distance < clearance then return false end
+		end
+	end
+	return true
+end
+
+local function GetSiegeWardLocation(building, castRange, castPoint)
+	local distance = GetUnitToUnitDistance(bot, building)
+	if distance < 1 or distance > castRange + 240 then return end
+	local hub = building:GetLocation()
+	local near = J.GetUnitTowardDistanceLocation(building, bot, 240)
+	local dx, dy = near.x - hub.x, near.y - hub.y
+	local allies = J.GetAlliesNearLoc(hub, 1000)
+	for _, point in ipairs({near, Vector(hub.x - dy, hub.y + dx, hub.z),
+		Vector(hub.x + dy, hub.y - dx, hub.z), Vector(hub.x - dx, hub.y - dy, hub.z)}) do
+		if GetUnitToLocationDistance(bot, point) <= castRange and IsLocationPassable(point)
+			and IsSiegeWardSpaceClear(allies, point, castPoint) then return point end
+	end
+end
+
+function X.GetSiegeWardTarget(castRange, castPoint)
 	if J.IsRetreating(bot) or bot:WasRecentlyDamagedByAnyHero(2) then return end
 	local attackTarget = bot:GetAttackTarget()
 	local enemyTeam = GetOpposingTeam()
@@ -885,8 +922,8 @@ function X.GetSiegeWardTarget(castRange)
 		if J.IsValidBuilding(building) and building:GetTeam() == enemyTeam and J.CanBeAttacked(building)
 			and not building:HasModifier('modifier_fountain_glyph')
 			and not building:HasModifier('modifier_backdoor_protection_active') then
-			local location = J.GetUnitTowardDistanceLocation(building, bot, 240)
-			if GetUnitToLocationDistance(bot, location) <= castRange and IsLocationPassable(location) then
+			local location = GetSiegeWardLocation(building, castRange, castPoint or 0)
+			if location then
 				local defenders = #J.GetEnemiesNearLoc(building:GetLocation(), 1100)
 				local allies = J.GetAvailableFightAllies(bot, location, 1200)
 				if (committed and (defenders == 0 or allies > defenders)) or (defenders == 0 and allies > 0) then
