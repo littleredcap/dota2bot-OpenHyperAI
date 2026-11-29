@@ -94,22 +94,22 @@ end
 
 local function deliveryTime(bot, courier, aboard, tower)
     if not courier or courier:IsNull() or not courier:IsAlive() or J.GetHP(courier) < 0.9
-        or (bot.ohaCourierUnsafeUntil or 0) > DotaTime() or bot.SShopUser then return nil end
+        or (bot.ohaCourierUnsafeUntil or 0) > DotaTime() or bot.SShopUser then return nil, "courier-unavailable" end
     local state = GetCourierState(courier)
     if state == COURIER_STATE_DEAD or state == COURIER_STATE_MOVING
-        or (not aboard and (state == COURIER_STATE_DELIVERING_ITEMS or bot.SecretShop or Item.GetEmptyNonBackpackInventoryAmount(courier) == 0)) then return nil end
+        or (not aboard and (state == COURIER_STATE_DELIVERING_ITEMS or bot.SecretShop or Item.GetEmptyNonBackpackInventoryAmount(courier) == 0)) then return nil, "courier-busy" end
     local destination = bot:GetLocation()
     local distance = GetUnitToUnitDistance(courier, bot)
     local start = courier:GetLocation()
     if not aboard then
         distance = courier:DistanceFromFountain() + bot:DistanceFromFountain()
         local fountain = J.GetTeamFountain()
-        if courier:DistanceFromFountain() > 800 and not safeCourierLeg(start, fountain) then return nil end
+        if courier:DistanceFromFountain() > 800 and not safeCourierLeg(start, fountain) then return nil, "pickup-route" end
         start = fountain
     end
-    if not safeCourierLeg(start, destination) then return nil end
+    if not safeCourierLeg(start, destination) then return nil, "delivery-route" end
     local enemies = J.GetEnemiesNearLoc(destination, 900)
-    if #enemies > 0 and (not J.IsInRange(bot, tower, 1050) or #J.GetHeroesTargetingUnit(enemies, bot) > 0) then return nil end
+    if #enemies > 0 and (not J.IsInRange(bot, tower, 1050) or #J.GetHeroesTargetingUnit(enemies, bot) > 0) then return nil, "recipient-exposed" end
     return 2 + 1.15 * distance / math.max(1, courier:GetCurrentMovementSpeed())
 end
 
@@ -182,6 +182,10 @@ end
 -- Called once per purchase tick. A purchase receipt alone never makes a hero wait.
 function Supply.Update(bot)
     local now, order = DotaTime(), bot.ohaLaneSupply
+    local tracing = J.Customize and J.Customize.TraceEngineDispatch and now >= 40 and now < 620
+    local function blocked(reason, ...)
+        if tracing then trace(bot, 'supply-gate-' .. reason, 8, ...) end
+    end
     if order then order.waitUntil = 0 end
     if now < 40 or not bot:IsAlive() or not J.IsInLaningPhase(bot) or bot:DistanceFromFountain() < 2300 then
         bot.ohaLaneSupply = nil
@@ -205,15 +209,17 @@ function Supply.Update(bot)
         and #bot:GetNearbyHeroes(1400, true, BOT_MODE_NONE) == 0 and not J.IsRetreating(bot)
     if stableHealth and lowMana and J.GetLaningManaShortfall(bot, 5) then health = false end
     if not health and not lowMana then
+        if tracing then blocked("no-need", math.floor(hp * 100), held or "-", bot:HasModifier("modifier_tango_heal")) end
         bot.ohaLaneSupply, bot.ohaLaneShareSince = nil, nil
         return
     end
     local tower = J.GetSafeLaneSupplyTower(bot)
-    if not tower then return end
+    if not tower then blocked("no-safe-tower", math.floor(hp * 100), held or "-", proactive == true); return end
     if not health then held, slot = findRegen(bot, bot, 0, 8, false) end
     local main = usableSlot(bot)
     if order and held == order.item then trace(bot, 'supply-held', 5, held, slot) end
     if held and not proactive then
+        blocked("regen-held", held, slot)
         bot.ohaLaneShareSince = nil
         if slot >= 6 and main ~= nil then bot:ActionImmediate_SwapItems(slot, main) end
         if order and not order.proactive and held == order.item and now <= order.deadline and (slot <= 5 or main ~= nil) then
@@ -224,17 +230,19 @@ function Supply.Update(bot)
         return
     end
     if proactive and held and slot >= 6 and main ~= nil then bot:ActionImmediate_SwapItems(slot, main) end
-    if main == nil or Item.GetEmptyInventoryAmount(bot) == 0 then return end
+    if main == nil or Item.GetEmptyInventoryAmount(bot) == 0 then blocked("no-slot"); return end
     local courier = bot.theCourier
     local aboard = findRegen(bot, courier, 0, 5, health)
     local cargo = aboard or findRegen(bot, bot, 9, 14, health)
-    local eta = deliveryTime(bot, courier, aboard, tower)
-    if not eta then return end
+    local eta, reason = deliveryTime(bot, courier, aboard, tower)
+    if not eta then blocked(reason, math.floor(hp * 100), held or "-", proactive == true); return end
     local reset, walking, scrollValue = fountainTime(bot)
-    if eta + 4 >= reset then return end
+    if eta + 4 >= reset then blocked("arrival-too-late", math.floor(eta), math.floor(reset)); return end
     local projectedHP = (bot:OriginalGetHealth() + bot:GetHealthRegen() * eta) / math.max(1, bot:OriginalGetMaxHealth())
     local projectedLimit = proactive and 0.80 or 0.72
-    if (health and projectedHP >= projectedLimit) or (not health and not J.GetLaningManaShortfall(bot, eta)) then return end
+    if (health and projectedHP >= projectedLimit) or (not health and not J.GetLaningManaShortfall(bot, eta)) then
+        blocked("projected-needs-met", math.floor(projectedHP * 100), math.floor(eta)); return
+    end
 
     if health and projectedHP < 0.5 and J.GetMP(bot) < 0.2 and J.GetLaningManaShortfall(bot, eta)
         and not findRegen(bot, bot, 0, 14, false) and not findRegen(bot, courier, 0, 5, false) then return end
@@ -250,13 +258,15 @@ function Supply.Update(bot)
         return
     end
     bot.ohaLaneSupply = nil
-    if now < (bot.ohaNextLaneSupplyBuy or 0) then return end
-    if health and (1 - projectedHP) * bot:OriginalGetMaxHealth() < (proactive and 155 or 200) then return end
-    if health and stableHealth then return end
+    if now < (bot.ohaNextLaneSupplyBuy or 0) then blocked("purchase-cooldown"); return end
+    if health and (1 - projectedHP) * bot:OriginalGetMaxHealth() < (proactive and 155 or 200) then
+        blocked("not-enough-hp-missing", math.floor(projectedHP * 100)); return
+    end
+    if health and stableHealth then blocked("safe-natural-recovery"); return end
     if not health and (bot:WasRecentlyDamagedByAnyHero(4) or #bot:GetNearbyHeroes(800, true, BOT_MODE_NONE) > 0) then return end
     if lanePartnerCanShare(bot, health) then
         bot.ohaLaneShareSince = bot.ohaLaneShareSince or now
-        if now - bot.ohaLaneShareSince < 5 then return end
+        if now - bot.ohaLaneShareSince < 5 then blocked("wait-for-share"); return end
     else
         bot.ohaLaneShareSince = nil
     end
@@ -264,6 +274,7 @@ function Supply.Update(bot)
     local income, nextItem = laneIncome(bot, tower, reset, walking, scrollValue, waiting), Item.GetPendingPurchase(bot)
     if nextItem and ((health and healthItems or manaItems)[nextItem] or both[nextItem])
         and GetItemStockCount(nextItem) ~= 0 and bot:GetGold() + 60 >= GetItemCost(nextItem) then return end
+    if tracing then trace(bot, "supply-value", 8, math.floor(income), bot:GetGold(), nextItem or "-", math.floor(eta), math.floor(reset)) end
     local candidates
     if health then
         local quiet = not bot:WasRecentlyDamagedByAnyHero(3) and #bot:GetNearbyHeroes(900, true, BOT_MODE_NONE) == 0
@@ -285,6 +296,7 @@ function Supply.Update(bot)
             return
         end
     end
+    blocked("no-valid-purchase", math.floor(income), nextItem or "-")
 end
 
 -- The hero has its own courier. Confirm the cargo at each transition and never

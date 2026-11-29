@@ -2085,8 +2085,30 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
     local holdsAttack, approachStep = false, nil
     local best, bestScore, approach, approachScore, urgentApproach = nil, -math.huge, nil, -math.huge, false
     local bestValue, bestExpires, reserveValue = 0, false, 0
+    local traceTime
+    if J.Customize and J.Customize.TraceEngineDispatch and occupiedTime == nil then
+        local now = DotaTime()
+        local lane = bot:GetAssignedLane()
+        if now >= 180 and now <= 620 and lane ~= LANE_MID and now >= (bot.ohaNextLaneWindowProbe or 0) then traceTime = now end
+    end
+    local function window(creep, reason, distance, remaining, damage, delay)
+        if not traceTime then return end
+        local _, valuable = J.GetLaneCreepGoldValue(bot, creep)
+        if not valuable then return end
+        bot.ohaNextLaneWindowProbe = traceTime + 2
+        traceTime = nil
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-wave', 0,
+            creep:GetUnitName(), reason, math.floor(distance), range, math.floor(creep:GetHealth()),
+            remaining and math.floor(remaining) or '-', damage and math.floor(damage) or '-',
+            delay and string.format('%.2f', delay) or '-', #(enemies or {}))
+    end
     for _, creep in ipairs(creeps) do
-        if J.IsValid(creep) and J.CanBeAttacked(creep) and J.CanSupportTakeLaneLastHit(bot, creep) then
+        local valid = J.IsValid(creep) and J.CanBeAttacked(creep)
+        local ownerAllows = valid and J.CanSupportTakeLaneLastHit(bot, creep)
+        if traceTime and valid and not ownerAllows then
+            window(creep, 'core-owner', GetUnitToUnitDistance(bot, creep))
+        end
+        if ownerAllows then
             local distance = GetUnitToUnitDistance(bot, creep)
             local inRange = distance <= range
             local value, valuable = J.GetLaneCreepGoldValue(bot, creep)
@@ -2097,6 +2119,11 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                 -- Includes approach, attack recovery, turn allowance and flight once.
                 local remaining = GetLaneCreepHealthAt(creep, delay, attackers)
                 local damage = LaneAttackDamage(bot, creep, attackDamage)
+                if traceTime then
+                    window(creep, remaining <= 0 and 'before-arrival' or not inRange and 'needs-step'
+                        or remaining > damage and 'not-lethal' or (wait or 0) > 0.17 and 'attack-recovery' or 'lethal',
+                        distance, remaining, damage, delay)
+                end
                 if remaining > 0 then
                     local score = (damage - remaining) / math.max(1, damage) - distance / 2000
                     if inRange and remaining <= damage then
@@ -2141,6 +2168,8 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                         end
                     end
                 end
+            elseif traceTime then
+                window(creep, distance > range + approachRange and 'out-of-reach' or 'enemy-tower', distance)
             end
         end
     end
