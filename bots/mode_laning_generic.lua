@@ -226,6 +226,14 @@ function GetDesire()
 		end
 		local deny, reserveDeny, urgentDeny = J.GetLaningDenyTarget(bot, nAllyCreeps, enemyTower, nInRangeEnemy)
 		if urgentDeny and not local_mode_laning_generic then return 0.76 end
+        if not local_mode_laning_generic and not hitCreep and not reserve and not deny and not reserveDeny then
+            local target, point = J.GetSideTowerResidentShot(bot, bot:GetNearbyTowers(850, false)[1],
+                nEnemyCreeps, nInRangeEnemy, enemyTower)
+            local pending = bot.ohaResidentTowerStep
+            if target and (not point or not pending or pending.target ~= target or currentTime < pending.untilTime) then
+                return J.IsCore(bot) and 0.71 or 0.66
+            end
+        end
 		if not local_mode_laning_generic and not deny and not reserveDeny
 			and J.GetLaningDenyStep(bot, nAllyCreeps, enemyTower, nInRangeEnemy) then return 0.69 end
 		local nearbyTower = J.GetTowerCoveredLaneClash(bot)
@@ -292,6 +300,34 @@ function GetFurthestEnemyAttackRange(enemyList)
 	end
 
 	return attackRange
+end
+
+local function TrySideTowerResidentShot(tower, wave, enemies, enemyTower)
+    local target, point = J.GetSideTowerResidentShot(bot, tower, wave, enemies, enemyTower)
+    if not target then return false end
+    local deny, reserve = J.GetLaningDenyTarget(bot, bot:GetNearbyLaneCreeps(bot:GetAttackRange(), false), enemyTower, enemies)
+    if deny or reserve then return false end
+    if not point then
+        bot.ohaResidentTowerStep = nil
+        TraceLaneDecision('tower-resident-shot', target)
+        if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'tower-resident-shot') end
+        J.IssueLaningAttack(bot, target)
+        return true
+    end
+    local now = DotaTime()
+    local pending = bot.ohaResidentTowerStep
+    if pending and pending.target == target then
+        -- Give one bounded order time to execute; don't reissue a blocked path.
+        return now < pending.untilTime
+    end
+    bot.ohaResidentTowerStep = {
+        target = target,
+        untilTime = now + math.min(1.2, GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed()) + 0.25),
+    }
+    TraceLaneDecision('tower-resident-step', target)
+    if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'tower-resident-step') end
+    bot:Action_MoveToLocation(point)
+    return true
 end
 
 local function ThinkLane()
@@ -370,6 +406,7 @@ local function ThinkLane()
 		if not underPressure and not pending and not J.IsFinishingLaningAttack(bot, current)
 			and J.TryClearTowerSiege(bot, holdTower) then return end
 		if not underPressure and not pending and not reserve and not J.IsFinishingLaningAttack(bot, current) then
+			if not creep and TrySideTowerResidentShot(holdTower, wave, nInRangeEnemy, enemyTower) then return end
 			local point, ranged = J.GetTowerRangedPrepareStep(bot, holdTower, wave, nInRangeEnemy, enemyTower)
 			if point then
 				TraceLaneDecision('tower-ranged-step', ranged)
@@ -521,6 +558,8 @@ local function ThinkLane()
 		bot:Action_MoveToLocation(firingPosition)
 		return
 	end
+
+	if not hitCreep and TrySideTowerResidentShot(bot:GetNearbyTowers(850, false)[1], nEnemyCreeps, nInRangeEnemy, enemyTower) then return end
 
 	local rangedPosition, ranged = J.GetTowerRangedPrepareStep(bot, bot:GetNearbyTowers(1100, false)[1],
 		nEnemyCreeps, nInRangeEnemy, enemyTower)

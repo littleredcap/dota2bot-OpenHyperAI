@@ -1118,6 +1118,52 @@ do
     assert(#state.orders == count, 'a pending attack finishes before the setup move')
 end
 
+
+do
+    local state, lane, creep, _, bot, tower = fixture(true)
+    local j = lane.J
+    tower.GetUnitName = function() return 'npc_dota_goodguys_tower1_bot' end
+    tower.GetTeam = function() return 2 end
+    bot.x, creep.x = 460, 700
+    bot.GetAttackRange = function() return 150 end
+    bot.GetNearbyTowers = function(_, _, hostile) return hostile and {} or {tower} end
+    creep.GetUnitName = function() return 'npc_dota_creep_badguys_ranged' end
+    creep.GetLocation = function(self) return self.x end
+    creep.GetAttackTarget = function() return tower end
+    creep.CanBeSeen = yes
+    state.time, state.creepHP = 488, 85
+    expect(state, lane, 'move', 570)
+    local count = #state.orders
+    lane.Think()
+    assert(#state.orders == count, 'do not restart in-flight tower preparation each think')
+    bot.x, state.time = 570, 488.4
+    lane.Think()
+    assert(#state.orders == count + 1 and state.orders[#state.orders][1] == 'attack'
+        and state.orders[#state.orders][2] == creep, 'enter range then send exactly one attack')
+    state.attackTarget = creep
+    assert(j.HasPendingLaningLastHit(bot), 'a committed attack keeps its windup')
+    state.time, state.previousShot, state.creepHP = 490, 488.6, 35
+    expect(state, lane, 'attack', creep)
+    assert(bot.ohaLaningAttackTarget == creep, 'normal last-hit policy collects the follow-up without a new prep order')
+    bot.ohaLaningAttackTarget, bot.ohaResidentTowerStep = nil, nil
+    state.towerDive = true
+    assert(not j.GetSideTowerResidentShot(bot, tower, {creep}, {}), 'do not step into last seen enemies')
+    state.towerDive = false
+    j.GetVisibleThreatAt = function() return 0, true end
+    assert(not j.GetSideTowerResidentShot(bot, tower, {creep}, {}), 'no reachable hard control even in range')
+    j.GetVisibleThreatAt = function() return 0, false end
+    creep.CanBeSeen = no
+    assert(not j.GetSideTowerResidentShot(bot, tower, {creep}, {}), 'do not use fogged lane units')
+    creep.CanBeSeen, creep.GetAttackTarget = yes, no
+    assert(not j.GetSideTowerResidentShot(bot, tower, {creep}, {}), 'no speculative shove when the creep is not attacking the tower')
+    creep.GetAttackTarget = function() return tower end
+    state.incomingDamageAt, state.incomingDamage = 1.1, 40
+    assert(not j.GetSideTowerResidentShot(bot, tower, {creep}, {}), 'do not pre-hit a pending natural one-swing window')
+    state.incomingDamageAt, state.incomingDamage = nil, nil
+    creep.GetUnitName = function() return 'npc_dota_badguys_siege' end
+    creep.x = 1440
+    assert(not j.GetSideTowerResidentShot(bot, tower, {creep}, {}), 'no long approach to a cart')
+end
 do
     local state, mode, _, enemy, bot = fixture(true)
     local j = mode.J

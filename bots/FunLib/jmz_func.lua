@@ -2030,6 +2030,67 @@ local function GetLaningLastHitStep(bot, creep, distance, tower, enemies, friend
     end
 end
 
+-- The laner is already at a standing side T1. A nonlethal first hit is useful
+-- when it gives a second swing time to stop a creep that is firing on the tower.
+function J.GetSideTowerResidentShot(bot, tower, creeps, enemies, enemyTower)
+    local lane, now = bot:GetAssignedLane(), DotaTime()
+    if now < 240 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT)
+        or not J.IsValidBuilding(tower) or not tower.GetUnitName or not tower.GetTeam
+        or tower:GetTeam() ~= bot:GetTeam() or not J.IsKeyWordUnit('tower1_', tower)
+        or not J.IsInRange(bot, tower, 700) or J.GetHP(bot) < 0.70
+        or J.IsDisabled(bot) or J.IsRetreating(bot) or bot:IsRooted() or bot:IsDisarmed()
+        or bot:HasModifier('modifier_teleporting') or bot:WasRecentlyDamagedByAnyHero(2)
+        or J.HasPendingLaningLastHit(bot) then return end
+    local range = bot:GetAttackRange()
+    local here = bot:GetLocation()
+    local allies, attackers
+    local best, bestStep, bestImpact
+    for _, creep in ipairs(creeps) do
+        if J.IsValid(creep) and creep.CanBeSeen and creep:CanBeSeen() and J.CanBeAttacked(creep)
+            and creep:GetAttackTarget() == tower and J.IsInRange(creep, tower, 800)
+            and J.CanSupportTakeLaneLastHit(bot, creep) then
+            local distance = GetUnitToUnitDistance(bot, creep)
+            if distance <= range + 160 then
+                if not attackers then
+                    local damage, controlled = J.GetVisibleThreatAt(bot, J.GetEnemiesNearLoc(here, 1600), here, 1.6, true)
+                    if controlled or damage >= bot:GetHealth() * 0.20 or #J.GetLastSeenEnemiesNearLoc(here, 650) > 0 then return end
+                    allies = bot:GetNearbyHeroes(1100, false, BOT_MODE_NONE)
+                    attackers = GetLaneAttackers(bot, tower, enemies or {}, allies)
+                end
+                local step, safe
+                if distance > range then
+                    step = GetLaningLastHitStep(bot, creep, distance, enemyTower, enemies, tower)
+                    safe = step ~= nil
+                else
+                    safe = IsLocationVisible(here)
+                end
+                local competing = false
+                for _, ally in ipairs(allies) do
+                    if ally ~= bot and J.IsValidHero(ally)
+                        and (ally:GetAttackTarget() == creep or ally.ohaLaningAttackTarget == creep and J.HasPendingLaningLastHit(ally)) then
+                        competing = true
+                        break
+                    end
+                end
+                if safe and not competing then
+                    local hit = LaneAttackDamage(bot, creep, J.GetLaningAttackDamage(bot))
+                    local impact = J.GetAttackProDelayTime(bot, creep)
+                    local interval = bot:GetSecondsPerAttack()
+                    local remaining = GetLaneCreepHealthAt(creep, impact, attackers)
+                    local later = GetLaneCreepHealthAt(creep, impact + interval, attackers)
+                    if impact <= 1.6 and interval <= 2 and remaining > hit and later > hit
+                        and later <= hit * 2
+                        and not CanReserveLaneCreepShot(creep, hit, impact, impact + interval, attackers)
+                        and (not bestImpact or impact < bestImpact) then
+                        best, bestStep, bestImpact = creep, step, impact
+                    end
+                end
+            end
+        end
+    end
+    return best, bestStep
+end
+
 function J.GetTowerRangedPrepareStep(bot, tower, creeps, enemies, enemyTower)
     local range = bot:GetAttackRange()
     if range < 350 or not J.IsValidBuilding(tower) or not J.IsInRange(bot, tower, 900)
