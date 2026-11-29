@@ -162,3 +162,31 @@ bot.ohaMidCover=nil
 bot.ohaEngineMid=false
 assert(not tick(), 'scripted laners retain their own route')
 print('PASS: native mid dispatches safe recovery without interrupting native last hits, casts, or defense.')
+
+-- R89: preserve an accepted native route across the old 1,100-yard exit.
+-- At 5:53 the hero crossed below that cutoff with a safe wave and reversed
+-- repeatedly without taking damage. Do not enter or extend an unsafe route.
+bot.ohaEngineMid=true
+bot.x=-1450
+bot.ohaMidReturnUntil=0
+assert(not eligible(), 'do not start a fresh return inside the entry margin')
+bot.ohaMidReturnUntil=state.now+2
+assert(eligible(), 'preserve the accepted native route at the old handoff')
+assert(tick() and state.order.x==-360, 'live ability callback carries the route across that seam')
+for _,q in ipairs({
+    {'heroes',true}, {'lastseen',true}, {'hit',true}, {'pending',true},
+    {'fog',true}, {'blocked',true}, {'duty','clear'}, {'noWave',true},
+}) do
+    local key,value=q[1],q[2]
+    local old=state[key]
+    state[key]=value
+    assert(not tick(), 'nearer native handoff keeps the '..key..' veto')
+    state[key]=old
+end
+bot.ohaMidReturnUntil=state.now+2
+bot.x=-665
+assert(not eligible(), 'release near the protected point, never chase through tower')
+bot.x=-1450
+bot.ohaEngineMid=false
+assert(not eligible(), 'preserve the original handoff for scripted lanes')
+print('PASS: a committed native mid reaches the protected approach while actual danger still cancels.')

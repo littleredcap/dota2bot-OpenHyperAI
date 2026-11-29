@@ -1623,7 +1623,11 @@ function J.GetRecoveredMidReturnPoint(bot, lane)
     local stage = J.AdjustLocationWithOffsetTowardsFountain(hub, 360)
     local travel = GetUnitToLocationDistance(bot, stage)
     local rejoining = (bot.ohaMidReturnUntil or 0) > now
-    if travel > 4200 or travel <= (rejoining and 1100 or 1450)
+    -- A native mid can bounce back into retreat if we hand it back before
+    -- reaching the protected tower approach. Only extend a route we issued;
+    -- the normal entry distance and every live danger check still apply.
+    local handoff = rejoining and (bot.ohaEngineMid and 320 or 1100) or 1450
+    if travel > 4200 or travel <= handoff
         or J.GetLocationToLocationDistance(origin, fountain) + 300 >= J.GetLocationToLocationDistance(hub, fountain)
         or not IsLocationVisible(stage) or not IsLocationPassable(stage) then return nil end
 
