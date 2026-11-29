@@ -8582,11 +8582,16 @@ function AbilityUsageThink()
 		end
 		if OpeningRune.Walk(bot, spot, location) then return end
 	end
-	if bot:IsInvulnerable() or not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion() then return end
+	if not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion() then return end
+	local invulnerable = bot:IsInvulnerable()
+	if invulnerable and not bot:HasModifier('modifier_fountain_invulnerability') then return end
 	if bot.lastAbilityFrameProcessTime == nil then bot.lastAbilityFrameProcessTime = DotaTime() end
 	if DotaTime() > 30 and (DotaTime() - bot.lastAbilityFrameProcessTime < (bot.frameProcessTime * (1 + Customize.ThinkLess))) and bot.isBear == nil then return end
 	bot.lastAbilityFrameProcessTime = DotaTime()
 	J.CheckBotIdleState()
+	-- Fountain protection must not disable safe movement recovery. Still
+	-- suppress all hero ability decisions until the protection is gone.
+	if invulnerable then return end
 	if J.Customize and J.Customize.TraceLaneDecisions then X.TraceDefenseMovement(bot.lastAbilityFrameProcessTime) end
 	local protectingShot = bot.ohaLaningAttackTarget ~= nil and J.HasPendingLaningLastHit(bot)
 	if not protectingShot and bot.ohaEngineMid and J.IsLaning(bot) and J.IsInLaningPhase(bot) then
