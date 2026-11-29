@@ -1791,7 +1791,21 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure)
         if #J.GetLastSeenEnemiesNearLoc(point, 520) > 0 then return false end
         local escapeTime = math.min(3, step / math.max(1, bot:GetCurrentMovementSpeed()) + 0.6)
         local damage, control = J.GetVisibleThreatAt(bot, enemies, point, escapeTime, true)
-        if proactiveControl then return not control and damage < bot:GetHealth() * 0.20 end
+        if proactiveControl then
+            if control or damage >= bot:GetHealth() * 0.20 then return false end
+            -- A rooted caster can still disable a hero at an interior point.
+            -- Recheck the same corridor when continuing a queued short step.
+            local speed = math.max(1, bot:GetCurrentMovementSpeed())
+            for _, fraction in ipairs({0.25, 0.50, 0.75}) do
+                local distance = step * fraction
+                local sample = fraction == 0.50 and mid or J.VectorTowards(origin, point, distance)
+                if not IsLocationPassable(sample) or not IsLocationVisible(sample) then return false end
+                local _, canDisable = J.GetVisibleThreatAt(bot, enemies, sample,
+                    math.min(escapeTime, distance / speed + 0.30), true)
+                if canDisable then return false end
+            end
+            return true
+        end
         return damage < bot:GetHealth() * (control and 0.20 or 0.35)
             and (not control or J.GetHP(bot) > 0.62)
     end

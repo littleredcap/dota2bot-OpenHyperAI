@@ -202,6 +202,83 @@ do
 end
 
 do
+    local yes = function() return true end
+    local function value(v) return function() return v end end
+    local function point(x,y) return {x=x,y=y} end
+    local function dist(a,b) return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2) end
+    local origin, rear = point(0,0), point(-900,0)
+    local hero = {
+        GetAssignedLane=value(2), GetTeam=value(2), GetLocation=value(origin), GetCurrentMovementSpeed=value(300),
+        DistanceFromFountain=value(5000), GetHealth=value(600), GetAttackRange=value(150), HasModifier=noop,
+        WasRecentlyDamagedByAnyHero=noop, WasRecentlyDamagedByTower=noop, IsRooted=noop, IsMagicImmune=noop,
+        GetActualIncomingDamage=function(_,n) return n end,
+    }
+    local spell = {
+        IsNull=noop, IsTrained=yes, IsHidden=noop, IsPassive=noop,
+        GetName=value('dragon_knight_dragon_tail'), GetManaCost=value(70), GetBehavior=value(8),
+        GetTargetTeam=value(2), GetTargetFlags=value(0), GetCastRange=value(610), GetCastPoint=value(0.2),
+        GetAOERadius=value(0), GetDamageType=value(2), GetSpecialValueFloat=value(0),
+    }
+    local caster, second = {p=point(-180,600),mana=69}, {p=point(1000,0),mana=0}
+    for _, foe in ipairs({caster,second}) do
+        foe.CanBeSeen=function(self) return not self.hidden end
+        foe.IsRooted, foe.IsSilenced, foe.IsDisarmed = yes, noop, noop
+        foe.GetCurrentMovementSpeed, foe.GetAttackRange, foe.GetAttackPoint = value(300), value(150), value(0.5)
+        foe.GetStunDuration, foe.NumModifiers, foe.GetModifierName = value(0), value(1), value('modifier_rooted')
+        foe.GetModifierRemainingDuration, foe.GetEstimatedDamageToTarget = value(4), value(50)
+        foe.GetMana=function(self) return self.mana end
+        foe.GetAbilityInSlot=function(_,slot) if slot==0 then return spell end end
+    end
+    local fraction = 0.60
+    local shared = {
+        IsCore=yes, IsInLaningPhase=yes, IsValidHero=function(u) return u==caster or u==second end,
+        IsDisabled=noop, IsSuspiciousIllusion=noop, GetLanePartner=noop, GetHP=function() return fraction end,
+        GetHeroesTargetingUnit=empty, GetLastSeenEnemiesNearLoc=empty, GetFightHardControlRemaining=value(0),
+        IsStunProjectileSpell=yes, IsValidBuilding=function(t) return t and t.GetLocation~=nil end,
+        GetLocationToLocationDistance=dist,
+        VectorTowards=function(from,to,len)
+            local d=dist(from,to)
+            return point(from.x+(to.x-from.x)*len/d,from.y+(to.y-from.y)*len/d)
+        end,
+        Utils={AbilityBehaviorHasFlag=function(n,flag) return n==flag end},
+    }
+    local geo=setmetatable({
+        GetUnitToLocationDistance=function(e,p) return dist(e.p or e.GetLocation(),p) end,
+        GetUnitToUnitDistance=function(e,b) return dist(e.p,b.GetLocation()) end,
+        GetLaneFrontLocation=value(origin), GetTower=value({GetLocation=value(rear)}),
+        IsLocationPassable=function(p) return p.x>=-361 end, IsLocationVisible=yes,
+        LANE_TOP=1,LANE_BOT=2,TOWER_TOP_1=1,TOWER_BOT_1=2, DotaTime=value(300),
+        ABILITY_BEHAVIOR_UNIT_TARGET=8,ABILITY_BEHAVIOR_POINT=16,ABILITY_TARGET_TEAM_ENEMY=2,
+        DAMAGE_TYPE_PHYSICAL=1,DAMAGE_TYPE_MAGICAL=2,DAMAGE_TYPE_PURE=4,
+        J=shared,
+    },{__index=_G})
+    local threat=setfenv(assert(loadfile('bots/FunLib/visible_threat.lua')),geo)()
+    shared.GetVisibleThreatAt=function(bot,enemies,p,seconds,check)
+        if p==origin then return 180,true,2 end -- Independent origin pressure fixture.
+        return threat.Evaluate(shared,bot,enemies,p,seconds,check)
+    end
+    local start=assert(src:find('function J.GetSideLaneYieldPoint',1,true))
+    local stop=assert(src:find('function J.GetSideLaneReturnScreen',start,true))
+    setfenv(assert(loadstring(src:sub(start,stop-1))),geo)()
+    local foes={caster,second}
+    local order,avoid=shared.GetSideLaneYieldPoint(hero,foes,nil,false)
+    assert(order and order.x==-360 and avoid,'take the short step when the caster cannot afford the disable')
+    hero.ohaSideLaneYield={point=order,expires=302,avoidControl=true}
+    caster.mana=100
+    local _,atEnd=threat.Evaluate(shared,hero,foes,order,1.8,true)
+    local _,inTransit=threat.Evaluate(shared,hero,foes,point(-180,0),0.9,true)
+    assert(not atEnd and inTransit,'the rooted caster can cast mid-route without threatening the destination')
+    fraction=0.71
+    assert(not shared.GetSideLaneYieldPoint(hero,foes,nil,false),
+        'cancel the pending order if a visible disable becomes possible in the corridor')
+    hero.ohaSideLaneYield,fraction=nil,0.6
+    assert(not shared.GetSideLaneYieldPoint(hero,foes,nil,false),
+        'withhold a new short step whose destination is safe but whose corridor is castable')
+    caster.hidden=true
+    assert(shared.GetSideLaneYieldPoint(hero,foes,nil,false),'do not use the hidden caster to reject the corridor')
+end
+
+do
     local health, enemiesAtWave, availableAllies, recentHit = 178, 2, 0, 13
     local expectedDamage = 250
     local position, waveFront, attackRange, lane = 0, 3082, 150, 3
