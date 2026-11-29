@@ -438,3 +438,55 @@ do
     h[2].ohaBountyChecked.time = 960
     assert(m[2].GetDesire() == 0, 'avoid repeated checks in the same spawn window')
 end
+
+do
+    local s, h, m = fixture()
+    h[2].x = -1000
+    assert(m[1].GetDesire() > 0 and m[2].GetDesire() == 0)
+    m[1].Think()
+    order(h[1], 'move', s.spots[bounty2])
+    for _ = 1, 5 do
+        s.time = s.time + 1
+        m[1].GetDesire()
+        m[1].Think()
+    end
+    order(h[1], 'cancel')
+    assert(m[1].GetDesire() == 0, 'release the collector that is stationary outside pickup range')
+    assert(m[2].GetDesire() > 0, 'another bot can take the same still-available rune')
+    m[2].Think()
+    order(h[2], 'move', s.spots[bounty2])
+end
+
+do
+    local s, h, m = fixture()
+    h[2].x = -1000
+    assert(m[1].GetDesire() > 0)
+    m[1].Think()
+    for step = 1, 6 do
+        s.time = s.time + 1
+        h[1].x = -step * 50
+        m[1].GetDesire()
+        m[1].Think()
+        order(h[1], 'move', s.spots[bounty2])
+    end
+    h[1].x = s.spots[bounty2] - 100
+    s.time = s.time + 1
+    assert(m[1].GetDesire() > 0, 'a detour that actually moves is not a stalled route')
+    m[1].Think()
+    order(h[1], 'pick', bounty2)
+end
+
+do
+    local s, h, m = fixture()
+    h[2].x = -1000
+    m[1].GetDesire()
+    m[1].Think()
+    h[1].blocked, s.time = true, s.time + 8
+    m[1].Think()
+    h[1].blocked = false
+    m[1].GetDesire()
+    m[1].Think()
+    order(h[1], 'move', s.spots[bounty2])
+    assert(m[1].GetDesire() > 0, 'unavailable action time is not a persistent blocked path')
+end
+print('PASS: release a stationary bounty approach without canceling moving, interrupted, or pickup orders')

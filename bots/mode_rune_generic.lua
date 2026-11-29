@@ -55,6 +55,7 @@ local nShrineOfWisdomTime = 0
 local nShrineOfWisdomTeam = TEAM_RADIANT
 local pursueWisdom, issuedBountySpot = false, nil
 local bountyPickupAt, retriedBountyPickup = -math.huge, false
+local bountyApproach
 local issuedRiverMove = false
 
 local function IsBountySpot(rune)
@@ -104,8 +105,26 @@ end
 local function CancelBountyMove(keepTrip)
 	if issuedBountySpot ~= nil and not J.CanNotUseAction(bot) then bot:Action_ClearActions(true) end
 	issuedBountySpot = nil
+	bountyApproach = nil
 	bountyPickupAt, retriedBountyPickup = -math.huge, false
 	if not keepTrip then bot.ohaBountyTask = nil end
+end
+
+-- A live rune is not evidence that the route to it is still working.
+local function IsBountyApproachStalled(spot, now)
+	local sample = bountyApproach
+	if not sample or sample.spot ~= spot or now < sample.last or now - sample.last > 2
+		or GetUnitToLocationDistance(bot, sample.origin) >= 100 then
+		bountyApproach = {spot=spot, since=now, last=now, origin=bot:GetLocation()}
+		return false
+	end
+	sample.last = now
+	if now - sample.since < 4.5 then return false end
+	bot.ohaBlockedBountyRoute = {spot=spot, expires=now + 12}
+	if J.Customize and J.Customize.TraceLaneDecisions then
+		print('[OHA bounty route-stalled]', now, bot:GetPlayerID(), spot, now - sample.since)
+	end
+	return true
 end
 
 local function CancelRiverMove()
@@ -425,9 +444,15 @@ function Think()
 				trip.expires = math.max(trip.expires, now - now % bountyInterval + bountyInterval + 3)
 			end
 			if distance > 150 then
+				if (bot.IsRooted and bot:IsRooted()) or bot:HasModifier('modifier_teleporting') then
+					bountyApproach = nil
+					return
+				end
+				if IsBountyApproachStalled(assigned, now) then CancelBountyMove(); return end
 				bountyPickupAt, retriedBountyPickup = -math.huge, false
 				bot:Action_MoveToLocation(location)
 			elseif status == RUNE_STATUS_AVAILABLE then
+				bountyApproach = nil
 				local retry = picking and issuedBountySpot == assigned and bountyPickupAt > -math.huge
 					and now >= bountyPickupAt + 1.25 and not retriedBountyPickup
 				if issuedBountySpot ~= assigned or (not picking and now >= bountyPickupAt + 0.25) or retry then
@@ -439,6 +464,7 @@ function Think()
 				end
 			elseif BountySpawnApproaching(now)
 				or status == RUNE_STATUS_UNKNOWN and prepare and BountyJustSpawned(now) then
+				bountyApproach = nil
 				issuedBountySpot = assigned
 				return
 			else
@@ -560,6 +586,8 @@ local function CanFinishLocalBounty(member, location, distance, foes)
 end
 
 local function BountyTravelCost(member, spot, location, distance, quickPickup)
+	local blocked = member.ohaBlockedBountyRoute
+	if blocked and blocked.spot == spot and blocked.expires > DotaTime() and distance > 150 then return nil end
 	if not member:IsBot() or J.GetHP(member) < 0.5 or member:IsChanneling()
 		or J.IsRetreating(member) or J.IsGoingOnSomeone(member) or member:WasRecentlyDamagedByAnyHero(3)
 		or J.IsDoingRoshan(member) or J.IsDoingTormentor(member)
