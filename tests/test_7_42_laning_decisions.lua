@@ -18,7 +18,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
         GetLocation = function() return 200 end, GetHealthRegen = function() return 0 end, GetIncomingTrackingProjectiles = empty,
         GetActualIncomingDamage = function(_, damage) return damage end, IsCreep = yes,
         GetAttackTarget = function() return nil end, GetAttackDamage = function() return state.creepAttackDamage or 0 end}
-    local partner = {x = 260, IsAlive = function() return not state.partnerDead end,
+    local partner = {x = 260, GetLocation = function(self) return self.x end, IsAlive = function() return not state.partnerDead end,
         DistanceFromFountain = function() return state.partnerAtBase and 0 or 6000 end,
         HasModifier = function(_, m) return m == 'modifier_teleporting' and state.partnerTP end,
         WasRecentlyDamagedByAnyHero = function() return state.partnerHit end,
@@ -1488,6 +1488,13 @@ do
     assert(j.CanSupportTakeLaneLastHit(bot, creep), 'do not reserve the last hit for a distant uncommitted core')
     partner.GetAttackTarget = function() return creep end
     assert(not j.CanSupportTakeLaneLastHit(bot, creep), 'respect a committed core order when the timing still works')
+    local passable = mode.IsLocationPassable
+    mode.IsLocationPassable = function(point) return point < creep.x + 200 end
+    assert(j.CanSupportTakeLaneLastHit(bot, creep),
+        'a stale attack target beyond a blocked approach cannot reserve the last hit')
+    assert(mode.GetDesire() > 0)
+    expect(state, mode, 'attack', creep)
+    mode.IsLocationPassable = passable
     state.partnerRetreat = true
     assert(j.CanSupportTakeLaneLastHit(bot, creep), 'release a retreating core reservation')
     creep.GetIncomingTrackingProjectiles = function() return {{caster=partner, is_attack=true, location=100}} end

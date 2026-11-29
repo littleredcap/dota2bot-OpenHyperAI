@@ -3107,7 +3107,17 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
             local displacement = (ally.ohaCarryLaneRecoveryUntil or 0) > DotaTime()
                 and not J.IsInRange(ally, creep, ally:GetAttackRange() + 230)
             -- Count approach time only when the core has already targeted this creep.
-            local canTake = J.IsInRange(ally, creep, ally:GetAttackRange()) or ally:GetAttackTarget() == creep
+            local range = ally:GetAttackRange()
+            local canTake = J.IsInRange(ally, creep, range)
+            if not canTake and ally:GetAttackTarget() == creep then
+                -- A target pointer can persist even when the core is not able
+                -- to walk into range. Reserve only a reachable approach.
+                local origin = ally:GetLocation()
+                local step = GetUnitToUnitDistance(ally, creep) - range + 15
+                local landing = J.VectorTowards(origin, creep:GetLocation(), step)
+                local middle = J.VectorTowards(origin, landing, step * 0.5)
+                canTake = IsLocationVisible(landing) and IsLocationPassable(middle) and IsLocationPassable(landing)
+            end
             if canTake and not displacement and not (J.GetHP(ally) < 0.48 and ally:WasRecentlyDamagedByAnyHero(4)) then
                 laneAttackers()
                 local delay, release = J.GetAttackProDelayTime(ally, creep)
