@@ -79,6 +79,9 @@ function print(...)
             or first:find('^%[OHA bounty%]') or first:find('^%[OHA courier%]')
             or first:find('^%[OHA idle%]') or first:find('^%[OHA retreat%-exposure%]')
             or first:find('^%[OHA no%-auto%]') or first:find('^%[OHA auto%-resumed%]')
+            or first:find('^%[OHA stall%]') or first:find('^%[OHA stall%-context%]')
+            or first:find('^%[OHA bounty pickup%]') or first:find('^%[OHA bounty route%-stalled%]')
+            or first:find('^%[OHA tower%-wave%-cast%]') or first:find('^%[OHA tower siege%]')
             or first:find('^%[OHA tower trade%]')) then return end
     end
 

@@ -251,4 +251,31 @@ do
     for t=22,51 do env.X.TraceDefenseMovement(t) end
     assert(logs[#logs]:find('mode=2 a=0 q=2 vis/seen=1/2 rune=1/- idle=1/0 locked=0',1,true),
         'the actual long-stop trace separates the live bounty task from an expired rejection and reports threat, mode and queue')
+
+    env.BOT_MODE_FARM = 2
+    unit.ohaFarmCampClaim = {location={x=1200,y=-4000}, expires=90}
+    unit.farmLocation = {x=1100,y=-4300}
+    unit.GetNearbyNeutralCreeps = empty
+    unit.GetTarget = function() return {IsNull=no,CanBeSeen=no} end
+    unit.GetCurrentActiveAbility = function() return {GetName=function() return 'active_test' end} end
+    for t=52,61 do env.X.TraceDefenseMovement(t) end
+    assert(logs[#logs-1]:find('move=1100,-4300 camp=1200,-4000 neutral=- target=- action=0 q=2 cast=active_test',1,true),
+        'trace records the farm destination and unexpired claim, never the hidden target')
+end
+
+do
+
+    local f=assert(io.open('bots/FunLib/aba_global_overrides.lua','rb'))
+    local src=f:read('*a'); f:close()
+    local first=assert(src:find('local orig_print = print',1,true))
+    local last=assert(src:find('local original_GetUnitToUnitDistance',first,true))
+    local logs={}
+    local env=setmetatable({Utils={DebugMode=false}, print=function(line) logs[#logs+1]=line end}, {__index=_G})
+    setfenv(assert(loadstring(src:sub(first,last-1))),env)()
+    for _, marker in ipairs({'[OHA stall]', '[OHA stall-context]', '[OHA tower-wave-cast]', '[OHA tower siege]', '[OHA bounty pickup]', '[OHA bounty route-stalled]'}) do
+        env.print(marker, 47)
+        assert(logs[#logs]==marker..'\t47', 'an opt-in trace must survive normal console routing: '..marker)
+    end
+    env.print('[OHA unrelated spam]', 1)
+    assert(#logs==6, 'do not enable arbitrary debug output')
 end

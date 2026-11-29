@@ -8566,6 +8566,20 @@ function X.TraceDefenseMovement(now)
 		print(string.format('[OHA no-auto] %.2f hero=%s since=%.2f mode=%d>%d duty=%s>%s tower=%s target=%s laneCreep=%s travel=%.0f net=%.0f action=%d channel=%s stationary=%.1f',
 			now, botName, sample.started, sample.mode, mode, sample.duty, duty, describe(tower), describe(target), describe(creep), sample.travel,
 			displacement, bot:GetCurrentActionType(), tostring(bot:IsChanneling()), stationary))
+
+		if stationary >= 9 and (mode == BOT_MODE_FARM or duty ~= 'unassigned') then
+			local claim = bot.ohaFarmCampClaim
+			local function coords(point)
+				return point and type(point) ~= 'number' and string.format('%.0f,%.0f', point.x, point.y) or '-'
+			end
+			local camp = claim and claim.expires > now and coords(claim.location) or '-'
+			local neutral = bot:GetNearbyNeutralCreeps(1250)[1]
+			local ability = bot:GetCurrentActiveAbility()
+			print(string.format('[OHA stall-context] %.2f %s at=%s duty=%s tower=%s move=%s camp=%s neutral=%s target=%s action=%d q=%d cast=%s',
+				now, botName:gsub('^npc_dota_hero_', ''), coords(position), duty, describe(tower),
+				coords(bot.farmLocation), camp, describe(neutral), describe(bot:GetTarget()),
+				bot:GetCurrentActionType(), bot:NumQueuedActions(), ability and ability:GetName() or '-'))
+		end
 		if stationary >= 24 then
 			local trip, rejected = bot.ohaBountyTask, bot.ohaBlockedBountyRoute
 			local function spot(task)
