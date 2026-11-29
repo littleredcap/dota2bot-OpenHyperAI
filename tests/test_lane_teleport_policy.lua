@@ -53,7 +53,7 @@ do
     local function zero() return 0 end
     local function empty() return {} end
     local function position(x)
-        return {x = x, GetLocation = function(self) return self end}
+        return {x = x, y = 0, GetLocation = function(self) return self end}
     end
     local function distance(a, b) return math.abs(a.x - b.x) end
     local localTower, remoteTower, landing = position(0), position(8000), position(5400)
@@ -93,7 +93,7 @@ do
         GetAlliesNearLoc = function(p, r) return distance(ally, p) <= r and {ally} or {} end,
         GetEnemiesNearLoc = function(p, r) return distance(enemy, p) <= r and {enemy} or {} end,
         GetOuterTowerThreat = function(tower) return tower == localTower and localThreat or remote end,
-        IsHighGroundResponseThreat = no,
+        IsHighGroundResponseThreat = no, CanHoldDefenseLandingUntilArrival = yes,
     }
     local env = setmetatable({
         bot = bot, team = 2, J = j, X = {ConsiderItemDesire = {}, GetNumHeroWithinRange = zero},
@@ -103,7 +103,14 @@ do
     }, {__index = _G})
     local guards = section('function X.CanTeleportForTowerDefense(', 'function X.CanTeleportToFarm(')
     local item = section('X.ConsiderItemDesire["item_tpscroll"] = function', 'if bot:GetLevel() > 12 and')
-    setfenv(assert(loadstring(guards .. item .. 'return BOT_ACTION_DESIRE_NONE end')), env)()
+    local legacyStart = assert(code:find('if not highGroundResponse and not postFightDuty and J.IsDefending( bot )', 1, true))
+    local legacyEnd = assert(code:find('if not laning and not highGroundResponse and not midCover and J.IsPushing( bot )', legacyStart, true))
+    env.BOT_MODE_DESIRE_MODERATE = 0.5
+    env.GetAmountAlongLane = function() return {distance = 8000, amount = 0} end
+    env.GetLaneFrontAmount = function() return 1 end
+    env.X.GetDefendTPLocation = function() return landing, remoteTower end
+    local legacy = code:sub(legacyStart, legacyEnd - 1)
+    setfenv(assert(loadstring(guards .. item .. legacy .. 'return BOT_ACTION_DESIRE_NONE end')), env)()
     local tp = env.X.ConsiderItemDesire.item_tpscroll
     for _, planned in ipairs({true, false}) do
         planning, bot._defend = planned, planned and defending or nil
@@ -113,6 +120,40 @@ do
         assert(desire == 1 and loc == landing and reason == (planned and 'planned-lane-defense:2' or 'post-fight-cover'))
         creep.hidden = false
     end
+    -- The scroll callback must recheck a destination even when the lane
+    -- planner/cached assignment approved it before the visible group advanced.
+    local advancing = false
+    local helperFile = assert(io.open('bots/FunLib/jmz_func.lua', 'rb'))
+    local helperSource = helperFile:read('*a')
+    helperFile:close()
+    local helperStart = assert(helperSource:find('function J.CanHoldDefenseLandingUntilArrival(', 1, true))
+    local helperEnd = assert(helperSource:find('function J.GetHighGroundResponseTeleport(', helperStart, true))
+    j.GetLocationToLocationDistance, j.IsSuspiciousIllusion = distance, no
+    setfenv(assert(loadstring(helperSource:sub(helperStart, helperEnd - 1))), env)()
+    local function visibleAttacker(x, id)
+        local member = position(x)
+        member.GetPlayerID = function() return id end
+        member.GetAttackRange = function() return 550 end
+        member.GetCurrentMovementSpeed = function() return 350 end
+        member.IsFacingLocation = function(_, point) return point.x < x end
+        return member
+    end
+    local advancingPair = {visibleAttacker(7120, 6), visibleAttacker(7150, 7)}
+    local originalFoes = j.GetEnemiesNearLoc
+    j.GetEnemiesNearLoc = function(point, radius)
+        if radius == 3500 then return advancing and advancingPair or {} end
+        return originalFoes(point, radius)
+    end
+    creep.hidden = true
+    for _, path in ipairs({'planned', 'cached', 'legacy'}) do
+        planning, bot._defend = path ~= 'cached', path == 'planned' and defending or nil
+        advancing = false
+        local desire, loc = tp()
+        assert(desire == 1 and loc == landing, path .. ' should dispatch a safe, staffed defense')
+        advancing = true
+        assert(tp() == 0, path .. ' must not dispatch into newly projected landing pressure')
+    end
+    advancing, planning, bot._defend, creep.hidden = false, false, nil, false
     local check = env.X.CanTeleportForTowerDefense
     assert(check(3, landing, remoteTower), 'a trip on the same lane stays eligible')
     ally.x, enemy.x = 5450, 5700

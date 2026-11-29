@@ -7673,6 +7673,39 @@ function J.GetHighGroundWalkPoint(bot, stage, rear)
     return nil
 end
 
+-- A point that is clear now may not be clear when the scroll finishes.
+-- Last-seen positions still inform the static path check, but never project
+-- their movement. Use distinct currently visible heroes only.
+function J.CanHoldDefenseLandingUntilArrival(point, sampled)
+    local seen, closing = {}, 0
+    local function Closing(enemy, location, radius)
+        if not J.IsValidHero(enemy) or J.IsSuspiciousIllusion(enemy) then return false end
+        local id = enemy:GetPlayerID()
+        if seen[id] then return false end
+        seen[id] = true
+        if not enemy:IsFacingLocation(point, 45) then return false end
+        local advance = 4 * math.max(0, enemy:GetCurrentMovementSpeed())
+        local reach = radius or math.max(750, enemy:GetAttackRange() + 260)
+        return J.GetLocationToLocationDistance(location or enemy:GetLocation(), point) <= reach + advance
+    end
+    if sampled then
+        for _, threat in ipairs(sampled) do
+            if threat.hero and Closing(threat.hero, threat.point, threat.radius) then
+                closing = closing + 1
+                if closing >= 2 then return false end
+            end
+        end
+    else
+        for _, enemy in ipairs(J.GetEnemiesNearLoc(point, 3500)) do
+            if Closing(enemy) then
+                closing = closing + 1
+                if closing >= 2 then return false end
+            end
+        end
+    end
+    return true
+end
+
 function J.GetHighGroundResponseTeleport(bot, stage, anchors)
     if J.GetHP(bot) < 0.50 or bot:WasRecentlyDamagedByAnyHero(2)
         or not J.CanCommitToLaneTeleport(bot, bot:GetLocation(), true, 975) then return nil end
@@ -7680,22 +7713,6 @@ function J.GetHighGroundResponseTeleport(bot, stage, anchors)
     local walk = GetUnitToLocationDistance(bot, stage) / speed
     local best, bestTime = nil, walk - 2
     local threats = GetHighGroundPathThreats(bot, stage)
-    -- A clear point now is not necessarily clear after the channel. A visible
-    -- advancing group can reach a front tower even when its rear route is clear.
-    local function LandingHoldsUntilArrival(point)
-        local closing = 0
-        for _, threat in ipairs(threats) do
-            local enemy = threat.hero
-            if enemy and enemy:IsFacingLocation(point, 45) then
-                local advance = 4 * math.max(0, enemy:GetCurrentMovementSpeed())
-                if J.GetLocationToLocationDistance(threat.point, point) <= threat.radius + advance then
-                    closing = closing + 1
-                    if closing >= 2 then return false end
-                end
-            end
-        end
-        return true
-    end
     for _, tower in ipairs(anchors) do
         if J.IsValidBuilding(tower) then
             local point = J.AdjustLocationWithOffsetTowardsFountain(tower:GetLocation(), 240)
@@ -7703,7 +7720,7 @@ function J.GetHighGroundResponseTeleport(bot, stage, anchors)
             local time = 4 + distance / speed
             if time < bestTime and IsLocationPassable(point)
                 and J.CanCommitToLaneTeleport(bot, point, true, 1050)
-                and HighGroundSegmentClear(point, stage, threats) and LandingHoldsUntilArrival(point) then
+                and HighGroundSegmentClear(point, stage, threats) and J.CanHoldDefenseLandingUntilArrival(point, threats) then
                 best, bestTime = point, time
             end
         end

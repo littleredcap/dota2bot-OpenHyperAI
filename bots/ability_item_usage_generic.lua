@@ -4809,6 +4809,15 @@ end
 
 function X.CanTeleportForTowerDefense(lane, landing, tower, rear, planned, reach)
 	if not J.CanTakeLaneDefenseTeleport(bot, lane, landing, tower, rear, planned, reach) then return false end
+	if tower ~= GetAncient(team) and not J.CanHoldDefenseLandingUntilArrival(landing) then
+		local now = DotaTime()
+		if J.Customize and J.Customize.TraceLaneDecisions and now >= (bot.ohaArrivalTPTrace or -math.huge) then
+			bot.ohaArrivalTPTrace = now + 3
+			print(string.format('[OHA lane-tp-hold] %.2f player=%d reason=unsafe-arrival lane=%d to=%.0f,%.0f',
+				now, bot:GetPlayerID(), lane, landing.x, landing.y))
+		end
+		return false
+	end
 	if not J.IsValidBuilding(tower) or tower == GetAncient(team) or J.GetHP(bot) < 0.55
 		or J.IsRetreating(bot) or bot:IsDisarmed() or bot:WasRecentlyDamagedByAnyHero(2) then return true end
 
