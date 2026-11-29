@@ -91,9 +91,9 @@ do
     local stage = setmetatable({J = setmetatable({GetTeamFountain = function() return -2000 end,
         IsDisabled = no, GetAvailableFightAllies = function() return 1 end,
         GetVisibleThreatAt = function() return 80 end}, {__index = j}),
-        GetWaveClearScore = function() return 100, 850, 120, 0.55, 600 end}, {__index = e})
+        GetWaveClearScore = function() return 100, 850, 120, 0.55, 600, 250 end}, {__index = e})
     local step = setfenv(assert(loadstring(source:sub(first, after-1) .. '\nreturn GetOuterTowerSpellStep')), stage)()
-    local tower = {x=0}
+    local tower = {x=0, IsTower=yes, GetUnitName=function() return 'npc_dota_goodguys_tower1_top' end}
     local threat = {underAttack=true, waveSize=3, clearAt=180, enemies={}}
     bot.x, bot.IsSilenced, bot.GetHealth = -550, no, function() return 1000 end
     assert(step(bot, tower, threat) == -395, 'step into the real cast range even when the area score predicted contact')
@@ -102,6 +102,30 @@ do
     unsafe = false
     threat.clearAt = 520
     assert(step(bot, tower, threat) == nil, 'no extended march from the current hold position')
+    local previousScan, previousValid = bot.GetNearbyLaneCreeps, stage.J.IsValid
+    local function towerCreep(x)
+        return {x=x, GetLocation=function(self) return self.x end, CanBeSeen=yes, GetAttackTarget=function() return tower end,
+            GetUnitName=function() return 'npc_dota_creep_badguys_melee' end}
+    end
+    local front, second = towerCreep(108), towerCreep(170)
+    bot.GetNearbyLaneCreeps = function() return {front, second} end
+    stage.J.IsValid = function(u) return u == front or u == second end
+    threat.clearAt = 777
+    local point, target = step(bot, tower, threat)
+    assert(point == -467 and target == 108, 'a cart 1327 away does not mask ordinary tower attackers 658 away')
+    unsafe = true
+    assert(step(bot, tower, threat) == nil, 'a nearby group still needs a safe spell step')
+    unsafe = false
+    second.CanBeSeen = no
+    assert(step(bot, tower, threat) == nil, 'a hidden second creep cannot justify the group spell')
+    second.CanBeSeen, second.GetAttackTarget = yes, function() return nil end
+    assert(step(bot, tower, threat) == nil, 'a creep passing the tower is not part of the attacking group')
+    second.GetAttackTarget = function() return tower end
+    bot.x, bot.order = -467, nil
+    assert(not stage.J.TryStageTowerWaveCast(bot, tower, threat) and bot.order == nil
+        and bot.ohaTowerWaveCast.tower == tower, 'yield to the hero cast once the alternate group is in range')
+    bot.x, bot.ohaTowerWaveCast = -550, nil
+    bot.GetNearbyLaneCreeps, stage.J.IsValid = previousScan, previousValid
     j.GetOuterTowerThreat = function(building, lane)
         assert(building == tower and lane == 1)
         return threat

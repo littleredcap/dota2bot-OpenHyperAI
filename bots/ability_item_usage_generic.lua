@@ -4807,6 +4807,65 @@ function X.GetDefendTPLocation( nLane )
 	end
 end
 
+function X.CanTeleportForTowerDefense(lane, landing, tower, rear, planned, reach)
+	if not J.CanTakeLaneDefenseTeleport(bot, lane, landing, tower, rear, planned, reach) then return false end
+	if not J.IsValidBuilding(tower) or tower == GetAncient(team) or J.GetHP(bot) < 0.55
+		or J.IsRetreating(bot) or bot:IsDisarmed() or bot:WasRecentlyDamagedByAnyHero(2) then return true end
+
+	-- A routine cross-lane order can take the only defender away mid-volley.
+	-- Look for an actual attack on a nearby outer tower and a safe shot at its attacker.
+	local range, origin = bot:GetAttackRange(), bot:GetLocation()
+	local lanes = {top = LANE_TOP, mid = LANE_MID, bot = LANE_BOT}
+	local source, sourceLane, attacker
+	for _, creep in ipairs(bot:GetNearbyLaneCreeps(math.min(1600, range + 300), true)) do
+		local target = J.IsValid(creep) and J.CanBeAttacked(creep) and creep:GetAttackTarget()
+		if target and target ~= tower and J.IsValidBuilding(target) and target:GetTeam() == team
+			and J.IsInRange(bot, target, 850) then
+			local currentLane = lanes[target:GetUnitName():match('_tower[12]_(%a+)$')]
+			if currentLane and currentLane ~= lane then
+				local gap = GetUnitToUnitDistance(bot, creep) - range
+				local point = gap > 0 and J.VectorTowards(origin, creep:GetLocation(), gap + 20) or origin
+				if IsLocationVisible(point) and IsLocationPassable(point) and GetUnitToLocationDistance(target, point) <= 850 then
+					local damage, control = J.GetVisibleThreatAt(bot, J.GetEnemiesNearLoc(point, 1900), point, 1.5, true)
+					if not control and damage < bot:GetHealth() * 0.20 then
+						source, sourceLane, attacker = target, currentLane, creep
+						break
+					end
+				end
+			end
+		end
+	end
+	if not source then return true end
+	for _, ally in ipairs(J.GetAlliesNearLoc(source:GetLocation(), 1000)) do
+		if ally ~= bot and J.IsValidHero(ally) and not J.IsRetreating(ally) and not ally:IsDisarmed() then
+			local creep = ally:GetAttackTarget()
+			if J.IsValid(creep) and creep:GetAttackTarget() == source and J.IsInRange(ally, creep, ally:GetAttackRange() + 50) then return true end
+		end
+	end
+	local remote = J.GetOuterTowerThreat(tower, lane)
+	if remote.heroAttacking or J.IsHighGroundResponseThreat(remote) then return true end
+	if remote.underAttack then
+		local localThreat = J.GetOuterTowerThreat(source, sourceLane)
+		if remote.towerHP < localThreat.towerHP or remote.damageRate > 0 and localThreat.damageRate > 0
+			and tower:GetHealth() / remote.damageRate < source:GetHealth() / localThreat.damageRate then return true end
+	end
+	-- A fight at the front tower may be several thousand units from a rear landing.
+	local allies = J.GetAlliesNearLoc(landing, 1250)
+	for _, enemy in ipairs(J.GetEnemiesNearLoc(landing, 1250)) do
+		for _, ally in ipairs(allies) do
+			if ally:WasRecentlyDamagedByHero(enemy, 2) or enemy:WasRecentlyDamagedByHero(ally, 2) then return true end
+		end
+	end
+	if J.Customize and J.Customize.TraceLaneDecisions and DotaTime() >= (bot.ohaSourceTowerTPTrace or -math.huge) then
+		local now = DotaTime()
+		bot.ohaSourceTowerTPTrace = now + 3
+		print(string.format('[OHA lane-tp-hold] %.2f player=%d hero=%s source=%s hp=%d target=%s attacker=%s distance=%.0f',
+			now, bot:GetPlayerID(), bot:GetUnitName(), source:GetUnitName(), source:GetHealth(), tower:GetUnitName(),
+			attacker:GetUnitName(), GetUnitToUnitDistance(bot, attacker)))
+	end
+	return false
+end
+
 function X.CanTeleportToFarm(wavePoint, landing)
 	if wavePoint == nil or landing == nil or not IsLocationVisible(wavePoint)
 		or not J.CanCommitToLaneTeleport(bot, landing, true)
@@ -5042,7 +5101,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		and not J.ShouldKeepLaningWave(bot, defense.waveClearLane)
 		and GetUnitToLocationDistance(bot, defense.waveClearTeleport) > 1800
 		and J.CanCommitToLaneTeleport(bot, defense.waveClearTeleport, true, defense.waveClearGather and 1250 or nil)
-		and J.CanTakeLaneDefenseTeleport(bot, defense.waveClearLane, defense.waveClearTeleport,
+		and X.CanTeleportForTowerDefense(defense.waveClearLane, defense.waveClearTeleport,
 			defense.waveClearTower, defense.waveClearRearTower, true, defense.waveClearReach) then
 		return BOT_ACTION_DESIRE_ABSOLUTE, defense.waveClearTeleport, sCastType,
 			'planned-lane-defense:' .. tostring(defense.waveClearLane), RememberDefense(defense.waveClearLane, defense.waveClearTeleport)
@@ -5052,7 +5111,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		local assignment = postFightDuty == 'clear' and postFightPlan.primary or postFightPlan.backup
 		if assignment and assignment.teleport and not J.ShouldKeepLaningWave(bot, postFightPlan.lane)
 			and J.CanCommitToLaneTeleport(bot, assignment.teleport, true, 1050)
-			and J.CanTakeLaneDefenseTeleport(bot, postFightPlan.lane, assignment.teleport,
+			and X.CanTeleportForTowerDefense(postFightPlan.lane, assignment.teleport,
 				postFightPlan.building, nil, true, assignment.reach) then
 			return BOT_ACTION_DESIRE_ABSOLUTE, assignment.teleport, sCastType, 'post-fight-cover',
 				RememberDefense(postFightPlan.lane, assignment.teleport)
@@ -5206,7 +5265,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		if tpLoc ~= nil
 			and GetUnitToLocationDistance(bot, tpLoc) > nMinTPDistance - 500
 			and J.CanCommitToLaneTeleport(bot, tpLoc)
-			and J.CanTakeLaneDefenseTeleport(bot, nDefendLane, tpLoc, tower)
+			and X.CanTeleportForTowerDefense(nDefendLane, tpLoc, tower)
 		then
 			hEffectTarget = tpLoc
 			sCastMotive = '前往守塔:'..sLane

@@ -603,6 +603,31 @@ do
     assert(not j.GetLaningHoldTower(bot), 'check the projectiles already travelling toward the core')
     state.incomingDamage, state.hp = nil, 0.34
     assert(not j.GetLaningHoldTower(bot), 'a badly injured core can still reset')
+
+    state.time, state.hp, state.creepProjectiles = 545, 0.58, 0
+    state.partner, state.partnerHP, bot.x, enemy.x = true, 0.72, 610, 2300
+    local partner = j.GetLanePartner(bot)
+    partner.x = 140
+    j.IsRetreating = function(unit) return unit == bot or unit == partner and state.partnerRetreat end
+    local wave = bot:GetNearbyLaneCreeps(1600, true)[1]
+    wave.x = 1830
+    wave.GetLocation = function() return wave.x end
+    mode.GetUnitList = function() return state.noCreeps and {} or {wave} end
+    assert(j.GetLaningHoldTower(bot) == tower, '9:05: recover behind a nearby tower with cover instead of spending a TP')
+    expect(state, mode, 'move', 0)
+    state.partnerRetreat = true
+    assert(not j.GetLaningHoldTower(bot), 'a retreating partner cannot cover the approach')
+    state.partnerRetreat = false
+    mode.IsLocationPassable = function(point) return point ~= 305 end
+    assert(not j.GetLaningHoldTower(bot), 'check the approach as well as the covered destination')
+    mode.IsLocationPassable = yes
+    j.GetVisibleThreatAt = function(_, _, point) return 0, point == 305 end
+    assert(not j.GetLaningHoldTower(bot), 'reachable control on the way still permits resetting')
+    j.GetVisibleThreatAt = function() return 0, false end
+    bot.x = 0
+    assert(j.GetLaningHoldTower(bot) == tower, 'keep the same covered wave when the core reaches the tower')
+    state.noCreeps = true
+    assert(not j.GetLaningHoldTower(bot), 'do not wait at the tower with no visible lane resources')
 end
 print('PASS: low carry can receive real lane supply from a sheltered tower, never through a dive')
 

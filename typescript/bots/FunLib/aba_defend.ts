@@ -1316,9 +1316,13 @@ export function DefendThink(bot: Unit, lane: Lane) {
         }
         const holdTower = ds.waveClearRearTower;
         const holdLocation = holdTower && jmz.IsValidBuilding(holdTower) ? holdTower.GetLocation() : hub;
-        const issued = ds.waveClearGather && threat
-            ? jmz.RunOuterTowerContest(bot, bld!, threat, ds)
-            : jmz.RunOuterTowerHold(bot, holdLocation, ds.waveClearReach ?? attackRange, ds.waveClearCover === true);
+        let issued: boolean;
+        if (ds.waveClearGather && threat) {
+            issued = jmz.RunOuterTowerContest(bot, bld!, threat, ds);
+        } else {
+            const assignment = !holdTower && buildingTier <= 2 && IsValidBuildingTarget(bld) ? {tower: bld!, lane} : undefined;
+            issued = jmz.RunOuterTowerHold(bot, holdLocation, ds.waveClearReach ?? attackRange, ds.waveClearCover === true, undefined, assignment);
+        }
         if (issued) {
             (bot as any).ohaIssuedOuterHold = lane;
         }

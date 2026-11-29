@@ -324,7 +324,8 @@ local function ThinkLane()
 		end
 		bot.ohaSideLaneYield = nil
 	end
-	if not local_mode_laning_generic and not J.HasPendingLaningLastHit(bot)
+	local holdTower, coveredRecovery = J.GetLaningHoldTower(bot)
+	if not coveredRecovery and not local_mode_laning_generic and not J.HasPendingLaningLastHit(bot)
 		and J.GetSideLaneReturnPoint then
 		local point, recovered, anchor = J.GetSideLaneReturnPoint(bot, botAssignedLane or bot:GetAssignedLane())
 		if point then
@@ -335,7 +336,6 @@ local function ThinkLane()
 			return
 		end
 	end
-	local holdTower = J.GetLaningHoldTower(bot)
 	if holdTower ~= nil then
 		local wave, covered = J.GetTowerCoveredLaneCreeps(bot, holdTower, bot:GetNearbyLaneCreeps(1000, true), nInRangeEnemy)
 		local current = bot:GetAttackTarget()
@@ -432,6 +432,7 @@ local function ThinkLane()
 			return
 		end
 		if GetUnitToLocationDistance(bot, hold) > 90 then
+			if coveredRecovery then TraceLaneDecision('covered-tower-recovery', holdTower) end
 			bot:Action_MoveToLocation(hold)
 		elseif J.IsValid(current) then
 			bot:Action_ClearActions(true)

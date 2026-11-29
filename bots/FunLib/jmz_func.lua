@@ -1618,20 +1618,35 @@ function J.GetLaningHoldTower(bot)
     if (lane ~= LANE_TOP and lane ~= LANE_BOT) or now < 40 or now >= (J.IsModeTurbo() and 480 or 600)
         or not J.IsCore(bot) or J.GetHP(bot) < 0.52 or not J.IsRetreating(bot)
         or not bot:WasRecentlyDamagedByAnyHero(6) then return nil end
-    -- A core already behind a safe tower can stay for the approaching wave
-    -- after a trade. A TP home would also spend its quick way back.
+    -- Recover near the tower after a trade when the lane is still playable.
     tower = J.GetSafeLaneSupplyTower(bot)
     if not tower then return nil end
     local point = J.AdjustLocationWithOffsetTowardsFountain(tower:GetLocation(), 300)
-    if GetUnitToLocationDistance(bot, point) > 440 or not IsLocationVisible(point) or not IsLocationPassable(point)
+    local travel = GetUnitToLocationDistance(bot, point)
+    if travel > 700 or not IsLocationVisible(point) or not IsLocationPassable(point)
         or #J.GetLastSeenEnemiesNearLoc(point, 750) > 0 then return nil end
+    local partner = J.GetLanePartner(bot)
+    local coveredRecovery = J.GetHP(bot) >= 0.55 and J.IsValidHero(partner) and J.GetHP(partner) >= 0.64
+        and not J.IsRetreating(partner) and not J.IsDisabled(partner) and not partner:HasModifier('modifier_teleporting')
+        and GetUnitToLocationDistance(partner, point) <= 475
+    if travel > 440 then
+        if not coveredRecovery then return nil end
+        local mid = J.VectorTowards(bot:GetLocation(), point, travel * 0.5)
+        if not IsLocationVisible(mid) or not IsLocationPassable(mid) or #J.GetLastSeenEnemiesNearLoc(mid, 750) > 0 then return nil end
+        local routeDamage, routeControl = J.GetVisibleThreatAt(bot, J.GetEnemiesNearLoc(mid, 1500), mid, 2.0, true)
+        if routeControl or routeDamage >= bot:GetHealth() * 0.20 then return nil end
+    end
     local enemies = J.GetEnemiesNearLoc(point, 1500)
     local damage, control = J.GetVisibleThreatAt(bot, enemies, point, 2.0, true)
     if bot.GetIncomingTrackingProjectiles then damage = damage + J.GetCreepAttackProjectileWillRealDamage(bot, 2.0, true) end
     if control or damage >= bot:GetHealth() * 0.20 then return nil end
-    for _, creep in ipairs(bot:GetNearbyLaneCreeps(1150, true)) do
-        if J.IsValid(creep) and J.IsInRange(creep, tower, 1300)
-            and GetAmountAlongLane(lane, creep:GetLocation()).distance <= 550 then return tower end
+    local wave = coveredRecovery and GetUnitList(UNIT_LIST_ENEMY_CREEPS) or bot:GetNearbyLaneCreeps(1150, true)
+    for _, creep in ipairs(wave) do
+        if J.IsValid(creep) and (J.IsKeyWordUnit('npc_dota_creep_', creep) or J.IsKeyWordUnit('_siege', creep))
+            and J.IsInRange(creep, tower, coveredRecovery and 1750 or 1300)
+            and GetAmountAlongLane(lane, creep:GetLocation()).distance <= 550 then
+            return tower, coveredRecovery and (travel > 440 or not J.IsInRange(creep, tower, 1300))
+        end
     end
 end
 
@@ -8332,6 +8347,7 @@ end
 
 local function GetWaveClearScore(hero, travelTime)
 	local best, bestReach, bestDamage, bestImpact, bestCastRange = 0, 0, 0, math.huge, 0
+	local bestRadius = 0
 	for slot = 0, 8 do
 		local ability = hero:GetAbilityInSlot(slot)
 		if J.CanCastAbilitySoon(ability, travelTime + 3) and not ability:IsUltimate()
@@ -8357,12 +8373,12 @@ local function GetWaveClearScore(hero, travelTime)
 				score = score - impact * 18
 				if score > best then
 					best, bestReach, bestDamage, bestImpact = score, reach, damage * math.min(1, radius / 250), impact
-					bestCastRange = castRange
+					bestCastRange, bestRadius = castRange, radius
 				end
 			end
 		end
 	end
-	return best, bestReach, bestDamage, bestImpact, bestCastRange
+	return best, bestReach, bestDamage, bestImpact, bestCastRange, bestRadius
 end
 
 -- A rear rally is a safe place to assemble. Once the visible wave hits a
@@ -9600,39 +9616,73 @@ end
 local function GetOuterTowerSpellStep(bot, tower, threat)
 	local wave = threat.clearAt
 	if not threat.underAttack or not wave or (threat.waveSize or 0) < 2
-		or not IsLocationVisible(wave) or J.GetHP(bot) < 0.60 or bot:IsSilenced()
+		or J.GetHP(bot) < 0.60 or bot:IsSilenced()
 		or J.IsDisabled(bot) or bot:IsRooted() or bot:WasRecentlyDamagedByAnyHero(2) then return nil end
-	local _, _, damage, impact, castRange = GetWaveClearScore(bot, 0)
+	local _, _, damage, impact, castRange, radius = GetWaveClearScore(bot, 0)
 	if damage == 0 or castRange < 425 or impact > 1.25 then return nil end
-	-- The spell's effect radius helps the assignment score, but the cast
-	-- still needs a target point within the actual cast range.
-	local distance = GetUnitToLocationDistance(bot, wave) - castRange
-	if distance <= 0 or distance > 245 then return nil end
 	local origin = bot:GetLocation()
-	local point = J.VectorTowards(origin, wave, distance + 25)
-	local mid = J.VectorTowards(origin, point, (distance + 25) * 0.5)
 	local fountain = J.GetTeamFountain()
-	if GetUnitToLocationDistance(tower, point) > 850
-		or J.GetLocationToLocationDistance(point, fountain) > GetUnitToLocationDistance(tower, fountain) + 100
-		or not IsLocationVisible(point) or not IsLocationPassable(point) or not IsLocationPassable(mid)
-		or J.GetAvailableFightAllies(bot, point, 900) == 0
-		or not J.CanCommitToLaneTeleport(bot, point, true, 700)
-		or not J.CanCommitToLaneTeleport(bot, mid, true, 700)
-		or J.GetVisibleThreatAt(bot, threat.enemies, point, 1.6) >= bot:GetHealth() * 0.22 then return nil end
-	return point
+	local function getSafeStage(target, gap)
+		if gap > 245 or not IsLocationVisible(target) then return nil end
+		local point, mid = origin, origin
+		if gap > 0 then
+			point = J.VectorTowards(origin, target, gap + 25)
+			mid = J.VectorTowards(origin, point, (gap + 25) * 0.5)
+		end
+		if GetUnitToLocationDistance(tower, point) > 850
+			or J.GetLocationToLocationDistance(point, fountain) > GetUnitToLocationDistance(tower, fountain) + 100
+			or not IsLocationVisible(point) or not IsLocationPassable(point) or not IsLocationPassable(mid)
+			or J.GetAvailableFightAllies(bot, point, 900) == 0
+			or not J.CanCommitToLaneTeleport(bot, point, true, 700)
+			or not J.CanCommitToLaneTeleport(bot, mid, true, 700)
+			or J.GetVisibleThreatAt(bot, threat.enemies, point, 1.6) >= bot:GetHealth() * 0.22 then return nil end
+		return point
+	end
+	local gap = GetUnitToLocationDistance(bot, wave) - castRange
+	if gap <= 0 and IsLocationVisible(wave) then return nil end
+	local point = getSafeStage(wave, gap)
+	if point then return point, wave end
+
+	-- A distant catapult can outrank the entire wave. Look for a nearer group
+	-- actually hitting this tower before abandoning a safe spell cast.
+	if not tower:IsTower() or not string.find(tower:GetUnitName(), 'tower[12]_') then return nil end
+	local attackers = {}
+	for _, creep in ipairs(bot:GetNearbyLaneCreeps(math.min(1600, castRange + 245 + radius), true)) do
+		if J.IsValid(creep) and J.CanBeAttacked(creep) and creep:CanBeSeen()
+			and not string.find(creep:GetUnitName(), 'siege', 1, true) and creep:GetAttackTarget() == tower then
+			attackers[#attackers + 1] = creep
+		end
+	end
+	if #attackers < 2 then return nil end
+	local bestGap, bestPoint, bestTarget
+	for _, creep in ipairs(attackers) do
+		local target = creep:GetLocation()
+		local shortfall = GetUnitToLocationDistance(bot, target) - castRange
+		if shortfall <= 245 and (not bestGap or shortfall < bestGap) then
+			for _, other in ipairs(attackers) do
+				if other ~= creep and J.IsInRange(creep, other, radius) then
+					local stage = getSafeStage(target, shortfall)
+					if stage then bestGap, bestPoint, bestTarget = shortfall, stage, target end
+					break
+				end
+			end
+		end
+	end
+	if bestTarget then return bestGap > 0 and bestPoint or nil, bestTarget end
 end
 
 function J.TryStageTowerWaveCast(bot, tower, threat)
-	local point = GetOuterTowerSpellStep(bot, tower, threat)
-	if not point then return false end
+	local point, target = GetOuterTowerSpellStep(bot, tower, threat)
+	if not target then return false end
 	local now = DotaTime()
 	local previous = bot.ohaTowerWaveCast
 	if J.Customize and J.Customize.TraceLaneDecisions
 		and (not previous or previous.tower ~= tower or previous.expires <= now) then
 		print('[OHA tower-wave-cast]', now, bot:GetPlayerID(), tower:GetUnitName(),
-			math.floor(GetUnitToLocationDistance(bot, threat.clearAt)))
+			math.floor(GetUnitToLocationDistance(bot, target)))
 	end
 	bot.ohaTowerWaveCast = {tower = tower, expires = now + 1.4}
+	if not point then return false end
 	bot:Action_MoveToLocation(point)
 	return true
 end

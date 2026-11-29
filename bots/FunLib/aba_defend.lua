@@ -1693,7 +1693,8 @@ function ____exports.DefendThink(bot, lane)
         if ds.waveClearGather and threat then
             issued = jmz.RunOuterTowerContest(bot, bld, threat, ds)
         else
-            issued = jmz.RunOuterTowerHold(bot, holdLocation, ds.waveClearReach or attackRange, ds.waveClearCover)
+            local assignment = not holdTower and buildingTier <= 2 and IsValidBuildingTarget(bld) and {tower = bld, lane = lane} or nil
+            issued = jmz.RunOuterTowerHold(bot, holdLocation, ds.waveClearReach or attackRange, ds.waveClearCover, nil, assignment)
         end
         if issued then
             bot.ohaIssuedOuterHold = lane

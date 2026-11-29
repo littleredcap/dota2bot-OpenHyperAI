@@ -39,3 +39,120 @@ candidates[1].arrival = 4
 assert(P.TimelyClearer(candidates, 5).id == 1, 'when reachable, the most urgent lane still receives the clearer')
 
 print('PASS: lane TP rejects empty/covered/late trips and preserves actionable defense.')
+
+do
+    local sourceFile = assert(io.open('bots/ability_item_usage_generic.lua', 'rb'))
+    local code = sourceFile:read('*a')
+    sourceFile:close()
+    local function section(first, last)
+        local start = assert(code:find(first, 1, true))
+        return code:sub(start, assert(code:find(last, start, true)) - 1)
+    end
+    local function yes() return true end
+    local function no() return false end
+    local function zero() return 0 end
+    local function empty() return {} end
+    local function position(x)
+        return {x = x, GetLocation = function(self) return self end}
+    end
+    local function distance(a, b) return math.abs(a.x - b.x) end
+    local localTower, remoteTower, landing = position(0), position(8000), position(5400)
+    local bot, creep, ally, enemy = position(180), position(813), position(8120), position(8150)
+    local remote = {underAttack = false, heroAttacking = false, towerHP = 0.8, damageRate = 0}
+    local localThreat = {towerHP = 0.15, damageRate = 25}
+    local defending = {waveClearLane = 2, waveClearTeleport = landing, waveClearTower = remoteTower}
+    local hp, damage, covered, fight, planning, allowed = 0.95, 0, false, true, true, true
+    localTower.GetTeam, localTower.GetHealth = function() return 2 end, function() return 300 end
+    localTower.GetUnitName = function() return 'npc_dota_goodguys_tower1_bot' end
+    remoteTower.GetHealth = function() return 1600 end
+    bot.GetAttackRange, bot.GetHealth = function() return 400 end, function() return hp * 1000 end
+    bot.GetNearbyLaneCreeps = function(_, radius) return distance(bot, creep) <= radius and {creep} or {} end
+    bot.GetActiveMode, bot.GetActiveModeDesire = function() return 12 end, function() return 0.9 end
+    bot.IsDisarmed, bot.WasRecentlyDamagedByAnyHero, bot.IsRooted, bot.HasModifier = no, no, no, no
+    bot.GetNearbyTowers = empty
+    bot.ohaOuterTowerHoldUntil = 990
+    creep.GetAttackTarget = function() return localTower end
+    ally.IsDisarmed, ally.GetAttackRange = no, bot.GetAttackRange
+    ally.GetAttackTarget = function() return covered and creep or nil end
+    ally.WasRecentlyDamagedByHero = function(_, hero) return hero == enemy and fight end
+    enemy.WasRecentlyDamagedByHero = no
+    local j = {
+        CanTakeLaneDefenseTeleport = function() return allowed end,
+        IsValidBuilding = function(unit) return unit == localTower or unit == remoteTower end,
+        GetHP = function() return hp end, GetMP = function() return 1 end,
+        IsValid = function(unit) return unit == creep and not creep.hidden end, IsValidHero = yes,
+        IsInRange = function(a, b, r) return distance(a, b) <= r end,
+        CanBeAttacked = yes, IsRetreating = no, IsInLaningPhase = no, IsDefending = yes,
+        IsDoingRoshan = no, GetShrapnelEscapeLocation = function() end, GetAllyCount = zero,
+        IsItemAvailable = function() end, CanCommitToLaneTeleport = yes, ShouldKeepLaningWave = no,
+        GetPostFightDuty = function()
+            if not planning then return 'clear', {lane = 2, building = remoteTower, primary = {teleport = landing}} end
+        end,
+        GetVisibleThreatAt = function() return damage, false end,
+        VectorTowards = function(a, _, stride) return position(a.x + stride) end,
+        GetAlliesNearLoc = function(p, r) return distance(ally, p) <= r and {ally} or {} end,
+        GetEnemiesNearLoc = function(p, r) return distance(enemy, p) <= r and {enemy} or {} end,
+        GetOuterTowerThreat = function(tower) return tower == localTower and localThreat or remote end,
+        IsHighGroundResponseThreat = no,
+    }
+    local env = setmetatable({
+        bot = bot, team = 2, J = j, X = {ConsiderItemDesire = {}, GetNumHeroWithinRange = zero},
+        LANE_TOP = 1, LANE_MID = 2, LANE_BOT = 3, DotaTime = function() return 979 end,
+        GetAncient = function() end, GetUnitToLocationDistance = distance, GetUnitToUnitDistance = distance,
+        IsLocationVisible = yes, IsLocationPassable = yes, BOT_ACTION_DESIRE_NONE = 0, BOT_ACTION_DESIRE_ABSOLUTE = 1,
+    }, {__index = _G})
+    local guards = section('function X.CanTeleportForTowerDefense(', 'function X.CanTeleportToFarm(')
+    local item = section('X.ConsiderItemDesire["item_tpscroll"] = function', 'if bot:GetLevel() > 12 and')
+    setfenv(assert(loadstring(guards .. item .. 'return BOT_ACTION_DESIRE_NONE end')), env)()
+    local tp = env.X.ConsiderItemDesire.item_tpscroll
+    for _, planned in ipairs({true, false}) do
+        planning, bot._defend = planned, planned and defending or nil
+        assert(tp() == 0, 'keep the reachable siege attacker despite a fight far beyond the landing')
+        creep.hidden = true
+        local desire, loc, _, reason = tp()
+        assert(desire == 1 and loc == landing and reason == (planned and 'planned-lane-defense:2' or 'post-fight-cover'))
+        creep.hidden = false
+    end
+    local check = env.X.CanTeleportForTowerDefense
+    assert(check(3, landing, remoteTower), 'a trip on the same lane stays eligible')
+    ally.x, enemy.x = 5450, 5700
+    assert(tp() == 1, 'release for recent hero damage near the actual landing')
+    fight = false
+    assert(tp() == 0, 'seeing heroes near the landing alone does not prove a fight')
+    remote.heroAttacking = true
+    assert(tp() == 1, 'a hero directly attacking the remote tower warrants the trip')
+    remote.heroAttacking, remote.underAttack, remote.damageRate = false, true, 200
+    assert(tp() == 1, 'a remote tower falling in eight seconds outranks the twelve-second source')
+    remote.underAttack, remote.damageRate = false, 0
+    ally.x, covered = 650, true
+    assert(tp() == 1, 'an ally already attacking the source wave can take over')
+    covered, damage = false, 300
+    assert(tp() == 1, 'do not pin a defender to an unsafe shot')
+    damage, creep.x = 0, 1200
+    assert(tp() == 1, 'do not reserve a defender who cannot reach the attacker')
+    creep.x, creep.GetAttackTarget = 813, function() return bot end
+    assert(tp() == 1, 'ordinary lane pressure without a shot at the tower is insufficient')
+    allowed = false
+    assert(tp() == 0, 'source checks cannot approve a trip rejected at the destination')
+
+    local traces, now = {}, 979
+    bot.GetPlayerID, bot.GetUnitName = function() return 3 end, function() return 'npc_dota_hero_shadow_shaman' end
+    creep.GetUnitName = function() return 'npc_dota_badguys_siege' end
+    remoteTower.GetUnitName = function() return 'npc_dota_goodguys_tower1_mid' end
+    env.print, env.DotaTime = function(line) traces[#traces + 1] = line end, function() return now end
+    j.Customize = {TraceLaneDecisions = true}
+    creep.GetAttackTarget = function() return localTower end
+    assert(tp() == 0 and #traces == 0, 'a trip rejected elsewhere must not claim a source hold')
+    allowed = true
+    assert(tp() == 0 and traces[1] == '[OHA lane-tp-hold] 979.00 player=3 hero=npc_dota_hero_shadow_shaman '
+        .. 'source=npc_dota_goodguys_tower1_bot hp=300 target=npc_dota_goodguys_tower1_mid '
+        .. 'attacker=npc_dota_badguys_siege distance=633')
+    now = now + 2
+    assert(tp() == 0 and #traces == 1, 'rate-limit repeated refusals for the same defender')
+    now = now + 1
+    assert(tp() == 0 and #traces == 2)
+    remote.heroAttacking = true
+    now = now + 3
+    assert(tp() == 1 and #traces == 2, 'an approved emergency trip does not log a hold')
+end
+print('PASS: defensive scrolls account for a reachable wave hitting the source tower and the actual landing fight.')

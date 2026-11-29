@@ -1267,7 +1267,15 @@ do
     local _, assigned = jmz.GetOuterTowerResponse(tower:GetLocation(), threat, nil, false)
     assert(assigned[3] and not assigned[3].cover and assigned[4] and assigned[4].cover, 'use the safe long-range clearer and a separate nearby escort against a group')
     same(defend.GetDefendDesire(members[3], lane.Mid), 0.7, 'stay in reach to delay the tower siege')
+    local hold = jmz.RunOuterTowerHold
+    local assignment
+    jmz.RunOuterTowerHold = function(hero, hub, reach, cover, stage, duty)
+        assignment = duty
+        return hold(hero, hub, reach, cover, stage, duty)
+    end
     defend.DefendThink(members[3], lane.Mid)
+    assert(assignment and assignment.tower == tower and assignment.lane == lane.Mid,
+        'the ordinary outer defense supplies the same tower and lane as the shared clearer')
     assert(orders[1].x == tower.x - 800, 'use the long spell range to hold further behind the tower')
     opts.unsafeLanding = true
     _, assigned = jmz.GetOuterTowerResponse(tower:GetLocation(), threat, nil, false)
