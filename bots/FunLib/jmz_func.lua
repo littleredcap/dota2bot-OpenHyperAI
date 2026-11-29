@@ -9295,6 +9295,7 @@ function J.GetOuterTowerResponse(location, threat, fallback, highGround)
 					travelTime = GetUnitToLocationDistance(ally, hold) / speed
 				end
 			end
+			local walkTime = travelTime
 			local landing = nil
 			if tpPoint ~= nil and distance > 2100 and travelTime > 5 and not pressured
 				and (highGround or not J.ShouldKeepLaningWave(ally, threat.lane, threat))
@@ -9304,18 +9305,29 @@ function J.GetOuterTowerResponse(location, threat, fallback, highGround)
 				local fromLanding = math.max(0, J.GetLocationToLocationDistance(tpPoint, location) - 575)
 				travelTime, landing = 4.5 + fromLanding / math.max(ally:GetCurrentMovementSpeed(), 250), tpPoint
 			end
-			if travelTime <= arrivalWindow and travelTime + 1.25 < timeToFall then
-				local score, reach, damage, impact = GetWaveClearScore(ally, travelTime, landing)
-				if damage > 0 and travelTime + (impact or 0) >= timeToFall then damage = 0 end
-				if damage == 0 and (threat.count == 0 or threat.count == 1 and travelTime <= 5 and landing == nil) then
-					-- An uncontested catapult can be cleared with ordinary attacks, including after a safe TP.
+			local function evaluateRoute(eta, anchor)
+				if eta > arrivalWindow or eta + 1.25 >= timeToFall then return nil end
+				local score, reach, damage, impact = GetWaveClearScore(ally, eta, anchor)
+				if damage > 0 and eta + (impact or 0) >= timeToFall then damage = 0 end
+				if damage == 0 and (threat.count == 0 or threat.count == 1 and eta <= 5 and anchor == nil) then
+					-- A safe attack is enough for an unescorted wave.
 					reach, damage = ally:GetAttackRange(), 1
 				end
+				return {eta = eta, teleport = anchor, reach = reach, damage = damage, score = score}
+			end
+			local route = evaluateRoute(travelTime, landing)
+			-- A legal scroll can spend mana reserved for the first clear.
+			-- Keep a timely walk in play until the TP clear is known viable.
+			if landing and not ally:HasModifier('modifier_teleporting') and (not route or route.damage <= 0) then
+				local walking = evaluateRoute(walkTime, nil)
+				if walking and walking.damage > 0 then route = walking end
+			end
+			if route then
 				local canSave = J.CanCastAbility(J.GetItem2(ally, 'item_force_staff'))
 					or J.CanCastAbility(J.GetItem2(ally, 'item_glimmer_cape'))
-				local cost = 24 * travelTime + (J.GetPosition(ally) == 1 and 95 or 0)
-				candidates[#candidates + 1] = {hero = ally, reach = reach, damage = damage, score = score - cost, teleport = landing,
-					cover = (canSave and 180 or 0) - cost}
+				local cost = 24 * route.eta + (J.GetPosition(ally) == 1 and 95 or 0)
+				candidates[#candidates + 1] = {hero = ally, reach = route.reach, damage = route.damage,
+					score = route.score - cost, teleport = route.teleport, cover = (canSave and 180 or 0) - cost}
 			end
 		end
 	end

@@ -1272,6 +1272,34 @@ do
 end
 
 do
+    local opts = {direct=true, outerSiege=true, captureTargets=true, safeTP=true, x=3600, approach=true, spellMana=135}
+    local _, _, members, _, lane, _, buildings, j = fixture(opts)
+    local tower = buildings.outerTower
+    local threat = j.GetOuterTowerThreat(tower, lane.Mid)
+    threat.count, threat.near, threat.eta = 1, 0, 5
+    members[3].x = 3600
+    local mana = 147
+    members[3].GetMana = function() return mana end
+    local _, route = j.GetOuterTowerResponse(tower:GetLocation(), threat)
+    assert(route[3] and route[3].reach == 1020 and not route[3].teleport,
+        'at the same origin, preserve a timely walk when the scroll spends the clear mana')
+    mana = 210
+    _, route = j.GetOuterTowerResponse(tower:GetLocation(), threat)
+    assert(route[3] and route[3].reach == 1020 and route[3].teleport,
+        'a usable scroll remains valid at the same origin when both mana costs are covered')
+    local original = members[3].HasModifier
+    members[3].HasModifier = function(_, name) return name == 'modifier_teleporting' end
+    members[3]._defend = {waveClearTeleport = route[3].teleport}
+    mana = 135
+    _, route = j.GetOuterTowerResponse(tower:GetLocation(), threat)
+    assert(route[3] and route[3].teleport, 'an active channel has already spent its mana; do not redirect it to walking')
+    members[3].HasModifier, members[3]._defend, mana = original, nil, 147
+    threat.underAttack, threat.damageRate = true, tower:GetHealth() / 8
+    _, route = j.GetOuterTowerResponse(tower:GetLocation(), threat)
+    assert(not route[3], 'do not preserve the walking candidate once the tower falls before it arrives')
+end
+
+do
     local opts = {direct = true, outerSiege = true, captureTargets = true, x = 4500, towerCreeps = 4,
         waveAttacking = true, spellRange = 1050, spellDamage = 100}
     local _, defend, members, orders, lane, _, buildings, jmz = fixture(opts)
