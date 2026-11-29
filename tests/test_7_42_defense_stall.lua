@@ -240,4 +240,15 @@ do
     state.attack=21
     env.X.TraceDefenseMovement(21)
     assert(#logs==3 and logs[3]:find('auto-resumed',1,true))
+    unit.NumQueuedActions = function() return 2 end
+    unit.IsRooted, unit.HasModifier = no, no
+    env.J.CanNotUseAction = no
+    env.J.GetEnemiesNearLoc = function() return {{}} end
+    env.J.GetLastSeenEnemiesNearLoc = function() return {{}, {}} end
+    unit.ohaBountyTask = {spot=1, expires=99}
+    unit.ohaBlockedBountyRoute = {spot=0, expires=49}
+    unit.ohaIdleReplanUntil = 53
+    for t=22,51 do env.X.TraceDefenseMovement(t) end
+    assert(logs[#logs]:find('mode=2 a=0 q=2 vis/seen=1/2 rune=1/- idle=1/0 locked=0',1,true),
+        'the actual long-stop trace separates the live bounty task from an expired rejection and reports threat, mode and queue')
 end

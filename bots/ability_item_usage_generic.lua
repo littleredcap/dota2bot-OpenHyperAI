@@ -8566,6 +8566,19 @@ function X.TraceDefenseMovement(now)
 		print(string.format('[OHA no-auto] %.2f hero=%s since=%.2f mode=%d>%d duty=%s>%s tower=%s target=%s laneCreep=%s travel=%.0f net=%.0f action=%d channel=%s stationary=%.1f',
 			now, botName, sample.started, sample.mode, mode, sample.duty, duty, describe(tower), describe(target), describe(creep), sample.travel,
 			displacement, bot:GetCurrentActionType(), tostring(bot:IsChanneling()), stationary))
+		if stationary >= 24 then
+			local trip, rejected = bot.ohaBountyTask, bot.ohaBlockedBountyRoute
+			local function spot(task)
+				return task and task.expires > now and tostring(task.spot) or '-'
+			end
+			local visible = #J.GetEnemiesNearLoc(position, 1400)
+			local recent = #J.GetLastSeenEnemiesNearLoc(position, 1200)
+			print(string.format('[OHA stall] %.1f %s mode=%d a=%d q=%d vis/seen=%d/%d rune=%s/%s idle=%d/%d locked=%d',
+				now, botName:gsub('^npc_dota_hero_', ''), mode, bot:GetCurrentActionType(), bot:NumQueuedActions(),
+				visible, recent, spot(trip), spot(rejected),
+				(bot.ohaIdleReplanUntil or 0) > now and 1 or 0, (bot.ohaIdleRecoveryUntil or 0) > now and 1 or 0,
+				(J.CanNotUseAction(bot, false, true) or bot:IsRooted() or bot:HasModifier('modifier_teleporting')) and 1 or 0))
+		end
 		sample.reported = true
 	end
 	sample.nextReport = now + 10
