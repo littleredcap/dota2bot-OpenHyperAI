@@ -510,6 +510,32 @@ do
     order(h[2], 'pick', bounty2)
 end
 
+do
+    local s, h, m = fixture()
+    h[1].x, h[2].x = s.spots[bounty2] - 70, -6500
+    local start = s.time
+    m[1].GetDesire()
+    m[1].Think()
+    order(h[1], 'pick', bounty2)
+    for i = 1, 2 do
+        s.time, h[1].action = start + i * 0.33, 1
+        m[1].GetDesire()
+        m[1].Think()
+    end
+    assert(#h[1].orders == 1, 'do not reissue a pickup every callback while the same rune stays available')
+    m[1].OnEnd()
+    order(h[1], 'cancel')
+    s.time = start + 0.70
+    m[1].GetDesire()
+    m[1].Think()
+    assert(#h[1].orders == 2, 'mode churn cannot bypass the recently issued same-spot pickup cooldown')
+    s.time = start + 0.80
+    m[1].GetDesire()
+    m[1].Think()
+    order(h[1], 'pick', bounty2)
+    assert(#h[1].orders == 3, 'a still-available or stacked rune remains eligible after the short interval')
+end
+
 print('PASS: release a stationary bounty approach without canceling moving, interrupted, or pickup orders')
 
 do

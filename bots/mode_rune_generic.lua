@@ -55,6 +55,7 @@ local nShrineOfWisdomTime = 0
 local nShrineOfWisdomTeam = TEAM_RADIANT
 local pursueWisdom, issuedBountySpot = false, nil
 local bountyPickupAt, retriedBountyPickup = -math.huge, false
+local lastBountyPickupSpot, lastBountyPickupOrderAt = nil, -math.huge
 local bountyApproach
 local issuedRiverMove = false
 
@@ -472,9 +473,12 @@ function Think()
 				bountyApproach = nil
 				local retry = picking and issuedBountySpot == assigned and bountyPickupAt > -math.huge
 					and now >= bountyPickupAt + 1.25 and not retriedBountyPickup
-				if issuedBountySpot ~= assigned or (not picking and now >= bountyPickupAt + 0.25) or retry then
+				local pickupReady = lastBountyPickupSpot ~= assigned or now < lastBountyPickupOrderAt
+					or now >= lastBountyPickupOrderAt + 0.75
+				if pickupReady and (issuedBountySpot ~= assigned or not picking or retry) then
 					trip.interrupted = nil
 				bot:Action_PickUpRune(assigned)
+					lastBountyPickupSpot, lastBountyPickupOrderAt = assigned, now
 					bountyPickupAt, retriedBountyPickup = now, retry
 					if J.Customize and J.Customize.TraceLaneDecisions then
 						print('[OHA bounty pickup]', now, bot:GetPlayerID(), assigned, math.floor(distance), retry and 'retry' or 'order')
