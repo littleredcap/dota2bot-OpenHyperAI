@@ -86,6 +86,10 @@ local function fixture(plan, opts)
         ['bots/ts_libs/dota/heroes'] = {HeroName = setmetatable({}, {__index = function(_, name) return name end})},
         ['bots/FunLib/aba_hero_roles_map'] = {HeroRolesMap = {TestNuker = {nuker = 3}}, IsRanged = no},
         ['bots/Customize/general'] = {},
+        ['bots/FunLib/engine_probe'] = {Emit = function(_, _, event, _, ...)
+            assert(opts.probe, 'trace must be opt-in')
+            opts.probe[#opts.probe + 1] = {event, ...}
+        end},
         ['bots/FunLib/aba_ward_utility'] = {GetPossibleSentryWardSpots = empty,
             GetAvailabeObserverWardSpots = empty, GetClosestObserverWardSpot = function() end, IsOtherWardClose = no,
             GetClosestSentryWardSpot = function() return opts.deward and {location = bot:GetLocation() + 250} or nil end},
@@ -444,6 +448,28 @@ expectPurchase({hp = 0.42, hpRegen = 12}, nil, 'natural healing will cover the d
 expectPurchase({hp = 0.73, hitAgo = 5}, 'item_tango',
     'after a trade a safely reachable lane may replenish zero remaining Tango charges before HP collapses')
 expectPurchase({hp = 0.73}, nil, 'no proactive purchase just because tango charges are zero in a quiet lane')
+
+-- R54 state near 4:05: low health with adequate mana and an active Tango.
+-- This checks the recorded branch, not the safety or outcome in that replay.
+do
+    local o = {time=245, hp=0.54, mana=215, hitAgo=4, lastHits=40,
+        modifier='modifier_tango_heal', routeThreat=true, scrolls=2, tpCooling=true, probe={}}
+    local s = laneFixture(o)
+    s.j.Customize = {TraceEngineDispatch=true}
+    s.tick()
+    assert(#s.orders == 0 and o.probe[1][1] == 'supply-gate-no-need' and o.probe[1][4] == true,
+        'an active low-HP Tango reports no additional need before checking the route')
+    o.modifier = nil
+    s.advance(16)
+    s.tick()
+    assert(#s.orders == 0 and o.probe[#o.probe][1] == 'supply-gate-delivery-route',
+        'after Tango expires, a threatened courier route is a separate reason')
+    o.routeThreat = false
+    s.advance(2)
+    s.tick()
+    assert(#s.orders == 1 and s.orders[1][2] == 'item_tango' and o.probe[#o.probe][1] == 'supply-buy',
+        'safe delivery separately records a true purchase receipt')
+end
 expectPurchase({hp = 0.73, hitAgo = 5, routeThreat = true}, nil, 'no proactive supply on a dangerous route')
 expectPurchase({hp = 0.73, hitAgo = 5, dived = true}, nil, 'never wait on a parcel when a dive makes shelter unsafe')
 expectPurchase({hp = 0.60}, nil, 'a quiet lane and moderate damage are insufficient')
