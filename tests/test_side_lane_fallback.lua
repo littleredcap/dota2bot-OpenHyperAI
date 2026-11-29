@@ -7,6 +7,7 @@ local mode, hp = 'one', .9
 function bot:GetAttackRange() return 150 end
 function bot:GetCurrentMovementSpeed() return 300 end
 function bot:GetHealth() return hp*1000 end
+function bot:WasRecentlyDamagedByAnyHero() return mode == 'recent-hit' end
 function bot:GetNearbyLaneCreeps() return mode=='no-screen' and {} or {screen} end
 local J = {
     IsCore=function() return mode~='support' end,
@@ -20,6 +21,7 @@ local J = {
         local r=d/dist(a,b); return v(a.x+(b.x-a.x)*r,a.y+(b.y-a.y)*r)
     end,
     GetVisibleThreatAt=function(_,_,at)
+        if mode=='single-control' then return 10,true,1 end
         if at.y<=0 or mode=='all-danger' or (mode=='danger-mid' and at.x<230) then return 180,true,2 end
         return 0,false,0
     end,
@@ -40,10 +42,13 @@ assert(not J.CanAdvanceSideLaneStep(bot,1,v(340,0),creep:GetLocation(),enemies,'
     'straight route across dual control remains vetoed')
 local get=assert(J.GetSideLaneFallbackStep,'need a safe alternative after straight path veto')
 assert(get(bot,1,{creep},tower,enemies).y>0,'choose a reachable screened alternative over straight movement')
-for _,state in ipairs({'all-danger','danger-mid','fog','blocked','no-screen','pending','support'}) do
+for _,state in ipairs({'all-danger','single-control','recent-hit','danger-mid','fog','blocked','no-screen','pending','support'}) do
     mode=state
     assert(not get(bot,1,{creep},tower,enemies),'reject '..state)
 end
+mode='single-control'
+assert(J.CanAdvanceSideLaneStep(bot,1,v(340,0),creep:GetLocation(),enemies,'fallback'),
+    'keep straight and existing attack-route rules unchanged')
 mode='one'
 assert(not get(bot,2,{creep},tower,enemies),'never change the mid fallback')
 assert(not get(bot,1,{creep},unit(700,0),enemies),'no enemy tower exposure')

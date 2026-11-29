@@ -3038,9 +3038,12 @@ function J.CanAdvanceSideLaneStep(bot, lane, point, wave, enemies, source)
     for index, at in ipairs({crossing,point}) do
         local time = math.min(2.5, (index == 1 and travel * 0.5 or travel) / speed + 0.8)
         local damage, control, contacts = J.GetVisibleThreatAt(bot, enemies, at, time, true)
-        if (contacts or 0) >= 2 and damage >= bot:GetHealth() * (control and 0.15 or 0.24) then
+        -- A lateral fallback is optional staging, not an available last hit or a retreat.
+        -- Do not exchange a visible hard disable for a speculative approach.
+        local lateralControl = source == 'lateral' and control and (contacts or 0) >= 1
+        if lateralControl or (contacts or 0) >= 2 and damage >= bot:GetHealth() * (control and 0.15 or 0.24) then
             if J.Customize and J.Customize.TraceEngineDispatch then
-                require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, source == 'fallback' and 'side-fallback-veto' or 'side-step-danger', 2,
+                require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, source == 'fallback' and 'side-fallback-veto' or (lateralControl and 'side-lateral-control' or 'side-step-danger'), 2,
                     index == 1 and 'crossing' or 'arrival', math.floor(damage), math.floor(bot:GetHealth()), contacts, control, source)
             end
             return false
@@ -3054,6 +3057,12 @@ end
 function J.GetSideLaneFallbackStep(bot, lane, creeps, tower, enemies)
     if (lane ~= LANE_TOP and lane ~= LANE_BOT) or #enemies < 2 or not J.IsCore(bot)
         or J.GetHP(bot) < 0.52 or J.HasPendingLaningLastHit(bot) then return end
+    if bot:WasRecentlyDamagedByAnyHero(1.25) then
+        if J.Customize and J.Customize.TraceEngineDispatch then
+            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-lateral-recent-hit', 2)
+        end
+        return
+    end
     local range = bot:GetAttackRange()
     if range >= 310 then return end
     local origin = bot:GetLocation()
@@ -3091,7 +3100,7 @@ function J.GetSideLaneFallbackStep(bot, lane, creeps, tower, enemies)
             and remaining + 100 < gap
             and (not J.IsValidBuilding(tower) or (GetUnitToLocationDistance(tower, crossing) > 850
                 and GetUnitToLocationDistance(tower, point) > 850))
-            and J.CanAdvanceSideLaneStep(bot, lane, point, wave, enemies, 'fallback') then
+            and J.CanAdvanceSideLaneStep(bot, lane, point, wave, enemies, 'lateral') then
             local score = remaining + travel * 0.2
             if bestScore == nil or score < bestScore then best, bestScore = point, score end
         end
