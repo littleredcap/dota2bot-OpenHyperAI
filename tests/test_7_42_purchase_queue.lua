@@ -441,6 +441,11 @@ expectPurchase({dived = true}, nil, 'the hero has to retreat')
 expectPurchase({fight = true}, nil, 'waiting for a parcel must not displace a teamfight')
 expectPurchase({hp = 0.28}, nil, 'a critically injured hero cannot wait')
 expectPurchase({hp = 0.42, hpRegen = 12}, nil, 'natural healing will cover the deficit before arrival')
+expectPurchase({hp = 0.73, hitAgo = 5}, 'item_tango',
+    'after a trade a safely reachable lane may replenish zero remaining Tango charges before HP collapses')
+expectPurchase({hp = 0.73}, nil, 'no proactive purchase just because tango charges are zero in a quiet lane')
+expectPurchase({hp = 0.73, hitAgo = 5, routeThreat = true}, nil, 'no proactive supply on a dangerous route')
+expectPurchase({hp = 0.73, hitAgo = 5, dived = true}, nil, 'never wait on a parcel when a dive makes shelter unsafe')
 expectPurchase({hp = 0.60}, nil, 'a quiet lane and moderate damage are insufficient')
 expectPurchase({hp = 0.60, hitAgo = 5}, 'item_tango', 'recover from a recent lane trade')
 expectPurchase({hp = 0.60, hitAgo = 1, modifier = 'modifier_warlock_shadow_word'}, 'item_tango',
@@ -472,11 +477,15 @@ do
     s.env.CourierUsageThink()
     assert(s.commands[1] == s.env.COURIER_ACTION_TAKE_STASH_ITEMS,
         'identify stash Tango even when an item with the same name is still in the active inventory')
+    opts.hp = 0.58
     opts.hitAgo = 15
     s.advance(6)
     s.tick()
-    assert(#s.orders == 1 and s.bot.ohaLaneSupply.proactive,
+    assert(#s.orders == 1 and s.bot.ohaLaneSupply and s.bot.ohaLaneSupply.proactive,
         'finish safe replenishment after the last attack ages out without buying another pack')
+    s.env.CourierUsageThink()
+    assert(s.commands[#s.commands] == s.env.COURIER_ACTION_TAKE_STASH_ITEMS and #s.commands >= 2,
+        'the purchase receipt still results in a pickup order after losing more health')
     s.slots[9], s.slots[0] = nil, item('item_tango', 4)
     s.tick()
     assert(s.bot.ohaLaneSupply == nil and #s.orders == 1, 'clear the order after replenishment merges into the old stack')

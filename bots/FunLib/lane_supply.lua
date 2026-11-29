@@ -44,7 +44,7 @@ local function almostOutOfTangos(bot, held)
             end
         end
     end
-    return charges == 1 or charges == 0 and bot:HasModifier('modifier_tango_heal')
+    return charges <= 1
 end
 
 local function isNearCourierLeg(point, start, finish, length, reach)
@@ -185,8 +185,12 @@ function Supply.Update(bot)
     local health = needsHealth(bot)
     local held, slot = findRegen(bot, bot, 0, 8, true)
     local pendingRefill = order and order.proactive and now <= order.deadline
-    local proactive = J.GetHP(bot) >= 0.60 and J.GetHP(bot) <= 0.82
-        and (pendingRefill or bot:WasRecentlyDamagedByAnyHero(8))
+    local hp = J.GetHP(bot)
+    -- Replenish the last or exhausted stack before a repeat trade forces a
+    -- reset. Keep a paid refill in flight through ordinary HP fluctuation,
+    -- but never relax the threat checks or turn it into a hold assignment.
+    local proactive = hp <= 0.82 and (pendingRefill and hp >= 0.48
+        or hp >= 0.60 and bot:WasRecentlyDamagedByAnyHero(8))
         and almostOutOfTangos(bot, held)
         and not bot:HasModifier('modifier_flask_healing') and not bot:HasModifier('modifier_bottle_regeneration')
     local lowMana = bot:GetMaxMana() > 0 and J.GetMP(bot) < 0.40 and not bot:HasModifier('modifier_clarity_potion')
