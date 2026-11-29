@@ -490,3 +490,41 @@ do
     assert(m[1].GetDesire() > 0, 'unavailable action time is not a persistent blocked path')
 end
 print('PASS: release a stationary bounty approach without canceling moving, interrupted, or pickup orders')
+
+do
+    local s, h, m, j = fixture()
+    h[1].role, h[1].x, h[2].x = 4, s.spots[bounty2] - 200, s.spots[bounty2] - 750
+    assert(m[1].GetDesire() > 0 and m[2].GetDesire() == 0, 'the nearer eligible support wins')
+    m[1].Think()
+    order(h[1], 'move', s.spots[bounty2])
+    assert(h[1].ohaBountyTask ~= nil, 'exercise a retained trip, not just a fresh assignment')
+    h[1].ohaIdleRecoveryUntil = s.time + 15
+    assert(m[1].GetDesire() == 0 and m[2].GetDesire() == 0.78,
+        'a recovering holder must not reserve the visible bounty against an eligible teammate')
+    m[1].Think()
+    order(h[1], 'cancel')
+    j.CanTakePostFightTrip = function(member) return member ~= h[2] end
+    assert(m[2].GetDesire() == 0, 'do not reassess a required defender as free')
+    j.CanTakePostFightTrip = nil
+    assert(m[2].GetDesire() == 0.78)
+    m[2].Think()
+    order(h[2], 'move', s.spots[bounty2])
+    h[2].x = s.spots[bounty2] - 80
+    assert(m[2].GetDesire() == 0.86)
+    m[2].Think()
+    order(h[2], 'pick', bounty2)
+end
+
+for _, impediment in ipairs({'root', 'teleport'}) do
+    local s, h, m = fixture()
+    h[1].role, h[1].x, h[2].x = 4, s.spots[bounty2] - 200, s.spots[bounty2] - 750
+    h[1].IsRooted = function() return impediment == 'root' end
+    h[1].HasModifier = function(_, name) return impediment == 'teleport' and name == 'modifier_teleporting' end
+    assert(m[1].GetDesire() == 0 and m[2].GetDesire() == 0.78,
+        'an immobilized ally out of pickup range must not reserve a bounty: ' .. impediment)
+    h[1].x = s.spots[bounty2] - 80
+    assert(m[1].GetDesire() == 0.86 and m[2].GetDesire() == 0, 'an otherwise legal in-range pickup is not a walk')
+    m[1].Think()
+    order(h[1], 'pick', bounty2)
+end
+print('PASS: reassign a visible bounty from a recovering or immobilized collector without diverting defense')

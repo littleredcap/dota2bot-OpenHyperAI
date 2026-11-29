@@ -94,9 +94,17 @@ local function IsMidPowerRuneWindow()
 	return DotaTime() >= 6 * 60 - 6 and botPos == 2 and botAssignedLane == LANE_MID and J.IsInLaningPhase(bot)
 end
 
+local function IsInIdleRecovery(member, now)
+	return (member.ohaIdleRecoveryUntil or 0) > math.max(0, now)
+end
+
+local function CannotWalkToBounty(member, distance)
+	return distance > 150 and ((member.IsRooted and member:IsRooted()) or member:HasModifier('modifier_teleporting'))
+end
+
 local function MustStayForObjective()
 	local ancient = GetAncient(GetTeam())
-	return (bot.ohaIdleRecoveryUntil or 0) > math.max(0, DotaTime())
+	return IsInIdleRecovery(bot, DotaTime())
 		or (bot.ohaOuterTowerHoldUntil or 0) > math.max(0, DotaTime())
 		or J.Utils.IsTeamPushingSecondTierOrHighGround(bot)
 		or (ancient ~= nil and J.Utils.CountEnemyHeroesNear(ancient:GetLocation(), 3200) > 0)
@@ -444,7 +452,7 @@ function Think()
 				trip.expires = math.max(trip.expires, now - now % bountyInterval + bountyInterval + 3)
 			end
 			if distance > 150 then
-				if (bot.IsRooted and bot:IsRooted()) or bot:HasModifier('modifier_teleporting') then
+				if CannotWalkToBounty(bot, distance) then
 					bountyApproach = nil
 					return
 				end
@@ -586,8 +594,11 @@ local function CanFinishLocalBounty(member, location, distance, foes)
 end
 
 local function BountyTravelCost(member, spot, location, distance, quickPickup)
+	local now = DotaTime()
+	-- Do not give a reservation to an ally whose rune mode cannot act on it.
+	if IsInIdleRecovery(member, now) or CannotWalkToBounty(member, distance) then return nil end
 	local blocked = member.ohaBlockedBountyRoute
-	if blocked and blocked.spot == spot and blocked.expires > DotaTime() and distance > 150 then return nil end
+	if blocked and blocked.spot == spot and blocked.expires > now and distance > 150 then return nil end
 	if not member:IsBot() or J.GetHP(member) < 0.5 or member:IsChanneling()
 		or J.IsRetreating(member) or J.IsGoingOnSomeone(member) or member:WasRecentlyDamagedByAnyHero(3)
 		or J.IsDoingRoshan(member) or J.IsDoingTormentor(member)
@@ -623,7 +634,7 @@ local function BountyTravelCost(member, spot, location, distance, quickPickup)
 		end
 	end
 	local trip = member.ohaBountyTask
-	local kept = trip and trip.spot == spot and trip.expires > DotaTime() and 4 or 0
+	local kept = trip and trip.spot == spot and trip.expires > now and 4 or 0
 	return distance / math.max(1, member:GetCurrentMovementSpeed()) + (core and 2 or 0) - kept
 end
 
