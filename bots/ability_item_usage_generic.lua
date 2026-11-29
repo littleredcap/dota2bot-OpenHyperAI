@@ -614,6 +614,9 @@ local function CourierUsageComplement()
 		if handling then
 			if action and currentTime > nCourierLastActionTime + useCourierCD then
 				bot:ActionImmediate_Courier(npcCourier, action)
+				if J.Customize and J.Customize.TraceEngineDispatch then
+					require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'courier-send', 1, action, nCourierState, bot.ohaLaneSupply.item)
+				end
 				nCourierLastActionTime = currentTime
 			end
 			return
@@ -8624,6 +8627,10 @@ function AbilityUsageThink()
 	if bot.lastAbilityFrameProcessTime == nil then bot.lastAbilityFrameProcessTime = DotaTime() end
 	if DotaTime() > 30 and (DotaTime() - bot.lastAbilityFrameProcessTime < (bot.frameProcessTime * (1 + Customize.ThinkLess))) and bot.isBear == nil then return end
 	bot.lastAbilityFrameProcessTime = DotaTime()
+	if Customize.TraceEngineDispatch and not bot.ohaProbeLoaded then
+		bot.ohaProbeLoaded = true
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'runtime', 0, GetScriptDirectory())
+	end
 	J.CheckBotIdleState()
 	-- Fountain protection must not disable safe movement recovery. Still
 	-- suppress all hero ability decisions until the protection is gone.

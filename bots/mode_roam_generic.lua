@@ -59,6 +59,9 @@ function GetDesireHelper()
 	shrapnelEscapeLocation = J.GetShrapnelEscapeLocation(bot)
 	if shrapnelEscapeLocation ~= nil then return BOT_MODE_DESIRE_ABSOLUTE end
 	watcherExitLocation = bot.ohaWatcherRecoveryUntil and J.GetStalledWatcherExit(bot, watcherExitLocation) or nil
+	if Customize.TraceEngineDispatch and (watcherExitLocation ~= nil or bot:GetActiveMode() == (BOT_MODE_WATCHER or 28)) then
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'watcher-candidate', 2, watcherExitLocation ~= nil and 0.86 or '-', bot.ohaWatcherRecoveryUntil or '-')
+	end
 	if watcherExitLocation ~= nil then return 0.86 end
 
 	trySeduce = false
@@ -148,6 +151,9 @@ function Think()
 				print('[OHA idle]', DotaTime(), bot:GetUnitName(), 'watcher-roam', math.floor(point.x), math.floor(point.y))
 			end
 			bot:Action_MoveToLocation(point)
+			if Customize.TraceEngineDispatch then
+				require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'watcher-send', 0, math.floor(point.x), math.floor(point.y))
+			end
 		end
 		return
 	end

@@ -1,6 +1,11 @@
 local J = require(GetScriptDirectory() .. '/FunLib/jmz_func')
 local Item = J.Item
 local Supply = {}
+local function trace(bot, ...)
+    if J.Customize and J.Customize.TraceEngineDispatch then
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, ...)
+    end
+end
 
 local healthItems = {item_flask=true, item_tango=true, item_tango_single=true}
 local manaItems = {item_clarity=true, item_enchanted_mango=true}
@@ -207,6 +212,7 @@ function Supply.Update(bot)
     if not tower then return end
     if not health then held, slot = findRegen(bot, bot, 0, 8, false) end
     local main = usableSlot(bot)
+    if order and held == order.item then trace(bot, 'supply-held', 5, held, slot) end
     if held and not proactive then
         bot.ohaLaneShareSince = nil
         if slot >= 6 and main ~= nil then bot:ActionImmediate_SwapItems(slot, main) end
@@ -233,6 +239,7 @@ function Supply.Update(bot)
     if health and projectedHP < 0.5 and J.GetMP(bot) < 0.2 and J.GetLaningManaShortfall(bot, eta)
         and not findRegen(bot, bot, 0, 14, false) and not findRegen(bot, courier, 0, 5, false) then return end
     if cargo then
+        if not order or order.item ~= cargo then trace(bot, 'supply-cargo', 1, cargo, aboard and 'courier' or 'stash') end
         bot.ohaLaneShareSince = nil
         if not order or order.item ~= cargo then
             order = {item=cargo, deadline=now + eta + 10, proactive=proactive}
@@ -268,7 +275,9 @@ function Supply.Update(bot)
         if (name ~= 'item_tango' or #bot:GetNearbyTrees(800) > 0) and income >= GetItemCost(name)
             and GetItemStockCount(name) ~= 0 and Item.CanBuyOptionalConsumable(bot, name, nextItem) then
             bot.ohaNextLaneSupplyBuy = now + 4
-            if bot:ActionImmediate_PurchaseItem(name) == PURCHASE_ITEM_SUCCESS then
+            local receipt = bot:ActionImmediate_PurchaseItem(name)
+            trace(bot, 'supply-buy', 0, name, receipt, proactive, math.floor(eta))
+            if receipt == PURCHASE_ITEM_SUCCESS then
                 bot.ohaLaneSupply = {item=name, deadline=now + eta + 10, waitUntil=0, proactive=proactive}
                 bot.ohaNextLaneSupplyBuy = now + (proactive and 75 or 45)
                 return true
