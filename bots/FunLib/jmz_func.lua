@@ -7620,7 +7620,7 @@ local function GetHighGroundPathThreats(bot, destination)
     for _, enemy in ipairs(J.GetEnemiesNearLoc(start, range)) do
         if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) and not seen[enemy:GetPlayerID()] then
             seen[enemy:GetPlayerID()] = true
-            locations[#locations + 1] = {point = enemy:GetLocation(), radius = math.max(750, enemy:GetAttackRange() + 260)}
+            locations[#locations + 1] = {point = enemy:GetLocation(), radius = math.max(750, enemy:GetAttackRange() + 260), hero = enemy}
         end
     end
     for _, id in ipairs(J.GetLastSeenEnemiesNearLoc(start, range)) do
@@ -7680,6 +7680,22 @@ function J.GetHighGroundResponseTeleport(bot, stage, anchors)
     local walk = GetUnitToLocationDistance(bot, stage) / speed
     local best, bestTime = nil, walk - 2
     local threats = GetHighGroundPathThreats(bot, stage)
+    -- A clear point now is not necessarily clear after the channel. A visible
+    -- advancing group can reach a front tower even when its rear route is clear.
+    local function LandingHoldsUntilArrival(point)
+        local closing = 0
+        for _, threat in ipairs(threats) do
+            local enemy = threat.hero
+            if enemy and enemy:IsFacingLocation(point, 45) then
+                local advance = 4 * math.max(0, enemy:GetCurrentMovementSpeed())
+                if J.GetLocationToLocationDistance(threat.point, point) <= threat.radius + advance then
+                    closing = closing + 1
+                    if closing >= 2 then return false end
+                end
+            end
+        end
+        return true
+    end
     for _, tower in ipairs(anchors) do
         if J.IsValidBuilding(tower) then
             local point = J.AdjustLocationWithOffsetTowardsFountain(tower:GetLocation(), 240)
@@ -7687,7 +7703,7 @@ function J.GetHighGroundResponseTeleport(bot, stage, anchors)
             local time = 4 + distance / speed
             if time < bestTime and IsLocationPassable(point)
                 and J.CanCommitToLaneTeleport(bot, point, true, 1050)
-                and HighGroundSegmentClear(point, stage, threats) then
+                and HighGroundSegmentClear(point, stage, threats) and LandingHoldsUntilArrival(point) then
                 best, bestTime = point, time
             end
         end

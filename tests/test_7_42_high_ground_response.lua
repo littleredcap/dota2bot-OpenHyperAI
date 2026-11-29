@@ -45,6 +45,24 @@ seen = {}
 local tp = j.GetHighGroundResponseTeleport(bot, stage, {tower(4460,350), tower(4100,0)})
 assert(tp and tp.x == 4340, 'safe TP can beat a 4800-unit walk; reject contested closer landing')
 assert(j.GetHighGroundResponseTeleport(bot, v(1000,0), {tower(760,0)}) == nil, 'do not TP when walking is faster')
+local function approaching(id, x, y)
+    local hero = enemy(x, y)
+    hero.GetPlayerID = function() return id end
+    hero.GetCurrentMovementSpeed = function() return 350 end
+    hero.IsFacingLocation = function(_, p) return p.x < x end
+    return hero
+end
+-- The landing and its short path are clear right now, but two visible
+-- attackers can reach it during the scroll. A deeper anchor is still useful.
+stage = v(4000, 0)
+local front, rear = tower(4100,0), tower(3500,650)
+seen = {approaching(3,6000,80), approaching(4,6030,-60)}
+tp = j.GetHighGroundResponseTeleport(bot, stage, {front,rear})
+assert(tp and tp.y == 650, 'do not land two defenders where a visible advancing pair can reach the arrival')
+seen[2].IsFacingLocation = function() return false end
+tp = j.GetHighGroundResponseTeleport(bot, stage, {front,rear})
+assert(tp and tp.y == 0, 'a single approaching contact is not enough for the group veto')
+seen = {}
 bot.WasRecentlyDamagedByAnyHero = yes
 assert(j.GetHighGroundResponseTeleport(bot, stage, {tower(4100,0)}) == nil, 'do not channel in danger')
 print('PASS: early high-ground response reacts to real escorts, avoids unsafe routes, and compares TP arrival')
