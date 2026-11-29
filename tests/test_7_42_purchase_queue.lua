@@ -338,6 +338,7 @@ local function laneFixture(o, plan)
         return -1
     end
     courier.GetAbilityByName = function() return nil end
+    env.GetTeamMember = function() return nil end
     env.GetNumCouriers = function() return 3 end
     env.GetCourier = function(index) if index == 2 then return courier end end
     env.bot, env.J, env.RefreshBotHandle, j.SetReportMotive = bot, j, no, no
@@ -352,6 +353,31 @@ local function laneFixture(o, plan)
     bot.lastCourierFrameProcessTime = 0
     return {tick = tick, orders = orders, slots = slots, carried = carried, bot = bot, env = env, j = j,
         tower = tower, commands = commands, advance = advance}
+end
+
+do
+    local o = {afterLane = true, courierAt = 3000}
+    local s = laneFixture(o)
+    local C, b = s.env, s.bot
+    C.GetTeamMember = function() return b end
+    o.state = C.COURIER_STATE_DELIVERING_ITEMS
+    s.env.CourierUsageThink()
+    s.advance(0.6)
+    o.dead, o.state = true, C.COURIER_STATE_DEAD
+    s.env.CourierUsageThink()
+    assert(b.ohaCourierLoss and b.ohaCourierLoss.location == 3000,
+        'remember a recent confirmed allied courier loss using its last observed position')
+    local teammate = {GetTeam=b.GetTeam, GetLocation=function() return 6000 end}
+    local supply = s.env.require('bots/FunLib/lane_supply')
+    o.dead, o.courierAt = false, 0
+    s.advance(90)
+    assert(not supply.CanDeliverCourier(b, b.theCourier, true), 'do not repeat the fatal route after respawning')
+    assert(not supply.CanDeliverCourier(teammate, b.theCourier, true), 'share the known fatal corridor with other couriers')
+    teammate.GetLocation = function() return 1400 end
+    assert(supply.CanDeliverCourier(teammate, b.theCourier, true), 'a short safe handoff stays possible')
+    s.advance(20)
+    teammate.GetLocation = function() return 6000 end
+    assert(supply.CanDeliverCourier(teammate, b.theCourier, true), 'ordinary delivery resumes once the short danger memory expires')
 end
 
 do

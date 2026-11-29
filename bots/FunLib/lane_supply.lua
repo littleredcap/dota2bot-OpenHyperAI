@@ -77,6 +77,45 @@ local function safeCourierLeg(start, finish)
     return true
 end
 
+-- The position of our own courier is observable even if the killer was not.
+-- Keep a small, short-lived team memory so a respawn does not repeat the route.
+function Supply.ObserveCourier(bot, courier, state, now)
+    local last = bot.ohaCourierLastOutside
+    if state == COURIER_STATE_DEAD or not courier:IsAlive() then
+        bot.ohaCourierLastOutside = nil
+        if last and now >= last.time and now - last.time <= 1.5 then
+            bot.ohaCourierLoss = {location=last.location,time=now}
+            if J.Customize and J.Customize.TraceEngineDispatch then
+                trace(bot, 'courier-loss', 0, math.floor(last.location.x), math.floor(last.location.y))
+            end
+        end
+        return
+    end
+    bot.ohaCourierLastOutside = courier:DistanceFromFountain() > 900
+        and {location=courier:GetLocation(),time=now} or nil
+end
+
+local function safeCargoLeg(bot, start, finish)
+    if not safeCourierLeg(start, finish) then return false end
+    local now = DotaTime()
+    local length = J.GetLocationToLocationDistance(start, finish)
+    local function blocked(member)
+        local loss = member and member.ohaCourierLoss
+        if not loss or now < loss.time or now - loss.time >= 105
+            or not isNearCourierLeg(loss.location, start, finish, length, 650) then return false end
+        if J.Customize and J.Customize.TraceEngineDispatch then
+            trace(bot, 'courier-loss-route', 4, member:GetPlayerID(), math.floor(now - loss.time))
+        end
+        return true
+    end
+    if blocked(bot) then return false end
+    for slot = 1, #GetTeamPlayers(bot:GetTeam()) do
+        local ally = GetTeamMember(slot)
+        if ally ~= bot and blocked(ally) then return false end
+    end
+    return true
+end
+
 function Supply.IsCourierExposed(courier)
     local origin = courier:GetLocation()
     return not safeCourierLeg(origin, courier:GetExtrapolatedLocation(0.9))
@@ -86,10 +125,10 @@ function Supply.CanDeliverCourier(bot, courier, collectStash)
     local start, destination = courier:GetLocation(), bot:GetLocation()
     if collectStash then
         local fountain = J.GetTeamFountain()
-        if courier:DistanceFromFountain() > 800 and not safeCourierLeg(start, fountain) then return false end
+        if courier:DistanceFromFountain() > 800 and not safeCargoLeg(bot, start, fountain) then return false end
         start = fountain
     end
-    return safeCourierLeg(start, destination)
+    return safeCargoLeg(bot, start, destination)
 end
 
 local function deliveryTime(bot, courier, aboard, tower)
@@ -104,10 +143,10 @@ local function deliveryTime(bot, courier, aboard, tower)
     if not aboard then
         distance = courier:DistanceFromFountain() + bot:DistanceFromFountain()
         local fountain = J.GetTeamFountain()
-        if courier:DistanceFromFountain() > 800 and not safeCourierLeg(start, fountain) then return nil, "pickup-route" end
+        if courier:DistanceFromFountain() > 800 and not safeCargoLeg(bot, start, fountain) then return nil, "pickup-route" end
         start = fountain
     end
-    if not safeCourierLeg(start, destination) then return nil, "delivery-route" end
+    if not safeCargoLeg(bot, start, destination) then return nil, "delivery-route" end
     local enemies = J.GetEnemiesNearLoc(destination, 900)
     if #enemies > 0 and (not J.IsInRange(bot, tower, 1050) or #J.GetHeroesTargetingUnit(enemies, bot) > 0) then return nil, "recipient-exposed" end
     return 2 + 1.15 * distance / math.max(1, courier:GetCurrentMovementSpeed())

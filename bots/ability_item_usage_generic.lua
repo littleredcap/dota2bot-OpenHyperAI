@@ -575,9 +575,9 @@ local function CourierUsageComplement()
 	local protectCourierCD = 5.0
 	--------* * * * * * * ----------------* * * * * * * ----------------* * * * * * * --------
 
-	if nCourierState == COURIER_STATE_DEAD then return	end
-
 	local supply = require(GetScriptDirectory() .. '/FunLib/lane_supply')
+	supply.ObserveCourier(bot, npcCourier, nCourierState, currentTime)
+	if nCourierState == COURIER_STATE_DEAD then return end
 	local exposed = npcCourier:DistanceFromFountain() > 900
 		and (supply.IsCourierExposed(npcCourier) or X.IsCourierTargetedByUnit(npcCourier))
 	local unsafeDelivery = nCourierState == COURIER_STATE_DELIVERING_ITEMS and (not bAliveBot
