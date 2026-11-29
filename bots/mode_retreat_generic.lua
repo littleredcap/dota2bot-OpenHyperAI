@@ -360,6 +360,12 @@ function GetDesireHelper()
         end
     end
 
+    -- A safe mid rejoin vetoes only routine shopping/imbalance. Lethal,
+    -- forced retreat, fountain recovery and targeted damage still win above.
+    if J.GetRecoveredMidReturnPoint and J.GetRecoveredMidReturnPoint(bot, bot:GetAssignedLane()) then
+        return BOT_MODE_DESIRE_NONE
+    end
+
     -- try complete items
     local nCompletItemDesire = X.ConsiderCompleteItem()
     if nCompletItemDesire > 0 and J.GetLaningHoldTower(bot) == nil and not J.ShouldKeepLaningWave(bot) then

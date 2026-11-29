@@ -172,6 +172,16 @@ function GetDesire()
 		return BOT_MODE_DESIRE_NONE
 	end
 	if bot.ohaCreepDrag ~= nil then return 0.82 end
+	if not local_mode_laning_generic and J.GetRecoveredMidReturnPoint then
+		local point, tower = J.GetRecoveredMidReturnPoint(bot, botAssignedLane)
+		if point then
+			if J.Customize and J.Customize.TraceEngineDispatch then
+				require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'mid-recovery-eligible', 2,
+					math.floor(GetUnitToUnitDistance(bot, tower)), math.floor(GetUnitToLocationDistance(bot, point)))
+			end
+			return 0.86
+		end
+	end
 	if not local_mode_laning_generic and J.GetSideLaneYieldPoint
 		and J.GetSideLaneYieldPoint(bot, nInRangeEnemy, enemyTower, underPressure) then return 0.88 end
 	-- A safe side-lane return also helps ranged supports rejoin their core.
@@ -373,6 +383,8 @@ local function ThinkLane()
 		end
 		bot.ohaSideLaneYield = nil
 	end
+	if not local_mode_laning_generic and J.RunRecoveredMidReturn
+		and J.RunRecoveredMidReturn(bot, botAssignedLane or bot:GetAssignedLane()) then return end
 	local holdTower, coveredRecovery = J.GetLaningHoldTower(bot)
 	if not coveredRecovery and not local_mode_laning_generic and not J.HasPendingLaningLastHit(bot)
 		and J.GetSideLaneReturnPoint then

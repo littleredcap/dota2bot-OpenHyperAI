@@ -1720,6 +1720,7 @@ function ____exports.DefendThink(bot, lane)
         end
         return
     end
+    if lane == Lane.Mid and jmz.RunRecoveredMidReturn and jmz.RunRecoveredMidReturn(bot, lane) then return end
     local enemiesAtHub = jmz.GetEnemiesNearLoc(hub, SEARCH_RANGE_DEFAULT)
     if IsValidBuildingTarget(bld) and #enemiesAtHub >= 3
         and jmz.GetAvailableFightAllies(bot, hub, 1500) < math.max(2, #enemiesAtHub - 2) then

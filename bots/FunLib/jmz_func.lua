@@ -1603,6 +1603,66 @@ function J.GetEarlyMidSiegeDefense(bot)
     end
 end
 
+-- Reconnect after a short withdrawal without forcing a fight at the wave.
+-- Both defense and laning head for the same protected rear of mid T1.
+function J.GetRecoveredMidReturnPoint(bot, lane)
+    local now = DotaTime()
+    if lane ~= LANE_MID or bot:GetAssignedLane() ~= lane or now < 240 or now >= 600
+        or J.GetPosition(bot) ~= 2 or J.GetHP(bot) < 0.78 or J.GetMP(bot) < 0.46
+        or bot:DistanceFromFountain() < 1400 or bot:WasRecentlyDamagedByAnyHero(5)
+        or bot:WasRecentlyDamagedByTower(3) or bot:HasModifier('modifier_teleporting')
+        or J.CanNotUseAction(bot) or J.IsDisabled(bot) or J.HasPendingLaningLastHit(bot)
+        or J.IsFinishingLaningAttack(bot, bot:GetAttackTarget())
+        or (bot.ohaOuterTowerHoldUntil or 0) > now or (bot._ohaCreepDefenseUntil or 0) > now
+        or bot.ohaHighGroundResponse and bot.ohaHighGroundResponse.expires > now then return nil end
+    local supply = bot.ohaLaneSupply
+    if supply and supply.waitUntil > now and (bot.ohaCourierUnsafeUntil or 0) <= now then return nil end
+    local tower = GetTower(bot:GetTeam(), TOWER_MID_1)
+    if not J.IsValidBuilding(tower) then return nil end
+    local hub, origin, fountain = tower:GetLocation(), bot:GetLocation(), J.GetTeamFountain()
+    local stage = J.AdjustLocationWithOffsetTowardsFountain(hub, 360)
+    local travel = GetUnitToLocationDistance(bot, stage)
+    local rejoining = (bot.ohaMidReturnUntil or 0) > now
+    if travel > 4200 or travel <= (rejoining and 1100 or 1450)
+        or J.GetLocationToLocationDistance(origin, fountain) + 300 >= J.GetLocationToLocationDistance(hub, fountain)
+        or not IsLocationVisible(stage) or not IsLocationPassable(stage) then return nil end
+
+    local wave = false
+    for _, creep in ipairs(GetUnitList(UNIT_LIST_ENEMY_CREEPS)) do
+        if J.IsValid(creep) and creep:CanBeSeen()
+            and (string.find(creep:GetUnitName(), 'npc_dota_creep_', 1, true)
+                or string.find(creep:GetUnitName(), '_siege', 1, true))
+            and GetUnitToUnitDistance(tower, creep) <= 1750
+            and GetAmountAlongLane(lane, creep:GetLocation()).distance <= 525 then wave = true; break end
+    end
+    if not wave or #J.GetEnemiesNearLoc(origin, 1000) > 0 or #J.GetLastSeenEnemiesNearLoc(origin, 950) > 0
+        or not J.CanCommitToLaneTeleport(bot, stage, true, 850)
+        or J.GetPostFightDuty(bot) then return nil end
+    local point = J.GetHighGroundWalkPoint(bot, stage)
+    if not point or not IsLocationVisible(point)
+        or J.GetLocationToLocationDistance(point, stage) > travel - 300
+        or not J.CanCommitToLaneTeleport(bot, point, true, 850) then return nil end
+    return point, tower
+end
+
+function J.RunRecoveredMidReturn(bot, lane)
+    local point, tower = J.GetRecoveredMidReturnPoint(bot, lane)
+    if not point then return false end
+    local now = DotaTime()
+    bot.ohaMidReturnUntil = now + 2
+    local previous = bot.ohaMidReturnOrder
+    if previous and now - previous.time < 0.45
+        and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO
+        and J.GetLocationToLocationDistance(previous.point, point) < 100 then return true end
+    bot.ohaMidReturnOrder = {time = now, point = point}
+    bot:Action_MoveToLocation(point)
+    if J.Customize and J.Customize.TraceEngineDispatch then
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'mid-recovery-walk', 1,
+            math.floor(GetUnitToUnitDistance(bot, tower)), math.floor(GetUnitToLocationDistance(bot, point)))
+    end
+    return true
+end
+
 function J.GetLaningHoldTower(bot)
     local delivery = bot.ohaLaneSupply
     if delivery and not delivery.proactive and delivery.waitUntil > DotaTime() and (bot.ohaCourierUnsafeUntil or 0) <= DotaTime()
