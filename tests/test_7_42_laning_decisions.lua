@@ -1747,3 +1747,40 @@ do
         'leave the second last hit when the core recovers before it dies')
 end
 print('PASS: support covers a simultaneous last-hit window without stealing the core follow-up')
+
+do
+    local state, mode, creep, _, bot = fixture(false, false)
+    local j = mode.J
+    state.partner, state.finishingDamageAt = true, 0.85
+    local partner = j.GetLanePartner(bot)
+    local other = setmetatable({x=230, CanBeSeen=yes}, {__index=creep})
+    local active, release = other, 0.20
+    partner.GetAttackTarget = function() return active end
+    partner.GetLastAttackTime = function() return state.time - 2 end
+    local delay = j.GetAttackProDelayTime
+    j.GetAttackProDelayTime = function(unit, target, currentOnly)
+        if unit == partner and currentOnly then
+            local t = target == active and release or 0
+            return t, t, 0
+        end
+        return delay(unit, target, currentOnly)
+    end
+    local valid = j.IsValid
+    j.IsValid = function(unit)
+        return valid(unit) and (not unit.CanBeSeen or unit:CanBeSeen())
+    end
+    assert(j.CanSupportTakeLaneLastHit(bot, creep),
+        'a confirmed engine-only windup on another creep makes this expiring second hit free')
+    mode.GetDesire()
+    expect(state, mode, 'attack', creep)
+    release = 0
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep),
+        'a stale or already-released engine target must not free a core last hit')
+    active, release = creep, 0.20
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep),
+        'preserve the core windup already aimed at this creep')
+    active, other.CanBeSeen = other, no
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep),
+        'an unseen prior target cannot be used as a current commitment')
+end
+print('PASS: confirm the engine windup before covering a second core last-hit window')
