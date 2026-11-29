@@ -281,6 +281,8 @@ do
     bot.ohaIdleRecoveryUntil = nil
     for t = 0, 12 do state.time, bot.x = 1300 + t, t * 100; env.J.CheckBotIdleState() end
     assert(not bot.ohaIdleRecoveryUntil, 'continued travel refreshes the distance sample')
+    assert(bot.ohaWatcherExitBreadcrumb and bot.ohaWatcherExitBreadcrumb.location == 1000,
+        'retain the previous actually occupied step, not the destination or current position')
     env.J.IsTryingtoUseAbility = yes
     for t = 0, 12 do state.time = 1320 + t; env.J.CheckBotIdleState() end
     assert(not bot.ohaIdleRecoveryUntil, 'channeling and casting do not trigger recovery')
@@ -360,6 +362,26 @@ do
     local lateral = j.GetStalledWatcherExit(bot, shorter)
     assert(lateral and math.abs(lateral.y) > 300 and math.abs(lateral.x) < 150,
         'use visible ground beside the original route when the forward exits are blocked')
+    -- The generated fan cannot reach this known side of the obstacle.
+    local breadcrumb = point(42, 515)
+    env.IsLocationVisible = function(p)
+        return math.abs(p.x) < 55 and p.y >= 0 and p.y <= 550
+    end
+    env.IsLocationPassable = env.IsLocationVisible
+    bot.ohaWatcherExitBreadcrumb = {location=breadcrumb, expires=93}
+    assert(j.GetStalledWatcherExit(bot) == breadcrumb,
+        'when the exit fan is blocked, take a still-visible safe recently traveled waypoint')
+    env.IsLocationPassable = function(p) return p.y ~= 257.5 and env.IsLocationVisible(p) end
+    assert(not j.GetStalledWatcherExit(bot), 'a safe endpoint is not enough if the breadcrumb midpoint is blocked')
+    env.IsLocationPassable = env.IsLocationVisible
+    j.GetLastSeenEnemiesNearLoc = function(p) return p == breadcrumb and {6} or {} end
+    assert(not j.GetStalledWatcherExit(bot), 'recent threat forbids breadcrumb fallback')
+    j.GetLastSeenEnemiesNearLoc = function() return {} end
+    bot.ohaWatcherExitBreadcrumb.expires = state.time
+    assert(not j.GetStalledWatcherExit(bot), 'do not reuse an expired route')
+    bot.ohaWatcherExitBreadcrumb = nil
+    env.IsLocationVisible = yes
+
     env.IsLocationPassable = yes
     bot.GetActiveMode = function() return 8 end
     bot.GetLocation = function() return point(-300) end

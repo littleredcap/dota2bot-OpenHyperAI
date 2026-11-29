@@ -11618,7 +11618,7 @@ function J.CheckBotIdleState()
 		or J.CanNotUseAction(bot, false, true) or bot:IsRooted() or J.IsTryingtoUseAbility(bot)
 		or bot:HasModifier('modifier_teleporting') then
 		bot.ohaMoveSample, bot.ohaIdleRecoveryUntil, bot.ohaIdleReplanUntil = nil, nil, nil
-		bot.ohaWatcherRecoveryUntil = nil
+		bot.ohaWatcherRecoveryUntil, bot.ohaWatcherExitBreadcrumb = nil, nil
 		return false
 	end
 	local mode = bot:GetActiveMode()
@@ -11633,8 +11633,15 @@ function J.CheckBotIdleState()
 	local location = bot:GetLocation()
 	local reset = sample == nil or elapsed < 0 or elapsed > 2 or sample.attack ~= attack
 	local enteredWatcher = watching and sample ~= nil and sample.mode ~= mode
+	local displacement = not reset and GetUnitToLocationDistance(bot, sample.location) or 0
+	-- Remember actual recent movement, not a proposed route or a teleport jump.
+	-- Recovery motion must not overwrite the inbound point and create a loop.
+	if not reset and displacement > 180 and displacement <= 850
+		and sample.mode ~= (BOT_MODE_WATCHER or 28) and (bot.ohaIdleRecoveryUntil or 0) <= now then
+		bot.ohaWatcherExitBreadcrumb = {location=sample.location, expires=now + 24}
+	end
 	-- The native mode can retake a bot while its recovery still has work to do.
-	if reset or enteredWatcher or GetUnitToLocationDistance(bot, sample.location) > 180 then
+	if reset or enteredWatcher or displacement > 180 then
 		if reset then bot.ohaIdleRecoveryUntil, bot.ohaWatcherRecoveryUntil = nil, nil end
 		bot.ohaMoveSample = {location=location, time=now, sampled=now, attack=attack, mode=mode}
 		bot.ohaIdleReplanUntil = nil
@@ -11729,6 +11736,12 @@ function J.GetStalledWatcherExit(bot, destination)
 		if (not stuckAt or J.GetLocationToLocationDistance(point, stuckAt) >= cleared + 180)
 			and SafeExit(point) then return point end
 	end
+	-- If the fan points into a cliff or fog, try retracing an observed route.
+	-- It still has to pass the same current visibility, threat and path checks.
+	local breadcrumb = bot.ohaWatcherExitBreadcrumb
+	if breadcrumb and breadcrumb.expires > now
+		and (not stuckAt or J.GetLocationToLocationDistance(breadcrumb.location, stuckAt) >= cleared + 180)
+		and SafeExit(breadcrumb.location) then return breadcrumb.location end
 end
 
 function J.AreTreesBetween(bot, loc, r)
