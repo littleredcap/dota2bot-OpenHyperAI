@@ -1419,6 +1419,38 @@ print('PASS: stagger fountain resets and choose safe teleport destinations for l
 do
     local s, env, creep, enemy, bot = fixture(true)
     local j = env.J
+    s.time, s.hp, s.creepHP, s.allyWave = 362.60, 0.84, 850, true
+    bot.GetAttackRange = function() return 150 end
+    creep.x, enemy.x = 500, 920
+    creep.GetLocation = function() return creep.x end
+    local rival = setmetatable({x=1020}, {__index=enemy})
+    s.secondEnemy, s.enemies = rival, {enemy, rival}
+    env.GetLaneFrontLocation = function(_, _, offset) return 550 + offset end
+    env.BOT_ACTION_TYPE_MOVE_TO = 2
+    bot.GetCurrentActionType = function() return 2 end
+    j.GetLastSeenEnemiesNearLoc = empty
+    j.GetVisibleThreatAt = function(_, _, point)
+        if point >= 100 then return 163, true, 2 end
+        return 0, false, 0
+    end
+    assert(not j.GetLaningCreepPosition(bot, env.LANE_BOT, {creep}, nil, s.enemies),
+        'the primary setup detects the two-hero risk')
+    env.GetDesire()
+    expect(s, env, 'hold', true)
+    j.GetVisibleThreatAt = function(_, _, point)
+        if point > 300 then return 163, true, 2 end
+        return 0, false, 0
+    end
+    expect(s, env, 'move', 270)
+    j.GetVisibleThreatAt = function() return 163, true, 2 end
+    bot.x = 410
+    s.creepHP = 30
+    expect(s, env, 'attack', creep)
+end
+
+do
+    local s, env, creep, enemy, bot = fixture(true)
+    local j = env.J
     bot.GetAttackRange = function() return 150 end
     creep.x, enemy.x = 500, 920
     creep.GetLocation = function() return creep.x end

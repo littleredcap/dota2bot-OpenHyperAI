@@ -644,6 +644,18 @@ local function ThinkLane()
 	local setup = J.GetLaningCreepPosition(bot, botAssignedLane, nEnemyCreeps, enemyTower, nInRangeEnemy)
 	local target_loc = setup
 		or GetLaneFrontLocation(GetTeam(), botAssignedLane, -nLongestAttackRange)
+	if setup == nil and #nInRangeEnemy >= 2 and botAttackRange < 310 and J.IsCore(bot)
+		and botAssignedLane ~= LANE_MID
+		and not J.CanAdvanceSideLaneStep(bot, botAssignedLane, target_loc,
+			GetLaneFrontLocation(GetTeam(), botAssignedLane, 0), nInRangeEnemy, "fallback")
+	then
+		TraceLaneDecision('side-fallback-danger')
+		-- An earlier move can continue even when no attack target exists.
+		if bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then
+			bot:Action_ClearActions(true)
+		end
+		return
+	end
 	if GetUnitToLocationDistance(bot, target_loc) > (setup and 30 or 100) then
 		bot:Action_MoveToLocation(target_loc)
 	else
