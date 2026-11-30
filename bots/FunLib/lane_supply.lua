@@ -173,6 +173,20 @@ function Supply.CanDeliverCourier(bot, courier, collectStash)
     return safeCargoLeg(bot, start, destination)
 end
 
+-- Never changes a delivery route or a time-critical LaneSupply dispatch.
+-- The straight flight is a lower bound: even without turns, a long flight
+-- will remain exposed after the first sprint ends.
+function Supply.ShouldReserveOrdinaryCourierBurst(bot, courier)
+    if not J.Customize or not J.Customize.TestReserveCourierBurst
+        or courier:DistanceFromFountain() > 800
+        or (type(IsFlyingCourier) == 'function' and not IsFlyingCourier(courier)) then return false end
+    -- The caller already requires a castable burst when this API is absent.
+    local speed = courier:GetCurrentMovementSpeed()
+    if speed <= 0 then return false end
+    local travel = GetUnitToUnitDistance(bot, courier) / speed
+    return travel >= 16, travel
+end
+
 local function deliveryTime(bot, courier, aboard, tower)
     if not courier or courier:IsNull() or not courier:IsAlive() or J.GetHP(courier) < 0.9
         or (bot.ohaCourierUnsafeUntil or 0) > DotaTime() or bot.SShopUser then return nil, "courier-unavailable" end

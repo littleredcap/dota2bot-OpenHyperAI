@@ -594,7 +594,14 @@ local function CourierUsageComplement()
 			end
 		end
 		local burst = exposed and npcCourier:GetAbilityByName('courier_burst')
-		if burst and burst:IsFullyCastable() then bot:ActionImmediate_Courier(npcCourier, COURIER_ACTION_BURST) end
+		if burst then
+			local ready = burst:IsFullyCastable()
+			if J.Customize and J.Customize.TestReserveCourierBurst and J.Customize.TraceEngineDispatch then
+				require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'courier-escape-burst', 1,
+					ready and 'order' or 'unavailable', nCourierState, math.floor(npcCourier:GetHealth()))
+			end
+			if ready then bot:ActionImmediate_Courier(npcCourier, COURIER_ACTION_BURST) end
+		end
 		return
 	end
 	if nCourierReturnTime + protectCourierCD > currentTime then return end
@@ -666,8 +673,16 @@ local function CourierUsageComplement()
 						local abilityBurst = npcCourier:GetAbilityByName( 'courier_burst' )
 						if abilityBurst and abilityBurst:IsFullyCastable()
 						then
-							J.SetReportMotive( bDebugCourier, "信使加速配送" )
-							bot:ActionImmediate_Courier( npcCourier, COURIER_ACTION_BURST )
+							local reserve, travel = supply.ShouldReserveOrdinaryCourierBurst(bot, npcCourier)
+							if reserve then
+								if J.Customize.TraceEngineDispatch then
+									require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
+										'courier-burst-reserve', 1, math.floor(travel), nCourierState)
+								end
+							else
+								J.SetReportMotive( bDebugCourier, "信使加速配送" )
+								bot:ActionImmediate_Courier( npcCourier, COURIER_ACTION_BURST )
+							end
 						end
 					end
 				end
