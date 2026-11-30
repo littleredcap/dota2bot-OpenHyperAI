@@ -69,6 +69,11 @@ function GetDesireHelper()
 	botName = bot:GetUnitName()
 	gankPlan, deaggroTarget = nil, nil
 	if bot:IsInvulnerable() or not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion() then return BOT_MODE_DESIRE_NONE end
+	local cfg = J.Customize
+	if cfg and cfg.TraceEngineDispatch and cfg.TestVisibleWatcherYield == true and not bot.ohaWatcherYieldConfigSeen then
+		bot.ohaWatcherYieldConfigSeen = true
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'watcher-defensive-yield-config', 0, 'effective=true')
+	end
 	chronoAvoidanceLocation = J.GetChronosphereAvoidanceLocation(bot)
 	if chronoAvoidanceLocation ~= nil then return BOT_MODE_DESIRE_ABSOLUTE end
 	shrapnelEscapeLocation = J.GetShrapnelEscapeLocation(bot)

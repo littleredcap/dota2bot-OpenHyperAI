@@ -40,6 +40,8 @@ Customize.TestSideLaneTowerRadius = false
 Customize.TestScreenedOpeningDefense = false
 -- Local observation only; requires TraceEngineDispatch and never issues orders.
 Customize.TraceTeamTaskShadow = false
+-- Local A/B only: release long native Watcher stalls through a strictly safer short step.
+Customize.TestVisibleWatcherYield = false
 Customize.TraceEngineDispatch = false
 -- Local A/B: preserve the escape sprint on long ordinary courier deliveries.
 Customize.TestReserveCourierBurst = false
