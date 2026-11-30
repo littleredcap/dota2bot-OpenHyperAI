@@ -238,7 +238,8 @@ function GetDesire()
 		and not bot.ohaSideTowerRepositionConfigSeen and DotaTime() >= -35 then
 		bot.ohaSideTowerRepositionConfigSeen = true
 		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'side-tower-reposition-config', 0,
-			'effective=' .. tostring(cfg.TraceSideTowerReposition == true and SideTowerSafety.Enabled(J)))
+			'effective=' .. tostring(cfg.TraceSideTowerReposition == true and SideTowerSafety.Enabled(J)),
+			'pilot=' .. tostring(cfg.TestSideTowerReposition == true and SideTowerSafety.Enabled(J)))
 	end
 	if J.Customize and J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
 		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-recovery-defer-lane', 0.7,
@@ -999,15 +1000,30 @@ local function ThinkLane()
 		end
 		if not target_loc then
 			local cfg, now = J.Customize, DotaTime()
-			if cfg and cfg.TraceEngineDispatch and cfg.TraceSideTowerReposition and status
-				and now >= 25 and now < 600 and now >= (bot.ohaNextTowerRepositionProbe or -math.huge) then
-				bot.ohaNextTowerRepositionProbe = now + 2
+			local enabled = cfg and cfg.TestSideTowerReposition == true and SideTowerSafety.Enabled(J)
+			local canIssue = enabled and bot:NumQueuedActions() == 0 and SideTowerSafety.MayIssueReposition(
+				status, bot:GetCurrentActionType(), now, bot.ohaLastTowerReposition)
+			local shadowDue = cfg and cfg.TraceEngineDispatch and cfg.TraceSideTowerReposition == true and status
+				and now >= 25 and now < 600 and now >= (bot.ohaNextTowerRepositionProbe or -math.huge)
+			if canIssue or shadowDue then
 				local candidate, why, gap, remaining, harm, count =
 					SideTowerSafety.ObserveRejectedLaneFront(J, bot, enemyTower, nInRangeEnemy)
-				require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'side-tower-reposition-shadow', 0,
-					status, why, gap and math.floor(gap) or '-', remaining and math.floor(remaining) or '-',
-					harm and math.floor(harm) or '-', count or 0,
-					candidate and math.floor(candidate.x) or '-', candidate and math.floor(candidate.y) or '-')
+				if shadowDue then
+					bot.ohaNextTowerRepositionProbe = now + 2
+					require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'side-tower-reposition-shadow', 0,
+						status, why, gap and math.floor(gap) or '-', remaining and math.floor(remaining) or '-',
+						harm and math.floor(harm) or '-', count or 0,
+						candidate and math.floor(candidate.x) or '-', candidate and math.floor(candidate.y) or '-')
+				end
+				if canIssue and candidate then
+					bot.ohaLastTowerReposition = now
+					bot:Action_MoveToLocation(candidate)
+					if cfg.TraceEngineDispatch then
+						require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'side-tower-reposition-order', 0,
+							status, math.floor(gap), math.floor(remaining), math.floor(harm), count,
+							math.floor(candidate.x), math.floor(candidate.y))
+					end
+				end
 			end
 			return
 		end

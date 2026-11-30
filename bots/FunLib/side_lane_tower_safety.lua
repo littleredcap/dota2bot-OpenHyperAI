@@ -150,4 +150,13 @@ function Safety.ObserveRejectedLaneFront(J, unit, tower, enemies)
 end
 
 
+-- Execute only as the final lane owner when no higher-priority action exists.
+-- A rejected slot must not become a sequence of fresh move orders.
+function Safety.MayIssueReposition(status, action, now, lastIssued)
+    return (status == 'no-room' or status == 'unsafe-step') and BOT_ACTION_TYPE_IDLE ~= nil
+        and action == BOT_ACTION_TYPE_IDLE and now >= 25 and now < 600
+        and (lastIssued == nil or now >= lastIssued + 12)
+end
+
+
 return Safety

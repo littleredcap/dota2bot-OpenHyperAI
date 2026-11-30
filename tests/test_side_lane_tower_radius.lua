@@ -133,3 +133,18 @@ ctx.J.HasPendingLaningLastHit=value(true)
 p,r=safety.ObserveRejectedLaneFront(ctx.J,bot,tower,{})
 assert(not p and r=='committed-or-threatened', 'never count an alternative while already committed to a last hit')
 print('PASS: rejected tower route probe identifies safe visible lateral contact without claiming execution')
+
+ctx.BOT_ACTION_TYPE_IDLE=1
+assert(safety.MayIssueReposition('no-room',1,82,nil))
+assert(safety.MayIssueReposition('unsafe-step',1,94,82))
+assert(not safety.MayIssueReposition('no-room',1,93.9,82), 'bounded replacement cannot reissue every think')
+assert(not safety.MayIssueReposition('no-room',2,95,82), 'preserve movement and any non-idle engine action')
+assert(not safety.MayIssueReposition('no-room',1,600,nil), 'do not extend beyond laning')
+assert(not safety.MayIssueReposition('clipped',1,82,nil), 'an existing safe default order keeps ownership')
+assert(not safety.MayIssueReposition(nil,1,82,nil), 'only after an explicit path rejection')
+ctx.BOT_ACTION_TYPE_IDLE=nil
+assert(not safety.MayIssueReposition('no-room',nil,82,nil), 'fail closed without the engine action enum')
+local laneSource=read('bots/mode_laning_generic.lua')
+local _, paths=laneSource:gsub("side%-tower%-reposition%-order","")
+assert(paths==1 and laneSource:find('if canIssue and candidate then',1,true), 'one final gated action owner')
+print('PASS: optional tower-side dispatch requires an idle rejection and a bounded cooldown')
