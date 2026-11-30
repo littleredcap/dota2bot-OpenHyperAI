@@ -42,6 +42,8 @@ Customize.TestScreenedOpeningDefense = false
 Customize.TraceTeamTaskShadow = false
 -- Local A/B only: release long native Watcher stalls through a strictly safer short step.
 Customize.TestVisibleWatcherYield = false
+-- Local A/B only: require observed closure for outer waves beyond tower contact.
+Customize.TestObservedTowerApproach = false
 Customize.TraceEngineDispatch = false
 -- Local A/B: preserve the escape sprint on long ordinary courier deliveries.
 Customize.TestReserveCourierBurst = false

@@ -2506,3 +2506,42 @@ do
     end
 end
 print('PASS: R45 6:01 keeps the solo mid for a weak side TP but releases for real tower defense or rescue.')
+
+do
+    local _, _, _, _, lane, _, buildings, j, advance = fixture({outerSiege=true,safeSiege=true,direct=true})
+    local tower=buildings.outerTower
+    local env=getfenv(j.GetOuterTowerThreat)
+    j.Customize={TestObservedTowerApproach=true}
+    local blocker={}
+    local cart={x=tower.x+1129,target=blocker,visible=true}
+    function cart:GetLocation() return {x=self.x,y=0} end
+    function cart:GetUnitName() return 'npc_dota_badguys_siege' end
+    function cart:GetAttackTarget() return self.target end
+    function cart:GetHealth() return 935 end
+    function cart:GetCurrentMovementSpeed() return 325 end
+    function cart:CanBeSeen() return self.visible end
+    function cart:GetExtrapolatedLocation() return {x=self.x,y=0} end
+    env.GetUnitList=function(kind) return kind==env.UNIT_LIST_ENEMY_CREEPS and {cart} or {} end
+    j.GetEnemiesNearLoc,j.GetLastSeenEnemiesNearLoc=function()return {} end,function()return {} end
+    for n=0,12 do
+        local threat=j.GetOuterTowerThreat(tower,lane.Mid)
+        assert(threat.waveSize==0 and not threat.underAttack and threat.score==0,
+            'a cart stalled at the R143 near-field range cannot keep an empty mid assignment')
+        advance(1)
+    end
+    cart.target=nil
+    cart.x=cart.x-260
+    advance(1)
+    local moving=j.GetOuterTowerThreat(tower,lane.Mid)
+    assert(moving.waveSize==1 and moving.score>0 and moving.eta>0,
+        'a real near-field advance keeps the preemptive single-cart response')
+    cart.x=tower.x+750;cart.target=tower
+    advance(1)
+    local actual=j.GetOuterTowerThreat(tower,lane.Mid)
+    assert(actual.underAttack and actual.siegeAttacking and actual.eta==0,
+        'an actual attack cannot be vetoed by the motion sample')
+    cart.visible=false
+    advance(1)
+    assert(j.GetOuterTowerThreat(tower,lane.Mid).waveSize==0,'do not claim a hidden cart is approaching')
+end
+print('PASS: R143 stationary near-field cart releases an empty defense, not a real advance or attack')

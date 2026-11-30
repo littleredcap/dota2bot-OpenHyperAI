@@ -9113,6 +9113,15 @@ function J.GetOuterTowerThreat(tower, lane)
 	local clearAt, mostUrgent = nil, -math.huge
 	local now = DotaTime()
 	-- Several lanes can share a base tower or the Ancient as their front.
+	local observedNear = J.Customize and J.Customize.TestObservedTowerApproach == true
+	local observedBot
+	if observedNear and J.Customize.TraceEngineDispatch then
+		observedBot = GetBot()
+		if observedBot and not observedBot.ohaTowerApproachConfigSeen then
+			observedBot.ohaTowerApproachConfigSeen = true
+			require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,observedBot,'tower-observed-approach-config',0,'effective=true')
+		end
+	end
 	tower.ohaApproachingCreeps = tower.ohaApproachingCreeps or {}
 	local previousWave = tower.ohaApproachingCreeps[lane] or {}
 	local currentWave = {}
@@ -9120,7 +9129,10 @@ function J.GetOuterTowerThreat(tower, lane)
 	-- allied wave can stay on the same spot for minutes without approaching.
 	local function closingSpeed(creep, distance)
 		local speed = math.max(1, creep:GetCurrentMovementSpeed())
-		if distance <= 1280 then return speed end
+		-- A nearby but stationary siege creep can be shooting allied creeps,
+		-- not threatening this tower. Capability is not arrival evidence.
+		-- Inside the impact envelope keep the conservative immediate response.
+		if distance <= 650 or (distance <= 1280 and not observedNear) then return speed end
 		local sample = previousWave[creep]
 		if not sample or now - sample.seen > 2.5 then
 			local projected = creep.GetExtrapolatedLocation and creep:GetExtrapolatedLocation(1)
@@ -9144,6 +9156,11 @@ function J.GetOuterTowerThreat(tower, lane)
 			local laneUnit = catapult or string.find(name, 'npc_dota_creep_', 1, true)
 			local speed = laneUnit and distance <= 3000 and onApproach(creep:GetLocation())
 				and closingSpeed(creep, distance) or 0
+			if observedBot and catapult and not attacking and distance > 650 and distance <= 1280
+				and speed < 60 and onApproach(creep:GetLocation()) then
+				require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,observedBot,'tower-stationary-siege',2,
+					tower:GetUnitName(),math.floor(distance),math.floor(speed),math.floor(creep:GetCurrentMovementSpeed()))
+			end
 			if (attacking and (summon and distance <= 1400 or laneUnit and distance <= 3000)) or speed >= 60 then
 				local priority = (attacking and 8 or 0) + ((summon or catapult) and 3 or 0) - distance / 1000
 				if priority > mostUrgent and (not creep.CanBeSeen or creep:CanBeSeen()) then
