@@ -12,7 +12,7 @@ function Trace.Submitted(config, bot, now, source, tower, anchor, loc, emit)
     local candidateAnchor=anchor and anchor:GetUnitName() or '-'
     local id=('%d:%.3f'):format(bot:GetPlayerID(),now)
     local origin=bot:GetLocation()
-    bot.ohaOuterTPReceipt={id=id, at=now, x=loc.x, y=loc.y, ox=origin.x, oy=origin.y}
+    bot.ohaOuterTPReceipt={id=id, at=now, anchor=anchor and candidateAnchor or nil, x=loc.x, y=loc.y, ox=origin.x, oy=origin.y}
     emit('submitted',id,source,key,candidateAnchor,math.floor(loc.x),math.floor(loc.y))
 end
 

@@ -8122,7 +8122,7 @@ function J.GetHighGroundResponseTeleport(bot, stage, anchors)
         or not J.CanCommitToLaneTeleport(bot, bot:GetLocation(), true, 975) then return nil end
     local speed = math.max(1, bot:GetCurrentMovementSpeed())
     local walk = GetUnitToLocationDistance(bot, stage) / speed
-    local best, bestTime = nil, walk - 2
+    local best, bestTime, bestAnchor = nil, walk - 2, nil
     local threats = GetHighGroundPathThreats(bot, stage)
     for _, tower in ipairs(anchors) do
         if J.IsValidBuilding(tower) then
@@ -8132,11 +8132,11 @@ function J.GetHighGroundResponseTeleport(bot, stage, anchors)
             if time < bestTime and IsLocationPassable(point)
                 and J.CanCommitToLaneTeleport(bot, point, true, 1050)
                 and HighGroundSegmentClear(point, stage, threats) and J.CanHoldDefenseLandingUntilArrival(point, threats) then
-                best, bestTime = point, time
+                best, bestTime, bestAnchor = point, time, tower
             end
         end
     end
-    return best
+    return best, bestAnchor
 end
 
 -- Explicit, conservative roster knowledge. Never infer that an unseen ultimate is ready.
@@ -9017,6 +9017,9 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 		waveDefense=not demand.open and waveSize > 0 and (sight.count or 0) <= 1}
 	local unsafe = #J.GetEnemiesNearLoc(hold, 800) >= 2
 	local rows, incumbent = {}, nil
+	local trace = J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceTeamTaskShadow
+		and now >= 600 and now <= 1500 and building:GetUnitName():match('_tower[12]_%a+$')
+	local shadowRows = trace and {} or nil
 	local anchors = {}
 	for _, towerId in ipairs({TOWER_BASE_1, TOWER_BASE_2}) do
 		local tower = GetTower(team, towerId)
@@ -9031,7 +9034,7 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 		end
 	end
 	for _, ally in ipairs(J.GetAlliesNearLoc(hold, demand.watch and 750 or unsafe and 2000 or 24000)) do
-		if J.IsValidHero(ally) and ally:IsBot() and not ally:IsIllusion() and not claimed[ally:GetPlayerID()]
+		if J.IsValidHero(ally) and ally:IsBot() and not ally:IsIllusion() and (trace or not claimed[ally:GetPlayerID()])
 			and J.GetHP(ally) >= 0.50 and not J.IsRetreating(ally) and not J.IsDisabled(ally)
 			and (not demand.earlyCatch or not J.ShouldKeepLaningWave(ally, lane, {count=0, towerHP=1})
 				and not ally:HasModifier('modifier_teleporting') and not ally:WasRecentlyDamagedByAnyHero(2)) then
@@ -9044,7 +9047,7 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 				local midpoint = J.VectorTowards(point, hold, gap / 2)
 				local safe = not unsafe and J.CanCommitToLaneTeleport(ally, hold, true, 700)
 					and (gap <= 1200 or J.CanCommitToLaneTeleport(ally, midpoint, true, 850))
-				local arrival, teleport = safe and walk or math.huge, nil
+				local arrival, teleport, teleportAnchor = safe and walk or math.huge, nil, nil
 				local fireHere = false
 				if not tp and not demand.rear and sight.underAttack and sight.clearAt and gap <= 1800
 					and not ally:WasRecentlyDamagedByAnyHero(2) and J.CanCommitToLaneTeleport(ally, point, true, 650)
@@ -9060,12 +9063,12 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 					and J.CanCastAbility(J.GetItem2(ally, 'item_tpscroll'))
 					and #J.GetLastSeenEnemiesNearLoc(point, 1600) == 0
 					and not J.ShouldKeepLaningWave(ally, lane, sight) then
-					local landing = J.GetHighGroundResponseTeleport(ally, hold, anchors)
+					local landing, anchor = J.GetHighGroundResponseTeleport(ally, hold, anchors)
 					if landing then
 						local tpETA = 4 + math.max(0, J.GetLocationToLocationDistance(landing, hold) - 550) / speed * 1.25
 						if tpETA < arrival and tpETA < deadline and (not J.IsInLaningPhase(ally)
 							or J.CanTakeLaneDefenseTeleport(ally, lane, landing, building, nil, true, nil, sight)) then
-							arrival, teleport = tpETA, landing
+							arrival, teleport, teleportAnchor = tpETA, landing, anchor
 						end
 					end
 				end
@@ -9098,12 +9101,18 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 						onSite = onSite and GetUnitToLocationDistance(ally, sight.clearAt) <= reach
 					end
 					local row = {hero=ally, id=ally:GetPlayerID(), walk=not tp and safe and walk or math.huge,
-						arrival=impact, coverArrival=fireHere and (safe and walk or math.huge) or arrival, teleport=teleport, reach=reach, canClear=damage > 0,
+						arrival=impact, coverArrival=fireHere and (safe and walk or math.huge) or arrival, teleport=teleport, anchor=teleportAnchor, reach=reach, canClear=damage > 0,
 						staging=clearStage ~= hold and clearStage or nil,
 						onStation=onSite and castLead <= 2 and impact <= deadline,
 						score=score - math.min(24, impact) * 34 - (J.GetPosition(ally) == 1 and 100 or 0)}
-					rows[#rows+1] = row
-					if building.ohaCoverOwner == row.id then incumbent = row end
+					if shadowRows then
+						shadowRows[#shadowRows+1] = {id=row.id,arrival=row.arrival,coverArrival=row.coverArrival,
+							canClear=row.canClear,teleport=row.teleport~=nil,anchor=teleportAnchor and teleportAnchor:GetUnitName()}
+					end
+					if not claimed[row.id] then
+						rows[#rows+1] = row
+						if building.ohaCoverOwner == row.id then incumbent = row end
+					end
 				end
 			end
 		end
@@ -9115,6 +9124,7 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 		if a.score == b.score then return a.id < b.id end
 		return a.score > b.score
 	end)
+	plan.shadowRows, plan.shadowPriority = shadowRows, trace and demand.value or nil
 	local first = LaneTeleportPolicy.TimelyClearer(rows, deadline)
 	if first then
 		plan.candidates=rows
@@ -9286,6 +9296,16 @@ end
 
 function J.GetPostFightDuty(bot)
 	local plan = J.GetPostFightCoverage(bot:GetTeam())
+	local trace = J.Customize
+	if trace and trace.TraceEngineDispatch and trace.TraceTeamTaskShadow then
+		local now=DotaTime()
+		if now>=600 and now<=1500 and now>=(bot.ohaOuterPlanLogAt or -1) then
+			bot.ohaOuterPlanLogAt=now+2
+			pcall(function()
+				require(GetScriptDirectory()..'/FunLib/outer_defense_shadow').Record(trace,bot,now,plan)
+			end)
+		end
+	end
 	if not plan then return end
 	for _,lanePlan in ipairs(plan.lanes or {plan}) do
 		if lanePlan.primary and lanePlan.primary.hero == bot then return 'clear', lanePlan end
