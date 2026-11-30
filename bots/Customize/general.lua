@@ -28,6 +28,8 @@ Customize.TraceLaneShotTiming = false
 Customize.TestOpeningSideWaveScreen = false
 Customize.TraceOpeningSideDefenseHandoff = false
 Customize.TraceSideLaneExit = false
+-- Observe alternate tower-safe contact points, without changing orders.
+Customize.TraceSideTowerReposition = false
 -- Local A/B only: do not overwrite a measured critical retreat already in motion.
 Customize.TestSideRecoveryTransit = false
 -- Local A/B only: do not retreat on fixed tower proximity outside range.

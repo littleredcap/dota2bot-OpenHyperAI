@@ -85,4 +85,69 @@ function Safety.PlanLaneFront(J, unit, tower, point, enemies)
     return step, 'clipped'
 end
 
+-- Diagnostics only: after a rejected default direction, ask whether a short
+-- lateral step can actually improve a visible contact point.  This returns
+-- evidence to the existing lane owner; it never issues or preserves an order.
+function Safety.ObserveRejectedLaneFront(J, unit, tower, enemies)
+    local lane = unit:GetAssignedLane()
+    if not Safety.Enabled(J) or unit:GetActiveMode() ~= BOT_MODE_LANING
+        or not VisibleMatchingSideT1(J, lane, tower) then return nil, 'context' end
+    if unit:IsCastingAbility() or unit:IsChanneling() or unit:IsUsingAbility() or unit:IsRooted()
+        or J.IsDisabled(unit) or J.IsRetreating(unit) or J.HasPendingLaningLastHit(unit)
+        or J.GetHP(unit) < 0.62 or unit:WasRecentlyDamagedByAnyHero(1.5)
+        or tower:GetAttackTarget() == unit then return nil, 'committed-or-threatened' end
+
+    local origin, center, radius = unit:GetLocation(), tower:GetLocation(), tower:GetAttackRange()
+    if type(radius) ~= 'number' or radius <= 0 then return nil, 'unknown-radius' end
+    radius = radius + LaneBuffer
+    local function distance(a,b)
+        return math.sqrt((a.x-b.x)^2 + (a.y-b.y)^2)
+    end
+    if distance(origin, center) <= radius then return nil, 'inside-guard' end
+
+    local target, gap
+    for _, creep in ipairs(unit:GetNearbyLaneCreeps(1500, true)) do
+        if J.IsValid(creep) and creep:CanBeSeen() and J.CanBeAttacked(creep) then
+            local at = creep:GetLocation()
+            local d = distance(origin, at)
+            if IsLocationVisible(at) and (gap == nil or d < gap) then target, gap = at, d end
+        end
+    end
+    if target == nil then return nil, 'no-visible-wave' end
+    local reach = unit:GetAttackRange()
+    if gap < reach + 85 or gap > reach + 740 then return nil, 'already-near-or-unreachable', gap end
+
+    local dx, dy = (target.x-origin.x)/gap, (target.y-origin.y)/gap
+    local speed, health = math.max(1, unit:GetCurrentMovementSpeed()), unit:GetHealth()
+    local best, bestGap, bestDamage = nil, math.huge, math.huge
+    local feasible = 0
+    for _, forward in ipairs({140, 240, 325}) do
+        for _, offset in ipairs({150, -150, 260, -260}) do
+            local p = Vector(origin.x+dx*forward-dy*offset,origin.y+dy*forward+dx*offset,origin.z)
+            local remaining, travel = distance(target,p), distance(origin,p)
+            if remaining + 105 <= gap and remaining <= reach + 360 and travel <= 425
+                and Safety.LaneFrontFraction(origin,p,center,radius) == 1 then
+                local allowed, maxDamage = true, 0
+                for _, t in ipairs({0.25,0.5,0.75,1}) do
+                    local sample = Vector(origin.x+(p.x-origin.x)*t,origin.y+(p.y-origin.y)*t,origin.z)
+                    if not IsLocationVisible(sample) or not IsLocationPassable(sample)
+                        or GetHeightLevel(sample) ~= GetHeightLevel(origin) then allowed=false; break end
+                    local damage, control = J.GetVisibleThreatAt(unit,enemies,sample,t*travel/speed+0.45,true)
+                    if control or damage > health*0.08 then allowed=false; break end
+                    maxDamage=math.max(maxDamage,damage)
+                end
+                if allowed then
+                    feasible=feasible+1
+                    if remaining<bestGap or (remaining==bestGap and maxDamage<bestDamage) then
+                        best,bestGap,bestDamage=p,remaining,maxDamage
+                    end
+                end
+            end
+        end
+    end
+    if not best then return nil, 'no-qualified-step', gap end
+    return best, 'visible-contact-step', gap, bestGap, bestDamage, feasible
+end
+
+
 return Safety

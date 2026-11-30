@@ -97,3 +97,39 @@ ctx.IsLocationPassable=value(true)
 ctx.J.Customize.TestSideLaneTowerRadius=false
 assert(safety.PlanLaneFront(ctx.J,bot,tower,destination,{})==destination, 'legacy exact destination with experiment off')
 print('PASS: side lane clips only speculative movement before entering tower range and preserves an outward route')
+
+-- Use a nearly tangent desired wave: the original front vector can fail while
+-- a visible alternative reduces the distance without crossing the tower circle.
+ctx.J.Customize.TestSideLaneTowerRadius = true
+bot.GetLocation = value(point(836,0))
+bot.IsCastingAbility=value(false); bot.IsChanneling=value(false); bot.IsUsingAbility=value(false)
+bot.IsRooted=value(false); bot.GetAttackRange=value(400); bot.GetCurrentMovementSpeed=value(300); bot.GetHealth=value(900)
+local creep = {GetLocation=value(point(580,620)),CanBeSeen=value(true)}
+bot.GetNearbyLaneCreeps=value({creep})
+ctx.GetHeightLevel=value(0)
+ctx.J.IsDisabled=value(false); ctx.J.IsRetreating=value(false)
+ctx.J.HasPendingLaningLastHit=value(false); ctx.J.CanBeAttacked=value(true); ctx.J.IsValid=value(true)
+ctx.J.GetVisibleThreatAt=function() return 1,false end
+tower.GetAttackTarget=focus
+local step, status, before, after, damage, alternatives=safety.ObserveRejectedLaneFront(ctx.J,bot,tower,{})
+assert(step and status=='visible-contact-step' and before-after>=105 and damage==1 and alternatives>=1)
+assert(safety.LaneFrontFraction(bot:GetLocation(),step,center,800)==1, 'candidate never crosses the tower guard')
+ctx.IsLocationVisible=function(p) return p.y==620 end
+local p, r=safety.ObserveRejectedLaneFront(ctx.J,bot,tower,{})
+assert(not p and r=='no-qualified-step', 'wave vision cannot stand in for path vision')
+ctx.IsLocationVisible=value(true)
+ctx.J.GetVisibleThreatAt=function()return 1,true end
+p,r=safety.ObserveRejectedLaneFront(ctx.J,bot,tower,{})
+assert(not p and r=='no-qualified-step', 'visible hard control blocks a speculative step')
+ctx.J.GetVisibleThreatAt=function()return 100,false end
+p,r=safety.ObserveRejectedLaneFront(ctx.J,bot,tower,{})
+assert(not p and r=='no-qualified-step', 'whole route must fit the damage budget')
+ctx.J.GetVisibleThreatAt=function()return 1,false end
+creep.CanBeSeen=value(false)
+p,r=safety.ObserveRejectedLaneFront(ctx.J,bot,tower,{})
+assert(not p and r=='no-visible-wave', 'do not infer a useful alternative from hidden units')
+creep.CanBeSeen=value(true)
+ctx.J.HasPendingLaningLastHit=value(true)
+p,r=safety.ObserveRejectedLaneFront(ctx.J,bot,tower,{})
+assert(not p and r=='committed-or-threatened', 'never count an alternative while already committed to a last hit')
+print('PASS: rejected tower route probe identifies safe visible lateral contact without claiming execution')

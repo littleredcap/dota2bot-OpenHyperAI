@@ -233,6 +233,13 @@ function GetDesire()
 
 	if not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion()
 		or IsInvulnerableOutsideFountain() then return BOT_MODE_DESIRE_NONE end
+	local cfg = J.Customize
+	if type(cfg) == 'table' and cfg.TraceEngineDispatch and cfg.TraceSideLaneExit
+		and not bot.ohaSideTowerRepositionConfigSeen and DotaTime() >= -35 then
+		bot.ohaSideTowerRepositionConfigSeen = true
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'side-tower-reposition-config', 0,
+			'effective=' .. tostring(cfg.TraceSideTowerReposition == true and SideTowerSafety.Enabled(J)))
+	end
 	if J.Customize and J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
 		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-recovery-defer-lane', 0.7,
 			math.floor(bot:DistanceFromFountain()), bot:GetHealth())
@@ -990,7 +997,20 @@ local function ThinkLane()
 				status, math.floor(GetUnitToLocationDistance(enemyTower, requested)),
 				target_loc and math.floor(GetUnitToLocationDistance(enemyTower, target_loc)) or '-')
 		end
-		if not target_loc then return end
+		if not target_loc then
+			local cfg, now = J.Customize, DotaTime()
+			if cfg and cfg.TraceEngineDispatch and cfg.TraceSideTowerReposition and status
+				and now >= 25 and now < 600 and now >= (bot.ohaNextTowerRepositionProbe or -math.huge) then
+				bot.ohaNextTowerRepositionProbe = now + 2
+				local candidate, why, gap, remaining, harm, count =
+					SideTowerSafety.ObserveRejectedLaneFront(J, bot, enemyTower, nInRangeEnemy)
+				require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'side-tower-reposition-shadow', 0,
+					status, why, gap and math.floor(gap) or '-', remaining and math.floor(remaining) or '-',
+					harm and math.floor(harm) or '-', count or 0,
+					candidate and math.floor(candidate.x) or '-', candidate and math.floor(candidate.y) or '-')
+			end
+			return
+		end
 	end
 	if GetUnitToLocationDistance(bot, target_loc) > (setup and 30 or 100) then
 		TraceSideTowerApproach(setup and 'creep-setup' or 'lane-front-fallback', target_loc, enemyTower)
