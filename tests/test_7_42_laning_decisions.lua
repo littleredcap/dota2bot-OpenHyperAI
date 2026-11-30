@@ -1137,6 +1137,48 @@ do
     assert(not j.GetLaningLastHitTarget(bot, {creep}, nil, 50, {}), 'refuse the same step into recent enemy contact')
 end
 
+do
+    local s, lane, creep, _, bot = fixture(false)
+    local j = lane.J
+    -- Replay-style gap: a ranged support is within one short step; the
+    -- melee core just vetoed entry and cannot reach this creep.
+    s.time, s.partner, s.partnerHP = 344, true, 0.9
+    local core = j.GetLanePartner(bot)
+    core.x, core.ohaLaneAdvanceBlockedAt = -330, s.time - 0.5
+    bot.GetAttackRange = function() return 600 end
+    creep.x, s.creepHP, s.incomingDamage, s.incomingDamageAt = 643, 105, 63, 0.74
+    creep.GetLocation, creep.CanBeSeen = function(self) return self.x end, yes
+    s.allies = {{x=540}}
+    j.GetVisibleThreatAt = function() return 0, false end
+    local function get()
+        return j.GetLaningLastHitTarget(bot, {creep}, nil, 50, {})
+    end
+    local picked, approaching, _, urgent, point, handoff = get()
+    assert(picked == creep and approaching and not urgent and point == 63 and handoff,
+        'prepare one short support step after the core refused a different, dangerous route')
+    expect(s, lane, 'move', 63)
+    s.incomingDamageAt, bot.x = 0.2, 63
+    expect(s, lane, 'attack', creep)
+    bot.x, s.incomingDamageAt = 0, 0.74
+    core.ohaLaneAdvanceBlockedAt = s.time - 3
+    assert(not get(), 'expired core veto cannot order the support forward')
+    core.ohaLaneAdvanceBlockedAt = s.time - 0.5
+    creep.CanBeSeen = no
+    assert(not get(), 'do not preposition for a hidden creep')
+    creep.CanBeSeen = yes
+    j.GetVisibleThreatAt = function(_, _, at) return 0, at == 31.5 end
+    assert(not get(), 'refuse hard control on the crossing')
+    j.GetVisibleThreatAt = function() return 0, false end
+    s.allies = {}
+    assert(not get(), 'do not step without a friendly wave')
+    s.allies = {{x=540}}
+    core.x = 510
+    assert(not get(), 'do not take a creep the newly arrived core can reach')
+    core.x, creep.x = -330, 701
+    assert(not get(), 'do not widen the last-hit walk for a long exposed route')
+end
+
+
 for _, core in ipairs({false, true}) do
     local state, mode, creep, _, bot = fixture(core)
     local j = mode.J

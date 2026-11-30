@@ -537,7 +537,7 @@ local function ThinkLane()
 	nEnemyCreeps = bot:GetNearbyLaneCreeps(botAttackRange < 310 and 1200 or math.min(1600, math.max(800, botAttackRange + 300)), true)
 	nAllyCreeps = bot:GetNearbyLaneCreeps(1200, false)
 	botAssignedLane = bot:GetAssignedLane()
-	local hitCreep, moveToCreep, reserve, urgentApproach, approachStep = J.GetLaningLastHitTarget(bot, nEnemyCreeps, enemyTower,
+	local hitCreep, moveToCreep, reserve, urgentApproach, approachStep, supportHandoff = J.GetLaningLastHitTarget(bot, nEnemyCreeps, enemyTower,
 		J.GetLaningAttackDamage(bot), nInRangeEnemy)
 	TraceLaneThinkResult('lane', hitCreep, moveToCreep, reserve, urgentApproach)
 	-- Trace inputs as decision evidence, not as a claim that a creep was missed.
@@ -611,6 +611,12 @@ local function ThinkLane()
 		return
 	end
 	if approachStep ~= nil then
+		if supportHandoff and J.Customize and J.Customize.TraceEngineDispatch then
+			local pos = hitCreep:GetLocation()
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-support-handoff', 0.75,
+				botAssignedLane, hitCreep:GetUnitName(), math.floor(hitCreep:GetHealth()),
+				math.floor(pos.x), math.floor(pos.y), math.floor(approachStep.x), math.floor(approachStep.y), botAttackRange)
+		end
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'last-hit-approach') end
 		bot:Action_MoveToLocation(approachStep)
 		return
@@ -722,10 +728,12 @@ local function ThinkLane()
 		TraceLaneDecision('side-fallback-danger')
 		local lateral, creep = J.GetSideLaneFallbackStep(bot, botAssignedLane, nEnemyCreeps, enemyTower, nInRangeEnemy)
 		if lateral then
+			bot.ohaLaneAdvanceBlockedAt = nil
 			TraceLaneDecision('side-fallback-lateral', creep)
 			bot:Action_MoveToLocation(lateral)
 			return
 		end
+		bot.ohaLaneAdvanceBlockedAt = DotaTime()
 		-- An earlier move can continue even when no attack target exists.
 		if bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then
 			bot:Action_ClearActions(true)
@@ -743,6 +751,7 @@ end
 if not engineMid and not engineSideCore then Think = ThinkLane end
 
 function OnEnd()
+	bot.ohaLaneAdvanceBlockedAt = nil
 	laneShot = nil
 	if bot.ohaCreepDrag then
 		bot.ohaCreepDrag = nil

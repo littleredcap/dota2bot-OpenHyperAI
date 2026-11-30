@@ -69,14 +69,14 @@ function bot:Action_MoveToLocation(point) sent=point end
 function bot:Action_ClearActions(stop) canceled=stop end
 function bot:GetCurrentActionType() return 2 end
 local dispatchEnv=setmetatable({J=J,bot=bot,botAssignedLane=1,nEnemyCreeps={creep},enemyTower=tower,
-    nInRangeEnemy=enemies,BOT_ACTION_TYPE_MOVE_TO=2,TraceLaneDecision=function(reason) traced=reason end}, {__index=_G})
+    nInRangeEnemy=enemies,DotaTime=function() return 172.10 end,BOT_ACTION_TYPE_MOVE_TO=2,TraceLaneDecision=function(reason) traced=reason end}, {__index=_G})
 dispatch=setfenv(assert(loadstring(body)),dispatchEnv)
 hp, mode=.9,'one'
 dispatch()
 assert(sent and sent.y>0 and not canceled and traced=='side-fallback-lateral','mode sends the selected route')
 sent, canceled, mode=nil,nil,'all-danger'
 dispatch()
-assert(not sent and canceled,'if both sides fail keep the original stop')
+assert(not sent and canceled and bot.ohaLaneAdvanceBlockedAt == 172.10,'failed alternatives stop the core and mark a short handoff window')
 print('PASS: laning mode dispatches safe lateral movement and preserves the blocked-route stop')
 
 -- The existing rear setup must not bypass the crossing check when it

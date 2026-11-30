@@ -2210,6 +2210,16 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
     local holdsAttack, approachStep = false, nil
     local best, bestScore, approach, approachScore, urgentApproach = nil, -math.huge, nil, -math.huge, false
     local bestValue, bestExpires, reserveValue = 0, false, 0
+    local supportHandoff, blockedPartner = false, nil
+    local handoffNow = DotaTime()
+    if not core and not coveringLane and occupiedTime == nil and handoffNow >= 150 and handoffNow < 600 then
+        local partner = J.GetLanePartner(bot)
+        local sinceVeto = partner and partner.ohaLaneAdvanceBlockedAt
+        if sinceVeto and handoffNow >= sinceVeto and handoffNow - sinceVeto <= 2.5
+            and J.IsValidHero(partner) and J.IsCore(partner) and J.IsInRange(bot, partner, 650) then
+            blockedPartner = partner
+        end
+    end
     local traceTime
     if J.Customize and J.Customize.TraceEngineDispatch and occupiedTime == nil then
         local now = DotaTime()
@@ -2284,13 +2294,35 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                         -- Start a short step while the next hits are making a valuable creep collectible.
                         local forecast = not nearWindow and valuable and distance <= range + 160
                             and remaining <= damage * 3 and CanReserveLaneCreepShot(creep, damage, delay, delay + 0.85, attackers)
+                        -- The core refused its route, so an already-near support can set up
+                        -- for an ordinary creep one attack early. Never widen the normal step.
+                        local handoff = not valuable and blockedPartner and distance <= range + 100
+                            and creep.CanBeSeen and creep:CanBeSeen() and not J.IsInRange(blockedPartner, creep, 430)
+                            and remaining > damage and remaining <= damage * 3 and delay <= 1.35
+                            and CanReserveLaneCreepShot(creep, damage, delay, delay + 0.85, attackers)
                         local step
-                        if forecast or nearWindow and not core and not coveringLane and (lethalOnArrival or valuable) then
+                        if handoff then
+                            step = GetLaningLastHitStep(bot, creep, distance, tower, enemies)
+                            if step then
+                                local mid = J.VectorTowards(bot:GetLocation(), step, (distance - range + 20) * 0.5)
+                                for _, at in ipairs({mid, step}) do
+                                    local visible = J.GetEnemiesNearLoc(at, 1450)
+                                    local harm, control = J.GetVisibleThreatAt(bot, visible, at, 1.6, true)
+                                    if not IsLocationVisible(at) or control or harm >= bot:GetHealth() * 0.12 then
+                                        step = nil
+                                        break
+                                    end
+                                end
+                            end
+                        end
+                        local handoffStep = step ~= nil
+                        if not step and (forecast or nearWindow and not core and not coveringLane and (lethalOnArrival or valuable)) then
                             step = GetLaningLastHitStep(bot, creep, distance, tower, enemies)
                         end
                         if step or nearWindow and (core or coveringLane) then
                             approach, approachScore, approachStep = creep, approachPriority, step
                             urgentApproach = lethalOnArrival
+                            supportHandoff = handoffStep
                         end
                     end
                 end
@@ -2301,7 +2333,7 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
     end
     if reserveValue > bestValue then return nil, false, true end
     if best ~= nil then return best, false end
-    return approach, approach ~= nil, holdsAttack, urgentApproach, approachStep
+    return approach, approach ~= nil, holdsAttack, urgentApproach, approachStep, supportHandoff
 end
 
 -- Spend at most one already-in-range shot before a routine observer trip.
