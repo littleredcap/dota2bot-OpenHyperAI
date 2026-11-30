@@ -98,3 +98,9 @@ Bot 按当前可见位置和移动速度估算拉野时机。7.42 官方更新�
 行为提交 `22ac085efe2df00f5673d11aa6fc249b0bfd61ad`。40 组 Lua 5.1 离线回归、326 个文件语法检查通过，实战表现待核对。
 
 复测按前 5／10 分钟逐人正反补、核心和辅助在交汇附近的共同时长、每次撤退到重新收线的时长验收。用 `tower-lane-deny` 和 `deny-step` 日志与实际小兵归属对齐，区分发生订单、成功反补以及重新等刀三种结果。塔和兵线数据仍按两边局势比较。
+
+### Build 6999 opening access cross-check (R145–148)
+
+Replayed 1:00–3:00 for the Radiant offlane DK + Warlock against the mirror, with unambiguous creep-entity matching only. Of 24 classified missed top-lane enemy creeps, 17 had at least one ally sampled in attack geometry during the final three seconds (R145 4/6; R146 6/7; R147 4/6; R148 3/5). This is a subset, not 17 guaranteed last hits. It does rule out treating every missed lane resource as travel or fountain absence.
+
+Examples for a second pass: R146 1:41.07 and 1:43.93 (23 HP sampled, allied lane creep finished, both hero identities individually in attack geometry in the lookback); R147 1:57.17 (25 HP sampled, DK in geometry, Dire Wraith King denied); R145 2:40.07 (25 HP flagbearer, Warlock in geometry, denied). Check actual released swing/projectile, enemy deny timing, support entitlement and the source owner of each action. These cases precede the default 3:00 `side-think` coverage; add bounded early decision receipts to the next dedicated lane investigation rather than inventing a branch from proximity.
