@@ -47,3 +47,12 @@ assert.deepEqual(check([a, '11/30 10:30:00 [Console] ' + b, ...[4, 0, 1, 2, 4, 3
     { writing: true, preHornRuntime: true, players: [0, 1, 2, 3, 4] });
 assert.equal(check(a + '\n' + b.replace(nonce, '11ab71501ba5b849'), nonce).writing, false);
 console.log('Team task shadow log audit regression passed');
+const { checkRotated } = require('../scripts/check-shadow-log-preflight');
+const id = '9111464184';
+const rotation = "11/30 10:30:00 [EngineServiceManager] Tearing off console log, will continue using suffix '." + id + "'";
+const matchHead = '11/30 10:30:00 [Client] Lobby MatchID: ' + id;
+const runtimeRows = [0, 1, 2, 3, 4].map(runtime);
+assert.equal(checkRotated([a, b, rotation].join('\n'), [matchHead, ...runtimeRows].join('\n'), nonce, id).preHornRuntime, true);
+assert.equal(checkRotated([a, rotation, b].join('\n'), [matchHead, ...runtimeRows].join('\n'), nonce, id).writing, false);
+assert.equal(checkRotated([a, b, rotation].join('\n'), [matchHead + '9', ...runtimeRows].join('\n'), nonce, id).preHornRuntime, false);
+assert.equal(checkRotated([a, b, rotation].join('\n'), [...runtimeRows, matchHead].join('\n'), nonce, id).preHornRuntime, false);
