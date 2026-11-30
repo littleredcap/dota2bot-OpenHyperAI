@@ -54,7 +54,7 @@ def lane_of(unit):
     return "other"
 
 
-def series(folder, start, stop):
+def series(folder, start, stop, history=5):
     origin = next(r for r in rows(folder / "actions.tsv") if r[1] == "GAME_STATE" and r[7] == "5")
     horn, horn_tick = float(origin[0]), int(origin[9])
     selected = {v.split("=")[-1] for r in rows(folder / "state.tsv")
@@ -62,7 +62,7 @@ def series(folder, start, stop):
     waves, heroes = collections.defaultdict(dict), collections.defaultdict(dict)
     for row in rows(folder / "units.tsv"):
         tick = int(row[0])
-        if tick < horn_tick + 30 * (start - 5):
+        if tick < horn_tick + 30 * (start - history):
             continue
         if tick > horn_tick + 30 * (stop + 2):
             break
@@ -117,8 +117,35 @@ def geometry(category_rows, lane, duo, side):
     return category, sorted(present), sorted(in_range), round(min_gap) if math.isfinite(min_gap) else None
 
 
-def analyze(folder, start, stop, duo):
-    ticks, waves, heroes, death_groups, unbracketed = series(folder, start, stop)
+def approach_samples(ticks, waves, heroes, end_index, victim, uid, farming, names, death_tick, seconds):
+    """Return preceding sampled positions only; never interpolate or infer visibility."""
+    samples = []
+    for index in range(end_index - 1, -1, -1):
+        tick = ticks[index]
+        age = (death_tick - tick) / 30
+        if age > seconds:
+            break
+        unit = waves[tick].get((victim, uid))
+        if not unit or unit.hp <= 0:
+            continue
+        if age < 0:
+            continue
+        players = []
+        for name in names:
+            hero = heroes[tick].get((farming, name))
+            if hero is None or hero.hp <= 0:
+                continue
+            players.append({"hero": name, "position": [hero.x, hero.y], "hp": hero.hp,
+                            "gap": round(math.hypot(hero.x - unit.x, hero.y - unit.y) - hero.reach)})
+        samples.append({"seconds_before_death": round(age, 2), "creep_position": [unit.x, unit.y],
+                        "creep_hp": unit.hp, "allies": players})
+    return list(reversed(samples))
+
+
+def analyze(folder, start, stop, duo, leadup=0):
+    ticks, waves, heroes, death_groups, unbracketed = series(folder, start, stop, history=max(5, leadup))
+    horn_tick = (int(next(r for r in rows(folder / "actions.tsv")
+                          if r[1] == "GAME_STATE" and r[7] == "5")[9]) if leadup else 0)
     report = {"archive": folder.name, "unbracketed": unbracketed}
     stats = collections.Counter()
     windows = []
@@ -141,10 +168,15 @@ def analyze(folder, start, stop, duo):
                      if before - t <= 90 and (victim, uid) in waves[t]]
             category, nearby, in_range, min_gap = geometry(last3, name, duo, farming)
             stats[farming, name, category] += 1
-            windows.append({"time": round(at, 2), "lane": name, "period": 30 * int(at // 30), "unit": kind,
+            event = {"time": round(at, 2), "lane": name, "period": 30 * int(at // 30), "unit": kind,
                             "outcome": outcome, "category": category, "position": [unit.x, unit.y],
                             "sample_hp": unit.hp, "nearby": nearby, "in_range": in_range,
-                            "gap": min_gap, "killer": killer, "ability": spell})
+                            "gap": min_gap, "killer": killer, "ability": spell}
+            if leadup:
+                event["leadup"] = approach_samples(
+                    ticks, waves, heroes, i, victim, uid, farming, duo[name],
+                    horn_tick + at * 30, leadup)
+            windows.append(event)
     report["counts"] = {"/".join(k): v for k, v in sorted(stats.items())}
     report["events"] = windows
     return report
@@ -155,12 +187,16 @@ def main():
     parser.add_argument("replays", type=Path, nargs="+")
     parser.add_argument("--start", type=float, default=300)
     parser.add_argument("--stop", type=float, default=600)
+    parser.add_argument("--leadup", type=float, default=0,
+                        help="include up to this many seconds of raw preceding geometry per matched miss (0-15)")
     parser.add_argument("--top", nargs=2, required=True, help="two Radiant heroes assigned top (TSV names)")
     parser.add_argument("--bottom", nargs=2, required=True, help="two Radiant heroes assigned bottom (TSV names)")
     args = parser.parse_args()
     if args.start < 0 or args.stop <= args.start:
         parser.error("require 0 <= start < stop")
-    result = [analyze(p, args.start, args.stop, {"top": args.top, "bottom": args.bottom}) for p in args.replays]
+    if not 0 <= args.leadup <= 15:
+        parser.error("require 0 <= leadup <= 15")
+    result = [analyze(p, args.start, args.stop, {"top": args.top, "bottom": args.bottom}, args.leadup) for p in args.replays]
     print(json.dumps(result, indent=2))
 
 
