@@ -29,6 +29,7 @@ local teamHumans, teamBots = J.Utils.NumHumanBotPlayersInTeam(GetTeam())
 local firstWaveReached = false
 local campPlan
 local laneShot
+local contactShot
 local nextLaneTrace = {}
 local function TraceLaneDecision(kind, target)
 	if not J.Customize or not J.Customize.TraceLaneDecisions then return end
@@ -416,7 +417,7 @@ local function TrySideTowerResidentShot(tower, wave, enemies, enemyTower)
 end
 
 local function ThinkLane()
-	if not bot:IsAlive() or J.CanNotUseAction(bot, DotaTime() < 0) or bot:IsDisarmed()
+	if not bot:IsAlive() or J.CanNotUseAction(bot, DotaTime() < 0)
 		or bot:IsUsingAbility() or bot:IsChanneling() then return end
 	nInRangeEnemy = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
 	local nearbyTower, clash = J.GetTowerCoveredLaneClash(bot)
@@ -444,20 +445,67 @@ local function ThinkLane()
 	local enemyTower = bot:GetNearbyTowers(1200, true)[1]
 	local underPressure = J.IsLaningUnderPressure(bot, nInRangeEnemy, enemyTower)
 	if not local_mode_laning_generic and J.GetSideLaneYieldPoint then
-		local point, avoidControl = J.GetSideLaneYieldPoint(bot, nInRangeEnemy, enemyTower, underPressure)
+		local kind, point, target, release, avoidControl, focusClash
+		if type(J.GetSideLaneContactResponse) == 'function' then
+			kind, point, target, release, avoidControl, focusClash =
+				J.GetSideLaneContactResponse(bot, nInRangeEnemy, enemyTower, underPressure)
+		end
+		if contactShot then
+			local released = bot:GetLastAttackTime() ~= contactShot.attack
+			if not released and kind == 'yield' and point and DotaTime() < contactShot.expires
+				and J.IsValidHero(contactShot.target) and contactShot.target:CanBeSeen()
+				and J.IsInRange(bot, contactShot.target, bot:GetAttackRange()) then
+				local damage, stun = J.GetVisibleThreatAt(bot, nInRangeEnemy, bot:GetLocation(), 0.35, true)
+				if not stun and damage < bot:GetHealth() * 0.09 then return end
+			end
+			if not released and bot:GetAttackTarget() == contactShot.target and not point then
+				bot:Action_ClearActions(true)
+			end
+			contactShot = nil
+		end
+		if laneShot and laneShot.contactUntil then
+			if kind == 'focus' and target == laneShot.target then
+				if DotaTime() < laneShot.contactUntil then return end
+			else
+				if not point and bot:GetAttackTarget() == laneShot.target then bot:Action_ClearActions(true) end
+				laneShot = nil
+			end
+		end
+		if kind == 'focus' then
+			bot.ohaSideLaneYield = nil
+			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'pair-focus') end
+			local prior = laneShot
+			IssueLaneTradeShot(target, focusClash, 'pair-focus')
+			if laneShot and laneShot ~= prior then
+				local _, windup = J.GetAttackProDelayTime(bot, target)
+				laneShot.contactUntil = DotaTime() + math.min(0.7, (windup or 0.35) + 0.16)
+			end
+			return
+		end
+		if kind == 'kite' then
+			local now = DotaTime()
+			bot.ohaLaneContact.nextShot = now + math.max(1.10, bot:GetSecondsPerAttack())
+			contactShot = {target=target, attack=bot:GetLastAttackTime(), expires=now + release + 0.15}
+			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'pair-kite') end
+			TraceLaneDecision('pair-kite', target)
+			bot:Action_AttackUnit(target, true)
+			return
+		end
+		if not kind then point, avoidControl = J.GetSideLaneYieldPoint(bot, nInRangeEnemy, enemyTower, underPressure) end
 		if point then
 			local pending = bot.ohaSideLaneYield
 			if not pending or pending.expires <= DotaTime() or pending.point ~= point then
 				local travel = GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed())
 				bot.ohaSideLaneYield = {point=point, expires=DotaTime() + math.min(3, travel + 0.6), avoidControl=avoidControl}
 			end
-			TraceLaneDecision('short-yield')
+			TraceLaneDecision(kind == 'yield' and 'pair-yield' or 'short-yield')
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'short-yield') end
 			bot:Action_MoveToLocation(point)
 			return
 		end
 		bot.ohaSideLaneYield = nil
 	end
+	if bot:IsDisarmed() then return end
 	if not local_mode_laning_generic and J.RunRecoveredMidReturn
 		and J.RunRecoveredMidReturn(bot, botAssignedLane or bot:GetAssignedLane()) then return end
 	local holdTower, coveredRecovery = J.GetLaningHoldTower(bot)
@@ -830,6 +878,8 @@ end
 if not engineMid and not engineSideCore then Think = ThinkLane end
 
 function OnEnd()
+	bot.ohaLaneContact, bot.ohaLaneFocusOffer, bot.ohaSideLaneYield = nil, nil, nil
+	contactShot = nil
 	bot.ohaSideLaneReplan = nil
 	bot.ohaLaneAdvanceBlockedAt = nil
 	laneShot = nil

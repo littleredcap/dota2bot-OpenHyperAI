@@ -1819,7 +1819,7 @@ end
 
 -- Yield just enough ground to leave active attack/disable reach. The
 -- ordinary retreat remains in charge if the contact cannot be broken safely.
-function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure)
+function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confirmedPair)
     local lane = bot:GetAssignedLane()
     if (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(bot)
         or not bot.DistanceFromFountain or not bot.GetCurrentMovementSpeed or J.GetHP(bot) < 0.46
@@ -1832,14 +1832,14 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure)
         and partner:HasModifier('modifier_warlock_fatal_bonds')
     local pending = bot.ohaSideLaneYield
     if pending and pending.expires <= DotaTime() then pending = nil end
-    if not (core or linkedPair or pending) then return nil end
+    if not (confirmedPair or core or linkedPair or pending) then return nil end
     local own = GetTower(bot:GetTeam(), lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
     if not J.IsValidBuilding(own) then return nil end
     local origin, front, rear = bot:GetLocation(), GetLaneFrontLocation(bot:GetTeam(), lane, 0), own:GetLocation()
     local cover = J.IsValidHero(partner) and J.GetHP(partner) >= 0.55 and not J.IsRetreating(partner)
         and not J.IsDisabled(partner) and not partner:HasModifier('modifier_teleporting')
 
-    local proactiveControl = pending and pending.avoidControl or false
+    local proactiveControl = confirmedPair or pending and pending.avoidControl or false
     local function CanYieldTo(point, step)
         local mid = J.VectorTowards(origin, point, step / 2)
         if not IsLocationPassable(point) or not IsLocationPassable(mid) or not IsLocationVisible(point)
@@ -1878,9 +1878,9 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure)
         local gap = GetUnitToLocationDistance(bot, pending.point)
         if gap > 75 and CanYieldTo(pending.point, gap) then return pending.point, proactiveControl end
     end
-    proactiveControl = false
-    if #enemies == 0 or not (core or linkedPair) then return nil end
-    local early = underPressure == false
+    proactiveControl = confirmedPair == true
+    if #enemies == 0 or not (confirmedPair or core or linkedPair) then return nil end
+    local early = underPressure == false and not confirmedPair
     if early then
         local recentHit = bot:WasRecentlyDamagedByAnyHero(2)
         if not linked and bot:GetAttackRange() >= 310 then return nil end
@@ -1901,11 +1901,11 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure)
         local limit = linked and 0.10 or pendingHit and 0.24 or 0.11
         if damage < bot:GetHealth() * limit then return nil end
     end
-    if #enemies == 2 and not cover and not early then return nil end
+    if #enemies == 2 and not cover and not early and not confirmedPair then return nil end
     if J.GetLocationToLocationDistance(origin, rear) < 250 then rear = J.GetTeamFountain() end
     local pathLength = J.GetLocationToLocationDistance(origin, rear)
     if pathLength < 225 then return nil end
-    for _, offset in ipairs({360, 540, 720}) do
+    for _, offset in ipairs(confirmedPair and {200, 280, 360, 540} or {360, 540, 720}) do
         local step = math.min(offset, pathLength)
         local point = J.VectorTowards(origin, rear, step)
         if CanYieldTo(point, step) then return point, proactiveControl end
@@ -9571,6 +9571,143 @@ local function ShortDamageProfile(attacker, target, horizon, eta, friendly)
         windup = attacker.GetAttackPoint and attacker:GetAttackPoint() or 0.35,
         spells = friendly and spells or nil, mana = friendly and attacker:GetMana() or nil, unknownSpell = unknown,
     })
+end
+
+-- One decision owner for deliberate 2-on-1 lane contact. Other nearby
+-- enemies, ordinary lane work, and hard survival keep their existing owners.
+function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
+    local lane = bot:GetAssignedLane()
+    if #enemies ~= 2 or (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(bot)
+        or J.IsDisabled(bot) or bot:IsRooted()
+        or (J.Customize and J.Customize.DisableSideLaneContact) then
+        bot.ohaLaneContact, bot.ohaLaneFocusOffer = nil, nil
+        return nil
+    end
+    for _, foe in ipairs(enemies) do
+        if not J.IsValidHero(foe) or not foe:CanBeSeen() or J.IsSuspiciousIllusion(foe) then
+            bot.ohaLaneContact, bot.ohaLaneFocusOffer = nil, nil
+            return nil
+        end
+    end
+
+    local arbiter = require(GetScriptDirectory() .. '/FunLib/side_lane_contact')
+    local now, origin = DotaTime(), bot:GetLocation()
+    local s = bot.ohaLaneContact or {}
+    bot.ohaLaneContact = s
+    local a, b = enemies[1]:GetPlayerID(), enemies[2]:GetPlayerID()
+    local key = math.min(a, b) .. ':' .. math.max(a, b)
+    local locked, active = 0, 0
+    local retaliate, nearest = nil, math.huge
+    for _, foe in ipairs(enemies) do
+        local distance = GetUnitToUnitDistance(bot, foe)
+        local reach = math.max(480, foe:GetAttackRange() + 135)
+        local future = J.GetLocationToLocationDistance(foe:GetExtrapolatedLocation(0.38), origin)
+        local movingIn = not foe:IsRooted() and future + 45 < distance and future <= reach + 180
+        local aiming = foe:GetAttackTarget() == bot and distance <= reach
+        if aiming then
+            locked = locked + 1
+            if distance < nearest then retaliate, nearest = foe, distance end
+        end
+        if movingIn or aiming then active = active + 1 end
+    end
+    local recent = bot:WasRecentlyDamagedByAnyHero(0.8)
+    local harm, control, contacts = 0, false, 0
+    if active > 0 or recent or underPressure then
+        harm, control, contacts = J.GetVisibleThreatAt(bot, enemies, origin, 1.6, true)
+    end
+    local hp = bot:GetHealth()
+    local towerFocus = J.IsValidBuilding(tower) and tower:GetAttackTarget() == bot
+    local emergency = towerFocus or harm >= hp * 0.80 and (active > 0 or recent)
+    local intent = active == 2 and contacts >= 2 and (control or harm >= hp * 0.14)
+    local confirmed = arbiter.Observe(s, now, key, intent,
+        locked == 2 or locked == 1 and recent)
+
+    local current = bot:GetAttackTarget()
+    local lastHit = J.HasPendingLaningLastHit(bot)
+        or J.IsValid(current) and current:IsCreep() and J.IsFinishingLaningAttack(bot, current)
+    local urgent = false
+    if not emergency and (confirmed or active > 0) and not lastHit and not bot:IsDisarmed() then
+        local creeps = bot:GetNearbyLaneCreeps(bot:GetAttackRange() + 70, true)
+        if #creeps > 0 then
+            local hit, approach = J.GetLaningLastHitTarget(bot, creeps, tower, J.GetLaningAttackDamage(bot), enemies)
+            urgent = hit ~= nil and not approach
+        end
+    end
+
+    local focus, mutual
+    local partner = J.GetLanePartner(bot, true)
+    local other = J.IsValidHero(partner) and partner.ohaLaneFocusOffer
+    local clash
+    if not emergency and not lastHit and not urgent and J.IsValidHero(partner) and partner:IsBot()
+        and partner:GetActiveMode() == BOT_MODE_LANING and not J.IsRetreating(bot)
+        and not bot:IsDisarmed() and not bot:WasRecentlyDamagedByTower(2)
+        and J.IsInRange(bot, partner, 650) and J.GetHP(partner) >= 0.55 and J.GetHP(bot) >= 0.55 then
+        clash = J.GetVisibleLaneClash(bot)
+        if clash and GetUnitToLocationDistance(bot, clash) <= 650
+            and #J.GetLastSeenEnemiesNearLoc(origin, 900) <= #enemies
+            and (not J.IsValidBuilding(tower) or not J.IsInRange(bot, tower, 900)) then
+            local best = math.huge
+            for _, foe in ipairs(enemies) do
+                local health = foe:GetHealth() + 2 * math.max(0, foe:GetHealthRegen())
+                if health < best and J.CanBeAttacked(foe) and J.IsInRange(bot, foe, bot:GetAttackRange())
+                    and J.IsInRange(partner, foe, partner:GetAttackRange()) and J.CanFollowLaneFight(partner, foe)
+                    and GetUnitToLocationDistance(foe, clash) <= 560
+                    and (not J.IsValidBuilding(tower) or not J.IsInRange(foe, tower, 950))
+                    and not J.HasPendingLaningLastHit(partner) then
+                    local x, y = ShortDamageProfile(bot, foe, 2.1, 0, true), ShortDamageProfile(partner, foe, 2.1, 0, true)
+                    local partnerRisk = J.GetVisibleThreatAt(partner, enemies, partner:GetLocation(), 2.1, true)
+                    local selfRisk = J.GetVisibleThreatAt(bot, enemies, origin, 2.1, true)
+                    local waves = LaneTradeCreepHarm(bot, 2.1, true)
+                    if x.low > 0 and y.low > 0 and x.low + y.low >= health * 0.72 and x.typical + y.typical >= health * 1.12
+                        and selfRisk + waves < hp * 0.43 and partnerRisk < partner:GetHealth() * 0.42
+                        and (not control or J.GetFightHardControlRemaining(foe) >= 0.8) then
+                        focus, best = foe, health
+                    end
+                end
+            end
+        end
+    end
+    if focus then
+        bot.ohaLaneFocusOffer = {target=focus, partner=partner, expires=now+0.50}
+        mutual = partner:GetAttackTarget() == focus
+            or other and other.target == focus and other.partner == bot and other.expires > now
+    else
+        bot.ohaLaneFocusOffer = nil
+    end
+
+    local point, avoidControl
+    if (confirmed or emergency) and not towerFocus then
+        point, avoidControl = J.GetSideLaneYieldPoint(bot, enemies, tower, underPressure, true)
+    end
+    -- A shot must release in place before an actual escape window closes.
+    local shot, release
+    if point and not emergency and retaliate and bot:GetAttackRange() >= 310 and not bot:IsDisarmed()
+        and J.CanBeAttacked(retaliate) and J.IsInRange(bot, retaliate, bot:GetAttackRange())
+        and now >= (s.nextShot or -math.huge) and not lastHit and not urgent then
+        local _, windup, wait = J.GetAttackProDelayTime(bot, retaliate)
+        if windup and wait and windup > 0 and windup <= 0.38 and wait <= 0.08 then
+            local before, disabled = J.GetVisibleThreatAt(bot, enemies, origin, windup + 0.15, true)
+            local attackDamage = retaliate:GetActualIncomingDamage(bot:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
+            if not disabled and before + LaneTradeCreepHarm(bot, windup + 0.15, true)
+                < math.min(hp * 0.09, attackDamage * 0.55) then
+                shot, release = retaliate, windup
+            end
+        end
+    end
+    local canWaitForHit = false
+    if confirmed and (lastHit or urgent) then
+        local brief, earlyControl = J.GetVisibleThreatAt(bot, enemies, origin, 0.55, true)
+        canWaitForHit = not earlyControl and brief < hp * 0.12
+    end
+    local kind = arbiter.Choose({confirmed=confirmed, emergency=emergency, focus=focus, mutual=mutual,
+        lastHit=lastHit or urgent, canWaitForHit=canWaitForHit, point=point, shot=shot})
+    if kind == 'kite' then return kind, point, shot, release, avoidControl end
+    if kind == 'focus' then return kind, nil, focus, nil, nil, clash end
+    if kind == 'yield' then return kind, point, nil, nil, avoidControl end
+    -- Keep the legacy fallback for serious danger/no safe path, not an
+    -- unconfirmed feint. Do not cancel a real tower emergency.
+    if kind == 'escape' or underPressure then return nil end
+    return 'lane'
 end
 
 function J.HasRecentlySeenFightUltimate(enemy)
