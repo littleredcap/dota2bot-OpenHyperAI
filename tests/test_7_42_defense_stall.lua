@@ -328,3 +328,47 @@ do
     assert(#seen==3, 'trace cannot affect normal games')
 end
 print('PASS: early side-defense dispatch traces only the opted-in observed branch and visible geometry')
+
+do
+    local function laneCreep(type, hp)
+        return {x=-220,hp=hp,CanBeSeen=yes,GetUnitName=function() return 'npc_dota_creep_badguys_'..type end}
+    end
+    local tower = {x=0, GetUnitName=function() return 'npc_dota_goodguys_tower1_top' end}
+    local melee, ranged, flag, siege = laneCreep('melee',350), laneCreep('ranged',40),
+        laneCreep('flagbearer',55), laneCreep('siege',300)
+    siege.GetAttackTarget = function() return tower end
+    for _, unit in ipairs({melee,ranged,flag}) do unit.GetAttackTarget = no end
+    local wave, selected, committed, reserved
+    local function run(expected)
+        selected,bot.ohaTowerAttack=nil,nil
+        assert(j.RunOuterTowerHold(bot,0,850,false,nil,{tower=tower,lane=1}))
+        assert(selected==expected, 'early T1 shot uses predicted last hit, respects core reservation and preserves active siege priority')
+    end
+    now,bot.x,e.LANE_TOP,e.LANE_BOT=410,-250,1,3
+    j.IsValid=yes
+    j.TryStageTowerWaveCast,j.TryClearTowerSiege=no,no
+    j.GetOuterTowerThreat=function() return {} end
+    bot.GetNearbyHeroes=empty
+    bot.GetNearbyLaneCreeps=function() return wave end
+    bot.GetAttackTarget=function() return committed end
+    bot.Action_AttackUnit=function(_,unit) selected=unit end
+    j.IsFinishingLaningAttack=function(_,unit) return unit ~= nil and unit==committed end
+    j.GetAttackProDelayTime=function() return 0.63 end
+    j.GetLaningAttackDamage=function() return 65 end
+    e.GetLaneAttackers=empty
+    e.LaneAttackDamage=function(_,_,damage) return damage end
+    e.GetLaneCreepHealthAt=function(unit, impact)
+        assert(impact==0.63)
+        return unit.hp
+    end
+    j.CanSupportTakeLaneLastHit=function(_,unit) return unit~=reserved end
+    j.GetLaneCreepGoldValue=function(_,unit) return unit==flag and 74 or unit==ranged and 47 or 37 end
+    wave={melee,ranged}; run(ranged)
+    wave={ranged,melee}; run(ranged)
+    wave={melee,ranged,flag}; run(flag)
+    reserved=flag; run(ranged)
+    reserved=nil; ranged.hp=0; run(flag)
+    committed=melee; run(nil) -- no replacement order while the attack is already winding up
+    committed=nil; wave={flag,melee,siege}; run(siege)
+end
+print('PASS: early side tower prefers an actionable last hit without abandoning an active siege target')
