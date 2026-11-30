@@ -543,6 +543,47 @@ do
     assert(#h[1].orders == 3, 'one retry remains eligible after mode churn')
 end
 
+do
+    local s, h, m = fixture()
+    h[1].x, h[2].x = s.spots[bounty2] - 70, -6500
+    local start = s.time
+    m[1].GetDesire()
+    m[1].Think()
+    order(h[1], 'pick', bounty2)
+    s.time = start + 0.50
+    m[1].OnEnd()
+    order(h[1], 'cancel')
+    s.time = start + 4.10
+    assert(m[1].GetDesire() > 0)
+    m[1].Think()
+    order(h[1], 'pick', bounty2)
+    assert(#h[1].orders == 3, 'the only free collector can retry after a valid interruption exceeds four wall-clock seconds')
+    s.time, h[1].action = start + 7.70, 2
+    m[1].GetDesire()
+    m[1].Think()
+    assert(#h[1].orders == 3, 'briefly preserve a still-active engine pickup at the ordinary stall deadline')
+    s.time = start + 9.70
+    m[1].GetDesire()
+    m[1].Think()
+    order(h[1], 'cancel')
+    assert(h[1].ohaBountyPickupBackoff[bounty2] > s.time, 'a permanently stuck engine action is still bounded')
+end
+
+do
+    local s, h, m = fixture()
+    h[1].x, h[2].x = s.spots[bounty2] - 70, -6500
+    local start = s.time
+    m[1].GetDesire()
+    m[1].Think()
+    s.time = start + 0.10
+    m[1].OnEnd()
+    s.time = start + 12.10
+    m[1].GetDesire()
+    m[1].Think()
+    assert(#h[1].orders == 2 and h[1].ohaBountyPickupBackoff[bounty2] > s.time,
+        'old interrupted attempts cannot extend past their absolute budget')
+end
+
 print('PASS: release a stationary bounty approach without canceling moving, interrupted, or pickup orders')
 
 do

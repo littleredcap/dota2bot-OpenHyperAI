@@ -112,6 +112,9 @@ local function MustStayForObjective()
 end
 
 local function CancelBountyMove(keepTrip)
+	if issuedBountySpot ~= nil then
+		BountyPickup.Suspend(bountyPickupState[issuedBountySpot], DotaTime())
+	end
 	if issuedBountySpot ~= nil and not J.CanNotUseAction(bot) then bot:Action_ClearActions(true) end
 	issuedBountySpot = nil
 	bountyApproach = nil
