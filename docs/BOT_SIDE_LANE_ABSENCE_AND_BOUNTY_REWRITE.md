@@ -16,7 +16,7 @@
 ### 已定位、不能混着修的三个入口
 
 1. **异路轮转抽空原线，和回家不是一回事。** R102 7:52.83，血量正常的骷髅王和小 Y 都因 `post-fight-cover` 从下路 TP 上一塔。上一塔在分工日志中确有清线和掩护需求，小 Y 落地后打到三只敌兵（补旗手），骷髅王则补一只远程兵，不是“两个都白跑”。但下路从 8:09.83 到 8:48.80 有八个可定位漏兵落在这次离线及返程，两名对位敌人当时回放采样均满血。现有 `ShouldKeepLaningWave` 让紧急目标绕过源兵线检查，且只是逐人判断，没有在选择后重新计算源线是否仍有一人能接。录像证明必须比较两边代价，不证明这次上路一定不值得救。验收时保留紧急守塔可覆盖源线的反例，也测常规防守由一人去、另一人留下或明确交接的情况。
-2. **R105 两次回泉要分开。** 5:53 左右两人约 61% / 51% 血走同一旧回泉分支，必须评估有无安全本地撤离点；现有录像没有证明存在。7:26 敌龙骑喷火打中两人，7:27 小 Y 束缚术士期间，敌小 Y 电击仍命中两人；7:38.97 骷髅王 / 小 Y 约 25% / 11%，对面龙骑 / 术士约 100% / 87%。这一次不是双方公平换血、各自回补。回泉是结果，先查双人站位如何同时吃技能、骷髅王已失去跟进能力后小 Y 是否有掩护撤退路径；不能让残血继续站线。已实现的短安全路优先 `981d0d3` 不改交战选位。
+2. **R105: two fountain resets, different causes.** The first TP was ordered around 5:53 at roughly 61% (Wraith King) / 51% (Shadow Shaman). At 7:06.6 both were healthy again (891/980 and 824/830). In roughly eight seconds Wraith King took 594 recorded damage (582 from Dragon Knight and Warlock, 12 from creeps), including 116 Breath, frequent attacks, and spell follow-up. He ate Tango and used Wand at 7:12.67/7:12.90, but was down to 270/980 by 7:14.6 and 182/980 before 7:26. At that point Shadow Shaman was still 643/830 and was subsequently chased to 94/830 by 7:38.6. The 7:27.27 enemy Ether Shock hit Radiant's **top** duo, not these two. On top, Radiant pressured the enemy Shadow Shaman to 144/860, but enemy Wraith King took only 126 damage in the same 7:26–7:39 window and remained at 693/1130. Track whether pushing a support off wave converts to protected farm/denies, not just chase damage.
 3. **站在己方塔侧也可能离交汇点太远。** R102 4:32.27、5:03.23 两只上路远程兵漏掉时，龙骑和术士都活着，血量约 79%–100%，距兵约 1426–1540，没有回泉证据。这是预测交汇点和接线站位的独立分支，不记为紧急保命或补刀手速问题。R101 早期三个下路样本一人 57%–62%、另一人 35%–55%，敌人约 83%–100%，两人都没进泉水区，也不能全用“回家太多”解释。
 
 ## 边路需要重写的职责，不再加回家血线
@@ -26,3 +26,10 @@
 ## 赏金：收掉连续发令的旧分支
 
 R101 与 R105 两次近点 12 连发来自同一入口。旧状态把“引擎没有显示正在拾取”解释为可再次发令，所以即使仍站同一地点也会以约 0.75 秒间隔重复。替换成一段执行流程：发一次 → 已见引擎动作则等待 → 没见动作只允许再试一次 → 四秒没证据就释放任务，该英雄暂时不占这一个点。符消失只是状态变化，不假称我方拾取；战争迷雾得到“未知”不能重开次数。开局和其他类型符不动。验收要看实际金币/拾取与解除占用的时间，尤其检查以前约十秒后才兑现的两次是否会被过早放弃；不把请求变少当成拿符变多。第 106 局继续暂停。
+
+## R105 fountain restock follow-up
+
+- R102's observed emergency tower rotation is not classified as a defect or a target for suppression. The cost in missed bottom creeps is descriptive only.
+- R105 5:57.63: Radiant Shadow Shaman received a shared Tango. At 5:58 the purchase decision logged "already-supplied"; inventory snapshots show the temporary charge move into the backpack, then disappear around 6:38 without use. Both bottom couriers had no health regen cargo in the critical window. When damage arrived, logs show no safe tower, unavailable/busy courier, or unsafe route; we did not relax those delivery rules. At 7:38.57 the second gift arrived in the backpack and was not used before the next reset.
+- Now a temporary shared charge does not block a durable purchase while already at fountain. If necessary, move just that shared charge to a free backpack slot first; keep scroll and build budgets, existing durable stock, and the no-wait behavior. When it is quiet on the lane, prepare already-carried health regen in a usable slot without treating that move as an engine-confirmed heal. Preserve combat inventory and do not use an unsafe courier route to compensate.
+- Offline acceptance: exact last-main-slot and already-backpacked gift cases, no-slot and existing-durable-stock controls, and quiet-vs-exposed activation. Live acceptance: observed purchase receipt and normal Tango in main at departure, then real item cast/heal before the next damage window. Report side-lane wave time, repeat fountain trips, and courier losses separately. R106 remains paused.
