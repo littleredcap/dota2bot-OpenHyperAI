@@ -28,9 +28,9 @@ local function TraceTowerRetreatBid(reason, seconds, allies, enemies, recent)
             if d < distance then nearest, distance = tower, d end
         end
     end
-    if not nearest then return end
     require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'tower-retreat-bid', 0.75,
-        reason or 'other-forced-rule', seconds, nearest:GetUnitName(), nearest:GetHealth(), math.floor(distance),
+        reason or 'other-forced-rule', seconds, nearest and nearest:GetUnitName() or '-',
+        nearest and nearest:GetHealth() or '-', nearest and math.floor(distance) or '-',
         bot:GetHealth(), bot:GetMaxHealth(), math.floor(bot:GetMana()), bot:GetMaxMana(),
         allies or '-', enemies or '-', recent or '-')
 end
