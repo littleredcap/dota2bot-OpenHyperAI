@@ -319,7 +319,35 @@ do
         LANE_TOP=1, LANE_MID=2, LANE_BOT=3, BOT_MODE_LANING=5,
         BOT_MODE_DESIRE_NONE=0, BOT_MODE_DESIRE_MODERATE=0.5,BOT_MODE_DESIRE_VERYHIGH=0.9,BOT_MODE_DESIRE_ABSOLUTE=1,
     },{__index=_G})
-    setfenv(assert(loadfile('bots/mode_retreat_generic.lua')),env)()
+    local retreat=setfenv(assert(loadfile('bots/mode_retreat_generic.lua')),env)()
+    local foes={{x=1248},{x=1295},{x=1534}}
+    local tower={x=434,GetHealth=constant(831),GetMaxHealth=constant(2500)}
+    local originalHealth, originalThreat, originalTowers=health,j.GetVisibleThreatAt,hero.GetNearbyTowers
+    env.BOT_MODE_DEFEND_TOWER_MID=12
+    env.BOT_MODE_DEFEND_TOWER_TOP=11
+    env.BOT_MODE_DEFEND_TOWER_BOT=13
+    hero.GetNearbyTowers=function() return {tower} end
+    local originalValidBuilding,originalInRange=j.IsValidBuilding,j.IsInRange
+    j.IsValidBuilding=yes
+    j.IsInRange=function(_,unit,range) return unit.x<=range end
+    local threat, blocked = 0, false
+    j.GetVisibleThreatAt=function() return threat,blocked end
+    health=980
+    assert(retreat.GetIsolatedThreeDuration(hero,12,foes,0)==0.8,'R111: healthy defender takes a short step and reassesses')
+    blocked=true
+    assert(retreat.GetIsolatedThreeDuration(hero,12,foes,0)==3,'reachable control keeps the original retreat')
+    threat,blocked=100,false
+    assert(retreat.GetIsolatedThreeDuration(hero,12,foes,0)==3,'projected damage keeps the original retreat')
+    threat=0
+    assert(retreat.GetIsolatedThreeDuration(hero,12,foes,1)==3,'recent enemies near hero retain the full exit')
+    foes[1].x=900
+    assert(retreat.GetIsolatedThreeDuration(hero,12,foes,0)==3,'a close enemy retains the full exit')
+    foes[1].x=1248
+    assert(retreat.GetIsolatedThreeDuration(hero,5,foes,0)==3,'only active tower defense can shorten this run')
+    health=700
+    assert(retreat.GetIsolatedThreeDuration(hero,12,foes,0)==3,'injured defenders retain the full exit')
+    health,j.GetVisibleThreatAt,hero.GetNearbyTowers=originalHealth,originalThreat,originalTowers
+    j.IsValidBuilding,j.IsInRange=originalValidBuilding,originalInRange
     assert(env.GetDesire()>=0.9,'continue recovery after leaving two opponents at the next wave with only 178/980 health')
     position,health=2600,257
     assert(env.GetDesire()>=0.9,'stay out of the same defended wave at 257/980')

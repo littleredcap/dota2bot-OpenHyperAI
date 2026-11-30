@@ -589,6 +589,29 @@ function X.RetreatWhenTowerTargetedDesire()
 end
 
 local enemyPids = nil;
+-- Numbers alone still trigger a step back, but a healthy defender
+-- under an intact friendly tower can reassess sooner than three seconds.
+function X.GetIsolatedThreeDuration(hero, mode, enemies, recent)
+    if (mode ~= BOT_MODE_DEFEND_TOWER_TOP and mode ~= BOT_MODE_DEFEND_TOWER_MID
+        and mode ~= BOT_MODE_DEFEND_TOWER_BOT) or recent ~= 0 or #enemies ~= 3
+        or J.GetHP(hero) < 0.85 or hero:WasRecentlyDamagedByAnyHero(1.5) then return 3 end
+    local covered = false
+    for _, tower in ipairs(hero:GetNearbyTowers(600, false)) do
+        if J.IsValidBuilding(tower) and tower:GetHealth() / tower:GetMaxHealth() >= 0.25
+            and J.IsInRange(hero, tower, 550) then
+            covered = true
+            break
+        end
+    end
+    if not covered then return 3 end
+    for _, enemy in ipairs(enemies) do
+        if J.IsInRange(hero, enemy, 1050) then return 3 end
+    end
+    local damage, control = J.GetVisibleThreatAt(hero, enemies, hero:GetLocation(), 1.0, true)
+    if control or damage >= hero:GetHealth() * 0.10 then return 3 end
+    return 0.8
+end
+
 function X.ShouldRun()
     if bot:HasModifier('modifier_medusa_stone_gaze_facing') 
 	then
@@ -779,7 +802,9 @@ function X.ShouldRun()
             local nNearByHeroes = bot:GetNearbyHeroes(700,true,BOT_MODE_NONE);
             if #nNearByHeroes < 2
             then
-                return 3, 'isolated-three', #hAllyHeroList, #hEnemyHeroList, enemyCount
+                local seconds = X.GetIsolatedThreeDuration(bot, botMode, hEnemyHeroList, enemyCount)
+                local reason = seconds < 3 and 'isolated-three-covered-recheck' or 'isolated-three'
+                return seconds, reason, #hAllyHeroList, #hEnemyHeroList, enemyCount
             end
         end
         local nEnemy = bot:GetNearbyHeroes(800,true,BOT_MODE_NONE);
