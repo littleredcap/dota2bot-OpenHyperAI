@@ -167,6 +167,14 @@ end
 
 function GetDesire()
     local settings = J.Customize
+    -- Match preflight checks the effective mode-local value, not the file on disk.
+    if type(settings) == 'table' and settings.TraceEngineDispatch and settings.TraceSideLaneExit
+        and not bot.ohaSideTowerRadiusConfigSeen and DotaTime() >= -35 and bot:IsAlive() and not bot:IsIllusion()
+    then
+        bot.ohaSideTowerRadiusConfigSeen = true
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'side-tower-radius-config', 0,
+            'effective=' .. tostring(settings.TestSideLaneTowerRadius == true))
+    end
     if type(settings) == 'table' and settings.TraceEngineDispatch and not bot.ohaRetreatCallbackSeen
         and DotaTime() >= 960 and DotaTime() <= 1501 and bot:IsAlive() then
         bot.ohaRetreatCallbackSeen = true
@@ -804,13 +812,14 @@ function X.ShouldRun()
         if ( botLevel <= 5 or DotaTime() < 5 * 60 )
             and nEnemyTowers[1] ~= nil
         then
-            if not Customize.TestSideLaneTowerRadius
+            local settings = J.Customize
+            if type(settings) ~= 'table' or settings.TestSideLaneTowerRadius ~= true
                 or not CanKeepSideLaneOutsideEnemyT1(bot, nEnemyTowers[1], hEnemyHeroList)
             then
                 return 2, 'early-enemy-tower-radius';
             end
-            if Customize.TraceEngineDispatch and Customize.TraceSideLaneExit then
-                require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'side-early-tower-radius-yield', 1.5,
+            if settings.TraceEngineDispatch and settings.TraceSideLaneExit then
+                require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'side-early-tower-radius-yield', 1.5,
                     math.floor(GetUnitToUnitDistance(bot, nEnemyTowers[1])), nEnemyTowers[1]:GetAttackRange())
             end
         end

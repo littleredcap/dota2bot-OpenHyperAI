@@ -50,5 +50,22 @@ tower.GetUnitName = value('npc_dota_badguys_tower1_top')
 assert(eligible(bot,tower,{enemy}), 'top behaves the same as bottom')
 bot.GetActiveMode = value(2)
 assert(not eligible(bot,tower,{enemy}), 'no change when chasing or in other modes')
-assert(source:find("if not Customize.TestSideLaneTowerRadius",1,true), 'experiment remains opt-in')
+local fStart = assert(source:find('            local settings = J.Customize', stop, true))
+local fEnd = assert(source:find('        if botLevel <= 9', fStart, true))
+local chunk = source:sub(fStart, fEnd-1):match('^(.*)        end%s*$')
+assert(chunk, 'extract production decision branch')
+local env = {J = {Customize = {TestSideLaneTowerRadius = true}}, Customize = {TestSideLaneTowerRadius = false},
+    CanKeepSideLaneOutsideEnemyT1 = value(true), nEnemyTowers = {tower}}
+setmetatable(env,{__index=_G})
+local production = setfenv(assert(loadstring(chunk)),env)
+assert(production() == nil, 'true effective override must bypass the old radius, despite false packaged defaults')
+env.J.Customize.TestSideLaneTowerRadius = false
+env.Customize.TestSideLaneTowerRadius = true
+assert(production() == 2, 'no opt-in from the packaged table when the effective settings say false')
+env.J.Customize = nil
+assert(production() == 2, 'missing configuration preserves the old rule')
+env.J.Customize = {TestSideLaneTowerRadius = true}
+env.CanKeepSideLaneOutsideEnemyT1 = value(false)
+assert(production() == 2, 'enabled override does not bypass live risk')
+assert(source:find("'side-tower-radius-config'",1,true), 'match must be able to prove the effective flag')
 print('PASS: side lane may keep a safe position outside a visible T1, preserving danger, fog and non-laning cases')
