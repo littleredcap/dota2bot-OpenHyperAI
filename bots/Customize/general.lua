@@ -30,6 +30,8 @@ Customize.TraceOpeningSideDefenseHandoff = false
 Customize.TraceSideLaneExit = false
 -- Local A/B only: do not overwrite a measured critical retreat already in motion.
 Customize.TestSideRecoveryTransit = false
+-- Local A/B only: do not retreat on fixed tower proximity outside range.
+Customize.TestSideLaneTowerRadius = false
 -- Local A/B only: keep a visibly screened first side wave in lane mode.
 Customize.TestScreenedOpeningDefense = false
 -- Local observation only; requires TraceEngineDispatch and never issues orders.

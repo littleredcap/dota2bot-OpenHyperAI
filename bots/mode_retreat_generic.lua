@@ -637,6 +637,36 @@ function X.GetIsolatedThreeDuration(hero, mode, enemies, recent)
     return 0.8
 end
 
+-- Replace the fixed proximity trigger only for normal side-lane farming
+-- outside a visible enemy T1's attack radius, not for dives or other modes.
+local function CanKeepSideLaneOutsideEnemyT1(unit, tower, enemies)
+    local lane = unit:GetAssignedLane()
+    if unit:GetActiveMode() ~= BOT_MODE_LANING or (lane ~= LANE_TOP and lane ~= LANE_BOT)
+        or not J.IsValidBuilding(tower) or not tower:CanBeSeen()
+        or J.GetHP(unit) < 0.65 or unit:WasRecentlyDamagedByAnyHero(2)
+    then
+        return false
+    end
+    local name = tower:GetUnitName()
+    local suffix = lane == LANE_TOP and '_tower1_top' or '_tower1_bot'
+    if string.sub(name, -#suffix) ~= suffix then
+        return false
+    end
+    local range = tower:GetAttackRange()
+    local focus = tower:GetAttackTarget()
+    if not range or range <= 0 or focus == nil or focus == unit or GetUnitToUnitDistance(unit, tower) <= range + 100 then
+        return false
+    end
+    for _, enemy in ipairs(enemies) do
+        if J.IsValidHero(enemy) and enemy:CanBeSeen()
+            and (GetUnitToUnitDistance(unit, enemy) <= 500 or enemy:GetAttackTarget() == unit)
+        then
+            return false
+        end
+    end
+    return true
+end
+
 function X.ShouldRun()
     if bot:HasModifier('modifier_medusa_stone_gaze_facing') 
 	then
@@ -774,7 +804,15 @@ function X.ShouldRun()
         if ( botLevel <= 5 or DotaTime() < 5 * 60 )
             and nEnemyTowers[1] ~= nil
         then
-            return 2, 'early-enemy-tower-radius';
+            if not Customize.TestSideLaneTowerRadius
+                or not CanKeepSideLaneOutsideEnemyT1(bot, nEnemyTowers[1], hEnemyHeroList)
+            then
+                return 2, 'early-enemy-tower-radius';
+            end
+            if Customize.TraceEngineDispatch and Customize.TraceSideLaneExit then
+                require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'side-early-tower-radius-yield', 1.5,
+                    math.floor(GetUnitToUnitDistance(bot, nEnemyTowers[1])), nEnemyTowers[1]:GetAttackRange())
+            end
         end
         if botLevel <= 9
             and nEnemyTowers[1] ~= nil
