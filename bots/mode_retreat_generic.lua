@@ -15,6 +15,26 @@ local fRetreatFromRoshanTime   = 0
 local fCurrentRunTime = 0
 local fShouldRunTime  = 0
 
+-- Trace a new forced retreat bid, not a move order. Compare with the
+-- next observed mode/action and replay before attributing a lost tower.
+local function TraceTowerRetreatBid(reason, seconds, allies, enemies, recent)
+    if not Customize.TraceEngineDispatch then return end
+    local now = DotaTime()
+    if now < 960 or now > 1501 then return end
+    local nearest, distance = nil, 1601
+    for _, tower in ipairs(bot:GetNearbyTowers(1200, false)) do
+        if J.IsValidBuilding(tower) then
+            local d = GetUnitToUnitDistance(bot, tower)
+            if d < distance then nearest, distance = tower, d end
+        end
+    end
+    if not nearest then return end
+    require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'tower-retreat-bid', 0.75,
+        reason or 'other-forced-rule', seconds, nearest:GetUnitName(), nearest:GetHealth(), math.floor(distance),
+        bot:GetHealth(), bot:GetMaxHealth(), math.floor(bot:GetMana()), bot:GetMaxMana(),
+        allies or '-', enemies or '-', recent or '-')
+end
+
 local hTeamAncient, hEnemyAncient
 
 -- === NEW: lightweight world context built once per GetDesireHelper() ===
@@ -351,10 +371,12 @@ function GetDesireHelper()
             fCurrentRunTime = 0
         end
 
-        fShouldRunTime = X.ShouldRun()
+        local seconds, reason, allies, enemies, recent = X.ShouldRun()
+        fShouldRunTime = seconds
         if fShouldRunTime ~= 0 then
             if fCurrentRunTime == 0 then
                 fCurrentRunTime = DotaTime()
+                TraceTowerRetreatBid(reason, seconds, allies, enemies, recent)
             end
             return BOT_MODE_DESIRE_ABSOLUTE * 1.1
         end
@@ -739,7 +761,7 @@ function X.ShouldRun()
             local nNearByHeroes = bot:GetNearbyHeroes(700,true,BOT_MODE_NONE);
             if #nNearByHeroes < 2
             then
-                return 4;
+                return 4, 'isolated-four', #hAllyHeroList, #hEnemyHeroList, enemyCount
             end
         end	
         if  botLevel >= 9 and botLevel <= 17  
@@ -750,7 +772,7 @@ function X.ShouldRun()
             local nNearByHeroes = bot:GetNearbyHeroes(700,true,BOT_MODE_NONE);
             if #nNearByHeroes < 2
             then
-                return 3;
+                return 3, 'isolated-three', #hAllyHeroList, #hEnemyHeroList, enemyCount
             end
         end
         local nEnemy = bot:GetNearbyHeroes(800,true,BOT_MODE_NONE);
