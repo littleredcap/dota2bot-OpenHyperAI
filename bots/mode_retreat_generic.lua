@@ -158,6 +158,9 @@ function GetDesire()
     -- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
     local res = GetDesireHelper()
     -- J.Utils.SetCachedVars(cacheKey, res)
+    if type(settings) == 'table' and settings.TraceSideLaneExit then
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneExit(settings, J, bot, 'retreat-bid', nil, nil, res)
+    end
     return res
 end
 

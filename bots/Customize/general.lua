@@ -27,6 +27,7 @@ Customize.TraceLaneNextShadow = false
 Customize.TraceLaneShotTiming = false
 Customize.TestOpeningSideWaveScreen = false
 Customize.TraceOpeningSideDefenseHandoff = false
+Customize.TraceSideLaneExit = false
 -- Local A/B only: keep a visibly screened first side wave in lane mode.
 Customize.TestScreenedOpeningDefense = false
 -- Local observation only; requires TraceEngineDispatch and never issues orders.

@@ -531,6 +531,10 @@ local function ThinkLane()
 			state.lastYield = now
 			TraceLaneDecision(kind == 'yield' and 'pair-yield' or 'short-yield')
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'short-yield') end
+			if J.Customize and J.Customize.TraceSideLaneExit then
+				require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneExit(J.Customize, J, bot,
+					kind == 'yield' and 'pair-yield' or 'short-yield', point, nInRangeEnemy)
+			end
 			bot:Action_MoveToLocation(point)
 			return
 		end
@@ -687,6 +691,10 @@ local function ThinkLane()
 			if (here - shelter) * direction > 0 and not J.IsInRange(bot, tower, 450) then
 				fallback = tower:GetLocation()
 			end
+		end
+		if J.Customize and J.Customize.TraceSideLaneExit then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneExit(J.Customize, J, bot,
+				'pressure-fallback', fallback, nInRangeEnemy)
 		end
 		bot:Action_MoveToLocation(fallback)
 		return

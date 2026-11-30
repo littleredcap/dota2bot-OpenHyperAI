@@ -22,4 +22,38 @@ function Probe.BreathOrder(config, bot, branch, point, range, distance, waveCoun
         math.floor(point.x), math.floor(point.y), math.floor(range), math.floor(distance),
         waveCount, tower or '-', staged)
 end
+-- The explicit call is an order about to be issued; a native row is only
+-- a mode bid/observation. Neither proves successful movement or safety.
+function Probe.LaneExit(config, jmz, bot, branch, destination, enemies, bid)
+    if not config or not config.TraceSideLaneExit or not config.TraceEngineDispatch then return end
+    local now = DotaTime()
+    if now < 240 or now >= 600 or not bot:IsAlive() or bot:IsIllusion() then return end
+    local lane = bot:GetAssignedLane()
+    if lane ~= LANE_TOP and lane ~= LANE_BOT then return end
+    if not destination and (type(bid) ~= 'number' or (bid < 0.60 and bot:GetActiveMode() ~= BOT_MODE_RETREAT)) then return end
+    local times = bot.ohaLaneExitProbeSample
+    if not times then times = {}; bot.ohaLaneExitProbeSample = times end
+    if times[branch] and now >= times[branch] and now - times[branch] < 0.8 then return end
+    times[branch] = now
+    local partner = jmz.GetLanePartner(bot)
+    local partnerLoc = jmz.IsValidHero(partner) and partner:GetLocation() or nil
+    local tower = GetTower(bot:GetTeam(), lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
+    local hostiles, recent = {}, bot:WasRecentlyDamagedByAnyHero(1.0)
+    for _, enemy in ipairs(enemies or bot:GetNearbyHeroes(1250, true, BOT_MODE_NONE)) do
+        if jmz.IsValidHero(enemy) and enemy:CanBeSeen() and not jmz.IsSuspiciousIllusion(enemy) then
+            local target = enemy:GetAttackTarget()
+            local gap = math.floor(GetUnitToUnitDistance(bot, enemy))
+            hostiles[#hostiles + 1] = enemy:GetPlayerID() .. ':' .. gap .. ':'
+                .. (target == bot and 'self' or partnerLoc and target == partner and 'ally' or '-')
+        end
+    end
+    table.sort(hostiles)
+    local function xy(p) return p and (math.floor(p.x) .. ',' .. math.floor(p.y)) or '-' end
+    Probe.Emit(config, bot, 'lane-exit-' .. branch, 0, lane, xy(destination),
+        bid and string.format('%.3f', bid) or '-', bot:GetHealth(), bot:GetMaxHealth(), math.floor(bot:GetMana()), recent,
+        partnerLoc and partner:GetPlayerID() or '-', xy(partnerLoc),
+        partnerLoc and math.floor(GetUnitToLocationDistance(bot, partnerLoc)) or '-',
+        jmz.IsValidBuilding(tower) and xy(tower:GetLocation()) or '-',
+        #hostiles > 0 and table.concat(hostiles, ',') or '-')
+end
 return Probe
