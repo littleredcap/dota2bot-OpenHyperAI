@@ -45,6 +45,7 @@ Customize.TestVisibleWatcherYield = false
 Customize.TraceEngineDispatch = false
 -- Local A/B: preserve the escape sprint on long ordinary courier deliveries.
 Customize.TestReserveCourierBurst = false
+Customize.TraceCourierRoute = false
 Customize.TracePostFightCoverage = false
 -- Local A/B only: position 4 Warlock buys Mekansm before Glimmer Cape.
 Customize.TestWarlockEarlyMek = false

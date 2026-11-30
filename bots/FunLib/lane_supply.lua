@@ -158,6 +158,49 @@ local function safeCargoLeg(bot, start, finish)
     return true
 end
 
+-- Opt-in ordinary delivery audit. Keep decisions and ActionImmediate calls in
+-- the existing owner; a cleared route and a successful transfer are different events.
+function Supply.TraceCourierRoute(bot, courier, event, state, accepted)
+    if not (J.Customize and J.Customize.TraceCourierRoute and J.Customize.TraceEngineDispatch) then return end
+    local now = DotaTime()
+    if now < 60 or now >= 1500 or courier == nil or courier:IsNull() then return end
+    local sample = bot.ohaCourierRouteTrace
+    if not sample or now < sample.started then
+        sample={id=0,started=now,active=false}
+        bot.ohaCourierRouteTrace=sample
+    end
+    local delivery = state == COURIER_STATE_DELIVERING_ITEMS
+    if event == 'stash-send' or event == 'carry-send' then
+        sample.id = sample.id + 1
+        sample.started, sample.active = now, accepted == true
+    elseif event == 'motion' then
+        if not (sample.active or delivery or state == COURIER_STATE_RETURNING_TO_BASE) then return end
+        if sample.lastState == state and now < (sample.nextMotion or 0) then return end
+        sample.nextMotion = now + 3
+    end
+    local recipient, at = bot:GetLocation(), courier:GetLocation()
+    local foes={}
+    for _, foe in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do
+        if J.IsValidHero(foe) and foe:CanBeSeen() and not J.IsSuspiciousIllusion(foe) then
+            local gap=GetUnitToLocationDistance(foe,at)
+            if gap <= 1500 then foes[#foes+1]=foe:GetPlayerID()..':'..math.floor(gap) end
+        end
+    end
+    table.sort(foes)
+    local lastSeen=J.GetLastSeenEnemiesNearLoc(at,1500)
+    table.sort(lastSeen)
+    trace(bot,'courier-route-audit', 0,
+        sample.id,event,state,accepted == nil and '-' or tostring(accepted),
+        math.floor(at.x), math.floor(at.y),math.floor(recipient.x),math.floor(recipient.y),
+        courier:GetHealth(),bot:GetCourierValue(),bot:GetStashValue(),
+        #foes > 0 and table.concat(foes,',') or '-',
+        #lastSeen > 0 and table.concat(lastSeen,',') or '-')
+    sample.lastState=state
+    if event == 'motion' and not delivery and (state == COURIER_STATE_AT_BASE or state == COURIER_STATE_DEAD) then
+        sample.active = false
+    end
+end
+
 function Supply.IsCourierExposed(courier)
     local origin = courier:GetLocation()
     return not safeCourierLeg(origin, courier:GetExtrapolatedLocation(0.9))
