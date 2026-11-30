@@ -32,3 +32,36 @@ assert(#receipts==3 and receipts[3][4]=='exposed-return')
 S.TraceCourierRoute(bot,courier,'motion',8)
 assert(#receipts==4,'state transition is preserved even within the motion sampling cadence')
 print('PASS: ordinary courier route diagnostics are opt-in, join receipts, and retain a real transition')
+
+local generic=assert(io.open('bots/ability_item_usage_generic.lua','rb'))
+local raw=generic:read('*a');generic:close()
+a=assert(raw:find('function X.IsCourierTargetedByUnit(',1,true))
+b=assert(raw:find('function X.IsInvFull(',a,true))
+local target, towerTarget, level, health, allies, visible=nil,nil,1,1,{},true
+courier.DistanceFromFountain=function()return 1500 end
+local tower={CanBeSeen=function()return visible end,GetAttackTarget=function()return towerTarget end,d=300}
+local creep={GetAttackTarget=function()return target end,GetUnitName=function()return 'visible_creep' end,d=500}
+local towers={}
+local X={}
+local instance={X=X,bot={GetLevel=function()return level end},J={GetHP=function()return health end,
+    IsValid=function()return visible end,GetAlliesNearLoc=function()return allies end},
+    GetGameMode=function()return 0 end,GAMEMODE_TURBO=1,UNIT_LIST_ENEMY_CREEPS=2,
+    GetUnitToUnitDistance=function(_,e)return e.d end,GetTower=function(_,i)return towers[i] end,
+    GetOpposingTeam=function()return 3 end,GetUnitList=function()return {creep} end}
+setfenv(assert(loadstring(raw:sub(a,b-1))),setmetatable(instance,{__index=_G}))()
+assert(not X.IsCourierTargetedByUnit(courier))
+health=.7
+assert(select(2,X.IsCourierTargetedByUnit(courier))=='already-damaged');health=1
+towers[0]=tower
+assert(select(2,X.IsCourierTargetedByUnit(courier))=='tower-near-idle')
+towerTarget=courier
+assert(select(2,X.IsCourierTargetedByUnit(courier))=='tower-target')
+towers[0]=nil;target=courier;allies={bot}
+assert(select(2,X.IsCourierTargetedByUnit(courier))=='creep-target')
+target=nil;level=11
+assert(not X.IsCourierTargetedByUnit(courier))
+allies={}
+assert(select(2,X.IsCourierTargetedByUnit(courier))=='unescorted-creep')
+visible=false
+assert(not X.IsCourierTargetedByUnit(courier))
+print('PASS: courier return sources distinguish actual targeting from proximity without changing threat gates')

@@ -584,8 +584,14 @@ local function CourierUsageComplement()
 	end
 	if auditRoute then supply.TraceCourierRoute(bot,npcCourier,'motion',nCourierState) end
 	if nCourierState == COURIER_STATE_DEAD then return end
-	local exposed = npcCourier:DistanceFromFountain() > 900
-		and (supply.IsCourierExposed(npcCourier) or X.IsCourierTargetedByUnit(npcCourier))
+	local exposed, exposureSource, exposureTarget
+	if npcCourier:DistanceFromFountain() > 900 then
+		if supply.IsCourierExposed(npcCourier) then
+			exposed, exposureSource = true, 'short-trajectory-contact'
+		else
+			exposed, exposureSource, exposureTarget = X.IsCourierTargetedByUnit(npcCourier)
+		end
+	end
 	local unsafeDelivery = nCourierState == COURIER_STATE_DELIVERING_ITEMS and (not bAliveBot
 			or bot:HasModifier('modifier_teleporting')
 			or not supply.CanDeliverCourier(bot, npcCourier, false))
@@ -595,7 +601,16 @@ local function CourierUsageComplement()
 			nCourierReturnTime = currentTime
 			J.SetReportMotive( bDebugCourier, "信使可能会被攻击" )
 			local accepted=bot:ActionImmediate_Courier( npcCourier, COURIER_ACTION_RETURN_STASH_ITEMS )
-			if auditRoute then supply.TraceCourierRoute(bot,npcCourier,exposed and 'exposed-return' or 'route-return',nCourierState,accepted) end
+			if auditRoute then
+				supply.TraceCourierRoute(bot,npcCourier,exposed and 'exposed-return' or 'route-return',nCourierState,accepted)
+				if accepted then
+					local reason = exposureSource or (not bAliveBot and 'recipient-dead'
+						or bot:HasModifier('modifier_teleporting') and 'recipient-teleport'
+						or 'delivery-route')
+					require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'courier-return-cause',0,
+						reason, exposureTarget or '-', nCourierState, bot:GetCourierValue(), bot:GetStashValue())
+				end
+			end
 			if J.Customize and J.Customize.TraceLaneDecisions then
 				print('[OHA courier]', currentTime, bot:GetPlayerID(), exposed and 'exposed' or 'route-blocked')
 			end
@@ -789,7 +804,7 @@ function X.IsCourierTargetedByUnit( courier )
 
 	if J.GetHP( courier ) < 0.9
 	then
-		return true
+		return true, 'already-damaged'
 	end
 
 	if courier:DistanceFromFountain() < 900 then return false end
@@ -803,13 +818,13 @@ function X.IsCourierTargetedByUnit( courier )
 
 			if towerTarget == courier
 			then
-				return true
+				return true, 'tower-target', i
 			end
 
 			if towerTarget == nil
 				and GetUnitToUnitDistance( courier, tower ) < 999
 			then
-				return true
+				return true, 'tower-near-idle', i
 			end
 		end
 	end
@@ -819,11 +834,11 @@ function X.IsCourierTargetedByUnit( courier )
 	local nNearCourierAllyCount = #nNearCourierAllyList
 	for _, creep in pairs( nAllEnemyCreeps )
 	do
-		if J.IsValid(creep) and GetUnitToUnitDistance( courier, creep ) <= 800
-			and ( creep:GetAttackTarget() == courier or botLV > 10 )
-			and ( nNearCourierAllyCount == 0 or creep:GetAttackTarget() == courier )
-		then
-			return true
+		if J.IsValid(creep) and GetUnitToUnitDistance( courier, creep ) <= 800 then
+			local targeted = creep:GetAttackTarget() == courier
+			if targeted or botLV > 10 and nNearCourierAllyCount == 0 then
+				return true, targeted and 'creep-target' or 'unescorted-creep', creep:GetUnitName()
+			end
 		end
 	end
 
