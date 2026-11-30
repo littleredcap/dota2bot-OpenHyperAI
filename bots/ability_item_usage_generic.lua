@@ -884,7 +884,7 @@ local function ConsiderItemSlot(slot, combat, preserveConcealment, revealed)
 	if preserveConcealment and not combat and name ~= 'item_armlet' then return end
 	local consider = X.ConsiderItemDesire[name]
 	if consider ~= nil and not X.IsItemInStash(name) then
-		local desire, target, castType, motive, followUp, emergency, defenseTP = consider(item)
+		local desire, target, castType, motive, followUp, emergency, defenseTP, pursuitReset = consider(item)
 		if name == 'item_tpscroll' and desire > 0
 			and (not J.CanStartTeleportHere(bot) or castType == 'ground' and not J.CanLandByTeleport(bot, target)) then return end
 		if desire > 0 and (not preserveConcealment or name == 'item_armlet' or emergency == 'always'
@@ -895,7 +895,7 @@ local function ConsiderItemSlot(slot, combat, preserveConcealment, revealed)
 				and X.HoldRedundantOuterDefenseTP(defenseTP.lane,target,defenseTP.tower,defenseTP.rear,defenseTP.source)
 			then return end
 			return {item = item, name = name, slot = slot, desire = desire, target = target,
-				castType = castType, motive = motive, followUp = followUp}
+				castType = castType, motive = motive, followUp = followUp, pursuitReset = pursuitReset}
 		end
 	end
 end
@@ -912,7 +912,29 @@ local function TraceSubmittedOuterTP(source,tower,anchor,loc)
 	end
 end
 
+local function WalkInsteadOfPursuitReset()
+	local config = J.Customize
+	if config and config.DisableLocalRetreatWalk then return false end
+	local policy = require(GetScriptDirectory() .. '/FunLib/combat_recovery_choice')
+	local route = require(GetScriptDirectory() .. '/FunLib/lane_reset_route')
+	local point, why, damage, gap = route.Find(J, policy, bot, IsLocationVisible, IsLocationPassable,
+		J.GetLocationToLocationDistance)
+	local probe = config and config.TraceEngineDispatch
+		and require(GetScriptDirectory() .. '/FunLib/engine_probe') or nil
+	if point == nil then
+		if probe then probe.Emit(config, bot, 'retreat-reset-legacy', 2, why) end
+		return false
+	end
+	bot:Action_MoveToLocation(point)
+	if probe then probe.Emit(config, bot, 'retreat-reset-walk', 1, why, math.floor(damage),
+		math.floor(gap), math.floor(point.x), math.floor(point.y)) end
+	return true
+end
+
 local function UseConsideredItem(choice)
+	if choice.name == 'item_tpscroll' and choice.pursuitReset and WalkInsteadOfPursuitReset() then
+		return choice.slot + 1
+	end
 	if bDebugMode and choice.motive ~= nil and J.Item.IsSpecifiedItem(choice.name) then
 		J.SetReportMotive(bDebugMode, choice.name .. '→' .. choice.motive)
 	end
@@ -5524,7 +5546,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 				end
 			end
 
-			return BOT_ACTION_DESIRE_HIGH, tpLoc, sCastType, sCastMotive
+			return BOT_ACTION_DESIRE_HIGH, tpLoc, sCastType, sCastMotive, nil, nil, nil, true
 		end
 
 
