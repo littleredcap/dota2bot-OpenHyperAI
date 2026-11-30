@@ -30,6 +30,20 @@ assert.equal(summarize('other event').status, 'no-evidence');
 assert.deepEqual(summarize(row('602.00', 0, 'broken')).malformedLines, [1]);
 assert.equal(summarize(row('640.00', 0, '320 2 complete ' + agree + ' ' + fixed) + '\n' +
     row('602.00', 0, '301 2 complete ' + agree + ' ' + fixed)).clockRewind, true);
+const sameInput = 'inputs=r~0~-;r~1~-!';
+const otherInput = 'inputs=j~0~mid-clear~mid@-1440,792~2;r~0~-;r~1~-!';
+const snapshotAudit = summarize([
+    row('602.01', 0, '301 2 complete  no-plan unsafe-lane no-route  ' + sameInput),
+    row('602.20', 1, '301 2 complete  no-plan unsafe-lane no-route  ' + sameInput),
+    row('604.01', 0, '302 2 complete  no-plan unsafe-lane no-route  ' + sameInput),
+    row('604.20', 1, '302 2 complete ' + agree + ' ' + fixed + '  ' + otherInput),
+    row('606.01', 0, '303 2 complete  no-plan unsafe-lane no-route  ' + sameInput),
+    row('606.20', 1, '303 2 complete ' + agree + ' ' + fixed + '  ' + sameInput),
+].join('\n'));
+assert.deepEqual(snapshotAudit.snapshotComparison, { comparable: 2, identicalInputDisagreement: 1, differentInputs: 1 });
+assert.equal(summarize(row('606.01', 0, '303 2 complete  no-plan unsafe-lane no-route  ' + sameInput.slice(0, -1))).status, 'check-input');
+assert.equal(result.snapshotComparison.comparable, 0, 'old rows have no input evidence');
+
 const onlyHeld = '306 2 complete 0:side-wave-held:3 side-wave-held no-task no-route';
 const hold = summarize(row('612.01', 0, onlyHeld) + '\n' + row('612.30', 1, onlyHeld));
 assert.equal(hold.counts['agreement-no-job'], 1, 'existing ownership is not a fresh assignment');

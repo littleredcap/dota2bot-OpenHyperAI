@@ -17,6 +17,11 @@ local plan = task.Solve(now, {sniper, dk, king, shaman, warlock})
 local signature = task.Signature(plan)
 assert(signature == '0:side-wave:bottom,1:locked:teleport,2:mid-cover:'..clear..',3:mid-clear:'..clear)
 assert(signature == task.Signature(task.Solve(now, {warlock, shaman, king, dk, sniper})))
+assert(plan.inputSignature == task.Solve(now, {warlock, shaman, king, dk, sniper}).inputSignature)
+local oldInput = plan.inputSignature
+sniper.samples.mid.job.eta = 1.00000000001
+assert(task.Solve(now, {sniper, dk, king, shaman, warlock}).inputSignature ~= oldInput)
+sniper.samples.mid.job.eta = 1
 assert(#plan.rejected == 2, 'show both the competing task and the second wave collector')
 assert(king.samples.watcher.job == nil, 'no route is never upgraded into a move')
 local noClear = task.Solve(now, {dk})
@@ -103,5 +108,6 @@ shadow.Capture(cfg,ally,'mid',payload(job('mid-clear',clear,1)))
 assert(shadowLog[2][3] == 'complete' and shadowLog[3][3] == 'complete')
 assert(shadowLog[2][4] == shadowLog[3][4], 'observers with the same input agree')
 assert(shadowLog[2].id ~= shadowLog[3].id)
+assert(shadowLog[2][9] == shadowLog[3][9] and string.find(shadowLog[2][9], 'inputs=', 1, true) == 1)
 assert(shadowLog[2][4] == '0:side-wave:bottom,3:mid-clear:'..clear)
 print('PASS: shadow team tasks deconflict three sources, preserve commitments, and expose incomplete callback data')

@@ -51,7 +51,8 @@ local function Report(config, bot)
     Probe.Emit(config, bot, 'task-shadow', 2, math.floor(now / 2),
         #roster, #plan.missing > 0 and 'incomplete' or 'complete',
         #plan.missing > 0 and table.concat(plan.missing, ',') or Task.Signature(plan),
-        details('mid'), details('wave'), details('watcher'), table.concat(plan.rejected, ','))
+        details('mid'), details('wave'), details('watcher'), table.concat(plan.rejected, ','),
+        plan.inputSignature and 'inputs='..plan.inputSignature..'!' or '')
 end
 
 -- Keep a failed diagnostic from changing original desires. Sample each

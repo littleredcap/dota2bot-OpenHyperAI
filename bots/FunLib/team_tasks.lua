@@ -45,6 +45,21 @@ function Task.Solve(now, roster)
         if a.id ~= b.id then return a.id < b.id end
         return a.key < b.key
     end)
+    -- Record exactly what arbitration uses, not observer time or unchanged
+    -- callback timestamps. This lets the next capture compare equal inputs.
+    local inputs = {}
+    for _, hero in ipairs(roster) do
+        inputs[#inputs+1] = 'r~'..hero.id..'~'..(hero.locked or '-')
+    end
+    for _, job in ipairs(candidates) do
+        inputs[#inputs+1] = 'j~'..job.id..'~'..job.kind..'~'..job.key..'~'..string.format('%.17g', job.eta)
+    end
+    for _, claim in ipairs(claims) do
+        inputs[#inputs+1] = 'h~'..claim.id..'~'..claim.key
+    end
+    table.sort(inputs)
+    plan.inputSignature = table.concat(inputs, ';')
+
     local occupied = {}
     table.sort(claims, function(a,b) return a.id < b.id end)
     for _, claim in ipairs(claims) do

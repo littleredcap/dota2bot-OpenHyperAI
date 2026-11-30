@@ -35,7 +35,8 @@ function summarize(log) {
             // An empty signature is intentional, as is an empty (possibly trimmed) reject list.
             if (!/^\d+$/.test(rawBucket) || !/^[1-5]$/.test(rawRoster) ||
                 (state !== 'complete' && state !== 'incomplete') || !mid || !wave || !watcher ||
-                fields.slice(8).some(Boolean) ||
+                (fields[8] && (state !== 'complete' || !/^inputs=[a-z0-9~@,;.+-]+!$/.test(fields[8]))) ||
+                fields.slice(9).some(Boolean) ||
                 (state === 'incomplete' && !/^\d+:(mid|wave|watcher)(,\d+:(mid|wave|watcher))*$/.test(signature)) ||
                 (state === 'complete' && signature !== '' && !signatureFields(signature).every(
                     field => jobSignature.test(field) || /^\d+:side-wave-held:\d+$/.test(field)
@@ -46,7 +47,7 @@ function summarize(log) {
             bucket = Number(rawBucket);
             if (bucket < 300 || bucket > 600 || (bucket !== Math.floor(time / 2) &&
                 Math.abs(time - (bucket + 1) * 2) > 0.01)) { bad(); continue; }
-            row = { player, hero, time, roster: Number(rawRoster), state, signature, mid, wave, watcher, rejected: fields[7] || '' };
+            row = { player, hero, time, roster: Number(rawRoster), state, signature, mid, wave, watcher, rejected: fields[7] || '', inputs: fields[8]?.slice(7, -1) || undefined };
             for (const source of ['mid', 'wave', 'watcher']) increment(observerReasons, source + ':' + row[source]);
             if (state === 'incomplete') {
                 for (const field of signature.split(',')) increment(missingSources, field);
@@ -59,6 +60,7 @@ function summarize(log) {
     }
     const counts = { incomplete: 0, disagreement: 0, 'partial-coverage': 0, 'agreement-no-job': 0, 'agreement-with-job': 0 };
     const windows = [];
+    const snapshotComparison = { comparable: 0, identicalInputDisagreement: 0, differentInputs: 0 };
     for (const [bucket, rows] of [...buckets].sort((a, b) => a[0] - b[0])) {
         const complete = rows.filter(row => row.state === 'complete');
         const players = new Set(rows.map(row => row.player));
@@ -74,11 +76,25 @@ function summarize(log) {
                 ? 'agreement-with-job' : 'agreement-no-job');
         }
         for (const issue of issues) counts[issue]++;
-        windows.push({ fromSeconds: bucket * 2, issues, rows });
+        const byInputs = new Map();
+        for (const row of complete.filter(r => r.inputs)) {
+            if (!byInputs.has(row.inputs)) byInputs.set(row.inputs, []);
+            byInputs.get(row.inputs).push(row);
+        }
+        const snapshotIssues = [];
+        if (byInputs.size > 1) snapshotIssues.push('differentInputs');
+        for (const group of byInputs.values()) {
+            if (new Set(group.map(row => row.player)).size < 2) continue;
+            if (!snapshotIssues.includes('comparable')) snapshotIssues.push('comparable');
+            if (group.some(a => group.some(b => a.player !== b.player && a.signature !== b.signature))
+                && !snapshotIssues.includes('identicalInputDisagreement')) snapshotIssues.push('identicalInputDisagreement');
+        }
+        for (const issue of snapshotIssues) snapshotComparison[issue]++;
+        windows.push({ fromSeconds: bucket * 2, issues, rows, snapshotIssues });
     }
     return {
         status: clockRewind || malformedLines.length ? 'check-input' : windows.length ? 'needs-replay-review' : 'no-evidence',
-        clockRewind, malformedLines, counts, missingSources, observerReasons, windows
+        clockRewind, malformedLines, counts, missingSources, observerReasons, snapshotComparison, windows
     };
 }
 
