@@ -23,6 +23,7 @@ local Customize = { }
 -- Local diagnostics only: log lane-pull transitions to the game console.
 Customize.TraceLanePull = false
 Customize.TraceLaneDecisions = false
+Customize.TraceLaneNextShadow = false
 -- Local observation only; requires TraceEngineDispatch and never issues orders.
 Customize.TraceTeamTaskShadow = false
 Customize.TraceEngineDispatch = false

@@ -919,6 +919,9 @@ local function ThinkLane()
 		bot.ohaLaneAdvanceBlockedAt = DotaTime()
 		if J.Customize and J.Customize.TestSideLaneReplan
 			and TryBlockedSideLaneReplan(enemyTower, nInRangeEnemy, nEnemyCreeps) then return end
+		if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceLaneNextShadow then
+			require(GetScriptDirectory() .. '/FunLib/lane_next_shadow').Observe(J, bot, botAssignedLane, nEnemyCreeps)
+		end
 		-- An earlier move can continue even when no attack target exists.
 		if bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then
 			bot:Action_ClearActions(true)
