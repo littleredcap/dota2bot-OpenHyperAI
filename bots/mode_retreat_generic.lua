@@ -18,7 +18,8 @@ local fShouldRunTime  = 0
 -- Trace a new forced retreat bid, not a move order. Compare with the
 -- next observed mode/action and replay before attributing a lost tower.
 local function TraceTowerRetreatBid(reason, seconds, allies, enemies, recent)
-    if not Customize.TraceEngineDispatch then return end
+    local settings = J.Customize
+    if type(settings) ~= 'table' or not settings.TraceEngineDispatch then return end
     local now = DotaTime()
     if now < 960 or now > 1501 then return end
     local nearest, distance = nil, 1601
@@ -28,7 +29,7 @@ local function TraceTowerRetreatBid(reason, seconds, allies, enemies, recent)
             if d < distance then nearest, distance = tower, d end
         end
     end
-    require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'tower-retreat-bid', 0.75,
+    require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'tower-retreat-bid', 0.75,
         reason or 'other-forced-rule', seconds, nearest and nearest:GetUnitName() or '-',
         nearest and nearest:GetHealth() or '-', nearest and math.floor(distance) or '-',
         bot:GetHealth(), bot:GetMaxHealth(), math.floor(bot:GetMana()), bot:GetMaxMana(),
@@ -146,6 +147,12 @@ end
 -- === existing functions, now reusing context ===
 
 function GetDesire()
+    local settings = J.Customize
+    if type(settings) == 'table' and settings.TraceEngineDispatch and not bot.ohaRetreatCallbackSeen
+        and DotaTime() >= 960 and DotaTime() <= 1501 and bot:IsAlive() then
+        bot.ohaRetreatCallbackSeen = true
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'retreat-callback', 0)
+    end
     -- local cacheKey = 'GetRetreatDesire'..tostring(bot:GetPlayerID())
     -- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.35 * (1 + Customize.ThinkLess))
     -- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
