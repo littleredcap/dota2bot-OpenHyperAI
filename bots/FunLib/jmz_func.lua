@@ -1667,6 +1667,39 @@ function J.RunRecoveredMidReturn(bot, lane)
     return true
 end
 
+-- This is a handoff guard, not a second movement owner. The engine remains
+-- responsible for retreat; we do not select a destination or queue a move.
+function J.ObserveSideRecoveryTransit(bot)
+    local now, lane = DotaTime(), bot:GetAssignedLane()
+    if now < 240 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT)
+        or not bot:IsAlive() or bot:IsIllusion() or J.GetHP(bot) >= 0.50
+        or bot:HasModifier('modifier_teleporting') or bot:HasModifier('modifier_fountain_aura_buff') then
+        bot.ohaSideRecoveryTransit = nil
+        return
+    end
+    local escaping = bot:GetActiveMode() == BOT_MODE_RETREAT and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO
+    local criticalHit = J.GetHP(bot) <= 0.30 and bot:WasRecentlyDamagedByAnyHero(3)
+    if not bot.ohaSideRecoveryTransit and not (escaping and criticalHit) then return end
+    local p = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit')
+    local distance = GetUnitToLocationDistance(bot, J.GetTeamFountain())
+    bot.ohaSideRecoveryTransit = p.Observe(bot.ohaSideRecoveryTransit, now, distance, escaping, criticalHit)
+end
+
+function J.KeepSideRecoveryTransit(bot)
+    local s, now = bot.ohaSideRecoveryTransit, DotaTime()
+    if not s or now < 240 or now >= 600 or now >= s.untilTime or J.GetHP(bot) >= 0.50
+        or J.IsDisabled(bot) or bot:HasModifier('modifier_teleporting') or bot:IsChanneling()
+        or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or not bot.GetExtrapolatedLocation then return false end
+    local lane = bot:GetAssignedLane()
+    if lane ~= LANE_TOP and lane ~= LANE_BOT then return false end
+    local home, projected = J.GetTeamFountain(), bot:GetExtrapolatedLocation(0.40)
+    if not projected or not IsLocationPassable(projected) or not IsLocationVisible(projected) then return false end
+    local distance = GetUnitToLocationDistance(bot, home)
+    local toward = J.GetLocationToLocationDistance(projected, home) + 28 < distance
+    if not toward or distance < 1200 or J.GetLaningHoldTower(bot) then return false end
+    return require(GetScriptDirectory() .. '/FunLib/side_recovery_transit').Keep(s, now, true, toward, false, true)
+end
+
 function J.GetLaningHoldTower(bot)
     local delivery = bot.ohaLaneSupply
     if delivery and not delivery.proactive and delivery.waitUntil > DotaTime() and (bot.ohaCourierUnsafeUntil or 0) <= DotaTime()

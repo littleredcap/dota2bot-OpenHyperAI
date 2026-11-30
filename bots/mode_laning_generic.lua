@@ -214,6 +214,11 @@ function GetDesire()
 
 	if not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion()
 		or IsInvulnerableOutsideFountain() then return BOT_MODE_DESIRE_NONE end
+	if J.Customize and J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-recovery-defer-lane', 0.7,
+			math.floor(bot:DistanceFromFountain()), bot:GetHealth())
+		return BOT_MODE_DESIRE_NONE
+	end
 	local botLV = bot:GetLevel()
 	local currentTime = DotaTime()
 
@@ -426,6 +431,11 @@ local function ThinkLane()
     end
 	if not bot:IsAlive() or J.CanNotUseAction(bot, DotaTime() < 0)
 		or bot:IsUsingAbility() or bot.IsCastingAbility and bot:IsCastingAbility() or bot:IsChanneling() then return end
+	if J.Customize and J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-recovery-keep-order', 0.7,
+			math.floor(bot:DistanceFromFountain()), bot:GetHealth())
+		return
+	end
 	nInRangeEnemy = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
 	local nearbyTower, clash = J.GetTowerCoveredLaneClash(bot)
 	if laneShot then
