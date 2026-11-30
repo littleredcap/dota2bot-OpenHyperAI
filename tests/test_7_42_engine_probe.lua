@@ -87,4 +87,26 @@ now = 1180
 assert(env.GetDesire() == 0.37)
 env.Think()
 assert(#lines == 10 and thinkCount == 5, 'disabled trace leaves mode behavior unchanged')
+-- Exercise the production mid adapter with shadow actually on. The score and
+-- Think remain the legacy results, and an expired assignment is not reused.
+local oldRequire, offered = env.require, {}
+env.require = function(name)
+    if name == 'bots/FunLib/team_task_shadow' then
+        return {Capture=function(settings, hero, source, build, desire)
+            assert(settings.TraceTeamTaskShadow and hero == bot and source == 'mid')
+            offered[#offered+1] = build(desire) or false
+        end}
+    end
+    return oldRequire(name)
+end
+cfg.TraceTeamTaskShadow = true
+secondTower.GetLocation = function() return {x=30,y=40} end
+bot._defend = {waveClearLane=2, waveClearTower=secondTower, waveClearCover=true, waveClearTeleport=true}
+bot.ohaOuterTowerHoldUntil = now + 1
+assert(env.GetDesire() == 0.37)
+env.Think()
+assert(thinkCount == 6)
+assert(offered[1].kind == 'mid-cover' and offered[1].key == 'mid@30,40' and offered[1].eta == 4.5)
+now = now + 2
+assert(env.GetDesire() == 0.37 and offered[2] == false)
 print('PASS: engine probe uses external settings and passes the production console filter')

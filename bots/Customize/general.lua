@@ -23,6 +23,8 @@ local Customize = { }
 -- Local diagnostics only: log lane-pull transitions to the game console.
 Customize.TraceLanePull = false
 Customize.TraceLaneDecisions = false
+-- Local observation only; requires TraceEngineDispatch and never issues orders.
+Customize.TraceTeamTaskShadow = false
 Customize.TraceEngineDispatch = false
 Customize.TracePostFightCoverage = false
 -- Local A/B only: position 4 Warlock buys Mekansm before Glimmer Cape.

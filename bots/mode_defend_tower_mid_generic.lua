@@ -9,8 +9,28 @@ end
 
 local Customize = require(GetScriptDirectory() .. '/FunLib/custom_loader')
 
+local function MidTask(desire)
+	local state, localGuard = bot._defend, bot.ohaMidCover
+	local outer = state and state.waveClearLane == LANE_MID and (bot.ohaOuterTowerHoldUntil or 0) > DotaTime()
+	local guard = localGuard and localGuard.lane == LANE_MID and localGuard.expires > DotaTime()
+	if desire <= 0 or not (outer or guard) then return nil end
+	local tower = outer and (state.waveClearRearTower or state.waveClearTower) or localGuard.tower
+	if not tower or tower:IsNull() or not tower:IsAlive() then return nil, 'no-live-tower' end
+	local cover = (outer and state.waveClearCover) or (not outer and localGuard.cover)
+	local point = tower:GetLocation()
+	local reach = outer and (state.waveClearReach or 0) or localGuard.reach or 0
+	local eta = outer and state.waveClearTeleport and 4.5 or
+		math.max(0, GetUnitToLocationDistance(bot, point) - reach) / math.max(1, bot:GetCurrentMovementSpeed())
+	-- Use one key for the same standing tower on all bot observers.
+	local key = 'mid@'..math.floor(point.x)..','..math.floor(point.y)
+	return {kind=cover and 'mid-cover' or 'mid-clear', key=key, eta=eta}
+end
+
 function GetDesire()
 	local desire = Defend.GetDefendDesire(bot, LANE_MID)
+	if Customize.TraceTeamTaskShadow then
+		require(GetScriptDirectory() .. '/FunLib/team_task_shadow').Capture(Customize, bot, 'mid', MidTask, desire)
+	end
 	if Customize.TraceEngineDispatch and DotaTime() >= 240 and DotaTime() <= 1500 then
 		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'mid-candidate', 4, desire)
 	end

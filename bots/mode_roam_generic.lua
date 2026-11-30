@@ -42,11 +42,26 @@ local laneAndT1s = {
 	{LANE_BOT, TOWER_BOT_1, TOWER_BOT_2}
 }
 
+local watcherEvaluated = false
+
+local function WatcherTask()
+	if not watcherEvaluated then return nil, 'earlier-roam-action' end
+	if not watcherExitLocation then
+		return nil, bot:GetActiveMode() == (BOT_MODE_WATCHER or 28) and 'watcher-route-unavailable' or nil
+	end
+	local eta = GetUnitToLocationDistance(bot, watcherExitLocation) / math.max(1, bot:GetCurrentMovementSpeed())
+	return {kind='watcher-exit', key=tostring(bot:GetPlayerID()), eta=eta}
+end
+
 function GetDesire()
 	-- local cacheKey = 'GetRoamDesire'..tostring(bot:GetPlayerID())
 	-- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.5 * (1 + Customize.ThinkLess))
 	-- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
+	watcherEvaluated = false
 	local res = GetDesireHelper()
+	if J.Customize and J.Customize.TraceTeamTaskShadow then
+		require(GetScriptDirectory() .. '/FunLib/team_task_shadow').Capture(J.Customize, bot, 'watcher', WatcherTask)
+	end
 	-- J.Utils.SetCachedVars(cacheKey, res)
 	return res
 end
@@ -58,6 +73,7 @@ function GetDesireHelper()
 	if chronoAvoidanceLocation ~= nil then return BOT_MODE_DESIRE_ABSOLUTE end
 	shrapnelEscapeLocation = J.GetShrapnelEscapeLocation(bot)
 	if shrapnelEscapeLocation ~= nil then return BOT_MODE_DESIRE_ABSOLUTE end
+	watcherEvaluated = true
 	watcherExitLocation = bot.ohaWatcherRecoveryUntil and J.GetStalledWatcherExit(bot, watcherExitLocation) or nil
 	if J.Customize and J.Customize.TraceEngineDispatch and (watcherExitLocation ~= nil or bot:GetActiveMode() == (BOT_MODE_WATCHER or 28)) then
 		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-candidate', 2, watcherExitLocation ~= nil and 0.86 or '-', bot.ohaWatcherRecoveryUntil or '-')

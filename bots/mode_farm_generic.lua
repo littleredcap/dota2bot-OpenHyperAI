@@ -907,6 +907,23 @@ local function GetUnclaimedWaveDesire()
 	return J.IsCore(bot) and 0.62 or 0.49
 end
 
+local function SideWaveTask(desire)
+	if desire <= BOT_MODE_DESIRE_NONE then return nil end
+	local rally = sideWaveDesire
+	if rally and (rally.returning or not rally.location) then return nil, 'active-side-wave-not-resampled' end
+	local point = rally and rally.location or collectingWave and farmLaneLocation
+	if not point or not IsLocationVisible(point) then return nil end
+	local lane = rally and rally.lane
+	if not lane then
+		local top, bottom = GetAmountAlongLane(LANE_TOP, point).distance, GetAmountAlongLane(LANE_BOT, point).distance
+		if math.min(top, bottom) > 550 then return nil end
+		lane = top < bottom and LANE_TOP or LANE_BOT
+	end
+	if lane ~= LANE_TOP and lane ~= LANE_BOT then return nil end
+	local eta = GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed())
+	return {kind='side-wave', key=tostring(lane), eta=eta}
+end
+
 function GetDesire()
 	-- local cacheKey = 'GetFarmDesire'..tostring(bot:GetPlayerID())
 	-- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.4)
@@ -918,6 +935,9 @@ function GetDesire()
 		-- A validated resource ends the recovery without another escape step.
 		local priority = (idleCamp or collectingWave or sideWaveDesire) and 0.90 or 0.84
 		res = math.max(res, math.min(0.94, math.max(priority, bot:GetActiveModeDesire() + 0.035)))
+	end
+	if J.Customize and J.Customize.TraceTeamTaskShadow then
+		require(GetScriptDirectory() .. '/FunLib/team_task_shadow').Capture(J.Customize, bot, 'wave', SideWaveTask, res)
 	end
 	-- J.Utils.SetCachedVars(cacheKey, res)
 	return res
