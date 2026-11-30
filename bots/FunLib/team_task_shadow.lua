@@ -10,6 +10,8 @@ function Shadow.Enabled(config)
     return now >= 600 and now <= 1200
 end
 
+Shadow.SideWaveOccupancy = Task.SideWaveOccupancy
+
 function Shadow.Publish(bot, source, job, detail)
     local now = DotaTime()
     local own = bot.ohaTaskShadow

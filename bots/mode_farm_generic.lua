@@ -907,10 +907,13 @@ local function GetUnclaimedWaveDesire()
 	return J.IsCore(bot) and 0.62 or 0.49
 end
 
-local function SideWaveTask(desire)
+local function SideWaveTask(desire, shadow)
+	if sideWaveTask then
+		return shadow.SideWaveOccupancy(DotaTime(), sideWaveTask,
+			bot:GetActiveMode() == BOT_MODE_FARM)
+	end
 	if desire <= BOT_MODE_DESIRE_NONE then return nil end
 	local rally = sideWaveDesire
-	if rally and (rally.returning or not rally.location) then return nil, 'active-side-wave-not-resampled' end
 	local point = rally and rally.location or collectingWave and farmLaneLocation
 	if not point or not IsLocationVisible(point) then return nil end
 	local lane = rally and rally.lane
@@ -937,7 +940,8 @@ function GetDesire()
 		res = math.max(res, math.min(0.94, math.max(priority, bot:GetActiveModeDesire() + 0.035)))
 	end
 	if J.Customize and J.Customize.TraceTeamTaskShadow then
-		require(GetScriptDirectory() .. '/FunLib/team_task_shadow').Capture(J.Customize, bot, 'wave', SideWaveTask, res)
+		local shadow = require(GetScriptDirectory() .. '/FunLib/team_task_shadow')
+		shadow.Capture(J.Customize, bot, 'wave', SideWaveTask, res, shadow)
 	end
 	-- J.Utils.SetCachedVars(cacheKey, res)
 	return res

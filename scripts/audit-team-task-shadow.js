@@ -38,7 +38,8 @@ function summarize(log) {
                 fields.slice(8).some(Boolean) ||
                 (state === 'incomplete' && !/^\d+:(mid|wave|watcher)(,\d+:(mid|wave|watcher))*$/.test(signature)) ||
                 (state === 'complete' && signature !== '' && !signatureFields(signature).every(
-                    field => jobSignature.test(field) || /^\d+:locked:(teleport|channel|cast|retreat)$/.test(field)
+                    field => jobSignature.test(field) || /^\d+:side-wave-held:\d+$/.test(field)
+                        || /^\d+:locked:(teleport|channel|cast|retreat)$/.test(field)
                 ))) {
                 bad(); continue;
             }

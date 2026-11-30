@@ -30,4 +30,20 @@ assert.equal(summarize('other event').status, 'no-evidence');
 assert.deepEqual(summarize(row('602.00', 0, 'broken')).malformedLines, [1]);
 assert.equal(summarize(row('640.00', 0, '320 2 complete ' + agree + ' ' + fixed) + '\n' +
     row('602.00', 0, '301 2 complete ' + agree + ' ' + fixed)).clockRewind, true);
+const onlyHeld = '306 2 complete 0:side-wave-held:3 side-wave-held no-task no-route';
+const hold = summarize(row('612.01', 0, onlyHeld) + '\n' + row('612.30', 1, onlyHeld));
+assert.equal(hold.counts['agreement-no-job'], 1, 'existing ownership is not a fresh assignment');
+assert.equal(hold.counts['agreement-with-job'], 0);
+
+const { check } = require('../scripts/check-shadow-log-preflight');
+const nonce = '25be3010b8a50001';
+const a = 'OHA_SHADOW_PREFLIGHT_' + nonce + '_A';
+const b = 'OHA_SHADOW_PREFLIGHT_' + nonce + '_B';
+const runtime = p => '11/30 10:30:00 [VScript] [OHA engine] -89.00 p=' + p + ' npc_dota_hero_sniper runtime mode=4';
+assert.equal(check('> echo ' + a + '\n> echo ' + b, nonce).writing, false);
+assert.equal(check(b + '\n' + a, nonce).writing, false);
+assert.equal(check([runtime(1), a, b, runtime(1)].join('\n'), nonce).preHornRuntime, false);
+assert.deepEqual(check([a, '11/30 10:30:00 [Console] ' + b, ...[4, 0, 1, 2, 4, 3].map(runtime)].join('\n'), nonce),
+    { writing: true, preHornRuntime: true, players: [0, 1, 2, 3, 4] });
+assert.equal(check(a + '\n' + b.replace(nonce, '11ab71501ba5b849'), nonce).writing, false);
 console.log('Team task shadow log audit regression passed');

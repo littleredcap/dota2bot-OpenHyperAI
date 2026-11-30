@@ -32,6 +32,32 @@ king.samples.mid.at = now
 king.samples.mid.detail = 'adapter-error'
 assert(not next(task.Solve(now, {king}).jobs))
 
+-- An existing clear is not a new proposal; only release frees that lane.
+local legacy = {lane=3, clearUntil=now+8, expires=now+15}
+local claimant = hero(3,nil,job('side-wave','3',0.1),nil)
+local incumbent = hero(1,job('mid-clear',clear,0.1),task.SideWaveOccupancy(now,legacy,true),nil)
+plan = task.Solve(now,{claimant,incumbent})
+assert(plan.holders[1] == '3' and not next(plan.jobs))
+assert(task.Signature(plan) == '1:side-wave-held:3')
+assert(plan.rejected[1] == '1:mid-clear:held-side-wave' and plan.rejected[2] == '3:side-wave:already-assigned')
+incumbent.locked = 'cast'
+assert(task.Solve(now,{claimant,incumbent}).holders[1] == '3')
+incumbent.locked = 'teleport'
+assert(task.Solve(now,{claimant,incumbent}).jobs[3].key == '3')
+incumbent.locked = 'retreat'
+assert(task.Solve(now,{claimant,incumbent}).jobs[3].key == '3')
+incumbent.locked = nil
+local duplicate = hero(2,nil,task.SideWaveOccupancy(now,legacy,true),nil)
+plan = task.Solve(now,{claimant,duplicate,incumbent})
+assert(plan.rejected[1] == '2:side-wave-held:duplicate-holder' and not next(plan.jobs))
+assert(task.Signature(plan) == task.Signature(task.Solve(now,{incumbent,duplicate,claimant})))
+legacy.returning = true
+incumbent.samples.wave.job, incumbent.samples.wave.detail = task.SideWaveOccupancy(now,legacy,true)
+assert(incumbent.samples.wave.detail == 'side-wave-returning' and task.Solve(now,{claimant,incumbent}).jobs[3])
+legacy.returning = false
+assert(task.SideWaveOccupancy(now+8,legacy,true) == nil and task.SideWaveOccupancy(now,legacy,false) == nil)
+assert(task.SideWaveOccupancy(now,legacy,true).kind == 'side-wave-held')
+
 -- Exercise the live shadow collector with two different observers. It must
 -- make no calls to action APIs, and must never turn a missing sample into free capacity.
 local shadowLog = {}
