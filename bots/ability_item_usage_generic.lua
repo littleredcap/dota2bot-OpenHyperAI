@@ -884,11 +884,16 @@ local function ConsiderItemSlot(slot, combat, preserveConcealment, revealed)
 	if preserveConcealment and not combat and name ~= 'item_armlet' then return end
 	local consider = X.ConsiderItemDesire[name]
 	if consider ~= nil and not X.IsItemInStash(name) then
-		local desire, target, castType, motive, followUp, emergency = consider(item)
+		local desire, target, castType, motive, followUp, emergency, defenseTP = consider(item)
 		if name == 'item_tpscroll' and desire > 0
 			and (not J.CanStartTeleportHere(bot) or castType == 'ground' and not J.CanLandByTeleport(bot, target)) then return end
 		if desire > 0 and (not preserveConcealment or name == 'item_armlet' or emergency == 'always'
 			or (revealed and emergency == 'revealed')) then
+			-- At this point the unmodified route, source-tower, and immediate
+			-- cast-safety checks all allowed this ordinary defense scroll.
+			if name=='item_tpscroll' and defenseTP and J.Customize and J.Customize.TestOuterDefenseTPGate
+				and X.HoldRedundantOuterDefenseTP(defenseTP.lane,target,defenseTP.tower,defenseTP.rear,defenseTP.source)
+			then return end
 			return {item = item, name = name, slot = slot, desire = desire, target = target,
 				castType = castType, motive = motive, followUp = followUp}
 		end
@@ -4822,7 +4827,7 @@ function X.GetDefendTPLocation( nLane )
 	end
 end
 
-function X.HoldRedundantOuterDefenseTP(lane, landing, tower, rear)
+function X.HoldRedundantOuterDefenseTP(lane, landing, tower, rear, source)
 	local config = J.Customize
 	if not config or not config.TestOuterDefenseTPGate then return false end
 	local now=DotaTime()
@@ -4853,7 +4858,7 @@ function X.HoldRedundantOuterDefenseTP(lane, landing, tower, rear)
 			})
 			if held then
 				require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(config,bot,'outer-tp-gate',2,
-					'held',key,row.id,('%.2f'):format(row.arrival))
+					'held',key,row.id,('%.2f'):format(row.arrival),source,'legacy-allowed')
 				return true
 			end
 		end
@@ -4872,8 +4877,6 @@ function X.CanTeleportForTowerDefense(lane, landing, tower, rear, planned, reach
 		end
 		return false
 	end
-	if J.Customize and J.Customize.TestOuterDefenseTPGate
-		and X.HoldRedundantOuterDefenseTP(lane, landing, tower, rear) then return false end
 	if not J.IsValidBuilding(tower) or tower == GetAncient(team) or J.GetHP(bot) < 0.55
 		or J.IsRetreating(bot) or bot:IsDisarmed() or bot:WasRecentlyDamagedByAnyHero(2) then return true end
 
@@ -5172,7 +5175,8 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		and X.CanTeleportForTowerDefense(defense.waveClearLane, defense.waveClearTeleport,
 			defense.waveClearTower, defense.waveClearRearTower, true, defense.waveClearReach) then
 		return BOT_ACTION_DESIRE_ABSOLUTE, defense.waveClearTeleport, sCastType,
-			'planned-lane-defense:' .. tostring(defense.waveClearLane), RememberDefense(defense.waveClearLane, defense.waveClearTeleport, 'planned', defense.waveClearTower, defense.waveClearRearTower or defense.waveClearTower)
+			'planned-lane-defense:' .. tostring(defense.waveClearLane), RememberDefense(defense.waveClearLane, defense.waveClearTeleport, 'planned', defense.waveClearTower, defense.waveClearRearTower or defense.waveClearTower),
+			nil, {source='planned',lane=defense.waveClearLane,tower=defense.waveClearTower,rear=defense.waveClearRearTower}
 	end
 
 	if postFightDuty and nEnemyCount == 0 then
@@ -5182,7 +5186,8 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			and X.CanTeleportForTowerDefense(postFightPlan.lane, assignment.teleport,
 				postFightPlan.building, nil, true, assignment.reach) then
 			return BOT_ACTION_DESIRE_ABSOLUTE, assignment.teleport, sCastType, 'post-fight-cover',
-				RememberDefense(postFightPlan.lane, assignment.teleport, 'post-fight', postFightPlan.building, assignment.anchor)
+				RememberDefense(postFightPlan.lane, assignment.teleport, 'post-fight', postFightPlan.building, assignment.anchor),
+				nil, {source='post-fight',lane=postFightPlan.lane,tower=postFightPlan.building,rear=assignment.anchor}
 		end
 	end
 
@@ -5350,7 +5355,8 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 				end
 			end
 
-			return BOT_ACTION_DESIRE_ABSOLUTE, hEffectTarget, sCastType, sCastMotive, RememberDefense(nDefendLane, hEffectTarget, 'routine', tower, tower)
+			return BOT_ACTION_DESIRE_ABSOLUTE, hEffectTarget, sCastType, sCastMotive, RememberDefense(nDefendLane, hEffectTarget, 'routine', tower, tower),
+				nil, {source='routine',lane=nDefendLane,tower=tower}
 		end
 	end
 
