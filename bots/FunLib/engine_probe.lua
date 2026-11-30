@@ -15,4 +15,11 @@ function Probe.Emit(config, bot, event, interval, ...)
         now, bot:GetPlayerID(), bot:GetUnitName(), event, bot:GetActiveMode(), bot:GetActiveModeDesire(),
         bot:GetCurrentActionType(), bot:NumQueuedActions(), math.floor(point.x), math.floor(point.y), table.concat(suffix, ' ')))
 end
+-- This records an engine API invocation, not a release, impact or last hit.
+function Probe.BreathOrder(config, bot, branch, point, range, distance, waveCount, tower, staged)
+    if not config or not config.TraceEngineDispatch then return end
+    Probe.Emit(config, bot, 'dk-defense-breath-order', 0, branch or '-',
+        math.floor(point.x), math.floor(point.y), math.floor(range), math.floor(distance),
+        waveCount, tower or '-', staged)
+end
 return Probe

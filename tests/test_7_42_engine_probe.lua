@@ -110,3 +110,13 @@ assert(offered[1].kind == 'mid-cover' and offered[1].key == 'mid@30,40' and offe
 now = now + 2
 assert(env.GetDesire() == 0.37 and offered[2] == false)
 print('PASS: engine probe uses external settings and passes the production console filter')
+
+-- Trace records the selected point and branch, even for a repeated order.
+local beforeBreath = #lines
+probe.BreathOrder({}, nil)
+assert(#lines == beforeBreath, 'disabled Breath trace must not read arguments')
+local aim = {x=130.25, y=-98.25}
+probe.BreathOrder({TraceEngineDispatch=true}, bot, 'held-wave', aim, 800, 779, 2, 'tower1_top', true)
+probe.BreathOrder({TraceEngineDispatch=true}, bot, 'generic-creep', aim, 800, 831, 0, nil, false)
+assert(lines[beforeBreath+1]:find('held-wave 130 -99 800 779 2 tower1_top true', 1, true))
+assert(lines[beforeBreath+2]:find('generic-creep 130 -99 800 831 0 - false', 1, true))

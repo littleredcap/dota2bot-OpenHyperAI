@@ -226,8 +226,8 @@ function X.SkillsComplement()
 		end
 	end
 	local holdingTower = J.IsDefending(bot) and J.GetAssignedOuterTower(bot) ~= nil
-	local laneStep
-	if holdingTower then BreatheFireDesire, BreatheFireLocation, laneStep = X.ConsiderBreatheFire() end
+	local laneStep, breathBranch
+	if holdingTower then BreatheFireDesire, BreatheFireLocation, laneStep, breathBranch = X.ConsiderBreatheFire() end
 	if not holdingTower or BreatheFireDesire <= 0 then
 		ElderDragonFormDesire = X.ConsiderElderDragonForm()
 		if ElderDragonFormDesire > 0 then
@@ -237,11 +237,22 @@ function X.SkillsComplement()
 		end
 	end
 
-	if not holdingTower then BreatheFireDesire, BreatheFireLocation, laneStep = X.ConsiderBreatheFire() end
+	if not holdingTower then BreatheFireDesire, BreatheFireLocation, laneStep, breathBranch = X.ConsiderBreatheFire() end
 	if BreatheFireDesire > 0 then
 		if laneStep then bot:Action_MoveToLocation(laneStep); return end
 		J.SetQueuePtToINT(bot, false)
 		bot:ActionQueue_UseAbilityOnLocation(BreatheFire, BreatheFireLocation)
+		if J.Customize and J.Customize.TraceEngineDispatch and J.IsDefending(bot) then
+			local tower = J.GetAssignedOuterTower(bot)
+			local stage = bot.ohaTowerWaveCast
+			local staged = tower ~= nil and stage ~= nil and stage.tower == tower and stage.expires > DotaTime()
+			local range = J.GetProperCastRange(false, bot, BreatheFire:GetCastRange())
+			local radius = BreatheFire:GetSpecialValueInt('end_radius')
+			local point = BreatheFireLocation
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').BreathOrder(J.Customize, bot,
+				breathBranch, point, range, GetUnitToLocationDistance(bot, point),
+				J.GetInLocLaneCreepCount(bot, 1600, radius, point), tower and tower:GetUnitName(), staged)
+		end
 		return
 	end
 
@@ -282,18 +293,18 @@ function X.ConsiderBreatheFire()
 		if wave and wave.targetloc and (wave.count or 0) >= 2
 			and GetUnitToLocationDistance(holdTower, wave.targetloc) <= 1050
 			and J.GetInLocLaneCreepCount(bot, 1600, nRadius, wave.targetloc) >= 2 then
-			return BOT_ACTION_DESIRE_HIGH, wave.targetloc
+			return BOT_ACTION_DESIRE_HIGH, wave.targetloc, nil, "held-wave"
 		end
 		for _, creep in ipairs(bot:GetNearbyLaneCreeps(nCastRange, true)) do
 			if J.IsValid(creep) and J.IsKeyWordUnit('_siege', creep) and creep:GetAttackTarget() == holdTower
 				and not creep:HasModifier('modifier_fountain_glyph') then
-				return BOT_ACTION_DESIRE_HIGH, creep:GetLocation()
+				return BOT_ACTION_DESIRE_HIGH, creep:GetLocation(), nil, "held-siege"
 			end
 		end
 		local poke = fManaAfter > fManaThreshold2 and J.GetMidDefensePokeTarget
 			and J.GetMidDefensePokeTarget(bot, nCastRange - 35)
 		if poke and J.CanCastOnNonMagicImmune(poke) then
-			return BOT_ACTION_DESIRE_HIGH, poke:GetLocation()
+			return BOT_ACTION_DESIRE_HIGH, poke:GetLocation(), nil, "held-poke"
 		end
 	end
 
@@ -309,7 +320,7 @@ function X.ConsiderBreatheFire()
 		then
 			local eta = (GetUnitToUnitDistance(bot, enemyHero) / nSpeed) + nCastPoint
 			if J.WillKillTarget(enemyHero, nDamage, DAMAGE_TYPE_MAGICAL, eta) then
-				return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation()
+				return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation(), nil, "kill"
 			end
 		end
 	end
@@ -337,12 +348,12 @@ function X.ConsiderBreatheFire()
 		end
 
 		if hTarget ~= nil then
-			return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(hTarget, nCastPoint)
+			return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(hTarget, nCastPoint), nil, "fight-danger"
 		end
 
 		local nLocationAoE = bot:FindAoELocation(true, true, bot:GetLocation(), nCastRange, nRadius - 30, 0, 0)
 		if nLocationAoE.count >= 2 and fManaAfter > fManaThreshold2 then
-			return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
+			return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, nil, "fight-area"
 		end
 	end
 
@@ -359,10 +370,10 @@ function X.ConsiderBreatheFire()
 		then
 			if J.CanCastAbility(ElderDragonForm) then
 				if fManaAfter > fManaThreshold2 then
-					return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(botTarget, nCastPoint)
+					return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(botTarget, nCastPoint), nil, "chase-isolated"
 				end
 			else
-				return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(botTarget, nCastPoint)
+				return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(botTarget, nCastPoint), nil, "chase-with-allies"
 			end
 		end
 	end
@@ -377,7 +388,7 @@ function X.ConsiderBreatheFire()
 			and not enemyHero:HasModifier('modifier_dragonknight_breathefire_reduction')
             then
                 if J.IsChasingTarget(enemyHero, bot) or (#nEnemyHeroes > #nAllyHeroes and enemyHero:GetAttackTarget() == bot) then
-                    return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation()
+                    return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation(), nil, "retreat-chaser"
                 end
             end
         end
@@ -385,7 +396,7 @@ function X.ConsiderBreatheFire()
 		local nLocationAoE = bot:FindAoELocation(true, true, bot:GetLocation(), nCastRange - 100, nRadius, 0, 0)
 		local nInRangeEnemy = J.GetEnemiesNearLoc(nLocationAoE.targetloc, nRadius)
 		if #nInRangeEnemy >= 2 then
-			return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
+			return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, nil, "retreat-area"
 		end
 	end
 
@@ -396,7 +407,7 @@ function X.ConsiderBreatheFire()
             if J.IsValid(creep) and J.CanBeAttacked(creep) and not J.IsRunning(creep) then
                 local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius, 0, 0)
                 if (nLocationAoE.count >= 4) then
-                    return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
+                    return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, nil, "push-wave"
                 end
             end
         end
@@ -407,7 +418,7 @@ function X.ConsiderBreatheFire()
 		local area = bot:FindAoELocation(true, false, bot:GetLocation(), nCastRange, nRadius, nCastPoint, 0)
 		if area and area.targetloc and (area.count or 0) >= 3
 			and J.GetInLocLaneCreepCount(bot, 1600, nRadius, area.targetloc) >= 3 then
-			return BOT_ACTION_DESIRE_HIGH, area.targetloc
+			return BOT_ACTION_DESIRE_HIGH, area.targetloc, nil, "defend-wave"
 		end
 	end
 
@@ -419,7 +430,7 @@ function X.ConsiderBreatheFire()
 				or (nLocationAoE.count >= 2 and creep:IsAncientCreep())
 				or (nLocationAoE.count >= 2 and fManaAfter > fManaThreshold1)
 				then
-                    return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
+                    return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, nil, "farm-area"
                 end
             end
         end
@@ -440,7 +451,7 @@ function X.ConsiderBreatheFire()
 				end
 			end
 		end
-		if target then return BOT_ACTION_DESIRE_HIGH, target:GetLocation() end
+		if target then return BOT_ACTION_DESIRE_HIGH, target:GetLocation(), nil, "lane-last-hit" end
 	end
 
 	if #nEnemyHeroes > 0 and fManaAfter > fManaThreshold2 and J.IsInLaningPhase(bot) and not J.IsDefending(bot) then
@@ -448,7 +459,7 @@ function X.ConsiderBreatheFire()
 		local linked, step = J.GetSideLaneDuoTrade(bot, nEnemyHeroes, enemyTower, nCastRange - 35, nCastPoint, 145, true)
 		if linked and J.CanCastOnNonMagicImmune(linked)
 			and not linked:HasModifier('modifier_dragonknight_breathefire_reduction') then
-			return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(linked, nCastPoint), step
+			return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(linked, nCastPoint), step, "lane-linked-step"
 		end
 	end
 
@@ -458,11 +469,11 @@ function X.ConsiderBreatheFire()
 		if target and J.CanCastOnNonMagicImmune(target)
 			and not target:HasModifier('modifier_dragonknight_breathefire_reduction')
 			and J.CanSpendLaneTradeTime(bot, enemyTower, nEnemyHeroes, nCastPoint) then
-			return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(target, nCastPoint)
+			return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(target, nCastPoint), nil, "lane-linked"
 		end
 		local nLocationAoE = bot:FindAoELocation(true, false, bot:GetLocation(), nCastRange, nRadius, 0, nDamage)
 		if not J.IsInLaningPhase() and nLocationAoE.count >= 2 then
-			return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
+			return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, nil, "lane-area"
 		end
 	end
 
@@ -475,7 +486,7 @@ function X.ConsiderBreatheFire()
         and bAttacking
 		and fManaAfter > fManaThreshold1
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
+			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation(), nil, "roshan"
 		end
 	end
 
@@ -486,7 +497,7 @@ function X.ConsiderBreatheFire()
         and bAttacking
 		and fManaAfter > fManaThreshold1
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
+			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation(), nil, "tormentor"
 		end
 	end
 
@@ -498,7 +509,7 @@ function X.ConsiderBreatheFire()
 			then
 				local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius, 0, nDamage)
 				if (nLocationAoE.count >= 3) then
-					return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
+					return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc, nil, "generic-creep"
 				end
 			end
 		end
