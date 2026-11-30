@@ -390,5 +390,32 @@ do
     wave={melee,ranged}; shotBeforeFormation(ranged)
     wave={ranged,melee}; shotBeforeFormation(ranged)
     wave={flag,melee,siege}; shotBeforeFormation(siege)
+
+    local probes={}
+    e.GetScriptDirectory=function() return 'bots' end
+    e.require=function() return {Emit=function(_, _, event, _, ...)
+        assert(event=='side-tower-attack-order')
+        probes[#probes+1]={...}
+    end} end
+    for _, creep in ipairs({melee,ranged,flag,siege}) do
+        creep.GetHealth=function(self) return self.hp end
+        creep.GetLocation=function(self) return {x=self.x,y=0} end
+    end
+    j.Customize={TraceEngineDispatch=true}
+    wave={melee,ranged}
+    shotBeforeFormation(ranged)
+    assert(probes[1][1]=='before-formation' and probes[1][2]=='last-hit'
+        and probes[1][8]==40 and probes[1][11]==40 and probes[1][12]==65 and probes[1][13]=='0.63')
+    bot.GetAttackTarget=function() return ranged end
+    j.RunOuterTowerHold(bot,0,1200,false,nil,{tower=tower,lane=1})
+    assert(#probes==1, 'do not record an order when one was already committed')
+    bot.GetAttackTarget=function() end
+    wave={siege}; shotBeforeFormation(siege)
+    assert(probes[2][2]=='siege-on-tower' and probes[2][11]=='-')
+    wave={ranged}; reserved=ranged; shotBeforeFormation(ranged)
+    assert(probes[3][2]=='clear-core-reserved', 'do not misreport clearing as a successful support handoff')
+    j.Customize.TraceEngineDispatch=false
+    shotBeforeFormation(ranged)
+    assert(#probes==3, 'ranked order trace is opt-in')
 end
 print('PASS: early side tower prefers an actionable last hit without abandoning an active siege target')

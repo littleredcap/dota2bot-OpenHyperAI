@@ -10554,7 +10554,8 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 		and (assignment.lane == LANE_TOP or assignment.lane == LANE_BOT)
 		and string.find(sideTower:GetUnitName(), 'tower1_', 1, true)
 		and not bot:IsDisarmed()
-	local attackers
+	local attackers, estimates
+	local traceRanked = rankLastHits and J.Customize and J.Customize.TraceEngineDispatch
 	local function rankCreep(creep, siege)
 		local weight = siege and 2 or 1
 		local gold, health
@@ -10567,9 +10568,15 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 				local impact = J.GetAttackProDelayTime(bot, creep)
 				local damage = LaneAttackDamage(bot, creep, J.GetLaningAttackDamage(bot))
 				health = GetLaneCreepHealthAt(creep, impact, attackers, bot)
-				if health > 0 and health <= damage and J.CanSupportTakeLaneLastHit(bot, creep) then
+				local lethal = health > 0 and health <= damage
+				local owned = lethal and not J.CanSupportTakeLaneLastHit(bot, creep)
+				if lethal and not owned then
 					weight = 2.5
 					gold = J.GetLaneCreepGoldValue(bot, creep)
+				end
+				if traceRanked then
+					estimates = estimates or {}
+					estimates[creep] = {impact = impact, damage = damage, health = health, owned = owned}
 				end
 			end
 		end
@@ -10579,14 +10586,28 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 		return weight > priority or weight == priority and gold and bestGold
 			and (gold > bestGold or gold == bestGold and health < bestHealth)
 	end
-	local function issueRankedAttack(target, gold)
+	local function issueRankedAttack(target, gold, priority, branch)
 		if gold then
 			local current = bot:GetAttackTarget()
 			if current ~= target and J.IsFinishingLaningAttack(bot, current) then
 				return J.IssueTowerDefenseAttack(bot, current)
 			end
 		end
-		return J.IssueTowerDefenseAttack(bot, target)
+		local prior = bot.ohaTowerAttack
+		local issued = J.IssueTowerDefenseAttack(bot, target)
+		if traceRanked and priority > 0 and priority < 3 and bot.ohaTowerAttack ~= prior
+			and target:CanBeSeen() then
+			local loc = target:GetLocation()
+			local estimate = estimates and estimates[target]
+			local why = priority == 2.8 and 'siege-on-tower' or gold and 'last-hit'
+				or estimate and estimate.owned and 'clear-core-reserved' or 'clear'
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-tower-attack-order', 0.35,
+				branch, why, assignment.lane, sideTower:GetUnitName(), target:GetUnitName(),
+				math.floor(loc.x), math.floor(loc.y), math.floor(target:GetHealth()), math.floor(GetUnitToUnitDistance(bot, target)),
+				range, estimate and math.floor(estimate.health) or '-', estimate and math.floor(estimate.damage) or '-',
+				estimate and string.format('%.2f', estimate.impact) or '-')
+		end
+		return issued
 	end
 	if awayFromHold and (not canStepUp or GetUnitToLocationDistance(bot, hub) > 700) then
 		-- A defender who has just landed may already have a safe shot. Do not
@@ -10616,7 +10637,7 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 							end
 						end
 					end
-					if target then return issueRankedAttack(target, bestGold) end
+					if target then return issueRankedAttack(target, bestGold, priority, 'before-formation') end
 				end
 			end
 		end
@@ -10681,7 +10702,7 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 			end
 		end
 	end
-	if target ~= nil then return issueRankedAttack(target, bestGold) end
+	if target ~= nil then return issueRankedAttack(target, bestGold, priority, 'hold') end
 	if nextPoint then
 		bot:Action_MoveToLocation(nextPoint)
 		return true
