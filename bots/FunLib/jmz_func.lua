@@ -2477,6 +2477,55 @@ local function LaneHarassSupplyScore(bot, enemy)
     return (ours - theirs) / 300 + (breakable and 0.9 or 0), breakable
 end
 
+-- A short retreat is not a reset. Rejoin a locally playable wave only
+-- after the contact arbiter releases movement and the path is screened.
+function J.GetSideLaneRejoinAfterYield(bot, lane, enemies, enemyTower, now)
+    local state = bot.ohaLaneWaveReturn
+    if not state or state.lane ~= lane or now - state.started > 4 or now < state.started
+        or (J.Customize and J.Customize.DisableSideLaneWaveConversion) then return nil end
+    if now - state.lastYield < 0.28 or J.IsDisabled(bot) or bot:IsRooted() or bot:IsDisarmed()
+        or J.IsRetreating(bot) or bot:HasModifier('modifier_teleporting')
+        or (bot.ohaOuterTowerHoldUntil or 0) > now or bot:WasRecentlyDamagedByAnyHero(0.8)
+        or not J.IsInLaningPhase(bot) or J.HasPendingLaningLastHit(bot) then return nil end
+    local current = bot:GetAttackTarget()
+    if J.IsValid(current) and current:IsCreep() and J.IsFinishingLaningAttack(bot, current) then return nil end
+    local clash = J.GetVisibleLaneClash(bot)
+    if not clash or GetUnitToLocationDistance(bot, clash) > 900 then return nil end
+    local visible = {}
+    for _, foe in ipairs(enemies) do if J.IsValidHero(foe) and foe:CanBeSeen() then visible[foe:GetPlayerID()] = true end end
+    local creeps = {}
+    for _, creep in ipairs(bot:GetNearbyLaneCreeps(1100, true)) do
+        if J.IsValid(creep) and creep:CanBeSeen() and GetUnitToLocationDistance(creep, clash) <= 450 then creeps[#creeps+1] = creep end
+    end
+    if #creeps == 0 then return nil end
+    local hit, move, reserve, _, step = J.GetLaningLastHitTarget(bot, creeps, enemyTower,
+        J.GetLaningAttackDamage(bot), enemies)
+    if hit and not move then
+        local damage, control = J.GetVisibleThreatAt(bot, enemies, bot:GetLocation(), 0.60, true)
+        if not control and damage < bot:GetHealth() * 0.13 then return 'hit', hit end
+        return nil
+    end
+    if reserve then return nil end
+    local approach = step or J.GetLaningCreepPosition(bot, lane, creeps, enemyTower, enemies, true)
+    local travel = approach and GetUnitToLocationDistance(bot, approach)
+    if not travel or travel <= 55 or travel > 530
+        or J.GetLocationToLocationDistance(approach, clash) >= GetUnitToLocationDistance(bot, clash) - 40 then return nil end
+    local origin = bot:GetLocation()
+    local midpoint = J.VectorTowards(origin, approach, travel * 0.5)
+    if not J.CanAdvanceSideLaneStep(bot, lane, approach, clash, enemies, 'setup') then return nil end
+    for _, p in ipairs({midpoint, approach}) do
+        if not IsLocationVisible(p) or not IsLocationPassable(p)
+            or J.IsValidBuilding(enemyTower) and GetUnitToLocationDistance(enemyTower, p) <= 900 then return nil end
+        for _, id in ipairs(J.GetLastSeenEnemiesNearLoc(p, 850)) do
+            if not visible[id] then return nil end
+        end
+        local damage, control = J.GetVisibleThreatAt(bot, enemies, p,
+            math.min(2.0, travel/math.max(1, bot:GetCurrentMovementSpeed()) + 0.25), true)
+        if control or damage >= bot:GetHealth() * 0.16 then return nil end
+    end
+    return 'step', hit, approach
+end
+
 function J.GetVisibleLaneClash(bot, tower)
     local allies = bot:GetNearbyLaneCreeps(1100, false)
     local clash, closest = nil, math.huge
@@ -2782,6 +2831,50 @@ local function IsContestForLaneCreep(bot, enemy, enemies)
     local hp = GetLaneCreepHealthAt(target, impact, GetLaneAttackers(bot, tower, enemies, allies), enemy)
     if hp > 0 and hp <= LaneAttackDamage(enemy, target, enemy:GetAttackDamage()) then return release end
     return false
+end
+
+-- Convert a visible retreat into a wave opportunity, never a chase.
+-- We infer roles from their current behavior at the wave, not enemy position IDs.
+function J.GetSideLaneWaveConversion(bot, enemies, tower)
+    local lane = bot:GetAssignedLane()
+    if #enemies ~= 2 or (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(bot)
+        or J.IsRetreating(bot) or J.IsDisabled(bot) or bot:IsDisarmed()
+        or (J.Customize and J.Customize.DisableSideLaneWaveConversion) then return nil end
+    local clash = J.GetVisibleLaneClash(bot)
+    if not clash or GetUnitToLocationDistance(bot, clash) > 660 then return nil end
+    local departing, remaining
+    local seen = {}
+    for _, enemy in ipairs(enemies) do
+        if not J.IsValidHero(enemy) or not enemy.CanBeSeen or not enemy:CanBeSeen() or not enemy.GetExtrapolatedLocation or J.IsSuspiciousIllusion(enemy) then return nil end
+        seen[enemy:GetPlayerID()] = true
+        local gap = GetUnitToLocationDistance(enemy, clash)
+        local projected = J.GetLocationToLocationDistance(enemy:GetExtrapolatedLocation(0.45), clash)
+        if gap >= 420 and projected >= gap + 85 and J.GetHP(enemy) < 0.45
+            and enemy:GetAttackTarget() ~= bot then departing = enemy
+        elseif gap <= 560 then remaining = enemy end
+    end
+    if not departing or not remaining or departing == remaining then return nil end
+    local origin = bot:GetLocation()
+    for _, id in ipairs(J.GetLastSeenEnemiesNearLoc(origin, 850)) do if not seen[id] then return nil end end
+    if J.IsValidBuilding(tower) and J.IsInRange(bot,tower,900) then return nil end
+    local danger, control = J.GetVisibleThreatAt(bot, enemies, origin, 0.85, true)
+    if control or danger >= bot:GetHealth() * 0.16 then return nil end
+    if J.IsCore(bot) then return true end
+    local partner = J.GetLanePartner(bot)
+    if not J.IsValidHero(partner) or not J.IsCore(partner) or J.IsRetreating(partner) or J.IsDisabled(partner)
+        or not J.IsInRange(bot,partner,720) or GetUnitToLocationDistance(partner,clash)>670 then return nil end
+    -- Never move up for the shot or spend a reserved creep swing on pressure.
+    if J.CanBeAttacked(remaining) and J.IsInRange(bot, remaining, bot:GetAttackRange())
+        and GetHeightLevel(origin) >= GetHeightLevel(remaining:GetLocation()) then
+        local _, release, wait = J.GetAttackProDelayTime(bot, remaining)
+        if release and release <= 0.45 and (wait or math.huge) <= 0.10
+            and LaneTradeCreepHarm(bot, release+0.4, true) + danger < bot:GetHealth()*0.18
+            and J.CanSpendLaneTradeTime(bot,tower,enemies,bot:GetSecondsPerAttack())
+            and (IsContestForLaneCreep(bot,remaining,enemies) or remaining:GetAttackTarget() == partner) then
+            return true, remaining, clash
+        end
+    end
+    return true
 end
 
 -- Keep both lane partners in range of the wave. A health advantage is useful

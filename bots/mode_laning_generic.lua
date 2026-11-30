@@ -511,6 +511,13 @@ local function ThinkLane()
 				local travel = GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed())
 				bot.ohaSideLaneYield = {point=point, expires=DotaTime() + math.min(3, travel + 0.6), avoidControl=avoidControl}
 			end
+			local now, lane = DotaTime(), bot:GetAssignedLane()
+			local state = bot.ohaLaneWaveReturn
+			if not state or state.lane ~= lane or now - state.lastYield > 0.7 then
+				state = {lane=lane,started=now}
+				bot.ohaLaneWaveReturn = state
+			end
+			state.lastYield = now
 			TraceLaneDecision(kind == 'yield' and 'pair-yield' or 'short-yield')
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'short-yield') end
 			bot:Action_MoveToLocation(point)
@@ -521,6 +528,16 @@ local function ThinkLane()
 	if bot:IsDisarmed() then return end
 	if not local_mode_laning_generic and J.RunRecoveredMidReturn
 		and J.RunRecoveredMidReturn(bot, botAssignedLane or bot:GetAssignedLane()) then return end
+	if not underPressure and type(J.GetSideLaneRejoinAfterYield) == 'function' then
+		local kind, creep, point = J.GetSideLaneRejoinAfterYield(bot, bot:GetAssignedLane(), nInRangeEnemy, enemyTower, DotaTime())
+		if kind then
+			TraceLaneDecision(kind == 'hit' and 'side-rejoin-hit' or 'side-rejoin-step', creep)
+			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-rejoin-wave') end
+			if kind == 'hit' then bot:SetTarget(creep); J.IssueLaningAttack(bot, creep)
+			else bot:Action_MoveToLocation(point) end
+			return
+		end
+	end
 	local holdTower, coveredRecovery = J.GetLaningHoldTower(bot)
 	if not coveredRecovery and not local_mode_laning_generic and not J.HasPendingLaningLastHit(bot)
 		and J.GetSideLaneReturnPoint then
@@ -691,8 +708,13 @@ local function ThinkLane()
 		J.IssueLaningAttack(bot, together)
 		return
 	end
+	local convert, conversionScreen, conversionClash
+	if type(J.GetSideLaneWaveConversion) == 'function' then
+		convert, conversionScreen, conversionClash = J.GetSideLaneWaveConversion(bot, nInRangeEnemy, enemyTower)
+	end
 	if reserve then
-		local poke, clash = J.GetSideLaneTradeWhileReserved(bot, nEnemyCreeps, nInRangeEnemy, enemyTower)
+		local poke, clash
+		if not convert then poke, clash = J.GetSideLaneTradeWhileReserved(bot, nEnemyCreeps, nInRangeEnemy, enemyTower) end
 		if poke then
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'reserve-safe-poke') end
 			IssueLaneTradeShot(poke, clash, 'side-reserve-poke')
@@ -760,8 +782,24 @@ local function ThinkLane()
 		return
 	end
 	local camp = campPlan or bot.ohaLaneCamp
-	if camp and (camp.kind == 'pull' or camp.kind == 'probe') and not J.IsFinishingLaningAttack(bot, attackTarget)
+	if camp and not convert and (camp.kind == 'pull' or camp.kind == 'probe') and not J.IsFinishingLaningAttack(bot, attackTarget)
 		and LaneCamp.Think(bot, camp) then return end
+	if convert and not J.IsFinishingLaningAttack(bot, attackTarget) then
+		if denyCreep then
+			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'convert-safe-deny') end
+			TraceLaneDecision('side-convert-deny', denyCreep)
+			bot:SetTarget(denyCreep)
+			J.IssueLaningAttack(bot, denyCreep)
+			return
+		elseif reserveDeny then
+			J.HoldLaningAttack(bot, attackTarget)
+			return
+		elseif conversionScreen then
+			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'convert-screen') end
+			IssueLaneTradeShot(conversionScreen, conversionClash, 'side-convert-screen')
+			return
+		end
+	end
 	if not denyCreep and not reserveDeny and not J.IsFinishingLaningAttack(bot, attackTarget) then
 		local point, deny = J.GetLaningDenyStep(bot, nAllyCreeps, enemyTower, nInRangeEnemy)
 		if point then
@@ -771,7 +809,7 @@ local function ThinkLane()
 			return
 		end
 	end
-	if not J.IsFinishingLaningAttack(bot, attackTarget) then
+	if not convert and not J.IsFinishingLaningAttack(bot, attackTarget) then
 		local target, step, tradeClash = J.GetSideLaneDuoTrade(bot, nInRangeEnemy, enemyTower, botAttackRange)
 		if target then
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-duo-trade') end
@@ -784,17 +822,17 @@ local function ThinkLane()
 			return
 		end
 	end
-	if campPlan ~= nil and campPlan.kind == 'stack' and not J.IsFinishingLaningAttack(bot, attackTarget)
+	if not convert and campPlan ~= nil and campPlan.kind == 'stack' and not J.IsFinishingLaningAttack(bot, attackTarget)
 		and LaneCamp.Think(bot, campPlan) then return end
 
-	if not J.IsFinishingLaningAttack(bot, attackTarget) then
+	if not convert and not J.IsFinishingLaningAttack(bot, attackTarget) then
 		local finish = J.GetSideLaneFinishTarget(bot, nInRangeEnemy, enemyTower)
 		if finish ~= nil then bot:Action_AttackUnit(finish, true); return end
 	end
 
 	-- Real last hits remain first. Pressure the returning offlaner before an
 	-- optional support deny, and only move a short distance with lane cover.
-	if not J.IsCore(bot) and not J.IsFinishingLaningAttack(bot, attackTarget)
+	if not convert and not J.IsCore(bot) and not J.IsFinishingLaningAttack(bot, attackTarget)
 		and J.CanSpendLaneTradeTime(bot, enemyTower, nInRangeEnemy, bot:GetSecondsPerAttack()) then
 		local press = J.GetSideLanePressureTarget(bot, nInRangeEnemy, enemyTower, botAttackRange)
 		if press ~= nil then
@@ -826,10 +864,10 @@ local function ThinkLane()
 	end
 
 	if J.IsFinishingLaningAttack(bot, attackTarget) then return end
-	if ShootAtLaneClash(nInRangeEnemy, enemyTower, nearbyTower) then return end
+	if not convert and ShootAtLaneClash(nInRangeEnemy, enemyTower, nearbyTower) then return end
 	local tradeHasTime = botAssignedLane == LANE_MID
 		or J.CanSpendLaneTradeTime(bot, enemyTower, nInRangeEnemy, bot:GetSecondsPerAttack())
-	local harassTarget = not nearbyTower and tradeHasTime
+	local harassTarget = not convert and not nearbyTower and tradeHasTime
 		and J.GetLaningHarassTarget(bot, nInRangeEnemy, enemyTower, #bot:GetNearbyLaneCreeps(600, true))
 	if harassTarget then
 		bot:Action_AttackUnit(harassTarget, true)
@@ -891,7 +929,7 @@ end
 if not engineMid and not engineSideCore then Think = ThinkLane end
 
 function OnEnd()
-	bot.ohaLaneContact, bot.ohaLaneFocusOffer, bot.ohaSideLaneYield = nil, nil, nil
+	bot.ohaLaneContact, bot.ohaLaneFocusOffer, bot.ohaSideLaneYield, bot.ohaLaneWaveReturn = nil, nil, nil, nil
 	contactShot = nil
 	bot.ohaSideLaneReplan = nil
 	bot.ohaLaneAdvanceBlockedAt = nil
