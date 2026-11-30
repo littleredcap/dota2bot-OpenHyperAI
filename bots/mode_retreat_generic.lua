@@ -1,6 +1,7 @@
 local X = {}
 
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
+local SideTowerSafety = require(GetScriptDirectory() .. '/FunLib/side_lane_tower_safety')
 local Customize = require(GetScriptDirectory()..'/Customize/general')
 
 local bot = GetBot()
@@ -173,7 +174,7 @@ function GetDesire()
     then
         bot.ohaSideTowerRadiusConfigSeen = true
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'side-tower-radius-config', 0,
-            'effective=' .. tostring(settings.TestSideLaneTowerRadius == true))
+            'effective=' .. tostring(SideTowerSafety.Enabled(J)))
     end
     if type(settings) == 'table' and settings.TraceEngineDispatch and not bot.ohaRetreatCallbackSeen
         and DotaTime() >= 960 and DotaTime() <= 1501 and bot:IsAlive() then
@@ -645,36 +646,6 @@ function X.GetIsolatedThreeDuration(hero, mode, enemies, recent)
     return 0.8
 end
 
--- Replace the fixed proximity trigger only for normal side-lane farming
--- outside a visible enemy T1's attack radius, not for dives or other modes.
-local function CanKeepSideLaneOutsideEnemyT1(unit, tower, enemies)
-    local lane = unit:GetAssignedLane()
-    if unit:GetActiveMode() ~= BOT_MODE_LANING or (lane ~= LANE_TOP and lane ~= LANE_BOT)
-        or not J.IsValidBuilding(tower) or not tower:CanBeSeen()
-        or J.GetHP(unit) < 0.65 or unit:WasRecentlyDamagedByAnyHero(2)
-    then
-        return false
-    end
-    local name = tower:GetUnitName()
-    local suffix = lane == LANE_TOP and '_tower1_top' or '_tower1_bot'
-    if string.sub(name, -#suffix) ~= suffix then
-        return false
-    end
-    local range = tower:GetAttackRange()
-    local focus = tower:GetAttackTarget()
-    if not range or range <= 0 or focus == nil or focus == unit or GetUnitToUnitDistance(unit, tower) <= range + 100 then
-        return false
-    end
-    for _, enemy in ipairs(enemies) do
-        if J.IsValidHero(enemy) and enemy:CanBeSeen()
-            and (GetUnitToUnitDistance(unit, enemy) <= 500 or enemy:GetAttackTarget() == unit)
-        then
-            return false
-        end
-    end
-    return true
-end
-
 function X.ShouldRun()
     if bot:HasModifier('modifier_medusa_stone_gaze_facing') 
 	then
@@ -813,8 +784,7 @@ function X.ShouldRun()
             and nEnemyTowers[1] ~= nil
         then
             local settings = J.Customize
-            if type(settings) ~= 'table' or settings.TestSideLaneTowerRadius ~= true
-                or not CanKeepSideLaneOutsideEnemyT1(bot, nEnemyTowers[1], hEnemyHeroList)
+            if SideTowerSafety.ShouldEscape(J, bot, nEnemyTowers[1], hEnemyHeroList)
             then
                 return 2, 'early-enemy-tower-radius';
             end

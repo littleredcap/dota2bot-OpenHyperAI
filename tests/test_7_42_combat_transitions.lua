@@ -99,6 +99,7 @@ local function fixture(rescue)
     }
     local modules = {
         ['bots/FunLib/jmz_func'] = j,
+        ['bots/FunLib/side_lane_tower_safety'] = dofile('bots/FunLib/side_lane_tower_safety.lua'),
         ['bots/FunLib/utils'] = {SetFrameProcessTime = function() end, BuggyHeroesDueToValveTooLazy = {[bot:GetUnitName()] = true}},
         ['bots/FunLib/enemy_role_estimation'] = {UpdateEnemyHeroPositions = function() end},
         ['game/botsinit'] = {CreateGeneric = empty},
@@ -248,7 +249,7 @@ do
         DotaTime = function() return state.time end, GetUnitToLocationDistance = function(_, point) return math.abs(state.x-point.x) end,
         IsLocationVisible = function(point) return not point.hidden end, IsLocationPassable = yes,
         GetBot = function() return bot end, GetScriptDirectory = function() return 'bots' end,
-        require = function(name) if name:find('jmz_func', 1, true) then return j end; return {} end,
+        require = function(name) if name == 'bots/FunLib/side_lane_tower_safety' then return dofile(name .. '.lua') end; if name:find('jmz_func', 1, true) then return j end; return {} end,
         BOT_MODE_DESIRE_ABSOLUTE = 1,
     }, {__index = _G})
     local start = assert(source:find('function J.GetShrapnelEscapeLocation(', 1, true))

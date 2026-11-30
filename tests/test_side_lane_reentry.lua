@@ -315,7 +315,7 @@ do
         GetLaneFrontLocation=function(team,ln) assert(team==2 and ln==lane); return waveFront end,
         GetUnitToLocationDistance=function(u,point) return math.abs(u:GetLocation()-point) end,
         GetUnitToUnitDistance=constant(15000), Min=math.min, DotaTime=constant(242),
-        GetScriptDirectory=constant('bots'), require=function(name) return name:find('jmz_func') and j or {} end,
+        GetScriptDirectory=constant('bots'), require=function(name) if name == 'bots/FunLib/side_lane_tower_safety' then return dofile(name .. '.lua') end; return name:find('jmz_func') and j or {} end,
         LANE_TOP=1, LANE_MID=2, LANE_BOT=3, BOT_MODE_LANING=5,
         BOT_MODE_DESIRE_NONE=0, BOT_MODE_DESIRE_MODERATE=0.5,BOT_MODE_DESIRE_VERYHIGH=0.9,BOT_MODE_DESIRE_ABSOLUTE=1,
     },{__index=_G})

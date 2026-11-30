@@ -523,6 +523,7 @@ local function fixture(opts)
             return (opts.dangerInLanes and point.x > bot.x or opts.dangerAtFarCamp and point == farCamp.cattr.location) and {{}} or {}
         end
         modules['bots/FunLib/lane_resource_window'] = dofile('bots/FunLib/lane_resource_window.lua')
+        modules['bots/FunLib/side_lane_tower_safety'] = dofile('bots/FunLib/side_lane_tower_safety.lua')
         if opts.shelterTrial then
             local shelterTower = building(bot.x, 1000)
             neutral.CanBeSeen, neutral.GetLocation = yes, function() return loc(neutral.x) end

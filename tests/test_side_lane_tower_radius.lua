@@ -1,8 +1,6 @@
-local file = assert(io.open('bots/mode_retreat_generic.lua', 'rb'))
+local file = assert(io.open('bots/FunLib/side_lane_tower_safety.lua', 'rb'))
 local source = file:read('*a')
 file:close()
-local start = assert(source:find('local function CanKeepSideLaneOutsideEnemyT1(', 1, true))
-local stop = assert(source:find('function X.ShouldRun()', start, true))
 local function value(v) return function() return v end end
 local bot = {hp = .95, GetAssignedLane = value(3), GetActiveMode = value(1),
     WasRecentlyDamagedByAnyHero = value(false)}
@@ -16,7 +14,8 @@ local ctx = {
     GetUnitToUnitDistance = function(_, u) return u.distance end,
 }
 setmetatable(ctx,{__index=_G})
-local eligible = setfenv(assert(loadstring(source:sub(start, stop-1) .. 'return CanKeepSideLaneOutsideEnemyT1')), ctx)()
+local safety = setfenv(assert(loadstring(source)), ctx)()
+local function eligible(u, t, e) return safety.CanKeepLane(ctx.J, u, t, e) end
 assert(eligible(bot,tower,{enemy}), 'safe R129-like geometry keeps the existing lane choice')
 local focus = tower.GetAttackTarget
 tower.GetAttackTarget = value(bot)
@@ -50,22 +49,26 @@ tower.GetUnitName = value('npc_dota_badguys_tower1_top')
 assert(eligible(bot,tower,{enemy}), 'top behaves the same as bottom')
 bot.GetActiveMode = value(2)
 assert(not eligible(bot,tower,{enemy}), 'no change when chasing or in other modes')
-local fStart = assert(source:find('            local settings = J.Customize', stop, true))
-local fEnd = assert(source:find('        if botLevel <= 9', fStart, true))
-local chunk = source:sub(fStart, fEnd-1):match('^(.*)        end%s*$')
-assert(chunk, 'extract production decision branch')
-local env = {J = {Customize = {TestSideLaneTowerRadius = true}}, Customize = {TestSideLaneTowerRadius = false},
-    CanKeepSideLaneOutsideEnemyT1 = value(true), nEnemyTowers = {tower}}
-setmetatable(env,{__index=_G})
-local production = setfenv(assert(loadstring(chunk)),env)
-assert(production() == nil, 'true effective override must bypass the old radius, despite false packaged defaults')
-env.J.Customize.TestSideLaneTowerRadius = false
-env.Customize.TestSideLaneTowerRadius = true
-assert(production() == 2, 'no opt-in from the packaged table when the effective settings say false')
-env.J.Customize = nil
-assert(production() == 2, 'missing configuration preserves the old rule')
-env.J.Customize = {TestSideLaneTowerRadius = true}
-env.CanKeepSideLaneOutsideEnemyT1 = value(false)
-assert(production() == 2, 'enabled override does not bypass live risk')
-assert(source:find("'side-tower-radius-config'",1,true), 'match must be able to prove the effective flag')
-print('PASS: side lane may keep a safe position outside a visible T1, preserving danger, fog and non-laning cases')
+bot.GetActiveMode = value(1)
+ctx.J.Customize = {TestSideLaneTowerRadius = true}
+assert(not safety.ShouldEscape(ctx.J, bot, tower, {enemy}), 'enabled safe position stays with the lane owner')
+ctx.J.Customize.TestSideLaneTowerRadius = false
+assert(safety.ShouldEscape(ctx.J, bot, tower, {enemy}), 'disabled policy preserves legacy behavior')
+ctx.J.Customize = nil
+assert(safety.ShouldEscape(ctx.J, bot, tower, {enemy}), 'missing effective settings preserve legacy escape')
+ctx.J.Customize = {TestSideLaneTowerRadius = true}
+enemy.GetAttackTarget = value(bot)
+assert(safety.ShouldEscape(ctx.J, bot, tower, {enemy}), 'enabled trial never suppresses actual adversary focus')
+
+local function read(path)
+    local f = assert(io.open(path, 'rb')); local s = f:read('*a'); f:close(); return s
+end
+local farm = read('bots/mode_farm_generic.lua')
+local retreat = read('bots/mode_retreat_generic.lua')
+for _, branch in ipairs({'long-primary','short-primary','long-secondary','short-secondary'}) do
+    assert(farm:find("hEnemyHeroList, '" .. branch .. "')",1,true), 'all farm fixed-radius copies must defer: ' .. branch)
+end
+assert(farm:find('SideTowerSafety.ShouldEscape(J, unit, tower, enemies)',1,true), 'farm and retreat share the guard')
+assert(retreat:find('SideTowerSafety.ShouldEscape(J, bot, nEnemyTowers[1], hEnemyHeroList)',1,true), 'retreat uses the same guard')
+assert(farm:find("'side-farm-tower-radius-config'",1,true) and retreat:find("'side-tower-radius-config'",1,true))
+print('PASS: farm and retreat share effective side T1 radius policy and keep live risk and legacy fallback')

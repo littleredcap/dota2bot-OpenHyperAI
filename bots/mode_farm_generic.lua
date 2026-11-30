@@ -12,6 +12,7 @@ local bot = GetBot();
 local X = {}
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
 local LaneResourceWindow = require(GetScriptDirectory() .. '/FunLib/lane_resource_window')
+local SideTowerSafety = require(GetScriptDirectory() .. '/FunLib/side_lane_tower_safety')
 local RB = Vector(-7174.000000, -6671.00000, 0.000000)
 local DB = Vector(7023.000000, 6450.000000, 0.000000)
 
@@ -928,6 +929,14 @@ local function SideWaveTask(desire, shadow)
 end
 
 function GetDesire()
+    local flags = J.Customize
+    if type(flags) == 'table' and flags.TraceEngineDispatch and flags.TraceSideLaneExit
+        and not bot.ohaFarmTowerRadiusConfigSeen and DotaTime() >= -35 and bot:IsAlive() and not bot:IsIllusion()
+    then
+        bot.ohaFarmTowerRadiusConfigSeen = true
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(flags, bot, 'side-farm-tower-radius-config', 0,
+            'effective=' .. tostring(SideTowerSafety.Enabled(J)), 'farm-mode=' .. tostring(BOT_MODE_FARM))
+    end
 	-- local cacheKey = 'GetFarmDesire'..tostring(bot:GetPlayerID())
 	-- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.4)
 	-- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
@@ -1853,6 +1862,20 @@ end
 
 
 local enemyPids = nil;
+local function ShouldEscapeEarlyTower(unit, tower, enemies, source)
+    local escape = SideTowerSafety.ShouldEscape(J, unit, tower, enemies)
+    local flags = J.Customize
+    if type(flags) == 'table' and flags.TraceEngineDispatch and flags.TraceSideLaneExit
+        and DotaTime() > 0 and DotaTime() < 600 and unit:GetActiveMode() == BOT_MODE_LANING
+        and (unit:GetAssignedLane() == LANE_TOP or unit:GetAssignedLane() == LANE_BOT)
+    then
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(flags, unit, 'side-farm-tower-radius', 1.5,
+            source, escape and 'escape' or 'yield', math.floor(GetUnitToUnitDistance(unit, tower)),
+            tostring(SideTowerSafety.Enabled(J)))
+    end
+    return escape
+end
+
 function X.ShouldRun(bot)
 	if bot:HasModifier('modifier_medusa_stone_gaze_facing') 
 	then
@@ -2007,11 +2030,13 @@ function X.ShouldRun(bot)
 		end
 		if ( botLevel <= 2 or DotaTime() < 2 * 60 )
 			and nLongEnemyTowers[1] ~= nil
+			and ShouldEscapeEarlyTower(bot, nLongEnemyTowers[1], hEnemyHeroList, 'long-primary')
 		then
 			return 2;
 		end
 		if ( botLevel <= 4 or DotaTime() < 3 * 60 )
 			and nEnemyTowers[1] ~= nil
+			and ShouldEscapeEarlyTower(bot, nEnemyTowers[1], hEnemyHeroList, 'short-primary')
 		then
 			return 2;
 		end
@@ -2036,11 +2061,13 @@ function X.ShouldRun(bot)
 		end
 		if ( botLevel <= 2 or DotaTime() < 2 * 60 )
 			and nLongEnemyTowers[1] ~= nil
+			and ShouldEscapeEarlyTower(bot, nLongEnemyTowers[1], hEnemyHeroList, 'long-secondary')
 		then
 			return 1;
 		end	
 		if ( botLevel <= 4 or DotaTime() < 3 * 60 )
 			and nEnemyTowers[1] ~= nil
+			and ShouldEscapeEarlyTower(bot, nEnemyTowers[1], hEnemyHeroList, 'short-secondary')
 		then
 			return 1;
 		end	
