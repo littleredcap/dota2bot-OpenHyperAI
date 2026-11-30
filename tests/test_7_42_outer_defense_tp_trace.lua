@@ -22,6 +22,7 @@ ch=false
 pos={x=5050,y=250}
 trace.Observe(cfg,bot,1255,emit)
 assert(z[3][1]=='landed-near-request' and z[3][2]==z[1][2] and not bot.ohaOuterTPReceipt)
+assert(bot.ohaOuterTPLanded and bot.ohaOuterTPLanded.at==1255 and bot.ohaOuterTPLanded.anchor==rear:GetUnitName())
 trace.Submitted(cfg,bot,1410,'routine',key,key,{x=0,y=0},emit)
 trace.Observe(cfg,bot,1411.1,emit)
 assert(z[5][1]=='no-channel-sampled')

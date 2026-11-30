@@ -37,6 +37,15 @@ function O.MakeFrame(now, lanes, locked, bookings)
     return frame
 end
 
+function O.RecentLanding(id, receipt, now)
+    -- An extra two seconds was measured 0.90 s after a previous arrival.
+    -- Retain that evidence for one sample interval, not a claimed game cooldown.
+    if receipt and type(receipt.anchor)=='string' and finite(receipt.at)
+        and now >= receipt.at and now < receipt.at+2 then
+        return {id=id,anchor=receipt.anchor,untilTime=receipt.at+2,recent=true}
+    end
+end
+
 function O.Record(config, bot, now, base)
     if not base then
         Probe.Emit(config,bot,'outer-plan',2,'no-demand')
@@ -59,6 +68,10 @@ function O.Record(config, bot, now, base)
         if not h or h:IsNull() then
             Probe.Emit(config,bot,'outer-plan',2,'missing-ally',slot)
             return
+        end
+        if h:IsBot() and not h:IsIllusion() and not h:HasModifier('modifier_teleporting') then
+            local recent=O.RecentLanding(h:GetPlayerID(),h.ohaOuterTPLanded,now)
+            if recent then bookings[#bookings+1]=recent end
         end
         if h:IsAlive() and h:IsBot() and not h:IsIllusion() then
             local id=h:GetPlayerID()
@@ -90,7 +103,7 @@ function O.Record(config, bot, now, base)
         inputs[#inputs+1]=('%s:%s:%.17g:%s'):format(c.option,c.anchor or '-',c.readyIn,tostring(c.safe))
     end
     for id,why in pairs(locked) do inputs[#inputs+1]='lock:'..id..':'..why end
-    for _,b in ipairs(bookings) do inputs[#inputs+1]='book:'..b.id..':'..b.anchor end
+    for _,b in ipairs(bookings) do inputs[#inputs+1]=(b.recent and 'recent:' or 'book:')..b.id..':'..b.anchor end
     table.sort(inputs)
     Probe.Emit(config,bot,'outer-plan',2,plan.state,'old='..table.concat(legacy,','),
         'new='..table.concat(jobs,','),'inputs='..table.concat(inputs,',')..'!')

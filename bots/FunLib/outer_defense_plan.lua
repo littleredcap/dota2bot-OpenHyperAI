@@ -28,7 +28,7 @@ function Defense.Solve(now, frame)
     for _, booking in ipairs(frame.bookings or {}) do
         assert(finite(booking.id) and finite(booking.untilTime) and type(booking.anchor)=='string')
         if booking.untilTime > now then
-            used[booking.id] = true
+            if not booking.recent then used[booking.id] = true end
             anchors[booking.anchor] = (anchors[booking.anchor] or 0) + 1
         end
     end

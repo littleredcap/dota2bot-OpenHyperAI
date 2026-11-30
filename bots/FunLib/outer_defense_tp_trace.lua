@@ -32,6 +32,9 @@ function Trace.Observe(config, bot, now, emit)
         local function squared(x,y) return x*x+y*y end
         local moved=squared(pos.x-order.ox,pos.y-order.oy) >= 900^2
         local near=squared(pos.x-order.x,pos.y-order.y) <= 725^2
+        if moved and near and order.anchor then
+            bot.ohaOuterTPLanded={anchor=order.anchor,at=now}
+        end
         emit(moved and near and 'landed-near-request' or 'ended-without-confirmed-landing',
             order.id, math.floor(pos.x), math.floor(pos.y), ('%.2f'):format(now-order.channel))
         bot.ohaOuterTPReceipt=nil
