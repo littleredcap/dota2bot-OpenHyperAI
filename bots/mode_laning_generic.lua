@@ -702,6 +702,12 @@ local function ThinkLane()
 	end
 	if prepared then
 		TraceLaneDecision('side-screened-setup', stageCreep)
+		if J.Customize and J.Customize.TraceEngineDispatch then
+			local target = stageCreep:GetLocation()
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-screened-dispatch', 0.75,
+				botAssignedLane, stageCreep:GetUnitName(), math.floor(stageCreep:GetHealth()),
+				math.floor(target.x), math.floor(target.y), math.floor(prepared.x), math.floor(prepared.y), bot:GetAttackRange())
+		end
 		bot:Action_MoveToLocation(prepared)
 		return
 	end
