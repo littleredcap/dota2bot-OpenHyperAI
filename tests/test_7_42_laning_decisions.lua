@@ -1731,6 +1731,27 @@ do
     assert(mode.GetDesire() > 0)
     expect(state, mode, 'attack', creep)
     mode.IsLocationPassable = passable
+    creep.GetUnitName = function() return 'npc_dota_creep_badguys_ranged' end
+    creep.CanBeSeen = yes
+    partner.ohaLaneAdvanceBlockedAt = state.time - 0.5
+    assert(j.CanSupportTakeLaneLastHit(bot, creep), 'fresh route veto releases only an in-range safe support shot')
+    assert(mode.GetDesire() > 0)
+    expect(state, mode, 'attack', creep)
+    j.GetVisibleThreatAt = function() return 0, true end
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep), 'support must not replace the core while threatened by control')
+    j.GetVisibleThreatAt = function() return 0, false end
+    partner.ohaLaneAdvanceBlockedAt = state.time - 3
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep), 'expired route veto does not release the core reservation')
+    partner.ohaLaneAdvanceBlockedAt = state.time - 0.5
+    partner.x = creep.x + 100
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep), 'core back in range owns the last hit')
+    partner.x = creep.x + 180
+    partner.ohaLaningAttackTarget, partner.ohaLaningAttackUntil = creep, state.time + 0.3
+    partner.GetLastAttackTime = function() return 0 end
+    partner.ohaLaningAttackPreviousShot = 0
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep), 'preserve a pending core swing even just outside normal range')
+    partner.ohaLaningAttackTarget, partner.ohaLaningAttackUntil = nil, nil
+    partner.x = creep.x + 400
     state.partnerRetreat = true
     assert(j.CanSupportTakeLaneLastHit(bot, creep), 'release a retreating core reservation')
     creep.GetIncomingTrackingProjectiles = function() return {{caster=partner, is_attack=true, location=100}} end

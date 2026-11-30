@@ -3688,6 +3688,33 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
                 local landing = J.VectorTowards(origin, creep:GetLocation(), step)
                 local middle = J.VectorTowards(origin, landing, step * 0.5)
                 canTake = IsLocationVisible(landing) and IsLocationPassable(middle) and IsLocationPassable(landing)
+                local now, veto = DotaTime(), ally.ohaLaneAdvanceBlockedAt
+                local lane = bot:GetAssignedLane()
+                local _, valuable = J.GetLaneCreepGoldValue(bot, creep)
+                if canTake and valuable and now >= 150 and now < 600
+                    and (lane == LANE_TOP or lane == LANE_BOT) and ally == J.GetLanePartner(bot)
+                    and veto and now >= veto and now - veto <= 2.5
+                    and not (ally.ohaLaningAttackTarget == creep and J.HasPendingLaningLastHit(ally))
+                    and creep.CanBeSeen and creep:CanBeSeen() and J.IsInRange(bot, creep, bot:GetAttackRange())
+                    and not J.IsRetreating(bot) and not J.IsDisabled(bot) and not bot:IsDisarmed()
+                    and not bot:WasRecentlyDamagedByAnyHero(2) then
+                    -- A fresh route veto supersedes a stale out-of-range attack
+                    -- target only for a support that can attempt the shot in place.
+                    local at = bot:GetLocation()
+                    local enemies = J.GetEnemiesNearLoc(at, 1450)
+                    local damage, control = J.GetVisibleThreatAt(bot, enemies, at, 1.2, true)
+                    local dangerTower = bot:GetNearbyTowers(950, true)[1]
+                    if IsLocationVisible(at) and #enemies <= 1 and not control and damage < bot:GetHealth() * 0.12
+                        and #J.GetLastSeenEnemiesNearLoc(at, 650) == 0 and not J.IsValidBuilding(dangerTower) then
+                        canTake = false
+                        if J.Customize and J.Customize.TraceEngineDispatch then
+                            local target = creep:GetLocation()
+                            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
+                                'side-support-veto-release', 1, ally:GetPlayerID(), creep:GetUnitName(),
+                                math.floor(target.x), math.floor(target.y), math.floor(creep:GetHealth()))
+                        end
+                    end
+                end
             end
             if canTake and not displacement and not (J.GetHP(ally) < 0.48 and ally:WasRecentlyDamagedByAnyHero(4)) then
                 laneAttackers()
