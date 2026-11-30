@@ -1700,6 +1700,35 @@ function J.KeepSideRecoveryTransit(bot)
     return require(GetScriptDirectory() .. '/FunLib/side_recovery_transit').Keep(s, now, true, toward, false, true)
 end
 
+-- An active heal is an alternative to staying in retreat; an unreceived
+-- delivery or an item in the backpack is not a usable local recovery.
+local function HasReadyCriticalLaneRegen(bot)
+    for _, modifier in ipairs({'modifier_tango_heal', 'modifier_flask_healing',
+        'modifier_bottle_regeneration', 'modifier_filler_heal', 'modifier_elixer_healing'})
+    do
+        if bot:HasModifier(modifier) then return true end
+    end
+    if bot:WasRecentlyDamagedByAnyHero(2) or #J.GetEnemiesNearLoc(bot:GetLocation(), 850) > 0
+        or #J.GetLastSeenEnemiesNearLoc(bot:GetLocation(), 750) > 0 then return false end
+    for slot = 0, 5 do
+        local item = bot:GetItemInSlot(slot)
+        if item and item:IsFullyCastable() then
+            local name = item:GetName()
+            if name == 'item_flask' or (name == 'item_bottle' and item:GetCurrentCharges() > 0)
+                or ((name == 'item_tango' or name == 'item_tango_single') and #bot:GetNearbyTrees(450) > 0)
+            then return true end
+        end
+    end
+    return false
+end
+
+function J.KeepSideRecoveryDesire(bot, current)
+    if current >= 0.86 or bot:GetActiveMode() ~= BOT_MODE_RETREAT or J.GetHP(bot) > 0.30
+        or not J.KeepSideRecoveryTransit(bot) then return current end
+    return require(GetScriptDirectory() .. '/FunLib/side_recovery_transit').DesireFloor(current,
+        true, true, true, HasReadyCriticalLaneRegen(bot))
+end
+
 function J.GetLaningHoldTower(bot)
     local delivery = bot.ohaLaneSupply
     if delivery and not delivery.proactive and delivery.waitUntil > DotaTime() and (bot.ohaCourierUnsafeUntil or 0) <= DotaTime()

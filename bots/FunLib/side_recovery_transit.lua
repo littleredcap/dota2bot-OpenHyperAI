@@ -27,4 +27,13 @@ function Transit.Keep(state, now, moving, headingHome, recoverableOnLane, distan
         and moving and headingHome and distant and not recoverableOnLane
 end
 
+-- Preserve a real critical retreat from a routine mode bid; never start
+-- retreat from this function or outrank an emergency/active intervention.
+function Transit.DesireFloor(current, keepsConfirmedTravel, critical, inRetreat, localRecovery)
+    if keepsConfirmedTravel and critical and inRetreat and not localRecovery then
+        return math.max(current, 0.86)
+    end
+    return current
+end
+
 return Transit

@@ -181,6 +181,13 @@ function GetDesire()
         bot.ohaRetreatCallbackSeen = true
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'retreat-callback', 0)
     end
+    if type(settings) == 'table' and settings.TraceEngineDispatch and settings.TraceSideLaneExit
+        and not bot.ohaSideRecoveryConfigSeen and DotaTime() >= -35 and bot:IsAlive() and not bot:IsIllusion()
+    then
+        bot.ohaSideRecoveryConfigSeen = true
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'side-critical-recovery-config', 0,
+            'effective=' .. tostring(settings.TestSideRecoveryTransit == true))
+    end
     -- local cacheKey = 'GetRetreatDesire'..tostring(bot:GetPlayerID())
     -- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.35 * (1 + Customize.ThinkLess))
     -- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
@@ -188,6 +195,12 @@ function GetDesire()
     -- J.Utils.SetCachedVars(cacheKey, res)
     if type(settings) == 'table' and settings.TestSideRecoveryTransit then
         J.ObserveSideRecoveryTransit(bot)
+        local prior = res
+        res = J.KeepSideRecoveryDesire(bot, res)
+        if prior ~= res and settings.TraceEngineDispatch then
+            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'side-critical-recovery-desire', 0.9,
+                prior, res, bot:GetHealth(), bot:GetMaxHealth(), math.floor(bot:DistanceFromFountain()))
+        end
     end
     if type(settings) == 'table' and settings.TraceSideLaneExit then
         require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneExit(settings, J, bot, 'retreat-bid', nil, nil, res)
