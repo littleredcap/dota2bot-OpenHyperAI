@@ -160,6 +160,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
     }, {__index = _G})
     env.dofile = function(path) return setfenv(assert(loadfile(path .. '.lua')), env)() end
     modules['bots/FunLib/opening_rune'] = env.dofile('bots/FunLib/opening_rune')
+    modules['bots/FunLib/side_lane_tower_safety'] = env.dofile('bots/FunLib/side_lane_tower_safety')
     setfenv(laneSafety, env)()
     -- This fixture uses one-dimensional positions; the production lateral route has its own two-dimensional fixture.
     j.GetSideLaneFallbackStep = no

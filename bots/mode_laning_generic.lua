@@ -2,6 +2,7 @@ local Utils = require( GetScriptDirectory()..'/FunLib/utils')
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
 local LaneCamp = require(GetScriptDirectory() .. '/FunLib/lane_camp')
 local OpeningRune = require(GetScriptDirectory() .. '/FunLib/opening_rune')
+local SideTowerSafety = require(GetScriptDirectory() .. '/FunLib/side_lane_tower_safety')
 
 local Version      = require(GetScriptDirectory()..'/FunLib/version')
 local Localization = require(GetScriptDirectory()..'/FunLib/localization')
@@ -979,6 +980,17 @@ local function ThinkLane()
 			bot:Action_ClearActions(true)
 		end
 		return
+	end
+	if not setup then
+		local requested = target_loc
+		local status
+		target_loc, status = SideTowerSafety.PlanLaneFront(J, bot, enemyTower, requested, nInRangeEnemy)
+		if status and J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-tower-front-plan', 1.2,
+				status, math.floor(GetUnitToLocationDistance(enemyTower, requested)),
+				target_loc and math.floor(GetUnitToLocationDistance(enemyTower, target_loc)) or '-')
+		end
+		if not target_loc then return end
 	end
 	if GetUnitToLocationDistance(bot, target_loc) > (setup and 30 or 100) then
 		TraceSideTowerApproach(setup and 'creep-setup' or 'lane-front-fallback', target_loc, enemyTower)

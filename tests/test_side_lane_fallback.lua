@@ -61,7 +61,7 @@ print('PASS: side-lane fallback only advances on a screened safe lateral route')
 local f2=assert(io.open('bots/mode_laning_generic.lua','rb'))
 local s2=f2:read('*a'); f2:close()
 local beg=assert(s2:find("TraceLaneDecision('side-fallback-danger')",1,true))
-local ending=assert(s2:find('if GetUnitToLocationDistance(bot, target_loc)',beg,true))
+local ending=assert(s2:find('if not setup then',beg,true))
 local body=s2:sub(beg,ending-1):gsub('%s+end%s*$', '')
 local dispatch
 local sent, canceled, traced

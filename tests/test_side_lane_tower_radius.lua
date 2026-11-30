@@ -72,3 +72,28 @@ assert(farm:find('SideTowerSafety.ShouldEscape(J, unit, tower, enemies)',1,true)
 assert(retreat:find('SideTowerSafety.ShouldEscape(J, bot, nEnemyTowers[1], hEnemyHeroList)',1,true), 'retreat uses the same guard')
 assert(farm:find("'side-farm-tower-radius-config'",1,true) and retreat:find("'side-tower-radius-config'",1,true))
 print('PASS: farm and retreat share effective side T1 radius policy and keep live risk and legacy fallback')
+
+local function point(x,y) return {x=x,y=y,z=0} end
+local center=point(0,0)
+local from, destination=point(980,0),point(565,0)
+local t=safety.LaneFrontFraction(from,destination,center,800)
+assert(t and t > 0 and t < 1 and math.abs((980-415*t)-835)<.01, 'clip before the same live tower radius')
+assert(safety.LaneFrontFraction(point(835,0),destination,center,800)==nil, 'no oscillation when already at staging position')
+assert(safety.LaneFrontFraction(point(775,0),point(900,0),center,800)==1, 'allow walking out if already inside')
+assert(safety.LaneFrontFraction(point(775,0),point(670,0),center,800)==nil, 'no speculative deeper walking while inside')
+assert(safety.LaneFrontFraction(point(1200,0),point(-1200,0),center,800)<1, 'outside endpoint cannot hide a crossing chord')
+assert(safety.LaneFrontFraction(point(1200,900),point(-1200,900),center,800)==1, 'outside segment remains identical')
+
+bot.GetLocation=value(from); tower.GetLocation=value(center); bot.GetActiveMode=value(1)
+ctx.Vector=function(x,y,z) return {x=x,y=y,z=z} end
+ctx.IsLocationPassable=value(true);ctx.IsLocationVisible=value(true)
+ctx.J.CanAdvanceSideLaneStep=value(true)
+local safe,why=safety.PlanLaneFront(ctx.J,bot,tower,destination,{})
+assert(why=='clipped' and math.abs(safe.x-835)<.01, 'live module clips only the ordinary default position')
+ctx.IsLocationPassable=value(false)
+local blocked,reason=safety.PlanLaneFront(ctx.J,bot,tower,destination,{})
+assert(blocked==nil and reason=='unsafe-step', 'do not route through a blocked tile or fog')
+ctx.IsLocationPassable=value(true)
+ctx.J.Customize.TestSideLaneTowerRadius=false
+assert(safety.PlanLaneFront(ctx.J,bot,tower,destination,{})==destination, 'legacy exact destination with experiment off')
+print('PASS: side lane clips only speculative movement before entering tower range and preserves an outward route')
