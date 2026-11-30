@@ -26,6 +26,7 @@ Customize.TraceLaneDecisions = false
 Customize.TraceLaneNextShadow = false
 Customize.TraceLaneShotTiming = false
 Customize.TestOpeningSideWaveScreen = false
+Customize.TraceOpeningSideDefenseHandoff = false
 -- Local observation only; requires TraceEngineDispatch and never issues orders.
 Customize.TraceTeamTaskShadow = false
 Customize.TraceEngineDispatch = false

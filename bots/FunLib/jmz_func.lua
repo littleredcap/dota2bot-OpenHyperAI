@@ -9596,6 +9596,7 @@ function J.GetPostFightCoverage(team)
 		-- including somebody who may only be useful as its backup.
 		if not demand.earlyCatch or demands[1].earlyCatch then
 			local plan=BuildDefenseLanePlan(team,demand,claimed,now)
+			if J.Customize and J.Customize.TraceOpeningSideDefenseHandoff then plan.openingTraceSight = demand.sight end
 			if not demand.earlyCatch or plan.primary then lanes[#lanes+1]=plan end
 			if demand.earlyCatch then
 				local prior = demand.building.ohaEarlyCatch
@@ -9621,6 +9622,22 @@ function J.GetPostFightCoverage(team)
 			if plan.backup then claimed[plan.backup.id]=true end
 		end
 		plan.candidates=nil
+		if plan.openingTraceSight and now >= 20 and now < 55
+			and plan.lane ~= LANE_MID then
+			local tower = plan.building
+			local sight = plan.openingTraceSight
+			local clear = sight.clearAt
+			local stamp = table.concat({plan.primary and plan.primary.id or -1,
+				plan.backup and plan.backup.id or -1, sight.underAttack and 1 or 0, sight.heroAttacking and 1 or 0,
+				sight.count, sight.near, sight.waveSize, sight.siege and 1 or 0, math.floor(sight.eta)}, ':')
+			if stamp ~= tower.ohaOpeningDefenseTrace or now >= (tower.ohaOpeningDefenseTraceAt or 0) + 2 then
+				tower.ohaOpeningDefenseTrace, tower.ohaOpeningDefenseTraceAt = stamp, now
+				print('[OHA cover]', 'opening-side-handoff', now, plan.lane, tower:GetUnitName(), stamp,
+					sight.eta, plan.deadline, tower:GetHealth(), sight.damageRate,
+					clear and math.floor(clear.x) or '-', clear and math.floor(clear.y) or '-')
+			end
+		end
+		plan.openingTraceSight = nil
 		if J.Customize and J.Customize.TracePostFightCoverage then
 			local tower,deadline=plan.building,plan.deadline
 			local stamp=(plan.primary and plan.primary.id or -1)..':'..(plan.backup and plan.backup.id or -1)
