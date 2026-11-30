@@ -898,6 +898,26 @@ do
         'take the available creep when the next swing can still reach the upcoming flagbearer')
 end
 
+do
+    local s, env, creep, _, bot = fixture(false, false)
+    local j=env.J
+    s.time=310
+    local deny=setmetatable({GetUnitName=function() return 'npc_dota_creep_goodguys_melee' end}, {__index=creep})
+    local ranged=setmetatable({x=300,CanBeSeen=yes,GetUnitName=function() return 'npc_dota_creep_badguys_ranged' end}, {__index=creep})
+    local expires=1.05
+    s.creepHP=90
+    j.CanSupportTakeLaneLastHit=yes
+    j.GetTotalAttackWillRealDamage=function(_, eta) return eta>=expires and 90 or eta>=0.95 and 45 or 0 end
+    local function reserve() return j.ShouldSaveSideDenySwing(bot,deny,{ranged},nil,{}) end
+    assert(reserve(), 'save the only swing reaching an expiring ranged creep')
+    expires=3
+    assert(not reserve(), 'take the deny if the next swing can still hit the valuable creep')
+    expires=1.05; ranged.x=1000
+    assert(not reserve(), 'do not give up a deny for an out-of-range target')
+    ranged.x=300; j.CanSupportTakeLaneLastHit=no
+    assert(not reserve(), 'do not reserve a creep already collectible by the core')
+end
+
 for _, overridden in ipairs({false, true}) do
     local state, mode, creep, enemy, bot, tower = fixture(true, overridden)
     local ranged = setmetatable({x = 380, GetUnitName = function() return 'npc_dota_creep_badguys_ranged' end}, {__index = creep})

@@ -781,6 +781,13 @@ local function ThinkLane()
 		bot:Action_MoveToLocation(approachStep)
 		return
 	end
+	if not urgentDeny and denyCreep and J.ShouldSaveSideDenySwing
+		and J.ShouldSaveSideDenySwing(bot, denyCreep, nEnemyCreeps, enemyTower, nInRangeEnemy) then
+		TraceLaneDecision('reserve-gold-over-optional-deny', denyCreep)
+		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'save-last-hit-swing') end
+		J.HoldLaningAttack(bot, attackTarget)
+		return
+	end
 	local camp = campPlan or bot.ohaLaneCamp
 	if camp and not convert and (camp.kind == 'pull' or camp.kind == 'probe') and not J.IsFinishingLaningAttack(bot, attackTarget)
 		and LaneCamp.Think(bot, camp) then return end

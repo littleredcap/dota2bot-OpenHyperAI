@@ -2769,6 +2769,34 @@ function J.GetLaningDenyTarget(bot, creeps, tower, enemies)
     return best, reserve, urgent
 end
 
+-- A non-urgent melee deny should not consume the only safe swing on a
+-- valuable enemy creep. Do not reserve for movement or an owned shot.
+function J.ShouldSaveSideDenySwing(bot, deny, creeps, tower, enemies)
+    local lane, now = bot:GetAssignedLane(), DotaTime()
+    local range = bot:GetAttackRange()
+    if not deny or not deny.GetUnitName or not J.IsKeyWordUnit('_melee', deny) or J.IsCore(bot) or range < 400
+        or (lane ~= LANE_TOP and lane ~= LANE_BOT) or now < 150 or now >= 600
+        or J.IsRetreating(bot) or J.IsDisabled(bot) or bot:IsDisarmed()
+        or bot:WasRecentlyDamagedByAnyHero(1.5) then return false end
+    local attackers
+    for _, creep in ipairs(creeps) do
+        if J.IsValid(creep) and creep.CanBeSeen and creep:CanBeSeen() and J.CanBeAttacked(creep)
+            and J.IsInRange(bot, creep, range) then
+            local _, valuable = J.GetLaneCreepGoldValue(bot, creep)
+            if valuable and J.CanSupportTakeLaneLastHit(bot, creep) then
+                attackers = attackers or GetLaneAttackers(bot, tower, enemies or {}, bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE))
+                local impact = J.GetAttackProDelayTime(bot, creep)
+                local deadline = impact + bot:GetSecondsPerAttack()
+                local damage = LaneAttackDamage(bot, creep, J.GetLaningAttackDamage(bot))
+                local soon = math.min(deadline, impact + 0.8)
+                if GetLaneCreepHealthAt(creep, deadline, attackers) <= 0
+                    and CanReserveLaneCreepShot(creep, damage, impact, soon, attackers) then return true end
+            end
+        end
+    end
+    return false
+end
+
 function J.GetLaningDenyStep(bot, creeps, enemyTower, enemies)
     local lane, range = bot:GetAssignedLane(), bot:GetAttackRange()
     local core = J.IsCore(bot)
