@@ -3,7 +3,8 @@ local source=f:read('*a');f:close()
 local a=assert(source:find('function Supply.TraceCourierRoute(',1,true))
 local b=assert(source:find('function Supply.IsCourierExposed(',a,true))
 local receipts={}
-local S,J={}, {Customize={TraceCourierRoute=false,TraceEngineDispatch=true},GetLastSeenEnemiesNearLoc=function()return {} end}
+local S,J={}, {Customize={TraceCourierRoute=false,TraceEngineDispatch=true},GetLastSeenEnemiesNearLoc=function()return {} end,
+    GetLocationToLocationDistance=function(a,b)return math.abs(a.x-b.x) end}
 local pt={x=35,y=-50}
 local clock=100
 local bot={
@@ -12,7 +13,7 @@ local bot={
 }
 local courier={IsNull=function()return false end,GetLocation=function()return pt end,GetHealth=function()return 8 end}
 local env=setmetatable({Supply=S,J=J,DotaTime=function()return clock end,
-    GetUnitList=function()return {} end, trace=function(_,...) receipts[#receipts+1]={...} end,
+    GetUnitList=function()return {} end, GetTeamPlayers=function()return {} end, GetOpposingTeam=function()return 3 end, trace=function(_,...) receipts[#receipts+1]={...} end,
     COURIER_STATE_DELIVERING_ITEMS=5, COURIER_STATE_RETURNING_TO_BASE=8,
     COURIER_STATE_DEAD=0, COURIER_STATE_AT_BASE=2},{__index=_G})
 setfenv(assert(loadstring(source:sub(a,b-1))),env)()

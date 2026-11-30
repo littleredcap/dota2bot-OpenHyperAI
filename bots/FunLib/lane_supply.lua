@@ -179,14 +179,29 @@ function Supply.TraceCourierRoute(bot, courier, event, state, accepted)
         sample.nextMotion = now + 3
     end
     local recipient, at = bot:GetLocation(), courier:GetLocation()
-    local foes={}
+    local foes,routeFoes,routeSeen={},{},{}
+    local length=J.GetLocationToLocationDistance(at,recipient)
     for _, foe in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do
         if J.IsValidHero(foe) and foe:CanBeSeen() and not J.IsSuspiciousIllusion(foe) then
             local gap=GetUnitToLocationDistance(foe,at)
-            if gap <= 1500 then foes[#foes+1]=foe:GetPlayerID()..':'..math.floor(gap) end
+            local id=foe:GetPlayerID()
+            if gap <= 1500 then foes[#foes+1]=id..':'..math.floor(gap) end
+            local reach=math.max(850,foe:GetAttackRange()+foe:GetCurrentMovementSpeed()*1.5+115)
+            if isNearCourierLeg(foe:GetLocation(),at,recipient,length,reach) then routeFoes[#routeFoes+1]=id end
+        end
+    end
+    for _, id in ipairs(GetTeamPlayers(GetOpposingTeam())) do
+        if IsHeroAlive(id) then
+            local last=GetHeroLastSeenInfo(id)
+            last=last and last[1]
+            if last and last.time_since_seen < 5 and isNearCourierLeg(last.location,at,recipient,length,850) then
+                routeSeen[#routeSeen+1]=id..':'..math.floor(last.time_since_seen*10)
+            end
         end
     end
     table.sort(foes)
+    table.sort(routeFoes)
+    table.sort(routeSeen)
     local lastSeen=J.GetLastSeenEnemiesNearLoc(at,1500)
     table.sort(lastSeen)
     trace(bot,'courier-route-audit', 0,
@@ -194,7 +209,9 @@ function Supply.TraceCourierRoute(bot, courier, event, state, accepted)
         math.floor(at.x), math.floor(at.y),math.floor(recipient.x),math.floor(recipient.y),
         courier:GetHealth(),bot:GetCourierValue(),bot:GetStashValue(),
         #foes > 0 and table.concat(foes,',') or '-',
-        #lastSeen > 0 and table.concat(lastSeen,',') or '-')
+        #lastSeen > 0 and table.concat(lastSeen,',') or '-',
+        #routeFoes > 0 and table.concat(routeFoes,',') or '-',
+        #routeSeen > 0 and table.concat(routeSeen,',') or '-')
     sample.lastState=state
     if event == 'motion' and not delivery and (state == COURIER_STATE_AT_BASE or state == COURIER_STATE_DEAD) then
         sample.active = false
