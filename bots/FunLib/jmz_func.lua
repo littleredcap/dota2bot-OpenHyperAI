@@ -3456,15 +3456,18 @@ end
 -- This only returns a position. Normal last-hit ownership and orders stay unchanged.
 function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
     local now, hp = DotaTime(), J.GetHP(bot)
+    local range = bot:GetAttackRange()
+    local meleeCore = range < 310 and J.IsCore(bot)
+    local enemyLimit = meleeCore and 2 or 1
     if now < 150 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT)
-        or hp < 0.68 or #enemies > 1 or not J.IsInLaningPhase(bot)
+        or hp < 0.68 or #enemies > enemyLimit or not J.IsInLaningPhase(bot)
         or J.IsRetreating(bot) or J.IsDisabled(bot) or bot:IsRooted() or bot:IsDisarmed()
         or bot:HasModifier('modifier_teleporting') or bot:WasRecentlyDamagedByAnyHero(2)
         or bot:WasRecentlyDamagedByCreep(1.2) or J.HasPendingLaningLastHit(bot)
         or (bot.ohaOuterTowerHoldUntil or 0) > now then return end
-    local range, origin = bot:GetAttackRange(), bot:GetLocation()
+    local origin = bot:GetLocation()
     local partner = J.GetLanePartner(bot, true)
-    if not J.IsCore(bot) and range < 310 then return end
+    if not meleeCore and range < 310 then return end
     if not J.IsValidHero(partner) or not J.IsInRange(bot, partner, 950)
         or J.GetHP(partner) < 0.60 or J.IsRetreating(partner) or J.IsDisabled(partner)
         or partner:HasModifier('modifier_teleporting') or partner:WasRecentlyDamagedByAnyHero(1.5) then return end
@@ -3474,7 +3477,7 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
     local rear = GetLaneFrontLocation(bot:GetTeam(), lane, -1450)
     local best, bestTarget, bestScore
     local observed = J.GetEnemiesNearLoc(origin, 1650)
-    if #observed > 1 then return end
+    if #observed > enemyLimit then return end
     for _, creep in ipairs(creeps) do
         if J.IsValid(creep) and creep.CanBeSeen and creep:CanBeSeen() and J.CanBeAttacked(creep) then
             local value, important = J.GetLaneCreepGoldValue(bot, creep)
@@ -3501,7 +3504,8 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
                     if count >= 2 and ahead and IsLocationVisible(mid) and IsLocationVisible(point)
                         and IsLocationPassable(mid) and IsLocationPassable(point)
                         and GetHeightLevel(point) == GetHeightLevel(origin)
-                        and (not J.IsValidBuilding(tower) or GetUnitToLocationDistance(tower, point) > 925)
+                        and (not J.IsValidBuilding(tower) or (GetUnitToLocationDistance(tower, mid) > 925
+                            and GetUnitToLocationDistance(tower, point) > 925))
                         and #J.GetLastSeenEnemiesNearLoc(mid, 675) == 0
                         and #J.GetLastSeenEnemiesNearLoc(point, 750) == 0 then
                         local contact = false
@@ -3517,9 +3521,32 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
                             for _, at in ipairs({mid, point}) do
                                 local visible = J.GetEnemiesNearLoc(at, 1450)
                                 local harm, controlled = J.GetVisibleThreatAt(bot, visible, at, 1.65, true)
-                                if #visible > 1 or controlled or harm >= bot:GetHealth() * 0.12 then
+                                if #visible > enemyLimit or controlled or harm >= bot:GetHealth() * 0.12 then
                                     contact = true
                                     break
+                                end
+                                -- Two opponents being visible is not itself contact. Permit
+                                -- early staging only if every observed opponent is far
+                                -- from both samples; never relax the control/damage veto.
+                                local known, unique = {}, {}
+                                for _, group in ipairs({enemies, observed, visible}) do
+                                    for _, enemy in ipairs(group) do
+                                        if not known[enemy] then
+                                            known[enemy] = true
+                                            unique[#unique + 1] = enemy
+                                        end
+                                    end
+                                end
+                                if #unique > enemyLimit then contact = true; break end
+                                if #unique == 2 then
+                                    for _, enemy in ipairs(unique) do
+                                        if not J.IsValidHero(enemy)
+                                            or GetUnitToLocationDistance(enemy, at) <= math.max(850, enemy:GetAttackRange() + 250) then
+                                            contact = true
+                                            break
+                                        end
+                                    end
+                                    if contact then break end
                                 end
                             end
                         end

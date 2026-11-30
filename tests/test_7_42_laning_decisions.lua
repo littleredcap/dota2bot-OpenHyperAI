@@ -2124,3 +2124,39 @@ do
     env.GetDesire()
     expect(s, env, 'attack', target)
 end
+
+do
+    local s, env, creep, enemy, bot = fixture(true, false)
+    local j = env.J
+    s.partner, s.partnerHP = true, 0.9
+    bot.GetAttackRange = function() return 150 end
+    creep.x, bot.x, s.creepHP = 450, 0, 300
+    creep.GetLocation = function(self) return self.x end
+    creep.GetUnitName = function() return 'npc_dota_creep_badguys_ranged' end
+    creep.CanBeSeen = yes
+    s.allies = {{x=310},{x=360}}
+    enemy.x = 1400
+    local other = setmetatable({x=1550}, {__index=enemy})
+    s.secondEnemy = other
+    local observed = {enemy, other}
+    j.GetEnemiesNearLoc = function() return observed end
+    local function setup() return j.GetScreenedSideWaveSetup(bot, env.LANE_BOT, {creep}, nil, observed) end
+    assert(setup() == 318, 'safe short approach before low health even when two distant enemies are visible')
+    other.x = 720
+    assert(not setup(), 'one nearby opponent is enough to veto a two-enemy setup')
+    other.x = 1550
+    j.GetVisibleThreatAt = function(_, _, at) return 0, at == 159 end
+    assert(not setup(), 'projected control on the crossing still vetoes the approach')
+    j.GetVisibleThreatAt = function() return 0, false end
+    other.x = 1000
+    j.GetEnemiesNearLoc = function(at) return at == bot.x and {enemy} or {other} end
+    assert(not j.GetScreenedSideWaveSetup(bot, env.LANE_BOT, {creep}, nil, {enemy}),
+        'opponents from distinct visibility queries are counted together')
+    other.x = 1550
+    j.GetEnemiesNearLoc = function() return observed end
+    creep.x, s.creepHP = 962, 32
+    assert(not setup(), 'R106-like late long reach cannot trigger an early setup')
+    creep.x, s.creepHP = 450, 300
+    s.partner = false
+    assert(not setup(), 'unsupported core does not advance when opponents are visible')
+end
