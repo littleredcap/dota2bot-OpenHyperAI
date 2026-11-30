@@ -1427,7 +1427,7 @@ do
     local requireFixture = env.require
     env.require = function(name)
         if name == 'bots/Customize/general' then return {} end
-        if name == 'bots/FunLib/opening_rune' then return setfenv(assert(loadfile(name .. '.lua')), env)() end
+        if name == 'bots/FunLib/opening_rune' or name == 'bots/FunLib/bounty_pickup' then return setfenv(assert(loadfile(name .. '.lua')), env)() end
         return requireFixture(name)
     end
     local runeFile = assert(io.open('bots/mode_rune_generic.lua', 'rb'))

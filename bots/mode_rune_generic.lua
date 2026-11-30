@@ -54,8 +54,8 @@ local wisdomRuneSpots = { [TEAM_RADIANT] = radiantWRLocation, [TEAM_DIRE] = dire
 local nShrineOfWisdomTime = 0
 local nShrineOfWisdomTeam = TEAM_RADIANT
 local pursueWisdom, issuedBountySpot = false, nil
-local bountyPickupAt, retriedBountyPickup = -math.huge, false
-local lastBountyPickupSpot, lastBountyPickupOrderAt = nil, -math.huge
+local BountyPickup = require(GetScriptDirectory() .. '/FunLib/bounty_pickup')
+local bountyPickupState = {}
 local bountyApproach
 local issuedRiverMove = false
 
@@ -115,7 +115,6 @@ local function CancelBountyMove(keepTrip)
 	if issuedBountySpot ~= nil and not J.CanNotUseAction(bot) then bot:Action_ClearActions(true) end
 	issuedBountySpot = nil
 	bountyApproach = nil
-	bountyPickupAt, retriedBountyPickup = -math.huge, false
 	if keepTrip and bot.ohaBountyTask then
 		bot.ohaBountyTask.interrupted = true
 	elseif not keepTrip then
@@ -456,13 +455,28 @@ function Think()
 				-- An early scout may reach the spot before its rune exists.
 				trip.expires = math.max(trip.expires, now - now % bountyInterval + bountyInterval + 3)
 			end
+			local result, knownAvailable
+			if status == RUNE_STATUS_AVAILABLE then knownAvailable = true
+			elseif status == RUNE_STATUS_MISSING then knownAvailable = false end
+			bountyPickupState[assigned], result = BountyPickup.Step(bountyPickupState[assigned], now,
+				knownAvailable, picking, distance <= 150)
+			if result == 'status-changed' or result == 'unconfirmed' then
+				if J.Customize and J.Customize.TraceLaneDecisions then
+					print('[OHA bounty pickup]', now, bot:GetPlayerID(), assigned, math.floor(distance), result)
+				end
+				if result == 'unconfirmed' then
+					bot.ohaBountyPickupBackoff = bot.ohaBountyPickupBackoff or {}
+					bot.ohaBountyPickupBackoff[assigned] = now + 6
+					CancelBountyMove()
+					return
+				end
+			end
 			if distance > 150 then
 				if CannotWalkToBounty(bot, distance) then
 					bountyApproach = nil
 					return
 				end
 				if IsBountyApproachStalled(assigned, now) then CancelBountyMove(); return end
-				bountyPickupAt, retriedBountyPickup = -math.huge, false
 				trip.interrupted = nil
 				bot:Action_MoveToLocation(location)
 				if J.Customize and J.Customize.TraceEngineDispatch then
@@ -471,17 +485,11 @@ function Think()
 				end
 			elseif status == RUNE_STATUS_AVAILABLE then
 				bountyApproach = nil
-				local retry = picking and issuedBountySpot == assigned and bountyPickupAt > -math.huge
-					and now >= bountyPickupAt + 1.25 and not retriedBountyPickup
-				local pickupReady = lastBountyPickupSpot ~= assigned or now < lastBountyPickupOrderAt
-					or now >= lastBountyPickupOrderAt + 0.75
-				if pickupReady and (issuedBountySpot ~= assigned or not picking or retry) then
+				if result == 'submit' or result == 'retry' then
 					trip.interrupted = nil
-				bot:Action_PickUpRune(assigned)
-					lastBountyPickupSpot, lastBountyPickupOrderAt = assigned, now
-					bountyPickupAt, retriedBountyPickup = now, retry
+					bot:Action_PickUpRune(assigned)
 					if J.Customize and J.Customize.TraceLaneDecisions then
-						print('[OHA bounty pickup]', now, bot:GetPlayerID(), assigned, math.floor(distance), retry and 'retry' or 'order')
+						print('[OHA bounty pickup]', now, bot:GetPlayerID(), assigned, math.floor(distance), result)
 					end
 				end
 			elseif BountySpawnApproaching(now)
@@ -668,6 +676,15 @@ local function CanLeaveBountyWave(member, creeps)
 end
 
 function X.GetBountyAssignment()
+	-- Observe disappearance even when the resolver will not select that rune.
+	for spot in pairs(bountyPickupState) do
+		if GetRuneStatus(spot) == RUNE_STATUS_MISSING then
+			bountyPickupState[spot] = nil
+			if J.Customize and J.Customize.TraceLaneDecisions then
+				print('[OHA bounty pickup]', DotaTime(), bot:GetPlayerID(), spot, '-', 'status-changed')
+			end
+		end
+	end
 	local choices = {}
 	local now = DotaTime()
 	local lastSpawn = now - now % bountyInterval
@@ -714,8 +731,9 @@ function X.GetBountyAssignment()
 						scoutRange = math.min(1700, member:GetCurrentMovementSpeed() * 5)
 					end
 					local quickPickup = rivals and #rivals == 1 and CanFinishLocalBounty(member, location, distance, rivals)
-					if quickPickup or clear and (localTrip
-						or (not awaitingSpawn or freeSupport) and distance <= (available and 2400 or scoutRange)) then
+					local unavailableUntil = member.ohaBountyPickupBackoff and member.ohaBountyPickupBackoff[spot] or -1
+					if now >= unavailableUntil and (quickPickup or clear and (localTrip
+						or (not awaitingSpawn or freeSupport) and distance <= (available and 2400 or scoutRange))) then
 						local cost = BountyTravelCost(member, spot, location, distance, quickPickup)
 						if cost then candidates[#candidates + 1] = {member = member, spot = spot, distance = distance,
 							cost = cost, available = available, prepare = localTrip, quickPickup = quickPickup} end

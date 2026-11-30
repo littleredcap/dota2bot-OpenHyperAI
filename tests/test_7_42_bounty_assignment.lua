@@ -76,7 +76,7 @@ local function fixture()
         }, {__index=_G})
         env.require = function(name)
             if name == 'bots/FunLib/jmz_func' then return j end
-            if name == 'bots/FunLib/opening_rune' then return setfenv(assert(loadfile(name .. '.lua')), env)() end
+            if name == 'bots/FunLib/opening_rune' or name == 'bots/FunLib/bounty_pickup' then return setfenv(assert(loadfile(name .. '.lua')), env)() end
             return {}
         end
         setfenv(assert(loadfile('bots/mode_rune_generic.lua')), env)()
@@ -164,16 +164,23 @@ do
     assert(#h[2].orders == 1, 'give a still-pending pickup time to complete')
     s.time = s.time + 0.35
     m[2].Think()
-    order(h[2], 'pick', bounty2)
-    s.time = s.time + 2
-    m[2].Think()
-    assert(#h[2].orders == 2, 'a pickup that still shows available gets one retry')
+    assert(#h[2].orders == 1, 'do not restart an observed pickup action')
     h[2].action = 1
     m[2].Think()
-    assert(#h[2].orders == 3, 'an available stack can be collected after the previous pickup ends')
-    s.threat = s.spots[bounty2]
+    order(h[2], 'pick', bounty2)
+    for i=1,3 do
+        s.time = s.time + 0.7
+        h[2].action = 1
+        m[2].Think()
+    end
+    assert(#h[2].orders == 2, 'idle status does not create an unlimited retry')
+    s.time = s.time + 0.7
     m[2].Think()
     order(h[2], 'cancel')
+    assert(h[2].ohaBountyTask == nil and (h[2].ohaBountyPickupBackoff[bounty2] or 0) > s.time)
+    s.threat = s.spots[bounty2]
+    m[2].Think()
+    assert(#h[2].orders == 3)
 end
 
 do
@@ -529,11 +536,11 @@ do
     m[1].GetDesire()
     m[1].Think()
     assert(#h[1].orders == 2, 'mode churn cannot bypass the recently issued same-spot pickup cooldown')
-    s.time = start + 0.80
+    s.time = start + 1.40
     m[1].GetDesire()
     m[1].Think()
     order(h[1], 'pick', bounty2)
-    assert(#h[1].orders == 3, 'a still-available or stacked rune remains eligible after the short interval')
+    assert(#h[1].orders == 3, 'one retry remains eligible after mode churn')
 end
 
 print('PASS: release a stationary bounty approach without canceling moving, interrupted, or pickup orders')
@@ -575,3 +582,18 @@ for _, impediment in ipairs({'root', 'teleport'}) do
     order(h[1], 'pick', bounty2)
 end
 print('PASS: reassign a visible bounty from a recovering or immobilized collector without diverting defense')
+
+do
+    local b = dofile('bots/FunLib/bounty_pickup.lua')
+    local s, outcome = b.Step(nil, 10, true, false, true)
+    assert(outcome == 'submit')
+    s, outcome = b.Step(s, 10.8, nil, false, true)
+    assert(s.orders == 1 and outcome == 'await-receipt', 'fog does not confirm the pickup')
+    s, outcome = b.Step(s, 11.5, true, true, true)
+    assert(outcome == 'pending-engine-action')
+    s, outcome = b.Step(s, 11.8, false, false, true)
+    assert(not s and outcome == 'status-changed', 'do not claim a personal pickup from spot status')
+    s, outcome = b.Step(s, 11.9, true, false, true)
+    assert(s.orders == 1 and outcome == 'submit', 'newly observed rune starts a new episode')
+end
+print('PASS: a seen spot transition resets the bounded pickup budget; unknown status does not')
