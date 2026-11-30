@@ -3269,6 +3269,89 @@ function J.GetSideLaneFallbackStep(bot, lane, creeps, tower, enemies)
     return best, best and creep or nil
 end
 
+-- Pick a screened stance before a valuable creep enters last-hit health.
+-- This only returns a position. Normal last-hit ownership and orders stay unchanged.
+function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
+    local now, hp = DotaTime(), J.GetHP(bot)
+    if now < 150 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT)
+        or hp < 0.68 or #enemies > 1 or not J.IsInLaningPhase(bot)
+        or J.IsRetreating(bot) or J.IsDisabled(bot) or bot:IsRooted() or bot:IsDisarmed()
+        or bot:HasModifier('modifier_teleporting') or bot:WasRecentlyDamagedByAnyHero(2)
+        or bot:WasRecentlyDamagedByCreep(1.2) or J.HasPendingLaningLastHit(bot)
+        or (bot.ohaOuterTowerHoldUntil or 0) > now then return end
+    local range, origin = bot:GetAttackRange(), bot:GetLocation()
+    local partner = J.GetLanePartner(bot, true)
+    if not J.IsCore(bot) and range < 310 then return end
+    if not J.IsValidHero(partner) or not J.IsInRange(bot, partner, 950)
+        or J.GetHP(partner) < 0.60 or J.IsRetreating(partner) or J.IsDisabled(partner)
+        or partner:HasModifier('modifier_teleporting') or partner:WasRecentlyDamagedByAnyHero(1.5) then return end
+
+    local friendly = bot:GetNearbyLaneCreeps(1300, false)
+    if #friendly < 2 then return end
+    local rear = GetLaneFrontLocation(bot:GetTeam(), lane, -1450)
+    local best, bestTarget, bestScore
+    local observed = J.GetEnemiesNearLoc(origin, 1650)
+    if #observed > 1 then return end
+    for _, creep in ipairs(creeps) do
+        if J.IsValid(creep) and creep.CanBeSeen and creep:CanBeSeen() and J.CanBeAttacked(creep) then
+            local value, important = J.GetLaneCreepGoldValue(bot, creep)
+            local gap = GetUnitToUnitDistance(bot, creep) - range
+            local pos = creep:GetLocation()
+            if important and gap >= 75 and gap <= (range < 310 and 420 or 320)
+                and creep:GetHealth() > 2 * LaneAttackDamage(bot, creep, J.GetLaningAttackDamage(bot))
+                and GetUnitToLocationDistance(creep, rear) >= range then
+                local offset = math.max(60, range - (range < 310 and 18 or 45))
+                local point = J.VectorTowards(pos, rear, offset)
+                local travel = GetUnitToLocationDistance(bot, point)
+                if travel >= 85 and travel <= 465
+                    and travel / math.max(1, bot:GetCurrentMovementSpeed()) <= 1.55
+                    and GetUnitToLocationDistance(partner, point) <= 800 then
+                    local mid = J.VectorTowards(origin, point, travel * 0.50)
+                    local count, ahead = 0, false
+                    for _, ally in ipairs(friendly) do
+                        if J.IsValid(ally) and J.IsInRange(ally, creep, 565)
+                            and GetUnitToLocationDistance(ally, point) <= 450 then
+                            count = count + 1
+                            if GetUnitToUnitDistance(ally, creep) + 35 <= offset then ahead = true end
+                        end
+                    end
+                    if count >= 2 and ahead and IsLocationVisible(mid) and IsLocationVisible(point)
+                        and IsLocationPassable(mid) and IsLocationPassable(point)
+                        and GetHeightLevel(point) == GetHeightLevel(origin)
+                        and (not J.IsValidBuilding(tower) or GetUnitToLocationDistance(tower, point) > 925)
+                        and #J.GetLastSeenEnemiesNearLoc(mid, 675) == 0
+                        and #J.GetLastSeenEnemiesNearLoc(point, 750) == 0 then
+                        local contact = false
+                        for _, enemy in ipairs(enemies) do
+                            if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy)
+                                and (GetUnitToLocationDistance(enemy, point) < math.max(525, enemy:GetAttackRange() + 135)
+                                    or GetUnitToLocationDistance(enemy, mid) < math.max(475, enemy:GetAttackRange() + 95)) then
+                                contact = true
+                                break
+                            end
+                        end
+                        if not contact then
+                            for _, at in ipairs({mid, point}) do
+                                local visible = J.GetEnemiesNearLoc(at, 1450)
+                                local harm, controlled = J.GetVisibleThreatAt(bot, visible, at, 1.65, true)
+                                if #visible > 1 or controlled or harm >= bot:GetHealth() * 0.12 then
+                                    contact = true
+                                    break
+                                end
+                            end
+                        end
+                        local score = value - travel / 13
+                        if not contact and (not bestScore or score > bestScore) then
+                            best, bestTarget, bestScore = point, creep, score
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return best, bestTarget
+end
+
 function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approachingLastHit)
     local range = bot:GetAttackRange()
     local core = J.IsCore(bot)

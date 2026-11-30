@@ -273,6 +273,10 @@ function GetDesire()
 		if botAssignedLane == LANE_MID and J.IsCore(bot) and (reserve or moveToCreep) then
 			return 0.7
 		end
+		if not local_mode_laning_generic and not reserve and not reserveDeny and not hitCreep
+			and J.GetScreenedSideWaveSetup(bot, botAssignedLane, nEnemyCreeps, enemyTower, nInRangeEnemy) then
+			return J.IsCore(bot) and 0.67 or 0.64
+		end
 		if J.IsCore(bot) and (reserve or moveToCreep
 			or J.GetLaningCreepPosition(bot, botAssignedLane, nEnemyCreeps, enemyTower, nInRangeEnemy) ~= nil) then
 			return 0.57
@@ -691,6 +695,15 @@ local function ThinkLane()
 	local nLongestAttackRange = math.max(botAttackRange, 250, nFurthestEnemyAttackRange)
 	if J.IsCore(bot) and #nAllyCreeps > 0 then
 		nLongestAttackRange = math.max(botAttackRange, 280)
+	end
+	local prepared, stageCreep
+	if not reserve and not hitCreep then
+		prepared, stageCreep = J.GetScreenedSideWaveSetup(bot, botAssignedLane, nEnemyCreeps, enemyTower, nInRangeEnemy)
+	end
+	if prepared then
+		TraceLaneDecision('side-screened-setup', stageCreep)
+		bot:Action_MoveToLocation(prepared)
+		return
 	end
 	local setup = J.GetLaningCreepPosition(bot, botAssignedLane, nEnemyCreeps, enemyTower, nInRangeEnemy)
 	local target_loc = setup

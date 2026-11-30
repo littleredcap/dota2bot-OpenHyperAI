@@ -2035,3 +2035,50 @@ do
     creep.x, st.time = 200, 600
     assert(not j.GetWardTravelLastHit(bot), 'leave the post-laning program unchanged')
 end
+
+do
+    local s, env, target, enemy, bot = fixture(false, false)
+    local j = env.J
+    s.partner = true
+    s.partnerHP = 0.85
+    bot.x = 100
+    target.x = 700
+    target.GetLocation = function(self) return self.x end
+    target.GetUnitName = function() return 'npc_dota_creep_badguys_ranged' end
+    target.CanBeSeen = yes
+    s.creepHP = 250
+    s.allies = {{x=450},{x=500}}
+    assert(j.GetScreenedSideWaveSetup(bot, env.LANE_BOT, {target}, nil, {}) == 295,
+        'prepare a reachable side-lane firing position before the target reaches last-hit health')
+    s.creepHP = 80
+    assert(not j.GetScreenedSideWaveSetup(bot, env.LANE_BOT, {target}, nil, {}),
+        'existing last-hit logic owns an already-expiring target')
+    s.creepHP = 250
+    s.partnerHit = true
+    assert(not j.GetScreenedSideWaveSetup(bot, env.LANE_BOT, {target}, nil, {}),
+        'do not step forward when the partner is taking damage')
+    s.partnerHit = false
+    s.allies[2].x = 1000
+    assert(not j.GetScreenedSideWaveSetup(bot, env.LANE_BOT, {target}, nil, {}),
+        'one screened creep is insufficient')
+    s.allies[2].x = 500
+    s.incomingDamage = 130
+    assert(not j.GetScreenedSideWaveSetup(bot, env.LANE_BOT, {target}, nil, {}),
+        'a prospective stance cannot trade substantial health for positioning')
+    s.incomingDamage = 0
+    env.IsLocationVisible = function(point) return point ~= 197.5 end
+    assert(not j.GetScreenedSideWaveSetup(bot, env.LANE_BOT, {target}, nil, {}),
+        'cannot prepare through an unseen crossing')
+    env.IsLocationVisible = yes
+    assert(not j.GetScreenedSideWaveSetup(bot, env.LANE_BOT, {target}, nil, {enemy, enemy}),
+        'keep both-enemy danger veto')
+    assert(not j.GetScreenedSideWaveSetup(bot, env.LANE_MID, {target}, nil, {}),
+        'do not change mid strategy')
+    s.creeps = {target}
+    j.CanSpendLaneTradeTime = no
+    assert(env.GetDesire() == 0.64, 'the production lane mode elects the prepared stance')
+    expect(s, env, 'move', 295)
+    bot.x, s.creepHP = 295, 40
+    env.GetDesire()
+    expect(s, env, 'attack', target)
+end
