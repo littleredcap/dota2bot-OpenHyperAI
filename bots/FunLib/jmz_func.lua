@@ -8960,18 +8960,11 @@ function J.ShouldHoldFightApproach(bot, target)
 	return false
 end
 
-local function RunFightApproachHold(bot, target, requireStep)
-	if not requireStep and bot:GetTarget() == target then bot:SetTarget(nil) end
-	if bot:IsRooted() or (J.IsAttacking and J.IsAttacking(bot)) then
-		if requireStep then return false end
-		if bot:IsRooted() and bot:GetAttackTarget() == target then bot:Action_ClearActions(true) end
-		return true
-	end
-
+local function FindFightApproachHoldPoint(bot, target, requireStep)
 	local origin, enemyPoint = bot:GetLocation(), target:GetLocation()
 	local dist = GetUnitToUnitDistance(bot, target)
 	local length = math.sqrt((enemyPoint.x - origin.x)^2 + (enemyPoint.y - origin.y)^2)
-	if length < 100 then return not requireStep end
+	if length < 100 then return nil end
 	local ux, uy = (enemyPoint.x - origin.x) / length, (enemyPoint.y - origin.y) / length
 	local towers = bot:GetNearbyTowers(1600, true)
 	local enemies = J.GetEnemiesNearLoc(origin, requireStep and 1800 or 1450)
@@ -9006,38 +8999,48 @@ local function RunFightApproachHold(bot, target, requireStep)
 			end
 		end
 	end
+	return best, towers
+end
 
+function J.TryHoldFightApproach(bot, target)
+	if not J.ShouldHoldFightApproach(bot, target) then return false end
+	if bot:GetTarget() == target then bot:SetTarget(nil) end
+	if bot:IsRooted() or (J.IsAttacking and J.IsAttacking(bot)) then
+		if bot:IsRooted() and bot:GetAttackTarget() == target then bot:Action_ClearActions(true) end
+		return true
+	end
+	local best, towers = FindFightApproachHoldPoint(bot, target, false)
+	if not towers then return true end
 	local now = DotaTime()
 	if best ~= nil then
 		local old = bot.ohaFightApproachPoint
 		if old ~= nil and bot.ohaFightApproachTarget == target and (bot.ohaFightApproachUntil or 0) > now
-			and J.GetLocationToLocationDistance(old, best) <= 140 and IsLocalFightStep(bot, old, towers) then return not requireStep end
+			and J.GetLocationToLocationDistance(old, best) <= 140 and IsLocalFightStep(bot, old, towers) then return true end
 		bot.ohaFightApproachPoint, bot.ohaFightApproachTarget, bot.ohaFightApproachUntil = best, target, now + 0.5
-		if requireStep and bot:GetTarget() == target then bot:SetTarget(nil) end
 		bot:Action_MoveToLocation(best)
-		return true
-	elseif not requireStep and bot:GetAttackTarget() == target then
+	elseif bot:GetAttackTarget() == target then
 		bot:Action_ClearActions(true)
 	end
-	return not requireStep
+	return true
 end
 
-
-function J.TryHoldFightApproach(bot, target)
-	if not J.ShouldHoldFightApproach(bot, target) then return false end
-	return RunFightApproachHold(bot, target, false)
+local function TraceNativeChase(bot, event, ...)
+	local cfg = J.Customize
+	if cfg and cfg.TraceEngineDispatch then
+		require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'native-chase-screen-'..event,0,...)
+	end
 end
 
 -- Native attack is not owned by the Lua attack mode for most heroes.
 -- Intervene only on observed forward motion toward a visible out-of-range
 -- target, when taking the next step materially adds reachable control/damage.
 -- Use the same local rear/lateral route owner as the Lua attack mode.
-function J.RunNativeRangedChaseScreen(bot, now)
+function J.ObserveNativeRangedChaseScreen(bot, now)
 	local cfg = J.Customize
 	if not cfg or cfg.TestNativeRangedChaseScreen ~= true or now < 8 * 60
 		or bot:GetActiveMode() ~= BOT_MODE_ATTACK or not J.IsCore(bot) or bot:GetAttackRange() < 400
 		or J.Utils.BuggyHeroesDueToValveTooLazy[bot:GetUnitName()]
-		or now < (bot.ohaNativeChaseScreenNextAt or 0) or J.CanNotUseAction(bot)
+		or bot.ohaNativeChaseLease or now < (bot.ohaNativeChaseScreenNextAt or 0) or J.CanNotUseAction(bot)
 		or bot:IsRooted() or bot:IsHexed() or bot:IsInvisible()
 		or bot:HasModifier('modifier_teleporting') or J.IsAttacking(bot)
 		or (bot.ohaOuterTowerHoldUntil or 0) > now then return false end
@@ -9066,13 +9069,79 @@ function J.RunNativeRangedChaseScreen(bot, now)
 			end
 		end
 	end
-	if not RunFightApproachHold(bot, target, true) then return false end
-	bot.ohaNativeChaseScreenNextAt = now + 0.85
-	if cfg.TraceEngineDispatch then
-		require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg, bot, 'native-chase-screen-order', 0,
-			target:GetPlayerID(), math.floor(gap), contacts, math.floor(here), math.floor(forward),
-			math.floor(step.x), math.floor(step.y),
-			math.floor(bot.ohaFightApproachPoint.x), math.floor(bot.ohaFightApproachPoint.y))
+	local point = FindFightApproachHoldPoint(bot, target, true)
+	if not point then return false end
+	local travel = J.GetLocationToLocationDistance(origin, point)
+	bot.ohaNativeChaseScreenNextAt = now + 1.65
+	bot.ohaNativeChaseLease = {point=point,target=target,origin=origin,armedAt=now,dispatchBy=now+0.42,
+		untilTime=now+math.min(1.55, math.max(0.85, travel / math.max(1,bot:GetCurrentMovementSpeed()) + 0.43)),
+		projected=step,here=here,forward=forward,gap=gap,contacts=contacts,startDistance=travel}
+	TraceNativeChase(bot,'armed',target:GetPlayerID(),math.floor(gap),contacts,math.floor(here),math.floor(forward),
+		math.floor(point.x),math.floor(point.y))
+	return true
+end
+
+function J.GetNativeChaseScreenLease(bot, now)
+	local lease = bot.ohaNativeChaseLease
+	if not lease then return nil end
+	local cfg, mode = J.Customize, bot:GetActiveMode()
+	local function release(reason, distance)
+		bot.ohaNativeChaseLease = nil
+		TraceNativeChase(bot,'released',reason,distance and math.floor(distance) or '-')
+		return nil
+	end
+	if not cfg or cfg.TestNativeRangedChaseScreen ~= true or now < lease.armedAt or now >= lease.untilTime then
+		return release('expired')
+	end
+	if not bot:IsAlive() or bot:IsRooted() or bot:IsHexed() or bot:IsInvisible()
+		or bot:HasModifier('modifier_teleporting') or J.IsAttacking(bot)
+		or J.CanNotUseAction(bot,false,lease.sentAt ~= nil)
+		or (bot.ohaOuterTowerHoldUntil or 0) > now then return release('protected') end
+	if (lease.sentAt and mode ~= BOT_MODE_ROAM)
+		or (not lease.sentAt and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_ATTACK) then return release('mode-lost') end
+	local point, origin = lease.point, bot:GetLocation()
+	local distance = J.GetLocationToLocationDistance(origin,point)
+	if lease.sentAt then
+		if distance <= 62 then return release('reached',distance) end
+		if now >= lease.sentAt + 0.22 and bot:GetCurrentActionType() ~= (BOT_ACTION_TYPE_MOVE_TO or 2) then
+			return release('action-replaced',distance)
+		end
+		if now >= lease.sentAt + 0.52 and distance >= lease.startDistance - 28 then
+			return release('no-progress',distance)
+		end
+	elseif now > lease.dispatchBy then
+		return release('not-owned',distance)
+	elseif not J.IsValidHero(lease.target) or not lease.target:CanBeSeen() then
+		return release('unseen-target',distance)
+	end
+	local towers = bot:GetNearbyTowers(1600,true)
+	if not IsLocalFightStep(bot,point,towers) or not IsLocationVisible(J.VectorTowards(origin,point,distance*0.5)) then
+		return release('path-changed',distance)
+	end
+	local known = {}
+	for _, enemy in ipairs(J.GetEnemiesNearLoc(origin,1800)) do
+		known[enemy:GetPlayerID()] = true
+		if GetUnitToLocationDistance(enemy,point) + 35 < GetUnitToUnitDistance(enemy,bot) then
+			return release('new-contact',distance)
+		end
+	end
+	for _, id in ipairs(J.GetLastSeenEnemiesNearLoc(point,650)) do
+		if not known[id] then return release('untracked-contact',distance) end
+	end
+	return lease
+end
+
+function J.ExecuteNativeChaseScreen(bot, now)
+	local lease = J.GetNativeChaseScreenLease(bot,now)
+	if lease == nil or bot:GetActiveMode() ~= BOT_MODE_ROAM then return false end
+	if not lease.sentAt then
+		lease.sentAt = now
+		lease.startDistance = J.GetLocationToLocationDistance(bot:GetLocation(),lease.point)
+		if bot:GetTarget() == lease.target then bot:SetTarget(nil) end
+		bot:Action_MoveToLocation(lease.point)
+		TraceNativeChase(bot,'owned-order',lease.target:GetPlayerID(),math.floor(lease.gap),lease.contacts,
+			math.floor(lease.here),math.floor(lease.forward),math.floor(lease.projected.x),math.floor(lease.projected.y),
+			math.floor(lease.point.x),math.floor(lease.point.y))
 	end
 	return true
 end

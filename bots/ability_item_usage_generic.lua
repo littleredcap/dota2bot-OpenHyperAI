@@ -8766,10 +8766,11 @@ function AbilityUsageThink()
 	if chaseConfig and chaseConfig.TestNativeRangedChaseScreen and chaseConfig.TraceEngineDispatch
 		and not bot.ohaNativeChaseScreenConfigSeen then
 		bot.ohaNativeChaseScreenConfigSeen = true
-		require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(chaseConfig,bot,'native-chase-screen-config',0,'effective=true')
+		require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(chaseConfig,bot,'native-chase-screen-config',0,'effective=true','owner=roam')
 	end
-	if chaseConfig and chaseConfig.TestNativeRangedChaseScreen
-		and J.RunNativeRangedChaseScreen(bot, bot.lastAbilityFrameProcessTime) then return end
+	if chaseConfig and chaseConfig.TestNativeRangedChaseScreen then
+		J.ObserveNativeRangedChaseScreen(bot, bot.lastAbilityFrameProcessTime)
+	end
 	if J.Customize and J.Customize.TraceLaneDecisions then X.TraceDefenseMovement(bot.lastAbilityFrameProcessTime) end
 	local protectingShot = bot.ohaLaningAttackTarget ~= nil and J.HasPendingLaningLastHit(bot)
 	if not protectingShot and bot.ohaEngineMid and J.IsLaning(bot) and J.IsInLaningPhase(bot) then

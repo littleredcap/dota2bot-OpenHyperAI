@@ -78,6 +78,10 @@ function GetDesireHelper()
 	if chronoAvoidanceLocation ~= nil then return BOT_MODE_DESIRE_ABSOLUTE end
 	shrapnelEscapeLocation = J.GetShrapnelEscapeLocation(bot)
 	if shrapnelEscapeLocation ~= nil then return BOT_MODE_DESIRE_ABSOLUTE end
+	if bot.ohaNativeChaseLease and J.GetNativeChaseScreenLease(bot,DotaTime()) then
+		watcherExitLocation = nil
+		return 0.98
+	end
 	watcherEvaluated = true
 	watcherExitLocation = bot.ohaWatcherRecoveryUntil and J.GetStalledWatcherExit(bot, watcherExitLocation) or nil
 	if J.Customize and J.Customize.TraceEngineDispatch and (watcherExitLocation ~= nil or bot:GetActiveMode() == (BOT_MODE_WATCHER or 28)) then
@@ -195,6 +199,7 @@ function Think()
 		if safe ~= nil then bot:Action_MoveToLocation(safe) end
 		return
 	end
+	if bot.ohaNativeChaseLease and J.ExecuteNativeChaseScreen(bot,DotaTime()) then return end
 	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "roam") then return end
 
 	nInRangeEnemy = bot:GetNearbyHeroes(1200, true, BOT_MODE_NONE)
