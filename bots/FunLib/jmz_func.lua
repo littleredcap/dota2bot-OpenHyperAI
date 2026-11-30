@@ -8960,10 +8960,10 @@ function J.ShouldHoldFightApproach(bot, target)
 	return false
 end
 
-function J.TryHoldFightApproach(bot, target)
-	if not J.ShouldHoldFightApproach(bot, target) then return false end
-	if bot:GetTarget() == target then bot:SetTarget(nil) end
+local function RunFightApproachHold(bot, target, requireStep)
+	if not requireStep and bot:GetTarget() == target then bot:SetTarget(nil) end
 	if bot:IsRooted() or (J.IsAttacking and J.IsAttacking(bot)) then
+		if requireStep then return false end
 		if bot:IsRooted() and bot:GetAttackTarget() == target then bot:Action_ClearActions(true) end
 		return true
 	end
@@ -8971,16 +8971,17 @@ function J.TryHoldFightApproach(bot, target)
 	local origin, enemyPoint = bot:GetLocation(), target:GetLocation()
 	local dist = GetUnitToUnitDistance(bot, target)
 	local length = math.sqrt((enemyPoint.x - origin.x)^2 + (enemyPoint.y - origin.y)^2)
-	if length < 100 then return true end
+	if length < 100 then return not requireStep end
 	local ux, uy = (enemyPoint.x - origin.x) / length, (enemyPoint.y - origin.y) / length
 	local towers = bot:GetNearbyTowers(1600, true)
-	local enemies = J.GetEnemiesNearLoc(origin, 1450)
+	local enemies = J.GetEnemiesNearLoc(origin, requireStep and 1800 or 1450)
 	local friends = J.GetAlliesNearLoc(origin, 1250)
 	local best, bestScore = nil, math.huge
 	local rear = 185
 	for _, side in ipairs({0, 1, -1}) do
 		local point = Vector(origin.x - ux * rear - uy * side * 230, origin.y - uy * rear + ux * side * 230, origin.z)
-		if GetUnitToLocationDistance(target, point) >= dist + 100 and IsLocalFightStep(bot, point, towers) then
+		if GetUnitToLocationDistance(target, point) >= dist + 100 and IsLocalFightStep(bot, point, towers)
+			and (not requireStep or IsLocationVisible(J.VectorTowards(origin, point, J.GetLocationToLocationDistance(origin, point) * 0.5))) then
 			local exposure = false
 			for _, enemy in ipairs(enemies) do
 				if GetUnitToLocationDistance(enemy, point) < GetUnitToUnitDistance(enemy, bot) - 35 then
@@ -9010,11 +9011,68 @@ function J.TryHoldFightApproach(bot, target)
 	if best ~= nil then
 		local old = bot.ohaFightApproachPoint
 		if old ~= nil and bot.ohaFightApproachTarget == target and (bot.ohaFightApproachUntil or 0) > now
-			and J.GetLocationToLocationDistance(old, best) <= 140 and IsLocalFightStep(bot, old, towers) then return true end
+			and J.GetLocationToLocationDistance(old, best) <= 140 and IsLocalFightStep(bot, old, towers) then return not requireStep end
 		bot.ohaFightApproachPoint, bot.ohaFightApproachTarget, bot.ohaFightApproachUntil = best, target, now + 0.5
+		if requireStep and bot:GetTarget() == target then bot:SetTarget(nil) end
 		bot:Action_MoveToLocation(best)
-	elseif bot:GetAttackTarget() == target then
+		return true
+	elseif not requireStep and bot:GetAttackTarget() == target then
 		bot:Action_ClearActions(true)
+	end
+	return not requireStep
+end
+
+
+function J.TryHoldFightApproach(bot, target)
+	if not J.ShouldHoldFightApproach(bot, target) then return false end
+	return RunFightApproachHold(bot, target, false)
+end
+
+-- Native attack is not owned by the Lua attack mode for most heroes.
+-- Intervene only on observed forward motion toward a visible out-of-range
+-- target, when taking the next step materially adds reachable control/damage.
+-- Use the same local rear/lateral route owner as the Lua attack mode.
+function J.RunNativeRangedChaseScreen(bot, now)
+	local cfg = J.Customize
+	if not cfg or cfg.TestNativeRangedChaseScreen ~= true or now < 8 * 60
+		or bot:GetActiveMode() ~= BOT_MODE_ATTACK or not J.IsCore(bot) or bot:GetAttackRange() < 400
+		or J.Utils.BuggyHeroesDueToValveTooLazy[bot:GetUnitName()]
+		or now < (bot.ohaNativeChaseScreenNextAt or 0) or J.CanNotUseAction(bot)
+		or bot:IsRooted() or bot:IsHexed() or bot:IsInvisible()
+		or bot:HasModifier('modifier_teleporting') or J.IsAttacking(bot)
+		or (bot.ohaOuterTowerHoldUntil or 0) > now then return false end
+	local target = bot:GetAttackTarget() or bot:GetTarget()
+	if not J.IsValidHero(target) or not target:CanBeSeen() or target:GetTeam() == bot:GetTeam()
+		or J.IsSuspiciousIllusion(target) then return false end
+	local origin, enemyPoint = bot:GetLocation(), target:GetLocation()
+	local gap = J.GetLocationToLocationDistance(origin, enemyPoint)
+	if gap < bot:GetAttackRange() + 110 then return false end
+	local step = bot:GetExtrapolatedLocation(0.85)
+	if not step or J.GetLocationToLocationDistance(origin, step) < 145
+		or J.GetLocationToLocationDistance(step, enemyPoint) + 115 > gap
+		or not IsLocationVisible(step) or not IsLocationPassable(step) then return false end
+	bot.ohaNativeChaseScreenNextAt = now + 0.32
+	local enemies = J.GetEnemiesNearLoc(step, 1500)
+	if #enemies < 2 then return false end
+	local window = 2.6
+	local here, hereControl = J.GetVisibleThreatAt(bot, enemies, origin, window, true)
+	local forward, forwardControl, contacts = J.GetVisibleThreatAt(bot, enemies, step, window, true)
+	if not forwardControl or contacts < 2 or forward < bot:GetHealth() * 0.36
+		or (hereControl and forward - here < math.max(100, bot:GetHealth() * 0.14)) then return false end
+	for _, ally in ipairs(J.GetAlliesNearLoc(step, 1050)) do
+		if ally ~= bot and CanProvideFightContact(ally) then
+			for _, threat in ipairs(enemies) do
+				if threat ~= target and HasFightContact(ally, threat, 100) then return false end
+			end
+		end
+	end
+	if not RunFightApproachHold(bot, target, true) then return false end
+	bot.ohaNativeChaseScreenNextAt = now + 0.85
+	if cfg.TraceEngineDispatch then
+		require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg, bot, 'native-chase-screen-order', 0,
+			target:GetPlayerID(), math.floor(gap), contacts, math.floor(here), math.floor(forward),
+			math.floor(step.x), math.floor(step.y),
+			math.floor(bot.ohaFightApproachPoint.x), math.floor(bot.ohaFightApproachPoint.y))
 	end
 	return true
 end
