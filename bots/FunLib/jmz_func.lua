@@ -9012,7 +9012,7 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 	local needsBackup = (sight.count or 0) >= 2 or deadline <= 10 and
 		(waveSize >= 3 or waveSize >= 2 and sight.siege
 			or waveSize == 0 and enemies >= 2 and reinforcement <= 5)
-	local plan = {building=building, lane=lane, hold=hold, deadline=deadline, needsBackup=not demand.watch and not demand.earlyCatch and needsBackup == true,
+	local plan = {building=building, lane=lane, hold=hold, deadline=deadline, evaluatedAt=now, needsBackup=not demand.watch and not demand.earlyCatch and needsBackup == true,
 		earlyCatch=demand.earlyCatch,
 		waveDefense=not demand.open and waveSize > 0 and (sight.count or 0) <= 1}
 	local unsafe = #J.GetEnemiesNearLoc(hold, 800) >= 2

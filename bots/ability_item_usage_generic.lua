@@ -4822,6 +4822,45 @@ function X.GetDefendTPLocation( nLane )
 	end
 end
 
+function X.HoldRedundantOuterDefenseTP(lane, landing, tower, rear)
+	local config = J.Customize
+	if not config or not config.TestOuterDefenseTPGate then return false end
+	local now=DotaTime()
+	if now<600 or now>1500 or botName=='npc_dota_hero_furion' or not J.IsValidBuilding(tower)
+		or tower==GetAncient(team) or J.IsRetreating(bot) or J.GetHP(bot)<0.55
+		or bot:WasRecentlyDamagedByAnyHero(2)
+		or not tower:GetUnitName():match('_tower[12]_%a+$')
+		or not IsLocationVisible(landing)
+	then return false end
+	local key = tower:GetUnitName()
+	if rear and rear~=tower or J.GetLocationToLocationDistance(landing,tower:GetLocation())>400 then return false end
+	local threat=J.GetOuterTowerThreat(tower,lane)
+	if threat.count~=0 or threat.heroAttacking or (threat.waveSize or 0)<2
+		or not threat.clearAt or not IsLocationVisible(threat.clearAt)
+	then return false end
+	local plan=J.GetPostFightCoverage(team)
+	for _,p in ipairs(plan and (plan.lanes or {plan}) or {}) do
+		local row=p.building==tower and p.lane==lane and p.primary
+		if row and row.hero~=bot and row.onStation and not p.needsBackup and not p.backup
+			and J.IsValidHero(row.hero) and not J.IsRetreating(row.hero)
+			and not J.IsDisabled(row.hero) and not row.hero:HasModifier('modifier_teleporting')
+			and J.IsInRange(row.hero,tower,900) and J.GetHP(row.hero)>=0.55
+			and not row.hero:WasRecentlyDamagedByAnyHero(2) and GetUnitToLocationDistance(row.hero,threat.clearAt)<=row.reach
+		then
+			local held=require(GetScriptDirectory()..'/FunLib/outer_defense_tp_gate').ShouldHold({
+				enabled=true, known=true, key=key, anchor=key, requester=bot:GetPlayerID(), owner=row.id,
+				now=now, at=p.evaluatedAt, onStation=true, safeOwner=true, impact=row.arrival, deadline=p.deadline,
+			})
+			if held then
+				require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(config,bot,'outer-tp-gate',2,
+					'held',key,row.id,('%.2f'):format(row.arrival))
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function X.CanTeleportForTowerDefense(lane, landing, tower, rear, planned, reach)
 	if not J.CanTakeLaneDefenseTeleport(bot, lane, landing, tower, rear, planned, reach) then return false end
 	if tower ~= GetAncient(team) and not J.CanHoldDefenseLandingUntilArrival(landing) then
@@ -4833,6 +4872,8 @@ function X.CanTeleportForTowerDefense(lane, landing, tower, rear, planned, reach
 		end
 		return false
 	end
+	if J.Customize and J.Customize.TestOuterDefenseTPGate
+		and X.HoldRedundantOuterDefenseTP(lane, landing, tower, rear) then return false end
 	if not J.IsValidBuilding(tower) or tower == GetAncient(team) or J.GetHP(bot) < 0.55
 		or J.IsRetreating(bot) or bot:IsDisarmed() or bot:WasRecentlyDamagedByAnyHero(2) then return true end
 
