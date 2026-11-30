@@ -53,6 +53,24 @@ local function TraceLaneThinkResult(kind, target, approach, reserve, urgent)
         kind, target and target:GetUnitName() or '-', approach == true, reserve == true, urgent == true,
         target and math.floor(target:GetHealth()) or '-', pos and math.floor(pos.x) or '-', pos and math.floor(pos.y) or '-')
 end
+-- Receipt for an existing lane move into an enemy tower's pressure band.
+-- Report the order, never infer arrival or the next mode from this row.
+local function TraceSideTowerApproach(kind, point, tower)
+    local cfg = J.Customize
+    if type(cfg) ~= 'table' or not cfg.TraceEngineDispatch or not cfg.TraceSideLaneExit
+        or point == nil or DotaTime() < 0 or DotaTime() >= 600 or not J.IsValidBuilding(tower)
+        or not tower:CanBeSeen()
+    then return end
+    local lane = bot:GetAssignedLane()
+    if lane ~= LANE_TOP and lane ~= LANE_BOT then return end
+    local from, to, range = GetUnitToUnitDistance(bot, tower), GetUnitToLocationDistance(tower, point), tower:GetAttackRange()
+    if type(range) ~= 'number' or from > 1250 or to > range + 125 or to >= from then return end
+    local focus = tower:GetAttackTarget()
+    require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'side-tower-lane-approach', 0.65,
+        kind, math.floor(from), math.floor(to), range, math.floor(point.x), math.floor(point.y),
+        focus == bot and 'self' or focus and 'other' or '-')
+end
+
 local function TryBlockedSideLaneReplan(tower, enemies, creeps)
 	local config=J.Customize
 	if not config or not config.TestSideLaneReplan then return false end
@@ -559,7 +577,7 @@ local function ThinkLane()
 			TraceLaneDecision(kind == 'hit' and 'side-rejoin-hit' or 'side-rejoin-step', creep)
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-rejoin-wave') end
 			if kind == 'hit' then bot:SetTarget(creep); J.IssueLaningAttack(bot, creep)
-			else bot:Action_MoveToLocation(point) end
+			else TraceSideTowerApproach('rejoin', point, enemyTower); bot:Action_MoveToLocation(point) end
 			return
 		end
 	end
@@ -760,6 +778,7 @@ local function ThinkLane()
 	-- can pin it behind the next enemy creep. Never walk without a safe point.
 	if firingPosition ~= nil and (urgentApproach or J.IsCore(bot)) then
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'safe-core-last-hit') end
+		TraceSideTowerApproach('firing-position', firingPosition, enemyTower)
 		bot:Action_MoveToLocation(firingPosition)
 		return
 	end
@@ -771,6 +790,7 @@ local function ThinkLane()
 	if rangedPosition then
 		TraceLaneDecision('tower-ranged-step', ranged)
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'tower-ranged-step') end
+		TraceSideTowerApproach('ranged-position', rangedPosition, enemyTower)
 		bot:Action_MoveToLocation(rangedPosition)
 		return
 	end
@@ -807,6 +827,7 @@ local function ThinkLane()
 				math.floor(pos.x), math.floor(pos.y), math.floor(approachStep.x), math.floor(approachStep.y), botAttackRange)
 		end
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'last-hit-approach') end
+		TraceSideTowerApproach('last-hit-step', approachStep, enemyTower)
 		bot:Action_MoveToLocation(approachStep)
 		return
 	end
@@ -895,6 +916,7 @@ local function ThinkLane()
 	end
 
 	if firingPosition then
+		TraceSideTowerApproach('firing-position', firingPosition, enemyTower)
 		bot:Action_MoveToLocation(firingPosition)
 		return
 	end
@@ -926,6 +948,7 @@ local function ThinkLane()
 				botAssignedLane, stageCreep:GetUnitName(), math.floor(stageCreep:GetHealth()),
 				math.floor(target.x), math.floor(target.y), math.floor(prepared.x), math.floor(prepared.y), bot:GetAttackRange())
 		end
+		TraceSideTowerApproach('screened-setup', prepared, enemyTower)
 		bot:Action_MoveToLocation(prepared)
 		return
 	end
@@ -958,6 +981,7 @@ local function ThinkLane()
 		return
 	end
 	if GetUnitToLocationDistance(bot, target_loc) > (setup and 30 or 100) then
+		TraceSideTowerApproach(setup and 'creep-setup' or 'lane-front-fallback', target_loc, enemyTower)
 		bot:Action_MoveToLocation(target_loc)
 	else
 		J.HoldLaningAttack(bot, attackTarget)

@@ -74,6 +74,8 @@ assert(not J.GetSideLaneRejoinAfterYield(b,3,enemies,nil,425),'an old yield cann
 local mode=assert(io.open('bots/mode_laning_generic.lua'))
 local body=mode:read('*a'); mode:close()
 local from=assert(body:find('local function ThinkLane()',1,true))
+local traceFrom=assert(body:find('local function TraceSideTowerApproach(',1,true))
+local traceTo=assert(body:find('local function TryBlockedSideLaneReplan(',traceFrom,true))
 local to=assert(body:find('local holdTower, coveredRecovery',from,true))
 local finish=assert(body:find('function OnEnd()',to,true))
 local after=assert(body:find('function PickOneAnnouncer()',finish,true))
@@ -89,7 +91,7 @@ J.GetSideLaneYieldPoint=no
 J.GetSideLaneContactResponse=function() if s.yield then return 'yield', 100,nil,nil,true end return 'lane' end
 env.bot,env.DotaTime,env.GetOpeningLaneDestination=b,function() return s.now end,function() end
 env.TraceLaneDecision,env.LaneCamp=no,{Cancel=no}
-setfenv(assert(loadstring(body:sub(from,to-1)..'end\n'..body:sub(finish,after-1)..'\nTick=ThinkLane')),env)()
+setfenv(assert(loadstring(body:sub(traceFrom,traceTo-1)..body:sub(from,to-1)..'end\n'..body:sub(finish,after-1)..'\nTick=ThinkLane')),env)()
 local function startYield(now)
     s.now,s.yield,s.lethal=now,true,false
     env.Tick()
