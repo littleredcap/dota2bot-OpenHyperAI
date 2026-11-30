@@ -8961,6 +8961,45 @@ function J.IsSiegeSummon(name)
 		or string.find(name, 'wraith_king_skeleton_warrior', 1, true) ~= nil
 end
 
+-- Keep the sight report intact. Only automated pre-positioning consumers
+-- may defer when a healthy, assigned duo and an actual visible wave screen it.
+function J.IsOpeningSideWaveScreened(tower, lane, sight, now)
+	if now < 20 or now >= 45 or lane ~= LANE_TOP and lane ~= LANE_BOT
+		or not tower:GetUnitName():match('_tower1_%a+$') or sight.underAttack or sight.briefHold
+		or sight.siege or sight.near ~= 0 or sight.count ~= 1 or sight.waveSize < 2
+		or sight.eta <= 0 or sight.eta > 9 or sight.towerHP < 0.98 or sight.damageRate > 0
+		or not sight.clearAt or not IsLocationVisible(sight.clearAt) then return false end
+	local hub, target = tower:GetLocation(), sight.clearAt
+	local dx, dy = target.x - hub.x, target.y - hub.y
+	local distance = math.sqrt(dx * dx + dy * dy)
+	if distance < 1000 then return false end
+	local own = 0
+	for _, resident in ipairs(J.GetAlliesNearLoc(hub, 1050)) do
+		if J.IsValidHero(resident) and resident:IsBot() and not resident:IsIllusion()
+			and resident:GetAssignedLane() == lane and J.GetHP(resident) >= 0.65
+			and not J.IsRetreating(resident) and not J.IsDisabled(resident)
+			and not resident:IsChanneling() and not resident:HasModifier('modifier_teleporting')
+			and not resident:WasRecentlyDamagedByAnyHero(2) then own = own + 1 end
+	end
+	if own < 2 then return false end
+	local screen = 0
+	for _, creep in ipairs(GetUnitList(UNIT_LIST_ALLIED_CREEPS)) do
+		if J.IsValid(creep) and creep.CanBeSeen and creep:CanBeSeen()
+			and creep:GetUnitName():match('^npc_dota_creep_.*_melee$')
+			and J.GetHP(creep) >= 0.45 then
+			local point = creep:GetLocation()
+			local x, y = point.x - hub.x, point.y - hub.y
+			local along = (x * dx + y * dy) / distance
+			local lateral = math.abs(x * dy - y * dx) / distance
+			if along >= math.max(650, distance - 700) and along <= distance + 100 and lateral <= 300 then
+				screen = screen + 1
+				if screen >= 2 then return true end
+			end
+		end
+	end
+	return false
+end
+
 function J.GetOuterTowerThreat(tower, lane)
 	local hub = tower:GetLocation()
 	local key = 'OuterTowerThreat:' .. tostring(lane) .. ':' .. tower:GetUnitName()
@@ -9102,6 +9141,15 @@ function J.GetOuterTowerThreat(tower, lane)
 		score = active and (nearCount * 3 + enemyCount * 2 + math.min(waveSize, 8)
 			+ activeAttackers * 2 + (siege and 2 or 0) + (underAttack and 12 or escortedWave and 7 or 0))
 			* (towerHP > 0.15 and 1 or 0.25) or (briefHold and 1 or 0)}
+	if J.Customize and J.Customize.TestScreenedOpeningDefense
+		and J.IsOpeningSideWaveScreened(tower, lane, threat, now) then
+		threat.openingScreened = true
+		if J.Customize.TraceOpeningSideDefenseHandoff and now >= (tower.ohaOpeningScreenLogAt or 0) then
+			tower.ohaOpeningScreenLogAt = now + 1
+			print('[OHA cover]', 'opening-side-handoff-screened', now, lane, tower:GetUnitName(),
+				threat.count, threat.waveSize, threat.eta, math.floor(clearAt.x), math.floor(clearAt.y))
+		end
+	end
 	J.Utils.SetCachedVars(key, threat)
 	return threat
 end
@@ -9546,7 +9594,7 @@ function J.GetPostFightCoverage(team)
 				and wave >= 2 and (sight.eta or 99) <= 14
 			local baseWave = wave >= 3 and (sight.eta or 99) <= 12 and (open
 				or ids[4] and GetTower(team, ids[4]) == building)
-			if immediate or unattendedMid or nextMid or baseWave or earlyCatch or open and lane == LANE_MID then
+			if not sight.openingScreened and (immediate or unattendedMid or nextMid or baseWave or earlyCatch or open and lane == LANE_MID) then
 				local life = sight.damageRate and sight.damageRate > 0 and building:GetHealth() / sight.damageRate or math.huge
 				local rear = false
 				if not open and sight.underAttack and life < 3.5 and not building:HasModifier('modifier_fountain_glyph') then

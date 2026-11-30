@@ -1015,7 +1015,7 @@ local function GetPrimaryTowerSiege(highGround, earlyResponse)
             -- A visible escorted mid wave can cost two towers. Pre-position
             -- before the first hit, but do not override an active group siege elsewhere.
             local score = threat.score + (not highGround and threat.middleGroup and threat.towerHP > 0.15 and 10 or 0)
-            if score > 0 and (not earlyResponse or jmz.IsHighGroundResponseThreat(threat))
+            if not threat.openingScreened and score > 0 and (not earlyResponse or jmz.IsHighGroundResponseThreat(threat))
                 and (selectedThreat == nil or score > selectedScore
                 or (score == selectedScore and threat.eta < selectedThreat.eta)) then
                 selectedLane, selectedThreat, selectedScore = candidate, threat, score
