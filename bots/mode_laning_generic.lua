@@ -184,6 +184,10 @@ local function GetOpeningLaneDestination(lane, enemies)
 			and #enemies == 0 and #bot:GetNearbyLaneCreeps(800, true) == 0 then
 			local anchor = tower:GetLocation()
 			local front = GetLaneFrontLocation(GetTeam(), lane, 0)
+			if now >= 20 and J.Customize and J.Customize.TestOpeningSideWaveScreen then
+				local point, gain = J.GetOpeningSideWaveScreen(bot, tower, front)
+				if point then return point, nil, gain end
+			end
 			for _, ally in ipairs(bot:GetNearbyLaneCreeps(850, false)) do
 				if J.IsValid(ally) and GetUnitToLocationDistance(ally, front) < J.GetLocationToLocationDistance(anchor, front)
 					and GetUnitToLocationDistance(ally, anchor) > 320 then
@@ -438,8 +442,12 @@ local function ThinkLane()
 		end
 	end
 	if bot.ohaCreepDrag and J.RunSideLaneCreepDrag(bot, nInRangeEnemy, nil, true) then return end
-	local opening, spot = GetOpeningLaneDestination(botAssignedLane or bot:GetAssignedLane(), nInRangeEnemy)
+	local opening, spot, screenGain = GetOpeningLaneDestination(botAssignedLane or bot:GetAssignedLane(), nInRangeEnemy)
 	if opening ~= nil then
+		if screenGain and J.Customize.TraceEngineDispatch then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'opening-side-screen', 0.5,
+				botAssignedLane or bot:GetAssignedLane(), math.floor(opening.x), math.floor(opening.y), math.floor(screenGain))
+		end
 		if spot ~= nil then OpeningRune.Walk(bot, spot, opening); return end
 		if DotaTime() < 0 and bot.ohaOpeningRuneSpot ~= nil and DotaTime() < (bot.ohaOpeningRuneStepAt or -math.huge) then return end
 		bot:Action_MoveToLocation(opening)

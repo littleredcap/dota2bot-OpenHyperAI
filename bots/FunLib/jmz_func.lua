@@ -3536,6 +3536,54 @@ end
 
 -- Pick a screened stance before a valuable creep enters last-hit health.
 -- This only returns a position. Normal last-hit ownership and orders stay unchanged.
+-- Only the pre-contact opening anchor may propose this small movement. The
+-- ordinary first-wave picker, a real last hit and any threatened path keep priority.
+function J.GetOpeningSideWaveScreen(bot, tower, front)
+    if not J.IsCore(bot) or bot:GetAttackRange() >= 310 or J.GetHP(bot) < 0.77
+        or J.IsRetreating(bot) or J.IsDisabled(bot) or bot:IsRooted()
+        or bot:WasRecentlyDamagedByAnyHero(1.5) or J.HasPendingLaningLastHit(bot)
+        or #bot:GetNearbyLaneCreeps(1200, true) > 0 then return end
+    local partner = J.GetLanePartner(bot, true)
+    if not J.IsValidHero(partner) or not J.IsInRange(bot, partner, 650)
+        or J.GetHP(partner) < 0.60 or J.IsRetreating(partner) then return end
+    local anchor, origin = tower:GetLocation(), bot:GetLocation()
+    local current = J.GetLocationToLocationDistance(origin, front)
+    local allies = bot:GetNearbyLaneCreeps(950, false)
+    local best, bestGain
+    for _, creep in ipairs(allies) do
+        if J.IsValid(creep) and creep:CanBeSeen() and not creep:GetAttackTarget() then
+            local pos = creep:GetLocation()
+            local towerGap = J.GetLocationToLocationDistance(pos, anchor)
+            if towerGap >= 390 and J.GetLocationToLocationDistance(pos, front) < current then
+                local point = J.VectorTowards(pos, anchor, 135)
+                local travel = J.GetLocationToLocationDistance(origin, point)
+                local gain = current - J.GetLocationToLocationDistance(point, front)
+                if travel >= 95 and travel <= 380 and gain >= 100
+                    and J.GetLocationToLocationDistance(point, anchor) <= 800 and (not bestGain or gain > bestGain) then
+                    local screen = 0
+                    for _, ally in ipairs(allies) do
+                        if J.IsValid(ally) and ally:CanBeSeen() and not ally:GetAttackTarget()
+                            and GetUnitToLocationDistance(ally, point) <= 320
+                            and GetUnitToLocationDistance(ally, front) + 25 < J.GetLocationToLocationDistance(point, front) then
+                            screen = screen + 1
+                        end
+                    end
+                    local mid = J.VectorTowards(origin, point, travel / 2)
+                    if screen >= 2 and IsLocationVisible(point) and IsLocationVisible(mid)
+                        and IsLocationPassable(point) and IsLocationPassable(mid)
+                        and GetHeightLevel(point) == GetHeightLevel(origin)
+                        and GetUnitToLocationDistance(partner, point) <= 700
+                        and #J.GetLastSeenEnemiesNearLoc(mid, 950) == 0 and #J.GetLastSeenEnemiesNearLoc(point, 1050) == 0
+                        and #J.GetEnemiesNearLoc(mid, 1150) == 0 and #J.GetEnemiesNearLoc(point, 1250) == 0 then
+                        best, bestGain = point, gain
+                    end
+                end
+            end
+        end
+    end
+    return best, bestGain
+end
+
 function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
     local now, hp = DotaTime(), J.GetHP(bot)
     local range = bot:GetAttackRange()
