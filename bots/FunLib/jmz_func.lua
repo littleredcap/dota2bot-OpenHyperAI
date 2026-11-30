@@ -10212,6 +10212,26 @@ end
 
 function J.GetOuterTowerResponse(location, threat, fallback, highGround)
 	local contest = not highGround and GetOuterTowerFightPlan(location, threat, fallback)
+	local earlySideAttackFallback = not highGround and threat.count <= 1 and DotaTime() < 600
+		and (threat.lane == LANE_TOP or threat.lane == LANE_BOT)
+		and threat.tower and string.find(threat.tower:GetUnitName(), 'tower1_', 1, true)
+		and (threat.underAttack or threat.briefHold)
+	local function CanAttackFromTowerSide(ally)
+		if J.IsDisabled(ally) or ally:IsDisarmed() or ally:WasRecentlyDamagedByAnyHero(2) then return false end
+		local range, point = ally:GetAttackRange(), ally:GetLocation()
+		if not IsLocationVisible(point) or #J.GetLastSeenEnemiesNearLoc(point, 650) > 0 then return false end
+		local hold = GetOuterTowerHoldPoint(location, range, false)
+		if GetUnitToLocationDistance(ally, hold) > 220
+			and (range < 350 or J.GetHP(ally) < 0.60 or GetUnitToLocationDistance(ally, location) > 1050
+			or J.GetAvailableFightAllies(ally, point, 1000) <= 0) then return false end
+		local damage, control = J.GetVisibleThreatAt(ally, J.GetEnemiesNearLoc(point, 1400), point, 1.5, true)
+		if control or damage >= ally:GetHealth() * 0.25 then return false end
+		for _, creep in ipairs(ally:GetNearbyLaneCreeps(math.max(0, range - 15), true)) do
+			if J.IsValid(creep) and creep:CanBeSeen() and J.CanBeAttacked(creep)
+				and creep:GetAttackTarget() == threat.tower then return true end
+		end
+		return false
+	end
 	if contest then return true, contest end
 	local ready = {}
 	local closeCount, closest, closestDistance = 0, nil, math.huge
@@ -10327,8 +10347,11 @@ function J.GetOuterTowerResponse(location, threat, fallback, highGround)
 				local score, reach, damage, impact = GetWaveClearScore(ally, eta, anchor)
 				if damage > 0 and eta + (impact or 0) >= timeToFall then damage = 0 end
 				if damage == 0 and (threat.count == 0 or threat.count == 1 and eta <= 5 and anchor == nil) then
-					-- A safe attack is enough for an unescorted wave.
-					reach, damage = ally:GetAttackRange(), 1
+					-- Do not reserve early side clear solely on walking ETA
+					-- and nominal attack range once the wave is on the tower.
+					if not earlySideAttackFallback or (not anchor and CanAttackFromTowerSide(ally)) then
+						reach, damage = ally:GetAttackRange(), 1
+					end
 				end
 				return {eta = eta, teleport = anchor, reach = reach, damage = damage, score = score}
 			end
@@ -10354,7 +10377,12 @@ function J.GetOuterTowerResponse(location, threat, fallback, highGround)
 		return a.score > b.score
 	end)
 	local primary = candidates[1]
-	if primary == nil or primary.damage <= 0 then return defendNextTower() end
+	if primary == nil or primary.damage <= 0 then
+		-- Keep ordinary local defense available when the fallback cannot
+		-- prove a usable attack, rather than force a tower trade.
+		if earlySideAttackFallback then return false, {} end
+		return defendNextTower()
+	end
 
 	local requiredDamage = math.max(180, threat.waveHP * 0.8)
 	local heavy = threat.siege or threat.waveSize >= 6

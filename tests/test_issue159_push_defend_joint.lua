@@ -1430,6 +1430,36 @@ do
 end
 
 do
+    local _, _, members, _, lane, _, buildings, j = fixture({direct=true, outerSiege=true, time=410, allyCount=1, x=5600})
+    local bot, tower = members[1], buildings.outerTower
+    tower.GetUnitName = function() return 'npc_dota_goodguys_tower1_top' end
+    local creep = {x=6648, CanBeSeen=function() return true end, GetAttackTarget=function() return tower end,
+        GetLocation=function(self) return {x=self.x,y=0} end}
+    bot.GetHealth = function() return 1000 end
+    bot.GetAttackRange = function() return 150 end
+    bot.GetNearbyLaneCreeps = function(self, range)
+        return math.abs(creep.x - self.x) <= range and {creep} or {}
+    end
+    j.GetLastSeenEnemiesNearLoc = function() return {} end
+    j.GetEnemiesNearLoc = function() return {} end
+    j.GetVisibleThreatAt = function() return 0, false end
+    j.IsValid, j.CanBeAttacked = function() return true end, function() return true end
+    local threat = {lane=lane.Top, tower=tower, count=0, near=0, eta=0, towerHP=0.9,
+        waveHP=300, waveSize=3, damageRate=20, underAttack=true}
+    local delay, assignments = j.GetOuterTowerResponse(tower:GetLocation(), threat)
+    assert(not delay and not next(assignments), 'early side T1: 1048 gap / 150 range is not a clear assignment or a forced trade')
+    creep.x = 5710
+    delay, assignments = j.GetOuterTowerResponse(tower:GetLocation(), threat)
+    assert(delay and assignments[1] and assignments[1].reach==150, 'a real in-range attack preserves local clear')
+    j.GetVisibleThreatAt = function() return 0, true end
+    delay, assignments = j.GetOuterTowerResponse(tower:GetLocation(), threat)
+    assert(not delay and not next(assignments), 'control threat disqualifies the normal attack fallback')
+    threat.lane = lane.Mid
+    delay, assignments = j.GetOuterTowerResponse(tower:GetLocation(), threat)
+    assert(delay and assignments[1], 'preserve the existing non-side fallback')
+end
+
+do
     local opts = {direct=true, outerSiege=true, safeTP=true, x=-7000}
     local _, _, members, _, lane, _, buildings, j = fixture(opts)
     local threat = {lane=lane.Mid, count=2, near=2, eta=6, towerHP=0.8, waveHP=170, waveSize=4, siege=true}
