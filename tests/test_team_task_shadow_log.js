@@ -1,0 +1,33 @@
+const assert = require('node:assert/strict');
+const { summarize } = require('../scripts/audit-team-task-shadow');
+const row = (clock, player, payload) => '11/30 10:30:00 [VScript] [OHA engine] ' + clock +
+    ' p=' + player + ' npc_dota_hero_sniper task-shadow mode=4 desire=1.000 action=2 q=0 pos=-10,20 ' + payload;
+const agree = '0:mid-clear:mid@-1440,792,1:mid-cover:mid@-1440,792';
+const fixed = 'mid-clear unsafe-lane no-route';
+const result = summarize([
+    row('602.00', 0, '301 2 complete ' + agree + ' ' + fixed + ' '),
+    row('602.10', 1, '301 2 complete ' + agree + ' mid-cover unsafe-lane no-route'),
+    row('604.10', 0, '302 2 complete  no-plan unsafe-lane no-route'),
+    row('604.15', 1, '302 2 complete  no-plan unsafe-lane no-route '),
+    row('606.10', 0, '303 2 complete ' + agree + ' ' + fixed),
+    row('606.20', 1, '303 2 complete  no-plan unsafe-lane no-route'),
+    row('608.01', 0, '304 2 incomplete 1:wave ' + fixed),
+    row('608.20', 1, 'incomplete missing-team-slot-3'),
+    row('610.28', 0, '305 2 complete ' + agree + ' ' + fixed),
+    row('612.11', 0, '306 2 complete ' + agree + ' ' + fixed),
+    row('612.12', 0, '306 2 complete ' + agree + ' ' + fixed),
+    row('614.15', 0, '307 1 complete 1:locked:cast no-plan unsafe-lane no-route'),
+    row('616.00', 0, '307 2 complete ' + agree + ' ' + fixed),
+].join('\r\n'));
+assert.equal(result.status, 'needs-replay-review');
+assert.deepEqual(result.counts, {
+    incomplete: 1, disagreement: 2, 'partial-coverage': 3, 'agreement-no-job': 1, 'agreement-with-job': 1,
+});
+assert.deepEqual(result.missingSources, { '1:wave': 1 });
+assert.equal(result.observerReasons['missing-team-slot-3'], 1);
+assert.equal(result.windows[0].rows[0].rejected, '');
+assert.equal(summarize('other event').status, 'no-evidence');
+assert.deepEqual(summarize(row('602.00', 0, 'broken')).malformedLines, [1]);
+assert.equal(summarize(row('640.00', 0, '320 2 complete ' + agree + ' ' + fixed) + '\n' +
+    row('602.00', 0, '301 2 complete ' + agree + ' ' + fixed)).clockRewind, true);
+console.log('Team task shadow log audit regression passed');
