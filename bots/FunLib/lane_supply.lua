@@ -11,13 +11,14 @@ local healthItems = {item_flask=true, item_tango=true, item_tango_single=true}
 local manaItems = {item_clarity=true, item_enchanted_mango=true}
 local both = {item_bottle=true, item_famango=true, item_great_famango=true, item_greater_famango=true}
 
-local function findRegen(bot, unit, first, last, health)
+local function findRegen(bot, unit, first, last, health, durableOnly)
     if not unit or unit:IsNull() then return nil end
     for i = first, last do
         local item = unit:GetItemInSlot(i)
         if item and not item:IsNull() then
             local name, charges = item:GetName(), item:GetCurrentCharges()
-            if charges > 0 and ((health and healthItems or manaItems)[name] or both[name]
+            if charges > 0 and (not durableOnly or name ~= 'item_tango_single')
+                and ((health and healthItems or manaItems)[name] or both[name]
                 or ((name == 'item_magic_stick' or name == 'item_magic_wand') and J.CanRecoverWithLaneStick(bot, item, health))) then
                 return name, i
             end
@@ -33,6 +34,47 @@ local function usableSlot(bot)
         if item:GetName() == 'item_branches' or string.find(item:GetName(), '^item_recipe_') then branch = i end
     end
     return branch
+end
+
+local function fountainRestockSlot(bot)
+    local shared
+    for i = 0, 5 do
+        local item = bot:GetItemInSlot(i)
+        if not item then return i end
+        if item:GetName() == 'item_tango_single' then shared = i end
+    end
+    if shared then
+        for i = 6, 8 do
+            if not bot:GetItemInSlot(i) then return shared, i end
+        end
+    end
+end
+
+-- Moving a consumable out of the backpack starts its item cooldown. Do it
+-- at a quiet moment and before delivery-route checks; it is already carried.
+local function activateCarriedHealth(bot, hp)
+    if hp > 0.82 or bot:OriginalGetMaxHealth() - bot:OriginalGetHealth() < 145
+        or bot:HasModifier('modifier_tango_heal') or bot:HasModifier('modifier_flask_healing')
+        or bot:HasModifier('modifier_bottle_regeneration') or bot:HasModifier('modifier_teleporting')
+        or bot:IsChanneling() or bot:IsUsingAbility() or bot:GetActiveMode() == BOT_MODE_WARD
+        or bot:WasRecentlyDamagedByAnyHero(2)
+        or #bot:GetNearbyHeroes(750, true, BOT_MODE_NONE) > 0 then return end
+    if findRegen(bot, bot, 0, 5, true) then return end
+    local name, slot = findRegen(bot, bot, 6, 8, true)
+    if not name then return end
+    local main = usableSlot(bot)
+    if main == nil then
+        for i = 0, 5 do
+            local item = bot:GetItemInSlot(i)
+            local n = item and item:GetName()
+            if n == 'item_smoke_of_deceit' or n == 'item_ward_observer'
+                or n == 'item_ward_sentry' or n == 'item_ward_dispenser' then main = i; break end
+        end
+    end
+    if main ~= nil then
+        bot:ActionImmediate_SwapItems(slot, main)
+        trace(bot, 'supply-activate-carried', 5, name, slot, main)
+    end
 end
 
 local function almostOutOfTangos(bot, held)
@@ -252,15 +294,15 @@ local function sideRecoveryRestock(bot, now, distance)
     end
     if distance > 750 or not bot:HasModifier('modifier_fountain_aura_buff')
         or bot:HasModifier('modifier_teleporting') then return end
-    if findRegen(bot, bot, 0, 14, true) or findRegen(bot, bot.theCourier, 0, 5, true) then
+    if findRegen(bot, bot, 0, 14, true, true) or findRegen(bot, bot.theCourier, 0, 5, true, true) then
         trace(bot, 'supply-fountain-blocked', 3, lane, 'already-supplied')
         bot.ohaLaneRestock = nil
         return
     end
-    -- Require an empty active slot. Do not buy into the stash, swap a
-    -- combat item, or postpone a queued purchase or necessary scroll.
-    local slot = usableSlot(bot)
-    if slot == nil or bot:GetItemInSlot(slot) ~= nil then
+    -- The temporary shared charge is not enough to skip restocking. If
+    -- necessary, move just that charge out of the way to buy into main.
+    local slot, backpack = fountainRestockSlot(bot)
+    if slot == nil then
         trace(bot, 'supply-fountain-blocked', 3, lane, 'no-active-slot')
         return
     end
@@ -278,7 +320,12 @@ local function sideRecoveryRestock(bot, now, distance)
     end
     bot.ohaLaneRestock = nil
     bot.ohaLaneRestockCooldown = now + 75
+    if backpack then bot:ActionImmediate_SwapItems(slot, backpack) end
     local receipt = bot:ActionImmediate_PurchaseItem(name)
+    if receipt ~= PURCHASE_ITEM_SUCCESS and backpack and not bot:GetItemInSlot(slot)
+        and bot:GetItemInSlot(backpack) and bot:GetItemInSlot(backpack):GetName() == 'item_tango_single' then
+        bot:ActionImmediate_SwapItems(backpack, slot)
+    end
     trace(bot, 'supply-fountain-restock', 0, lane, name, receipt, slot)
     return receipt == PURCHASE_ITEM_SUCCESS
 end
@@ -301,10 +348,11 @@ function Supply.Update(bot)
         bot.ohaLaneSupply = nil
         return restocked
     end
+    local hp = J.GetHP(bot)
+    activateCarriedHealth(bot, hp)
     local health = needsHealth(bot)
     local held, slot = findRegen(bot, bot, 0, 8, true)
     local pendingRefill = order and order.proactive and now <= order.deadline
-    local hp = J.GetHP(bot)
     -- Replenish the last or exhausted stack before a repeat trade forces a
     -- reset. Keep a paid refill in flight through ordinary HP fluctuation,
     -- but never relax the threat checks or turn it into a hold assignment.
@@ -331,15 +379,15 @@ function Supply.Update(bot)
     if held and not proactive then
         blocked("regen-held", held, slot)
         bot.ohaLaneShareSince = nil
-        if slot >= 6 and main ~= nil then bot:ActionImmediate_SwapItems(slot, main) end
-        if order and not order.proactive and held == order.item and now <= order.deadline and (slot <= 5 or main ~= nil) then
+        if not health and slot >= 6 and main ~= nil then bot:ActionImmediate_SwapItems(slot, main) end
+        if order and not order.proactive and held == order.item and now <= order.deadline and slot <= 5
+            and bot:GetItemInSlot(slot):IsFullyCastable() then
             order.waitUntil = math.min(order.deadline, now + 2.5)
         else
             bot.ohaLaneSupply = nil
         end
         return
     end
-    if proactive and held and slot >= 6 and main ~= nil then bot:ActionImmediate_SwapItems(slot, main) end
     if main == nil or Item.GetEmptyInventoryAmount(bot) == 0 then blocked("no-slot"); return end
     local courier = bot.theCourier
     local aboard = findRegen(bot, courier, 0, 5, health)

@@ -294,7 +294,10 @@ local function laneFixture(o, plan)
     j.Role = {fLastGiveTangoTime = -90}
     bot.GetAssignedLane = function() return (o.sideLane or o.partner) and env.LANE_BOT or env.LANE_MID end
     bot.GetTeam, bot.GetPlayerID, courier.GetPlayerID = function() return 2 end, function() return 4 end, function() return 4 end
-    bot.IsNull, bot.GetNearbyTowers, bot.GetNearbyHeroes = no, empty, empty
+    bot.IsNull, bot.GetNearbyTowers, bot.GetNearbyHeroes = no, empty, function(_, _, enemy)
+        return enemy and o.enemiesNearby and {{}} or {}
+    end
+    bot.IsChanneling, bot.IsUsingAbility = function() return o.channeling end, no
     bot.GetLocation = function() return o.distance or 6000 end
     bot.DistanceFromFountain = bot.GetLocation
     bot.GetCurrentMovementSpeed = function() return 300 end
@@ -377,6 +380,46 @@ do
     assert(#s.orders == 1, 'one attempt per observed reset even if slot no longer shows tango')
 end
 
+-- Round 105: a temporary gift filled the last main slot at fountain.
+for _, sharedSlot in ipairs({5, 6}) do
+    local o = {time=350, hp=0.51, hitAgo=2, sideLane=true, dead=true,
+        gold=340, scrolls=1, localBuy=true}
+    local s = laneFixture(o)
+    local update = s.env.require('bots/FunLib/lane_supply').Update
+    update(s.bot)
+    s.advance(8)
+    o.distance, o.hp, o.modifier = 200, 0.62, 'modifier_fountain_aura_buff'
+    for i, name in ipairs({'item_faerie_fire', 'item_ward_observer', 'item_smoke_of_deceit',
+        'item_magic_wand', 'item_blood_grenade'}) do s.slots[i-1] = item(name, 1) end
+    s.slots[sharedSlot] = item('item_tango_single', 1)
+    assert(update(s.bot), 'a temporary gift must not veto sustainable restock')
+    assert(s.slots[5]:GetName() == 'item_tango' and s.slots[5]:GetCurrentCharges() == 3)
+    assert(s.slots[6]:GetName() == 'item_tango_single' and s.slots[3]:GetName() == 'item_magic_wand')
+    assert(not s.bot.ohaLaneSupply and #s.commands == 0, 'no courier or waiting task created')
+end
+
+do
+    local o = {time=440, hp=0.69, hitAgo=9, sideLane=true, dead=true, lostTower=true,
+        enemiesNearby=true}
+    local s = laneFixture(o)
+    local update = s.env.require('bots/FunLib/lane_supply').Update
+    for i, name in ipairs({'item_faerie_fire', 'item_boots', 'item_smoke_of_deceit',
+        'item_magic_wand', 'item_blood_grenade', 'item_bracer'}) do s.slots[i-1] = item(name, 1) end
+    s.slots[6] = item('item_tango_single', 1)
+    s.slots[6].IsFullyCastable = no
+    s.bot.ohaLaneSupply = {item='item_tango_single', deadline=450, waitUntil=445}
+    update(s.bot)
+    assert(s.slots[6]:GetName() == 'item_tango_single'
+        and (not s.bot.ohaLaneSupply or s.bot.ohaLaneSupply.waitUntil == 0),
+        'while exposed, a stowed gift is not ready and cannot make the bot wait')
+    o.enemiesNearby = false
+    update(s.bot)
+    assert(s.slots[2]:GetName() == 'item_tango_single' and s.slots[6]:GetName() == 'item_smoke_of_deceit',
+        'prepare already carried regen during a quiet gap even without a safe delivery tower')
+    assert(s.slots[3]:GetName() == 'item_magic_wand' and #s.orders == 0 and #s.commands == 0)
+end
+print('PASS: temporary Tango does not veto fountain restock; backpack regen activates in a quiet gap')
+
 local function restockNegative(config, setup)
     local o = {time=388, hp=0.62, hitAgo=1, sideLane=true, dead=true, gold=340, scrolls=1, localBuy=true}
     local s = laneFixture(o)
@@ -394,6 +437,10 @@ restockNegative('no fountain aura', function(o) o.modifier=nil end)
 restockNegative('outside shop buffer', function(o) o.distance=950 end)
 restockNegative('cannot fund missing scroll', function(o,s) o.gold=155; s.slots[15]=nil end)
 restockNegative('existing held tango', function(_,s) s.slots[5]=item('item_tango',1) end)
+restockNegative('temporary gift and no remaining space', function(_,s)
+    for k=0,8 do s.slots[k]=item('item_boots') end
+    s.slots[5]=item('item_tango_single',1)
+end)
 restockNegative('stored supply duplicate', function(_,s) s.slots[9]=item('item_flask',1) end)
 restockNegative('courier already carrying tango', function(_,s) s.carried[1]=item('item_tango',2) end)
 restockNegative('no usable slot', function(_,s) for k=0,5 do s.slots[k]=item('item_boots') end end)
