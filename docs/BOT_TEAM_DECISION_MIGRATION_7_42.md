@@ -44,3 +44,5 @@ R100 已确认不同 Bot 在引擎内至少能读取部分相同样本，但未�
 - 生成新的 16–64 位十六进制随机串。分两次在控制台运行 `echo OHA_SHADOW_PREFLIGHT_<随机串>_A` 和 `echo OHA_SHADOW_PREFLIGHT_<随机串>_B`。执行 `node scripts/check-shadow-log-preflight.js menu <实际日志路径> <随机串>`。只通过磁盘文件的实际回显，不接受屏幕截图或控制台命令历史。若客户端切换了日志后缀，用保留两条回显的单局文件，不把多局文本合并。
 - 在固定阵容、开兵前 4 倍速核对后，用同一文件跑 `node scripts/check-shadow-log-preflight.js pre-horn <实际日志路径> <随机串>`；须再找到 5 位 OHA 的负游戏钟 VScript 运行记录。失败就结束并归档失败的预检，不跑到 25 分钟再发现日志缺失。
 - 复盘时将 `side-wave-held` 和真实开始/返程及接线位置核对。只见一致且无任务仍未通过；特别核对至少一个中塔清线与掩护、一个已有执行者遇到竞抢的边线窗口，及无合格任务/不可安全撤离的负例。无法取齐就仍只观察。
+
+R101 客户端实测：仅为当前进程启用日志后，默认 `echo` 可见不落盘；在本地控制台执行 `log_flags Console -ConsoleOnly` 后，两条新探针可从文件读回。引擎在分配比赛号时会自动切到 `console.<比赛ID>.log`，不要强行合并。可用 `node scripts/check-shadow-log-preflight.js pre-horn <菜单日志> <随机串> <比赛日志> <比赛ID>` 同时校验探针、文件轮换标记、接收端比赛号、五条 Bot 的负游戏钟记录。
