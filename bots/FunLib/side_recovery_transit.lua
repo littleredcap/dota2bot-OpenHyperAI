@@ -1,6 +1,15 @@
 -- Bounded ownership handoff: observe a real recovery trip, never choose a route.
 local Transit = {}
 local maxTrip, lease = 30, 2.0
+function Transit.CanArm(now)
+    return now >= 240 and now < 600
+end
+
+function Transit.MayTrack(state, now)
+    return Transit.CanArm(now) or (state ~= nil and Transit.CanArm(state.started)
+        and now >= state.started and now < state.started + maxTrip)
+end
+
 
 function Transit.Observe(state, now, homeDistance, escaping, criticalHit)
     if state and (now < state.started or now - state.started > maxTrip) then state = nil end

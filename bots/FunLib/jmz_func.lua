@@ -1671,23 +1671,24 @@ end
 -- responsible for retreat; we do not select a destination or queue a move.
 function J.ObserveSideRecoveryTransit(bot)
     local now, lane = DotaTime(), bot:GetAssignedLane()
-    if now < 240 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT)
+    local p = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit')
+    if not p.MayTrack(bot.ohaSideRecoveryTransit, now) or (lane ~= LANE_TOP and lane ~= LANE_BOT)
         or not bot:IsAlive() or bot:IsIllusion() or J.GetHP(bot) >= 0.50
         or bot:HasModifier('modifier_teleporting') or bot:HasModifier('modifier_fountain_aura_buff') then
         bot.ohaSideRecoveryTransit = nil
         return
     end
     local escaping = bot:GetActiveMode() == BOT_MODE_RETREAT and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO
-    local criticalHit = J.GetHP(bot) <= 0.30 and bot:WasRecentlyDamagedByAnyHero(3)
+    local criticalHit = p.CanArm(now) and J.GetHP(bot) <= 0.30 and bot:WasRecentlyDamagedByAnyHero(3)
     if not bot.ohaSideRecoveryTransit and not (escaping and criticalHit) then return end
-    local p = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit')
     local distance = GetUnitToLocationDistance(bot, J.GetTeamFountain())
     bot.ohaSideRecoveryTransit = p.Observe(bot.ohaSideRecoveryTransit, now, distance, escaping, criticalHit)
 end
 
 function J.KeepSideRecoveryTransit(bot)
     local s, now = bot.ohaSideRecoveryTransit, DotaTime()
-    if not s or now < 240 or now >= 600 or now >= s.untilTime or J.GetHP(bot) >= 0.50
+    local p = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit')
+    if not s or not p.MayTrack(s, now) or now >= s.untilTime or J.GetHP(bot) >= 0.50
         or J.IsDisabled(bot) or bot:HasModifier('modifier_teleporting') or bot:IsChanneling()
         or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or not bot.GetExtrapolatedLocation then return false end
     local lane = bot:GetAssignedLane()
@@ -1697,7 +1698,7 @@ function J.KeepSideRecoveryTransit(bot)
     local distance = GetUnitToLocationDistance(bot, home)
     local toward = J.GetLocationToLocationDistance(projected, home) + 28 < distance
     if not toward or distance < 1200 or J.GetLaningHoldTower(bot) then return false end
-    return require(GetScriptDirectory() .. '/FunLib/side_recovery_transit').Keep(s, now, true, toward, false, true)
+    return p.Keep(s, now, true, toward, false, true)
 end
 
 -- An active heal is an alternative to staying in retreat; an unreceived
