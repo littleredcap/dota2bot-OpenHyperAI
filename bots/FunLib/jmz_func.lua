@@ -2155,6 +2155,28 @@ function J.GetSideTowerResidentShot(bot, tower, creeps, enemies, enemyTower)
     return best, bestStep
 end
 
+-- An actual launched spell owns the window only if it is already lethal.
+-- Do not infer damage from a queued order or from unknown projectiles.
+local function HasEarlierLethalTowerCreepSpell(bot, creep, eta)
+    if not creep.GetIncomingTrackingProjectiles then return false end
+    for _, shot in ipairs(creep:GetIncomingTrackingProjectiles()) do
+        local ability, caster = shot.ability, shot.caster
+        if not shot.is_attack and shot.location and caster and ability
+            and (caster == bot or J.IsValidHero(caster) and caster:GetTeam() == bot:GetTeam())
+            and ability:GetName() == 'skeleton_king_hellfire_blast' then
+            local speed = ability:GetSpecialValueInt('blast_speed')
+            if speed > 0 then
+                local impact = GetUnitToLocationDistance(creep, shot.location) / speed
+                local damage = creep:GetActualIncomingDamage(ability:GetSpecialValueInt('damage'), DAMAGE_TYPE_MAGICAL)
+                if impact <= eta and damage >= creep:GetHealth() + math.max(0, creep:GetHealthRegen()) * impact then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
 function J.GetTowerRangedPrepareStep(bot, tower, creeps, enemies, enemyTower)
     local range = bot:GetAttackRange()
     if not J.IsValidBuilding(tower) or not J.IsInRange(bot, tower, 900)
@@ -2181,6 +2203,7 @@ function J.GetTowerRangedPrepareStep(bot, tower, creeps, enemies, enemyTower)
             local priority = gap - (creep == current and 250 or 0)
             local eta = melee and (gap + 20) / math.max(1, bot:GetCurrentMovementSpeed()) or 0
             if gap > 0 and gap <= (melee and 475 or 235) and eta <= 1.55 and (not cost or priority < cost)
+                and (not melee or not HasEarlierLethalTowerCreepSpell(bot, creep, eta))
                 and J.CanSupportTakeLaneLastHit(bot, creep) then
                 local point = GetLaningLastHitStep(bot, creep, range + gap, enemyTower, enemies, tower)
                 if point and melee then

@@ -1264,6 +1264,21 @@ do
     state.time, state.creepHP = 553, 312
     local point, picked = j.GetTowerRangedPrepareStep(bot, tower, {creep}, {})
     assert(point == 675 and picked == creep, 'R109: healthy solo melee core can stage for a visible ranged creep inside its own T1 cover')
+    local spellDamage = 90
+    local projectile = {caster=bot, location=470, ability={
+        GetName=function() return 'skeleton_king_hellfire_blast' end,
+        GetSpecialValueInt=function(_, k) return k == 'blast_speed' and 1000 or spellDamage end}}
+    creep.GetIncomingTrackingProjectiles = function() return {projectile} end
+    state.creepHP = 72
+    assert(not j.GetTowerRangedPrepareStep(bot, tower, {creep}, {}),
+        'R110: an already launched lethal spell lands before the melee approach')
+    spellDamage = 40
+    assert(j.GetTowerRangedPrepareStep(bot, tower, {creep}, {}) == point,
+        'a nonlethal projectile does not own the creep')
+    spellDamage, projectile.location = 90, -1000
+    assert(j.GetTowerRangedPrepareStep(bot, tower, {creep}, {}) == point,
+        'a late projectile does not own the early walk-in window')
+    creep.GetIncomingTrackingProjectiles = function() return {} end
     assert(not j.GetTowerRangedPrepareStep(bot, tower, {creep}, {enemy}), 'do not use solo staging against visible opponents')
     state.towerDive = true
     assert(not j.GetTowerRangedPrepareStep(bot, tower, {creep}, {}), 'do not stage into last-seen threats')
