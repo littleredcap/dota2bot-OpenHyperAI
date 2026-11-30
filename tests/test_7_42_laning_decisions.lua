@@ -1250,6 +1250,30 @@ end
 
 
 do
+    local state, lane, creep, enemy, bot, tower = fixture(true)
+    local j = lane.J
+    tower.GetUnitName = function() return 'npc_dota_goodguys_tower1_bot' end
+    tower.GetTeam = function() return bot:GetTeam() end
+    tower.x, bot.x, creep.x = 500, 200, 805
+    bot.GetAttackRange = function() return 150 end
+    bot.GetCurrentMovementSpeed = function() return 330 end
+    bot.IsCastingAbility, bot.IsUsingAbility = no, no
+    creep.GetLocation = function(self) return self.x end
+    creep.GetUnitName = function() return 'npc_dota_creep_badguys_ranged' end
+    creep.CanBeSeen = yes
+    state.time, state.creepHP = 553, 312
+    local point, picked = j.GetTowerRangedPrepareStep(bot, tower, {creep}, {})
+    assert(point == 675 and picked == creep, 'R109: healthy solo melee core can stage for a visible ranged creep inside its own T1 cover')
+    assert(not j.GetTowerRangedPrepareStep(bot, tower, {creep}, {enemy}), 'do not use solo staging against visible opponents')
+    state.towerDive = true
+    assert(not j.GetTowerRangedPrepareStep(bot, tower, {creep}, {}), 'do not stage into last-seen threats')
+    state.towerDive, state.hp = false, 0.79
+    assert(not j.GetTowerRangedPrepareStep(bot, tower, {creep}, {}), 'an injured melee core keeps the safer posture')
+    state.hp, creep.x = 0.99, 840
+    assert(not j.GetTowerRangedPrepareStep(bot, tower, {creep}, {}), 'do not walk past the small approach budget')
+end
+
+do
     local state, lane, creep, _, bot, tower = fixture(true)
     local j = lane.J
     tower.GetUnitName = function() return 'npc_dota_goodguys_tower1_bot' end

@@ -2157,8 +2157,21 @@ end
 
 function J.GetTowerRangedPrepareStep(bot, tower, creeps, enemies, enemyTower)
     local range = bot:GetAttackRange()
-    if range < 350 or not J.IsValidBuilding(tower) or not J.IsInRange(bot, tower, 900)
+    if not J.IsValidBuilding(tower) or not J.IsInRange(bot, tower, 900)
         or J.GetHP(bot) < 0.70 or bot:IsRooted() or bot:IsDisarmed() then return end
+    local melee = range < 310
+    if range < 350 then
+        local lane, now = bot:GetAssignedLane(), DotaTime()
+        -- A healthy melee core already holding its side T1 does not need a
+        -- nearby partner to take a screened step that stays inside tower cover.
+        if not melee or not J.IsCore(bot) or (lane ~= LANE_TOP and lane ~= LANE_BOT)
+            or now < 240 or now >= 600 or J.GetHP(bot) < 0.82 or #enemies > 0
+            or not tower.GetTeam or tower:GetTeam() ~= bot:GetTeam()
+            or not J.IsKeyWordUnit('tower1_', tower)
+            or bot:IsChanneling() or bot:IsCastingAbility() or bot:IsUsingAbility()
+            or bot:HasModifier('modifier_teleporting') or J.IsDisabled(bot)
+            or J.HasPendingLaningLastHit(bot) then return end
+    end
     local current = tower:GetAttackTarget()
     local position, target, cost
     for _, creep in ipairs(creeps) do
@@ -2166,9 +2179,16 @@ function J.GetTowerRangedPrepareStep(bot, tower, creeps, enemies, enemyTower)
             and creep.CanBeSeen and creep:CanBeSeen() and J.IsInRange(creep, tower, 800) then
             local gap = GetUnitToUnitDistance(bot, creep) - range
             local priority = gap - (creep == current and 250 or 0)
-            if gap > 0 and gap <= 235 and (not cost or priority < cost)
+            local eta = melee and (gap + 20) / math.max(1, bot:GetCurrentMovementSpeed()) or 0
+            if gap > 0 and gap <= (melee and 475 or 235) and eta <= 1.55 and (not cost or priority < cost)
                 and J.CanSupportTakeLaneLastHit(bot, creep) then
                 local point = GetLaningLastHitStep(bot, creep, range + gap, enemyTower, enemies, tower)
+                if point and melee then
+                    local middle = J.VectorTowards(bot:GetLocation(), point, (gap + 20) * 0.5)
+                    local foes = J.GetEnemiesNearLoc(point, 1550)
+                    if not IsLocationVisible(middle) or #foes > 0 or #J.GetLastSeenEnemiesNearLoc(middle, 850) > 0
+                        or #J.GetLastSeenEnemiesNearLoc(point, 850) > 0 then point = nil end
+                end
                 if point then position, target, cost = point, creep, priority end
             end
         end
