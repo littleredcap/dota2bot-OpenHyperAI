@@ -3483,9 +3483,23 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
             local value, important = J.GetLaneCreepGoldValue(bot, creep)
             local gap = GetUnitToUnitDistance(bot, creep) - range
             local pos = creep:GetLocation()
+            -- An unengaged wave walking toward our side can reach a screened
+            -- stance before the current creep position is directly reachable.
+            -- Keep the original path, screen and hostile-contact vetoes.
+            if important and meleeCore and gap > 420 and gap <= 585
+                and #enemies == 0 and #observed == 0
+                and creep.GetExtrapolatedLocation and creep.GetAttackTarget and not creep:GetAttackTarget() then
+                local future = creep:GetExtrapolatedLocation(0.65)
+                if future and IsLocationVisible(future)
+                    and J.GetLocationToLocationDistance(pos, future) <= 205
+                    and J.GetLocationToLocationDistance(future, rear) + 80 <= J.GetLocationToLocationDistance(pos, rear) then
+                    local futureGap = GetUnitToLocationDistance(bot, future) - range
+                    if futureGap + 75 <= gap then pos, gap = future, futureGap end
+                end
+            end
             if important and gap >= 75 and gap <= (range < 310 and 420 or 320)
                 and creep:GetHealth() > 2 * LaneAttackDamage(bot, creep, J.GetLaningAttackDamage(bot))
-                and GetUnitToLocationDistance(creep, rear) >= range then
+                and J.GetLocationToLocationDistance(pos, rear) >= range then
                 local offset = math.max(60, range - (range < 310 and 18 or 45))
                 local point = J.VectorTowards(pos, rear, offset)
                 local travel = GetUnitToLocationDistance(bot, point)

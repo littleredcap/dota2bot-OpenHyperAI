@@ -2180,4 +2180,23 @@ do
     creep.x, s.creepHP = 450, 300
     s.partner = false
     assert(not setup(), 'unsupported core does not advance when opponents are visible')
+
+    s.partner, creep.x = true, 660
+    s.allies = {{x=580},{x=610}}
+    j.GetEnemiesNearLoc = empty
+    local forecast = 500
+    local occupied
+    creep.GetExtrapolatedLocation=function(_,time) assert(time==0.65); return forecast end
+    creep.GetAttackTarget=function() return occupied end
+    local function intercept() return j.GetScreenedSideWaveSetup(bot, env.LANE_BOT, {creep}, nil, {}) end
+    assert(intercept()==368, 'approaching wave opens a short screened setup before it enters the static scan window')
+    forecast=660
+    assert(not intercept(), 'no movement does not extend the window')
+    forecast=850
+    assert(not intercept(), 'never stretch access for a wave moving away')
+    forecast, occupied=500,enemy
+    assert(not intercept(), 'do not extrapolate a creep currently engaged in combat')
+    occupied=nil
+    j.GetLastSeenEnemiesNearLoc=function() return {enemy} end
+    assert(not intercept(), 'an approach must still respect recent enemy information')
 end
