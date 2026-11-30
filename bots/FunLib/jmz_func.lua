@@ -3215,6 +3215,59 @@ function J.GetLaningHarassTarget(bot, enemies, tower, enemyCreepCount)
     return best
 end
 
+-- A reservation is not a released attack. A single safe poke can fit when
+-- the same farm opportunity will still be collectible on the next swing.
+function J.GetSideLaneTradeWhileReserved(bot, creeps, enemies, tower)
+    local lane = bot:GetAssignedLane()
+    if (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(bot)
+        or J.IsRetreating(bot) or bot:IsDisarmed() or J.HasPendingLaningLastHit(bot)
+        or (J.Customize and J.Customize.DisableReservedLaneTrade) then return nil end
+    local origin = bot:GetLocation()
+    local clash = J.GetVisibleLaneClash(bot)
+    if not clash or GetUnitToLocationDistance(bot, clash) > 650
+        or #J.GetLastSeenEnemiesNearLoc(origin, 900) > #enemies then return nil end
+    local target = J.GetLaningHarassTarget(bot, enemies, tower, #bot:GetNearbyLaneCreeps(600, true))
+    if not target or not target:CanBeSeen() or GetUnitToLocationDistance(target, clash) > 600 then return nil end
+
+    local _, release, wait = J.GetAttackProDelayTime(bot, target)
+    if release <= 0 or release > 0.55 or wait > 0.16 then return nil end
+    local horizon = math.max(1.0, release + 0.45)
+    local harm, control = J.GetVisibleThreatAt(bot, enemies, origin, horizon, true)
+    local tradedDamage = target:GetActualIncomingDamage(J.GetLaningAttackDamage(bot), DAMAGE_TYPE_PHYSICAL)
+    if control or harm + LaneTradeCreepHarm(bot, horizon, true) >= math.min(bot:GetHealth() * 0.16, tradedDamage * 0.65) then return nil end
+
+    -- A competing deny is not available to spend on the poke.
+    local deny, reserveDeny = J.GetLaningDenyTarget(bot,
+        bot:GetNearbyLaneCreeps(bot:GetAttackRange() + 50, false), tower, enemies)
+    if deny or reserveDeny then return nil end
+
+    local attackers = GetLaneAttackers(bot, bot:GetNearbyTowers(1600, false)[1], enemies,
+        bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE))
+    local interval = bot:GetSecondsPerAttack()
+    local attackDamage = J.GetLaningAttackDamage(bot)
+    local opportunities = 0
+    for _, creep in ipairs(creeps) do
+        if J.IsValid(creep) and creep:CanBeSeen() and J.CanBeAttacked(creep)
+            and J.IsInRange(bot, creep, bot:GetAttackRange() + (J.IsCore(bot) and 425 or 240))
+            and J.CanSupportTakeLaneLastHit(bot, creep) then
+            local impact, creepRelease = J.GetAttackProDelayTime(bot, creep)
+            local second = math.max(impact, release + interval + 0.12 + math.max(0, impact - creepRelease))
+            local damage = LaneAttackDamage(bot, creep, attackDamage)
+            local health = GetLaneCreepHealthAt(creep, impact, attackers)
+            local later = GetLaneCreepHealthAt(creep, second, attackers)
+            if health > 0 and (health <= damage or CanReserveLaneCreepShot(creep, damage, impact, second, attackers)) then
+                local _, valuable = J.GetLaneCreepGoldValue(bot, creep)
+                opportunities = opportunities + 1
+                -- Do not trade an expiring or high-value opportunity, nor
+                -- assume an out-of-range approach will still be open.
+                if valuable or opportunities > 1 or not J.IsInRange(bot, creep, bot:GetAttackRange())
+                    or later <= math.max(10, damage * 0.2) or later > damage then return nil end
+            end
+        end
+    end
+    if opportunities == 1 then return target, clash end
+end
+
 -- Apply the same visible two-hero threat check to precise and generic
 -- lane positions. Standing still and moving away from the wave are unchanged.
 function J.CanAdvanceSideLaneStep(bot, lane, point, wave, enemies, source)

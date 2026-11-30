@@ -631,6 +631,12 @@ local function ThinkLane()
 		return
 	end
 	if reserve then
+		local poke, clash = J.GetSideLaneTradeWhileReserved(bot, nEnemyCreeps, nInRangeEnemy, enemyTower)
+		if poke then
+			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'reserve-safe-poke') end
+			IssueLaneTradeShot(poke, clash, 'side-reserve-poke')
+			return
+		end
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'last-hit-window') end
 		J.HoldLaningAttack(bot, attackTarget)
 		return
