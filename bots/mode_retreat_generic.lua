@@ -21,6 +21,25 @@ local function TraceTowerRetreatBid(reason, seconds, allies, enemies, recent)
     local settings = J.Customize
     if type(settings) ~= 'table' or not settings.TraceEngineDispatch then return end
     local now = DotaTime()
+    if now >= 240 and now < 600 and settings.TraceSideLaneExit then
+        local lane = bot:GetAssignedLane()
+        if lane == LANE_TOP or lane == LANE_BOT then
+            local foeTower, gap = nil, 1301
+            for _, tower in ipairs(bot:GetNearbyTowers(1300, true)) do
+                if J.IsValidBuilding(tower) and tower:CanBeSeen() then
+                    local distance = GetUnitToUnitDistance(bot, tower)
+                    if distance < gap then foeTower, gap = tower, distance end
+                end
+            end
+            local focus = foeTower and foeTower:GetAttackTarget()
+            local target = J.IsValidHero(botTarget) and botTarget:CanBeSeen() and botTarget or nil
+            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'side-forced-retreat-start', 0.35,
+                reason or 'other-forced-rule', seconds, bot:GetHealth(), bot:GetMaxHealth(),
+                bot:WasRecentlyDamagedByAnyHero(2), #bot:GetNearbyHeroes(1000, false, BOT_MODE_NONE),
+                foeTower and foeTower:GetUnitName() or '-', math.floor(gap), foeTower and foeTower:GetAttackRange() or '-',
+                focus == bot and 'self' or focus and 'other' or '-', target and target:GetPlayerID() or '-')
+        end
+    end
     if now < 960 or now > 1501 then return end
     local nearest, distance = nil, 1601
     for _, tower in ipairs(bot:GetNearbyTowers(1200, false)) do
@@ -669,7 +688,7 @@ function X.ShouldRun()
 		   and (  not J.IsInRange(bot,botTarget,bot:GetAttackRange() + 150) 
 				  or not J.CanKillTarget(botTarget, bot:GetAttackDamage() * 2.33, DAMAGE_TYPE_PHYSICAL) )
 		then
-			return 2.88;
+			return 2.88, 'early-chase-without-kill';
 		end
 	end
 
@@ -706,7 +725,7 @@ function X.ShouldRun()
 	then
 		if nEnemyTowers[1]:HasModifier("modifier_invulnerable") and aliveEnemyCount > 1
 		then
-			return 2.5;
+			return 2.5, 'enemy-tower-invulnerable';
 		end
 		
 		if  enemyAncientDistance > 2100
@@ -715,7 +734,7 @@ function X.ShouldRun()
 			local nTarget = J.GetProperTarget(bot);
 			if nTarget == nil
 			then
-				return 3.9;
+				return 3.9, 'behind-tower-no-target';
 			end
 			
 			if J.IsValidHero(nTarget) and aliveEnemyCount > 2
@@ -735,7 +754,7 @@ function X.ShouldRun()
 				
 				if not assistAlly 
 				then
-					return 2.5;
+					return 2.5, 'behind-tower-unsupported';
 				end
 				
 			end
@@ -755,7 +774,7 @@ function X.ShouldRun()
         if ( botLevel <= 5 or DotaTime() < 5 * 60 )
             and nEnemyTowers[1] ~= nil
         then
-            return 2;
+            return 2, 'early-enemy-tower-radius';
         end
         if botLevel <= 9
             and nEnemyTowers[1] ~= nil
@@ -763,7 +782,7 @@ function X.ShouldRun()
             and nEnemyTowers[1]:GetAttackTarget() == bot
             and #hAllyHeroList <= 1
         then
-            return 2;
+            return 2, 'enemy-tower-attacking-self';
         end
     end
 
