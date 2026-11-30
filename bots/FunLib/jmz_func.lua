@@ -10548,10 +10548,49 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 	local awayFromHold = GetUnitToLocationDistance(bot, hold) > 220
 	local canStepUp = not cover and formation == nil and #J.GetLastSeenEnemiesNearLoc(hub, 1150) == 0
 		and #J.GetEnemiesNearLoc(hub, 1150) == 0
+	local range = bot:GetAttackRange()
+	local sideTower = assignment and assignment.tower
+	local rankLastHits = not cover and sideTower and DotaTime() < 600
+		and (assignment.lane == LANE_TOP or assignment.lane == LANE_BOT)
+		and string.find(sideTower:GetUnitName(), 'tower1_', 1, true)
+		and not bot:IsDisarmed()
+	local attackers
+	local function rankCreep(creep, siege)
+		local weight = siege and 2 or 1
+		local gold, health
+		if rankLastHits and creep:CanBeSeen() and J.IsInRange(bot, creep, range) then
+			if siege and creep:GetAttackTarget() == sideTower then
+				weight = 2.8 -- active siege outranks a gold opportunity
+			elseif not siege then
+				attackers = attackers or GetLaneAttackers(bot, sideTower,
+					J.GetEnemiesNearLoc(bot:GetLocation(), 1500), bot:GetNearbyHeroes(1500, false, BOT_MODE_NONE))
+				local impact = J.GetAttackProDelayTime(bot, creep)
+				local damage = LaneAttackDamage(bot, creep, J.GetLaningAttackDamage(bot))
+				health = GetLaneCreepHealthAt(creep, impact, attackers, bot)
+				if health > 0 and health <= damage and J.CanSupportTakeLaneLastHit(bot, creep) then
+					weight = 2.5
+					gold = J.GetLaneCreepGoldValue(bot, creep)
+				end
+			end
+		end
+		return weight, gold, health
+	end
+	local function higherPriority(weight, gold, health, priority, bestGold, bestHealth)
+		return weight > priority or weight == priority and gold and bestGold
+			and (gold > bestGold or gold == bestGold and health < bestHealth)
+	end
+	local function issueRankedAttack(target, gold)
+		if gold then
+			local current = bot:GetAttackTarget()
+			if current ~= target and J.IsFinishingLaningAttack(bot, current) then
+				return J.IssueTowerDefenseAttack(bot, current)
+			end
+		end
+		return J.IssueTowerDefenseAttack(bot, target)
+	end
 	if awayFromHold and (not canStepUp or GetUnitToLocationDistance(bot, hub) > 700) then
 		-- A defender who has just landed may already have a safe shot. Do not
 		-- walk back to the rally before firing at a unit on the standing tower.
-		local range = bot:GetAttackRange()
 		if range >= 350 and not bot:IsDisarmed() and J.GetHP(bot) >= 0.60
 			and not bot:WasRecentlyDamagedByAnyHero(2) and GetUnitToLocationDistance(bot, hub) <= 1050 then
 			local tower = J.GetAssignedOuterTower(bot)
@@ -10560,17 +10599,24 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 				if J.GetAvailableFightAllies(bot, bot:GetLocation(), 1000) > 0
 					and J.GetVisibleThreatAt(bot, enemies, bot:GetLocation(), 1.5) < bot:GetHealth() * 0.25 then
 					local target = J.GetMidDefensePokeTarget(bot, range - 25)
+					local priority, bestGold, bestHealth = 0
 					if not target then
 						for _, creep in ipairs(bot:GetNearbyLaneCreeps(range - 15, true)) do
 							if J.IsValid(creep) and J.CanBeAttacked(creep) and creep:GetAttackTarget() == tower then
-								target = creep
-								break
+								if not rankLastHits or sideTower ~= tower then
+									target = creep
+									break
+								end
+								if creep:CanBeSeen() and J.IsInRange(bot, creep, range - 15) then
+									local weight, gold, health = rankCreep(creep, creep:GetUnitName():find('siege', 1, true))
+									if higherPriority(weight, gold, health, priority, bestGold, bestHealth) then
+										target, priority, bestGold, bestHealth = creep, weight, gold, health
+									end
+								end
 							end
 						end
 					end
-					if target then
-						return J.IssueTowerDefenseAttack(bot, target)
-					end
+					if target then return issueRankedAttack(target, bestGold) end
 				end
 			end
 		end
@@ -10591,13 +10637,7 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 			break
 		end
 	end
-	local range = bot:GetAttackRange()
-	local sideTower = assignment and assignment.tower
-	local rankLastHits = not cover and sideTower and DotaTime() < 600
-		and (assignment.lane == LANE_TOP or assignment.lane == LANE_BOT)
-		and string.find(sideTower:GetUnitName(), 'tower1_', 1, true)
-		and not bot:IsDisarmed()
-	local attackers, bestGold, bestHealth
+	local bestGold, bestHealth
 	local microStep = not cover and range >= 350 and not awayFromHold
 		and (not bot.IsRooted or not bot:IsRooted()) and J.GetHP(bot) >= 0.55
 		and not bot:WasRecentlyDamagedByAnyHero(2)
@@ -10619,25 +10659,8 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 					and J.CanCommitToLaneTeleport(bot, staging, true, 950)
 			end
 			if J.IsInRange(bot, creep, range) or canStepUp and (closeToHub or siegeStep) then
-				local weight = siege and 2 or 1
-				local gold, health
-				if rankLastHits and creep:CanBeSeen() and J.IsInRange(bot, creep, range) then
-					if siege and creep:GetAttackTarget() == sideTower then
-						weight = 2.8 -- active siege outranks a gold opportunity
-					elseif not siege then
-						attackers = attackers or GetLaneAttackers(bot, sideTower,
-							J.GetEnemiesNearLoc(bot:GetLocation(), 1500), bot:GetNearbyHeroes(1500, false, BOT_MODE_NONE))
-						local impact = J.GetAttackProDelayTime(bot, creep)
-						local damage = LaneAttackDamage(bot, creep, J.GetLaningAttackDamage(bot))
-						health = GetLaneCreepHealthAt(creep, impact, attackers, bot)
-						if health > 0 and health <= damage and J.CanSupportTakeLaneLastHit(bot, creep) then
-							weight = 2.5
-							gold = J.GetLaneCreepGoldValue(bot, creep)
-						end
-					end
-				end
-				if weight > priority or weight == priority and gold and bestGold
-					and (gold > bestGold or gold == bestGold and health < bestHealth) then
+				local weight, gold, health = rankCreep(creep, siege)
+				if higherPriority(weight, gold, health, priority, bestGold, bestHealth) then
 					target, priority, bestGold, bestHealth = creep, weight, gold, health
 				end
 			elseif microStep and (closeToHub or siege and GetUnitToLocationDistance(creep, hub) <= 1150)
@@ -10658,15 +10681,7 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 			end
 		end
 	end
-	if target ~= nil then
-		if bestGold then
-			local current = bot:GetAttackTarget()
-			if current ~= target and J.IsFinishingLaningAttack(bot, current) then
-				return J.IssueTowerDefenseAttack(bot, current)
-			end
-		end
-		return J.IssueTowerDefenseAttack(bot, target)
-	end
+	if target ~= nil then return issueRankedAttack(target, bestGold) end
 	if nextPoint then
 		bot:Action_MoveToLocation(nextPoint)
 		return true

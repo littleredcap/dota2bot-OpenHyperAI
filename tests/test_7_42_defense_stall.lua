@@ -370,5 +370,25 @@ do
     reserved=nil; ranged.hp=0; run(flag)
     committed=melee; run(nil) -- no replacement order while the attack is already winding up
     committed=nil; wave={flag,melee,siege}; run(siege)
+
+    -- A backline shooter already has a safe shot even before reaching formation.
+    bot.x=-740
+    j.GetAssignedOuterTower=function() return tower end
+    j.GetAvailableFightAllies=function() return 1 end
+    j.GetVisibleThreatAt=function() return 0, false end
+    bot.GetHealth=function() return 900 end
+    j.GetMidDefensePokeTarget=no
+    j.GetTowerHoldFormationPoint=function() return -250 end
+    for _, unit in ipairs({melee,ranged,flag}) do unit.GetAttackTarget=function() return tower end end
+    bot.GetNearbyLaneCreeps=function() return wave end
+    ranged.hp=40
+    local function shotBeforeFormation(expected)
+        selected,bot.ohaTowerAttack=nil,nil
+        assert(j.RunOuterTowerHold(bot,0,1200,false,nil,{tower=tower,lane=1}))
+        assert(selected==expected, 'safe shooter before formation uses the same creep priorities')
+    end
+    wave={melee,ranged}; shotBeforeFormation(ranged)
+    wave={ranged,melee}; shotBeforeFormation(ranged)
+    wave={flag,melee,siege}; shotBeforeFormation(siege)
 end
 print('PASS: early side tower prefers an actionable last hit without abandoning an active siege target')
