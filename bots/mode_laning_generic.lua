@@ -514,7 +514,7 @@ local function ThinkLane()
 			local now, lane = DotaTime(), bot:GetAssignedLane()
 			local state = bot.ohaLaneWaveReturn
 			if not state or state.lane ~= lane or now - state.lastYield > 0.7 then
-				state = {lane=lane,started=now}
+				state = {lane=lane,started=now,origin=bot:GetLocation()}
 				bot.ohaLaneWaveReturn = state
 			end
 			state.lastYield = now
@@ -929,7 +929,9 @@ end
 if not engineMid and not engineSideCore then Think = ThinkLane end
 
 function OnEnd()
-	bot.ohaLaneContact, bot.ohaLaneFocusOffer, bot.ohaSideLaneYield, bot.ohaLaneWaveReturn = nil, nil, nil, nil
+	-- This short-lived wave receipt is not a queued action. Retreat can own
+	-- movement briefly; only a newly screened Laning tick may use the receipt.
+	bot.ohaLaneContact, bot.ohaLaneFocusOffer, bot.ohaSideLaneYield = nil, nil, nil
 	contactShot = nil
 	bot.ohaSideLaneReplan = nil
 	bot.ohaLaneAdvanceBlockedAt = nil

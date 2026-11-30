@@ -2481,8 +2481,13 @@ end
 -- after the contact arbiter releases movement and the path is screened.
 function J.GetSideLaneRejoinAfterYield(bot, lane, enemies, enemyTower, now)
     local state = bot.ohaLaneWaveReturn
-    if not state or state.lane ~= lane or now - state.started > 4 or now < state.started
-        or (J.Customize and J.Customize.DisableSideLaneWaveConversion) then return nil end
+    if not state or (J.Customize and J.Customize.DisableSideLaneWaveConversion) then return nil end
+    if state.lane ~= lane or now - state.started > 4 or now < state.started
+        or bot.DistanceFromFountain and bot:DistanceFromFountain() < 1300
+        or state.origin and GetUnitToLocationDistance(bot, state.origin) > 1250 then
+        bot.ohaLaneWaveReturn = nil
+        return nil
+    end
     if now - state.lastYield < 0.28 or J.IsDisabled(bot) or bot:IsRooted() or bot:IsDisarmed()
         or J.IsRetreating(bot) or bot:HasModifier('modifier_teleporting')
         or (bot.ohaOuterTowerHoldUntil or 0) > now or bot:WasRecentlyDamagedByAnyHero(0.8)

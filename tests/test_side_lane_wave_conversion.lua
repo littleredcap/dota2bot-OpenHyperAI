@@ -70,4 +70,49 @@ assert(J.GetSideLaneRejoinAfterYield(b,3,enemies,nil,421.3)=='hit','prioritize t
 s.control=true; assert(not J.GetSideLaneRejoinAfterYield(b,3,enemies,nil,421.3),'renewed control outweighs the immediate creep')
 s.control=false
 assert(not J.GetSideLaneRejoinAfterYield(b,3,enemies,nil,425),'an old yield cannot own the new wave')
+-- Run the real local dispatch prefix and mode exit, not a fabricated receipt.
+local mode=assert(io.open('bots/mode_laning_generic.lua'))
+local body=mode:read('*a'); mode:close()
+local from=assert(body:find('local function ThinkLane()',1,true))
+local to=assert(body:find('local holdTower, coveredRecovery',from,true))
+local finish=assert(body:find('function OnEnd()',to,true))
+local after=assert(body:find('function PickOneAnnouncer()',finish,true))
+local orders={}
+b.IsAlive,b.IsUsingAbility,b.IsChanneling=yes,no,no
+b.GetNearbyHeroes=function() return enemies end
+b.GetNearbyTowers=function() return {} end
+b.DistanceFromFountain=function() return s.fountain and 300 or 5000 end
+b.Action_MoveToLocation=function(_,p) orders[#orders+1]=p end
+b.GetLastAttackTime=function() return 0 end
+J.GetTowerCoveredLaneClash,J.CanNotUseAction,J.IsLaningUnderPressure=no,no,no
+J.GetSideLaneYieldPoint=no
+J.GetSideLaneContactResponse=function() if s.yield then return 'yield', 100,nil,nil,true end return 'lane' end
+env.bot,env.DotaTime,env.GetOpeningLaneDestination=b,function() return s.now end,function() end
+env.TraceLaneDecision,env.LaneCamp=no,{Cancel=no}
+setfenv(assert(loadstring(body:sub(from,to-1)..'end\n'..body:sub(finish,after-1)..'\nTick=ThinkLane')),env)()
+local function startYield(now)
+    s.now,s.yield,s.lethal=now,true,false
+    env.Tick()
+    assert(orders[#orders]==100 and b.ohaLaneWaveReturn.started==now, 'a real yield dispatch writes the wave receipt')
+    env.OnEnd()
+    assert(not b.ohaSideLaneYield and b.ohaLaneWaveReturn, 'the move ends, but its short-lived receipt persists')
+    s.now,s.yield=now+1,false
+end
+startYield(430)
+env.Tick()
+assert(orders[#orders]==580,'the live Laning callback reconnects after a short mode interruption')
+startYield(440)
+s.fountain=true
+env.Tick()
+assert(orders[#orders]==100 and not b.ohaLaneWaveReturn, 'a real fountain reset is not a short lane yield')
+s.fountain=false
+startYield(450)
+s.blockMid=true
+env.Tick()
+assert(orders[#orders]==100, 'renewed danger still blocks movement after the interruption')
+s.blockMid=false
+startYield(460)
+b.x=-1220
+env.Tick()
+assert(orders[#orders]==100 and not b.ohaLaneWaveReturn, 'a long displacement ends the local handoff')
 print('PASS: side-lane opening becomes farm, denies and short screened return, not a chase')
