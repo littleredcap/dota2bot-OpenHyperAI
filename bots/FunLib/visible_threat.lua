@@ -39,6 +39,40 @@ local function oneVisibleManaCharge(enemy)
     return 0
 end
 
+local instantControl = {shadow_shaman_voodoo=true, lion_voodoo=true, shadow_shaman_shackles=true}
+
+function M.IsControl(J, a, allowChannel)
+    local name = a:GetName()
+    if not allowChannel and name == 'shadow_shaman_shackles' then return false end
+    return J.IsStunProjectileSpell(name) or instantControl[name] == true
+        or (a:GetSpecialValueFloat('stun_duration') or 0) > 0 or (a:GetSpecialValueFloat('root_duration') or 0) > 0
+end
+
+-- Windup shows a spell, not its private target. Report only a plausible
+-- visible candidate, and let the caller compare both allied positions.
+function M.ControlCue(J, enemy, victim)
+    if not enemy:CanBeSeen() or not enemy.IsFacingLocation or not enemy.GetCurrentActiveAbility
+        or J.GetFightHardControlRemaining(enemy) > 0.2 or victim:IsMagicImmune() then return nil end
+    local point = victim:GetLocation()
+    if not enemy:IsFacingLocation(point, 28) then return nil end
+    local distance = GetUnitToLocationDistance(enemy, point)
+    local winding = enemy:IsCastingAbility() or (enemy:IsUsingAbility() and not enemy:IsChanneling())
+    local ability = winding and enemy:GetCurrentActiveAbility()
+    if ability and not ability:IsNull() and not ability:IsItem() and M.IsControl(J, ability, true)
+        and J.Utils.AbilityBehaviorHasFlag(ability:GetBehavior(), ABILITY_BEHAVIOR_UNIT_TARGET)
+        and J.Utils.AbilityBehaviorHasFlag(ability:GetTargetTeam(), ABILITY_TARGET_TEAM_ENEMY or DOTA_UNIT_TARGET_TEAM_ENEMY or 2)
+        and distance <= ability:GetCastRange() + 45 then return 'windup' end
+    -- A confirmed visible form changes reach, not intent. Only a continuing
+    -- forward trajectory through the new reach yields a spacing cue.
+    if not enemy.GetAbilityByName or not enemy.GetExtrapolatedLocation or not enemy.HasModifier
+        or enemy:IsRooted() or enemy:IsSilenced() or not enemy:HasModifier('modifier_dragon_knight_dragon_form') then return nil end
+    local tail = enemy:GetAbilityByName('dragon_knight_dragon_tail')
+    if not tail or tail:IsNull() or not tail:IsTrained() or enemy:GetMana() < tail:GetManaCost() then return nil end
+    local reach = tail:GetCastRange()
+    local soon = J.GetLocationToLocationDistance(enemy:GetExtrapolatedLocation(0.42), point)
+    if reach > 240 and distance - soon >= 65 and soon <= reach + 55 then return 'spacing' end
+end
+
 local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkInterrupt, immune, burstMana)
     local earliest, physicalSpell, interrupt = math.huge, math.huge, false
     local mana, charge = enemy:GetMana(), nil

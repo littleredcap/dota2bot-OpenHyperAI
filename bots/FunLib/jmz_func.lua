@@ -9573,11 +9573,61 @@ local function ShortDamageProfile(attacker, target, horizon, eta, friendly)
     })
 end
 
+-- Rescue is a bounded interruption, not a commit to fight. Do not make the
+-- healthy partner run into the same control, or count a hit as a save.
+local function LaneContactPeel(bot, ally, enemies, tower, threat)
+    if not J.IsValidHero(ally) or not J.IsInRange(bot, ally, 750)
+        or not threat or J.IsRetreating(bot) or bot:HasModifier('modifier_teleporting')
+        or J.IsValidBuilding(tower) and J.IsInRange(bot, tower, 900) then return nil end
+    local origin, hp = bot:GetLocation(), bot:GetHealth()
+    if #J.GetLastSeenEnemiesNearLoc(origin, 800) > #enemies then return nil end
+    local best, spell, score = nil, nil, -math.huge
+    for _, enemy in ipairs(enemies) do
+        local chasing = enemy:GetAttackTarget() == ally
+        local engaged = chasing and J.IsInRange(ally, enemy, math.max(425, enemy:GetAttackRange() + 160))
+        if (engaged or threat == enemy) and J.GetFightHardControlRemaining(enemy) < 0.28
+            and J.CanCastOnNonMagicImmune(enemy) and J.CanCastOnTargetAdvanced(enemy)
+            and GetHeightLevel(origin) >= GetHeightLevel(enemy:GetLocation()) then
+            local distance = GetUnitToUnitDistance(bot, enemy)
+            if not bot:IsSilenced() then
+                for slot=0,8 do
+                    local a=bot:GetAbilityInSlot(slot)
+                    if a and not a:IsNull() and not a:IsUltimate() and not a:IsPassive() and not a:IsHidden()
+                        and a:GetChannelTime() <= 0 and a:IsFullyCastable()
+                        and J.Utils.AbilityBehaviorHasFlag(a:GetBehavior(), ABILITY_BEHAVIOR_UNIT_TARGET)
+                        and J.Utils.AbilityBehaviorHasFlag(a:GetTargetTeam(), ABILITY_TARGET_TEAM_ENEMY or DOTA_UNIT_TARGET_TEAM_ENEMY or 2)
+                        and VisibleThreat.IsControl(J, a, false) and distance <= a:GetCastRange() - 10 then
+                        local cast = a:GetCastPoint()
+                        local speed = a:GetSpecialValueInt('projectile_speed') or 0
+                        local eta = cast + (speed > 0 and distance/speed or 0)
+                        local risk, control = J.GetVisibleThreatAt(bot, enemies, origin, cast + 0.18, true)
+                        local value = (engaged and 2 or 1) - eta
+                        if eta <= 0.85 and not control and risk < hp * 0.22 and value > score then
+                            best, spell, score = enemy, a, value
+                        end
+                    end
+                end
+            end
+            if not spell and engaged and not bot:IsDisarmed() and J.CanBeAttacked(enemy)
+                and distance <= math.min(bot:GetAttackRange(), 640) then
+                local _, release, wait = J.GetAttackProDelayTime(bot, enemy)
+                local window = math.max(0.3, (release or 0.5)+0.15)
+                local risk, control = J.GetVisibleThreatAt(bot, enemies, origin, window, true)
+                local dealt = enemy:GetActualIncomingDamage(bot:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
+                if release and wait and release <= 0.45 and wait <= 0.10 and not control
+                    and risk + LaneTradeCreepHarm(bot, window, true) < math.min(hp * 0.14, dealt * 0.65)
+                    and 0 > score then best, score = enemy, 0 end
+            end
+        end
+    end
+    return best, spell
+end
+
 -- One decision owner for deliberate 2-on-1 lane contact. Other nearby
 -- enemies, ordinary lane work, and hard survival keep their existing owners.
 function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
     local lane = bot:GetAssignedLane()
-    if #enemies ~= 2 or (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(bot)
+    if (#enemies == 0 or #enemies > 2) or (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(bot)
         or J.IsDisabled(bot) or bot:IsRooted()
         or (J.Customize and J.Customize.DisableSideLaneContact) then
         bot.ohaLaneContact, bot.ohaLaneFocusOffer = nil, nil
@@ -9594,8 +9644,12 @@ function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
     local now, origin = DotaTime(), bot:GetLocation()
     local s = bot.ohaLaneContact or {}
     bot.ohaLaneContact = s
-    local a, b = enemies[1]:GetPlayerID(), enemies[2]:GetPlayerID()
+    local a = enemies[1]:GetPlayerID()
+    local b = enemies[2] and enemies[2]:GetPlayerID() or a
     local key = math.min(a, b) .. ':' .. math.max(a, b)
+    local partner = J.GetLanePartner(bot, true)
+    local withPartner = J.IsValidHero(partner) and J.IsInRange(bot, partner, 750)
+    local selfWindup, selfSpacing, allyWindup, allyPress = false, false, nil, 0
     local locked, active = 0, 0
     local retaliate, nearest = nil, math.huge
     for _, foe in ipairs(enemies) do
@@ -9604,6 +9658,15 @@ function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
         local future = J.GetLocationToLocationDistance(foe:GetExtrapolatedLocation(0.38), origin)
         local movingIn = not foe:IsRooted() and future + 45 < distance and future <= reach + 180
         local aiming = foe:GetAttackTarget() == bot and distance <= reach
+        local cue = VisibleThreat.ControlCue(J, foe, bot)
+        local allyCue = withPartner and VisibleThreat.ControlCue(J, foe, partner)
+        -- If both are in the cone, the cast target is unknown. Do not turn
+        -- that uncertainty into an invitation to move into it to peel.
+        selfWindup = selfWindup or cue == 'windup'
+        selfSpacing = selfSpacing or cue == 'spacing' and allyCue ~= 'spacing' and allyCue ~= 'windup'
+        if allyCue == 'windup' and cue ~= 'windup' then allyWindup = foe end
+        if withPartner and foe:GetAttackTarget() == partner
+            and J.IsInRange(foe, partner, reach) then allyPress = allyPress + 1 end
         if aiming then
             locked = locked + 1
             if distance < nearest then retaliate, nearest = foe, distance end
@@ -9612,15 +9675,25 @@ function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
     end
     local recent = bot:WasRecentlyDamagedByAnyHero(0.8)
     local harm, control, contacts = 0, false, 0
-    if active > 0 or recent or underPressure then
+    if active > 0 or recent or underPressure or selfWindup or selfSpacing then
         harm, control, contacts = J.GetVisibleThreatAt(bot, enemies, origin, 1.6, true)
     end
     local hp = bot:GetHealth()
     local towerFocus = J.IsValidBuilding(tower) and tower:GetAttackTarget() == bot
     local emergency = towerFocus or harm >= hp * 0.80 and (active > 0 or recent)
     local intent = active == 2 and contacts >= 2 and (control or harm >= hp * 0.14)
-    local confirmed = arbiter.Observe(s, now, key, intent,
-        locked == 2 or locked == 1 and recent)
+    local confirmed = arbiter.Observe(s, now, key, intent, locked == 2 or locked == 1 and recent)
+    confirmed = confirmed or selfWindup or selfSpacing
+    local threatenedAlly = withPartner and allyPress > 0
+        and (allyWindup or J.GetFightHardControlRemaining(partner) > 0.25 and true)
+    if not emergency and not selfWindup and threatenedAlly then
+        local target, ability = LaneContactPeel(bot, partner, enemies, tower, threatenedAlly)
+        if target then
+            bot.ohaLaneFocusOffer = nil
+            return ability and 'peel-cast' or 'peel-shot', nil, target, nil, nil, ability
+        end
+    end
+    if #enemies < 2 and not confirmed and not emergency then bot.ohaLaneFocusOffer = nil; return nil end
 
     local current = bot:GetAttackTarget()
     local lastHit = J.HasPendingLaningLastHit(bot)
@@ -9635,10 +9708,10 @@ function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
     end
 
     local focus, mutual
-    local partner = J.GetLanePartner(bot, true)
     local other = J.IsValidHero(partner) and partner.ohaLaneFocusOffer
     local clash
-    if not emergency and not lastHit and not urgent and J.IsValidHero(partner) and partner:IsBot()
+    if #enemies == 2 and not emergency and not selfWindup and not selfSpacing and not lastHit and not urgent
+        and J.IsValidHero(partner) and partner:IsBot()
         and partner:GetActiveMode() == BOT_MODE_LANING and not J.IsRetreating(bot)
         and not bot:IsDisarmed() and not bot:WasRecentlyDamagedByTower(2)
         and J.IsInRange(bot, partner, 650) and J.GetHP(partner) >= 0.55 and J.GetHP(bot) >= 0.55 then
@@ -9681,7 +9754,7 @@ function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
     end
     -- A shot must release in place before an actual escape window closes.
     local shot, release
-    if point and not emergency and retaliate and bot:GetAttackRange() >= 310 and not bot:IsDisarmed()
+    if point and not emergency and not selfWindup and retaliate and bot:GetAttackRange() >= 310 and not bot:IsDisarmed()
         and J.CanBeAttacked(retaliate) and J.IsInRange(bot, retaliate, bot:GetAttackRange())
         and now >= (s.nextShot or -math.huge) and not lastHit and not urgent then
         local _, windup, wait = J.GetAttackProDelayTime(bot, retaliate)
@@ -9697,7 +9770,7 @@ function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
     local canWaitForHit = false
     if confirmed and (lastHit or urgent) then
         local brief, earlyControl = J.GetVisibleThreatAt(bot, enemies, origin, 0.55, true)
-        canWaitForHit = not earlyControl and brief < hp * 0.12
+        canWaitForHit = not selfWindup and not earlyControl and brief < hp * 0.12
     end
     local kind = arbiter.Choose({confirmed=confirmed, emergency=emergency, focus=focus, mutual=mutual,
         lastHit=lastHit or urgent, canWaitForHit=canWaitForHit, point=point, shot=shot})

@@ -38,6 +38,27 @@ local function caster(id, x, mana, range, cost, name)
     return e
 end
 local dk = caster(7,692,196,150,70,'dragon_knight_dragon_tail')
+do
+    local range = 150
+    local tail = dk:GetAbilityInSlot(0)
+    tail.GetCastRange = function() return range end
+    dk.GetAbilityByName = function() return tail end
+    dk.HasModifier = function(self) return self.dragon end
+    dk.IsFacingLocation = function(self) return self.facing end
+    dk.GetExtrapolatedLocation = function(self) return self.future or self.x end
+    dk.facing, dk.x, dk.future = true, 540, 430
+    assert(not threat.ControlCue(j,dk,bot),'melee Dragon Tail cannot instantly threaten that position')
+    range,dk.dragon=450,true
+    assert(threat.ControlCue(j,dk,bot)=='spacing','actual ranged reach and continued advance trigger spacing')
+    dk.future=dk.x
+    assert(not threat.ControlCue(j,dk,bot),'form alone is not a cast or a pursuit')
+    dk.x,dk.IsCastingAbility=470,yes
+    assert(threat.ControlCue(j,dk,bot)=='windup','visible hostile control windup and plausible range')
+    dk.facing=false
+    assert(not threat.ControlCue(j,dk,bot),'facing away is not an imminent cast on this bot')
+    dk.x,dk.IsCastingAbility=692,no
+    tail.GetCastRange=value(150)
+end
 local enemies = {dk}
 local f=assert(io.open('bots/FunLib/jmz_func.lua','rb'));local src=f:read('*a');f:close()
 local a=assert(src:find('function J.GetVisibleThreatAt',1,true))

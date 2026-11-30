@@ -418,7 +418,7 @@ end
 
 local function ThinkLane()
 	if not bot:IsAlive() or J.CanNotUseAction(bot, DotaTime() < 0)
-		or bot:IsUsingAbility() or bot:IsChanneling() then return end
+		or bot:IsUsingAbility() or bot.IsCastingAbility and bot:IsCastingAbility() or bot:IsChanneling() then return end
 	nInRangeEnemy = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
 	local nearbyTower, clash = J.GetTowerCoveredLaneClash(bot)
 	if laneShot then
@@ -470,6 +470,19 @@ local function ThinkLane()
 				if not point and bot:GetAttackTarget() == laneShot.target then bot:Action_ClearActions(true) end
 				laneShot = nil
 			end
+		end
+		if kind == 'peel-cast' or kind == 'peel-shot' then
+			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, kind) end
+			if kind == 'peel-cast' then
+				local now = DotaTime()
+				if now < (bot.ohaLaneContact.nextPeelCast or -math.huge) then return end
+				bot.ohaLaneContact.nextPeelCast = now + 0.35
+				TraceLaneDecision(kind, target)
+				bot:Action_UseAbilityOnEntity(focusClash, target)
+			else
+				IssueLaneTradeShot(target, J.GetVisibleLaneClash(bot) or bot:GetLocation(), kind)
+			end
+			return
 		end
 		if kind == 'focus' then
 			bot.ohaSideLaneYield = nil

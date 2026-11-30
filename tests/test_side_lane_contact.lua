@@ -5,7 +5,7 @@ local function read(path)
     return src
 end
 local src = read('bots/FunLib/jmz_func.lua')
-local start = assert(src:find('function J.GetSideLaneContactResponse', 1, true))
+local start = assert(src:find('local function LaneContactPeel', 1, true))
 local stop = assert(src:find('function J.HasRecentlySeenFightUltimate', start, true))
 local responses = assert(loadstring(src:sub(start,stop-1)))
 local model = assert(loadfile('bots/FunLib/side_lane_contact.lua'))()
@@ -63,7 +63,15 @@ local function fixture()
     j.GetLanePartner=function(u) return u==bot and ally or bot end
     j.GetVisibleLaneClash=function() return 100 end
     j.GetLastSeenEnemiesNearLoc=function() return s.unseen and {1,2,3} or {} end
-    j.GetFightHardControlRemaining=function() return 0 end
+    j.GetFightHardControlRemaining=function(u) return u.controlled or 0 end
+    j.CanCastOnNonMagicImmune=j.IsValid
+    j.CanCastOnTargetAdvanced=j.IsValid
+    j.Utils={AbilityBehaviorHasFlag=function(a,b) return a==b end}
+    for _,u in ipairs({bot,ally}) do
+        u.HasModifier=no
+        u.IsSilenced=no
+        u.GetAbilityInSlot=function(x,slot) if slot==0 then return x.spell end end
+    end
     j.GetAttackProDelayTime=function() return .33,s.windup or .27,s.wait or 0 end
     j.GetSideLaneYieldPoint=function(_,_,_,_,confirmed)
         assert(confirmed,'adapter must not route a mere feint')
@@ -72,7 +80,11 @@ local function fixture()
     local env=setmetatable({J=j, LANE_TOP=1,LANE_BOT=3,BOT_MODE_LANING=5,DAMAGE_TYPE_PHYSICAL=1,
         DotaTime=function() return s.time end, GetUnitToUnitDistance=distance,
         GetUnitToLocationDistance=function(u,p) return math.abs(u.loc-p) end,
-        GetScriptDirectory=function() return 'bots' end,require=function() return model end,
+        GetScriptDirectory=function() return 'bots' end, require=function() return model end,
+        GetHeightLevel=function() return 1 end,
+        ABILITY_BEHAVIOR_UNIT_TARGET=8, ABILITY_TARGET_TEAM_ENEMY=2,
+        VisibleThreat={ControlCue=function(_,enemy,victim) return enemy.cue and enemy.cue[victim] end,
+            IsControl=function() return true end},
         LaneTradeCreepHarm=function() return s.creepDanger or 0 end,
         ShortDamageProfile=function() return {low=65,typical=100,high=150} end,
     },{__index=_G})
@@ -135,5 +147,35 @@ do
     assert(s.tick(.11,false)=='lane','a known missing reinforcement invalidates the 2v2 assumption')
     s.unseen=false; s.damage=810; s.a.target=s.bot; s.b.target=s.bot
     assert(s.tick(.11,false)=='yield' and not s.bot.ohaLaneFocusOffer,'emergency safety trumps the focus request')
+end
+do
+    local s=fixture()
+    s.bot.reach=550
+    s.a.cue={[s.bot]='windup'}
+    s.creep={}
+    assert(s.tick(.01,false)=='yield','an in-range aimed control beats an otherwise immediate last hit')
+    s.a.cue=nil; s.creep=nil
+    assert(s.tick(.01,false)=='lane','cancelled windup is not a persistent order to yield')
+    s.a.cue={[s.bot]='spacing'}
+    assert(s.tick(.01,false)=='yield','observed reach change plus closing can justify a short step')
+    s.a.cue={[s.ally]='windup'}
+    s.b.target=s.ally
+    s.a.loc,s.b.loc=330,350
+    local kind,_,target=s.tick(.01,false)
+    assert(kind=='peel-shot' and target==s.b,'interrupt focus with a safe shot when a control spell is unavailable')
+    local function val(v) return function() return v end end
+    local a={IsNull=val(false), IsUltimate=val(false), IsPassive=val(false), IsHidden=val(false),
+        GetChannelTime=val(0), IsFullyCastable=val(true), GetBehavior=val(8),
+        GetTargetTeam=val(2), GetCastRange=val(500), GetCastPoint=val(.18), GetSpecialValueInt=val(0)}
+    s.bot.spell=a
+    local kind2,_,target2,unused,unused2,spell=s.tick(.01,false)
+    assert(kind2=='peel-cast' and target2==s.b and spell==a,'real ready control is preferred over a right click')
+    s.a.cue={[s.ally]='windup',[s.bot]='windup'}
+    assert(s.tick(.01,false)=='yield','uncertain shared facing cone is not a cue to stand and cast')
+    s.a.cue=nil
+    s.ally.controlled=1.2
+    assert(s.tick(.01,false)=='peel-cast','an observed stun and follow-up also trigger rescue')
+    s.shotControl=true
+    assert(s.tick(.01,false)=='lane','do not cast or stop for a shot when the rescuer can immediately be disabled')
 end
 print('PASS: side-lane contact: feints, immediate last hits, scoped yield, ranged shot, and two-way focus')
