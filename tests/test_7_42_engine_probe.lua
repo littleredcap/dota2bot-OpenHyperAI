@@ -5,7 +5,7 @@ local bot, thinkCount
 local env = setmetatable({
     DotaTime = function() return now end,
     CDOTA_Bot_Script = {}, package = false,
-    LANE_MID = 2, TOWER_MID_1 = 1,
+    LANE_MID = 2, TOWER_MID_1 = 1, TOWER_MID_2 = 2, TOWER_MID_3 = 3,
     GetBot = function() return bot end,
     GetTower = function() return nil end,
     GetScriptDirectory = function() return 'bots' end,
@@ -59,9 +59,32 @@ env.Think()
 assert(thinkCount == 1, 'trace does not replace dispatch')
 assert(lines[5] and lines[5]:find('mid-candidate', 1, true), 'external settings must enable the production mode probe')
 assert(lines[6] and lines[6]:find('mid-think', 1, true))
-cfg.TraceEngineDispatch = false
-now = 605
+local deadTower = {IsNull=function() return false end, IsAlive=function() return false end}
+local secondTower = {IsNull=function() return false end, IsAlive=function() return true end}
+env.GetTower = function(_, id)
+    if id == env.TOWER_MID_1 then return deadTower end
+    if id == env.TOWER_MID_2 then return secondTower end
+end
+env.GetUnitToUnitDistance = function(_, target)
+    assert(target == secondTower)
+    return 649.9
+end
+now = 1160
 assert(env.GetDesire() == 0.37)
 env.Think()
-assert(#lines == 6 and thinkCount == 2, 'disabled trace leaves mode behavior unchanged')
+assert(lines[7] and lines[7]:find('mid-candidate', 1, true))
+assert(lines[8] and lines[8]:find('none none 649 - 2', 1, true), 'after T1 falls, report range and tier of the standing T2')
+now = 1500
+env.GetDesire()
+env.Think()
+assert(#lines == 10, 'trace includes the 25-minute cutoff')
+now = 1510
+env.GetDesire()
+env.Think()
+assert(#lines == 10 and thinkCount == 4, 'trace stops after cutoff without stopping execution')
+cfg.TraceEngineDispatch = false
+now = 1180
+assert(env.GetDesire() == 0.37)
+env.Think()
+assert(#lines == 10 and thinkCount == 5, 'disabled trace leaves mode behavior unchanged')
 print('PASS: engine probe uses external settings and passes the production console filter')
