@@ -45,6 +45,7 @@ Customize.TestVisibleWatcherYield = false
 -- Local A/B only: require observed closure for outer waves beyond tower contact.
 Customize.TestObservedTowerApproach = false
 Customize.TestNativeRangedChaseScreen = false
+Customize.TestWatcherLateralEgress = false
 Customize.TraceEngineDispatch = false
 -- Local A/B: preserve the escape sprint on long ordinary courier deliveries.
 Customize.TestReserveCourierBurst = false

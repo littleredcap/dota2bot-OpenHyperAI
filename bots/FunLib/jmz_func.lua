@@ -12964,7 +12964,7 @@ end
 -- A watched bot may not abandon a real cast, hold, active attack, or
 -- temporary concealment. Facing threats is evidence to evaluate a short
 -- outward route, not permission to farm or chase.
-function J.GetVisibleWatcherYield(bot, destination)
+function J.GetVisibleWatcherYield(bot, destination, lateralDestination)
     local cfg = J.Customize
     if not cfg or cfg.TestVisibleWatcherYield ~= true
         or J.CanNotUseAction(bot, false, true) or bot:IsRooted() or J.IsTryingtoUseAbility(bot)
@@ -12993,19 +12993,39 @@ function J.GetVisibleWatcherYield(bot, destination)
         end
         return false
     end
-    if #enemies == 0 or #enemies > 3 or UntrackedAt(origin,1450) then return nil end
+    if #enemies == 0 or #enemies > 3 or UntrackedAt(origin,1450)
+        or lateralDestination and not cfg.TestWatcherLateralEgress then return nil end
     local towers = bot:GetNearbyTowers(1500,true)
     local home = J.GetLocationToLocationDistance(origin, fountain)
     if home < 800 then return nil end
     local span, speed = 1.65, math.max(1,bot:GetCurrentMovementSpeed())
     local originRisk, originControl = J.GetVisibleThreatAt(bot,enemies,origin,span,true)
-    if originControl or originRisk > bot:GetHealth()*0.17 then return nil end
+    if originControl or originRisk > bot:GetHealth()*0.17 then
+        if cfg.TestWatcherLateralEgress and cfg.TraceEngineDispatch and not destination then
+            require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'watcher-lateral-route',4,
+                'origin-danger',#enemies,math.floor(originRisk),originControl)
+        end
+        return nil
+    end
     local base = J.VectorTowards(origin,fountain,335)
     local dx, dy = base.x-origin.x, base.y-origin.y
     local points = destination and {destination} or {
         base, Vector(origin.x+dx*0.88-dy*0.56,origin.y+dy*0.88+dx*0.56,origin.z),
         Vector(origin.x+dx*0.88+dy*0.56,origin.y+dy*0.88-dx*0.56,origin.z),
     }
+    local rule=require(GetScriptDirectory()..'/FunLib/watcher_visible_yield')
+    local lateral = {}
+    if destination and lateralDestination then lateral[destination] = true end
+    if not destination and cfg.TestWatcherLateralEgress then
+        local nearest, gap = nil, math.huge
+        for _, enemy in ipairs(enemies) do
+            local dist=GetUnitToUnitDistance(bot,enemy)
+            if dist < gap then nearest, gap = enemy, dist end
+        end
+        for _, point in ipairs(rule.LateralPoints(origin,nearest:GetLocation(),Vector)) do
+            points[#points+1], lateral[point] = point, true
+        end
+    end
     local rows = {}
     for _, point in ipairs(points) do
         local travel=J.GetLocationToLocationDistance(origin,point)
@@ -13033,14 +13053,20 @@ function J.GetVisibleWatcherYield(bot, destination)
                     if scale == 1 then enemyGain=math.min(enemyGain,gain) end
                 end
             end
-            rows[#rows+1]={point=point, visible=visible, passable=passable, holdsHeight=holdsHeight,
+            rows[#rows+1]={point=point, lateral=lateral[point], visible=visible, passable=passable, holdsHeight=holdsHeight,
                 homeGain=home-J.GetLocationToLocationDistance(point,fountain), enemyGain=enemyGain,
                 minTravelGain=minTravelGain, damage=damage, control=control, unknownContact=unknown}
         end
     end
-    local rule=require(GetScriptDirectory()..'/FunLib/watcher_visible_yield')
+
     local choice=rule.Choose(rows,originRisk,bot:GetHealth())
-    return choice and choice.point, originRisk, choice and choice.damage
+    if cfg.TestWatcherLateralEgress and cfg.TraceEngineDispatch and not destination then
+        local tested = 0
+        for _, row in ipairs(rows) do if row.lateral then tested=tested+1 end end
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'watcher-lateral-route',4,
+            choice and choice.lateral and 'lateral' or choice and 'backward' or 'no-route', #enemies, tested)
+    end
+    return choice and choice.point, originRisk, choice and choice.damage, choice and choice.lateral
 end
 
 -- Sample net movement across decisions. A hero can keep receiving move orders
@@ -13120,9 +13146,9 @@ function J.CheckBotIdleState()
 			and now >= (bot.ohaWatcherDefensiveNextAt or 0)
 			and bot.ohaWatcherDefensiveSample ~= sample.time then
 			bot.ohaWatcherDefensiveNextAt = now+1.75
-			local point, before, after = J.GetVisibleWatcherYield(bot)
+			local point, before, after, lateral = J.GetVisibleWatcherYield(bot)
 			if point then
-				bot.ohaWatcherDefensiveExit = {point=point, untilTime=now+2.5}
+				bot.ohaWatcherDefensiveExit = {point=point, lateral=lateral, untilTime=now+2.5}
 				bot.ohaWatcherDefensiveNextAt = now+14
 				bot.ohaWatcherDefensiveSample = sample.time
 				bot.ohaWatcherRecoveryUntil, bot.ohaIdleRecoveryUntil = now+2.5, now+2.5
@@ -13187,7 +13213,7 @@ function J.GetStalledWatcherExit(bot, destination)
 	local defensive = bot.ohaWatcherDefensiveExit
 	if defensive and now < defensive.untilTime then
 		if GetUnitToLocationDistance(bot,defensive.point) < 120 then return nil end
-		return J.GetVisibleWatcherYield(bot,defensive.point)
+		return J.GetVisibleWatcherYield(bot,defensive.point,defensive.lateral)
 	end
 	local blocked
 	if J.CanNotUseAction(bot, false, true) or bot:IsRooted() or J.IsTryingtoUseAbility(bot)

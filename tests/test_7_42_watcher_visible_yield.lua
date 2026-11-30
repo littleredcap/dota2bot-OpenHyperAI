@@ -19,6 +19,28 @@ assert(not rule.Choose({option({damage=64})},90,950), 'do not normalize taking a
 assert(rule.Choose({option({damage=25})},45,950), 'small, measurably lower cost may be safer than anchoring')
 print('PASS: stale native Watcher can plan one visible backward route without bypassing threat guards')
 
+local function vec(x,y,z) return {x=x,y=y,z=z or 0} end
+local function dist(a,b) return ((a.x-b.x)^2+(a.y-b.y)^2)^0.5 end
+-- R147 (1070.07): all three recorded-equivalent fountain probes approached
+-- the only visible Sniper. Test a contact-oriented lateral option instead.
+local rOrigin, rEnemy, rHome = vec(1110,-4313), vec(602,-4676), vec(-7205,-6666)
+local alternatives = {}
+for _, point in ipairs(rule.LateralPoints(rOrigin,rEnemy,vec)) do
+    local gain = dist(rEnemy,point) - dist(rEnemy,rOrigin)
+    local homeGain = dist(rHome,rOrigin) - dist(rHome,point)
+    local half = vec((rOrigin.x+point.x)/2,(rOrigin.y+point.y)/2)
+    alternatives[#alternatives+1] = option({lateral=true,point=point,enemyGain=gain,homeGain=homeGain,
+        minTravelGain=dist(rEnemy,half)-dist(rEnemy,rOrigin)})
+end
+local lateral=assert(rule.Choose(alternatives,0,1140),'R147 geometry has a lateral separation candidate')
+assert(lateral.homeGain < 0 and lateral.homeGain >= -110 and lateral.enemyGain >= 145)
+assert(rule.Choose({lateral,okay},0,1140)==okay,'known backward alternative is still preferred')
+assert(not rule.Choose({option({lateral=true,homeGain=-111,enemyGain=200})},0,1140))
+assert(not rule.Choose({option({lateral=true,homeGain=-75,enemyGain=160,control=true})},0,1140))
+assert(not rule.Choose({option({lateral=true,homeGain=-75,enemyGain=160,unknownContact=true})},0,1140))
+assert(not rule.Choose({option({lateral=true,homeGain=-75,enemyGain=160,minTravelGain=-21})},0,1140))
+print('PASS: contact-relative Watcher route restores a spatial option without dropping danger and sight guards')
+
 local file=assert(io.open('bots/FunLib/jmz_func.lua','rb'))
 local source=file:read('*a'); file:close()
 local first=assert(source:find('function J.CheckBotIdleState()',1,true))
