@@ -895,6 +895,18 @@ local function ConsiderItemSlot(slot, combat, preserveConcealment, revealed)
 	end
 end
 
+local function EmitOuterTP(...)
+	require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'outer-tp', 0, ...)
+end
+
+local function TraceSubmittedOuterTP(source,tower,anchor,loc)
+	local c=J.Customize
+	if c and c.TraceEngineDispatch and c.TraceTeamTaskShadow then
+		pcall(require(GetScriptDirectory() .. '/FunLib/outer_defense_tp_trace').Submitted,
+			c, bot, DotaTime(), source, tower, anchor, loc, EmitOuterTP)
+	end
+end
+
 local function UseConsideredItem(choice)
 	if bDebugMode and choice.motive ~= nil and J.Item.IsSpecifiedItem(choice.name) then
 		J.SetReportMotive(bDebugMode, choice.name .. '→' .. choice.motive)
@@ -5103,8 +5115,11 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		local location = J.GetHighGroundResponseTeleport(bot, response.stage, anchors)
 		if location then return BOT_ACTION_DESIRE_ABSOLUTE, location, sCastType, 'high-ground-response' end
 	end
-	local function RememberDefense(lane, landing)
-		return function() bot.ohaLaneDefenseTP = { lane = lane, landing = landing, time = DotaTime() } end
+	local function RememberDefense(lane, landing, source, tower, anchor)
+		return function()
+			bot.ohaLaneDefenseTP = { lane = lane, landing = landing, time = DotaTime() }
+			if source then TraceSubmittedOuterTP(source,tower,anchor,landing) end
+		end
 	end
 	local defense = bot._defend
 	local plannedDefense = defense and defense.waveClearLane ~= nil and (bot.ohaOuterTowerHoldUntil or 0) > DotaTime()
@@ -5116,7 +5131,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		and X.CanTeleportForTowerDefense(defense.waveClearLane, defense.waveClearTeleport,
 			defense.waveClearTower, defense.waveClearRearTower, true, defense.waveClearReach) then
 		return BOT_ACTION_DESIRE_ABSOLUTE, defense.waveClearTeleport, sCastType,
-			'planned-lane-defense:' .. tostring(defense.waveClearLane), RememberDefense(defense.waveClearLane, defense.waveClearTeleport)
+			'planned-lane-defense:' .. tostring(defense.waveClearLane), RememberDefense(defense.waveClearLane, defense.waveClearTeleport, 'planned', defense.waveClearTower, defense.waveClearRearTower or defense.waveClearTower)
 	end
 
 	if postFightDuty and nEnemyCount == 0 then
@@ -5126,7 +5141,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			and X.CanTeleportForTowerDefense(postFightPlan.lane, assignment.teleport,
 				postFightPlan.building, nil, true, assignment.reach) then
 			return BOT_ACTION_DESIRE_ABSOLUTE, assignment.teleport, sCastType, 'post-fight-cover',
-				RememberDefense(postFightPlan.lane, assignment.teleport)
+				RememberDefense(postFightPlan.lane, assignment.teleport, 'post-fight', postFightPlan.building, assignment.anchor)
 		end
 	end
 
@@ -5294,7 +5309,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 				end
 			end
 
-			return BOT_ACTION_DESIRE_ABSOLUTE, hEffectTarget, sCastType, sCastMotive, RememberDefense(nDefendLane, hEffectTarget)
+			return BOT_ACTION_DESIRE_ABSOLUTE, hEffectTarget, sCastType, sCastMotive, RememberDefense(nDefendLane, hEffectTarget, 'routine', tower, tower)
 		end
 	end
 
@@ -8527,6 +8542,10 @@ end
 
 function ItemUsageThink()
 	if RefreshBotHandle() then return end
+	if bot.ohaOuterTPReceipt and J.Customize then
+		pcall(require(GetScriptDirectory() .. '/FunLib/outer_defense_tp_trace').Observe,
+			J.Customize, bot, DotaTime(), EmitOuterTP)
+	end
 	if not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion()
 		or bot:IsInvulnerable() and not bot:HasModifier('modifier_fountain_invulnerability')
 	then return end
