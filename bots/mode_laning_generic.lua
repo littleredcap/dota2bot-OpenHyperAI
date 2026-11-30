@@ -52,6 +52,77 @@ local function TraceLaneThinkResult(kind, target, approach, reserve, urgent)
         kind, target and target:GetUnitName() or '-', approach == true, reserve == true, urgent == true,
         target and math.floor(target:GetHealth()) or '-', pos and math.floor(pos.x) or '-', pos and math.floor(pos.y) or '-')
 end
+local function TryBlockedSideLaneReplan(tower, enemies, creeps)
+	local config=J.Customize
+	if not config or not config.TestSideLaneReplan then return false end
+	local now=DotaTime()
+	if now<150 or now>=600 or bot:IsCastingAbility() or bot:IsChanneling() or bot:IsUsingAbility()
+		or bot:IsRooted() or J.IsDisabled(bot) or J.IsRetreating(bot) or J.GetHP(bot)<0.62
+		or bot:WasRecentlyDamagedByAnyHero(1.5) or J.HasPendingLaningLastHit(bot)
+	then return false end
+	local planner=require(GetScriptDirectory()..'/FunLib/side_lane_replan')
+	local state,try=planner.MayTry(bot.ohaSideLaneReplan,now)
+	bot.ohaSideLaneReplan=state
+	if not try then
+		-- A new MoveTo must not be cleared by the same straight-path veto.
+		local p=state.sent
+		if p and now<p.untilTime and IsLocationVisible(p.point) and IsLocationPassable(p.point) then
+			local gap=GetUnitToLocationDistance(bot,p.point)
+			local mid=J.VectorTowards(bot:GetLocation(),p.point,gap*0.5)
+			if gap>60 and IsLocationVisible(mid) and IsLocationPassable(mid)
+				and (not J.IsValidBuilding(tower) or GetUnitToLocationDistance(tower,mid)>900) then
+				local d1,c1=J.GetVisibleThreatAt(bot,enemies,mid,0.5,true)
+				local d2,c2=J.GetVisibleThreatAt(bot,enemies,p.point,0.5,true)
+				if not c1 and not c2 and math.max(d1,d2)<=bot:GetHealth()*0.08 then return true end
+			end
+		end
+		return false
+	end
+	local origin=bot:GetLocation()
+	local target,gap=nil,math.huge
+	for _,c in ipairs(creeps) do
+		if J.IsValid(c) and J.CanBeAttacked(c) and IsLocationVisible(c:GetLocation()) then
+			local dist=GetUnitToUnitDistance(bot,c)
+			if dist<gap then target,gap=c,dist end
+		end
+	end
+	if not target or gap<bot:GetAttackRange()+330 or gap>1400 then return false end
+	local wave=target:GetLocation()
+	local dx,dy=wave.x-origin.x,wave.y-origin.y
+	local length=math.sqrt(dx*dx+dy*dy)
+	if length<1 then return false end
+	local ux,uy=dx/length,dy/length
+	local rows={}
+	for _,forward in ipairs({150,255,340}) do
+		for _,offset in ipairs({145,-145,265,-265}) do
+			local point=Vector(origin.x+ux*forward-uy*offset,origin.y+uy*forward+ux*offset,origin.z)
+			local travel=J.GetLocationToLocationDistance(origin,point)
+			local crossing=J.VectorTowards(origin,point,travel*0.5)
+			local visible=IsLocationVisible(point) and IsLocationVisible(crossing)
+			local passable=visible and IsLocationPassable(point) and IsLocationPassable(crossing)
+			local outsideTower=not J.IsValidBuilding(tower)
+				or GetUnitToLocationDistance(tower,point)>900 and GetUnitToLocationDistance(tower,crossing)>900
+			if passable and outsideTower then
+				local eta=travel/math.max(1,bot:GetCurrentMovementSpeed())
+				local d1,c1=J.GetVisibleThreatAt(bot,enemies,crossing,eta*0.5+0.5,true)
+				local d2,c2=J.GetVisibleThreatAt(bot,enemies,point,eta+0.5,true)
+				rows[#rows+1]={point=point,visible=visible,passable=passable,outsideTower=outsideTower,
+					travel=travel,remaining=J.GetLocationToLocationDistance(wave,point),
+					damage=math.max(d1,d2),control=c1 or c2}
+			end
+		end
+	end
+	local choice=planner.Choose(rows,bot:GetHealth(),gap)
+	if not choice then
+		TraceLaneDecision('side-replan-no-safe-angle',target)
+		return false
+	end
+	state.sent={point=choice.point,untilTime=now+math.min(1.8,choice.travel/math.max(1,bot:GetCurrentMovementSpeed())+0.15)}
+	TraceLaneDecision('side-replan-move',target)
+	bot:Action_MoveToLocation(choice.point)
+	return true
+end
+
 local laneTierOne = {[LANE_TOP] = TOWER_TOP_1, [LANE_MID] = TOWER_MID_1, [LANE_BOT] = TOWER_BOT_1}
 
 local function IssueLaneTradeShot(target, clash, reason, fromTower)
@@ -734,6 +805,8 @@ local function ThinkLane()
 			return
 		end
 		bot.ohaLaneAdvanceBlockedAt = DotaTime()
+		if J.Customize and J.Customize.TestSideLaneReplan
+			and TryBlockedSideLaneReplan(enemyTower, nInRangeEnemy, nEnemyCreeps) then return end
 		-- An earlier move can continue even when no attack target exists.
 		if bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then
 			bot:Action_ClearActions(true)
@@ -751,6 +824,7 @@ end
 if not engineMid and not engineSideCore then Think = ThinkLane end
 
 function OnEnd()
+	bot.ohaSideLaneReplan = nil
 	bot.ohaLaneAdvanceBlockedAt = nil
 	laneShot = nil
 	if bot.ohaCreepDrag then
