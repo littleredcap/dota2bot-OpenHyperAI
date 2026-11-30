@@ -417,6 +417,9 @@ local function TrySideTowerResidentShot(tower, wave, enemies, enemyTower)
 end
 
 local function ThinkLane()
+    if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
+        require(GetScriptDirectory() .. '/FunLib/lane_shot_timing').Poll(J.Customize, bot)
+    end
 	if not bot:IsAlive() or J.CanNotUseAction(bot, DotaTime() < 0)
 		or bot:IsUsingAbility() or bot.IsCastingAbility and bot:IsCastingAbility() or bot:IsChanneling() then return end
 	nInRangeEnemy = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
@@ -687,7 +690,7 @@ local function ThinkLane()
 	nAllyCreeps = bot:GetNearbyLaneCreeps(1200, false)
 	botAssignedLane = bot:GetAssignedLane()
 	local hitCreep, moveToCreep, reserve, urgentApproach, approachStep, supportHandoff = J.GetLaningLastHitTarget(bot, nEnemyCreeps, enemyTower,
-		J.GetLaningAttackDamage(bot), nInRangeEnemy)
+		J.GetLaningAttackDamage(bot), nInRangeEnemy, nil, nil, true)
 	TraceLaneThinkResult('lane', hitCreep, moveToCreep, reserve, urgentApproach)
 	-- Trace inputs as decision evidence, not as a claim that a creep was missed.
 	if J.IsCore(bot) and #nEnemyCreeps == 0 then TraceLaneDecision('no-near-wave')
@@ -698,7 +701,7 @@ local function ThinkLane()
 		TraceLaneDecision('last-hit-order', hitCreep)
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'last-hit-now') end
 		bot:SetTarget(hitCreep)
-		J.IssueLaningAttack(bot, hitCreep)
+		J.IssueLaningAttack(bot, hitCreep, true)
 		return
 	end
 	local together = J.GetLaningTowerJointHit(bot, bot:GetNearbyTowers(1050, false)[1], nInRangeEnemy)
