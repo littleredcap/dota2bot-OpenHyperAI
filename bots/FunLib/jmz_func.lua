@@ -1650,6 +1650,7 @@ function J.GetRecoveredMidReturnPoint(bot, lane)
 end
 
 function J.RunRecoveredMidReturn(bot, lane)
+    if J.UsesOwnedNativeMidReconnect and J.UsesOwnedNativeMidReconnect(bot) then return false end
     local point, tower = J.GetRecoveredMidReturnPoint(bot, lane)
     if not point then return false end
     local now = DotaTime()
@@ -1663,6 +1664,141 @@ function J.RunRecoveredMidReturn(bot, lane)
     if J.Customize and J.Customize.TraceEngineDispatch then
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'mid-recovery-walk', 1,
             math.floor(GetUnitToUnitDistance(bot, tower)), math.floor(GetUnitToLocationDistance(bot, point)))
+    end
+    return true
+end
+
+function J.UsesOwnedNativeMidReconnect(bot)
+    return J.Customize and J.Customize.TestOwnedNativeMidReconnect == true and bot.ohaEngineMid == true
+end
+
+local function TraceNativeMidReconnect(bot, event, ...)
+    if J.Customize and J.Customize.TraceEngineDispatch then
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'mid-owned-'..event,0,...)
+    end
+end
+
+-- Supports only the same conventional lane context as the old return. The
+-- native retreat remains free to claim an emergency and ability callbacks
+-- still cast abilities. They and other modes cannot dispatch this task.
+function J.PlanOwnedNativeMidReconnect(bot, arm)
+    local now, cfg = DotaTime(), J.Customize
+    if not J.UsesOwnedNativeMidReconnect(bot) or bot:GetAssignedLane() ~= LANE_MID then return end
+    if cfg.TraceEngineDispatch and not bot.ohaOwnedMidConfigSeen then
+        bot.ohaOwnedMidConfigSeen = true
+        TraceNativeMidReconnect(bot,'config','effective=true','owner=roam')
+    end
+    local s = bot.ohaOwnedMidReconnect
+    local function Release(why)
+        if s then
+            TraceNativeMidReconnect(bot,'release',why,s.phase,math.floor((now-s.started)*10)/10)
+            bot.ohaOwnedMidReconnect,bot.ohaOwnedMidRearmAt = nil, now+4.0
+        end
+    end
+    if now < 240 or now >= 600 or J.GetHP(bot) < 0.78 or J.GetMP(bot) < 0.46
+        or J.GetPosition(bot) ~= 2 or not bot:IsAlive() or bot:IsRooted()
+        or bot:IsInvisible() or J.IsTryingtoUseAbility(bot)
+        or bot:HasModifier('modifier_teleporting') or bot:HasModifier('modifier_item_shadow_amulet_fade')
+        or bot:WasRecentlyDamagedByAnyHero(5) or bot:WasRecentlyDamagedByTower(3)
+        or J.CanNotUseAction(bot) or J.IsDisabled(bot) or not J.IsInLaningPhase(bot)
+        or bot:DistanceFromFountain() < 1400 then Release('unavailable-or-danger'); return end
+    if J.GetEnemiesAroundAncient(bot,3200) > 0 or (bot.ohaOuterTowerHoldUntil or 0) > now
+        or (bot._ohaCreepDefenseUntil or 0) > now or bot.ohaMidCover and bot.ohaMidCover.expires > now
+        or bot.ohaHighGroundResponse and bot.ohaHighGroundResponse.expires > now then
+        Release('defense-owner'); return
+    end
+    if not s and (not arm or now < (bot.ohaOwnedMidRearmAt or 0)) then return end
+    local policy = require(GetScriptDirectory()..'/FunLib/native_mid_reconnect')
+    local tower = GetTower(bot:GetTeam(),TOWER_MID_1)
+    if not J.IsValidBuilding(tower) or J.GetPostFightDuty(bot) then Release('tower-or-duty'); return end
+    local origin,hub = bot:GetLocation(),tower:GetLocation()
+    local stage = J.AdjustLocationWithOffsetTowardsFountain(hub,360)
+    local distance = GetUnitToLocationDistance(bot,stage)
+    local point
+    if not s then
+        if now < (bot.ohaOwnedMidNextScan or 0) or J.HasQueuedAction(bot)
+            or J.HasPendingLaningLastHit(bot) or J.IsAttacking(bot) then return end
+        bot.ohaOwnedMidNextScan = now+0.25
+        point = J.GetRecoveredMidReturnPoint(bot,LANE_MID)
+        if not point then return end
+        s = policy.Arm(now,distance,bot:GetCurrentMovementSpeed())
+        s.tower = tower
+        bot.ohaOwnedMidReconnect = s
+        TraceNativeMidReconnect(bot,'arm',math.floor(distance),math.floor(bot:GetHealth()),math.floor(bot:GetMana()))
+    end
+    if s.tower ~= tower then Release('tower-changed'); return end
+    local state = {toRear=distance}
+    if J.HasPendingLaningLastHit(bot) or J.IsFinishingLaningAttack(bot,bot:GetAttackTarget()) then
+        state.hitPending = true
+    elseif s.phase == 'rear' and distance > 325 then
+        local function Screen(at)
+            return IsLocationPassable(at) and IsLocationVisible(at) and J.CanCommitToLaneTeleport(bot,at,true,850)
+        end
+        if Screen(stage) and #J.GetEnemiesNearLoc(origin,1000) == 0
+            and #J.GetLastSeenEnemiesNearLoc(origin,950) == 0 then
+            point = point or J.GetHighGroundWalkPoint(bot,stage)
+            if point and Screen(point) and J.GetLocationToLocationDistance(point,stage) <= distance - 110 then
+                state.rearPoint = point
+            end
+        end
+    else
+        local range = math.min(1600,bot:GetAttackRange())
+        local foes = J.GetEnemiesNearLoc(origin,1550)
+        local enemyTower = bot:GetNearbyTowers(1200,true)[1]
+        local function Safe(p)
+            local danger,control = J.GetVisibleThreatAt(bot,J.GetEnemiesNearLoc(p,1550),p,1.6,true)
+            return IsLocationPassable(p) and IsLocationVisible(p) and not control
+                and danger <= bot:GetHealth()*0.06 and J.CanCommitToLaneTeleport(bot,p,true,750)
+                and (not J.IsValidBuilding(enemyTower) or GetUnitToLocationDistance(enemyTower,p) > enemyTower:GetAttackRange()+110)
+        end
+        if GetUnitToUnitDistance(bot,tower) <= 780 and not bot:IsDisarmed()
+            and not J.IsLaningUnderPressure(bot,foes,enemyTower) and Safe(origin) then
+            local inRange,all = {},{}
+            for _, creep in ipairs(bot:GetNearbyLaneCreeps(math.min(1600,range+270),true)) do
+                if J.IsValid(creep) and creep:CanBeSeen() and GetUnitToUnitDistance(creep,tower) <= 950
+                    and GetAmountAlongLane(LANE_MID,creep:GetLocation()).distance <= 525 then
+                    all[#all+1] = creep
+                    if GetUnitToUnitDistance(bot,creep) <= range then inRange[#inRange+1] = creep end
+                end
+            end
+            state.coveredWave = #inRange > 0
+            if state.coveredWave then
+                local target,approach = J.GetLaningLastHitTarget(bot,inRange,enemyTower,J.GetLaningAttackDamage(bot),foes)
+                if target and not approach then state.hit = target end
+            elseif #all > 0 then
+                local step = J.GetTowerRangedPrepareStep(bot,tower,all,foes,enemyTower)
+                if step then
+                    local len=GetUnitToLocationDistance(bot,step)
+                    local midpoint=J.VectorTowards(origin,step,len*0.5)
+                    if len < 280 and GetUnitToLocationDistance(tower,step) <= 480
+                        and Safe(midpoint) and Safe(step) then
+                        state.wavePoint,state.toWave = step,len
+                    end
+                end
+            end
+        end
+    end
+    local action, data = policy.Decide(s,now,state)
+    if action == 'release' then Release(data); return end
+    return action,data,s
+end
+
+function J.ExecuteOwnedNativeMidReconnect(bot)
+    if not bot.ohaOwnedMidReconnect or bot:GetActiveMode() ~= BOT_MODE_ROAM then return false end
+    local action,data,s = J.PlanOwnedNativeMidReconnect(bot,false)
+    if not action then return false end
+    if action == 'walk' then
+        local now = DotaTime()
+        if not s.sent or now-s.sent > 0.85
+            and (bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO
+                or J.GetLocationToLocationDistance(s.point,data) > 90) then
+            bot:Action_MoveToLocation(data)
+            s.sent,s.point = now,data
+            TraceNativeMidReconnect(bot,'order',s.phase,math.floor(data.x),math.floor(data.y))
+        end
+    elseif action == 'hit' then
+        J.IssueLaningAttack(bot,data)
+        TraceNativeMidReconnect(bot,'hit-order',data:GetUnitName())
     end
     return true
 end

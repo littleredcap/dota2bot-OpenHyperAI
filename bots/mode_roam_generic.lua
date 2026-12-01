@@ -88,6 +88,7 @@ function GetDesireHelper()
 		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-candidate', 2, watcherExitLocation ~= nil and 0.86 or '-', bot.ohaWatcherRecoveryUntil or '-')
 	end
 	if watcherExitLocation ~= nil then return 0.86 end
+	if J.PlanOwnedNativeMidReconnect and J.PlanOwnedNativeMidReconnect(bot,true) then return 0.88 end
 
 	trySeduce = false
 	shouldTempRetreat = false
@@ -200,6 +201,7 @@ function Think()
 		return
 	end
 	if bot.ohaNativeChaseLease and J.ExecuteNativeChaseScreen(bot,DotaTime()) then return end
+	if bot.ohaOwnedMidReconnect and J.ExecuteOwnedNativeMidReconnect(bot) then return end
 	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "roam") then return end
 
 	nInRangeEnemy = bot:GetNearbyHeroes(1200, true, BOT_MODE_NONE)

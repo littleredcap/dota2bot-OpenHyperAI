@@ -280,7 +280,8 @@ function GetDesire()
 		return BOT_MODE_DESIRE_NONE
 	end
 	if bot.ohaCreepDrag ~= nil then return 0.82 end
-	if not local_mode_laning_generic and J.GetRecoveredMidReturnPoint then
+	if not local_mode_laning_generic and J.GetRecoveredMidReturnPoint
+		and not (J.UsesOwnedNativeMidReconnect and J.UsesOwnedNativeMidReconnect(bot)) then
 		local point, tower = J.GetRecoveredMidReturnPoint(bot, botAssignedLane)
 		if point then
 			if J.Customize and J.Customize.TraceEngineDispatch then

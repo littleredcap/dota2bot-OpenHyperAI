@@ -438,7 +438,8 @@ function GetDesireHelper()
 
     -- A safe mid rejoin vetoes only routine shopping/imbalance. Lethal,
     -- forced retreat, fountain recovery and targeted damage still win above.
-    if J.GetRecoveredMidReturnPoint and J.GetRecoveredMidReturnPoint(bot, bot:GetAssignedLane()) then
+    if J.GetRecoveredMidReturnPoint and not (J.UsesOwnedNativeMidReconnect and J.UsesOwnedNativeMidReconnect(bot))
+        and J.GetRecoveredMidReturnPoint(bot, bot:GetAssignedLane()) then
         return BOT_MODE_DESIRE_NONE
     end
 
