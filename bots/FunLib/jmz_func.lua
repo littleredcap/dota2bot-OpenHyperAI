@@ -2479,29 +2479,31 @@ local function GetLaningLastHitStep(bot, creep, distance, tower, enemies, friend
     if (not J.IsCore(bot) and (range < 310 or (lane ~= LANE_TOP and lane ~= LANE_BOT)))
         or not J.IsInLaningPhase(bot)
         or J.GetHP(bot) < 0.65 or J.IsRetreating(bot)
-        or bot:WasRecentlyDamagedByAnyHero(2) or bot:WasRecentlyDamagedByCreep(1.5) then return nil end
+        or bot:WasRecentlyDamagedByAnyHero(2) or bot:WasRecentlyDamagedByCreep(1.5) then return nil, "hero-not-ready" end
     local origin = bot:GetLocation()
     local point = J.VectorTowards(origin, creep:GetLocation(), distance - range + 20)
     local middle = J.VectorTowards(origin, point, (distance - range + 20) * 0.5)
-    if not IsLocationVisible(point) or not IsLocationPassable(point) or not IsLocationPassable(middle)
-        or GetHeightLevel(point) ~= GetHeightLevel(origin)
-        or (J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower, point) <= 850)
-        or #J.GetLastSeenEnemiesNearLoc(point, 650) > 0 then return nil end
+    if not IsLocationVisible(point) then return nil, "endpoint-unseen" end
+    if not IsLocationPassable(point) or not IsLocationPassable(middle) then return nil, "path-blocked" end
+    if GetHeightLevel(point) ~= GetHeightLevel(origin) then return nil, "height-change" end
+    if J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower, point) <= 850 then return nil, "tower-range" end
+    if #J.GetLastSeenEnemiesNearLoc(point, 650) > 0 then return nil, "recent-enemy" end
     for _, enemy in ipairs(enemies or {}) do
         if J.IsValidHero(enemy) and GetUnitToLocationDistance(enemy, point) <= math.max(650, enemy:GetAttackRange() + 150) then
-            return nil
+            return nil, "visible-enemy-reach"
         end
     end
     if friendlyTower then
         if GetUnitToLocationDistance(friendlyTower, point) > 700
-            or #J.GetEnemiesNearLoc(middle, 750) > 0 then return nil end
+            or #J.GetEnemiesNearLoc(middle, 750) > 0 then return nil, "outside-tower-cover" end
         local damage, control = J.GetVisibleThreatAt(bot, J.GetEnemiesNearLoc(point, 1600), point, 1.6, true)
         if not control and damage < bot:GetHealth() * 0.20 then return point end
-        return nil
+        return nil, control and "control" or "damage"
     end
     for _, ally in ipairs(bot:GetNearbyLaneCreeps(1000, false)) do
         if J.IsValid(ally) and J.IsInRange(ally, creep, 500) then return point end
     end
+    return nil, "no-friendly-screen"
 end
 
 -- The laner is already at a standing side T1. A nonlethal first hit is useful
@@ -2678,12 +2680,13 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
         shotTiming = require(GetScriptDirectory() .. '/FunLib/lane_shot_timing')
     end
     local traceTime
-    if J.Customize and J.Customize.TraceEngineDispatch and occupiedTime == nil then
+    -- Do not let a GetDesire preview consume the active picker sample.
+    if traceActivePicker and J.Customize and J.Customize.TraceEngineDispatch and occupiedTime == nil then
         local now = DotaTime()
         local lane = bot:GetAssignedLane()
         if now >= 180 and now <= 620 and lane ~= LANE_MID and now >= (bot.ohaNextLaneWindowProbe or 0) then traceTime = now end
     end
-    local function window(creep, reason, distance, remaining, damage, delay)
+    local function window(creep, reason, distance, remaining, damage, delay, stepReason)
         if not traceTime then return end
         local _, valuable = J.GetLaneCreepGoldValue(bot, creep)
         if not valuable then return end
@@ -2693,7 +2696,7 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-wave', 0,
             creep:GetUnitName(), reason, math.floor(distance), range, math.floor(creep:GetHealth()),
             remaining and math.floor(remaining) or '-', damage and math.floor(damage) or '-',
-            delay and string.format('%.2f', delay) or '-', #(enemies or {}), math.floor(pos.x), math.floor(pos.y))
+            delay and string.format('%.2f', delay) or '-', #(enemies or {}), math.floor(pos.x), math.floor(pos.y), stepReason or '-')
     end
     for _, creep in ipairs(creeps) do
         local valid = J.IsValid(creep) and J.CanBeAttacked(creep)
@@ -2721,12 +2724,7 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                 if shotTiming and inRange and valuable and not spellOwns then
                     shotTiming.Observe(J.Customize, bot, creep, creep:GetHealth(), remaining, damage, delay, wait or 0, distance, evidence)
                 end
-                if traceTime then
-                    window(creep, spellOwns and 'allied-lethal-spell'
-                        or remaining <= 0 and 'before-arrival' or not inRange and 'needs-step'
-                        or remaining > damage and 'not-lethal' or (wait or 0) > 0.17 and 'attack-recovery' or 'lethal',
-                        distance, remaining, damage, delay)
-                end
+                local stepReason = not inRange and 'no-shot-window' or nil
                 if remaining > 0 then
                     local score = (damage - remaining) / math.max(1, damage) - distance / 2000
                     if inRange and remaining <= damage then
@@ -2769,13 +2767,16 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                             and CanReserveLaneCreepShot(creep, damage, delay, delay + 0.85, attackers)
                         local step
                         if handoff then
-                            step = GetLaningLastHitStep(bot, creep, distance, tower, enemies)
+                            step, stepReason = GetLaningLastHitStep(bot, creep, distance, tower, enemies)
                             if step then
                                 local mid = J.VectorTowards(bot:GetLocation(), step, (distance - range + 20) * 0.5)
                                 for _, at in ipairs({mid, step}) do
                                     local visible = J.GetEnemiesNearLoc(at, 1450)
                                     local harm, control = J.GetVisibleThreatAt(bot, visible, at, 1.6, true)
-                                    if not IsLocationVisible(at) or control or harm >= bot:GetHealth() * 0.12 then
+                                    local visiblePath = IsLocationVisible(at)
+                                    if not visiblePath or control or harm >= bot:GetHealth() * 0.12 then
+                                        stepReason = not visiblePath and 'handoff-unseen'
+                                            or control and 'handoff-control' or 'handoff-damage'
                                         step = nil
                                         break
                                     end
@@ -2784,14 +2785,24 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                         end
                         local handoffStep = step ~= nil
                         if not step and (forecast or nearWindow and not core and not coveringLane and (lethalOnArrival or valuable)) then
-                            step = GetLaningLastHitStep(bot, creep, distance, tower, enemies)
+                            step, stepReason = GetLaningLastHitStep(bot, creep, distance, tower, enemies)
                         end
                         if step or nearWindow and (core or coveringLane) then
+                            stepReason = step and (handoffStep and 'handoff-candidate' or 'step-candidate')
+                                or 'defer-to-core-route'
                             approach, approachScore, approachStep = creep, approachPriority, step
                             urgentApproach = lethalOnArrival
                             supportHandoff = handoffStep
                         end
+                    elseif not inRange then
+                        stepReason = 'other-candidate'
                     end
+                end
+                if traceTime then
+                    window(creep, spellOwns and 'allied-lethal-spell'
+                        or remaining <= 0 and 'before-arrival' or not inRange and 'needs-step'
+                        or remaining > damage and 'not-lethal' or (wait or 0) > 0.17 and 'attack-recovery' or 'lethal',
+                        distance, remaining, damage, delay, stepReason)
                 end
             elseif traceTime then
                 window(creep, distance > range + approachRange and 'out-of-reach' or 'enemy-tower', distance)

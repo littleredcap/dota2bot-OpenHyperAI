@@ -1156,6 +1156,21 @@ do
         'cross 220 units early for a ranged creep that is still one hit away from becoming a last hit')
     s.towerDive = true
     assert(not j.GetLaningLastHitTarget(bot, {creep}, nil, 50, {}), 'refuse the same step into recent enemy contact')
+
+    -- Verify rejection categories on the actual path helper, without
+    -- requiring tracing to be enabled or changing the selected route.
+    local start = assert(source:find('local function GetLaningLastHitStep(', 1, true))
+    local stop = assert(source:find('-- The laner is already', start, true))
+    local step = setfenv(assert(loadstring(source:sub(start, stop - 1) ..
+        'return GetLaningLastHitStep')), getfenv(lane.GetDesire))()
+    local point, why = step(bot, creep, 670, nil, {})
+    assert(not point and why == 'recent-enemy', 'distinguish a path veto from an absent last-hit window')
+    s.towerDive, s.allies = false, {}
+    point, why = step(bot, creep, 670, nil, {})
+    assert(not point and why == 'no-friendly-screen', 'identify a missing creep screen separately')
+    s.allies = {{x=630}}
+    point, why = step(bot, creep, 670, nil, {})
+    assert(point == 240 and not why, 'a permitted route still returns the original destination')
 end
 
 do
