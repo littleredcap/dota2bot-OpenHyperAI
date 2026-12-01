@@ -540,3 +540,9 @@ Neutral items exist in TWO files. Always update both `Buff/NeutralItems.lua` AND
 
 ### 8. Adding items to sTopItems but not GetItemComponents
 Every item in `sTopItems` that is an upgrade item needs a corresponding `GetItemComponents` entry, or the purchase system won't know how to buy it.
+
+## 15. Side-lane recovery ownership (7.42 pilot)
+
+`FunLib/side_recovery_transit.lua` tracks only an observed native retreat with bounded real movement progress. `jmz_func.KeepSideRecoveryTransit` is the shared ownership predicate for Laning.GetDesire, Laning.Think, Retreat.GetDesire and selected short-exit arbitration. Retreat remains the sole homeward movement executor; Lua bids do not issue movement. The arming trigger is distinct from trip completion: crossing 30% health or changing active mode does not release a proven trip before its shared expiry, route, 50% recovery or safe local-tower condition. A healing item alone is not a second release path.
+
+`TestSideRecoveryTransit` switches both consumers together; default off, scoped trial on. `TraceSideRecoveryHandoff` records evaluated gate reasons, existing lane move goals and actual returned lane/retreat bids; active-mode desire is context, not the fresh proposal. See [the ownership contract and verification gates](BOT_REWRITE_SIDE_RECOVERY_OWNER.md), [selected short-exit contract](BOT_REWRITE_SELECTED_SIDE_YIELD.md), and [match validation](BOT_SIDE15_VALIDATION.md). Native retreat destinations and other modes are outside this migration.
