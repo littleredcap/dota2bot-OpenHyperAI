@@ -123,3 +123,24 @@ probe.BreathOrder({TraceEngineDispatch=true}, bot, 'held-wave', aim, 800, 779, 2
 probe.BreathOrder({TraceEngineDispatch=true}, bot, 'generic-creep', aim, 800, 831, 0, nil, false)
 assert(lines[beforeBreath+1]:find('held-wave 130 -99 800 779 2 tower1_top true', 1, true))
 assert(lines[beforeBreath+2]:find('generic-creep 130 -99 800 831 0 - false', 1, true))
+
+-- The match cutoff must survive the production quiet-console filter.
+env.TEAM_RADIANT = 2
+env.GetTeamMember = function() return bot end
+bot.GetAssignedLane = function() return 1 end
+local beforeClock = #lines
+now = 894
+probe.SideTrialClock({}, nil)
+assert(#lines == beforeClock)
+probe.SideTrialClock({TraceSideTrialClock=true}, bot)
+assert(#lines == beforeClock + 1 and string.find(lines[#lines], '[OHA side15 clock] 894.000 p=3 lane=1', 1, true))
+now = 899.6
+env.GetTeamMember = function() return nil end
+probe.SideTrialClock({TraceSideTrialClock=true}, bot)
+assert(#lines == beforeClock + 2, 'alternate Radiant hero emits near cutoff')
+now = 899.7
+probe.SideTrialClock({TraceSideTrialClock=true}, bot)
+assert(#lines == beforeClock + 2, 'subsecond cap applies')
+now = 900.2
+probe.SideTrialClock({TraceSideTrialClock=true}, bot)
+assert(string.find(lines[#lines], '[OHA side15 clock] 900.200', 1, true))

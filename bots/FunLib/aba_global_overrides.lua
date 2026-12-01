@@ -82,7 +82,8 @@ function print(...)
             or first:find('^%[OHA stall%]') or first:find('^%[OHA stall%-context%]')
             or first:find('^%[OHA bounty pickup%]') or first:find('^%[OHA bounty route%-stalled%]')
             or first:find('^%[OHA tower%-wave%-cast%]') or first:find('^%[OHA tower siege%]')
-            or first:find('^%[OHA tower trade%]') or first:find('^%[OHA engine%]')) then return end
+            or first:find('^%[OHA tower trade%]') or first:find('^%[OHA engine%]')
+            or first:find('^%[OHA side15 clock%]')) then return end
     end
 
     local args = {...}
