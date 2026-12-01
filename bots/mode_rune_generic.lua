@@ -676,6 +676,16 @@ local function CanLeaveBountyWave(member, creeps)
 	return true
 end
 
+-- All candidate paths share this gate. A confirmed in-range pickup is
+-- not a walking trip; unknown or pre-spawn spots still require lane cover.
+local function CanAssignBountyTrip(member, creeps, distance, available)
+	if J.IsCore(member) or not J.IsInLaningPhase(member) then return true end
+	if J.HasPendingLaningLastHit(member) then return false end
+	if available and distance <= 150 then return true end
+	return (not member.ohaWaveClaim or member.ohaWaveClaim.expires <= DotaTime())
+		and J.CanLeaveLane(member) and CanLeaveBountyWave(member, creeps)
+end
+
 function X.GetBountyAssignment()
 	-- Observe disappearance even when the resolver will not select that rune.
 	for spot in pairs(bountyPickupState) do
@@ -733,7 +743,8 @@ function X.GetBountyAssignment()
 					end
 					local quickPickup = rivals and #rivals == 1 and CanFinishLocalBounty(member, location, distance, rivals)
 					local unavailableUntil = member.ohaBountyPickupBackoff and member.ohaBountyPickupBackoff[spot] or -1
-					if now >= unavailableUntil and (quickPickup or clear and (localTrip
+					if now >= unavailableUntil and CanAssignBountyTrip(member, creeps, distance, available)
+					and (quickPickup or clear and (localTrip
 						or (not awaitingSpawn or freeSupport) and distance <= (available and 2400 or scoutRange))) then
 						local cost = BountyTravelCost(member, spot, location, distance, quickPickup)
 						if cost then candidates[#candidates + 1] = {member = member, spot = spot, distance = distance,

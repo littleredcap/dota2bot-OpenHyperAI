@@ -85,6 +85,35 @@ local function fixture()
     return state, heroes, modes, j
 end
 
+-- A nearby/scout candidate must not bypass the support's lane obligation.
+do
+    local s, h, m, j = fixture()
+    s.time, h[1].x, s.stayOnLane = 210, -6500, h[2]
+    assert(m[2].GetDesire() == 0, 'a confirmed rune must not bypass CanLeaveLane via the nearby candidate')
+    m[2].Think()
+    assert(#h[2].orders == 0, 'Think must agree with assignment')
+    s.stayOnLane, h[2].creeps = nil, {{x=150}}
+    assert(m[2].GetDesire() == 0, 'a support with no collector for the visible wave cannot leave')
+    h[1].x, h[1].role = 150, 1
+    j.GetLanePartner = function(member) if member == h[2] then return h[1] end end
+    assert(m[2].GetDesire() > 0, 'a ready core can cover that same wave')
+    h[2].ohaWaveClaim = {expires = s.time + 2}
+    assert(m[2].GetDesire() == 0, 'the fallback cannot ignore an active wave claim')
+    h[2].x = s.spots[bounty2] - 20
+    j.HasPendingLaningLastHit = function(member) return member == h[2] end
+    assert(m[2].GetDesire() == 0, 'a nearby pickup may not interrupt a pending last hit')
+    j.HasPendingLaningLastHit = no
+    assert(m[2].GetDesire() > 0, 'a confirmed rune within pickup range needs no departure')
+    m[2].Think()
+    assert(h[2].orders[1] and h[2].orders[1][1] == 'pick', 'the nearby exception really picks')
+end
+
+do
+    local s, h, m = fixture()
+    s.time, h[1].x, s.stayOnLane, s.status[bounty2] = 211, -6500, h[2], unknown
+    assert(m[2].GetDesire() == 0, 'an early scout cannot bypass the same lane check')
+end
+
 local function order(hero, kind, target)
     local last = hero.orders[#hero.orders]
     assert(last and last[1] == kind and last[2] == target, 'expected ' .. kind .. ' ' .. tostring(target))
