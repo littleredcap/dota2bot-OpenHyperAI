@@ -12,6 +12,7 @@
 
 | 对局 | 状态 | 实战代码 | 结果 / 时长 | 净资产差 5 / 10 / 20 分 | 说明 |
 |---|---|---|---|---|---|
+| [9113173426](BOT_MATCH_REGRESSION_9113173426.md) (170) | 10分钟诊断；4倍速未确认，10:27.03断开 | `ede2860` | 我方0、对方2次计分阵亡；非完赛 | −152 / −1,279 / — | 速度偏差，不纳稳定验收；5–10上/下路线钱−915/−985，补给零值输入已细分 |
 | [9113108831](BOT_MATCH_REGRESSION_9113108831.md) (169) | 10 min screen; 10:03.47 disconnect | `e8635fd` | 1:2 at 10:00.67 | -1,554 / -4,002 / - | New step not issued; late bottom lane ordinary gold -1,521 |
 | [9113079922](BOT_MATCH_REGRESSION_9113079922.md) (168) | 10 min screen; 10:07.93 disconnect | `dd344aa` | 1:3 at 10:00.60 | -257 / -2,100 / - | Wave handoff and hits verified; both side lanes lose 5-10 ordinary gold |
 | [9113060504](BOT_MATCH_REGRESSION_9113060504.md) (167) | 10 min screen; 10:26 disconnect | `f0264f6` | 0:1 at 10:00.67 | -537 / -2,774 / - | Trace confirmed; both side lanes lose ordinary gold in 5-10 |
