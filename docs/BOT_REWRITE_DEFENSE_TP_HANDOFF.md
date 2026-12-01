@@ -1,6 +1,6 @@
 # 已提交防守 TP：任务交接与唯一执行职责草案
 
-状态：只读审查后的设计，尚未实施或验收。故障编号 `DEF-TP-HANDOFF`，关联防守任务所有权；不把尾刀预测、回泉恢复或所有 TP 合并成同一故障。依据 [止补丁与局部重写规范](BOT_REWRITE_POLICY.md)，冻结继续调高防守/调低对线分数，重写实际防守 TP 提交后到任务结束这一段仲裁与执行边界。
+状态：候选5d782a2已实施、干净离线通过并推送；R177待实战，尚未验收。故障编号 `DEF-TP-HANDOFF`，关联防守任务所有权；不把尾刀预测、回泉恢复或所有 TP 合并成同一故障。依据 [止补丁与局部重写规范](BOT_REWRITE_POLICY.md)，冻结继续调高防守/调低对线分数，重写实际防守 TP 提交后到任务结束这一段仲裁与执行边界。
 
 ## R176 已证事实与缺证
 
@@ -79,3 +79,17 @@ cover 不要求必须造成伤害：可见队友在危险窗口内获得实际�
 机会分母是有实际提交且有真实可执行职责的防守 TP；分别记录候选→提交→channel→landing→有用动作/合法结束与代价。计划已空、危险终止、无合格机会不冒充成功；缺少伤害也不自动算失败。记录实际离线时间、来源波兵损失、TP/耗蓝成本、到场后的第一有效动作或结束理由、是否仍重复跨地图返线。R176 两段固定为回放负例，不拿后续代码解释其运行结果。
 
 按重写规范至少两场可比局、合计三次合格机会，至少 2/3 正确执行并产生实效，且无同结构冲突或明显安全回归，才可关闭此故障；样本不足继续待验证。对线专项的双边路收入、净资产/经验/死亡标准照常独立验收，不能把该任务契约通过当经济目标完成。
+
+## 当前候选的落地范围与限制
+
+`FunLib/defense_tp_handoff.lua`只管理固定期限的submitted/inflight/arrived/released生命周期；`J.CommitDefenseTeleport`只在真实item followUp创建，`J.GetDefenseTeleportDuty`统一查询原建筑现实需求。动态planner将有效已提交clear/cover保留在原角色，其余候选只补空角色，不能再招第三人或把同一个人派到另一前线。arrived只证明位移，onStation仍须实际可见clearAt在射程，移动不计首效。
+
+三个普通防守TP来源均在Consider先核期限和第一动作预计到达，再允许提交。post-fight保留原evaluatedAt+deadline；planned匹配nextWave使用原expires，否则planned/routine以既有9秒接防窗与塔剩余寿命减1的较小值固定，绝不续期。原planned-cover没有保存被保护清线者，因此试验开启时明确拒绝no-protected-clearer，而不伪造primary或提交后立即丢任务；post-fight有原primary仍支持正常cover。保护者资格接受near场清线者或同建筑已实际提交且正在读条的clear任务；仅有动态计划承诺不算已入站。普通回泉/回线/紧急高地TP不迁移。
+
+Lane两入口、既有Farm/Push/GetPostFightDuty/CanTakePostFightTrip、Rune统一objective门及普通Roam/TeamRoam共用同一资格。Defend沿原RunOuterTowerHold发令，TS/Lua同步；没有第二个Move入口。旧taskId guard在共享资格结束当轮清掉；必要施法、传送及基地危机保留。开关TestDefenseTPHandoff默认false，专项配置true，关闭同时解除新占用与恢复旧路径。
+
+**未迁移例外必须实测**：镜像五英雄使用原生Attack，未找到已验证的设置模式/欲望API，不能把这项职责称作所有原生行为都已唯一接管。现有远程核心native chase screen只是特定双敌危险前冲的刹车；经既有安全门验证仍有效的刹车租约会明确抢占释放本任务，避免被普通Roam让出门压住，仍不覆盖近战/辅助/单敌所有追击。真实chrono/shrapnel逃离和基地/Retreat保护也保留。下一局必须跟踪task有效时是否被原生Attack带远、首个有效清线/掩护及任务释放，不把到场或代码回归写成实效。
+
+观测只在任务状态/reason/模式或动作变化时记录原lane/building/role、绝对期限、距塔/可见波兵和当前目标；攻击释放单列回执，实际伤害、清波、掩护及漏波代价由完整录像另核。泉水停位另外只补同帧Think入口/动作门/disarm/TP冷却诊断，未确认API真值前不改行为。
+
+候选`5d782a2bdaff616b0af94e4a6c790f5325babff8`：真实提交适配器先在旧版缺任务失败；新生命周期、执行者、真实J/Lane/角色预留和同步入站反例通过。排除他人两份修改的干净树Lua5.1全套check:offline、389文件语法及diff检查通过，未构建。冻结320个Bot/配置/指定测试文件与该通过树逐一归一化核对；专项配置哈希A131B65D…启用该成对开关。实战样本仍为零，不计已修闭环。
