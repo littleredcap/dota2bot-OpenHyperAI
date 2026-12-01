@@ -53,6 +53,7 @@ Customize.TestOwnedNativeMidReconnect = false
 Customize.TestProtectedDefenseChannel = false
 Customize.TestSideEarlySupportStance = false
 Customize.TraceEngineDispatch = false
+Customize.TraceSideTrialClock = false
 -- Local A/B: preserve the escape sprint on long ordinary courier deliveries.
 Customize.TestReserveCourierBurst = false
 Customize.TraceCourierRoute = false

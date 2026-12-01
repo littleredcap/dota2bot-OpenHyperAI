@@ -8758,6 +8758,9 @@ function AbilityUsageThink()
 		bot.ohaProbeLoaded = true
 		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'runtime', 0, GetScriptDirectory())
 	end
+	if J.Customize and J.Customize.TraceSideTrialClock then
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').SideTrialClock(J.Customize, bot)
+	end
 	J.CheckBotIdleState()
 	-- Fountain protection must not disable safe movement recovery. Still
 	-- suppress all hero ability decisions until the protection is gone.

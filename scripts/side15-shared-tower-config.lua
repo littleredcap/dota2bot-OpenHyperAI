@@ -1,0 +1,37 @@
+local config = require('bots.Customize.general')
+config.Enable = true
+config.Localization = 'zh'
+config.Allow_Repeated_Heroes = true
+config.TraceRallySideWave = true
+config.Allow_Trash_Talk = false
+config.Allow_AI_GPT_Response = false
+config.Radiant_Heros = {
+    'npc_dota_hero_skeleton_king',
+    'npc_dota_hero_sniper',
+    'npc_dota_hero_dragon_knight',
+    'npc_dota_hero_warlock',
+    'npc_dota_hero_shadow_shaman',
+}
+print('[OHA mirror] side15 shared-tower trial configuration loaded')
+config.TraceLanePull = true
+config.TestWarlockEarlyMek = false
+config.TracePostFightCoverage = true
+config.TraceLaneDecisions = true
+config.TraceSideTrialClock = true
+config.TraceEngineDispatch = true
+config.TraceSideLaneExit = true
+config.TraceSideTowerReposition = true
+config.TraceLaneNextShadow = true
+config.TraceLaneShotTiming = true
+config.TraceCourierRoute = true
+config.TestSideLaneTowerRadius = true
+config.TestUnifiedSideTowerBid = true
+config.TestSideRecoveryTransit = true
+config.TestSideEarlySupportStance = true
+config.TestVisibleWatcherYield = true
+config.TestObservedTowerApproach = true
+config.TestNativeRangedChaseScreen = true
+config.TestWatcherLateralEgress = true
+config.TestWatcherInboundEgress = true
+config.TestOwnedNativeMidReconnect = true
+return config

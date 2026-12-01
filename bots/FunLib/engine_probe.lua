@@ -56,4 +56,18 @@ function Probe.LaneExit(config, jmz, bot, branch, destination, enemies, bid)
         jmz.IsValidBuilding(tower) and xy(tower:GetLocation()) or '-',
         #hostiles > 0 and table.concat(hostiles, ',') or '-')
 end
+-- Explicit game-clock receipt, independent of lane/action decision logging.
+function Probe.SideTrialClock(config, bot)
+    if not config or not config.TraceSideTrialClock or bot:GetTeam() ~= TEAM_RADIANT then return end
+    local now = DotaTime()
+    if now < -120 or now > 930 then return end
+    -- Slot 1 usually supplies all ticks; all teammates cover the cutoff windows.
+    local primary = GetTeamMember(1) == bot
+    local nearSample = now >= 298 and now <= 303 or now >= 598 and now <= 603 or now >= 895
+    if not primary and not nearSample then return end
+    if bot.ohaSideTrialClockAt and now >= bot.ohaSideTrialClockAt
+        and now - bot.ohaSideTrialClockAt < (nearSample and 0.5 or 5) then return end
+    bot.ohaSideTrialClockAt = now
+    print(string.format('[OHA side15 clock] %.3f p=%d lane=%d', now, bot:GetPlayerID(), bot:GetAssignedLane()))
+end
 return Probe
