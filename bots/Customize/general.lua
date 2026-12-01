@@ -47,6 +47,7 @@ Customize.TestObservedTowerApproach = false
 Customize.TestNativeRangedChaseScreen = false
 Customize.TestWatcherLateralEgress = false
 Customize.TestWatcherInboundEgress = false
+Customize.TestWatcherRelativeDangerEgress = false
 Customize.TestOwnedNativeMidReconnect = false
 Customize.TestProtectedDefenseChannel = false
 Customize.TestSideEarlySupportStance = false

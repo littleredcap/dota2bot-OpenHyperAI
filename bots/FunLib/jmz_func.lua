@@ -13357,7 +13357,27 @@ function J.GetVisibleWatcherYield(bot, destination, lateralDestination, inboundD
     if home < 800 then return nil end
     local span, speed = 1.65, math.max(1,bot:GetCurrentMovementSpeed())
     local originRisk, originControl = J.GetVisibleThreatAt(bot,enemies,origin,span,true)
-    if originControl or originRisk > bot:GetHealth()*0.17 then
+    local rule=require(GetScriptDirectory()..'/FunLib/watcher_visible_yield')
+    local highOrigin = originControl or originRisk > bot:GetHealth()*0.17
+    local compare = false
+    if highOrigin and cfg.TestWatcherRelativeDangerEgress and cfg.TestWatcherInboundEgress and #enemies==1 then
+        local enemy,now = enemies[1],DotaTime()
+        local targeted = enemy:GetAttackTarget() == bot
+            or require(GetScriptDirectory()..'/FunLib/visible_threat').ControlCue(J,enemy,bot) == 'windup'
+        local trail = bot.ohaWatcherInboundTrail or {}
+        local fresh = false
+        for _, sample in ipairs(trail) do
+            local stride = J.GetLocationToLocationDistance(origin,sample.location)
+            if now >= sample.at and now-sample.at <= 13 and stride >= 160 and stride <= 730 then fresh=true; break end
+        end
+        compare = rule.MayExamineDanger(true, fresh or inboundDestination == true, #enemies, targeted)
+            and (not destination or inboundDestination == true)
+        if cfg.TraceEngineDispatch and not destination then
+            require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'watcher-origin-contrast',4,
+                compare and 'compare-inbound' or targeted and 'active-threat' or 'no-fresh-trail', #trail, math.floor(originRisk))
+        end
+    end
+    if highOrigin and not compare then
         if cfg.TestWatcherLateralEgress and cfg.TraceEngineDispatch and not destination then
             require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'watcher-lateral-route',4,
                 'origin-danger',#enemies,math.floor(originRisk),originControl)
@@ -13370,11 +13390,11 @@ function J.GetVisibleWatcherYield(bot, destination, lateralDestination, inboundD
         base, Vector(origin.x+dx*0.88-dy*0.56,origin.y+dy*0.88+dx*0.56,origin.z),
         Vector(origin.x+dx*0.88+dy*0.56,origin.y+dy*0.88-dx*0.56,origin.z),
     }
-    local rule=require(GetScriptDirectory()..'/FunLib/watcher_visible_yield')
+    if compare and not destination then points = {} end
     local lateral, inbound = {}, {}
     if destination and lateralDestination then lateral[destination] = true end
     if destination and inboundDestination then inbound[destination] = true end
-    if not destination and cfg.TestWatcherLateralEgress then
+    if not destination and cfg.TestWatcherLateralEgress and not compare then
         local nearest, gap = nil, math.huge
         for _, enemy in ipairs(enemies) do
             local dist=GetUnitToUnitDistance(bot,enemy)
@@ -13389,8 +13409,15 @@ function J.GetVisibleWatcherYield(bot, destination, lateralDestination, inboundD
         for _, sample in ipairs(bot.ohaWatcherInboundTrail or {}) do
             local distance = J.GetLocationToLocationDistance(origin,sample.location)
             if now >= sample.at and now - sample.at <= 13 and distance >= 160 and distance <= 730 then
-                local point = J.VectorTowards(origin,sample.location,math.min(distance,390,speed*1.48))
-                points[#points+1], inbound[point] = point, true
+                local length = math.min(distance,390,speed*1.48)
+                if compare then
+                    length = rule.ClipInboundLength(origin,sample.location,fountain,length,
+                        J.GetLocationToLocationDistance,J.VectorTowards)
+                end
+                if length >= 120 then
+                    local point = J.VectorTowards(origin,sample.location,length)
+                    points[#points+1], inbound[point] = point, true
+                end
             end
         end
     end
@@ -13418,7 +13445,11 @@ function J.GetVisibleWatcherYield(bot, destination, lateralDestination, inboundD
                         and GetUnitToLocationDistance(tower,at) <= tower:GetAttackRange()+100 then unknown=true; break end
                 end
                 if unknown then break end
-                local harm,interrupt=J.GetVisibleThreatAt(bot,enemies,at,span,true)
+                -- At high-origin comparison, time grows with actual travel.
+                -- The endpoint uses the full standing-risk horizon and every
+                -- sample must still pass the original hard control/harm limit.
+                local horizon = compare and scale < 1 and math.min(span,0.35+travel*scale/speed) or span
+                local harm,interrupt=J.GetVisibleThreatAt(bot,enemies,at,horizon,true)
                 damage,control=math.max(damage,harm),control or interrupt
                 for _, enemy in ipairs(enemies) do
                     local gain=GetUnitToLocationDistance(enemy,at)-GetUnitToUnitDistance(bot,enemy)

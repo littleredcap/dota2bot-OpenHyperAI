@@ -61,6 +61,28 @@ assert(rule.Choose({progress},0,1120)==progress)
 progress.control=true
 assert(not rule.Choose({progress},0,1120),'moving never exempts changed danger')
 print('PASS: previously traversed reverse path still needs real separation and safety; continuation scales to remaining distance')
+local cliff = vec(1125,-4287)
+local seen = vec(1461,-4383)
+local function step(a,b,l)
+    local z=dist(a,b)
+    return vec(a.x+(b.x-a.x)*l/z,a.y+(b.y-a.y)*l/z)
+end
+local size=rule.ClipInboundLength(cliff,seen,rHome,dist(cliff,seen),dist,step)
+local clipped=step(cliff,seen,size)
+assert(size>230 and size<dist(cliff,seen) and dist(clipped,rHome)-dist(cliff,rHome)<=245)
+local contact=vec(578,-4686)
+assert(dist(clipped,contact)-dist(cliff,contact)>=145,
+    'R154 actual approach direction can produce enough separation within the existing drift budget')
+assert(rule.MayExamineDanger(true,true,1,false))
+assert(not rule.MayExamineDanger(false,true,1,false))
+assert(not rule.MayExamineDanger(true,false,1,false))
+assert(not rule.MayExamineDanger(true,true,2,false))
+assert(not rule.MayExamineDanger(true,true,1,true))
+assert(not rule.Choose({option({inbound=true,homeGain=-205,enemyGain=166,control=true})},245,940),
+    'potential origin danger is not permission to cross current control')
+assert(not rule.Choose({option({inbound=true,homeGain=-205,enemyGain=166,damage=80})},245,940),
+    'relative gain cannot waive the damage ceiling')
+print('PASS: high origin risk can reach route assessment only for an observed short retreat and not real contact')
 
 local file=assert(io.open('bots/FunLib/jmz_func.lua','rb'))
 local source=file:read('*a'); file:close()
@@ -144,3 +166,51 @@ concealed=true; now=110
 assert(not J.CheckBotIdleState() and not b.ohaWatcherInboundTrail,'a cast or transport invalidates old trail')
 concealed=false
 print('PASS: Watcher armed handoff revalidates and shares the existing single-send mode')
+
+
+-- Actual candidate enumeration, including a swept route and a changed threat.
+-- Health, terrain, and legal visibility are fixtures, not replay facts.
+local origin=vec(0,0,1)
+local attacker=vec(520,0,1)
+local trackedPoint=vec(-330,0,1)
+local enemy={CanBeSeen=yes,GetPlayerID=function()return 7 end,GetLocation=function()return attacker end}
+local targeted,actualStop,pointBudget,count=false,false,0,1
+local subject={ohaWatcherInboundTrail={{location=trackedPoint,at=199}},
+    IsRooted=no,HasModifier=no,IsInvisible=no,WasRecentlyDamagedByAnyHero=no,GetLocation=function()return origin end,
+    GetNearbyTowers=function()return {}end,GetCurrentMovementSpeed=function()return 325 end,GetHealth=function()return 940 end}
+enemy.GetAttackTarget=function()return targeted and subject or nil end
+local cfg={TestVisibleWatcherYield=true,TestWatcherInboundEgress=true,TestWatcherLateralEgress=true}
+local J2={Customize=cfg,CanNotUseAction=no,IsTryingtoUseAbility=no,IsDefending=no,IsDoingRoshan=no,IsDoingTormentor=no,
+    GetHP=function()return 1 end,GetTeamFountain=function()return vec(-4200,0,1)end,IsValidHero=yes,IsSuspiciousIllusion=no,
+    GetLastSeenEnemiesNearLoc=function()return {}end,IsValidBuilding=no,
+    GetLocationToLocationDistance=dist,
+    VectorTowards=step,GetVisibleThreatAt=function(_,_,point,horizon)
+        if point==origin then return 245,true end
+        return pointBudget,actualStop or (point.x> -100 and horizon>=1.5)
+    end}
+local e2=setmetatable({J=J2,DotaTime=function()return 201 end,GetScriptDirectory=function()return 'bots'end,
+    GetUnitList=function()return count==1 and {enemy} or {enemy,enemy} end,
+    GetUnitToUnitDistance=function(a,b)return dist(a:GetLocation(),b:GetLocation())end,
+    GetUnitToLocationDistance=function(a,p)return dist(a:GetLocation(),p)end,
+    IsLocationVisible=yes,IsLocationPassable=yes,GetHeightLevel=function()return 1 end,Vector=vec,
+    require=function(p)return p:find('visible_threat',1,true) and {ControlCue=function()return targeted and 'windup' end} or rule end},
+    {__index=_G})
+local lo=assert(source:find('function J.GetVisibleWatcherYield(',1,true))
+local hi=assert(source:find('function J.CheckBotIdleState()',lo,true))
+setfenv(assert(loadstring(source:sub(lo,hi-1))),e2)()
+assert(not J2.GetVisibleWatcherYield(subject),'old behavior rejects origin danger at the first gate')
+cfg.TestWatcherRelativeDangerEgress=true
+local point,_,_,synthetic,real=J2.GetVisibleWatcherYield(subject)
+assert(point and point.x< -320 and real and not synthetic,'only the genuine short reverse route is selected')
+assert(J2.GetVisibleWatcherYield(subject,point,false,true),'same route can be rechecked when Roam takes over')
+targeted=true
+assert(not J2.GetVisibleWatcherYield(subject,point,false,true),'actual enemy focus preempts revalidation')
+targeted=false;actualStop=true
+assert(not J2.GetVisibleWatcherYield(subject),'control on a route segment is a hard veto')
+actualStop=false;pointBudget=80
+assert(not J2.GetVisibleWatcherYield(subject),'upper-bound certainty never overrides the original harm limit')
+pointBudget=0;count=2
+assert(not J2.GetVisibleWatcherYield(subject),'multiple contacts use the older conservative guard')
+count=1;subject.ohaWatcherInboundTrail[1].at=185
+assert(not J2.GetVisibleWatcherYield(subject),'do not trust an expired route')
+print('PASS: high origin Watcher projection still requires a short visible route free of current contact and harmful crossing')

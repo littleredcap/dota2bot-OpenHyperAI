@@ -4,6 +4,24 @@ local M = {}
 -- Rotate away from the closest known contact rather than assuming the route
 -- toward our fountain always improves separation. A caller still validates
 -- every point, all contacts, and the very small side-step budget.
+-- Origin risk is a projected upper bound, not a command to stay put.
+-- Only assess a short, previously traversed reverse route; assessment is
+-- never itself permission to issue an order.
+function M.MayExamineDanger(enabled, hasTrail, knownContacts, activelyTargeted)
+    return enabled == true and hasTrail and knownContacts == 1 and not activelyTargeted
+end
+
+function M.ClipInboundLength(origin, point, fountain, limit, distance, towards)
+    local home = distance(origin,fountain)
+    local low, high = 0, limit
+    if distance(towards(origin,point,limit),fountain) <= home+245 then return limit end
+    for _=1,7 do
+        local mid=(low+high)*0.5
+        if distance(towards(origin,point,mid),fountain) <= home+245 then low=mid else high=mid end
+    end
+    return low
+end
+
 function M.LateralPoints(origin, enemy, vector)
     local dx, dy = origin.x - enemy.x, origin.y - enemy.y
     local length = (dx * dx + dy * dy)^0.5
