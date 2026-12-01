@@ -583,6 +583,20 @@ expectPurchase({hp = 0.73, hitAgo = 5}, 'item_tango',
     'after a trade a safely reachable lane may replenish zero remaining Tango charges before HP collapses')
 expectPurchase({hp = 0.73}, nil, 'no proactive purchase just because tango charges are zero in a quiet lane')
 
+-- Directly exercise the optional supply decision while a multi-part build is
+-- pending. Neither individual component is the budget being crossed.
+do
+    local o = {gold = 1535}
+    local s = laneFixture(o)
+    local supply = s.env.require('bots/FunLib/lane_supply')
+    s.bot.currBuyingBasicItemList = {'item_blade_of_alacrity', 'item_boots'}
+    assert(not supply.Update(s.bot) and #s.orders == 0,
+        'optional health supply must not delay the full queued purchase')
+    o.gold = 1660
+    assert(supply.Update(s.bot) and s.orders[1][2] == 'item_flask',
+        'still purchase health supply with enough gold for the full build')
+end
+
 -- R54 state near 4:05: low health with adequate mana and an active Tango.
 -- This checks the recorded branch, not the safety or outcome in that replay.
 do

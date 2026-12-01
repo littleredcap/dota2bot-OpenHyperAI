@@ -339,9 +339,11 @@ end
 
 local function laneIncome(bot, tower, reset, walking, scrollValue, waiting)
     local wave = bot:GetNearbyLaneCreeps(1500, true)
+    local waveSource = 'enemy'
     if #wave == 0 then
-        if GetUnitToLocationDistance(bot, GetLaneFrontLocation(bot:GetTeam(), bot:GetAssignedLane(), 0)) > 1500 then return 0 end
+        if GetUnitToLocationDistance(bot, GetLaneFrontLocation(bot:GetTeam(), bot:GetAssignedLane(), 0)) > 1500 then return 0, 0, 0, 'front-out-of-reach' end
         wave = bot:GetNearbyLaneCreeps(1500, false)
+        waveSource = 'allied'
     end
     local bounty = 0
     local safeWave = J.GetTowerCoveredLaneCreeps(bot, tower, wave, bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE))
@@ -363,7 +365,7 @@ local function laneIncome(bot, tower, reset, walking, scrollValue, waiting)
     local function lostIncome(seconds)
         return waveGold * math.min(1.5, math.max(0, seconds - waiting) / 30)
     end
-    return math.min(lostIncome(reset) + scrollValue, lostIncome(walking))
+    return math.min(lostIncome(reset) + scrollValue, lostIncome(walking)), #wave, #safeWave, waveSource
 end
 
 local function lanePartnerCanShare(bot, health)
@@ -553,10 +555,14 @@ function Supply.Update(bot)
         bot.ohaLaneShareSince = nil
     end
     local waiting = eta * (J.GetHP(bot) < 0.45 and 0.65 or 0.35) + 4
-    local income, nextItem = laneIncome(bot, tower, reset, walking, scrollValue, waiting), Item.GetPendingPurchase(bot)
+    local income, nearbyCount, coveredCount, waveSource = laneIncome(bot, tower, reset, walking, scrollValue, waiting)
+    local nextItem, remaining = Item.GetPendingPurchase(bot)
     if nextItem and ((health and healthItems or manaItems)[nextItem] or both[nextItem])
         and GetItemStockCount(nextItem) ~= 0 and bot:GetGold() + 60 >= GetItemCost(nextItem) then return end
-    if tracing then trace(bot, "supply-value", 8, math.floor(income), bot:GetGold(), nextItem or "-", math.floor(eta), math.floor(reset)) end
+    if tracing then
+        trace(bot, "supply-value", 8, math.floor(income), bot:GetGold(), nextItem or "-", math.floor(eta), math.floor(reset),
+            nearbyCount, coveredCount, waveSource, remaining, health, proactive == true)
+    end
     local candidates
     if health then
         local quiet = not bot:WasRecentlyDamagedByAnyHero(3) and #bot:GetNearbyHeroes(900, true, BOT_MODE_NONE) == 0
@@ -566,7 +572,7 @@ function Supply.Update(bot)
     end
     for _, name in ipairs(candidates) do
         if (name ~= 'item_tango' or #bot:GetNearbyTrees(800) > 0) and income >= GetItemCost(name)
-            and GetItemStockCount(name) ~= 0 and Item.CanBuyOptionalConsumable(bot, name, nextItem) then
+            and GetItemStockCount(name) ~= 0 and Item.CanBuyOptionalConsumable(bot, name, nextItem, remaining) then
             bot.ohaNextLaneSupplyBuy = now + 4
             local receipt = bot:ActionImmediate_PurchaseItem(name)
             trace(bot, 'supply-buy', 0, name, receipt, proactive, math.floor(eta))
