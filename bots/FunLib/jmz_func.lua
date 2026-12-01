@@ -1999,17 +1999,31 @@ end
 function J.KeepSideRecoveryTransit(bot)
     local s, now = bot.ohaSideRecoveryTransit, DotaTime()
     local p = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit')
-    if not s or not p.MayTrack(s, now) or now >= s.untilTime or J.GetHP(bot) >= 0.50
-        or J.IsDisabled(bot) or bot:HasModifier('modifier_teleporting') or bot:IsChanneling()
-        or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or not bot.GetExtrapolatedLocation then return false end
+    -- Extra returns describe this exact evaluation; callers that only need
+    -- the original boolean keep the same short-circuit order and behavior.
+    if not s then return false, 'no-trip' end
+    if not p.MayTrack(s, now) then return false, 'outside-trip' end
+    if now >= s.untilTime then return false, 'progress-expired' end
+    if J.GetHP(bot) >= 0.50 then return false, 'health-recovered' end
+    if J.IsDisabled(bot) then return false, 'disabled' end
+    if bot:HasModifier('modifier_teleporting') then return false, 'teleport' end
+    if bot:IsChanneling() then return false, 'channel' end
+    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO then return false, 'not-moving' end
+    if not bot.GetExtrapolatedLocation then return false, 'no-projection-api' end
     local lane = bot:GetAssignedLane()
-    if lane ~= LANE_TOP and lane ~= LANE_BOT then return false end
+    if lane ~= LANE_TOP and lane ~= LANE_BOT then return false, 'not-side-lane' end
     local home, projected = J.GetTeamFountain(), bot:GetExtrapolatedLocation(0.40)
-    if not projected or not IsLocationPassable(projected) or not IsLocationVisible(projected) then return false end
+    if not projected then return false, 'no-projection' end
+    if not IsLocationPassable(projected) then return false, 'projection-blocked' end
+    if not IsLocationVisible(projected) then return false, 'projection-unseen' end
     local distance = GetUnitToLocationDistance(bot, home)
-    local toward = J.GetLocationToLocationDistance(projected, home) + 28 < distance
-    if not toward or distance < 1200 or J.GetLaningHoldTower(bot) then return false end
-    return p.Keep(s, now, true, toward, false, true)
+    local projectedDistance = J.GetLocationToLocationDistance(projected, home)
+    local toward = projectedDistance + 28 < distance
+    if not toward then return false, 'projected-away', distance, projectedDistance end
+    if distance < 1200 then return false, 'near-fountain', distance, projectedDistance end
+    if J.GetLaningHoldTower(bot) then return false, 'local-tower', distance, projectedDistance, true end
+    local keep = p.Keep(s, now, true, toward, false, true)
+    return keep, keep and 'homeward-progress' or 'trip-not-ready', distance, projectedDistance, false
 end
 
 -- An active heal is an alternative to staying in retreat; an unreceived
@@ -2035,10 +2049,27 @@ local function HasReadyCriticalLaneRegen(bot)
 end
 
 function J.KeepSideRecoveryDesire(bot, current)
-    if current >= 0.86 or bot:GetActiveMode() ~= BOT_MODE_RETREAT or J.GetHP(bot) > 0.30
-        or not J.KeepSideRecoveryTransit(bot) then return current end
-    return require(GetScriptDirectory() .. '/FunLib/side_recovery_transit').DesireFloor(current,
-        true, true, true, HasReadyCriticalLaneRegen(bot))
+    local cfg = J.Customize
+    local trace = cfg and cfg.TraceSideRecoveryHandoff and cfg.TraceEngineDispatch
+    if current >= 0.86 or bot:GetActiveMode() ~= BOT_MODE_RETREAT or J.GetHP(bot) > 0.30 then
+        if trace then
+            require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryCheck(cfg, bot,
+                'retreat-bid', false, 'priority-or-context', nil, nil, nil, current, current)
+        end
+        return current
+    end
+    local keep, reason, distance, projected, tower = J.KeepSideRecoveryTransit(bot)
+    local localRegen, result = nil, current
+    if keep then
+        localRegen = HasReadyCriticalLaneRegen(bot)
+        result = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit').DesireFloor(current,
+            true, true, true, localRegen)
+    end
+    if trace then
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryCheck(cfg, bot,
+            'retreat-bid', keep, reason, distance, projected, tower, current, result, localRegen)
+    end
+    return result
 end
 
 function J.GetLaningHoldTower(bot)
@@ -2312,6 +2343,11 @@ function J.KeepSelectedSideYield(bot, retreatDesire)
     if not projected or not IsLocationVisible(projected) or not IsLocationPassable(projected)
         or J.GetLocationToLocationDistance(projected, ticket.point) + 28 >= gap then
         return false, 'no-progress'
+    end
+    -- Laning already defers to this homeward trip. Do not also suppress
+    -- Retreat's bid in favour of that same Laning executor.
+    if cfg.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
+        return false, 'recovery-already-owned'
     end
     local enemies = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
     local tower = bot:GetNearbyTowers(1200, true)[1]

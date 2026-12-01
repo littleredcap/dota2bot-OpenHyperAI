@@ -82,6 +82,9 @@ end
 
 local function TraceSideTowerApproach(kind, point, tower)
     local cfg = J.Customize
+    if cfg and cfg.TraceSideRecoveryHandoff and cfg.TraceEngineDispatch then
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryMove(cfg, bot, kind, point)
+    end
     if type(cfg) ~= 'table' or not cfg.TraceEngineDispatch or not cfg.TraceSideLaneExit
         or point == nil or DotaTime() < 0 or DotaTime() >= 600 or not J.IsValidBuilding(tower)
         or not tower:CanBeSeen()
@@ -265,10 +268,17 @@ function GetDesire()
 			'effective=' .. tostring(cfg.TraceSideTowerReposition == true and SideTowerSafety.Enabled(J)),
 			'pilot=' .. tostring(cfg.TestSideTowerReposition == true and SideTowerSafety.Enabled(J)))
 	end
-	if J.Customize and J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
-		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-recovery-defer-lane', 0.7,
-			math.floor(bot:DistanceFromFountain()), bot:GetHealth())
-		return BOT_MODE_DESIRE_NONE
+	if J.Customize and J.Customize.TestSideRecoveryTransit then
+		local keep, reason, distance, projected, tower = J.KeepSideRecoveryTransit(bot)
+		if J.Customize.TraceSideRecoveryHandoff and J.Customize.TraceEngineDispatch then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryCheck(J.Customize, bot,
+				'lane-bid', keep, reason, distance, projected, tower)
+		end
+		if keep then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-recovery-defer-lane', 0.7,
+				math.floor(bot:DistanceFromFountain()), bot:GetHealth())
+			return BOT_MODE_DESIRE_NONE
+		end
 	end
 	local botLV = bot:GetLevel()
 	local currentTime = DotaTime()
@@ -440,6 +450,17 @@ function GetDesire()
 	return 0.01
 end
 
+-- Diagnostic wrapper covers every early return, without reevaluating any
+-- candidate. Disabled configurations retain the original callback itself.
+if J.Customize and J.Customize.TraceSideRecoveryHandoff then
+	local laneGetDesire = GetDesire
+	function GetDesire()
+		local value = laneGetDesire()
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryBid(J.Customize, bot, 'lane', value)
+		return value
+	end
+end
+
 function GetFurthestEnemyAttackRange(enemyList)
 	local attackRange = 0
 	for _, enemy in pairs(enemyList) do
@@ -488,10 +509,17 @@ local function ThinkLane()
     end
 	if not bot:IsAlive() or J.CanNotUseAction(bot, DotaTime() < 0)
 		or bot:IsUsingAbility() or bot.IsCastingAbility and bot:IsCastingAbility() or bot:IsChanneling() then return end
-	if J.Customize and J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
-		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-recovery-keep-order', 0.7,
-			math.floor(bot:DistanceFromFountain()), bot:GetHealth())
-		return
+	if J.Customize and J.Customize.TestSideRecoveryTransit then
+		local keep, reason, distance, projected, tower = J.KeepSideRecoveryTransit(bot)
+		if J.Customize.TraceSideRecoveryHandoff and J.Customize.TraceEngineDispatch then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryCheck(J.Customize, bot,
+				'lane-think', keep, reason, distance, projected, tower)
+		end
+		if keep then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-recovery-keep-order', 0.7,
+				math.floor(bot:DistanceFromFountain()), bot:GetHealth())
+			return
+		end
 	end
 	nInRangeEnemy = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
 	local nearbyTower, clash = J.GetTowerCoveredLaneClash(bot)
@@ -598,6 +626,7 @@ local function ThinkLane()
 			end
 			state.lastYield = now
 			TraceLaneDecision(kind == 'yield' and 'pair-yield' or 'short-yield')
+			TraceSideTowerApproach(kind == 'yield' and 'pair-yield' or 'short-yield', point, enemyTower)
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'short-yield') end
 			if J.Customize and J.Customize.TraceSideLaneExit then
 				require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneExit(J.Customize, J, bot,
@@ -628,6 +657,7 @@ local function ThinkLane()
 		if point then
 			if recovered then bot.ohaSideLaneReturnUntil = DotaTime() + 50 end
 			TraceLaneDecision(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', anchor)
+			TraceSideTowerApproach(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', point, enemyTower)
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-wave-reentry') end
 			bot:Action_MoveToLocation(point)
 			return
@@ -658,6 +688,7 @@ local function ThinkLane()
 			local point, ranged = J.GetTowerRangedPrepareStep(bot, holdTower, wave, nInRangeEnemy, enemyTower)
 			if point then
 				TraceLaneDecision('tower-ranged-step', ranged)
+				TraceSideTowerApproach('hold-ranged-step', point, enemyTower)
 				bot:Action_MoveToLocation(point)
 				return
 			end
@@ -684,6 +715,7 @@ local function ThinkLane()
 						and #J.GetEnemiesNearLoc(midpoint, 750) == 0
 						and J.GetVisibleThreatAt(bot, nInRangeEnemy, point, 1.5) < bot:GetHealth() * 0.20 then
 						TraceLaneDecision('tower-wave-step', front)
+						TraceSideTowerApproach('hold-wave-step', point, enemyTower)
 						bot:Action_MoveToLocation(point)
 						return
 					end
@@ -732,6 +764,9 @@ local function ThinkLane()
 		end
 		if GetUnitToLocationDistance(bot, hold) > 90 then
 			if coveredRecovery then TraceLaneDecision('covered-tower-recovery', holdTower) end
+			if J.Customize and J.Customize.TraceSideRecoveryHandoff and J.Customize.TraceEngineDispatch then
+				require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryMove(J.Customize, bot, 'hold-tower', hold)
+			end
 			bot:Action_MoveToLocation(hold)
 		elseif J.IsValid(current) then
 			bot:Action_ClearActions(true)
@@ -854,6 +889,7 @@ local function ThinkLane()
 		local screen = J.GetSideLaneReturnScreen(bot)
 		if screen then
 			TraceLaneDecision('screen-return')
+			TraceSideTowerApproach('screen-return', screen, enemyTower)
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'screen-return') end
 			bot:Action_MoveToLocation(screen)
 			return
@@ -910,6 +946,7 @@ local function ThinkLane()
 		local point, deny = J.GetLaningDenyStep(bot, nAllyCreeps, enemyTower, nInRangeEnemy)
 		if point then
 			TraceLaneDecision('deny-step', deny)
+			TraceSideTowerApproach('deny-step', point, enemyTower)
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'valuable-deny') end
 			bot:Action_MoveToLocation(point)
 			return
@@ -921,6 +958,7 @@ local function ThinkLane()
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-duo-trade') end
 			if step then
 				TraceLaneDecision('side-duo-step', target)
+				TraceSideTowerApproach('side-duo-step', step, enemyTower)
 				bot:Action_MoveToLocation(step)
 			else
 				IssueLaneTradeShot(target, tradeClash, 'side-duo-shot')
@@ -948,6 +986,7 @@ local function ThinkLane()
 		local step = J.GetSideLanePressureStep(bot, nInRangeEnemy, enemyTower)
 		if step ~= nil then
 			TraceLaneDecision('side-pressure-step')
+			TraceSideTowerApproach('side-pressure-step', step, enemyTower)
 			bot:Action_MoveToLocation(step)
 			return
 		end
@@ -1014,6 +1053,7 @@ local function ThinkLane()
 		if lateral then
 			bot.ohaLaneAdvanceBlockedAt = nil
 			TraceLaneDecision('side-fallback-lateral', creep)
+			TraceSideTowerApproach('side-fallback-lateral', lateral, enemyTower)
 			bot:Action_MoveToLocation(lateral)
 			return
 		end

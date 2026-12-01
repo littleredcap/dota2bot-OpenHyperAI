@@ -22,6 +22,47 @@ function Probe.BreathOrder(config, bot, branch, point, range, distance, waveCoun
         math.floor(point.x), math.floor(point.y), math.floor(range), math.floor(distance),
         waveCount, tower or '-', staged)
 end
+
+local function RecoveryProbeEnabled(config, bot)
+    if not config or not config.TraceEngineDispatch or not config.TraceSideRecoveryHandoff then return false end
+    local now, lane = DotaTime(), bot:GetAssignedLane()
+    if now < 120 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT) then return false end
+    return bot.ohaSideRecoveryTransit ~= nil
+        or bot:GetHealth() < bot:GetMaxHealth() * 0.35 and bot:WasRecentlyDamagedByAnyHero(3)
+end
+
+-- Reasons and distances come from the decision already made, not a second
+-- eligibility evaluation. A changed mode/action/reason is never throttled.
+function Probe.RecoveryCheck(config, bot, stage, keep, reason, distance, projected, tower, before, after, regen)
+    if not RecoveryProbeEnabled(config, bot) then return end
+    local key = table.concat({tostring(keep), tostring(reason), tostring(bot:GetActiveMode()),
+        tostring(bot:GetCurrentActionType()), tostring(tower), tostring(regen), tostring(before ~= after)}, ':')
+    local prior = bot.ohaRecoveryProbeChecks or {}
+    bot.ohaRecoveryProbeChecks = prior
+    local changed = prior[stage] ~= key
+    prior[stage] = key
+    local state = bot.ohaSideRecoveryTransit
+    Probe.Emit(config, bot, 'side-recovery-check-' .. stage, changed and 0 or 0.6,
+        keep, reason, bot:GetHealth(), bot:GetMaxHealth(), distance or '-', projected or '-',
+        tower == nil and '-' or tower, before or '-', after or '-', regen == nil and '-' or regen,
+        state and state.started or '-', state and state.at or '-', state and state.distance or '-',
+        state and state.untilTime or '-')
+end
+
+-- Called immediately before an existing lane move; does not dispatch it.
+function Probe.RecoveryMove(config, bot, stage, point)
+    if not point or not RecoveryProbeEnabled(config, bot) then return end
+    Probe.Emit(config, bot, 'side-recovery-move-' .. stage, 0.35,
+        bot:GetHealth(), bot:GetMaxHealth(), math.floor(point.x), math.floor(point.y))
+end
+
+-- Current active-mode desire is not this pass's proposed bid. Record the
+-- actual returned value once, with a shared high precision game-clock key.
+function Probe.RecoveryBid(config, bot, stage, value)
+    if not RecoveryProbeEnabled(config, bot) then return end
+    Probe.Emit(config, bot, 'side-recovery-bid-' .. stage, 0,
+        string.format('clock=%.5f', DotaTime()), string.format('bid=%.5f', value))
+end
 -- The explicit call is an order about to be issued; a native row is only
 -- a mode bid/observation. Neither proves successful movement or safety.
 function Probe.LaneExit(config, jmz, bot, branch, destination, enemies, bid)

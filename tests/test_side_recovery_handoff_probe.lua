@@ -1,0 +1,132 @@
+local function read(path)
+    local f=assert(io.open(path,'rb')); local s=f:read('*a'); f:close(); return (s:gsub('\r\n','\n'))
+end
+local source=read('bots/FunLib/jmz_func.lua')
+local transit=dofile('bots/FunLib/side_recovery_transit.lua')
+local probe=dofile('bots/FunLib/engine_probe.lua')
+local function fixture(text)
+    local s={now=300, hp=.25, action=2, mode=4, projected=7900, hold=false, checks=0}
+    local bot={ohaSideRecoveryTransit={started=295,at=300,distance=8000,untilTime=301}}
+    local J={Customize={TraceEngineDispatch=true,TraceSideRecoveryHandoff=false}}
+    J.GetHP=function() return s.hp end
+    J.IsDisabled=function() return s.disabled end
+    J.GetTeamFountain=function() return 0 end
+    J.GetLocationToLocationDistance=function(a,b) return math.abs(a-b) end
+    J.GetLaningHoldTower=function() s.checks=s.checks+1;return s.hold end
+    J.GetEnemiesNearLoc=function() return s.enemy and {1} or {} end
+    J.GetLastSeenEnemiesNearLoc=function() return {} end
+    bot.GetAssignedLane=function() return s.lane or 1 end
+    bot.GetActiveMode=function() return s.mode end
+    bot.GetActiveModeDesire=function() return .49 end
+    bot.GetCurrentActionType=function() return s.action end
+    bot.NumQueuedActions=function() return 0 end
+    bot.GetPlayerID=function() return 2 end
+    bot.GetUnitName=function() return 'npc_dota_hero_test' end
+    bot.GetLocation=function() return {x=0,y=8000} end
+    bot.GetExtrapolatedLocation=function() return s.projected end
+    bot.GetHealth=function() return s.hp*1000 end
+    bot.GetMaxHealth=function() return 1000 end
+    bot.HasModifier=function(_,m) return m=='modifier_teleporting' and s.tp
+        or m=='modifier_tango_heal' and s.regen or false end
+    bot.IsChanneling=function() return s.channel end
+    bot.IsAlive=function() return true end;bot.IsIllusion=function() return false end
+    bot.WasRecentlyDamagedByAnyHero=function() return s.hit end
+    bot.GetItemInSlot=function() return nil end
+    bot.Action_MoveToLocation=function() error('a probe cannot issue orders') end
+    bot.Action_ClearActions=function() error('a probe cannot clear orders') end
+    local env=setmetatable({J=J,DotaTime=function() return s.now end,
+        LANE_TOP=1,LANE_BOT=3,BOT_MODE_RETREAT=4,BOT_ACTION_TYPE_MOVE_TO=2,
+        GetScriptDirectory=function() return 'bots' end,
+        GetUnitToLocationDistance=function() return 8000 end,
+        IsLocationPassable=function() return not s.blocked end,
+        IsLocationVisible=function() return not s.unseen end,
+        require=function(name)
+            if name:find('side_recovery_transit',1,true) then return transit end
+            if name:find('engine_probe',1,true) then return probe end
+            error(name)
+        end,
+    },{__index=_G})
+    local first=assert(text:find('function J.KeepSideRecoveryTransit(',1,true))
+    local last=assert(text:find('function J.GetLaningHoldTower(',first,true))
+    setfenv(assert(loadstring(text:sub(first,last-1))),env)()
+    return s,bot,J,env
+end
+
+local cases={
+    {function()end,true,'homeward-progress'},
+    {function(s,b)b.ohaSideRecoveryTransit=nil end,false,'no-trip'},
+    {function(s)s.now=630 end,false,'outside-trip'},
+    {function(s)s.now=301 end,false,'progress-expired'},
+    {function(s)s.hp=.5 end,false,'health-recovered'},
+    {function(s)s.disabled=true end,false,'disabled'},
+    {function(s)s.tp=true end,false,'teleport'},
+    {function(s)s.channel=true end,false,'channel'},
+    {function(s)s.action=1 end,false,'not-moving'},
+    {function(s,b)b.GetExtrapolatedLocation=nil end,false,'no-projection-api'},
+    {function(s)s.lane=2 end,false,'not-side-lane'},
+    {function(s)s.projected=nil end,false,'no-projection'},
+    {function(s)s.blocked=true end,false,'projection-blocked'},
+    {function(s)s.unseen=true end,false,'projection-unseen'},
+    {function(s)s.projected=8100 end,false,'projected-away'},
+    {function(s)s.hold=true end,false,'local-tower'},
+}
+for _,case in ipairs(cases) do
+    local s,b,J=fixture(source);case[1](s,b)
+    local keep,reason=J.KeepSideRecoveryTransit(b)
+    assert(keep==case[2] and reason==case[3],case[3])
+    if arg and arg[1] then
+        local oldS,oldB,oldJ=fixture(read(arg[1]));case[1](oldS,oldB)
+        assert(oldJ.KeepSideRecoveryTransit(oldB)==keep,'diagnostics changed the original boolean: '..case[3])
+    end
+end
+
+do
+    local s,b,J=fixture(source)
+    assert(J.KeepSideRecoveryDesire(b,.2)==.86)
+    s.regen=true
+    assert(J.KeepSideRecoveryDesire(b,.2)==.2,'record existing active-heal behavior without changing it')
+    s.regen=false;s.action=1
+    assert(J.KeepSideRecoveryDesire(b,.2)==.2,'a reason receipt does not turn an idle action into a trip')
+end
+
+do
+    local s,b,J,env=fixture(source)
+    local log={};local oldprint=print
+    _G.DotaTime=env.DotaTime;_G.LANE_TOP=1;_G.LANE_BOT=3
+    print=function(v)log[#log+1]=v end
+    probe.RecoveryCheck(J.Customize,{},'lane-bid',false,'no-trip')
+    assert(#log==0,'disabled probe performs no bot reads')
+    J.Customize.TraceSideRecoveryHandoff=true
+    local keep,reason,d,p,t=J.KeepSideRecoveryTransit(b)
+    probe.RecoveryCheck(J.Customize,b,'lane-bid',keep,reason,d,p,t)
+    assert(#log==1 and log[1]:find('8000 7900 false',1,true))
+    probe.RecoveryCheck(J.Customize,b,'lane-bid',keep,reason,d,p,t)
+    assert(#log==1,'identical decisions are bounded')
+    s.now=s.now+.02;s.action=1
+    probe.RecoveryCheck(J.Customize,b,'lane-bid',false,'not-moving')
+    assert(#log==2 and log[2]:find('not-moving',1,true),'first changed gate is recorded within the throttle window')
+    probe.RecoveryMove(J.Customize,b,'lane-front-fallback',{x=-6200,y=2900})
+    assert(#log==3 and log[3]:find('-6200 2900',1,true),'the exact existing move goal is recorded')
+    assert(b.ohaSideRecoveryTransit.untilTime==301 and s.checks==1,'logging cannot reevaluate hold safety or renew a trip')
+    s.action=2
+    assert(J.KeepSideRecoveryDesire(b,.2)==.86)
+    assert(#log==4 and log[4]:find('0.2 0.86 false',1,true),
+        'the actual retreat floor reports its already-evaluated recovery alternative')
+    assert(s.checks==2,'the floor and its probe share one eligibility evaluation')
+    probe.RecoveryBid(J.Customize,b,'retreat',.123456)
+    assert(log[5]:find('clock=300.02000 bid=0.12346',1,true),
+        'returned bids have a same-pass game-clock key rather than the active-mode score')
+    local lane=read('bots/mode_laning_generic.lua')
+    local a=assert(lane:find('if J.Customize and J.Customize.TraceSideRecoveryHandoff then\n\tlocal laneGetDesire',1,true))
+    local z=assert(lane:find('function GetFurthestEnemyAttackRange(',a,true))
+    local calls=0
+    env.GetDesire=function()calls=calls+1;return .765432 end
+    env.bot=b
+    setfenv(assert(loadstring(lane:sub(a,z-1))),env)()
+    assert(env.GetDesire()==.765432 and calls==1,
+        'the real wrapper returns the original early-return bid and evaluates only once')
+    assert(log[6]:find('side-recovery-bid-lane',1,true)
+        and log[6]:find('bid=0.76543',1,true),'lane and retreat both report their returned bids')
+    print=oldprint
+end
+print('PASS: recovery handoff diagnostics preserve decisions, identify the first failed gate and never issue orders')

@@ -193,6 +193,17 @@ function GetDesire()
     -- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
     local res = GetDesireHelper()
     -- J.Utils.SetCachedVars(cacheKey, res)
+    -- Refresh the existing recovery owner first. Both lane recovery deferral
+    -- and selected short exits can qualify between 46% and 50% health.
+    if type(settings) == 'table' and settings.TestSideRecoveryTransit then
+        J.ObserveSideRecoveryTransit(bot)
+        local prior = res
+        res = J.KeepSideRecoveryDesire(bot, res)
+        if prior ~= res and settings.TraceEngineDispatch then
+            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'side-critical-recovery-desire', 0.9,
+                prior, res, bot:GetHealth(), bot:GetMaxHealth(), math.floor(bot:DistanceFromFountain()))
+        end
+    end
     if type(settings) == 'table' and settings.TestSelectedSideYield then
         local prior = res
         local keep, reason = J.KeepSelectedSideYield(bot, prior)
@@ -203,14 +214,8 @@ function GetDesire()
                 keep and 'keep' or 'release', reason, prior, ticket.issuedAt or '-', ticket.expires)
         end
     end
-    if type(settings) == 'table' and settings.TestSideRecoveryTransit then
-        J.ObserveSideRecoveryTransit(bot)
-        local prior = res
-        res = J.KeepSideRecoveryDesire(bot, res)
-        if prior ~= res and settings.TraceEngineDispatch then
-            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'side-critical-recovery-desire', 0.9,
-                prior, res, bot:GetHealth(), bot:GetMaxHealth(), math.floor(bot:DistanceFromFountain()))
-        end
+    if type(settings) == 'table' and settings.TraceSideRecoveryHandoff then
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryBid(settings, bot, 'retreat', res)
     end
     if type(settings) == 'table' and settings.TraceSideLaneExit then
         require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneExit(settings, J, bot, 'retreat-bid', nil, nil, res)

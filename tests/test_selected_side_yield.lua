@@ -54,6 +54,7 @@ local function fixture()
         BOT_MODE_NONE=0,IsLocationVisible=function() return not s.hidden end,
         IsLocationPassable=function() return not s.blocked end,
         TraceLaneDecision=function() end,
+        TraceSideTowerApproach=function() end,
     },{__index=_G})
     setfenv(assert(loadstring(source:sub(first,last-1))),env)()
     setfenv(assert(loadstring(retreat:sub(rf,rl-1))),env)()
@@ -116,5 +117,26 @@ for _,change in ipairs({
     assert(not J.KeepSelectedSideYield(bot,s.desire),
         'missing, expired, replaced, interrupted or unsafe ownership must release immediately')
     assert(env.GetDesire()==s.desire, 'release preserves the existing retreat decision')
+end
+
+do
+    local s,bot,J,env,cfg=fixture()
+    s.health=.47 -- short-yield eligibility and an older critical trip can overlap here.
+    cfg.TestSideRecoveryTransit=true
+    s.recovery=false
+    J.ObserveSideRecoveryTransit=function() s.recovery=true end
+    J.KeepSideRecoveryTransit=function() return s.recovery end
+    J.KeepSideRecoveryDesire=function(_,value) return value end
+    assert(env.GetDesire()==s.desire,
+        'refresh recovery before arbitration: lane and retreat cannot both defer to the other owner')
+    assert(J.KeepSideRecoveryTransit(bot) and not J.KeepSelectedSideYield(bot,s.desire),
+        'the already protected recovery trip has precedence over a short-yield reservation')
+    assert(env.GetDesire()==s.desire,'repeated evaluation preserves that precedence')
+    s.recovery=false
+    J.ObserveSideRecoveryTransit=function() end
+    assert(env.GetDesire()==0,'an ended recovery trip releases the existing short exit')
+    cfg.TestSideRecoveryTransit=false
+    s.recovery=true
+    assert(env.GetDesire()==0,'disabling the older owner restores the original selected-exit path')
 end
 print('PASS: a selected short lane escape has one executor, a fixed deadline, current safety and immediate release')

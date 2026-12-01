@@ -69,6 +69,7 @@ function bot:Action_MoveToLocation(point) sent=point end
 function bot:Action_ClearActions(stop) canceled=stop end
 function bot:GetCurrentActionType() return 2 end
 local dispatchEnv=setmetatable({J=J,bot=bot,botAssignedLane=1,nEnemyCreeps={creep},enemyTower=tower,
+    TraceSideTowerApproach=function() end,
     nInRangeEnemy=enemies,DotaTime=function() return 172.10 end,BOT_ACTION_TYPE_MOVE_TO=2,TraceLaneDecision=function(reason) traced=reason end}, {__index=_G})
 dispatch=setfenv(assert(loadstring(body)),dispatchEnv)
 hp, mode=.9,'one'
