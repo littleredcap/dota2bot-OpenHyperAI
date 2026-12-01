@@ -101,12 +101,15 @@ env.require = function(name)
 end
 cfg.TraceTeamTaskShadow = true
 secondTower.GetLocation = function() return {x=30,y=40} end
-bot._defend = {waveClearLane=2, waveClearTower=secondTower, waveClearCover=true, waveClearTeleport=true}
+bot.GetCurrentMovementSpeed = function() return 300 end
+bot.HasModifier = function() return false end
+env.GetUnitToLocationDistance = function() return 2400 end
+bot._defend = {waveClearLane=2, waveClearTower=secondTower, waveClearCover=true, waveClearTeleport={x=30,y=40}}
 bot.ohaOuterTowerHoldUntil = now + 1
 assert(env.GetDesire() == 0.37)
 env.Think()
 assert(thinkCount == 6)
-assert(offered[1].kind == 'mid-cover' and offered[1].key == 'mid@30,40' and offered[1].eta == 4.5)
+assert(offered[1].kind == 'mid-cover' and offered[1].key == 'mid@30,40' and offered[1].eta == 8)
 now = now + 2
 assert(env.GetDesire() == 0.37 and offered[2] == false)
 print('PASS: engine probe uses external settings and passes the production console filter')

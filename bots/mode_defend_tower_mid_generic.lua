@@ -14,13 +14,30 @@ local function MidTask(desire)
 	local outer = state and state.waveClearLane == LANE_MID and (bot.ohaOuterTowerHoldUntil or 0) > DotaTime()
 	local guard = localGuard and localGuard.lane == LANE_MID and localGuard.expires > DotaTime()
 	if desire <= 0 or not (outer or guard) then return nil end
-	local tower = outer and (state.waveClearRearTower or state.waveClearTower) or localGuard.tower
+	local tower
+	if outer then tower = state.waveClearRearTower or state.waveClearTower
+	else tower = localGuard.tower end
 	if not tower or tower:IsNull() or not tower:IsAlive() then return nil, 'no-live-tower' end
 	local cover = (outer and state.waveClearCover) or (not outer and localGuard.cover)
 	local point = tower:GetLocation()
 	local reach = outer and (state.waveClearReach or 0) or localGuard.reach or 0
-	local eta = outer and state.waveClearTeleport and 4.5 or
-		math.max(0, GetUnitToLocationDistance(bot, point) - reach) / math.max(1, bot:GetCurrentMovementSpeed())
+	local speed = math.max(1, bot:GetCurrentMovementSpeed())
+	local eta = math.max(0, GetUnitToLocationDistance(bot, point) - reach) / speed
+	-- This adapter is read-only. Do not turn an unstarted TP proposal
+	-- into a fictitious arrival and rank it above actual walking coverage.
+	if outer and state.waveClearTeleport and bot:HasModifier('modifier_teleporting') then
+		local function distance(a, b)
+			return math.sqrt((a.x - b.x)^2 + (a.y - b.y)^2)
+		end
+		for _, tp in ipairs(GetIncomingTeleports() or {}) do
+			if tp.playerid == bot:GetPlayerID() and tp.location
+				and type(tp.time_remaining) == 'number' and tp.time_remaining >= 0
+				and distance(tp.location, state.waveClearTeleport) <= 550 then
+				eta = tp.time_remaining + math.max(0, distance(tp.location, point) - reach) / speed
+				break
+			end
+		end
+	end
 	-- Use one key for the same standing tower on all bot observers.
 	local key = 'mid@'..math.floor(point.x)..','..math.floor(point.y)
 	return {kind=cover and 'mid-cover' or 'mid-clear', key=key, eta=eta}
