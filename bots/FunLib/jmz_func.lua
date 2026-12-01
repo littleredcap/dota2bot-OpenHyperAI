@@ -2430,8 +2430,9 @@ local function GetLaneAttackers(bot, tower, enemies, allies)
     return attackers
 end
 
-local function GetLaneCreepHealthAt(creep, delay, attackers, exclude)
-    local remaining = creep:GetHealth() + creep:GetHealthRegen() * delay - J.GetTotalAttackWillRealDamage(creep, delay, true)
+local function GetLaneCreepHealthAt(creep, delay, attackers, exclude, evidence)
+    local remaining = creep:GetHealth() + creep:GetHealthRegen() * delay
+        - J.GetTotalAttackWillRealDamage(creep, delay, true, evidence)
     for _, attacker in ipairs(attackers) do
         local windingUp = attacker:GetAttackTarget() == creep and J.IsAttacking(attacker)
         local ordered = attacker.ohaLaningAttackTarget == creep and J.HasPendingLaningLastHit(attacker)
@@ -2445,7 +2446,9 @@ local function GetLaneCreepHealthAt(creep, delay, attackers, exclude)
                     and attacker:GetTeam() == GetBot():GetTeam() and attacker:GetTeam() ~= creep:GetTeam() then
                     damage = damage + J.GetLaningQuellBonus(attacker)
                 end
-                remaining = remaining - LaneAttackDamage(attacker, creep, damage)
+                local hit = LaneAttackDamage(attacker, creep, damage)
+                remaining = remaining - hit
+                if evidence then evidence.hero = (evidence.hero or 0) + hit end
             end
         end
     end
@@ -2712,10 +2715,11 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                     and (lane == LANE_TOP or lane == LANE_BOT)
                     and creep.CanBeSeen and creep:CanBeSeen()
                     and HasEarlierLethalLaneSpell(bot, creep, delay)
-                local remaining = spellOwns and 0 or GetLaneCreepHealthAt(creep, delay, attackers)
+                local evidence = shotTiming and inRange and valuable and not spellOwns and {} or nil
+                local remaining = spellOwns and 0 or GetLaneCreepHealthAt(creep, delay, attackers, nil, evidence)
                 local damage = LaneAttackDamage(bot, creep, attackDamage)
                 if shotTiming and inRange and valuable and not spellOwns then
-                    shotTiming.Observe(J.Customize, bot, creep, creep:GetHealth(), remaining, damage, delay, wait or 0, distance)
+                    shotTiming.Observe(J.Customize, bot, creep, creep:GetHealth(), remaining, damage, delay, wait or 0, distance, evidence)
                 end
                 if traceTime then
                     window(creep, spellOwns and 'allied-lethal-spell'
@@ -5314,10 +5318,14 @@ function J.GetCreepAttackProjectileWillRealDamage( nUnit, nTime, laneTiming )
 end
 
 
-function J.GetTotalAttackWillRealDamage( nUnit, nTime, laneTiming )
+function J.GetTotalAttackWillRealDamage( nUnit, nTime, laneTiming, evidence )
 
-	 return J.GetCreepAttackProjectileWillRealDamage(nUnit, nTime, laneTiming)
-		+ J.GetCreepAttackActivityWillRealDamage(nUnit, nTime, laneTiming)
+    local projectile = J.GetCreepAttackProjectileWillRealDamage(nUnit, nTime, laneTiming)
+    local creepWindup = J.GetCreepAttackActivityWillRealDamage(nUnit, nTime, laneTiming)
+    if evidence then
+        evidence.projectile, evidence.creep = projectile, creepWindup
+    end
+    return projectile + creepWindup
 
 end
 

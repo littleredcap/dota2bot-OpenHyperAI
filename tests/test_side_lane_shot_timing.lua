@@ -45,7 +45,10 @@ local J, health = ...
 local BOT_MODE_NONE
 local function GetLaneAttackers() return {} end
 local function LaneAttackDamage() return 58 end
-local function GetLaneCreepHealthAt() return health() end
+local function GetLaneCreepHealthAt(_, _, _, _, evidence)
+    if evidence then evidence.projectile, evidence.creep, evidence.hero = 20, 21, 0 end
+    return health()
+end
 local function CanReserveLaneCreepShot() return false end
 ]]
 local code = segment(source, 'function J.IssueLaningAttack', 'function J.HasPendingLaningLastHit')
@@ -67,6 +70,8 @@ allowed=true; pick(true)
 now=219.12; impactHP=42; wait=0.25; assert(pick(true)==nil); latest('cooldown')
 now=219.29; wait=0; assert(pick(true)==creep); latest('ready')
 assert(events[#events][12] == '219.00', 'retain last nonlethal sample')
+local breakdown = events[#events-1]
+assert(breakdown[1]=='side-shot-forecast-input' and breakdown[6]=='projectile=20.0 creep-windup=21.0 hero-windup=0.0')
 J.IssueLaningAttack(bot,creep,true); latest('order')
 assert(#records==1)
 now=219.54; lastAttack=now; shots={{is_attack=true,caster=bot}}; module.Poll(config,bot); latest('projectile')

@@ -19,7 +19,7 @@ local function emit(config, bot, kind, row, ...)
         row.id, row.name, row.x, row.y, ...)
 end
 
-function M.Observe(config, bot, creep, hp, forecast, damage, delay, wait, distance)
+function M.Observe(config, bot, creep, hp, forecast, damage, delay, wait, distance, evidence)
     if not M.Enabled(config) or not active(bot) or not visible(creep)
         or creep:GetTeam() == bot:GetTeam() or not (damage > 0) then return end
     local now = DotaTime()
@@ -46,6 +46,10 @@ function M.Observe(config, bot, creep, hp, forecast, damage, delay, wait, distan
     if status == 'ready' then row.readyAt = now end
     if row[status] then return end
     row[status] = true
+    if status == 'ready' and evidence then
+        emit(config, bot, 'forecast-input', row, string.format('projectile=%.1f creep-windup=%.1f hero-windup=%.1f',
+            evidence.projectile or 0, evidence.creep or 0, evidence.hero or 0))
+    end
     local prior = row.before
     emit(config, bot, status, row, math.floor(hp), math.floor(forecast), math.floor(damage),
         string.format('%.3f', delay), string.format('%.3f', wait), math.floor(distance),
