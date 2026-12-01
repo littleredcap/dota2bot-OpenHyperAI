@@ -116,7 +116,8 @@ function GetDesireHelper()
     end
 
     if J.ShouldRetreatFromEnemyReinforcements(bot) then return BOT_MODE_DESIRE_NONE end
-    if (bot.ohaOuterTowerHoldUntil or 0) > math.max(0, DotaTime()) then
+    if (bot.ohaOuterTowerHoldUntil or 0) > math.max(0, DotaTime())
+        or J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot) then
         IsAvoidingAbilityZone = HasModifierThatNeedToAvoidEffects() or bot:HasModifier('modifier_warlock_upheaval')
         return IsAvoidingAbilityZone and BOT_ACTION_DESIRE_VERYHIGH + 0.1 or BOT_MODE_DESIRE_NONE
     end
@@ -366,6 +367,8 @@ end
 -- ==============================
 function Think()
     if J.CanNotUseAction(bot) then return end
+    if J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot)
+        and not HasModifierThatNeedToAvoidEffects() and not bot:HasModifier('modifier_warlock_upheaval') then return end
     if J.ShouldRetreatFromEnemyReinforcements(bot) then
         CancelRescueOrder()
         CancelFocusOrder()

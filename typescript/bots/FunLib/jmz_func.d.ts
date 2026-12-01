@@ -101,7 +101,8 @@ interface OuterTowerThreat {
 }
 declare function GetOuterTowerThreat(tower: Unit, lane: Lane): OuterTowerThreat;
 declare function GetExposedMidCover(team: Team): LuaMultiReturn<[Unit | undefined, Unit | undefined, number | undefined]>;
-interface DefenseCoveragePlan { building: Unit; lane: Lane; hold: Vector; primary?: {reach: number; staging?: Vector} }
+interface DefenseCoveragePlan { building: Unit; lane: Lane; hold: Vector; primary?: {reach: number; staging?: Vector}; defenseTPTaskId?: string }
+declare function GetDefenseTeleportDuty(bot: Unit): LuaMultiReturn<["clear" | "cover" | undefined, DefenseCoveragePlan | undefined, {id: string; phase: string; deadline: number} | undefined]>;
 declare function GetPostFightDuty(bot: Unit): LuaMultiReturn<["clear" | "cover" | undefined, DefenseCoveragePlan | undefined]>;
 declare function HasAssignedWaveDefense(plan: DefenseCoveragePlan, lane: Lane): boolean;
 declare function CanTakePostFightTrip(bot: Unit, point?: Vector, spendTeleport?: boolean, localResource?: boolean): boolean;

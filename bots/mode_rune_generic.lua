@@ -106,6 +106,7 @@ end
 local function MustStayForObjective()
 	local ancient = GetAncient(GetTeam())
 	return IsInIdleRecovery(bot, DotaTime())
+		or (J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot))
 		or (bot.ohaOuterTowerHoldUntil or 0) > math.max(0, DotaTime())
 		or J.Utils.IsTeamPushingSecondTierOrHighGround(bot)
 		or (ancient ~= nil and J.Utils.CountEnemyHeroesNear(ancient:GetLocation(), 3200) > 0)

@@ -260,6 +260,7 @@ function GetDesire()
 
 	if not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion()
 		or IsInvulnerableOutsideFountain() then return BOT_MODE_DESIRE_NONE end
+	if J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot) then return BOT_MODE_DESIRE_NONE end
 	local cfg = J.Customize
 	if type(cfg) == 'table' and cfg.TraceEngineDispatch and cfg.TraceSideLaneExit
 		and not bot.ohaSideTowerRepositionConfigSeen and DotaTime() >= -35 then
@@ -519,6 +520,9 @@ local function ThinkLane()
 			bot:GetMana(), bot:GetMaxMana(), scroll and scroll:GetCooldownTimeRemaining() or '-')
 	end
 	if actionBlocked then return end
+	-- A selected-mode Think may lag arbitration. It must not send a home-lane
+	-- move while the same committed defense task still belongs to Defend.
+	if J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot) then return end
 	if J.Customize and J.Customize.TestSideRecoveryTransit then
 		local keep, reason, distance, projected, tower, point = J.KeepSideRecoveryTransit(bot)
 		if J.Customize.TraceSideRecoveryHandoff and J.Customize.TraceEngineDispatch then

@@ -886,7 +886,8 @@ export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
             if (lane !== plan.lane) return BotModeDesire.VeryLow;
             const reach = role === "clear" ? plan.primary!.reach : bot.GetAttackRange();
             const staging = role === "clear" ? plan.primary?.staging ?? plan.hold : undefined;
-            (bot as any).ohaMidCover = {tower: plan.building, lane, reach, cover: role === "cover", staging, expires: DotaTime() + 1};
+            (bot as any).ohaMidCover = {tower: plan.building, lane, reach, cover: role === "cover", staging,
+                expires: DotaTime() + 1, defenseTPTaskId: plan.defenseTPTaskId};
             bot.laneToDefend = lane;
             return (role === "cover" ? 0.80 : 0.83) as BotModeDesire;
         }
@@ -1206,7 +1207,28 @@ export function DefendThink(bot: Unit, lane: Lane) {
         jmz.RunOuterTowerHold(bot, response.tower.GetLocation(), response.reach, response.cover, response.stage);
         return;
     }
-    const guard = (bot as any).ohaMidCover;
+    let guard = (bot as any).ohaMidCover;
+    const [committedRole, committedPlan] = jmz.GetDefenseTeleportDuty(bot);
+    if (committedRole && committedPlan) {
+        if (bot.HasModifier("modifier_teleporting") || bot.IsChanneling() || bot.IsCastingAbility()
+            || bot.IsUsingAbility()) return;
+        // Retain the submitted lane after the live planner changes its choice.
+        // Base emergencies still pass through the existing defense executor.
+        if (!IsBaseThreatActive() && ((bot as any)._ohaCreepDefenseUntil ?? -1) <= now) {
+            if (lane !== committedPlan.lane) return;
+            guard = {tower: committedPlan.building, lane: committedPlan.lane,
+                reach: committedRole === "clear" ? committedPlan.primary?.reach ?? bot.GetAttackRange() : bot.GetAttackRange(),
+                cover: committedRole === "cover",
+                staging: committedRole === "clear" ? committedPlan.primary?.staging ?? committedPlan.hold : undefined,
+                expires: now + 1, defenseTPTaskId: committedPlan.defenseTPTaskId};
+            (bot as any).ohaMidCover = guard;
+        }
+    } else if (guard?.defenseTPTaskId) {
+        // Expiry must not leave a one-second cached task executing after release.
+        // Ordinary live-plan guards have no task id and retain their old path.
+        (bot as any).ohaMidCover = undefined;
+        guard = undefined;
+    }
     if (guard && lane === guard.lane && now < guard.expires && !IsBaseThreatActive()
         && ((bot as any)._ohaCreepDefenseUntil ?? -1) <= now && jmz.IsValidBuilding(guard.tower)) {
         const stage = guard.staging && jmz.CanCommitToLaneTeleport(bot, guard.staging, true, 650) ? guard.staging : undefined;

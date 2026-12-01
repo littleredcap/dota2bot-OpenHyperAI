@@ -10131,7 +10131,7 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 		earlyCatch=demand.earlyCatch,
 		waveDefense=not demand.open and waveSize > 0 and (sight.count or 0) <= 1}
 	local unsafe = #J.GetEnemiesNearLoc(hold, 800) >= 2
-	local rows, incumbent = {}, nil
+	local rows, incumbent, committedPrimary, committedBackup = {}, nil, nil, nil
 	local trace = J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceTeamTaskShadow
 		and now >= 600 and now <= 1500 and building:GetUnitName():match('_tower[12]_%a+$')
 	local shadowRows = trace and {} or nil
@@ -10149,7 +10149,25 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 		end
 	end
 	for _, ally in ipairs(J.GetAlliesNearLoc(hold, demand.watch and 750 or unsafe and 2000 or 24000)) do
+		local committedRole, committedPlan, committedTask = J.GetDefenseTeleportDuty(ally)
+		if committedRole and committedPlan.lane == lane and committedPlan.building == building then
+			local evidence = committedTask.firstActionEvidence
+			local impact = evidence and math.max(0, evidence.evaluatedAt + evidence.eta - now) or 0
+			local reach = committedTask.reach or ally:GetAttackRange()
+			local onStation = committedTask.phase == 'arrived' and sight.clearAt ~= nil
+				and GetUnitToLocationDistance(ally, sight.clearAt) <= reach
+			if committedTask.phase == 'arrived' and sight.clearAt then
+				impact = math.max(impact, math.max(0, GetUnitToLocationDistance(ally, sight.clearAt) - reach)
+					/ math.max(250, ally:GetCurrentMovementSpeed()) * 1.25)
+			end
+			local held = {hero=ally, id=ally:GetPlayerID(), reach=reach,
+				staging=committedTask.staging, canClear=committedRole == 'clear',
+				arrival=impact, coverArrival=impact, walk=impact,
+				onStation=onStation, score=0}
+			if committedRole == 'clear' then committedPrimary = held else committedBackup = held end
+		end
 		if J.IsValidHero(ally) and ally:IsBot() and not ally:IsIllusion() and (trace or not claimed[ally:GetPlayerID()])
+			and not committedRole
 			and J.GetHP(ally) >= 0.50 and not J.IsRetreating(ally) and not J.IsDisabled(ally)
 			and (not demand.earlyCatch or not J.ShouldKeepLaningWave(ally, lane, {count=0, towerHP=1})
 				and not ally:HasModifier('modifier_teleporting') and not ally:WasRecentlyDamagedByAnyHero(2)) then
@@ -10216,7 +10234,7 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 						onSite = onSite and GetUnitToLocationDistance(ally, sight.clearAt) <= reach
 					end
 					local row = {hero=ally, id=ally:GetPlayerID(), walk=not tp and safe and walk or math.huge,
-						arrival=impact, coverArrival=fireHere and (safe and walk or math.huge) or arrival, teleport=teleport, anchor=teleportAnchor, reach=reach, canClear=damage > 0,
+						arrival=impact, coverArrival=fireHere and (safe and walk or math.huge) or arrival, teleport=teleport, anchor=teleportAnchor, reach=reach, canClear=damage > 0 and committedRole ~= 'cover',
 						staging=clearStage ~= hold and clearStage or nil,
 						onStation=onSite and castLead <= 2 and impact <= deadline,
 						score=score - math.min(24, impact) * 34 - (J.GetPosition(ally) == 1 and 100 or 0)}
@@ -10240,12 +10258,13 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 		return a.score > b.score
 	end)
 	plan.shadowRows, plan.shadowPriority = shadowRows, trace and demand.value or nil
-	local first = LaneTeleportPolicy.TimelyClearer(rows, deadline)
+	local first = committedPrimary or LaneTeleportPolicy.TimelyClearer(rows, deadline)
+	plan.committedBackup = committedBackup
 	if first then
 		plan.candidates=rows
 		-- Do not replace a usable incumbent with someone who has only promised to arrive.
-		if incumbent and incumbent.canClear and incumbent.arrival <= deadline and not first.onStation then first=incumbent end
-		if incumbent and incumbent.onStation and incumbent.arrival <= deadline then first=incumbent end
+		if not committedPrimary and incumbent and incumbent.canClear and incumbent.arrival <= deadline and not first.onStation then first=incumbent end
+		if not committedPrimary and incumbent and incumbent.onStation and incumbent.arrival <= deadline then first=incumbent end
 		plan.primary=first
 		building.ohaCoverOwner=first.id
 	else
@@ -10374,8 +10393,10 @@ function J.GetPostFightCoverage(team)
 	end
 	if #lanes == 0 then return holdBetweenWaves() end
 	for _,plan in ipairs(lanes) do
-		plan.backup=nil
-		if plan.needsBackup and plan.primary then
+		plan.backup=plan.committedBackup
+		plan.committedBackup=nil
+		if plan.backup then claimed[plan.backup.id]=true end
+		if not plan.backup and plan.needsBackup and plan.primary then
 			for _,row in ipairs(plan.candidates or {}) do
 				-- A screen need not be able to clear the wave itself. Still
 				-- require a safe, timely walking or confirmed TP route.
@@ -10426,7 +10447,117 @@ function J.GetExposedMidCover(team)
 	if plan and plan.primary then return plan.primary.hero, plan.building, plan.primary.reach end
 end
 
+local function TraceDefenseTeleportTask(bot, task, reason)
+	local cfg = J.Customize
+	if not cfg or not cfg.TraceEngineDispatch then return end
+	local stamp = table.concat({tostring(task.id), tostring(task.phase), tostring(reason),
+		tostring(bot:GetActiveMode()), tostring(bot:GetCurrentActionType())}, ':')
+	if bot.ohaDefenseTPTrace == stamp then return end
+	bot.ohaDefenseTPTrace = stamp
+	local target = bot:GetAttackTarget()
+	require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'defense-tp-task', 0,
+		task.id, task.source, task.lane, task.role, task.phase, reason,
+		task.deadline, task.buildingName or '-', task.arrivalEvidence or '-',
+		task.buildingLocation and math.floor(GetUnitToLocationDistance(bot, task.buildingLocation)) or '-',
+		task.lastClearAt and math.floor(GetUnitToLocationDistance(bot, task.lastClearAt)) or '-',
+		J.IsValid(target) and target:GetUnitName() or '-')
+end
+
+-- Only the actual item's submission callback calls this function. The live
+-- planner may nominate a hero but cannot acquire a movement owner by doing so.
+function J.CommitDefenseTeleport(bot, proposal)
+	if not J.Customize or not J.Customize.TestDefenseTPHandoff then return false, 'disabled' end
+	if not proposal or not proposal.landing then return false, 'invalid-proposal' end
+	if not J.IsValidBuilding(proposal.building) then return false, 'invalid-building' end
+	if proposal.role == 'cover' and not (proposal.primary and J.IsValidHero(proposal.primary.hero)) then
+		return false, 'no-protected-clearer'
+	end
+	local now = DotaTime()
+	local task, reason = require(GetScriptDirectory() .. '/FunLib/defense_tp_handoff').Begin(
+		proposal, now, GetUnitToLocationDistance(bot, proposal.landing))
+	if not task then return false, reason end
+	-- Game location APIs require a Vector; keep the pure module's immutable
+	-- numeric landing separately from the original mutable planner proposal.
+	task.location = Vector(task.landing.x, task.landing.y, task.landing.z or 0)
+	bot.ohaDefenseTPSerial = (bot.ohaDefenseTPSerial or 0) + 1
+	task.id = tostring(bot:GetPlayerID()) .. ':' .. tostring(bot.ohaDefenseTPSerial)
+	task.buildingName = proposal.building:GetUnitName()
+	task.buildingLocation = proposal.building:GetLocation()
+	task.attackAt = bot:GetLastAttackTime()
+	bot.ohaDefenseTPTask = task
+	TraceDefenseTeleportTask(bot, task, reason)
+	return true
+end
+
+-- This query has no Coverage/Duty/CanTakeLaneDefenseTeleport dependency: the
+-- shared planner also queries it when reserving people for other fronts.
+-- A disappeared nomination is not a release reason; the ORIGINAL building's
+-- visible demand, safety, actual TP progress and absolute deadline decide.
+function J.GetDefenseTeleportDuty(bot)
+	if not bot then return end
+	local task = bot.ohaDefenseTPTask
+	if not task then return end
+	if not J.Customize or not J.Customize.TestDefenseTPHandoff then
+		bot.ohaDefenseTPTask = nil
+		if bot.ohaMidCover and bot.ohaMidCover.defenseTPTaskId then bot.ohaMidCover = nil end
+		return
+	end
+	local now = DotaTime()
+	local valid = J.IsValidHero(bot) and not bot:IsIllusion() and J.IsValidBuilding(task.building)
+	local sight = valid and J.GetOuterTowerThreat(task.building, task.lane) or nil
+	task.lastClearAt = sight and sight.clearAt or nil
+	local remaining = task.deadline - now
+	local needed = sight ~= nil and (sight.underAttack or sight.heroAttacking
+		or (sight.waveSize or 0) > 0 and (sight.eta or math.huge) <= remaining)
+	if task.role == 'cover' and needed then
+		local primary = task.primary and task.primary.hero
+		local primaryValid = J.IsValidHero(primary) and not primary:IsIllusion()
+		local primaryTrip = primaryValid and primary.ohaDefenseTPTask
+		local inbound = primaryTrip and primaryTrip.role == 'clear' and primaryTrip.building == task.building
+			and primaryTrip.lane == task.lane and now < primaryTrip.deadline and primaryTrip.phase ~= 'released'
+			and (primary:HasModifier('modifier_teleporting')
+				or primaryTrip.phase == 'submitted' and now - primaryTrip.submittedAt < 1)
+		needed = primaryValid
+			and (inbound or GetUnitToLocationDistance(primary, task.building:GetLocation()) <= 2000)
+			and (sight.count or 0) > 0
+	end
+	local live, reason = require(GetScriptDirectory() .. '/FunLib/defense_tp_handoff').Observe(task, {
+		now=now, valid=valid, needed=needed == true, alive=bot:IsAlive(),
+		teleporting=bot:HasModifier('modifier_teleporting'),
+		distance=GetUnitToLocationDistance(bot, task.location),
+		unsafe=J.GetHP(bot) < 0.50,
+		highPriorityRetreat=J.IsRetreating(bot) and bot:GetActiveModeDesire() >= 0.86
+			or bot.ohaNativeChaseLease ~= nil and J.GetNativeChaseScreenLease(bot, now) ~= nil,
+	})
+	TraceDefenseTeleportTask(bot, task, reason)
+	if not live then
+		bot.ohaDefenseTPTask = nil
+		if bot.ohaMidCover and bot.ohaMidCover.defenseTPTaskId == task.id then bot.ohaMidCover = nil end
+		return
+	end
+	if task.phase == 'arrived' and not task.firstReleaseAt and task.attackAt
+		and bot:GetLastAttackTime() > task.attackAt then
+		task.firstReleaseAt = now
+		-- A release receipt, not an impact or a successful defense. The match
+		-- review joins the actual damage/clear/cover outcome independently.
+		TraceDefenseTeleportTask(bot, task, 'attack-released')
+	end
+	local reach = task.reach or bot:GetAttackRange()
+	local onStation = task.phase == 'arrived' and sight and sight.clearAt
+		and GetUnitToLocationDistance(bot, sight.clearAt) <= reach
+	local row = {hero=bot, id=bot:GetPlayerID(), reach=reach,
+		staging=task.staging, onStation=onStation == true, arrival=0, walk=0}
+	local plan = {lane=task.lane, building=task.building, hold=task.hold or task.location,
+		deadline=remaining, evaluatedAt=now, defenseTPTaskId=task.id,
+		primary=task.role == 'clear' and row or task.primary,
+		backup=task.role == 'cover' and row or nil, needsBackup=task.role == 'cover',
+		waveDefense=true}
+	return task.role, plan, task
+end
+
 function J.GetPostFightDuty(bot)
+	local committed, committedPlan = J.GetDefenseTeleportDuty(bot)
+	if committed then return committed, committedPlan end
 	local plan = J.GetPostFightCoverage(bot:GetTeam())
 	local trace = J.Customize
 	if trace and trace.TraceEngineDispatch and trace.TraceTeamTaskShadow then

@@ -78,6 +78,7 @@ function GetDesireHelper()
 	if chronoAvoidanceLocation ~= nil then return BOT_MODE_DESIRE_ABSOLUTE end
 	shrapnelEscapeLocation = J.GetShrapnelEscapeLocation(bot)
 	if shrapnelEscapeLocation ~= nil then return BOT_MODE_DESIRE_ABSOLUTE end
+	if J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot) then return BOT_MODE_DESIRE_NONE end
 	if bot.ohaNativeChaseLease and J.GetNativeChaseScreenLease(bot,DotaTime()) then
 		watcherExitLocation = nil
 		return 0.98
@@ -169,6 +170,8 @@ function GetDesireHelper()
 end
 
 function Think()
+	if J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot)
+		and chronoAvoidanceLocation == nil and shrapnelEscapeLocation == nil then return end
 	if watcherExitLocation ~= nil and chronoAvoidanceLocation == nil and shrapnelEscapeLocation == nil then
 		local point = J.GetStalledWatcherExit(bot, watcherExitLocation)
 		if point ~= nil and J.CanSendStalledWatcherMove(bot) then

@@ -34,6 +34,7 @@ Customize.TraceSideTowerReposition = false
 Customize.TestSideTowerReposition = false
 -- Local A/B only: do not overwrite a measured critical retreat already in motion.
 Customize.TestSideRecoveryTransit = false
+Customize.TestDefenseTPHandoff = false
 Customize.TraceSideRecoveryHandoff = false
 -- Local pilot: preserve only an already dispatched, rechecked short lane exit.
 Customize.TestSelectedSideYield = false

@@ -5224,10 +5224,60 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		local location = J.GetHighGroundResponseTeleport(bot, response.stage, anchors)
 		if location then return BOT_ACTION_DESIRE_ABSOLUTE, location, sCastType, 'high-ground-response' end
 	end
-	local function RememberDefense(lane, landing, source, tower, anchor)
+	local function DefenseSubmission(lane, landing, source, building, role, reach, hold, staging, deadline, primary, eta, evaluatedAt)
+		-- Candidate evaluation never acquires a task. With the pilot disabled,
+		-- preserve the original TP choices without reading additional inputs.
+		if not (J.Customize and J.Customize.TestDefenseTPHandoff) then return true end
+		local now = DotaTime()
+		evaluatedAt = evaluatedAt or now
+		local actionKind = eta ~= nil and 'existing-plan-action' or 'existing-defense-action-window'
+		local reason
+		if not J.CommitDefenseTeleport then reason = 'missing-task-owner'
+		elseif not J.IsValidBuilding(building) then reason = 'invalid-building'
+		elseif role == 'cover' and not (primary and primary.hero) then reason = 'no-protected-clearer' end
+		if not reason and deadline == nil and source ~= 'post-fight' then
+			-- This is the existing nine-second defense arrival window, not a
+			-- claim that the first action or a useful defense has occurred.
+			local threat = J.GetOuterTowerThreat(building, lane)
+			local rate = threat and threat.damageRate or 0
+			local life = rate > 0 and building:GetHealth() / rate or math.huge
+			deadline = now + math.min(9, life - 1)
+		end
+		if not reason and eta == nil then
+			local ready = math.max(bot:GetAttackRange(), reach or 0, 250)
+			eta = 4.5 + math.max(0, J.GetLocationToLocationDistance(landing, building:GetLocation()) - ready)
+				/ math.max(bot:GetCurrentMovementSpeed(), 250) * 1.15
+		end
+		if not reason and (type(deadline) ~= 'number' or deadline ~= deadline or deadline == math.huge
+			or type(eta) ~= 'number' or eta ~= eta or eta < 0 or eta == math.huge
+			or deadline <= now + eta) then reason = 'no-timely-first-action' end
+		if reason then
+			if J.Customize.TraceEngineDispatch then
+				local key = tostring(source) .. ':' .. tostring(lane) .. ':' .. reason
+				local traces = bot.ohaDefenseTPRejectTrace or {}
+				bot.ohaDefenseTPRejectTrace = traces
+				if now >= (traces[key] or -math.huge) then
+					traces[key] = now + 2
+					print(string.format('[OHA defense-tp] %.2f source=%s lane=%s rejected=%s',
+						now, tostring(source), tostring(lane), reason))
+				end
+			end
+			return false
+		end
+		return true, {lane=lane, building=building, role=role, landing=landing, deadline=deadline,
+			hold=hold or J.AdjustLocationWithOffsetTowardsFountain(building:GetLocation(), 550),
+			reach=reach or bot:GetAttackRange(), staging=staging, source=source, primary=primary,
+			firstActionEvidence={eta=eta, evaluatedAt=now, sourceEvaluatedAt=evaluatedAt,
+				kind=actionKind}}
+	end
+	local function RememberDefense(lane, landing, source, tower, anchor, proposal)
+		local submitted = false
 		return function()
+			if proposal and submitted then return end
+			submitted = true
 			bot.ohaLaneDefenseTP = { lane = lane, landing = landing, time = DotaTime() }
 			if source then TraceSubmittedOuterTP(source,tower,anchor,landing) end
+			if proposal and J.CommitDefenseTeleport then J.CommitDefenseTeleport(bot, proposal) end
 		end
 	end
 	local defense = bot._defend
@@ -5239,9 +5289,17 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		and J.CanCommitToLaneTeleport(bot, defense.waveClearTeleport, true, defense.waveClearGather and 1250 or nil)
 		and X.CanTeleportForTowerDefense(defense.waveClearLane, defense.waveClearTeleport,
 			defense.waveClearTower, defense.waveClearRearTower, true, defense.waveClearReach) then
-		return BOT_ACTION_DESIRE_ABSOLUTE, defense.waveClearTeleport, sCastType,
-			'planned-lane-defense:' .. tostring(defense.waveClearLane), RememberDefense(defense.waveClearLane, defense.waveClearTeleport, 'planned', defense.waveClearTower, defense.waveClearRearTower or defense.waveClearTower),
-			nil, {source='planned',lane=defense.waveClearLane,tower=defense.waveClearTower,rear=defense.waveClearRearTower}
+		local building = defense.waveClearRearTower or defense.waveClearTower
+		local nextWave = defense.nextWave
+		local deadline = nextWave and nextWave.lane == defense.waveClearLane and nextWave.tower == building and nextWave.expires or nil
+		local allowed, proposal = DefenseSubmission(defense.waveClearLane, defense.waveClearTeleport, 'planned',
+			building, defense.waveClearCover and 'cover' or 'clear', defense.waveClearReach,
+			defense.waveClearRally, defense.waveClearRally, deadline)
+		if allowed then
+			return BOT_ACTION_DESIRE_ABSOLUTE, defense.waveClearTeleport, sCastType,
+				'planned-lane-defense:' .. tostring(defense.waveClearLane), RememberDefense(defense.waveClearLane, defense.waveClearTeleport, 'planned', defense.waveClearTower, building, proposal),
+				nil, {source='planned',lane=defense.waveClearLane,tower=defense.waveClearTower,rear=defense.waveClearRearTower}
+		end
 	end
 
 	if postFightDuty and nEnemyCount == 0 then
@@ -5250,9 +5308,17 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			and J.CanCommitToLaneTeleport(bot, assignment.teleport, true, 1050)
 			and X.CanTeleportForTowerDefense(postFightPlan.lane, assignment.teleport,
 				postFightPlan.building, nil, true, assignment.reach) then
-			return BOT_ACTION_DESIRE_ABSOLUTE, assignment.teleport, sCastType, 'post-fight-cover',
-				RememberDefense(postFightPlan.lane, assignment.teleport, 'post-fight', postFightPlan.building, assignment.anchor),
-				nil, {source='post-fight',lane=postFightPlan.lane,tower=postFightPlan.building,rear=assignment.anchor}
+			local evaluatedAt = postFightPlan.evaluatedAt or DotaTime()
+			local deadline = type(postFightPlan.deadline) == 'number' and evaluatedAt + postFightPlan.deadline or nil
+			local eta = postFightDuty == 'clear' and assignment.arrival or assignment.coverArrival
+			local allowed, proposal = DefenseSubmission(postFightPlan.lane, assignment.teleport, 'post-fight',
+				postFightPlan.building, postFightDuty, assignment.reach, postFightPlan.hold, assignment.staging,
+				deadline, postFightPlan.primary, eta, evaluatedAt)
+			if allowed then
+				return BOT_ACTION_DESIRE_ABSOLUTE, assignment.teleport, sCastType, 'post-fight-cover',
+					RememberDefense(postFightPlan.lane, assignment.teleport, 'post-fight', postFightPlan.building, assignment.anchor, proposal),
+					nil, {source='post-fight',lane=postFightPlan.lane,tower=postFightPlan.building,rear=assignment.anchor}
+			end
 		end
 	end
 
@@ -5420,8 +5486,12 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 				end
 			end
 
-			return BOT_ACTION_DESIRE_ABSOLUTE, hEffectTarget, sCastType, sCastMotive, RememberDefense(nDefendLane, hEffectTarget, 'routine', tower, tower),
-				nil, {source='routine',lane=nDefendLane,tower=tower}
+			local allowed, proposal = DefenseSubmission(nDefendLane, hEffectTarget, 'routine', tower, 'clear')
+			if allowed then
+				return BOT_ACTION_DESIRE_ABSOLUTE, hEffectTarget, sCastType, sCastMotive,
+					RememberDefense(nDefendLane, hEffectTarget, 'routine', tower, tower, proposal),
+					nil, {source='routine',lane=nDefendLane,tower=tower}
+			end
 		end
 	end
 

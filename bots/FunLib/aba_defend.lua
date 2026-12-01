@@ -1143,7 +1143,8 @@ function ____exports.GetDefendDesireHelper(bot, lane)
             guard, building, reach = jmz.GetExposedMidCover(team)
         end
         if guard == bot then
-            bot.ohaMidCover = {tower = building, lane = lane, reach = reach, cover = role == 'cover', staging = staging, expires = DotaTime() + 1}
+            bot.ohaMidCover = {tower = building, lane = lane, reach = reach, cover = role == 'cover', staging = staging,
+                expires = DotaTime() + 1, defenseTPTaskId = plan and plan.defenseTPTaskId}
             bot.laneToDefend = lane
             return role == 'cover' and 0.80 or 0.83
         end
@@ -1567,6 +1568,28 @@ function ____exports.DefendThink(bot, lane)
         return
     end
     local guard = bot.ohaMidCover
+    local committedRole, committedPlan
+    if jmz.GetDefenseTeleportDuty then committedRole, committedPlan = jmz.GetDefenseTeleportDuty(bot) end
+    if committedRole and committedPlan then
+        if bot:HasModifier("modifier_teleporting") or bot:IsChanneling() or bot:IsCastingAbility()
+            or bot:IsUsingAbility() then return end
+        -- Retain the submitted lane after the live planner changes its choice.
+        -- Base emergencies still pass through the existing defense executor.
+        if not IsBaseThreatActive() and (bot._ohaCreepDefenseUntil or -1) <= now then
+            if lane ~= committedPlan.lane then return end
+            local primary = committedPlan.primary
+            guard = {tower = committedPlan.building, lane = committedPlan.lane,
+                reach = committedRole == "clear" and primary and primary.reach or bot:GetAttackRange(),
+                cover = committedRole == "cover",
+                staging = committedRole == "clear" and (primary and primary.staging or committedPlan.hold) or nil,
+                expires = now + 1, defenseTPTaskId = committedPlan.defenseTPTaskId}
+            bot.ohaMidCover = guard
+        end
+    elseif guard and guard.defenseTPTaskId then
+        -- Expiry must not leave a one-second cached task executing after release.
+        -- Ordinary live-plan guards have no task id and retain their old path.
+        bot.ohaMidCover, guard = nil, nil
+    end
     if guard and lane == (guard.lane or Lane.Mid) and now < guard.expires and not IsBaseThreatActive()
         and (bot._ohaCreepDefenseUntil or -1) <= now and jmz.IsValidBuilding(guard.tower) then
         local stage = guard.staging

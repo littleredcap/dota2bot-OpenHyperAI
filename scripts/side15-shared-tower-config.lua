@@ -31,6 +31,7 @@ config.TestSideCourierRetryWindow = true
 config.TestSideLaneTowerRadius = true
 config.TestUnifiedSideTowerBid = true
 config.TestSideRecoveryTransit = true
+config.TestDefenseTPHandoff = true
 config.TraceSideRecoveryHandoff = true
 config.TestSelectedSideYield = true
 config.TestSideEarlySupportStance = true
