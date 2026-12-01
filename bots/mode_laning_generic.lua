@@ -587,7 +587,8 @@ local function ThinkLane()
 			local pending = bot.ohaSideLaneYield
 			if not pending or pending.expires <= DotaTime() or pending.point ~= point then
 				local travel = GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed())
-				bot.ohaSideLaneYield = {point=point, expires=DotaTime() + math.min(3, travel + 0.6), avoidControl=avoidControl}
+				bot.ohaSideLaneYield = {point=point, expires=DotaTime() + math.min(3, travel + 0.6),
+					avoidControl=avoidControl, issuedAt=DotaTime()}
 			end
 			local now, lane = DotaTime(), bot:GetAssignedLane()
 			local state = bot.ohaLaneWaveReturn

@@ -2286,6 +2286,42 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confir
     end
 end
 
+-- A selected lane exit stays with its existing Think only while that exact
+-- order progresses and passes the current strict corridor check. This never
+-- starts a trip, changes its point or deadline, or issues movement in a bid.
+function J.KeepSelectedSideYield(bot, retreatDesire)
+    local cfg, ticket, now = J.Customize, bot.ohaSideLaneYield, DotaTime()
+    if not cfg or cfg.TestSelectedSideYield ~= true then return false, 'disabled' end
+    if not ticket or type(ticket.issuedAt) ~= 'number' or type(ticket.expires) ~= 'number'
+        or not ticket.point then return false, 'not-dispatched' end
+    if now < 0 or now >= 600 or now < ticket.issuedAt or now >= ticket.expires then
+        return false, 'expired'
+    end
+    if type(retreatDesire) ~= 'number' or retreatDesire > BOT_MODE_DESIRE_ABSOLUTE then
+        return false, 'urgent-retreat'
+    end
+    local lane = bot:GetAssignedLane()
+    if (lane ~= LANE_TOP and lane ~= LANE_BOT) or bot:GetActiveMode() ~= BOT_MODE_LANING
+        or not bot:IsAlive() or bot:IsIllusion() or J.GetHP(bot) < 0.46
+        or J.IsDisabled(bot) or bot:IsRooted() or bot:IsUsingAbility()
+        or bot:IsCastingAbility() or bot:IsChanneling() or bot:HasModifier('modifier_teleporting')
+        or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO then return false, 'owner-interrupted' end
+    local gap = GetUnitToLocationDistance(bot, ticket.point)
+    if gap <= 75 then return false, 'arrived' end
+    local projected = bot.GetExtrapolatedLocation and bot:GetExtrapolatedLocation(0.40)
+    if not projected or not IsLocationVisible(projected) or not IsLocationPassable(projected)
+        or J.GetLocationToLocationDistance(projected, ticket.point) + 28 >= gap then
+        return false, 'no-progress'
+    end
+    local enemies = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
+    local tower = bot:GetNearbyTowers(1200, true)[1]
+    -- confirmedPair requests the existing stricter no-control corridor check.
+    -- If the old point fails, a newly proposed point has no dispatch ownership.
+    local point = J.GetSideLaneYieldPoint(bot, enemies, tower, true, true)
+    if point ~= ticket.point then return false, 'route-changed-or-unsafe' end
+    return true, 'selected-exit-progress'
+end
+
 -- Give support a useful job during the return, but never ask it to lead
 -- a solo dive or leave an already exposed core undefended.
 function J.GetSideLaneReturnScreen(bot)

@@ -193,6 +193,16 @@ function GetDesire()
     -- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
     local res = GetDesireHelper()
     -- J.Utils.SetCachedVars(cacheKey, res)
+    if type(settings) == 'table' and settings.TestSelectedSideYield then
+        local prior = res
+        local keep, reason = J.KeepSelectedSideYield(bot, prior)
+        if keep then res = BOT_MODE_DESIRE_NONE end
+        if settings.TraceEngineDispatch and bot.ohaSideLaneYield then
+            local ticket = bot.ohaSideLaneYield
+            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(settings, bot, 'side-yield-handoff', 0.7,
+                keep and 'keep' or 'release', reason, prior, ticket.issuedAt or '-', ticket.expires)
+        end
+    end
     if type(settings) == 'table' and settings.TestSideRecoveryTransit then
         J.ObserveSideRecoveryTransit(bot)
         local prior = res
