@@ -1,7 +1,7 @@
 local function read(path)
     local f=assert(io.open(path,'rb'));local text=f:read('*a');f:close();return text
 end
-local function fixture()
+local function fixture(withPrintOverride)
     local s={now=300,reads=0,partnerReads=0,enemyReads=0,visibilityReads=0,partnerLookups=0,lines={}}
     local function value(number)
         return function() s.reads=s.reads+1;return number end
@@ -31,14 +31,22 @@ local function fixture()
             assert(includeDead==true,'record the assigned partner even when death explains its inability to cover')
             s.partnerLookups=s.partnerLookups+1;return not s.noPartner and partner or nil
         end}
-    local env=setmetatable({DotaTime=function() return s.now end,LANE_TOP=1,LANE_BOT=3,
+    local env=setmetatable({DotaTime=function() return s.now end,LANE_TOP=1,LANE_MID=2,LANE_BOT=3,
         print=function(line) s.lines[#s.lines+1]=line end}, {__index=_G})
+    if withPrintOverride then
+        local overrides=read('bots/FunLib/aba_global_overrides.lua')
+        local a=assert(overrides:find('local orig_print = print',1,true))
+        local z=assert(overrides:find('local original_GetUnitToUnitDistance',a,true))
+        env.Utils={DebugMode=false}
+        -- Load only the real print filter, never the global game API overrides.
+        setfenv(assert(loadstring(overrides:sub(a,z-1))),env)()
+    end
     local probe=setfenv(assert(loadfile('bots/FunLib/engine_probe.lua')),env)()
     assert(type(probe.SupportAdvance)=='function', 'the three support moves need one shared read-only evidence probe')
     local cfg={TraceEngineDispatch=true,TraceSideLaneExit=true}
     bot.Action_MoveToLocation=function() error('a probe cannot move') end
     bot.Action_AttackUnit=bot.Action_MoveToLocation
-    return s,bot,partner,{enemy,hidden,unknown},J,probe,cfg
+    return s,bot,partner,{enemy,hidden,unknown},J,probe,cfg,env
 end
 
 do
@@ -94,6 +102,68 @@ do
         'optional missing API methods remain unknown')
 end
 
+do
+    local s,b,partner,enemies,J,p,cfg=fixture()
+    -- Callable tables model the engine's callable-object contract; type is
+    -- not permission to silently discard an otherwise valid native method.
+    J.IsCore=setmetatable({}, {__call=function(_,unit) return unit==partner end})
+    b.GetAssignedLane=setmetatable({}, {__call=function(_,unit) assert(unit==b);return 1 end})
+    p.SupportAdvance(cfg,J,b,'screen-return',{x=1,y=2},enemies)
+    assert(#s.lines==1 and s.lines[1]:find(' support-advance ',1,true),
+        'callable eligibility proxies must reach the normal selected-move receipt')
+    assert(s.lines[1]:find('iscore-method-type=table',1,true)
+        and s.lines[1]:find('lane-method-type=table',1,true),
+        'normal receipts preserve the actual eligibility method types')
+end
+
+for _,condition in ipairs({'missing-core','throwing-core','unknown-core','missing-lane','throwing-lane','unknown-lane'}) do
+    local s,b,_,enemies,J,p,cfg=fixture()
+    if condition=='missing-core' then J.IsCore=nil
+    elseif condition=='throwing-core' then J.IsCore=function() error('role lookup unavailable') end
+    elseif condition=='unknown-core' then J.IsCore=function() return nil end
+    elseif condition=='missing-lane' then b.GetAssignedLane=nil
+    elseif condition=='throwing-lane' then b.GetAssignedLane=function() error('lane lookup unavailable') end
+    else b.GetAssignedLane=function() return nil end end
+    p.SupportAdvance(cfg,J,b,'screen-return',{x=1,y=2},enemies)
+    assert(#s.lines==1 and s.lines[1]:find(' support-advance-gate ',1,true),
+        condition..' must explain the unknown eligibility without assuming safety')
+    local method=condition:find('core',1,true) and 'IsCore' or 'GetAssignedLane'
+    assert(s.lines[1]:find('method='..method,1,true) and s.lines[1]:find('method-type=',1,true)
+        and s.lines[1]:find('pcall=',1,true), 'gate evidence includes method type and protected-call outcome')
+    if condition:find('missing',1,true) then
+        assert(s.lines[1]:find('status=missing',1,true) and s.lines[1]:find('pcall=not-called',1,true)
+            and s.lines[1]:find('method-type=nil',1,true), 'missing methods are distinct from failed calls')
+    elseif condition:find('throwing',1,true) then
+        assert(s.lines[1]:find('status=failed',1,true) and s.lines[1]:find('pcall=false',1,true)
+            and s.lines[1]:find('lookup unavailable',1,true), 'failed eligibility preserves a bounded error receipt')
+    else
+        assert(s.lines[1]:find('status=ok',1,true) and s.lines[1]:find('pcall=true',1,true)
+            and s.lines[1]:find('result-type=nil',1,true), 'an unknown result is distinct from an invocation failure')
+    end
+    assert(s.reads==0 and s.partnerReads==0 and s.enemyReads==0
+        and s.visibilityReads==0 and s.partnerLookups==0,
+        'unknown eligibility cannot read actor, core or enemy state')
+    s.now=300.9
+    p.SupportAdvance(cfg,J,b,'screen-return',{x=1,y=2},enemies)
+    assert(#s.lines==1,'gate failures are bounded by bot and movement source')
+    s.now=301
+    p.SupportAdvance(cfg,J,b,'screen-return',{x=1,y=2},enemies)
+    assert(#s.lines==2,'persistent failure can produce a fresh bounded diagnostic')
+    p.SupportAdvance(cfg,J,b,'side-pressure-step',{x=1,y=2},enemies)
+    assert(#s.lines==3,'a different actual source owns its own bounded diagnostic')
+end
+
+for _,flag in ipairs({'TraceEngineDispatch','TraceSideLaneExit'}) do
+    local s,b,_,enemies,J,p,cfg=fixture()
+    cfg[flag]=false
+    J.IsCore=function() error('disabled observer must not query eligibility') end
+    b.GetAssignedLane=J.IsCore
+    p.SupportAdvance(cfg,J,b,'screen-return',{x=1,y=2},enemies)
+    assert(#s.lines==0 and s.reads==0 and s.partnerLookups==0
+        and s.enemyReads==0 and s.visibilityReads==0,
+        'trace-off remains silent and reads no eligibility or state')
+end
+
 -- Inspect only already-decided production move blocks: the observer receives
 -- the same point/enemy table immediately before the original single order.
 do
@@ -128,5 +198,21 @@ do
         setfenv(assert(loadstring(code)),env)()
         assert(table.concat(events,',')=='probe,move', 'the '..piece[1]..' observer must precede the unchanged order')
     end
+end
+
+do
+    local s,b,_,enemies,J,p,cfg,env=fixture(true)
+    env.print('[OHA support-advance] old unapproved prefix')
+    env.print('[OHA support-advance-gate] old unapproved prefix')
+    assert(#s.lines==0,'the real non-debug print override reproduces the R179 dropped prefixes')
+    p.SupportAdvance(cfg,J,b,'screen-return',{x=1,y=2},enemies)
+    assert(#s.lines==1 and s.lines[1]:find('[OHA engine]',1,true)
+        and s.lines[1]:find(' support-advance ',1,true),
+        'the normal selected-move receipt must survive the actual production print filter')
+    J.IsCore=nil
+    p.SupportAdvance(cfg,J,b,'lane-return',{x=1,y=2},enemies)
+    assert(#s.lines==2 and s.lines[2]:find('[OHA engine]',1,true)
+        and s.lines[2]:find(' support-advance-gate ',1,true),
+        'unknown eligibility diagnostics must survive the same production print filter')
 end
 print('PASS: bounded support-move evidence preserves original targets, public visibility and command ownership')

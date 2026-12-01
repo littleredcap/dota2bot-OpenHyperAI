@@ -110,16 +110,43 @@ function Probe.SupportAdvance(config, jmz, bot, source, point, enemies)
     local now = DotaTime()
     if now < 180 or now >= 600 or not bot or not point then return end
     local function query(method, ...)
-        if type(method) ~= 'function' then return nil end
+        local receipt = {methodType=type(method), status='missing', ok='not-called', resultType='nil'}
+        if method == nil then return nil, receipt end
+        -- Engine methods may be callable objects. Protected invocation tests
+        -- the actual contract; a type label must not silently discard them.
         local ok, value = pcall(method, ...)
-        if ok then return value end
+        receipt.ok = ok
+        if ok then
+            receipt.status, receipt.resultType = 'ok', type(value)
+            return value, receipt
+        end
+        receipt.status, receipt.error = 'failed', tostring(value):gsub('%s+', ' '):sub(1, 160)
+        return nil, receipt
+    end
+    source = tostring(source or '-')
+    local function gate(method, receipt, reason)
+        local times = bot.ohaSupportAdvanceGateTimes
+        if not times then times = {}; bot.ohaSupportAdvanceGateTimes = times end
+        if times[source] and now >= times[source] and now - times[source] < 1 then return end
+        times[source] = now
+        print(string.format('[OHA engine] %.3f support-advance-gate source=%s reason=%s method=%s method-type=%s status=%s pcall=%s result-type=%s error=%s',
+            now, source, reason, method, receipt.methodType, receipt.status,
+            tostring(receipt.ok), receipt.resultType, receipt.error or '-'))
     end
     -- Eligibility queries precede state collection. Core heroes never read
     -- coordinates/health/partners/enemies merely because this probe was called.
-    if not jmz or query(jmz.IsCore, bot) ~= false then return end
-    local lane = query(bot.GetAssignedLane, bot)
-    if lane ~= LANE_TOP and lane ~= LANE_BOT then return end
-    source = tostring(source or '-')
+    local isCore, coreQuery = query(jmz and jmz.IsCore, bot)
+    if isCore == true then return end
+    if isCore ~= false then
+        gate('IsCore', coreQuery, coreQuery.status == 'ok' and 'unknown-core' or 'eligibility-' .. coreQuery.status)
+        return
+    end
+    local lane, laneQuery = query(bot.GetAssignedLane, bot)
+    if LANE_MID ~= nil and lane == LANE_MID then return end
+    if lane ~= LANE_TOP and lane ~= LANE_BOT then
+        gate('GetAssignedLane', laneQuery, laneQuery.status == 'ok' and 'unknown-lane' or 'eligibility-' .. laneQuery.status)
+        return
+    end
     local times = bot.ohaSupportAdvanceProbeTimes
     if not times then times = {}; bot.ohaSupportAdvanceProbeTimes = times end
     if times[source] and now >= times[source] and now - times[source] < 1 then return end
@@ -127,7 +154,8 @@ function Probe.SupportAdvance(config, jmz, bot, source, point, enemies)
 
     local function read(unit, name)
         if unit == nil then return nil end
-        return query(unit[name], unit)
+        local value = query(unit[name], unit)
+        return value
     end
     local function finite(value)
         return type(value) == 'number' and value == value and math.abs(value) < math.huge
@@ -169,6 +197,9 @@ function Probe.SupportAdvance(config, jmz, bot, source, point, enemies)
         end
     end
     local fields = {'source=' .. source, 'lane=' .. scalar(lane, '%.0f'),
+        'iscore-method-type=' .. coreQuery.methodType, 'iscore-pcall=' .. tostring(coreQuery.ok),
+        'iscore-result=' .. tostring(isCore), 'lane-method-type=' .. laneQuery.methodType,
+        'lane-pcall=' .. tostring(laneQuery.ok), 'lane-result=' .. tostring(lane),
         'actor=' .. scalar(read(bot, 'GetPlayerID'), '%.0f'), 'actor-pos=' .. xy(actor),
         'actor-hp=' .. scalar(read(bot, 'GetHealth')) .. '/' .. scalar(read(bot, 'GetMaxHealth')),
         'actor-mp=' .. scalar(read(bot, 'GetMana')) .. '/' .. scalar(read(bot, 'GetMaxMana')),
@@ -183,7 +214,7 @@ function Probe.SupportAdvance(config, jmz, bot, source, point, enemies)
         'core-dpoint=' .. scalar(distance(corePoint, point)),
         'enemies=' .. (enemies == nil and '-' or #hostiles > 0 and ('{' .. table.concat(hostiles, ';') .. '}') or 'none-in-input'),
         'unseen=' .. unseen, 'unknown-vis=' .. unknown, 'scope=before-existing-move,visible-inputs'}
-    print(string.format('[OHA support-advance] %.3f %s', now, table.concat(fields, ' ')))
+    print(string.format('[OHA engine] %.3f support-advance %s', now, table.concat(fields, ' ')))
 end
 -- Explicit game-clock receipt, independent of lane/action decision logging.
 function Probe.SideTrialClock(config, bot)
