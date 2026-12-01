@@ -1472,6 +1472,30 @@ end
 print('PASS: missing combat proficiency falls back to physical damage and a finished order does not renew an auto-attack')
 
 do
+    local state, env, creep, _, bot = fixture(true, false)
+    bot.GetAttackDamage = function() return 86 end
+    bot.GetAttackCombatProficiency = nil
+    local name = 'npc_dota_badguys_siege'
+    creep.GetUnitName = function() return name end
+    local function hasLastHit(hp)
+        state.creepHP = hp
+        return env.J.GetLaningLastHitTarget(bot, {creep}, nil, 86, {}) == creep
+    end
+    assert(not hasLastHit(60), 'R160: missing combat proficiency must not count 86 when the siege creep takes 43')
+    assert(hasLastHit(43), 'the corrected siege hit must still be allowed at the lethal threshold')
+    bot.GetAttackCombatProficiency = function() return 0.5 end
+    assert(hasLastHit(43), 'a valid native multiplier must not be halved a second time')
+    bot.GetAttackCombatProficiency = function() return 0 end
+    assert(not hasLastHit(60), 'an unusable native value must take the siege-specific fallback')
+    bot.GetAttackCombatProficiency = nil
+    name = 'npc_dota_goodguys_siege'
+    assert(not hasLastHit(60), 'either team siege creep uses the fallback')
+    name = 'npc_dota_creep_badguys_ranged'
+    assert(hasLastHit(60), 'the siege fallback must not change ordinary ranged creeps')
+end
+print('PASS: hero siege last hits use a dedicated fallback without double-counting native proficiency')
+
+do
     local timingStart = assert(source:find('local function GetAttackSpeedMultiplier(', 1, true))
     local timingEnd = assert(source:find('function J.GetCreepAttackActivityWillRealDamage(', timingStart, true))
     local j = {IsAttacking = function(bot) return bot.windup end}

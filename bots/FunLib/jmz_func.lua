@@ -2348,11 +2348,24 @@ function J.GetLaningAttackDamage(bot)
 end
 
 local function LaneAttackDamage(attacker, target, damage)
-    -- Some bot runtimes do not expose the documented attack-type multiplier.
-    local multiplier = 1
+    -- Prefer the engine's target-specific attack multiplier when available.
+    local multiplier
     if type(attacker.GetAttackCombatProficiency) == 'function' then
         local proficiency = attacker:GetAttackCombatProficiency(target)
-        if type(proficiency) == 'number' and proficiency > 0 then multiplier = proficiency end
+        if type(proficiency) == 'number' and proficiency > 0 and proficiency < math.huge then
+            multiplier = proficiency
+        end
+    end
+    if multiplier == nil then
+        multiplier = 1
+        if attacker.IsHero and attacker:IsHero() then
+            local name = target:GetUnitName()
+            -- Reinforced siege creeps take half damage from ordinary hero attacks.
+            -- Only use this on missing API data, not on top of an engine multiplier.
+            if name == 'npc_dota_badguys_siege' or name == 'npc_dota_goodguys_siege' then
+                multiplier = 0.5
+            end
+        end
     end
     return target:GetActualIncomingDamage(damage * multiplier, DAMAGE_TYPE_PHYSICAL)
 end
