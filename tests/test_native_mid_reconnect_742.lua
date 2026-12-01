@@ -1,4 +1,14 @@
 local m=dofile('bots/FunLib/native_mid_reconnect.lua')
+local r155={visible=true,lane=true,tower=1487,reach=1984,predictionVisible=true,
+    futureTower=1280,futureReach=1760,inCombat=true}
+assert(not m.ResourceWindow(r155,550,1.45),'R155 protected rear cannot reach the observed wave')
+assert(m.ResourceWindow({visible=true,lane=true,tower=700,reach=700},550,0)=='present')
+local forward={visible=true,lane=true,tower=1140,reach=1000,predictionVisible=true,futureTower=820,futureReach=720}
+assert(m.ResourceWindow(forward,550,1.45)=='incoming')
+forward.inCombat=true
+assert(not m.ResourceWindow(forward,550,1.45),'do not extrapolate engaged creeps through a fight')
+forward.inCombat=false; forward.predictionVisible=false
+assert(not m.ResourceWindow(forward,550,1.45),'no fog extrapolation')
 local s=m.Arm(320,1500,305)
 assert(m.Decide(s,320,{toRear=1500,rearPoint='rear'})=='walk')
 assert(m.Decide(s,320.8,{toRear=1180,rearPoint='rear'})=='walk')
@@ -52,10 +62,10 @@ local J={Customize={TestOwnedNativeMidReconnect=true},GetHP=function()return 1 e
     IsAttacking=no,IsFinishingLaningAttack=no,GetEnemiesNearLoc=empty,GetLastSeenEnemiesNearLoc=empty,
     CanCommitToLaneTeleport=function()return not risk end,GetHighGroundWalkPoint=function(_,p)return p end,
     GetLocationToLocationDistance=d,GetVisibleThreatAt=function()return 0,false end,IsLaningUnderPressure=no,
-    IsValid=yes,GetTowerRangedPrepareStep=no,GetLaningAttackDamage=function()return 120 end,GetLaningLastHitTarget=function()return creep,false end,
+    IsValid=yes,IsKeyWordUnit=yes,GetTowerRangedPrepareStep=no,GetLaningAttackDamage=function()return 120 end,GetLaningLastHitTarget=function()return creep,false end,
     IssueLaningAttack=function()shots=shots+1 end}
 local e=setmetatable({J=J,DotaTime=function()return now end,LANE_MID=2,TOWER_MID_1=12,
-    BOT_MODE_ROAM=3,BOT_ACTION_TYPE_MOVE_TO=2,IsLocationPassable=yes,IsLocationVisible=yes,
+    BOT_MODE_ROAM=3,BOT_ACTION_TYPE_MOVE_TO=2,UNIT_LIST_ENEMY_CREEPS=1,GetUnitList=function()return {creep}end,IsLocationPassable=yes,IsLocationVisible=yes,
     GetTower=function()return tower end,GetAmountAlongLane=function()return {distance=0}end,GetScriptDirectory=function()return 'bots' end,
     GetUnitToLocationDistance=function(u,p)return d(u:GetLocation(),p)end,
     GetUnitToUnitDistance=function(u,v)return d(u:GetLocation(),v:GetLocation())end,
@@ -69,6 +79,10 @@ assert(not J.RunRecoveredMidReturn(bot,2),'old dispatch cannot race the trial ow
 queue=true
 assert(not J.PlanOwnedNativeMidReconnect(bot,true))
 queue=false
+creep.x=1487
+assert(not J.PlanOwnedNativeMidReconnect(bot,true) and sends==0,'outer wave does not start an empty retreat/rejoin loop')
+creep.x=320
+now=321.4
 assert(J.PlanOwnedNativeMidReconnect(bot,true)=='walk' and sends==0)
 assert(not J.ExecuteOwnedNativeMidReconnect(bot) and sends==0,'no order from another active mode')
 active=3

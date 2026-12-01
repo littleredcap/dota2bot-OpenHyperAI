@@ -9,6 +9,19 @@ function M.Arm(now, distance, speed)
     }
 end
 
+-- A route toward the rear tower is only a lane recovery if a visible
+-- creep is already within the protected band or actually walking into it.
+function M.ResourceWindow(sample, range, horizon)
+    if not sample.visible or not sample.lane then return nil end
+    if sample.tower <= 950 and sample.reach <= range+270 then return 'present' end
+    if horizon <= 0 or not sample.predictionVisible or sample.inCombat then return nil end
+    if sample.futureTower <= 950 and sample.futureReach <= range+235
+        and sample.tower - sample.futureTower >= 95 and sample.reach - sample.futureReach >= 95 then
+        return 'incoming'
+    end
+    return nil
+end
+
 function M.Decide(s, now, f)
     if now < s.started or now >= s.deadline then return 'release','deadline' end
     if f.veto then return 'release',f.veto end
@@ -35,6 +48,7 @@ function M.Decide(s, now, f)
         return 'walk',f.wavePoint
     end
     if f.coveredWave and now-s.waveSince < 2.0 then return 'hold','covered-wave' end
+    if f.incomingWave and now-s.waveSince < 2.0 then return 'hold','incoming-wave' end
     if now-s.waveSince < 0.45 then return 'hold','evaluate-next-action' end
     return 'release',f.coveredWave and 'native-wave-handoff' or 'no-safe-wave'
 end

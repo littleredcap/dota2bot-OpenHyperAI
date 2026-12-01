@@ -1808,7 +1808,7 @@ function J.PlanOwnedNativeMidReconnect(bot, arm)
     local function Release(why)
         if s then
             TraceNativeMidReconnect(bot,'release',why,s.phase,math.floor((now-s.started)*10)/10)
-            bot.ohaOwnedMidReconnect,bot.ohaOwnedMidRearmAt = nil, now+4.0
+            bot.ohaOwnedMidReconnect,bot.ohaOwnedMidRearmAt = nil, now+(why=='no-safe-wave' and 6.0 or 4.0)
         end
     end
     if now < 240 or now >= 600 or J.GetHP(bot) < 0.78 or J.GetMP(bot) < 0.46
@@ -1830,6 +1830,34 @@ function J.PlanOwnedNativeMidReconnect(bot, arm)
     local origin,hub = bot:GetLocation(),tower:GetLocation()
     local stage = J.AdjustLocationWithOffsetTowardsFountain(hub,360)
     local distance = GetUnitToLocationDistance(bot,stage)
+    local function ResourceWindow(from, horizon)
+        local range = math.min(1600,bot:GetAttackRange())
+        local nearest,hadIncoming=math.huge,false
+        for _, creep in ipairs(GetUnitList(UNIT_LIST_ENEMY_CREEPS)) do
+            if J.IsValid(creep) and creep:CanBeSeen()
+                and (J.IsKeyWordUnit('npc_dota_creep_',creep) or J.IsKeyWordUnit('_siege',creep))
+                and GetAmountAlongLane(LANE_MID,creep:GetLocation()).distance <= 525 then
+                local observed = {visible=true,lane=true,tower=GetUnitToUnitDistance(creep,tower),
+                    reach=GetUnitToLocationDistance(creep,from)}
+                nearest = math.min(nearest,observed.tower)
+                if policy.ResourceWindow(observed,range,0) then return 'present',nearest end
+                local engaged = not creep.GetAttackTarget or creep:GetAttackTarget()
+                if horizon>0 and not engaged and creep.GetExtrapolatedLocation then
+                    local nextPoint=creep:GetExtrapolatedLocation(horizon)
+                    if nextPoint and IsLocationVisible(nextPoint)
+                        and J.GetLocationToLocationDistance(creep:GetLocation(),nextPoint) <= horizon*345+45
+                        and GetAmountAlongLane(LANE_MID,nextPoint).distance<=525 then
+                        observed.predictionVisible=true
+                        observed.futureTower=J.GetLocationToLocationDistance(nextPoint,hub)
+                        observed.futureReach=J.GetLocationToLocationDistance(nextPoint,from)
+                        hadIncoming=hadIncoming or policy.ResourceWindow(observed,range,horizon)=='incoming'
+                    end
+                end
+            end
+        end
+        if hadIncoming then return 'incoming',nearest end
+        return nil,nearest
+    end
     local point
     if not s then
         if now < (bot.ohaOwnedMidNextScan or 0) or J.HasQueuedAction(bot)
@@ -1837,6 +1865,14 @@ function J.PlanOwnedNativeMidReconnect(bot, arm)
         bot.ohaOwnedMidNextScan = now+0.25
         point = J.GetRecoveredMidReturnPoint(bot,LANE_MID)
         if not point then return end
+        local opportunity,near = ResourceWindow(stage,1.45)
+        if not opportunity then
+            if cfg.TraceEngineDispatch then
+                require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'mid-owned-no-resource',2,
+                    math.floor(distance),near<math.huge and math.floor(near) or '-',bot:GetAttackRange())
+            end
+            return
+        end
         s = policy.Arm(now,distance,bot:GetCurrentMovementSpeed())
         s.tower = tower
         bot.ohaOwnedMidReconnect = s
@@ -1852,6 +1888,11 @@ function J.PlanOwnedNativeMidReconnect(bot, arm)
         end
         if Screen(stage) and #J.GetEnemiesNearLoc(origin,1000) == 0
             and #J.GetLastSeenEnemiesNearLoc(origin,950) == 0 then
+            if not point and now >= (s.resourceAt or 0) then
+                s.resourceAt = now+0.6
+                s.stillHasWindow = ResourceWindow(stage,1.45)
+            elseif point then s.stillHasWindow = true end
+            if not s.stillHasWindow then Release('lost-resource-window'); return end
             point = point or J.GetHighGroundWalkPoint(bot,stage)
             if point and Screen(point) and J.GetLocationToLocationDistance(point,stage) <= distance - 110 then
                 state.rearPoint = point
@@ -1878,6 +1919,7 @@ function J.PlanOwnedNativeMidReconnect(bot, arm)
                 end
             end
             state.coveredWave = #inRange > 0
+            if not state.coveredWave and #all == 0 then state.incomingWave = ResourceWindow(origin,1.15)=='incoming' end
             if state.coveredWave then
                 local target,approach = J.GetLaningLastHitTarget(bot,inRange,enemyTower,J.GetLaningAttackDamage(bot),foes)
                 if target and not approach then state.hit = target end
