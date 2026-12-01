@@ -13320,7 +13320,7 @@ function J.CheckBotIdleState()
 		end
 		bot.ohaMoveSample, bot.ohaIdleRecoveryUntil, bot.ohaIdleReplanUntil = nil, nil, nil
 		bot.ohaWatcherRecoveryUntil, bot.ohaWatcherExitBreadcrumb, bot.ohaWatcherDefensiveExit = nil, nil, nil
-		bot.ohaWatcherInboundTrail = nil
+		bot.ohaWatcherInboundTrail, bot.ohaWatcherTrailSample = nil, nil
 		return false
 	end
 	local mode = bot:GetActiveMode()
@@ -13343,17 +13343,15 @@ function J.CheckBotIdleState()
 		bot.ohaWatcherExitBreadcrumb = {location=sample.location, expires=now + 24}
 	end
 	if J.Customize and J.Customize.TestWatcherInboundEgress then
-        if reset or not watching or bot:WasRecentlyDamagedByAnyHero(3) then
-            bot.ohaWatcherInboundTrail = nil
-        elseif displacement > 180 and displacement <= math.min(640, elapsed*bot:GetCurrentMovementSpeed()+80)
-            and (bot.ohaIdleRecoveryUntil or 0) <= now and not bot.ohaWatcherDefensiveExit then
-            local trail = bot.ohaWatcherInboundTrail or {}
-            local prev = trail[1]
-            if not prev or J.GetLocationToLocationDistance(prev.location,sample.location) > 90 then
-                table.insert(trail,1,{location=sample.location,at=sample.time})
-                if #trail > 3 then table.remove(trail) end
-            end
-            bot.ohaWatcherInboundTrail = trail
+        local defense = bot.ohaWatcherDefensiveExit
+        if bot:WasRecentlyDamagedByAnyHero(3) or (bot.ohaIdleRecoveryUntil or 0) > now
+            or (defense and now < defense.untilTime) then
+            bot.ohaWatcherInboundTrail, bot.ohaWatcherTrailSample = nil, nil
+        else
+            local route = require(GetScriptDirectory()..'/FunLib/watcher_visible_yield')
+            bot.ohaWatcherTrailSample,bot.ohaWatcherInboundTrail = route.TrackTrail(
+                bot.ohaWatcherTrailSample,bot.ohaWatcherInboundTrail,now,location,
+                bot:GetCurrentMovementSpeed(),J.GetLocationToLocationDistance)
         end
     end
 	-- The native mode can retake a bot while its recovery still has work to do.

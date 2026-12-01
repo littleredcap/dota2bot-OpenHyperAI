@@ -34,6 +34,25 @@ function M.Rejection(row, originRisk, health)
     return nil
 end
 
+-- Measure movement against the contiguous observation clock. The idle
+-- anchor can be older than the latest sampled frame and never sets speed.
+function M.TrackTrail(previous, trail, now, point, speed, distance)
+    local sample = {location=point,at=now}
+    if not previous then return sample,{} end
+    local elapsed = now - previous.at
+    if elapsed < 0 or elapsed > 1.9 then return sample,{} end
+    if elapsed < 0.45 then return previous,trail end
+    local moved = distance(previous.location,point)
+    if moved > math.min(700,speed*elapsed+55) then return sample,{} end
+    trail = trail or {}
+    for i=#trail,1,-1 do if now-trail[i].at > 13 then table.remove(trail,i) end end
+    if moved >= 65 and (#trail == 0 or distance(trail[1].location,previous.location) >= 95) then
+        table.insert(trail,1,previous)
+        if #trail > 4 then table.remove(trail) end
+    end
+    return sample,trail
+end
+
 function M.Choose(rows, originRisk, health)
     local rank, priority
     for _, row in ipairs(rows) do

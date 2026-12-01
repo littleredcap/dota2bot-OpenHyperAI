@@ -67,6 +67,17 @@ local source=file:read('*a'); file:close()
 local first=assert(source:find('function J.CheckBotIdleState()',1,true))
 local last=assert(source:find('function J.AreTreesBetween',first,true))
 local now, threat, concealed, blocked, route = 108, true, false, false, nil
+-- R152 moved in sub-180 increments as Watcher took the first route over.
+local s,t=rule.TrackTrail(nil,nil,959.23,vec(1377,-4712),325,dist)
+s,t=rule.TrackTrail(s,t,959.87,vec(1260,-4530),325,dist)
+s,t=rule.TrackTrail(s,t,960.50,vec(1160,-4370),325,dist)
+s,t=rule.TrackTrail(s,t,961.13,vec(1093,-4302),325,dist)
+assert(#t==3 and t[3].location.x==1377 and t[1].location.x==1160)
+for i=1,8 do s,t=rule.TrackTrail(s,t,961.13+i,vec(1093,-4302),325,dist) end
+assert(#t==3, 'the useful path is available at the 7-second idle check')
+s,t=rule.TrackTrail(s,t,969.7,vec(-2450,2540),325,dist)
+assert(#t==0, 'a displacement a real walk cannot cover invalidates the old trail')
+print('PASS: travel uses the contiguous position clock and retains small observed steps, not the stale idle anchor')
 local seenInbound, choseInbound
 local point, origin = {x=-240,y=0,z=0},{x=0,y=0,z=0}
 local b={}
@@ -85,6 +96,7 @@ local J={
     IsDefending=function()return blocked end, IsDoingRoshan=no, IsDoingTormentor=no,
     IsRetreating=no, HasQueuedAction=no,
     GetEnemiesNearLoc=function()return threat and {9} or {} end, GetLastSeenEnemiesNearLoc=function()return {} end,
+    GetLocationToLocationDistance=dist,
     GetVisibleWatcherYield=function(_, requested, _, fromInbound)
         seenInbound=fromInbound
         return route and (requested or route),0,0,nil,choseInbound
@@ -92,6 +104,8 @@ local J={
 }
 local env=setmetatable({J=J,DotaTime=function()return now end,GetBot=function()return b end,
     GetUnitToLocationDistance=function(_,p)return math.abs(p.x-origin.x) end,
+    GetScriptDirectory=function()return 'bots' end,
+    require=function()return rule end,
     BOT_ACTION_TYPE_IDLE=1,BOT_MODE_WATCHER=28}, {__index=_G})
 setfenv(assert(loadstring(source:sub(first,last-1))),env)()
 local function reset()
@@ -118,6 +132,7 @@ route=nil
 assert(not J.GetStalledWatcherExit(b), 'a changed scene cannot use an old safe destination')
 reset(); J.Customize.TestWatcherInboundEgress=true; route=point; choseInbound=true
 b.ohaMoveSample.location=vec(240,0)
+b.ohaWatcherTrailSample={location=vec(240,0),at=100}
 assert(not J.CheckBotIdleState() and b.ohaWatcherInboundTrail[1].location.x==240,
     'watcher movement samples actual previously traversed ground even inside the native mode')
 now=109
