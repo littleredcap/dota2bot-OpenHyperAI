@@ -2431,8 +2431,10 @@ local function GetLaneAttackers(bot, tower, enemies, allies)
 end
 
 local function GetLaneCreepHealthAt(creep, delay, attackers, exclude, evidence)
-    local remaining = creep:GetHealth() + creep:GetHealthRegen() * delay
-        - J.GetTotalAttackWillRealDamage(creep, delay, true, evidence)
+    local regen = creep:GetHealthRegen()
+    local impacts = regen > 0 and {} or nil
+    local remaining = creep:GetHealth() + regen * delay
+        - J.GetTotalAttackWillRealDamage(creep, delay, true, evidence, impacts)
     for _, attacker in ipairs(attackers) do
         local windingUp = attacker:GetAttackTarget() == creep and J.IsAttacking(attacker)
         local ordered = attacker.ohaLaningAttackTarget == creep and J.HasPendingLaningLastHit(attacker)
@@ -2448,9 +2450,28 @@ local function GetLaneCreepHealthAt(creep, delay, attackers, exclude, evidence)
                 end
                 local hit = LaneAttackDamage(attacker, creep, damage)
                 remaining = remaining - hit
+                if impacts then impacts[#impacts + 1] = {time = impact, damage = hit} end
                 if evidence then evidence.hero = (evidence.hero or 0) + hit end
             end
         end
+    end
+    if impacts then
+        -- Regen belongs between impacts, not after a hit that already killed
+        -- the creep. Aggregate damage at the final horizon can revive a
+        -- doomed flagbearer and incorrectly reserve or order a late shot.
+        table.sort(impacts, function(a, b) return a.time < b.time end)
+        local health, at = creep:GetHealth(), 0
+        local maximum = creep.GetMaxHealth and creep:GetMaxHealth() or math.huge
+        if evidence then evidence.regen = regen end
+        for _, hit in ipairs(impacts) do
+            health = math.min(maximum, health + regen * (hit.time - at)) - hit.damage
+            if health <= 0 then
+                if evidence then evidence.lethalAt = hit.time end
+                return health
+            end
+            at = hit.time
+        end
+        return math.min(maximum, health + regen * (delay - at))
     end
     return remaining
 end
@@ -5233,7 +5254,7 @@ end
 
 
 --当前点 * 攻击间隔 / 1.0 = 当前时
-function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime, laneTiming )
+function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime, laneTiming, impacts )
 
 	local bot = GetBot()
 	local botLV = bot:GetLevel()
@@ -5250,7 +5271,9 @@ function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime, laneTiming )
             if creep:CanBeSeen() and creep:GetAttackTarget() == nUnit and J.IsAttacking(creep) then
                 local impact, release = J.GetAttackProDelayTime(creep, nUnit, true)
                 if release > 0 and impact < nTime - 0.033 then
-                    nDamage = nDamage + LaneAttackDamage(creep, nUnit, creep:GetAttackDamage())
+                    local hit = LaneAttackDamage(creep, nUnit, creep:GetAttackDamage())
+                    nDamage = nDamage + hit
+                    if impacts then impacts[#impacts + 1] = {time = impact, damage = hit} end
                 end
 			end
 		elseif creep:CanBeSeen()
@@ -5301,7 +5324,7 @@ function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime, laneTiming )
 end
 
 
-function J.GetCreepAttackProjectileWillRealDamage( nUnit, nTime, laneTiming )
+function J.GetCreepAttackProjectileWillRealDamage( nUnit, nTime, laneTiming, impacts )
 
 	local nDamage = 0
 	local incProj = nUnit:GetIncomingTrackingProjectiles()
@@ -5315,7 +5338,9 @@ function J.GetCreepAttackProjectileWillRealDamage( nUnit, nTime, laneTiming )
 			local nDistance	 = GetUnitToLocationDistance( nUnit, p.location )
 			if laneTiming then
 				if nProjectSpeed > 0 and nDistance / nProjectSpeed < nTime - 0.033 then
-					nDamage = nDamage + LaneAttackDamage(p.caster, nUnit, p.caster:GetAttackDamage())
+					local hit = LaneAttackDamage(p.caster, nUnit, p.caster:GetAttackDamage())
+					nDamage = nDamage + hit
+					if impacts then impacts[#impacts + 1] = {time = nDistance / nProjectSpeed, damage = hit} end
 				end
 			else
 				if p.caster:IsTower() then nProjectSpeed = nProjectSpeed * 0.93 end
@@ -5329,10 +5354,10 @@ function J.GetCreepAttackProjectileWillRealDamage( nUnit, nTime, laneTiming )
 end
 
 
-function J.GetTotalAttackWillRealDamage( nUnit, nTime, laneTiming, evidence )
+function J.GetTotalAttackWillRealDamage( nUnit, nTime, laneTiming, evidence, impacts )
 
-    local projectile = J.GetCreepAttackProjectileWillRealDamage(nUnit, nTime, laneTiming)
-    local creepWindup = J.GetCreepAttackActivityWillRealDamage(nUnit, nTime, laneTiming)
+    local projectile = J.GetCreepAttackProjectileWillRealDamage(nUnit, nTime, laneTiming, impacts)
+    local creepWindup = J.GetCreepAttackActivityWillRealDamage(nUnit, nTime, laneTiming, impacts)
     if evidence then
         evidence.projectile, evidence.creep = projectile, creepWindup
     end

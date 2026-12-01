@@ -15,7 +15,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
     local heroName = 'npc_dota_hero_test'
     local creep = {x = 200, GetHealth = function() return state.creepHP end,
         GetTeam = function() return 3 end, GetUnitName = function() return 'npc_dota_creep_badguys_melee' end,
-        GetLocation = function() return 200 end, GetHealthRegen = function() return 0 end, GetIncomingTrackingProjectiles = empty,
+        GetLocation = function() return 200 end, GetHealthRegen = function() return state.creepRegen or 0 end, GetIncomingTrackingProjectiles = empty,
         GetActualIncomingDamage = function(_, damage) return damage end, IsCreep = yes,
         GetAttackTarget = function() return nil end, GetAttackDamage = function() return state.creepAttackDamage or 0 end}
     local partner = {x = 260, GetLocation = function(self) return self.x end, IsAlive = function() return not state.partnerDead end,
@@ -100,13 +100,25 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
         CanNotUseAction = no, CanBeAttacked = yes, TryClearTowerSiege = no, CannotBeKilled = function() return state.enemyProtected end,
         CanKillTarget = function(unit, damage) return unit:GetHealth() <= damage end,
         IsAttacking = function(unit) return unit == bot and state.attacking or unit == enemy and state.enemyWindup end,
-        GetAttackProDelayTime = function(unit) return unit == enemy and state.enemyEta or 0.3,
-            unit == enemy and state.enemyRelease or 0.18, unit == bot and state.attackWait or 0 end,
+        GetAttackProDelayTime = function(unit) return unit == enemy and state.enemyEta or state.attackDelay or 0.3,
+            unit == enemy and state.enemyRelease or state.attackRelease or 0.18, unit == bot and state.attackWait or 0 end,
         GetFightHardControlRemaining = function(unit) return unit.control or 0 end,
-        GetTotalAttackWillRealDamage = function(unit, eta)
-            if state.finishingDamageAt ~= nil and eta >= state.finishingDamageAt then return state.creepHP end
-            if state.incomingDamageAt ~= nil then return eta >= state.incomingDamageAt and state.incomingDamage or 0 end
-            return state.incomingDamage or 0
+        GetTotalAttackWillRealDamage = function(unit, eta, _, _, impacts)
+            local total = 0
+            local function include(at, damage)
+                if at <= eta then
+                    total = total + damage
+                    if impacts then impacts[#impacts + 1] = {time = at, damage = damage} end
+                end
+            end
+            if state.incomingHits then
+                for _, hit in ipairs(state.incomingHits) do include(hit.time, hit.damage) end
+            elseif state.finishingDamageAt ~= nil and eta >= state.finishingDamageAt then
+                include(state.finishingDamageAt, state.creepHP)
+            elseif state.incomingDamage then
+                include(state.incomingDamageAt or 0, state.incomingDamage)
+            end
+            return total
         end,
         WillKillTarget = function(unit, damage) return unit:GetHealth() <= damage + (state.incomingDamage or 0) end,
         IsCore = function(unit) return unit == partner and not state.partnerSupport or unit == bot and core end,
@@ -181,6 +193,86 @@ local function expect(state, mode, kind, target)
     -- The next decision scenario starts after any pending order's windup.
     state.time = math.max(state.time, mode.GetBot().ohaLaningAttackUntil or state.time)
 end
+
+-- R170 3:44.63: a flagbearer was called ready immediately before the
+-- tower killed it. The exact replay regen is not claimed here: these
+-- inputs isolate the production forecast's damage/regen ordering contract.
+do
+    local state, env, creep, enemy, bot = fixture(true, false)
+    local j = env.J
+    state.creepHP, state.creepRegen = 79, 3.5
+    state.attackDelay, state.attackRelease = 0.525, 0.328
+    state.incomingDamage, state.incomingDamageAt = 80, 0.07
+    assert(not j.GetLaningLastHitTarget(bot, {creep}, nil, 67, {}),
+        'regen after an earlier lethal projectile must not resurrect a lane last-hit window')
+
+    state.incomingDamageAt = 0.48
+    assert(j.GetLaningLastHitTarget(bot, {creep}, nil, 67, {}) == creep,
+        'regen before a later projectile can genuinely keep the creep alive for the last hit')
+
+    state.incomingDamage, state.incomingHits = nil, {{time = 0.09, damage = 40}, {time = 0.07, damage = 40}}
+    assert(not j.GetLaningLastHitTarget(bot, {creep}, nil, 67, {}),
+        'separate incoming hits must be ordered before testing whether the creep survives')
+
+    state.incomingHits, state.enemyCreep, state.enemyWindup = nil, creep, true
+    state.enemyDamage, state.enemyEta, state.enemyRelease = 80, 0.07, 0.04
+    assert(not j.GetLaningLastHitTarget(bot, {creep}, nil, 67, {enemy}),
+        'an earlier committed hero windup also closes the window before later regen')
+    state.enemyEta, state.enemyRelease = 0.48, 0.30
+    assert(j.GetLaningLastHitTarget(bot, {creep}, nil, 67, {enemy}) == creep,
+        'preserve a real window when the same windup lands only after sufficient regen')
+    state.creepHP = 80
+    creep.GetMaxHealth = function() return 80 end
+    assert(not j.GetLaningLastHitTarget(bot, {creep}, nil, 67, {enemy}),
+        'a full-health creep cannot bank regen above its maximum before a lethal hit')
+end
+print('PASS: lane forecasts stop at an earlier lethal impact and preserve real pre-impact regen')
+
+do
+    local state, env, creep, _, bot = fixture(true, false)
+    local startDamage = assert(source:find('local function LaneAttackDamage(', 1, true))
+    local endDamage = assert(source:find('function J.IsFinishingLaningAttack(', startDamage, true))
+    local startImpacts = assert(source:find('function J.GetCreepAttackActivityWillRealDamage(', 1, true))
+    local endImpacts = assert(source:find('function J.GetAttackProjectileDamageByRange(', startImpacts, true))
+    local collectors = assert(loadstring(source:sub(startDamage, endDamage - 1)
+        .. source:sub(startImpacts, endImpacts - 1)))
+    setfenv(collectors, env)()
+    local caster = {CanBeSeen = yes, GetAttackProjectileSpeed = function() return 100 end,
+        GetAttackDamage = function() return 40 end, GetAttackCombatProficiency = function() return 1 end,
+        IsTower = no}
+    local winding = {CanBeSeen = yes, GetAttackTarget = function() return creep end,
+        GetAttackDamage = function() return 40 end, GetAttackCombatProficiency = function() return 1 end}
+    state.allies = {winding}
+    creep.GetIncomingTrackingProjectiles = function()
+        return {{is_attack = true, caster = caster, location = 191},
+            {is_attack = true, caster = caster, location = 193}}
+    end
+    env.J.IsAttacking = function(unit) return unit == winding end
+    env.J.GetAttackProDelayTime = function() return 0.11, 0.06, 0 end
+    local impacts, evidence = {}, {}
+    assert(env.J.GetTotalAttackWillRealDamage(creep, 0.525, true, evidence, impacts) == 120
+        and #impacts == 3 and evidence.projectile == 80 and evidence.creep == 40,
+        'production collectors retain each projectile and creep-windup time with the existing damage totals')
+    table.sort(impacts, function(a, b) return a.time < b.time end)
+    assert(math.abs(impacts[1].time - 0.07) < 0.0001 and math.abs(impacts[2].time - 0.09) < 0.0001
+        and math.abs(impacts[3].time - 0.11) < 0.0001, 'the collected times are real impact ETAs')
+
+    state.creepHP, state.creepRegen = 79, 3.5
+    env.J.GetAttackProDelayTime = function(unit)
+        if unit == winding then return 0.11, 0.06, 0 end
+        return 0.525, 0.328, 0
+    end
+    assert(not env.J.GetLaningLastHitTarget(bot, {creep}, nil, 67, {}),
+        'the live picker consumes the actual production projectile timeline')
+
+    caster.CanBeSeen, winding.CanBeSeen = no, no
+    impacts = {}
+    assert(env.J.GetTotalAttackWillRealDamage(creep, 0.525, true, nil, impacts) == 0 and #impacts == 0,
+        'unseen attackers cannot provide lane timing inputs')
+    assert(env.J.GetTotalAttackWillRealDamage(creep, 0.525, false) == 80,
+        'the non-laning projectile damage contract is unchanged')
+end
+print('PASS: production lane impact collection preserves timing, visibility, and legacy damage')
 
 do
     local state, mode, creep, enemy, bot = fixture(true, false)

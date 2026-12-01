@@ -84,5 +84,15 @@ now=222; assert(pick(true)==creep); J.IssueLaningAttack(bot,creep,true)
 now=222.1; J.IssueLaningAttack(bot,{},false); latest('superseded')
 now=223; assert(pick(true)==creep); J.IssueLaningAttack(bot,creep,true)
 now=223.8; module.Poll(config,bot); latest('unconfirmed')
+now=224; bot.ohaSideShotTiming=nil
+local beforeOrders=#records
+module.Observe(config,bot,creep,79,-0.755,67,0.525,0,212,
+    {projectile=80,creep=0,hero=0,regen=3.5,lethalAt=0.07})
+latest('too-late')
+assert(events[#events-1][1]=='side-shot-forecast-input'
+    and events[#events-1][6]:find('regen=3.500 lethal-at=0.070',1,true),
+    'record the earlier lethal deadline separately from the projected final health')
+assert(#records==beforeOrders and not bot.ohaSideShotTiming.tracks[creep].readyAt,
+    'an observed early death never arms or issues a last-hit order')
 require=originalRequire
 print('PASS: side-lane production picker traces visible timing and distinguishes order from release.')

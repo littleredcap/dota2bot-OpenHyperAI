@@ -46,9 +46,14 @@ function M.Observe(config, bot, creep, hp, forecast, damage, delay, wait, distan
     if status == 'ready' then row.readyAt = now end
     if row[status] then return end
     row[status] = true
-    if status == 'ready' and evidence then
-        emit(config, bot, 'forecast-input', row, string.format('projectile=%.1f creep-windup=%.1f hero-windup=%.1f',
-            evidence.projectile or 0, evidence.creep or 0, evidence.hero or 0))
+    if evidence and (status == 'ready' or status == 'too-late' and evidence.lethalAt) then
+        local inputs = string.format('projectile=%.1f creep-windup=%.1f hero-windup=%.1f',
+            evidence.projectile or 0, evidence.creep or 0, evidence.hero or 0)
+        if evidence.regen then
+            inputs = inputs .. string.format(' regen=%.3f lethal-at=%s', evidence.regen,
+                evidence.lethalAt and string.format('%.3f', evidence.lethalAt) or '-')
+        end
+        emit(config, bot, 'forecast-input', row, inputs)
     end
     local prior = row.before
     emit(config, bot, status, row, math.floor(hp), math.floor(forecast), math.floor(damage),
