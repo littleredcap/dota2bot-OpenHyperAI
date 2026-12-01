@@ -124,6 +124,17 @@ do
     bot.x, bot.order = -467, nil
     assert(not stage.J.TryStageTowerWaveCast(bot, tower, threat) and bot.order == nil
         and bot.ohaTowerWaveCast.tower == tower, 'yield to the hero cast once the alternate group is in range')
+    -- The same authorization must be available when the live primary wave
+    -- is already in reach, without an artificial move or relaxed safety.
+    bot.ohaTowerWaveCast = nil
+    threat.clearAt = 100
+    assert(not stage.J.TryStageTowerWaveCast(bot, tower, threat) and bot.order == nil
+        and bot.ohaTowerWaveCast.tower == tower, 'give the hero the already-in-range primary wave')
+    bot.ohaTowerWaveCast, unsafe = nil, true
+    assert(not stage.J.TryStageTowerWaveCast(bot, tower, threat) and not bot.ohaTowerWaveCast,
+        'do not authorize the primary wave from an unsafe position')
+    unsafe = false
+    threat.clearAt = 777
     bot.x, bot.ohaTowerWaveCast = -550, nil
     bot.GetNearbyLaneCreeps, stage.J.IsValid = previousScan, previousValid
     j.GetOuterTowerThreat = function(building, lane)

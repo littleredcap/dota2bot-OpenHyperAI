@@ -11610,7 +11610,13 @@ local function GetOuterTowerSpellStep(bot, tower, threat)
 		return point
 	end
 	local gap = GetUnitToLocationDistance(bot, wave) - castRange
-	if gap <= 0 and IsLocationVisible(wave) then return nil end
+	if gap <= 0 and IsLocationVisible(wave) then
+		-- A live wave already in cast range needs the same authorization
+		-- as a stepped or alternate group, but never a movement order.
+		-- Keep all of the existing stage safety checks at our current spot.
+		if getSafeStage(wave, gap) then return nil, wave end
+		return nil
+	end
 	local point = getSafeStage(wave, gap)
 	if point then return point, wave end
 
