@@ -168,6 +168,13 @@ do
         GetChannelTime=val(0), IsFullyCastable=val(true), GetBehavior=val(8),
         GetTargetTeam=val(2), GetCastRange=val(500), GetCastPoint=val(.18), GetSpecialValueInt=val(0)}
     s.bot.spell=a
+    s.b.target=nil
+    local preempt,_,caster=s.tick(.01,false)
+    assert(preempt=='peel-cast' and caster==s.a,'an observed control windup on the partner does not require a following auto-attack')
+    s.a.cue=nil
+    assert(s.tick(.01,false)=='lane','no peel from proximity alone')
+    s.a.cue={[s.ally]='windup'}
+    s.b.target=s.ally
     local kind2,_,target2,unused,unused2,spell=s.tick(.01,false)
     assert(kind2=='peel-cast' and target2==s.b and spell==a,'real ready control is preferred over a right click')
     s.a.cue={[s.ally]='windup',[s.bot]='windup'}

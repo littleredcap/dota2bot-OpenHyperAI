@@ -10664,8 +10664,9 @@ function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
     local intent = active == 2 and contacts >= 2 and (control or harm >= hp * 0.14)
     local confirmed = arbiter.Observe(s, now, key, intent, locked == 2 or locked == 1 and recent)
     confirmed = confirmed or selfWindup or selfSpacing
-    local threatenedAlly = withPartner and allyPress > 0
-        and (allyWindup or J.GetFightHardControlRemaining(partner) > 0.25 and true)
+    -- A visible, unambiguous cast windup is a threat before the first right click.
+    local threatenedAlly = withPartner and (allyWindup
+        or allyPress > 0 and J.GetFightHardControlRemaining(partner) > 0.25 and true)
     if not emergency and not selfWindup and threatenedAlly then
         local target, ability = LaneContactPeel(bot, partner, enemies, tower, threatenedAlly)
         if target then
