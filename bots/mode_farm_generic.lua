@@ -62,9 +62,27 @@ local announcementGap = 6
 local hasPickedOneAnnouncer = false
 local CleanupCachedVarsTime = -100
 
-local runTime = 0;
-local shouldRunTime = 0
-local runMode = false;
+local runStarted, runUntil
+local runBid
+-- GetDesire is called for inactive modes too. Only the selected farm Think
+-- can turn a fresh withdrawal proposal into a queue change.
+local function FarmWithdrawalActive(now)
+    return runStarted ~= nil and now >= runStarted and now < runUntil
+end
+
+local function StartFarmWithdrawal(now)
+    local bid = runBid
+    runBid = nil
+    if not bid or now < bid.at or now - bid.at > 0.45
+        or bot:GetActiveMode() ~= BOT_MODE_FARM
+        or J.IsTryingtoUseAbility(bot) or bot:HasModifier('modifier_teleporting')
+    then return false end
+    runStarted, runUntil = now, now + bid.duration
+    preferedCamp = nil
+    bot:Action_ClearActions(true)
+    issuedFarmOrder = false
+    return true
+end
 
 
 if bot.farmLocation == nil then bot.farmLocation = bot:GetLocation() end
@@ -957,6 +975,7 @@ function GetDesire()
 end
 
 function GetDesireHelper()
+    runBid = nil
 	idleCamp = nil
 	shelterFarmActive = false
 	idleRally, collectingWave = nil, false
@@ -978,31 +997,16 @@ function GetDesireHelper()
 		return BOT_MODE_DESIRE_NONE
 	end
 
-	if bot:IsAlive()
-	then
-		if runTime ~= 0
-			and DotaTime() < runTime + shouldRunTime
-		then
-			return BOT_MODE_DESIRE_ABSOLUTE * 1.1;
-		else
-			runTime = 0;
-			runMode = false;
-		end
-		
-		UpdateCarryLaneRecovery()
-		shouldRunTime = X.ShouldRun(bot);
-		if shouldRunTime ~= 0
-		then
-			if runTime == 0 then 
-				runTime = DotaTime(); 
-				runMode = true;
-				preferedCamp = nil;
-				bot:Action_ClearActions(true);
-				issuedFarmOrder = false
-			end
-			return BOT_MODE_DESIRE_ABSOLUTE * 1.1;
-		end
-	end
+    if bot:IsAlive() then
+        local now = DotaTime()
+        if FarmWithdrawalActive(now) then return BOT_MODE_DESIRE_ABSOLUTE * 1.1 end
+        UpdateCarryLaneRecovery()
+        local duration = X.ShouldRun(bot)
+        if duration > 0 then
+            runBid = {at=now, duration=duration}
+            return BOT_MODE_DESIRE_ABSOLUTE * 1.1
+        end
+    end
 
 	if not bInitDone
 	then
@@ -1377,8 +1381,7 @@ function OnEnd()
 	nextCampSearch = 0
 	farmState = FARM_STATE_NONE;
 	hLaneCreepList  = {};
-	runMode = false;
-	runTime = 0;
+    runStarted, runUntil, runBid = nil, nil, nil
 	bot:SetTarget(nil);
 end
 
@@ -1392,8 +1395,8 @@ end
 function Think()
 	if J.CanNotUseAction(bot) then return end
 	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "farm") then return end
-	if runMode
-	then
+    local now = DotaTime()
+    if FarmWithdrawalActive(now) or StartFarmWithdrawal(now) then
 		if not bot:IsInvisible() and bot:GetLevel() >= 15
 			and not bot:HasModifier('modifier_medusa_stone_gaze_facing')
 		then
