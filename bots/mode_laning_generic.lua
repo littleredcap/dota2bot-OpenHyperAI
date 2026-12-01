@@ -214,6 +214,22 @@ if local_mode_laning_generic == nil and J.Customize and J.Customize.TestNativeSi
 	end
 end
 
+local function HasUnreleasedOpeningLaneShot()
+	-- Only the new post-horn support navigation yields to these existing shots.
+	-- Tracked release and current-target evidence identify this necessary shot;
+	-- after release the existing attack animation must not alone forbid moving.
+	if local_mode_laning_generic or not J.UsesSideSupportAdvance or not J.UsesSideSupportAdvance(bot) then return false end
+	if J.HasPendingLaningLastHit(bot) then return true end
+	local target = bot:GetAttackTarget()
+	local last = bot:GetLastAttackTime()
+	local function unreleased(shot, previous)
+		return shot and shot.target == target and previous == last and J.IsValidHero(target)
+			and J.IsAttacking(bot) and J.IsInRange(bot, target, bot:GetAttackRange())
+	end
+	return unreleased(laneShot, laneShot and laneShot.previous)
+		or unreleased(contactShot, contactShot and contactShot.attack)
+end
+
 local function GetOpeningLaneDestination(lane, enemies)
 	local now = DotaTime()
 	if firstWaveReached or now < -90 or now > 100
@@ -528,11 +544,23 @@ local function TrySideTowerResidentShot(tower, wave, enemies, enemyTower)
 end
 
 -- This adapter qualifies the same original point; only this selected Lane issues it.
-local function IssueQualifiedSupportMove(point, source)
-    if J.CanSideSupportAdvance and not J.CanSideSupportAdvance(bot,point,nInRangeEnemy,nil,source) then return false end
+local function IssueQualifiedSupportMove(point, source, enemyTower, onQualified)
+    -- A same-clock pose/goal memo is diagnostic evidence, not a reusable
+    -- safety permit. HP, cast cues and observed enemies may have changed.
+    local allowed,decision=true,nil
+    if J.CanSideSupportAdvance then allowed,decision=J.CanSideSupportAdvance(bot,point,nInRangeEnemy,enemyTower,source) end
+    if not allowed then return false end
+    local dispatch=decision and decision.dispatchPoint or point
     local origin=bot:GetLocation()
-    bot:Action_MoveToLocation(point)
-    if J.RecordSideSupportAdvance then J.RecordSideSupportAdvance(bot,source,origin,point,'advance') end
+    -- Only the existing return-state/camp effects live here. Nothing is
+    -- claimed or cancelled before the final shared qualification succeeds.
+    if type(onQualified)=='function' then onQualified() end
+    if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit
+        and (source=='lane-return' or source=='screen-return' or source=='side-pressure-step') then
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize,J,bot,source,dispatch,nInRangeEnemy)
+    end
+    bot:Action_MoveToLocation(dispatch)
+    if J.RecordSideSupportAdvance then J.RecordSideSupportAdvance(bot,source,origin,dispatch,'advance',point) end
     return true
 end
 
@@ -547,15 +575,14 @@ local function TrySideLaneReturn(coveredRecovery, enemyTower)
 	if not J.GetSideLaneReturnPoint then return false, 'no-return-planner' end
 	local point, recovered, anchor = J.GetSideLaneReturnPoint(bot, botAssignedLane or bot:GetAssignedLane())
 	if not point then return false, 'no-safe-return' end
-	if J.CanSideSupportAdvance and not J.CanSideSupportAdvance(bot,point,nInRangeEnemy,enemyTower,'lane-return') then return false,'support-qualification' end
-	if recovered then bot.ohaSideLaneReturnUntil = DotaTime() + 50 end
-	TraceLaneDecision(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', anchor)
-	TraceSideTowerApproach(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', point, enemyTower)
-	if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-wave-reentry') end
-	if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
-		require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize, J, bot, 'lane-return', point, nInRangeEnemy)
-	end
-	return IssueQualifiedSupportMove(point,'lane-return')
+    local function onQualified()
+        if recovered then bot.ohaSideLaneReturnUntil = DotaTime() + 50 end
+        TraceLaneDecision(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', anchor)
+        TraceSideTowerApproach(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', point, enemyTower)
+        if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-wave-reentry') end
+    end
+    if not IssueQualifiedSupportMove(point,'lane-return',enemyTower,onQualified) then return false,'support-qualification' end
+    return true
 end
 
 local function ThinkLane()
@@ -611,16 +638,15 @@ local function ThinkLane()
 	end
 	if not supportExit and bot.ohaCreepDrag and J.RunSideLaneCreepDrag(bot, nInRangeEnemy, nil, true) then return end
 	local opening, spot, screenGain = GetOpeningLaneDestination(botAssignedLane or bot:GetAssignedLane(), nInRangeEnemy)
-	if opening ~= nil and not supportExit and (not J.CanSideSupportAdvance
-        or J.CanSideSupportAdvance(bot,opening,nInRangeEnemy,supportTower,'opening-step')) then
+	if opening ~= nil and not supportExit then
+		if HasUnreleasedOpeningLaneShot() then return end
 		if screenGain and J.Customize.TraceEngineDispatch then
 			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'opening-side-screen', 0.5,
 				botAssignedLane or bot:GetAssignedLane(), math.floor(opening.x), math.floor(opening.y), math.floor(screenGain))
 		end
 		if spot ~= nil then OpeningRune.Walk(bot, spot, opening); return end
 		if DotaTime() < 0 and bot.ohaOpeningRuneSpot ~= nil and DotaTime() < (bot.ohaOpeningRuneStepAt or -math.huge) then return end
-		bot:Action_MoveToLocation(opening)
-		return
+		if IssueQualifiedSupportMove(opening,'opening-step',supportTower) then return end
 	end
 	local enemyTower = supportTower
 	local underPressure = J.IsLaningUnderPressure(bot, nInRangeEnemy, enemyTower)
@@ -935,14 +961,23 @@ local function ThinkLane()
 		return
 	end
 
+	local positionSeqBefore = bot.ohaLaneCreepPositionTraceSeq
 	local firingPosition = approachStep or (moveToCreep
 		and J.GetLaningCreepPosition(bot, botAssignedLane, {hitCreep}, enemyTower, nInRangeEnemy, true)) or nil
+	local positionSeq = bot.ohaLaneCreepPositionTraceSeq ~= positionSeqBefore and bot.ohaLaneCreepPositionTraceSeq or nil
+	local positionTrace = J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit
+	if positionTrace and (moveToCreep or approachStep) then
+		require(GetScriptDirectory()..'/FunLib/engine_probe').LaneCreepSelection(J.Customize,bot,'query',hitCreep,approachStep,firingPosition,positionSeq)
+	end
 	-- A recovering core should enter last-hit range before an optional deny
 	-- can pin it behind the next enemy creep. Never walk without a safe point.
 	if firingPosition ~= nil and (urgentApproach or J.IsCore(bot)) then
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'safe-core-last-hit') end
 		TraceSideTowerApproach('firing-position', firingPosition, enemyTower)
-		IssueQualifiedSupportMove(firingPosition,'last-hit-position')
+		local issued=IssueQualifiedSupportMove(firingPosition,'last-hit-position')
+		if positionTrace then
+			require(GetScriptDirectory()..'/FunLib/engine_probe').LaneCreepSelection(J.Customize,bot,issued and 'issued' or 'declined',hitCreep,approachStep,firingPosition,positionSeq)
+		end
 		return
 	end
 
@@ -972,10 +1007,7 @@ local function ThinkLane()
 			TraceLaneDecision('screen-return')
 			TraceSideTowerApproach('screen-return', screen, enemyTower)
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'screen-return') end
-			if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
-				require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize, J, bot, 'screen-return', screen, nInRangeEnemy)
-			end
-			if IssueQualifiedSupportMove(screen,'screen-return') then return end
+			if IssueQualifiedSupportMove(screen,'screen-return',enemyTower) then return end
 		end
 	end
 	local cover = J.GetSideLaneCoverAttack(bot, nInRangeEnemy, enemyTower)
@@ -1070,9 +1102,6 @@ local function ThinkLane()
 		if step ~= nil then
 			TraceLaneDecision('side-pressure-step')
 			TraceSideTowerApproach('side-pressure-step', step, enemyTower)
-			if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
-				require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize, J, bot, 'side-pressure-step', step, nInRangeEnemy)
-			end
 			if IssueQualifiedSupportMove(step,'side-pressure-step') then return end
 		end
 	end

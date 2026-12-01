@@ -37,7 +37,7 @@ windup=0.8; assert(not choose()); windup=0.28
 assert(not choose({creep,creep}))
 assert(choose()==target)
 local lane=read('bots/mode_laning_generic.lua')
-local branch=assert(lane:match('(\tif reserve then\r?\n\t\tlocal poke.-)\r?\n\r?\n\tlocal firingPosition'))
+local branch=assert(lane:match('(\tif reserve then\r?\n\t\tlocal poke.-)\r?\n\r?\n\tlocal positionSeqBefore'))
 local sent, held=0,0
 scope.bot=bot
 scope.reserve=true; scope.nEnemyCreeps={creep}; scope.nInRangeEnemy={target}

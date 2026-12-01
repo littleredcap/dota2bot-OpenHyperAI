@@ -136,6 +136,10 @@ run('selected opening Think cannot bypass the point rejection',function()
     local moves=0;s.bot.Action_MoveToLocation=function() moves=moves+1 end
     local adapter=section(lane,'local function IssueQualifiedSupportMove(', '-- Returning to the lane')
     env.IssueQualifiedSupportMove=setfenv(assert(loadstring(adapter..'\nreturn IssueQualifiedSupportMove')),env)()
+    s.j.IsValid=function(unit) return unit~=nil end
+    setfenv(assert(loadstring(section(source,'function J.HasPendingLaningLastHit(', 'function J.HoldLaningAttack('))),env)()
+    local pending=section(lane,'local function HasUnreleasedOpeningLaneShot(', 'local function GetOpeningLaneDestination(')
+    env.HasUnreleasedOpeningLaneShot=setfenv(assert(loadstring(pending..'\nreturn HasUnreleasedOpeningLaneShot')),env)()
     local opening=section(lane,'\tlocal opening, spot, screenGain = GetOpeningLaneDestination','\tlocal underPressure = J.IsLaningUnderPressure(bot, nInRangeEnemy, enemyTower)')
     local think=setfenv(assert(loadstring('return function() '..opening..' return 7 end')),env)()
     think()

@@ -55,16 +55,39 @@ function M.Evaluate(o)
         constrained=constrained==true,strictSafe=not constrained,knownUnsafe=false}
 end
 
-function M.Issued(prior,source,origin,target,core,now,deadline,kind)
+-- Navigation intent is distinct from this observation's actual Move endpoint.
+-- This pure helper is used only by explicit return/opening route sources.
+function M.RouteSegment(origin,goal,speed,cap,settle)
+    if not point(origin) or not point(goal) or not finite(speed) or speed<=0
+        or not finite(cap) or not finite(settle) or cap<=settle then return nil,'invalid-route-input' end
+    local distanceToGoal=distance(origin,goal)
+    local limit=speed*(cap-settle)
+    if distanceToGoal<=limit then
+        return {point=copy(goal),distance=distanceToGoal,segmented=false,goal=copy(goal)}
+    end
+    -- VScript Vectors use single precision. Reserve two coordinate ULPs so
+    -- rounding a native endpoint cannot turn the exact temporal boundary into
+    -- a permanent reject. This is numeric precision, not a tactical distance.
+    local magnitude=math.max(1,math.abs(origin.x),math.abs(origin.y),math.abs(goal.x),math.abs(goal.y),limit)
+    local length=math.max(0,limit-magnitude*2^-22)
+    if length<=0 then return nil,'route-coordinate-precision' end
+    local ratio=length/distanceToGoal
+    return {point={x=origin.x+(goal.x-origin.x)*ratio,y=origin.y+(goal.y-origin.y)*ratio,z=origin.z},
+        distance=length,segmented=true,goal=copy(goal)}
+end
+
+function M.Issued(prior,source,origin,target,core,now,deadline,kind,intentGoal)
     if type(source)~='string' or not point(origin) or not point(target) or not finite(now)
         or not finite(deadline) or deadline<=now or deadline>now+3 then return nil,'invalid-order' end
     -- A repeated order for the same live point cannot prolong its original lease.
     if prior and prior.source==source and prior.kind==kind and point(prior.point)
-        and prior.point.x==target.x and prior.point.y==target.y and now>=prior.issuedAt and now<prior.deadline then
+        and prior.point.x==target.x and prior.point.y==target.y
+        and ((not prior.intentGoal and not intentGoal) or point(prior.intentGoal) and point(intentGoal)
+            and prior.intentGoal.x==intentGoal.x and prior.intentGoal.y==intentGoal.y) and now>=prior.issuedAt and now<prior.deadline then
         return prior,'same-order'
     end
     return {source=source,origin=copy(origin),point=copy(target),core=core,
-        issuedAt=now,deadline=deadline,kind=kind},'issued'
+        issuedAt=now,deadline=deadline,kind=kind,intentGoal=point(intentGoal) and copy(intentGoal) or nil},'issued'
 end
 
 return M

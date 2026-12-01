@@ -174,7 +174,7 @@ do
     end
     local pieces={
         {'lane-return',block('local function TrySideLaneReturn(', 'local function ThinkLane()'),true},
-        {'screen-return',block("TraceLaneDecision('screen-return')","if IssueQualifiedSupportMove(screen,'screen-return') then return end")},
+        {'screen-return',block("TraceLaneDecision('screen-return')","if IssueQualifiedSupportMove(screen,'screen-return',enemyTower) then return end")},
         {'side-pressure-step',block("TraceLaneDecision('side-pressure-step')","if IssueQualifiedSupportMove(step,'side-pressure-step') then return end")},
     }
     for _,piece in ipairs(pieces) do

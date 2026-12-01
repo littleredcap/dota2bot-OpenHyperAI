@@ -41,8 +41,39 @@ function Probe.SupportAdvanceReceipt(config,bot,event,receipt,reason)
         string.format('clock=%.5f',DotaTime()),'source='..receipt.source,'kind='..tostring(receipt.kind),
         string.format('origin=%.3f,%.3f',receipt.origin.x,receipt.origin.y),
         string.format('point=%.3f,%.3f',receipt.point.x,receipt.point.y),
+        receipt.intentGoal and string.format('intentGoal=%.3f,%.3f',receipt.intentGoal.x,receipt.intentGoal.y) or 'intentGoal=-',
         string.format('issuedAt=%.5f',receipt.issuedAt),string.format('deadline=%.5f',receipt.deadline),
         'reason='..tostring(reason or event))
+end
+
+-- One already-evaluated creep-position call. A missing field was not queried.
+function Probe.LaneCreepPosition(config,bot,data)
+    if not config or not config.TraceEngineDispatch or not config.TraceSideLaneExit then return end
+    local key=tostring(data.target)..':'..data.reason
+    local changed=bot.ohaLaneCreepPositionTraceKey~=key
+    bot.ohaLaneCreepPositionTraceKey=key
+    local function point(value)
+        return value and string.format('%.3f,%.3f',value.x,value.y) or '-'
+    end
+    Probe.Emit(config,bot,'lane-creep-position',changed and 0 or 0.7,
+        string.format('clock=%.5f',data.clock),'seq='..data.seq,'lane='..tostring(data.lane),
+        'target='..tostring(data.target or '-'),'targetPoint='..point(data.targetPoint),
+        'hold='..point(data.hold),'rear='..point(data.rear),'travel='..tostring(data.travel or '-'),
+        'distance='..tostring(data.distance or '-'),'range='..tostring(data.range or '-'),
+        'seen='..tostring(data.seen or '-'),'threats='..tostring(data.threats or '-'),
+        'reason='..data.reason,'point='..point(data.point))
+end
+
+function Probe.LaneCreepSelection(config,bot,stage,target,approach,point,positionSeq)
+    if not config or not config.TraceEngineDispatch or not config.TraceSideLaneExit then return end
+    local key=tostring(target)..':'..tostring(approach~=nil)..':'..tostring(point~=nil)
+    local field='ohaLaneCreepSelectionTrace'..stage
+    local changed=bot[field]~=key
+    bot[field]=key
+    local function vector(value) return value and string.format('%.3f,%.3f',value.x,value.y) or '-' end
+    Probe.Emit(config,bot,'lane-creep-selection-'..stage,changed and 0 or 0.7,
+        string.format('clock=%.5f',DotaTime()),'source=last-hit-position','selected='..tostring(target or '-'),
+        'positionSeq='..tostring(positionSeq or '-'),'approachStep='..vector(approach),'point='..vector(point))
 end
 
 -- This records an engine API invocation, not a release, impact or last hit.

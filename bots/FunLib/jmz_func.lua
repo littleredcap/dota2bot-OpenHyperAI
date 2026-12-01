@@ -1369,6 +1369,10 @@ local supportAdvanceSources={
     ['deny-step']=true,['setup']=true,['fallback']=true,['lateral']=true,
 }
 local function SupportAdvanceSource(source) return supportAdvanceSources[source] and source or 'other' end
+-- Purpose whitelist only. Contact/last-hit/deny points never become routes
+-- merely because they are far away.
+local supportRouteSources={['opening-step']=true,['lane-return']=true,['return-bid']=true,
+    ['retreat-return']=true,['screen-return']=true}
 local optionalContactSteps={['after-yield-step']=true,['side-pressure-step']=true,['ranged-trade-step']=true,
     ['side-duo-step']=true,['last-hit-position']=true,['last-hit-step']=true,['deny-step']=true}
 
@@ -1413,6 +1417,19 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
     local key=table.concat(keys,'|')
     if frame.signature~=key then frame.signature,frame.risks=key,{} end
     local speed=math.max(1,bot:GetCurrentMovementSpeed())
+    local intentGoal,routeSegment,routeFailure=point,false,nil
+    if point and supportRouteSources[source] then
+        local segment,reason=SideSupportAdvance.RouteSegment({x=origin.x,y=origin.y,z=origin.z},
+            {x=point.x,y=point.y,z=point.z},speed,2.5,0.8)
+        if not segment then routeFailure=reason
+        elseif segment.segmented then
+            point=J.VectorTowards(origin,intentGoal,segment.distance)
+            routeSegment=true
+            -- Final native endpoint, rather than the ideal pure vector, owns
+            -- the actual temporal budget. Never certify or send an overrun.
+            if GetUnitToLocationDistance(bot,point)/speed+0.8>2.5 then routeFailure='route-native-budget' end
+        end
+    end
     local drawsCreeps=source=='side-pressure-step' or source=='ranged-trade-step' or source=='side-duo-step'
     local function sample(at,seconds,route)
         local riskKey=table.concat({at.x,at.y,seconds,tostring(route and drawsCreeps)},':')
@@ -1426,13 +1443,20 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         end
         local harm,control,contacts,nonhero=risk.harm,risk.control,risk.contacts,risk.nonhero
         local known, cover, direct, cue = true, ready, false, nil
+        local routeChecks={}
         local coreChecks={}
         local enemyEstimates={}
         if route then
-            known=IsLocationPassable(at) and IsLocationVisible(at)
-            if J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower,at)<=1050 then known=false end
+            routeChecks.passable=IsLocationPassable(at)
+            if routeChecks.passable then routeChecks.visible=IsLocationVisible(at) end
+            known=routeChecks.passable and routeChecks.visible
+            routeChecks.towerClear=not J.IsValidBuilding(tower) or GetUnitToLocationDistance(tower,at)>1050
+            if not routeChecks.towerClear then known=false end
         end
-        for _,id in ipairs(J.GetLastSeenEnemiesNearLoc(at,850)) do if not ids[id] then known=false end end
+        routeChecks.lastSeenClear=true
+        for _,id in ipairs(J.GetLastSeenEnemiesNearLoc(at,850)) do
+            if not ids[id] then known=false;routeChecks.lastSeenClear=false end
+        end
         for _,foe in ipairs(visible) do
             local detail=risk.breakdown[foe]
             if detail then
@@ -1457,7 +1481,7 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         end
         return {known=known,route=known,damage=harm+nonhero,nonhero=nonhero,
             control=control,contacts=contacts,cover=cover==true,directControl=direct,cue=cue,seconds=seconds,
-            coreChecks=coreChecks,enemyEstimates=enemyEstimates}
+            coreChecks=coreChecks,enemyEstimates=enemyEstimates,routeChecks=routeChecks,samplePoint={x=at.x,y=at.y}}
     end
     local current=sample(origin,1.6,false)
     if J.GetCreepAttackProjectileWillRealDamage then
@@ -1485,6 +1509,14 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         end
     end
     local result=SideSupportAdvance.Evaluate(inputs)
+    if routeFailure and not result.knownUnsafe and result.kind~='protected' then
+        result.kind,result.allow,result.strictSafe,result.reason='reject',false,false,routeFailure
+    end
+    if supportRouteSources[source] and result.kind=='reject' then
+        result.declineReason=result.reason
+        result.reason='route-segment-declined'
+        result.fallback='caller-fallback-not-yet-observed'
+    end
     if receipt and receipt.kind=='exit' and now>=receipt.issuedAt and result.kind~='protected' then
         local arrived=math.sqrt((origin.x-receipt.point.x)^2+(origin.y-receipt.point.y)^2)<=75
         local currentReview=SideSupportAdvance.Evaluate({enabled=true,now=now,observedAt=now,hp=hp,
@@ -1513,10 +1545,13 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
     end
     result.now,result.source,result.core,result.withdrawing=now,source,core,withdrawing
     result.horizonKind=horizonKind
+    result.intentGoal,result.dispatchPoint,result.routeSegment=intentGoal,point,routeSegment
+    result.originSnapshot={x=origin.x,y=origin.y}
+    if point then result.dispatchSnapshot={x=point.x,y=point.y};result.intentSnapshot={x=intentGoal.x,y=intentGoal.y} end
     if point then
         -- Observation memo only. It is neither task creation nor a lease, and
         -- only an actual same-clock/same-point Move may attach it to a receipt.
-        bot.ohaSupportAdvanceLastQualification={now=now,source=source,point={x=point.x,y=point.y},origin={x=origin.x,y=origin.y},
+        bot.ohaSupportAdvanceLastQualification={now=now,source=source,point={x=point.x,y=point.y},origin={x=origin.x,y=origin.y},intentGoal={x=intentGoal.x,y=intentGoal.y},routeSegment=routeSegment,
             kind=result.kind,allow=result.allow,strictSafe=result.strictSafe,constrained=result.constrained,
             current=current,path=inputs.path,coreFacts=coreFacts,horizonKind=horizonKind}
     end
@@ -1526,6 +1561,12 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         for i,risk in ipairs(inputs.path or {}) do
             path[#path+1]=string.format('%d:%.2f/%.2f:%.2f:%s:%s:%s:%s:%s',i,risk.seconds,risk.requiredSeconds,risk.damage,
                 tostring(risk.control),tostring(risk.contacts),tostring(risk.cover),tostring(risk.known),tostring(risk.budgetComplete))
+        end
+        local routeGates={}
+        for i,risk in ipairs(inputs.path or {}) do
+            local g=risk.routeChecks
+            routeGates[#routeGates+1]=string.format('%d@%.3f,%.3f:pass=%s,visible=%s,towerClear=%s,lastSeenClear=%s',
+                i,risk.samplePoint.x,risk.samplePoint.y,tostring(g.passable),tostring(g.visible),tostring(g.towerClear),tostring(g.lastSeenClear))
         end
         local gates={}
         for _,name in ipairs({'valid','healthy','disabled','retreating','channeling','teleporting','withdrawing','ready'}) do gates[#gates+1]=name..':'..tostring(coreFacts[name]) end
@@ -1537,6 +1578,8 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
             source or 'current',result.kind,result.reason,current.damage,current.control,current.cover,withdrawing,
             'origin='..xy(origin),'point='..xy(point),'core='..xy(corePoint),
             'path='..(#path>0 and table.concat(path,';') or '-'),'horizon='..horizonKind,
+            'intentGoal='..xy(intentGoal),'dispatchPoint='..xy(point),'routeSegment='..tostring(routeSegment),
+            'decline='..tostring(result.declineReason),'fallback='..tostring(result.fallback),'route-checks='..table.concat(routeGates,';'),
             'current-cue='..tostring(current.cue),'current-contacts='..tostring(current.contacts),'current-known='..tostring(current.known),
             'strictSafe='..tostring(result.strictSafe),'core-gates='..table.concat(gates,','),
             'core-checks='..table.concat(checks,','),'enemy-estimates='..table.concat(estimates,','))
@@ -1559,19 +1602,20 @@ function J.TraceSideSupportReceipt(bot,event,receipt,reason)
     require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvanceReceipt(J.Customize,bot,event,receipt,reason)
 end
 
-function J.RecordSideSupportAdvance(bot, source, origin, point, kind)
+function J.RecordSideSupportAdvance(bot, source, origin, point, kind, intentGoal)
     if not J.UsesSideSupportAdvance(bot) or not J.IsInLaningPhase(bot) then return end
     local now=DotaTime()
+    intentGoal=intentGoal or point
     local travel=J.GetLocationToLocationDistance(origin,point)/math.max(1,bot:GetCurrentMovementSpeed())
     local prior=bot.ohaSupportAdvanceReceipt
     local receipt,reason=SideSupportAdvance.Issued(prior,source,
         {x=origin.x,y=origin.y},{x=point.x,y=point.y},J.GetLanePartner(bot,true),now,
-        now+math.min(3,travel+0.6),kind or 'advance')
+        now+math.min(3,travel+0.6),kind or 'advance',{x=intentGoal.x,y=intentGoal.y})
     bot.ohaSupportAdvanceReceipt=receipt
     if receipt and reason=='issued' then
         local proof=bot.ohaSupportAdvanceLastQualification
         if proof and proof.now==now and proof.point.x==point.x and proof.point.y==point.y and proof.origin.x==origin.x and proof.origin.y==origin.y
-            and proof.source==source and proof.allow then
+            and proof.source==source and proof.intentGoal.x==intentGoal.x and proof.intentGoal.y==intentGoal.y and proof.allow then
             receipt.qualification=proof
         end
         if prior then J.TraceSideSupportReceipt(bot,'completed',prior,'replaced-by-actual-order') end
@@ -1582,6 +1626,8 @@ function J.RecordSideSupportAdvance(bot, source, origin, point, kind)
                 'decision='..tostring(receipt.qualification and receipt.qualification.kind or 'no-same-clock-point-proof'),
                 'horizon='..tostring(receipt.qualification and receipt.qualification.horizonKind or '-'),
                 'source='..source,string.format('point=%.3f,%.3f',point.x,point.y),
+                string.format('intentGoal=%.3f,%.3f',intentGoal.x,intentGoal.y),
+                'routeSegment='..tostring(receipt.qualification and receipt.qualification.routeSegment or false),
                 'strictSafe='..tostring(receipt.qualification and receipt.qualification.strictSafe or false))
         end
     end
@@ -4637,17 +4683,32 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
 end
 
 function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approachingLastHit)
+    local cfg=J.Customize
+    local trace=cfg and cfg.TraceEngineDispatch and cfg.TraceSideLaneExit
+    local evidence
+    if trace then
+        bot.ohaLaneCreepPositionTraceSeq=(bot.ohaLaneCreepPositionTraceSeq or 0)+1
+        evidence={seq=bot.ohaLaneCreepPositionTraceSeq,clock=DotaTime(),lane=lane}
+    end
+    local function finish(reason,point)
+        if evidence then
+            evidence.reason,evidence.point=reason,point
+            require(GetScriptDirectory()..'/FunLib/engine_probe').LaneCreepPosition(cfg,bot,evidence)
+        end
+        return point
+    end
     local range = bot:GetAttackRange()
+    if evidence then evidence.range=range end
     local core = J.IsCore(bot)
     local melee = range < 310
     local hp = J.GetHP(bot)
     local sideRanged = not melee and (lane == LANE_TOP or lane == LANE_BOT)
-    if not core and not sideRanged then return nil end
+    if not core and not sideRanged then return finish('ineligible') end
     if melee then
         -- Stand close enough to wind up while the creep is still losing health.
-        if hp < 0.52 then return nil end
+        if hp < 0.52 then return finish('low-health') end
     elseif hp < 0.65 or (lane ~= LANE_MID and not approachingLastHit and not sideRanged) then
-        return nil
+        return finish('ranged-ineligible-or-low-health')
     end
 
     local closest, distance = nil, math.huge
@@ -4657,7 +4718,13 @@ function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approaching
             if d < distance then closest, distance = creep, d end
         end
     end
-    if closest == nil then return nil end
+    if evidence then evidence.target,evidence.distance=closest,closest and distance end
+    if closest == nil then return finish('no-target') end
+    local function targetLocation()
+        local point=closest:GetLocation()
+        if evidence then evidence.targetPoint=point end
+        return point
+    end
     if sideRanged and not approachingLastHit then
         local partner = J.GetLanePartner(bot)
         if distance > range + 250 or bot:WasRecentlyDamagedByAnyHero(2)
@@ -4665,36 +4732,46 @@ function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approaching
             or J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower, bot:GetLocation()) <= 850
             or #bot:GetNearbyLaneCreeps(750, false) < 2
             or not J.IsValidHero(partner) or not J.IsInRange(bot, partner, 800)
-            or J.IsRetreating(partner) or J.GetHP(partner) < 0.50 then return nil end
+            or J.IsRetreating(partner) or J.GetHP(partner) < 0.50 then return finish('side-ranged-eligibility') end
     end
     if melee then
-        if distance > 1200 then return nil end
+        if distance > 1200 then return finish('target-too-far') end
         if distance > range + 550 then
             if hp < 0.65 or bot:WasRecentlyDamagedByAnyHero(3)
-                or #J.GetLastSeenEnemiesNearLoc(closest:GetLocation(), 1050) > 0 then return nil end
+                or #J.GetLastSeenEnemiesNearLoc(targetLocation(), 1050) > 0 then return finish('far-melee-pressure') end
             local screen = 0
             for _, allyCreep in ipairs(bot:GetNearbyLaneCreeps(1600, false)) do
                 if J.IsValid(allyCreep) and J.IsInRange(allyCreep, closest, 550) then screen = screen + 1 end
             end
-            if screen < 2 then return nil end
-        elseif #bot:GetNearbyLaneCreeps(750, false) == 0 then return nil end
+            if screen < 2 then return finish('far-melee-no-screen') end
+        elseif #bot:GetNearbyLaneCreeps(750, false) == 0 then return finish('melee-no-screen') end
     end
     local inRange = distance <= range - (melee and 12 or 55)
-    if inRange and (not melee or lane == LANE_MID) then return bot:GetLocation() end
+    if inRange and (not melee or lane == LANE_MID) then return finish('in-range',bot:GetLocation()) end
     local rear = GetLaneFrontLocation(GetTeam(), lane, -1450)
+    if evidence then evidence.rear=rear end
     if not inRange and GetUnitToLocationDistance(closest, rear) < range then
-        if IsLocationPassable(rear) and not (J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower, rear) <= 850)
-            and #J.GetEnemiesNearLoc(rear, 800) == 0
-            and #J.GetLastSeenEnemiesNearLoc(rear, 850) == 0 and J.CanAdvanceSideLaneStep(bot, lane, rear, closest:GetLocation(), enemies, "setup") then return rear end
-        return nil
+        if not IsLocationPassable(rear) or (J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower, rear) <= 850) then return finish('rear-path-or-tower') end
+        if #J.GetEnemiesNearLoc(rear, 800)>0 then return finish('rear-pressure') end
+        local seen=#J.GetLastSeenEnemiesNearLoc(rear,850)
+        if evidence then evidence.seen=seen end
+        if seen>0 then return finish('rear-lastseen-veto') end
+        if J.CanAdvanceSideLaneStep(bot, lane, rear, targetLocation(), enemies, "setup") then return finish('rear-point',rear) end
+        return finish('rear-advance-veto')
     end
     local hold = inRange and bot:GetLocation()
         or J.GetLocationTowardDistanceLocation(closest, rear, math.max(50, range - (melee and 35 or 105)))
+    if evidence then evidence.hold=hold end
     if not IsLocationPassable(hold) or (J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower, hold) <= 850) then
-        return nil
+        return finish('hold-path-or-tower')
     end
     local travel = GetUnitToLocationDistance(bot, hold)
-    if travel > 160 and #J.GetLastSeenEnemiesNearLoc(hold, 750) > 0 then return nil end
+    if evidence then evidence.travel=travel end
+    if travel > 160 then
+        local seen=#J.GetLastSeenEnemiesNearLoc(hold,750)
+        if evidence then evidence.seen=seen end
+        if seen>0 then return finish('hold-lastseen-veto') end
+    end
     local threats, safeOffset = 0, 0
     for _, enemy in ipairs(enemies) do
         if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy)
@@ -4703,17 +4780,19 @@ function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approaching
             safeOffset = math.max(safeOffset, enemy:GetAttackRange() + 240)
         end
     end
+    if evidence then evidence.threats=threats end
     if threats >= 2 or (threats == 1 and (bot:WasRecentlyDamagedByAnyHero(2) or hp < 0.65)) then
-        if not melee or approachingLastHit then return nil end
+        if not melee or approachingLastHit then return finish('hold-pressure') end
         local safe = J.GetLocationTowardDistanceLocation(closest, rear, math.max(650, safeOffset))
-        if not IsLocationPassable(safe) or (J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower, safe) <= 850) then return nil end
+        if not IsLocationPassable(safe) or (J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower, safe) <= 850) then return finish('pressure-point-path-or-tower') end
         for _, enemy in ipairs(enemies) do
-            if J.IsValidHero(enemy) and GetUnitToLocationDistance(enemy, safe) <= math.max(500, enemy:GetAttackRange() + 140) then return nil end
+            if J.IsValidHero(enemy) and GetUnitToLocationDistance(enemy, safe) <= math.max(500, enemy:GetAttackRange() + 140) then return finish('pressure-point-enemy') end
         end
-        if J.CanAdvanceSideLaneStep(bot, lane, safe, closest:GetLocation(), enemies, "setup") then return safe end
-        return nil
+        if J.CanAdvanceSideLaneStep(bot, lane, safe, targetLocation(), enemies, "setup") then return finish('pressure-point',safe) end
+        return finish('pressure-point-advance-veto')
     end
-    if J.CanAdvanceSideLaneStep(bot, lane, hold, closest:GetLocation(), enemies, "setup") then return hold end
+    if J.CanAdvanceSideLaneStep(bot, lane, hold, targetLocation(), enemies, "setup") then return finish('hold-point',hold) end
+    return finish('hold-advance-veto')
 end
 
 function J.CanSupportTakeLaneLastHit(bot, creep)
