@@ -1,0 +1,43 @@
+# 对线自体持续效果：安全证书的统一输入
+
+## 首个失败点与职责
+
+R185（9113840625/d297374）小Y339.7链接、340.2暗言术后，340.7共享current仍strictSafe；340.86664实际交退、341.2进入Retreat，341.43又以current50/strictSafe回Lane，343.8再次退出，356.667死亡。同期creep候选明确ongoing-damage-unknown。R182已见持续52伤未入current预算；本职责不再增加血量阈值、固定退行冷却或单英雄旁路。详细回放和可知边界见[本局报告](BOT_MATCH_REGRESSION_9113840625.md)。
+
+接管的是**当前已识别自体效果对安全证书的覆盖输入**，不是所有技能的未来DPS模型，也不重写全客户端Attack/Retreat。现有shared support current/path、AfterYield重返、creep preview/最终Issue/continuation以及strictSafe消费者共同使用一个新鲜证据入口；唯一Move执行、已有伤害预算及原生评分不另建。
+
+## 输入与反证先固定
+
+- 开关`TestSideLaneOngoingEffects`默认关闭，专项另开。关闭成对恢复d297374原判断，包括旧creep guard，不只关闭日志。回退只动配置，不重置共享工作区。保护他人术士与参数测试两份改动。
+- 只读actor自己公开HasModifier与modifier index/name/duration，识别原creep guard已有的链接、石头人灼烧、霰弹slow、骨灰伤害、龙骑腐蚀持续效果和暗言术；无匹配只能称“已识别列表无活动效果”，不能宣称全伤害模型完整。presence不编造未来DPS。
+- 暗言术可治疗，近期挨别的英雄普攻不证明Word来源是敌方。若自己的modifier公开source ability/caster API可用，仅取来源阵营分类；不读caster位置、血蓝、CD或隐藏单位状态。API是否存在/成功/缺失/异常单列，运行前不假称本build已实测。未知所有权不当敌伤，友方治疗不作为负伤害抵扣其它风险。
+- 同名多instance分别观察；source缺失、duration缺失/异常不能当效果过期。active presence仍以实际自体公开状态为准，不按回放真值或固定过期秒数补数据。同clock新增/消失效果必须fresh读取，查询不建任务或续期。
+- 共用schema至少含actor/observedAt、evaluated、kind（none/friendly-only/hostile-unquantified/ownership-unknown/observation-unknown）、各效果已求字段和unknown理由。近期受伤只作独立事实，不把它偷换成Word ownership。
+
+## 资格、交接和唯一执行
+
+1. 必要channel/施法/TP保护与原actor新鲜资格先保持。**已求出的真实windup、24%伤害、双接触带控制15%危险优先**；effect unknown是独立字段，不把sample.known写false而提前抹掉knownUnsafe/ABS。creep的原8%等门保留。
+2. 无已证危险而覆盖不足：current使用constrained/allow普通工作、strictSafe=false、knownUnsafe=false；不仅凭Word或未知自动发0.88短撤、Lane0或ABS。原native Retreat评分继续，不能授免退证书。明确已知危险仍按原资格退出。当前不严格安全不等于所有原地补反必定错误。
+3. 可选新前进/接兵须拒绝未覆盖自体风险；AfterYield的hit/step不能用allow=true绕过该覆盖门回灌。正常已确认友方Word和已识别列表none仍走原资格。已开始必要动作不被新guard切掉。真实逃离/peel走原fresh走廊，不能因自体DOT随人移动就把所有逃点否决。
+4. 已发exit到原点只是arrived事实；覆盖未知时记录released-uncertified，不记known-safe完成，也不续原deadline。原native接管回执只证明已交指令，不标安全完成。KeepSelected/Retreat免退仍只接受strictSafe。查询不创造新exit，不增加并行发令者。
+5. 原生Attack及其它未迁移独立职责不因本改动就宣称统一；若实际覆盖仍导致再入或没有退出，按真实首断点继续，不扩大承诺或用命令数当效果。
+
+## 测试、放权与实战验收
+
+先在真实旧生产消费者复现：Bonds+低估伤仍strictSafe；Word友方与敌普攻同场不能误当敌Word；同时有windup/高伤不能被unknown抹成普通handoff。正式回归不依赖Git历史，覆盖source API缺失/抛错、多instance、duration缺失、同clock效果增删、友方治疗不抵风险、必要动作、AfterYield hit/step、最终Issue/continuation、未知到点不安全完成/不续期、真实逃路与开关关闭的原行为。只改对应提取夹具真实依赖，不用全放行stub。
+
+行为与回归、文档分别提交；干净Lua5.1全套check:offline、语法及diff通过，不构建，推送后冻结精确SHA与清单。下一局仍10分钟；号角前准确读回4倍速，root手动结束，归档全部死亡/停位和至少10带钟窗口后才下一局。
+
+分母按独立活动自体效果过程与正常反例合并，不按逐帧打印凑成功。要看到同一输入→current不再伪strictSafe→可选再入被拦/原native评分未被压低→真实退出或安全工作及后续资源，才能谈实效；未知字段本身不算改善。友方Word/无效果应有正常消耗补刀且无多余退位。若API在实战不可用，诚实记unknown及经济代价，不借离线假实现验收。
+
+至少两场严格可比局、合计三次合格机会、2/3有实效且无同结构/明显安全或经济回归才关闭此职责；两路普通兵源收入、核心状态与15分钟稳定门槛独立。R185精确倍速读回缺失，不作该严格可比样本。对照R184、近期较好R180及同版正常片段，跨SHA不累计稳定样本。
+
+## R186候选实现与检查
+
+行为`f0e87f82e753250d8baa0d8db49354878d4226ba`已推送，纯自体adapter423检查、共享模型205、真实消费者48、消耗观测51通过；完整干净Lua5.1全套406文件语法、diff通过，428个bots/tests/game/scripts文件与冻结树归一化一致，不构建。首轮clean旧channel夹具仅从actionBlocked提取漏掉新alive/clock前置，已只修起点保原断言后完整重跑，不把语法通过冒充全套。
+
+实际模块`FunLib/lane_effect_coverage.lua`只有公开自体Observe，无风险值/指令/缓存许可。共享sample保原known与已求危险优先；current覆盖不足constrained，candidate拒；显式启用schema时路径漏字段也不得借legacy。AfterYield对无support资格的核心仍共用同一证据，并在原有效票清理/必要动作后才观察。退出到点/过期的unknown不被phase-end旧分支困住，记录uncertified释放，knownDanger仍原handoff。creep新分支替换旧Word+近期受伤推归属，关闭恢复原guard。原独立Attack等职责未因此迁移。
+
+附带观测仅主Lane Think两个真实CanSpend caller、前5分钟，原pending/原picker/价值反补首门，未求nil；51检查验证原getter顺序/次数及单bool一致、有限桶/变化即时/稳定节流、零目标属性读取。它不是GetLaningHarassTarget全筛选日志，不用allow=true推断后续必有安全英雄攻击。
+
+默认新开关false，专项true，窄回退成对关闭TestSideLaneOngoingEffects，行为基线d297374/原配置02031158…。冻结313 Bot清单2AB4A4FE…、新配置92DBC154…；完整清单与开局前门见专项预登记。首局尚未开赛，运行API真值/独立机会/有效退出与兵线收益仍待实战，不按离线测试关闭职责。
