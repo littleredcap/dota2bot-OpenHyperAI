@@ -1985,6 +1985,9 @@ function J.ObserveSideRecoveryTransit(bot)
     local p = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit')
     if not p.MayTrack(bot.ohaSideRecoveryTransit, now) or (lane ~= LANE_TOP and lane ~= LANE_BOT)
         or not bot:IsAlive() or bot:IsIllusion() or J.GetHP(bot) >= 0.50
+        or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
+        or bot:HasModifier('modifier_item_helm_of_the_undying_active')
+        or bot:HasModifier('modifier_dazzle_nothl_projection_soul_clone')
         or bot:HasModifier('modifier_teleporting') or bot:HasModifier('modifier_fountain_aura_buff') then
         bot.ohaSideRecoveryTransit = nil
         return
@@ -2002,6 +2005,10 @@ function J.KeepSideRecoveryTransit(bot)
     -- Extra returns describe this exact evaluation; callers that only need
     -- the original boolean keep the same short-circuit order and behavior.
     if not s then return false, 'no-trip' end
+    if not bot:IsAlive() or bot:IsIllusion()
+        or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
+        or bot:HasModifier('modifier_item_helm_of_the_undying_active')
+        or bot:HasModifier('modifier_dazzle_nothl_projection_soul_clone') then return false, 'terminal' end
     if not p.MayTrack(s, now) then return false, 'outside-trip' end
     if now >= s.untilTime then return false, 'progress-expired' end
     if J.GetHP(bot) >= 0.50 then return false, 'health-recovered' end
@@ -2026,48 +2033,24 @@ function J.KeepSideRecoveryTransit(bot)
     return keep, keep and 'homeward-progress' or 'trip-not-ready', distance, projectedDistance, false
 end
 
--- An active heal is an alternative to staying in retreat; an unreceived
--- delivery or an item in the backpack is not a usable local recovery.
-local function HasReadyCriticalLaneRegen(bot)
-    for _, modifier in ipairs({'modifier_tango_heal', 'modifier_flask_healing',
-        'modifier_bottle_regeneration', 'modifier_filler_heal', 'modifier_elixer_healing'})
-    do
-        if bot:HasModifier(modifier) then return true end
-    end
-    if bot:WasRecentlyDamagedByAnyHero(2) or #J.GetEnemiesNearLoc(bot:GetLocation(), 850) > 0
-        or #J.GetLastSeenEnemiesNearLoc(bot:GetLocation(), 750) > 0 then return false end
-    for slot = 0, 5 do
-        local item = bot:GetItemInSlot(slot)
-        if item and item:IsFullyCastable() then
-            local name = item:GetName()
-            if name == 'item_flask' or (name == 'item_bottle' and item:GetCurrentCharges() > 0)
-                or ((name == 'item_tango' or name == 'item_tango_single') and #bot:GetNearbyTrees(450) > 0)
-            then return true end
-        end
-    end
-    return false
-end
-
+-- The same owner predicate serves Lane's deferral and Retreat's bid. An
+-- observed trip finishes at the shared health/route/local-tower conditions,
+-- not whenever the active mode or its initial critical-health trigger changes.
 function J.KeepSideRecoveryDesire(bot, current)
     local cfg = J.Customize
     local trace = cfg and cfg.TraceSideRecoveryHandoff and cfg.TraceEngineDispatch
-    if current >= 0.86 or bot:GetActiveMode() ~= BOT_MODE_RETREAT or J.GetHP(bot) > 0.30 then
+    if current >= 0.86 then
         if trace then
             require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryCheck(cfg, bot,
-                'retreat-bid', false, 'priority-or-context', nil, nil, nil, current, current)
+                'retreat-bid', false, 'higher-priority-bid', nil, nil, nil, current, current)
         end
         return current
     end
     local keep, reason, distance, projected, tower = J.KeepSideRecoveryTransit(bot)
-    local localRegen, result = nil, current
-    if keep then
-        localRegen = HasReadyCriticalLaneRegen(bot)
-        result = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit').DesireFloor(current,
-            true, true, true, localRegen)
-    end
+    local result = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit').DesireFloor(current, keep)
     if trace then
         require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryCheck(cfg, bot,
-            'retreat-bid', keep, reason, distance, projected, tower, current, result, localRegen)
+            'retreat-bid', keep, reason, distance, projected, tower, current, result)
     end
     return result
 end

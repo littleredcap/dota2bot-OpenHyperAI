@@ -19,13 +19,11 @@ assert(not T.Keep(s,285.01,true,true,false,true),'an episode is not open indefin
 assert(T.Observe(s,286,3000,true,false)==nil,'no re-arm absent a fresh critical hit')
 print('PASS: actual escape gets a bounded non-blocking handoff; no bid-only, stationary, wrong-way or local-supply override')
 
-assert(T.DesireFloor(0.40,true,true,true,false)==0.86, 'preserve a proven active critical trip against routine lane')
-assert(T.DesireFloor(0.40,true,true,true,true)==0.40, 'safe in-place health source outranks a trip')
-assert(T.DesireFloor(0.40,true,false,true,false)==0.40, 'half health never acquires retreat from this rule')
-assert(T.DesireFloor(0.40,true,true,false,false)==0.40, 'no new retreat owner or path')
-assert(T.DesireFloor(0.40,false,true,true,false)==0.40, 'a bid with no observable progress cannot block another role')
-assert(T.DesireFloor(1.15,true,true,true,false)==1.15, 'existing emergency action remains unchanged')
-print('PASS: active critical retreat preference does not start a trip or override safe recovery')
+assert(T.DesireFloor(0.40,true)==0.86, 'one confirmed owner survives ordinary competing bids')
+assert(T.DesireFloor(0.40,false)==0.40, 'unowned, expired or safely released trips cannot block another role')
+assert(T.DesireFloor(-.639306247,true)==0.86, 'R174 negative routine bid cannot abandon an existing owner')
+assert(T.DesireFloor(1.15,true)==1.15, 'existing emergency action remains unchanged')
+print('PASS: one confirmed recovery owner controls both lane deferral and retreat preference')
 
 local before=T.Observe(nil,596.5,5200,true,true)
 before=T.Observe(before,599.3,4431,true,true)

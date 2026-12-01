@@ -36,10 +36,11 @@ function Transit.Keep(state, now, moving, headingHome, recoverableOnLane, distan
         and moving and headingHome and distant and not recoverableOnLane
 end
 
--- Preserve a real critical retreat from a routine mode bid; never start
--- retreat from this function or outrank an emergency/active intervention.
-function Transit.DesireFloor(current, keepsConfirmedTravel, critical, inRetreat, localRecovery)
-    if keepsConfirmedTravel and critical and inRetreat and not localRecovery then
+-- Ownership has already checked progress, expiry, recovery and interruptions.
+-- Do not add a second set of mode/health/regen gates here: Lane defers to
+-- precisely this owner too. This never arms a trip or dispatches movement.
+function Transit.DesireFloor(current, ownsConfirmedTrip)
+    if ownsConfirmedTrip then
         return math.max(current, 0.86)
     end
     return current

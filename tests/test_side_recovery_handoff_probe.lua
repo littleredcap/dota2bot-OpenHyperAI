@@ -24,12 +24,13 @@ local function fixture(text)
     bot.GetUnitName=function() return 'npc_dota_hero_test' end
     bot.GetLocation=function() return {x=0,y=8000} end
     bot.GetExtrapolatedLocation=function() return s.projected end
-    bot.GetHealth=function() return s.hp*1000 end
-    bot.GetMaxHealth=function() return 1000 end
-    bot.HasModifier=function(_,m) return m=='modifier_teleporting' and s.tp
+    bot.GetHealth=function() return s.hp*(s.maxHealth or 1000) end
+    bot.GetMaxHealth=function() return s.maxHealth or 1000 end
+    bot.HasModifier=function(_,m) return m=='modifier_skeleton_king_reincarnation_scepter_active' and s.terminal
+        or m=='modifier_teleporting' and s.tp
         or m=='modifier_tango_heal' and s.regen or false end
     bot.IsChanneling=function() return s.channel end
-    bot.IsAlive=function() return true end;bot.IsIllusion=function() return false end
+    bot.IsAlive=function() return not s.dead end;bot.IsIllusion=function() return s.illusion or false end
     bot.WasRecentlyDamagedByAnyHero=function() return s.hit end
     bot.GetItemInSlot=function() return nil end
     bot.Action_MoveToLocation=function() error('a probe cannot issue orders') end
@@ -37,7 +38,7 @@ local function fixture(text)
     local env=setmetatable({J=J,DotaTime=function() return s.now end,
         LANE_TOP=1,LANE_BOT=3,BOT_MODE_RETREAT=4,BOT_ACTION_TYPE_MOVE_TO=2,
         GetScriptDirectory=function() return 'bots' end,
-        GetUnitToLocationDistance=function() return 8000 end,
+        GetUnitToLocationDistance=function() return s.home or 8000 end,
         IsLocationPassable=function() return not s.blocked end,
         IsLocationVisible=function() return not s.unseen end,
         require=function(name)
@@ -55,6 +56,9 @@ end
 local cases={
     {function()end,true,'homeward-progress'},
     {function(s,b)b.ohaSideRecoveryTransit=nil end,false,'no-trip'},
+    {function(s)s.terminal=true end,false,'terminal'},
+    {function(s)s.dead=true end,false,'terminal'},
+    {function(s)s.illusion=true end,false,'terminal'},
     {function(s)s.now=630 end,false,'outside-trip'},
     {function(s)s.now=301 end,false,'progress-expired'},
     {function(s)s.hp=.5 end,false,'health-recovered'},
@@ -74,19 +78,39 @@ for _,case in ipairs(cases) do
     local s,b,J=fixture(source);case[1](s,b)
     local keep,reason=J.KeepSideRecoveryTransit(b)
     assert(keep==case[2] and reason==case[3],case[3])
-    if arg and arg[1] then
-        local oldS,oldB,oldJ=fixture(read(arg[1]));case[1](oldS,oldB)
-        assert(oldJ.KeepSideRecoveryTransit(oldB)==keep,'diagnostics changed the original boolean: '..case[3])
-    end
+end
+
+do
+    -- R174 8:27.43: same-pass lane deferral, live homeward lease, just over 30%.
+    -- Physical route/hold results are injected from the observed log gates.
+    local s,b,J=fixture(source)
+    s.now=507.43335;s.hp=313/1040;s.maxHealth=1040;s.home=6760.34326;s.projected=6621
+    b.ohaSideRecoveryTransit={started=495.33331,at=507.43335,distance=s.home,untilTime=509.43335}
+    assert(J.KeepSideRecoveryTransit(b),'the existing lane callback defers to this live trip')
+    assert(J.KeepSideRecoveryDesire(b,-.639306247)==.86,
+        'R174: crossing 30% cannot abandon a trip before its shared completion condition')
+    s.mode=1
+    assert(J.KeepSideRecoveryDesire(b,-.644043982)==.86,
+        'a mode transition cannot discard a still proven native recovery owner')
+    b.ohaSideRecoveryTransit=nil
+    assert(J.KeepSideRecoveryDesire(b,-.644043982)==-.644043982,
+        'half health without an observed trip must not create retreat')
 end
 
 do
     local s,b,J=fixture(source)
     assert(J.KeepSideRecoveryDesire(b,.2)==.86)
     s.regen=true
-    assert(J.KeepSideRecoveryDesire(b,.2)==.2,'record existing active-heal behavior without changing it')
-    s.regen=false;s.action=1
+    assert(J.KeepSideRecoveryDesire(b,.2)==.86,'a heal alone cannot release a trip while Lane still defers')
+    s.hold=true
+    assert(not J.KeepSideRecoveryTransit(b) and J.KeepSideRecoveryDesire(b,.2)==.2,
+        'a validated local tower releases both consumers to the existing recovery route')
+    s.hold=false;s.regen=false;s.action=1
     assert(J.KeepSideRecoveryDesire(b,.2)==.2,'a reason receipt does not turn an idle action into a trip')
+    s.action=2;s.terminal=true
+    assert(J.KeepSideRecoveryDesire(b,0)==0,'R174 delayed death keeps the intentional zero retreat bid')
+    s.terminal=false
+    assert(J.KeepSideRecoveryDesire(b,1.15)==1.15,'higher urgency is never reduced')
 end
 
 do
@@ -110,7 +134,7 @@ do
     assert(b.ohaSideRecoveryTransit.untilTime==301 and s.checks==1,'logging cannot reevaluate hold safety or renew a trip')
     s.action=2
     assert(J.KeepSideRecoveryDesire(b,.2)==.86)
-    assert(#log==4 and log[4]:find('0.2 0.86 false',1,true),
+    assert(#log==4 and log[4]:find('0.2 0.86 -',1,true),
         'the actual retreat floor reports its already-evaluated recovery alternative')
     assert(s.checks==2,'the floor and its probe share one eligibility evaluation')
     probe.RecoveryBid(J.Customize,b,'retreat',.123456)
@@ -129,4 +153,4 @@ do
         and log[6]:find('bid=0.76543',1,true),'lane and retreat both report their returned bids')
     print=oldprint
 end
-print('PASS: recovery handoff diagnostics preserve decisions, identify the first failed gate and never issue orders')
+print('PASS: a shared recovery owner survives R174 handoff, releases safely and is observed without issuing orders')
