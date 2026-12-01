@@ -103,3 +103,11 @@ R180原始输入与两个危险/两个有效反例已存`temp_build/r180-support
 核心接兵仅加纯观测：`GetLaningCreepPosition`逐个原返回分支记录原已算range/distance/hold/rear/travel/LastSeen计数/真正nil原因，未求值保持unknown。模式中串联selected opaqueID→positionSeq→实际issued/declined；已有approachStep不得偷用旧seq。firing分支本已传`{hitCreep}`，不可误称它被全列表closest替换；一般setup才用全列表。Lua opaqueID不是录像实体handle，seq是调用号；目标/原因变化即时、稳态0.7秒采样，打印行不当机会。160/750、原风险模型、判断及查询次序不改，不另算风险、不读fog外状态。
 
 旧whole-route真实Can+Issue红例已重放为近端known/远端unknown仍无Move；新实际短段/双点receipt及61边界、真实消费者23、位置观测144和既有回归定向通过，独立审查无阻断。完整干净结果与冻结SHA以专项预登记为准；阶段验收仍要求实战。核心430秒收入空窗、持续效果漏估、核心已释放保护持续性均未冒称本轮修好。
+
+## R183实战：路线接通，接兵资格仍是独立断点
+
+[比赛9113770423](BOT_MATCH_REGRESSION_9113770423.md)实际加载6cdfc75，预horn4倍速、十Bot；10:00.67净资产−2963/经验−1471，己4次计分死、敌0。上路普通兵源差[−2561,−841]确定落后，下路[−1508,+358]未知。人工结束延迟至末runtime633.03，尾部与10分钟统计分开，不声称准时或达标。
+
+小Y旧后场40秒无Move回归本局消失：开局发的是已核近段，16.67到己T1附近；492.57泉区返线也连续实发短段，543.57电击兵及敌英雄、普通39金与545.43反补接续。仅一局、unknown-prefix后备owner仍未证，不满足两场验收。advance回执仍采样，未观察terminal不等于泄漏。
+
+到线后34.67–48.67及156.67–172.67的小Y无AA/普通金/英雄伤害，原GetLaningCreepPosition实际先被hold-lastseen-veto拒绝；龙骑36.53333 seq108和190.83334 seq1377同门返回nil。LastSeen原函数含当前可见者，具体seenID本局未录，后续预算未求值，不能把它们补成安全零伤。正常同seq hold-point→issued、固定站位实际收202普通金、术士停位实际治疗142等反例保留。新接兵专项见[最小职责合同](BOT_REWRITE_LANE_CREEP_APPROACH.md)，不再调路由长度，也不全局修改LastSeen语义。
