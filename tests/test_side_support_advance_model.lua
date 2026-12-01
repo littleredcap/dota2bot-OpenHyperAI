@@ -34,7 +34,7 @@ do
     o.origin=bad.actor;o.candidate=bad.target
     -- Synthetic complete oracle: reachable control, low damage, no realizable cover.
     o.current=risk(70,true,false);o.path={risk(90,true,false),risk(100,true,false)}
-    expect(M.Evaluate(o),'exit',false,'R180-shaped exposed actor is not covered by the core behind it')
+    expect(M.Evaluate(o),'reject',false,'historical geometry with synthetic low budget rejects uncovered candidate without forcing current exit')
     -- A candidate must also be rejected before entering the unsafe control window.
     o.current=risk(10,false,false)
     expect(M.Evaluate(o),'reject',false,'safe origin does not authorize an uncovered controlled destination')
@@ -65,9 +65,9 @@ end
 
 do
     local o=observation();o.candidate=nil;o.path=nil;o.current=risk(100,true,false)
-    expect(M.Evaluate(o),'exit',false,'already exposed support exits even without a new candidate')
+    expect(M.Evaluate(o),'constrained',true,'potential control without a cue constrains current work without mandatory exit')
     o.hp=1000
-    expect(M.Evaluate(o),'exit',false,'full health cannot erase uncovered reachable control')
+    expect(M.Evaluate(o),'constrained',true,'full health does not erase control evidence or turn constraint into strict safety')
     o.current=risk(60,false,false)
     expect(M.Evaluate(o),'continue',true,'independent low-risk harass does not require a nearby core')
     o.candidate=point(0,100);o.path={risk(60,false,false),risk(75,false,false)}
@@ -107,8 +107,8 @@ end
 do
     local o=observation();o.current=risk(100,true,false);o.protected=true
     expect(M.Evaluate(o),'protected',false,'do not interrupt an already started necessary channel/cast/attack')
-    o.protected=false
-    expect(M.Evaluate(o),'exit',false,'after channel ends, evaluate existing exposure before optional deny')
+    o.protected=false;o.current.directControl=true -- explicit synthetic windup after channel
+    expect(M.Evaluate(o),'exit',false,'after channel ends, real current cue still wins before optional deny')
     o.current=risk(15,false,false);o.candidate=nil;o.path=nil
     expect(M.Evaluate(o),'continue',true,'safe optional deny/farm remains eligible after channel')
     o.enabled=false;o.current=risk(900,true,false)

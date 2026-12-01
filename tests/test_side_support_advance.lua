@@ -140,20 +140,20 @@ do
  check(s.j.GetSideSupportAdvanceDecision(s.bot,point,s.enemies,nil,'side-pressure-step').allow,'actually protecting friendly cast is not rejected solely by IsUsingAbility')
  s.spell.speed=0;s.spell.blast=1000;s.spell.cast=.35;s.spell.range=900
  s.foe.loc=s.vector(s.core.loc.x+700,s.core.loc.y)
- check(not s.j.GetSideSupportAdvanceDecision(s.bot,nil,s.enemies,nil,'current').allow,'blast_speed flight must fit the real cover deadline; zero projectile_speed is not instant')
+ check(not s.j.GetSideSupportAdvanceDecision(s.bot,point,s.enemies,nil,'side-pressure-step').allow,'blast_speed flight must fit the real cover deadline; zero projectile_speed is not instant')
 end
 do
  local s=fixture();s.now=340.5;s.bot.loc=s.vector(-6237.847168,4202.368164)
  s.core.loc=s.vector(-6241.015625,3941.129883);s.foe.loc=s.vector(-6055.113281,4859.621094);s:sample()
- check(s.j.GetSideSupportAdvanceDecision(s.bot,s.vector(-6209.136719,4305.633789),s.enemies,nil,'side-pressure-step').kind=='exit',
+ check(s.j.GetSideSupportAdvanceDecision(s.bot,s.vector(-6209.136719,4305.633789),s.enemies,nil,'side-pressure-step').kind=='reject',
    'R180 340.5-shaped actor already exposed cannot inherit the safe core origin behind it')
- check(s.j.GetSideSupportAdvanceDecision(s.bot,nil,s.enemies,nil,'current').kind=='exit','existing exposure exits without any new candidate')
+ check(s.j.GetSideSupportAdvanceDecision(s.bot,nil,s.enemies,nil,'current').kind=='constrained','low-budget potential control permits constrained current work without a new candidate')
 end
 do
  local s=fixture();s.j.ObserveSideSupportAdvance(s.bot);s.now=s.now+.5
  s.core.loc=s.vector(-5900,4850)
  local d=s.j.GetSideSupportAdvanceDecision(s.bot,nil,s.enemies,nil,'current')
- check(d.withdrawing==true and not d.allow,'actual core withdrawal invalidates cover although core mode remains Lane1')
+ check(d.withdrawing==true and d.constrained and not d.strictSafe,'actual core withdrawal invalidates extra cover although core mode remains Lane1')
 end
 do
  local s=fixture();s:sample();s.control=false;s.harm=0
@@ -180,7 +180,7 @@ do
  s.enemies={};s.control=false
  check(s.j.GetSideSupportAdvanceDecision(s.bot,s.vector(-5900,5100),s.enemies,nil,'after-yield').kind=='exit',
    'live issued exit cannot be overwritten by reentry when current enemies disappear')
- s.now=deadline+.01;s.control=true;s.enemies={s.foe}
+ s.now=deadline+.01;s.control=true;s.harm=300;s.enemies={s.foe} -- synthetic actual budget, not historical risk
  local d=s.j.GetSideSupportAdvanceDecision(s.bot,nil,s.enemies,nil,'current')
  check(d.kind=='handoff' and d.noExit and receipt.deadline==deadline,'expired unfinished exit hands off instead of new exit lease')
  s.bot.mode=4;s.bot.action=2
@@ -233,7 +233,7 @@ local function installNative(s)
  setfenv(assert(loadstring(retreatWrapper)),s.env)()
 end
 do
- local s=fixture();s:sample();s.core.loc=s.vector(-6241,3941);s.bot.loc=s.vector(-6237,4202);installNative(s)
+ local s=fixture();s:sample();s.core.loc=s.vector(-6241,3941);s.bot.loc=s.vector(-6237,4202);s.harm=300;installNative(s) -- synthetic mandatory budget
  check(s.env.GetDesire()==1,'real Retreat wrapper takes full-health known-current-unsafe handoff when legacy score is zero and no Lane exit exists')
  s.legacy=1.15
  check(s.env.GetDesire()==1.15,'handoff preserves existing higher emergency priority')
@@ -241,7 +241,7 @@ do
  check(s.env.GetDesire()==0,'unknown observation never creates native survival priority')
  s.lastSeen=nil;s.control=false;s.harm=0;s.now=s.now+.01
  check(s.env.GetDesire()==0,'safe actor never receives a persistent native survival floor')
- s.control=true;s.now=s.now+.01;s.bot.channel=true
+ s.control=true;s.harm=300;s.now=s.now+.01;s.bot.channel=true
  check(s.env.GetDesire()==0,'native owner handoff does not interrupt necessary channel')
  s.bot.channel=false;s.bot.casting=true
  check(s.env.GetDesire()==0,'native owner handoff does not interrupt existing cast')
@@ -297,7 +297,7 @@ print('PASS support-advance real Lane/Retreat owner '..checks..' cumulative chec
 -- Same ordinary mode scores, two unique survival executors; these are wrapper
 -- arbitration fixtures, not evidence that a native in-client path already ran.
 do
- local s=fixture();s:sample();s.core.loc=s.vector(-6241,3941);s.bot.loc=s.vector(-6237,4202);installNative(s)
+ local s=fixture();s:sample();s.core.loc=s.vector(-6241,3941);s.bot.loc=s.vector(-6237,4202);s.harm=300;installNative(s) -- synthetic mandatory budget
  s.env.nInRangeEnemy=s.enemies;s.env.BOT_MODE_DESIRE_NONE=0;s.env.enemyTower=nil
  local runBid=setfenv(assert(loadstring('return function() '..laneBid..' return .55 end')),s.env)()
  local function winner()
@@ -351,7 +351,7 @@ end
 print('PASS support-advance complete dispatcher '..checks..' cumulative checks')
 
 do
- local s=fixture();s:sample();s.core.loc=s.vector(-6241,3941);s.bot.loc=s.vector(-6237,4202);installNative(s)
+ local s=fixture();s:sample();s.core.loc=s.vector(-6241,3941);s.bot.loc=s.vector(-6237,4202);s.harm=300;installNative(s) -- synthetic mandatory budget
  s.j.RecordSideSupportAdvance(s.bot,'support-yield',s.bot.loc,s.vector(-6300,3900),'exit')
  local prior=s.bot.ohaSupportAdvanceReceipt;s.phase=false;s.now=prior.deadline+.1
  local decision=s.j.GetSideSupportAdvanceDecision(s.bot,nil,s.enemies,nil,'phase-ended')
@@ -364,7 +364,7 @@ do
    'after closure there is no new support owner or post-phase entry lease')
 end
 do
- local s=fixture();s:sample();s.core.loc=s.vector(-6241,3941);s.bot.loc=s.vector(-6237,4202);installNative(s)
+ local s=fixture();s:sample();s.core.loc=s.vector(-6241,3941);s.bot.loc=s.vector(-6237,4202);s.harm=300;installNative(s) -- synthetic mandatory budget
  s.j.GetDefenseTeleportDuty=function() return {} end
  check(s.env.GetDesire()==0,'existing actual defense TP duty keeps its own native owner')
  s.j.GetDefenseTeleportDuty=nil;s.j.GetSideSupportPeel=function() return s.foe end
@@ -394,7 +394,7 @@ end
 print('PASS support-advance post-phase closure '..checks..' cumulative checks')
 
 do
- local s=fixture();s:sample();s.core.loc=s.vector(-6241,3941);s.bot.loc=s.vector(-6237,4202);installNative(s)
+ local s=fixture();s:sample();s.core.loc=s.vector(-6241,3941);s.bot.loc=s.vector(-6237,4202);s.harm=300;installNative(s) -- synthetic mandatory budget
  s.j.RecordSideSupportAdvance(s.bot,'support-yield',s.bot.loc,s.bot.loc,'exit')
  local prior=s.bot.ohaSupportAdvanceReceipt;s.phase=false;s.now=prior.deadline+.1
  local d=s.j.GetSideSupportAdvanceDecision(s.bot,nil,s.enemies,nil,'arrived-after-phase')
@@ -427,6 +427,7 @@ do
  setfenv(assert(loadstring(yieldCode)),s.env)()
  local response=section(src,'function J.GetSideLaneContactResponse(', 'function J.HasRecentlySeenFightUltimate(')
  s.env.GetScriptDirectory=function() return 'bots' end
+ s.cue='windup' -- synthetic actual windup for this owner continuation boundary
  setfenv(assert(loadstring(response)),s.env)()
  local decision=s.j.GetSideSupportAdvanceDecision(s.bot,nil,s.enemies,nil,'live-post-phase')
  check(decision.knownUnsafe and decision.kind=='exit','real post-phase actor remains known unsafe while existing exit stays live')

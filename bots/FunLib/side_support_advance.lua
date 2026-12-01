@@ -13,7 +13,7 @@ function M.Withdrawing(previous,current,rear,now,window,minimum)
     return distance(previous.point,rear)-distance(current,rear)>=minimum
 end
 
-local function safe(sample,hp)
+local function safe(sample,hp,current)
     if not sample or sample.known~=true or not finite(sample.damage) or sample.damage<0
         or type(sample.control)~='boolean' then return nil,'unknown-risk' end
     if sample.directControl then return false,'actor-control-cue' end
@@ -24,6 +24,7 @@ local function safe(sample,hp)
     end
     if not sample.control then return true,'independent-safe' end
     if sample.cover==true then return true,'actual-cover' end
+    if current then return true,'potential-control-uncovered',true end
     return false,'uncovered-control'
 end
 
@@ -34,7 +35,7 @@ function M.Evaluate(o)
         return {kind='handoff',allow=false,reason='missing-or-stale-actor'}
     end
     if o.protected then return {kind='protected',allow=false,reason='released-action-or-cast'} end
-    local current,why=safe(o.current,o.hp)
+    local current,why,constrained=safe(o.current,o.hp,true)
     if current~=true then
         return {kind=current==false and 'exit' or 'handoff',allow=false,reason=why,current=o.current,knownUnsafe=current==false}
     end
@@ -43,13 +44,15 @@ function M.Evaluate(o)
             return {kind='reject',allow=false,reason='missing-route',current=o.current}
         end
         for _,sample in ipairs(o.path) do
-            local ok,reason=safe(sample,o.hp)
+            local ok,reason=safe(sample,o.hp,false)
+            if sample.budgetComplete==false then ok,reason=false,'full-action-horizon' end
             if sample.route~=true then ok,reason=false,'unobserved-or-blocked-route' end
-            if ok~=true then return {kind='reject',allow=false,reason=reason,current=o.current} end
+            if ok~=true then return {kind='reject',allow=false,reason=reason,current=o.current,constrained=constrained==true,strictSafe=false} end
         end
-        return {kind='enter',allow=true,reason=why,current=o.current}
+        return {kind='enter',allow=true,reason=why,current=o.current,constrained=constrained==true,strictSafe=not constrained,knownUnsafe=false}
     end
-    return {kind='continue',allow=true,reason=why,current=o.current}
+    return {kind=constrained and 'constrained' or 'continue',allow=true,reason=why,current=o.current,
+        constrained=constrained==true,strictSafe=not constrained,knownUnsafe=false}
 end
 
 function M.Issued(prior,source,origin,target,core,now,deadline,kind)

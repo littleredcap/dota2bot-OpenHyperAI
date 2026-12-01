@@ -312,4 +312,60 @@ dk.mana,wl.mana=0,0
 assert(not j.IsLethalChaseStep(bot,dk),'the same route remains available when the visible attackers lack mana')
 dk.x=120
 assert(not j.IsLethalChaseStep(bot,dk),'a hit already in range is not a chase into new ground')
+
+do
+    local unit=caster(31,200,200,500,70,'dragon_knight_dragon_tail')
+    unit.IsDisarmed=yes
+    local calls={}
+    unit.GetEstimatedDamageToTarget=function(_, available, target, window, kind)
+        assert(available and target==bot and window>0)
+        calls[#calls+1]={window=window,kind=kind}
+        return 0
+    end
+    local damage,control,count=threat.Evaluate(j,bot,{unit},0,1.6,true,false)
+    local plainCalls=#calls
+    local evidence={}
+    local observedDamage,observedControl,observedCount=threat.Evaluate(j,bot,{unit},0,1.6,true,false,evidence)
+    assert(damage==observedDamage and control==observedControl and count==observedCount,
+        'optional evidence must not change the three threat results')
+    assert(plainCalls==1 and #calls==2 and calls[1].window==calls[2].window and calls[1].kind==calls[2].kind,
+        'optional evidence must not add or change an estimate API invocation')
+    local row=assert(evidence[unit])
+    assert(row.physical==0 and row.physicalBase==0 and row.estimate==0
+        and row.estimateWindow==calls[2].window and row.available==1.6,
+        'breakdown exposes calculated channels and actual magic-estimate window, including a returned zero')
+    assert(control and damage==0 and row.physicalEstimateWindow==nil,
+        'returned zero plus affordable control is evidence, never a zero-risk guarantee')
+
+    unit:GetAbilityInSlot(0).GetDamageType=value(1)
+    unit.GetEstimatedDamageToTarget=function(_, _, _, window, kind)
+        calls[#calls+1]={window=window,kind=kind}
+        return kind==1 and 123 or 0
+    end
+    calls={}
+    local first,stop,contacts=threat.Evaluate(j,bot,{unit},0,1.6,true,false)
+    local baseMagic,basePhysical=calls[1],calls[2]
+    evidence={}
+    local second,stopAgain,contactsAgain=threat.Evaluate(j,bot,{unit},0,1.6,true,false,evidence)
+    row=evidence[unit]
+    assert(first==second and stop==stopAgain and contacts==contactsAgain and #calls==4,
+        'a physical spell keeps identical output and two API calls per evaluation')
+    assert(row.physical==123 and row.physicalBase==0 and row.physicalEstimate==123
+        and row.estimateWindow==baseMagic.window and row.physicalEstimateWindow==basePhysical.window
+        and calls[3].kind==baseMagic.kind and calls[4].kind==basePhysical.kind,
+        'physical estimate evidence records the existing result and exact invocation windows')
+
+    unit.mana=0
+    unit.GetEstimatedDamageToTarget=function() error('unavailable spell must not gain an evidence-only API call') end
+    evidence={}
+    local noDamage,noControl,noContacts=threat.Evaluate(j,bot,{unit},0,1.6,true,false,evidence)
+    row=evidence[unit]
+    assert(noDamage==0 and not noControl and noContacts==0 and row.estimate==0
+        and row.estimateWindow==nil and row.physicalEstimateWindow==nil and row.physicalEstimate==nil,
+        'no estimate call is distinct from an API call that returned zero')
+    unit.visible=false
+    evidence={}
+    threat.Evaluate(j,bot,{unit},0,1.6,true,false,evidence)
+    assert(next(evidence)==nil,'optional evidence never reads or fabricates hidden enemy estimates')
+end
 print('PASS: visible mana, available control, cast time, movement and damage at a proposed position')

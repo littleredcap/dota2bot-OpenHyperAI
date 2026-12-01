@@ -1359,6 +1359,19 @@ local function SupportCoreCanAct(core, foe)
     return false
 end
 
+-- Fixed source set: diagnostics cannot allocate one bucket per coordinate.
+local supportAdvanceSources={
+    ['opening-bid-current']=true,['opening-step']=true,['lane-think-current']=true,['lane-bid-current']=true,
+    ['native-retreat-handoff']=true,['contact-current']=true,['after-yield-current']=true,
+    ['after-yield-step']=true,['screen-return']=true,['lane-return']=true,['return-bid']=true,
+    ['retreat-current']=true,['retreat-return']=true,['keep-exit']=true,['ranged-trade-step']=true,
+    ['side-pressure-step']=true,['side-duo-step']=true,['last-hit-position']=true,['last-hit-step']=true,
+    ['deny-step']=true,['setup']=true,['fallback']=true,['lateral']=true,
+}
+local function SupportAdvanceSource(source) return supportAdvanceSources[source] and source or 'other' end
+local optionalContactSteps={['after-yield-step']=true,['side-pressure-step']=true,['ranged-trade-step']=true,
+    ['side-duo-step']=true,['last-hit-position']=true,['last-hit-step']=true,['deny-step']=true}
+
 function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
     if not J.UsesSideSupportAdvance(bot) then return nil end
     local now, origin, hp = DotaTime(), bot:GetLocation(), bot:GetHealth()
@@ -1378,14 +1391,19 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
     local rear=J.IsValidBuilding(own) and own:GetLocation() or J.GetTeamFountain()
     local withdrawing=observation and SideSupportAdvance.Withdrawing(observation.previous,
         {x=corePoint.x,y=corePoint.y},{x=rear.x,y=rear.y},now,1.6,45)
-    local ready=J.IsValidHero(core) and J.GetHP(core)>=0.55 and not J.IsDisabled(core)
-        and not J.IsRetreating(core) and not core:IsChanneling()
-        and not core:HasModifier('modifier_teleporting')
-        and withdrawing == false
-    local visible, ids = {}, {}
+    local coreFacts={valid=J.IsValidHero(core),withdrawing=withdrawing}
+    local ready=coreFacts.valid
+    if ready then coreFacts.healthy=J.GetHP(core)>=0.55;ready=coreFacts.healthy end
+    if ready then coreFacts.disabled=J.IsDisabled(core);ready=not coreFacts.disabled end
+    if ready then coreFacts.retreating=J.IsRetreating(core);ready=not coreFacts.retreating end
+    if ready then coreFacts.channeling=core:IsChanneling();ready=not coreFacts.channeling end
+    if ready then coreFacts.teleporting=core:HasModifier('modifier_teleporting');ready=not coreFacts.teleporting end
+    ready=ready and withdrawing==false
+    coreFacts.ready=ready==true
+    local visible, ids, enemyIds = {}, {}, {}
     for _,foe in ipairs(enemies or bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do
         if foe:CanBeSeen() and J.IsValidHero(foe) and not J.IsSuspiciousIllusion(foe) then
-            visible[#visible+1]=foe;ids[foe:GetPlayerID()]=true
+            visible[#visible+1]=foe;local id=foe:GetPlayerID();ids[id]=true;enemyIds[foe]=id
         end
     end
     local nonheroes,frame=SupportAdvanceUnits(bot)
@@ -1407,7 +1425,9 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
             frame.risks[riskKey]=risk
         end
         local harm,control,contacts,nonhero=risk.harm,risk.control,risk.contacts,risk.nonhero
-        local known, cover, direct = true, ready, false
+        local known, cover, direct, cue = true, ready, false, nil
+        local coreChecks={}
+        local enemyEstimates={}
         if route then
             known=IsLocationPassable(at) and IsLocationVisible(at)
             if J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower,at)<=1050 then known=false end
@@ -1415,14 +1435,29 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         for _,id in ipairs(J.GetLastSeenEnemiesNearLoc(at,850)) do if not ids[id] then known=false end end
         for _,foe in ipairs(visible) do
             local detail=risk.breakdown[foe]
-            if detail and detail.contacts>0 then
-                cover=cover and GetUnitToUnitDistance(core,foe)<=GetUnitToLocationDistance(foe,at)
-                    and SupportCoreCanAct(core,foe)
+            if detail then
+                enemyEstimates[#enemyEstimates+1]={id=enemyIds[foe],physical=detail.physical,
+                    estimate=detail.estimate,estimateWindow=detail.estimateWindow,physicalBase=detail.physicalBase,
+                    physicalEstimate=detail.physicalEstimate,physicalEstimateWindow=detail.physicalEstimateWindow,available=detail.available}
             end
-            if not route and VisibleThreat.ControlCue(J,foe,bot)=='windup' then direct=true end
+            if detail and detail.contacts>0 then
+                local facts={id=enemyIds[foe]}
+                if cover then
+                    facts.front=GetUnitToUnitDistance(core,foe)<=GetUnitToLocationDistance(foe,at)
+                    if facts.front then facts.canAct=SupportCoreCanAct(core,foe) end
+                    cover=facts.front and facts.canAct
+                end
+                coreChecks[#coreChecks+1]=facts
+            end
+            if not route then
+                local seenCue=VisibleThreat.ControlCue(J,foe,bot)
+                cue=cue or seenCue
+                if seenCue=='windup' then direct=true;cue=seenCue end
+            end
         end
         return {known=known,route=known,damage=harm+nonhero,nonhero=nonhero,
-            control=control,contacts=contacts,cover=cover==true,directControl=direct,seconds=seconds}
+            control=control,contacts=contacts,cover=cover==true,directControl=direct,cue=cue,seconds=seconds,
+            coreChecks=coreChecks,enemyEstimates=enemyEstimates}
     end
     local current=sample(origin,1.6,false)
     if J.GetCreepAttackProjectileWillRealDamage then
@@ -1430,26 +1465,41 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
     end
     local inputs={enabled=true,now=now,observedAt=now,hp=hp,origin={x=origin.x,y=origin.y},current=current,
         protected=bot:IsChanneling() or bot:IsUsingAbility() or bot:IsCastingAbility() or bot:HasModifier('modifier_teleporting')}
+    local horizonKind='current'
     if point then
         local distance=GetUnitToLocationDistance(bot,point)
         inputs.candidate={x=point.x,y=point.y}
         inputs.path={}
+        local contactStep=optionalContactSteps[source] and #visible>0
+        horizonKind=contactStep and 'bounded-contact' or 'rolling-route'
         for _,fraction in ipairs({0.25,0.50,0.75,1}) do
             local at=fraction==1 and point or J.VectorTowards(origin,point,distance*fraction)
-            inputs.path[#inputs.path+1]=sample(at,math.min(2.5,distance*fraction/speed+0.8),true)
+            -- Never certify a short contact with a smaller window than the
+            -- current body. Long return routes retain the original rolling cap;
+            -- this is explicitly not a certificate for their entire journey.
+            local required=math.max(1.6,distance*fraction/speed+0.8)
+            local risk=sample(at,math.min(2.5,required),true)
+            risk.requiredSeconds=required
+            risk.budgetComplete=not contactStep or required<=2.5
+            inputs.path[#inputs.path+1]=risk
         end
     end
     local result=SideSupportAdvance.Evaluate(inputs)
     if receipt and receipt.kind=='exit' and now>=receipt.issuedAt and result.kind~='protected' then
         local arrived=math.sqrt((origin.x-receipt.point.x)^2+(origin.y-receipt.point.y)^2)<=75
-        local currentSafe=SideSupportAdvance.Evaluate({enabled=true,now=now,observedAt=now,hp=hp,
-            origin=inputs.origin,current=current}).allow==true
+        local currentReview=SideSupportAdvance.Evaluate({enabled=true,now=now,observedAt=now,hp=hp,
+            origin=inputs.origin,current=current})
+        local currentSafe=currentReview.strictSafe==true
         if not J.IsInLaningPhase(bot) and not currentSafe and (arrived or now>=receipt.deadline) then
             result.kind,result.reason,result.noExit,result.allow='handoff','lane-phase-closed',true,false
             if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'expired',receipt,'lane-phase-closed') end
         elseif arrived or now>=receipt.deadline and currentSafe then
             -- Release is allowed in a query; creating/renewing a task is not.
             if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'completed',receipt,arrived and 'arrived' or 'known-safe-after-deadline') end
+            bot.ohaSupportAdvanceReceipt=nil
+        elseif now>=receipt.deadline and currentReview.constrained then
+            -- Permission to resume ordinary work is not proof of strict safety.
+            if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'released',receipt,'deadline-constrained') end
             bot.ohaSupportAdvanceReceipt=nil
         elseif now>=receipt.deadline then
             result.kind,result.reason,result.noExit,result.allow='handoff','exit-deadline',true,false
@@ -1462,17 +1512,34 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         result.kind,result.reason,result.allow='reject','lane-phase-closed',false
     end
     result.now,result.source,result.core,result.withdrawing=now,source,core,withdrawing
+    result.horizonKind=horizonKind
+    if point then
+        -- Observation memo only. It is neither task creation nor a lease, and
+        -- only an actual same-clock/same-point Move may attach it to a receipt.
+        bot.ohaSupportAdvanceLastQualification={now=now,source=source,point={x=point.x,y=point.y},origin={x=origin.x,y=origin.y},
+            kind=result.kind,allow=result.allow,strictSafe=result.strictSafe,constrained=result.constrained,
+            current=current,path=inputs.path,coreFacts=coreFacts,horizonKind=horizonKind}
+    end
     if J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
         local function xy(p) return p and string.format('%.3f,%.3f',p.x,p.y) or '-' end
         local path={}
         for i,risk in ipairs(inputs.path or {}) do
-            path[#path+1]=string.format('%d:%.2f:%.2f:%s:%s:%s:%s',i,risk.seconds,risk.damage,
-                tostring(risk.control),tostring(risk.contacts),tostring(risk.cover),tostring(risk.known))
+            path[#path+1]=string.format('%d:%.2f/%.2f:%.2f:%s:%s:%s:%s:%s',i,risk.seconds,risk.requiredSeconds,risk.damage,
+                tostring(risk.control),tostring(risk.contacts),tostring(risk.cover),tostring(risk.known),tostring(risk.budgetComplete))
         end
-        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize,bot,'support-advance-owner',0.7,
+        local gates={}
+        for _,name in ipairs({'valid','healthy','disabled','retreating','channeling','teleporting','withdrawing','ready'}) do gates[#gates+1]=name..':'..tostring(coreFacts[name]) end
+        local checks={}
+        for _,fact in ipairs(current.coreChecks) do checks[#checks+1]=tostring(fact.id)..':'..tostring(fact.front)..':'..tostring(fact.canAct) end
+        local estimates={}
+        for _,fact in ipairs(current.enemyEstimates) do estimates[#estimates+1]=tostring(fact.id)..':'..tostring(fact.physical)..':'..tostring(fact.estimate)..':'..tostring(fact.estimateWindow)..':'..tostring(fact.physicalBase)..':'..tostring(fact.physicalEstimate)..':'..tostring(fact.physicalEstimateWindow)..':'..tostring(fact.available) end
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize,bot,'support-advance-owner-'..(point and 'candidate-'..SupportAdvanceSource(source) or 'current'),0.7,
             source or 'current',result.kind,result.reason,current.damage,current.control,current.cover,withdrawing,
             'origin='..xy(origin),'point='..xy(point),'core='..xy(corePoint),
-            'path='..(#path>0 and table.concat(path,';') or '-'))
+            'path='..(#path>0 and table.concat(path,';') or '-'),'horizon='..horizonKind,
+            'current-cue='..tostring(current.cue),'current-contacts='..tostring(current.contacts),'current-known='..tostring(current.known),
+            'strictSafe='..tostring(result.strictSafe),'core-gates='..table.concat(gates,','),
+            'core-checks='..table.concat(checks,','),'enemy-estimates='..table.concat(estimates,','))
     end
     return result
 end
@@ -1502,8 +1569,21 @@ function J.RecordSideSupportAdvance(bot, source, origin, point, kind)
         now+math.min(3,travel+0.6),kind or 'advance')
     bot.ohaSupportAdvanceReceipt=receipt
     if receipt and reason=='issued' then
+        local proof=bot.ohaSupportAdvanceLastQualification
+        if proof and proof.now==now and proof.point.x==point.x and proof.point.y==point.y and proof.origin.x==origin.x and proof.origin.y==origin.y
+            and proof.source==source and proof.allow then
+            receipt.qualification=proof
+        end
         if prior then J.TraceSideSupportReceipt(bot,'completed',prior,'replaced-by-actual-order') end
         J.TraceSideSupportReceipt(bot,'issued',receipt,'actual-lane-move')
+        if J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
+            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize,bot,'support-advance-order-proof-'..SupportAdvanceSource(source),0.7,
+                'issuedAt='..tostring(receipt.issuedAt),'decisionClock='..tostring(receipt.qualification and receipt.qualification.now or '-'),
+                'decision='..tostring(receipt.qualification and receipt.qualification.kind or 'no-same-clock-point-proof'),
+                'horizon='..tostring(receipt.qualification and receipt.qualification.horizonKind or '-'),
+                'source='..source,string.format('point=%.3f,%.3f',point.x,point.y),
+                'strictSafe='..tostring(receipt.qualification and receipt.qualification.strictSafe or false))
+        end
     end
 end
 
@@ -2636,7 +2716,7 @@ function J.KeepSelectedSideYield(bot, retreatDesire)
     -- confirmedPair requests the existing stricter no-control corridor check.
     -- If the old point fails, a newly proposed point has no dispatch ownership.
     local support = J.GetSideSupportAdvanceDecision and J.GetSideSupportAdvanceDecision(bot,nil,enemies,tower,'keep-exit')
-    if support and support.kind == 'handoff' then return false, 'support-safety-handoff' end
+    if support and (support.kind == 'handoff' or support.constrained) then return false, 'support-safety-not-certified' end
     local point = J.GetSideLaneYieldPoint(bot, enemies, tower, true, true, support)
     if point ~= ticket.point then return false, 'route-changed-or-unsafe' end
     return true, 'selected-exit-progress'

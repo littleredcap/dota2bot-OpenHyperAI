@@ -139,21 +139,32 @@ function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana, 
                     physical = bot:GetActualIncomingDamage(enemy:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
                         * (1 + math.floor((physicalWindow - enemy:GetAttackPoint()) / math.max(0.25, enemy:GetSecondsPerAttack())))
                 end
+                local physicalBase = physical
                 local estimate, stop = 0, false
+                local estimateWindow, physicalEstimateWindow, physicalEstimate
                 local silence = enemy:IsSilenced() and math.max(0, restrictionTime(enemy, silenceEffects) - delay) or 0
                 if silence < available then
                     local spellTime, physicalSpell
                     spellTime, physicalSpell, stop = spellWindow(J, enemy, distance, available, rooted, silence, checkInterrupt, bot:IsMagicImmune(), burstMana)
                     if spellTime < available then
                         local window = available - spellTime
+                        estimateWindow = window
                         estimate = enemy:GetEstimatedDamageToTarget(true, bot, window, DAMAGE_TYPE_MAGICAL + DAMAGE_TYPE_PURE)
                         if physicalSpell < available then
-                            physical = math.max(physical, enemy:GetEstimatedDamageToTarget(true, bot, available - physicalSpell, DAMAGE_TYPE_PHYSICAL))
+                            physicalEstimateWindow = available - physicalSpell
+                            physicalEstimate = enemy:GetEstimatedDamageToTarget(true, bot, physicalEstimateWindow, DAMAGE_TYPE_PHYSICAL)
+                            physical = math.max(physical, physicalEstimate)
                         end
                     end
                 end
                 if physical + estimate > 0 or stop then contacts = contacts + 1 end
-                if breakdown then breakdown[enemy]={damage=physical+estimate,control=stop,contacts=(physical+estimate>0 or stop) and 1 or 0} end
+                if breakdown then
+                    -- Evidence from the existing calculations only. A nil window
+                    -- means no API call; a returned zero is not verified zero risk.
+                    breakdown[enemy]={damage=physical+estimate,control=stop,contacts=(physical+estimate>0 or stop) and 1 or 0,
+                        physical=physical,physicalBase=physicalBase,estimate=estimate,estimateWindow=estimateWindow,
+                        physicalEstimate=physicalEstimate,physicalEstimateWindow=physicalEstimateWindow,available=available}
+                end
                 damage, interrupt = damage + physical + estimate, interrupt or stop
             end
         end

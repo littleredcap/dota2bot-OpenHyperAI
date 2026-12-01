@@ -300,13 +300,17 @@ function GetDesire()
 		botAssignedLane = bot:GetAssignedLane()
 	end
 	local opening, openingRune = GetOpeningLaneDestination(botAssignedLane, nInRangeEnemy)
+    local openingTower=bot:GetNearbyTowers(1200,true)[1]
     local openingSupport=not local_mode_laning_generic and currentTime>=0 and J.GetSideSupportAdvanceDecision
-        and J.GetSideSupportAdvanceDecision(bot,nil,nInRangeEnemy,bot:GetNearbyTowers(1200,true)[1],'opening-bid-current')
+        and J.GetSideSupportAdvanceDecision(bot,nil,nInRangeEnemy,openingTower,'opening-bid-current')
     local openingExit=openingSupport and (openingSupport.kind=='exit' or openingSupport.kind=='handoff')
+    if opening~=nil and openingSupport and not openingExit and J.CanSideSupportAdvance then
+        openingExit=not J.CanSideSupportAdvance(bot,opening,nInRangeEnemy,openingTower,'opening-step')
+    end
 	if opening ~= nil and not openingExit then return openingRune ~= nil and 0.93 or 0.72 end
 	if GetGameMode() == 23 then currentTime = currentTime * 1.65 end
 	if currentTime < 0 then return BOT_ACTION_DESIRE_NONE end
-	local enemyTower = bot:GetNearbyTowers(1200, true)[1]
+	local enemyTower = openingTower
 	local underPressure = J.IsLaningUnderPressure(bot, nInRangeEnemy, enemyTower)
 
 	-- if DotaTime() > 20 and DotaTime() - skipLaningState.lastCheckTime < skipLaningState.checkGap then
@@ -607,7 +611,8 @@ local function ThinkLane()
 	end
 	if not supportExit and bot.ohaCreepDrag and J.RunSideLaneCreepDrag(bot, nInRangeEnemy, nil, true) then return end
 	local opening, spot, screenGain = GetOpeningLaneDestination(botAssignedLane or bot:GetAssignedLane(), nInRangeEnemy)
-	if opening ~= nil and not supportExit then
+	if opening ~= nil and not supportExit and (not J.CanSideSupportAdvance
+        or J.CanSideSupportAdvance(bot,opening,nInRangeEnemy,supportTower,'opening-step')) then
 		if screenGain and J.Customize.TraceEngineDispatch then
 			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'opening-side-screen', 0.5,
 				botAssignedLane or bot:GetAssignedLane(), math.floor(opening.x), math.floor(opening.y), math.floor(screenGain))
@@ -617,7 +622,7 @@ local function ThinkLane()
 		bot:Action_MoveToLocation(opening)
 		return
 	end
-	local enemyTower = bot:GetNearbyTowers(1200, true)[1]
+	local enemyTower = supportTower
 	local underPressure = J.IsLaningUnderPressure(bot, nInRangeEnemy, enemyTower)
 	if not local_mode_laning_generic and J.GetSideLaneYieldPoint then
 		local kind, point, target, release, avoidControl, focusClash

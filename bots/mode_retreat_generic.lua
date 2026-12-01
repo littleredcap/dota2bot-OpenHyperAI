@@ -324,11 +324,12 @@ function GetDesireHelper()
 
     local support = J.GetSideSupportAdvanceDecision and J.GetSideSupportAdvanceDecision(bot,nil,nEnemyHeroes,nEnemyTowers[1],'retreat-current')
     local supportExit = support and (support.kind=='exit' or support.kind=='handoff')
-    local shortYield = not supportExit and botHP >= 0.46 and botHP <= 0.62 and J.GetSideLaneYieldPoint
+    local supportConstrained=support and support.strictSafe==false
+    local shortYield = not supportExit and not supportConstrained and botHP >= 0.46 and botHP <= 0.62 and J.GetSideLaneYieldPoint
         and J.IsLaningUnderPressure(bot, nEnemyHeroes, nEnemyTowers[1])
         and J.GetSideLaneYieldPoint(bot, nEnemyHeroes, nEnemyTowers[1])
     if shortYield then return BOT_MODE_DESIRE_MODERATE end
-    if not supportExit and J.GetSideLaneReturnPoint and botHP >= 0.58 then
+    if not supportExit and not supportConstrained and J.GetSideLaneReturnPoint and botHP >= 0.58 then
         local point=J.GetSideLaneReturnPoint(bot,bot:GetAssignedLane())
         if point and (not J.CanSideSupportAdvance or J.CanSideSupportAdvance(bot,point,nEnemyHeroes,nEnemyTowers[1],'retreat-return'))
             and not J.IsLaningUnderPressure(bot,nEnemyHeroes,nEnemyTowers[1]) then return BOT_MODE_DESIRE_NONE end
