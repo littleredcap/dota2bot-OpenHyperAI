@@ -106,14 +106,17 @@ local function safeCourierLeg(start, finish)
     local length = J.GetLocationToLocationDistance(start, finish)
     for _, enemy in ipairs(J.GetEnemiesNearLoc(start, length + 2050)) do
         local reach = math.max(850, enemy:GetAttackRange() + enemy:GetCurrentMovementSpeed() * 1.5 + 115)
-        if isNearCourierLeg(enemy:GetLocation(), start, finish, length, reach) then return false end
+        local at = enemy:GetLocation()
+        if isNearCourierLeg(at, start, finish, length, reach) then return false, 'visible', enemy, at, reach end
     end
     for _, player in ipairs(GetTeamPlayers(GetOpposingTeam())) do
         if IsHeroAlive(player) then
             local info = GetHeroLastSeenInfo(player)
             local seen = info and info[1]
             if seen and seen.time_since_seen < 5
-                and isNearCourierLeg(seen.location, start, finish, length, 850) then return false end
+                and isNearCourierLeg(seen.location, start, finish, length, 850) then
+                return false, 'last-seen', player, seen.location, 850
+            end
         end
     end
     return true
@@ -218,9 +221,17 @@ function Supply.TraceCourierRoute(bot, courier, event, state, accepted)
     end
 end
 
-function Supply.IsCourierExposed(courier)
-    local origin = courier:GetLocation()
-    return not safeCourierLeg(origin, courier:GetExtrapolatedLocation(0.9))
+function Supply.IsCourierExposed(courier, bot)
+    local origin, projected = courier:GetLocation(), courier:GetExtrapolatedLocation(0.9)
+    local safe, source, actor, contact, reach = safeCourierLeg(origin, projected)
+    if not safe and bot and J.Customize and J.Customize.TraceCourierRoute and DotaTime() < 600 then
+        local id = source == 'visible' and actor:GetPlayerID() or actor
+        trace(bot, 'courier-short-contact', 1.5, source, id,
+            math.floor(origin.x), math.floor(origin.y), math.floor(projected.x), math.floor(projected.y),
+            math.floor(contact.x), math.floor(contact.y), math.floor(reach),
+            math.floor(J.GetLocationToLocationDistance(origin, projected)), math.floor(courier:GetCurrentMovementSpeed()))
+    end
+    return not safe
 end
 
 function Supply.CanDeliverCourier(bot, courier, collectStash)
@@ -235,7 +246,19 @@ end
 
 -- Stash and carry share this ordinary dispatch gate. Urgent supply has
 -- its own deadline and is not held by failed ordinary trips.
+function Supply.GetCourierRecipientVeto(bot)
+    if not bot:IsAlive() then return 'recipient-dead' end
+    if bot:HasModifier('modifier_teleporting') then return 'recipient-teleport' end
+end
+
 function Supply.GetOrdinaryCourierDispatch(bot, courier, collectStash)
+    local recipientVeto = Supply.GetCourierRecipientVeto(bot)
+    if recipientVeto then
+        if J.Customize and J.Customize.TraceCourierRoute then
+            trace(bot, 'courier-dispatch-hold', 1.0, recipientVeto, collectStash and 'stash' or 'carry')
+        end
+        return false
+    end
     if not Supply.CanDeliverCourier(bot, courier, collectStash) then return false end
     if not (J.Customize and J.Customize.TestSideCourierRetryWindow) then return true end
     local now, lane = DotaTime(), bot:GetAssignedLane()

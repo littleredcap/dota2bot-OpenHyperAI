@@ -31,6 +31,7 @@ local J = {Customize={TestReserveCourierBurst=true}, SetReportMotive=function() 
 local Supply = {ObserveCourier=function() end, IsCourierExposed=function() return exposed end,
     CanDeliverCourier=function() return not unsafe end,
     GetOrdinaryCourierDispatch=function() return not unsafe end,
+    GetCourierRecipientVeto=function() end,
     NoteOrdinaryCourierDispatch=function() end, NoteOrdinaryCourierRecall=function() end}
 local X = {IsCourierTargetedByUnit=no, IsInvFull=no, GetNumStashItem=function() return 1 end}
 local env = setmetatable({bot=bot, J=J, X=X, Supply=Supply, DotaTime=function() return now end,

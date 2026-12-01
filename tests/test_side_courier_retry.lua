@@ -32,10 +32,10 @@ print('PASS: ordinary courier retry suppresses repeated short same-cargo aborts,
 do
     local f=assert(io.open('bots/FunLib/lane_supply.lua','rb'))
     local code=f:read('*a'); f:close()
-    local a=assert(code:find('function Supply.GetOrdinaryCourierDispatch',1,true))
+    local a=assert(code:find('function Supply.GetCourierRecipientVeto',1,true))
     local b=assert(code:find('-- Never changes a delivery route',a,true))
     local now, lane, clear, holds, liveChecks = 172.03, 3, true, 0, 0
-    local to, value = {x=6297,y=-4154}, 150
+    local to, value, teleporting = {x=6297,y=-4154}, 150, false
     local S = {CanDeliverCourier=function(_,_,collect)
         liveChecks=liveChecks+1
         assert(collect==true or collect==false)
@@ -43,13 +43,19 @@ do
     end}
     local J = {Customize={TestSideCourierRetryWindow=true},GetLocationToLocationDistance=dist}
     local env = setmetatable({Supply=S,J=J,DotaTime=function() return now end, LANE_TOP=1,LANE_BOT=3,
-        trace=function(_,kind) assert(kind=='courier-retry-hold'); holds=holds+1 end,
+        trace=function(_,kind) if kind=='courier-retry-hold' then holds=holds+1 end end,
         GetScriptDirectory=function() return 'bots' end,
         require=function(path) assert(path=='bots/FunLib/side_courier_retry'); return R end}, {__index=_G})
     setfenv(assert(loadstring(code:sub(a,b-1))),env)()
     local bot={GetAssignedLane=function() return lane end,GetLocation=function() return to end,
         GetCourierValue=function() return 0 end,GetStashValue=function() return value end}
+    bot.IsAlive=function() return true end
+    bot.HasModifier=function(_,name) return teleporting and name=='modifier_teleporting' end
     local cour={GetLocation=function() return start end}
+    teleporting=true
+    assert(not S.GetOrdinaryCourierDispatch(bot,cour,true),'R160: a recipient already teleporting must not launch stash delivery')
+    assert(not S.GetOrdinaryCourierDispatch(bot,cour,false),'a recipient already teleporting must not launch carry delivery')
+    teleporting=false
     local can,p=S.GetOrdinaryCourierDispatch(bot,cour,true); assert(can)
     S.NoteOrdinaryCourierDispatch(bot,p,true); S.NoteOrdinaryCourierRecall(bot,172.53,'delivery-route',true)
     now,to=193.03,{x=6224,y=-4287}
