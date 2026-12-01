@@ -11608,6 +11608,15 @@ end
 
 -- Observe the original early side-defense branch without changing its orders.
 -- The probe's geometry is a shortlist for replay, not a last-hit decision.
+function J.TraceSideDefenseDispatch(bot, lane, reason, assignmentLane, holdUntil)
+    if not J.Customize or not J.Customize.TraceEngineDispatch then return end
+    local now = DotaTime()
+    if now < 240 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT)
+        or bot:GetAssignedLane() ~= lane then return end
+    require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
+        'side-defense-dispatch-' .. reason, 1.5, lane, assignmentLane or '-', holdUntil or '-')
+end
+
 function J.TraceEarlySideDefense(bot, lane, tower, branch, enemyCount)
     if not J.Customize or not J.Customize.TraceEngineDispatch or lane == LANE_MID
         or lane ~= LANE_TOP and lane ~= LANE_BOT or not J.IsValidBuilding(tower)

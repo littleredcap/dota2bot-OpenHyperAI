@@ -1175,8 +1175,12 @@ function AttackHighGroundWaveFromHere(bot: Unit, tower: Unit, rear: Vector | und
 
 export function DefendThink(bot: Unit, lane: Lane) {
     const now = DotaTime();
-
-    if (now < 0 || jmz.CanNotUseAction(bot)) return;
+    const traceDispatch = (jmz as any).TraceSideDefenseDispatch;
+    if (traceDispatch) traceDispatch(bot, lane, "entered");
+    if (now < 0 || jmz.CanNotUseAction(bot)) {
+        if (traceDispatch) traceDispatch(bot, lane, "cannot-act");
+        return;
+    }
     let response = (bot as any).ohaHighGroundResponse;
     if (response && !IsStandingHighGroundBuilding(response.tower)) {
         (bot as any).ohaHighGroundResponse = undefined;
@@ -1209,7 +1213,10 @@ export function DefendThink(bot: Unit, lane: Lane) {
         jmz.RunOuterTowerHold(bot, guard.tower.GetLocation(), guard.reach, guard.cover, stage, guard);
         return;
     }
-    if (jmz.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "defend")) return;
+    if (jmz.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "defend")) {
+        if (traceDispatch) traceDispatch(bot, lane, "busy");
+        return;
+    }
 
     // a small don't-walk-through-fire guard - use cached enemies when possible
     const botLocation = bot.GetLocation();
@@ -1230,6 +1237,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
 
     const ds = getDefendState(bot);
     if (bot.WasRecentlyDamagedByAnyHero(5) && pathEnemies.length > ds.nInRangeEnemy.length) {
+        if (traceDispatch) traceDispatch(bot, lane, "path-retreat");
         // step back toward fountain a bit, then re-eval next tick
         const safe = jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 700);
         bot.Action_MoveToLocation(add(safe, jmz.RandomForwardVector(120)));
@@ -1309,6 +1317,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
         const next = ds.nextWave;
         const following = primaryLane === undefined && next && next.lane === lane && next.tower === bld && now < next.expires;
         if (bld !== ds.waveClearTower || (primaryLane !== lane && !following) || ((bot as any).ohaOuterTowerHoldUntil ?? 0) <= now) {
+            if (traceDispatch) traceDispatch(bot, lane, "assignment-invalid", primaryLane, (bot as any).ohaOuterTowerHoldUntil);
             OnEnd(bot, lane);
             (bot as any).ohaOuterTowerHoldUntil = undefined;
             ds.waveClearLane = undefined;
@@ -1327,11 +1336,14 @@ export function DefendThink(bot: Unit, lane: Lane) {
             const assignment = !holdTower && buildingTier <= 2 && IsValidBuildingTarget(bld) ? {tower: bld!, lane} : undefined;
             issued = jmz.RunOuterTowerHold(bot, holdLocation, ds.waveClearReach ?? attackRange, ds.waveClearCover === true, undefined, assignment);
         }
+        if (traceDispatch) traceDispatch(bot, lane, issued ? "assigned-handled" : "assigned-no-action",
+            ds.waveClearLane, (bot as any).ohaOuterTowerHoldUntil);
         if (issued) {
             (bot as any).ohaIssuedOuterHold = lane;
         }
         return;
     }
+    if (traceDispatch) traceDispatch(bot, lane, "fallback", ds.waveClearLane, (bot as any).ohaOuterTowerHoldUntil);
 
     if (buildingTier >= 3) {
         const edgeInside = GetHighGroundEdgeWaitPoint(nTeam, lane);

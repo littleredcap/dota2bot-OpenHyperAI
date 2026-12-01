@@ -448,3 +448,44 @@ do
     assert(order==close,'winning defense chooses the nearest valid target within its original search range')
     print('PASS: fallback tower target selection is independent of hero list order')
 end
+
+do
+    local first = assert(source:find('function J.TraceSideDefenseDispatch(', 1, true))
+    local last = assert(source:find('function J.TraceEarlySideDefense(', first, true))
+    local time, home, records = 445, 1, {}
+    local bot = {GetAssignedLane=function() return home end}
+    local j = {Customize={TraceEngineDispatch=false}}
+    local env = setmetatable({J=j, DotaTime=function() return time end, LANE_TOP=1, LANE_MID=2, LANE_BOT=3,
+        GetScriptDirectory=function() return 'bots' end, require=function()
+            return {Emit=function(_, unit, event, interval, ...)
+                assert(unit==bot and interval==1.5)
+                records[#records+1]={event, ...}
+            end}
+        end}, {__index=_G})
+    setfenv(assert(loadstring(source:sub(first,last-1))),env)()
+    j.TraceSideDefenseDispatch(bot,1,'entered')
+    j.Customize.TraceEngineDispatch=true
+    j.TraceSideDefenseDispatch(bot,2,'entered')
+    j.TraceSideDefenseDispatch(bot,3,'entered')
+    time=600; j.TraceSideDefenseDispatch(bot,1,'entered')
+    assert(#records==0,'dispatch trace is opt-in and limited to assigned side lane and early windows')
+    time=445
+    j.TraceSideDefenseDispatch(bot,1,'assignment-invalid',3,444)
+    assert(records[1][1]=='side-defense-dispatch-assignment-invalid' and records[1][2]==1
+        and records[1][3]==3 and records[1][4]==444)
+    records={}
+    local f=assert(io.open('bots/FunLib/aba_defend.lua','rb'))
+    local defend=f:read('*a'); f:close()
+    local a=assert(defend:find('function ____exports.DefendThink(',1,true))
+    local b=assert(defend:find('function ____exports.OnEnd(',a,true))
+    env.____exports, env.jmz, env.Customize={},j,{}
+    j.CanNotUseAction=yes
+    j.Utils={IsBotThinkingMeaningfulAction=yes}
+    setfenv(assert(loadstring(defend:sub(a,b-1))),env)()
+    env.____exports.DefendThink(bot,1)
+    assert(records[1][1]=='side-defense-dispatch-entered' and records[2][1]=='side-defense-dispatch-cannot-act')
+    j.CanNotUseAction=no
+    env.____exports.DefendThink(bot,1)
+    assert(records[3][1]=='side-defense-dispatch-entered' and records[4][1]=='side-defense-dispatch-busy')
+    print('PASS: early side defense dispatch distinguishes blocked ticks from missing Think calls')
+end

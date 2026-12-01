@@ -1535,7 +1535,10 @@ end
 
 function ____exports.DefendThink(bot, lane)
     local now = DotaTime()
+    local traceDispatch = jmz.TraceSideDefenseDispatch
+    if traceDispatch then traceDispatch(bot, lane, "entered") end
     if now < 0 or jmz.CanNotUseAction(bot) then
+        if traceDispatch then traceDispatch(bot, lane, "cannot-act") end
         return
     end
     local response = bot.ohaHighGroundResponse
@@ -1572,6 +1575,7 @@ function ____exports.DefendThink(bot, lane)
         return
     end
     if jmz.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "defend") then
+        if traceDispatch then traceDispatch(bot, lane, "busy") end
         return
     end
     local botLocation = bot:GetLocation()
@@ -1593,6 +1597,7 @@ function ____exports.DefendThink(bot, lane)
     end
     local ds = getDefendState(bot)
     if bot:WasRecentlyDamagedByAnyHero(5) and #pathEnemies > #ds.nInRangeEnemy then
+        if traceDispatch then traceDispatch(bot, lane, "path-retreat") end
         local safe = jmz.AdjustLocationWithOffsetTowardsFountain(
             bot:GetLocation(),
             700
@@ -1682,6 +1687,7 @@ function ____exports.DefendThink(bot, lane)
         local following = primaryLane == nil and nextWave and nextWave.lane == lane and nextWave.tower == bld and now < nextWave.expires
         if bld ~= ds.waveClearTower or (primaryLane ~= lane and not following)
             or (bot.ohaOuterTowerHoldUntil or 0) <= now then
+            if traceDispatch then traceDispatch(bot, lane, "assignment-invalid", primaryLane, bot.ohaOuterTowerHoldUntil) end
             ____exports.OnEnd(bot, lane)
             bot.ohaOuterTowerHoldUntil = nil
             ds.waveClearLane = nil
@@ -1701,11 +1707,14 @@ function ____exports.DefendThink(bot, lane)
             local assignment = not holdTower and buildingTier <= 2 and IsValidBuildingTarget(bld) and {tower = bld, lane = lane} or nil
             issued = jmz.RunOuterTowerHold(bot, holdLocation, ds.waveClearReach or attackRange, ds.waveClearCover, nil, assignment)
         end
+        if traceDispatch then traceDispatch(bot, lane, issued and "assigned-handled" or "assigned-no-action",
+            ds.waveClearLane, bot.ohaOuterTowerHoldUntil) end
         if issued then
             bot.ohaIssuedOuterHold = lane
         end
         return
     end
+    if traceDispatch then traceDispatch(bot, lane, "fallback", ds.waveClearLane, bot.ohaOuterTowerHoldUntil) end
     if buildingTier >= 3 then
         local edgeInside = GetHighGroundEdgeWaitPoint(nTeam, lane)
         if IsStandingHighGroundBuilding(bld) then
