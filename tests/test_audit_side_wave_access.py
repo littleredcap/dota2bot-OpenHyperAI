@@ -3,6 +3,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import patch
 
 
 spec = spec_from_file_location("wave_audit", Path(__file__).resolve().parents[1] / "scripts/audit-side-wave-access.py")
@@ -29,6 +30,33 @@ class LeadUpTest(unittest.TestCase):
         self.assertEqual(actual[0]["allies"][0]["gap"], 53)
         self.assertEqual(actual[1]["allies"], [])
         self.assertEqual(actual[-1]["creep_hp"], 335)
+
+
+class SymmetricOutcomeTest(unittest.TestCase):
+    def test_legacy_reports_only_misses_and_symmetric_keeps_real_receipts(self):
+        folder = Path("synthetic")
+        ticks = [0, 30]
+        creep = wave.Unit(-6100, 3200, 45, 300)
+        waves = {0: {("2", "radiant_creep"): creep, ("3", "dire_creep"): creep}, 30: {}}
+        radiant = wave.Unit(-6500, 3200, 550, 550, 150)
+        dire = wave.Unit(-6200, 3200, 550, 550, 150)
+        heroes = {0: {("2", "RadCore"): radiant, ("3", "DireCore"): dire}, 30: {}}
+        deaths = {(1, "2"): [(0.7, "ranged", "3", "npc_dota_hero_test", "dota_unknown")],
+                  (1, "3"): [(0.8, "ranged", "3", "npc_dota_hero_test", "dota_unknown")]}
+        rad = {"top": ["RadCore", "RadSupport"], "bottom": []}
+        enemy = {"top": ["DireCore", "DireSupport"], "bottom": []}
+        with patch.object(wave, "series", return_value=(ticks, waves, heroes, deaths, 0)):
+            old = wave.analyze(folder, 0, 1, rad)
+            paired = wave.analyze(folder, 0, 1, rad, dire_duo=enemy)
+        self.assertEqual(len(old["events"]), 1)
+        self.assertNotIn("farming_team", old["events"][0])
+        self.assertEqual(old["counts"]["2/top/within-250-step"], 1)
+        events = {e["farming_team"]: e for e in paired["events"]}
+        self.assertEqual(events["Dire"]["outcome"], "own-last-hit")
+        self.assertEqual(events["Dire"]["in_range"], ["DireCore"])
+        self.assertEqual(events["Radiant"]["outcome"], "enemy-deny")
+        self.assertEqual(events["Radiant"]["in_range"], [])
+        self.assertEqual(paired["counts"]["3/top/own-last-hit/attack-geometry"], 1)
 
 
 if __name__ == "__main__":

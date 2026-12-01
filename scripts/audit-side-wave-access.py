@@ -142,7 +142,7 @@ def approach_samples(ticks, waves, heroes, end_index, victim, uid, farming, name
     return list(reversed(samples))
 
 
-def analyze(folder, start, stop, duo, leadup=0):
+def analyze(folder, start, stop, duo, leadup=0, *, dire_duo=None):
     ticks, waves, heroes, death_groups, unbracketed = series(folder, start, stop, history=max(5, leadup))
     horn_tick = (int(next(r for r in rows(folder / "actions.tsv")
                           if r[1] == "GAME_STATE" and r[7] == "5")[9]) if leadup else 0)
@@ -161,20 +161,30 @@ def analyze(folder, start, stop, duo, leadup=0):
             outcome = ("own-last-hit" if source == farming else "enemy-deny") if hero_kill else (
                 "tower" if "tower" in killer else "nonhero")
             stats[farming, name, outcome] += 1
-            if uid is None or name == "other" or farming != "2" or outcome == "own-last-hit":
+            # Opt in to symmetric samples, including successful receipts.
+            # The legacy report keeps its Radiant-misses-only schema and counts.
+            if uid is None or name == "other":
                 continue
+            if dire_duo is None and (farming != "2" or outcome == "own-last-hit"):
+                continue
+            farming_duo = duo if farming == "2" else dire_duo
             unit = removed[uid]
             last3 = [(heroes[t], waves[t][victim, uid]) for t in ticks[max(0, i - 5):i]
                      if before - t <= 90 and (victim, uid) in waves[t]]
-            category, nearby, in_range, min_gap = geometry(last3, name, duo, farming)
-            stats[farming, name, category] += 1
+            category, nearby, in_range, min_gap = geometry(last3, name, farming_duo, farming)
+            if dire_duo is None:
+                stats[farming, name, category] += 1
+            else:
+                stats[farming, name, outcome, category] += 1
             event = {"time": round(at, 2), "lane": name, "period": 30 * int(at // 30), "unit": kind,
                             "outcome": outcome, "category": category, "position": [unit.x, unit.y],
                             "sample_hp": unit.hp, "nearby": nearby, "in_range": in_range,
                             "gap": min_gap, "killer": killer, "ability": spell}
+            if dire_duo is not None:
+                event["farming_team"] = "Radiant" if farming == "2" else "Dire"
             if leadup:
                 event["leadup"] = approach_samples(
-                    ticks, waves, heroes, i, victim, uid, farming, duo[name],
+                    ticks, waves, heroes, i, victim, uid, farming, farming_duo[name],
                     horn_tick + at * 30, leadup)
             windows.append(event)
     report["counts"] = {"/".join(k): v for k, v in sorted(stats.items())}
@@ -191,12 +201,17 @@ def main():
                         help="include up to this many seconds of raw preceding geometry per matched miss (0-15)")
     parser.add_argument("--top", nargs=2, required=True, help="two Radiant heroes assigned top (TSV names)")
     parser.add_argument("--bottom", nargs=2, required=True, help="two Radiant heroes assigned bottom (TSV names)")
+    parser.add_argument("--dire-top", nargs=2, help="two Dire heroes assigned top (enables symmetric receipts and misses)")
+    parser.add_argument("--dire-bottom", nargs=2, help="two Dire heroes assigned bottom (required with --dire-top)")
     args = parser.parse_args()
+    if bool(args.dire_top) != bool(args.dire_bottom):
+        parser.error("--dire-top and --dire-bottom must be provided together")
+    dire_duo = {"top": args.dire_top, "bottom": args.dire_bottom} if args.dire_top else None
     if args.start < 0 or args.stop <= args.start:
         parser.error("require 0 <= start < stop")
     if not 0 <= args.leadup <= 15:
         parser.error("require 0 <= leadup <= 15")
-    result = [analyze(p, args.start, args.stop, {"top": args.top, "bottom": args.bottom}, args.leadup) for p in args.replays]
+    result = [analyze(p, args.start, args.stop, {"top": args.top, "bottom": args.bottom}, args.leadup, dire_duo=dire_duo) for p in args.replays]
     print(json.dumps(result, indent=2))
 
 
