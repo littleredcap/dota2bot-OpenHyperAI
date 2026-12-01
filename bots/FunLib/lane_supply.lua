@@ -95,16 +95,7 @@ local function almostOutOfTangos(bot, held)
 end
 
 local function isNearCourierLeg(point, start, finish, length, reach)
-    -- Derive segment distance from three consistent map distances. The
-    -- engine helper can classify far last-seen points inside a short leg.
-    local from = J.GetLocationToLocationDistance(point, start)
-    local to = J.GetLocationToLocationDistance(point, finish)
-    if from <= reach or to <= reach then return true end
-    if length <= 1 then return false end
-    local len2 = length * length
-    local from2 = from * from
-    local t = (from2 - to * to + len2) / (2 * len2)
-    return t > 0 and t < 1 and from2 - t * t * len2 <= reach * reach
+    return J.IsPointWithinFiniteSegment(point, start, finish, reach, true, length)
 end
 
 local function safeCourierLeg(start, finish)

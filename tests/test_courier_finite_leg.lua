@@ -11,6 +11,11 @@ local env=setmetatable({J=j,PointToLineDistance=function() return nativeResult e
     GetTeamPlayers=function() return {6} end, GetOpposingTeam=function() return 3 end,
     IsHeroAlive=function() return true end,
     GetHeroLastSeenInfo=function() return unseen and {{time_since_seen=recent,location=unseen}} or {} end}, {__index=_G})
+local mathFile = assert(io.open('bots/FunLib/jmz_func.lua','rb'))
+local mathCode = mathFile:read('*a'); mathFile:close()
+local m = assert(mathCode:find('function J.IsPointWithinFiniteSegment(',1,true))
+local stop = assert(mathCode:find('function J.GetTowerCoveredLaneCreeps(',m,true))
+setfenv(assert(loadstring(mathCode:sub(m,stop-1))),env)()
 local near, safe = setfenv(assert(loadstring(code:sub(a,b-1)..'return isNearCourierLeg, safeCourierLeg')),env)()
 assert(dist(t,p)>10600)
 assert(safe(o,t), 'R162 1:00: known foe 10,625 units away cannot intersect the 486-unit courier leg')

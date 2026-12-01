@@ -1442,11 +1442,28 @@ local function SafeLaneTower(bot, tower, enemies, hp, partner, sheltered)
             local reach = math.max(420, enemy:GetAttackRange() + 160)
             if GetUnitToLocationDistance(enemy, hold) < reach
                 or (#pursuers > 0 and J.IsInRange(bot, enemy, reach) and ((hp < 0.58 and not covered) or #pursuers >= 2)) then return nil end
-            local path = PointToLineDistance(bot:GetLocation(), hold, enemy:GetLocation())
-            if path and path.within and path.distance < reach and GetUnitToUnitDistance(bot, enemy) > reach then return nil end
+            if GetUnitToUnitDistance(bot, enemy) > reach
+                and J.IsPointWithinFiniteSegment(enemy:GetLocation(), bot:GetLocation(), hold, reach) then return nil end
         end
     end
     return tower
+end
+
+-- Use consistent map distance; an extension outside the two endpoints is
+-- not a route. Strict callers keep their existing boundary semantics.
+function J.IsPointWithinFiniteSegment(point, start, finish, radius, inclusive, length)
+    local from = J.GetLocationToLocationDistance(point, start)
+    local to = J.GetLocationToLocationDistance(point, finish)
+    local endpoint = math.min(from, to)
+    if endpoint < radius or (inclusive and endpoint == radius) then return true end
+    length = length or J.GetLocationToLocationDistance(start, finish)
+    if length <= 1 then return false end
+    local len2, from2 = length * length, from * from
+    local t = (from2 - to * to + len2) / (2 * len2)
+    if t <= 0 or t >= 1 then return false end
+    local distance2 = from2 - t * t * len2
+    local radius2 = radius * radius
+    return distance2 < radius2 or (inclusive and distance2 == radius2)
 end
 
 function J.GetTowerCoveredLaneCreeps(bot, tower, creeps, enemies)
