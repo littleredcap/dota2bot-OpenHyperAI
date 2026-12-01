@@ -2518,7 +2518,7 @@ end
 
 -- An actual launched spell owns the window only if it is already lethal.
 -- Do not infer damage from a queued order or from unknown projectiles.
-local function HasEarlierLethalTowerCreepSpell(bot, creep, eta)
+local function HasEarlierLethalLaneSpell(bot, creep, eta)
     if not creep.GetIncomingTrackingProjectiles then return false end
     for _, shot in ipairs(creep:GetIncomingTrackingProjectiles()) do
         local ability, caster = shot.ability, shot.caster
@@ -2564,7 +2564,7 @@ function J.GetTowerRangedPrepareStep(bot, tower, creeps, enemies, enemyTower)
             local priority = gap - (creep == current and 250 or 0)
             local eta = melee and (gap + 20) / math.max(1, bot:GetCurrentMovementSpeed()) or 0
             if gap > 0 and gap <= (melee and 475 or 235) and eta <= 1.55 and (not cost or priority < cost)
-                and (not melee or not HasEarlierLethalTowerCreepSpell(bot, creep, eta))
+                and (not melee or not HasEarlierLethalLaneSpell(bot, creep, eta))
                 and J.CanSupportTakeLaneLastHit(bot, creep) then
                 local point = GetLaningLastHitStep(bot, creep, range + gap, enemyTower, enemies, tower)
                 if point and melee then
@@ -2661,13 +2661,19 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                 and not (J.IsValidBuilding(tower) and J.IsInRange(creep, tower, 825))) then
                 local delay, _, wait = J.GetAttackProDelayTime(bot, creep)
                 -- Includes approach, attack recovery, turn allowance and flight once.
-                local remaining = GetLaneCreepHealthAt(creep, delay, attackers)
+                local lane = bot:GetAssignedLane()
+                local spellOwns = handoffNow >= 0 and handoffNow < 600
+                    and (lane == LANE_TOP or lane == LANE_BOT)
+                    and creep.CanBeSeen and creep:CanBeSeen()
+                    and HasEarlierLethalLaneSpell(bot, creep, delay)
+                local remaining = spellOwns and 0 or GetLaneCreepHealthAt(creep, delay, attackers)
                 local damage = LaneAttackDamage(bot, creep, attackDamage)
-                if shotTiming and inRange and valuable then
+                if shotTiming and inRange and valuable and not spellOwns then
                     shotTiming.Observe(J.Customize, bot, creep, creep:GetHealth(), remaining, damage, delay, wait or 0, distance)
                 end
                 if traceTime then
-                    window(creep, remaining <= 0 and 'before-arrival' or not inRange and 'needs-step'
+                    window(creep, spellOwns and 'allied-lethal-spell'
+                        or remaining <= 0 and 'before-arrival' or not inRange and 'needs-step'
                         or remaining > damage and 'not-lethal' or (wait or 0) > 0.17 and 'attack-recovery' or 'lethal',
                         distance, remaining, damage, delay)
                 end

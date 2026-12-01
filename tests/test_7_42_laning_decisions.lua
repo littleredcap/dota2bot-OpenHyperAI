@@ -1289,6 +1289,38 @@ do
     assert(not j.GetTowerRangedPrepareStep(bot, tower, {creep}, {}), 'do not walk past the small approach budget')
 end
 
+-- R158 4:58.47: Shaman ordered a 333-range attack; the allied blast
+-- killed the same ranged creep 0.06 s later, before the physical windup.
+do
+    local state, lane, creep, _, bot = fixture(false)
+    local j = lane.J
+    state.time, state.creepHP, bot.x, creep.x = 298.47, 59, 0, 333
+    creep.GetUnitName = function() return 'npc_dota_creep_badguys_ranged' end
+    creep.GetLocation = function(self) return self.x end
+    creep.CanBeSeen = yes
+    local canUsePicker = function()
+        return j.GetLaningLastHitTarget(bot, {creep}, nil, 76, {})
+    end
+    assert(canUsePicker() == creep, 'ordinary ranged last hit stays valid')
+    local damage, team = 90, bot:GetTeam()
+    local caster = {GetTeam=function() return team end}
+    local oldValid = j.IsValidHero
+    j.IsValidHero = function(unit) return unit == caster or oldValid(unit) end
+    local shot = {caster=caster, location=273, ability={
+        GetName=function() return 'skeleton_king_hellfire_blast' end,
+        GetSpecialValueInt=function(_,key) return key == 'blast_speed' and 1000 or damage end}}
+    creep.GetIncomingTrackingProjectiles = function() return {shot} end
+    assert(not canUsePicker(), 'an observed lethal allied spell already owns this last hit')
+    damage=40
+    assert(canUsePicker() == creep, 'nonlethal magic cannot reserve the creep')
+    damage, shot.location=90,-1000
+    assert(canUsePicker() == creep, 'a later allied spell cannot reserve the earlier hit')
+    shot.location, team=273,3
+    assert(canUsePicker() == creep, 'an enemy spell cannot claim an allied slot')
+    team, shot.ability=2,nil
+    assert(canUsePicker() == creep, 'unknown spell metadata must not guess ownership')
+end
+
 do
     local state, lane, creep, _, bot, tower = fixture(true)
     local j = lane.J

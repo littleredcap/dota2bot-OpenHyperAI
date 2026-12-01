@@ -49,6 +49,7 @@ local function GetLaneCreepHealthAt() return health() end
 local function CanReserveLaneCreepShot() return false end
 ]]
 local code = segment(source, 'function J.IssueLaningAttack', 'function J.HasPendingLaningLastHit')
+    .. segment(source, 'local function HasEarlierLethalLaneSpell', 'function J.GetTowerRangedPrepareStep')
     .. segment(source, 'function J.GetLaningLastHitTarget', '-- Spend at most one already-in-range shot')
 assert(loadstring(prefix .. code))(J, function() return impactHP end)
 local function pick(active)
