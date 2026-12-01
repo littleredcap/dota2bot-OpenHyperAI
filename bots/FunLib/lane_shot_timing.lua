@@ -19,6 +19,31 @@ local function emit(config, bot, kind, row, ...)
         row.id, row.name, row.x, row.y, ...)
 end
 
+local function scalar(value, format)
+    return type(value) == 'number' and string.format(format, value) or '-'
+end
+
+local function observationReceipt(row, prior, evidence, now)
+    -- These are admitted observations of a tracked picker target, not all
+    -- Think calls, GetDesire previews or frames. No extra per-frame output.
+    local text = string.format('picker-samples=%d last-gap=%s max-gap=%.5f since-nonlethal=%s dt=%s',
+        row.samples, scalar(row.lastGap, '%.5f'), row.maxGap,
+        prior and tostring(row.samples - prior.samples) or '-',
+        prior and scalar(now - prior.t, '%.5f') or '-')
+    if prior then
+        local inputs = prior.evidence or {}
+        text = text .. string.format(' prior-delay=%s prior-wait=%s prior-distance=%s prior-damage=%s',
+            scalar(prior.delay, '%.5f'), scalar(prior.wait, '%.5f'),
+            scalar(prior.distance, '%.3f'), scalar(prior.damage, '%.3f'))
+            .. string.format(' prior-input={projectile=%s creep-windup=%s hero-windup=%s regen=%s lethal-at=%s}',
+                scalar(inputs.projectile, '%.1f'), scalar(inputs.creep, '%.1f'), scalar(inputs.hero, '%.1f'),
+                scalar(inputs.regen, '%.3f'), scalar(inputs.lethalAt, '%.3f'))
+            .. ' prior-sources={' .. tostring(inputs.heroSources or '-') .. '}'
+    end
+    return text .. ' current-sources={' .. tostring(evidence and evidence.heroSources or '-')
+        .. '} scope=admitted-picker'
+end
+
 function M.Observe(config, bot, creep, hp, forecast, damage, delay, wait, distance, evidence)
     if not M.Enabled(config) or not active(bot) or not visible(creep)
         or creep:GetTeam() == bot:GetTeam() or not (damage > 0) then return end
@@ -38,8 +63,17 @@ function M.Observe(config, bot, creep, hp, forecast, damage, delay, wait, distan
     end
     local point = creep:GetLocation()
     row.x, row.y, row.seen = math.floor(point.x), math.floor(point.y), now
+    row.lastGap = row.sampledAt and now - row.sampledAt or nil
+    row.maxGap = math.max(row.maxGap or 0, row.lastGap or 0)
+    row.sampledAt, row.samples = now, (row.samples or 0) + 1
     if forecast > damage then
-        row.before = {t=now, hp=hp, forecast=forecast}
+        -- Copy the inputs: the forecast evidence table can be reused by a
+        -- caller, and a later estimate cannot reconstruct this sample.
+        row.before = {t=now, hp=hp, forecast=forecast, damage=damage, delay=delay,
+            wait=wait, distance=distance, samples=row.samples,
+            evidence=evidence and {projectile=evidence.projectile, creep=evidence.creep,
+                hero=evidence.hero, regen=evidence.regen, lethalAt=evidence.lethalAt,
+                heroSources=evidence.heroSources}}
         return
     end
     local status = forecast <= 0 and 'too-late' or wait > 0.17 and 'cooldown' or 'ready'
@@ -59,7 +93,8 @@ function M.Observe(config, bot, creep, hp, forecast, damage, delay, wait, distan
     emit(config, bot, status, row, math.floor(hp), math.floor(forecast), math.floor(damage),
         string.format('%.3f', delay), string.format('%.3f', wait), math.floor(distance),
         prior and string.format('%.2f', prior.t) or '-',
-        prior and math.floor(prior.hp) or '-', prior and math.floor(prior.forecast) or '-')
+        prior and math.floor(prior.hp) or '-', prior and math.floor(prior.forecast) or '-',
+        observationReceipt(row, prior, evidence, now))
 end
 
 local function ownAttackInFlight(bot, creep)

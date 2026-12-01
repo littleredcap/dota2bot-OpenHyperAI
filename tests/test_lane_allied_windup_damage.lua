@@ -35,4 +35,11 @@ active=false; assert(health()==6); active=true
 visible=false; assert(health()==6); visible=true
 quellingCasterTeam=3; creepTeam=2; assert(health()==6)
 assert(forecastHealth(creep,0.5,{caster},caster)==76)
+local tower = {GetAttackTarget=function() return creep end, GetTeam=function() return 2 end,
+    GetAttackDamage=function() return 80 end, GetUnitName=function() return 'npc_dota_goodguys_tower1_top' end}
+local evidence={}
+assert(forecastHealth(creep,0.5,{tower},nil,evidence)==forecastHealth(creep,0.5,{tower}),
+    'observing the counted source must not change the forecast')
+assert(evidence.heroSources and evidence.heroSources:find('npc_dota_goodguys_tower1_top@2:0.300/0.300:true,false',1,true),
+    'the historical hero-windup bucket includes towers: retain the actual counted source')
 print('PASS: confirmed allied last-hit windups use enemy-creep Quell without changing late or unknown-hit forecasts')

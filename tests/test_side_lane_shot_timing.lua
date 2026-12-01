@@ -94,5 +94,45 @@ assert(events[#events-1][1]=='side-shot-forecast-input'
     'record the earlier lethal deadline separately from the projected final health')
 assert(#records==beforeOrders and not bot.ohaSideShotTiming.tracks[creep].readyAt,
     'an observed early death never arms or issues a last-hit order')
+
+-- R175 lacked the previous nonlethal delay and input snapshot. A later
+-- too-late estimate cannot supply the earlier attack's timing retroactively.
+now=225; bot.ohaSideShotTiming=nil
+local priorInput={projectile=20,creep=21,hero=80,regen=3.5,lethalAt=.7,
+    heroSources='npc_dota_goodguys_tower1_top@impact=.6/release=.2/winding'}
+module.Observe(config,bot,creep,190,78,69,.95,.15,494,priorInput)
+now=225.27
+module.Observe(config,bot,creep,185,76,69,.81,.08,490,priorInput)
+priorInput.projectile=999;priorInput.heroSources='changed-after-observation'
+now=225.37
+module.Observe(config,bot,creep,120,40,69,.74,.25,488)
+latest('cooldown')
+now=225.50
+module.Observe(config,bot,creep,110,35,69,.73,0,486,
+    {projectile=44,creep=10,hero=0,heroSources='current-source'})
+latest('ready')
+local readyReceipt=assert(events[#events][15],'missing prior timing and admitted-picker cadence receipt')
+assert(readyReceipt:find('prior-delay=0.81000 prior-wait=0.08000 prior-distance=490.000',1,true),
+    'retain the previous admitted estimate timing, not the later ready timing')
+now=225.53
+local sameReadyCount=#events
+module.Observe(config,bot,creep,105,30,69,.72,0,485)
+assert(#events==sameReadyCount,'repeated admitted observations do not add per-frame prints')
+now=225.70
+module.Observe(config,bot,creep,103,-30,69,.734,.08,494,
+    {projectile=113,creep=21,hero=0,regen=2,lethalAt=.622,heroSources='latest-source'})
+latest('too-late')
+local receipt=events[#events][15]
+assert(receipt:find('picker-samples=6 last-gap=0.17000 max-gap=0.27000 since-nonlethal=4 dt=0.43000',1,true),
+    'count every admitted tracked-picker sample, including suppressed repeat statuses')
+assert(receipt:find('prior-input={projectile=20.0 creep-windup=21.0 hero-windup=80.0 regen=3.500 lethal-at=0.700}',1,true)
+    and receipt:find('prior-sources={npc_dota_goodguys_tower1_top@impact=.6/release=.2/winding}',1,true),
+    'previous scalar inputs and source string are copied rather than retained by reference')
+assert(receipt:find('current-sources={latest-source}',1,true)
+    and receipt:find('scope=admitted-picker',1,true),'sample scope and optional current sources are explicit')
+assert(events[#events-1][1]=='side-shot-forecast-input','existing forecast-input stays adjacent to status')
+assert(#records==beforeOrders,'extra receipts never dispatch or cancel an attack')
+module.Observe({TraceEngineDispatch=false,TraceLaneShotTiming=true},{},{},190,78,69,.81,0,490)
+assert(#records==beforeOrders and events[#events][15]==receipt,'disabled tracing reads no bot or creep state')
 require=originalRequire
 print('PASS: side-lane production picker traces visible timing and distinguishes order from release.')

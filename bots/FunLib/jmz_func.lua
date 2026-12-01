@@ -2507,7 +2507,16 @@ local function GetLaneCreepHealthAt(creep, delay, attackers, exclude, evidence)
                 local hit = LaneAttackDamage(attacker, creep, damage)
                 remaining = remaining - hit
                 if impacts then impacts[#impacts + 1] = {time = impact, damage = hit} end
-                if evidence then evidence.hero = (evidence.hero or 0) + hit end
+                if evidence then
+                    -- Historical 'hero' totals include the friendly tower in
+                    -- attackers too. Preserve the actual counted actor.
+                    evidence.hero = (evidence.hero or 0) + hit
+                    local actor = attacker.GetUnitName and attacker:GetUnitName() or '-'
+                    local team = attacker.GetTeam and attacker:GetTeam() or '-'
+                    local source = string.format('%s@%s:%.3f/%.3f:%s,%s', actor, tostring(team),
+                        impact, release, tostring(windingUp), tostring(ordered == true))
+                    evidence.heroSources = evidence.heroSources and (evidence.heroSources .. ';' .. source) or source
+                end
             end
         end
     end
