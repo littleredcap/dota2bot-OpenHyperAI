@@ -30,3 +30,9 @@
 无计分阵亡。严格停位 8 段：骷髅王 0:14–0:24 无近兵；小 Y 1:05–1:18 有近兵几何窗口、未观察到伤害；术士 1:05–1:18 与 2:01–2:14 均有实际链接输出，不记空等；术士 4:07–4:18 有几何窗口但无普攻；龙骑 6:04–6:15 受 113 伤、得到 185 治疗，需区分承伤和补位；8:37–8:51 骷髅王与 8:38–8:48 小 Y 双人重叠停位，满血但无近兵，首查兵线衔接。另有 15 个慢挪候选，无短停。精确塔收益、补给及全部慢挪的逐波细分仍待补，不能把未核实写成零。
 
 下一轮先查 5–10 分钟无阵亡仍掉线的分工，以及 8:37 双人同停时双方实际兵波位置。严格收局要提前聚焦控制台；本次比 R165 的 11:17 明显缩短但仍晚 28 秒。没有确认新机会触发前，不能靠连续跑局代替证据。
+
+### R166 follow-up: bottom lane 8:37–8:51
+
+- At 8:37.23 the straight fallback estimated 299 damage out of 1,040 HP with two visible contacts and control at arrival. The lateral alternative also estimated visible control at the crossing (172 damage, one contact). At 8:39.23 and 8:41.23 the lateral crossing estimated 228 damage and two contacts. These are model estimates, not damage suffered. Do not remove the core's safety veto to make it move.
+- From 8:39.30 until 8:43.43, Radiant Shaman's sampled flagbearer remained 609 units away with range 400 and a projected impact delay of 1.32 s. Estimated HP/hit damage was 215/75, 180/75, then 30/75. Thus the 'needs-step' label spans both a prediction that was not yet lethal and one that was; it does not explain why the latter did not produce a step. At 8:43.53 and 8:43.63 the replay records two Dire flagbearers denied around the map; the names alone do not establish which log row belongs to which lane.
+- Add a last-hit step reason to the existing throttled high-value creep sample, and record it from the active lane picker, not from a mode bid. The added field distinguishes lack of a credible shot, route/creep-screen rejection, and a candidate step. It does not claim the order was issued or completed. No behavior thresholds have changed. In the next 10-minute screen, compare the reason against the issued order, attack release/impact, and actual income or lost HP on both lanes before changing risk policy.
