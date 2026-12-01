@@ -2335,9 +2335,7 @@ end
 function J.GetLaningAttackDamage(bot, againstHero)
     local damage = bot:GetAttackDamage()
     -- Most callers predict a creep hit. A hero trade must exclude Quell.
-    if not againstHero and bot:GetItemSlotType(bot:FindItemSlot('item_quelling_blade')) == ITEM_SLOT_TYPE_MAIN then
-        damage = damage + ((bot:GetAttackRange() > 310 or bot:GetUnitName() == 'npc_dota_hero_templar_assassin') and 4 or 8)
-    end
+    if not againstHero then damage = damage + J.GetLaningQuellBonus(bot) end
     if bot:GetUnitName() == 'npc_dota_hero_skeleton_king' then
         local strike = bot:GetAbilityByName('skeleton_king_mortal_strike')
         if strike ~= nil and strike:IsTrained() and strike:IsActivated() and strike:IsCooldownReady() then
@@ -2346,6 +2344,11 @@ function J.GetLaningAttackDamage(bot, againstHero)
         end
     end
     return damage
+end
+
+function J.GetLaningQuellBonus(bot)
+    if bot:GetItemSlotType(bot:FindItemSlot('item_quelling_blade')) ~= ITEM_SLOT_TYPE_MAIN then return 0 end
+    return (bot:GetAttackRange() > 310 or bot:GetUnitName() == 'npc_dota_hero_templar_assassin') and 4 or 8
 end
 
 local function LaneAttackDamage(attacker, target, damage)
@@ -2435,7 +2438,14 @@ local function GetLaneCreepHealthAt(creep, delay, attackers, exclude)
         if attacker ~= exclude and (windingUp or ordered) then
             local impact, release = J.GetAttackProDelayTime(attacker, creep, windingUp)
             if release > 0 and impact < delay - 0.033 then
-                remaining = remaining - LaneAttackDamage(attacker, creep, attacker:GetAttackDamage())
+                local damage = attacker:GetAttackDamage()
+                -- The order alone is not a release. Only take the equipment bonus for a
+                -- visible allied windup on an enemy creep; do not infer enemy or released procs.
+                if windingUp and ordered and attacker.CanBeSeen and attacker:CanBeSeen()
+                    and attacker:GetTeam() == GetBot():GetTeam() and attacker:GetTeam() ~= creep:GetTeam() then
+                    damage = damage + J.GetLaningQuellBonus(attacker)
+                end
+                remaining = remaining - LaneAttackDamage(attacker, creep, damage)
             end
         end
     end
