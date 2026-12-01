@@ -12,6 +12,7 @@
 
 | 对局 | 状态 | 实战代码 | 结果 / 时长 | 净资产差 5 / 10 / 20 分 | 说明 |
 |---|---|---|---|---|---|
+| [9113079922](BOT_MATCH_REGRESSION_9113079922.md) (168) | 10 min screen; 10:07.93 disconnect | `dd344aa` | 1:3 at 10:00.60 | -257 / -2,100 / - | Wave handoff and hits verified; both side lanes lose 5-10 ordinary gold |
 | [9113060504](BOT_MATCH_REGRESSION_9113060504.md) (167) | 10 min screen; 10:26 disconnect | `f0264f6` | 0:1 at 10:00.67 | -537 / -2,774 / - | Trace confirmed; both side lanes lose ordinary gold in 5-10 |
 | [9113032799](BOT_MATCH_REGRESSION_9113032799.md)（166） | 10 分钟诊断、取数齐、10:28 断开 | `e90b2db` | 0:0，10:00.67 计分 | −125 / −1,662 / — | 实战录得一次已中控后的反制；5–10 两路仍亏线钱 |
 | [9113011583](BOT_MATCH_REGRESSION_9113011583.md)（165） | 10 分钟诊断，取数齐、11:17 断开 | `b02657c` | 0:2，10:00.67 计分 | −108 / −2,955 / — | 预测来源日志实战触发；5–10 上路普通线钱 −1,243、下路 −729 |
