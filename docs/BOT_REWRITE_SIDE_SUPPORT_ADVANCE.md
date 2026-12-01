@@ -2,6 +2,8 @@
 
 故障编号：`SUPPORT-ADVANCE`。依据 [局部重写规范](BOT_REWRITE_POLICY.md)，R176、R178 两场可比局重复破坏“辅助前出时自身安全且掩护可兑现”的承诺，冻结此职责的阈值补丁，进入最小职责重写。R180补齐原始输入后候选已实施，代码`97a02797478caa82d77dc076115a5ea2d9f841a4`已推送；独立审核及干净Lua5.1全套通过，实战尚未验收。泉水返线修复是独立职责，不能算本故障已修。
 
+最新R183候选`6cdfc754f5e8601207411fd0129f1a6cf0a137e5`纠正R182新增长途导航停位，已通过干净Lua5.1全套/398语法文件及diff、已推送，首局待进行；R181/R182均未通过共同经济承诺，稳定15分钟批次未开始。上述97a0279为首轮历史版本，不是当前待测代码。
+
 ## 已证首断点与缺证
 
 - R176／9113445262／`c6c7279`：305.23 `screen-return`；307.67 术士领先返线龙骑约907，术士距敌双人约745/1027，龙骑约1652/1932；309.60首锤，313.90死亡。
@@ -87,3 +89,17 @@ R180原始输入与两个危险/两个有效反例已存`temp_build/r180-support
 比赛9113720812实际c480577，10分资产−2442/经验−761，双路源钱均确定亏。[复盘](BOT_MATCH_REGRESSION_9113720812.md)含18窗口、全部2死/28停位。潜在CC不再自动ABS且WL5/SS2次AA、拒candidate后补反均实效；尚未达到经济承诺，truecue本局无合格样本，不验收。新路径日志全部有值，已区分API未调用/0/正值；持续效果52伤未入当前预算是独立缺口，不把0误读零风险。
 
 确定新回归为SS3.6–43.6远后方停位：opening长goal4k，四分点在4–15秒路程处而只看2.5秒，后3点聚合known=false、budgetComplete全true。不是时间cap拒；具体视野/地形/塔/最近目击未拆，未知不硬改safe。原长返线测试的全点known正例漏掉了此真实降级路径。暂停候选复用；下一纠正应同一planner明确保留原goal并产已核actual dispatch短段、唯一原Lane只Move该段、post-order回执双记录，GetDesire不造任务。短contact仍完整审原point，不能按长距离旁路控制；首段不合格要明确可执行交接或无路原因，不能无限等远端known。必须保留近端障碍/侧向导航、goal变化、真实危险、必要cast、pre-horn和核心旧命令反例。该纠正尚未实现，不把契约当已修。
+
+## R183候选：原导航目标与实际接近段
+
+本节是对上节失败的候选实现，不将上一局归档中的“尚未实现”倒填为已实战成功。白名单仅`opening-step/lane-return/return-bid/retreat-return/screen-return`；仅原非核心边路接管范围生效，默认开关关闭、专项开启。短接触/补反/施压即使很远也不得改成滚动路线旁路。核心、feature-off、local override、号角前抢符、既有恢复及必要动作的原顺序保留。
+
+同一纯planner保留`intentGoal`，按既有2.5秒上限、0.8秒到点暴露预算及实际移速产有界`dispatchPoint`；本轮查询只审这个实际段的四个样本，真实Move也只发它。原目标不足一段时逐字保持。单精度Vector的两坐标ULP余量仅防原数值边界舍入反复拒绝，不是新战术距离；native实发点仍复核时间窗。几何滚动段不证明绕障路径真实ETA或全程安全。近段未知/不可通/危险则明确decline及已求值子门，未知不当safe/ABS；原控制流继续并不证明后备owner实际接手，需实战回执确认。
+
+唯一原Lane `IssueQualifiedSupportMove`在每次真实发令前重新走同一共享资格，不借用同clock旧许可；HP、可见性或新施法变化不能被pose/goal缓存绕过。原返线Until50、Trace与CancelCamp在最后资格通过的onQualified阶段才执行，拒绝不产生这些副作用。实际Move后才建receipt，point为真实短段、intentGoal另存不可变副本；source/clock/origin/两点匹配才关联已算证据，查询不建/续租，段到点不当原goal已完成。当前危险退出与必要channel保护不被几何失败覆盖。
+
+新接管的posthorn opening保护原`HasPendingLaningLastHit`及有真实target、未释放LastAttackTime、现有前摇/范围证据的laneShot/contactShot；释放或换目标后可移动，不按整攻击CD禁走。该护栏不改变核心、关闭开关、local、pre-horn的旧命令。
+
+核心接兵仅加纯观测：`GetLaningCreepPosition`逐个原返回分支记录原已算range/distance/hold/rear/travel/LastSeen计数/真正nil原因，未求值保持unknown。模式中串联selected opaqueID→positionSeq→实际issued/declined；已有approachStep不得偷用旧seq。firing分支本已传`{hitCreep}`，不可误称它被全列表closest替换；一般setup才用全列表。Lua opaqueID不是录像实体handle，seq是调用号；目标/原因变化即时、稳态0.7秒采样，打印行不当机会。160/750、原风险模型、判断及查询次序不改，不另算风险、不读fog外状态。
+
+旧whole-route真实Can+Issue红例已重放为近端known/远端unknown仍无Move；新实际短段/双点receipt及61边界、真实消费者23、位置观测144和既有回归定向通过，独立审查无阻断。完整干净结果与冻结SHA以专项预登记为准；阶段验收仍要求实战。核心430秒收入空窗、持续效果漏估、核心已释放保护持续性均未冒称本轮修好。
