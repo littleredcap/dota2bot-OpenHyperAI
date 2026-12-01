@@ -12,12 +12,13 @@ config.Radiant_Heros = {
     'npc_dota_hero_warlock',
     'npc_dota_hero_shadow_shaman',
 }
-print('[OHA mirror] side15 shared-tower trial configuration loaded')
+print('[OHA mirror] side-lane shared-tower trial configuration loaded')
 config.TraceLanePull = true
 config.TestWarlockEarlyMek = false
 config.TracePostFightCoverage = true
 config.TraceLaneDecisions = true
 config.TraceSideTrialClock = true
+config.SideTrialMinutes = 10 -- set to 15 only for the frozen stability batch
 config.TraceEngineDispatch = true
 config.TraceSideLaneExit = true
 config.TraceSideTowerReposition = true

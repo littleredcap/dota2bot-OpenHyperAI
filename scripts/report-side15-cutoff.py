@@ -1,10 +1,13 @@
 """Scoreboard report at first common replay sample at or after each fixed minute. Fail when a required sample is missing."""
 from collections import defaultdict
 from pathlib import Path
-import csv,re,sys
-root=Path(sys.argv[1])
-cutoffs=(5,10,15)
-if len(sys.argv) != 2: raise SystemExit("usage: report-side15-cutoff.py REPLAY_EXPORT")
+import argparse,csv,re
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("replay",type=Path)
+parser.add_argument("--minutes",type=int,choices=(10,15),default=10)
+args=parser.parse_args()
+root=args.replay
+cutoffs=tuple(range(5,args.minutes+1,5))
 with (root/"actions.tsv").open(encoding="utf-8") as f:
  start=next(int(a[9]) for a in csv.reader(f,delimiter="\t") if a[1]=="GAME_STATE" and a[7]=="5")
 hero={35:"火枪",49:"龙骑",42:"骷髅王",27:"小 Y",37:"术士"}
@@ -27,7 +30,7 @@ with (root/"xp"/"state.tsv").open(encoding="utf-8") as f:
 output={}
 for minute in cutoffs:
  ticks=[t for t in times if start+1800*minute<=t<=start+1800*minute+30 and len(times[t])==2]
- if not ticks: raise SystemExit(f"missing simultaneous 15-minute trial sample at {minute}:00")
+ if not ticks: raise SystemExit(f"missing simultaneous {args.minutes}-minute trial sample at {minute}:00")
  tick=min(ticks); a,b=(times[tick][s] for s in ("Radiant","Dire"))
  fa,fb=tuple(map(sum,zip(*a))),tuple(map(sum,zip(*b)))
  sec=(tick-start)%1800/30

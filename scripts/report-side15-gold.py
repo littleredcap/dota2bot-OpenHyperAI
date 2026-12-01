@@ -23,7 +23,7 @@ def kind(name):
     if name in ("npc_dota_goodguys_siege", "npc_dota_badguys_siege"): return "siege"
     if name.startswith(("npc_dota_creep_badguys_", "npc_dota_creep_goodguys_")):
         return name.rsplit("_",1)[1]
-def run(folder):
+def run(folder, minutes=10):
     horn=next(r for r in rows(folder,"actions.tsv") if r[1]=="GAME_STATE" and r[7]=="5")
     start=int(horn[9])
     track=defaultdict(list)
@@ -46,7 +46,7 @@ def run(folder):
     total, sourced, bins, reason, missing=Counter(),Counter(),Counter(),Counter(),Counter()
     for r in rows(folder,"events.tsv"):
         tick=int(r[0]); rel=tick-start
-        if r[1]!="GOLD" or not 0<=rel<27000 or not r[10] or not r[11]: continue
+        if r[1]!="GOLD" or not 0<=rel<1800*minutes or not r[10] or not r[11]: continue
         hero=names.get(r[6].removeprefix("npc_dota_hero_"))
         if not hero: continue
         x,y=map(float,r[10:12]); a,b=(gap(side,hero,tick,x,y) for side in ("2","3"))
@@ -68,10 +68,12 @@ def run(folder):
             direct, typ=choices[0]
             source="hero" if direct==r[6] else "summon"
             sourced[period,side,loc,typ,source,hero]+=gold
-    return {"periods":["0-5","5-10","10-15"],"ordinary_receipt_location":sorted_counter(total),
+    return {"periods":[f"{m-5}-{m}" for m in range(5,minutes+1,5)],"ordinary_receipt_location":sorted_counter(total),
             "ordinary_recipient":sorted_counter(bins),"unique_source":sorted_counter(sourced),
             "unjoined_source":sorted_counter(missing),"reasons":sorted_counter(reason)}
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("replay",type=Path)
-    print(json.dumps(run(p.parse_args().replay),indent=2))
+    p.add_argument("--minutes",type=int,choices=(10,15),default=10)
+    args=p.parse_args()
+    print(json.dumps(run(args.replay,args.minutes),indent=2))

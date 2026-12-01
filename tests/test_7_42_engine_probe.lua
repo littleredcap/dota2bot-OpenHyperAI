@@ -130,17 +130,30 @@ env.GetTeamMember = function() return bot end
 bot.GetAssignedLane = function() return 1 end
 local beforeClock = #lines
 now = 894
+local clock15 = {TraceSideTrialClock=true, SideTrialMinutes=15}
 probe.SideTrialClock({}, nil)
 assert(#lines == beforeClock)
-probe.SideTrialClock({TraceSideTrialClock=true}, bot)
+probe.SideTrialClock(clock15, bot)
 assert(#lines == beforeClock + 1 and string.find(lines[#lines], '[OHA side15 clock] 894.000 p=3 lane=1', 1, true))
 now = 899.6
 env.GetTeamMember = function() return nil end
-probe.SideTrialClock({TraceSideTrialClock=true}, bot)
+probe.SideTrialClock(clock15, bot)
 assert(#lines == beforeClock + 2, 'alternate Radiant hero emits near cutoff')
 now = 899.7
-probe.SideTrialClock({TraceSideTrialClock=true}, bot)
+probe.SideTrialClock(clock15, bot)
 assert(#lines == beforeClock + 2, 'subsecond cap applies')
 now = 900.2
-probe.SideTrialClock({TraceSideTrialClock=true}, bot)
+probe.SideTrialClock(clock15, bot)
 assert(string.find(lines[#lines], '[OHA side15 clock] 900.200', 1, true))
+
+local screen = {TraceSideTrialClock=true}
+local beforeScreen = #lines
+now = 599.8
+probe.SideTrialClock(screen, bot)
+assert(#lines == beforeScreen + 1 and lines[#lines]:find('599.800', 1, true))
+now = 600.3
+probe.SideTrialClock(screen, bot)
+assert(#lines == beforeScreen + 2 and lines[#lines]:find('600.300', 1, true))
+now = 631
+probe.SideTrialClock(screen, bot)
+assert(#lines == beforeScreen + 2, 'the ten-minute screen clock expires')

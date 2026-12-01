@@ -1,6 +1,6 @@
 param(
     [Parameter(Mandatory)][string]$Log,
-    [ValidateRange(0,3000)][double]$Target = 900,
+    [ValidateRange(0,3000)][double]$Target = 600,
     [ValidateRange(0,600)][int]$WaitSeconds = 0
 )
 $ErrorActionPreference = 'Stop'

@@ -60,10 +60,11 @@ end
 function Probe.SideTrialClock(config, bot)
     if not config or not config.TraceSideTrialClock or bot:GetTeam() ~= TEAM_RADIANT then return end
     local now = DotaTime()
-    if now < -120 or now > 930 then return end
+    local cutoff = config.SideTrialMinutes == 15 and 900 or 600
+    if now < -120 or now > cutoff + 30 then return end
     -- Slot 1 usually supplies all ticks; all teammates cover the cutoff windows.
     local primary = GetTeamMember(1) == bot
-    local nearSample = now >= 298 and now <= 303 or now >= 598 and now <= 603 or now >= 895
+    local nearSample = now >= 298 and now <= 303 or now >= 598 and now <= 603 or cutoff == 900 and now >= 895
     if not primary and not nearSample then return end
     if bot.ohaSideTrialClockAt and now >= bot.ohaSideTrialClockAt
         and now - bot.ohaSideTrialClockAt < (nearSample and 0.5 or 5) then return end
