@@ -20,7 +20,9 @@ bot.DistanceFromFountain=function()return 300 end
 bot.GetMana=function()return low and 100 or 222 end
 bot.HasModifier=no
 bot.IsDisarmed=function()return disarmed end
-bot.IsSilenced=no
+local silenced, scrolling, hasScroll=false,false,true
+bot.IsSilenced=function()return silenced end
+bot.HasModifier=function(_,name)return scrolling and name=='modifier_teleporting'end
 local spell={GetManaCost=function()return 75 end,GetAOERadius=function()return 400 end,
     GetSpecialValueInt=function(_,key)return key=='shrapnel_damage' and 30 or key=='duration' and 10 or 0 end,
     GetAbilityDamage=function()return 0 end,GetCastRange=function()return 900 end,
@@ -30,7 +32,7 @@ bot.GetAbilityInSlot=function(_,i) return i==0 and spell or nil end
 local threat={count=2,near=2,towerHP=.65,underAttack=true,heroAttacking=true,
     waveSize=2,eta=0,siege=false,siegeAttacking=false,clearAt=wave,damageRate=30}
 local J={CanCastAbilitySoon=function(a)return a~=nil end,
-    GetItem2=function()return {GetManaCost=function()return 75 end}end,
+    GetItem2=function()return hasScroll and {GetManaCost=function()return 75 end,IsNull=no} or nil end,
     Utils={AbilityBehaviorHasFlag=function(a,b)return a==b end},
     GetTeleportHomeLane=function()return 2 end,IsInLaningPhase=yes,IsValidBuilding=yes,
     GetOuterTowerThreat=function()return threat end,IsCore=yes,GetHP=function()return .86 end,
@@ -48,7 +50,17 @@ local env=setmetatable({J=J,LaneTeleportPolicy=P,LANE_MID=2,LANE_TOP=1,LANE_BOT=
 setfenv(assert(loadstring(section('local function HasSourceLaneOpportunity(', '-- Route only on information'))),env)()
 -- Load the actual scoring/landing geometry when present; on old code the
 -- same fixture exercises the old production decision and must fail below.
-setfenv(assert(loadstring(section('local function GetWaveClearScore(', '-- A rear rally'))),env)()
+local score = setfenv(assert(loadstring(section('local function GetWaveClearScore(', '-- A rear rally')
+    .. '\nreturn GetWaveClearScore')),env)()
+assert(score(bot,0)>0,'normal on-site cast still counts')
+silenced=true
+assert(score(bot,0)==0,'no instant assignment to an on-site silenced caster')
+assert(score(bot,4)>0,'do not assume the same silence will still be present after a later walk')
+silenced=false; hasScroll=false
+assert(score(bot,4,true)==0,'a missing scroll is not a free arrival')
+scrolling=true
+assert(score(bot,4,true)>0,'an observed ongoing teleport has already paid its cost')
+hasScroll=true; scrolling=false
 local function tp() return J.CanTakeLaneDefenseTeleport(bot,3,landing,tower,nil,true,1200,threat) end
 threat.clearAt=nil
 local allowed, reason=tp()

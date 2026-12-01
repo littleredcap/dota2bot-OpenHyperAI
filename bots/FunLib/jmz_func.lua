@@ -9795,12 +9795,19 @@ function J.ShouldKeepLaningWave(bot, targetLane, threat)
 end
 
 local function GetWaveClearScore(hero, travelTime, teleport)
+	-- Do not credit a spell this frame while silenced. A later arrival is
+	-- still an estimate and the executor must check the status on arrival.
+	if travelTime <= 0 and hero.IsSilenced and hero:IsSilenced() then return 0, 0, 0, math.huge, 0, 0 end
 	-- A new scroll spends mana before the clearer can cast. An active
-	-- teleport has already paid for the trip.
+	-- teleport has already paid for the trip. A disappeared scroll is
+	-- not a free cast and cannot be treated as a planned arrival.
 	local travelMana = 0
 	if teleport and not hero:HasModifier('modifier_teleporting') then
 		local scroll = J.GetItem2(hero, 'item_tpscroll')
-		if scroll then travelMana = scroll:GetManaCost() end
+		if not scroll or (scroll.IsNull and scroll:IsNull()) or not scroll.GetManaCost then
+			return 0, 0, 0, math.huge, 0, 0
+		end
+		travelMana = scroll:GetManaCost()
 	end
 	local best, bestReach, bestDamage, bestImpact, bestCastRange = 0, 0, 0, math.huge, 0
 	local bestRadius = 0
