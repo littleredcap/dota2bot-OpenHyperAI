@@ -8762,6 +8762,7 @@ function AbilityUsageThink()
 	-- Fountain protection must not disable safe movement recovery. Still
 	-- suppress all hero ability decisions until the protection is gone.
 	if invulnerable then return end
+	if J.KeepProtectedDefenseChannel and J.KeepProtectedDefenseChannel(bot) then return end
 	local chaseConfig = J.Customize
 	if chaseConfig and chaseConfig.TestNativeRangedChaseScreen and chaseConfig.TraceEngineDispatch
 		and not bot.ohaNativeChaseScreenConfigSeen then

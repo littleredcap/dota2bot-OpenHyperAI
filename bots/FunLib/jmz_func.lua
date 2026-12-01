@@ -1668,6 +1668,122 @@ function J.RunRecoveredMidReturn(bot, lane)
     return true
 end
 
+-- Handles only an identifiable, voluntary area channel. Returning true
+-- prevents the former fixed-HP cancel/fountain order from also owning it.
+function J.KeepProtectedDefenseChannel(bot)
+    local cfg = J.Customize
+    if not cfg or cfg.TestProtectedDefenseChannel ~= true
+        or bot:GetUnitName() ~= 'npc_dota_hero_warlock' then return false end
+    local now = DotaTime()
+    if cfg.TraceEngineDispatch and not bot.ohaProtectedChannelConfig then
+        bot.ohaProtectedChannelConfig = true
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'channel-reposition-config',0,'effective=true')
+    end
+    if not bot:IsChanneling() or bot:HasModifier('modifier_teleporting') then
+        bot.ohaProtectedChannel = nil
+        return false
+    end
+    local ability = bot:GetCurrentActiveAbility()
+    if not ability or ability:IsNull() or ability:GetName() ~= 'warlock_upheaval' then
+        bot.ohaProtectedChannel = nil
+        return false
+    end
+    local policy = require(GetScriptDirectory()..'/FunLib/channel_reposition')
+    local health = bot:GetHealth()
+    local frame = bot.ohaProtectedChannel
+    if not frame or now < frame.at or now - frame.at > 1.0 then
+        frame = {at=now,start=now,high=health,highAt=now}
+    end
+    frame.at = now
+    if now-frame.highAt > 0.95 or health > frame.high then
+        frame.loss = math.max(0,frame.high-health)
+        frame.lossAt = now
+        frame.high,frame.highAt=health,now
+    end
+    bot.ohaProtectedChannel = frame
+    if bot:IsRooted() or J.IsDisabled(bot) then return true end
+    local point = bot:GetLocation()
+    local enemies,real,windup = {},false,false
+    local known = {}
+    local see = require(GetScriptDirectory()..'/FunLib/visible_threat')
+    for _, e in ipairs(J.GetEnemiesNearLoc(point,1550)) do
+        if J.IsValidHero(e) and e:CanBeSeen() and not J.IsSuspiciousIllusion(e) then
+            enemies[#enemies+1],known[e:GetPlayerID()] = e,true
+            if GetUnitToUnitDistance(bot,e) <= math.max(550,e:GetAttackRange()+190)
+                and e:GetAttackTarget() == bot and J.IsAttacking(e) then real = true end
+            if see.ControlCue(J,e,bot) == 'windup' then windup = true end
+        end
+    end
+    if not real and not windup then return true end
+    local harm = J.GetVisibleThreatAt(bot,enemies,point,1.65,true)
+    local loss = math.max(0,frame.high-health,now-(frame.lossAt or -math.huge) <= 0.45 and frame.loss or 0)
+    local protect = {confirmed=true, windup=windup, route=true, health=health, maxHealth=bot:GetMaxHealth(),
+        elapsed=now-frame.start,damage=harm,recentLoss=loss,cover=J.GetAvailableFightAllies(bot,point,620)>=1}
+    if not policy.ShouldReposition(protect) then return true end
+
+    local lane = bot:GetAssignedLane()
+    local ti = lane == LANE_TOP and TOWER_TOP_1 or lane == LANE_BOT and TOWER_BOT_1 or TOWER_MID_1
+    local tower,fountain = GetTower(bot:GetTeam(),ti),J.GetTeamFountain()
+    local towards = J.IsValidBuilding(tower) and tower:GetLocation() or fountain
+    if J.GetLocationToLocationDistance(towards,fountain) + 70 >= J.GetLocationToLocationDistance(point,fountain) then
+        towards = fountain
+    end
+    local base = J.VectorTowards(point,towards,340)
+    local dx,dy=base.x-point.x,base.y-point.y
+    local candidates = {base,
+        Vector(point.x+dx*0.82-dy*0.58,point.y+dy*0.82+dx*0.58,point.z),
+        Vector(point.x+dx*0.82+dy*0.58,point.y+dy*0.82-dx*0.58,point.z)}
+    local chosen,score
+    for _, goal in ipairs(candidates) do
+        local cross=J.VectorTowards(point,goal,170)
+        local route={visible=IsLocationVisible(goal) and IsLocationVisible(cross),
+            passable=IsLocationPassable(goal) and IsLocationPassable(cross)
+                and GetHeightLevel(goal)==GetHeightLevel(point) and GetHeightLevel(cross)==GetHeightLevel(point),
+            damage=0,enemyGain=math.huge,crossGain=math.huge}
+        for _, at in ipairs({cross,goal}) do
+            for _, id in ipairs(J.GetLastSeenEnemiesNearLoc(at,850)) do
+                if not known[id] then route.unknown=true; break end
+            end
+            for _, e in ipairs(J.GetEnemiesNearLoc(at,1000)) do
+                if J.IsValidHero(e) and e:CanBeSeen() and not J.IsSuspiciousIllusion(e) and not known[e:GetPlayerID()] then
+                    route.unknown=true; break
+                end
+            end
+            local dm,cn=J.GetVisibleThreatAt(bot,enemies,at,1.35,true)
+            route.damage,route.control=math.max(route.damage,dm),route.control or cn
+            for _, e in ipairs(enemies) do
+                local added=GetUnitToLocationDistance(e,at)-GetUnitToUnitDistance(bot,e)
+                if at==goal then route.enemyGain=math.min(route.enemyGain,added)
+                else route.crossGain=math.min(route.crossGain,added) end
+            end
+        end
+        for _, e in ipairs(bot:GetNearbyTowers(1500,true)) do
+            if J.IsValidBuilding(e) and (GetUnitToLocationDistance(e,goal) <= e:GetAttackRange()+100
+                or GetUnitToLocationDistance(e,cross) <= e:GetAttackRange()+100) then route.unknown=true; break end
+        end
+        if policy.SafeRoute(route,harm,health) then
+            local value=route.enemyGain-route.damage
+            if not score or value>score then chosen,score=goal,value end
+        end
+    end
+    if not chosen then
+        if cfg.TraceEngineDispatch then
+            require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'channel-reposition-veto',1,'no-safe-point',math.floor(harm),math.floor(loss))
+        end
+        -- Do not suppress the old emergency escape when no short path was found.
+        return health >= bot:GetMaxHealth()*0.5 or not real
+    end
+    if frame.sent then return true end
+    frame.sent=true
+    bot:Action_ClearActions(true)
+    bot:Action_MoveToLocation(chosen)
+    if cfg.TraceEngineDispatch then
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'channel-reposition-order',0,
+            math.floor(frame.at-frame.start),math.floor(health),math.floor(harm),math.floor(loss),math.floor(chosen.x),math.floor(chosen.y))
+    end
+    return true
+end
+
 function J.UsesOwnedNativeMidReconnect(bot)
     return J.Customize and J.Customize.TestOwnedNativeMidReconnect == true and bot.ohaEngineMid == true
 end

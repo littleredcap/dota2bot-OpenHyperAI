@@ -48,6 +48,7 @@ Customize.TestNativeRangedChaseScreen = false
 Customize.TestWatcherLateralEgress = false
 Customize.TestWatcherInboundEgress = false
 Customize.TestOwnedNativeMidReconnect = false
+Customize.TestProtectedDefenseChannel = false
 Customize.TraceEngineDispatch = false
 -- Local A/B: preserve the escape sprint on long ordinary courier deliveries.
 Customize.TestReserveCourierBurst = false
