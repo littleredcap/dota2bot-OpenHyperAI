@@ -37,6 +37,7 @@ config.TestSelectedSideYield = true
 config.TestSideEarlySupportStance = true
 config.TestSideSupportAdvance = true
 config.TestSideLaneCreepApproach = true
+config.TestSideLaneOngoingEffects = true
 config.TestVisibleWatcherYield = true
 config.TestObservedTowerApproach = true
 config.TestNativeRangedChaseScreen = true

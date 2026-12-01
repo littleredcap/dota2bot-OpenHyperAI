@@ -1324,6 +1324,20 @@ function J.GetSideSupportNonHeroDamage(bot, point, seconds)
     return GetNonHeroDamageAt(bot, SupportAdvanceUnits(bot), point, seconds, {}, false, true)
 end
 
+-- One fresh public self-effect observation for the migrated safety certificates.
+-- It neither owns movement nor converts an unquantified effect into damage.
+function J.GetLaneOngoingEffectCoverage(bot)
+    if not J.Customize or J.Customize.TestSideLaneOngoingEffects~=true then return nil end
+    local effects=require(GetScriptDirectory()..'/FunLib/lane_effect_coverage').Observe(bot,DotaTime())
+    if J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'lane-ongoing-effects',0.7,
+            'TestSideLaneOngoingEffects=true','kind='..tostring(effects.kind),
+            'evaluated='..tostring(effects.evaluated),'evidence='..tostring(effects.summary),
+            'api='..tostring(effects.apiSummary))
+    end
+    return effects
+end
+
 local function SupportAbilityCanAffect(core,foe,ability,distance)
     if not ability or ability:IsNull() or ability:IsPassive() or ability:IsHidden() or ability:GetChannelTime()>0
         or not J.Utils.AbilityBehaviorHasFlag(ability:GetTargetTeam(),ABILITY_TARGET_TEAM_ENEMY or DOTA_UNIT_TARGET_TEAM_ENEMY or 2)
@@ -1411,6 +1425,7 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         end
     end
     local nonheroes,frame=SupportAdvanceUnits(bot)
+    local effectsCoverage=J.Customize.TestSideLaneOngoingEffects==true and J.GetLaneOngoingEffectCoverage(bot) or nil
     local keys={SupportUnitSignature(bot,false)}
     for _,foe in ipairs(visible) do keys[#keys+1]=SupportUnitSignature(foe,true) end
     for _,unit in ipairs(nonheroes) do keys[#keys+1]=SupportUnitSignature(unit,true) end
@@ -1481,7 +1496,8 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         end
         return {known=known,route=known,damage=harm+nonhero,nonhero=nonhero,
             control=control,contacts=contacts,cover=cover==true,directControl=direct,cue=cue,seconds=seconds,
-            coreChecks=coreChecks,enemyEstimates=enemyEstimates,routeChecks=routeChecks,samplePoint={x=at.x,y=at.y}}
+            coreChecks=coreChecks,enemyEstimates=enemyEstimates,routeChecks=routeChecks,samplePoint={x=at.x,y=at.y},
+            effectsCoverage=effectsCoverage}
     end
     local current=sample(origin,1.6,false)
     if J.GetCreepAttackProjectileWillRealDamage then
@@ -1522,9 +1538,20 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         local currentReview=SideSupportAdvance.Evaluate({enabled=true,now=now,observedAt=now,hp=hp,
             origin=inputs.origin,current=current})
         local currentSafe=currentReview.strictSafe==true
-        if not J.IsInLaningPhase(bot) and not currentSafe and (arrived or now>=receipt.deadline) then
+        if effectsCoverage and currentReview.effectsKnown==false and not currentReview.knownUnsafe
+            and (arrived or now>=receipt.deadline) then
+            if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'released',receipt,
+                arrived and 'arrived-uncertified' or 'deadline-uncertified') end
+            bot.ohaSupportAdvanceReceipt=nil
+        elseif not J.IsInLaningPhase(bot) and not currentSafe and (arrived or now>=receipt.deadline) then
             result.kind,result.reason,result.noExit,result.allow='handoff','lane-phase-closed',true,false
             if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'expired',receipt,'lane-phase-closed') end
+        elseif arrived and effectsCoverage and not currentSafe then
+            -- Reaching the fixed point is a position fact, not a safety proof.
+            -- Release the original order without renewing it or minting a new
+            -- retreat solely because a self-effect remains unquantified.
+            if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'released',receipt,'arrived-uncertified') end
+            bot.ohaSupportAdvanceReceipt=nil
         elseif arrived or now>=receipt.deadline and currentSafe then
             -- Release is allowed in a query; creating/renewing a task is not.
             if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'completed',receipt,arrived and 'arrived' or 'known-safe-after-deadline') end
@@ -1581,6 +1608,8 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
             'intentGoal='..xy(intentGoal),'dispatchPoint='..xy(point),'routeSegment='..tostring(routeSegment),
             'decline='..tostring(result.declineReason),'fallback='..tostring(result.fallback),'route-checks='..table.concat(routeGates,';'),
             'current-cue='..tostring(current.cue),'current-contacts='..tostring(current.contacts),'current-known='..tostring(current.known),
+            'current-effects='..tostring(effectsCoverage and effectsCoverage.summary or 'legacy'),
+            'effectsKnown='..tostring(result.effectsKnown),'effectsKind='..tostring(result.sourcekind),
             'strictSafe='..tostring(result.strictSafe),'core-gates='..table.concat(gates,','),
             'core-checks='..table.concat(checks,','),'enemy-estimates='..table.concat(estimates,','))
     end
@@ -3420,12 +3449,58 @@ end
 
 -- Optional lane spells contend for the same time as the next farm order.
 -- Kill, peel, heal and recovery decisions use their own urgency checks.
-function J.CanSpendLaneTradeTime(bot, tower, enemies, seconds)
-    if J.HasPendingLaningLastHit(bot) then return false end
-    local reach = math.min(1600, bot:GetAttackRange() + (J.IsCore(bot) and 425 or 120))
+function J.TraceLaneTradeTime(bot, observation)
+    local cfg=J.Customize
+    if not cfg or not cfg.TraceEngineDispatch or not cfg.TraceSideLaneExit or not observation
+        or (observation.caller~='lane-think-pressure' and observation.caller~='lane-think-generic')
+        or type(observation.clock)~='number' or observation.clock<0 or observation.clock>=300
+        or (observation.lane~=LANE_TOP and observation.lane~=LANE_BOT) then return end
+    local function value(item) return item==nil and '-' or tostring(item):gsub('%s','') end
+    local fields={}
+    for _,name in ipairs({'clock','actor','lane','caller','allow','reason','seconds','pending','core','range','reach',
+        'pickerEvaluated','farmTarget','approach','reserve','urgent','attackDamage','valuableCount',
+        'denyEvaluated','denyTarget','denySoon'}) do fields[#fields+1]=name..'='..value(observation[name]) end
+    local key=table.concat({value(observation.reason),value(observation.farmTarget),value(observation.approach),
+        value(observation.reserve),value(observation.urgent),value(observation.denyTarget),value(observation.denySoon)},'|')
+    local buckets=bot.ohaLaneTradeGateTrace or {};bot.ohaLaneTradeGateTrace=buckets
+    local old=buckets[observation.caller]
+    if old and old.key==key and observation.clock>=old.clock and observation.clock-old.clock<1 then return end
+    buckets[observation.caller]={key=key,clock=observation.clock}
+    -- Pure serialization of the actual caller's already evaluated fields;
+    -- no actor/target getters, decision cache, task or gameplay side effects.
+    print('[OHA engine] lane-trade-time-gate '..table.concat(fields,' '))
+end
+
+function J.CanSpendLaneTradeTime(bot, tower, enemies, seconds, observation)
+    local finish
+    if observation then
+        observation.seconds=seconds;observation.pickerEvaluated=false;observation.denyEvaluated=false
+        observation.core,observation.range,observation.reach,observation.farmTarget,observation.approach,
+            observation.reserve,observation.urgent,observation.attackDamage,observation.valuableCount,
+            observation.denyTarget,observation.denySoon=nil,nil,nil,nil,nil,nil,nil,nil,nil,nil,nil
+        finish=function(allowed,reason)
+            observation.allow,observation.reason=allowed,reason;J.TraceLaneTradeTime(bot,observation)
+        end
+    end
+    local pending=J.HasPendingLaningLastHit(bot)
+    if observation then observation.pending=pending end
+    if pending then if finish then finish(false,'pending-last-hit') end;return false end
+    local range=bot:GetAttackRange()
+    local core=J.IsCore(bot)
+    local reach = math.min(1600, range + (core and 425 or 120))
+    local creeps=bot:GetNearbyLaneCreeps(reach,true)
+    local attackDamage=J.GetLaningAttackDamage(bot)
     local hit, approach, reserve, urgent = J.GetLaningLastHitTarget(bot,
-        bot:GetNearbyLaneCreeps(reach, true), tower, J.GetLaningAttackDamage(bot), enemies, false, seconds + 0.12)
-    if reserve or hit and (not approach or urgent) then return false end
+        creeps, tower, attackDamage, enemies, false, seconds + 0.12)
+    if observation then
+        observation.core,observation.range,observation.reach=core,range,reach
+        observation.pickerEvaluated=true
+        observation.farmTarget,observation.approach,observation.reserve,observation.urgent=hit,approach,reserve,urgent
+        observation.attackDamage=attackDamage
+    end
+    if reserve or hit and (not approach or urgent) then
+        if finish then finish(false,reserve and 'picker-reserve' or 'picker-shot') end;return false
+    end
     local valuable = {}
     for _, creep in ipairs(bot:GetNearbyLaneCreeps(bot:GetAttackRange() + 50, false)) do
         if J.IsValid(creep) and (J.IsKeyWordUnit('_ranged', creep) or J.IsKeyWordUnit('_siege', creep)
@@ -3433,9 +3508,13 @@ function J.CanSpendLaneTradeTime(bot, tower, enemies, seconds)
             valuable[#valuable + 1] = creep
         end
     end
-    if #valuable == 0 then return true end
+    if observation then observation.valuableCount=#valuable end
+    if #valuable == 0 then if finish then finish(true,'no-valuable-deny') end;return true end
     local deny, soon = J.GetLaningDenyTarget(bot, valuable, tower, enemies)
-    return deny == nil and not soon
+    local allowed=deny==nil and not soon
+    if observation then observation.denyEvaluated=true;observation.denyTarget,observation.denySoon=deny,soon end
+    if finish then finish(allowed,deny and 'valuable-deny' or soon and 'valuable-deny-reserve' or 'trade-time-free') end
+    return allowed
 end
 
 -- Use visible, usable inventory only. The values weight the next exchange,
@@ -3471,7 +3550,12 @@ end
 -- A short retreat is not a reset. Rejoin a locally playable wave only
 -- after the contact arbiter releases movement and the path is screened.
 function J.GetSideLaneRejoinAfterYield(bot, lane, enemies, enemyTower, now)
-    if J.CanSideSupportAdvance and not J.CanSideSupportAdvance(bot,nil,enemies,enemyTower,'after-yield-current') then return nil end
+    local decision
+    if J.CanSideSupportAdvance then
+        local allowed
+        allowed,decision=J.CanSideSupportAdvance(bot,nil,enemies,enemyTower,'after-yield-current')
+        if not allowed then return nil end
+    end
     local state = bot.ohaLaneWaveReturn
     if not state or (J.Customize and J.Customize.DisableSideLaneWaveConversion) then return nil end
     if state.lane ~= lane or now - state.started > 4 or now < state.started
@@ -3486,6 +3570,14 @@ function J.GetSideLaneRejoinAfterYield(bot, lane, enemies, enemyTower, now)
         or not J.IsInLaningPhase(bot) or J.HasPendingLaningLastHit(bot) then return nil end
     local current = bot:GetAttackTarget()
     if J.IsValid(current) and current:IsCreep() and J.IsFinishingLaningAttack(bot, current) then return nil end
+    if J.Customize and J.Customize.TestSideLaneOngoingEffects==true then
+        -- The rejoin picker also serves cores, which do not use the support
+        -- owner. Observe only for an actual live rejoin opportunity, after
+        -- the original ticket cleanup and necessary-action gates.
+        local effects=decision and decision.effectsCoverage or J.GetLaneOngoingEffectCoverage(bot)
+        if not effects or effects.evaluated~=true or effects.observedAt~=now
+            or (effects.kind~='none' and effects.kind~='friendly-only') then return nil end
+    end
     local clash = J.GetVisibleLaneClash(bot)
     if not clash or GetUnitToLocationDistance(bot, clash) > 900 then return nil end
     local visible = {}
@@ -4710,6 +4802,12 @@ local function LaneApproachProtected(bot)
 end
 
 local function LaneApproachOngoingUnknown(bot)
+    if J.Customize and J.Customize.TestSideLaneOngoingEffects==true then
+        local effects=J.GetLaneOngoingEffectCoverage(bot)
+        local known=effects and effects.evaluated==true and effects.observedAt==DotaTime()
+            and (effects.kind=='none' or effects.kind=='friendly-only')
+        return not known,effects and effects.kind=='ownership-unknown',effects
+    end
     -- Reuse publicly observable effects already treated as ongoing danger in
     -- teleport/contact. Their full future ticks are not in VisibleThreat.
     if bot:HasModifier('modifier_warlock_fatal_bonds')
@@ -4763,7 +4861,7 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     local speed=bot:GetCurrentMovementSpeed()
     if type(speed)~='number' or speed<=0 then input.decline='unknown-movement-speed';return model.Evaluate(input) end
     input.requiredSeconds=math.max(1.6,travel/speed+0.8)
-    input.ongoingUnknown,input.evaluated.effectOwnershipUnknown=LaneApproachOngoingUnknown(bot)
+    input.ongoingUnknown,input.evaluated.effectOwnershipUnknown,input.evaluated.effectsCoverage=LaneApproachOngoingUnknown(bot)
     input.evaluated.coverage='visible-model-focused-nonhero-projectiles;ongoing-known-effects-guarded-not-complete'
     if input.requiredSeconds>2.5 or input.ongoingUnknown then return model.Evaluate(input) end
     if type(enemies)~='table' then input.decline='visible-input-missing';return model.Evaluate(input) end

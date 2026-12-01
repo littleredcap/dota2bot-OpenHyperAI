@@ -264,7 +264,7 @@ end
 -- Selected Think protects the real channel before any new qualification/move.
 do
  local s=fixture();s.env.bot=s.bot;s.j.CanNotUseAction=function() return false end;s.bot.channel=true
- local first=assert(laneSource:find('	local actionBlocked =',1,true))
+ local first=assert(laneSource:find('	local alive=bot:IsAlive()',1,true))
  local last=assert(laneSource:find('	if actionBlocked then return end',first,true))
  local prefix=laneSource:sub(first,last+#'	if actionBlocked then return end'-1)
  local entered=0;s.env.afterProtection=function() entered=entered+1 end

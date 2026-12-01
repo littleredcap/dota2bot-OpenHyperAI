@@ -13,7 +13,29 @@ function M.Withdrawing(previous,current,rear,now,window,minimum)
     return distance(previous.point,rear)-distance(current,rear)>=minimum
 end
 
-local function safe(sample,hp,current)
+local function effectsCoverage(sample,now)
+    local coverage=sample and sample.effectsCoverage
+    -- Absence is the paired feature-off interface, not an observed empty set.
+    if coverage==nil then return nil end
+    local reasons={}
+    local sourcekind=type(coverage)=='table' and coverage.kind or 'invalid'
+    if type(sourcekind)~='string' then sourcekind='invalid' end
+    if type(coverage)=='table' and type(coverage.reasons)=='table' then
+        for _,reason in ipairs(coverage.reasons) do reasons[#reasons+1]=reason end
+    end
+    local known=type(coverage)=='table' and coverage.evaluated==true
+        and finite(coverage.observedAt) and coverage.observedAt==now
+        and (coverage.kind=='none' or coverage.kind=='friendly-only')
+    if type(coverage)~='table' then reasons[#reasons+1]='invalid-effects-coverage'
+    else
+        if coverage.evaluated~=true then reasons[#reasons+1]='effects-not-evaluated' end
+        if not finite(coverage.observedAt) or coverage.observedAt~=now then reasons[#reasons+1]='effects-not-current' end
+        if coverage.kind~='none' and coverage.kind~='friendly-only' then reasons[#reasons+1]='effects-'..sourcekind end
+    end
+    return known==true,sourcekind,reasons,coverage
+end
+
+local function safe(sample,hp,current,effectsKnown)
     if not sample or sample.known~=true or not finite(sample.damage) or sample.damage<0
         or type(sample.control)~='boolean' then return nil,'unknown-risk' end
     if sample.directControl then return false,'actor-control-cue' end
@@ -21,6 +43,11 @@ local function safe(sample,hp,current)
     if sample.damage>=hp*0.24 then return false,'actor-damage-budget' end
     if sample.control and (sample.contacts or 0)>=2 and sample.damage>=hp*0.15 then
         return false,'paired-control-budget' -- existing CanAdvanceSideLaneStep boundary
+    end
+    -- Incomplete self-effect coverage cannot erase already computed danger.
+    -- It constrains ordinary current work without manufacturing a new exit.
+    if effectsKnown==false then
+        return current==true,'effects-coverage-unknown',current==true
     end
     if not sample.control then return true,'independent-safe' end
     if sample.cover==true then return true,'actual-cover' end
@@ -30,29 +57,45 @@ end
 
 function M.Evaluate(o)
     if not o or o.enabled~=true then return {kind='legacy',allow=true,reason='disabled'} end
+    local effectsKnown,sourcekind,coverageReasons,coverage=effectsCoverage(o.current,o.now)
+    local function result(value)
+        if coverage~=nil then
+            value.effectsCoverage,value.effectsKnown=coverage,effectsKnown
+            value.sourcekind,value.coverageReasons=sourcekind,coverageReasons
+        end
+        return value
+    end
     if not finite(o.now) or not finite(o.observedAt) or o.now<o.observedAt or o.now-o.observedAt>1.6
         or not finite(o.hp) or o.hp<=0 or not point(o.origin) then
-        return {kind='handoff',allow=false,reason='missing-or-stale-actor'}
+        return result({kind='handoff',allow=false,reason='missing-or-stale-actor'})
     end
-    if o.protected then return {kind='protected',allow=false,reason='released-action-or-cast'} end
-    local current,why,constrained=safe(o.current,o.hp,true)
+    if o.protected then return result({kind='protected',allow=false,reason='released-action-or-cast'}) end
+    local current,why,constrained=safe(o.current,o.hp,true,effectsKnown)
     if current~=true then
-        return {kind=current==false and 'exit' or 'handoff',allow=false,reason=why,current=o.current,knownUnsafe=current==false}
+        return result({kind=current==false and 'exit' or 'handoff',allow=false,reason=why,current=o.current,knownUnsafe=current==false})
     end
     if o.candidate then
         if not point(o.candidate) or not o.path or #o.path==0 then
-            return {kind='reject',allow=false,reason='missing-route',current=o.current}
+            return result({kind='reject',allow=false,reason='missing-route',current=o.current})
         end
         for _,sample in ipairs(o.path) do
-            local ok,reason=safe(sample,o.hp,false)
+            local sampleEffectsKnown=effectsCoverage(sample,o.now)
+            if coverage~=nil and sampleEffectsKnown==nil then sampleEffectsKnown=false end
+            local ok,reason=safe(sample,o.hp,false,sampleEffectsKnown)
             if sample.budgetComplete==false then ok,reason=false,'full-action-horizon' end
             if sample.route~=true then ok,reason=false,'unobserved-or-blocked-route' end
-            if ok~=true then return {kind='reject',allow=false,reason=reason,current=o.current,constrained=constrained==true,strictSafe=false} end
+            if ok~=true then return result({kind='reject',allow=false,reason=reason,current=o.current,constrained=constrained==true,strictSafe=false}) end
         end
-        return {kind='enter',allow=true,reason=why,current=o.current,constrained=constrained==true,strictSafe=not constrained,knownUnsafe=false}
+        -- Self effects follow the actor. A path with omitted coverage cannot
+        -- turn an explicitly uncovered current body into a new entry permit.
+        if effectsKnown==false then
+            return result({kind='reject',allow=false,reason='effects-coverage-unknown',current=o.current,
+                constrained=true,strictSafe=false,knownUnsafe=false})
+        end
+        return result({kind='enter',allow=true,reason=why,current=o.current,constrained=constrained==true,strictSafe=not constrained,knownUnsafe=false})
     end
-    return {kind=constrained and 'constrained' or 'continue',allow=true,reason=why,current=o.current,
-        constrained=constrained==true,strictSafe=not constrained,knownUnsafe=false}
+    return result({kind=constrained and 'constrained' or 'continue',allow=true,reason=why,current=o.current,
+        constrained=constrained==true,strictSafe=not constrained,knownUnsafe=false})
 end
 
 -- Navigation intent is distinct from this observation's actual Move endpoint.

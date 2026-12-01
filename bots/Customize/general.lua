@@ -60,6 +60,8 @@ Customize.TestSideEarlySupportStance = false
 Customize.TestSideSupportAdvance = false
 -- Scoped main Lane creep approach qualification and final order recheck.
 Customize.TestSideLaneCreepApproach = false
+-- Shared public self-effect coverage for current/candidate lane safety.
+Customize.TestSideLaneOngoingEffects = false
 Customize.TraceEngineDispatch = false
 Customize.TraceSideTrialClock = false
 -- Local A/B: preserve the escape sprint on long ordinary courier deliveries.

@@ -894,7 +894,9 @@ local function ThinkLane()
     if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
         require(GetScriptDirectory() .. '/FunLib/lane_shot_timing').Poll(J.Customize, bot)
     end
-	local actionBlocked = not bot:IsAlive() or J.CanNotUseAction(bot, DotaTime() < 0)
+	local alive=bot:IsAlive()
+	local thinkClock=alive and DotaTime() or nil
+	local actionBlocked = not alive or J.CanNotUseAction(bot, thinkClock < 0)
 		or bot:IsUsingAbility() or bot.IsCastingAbility and bot:IsCastingAbility() or bot:IsChanneling()
 	if bot.ohaLaneCreepApproachLastOrder and (actionBlocked or bot:NumQueuedActions() > 0
 		or bot:GetActiveMode() ~= BOT_MODE_LANING or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO
@@ -1450,8 +1452,12 @@ local function ThinkLane()
 
 	-- Real last hits remain first. Pressure the returning offlaner before an
 	-- optional support deny, and only move a short distance with lane cover.
+	local pressureObservation=J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit
+		and not local_mode_laning_generic and thinkClock and thinkClock>=0 and thinkClock<300
+		and (botAssignedLane==LANE_TOP or botAssignedLane==LANE_BOT)
+		and {caller='lane-think-pressure',clock=thinkClock,actor=botName,lane=botAssignedLane} or nil
 	if not convert and not J.IsCore(bot) and not J.IsFinishingLaningAttack(bot, attackTarget)
-		and J.CanSpendLaneTradeTime(bot, enemyTower, nInRangeEnemy, bot:GetSecondsPerAttack()) then
+		and J.CanSpendLaneTradeTime(bot, enemyTower, nInRangeEnemy, bot:GetSecondsPerAttack(),pressureObservation) then
 		local press = J.GetSideLanePressureTarget(bot, nInRangeEnemy, enemyTower, botAttackRange)
 		if press ~= nil then
 			IssueLaneTradeShot(press, J.GetVisibleLaneClash(bot), 'side-pressure-shot')
@@ -1486,8 +1492,12 @@ local function ThinkLane()
 
 	if J.IsFinishingLaningAttack(bot, attackTarget) then return end
 	if not convert and ShootAtLaneClash(nInRangeEnemy, enemyTower, nearbyTower) then return end
+	local genericObservation=J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit
+		and not local_mode_laning_generic and not convert and not nearbyTower
+		and thinkClock and thinkClock>=0 and thinkClock<300 and (botAssignedLane==LANE_TOP or botAssignedLane==LANE_BOT)
+		and {caller='lane-think-generic',clock=thinkClock,actor=botName,lane=botAssignedLane} or nil
 	local tradeHasTime = botAssignedLane == LANE_MID
-		or J.CanSpendLaneTradeTime(bot, enemyTower, nInRangeEnemy, bot:GetSecondsPerAttack())
+		or J.CanSpendLaneTradeTime(bot, enemyTower, nInRangeEnemy, bot:GetSecondsPerAttack(),genericObservation)
 	local harassTarget = not convert and not nearbyTower and tradeHasTime
 		and J.GetLaningHarassTarget(bot, nInRangeEnemy, enemyTower, #bot:GetNearbyLaneCreeps(600, true))
 	if harassTarget then
