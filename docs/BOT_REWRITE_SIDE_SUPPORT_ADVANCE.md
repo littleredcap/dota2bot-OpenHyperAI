@@ -1,6 +1,6 @@
 # 边路辅助入场：冻结补丁与共享资格契约
 
-故障编号：`SUPPORT-ADVANCE`。依据 [局部重写规范](BOT_REWRITE_POLICY.md)，R176、R178 两场可比局重复破坏“辅助前出时自身安全且掩护可兑现”的承诺，冻结此职责的阈值补丁，进入最小职责重写。尚未实施、未验收。泉水返线修复是独立职责，不能算本故障已修。
+故障编号：`SUPPORT-ADVANCE`。依据 [局部重写规范](BOT_REWRITE_POLICY.md)，R176、R178 两场可比局重复破坏“辅助前出时自身安全且掩护可兑现”的承诺，冻结此职责的阈值补丁，进入最小职责重写。R180补齐原始输入后候选已实施，代码`97a02797478caa82d77dc076115a5ea2d9f841a4`已推送；独立审核及干净Lua5.1全套通过，实战尚未验收。泉水返线修复是独立职责，不能算本故障已修。
 
 ## 已证首断点与缺证
 
@@ -31,3 +31,33 @@
 R179实际有辅助移动（如191.70 pressure-step），但正常support回执0；生产`aba_global_overrides.lua`非Debug print过滤未放行新前缀是可复现的确定断点，不是没有合格机会、flags未开启或已证API类型错误。原测试裸print遗漏生产过滤。纯观测修复`69056f35cab0a4ebb2b907e869c17b2d020f8aca`改用已有`[OHA engine] ... support-advance`，真实过滤回归先失败后通过，不扩全局白名单；可调用对象及资格missing/failed/unknown均限频留据，未知仍不读actor/enemy。干净391文件全套、diff通过。下局需实际见该回执，不能只凭离线通过再次宣称装载闭合。
 
 接管范围补充：`GetSideLaneRejoinAfterYield`的step及`GetRangedLaneTrade(step=true)`也必须共享actor资格，旧`CanAdvanceSideLaneStep`对辅助直接放行不能留下回灌。判断应先检查当前位置能否继续接触，再审新候选；核心模式仍Laning但真实退位也是失掩护输入。仅拒绝新Move会把已前出满血辅助留在接控位置，因此需产出经过原安全路径检查的peel/yield，或明确交接既有生存职责。`GetSideLaneContactResponse`/`GetSideLaneYieldPoint`不能靠伪造confirmedPair敌意绕过健康辅助资格；ReturnPoint免退、shortYield、KeepSelectedSideYield及可选攻击等待同步消费同一状态。只有原Lane执行器发令，实际发令后才记原起点/目标/搭档/issuedAt/deadline回执，GetDesire不创建或续期。未接管前仍冻结行为阈值补丁。
+
+
+## R180固定后的接管契约（实现前）
+
+R180原始输入与两个危险/两个有效反例已存`temp_build/r180-support-advance-inputs.md`。接管开关`TestSideSupportAdvance`默认关闭；关闭即成对回到旧规划/发令/免退路径，线上专项配置另行开启。迁移仅为非核心边路既有对线期；600秒只是诊断/原施压窗口，不使已暴露安全资格瞬间失效。阶段结束仍检查实际已发退出的原固定期限，过期明确交接而不续租。核心尾刀、中路、必要channel/施法与已实际释放攻击不改。
+
+共享纯资格接受当前actor位置与同一个原候选point，先判当前继续暴露，再判中途/终点；无新point仍能选择退出。生产层只用当前可见英雄、可见非英雄、公开最近目击和实际搭档位置样本；未知/过期不能当无风险。搭档仍mode1但实际向己塔退位、不在actor/原point前、失能、读条或无法在当前距离作用时，不算可兑现掩护。独立无控制且低风险的消耗不依赖掩护。可见控制直接瞄准actor/现有紧急风险不能靠搭档抹去。
+
+时间与风险预算沿用原职责：Contact当前窗1.6秒；前进/路径窗最多2.5秒、到点+0.8秒；安全交易伤害上限24%（LaneTradeAgainst），双人接触且存在可达控制的危险门15%（CanAdvanceSideLaneStep）；退出沿用CanYieldTo的20%/35%与200/280/360/540步长、短撤最多3秒/到点+0.6秒。实际位移观测用现有ControlCue/Contact的0.38秒与45位移作取样/退位证据，超过当前1.6秒窗不继承旧趋势；不是把模式当轨迹。掩护的可作用时窗沿LaneContactPeel的0.85秒，计现有攻击恢复/转身/前摇或已知投射速度，缺投射来源不当瞬时。所有阈值写明既有来源，不为R180英雄另加例外。
+
+原Lane先审当前位置，合格退出排在可选补反、消耗、拉野/勾兵和等待之前；必要已开始channel/施法先完成。退出复用原Lane的安全peel/yield执行器；无合格点明确交还既有Retreat，禁止把nil/lane当安全或发一个未经核实的逃跑点。三个返线/施压入口、RangedTrade step、AfterYield step、Contact、GetDesire和Retreat免退/shortYield/Keep共用此资格；旧入口只产候选，不再单独授权。只有实际发令后保存origin/原point/source/core/issuedAt/deadline，查询不造任务、不续期限；同一退出在重查与继续期间不得被重新入场回灌。
+
+离线验收包含：R176/R178 core点安全不等于actor安全；R180 340.50与483.40同为敌点距575/580但core实际前置性不同；core仍mode1实际退位；满血已暴露且无新候选；必要channel结束后退出胜过可选反补；独立安全消耗、正常安全反补、核心LH、已释放攻击、紧急peel；可见召唤物/缺样本/过期/重复查询与固定deadline。历史未记录预算以unknown保留，不能把同构完整fixture伪称真实历史oracle。只测试通过仍为待实战验收，不认定故障已修。
+
+
+实施仲裁边界：当且仅当**当轮新鲜、已知的actor当前危险**成立，Lane现有peel/短yield及原生存fallback首段均无合格解时，将同一决定交给已有native Retreat，以既有ABSOLUTE生存优先级选owner；保留更高紧急bid、TP与channel/施法。这个改动明确属于职责重写的owner交接，改变仲裁优先级，不是仅取消免退。unknown、旧票过期或无候选本身不触发该优先级。安全fallback只走原锚点方向、原540以内且同路径/控制/非英雄复核的首段。返回handoff请求不等于已执行，必须以实际Retreat mode/Move及后续效果验收；native路径的实战安全仍待验。
+
+
+唯一执行器仲裁：当轮fresh known-current-unsafe且存在合格Lane出口时，仅原Lane使用既有ABSOLUTE生存等级，避免普通Attack=.95抢走旧.88的短撤；无合格Lane解时仅native Retreat使用同一等级。普通短撤仍.88，safe/unknown不因此提高欲望，更高紧急模式保留。号角后仍可能生效的opening返线/集合也必须让位于当前已证危险，号角前抢符不改。实际Move后才写原point回执；过期且actor已知安全时完成旧退出，恢复正常工作；保护必要cast/channel/TP。phase结束只重查并继续原已发point到原deadline，不能换点mint新lease。
+
+
+实现补充：及时作用采用现有LaneContactPeel的0.85秒上限，普攻用GetAttackProDelayTime含恢复/前摇/弹道；投射物读取已有projectile_speed/blast_speed/speed，未知速度不当瞬时命中。伙伴真实正在施放可及时作用的能力可保留，不能因IsUsingAbility一律否决。当前非英雄伤害仅计已锁定/已发弹及明确可见接近的召唤物，不把正在打己方小兵的整波兵当TP落点风险；候选消耗前进另计可引仇恨预算。同clock按actor/可见敌/非英雄状态指纹共享风险，HP/可见性变化失效；可见威胁一次输出逐敌breakdown，避免逐敌重算。phase结束后的过期/到点但仍危险仅交接native，不创建下一段Lane租约；安全才完成，unknown不伪成功。
+
+## 冻结候选与首局验收
+
+实际代码如上，默认开关关闭，专项配置启用；关闭成对切回旧路径，完整回退基线为69056f3/配置A131B65D…，不重置工作区。干净候选排除他人术士/参数测试，394文件Lua5.1语法与check:offline全套、diff通过；生产真实入口56检查、纯模型39检查，生产print过滤与既有回归通过。首轮全套发现旧wave-conversion提取夹具缺新真实Move helper，已修夹具并重跑完整全套，不用总放行stub绕过。
+
+实际返回的Lane/native Retreat竞价包含精确clock、旧值/原因/knownUnsafe；真实Move后退出回执包含原起点/目标/issuedAt/固定deadline，实际模式移动接手、安全完成与过期分开。变化竞价立即记录、稳定样本限频；不同实际退出的唯一终止事件不得被采样丢弃。候选（包括被否决者）输出原point及已计算路径预算，不重复规划或额外读取敌状态；历史575/580几何仍不冒充完整风险oracle。
+
+首局R181预定10分钟、开兵前4倍速、取样后立即人工断开。机会按独立接触过程合并，不能按日志行数凑分母；既看已选退出，也复核允许前进/拒绝正常消耗的反例，确认source→实际bid→被选模式→原发令→位移/控制与后续兵线动作。尤其核对无安全点的native路径、满血辅助当前位置暴露、channel后可选反补、核心仍Lane却真实退位，以及原point前置核心的正常消耗。未知/缺机会不算成功。两场可比局至少三合格机会、至少2/3有实际安全效果、无同类结构/安全回归，才考虑关闭职责；上下路普通源收入、核心/团队状态及稳定15分钟门槛仍独立判断。
