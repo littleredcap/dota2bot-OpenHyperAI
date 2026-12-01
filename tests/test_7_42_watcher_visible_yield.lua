@@ -214,3 +214,26 @@ assert(not J2.GetVisibleWatcherYield(subject),'multiple contacts use the older c
 count=1;subject.ohaWatcherInboundTrail[1].at=185
 assert(not J2.GetVisibleWatcherYield(subject),'do not trust an expired route')
 print('PASS: high origin Watcher projection still requires a short visible route free of current contact and harmful crossing')
+
+-- Round 157: test the original two visible contact positions separately.
+-- Replayed positions provide geometry only; no assumption about pathfinding,
+-- damage, or the engine accepting a movement is made here.
+local r157Origin=vec(1104,-4278)
+local r157Inbound=vec(1421,-4356) -- 14:59.60, observed on the way in
+local r157Step=rule.ClipInboundLength(r157Origin,r157Inbound,rHome,dist(r157Origin,r157Inbound),dist,step)
+local r157Clipped=step(r157Origin,r157Inbound,r157Step)
+assert(dist(r157Clipped,rHome)-dist(r157Origin,rHome)<=245)
+local setup = {inbound=true,point=r157Clipped,homeGain=dist(r157Origin,rHome)-dist(r157Clipped,rHome)}
+local function r157Route(enemy)
+    setup.enemyGain=dist(enemy,r157Clipped)-dist(enemy,r157Origin)
+    setup.minTravelGain=dist(enemy,step(r157Origin,r157Clipped,r157Step*0.25))-dist(enemy,r157Origin)
+    return option(setup)
+end
+assert(rule.Rejection(r157Route(vec(956,-4643)),242,990)=='insufficient-separation',
+    '15:07.80 close dragon knight cannot be bypassed by going farther than the permitted return')
+local later=r157Route(vec(647,-4660))
+assert(later.enemyGain>=145 and rule.Choose({later},166,990)==later,
+    '15:11.80 real approach still has a geometric option if, and only if, runtime safety accepts it')
+later.passable=false
+assert(not rule.Choose({later},166,990),'R156 terrain veto cannot be solved by a relative threat bypass')
+print('PASS: Watcher replay geometry separates short unsafe and potentially actionable return windows')
