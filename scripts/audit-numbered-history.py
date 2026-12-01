@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('--repo',type=Path,default=Path('.'))
+p.add_argument('--game-dir',type=Path,help='read exact original match logs and linked replay files without opening Dota')
 p.add_argument('--through',type=int,default=157)
 p.add_argument('--detail',action='store_true')
 p.add_argument('--signals',action='store_true',help='scan one matched archived log per round for literal diagnostics')
@@ -53,22 +54,35 @@ for n,f in sorted(rows.items()):
  text='\n'.join(ss)
  # Use IDs stated near the report title or encoded in the filename, not
  # every comparison replay ID mentioned in the body.
- ident=list(dict.fromkeys(re.findall(r'\b9\d{9}\b',f)))
+ ident=list(dict.fromkeys(re.findall(r'(?<!\d)9\d{9}(?!\d)',f)))
  if not ident:
   for line in ss[:14]:
    if re.match(r'^#{1,2} |^\s*(?:[-*]\s*)?(?:录像|比赛\s*ID|对局|Match|原始|记录)',line,re.I):
-    found=re.findall(r'\b9\d{9}\b',line)
+    found=re.findall(r'(?<!\d)9\d{9}(?!\d)',line)
     if len(set(found))==1: ident.extend(found)
  demos=matched(dated_tag(f)+re.findall(r'(?i)\b[\w.-]+\.dem\b',text),ident,'.dem')
  logs=matched(dated_tag(f)+re.findall(r'(?i)\b[\w.-]+\.log\b',text),ident,'.log')
  direct=re.compile(r'(?<![A-Za-z0-9])r'+str(n)+r'(?!\d)',re.I)
  demos=sorted(set(demos)|{r.name for r in raw if r.suffix.lower()=='.dem' and direct.search(r.name)})
  logs=sorted(set(logs)|{r.name for r in raw if r.suffix.lower()=='.log' and direct.search(r.name)})
+ if args.game_dir:
+  # Valve names SourceTV replays by start time rather than match ID.
+  # Use only the replay name actually cited by an exact ID console log.
+  for match_id in ident:
+   live=args.game_dir/f'console.{match_id}.log'
+   if not live.is_file(): continue
+   logs.append('game:'+live.name)
+   source=live.read_text(encoding='utf-8-sig',errors='replace')
+   pattern=r'(?im)(?:^playdemo\s+|Completed SourceTV demo\s+")replays/([a-z0-9_.-]+\.dem)\b'
+   source=source.replace(chr(92),'/')
+   for name in set(re.findall(pattern,source)):
+    if (args.game_dir/'replays'/name).is_file(): demos.append('game:'+name)
  if args.signals and logs:
   # Prefer a historical archive explicitly numbered for this round
   # over report cross-links or an unnumbered log from the same day.
   log=min(logs,key=lambda name:(not direct.search(name),not name.startswith('console.'),len(name),name))
-  evidence=(args.repo/'temp_build'/log).read_text(encoding='utf-8-sig',errors='replace')
+  log_path=(args.game_dir/log[5:]) if log.startswith('game:') else (args.repo/'temp_build'/log)
+  evidence=log_path.read_text(encoding='utf-8-sig',errors='replace')
   for key,pattern in signals.items():
    if re.search(pattern,evidence): signal_rounds[key].append(n)
  scores['reports']+=1; scores['identified_demo']+=bool(demos); scores['identified_log']+=bool(logs)
