@@ -46,7 +46,8 @@ end
 local function TraceLaneThinkResult(kind, target, approach, reserve, urgent)
     if not J.Customize or not J.Customize.TraceEngineDispatch then return end
     local now = DotaTime()
-    if now < 180 or now > 620 or bot:GetAssignedLane() == LANE_MID
+    local start = J.Customize.TestSideEarlySupportStance and 75 or 180
+    if now < start or now > 620 or bot:GetAssignedLane() == LANE_MID
         or now < (bot.ohaNextSideThinkProbe or 0) then return end
     bot.ohaNextSideThinkProbe = now + 1.5
     local pos = target and target:GetLocation()
@@ -56,6 +57,29 @@ local function TraceLaneThinkResult(kind, target, approach, reserve, urgent)
 end
 -- Receipt for an existing lane move into an enemy tower's pressure band.
 -- Report the order, never infer arrival or the next mode from this row.
+local function TryEarlyScreenedSetup(lane, creeps, tower, enemies)
+    local cfg = J.Customize
+    if not cfg or cfg.TestSideEarlySupportStance ~= true or DotaTime() < 75 or DotaTime() >= 150
+        or J.IsCore(bot) or J.IsTryingtoUseAbility(bot) or J.HasQueuedAction(bot) then return false end
+    local point,target = J.GetScreenedSideWaveSetup(bot,lane,creeps,tower,enemies,true)
+    if not point then return false end
+    local now = DotaTime()
+    local previous = bot.ohaEarlySupportStance
+    if previous and now >= previous.at and now-previous.at <= 0.65
+        and previous.target == target and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then return true end
+    bot.ohaEarlySupportStance={at=now,target=target}
+    if bot.ohaLaneCamp then LaneCamp.Cancel(bot,'screened-support-ready') end
+    TraceLaneDecision('early-support-stance',target)
+    if cfg.TraceEngineDispatch then
+        local c=target:GetLocation()
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'early-support-stance-order',0,
+            target:GetUnitName(),math.floor(target:GetHealth()),math.floor(c.x),math.floor(c.y),
+            math.floor(point.x),math.floor(point.y))
+    end
+    bot:Action_MoveToLocation(point)
+    return true
+end
+
 local function TraceSideTowerApproach(kind, point, tower)
     local cfg = J.Customize
     if type(cfg) ~= 'table' or not cfg.TraceEngineDispatch or not cfg.TraceSideLaneExit
@@ -248,6 +272,11 @@ function GetDesire()
 	end
 	local botLV = bot:GetLevel()
 	local currentTime = DotaTime()
+    if J.Customize and J.Customize.TestSideEarlySupportStance and J.Customize.TraceEngineDispatch
+        and not bot.ohaEarlySupportStanceConfig and not J.IsCore(bot) and bot:GetAttackRange() >= 400 then
+        bot.ohaEarlySupportStanceConfig = true
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'early-support-stance-config',0,'effective=true')
+    end
 
 	botAttackRange = bot:GetAttackRange()
 	nAllyCreeps = bot:GetNearbyLaneCreeps(1200, false)
@@ -753,6 +782,13 @@ local function ThinkLane()
 	elseif hitCreep == nil then TraceLaneDecision('no-lethal-window') end
 	if hitCreep ~= nil and not moveToCreep then
 		TraceLaneDecision('last-hit-order', hitCreep)
+        local stance = bot.ohaEarlySupportStance
+        if stance and stance.target == hitCreep and DotaTime()-stance.at <= 3.0
+            and J.Customize and J.Customize.TraceEngineDispatch then
+            local c=hitCreep:GetLocation()
+            require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'early-support-stance-hit-order',0,
+                hitCreep:GetUnitName(),math.floor(c.x),math.floor(c.y))
+        end
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'last-hit-now') end
 		bot:SetTarget(hitCreep)
 		J.IssueLaningAttack(bot, hitCreep, true)
@@ -829,6 +865,8 @@ local function ThinkLane()
 		bot:Action_AttackUnit(cover, true)
 		return
 	end
+	if not hitCreep and not denyCreep and not reserveDeny and not convert
+        and TryEarlyScreenedSetup(botAssignedLane,nEnemyCreeps,enemyTower,nInRangeEnemy) then return end
 	if approachStep ~= nil then
 		if supportHandoff and J.Customize and J.Customize.TraceEngineDispatch then
 			local pos = hitCreep:GetLocation()

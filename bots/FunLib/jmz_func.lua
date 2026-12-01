@@ -3899,12 +3899,15 @@ function J.GetOpeningSideWaveScreen(bot, tower, front)
     return best, bestGain
 end
 
-function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
+function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequest)
     local now, hp = DotaTime(), J.GetHP(bot)
     local range = bot:GetAttackRange()
+    local early = earlyRequest == true and J.Customize and J.Customize.TestSideEarlySupportStance == true
+        and now >= 75 and now < 150 and range >= 400 and not J.IsCore(bot)
+    if earlyRequest and not early then return end
     local meleeCore = range < 310 and J.IsCore(bot)
-    local enemyLimit = meleeCore and 2 or 1
-    if now < 150 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT)
+    local enemyLimit = (early or meleeCore) and 2 or 1
+    if (now < 150 and not early) or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT)
         or hp < 0.68 or #enemies > enemyLimit or not J.IsInLaningPhase(bot)
         or J.IsRetreating(bot) or J.IsDisabled(bot) or bot:IsRooted() or bot:IsDisarmed()
         or bot:HasModifier('modifier_teleporting') or bot:WasRecentlyDamagedByAnyHero(2)
@@ -3921,8 +3924,23 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
     if #friendly < 2 then return end
     local rear = GetLaneFrontLocation(bot:GetTeam(), lane, -1450)
     local best, bestTarget, bestScore
+    local phaseContacts
     local observed = J.GetEnemiesNearLoc(origin, 1650)
     if #observed > enemyLimit then return end
+    local visibleIds = {}
+    if early then
+        for _, enemy in ipairs(observed) do
+            if J.IsValidHero(enemy) and enemy:CanBeSeen() and not J.IsSuspiciousIllusion(enemy) then
+                visibleIds[enemy:GetPlayerID()] = true
+            end
+        end
+    end
+    local function ClearRecent(at, radius)
+        for _, id in ipairs(J.GetLastSeenEnemiesNearLoc(at,radius)) do
+            if not early or not visibleIds[id] then return false end
+        end
+        return true
+    end
     for _, creep in ipairs(creeps) do
         if J.IsValid(creep) and creep.CanBeSeen and creep:CanBeSeen() and J.CanBeAttacked(creep) then
             local value, important = J.GetLaneCreepGoldValue(bot, creep)
@@ -3942,15 +3960,21 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
                     if futureGap + 75 <= gap then pos, gap = future, futureGap end
                 end
             end
-            if important and gap >= 75 and gap <= (range < 310 and 420 or 320)
+            local safeOwner = true
+            if early then
+                safeOwner = J.IsCore(partner) and J.IsInRange(bot,partner,620)
+                    and GetUnitToUnitDistance(partner,creep)-partner:GetAttackRange() > 395
+                    and J.CanSupportTakeLaneLastHit(bot,creep)
+            end
+            if safeOwner and important and gap >= 75 and gap <= (early and 435 or range < 310 and 420 or 320)
                 and creep:GetHealth() > 2 * LaneAttackDamage(bot, creep, J.GetLaningAttackDamage(bot))
                 and J.GetLocationToLocationDistance(pos, rear) >= range then
-                local offset = math.max(60, range - (range < 310 and 18 or 45))
+                local offset = math.max(60, range - (early and 15 or range < 310 and 18 or 45))
                 local point = J.VectorTowards(pos, rear, offset)
                 local travel = GetUnitToLocationDistance(bot, point)
                 if travel >= 85 and travel <= 465
                     and travel / math.max(1, bot:GetCurrentMovementSpeed()) <= 1.55
-                    and GetUnitToLocationDistance(partner, point) <= 800 then
+                    and GetUnitToLocationDistance(partner, point) <= (early and 250 or 800) then
                     local mid = J.VectorTowards(origin, point, travel * 0.50)
                     local count, ahead = 0, false
                     for _, ally in ipairs(friendly) do
@@ -3960,13 +3984,24 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
                             if GetUnitToUnitDistance(ally, creep) + 35 <= offset then ahead = true end
                         end
                     end
-                    if count >= 2 and ahead and IsLocationVisible(mid) and IsLocationVisible(point)
+                    local timeReady = true
+                    if early and count >= 2 and ahead then
+                        -- A visible wave must actually be trading now. Return
+                        -- before preparing if even the optimistic next swing
+                        -- cannot see a vulnerable valued creep.
+                        phaseContacts = phaseContacts or GetLaneAttackers(bot,
+                            bot:GetNearbyTowers(1600,false)[1], enemies, bot:GetNearbyHeroes(1250,false,BOT_MODE_NONE))
+                        local hit = LaneAttackDamage(bot,creep,J.GetLaningAttackDamage(bot))
+                        local impact = J.GetAttackProDelayTime(bot,creep)
+                        local estimate = GetLaneCreepHealthAt(creep, math.min(3.0,impact+1.25), phaseContacts, bot)
+                        timeReady = estimate > 0 and estimate <= hit * 2.2
+                    end
+                    if timeReady and count >= 2 and ahead and IsLocationVisible(mid) and IsLocationVisible(point)
                         and IsLocationPassable(mid) and IsLocationPassable(point)
                         and GetHeightLevel(point) == GetHeightLevel(origin)
                         and (not J.IsValidBuilding(tower) or (GetUnitToLocationDistance(tower, mid) > 925
                             and GetUnitToLocationDistance(tower, point) > 925))
-                        and #J.GetLastSeenEnemiesNearLoc(mid, 675) == 0
-                        and #J.GetLastSeenEnemiesNearLoc(point, 750) == 0 then
+                        and ClearRecent(mid,675) and ClearRecent(point,750) then
                         local contact = false
                         for _, enemy in ipairs(enemies) do
                             if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy)
@@ -4000,7 +4035,7 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies)
                                 if #unique == 2 then
                                     for _, enemy in ipairs(unique) do
                                         if not J.IsValidHero(enemy)
-                                            or GetUnitToLocationDistance(enemy, at) <= math.max(850, enemy:GetAttackRange() + 250) then
+                                            or GetUnitToLocationDistance(enemy, at) <= math.max(early and 680 or 850, enemy:GetAttackRange() + 250) then
                                             contact = true
                                             break
                                         end
