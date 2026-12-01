@@ -11,7 +11,9 @@ local function fixture(text)
     J.GetHP=function() return s.hp end
     J.IsDisabled=function() return s.disabled end
     J.GetTeamFountain=function() return 0 end
-    J.GetLocationToLocationDistance=function(a,b) return math.abs(a-b) end
+    J.GetLocationToLocationDistance=function(a,b)
+        return math.abs((type(a)=='table' and a.y or a)-(type(b)=='table' and b.y or b))
+    end
     J.GetLaningHoldTower=function() s.checks=s.checks+1;return s.hold end
     J.GetEnemiesNearLoc=function() return s.enemy and {1} or {} end
     J.GetLastSeenEnemiesNearLoc=function() return {} end
@@ -23,7 +25,10 @@ local function fixture(text)
     bot.GetPlayerID=function() return 2 end
     bot.GetUnitName=function() return 'npc_dota_hero_test' end
     bot.GetLocation=function() return {x=0,y=8000} end
-    bot.GetExtrapolatedLocation=function() return s.projected end
+    bot.GetExtrapolatedLocation=function()
+        s.lastProjection=s.projected and {x=0,y=s.projected} or nil
+        return s.lastProjection
+    end
     bot.GetHealth=function() return s.hp*(s.maxHealth or 1000) end
     bot.GetMaxHealth=function() return s.maxHealth or 1000 end
     bot.HasModifier=function(_,m) return m=='modifier_skeleton_king_reincarnation_scepter_active' and s.terminal
@@ -78,6 +83,20 @@ for _,case in ipairs(cases) do
     local s,b,J=fixture(source);case[1](s,b)
     local keep,reason=J.KeepSideRecoveryTransit(b)
     assert(keep==case[2] and reason==case[3],case[3])
+    if arg and arg[1] then
+        local oldS,oldB,oldJ=fixture(read(arg[1]));case[1](oldS,oldB)
+        assert(oldJ.KeepSideRecoveryTransit(oldB)==keep,
+            'spatial receipts changed the existing ownership decision: '..case[3])
+    end
+end
+
+do
+    local s,b,J=fixture(source)
+    s.blocked=true
+    local keep,reason,distance,projected,_,point=J.KeepSideRecoveryTransit(b)
+    assert(not keep and reason=='projection-blocked','observation must preserve the existing veto')
+    assert(distance==8000 and projected==7900 and point==s.lastProjection,
+        'R175 first failed projection gate must retain both gaps and the exact sampled point')
 end
 
 do
@@ -151,6 +170,13 @@ do
         'the real wrapper returns the original early-return bid and evaluates only once')
     assert(log[6]:find('side-recovery-bid-lane',1,true)
         and log[6]:find('bid=0.76543',1,true),'lane and retreat both report their returned bids')
+    _G.IsLocationPassable=function(p)assert(p.x==0);return true end
+    _G.IsLocationVisible=function(p)assert(p.x==0);return true end
+    probe.RecoveryCheck(J.Customize,b,'lane-bid',false,'projection-blocked',8000,7900,nil,nil,nil,nil,{x=-1.25,y=7900.5})
+    assert(log[7]:find('projection=-1.250,7900.500 here=true,true',1,true),
+        'the failed future point and current physical navigation checks are distinguishable')
+    assert(s.checks==2 and b.ohaSideRecoveryTransit.untilTime==301,
+        'extra spatial receipts neither reevaluate hold safety nor extend the task')
     print=oldprint
 end
 print('PASS: a shared recovery owner survives R174 handoff, releases safely and is observed without issuing orders')

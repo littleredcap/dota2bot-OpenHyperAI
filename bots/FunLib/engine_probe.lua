@@ -33,7 +33,7 @@ end
 
 -- Reasons and distances come from the decision already made, not a second
 -- eligibility evaluation. A changed mode/action/reason is never throttled.
-function Probe.RecoveryCheck(config, bot, stage, keep, reason, distance, projected, tower, before, after, regen)
+function Probe.RecoveryCheck(config, bot, stage, keep, reason, distance, projected, tower, before, after, regen, point)
     if not RecoveryProbeEnabled(config, bot) then return end
     local key = table.concat({tostring(keep), tostring(reason), tostring(bot:GetActiveMode()),
         tostring(bot:GetCurrentActionType()), tostring(tower), tostring(regen), tostring(before ~= after)}, ':')
@@ -42,11 +42,16 @@ function Probe.RecoveryCheck(config, bot, stage, keep, reason, distance, project
     local changed = prior[stage] ~= key
     prior[stage] = key
     local state = bot.ohaSideRecoveryTransit
+    local spatial = point and string.format('projection=%.3f,%.3f', point.x, point.y) or 'projection=-'
+    if reason == 'projection-blocked' then
+        local here = bot:GetLocation()
+        spatial = spatial .. ' here=' .. tostring(IsLocationPassable(here)) .. ',' .. tostring(IsLocationVisible(here))
+    end
     Probe.Emit(config, bot, 'side-recovery-check-' .. stage, changed and 0 or 0.6,
         keep, reason, bot:GetHealth(), bot:GetMaxHealth(), distance or '-', projected or '-',
         tower == nil and '-' or tower, before or '-', after or '-', regen == nil and '-' or regen,
         state and state.started or '-', state and state.at or '-', state and state.distance or '-',
-        state and state.untilTime or '-')
+        state and state.untilTime or '-', spatial)
 end
 
 -- Called immediately before an existing lane move; does not dispatch it.

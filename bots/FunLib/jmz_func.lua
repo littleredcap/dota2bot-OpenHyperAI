@@ -2002,8 +2002,7 @@ end
 function J.KeepSideRecoveryTransit(bot)
     local s, now = bot.ohaSideRecoveryTransit, DotaTime()
     local p = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit')
-    -- Extra returns describe this exact evaluation; callers that only need
-    -- the original boolean keep the same short-circuit order and behavior.
+    -- Extra returns describe this exact evaluation without changing its vetoes.
     if not s then return false, 'no-trip' end
     if not bot:IsAlive() or bot:IsIllusion()
         or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
@@ -2021,16 +2020,18 @@ function J.KeepSideRecoveryTransit(bot)
     if lane ~= LANE_TOP and lane ~= LANE_BOT then return false, 'not-side-lane' end
     local home, projected = J.GetTeamFountain(), bot:GetExtrapolatedLocation(0.40)
     if not projected then return false, 'no-projection' end
-    if not IsLocationPassable(projected) then return false, 'projection-blocked' end
-    if not IsLocationVisible(projected) then return false, 'projection-unseen' end
     local distance = GetUnitToLocationDistance(bot, home)
     local projectedDistance = J.GetLocationToLocationDistance(projected, home)
+    -- Retain the first failed point; a linear extrapolation is not itself
+    -- evidence about the native path that produced the actual movement.
+    if not IsLocationPassable(projected) then return false, 'projection-blocked', distance, projectedDistance, nil, projected end
+    if not IsLocationVisible(projected) then return false, 'projection-unseen', distance, projectedDistance, nil, projected end
     local toward = projectedDistance + 28 < distance
-    if not toward then return false, 'projected-away', distance, projectedDistance end
-    if distance < 1200 then return false, 'near-fountain', distance, projectedDistance end
-    if J.GetLaningHoldTower(bot) then return false, 'local-tower', distance, projectedDistance, true end
+    if not toward then return false, 'projected-away', distance, projectedDistance, nil, projected end
+    if distance < 1200 then return false, 'near-fountain', distance, projectedDistance, nil, projected end
+    if J.GetLaningHoldTower(bot) then return false, 'local-tower', distance, projectedDistance, true, projected end
     local keep = p.Keep(s, now, true, toward, false, true)
-    return keep, keep and 'homeward-progress' or 'trip-not-ready', distance, projectedDistance, false
+    return keep, keep and 'homeward-progress' or 'trip-not-ready', distance, projectedDistance, false, projected
 end
 
 -- The same owner predicate serves Lane's deferral and Retreat's bid. An
@@ -2046,11 +2047,11 @@ function J.KeepSideRecoveryDesire(bot, current)
         end
         return current
     end
-    local keep, reason, distance, projected, tower = J.KeepSideRecoveryTransit(bot)
+    local keep, reason, distance, projected, tower, point = J.KeepSideRecoveryTransit(bot)
     local result = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit').DesireFloor(current, keep)
     if trace then
         require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryCheck(cfg, bot,
-            'retreat-bid', keep, reason, distance, projected, tower, current, result)
+            'retreat-bid', keep, reason, distance, projected, tower, current, result, nil, point)
     end
     return result
 end

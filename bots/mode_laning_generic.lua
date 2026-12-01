@@ -269,10 +269,10 @@ function GetDesire()
 			'pilot=' .. tostring(cfg.TestSideTowerReposition == true and SideTowerSafety.Enabled(J)))
 	end
 	if J.Customize and J.Customize.TestSideRecoveryTransit then
-		local keep, reason, distance, projected, tower = J.KeepSideRecoveryTransit(bot)
+		local keep, reason, distance, projected, tower, point = J.KeepSideRecoveryTransit(bot)
 		if J.Customize.TraceSideRecoveryHandoff and J.Customize.TraceEngineDispatch then
 			require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryCheck(J.Customize, bot,
-				'lane-bid', keep, reason, distance, projected, tower)
+				'lane-bid', keep, reason, distance, projected, tower, nil, nil, nil, point)
 		end
 		if keep then
 			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-recovery-defer-lane', 0.7,
@@ -510,10 +510,10 @@ local function ThinkLane()
 	if not bot:IsAlive() or J.CanNotUseAction(bot, DotaTime() < 0)
 		or bot:IsUsingAbility() or bot.IsCastingAbility and bot:IsCastingAbility() or bot:IsChanneling() then return end
 	if J.Customize and J.Customize.TestSideRecoveryTransit then
-		local keep, reason, distance, projected, tower = J.KeepSideRecoveryTransit(bot)
+		local keep, reason, distance, projected, tower, point = J.KeepSideRecoveryTransit(bot)
 		if J.Customize.TraceSideRecoveryHandoff and J.Customize.TraceEngineDispatch then
 			require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryCheck(J.Customize, bot,
-				'lane-think', keep, reason, distance, projected, tower)
+				'lane-think', keep, reason, distance, projected, tower, nil, nil, nil, point)
 		end
 		if keep then
 			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'side-recovery-keep-order', 0.7,
