@@ -80,3 +80,10 @@ R180原始输入与两个危险/两个有效反例已存`temp_build/r180-support
 观测仅保存已算结果：current单桶、candidate有限source分桶；原point、滚动窗/完整性、core已求值子门、敌physical/estimate及实际调用window。已返回0与根本未调用(nil)分开，尚未证明敌魔法估伤API的0就是安全。三返回值及查询次数不因breakdown改变。真实Move后只可关联同clock、source、origin、point的已有资格memo，不匹配诚实记missing，不重算风险或取得动作所有权。
 
 回归红例先在旧生产资格失败；真实旧消费者另复现5处压低评分/绕过candidate，正式测试无Git历史依赖、可在独立archive运行。新增顺序18、消费者23，原生产56/纯模型39及真实日志过滤回归通过；干净Lua5.1全套、396文件语法与diff通过；冻结418个bots/tests/game/scripts文件与检查树一致，均不含他人两份修改，不跑构建。几何与合成风险输入不冒充完整历史API预算。R182仍仅10分钟诊断，未开赛不计验证；正常消耗/真实风险反例、双路普通源金与核心/团队代价共同验收。
+
+
+## R182实战：部分工作恢复，长途导航边界未闭合
+
+比赛9113720812实际c480577，10分资产−2442/经验−761，双路源钱均确定亏。[复盘](BOT_MATCH_REGRESSION_9113720812.md)含18窗口、全部2死/28停位。潜在CC不再自动ABS且WL5/SS2次AA、拒candidate后补反均实效；尚未达到经济承诺，truecue本局无合格样本，不验收。新路径日志全部有值，已区分API未调用/0/正值；持续效果52伤未入当前预算是独立缺口，不把0误读零风险。
+
+确定新回归为SS3.6–43.6远后方停位：opening长goal4k，四分点在4–15秒路程处而只看2.5秒，后3点聚合known=false、budgetComplete全true。不是时间cap拒；具体视野/地形/塔/最近目击未拆，未知不硬改safe。原长返线测试的全点known正例漏掉了此真实降级路径。暂停候选复用；下一纠正应同一planner明确保留原goal并产已核actual dispatch短段、唯一原Lane只Move该段、post-order回执双记录，GetDesire不造任务。短contact仍完整审原point，不能按长距离旁路控制；首段不合格要明确可执行交接或无路原因，不能无限等远端known。必须保留近端障碍/侧向导航、goal变化、真实危险、必要cast、pre-horn和核心旧命令反例。该纠正尚未实现，不把契约当已修。
