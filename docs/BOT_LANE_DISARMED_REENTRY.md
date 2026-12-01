@@ -1,0 +1,9 @@
+# 边路返线移动与缴械：首门修复
+
+`RESPAWN-REENTRY`，候选16132db。R176术士满状态泉区约25秒只有现象；R178 6:38.87–7:00.03同帧明确actionBlocked=false、Disarmed=true、FountainInvulnerability=true、其余控制/施法状态false、HP890/890、MP519/519、TP冷却0、q0，随后裸IsDisarmed门在安全返线planner之前返回。独立物品TP7:00.83仍能启动，该门不负责也不阻止TP。
+
+单入口明确准入错误，允许一次最小修复：把已有GetSideLaneReturnPoint→Trace→Move整块提取TrySideLaneReturn，保持原读取顺序、队列/coveredRecovery/override及安全planner资格。普通路径在原位置调用；缴械先尝试同一合法移动后立即返回，绝不走攻击或技能分支。没有第二套路径、TP或英雄白名单。失败明确记录covered-recovery/local-controller/pending-shot/no-return-planner/no-safe-return。
+
+回归加载真实完整Think和真实CanNotUseAction；R178状态+注入合法safePoint在旧版失败，新版发出唯一Move。该注入只隔离执行门，不宣称重建历史未调用planner的返回值。真实side_lane_reentry安全反例、普通原顺序、已有防守/恢复/队列/施法/控制及无安全点均覆盖。干净Lua5.1全套、390文件语法及diff通过，未构建。
+
+下一有效局：观察满状态复活/恢复的缴械机会→真实planner结果→Move→实际离泉→首个有效兵线动作及离线代价；未出现不算通过，没有安全点合法拒绝不算挂机。至少两可比局三合格机会、2/3实效且无相同冲突/安全回归才关闭，源收入与核心状态独立验。SUPPORT-ADVANCE另审，不以此修复包办入场死亡；回退到5d782a2的原返线执行门。
