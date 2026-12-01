@@ -504,6 +504,25 @@ local function TrySideTowerResidentShot(tower, wave, enemies, enemyTower)
     return true
 end
 
+-- Returning to the lane is movement, including while disarmed. Keep one
+-- executor for the existing safe planner and its original ownership checks.
+local function TrySideLaneReturn(coveredRecovery, enemyTower)
+	-- Preserve the original short-circuit order without reading later gates
+	-- when an existing recovery, local controller or shot still owns the tick.
+	if coveredRecovery then return false, 'covered-recovery' end
+	if local_mode_laning_generic then return false, 'local-controller' end
+	if J.HasPendingLaningLastHit(bot) then return false, 'pending-shot' end
+	if not J.GetSideLaneReturnPoint then return false, 'no-return-planner' end
+	local point, recovered, anchor = J.GetSideLaneReturnPoint(bot, botAssignedLane or bot:GetAssignedLane())
+	if not point then return false, 'no-safe-return' end
+	if recovered then bot.ohaSideLaneReturnUntil = DotaTime() + 50 end
+	TraceLaneDecision(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', anchor)
+	TraceSideTowerApproach(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', point, enemyTower)
+	if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-wave-reentry') end
+	bot:Action_MoveToLocation(point)
+	return true
+end
+
 local function ThinkLane()
     if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
         require(GetScriptDirectory() .. '/FunLib/lane_shot_timing').Poll(J.Customize, bot)
@@ -652,8 +671,11 @@ local function ThinkLane()
 		bot.ohaSideLaneYield = nil
 	end
 	if bot:IsDisarmed() then
+		local _, coveredRecovery = J.GetLaningHoldTower(bot)
+		local moved, why = TrySideLaneReturn(coveredRecovery, enemyTower)
+		if moved then return end
 		if J.Customize and J.Customize.TraceEngineDispatch and bot:DistanceFromFountain() < 1400 then
-			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'lane-fountain-blocked', 2, 'disarmed')
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'lane-fountain-blocked', 2, 'disarmed', why)
 		end
 		return
 	end
@@ -670,18 +692,7 @@ local function ThinkLane()
 		end
 	end
 	local holdTower, coveredRecovery = J.GetLaningHoldTower(bot)
-	if not coveredRecovery and not local_mode_laning_generic and not J.HasPendingLaningLastHit(bot)
-		and J.GetSideLaneReturnPoint then
-		local point, recovered, anchor = J.GetSideLaneReturnPoint(bot, botAssignedLane or bot:GetAssignedLane())
-		if point then
-			if recovered then bot.ohaSideLaneReturnUntil = DotaTime() + 50 end
-			TraceLaneDecision(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', anchor)
-			TraceSideTowerApproach(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', point, enemyTower)
-			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-wave-reentry') end
-			bot:Action_MoveToLocation(point)
-			return
-		end
-	end
+	if TrySideLaneReturn(coveredRecovery, enemyTower) then return end
 	if holdTower ~= nil then
 		local wave, covered = J.GetTowerCoveredLaneCreeps(bot, holdTower, bot:GetNearbyLaneCreeps(1000, true), nInRangeEnemy)
 		local current = bot:GetAttackTarget()
