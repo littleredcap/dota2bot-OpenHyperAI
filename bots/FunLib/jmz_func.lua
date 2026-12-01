@@ -5132,13 +5132,29 @@ function J.GetAttackProDelayTime(bot, target, currentAttackOnly)
 	local approach = math.max(0, distance - range) / math.max(1, bot:GetCurrentMovementSpeed())
 	if approach > 0 and type(bot.IsFacingLocation) == 'function'
 		and not bot:IsFacingLocation(target:GetLocation(), 45) then approach = approach + 0.08 end
-	local elapsed = GameTime() - bot:GetLastAttackTime()
+	local lastAttack = bot:GetLastAttackTime()
+	local elapsed = GameTime() - lastAttack
 	local recovery = math.max(0, bot:GetSecondsPerAttack() - windup - elapsed)
     local wait = math.max(approach, recovery)
     local release = wait + windup
 
 	local windupLeft = approach == 0 and bot:GetAttackTarget() == target and J.IsAttacking(bot)
 		and (attackPoint - bot:GetAnimCycle()) / speed or 0
+	-- The engine can keep the same attack target/animation after release.
+	-- When our recorded lane order has advanced the release clock and its
+	-- own attack missile is visible, do not forecast that swing a second
+	-- time as a windup. Once recovered, a new windup is eligible again.
+	if windupLeft > 0 and recovery > 0 and elapsed >= 0 and elapsed <= windup
+		and bot.ohaLaningAttackTarget == target and bot.ohaLaningAttackPreviousShot ~= nil
+		and lastAttack > bot.ohaLaningAttackPreviousShot
+		and target.CanBeSeen and target:CanBeSeen() and target.GetIncomingTrackingProjectiles then
+		for _, shot in ipairs(target:GetIncomingTrackingProjectiles()) do
+			if shot.is_attack and shot.caster == bot then
+				windupLeft = 0
+				break
+			end
+		end
+	end
 	if windupLeft > 0 then
 		release, wait = windupLeft, 0
 	elseif currentAttackOnly then

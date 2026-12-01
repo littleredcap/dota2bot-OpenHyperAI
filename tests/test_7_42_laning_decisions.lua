@@ -1494,6 +1494,32 @@ do
     local _, nextRelease, nextWait = j.GetAttackProDelayTime(sniper, target)
     assert(nextWait > 0.9 and nextRelease > 1.1, 'a shot in backswing still has attack recovery')
     assert(j.GetAttackProDelayTime(sniper, target, true) == 0, 'the same released shot is already in the projectile pass')
+
+    -- R159 3:56.30: the flags still look like a windup even though we
+    -- observed the projectile from our previous order on this very creep.
+    sniper.ohaLaningAttackTarget, sniper.ohaLaningAttackPreviousShot = target, 98.5
+    sniper.GetAnimCycle = function() return 0.1824 end
+    sniper.GetLastAttackTime = function() return 99.95 end
+    target.CanBeSeen = yes
+    target.GetIncomingTrackingProjectiles = function() return {{caster=sniper, is_attack=true}} end
+    local _, recoveredRelease, recovery = j.GetAttackProDelayTime(sniper, target)
+    assert(recovery > 1 and recoveredRelease > 1.2, 'a confirmed released shot cannot justify a second immediate order')
+    assert(j.GetAttackProDelayTime(sniper, target, true) == 0, 'do not count a released attack again in the windup pass')
+
+    -- Animation alone still describes a real first windup; do not gate it
+    -- on seeing a projectile that does not exist yet.
+    for _, projectiles in ipairs({{}, {{caster={}, is_attack=true}}, {{caster=sniper, is_attack=false}}}) do
+        target.GetIncomingTrackingProjectiles = function() return projectiles end
+        local _, currentRelease, currentWait = j.GetAttackProDelayTime(sniper, target)
+        assert(math.abs(currentRelease - 0.048) < 0.0001 and currentWait == 0)
+    end
+    target.GetIncomingTrackingProjectiles = function() return {{caster=sniper, is_attack=true}} end
+    sniper.GetLastAttackTime = function() return 98.5 end
+    local _, realWindup, realWait = j.GetAttackProDelayTime(sniper, target, true)
+    assert(math.abs(realWindup - 0.048) < 0.0001 and realWait == 0, 'the next actual windup still counts')
+    sniper.ohaLaningAttackPreviousShot = 97.0
+    local _, recoveredWindup = j.GetAttackProDelayTime(sniper, target, true)
+    assert(math.abs(recoveredWindup - 0.048) < 0.0001, 'an old, slow projectile cannot block a recovered swing')
 end
 
 do
