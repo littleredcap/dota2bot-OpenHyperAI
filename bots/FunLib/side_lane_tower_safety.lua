@@ -10,6 +10,40 @@ end
 
 -- Replace the fixed proximity trigger only for normal side-lane farming
 -- outside a visible enemy T1's attack radius, not for dives or other modes.
+function Safety.TowerBoundary(tower)
+    local attack = tower:GetAttackRange()
+    if type(attack) == 'number' and attack > 0 then return attack + LaneBuffer, attack end
+end
+
+-- Both mode bids read this same observation. The search distance is only
+-- discovery; it is never a reason to abandon a stationary on-lane attack.
+-- Nil means the trial cannot classify this context and legacy still owns it.
+function Safety.SharedEarlyTowerBid(J, unit)
+    local cfg = J.Customize
+    if type(cfg) ~= 'table' or cfg.TestUnifiedSideTowerBid ~= true then return nil end
+    local now, lane = DotaTime(), unit:GetAssignedLane()
+    if now <= 0 or now >= 300 or unit:GetLevel() > 10
+        or (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(unit) then return nil end
+    local mode = unit:GetActiveMode()
+    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_FARM and mode ~= BOT_MODE_RETREAT then return nil end
+    for _, tower in ipairs(unit:GetNearbyTowers(1200,true)) do
+        if VisibleMatchingSideT1(J, lane, tower) then
+            local boundary, attack = Safety.TowerBoundary(tower)
+            if not boundary then return nil end
+            local distance = GetUnitToUnitDistance(unit,tower)
+            local focus = tower:GetAttackTarget()
+            if focus == unit then return 2,'tower-focus',distance,boundary end
+            if distance <= boundary and unit:WasRecentlyDamagedByTower(1.5) then
+                return 2,'recent-tower-hit',distance,boundary
+            end
+            if distance <= attack then return 2,'inside-attack-range',distance,boundary end
+            if distance <= boundary and not focus then return 2,'unobserved-focus-in-buffer',distance,boundary end
+            return 0,distance <= boundary and 'observed-buffer' or 'outside-tower-reach',distance,boundary
+        end
+    end
+    return nil
+end
+
 function Safety.CanKeepLane(J, unit, tower, enemies)
     local lane = unit:GetAssignedLane()
     if unit:GetActiveMode() ~= BOT_MODE_LANING or not VisibleMatchingSideT1(J, lane, tower)
@@ -17,9 +51,9 @@ function Safety.CanKeepLane(J, unit, tower, enemies)
     then
         return false
     end
-    local range = tower:GetAttackRange()
+    local boundary = Safety.TowerBoundary(tower)
     local focus = tower:GetAttackTarget()
-    if type(range) ~= 'number' or range <= 0 or focus == nil or focus == unit or GetUnitToUnitDistance(unit, tower) <= range + LaneBuffer then
+    if not boundary or focus == nil or focus == unit or GetUnitToUnitDistance(unit, tower) <= boundary then
         return false
     end
     for _, enemy in ipairs(enemies) do
@@ -67,10 +101,10 @@ function Safety.PlanLaneFront(J, unit, tower, point, enemies)
     if not Safety.Enabled(J) or unit:GetActiveMode() ~= BOT_MODE_LANING then return point end
     local lane = unit:GetAssignedLane()
     if not VisibleMatchingSideT1(J, lane, tower) then return point end
-    local range = tower:GetAttackRange()
-    if type(range) ~= 'number' or range <= 0 then return point end
+    local boundary = Safety.TowerBoundary(tower)
+    if not boundary then return point end
     local origin = unit:GetLocation()
-    local fraction = Safety.LaneFrontFraction(origin, point, tower:GetLocation(), range + LaneBuffer)
+    local fraction = Safety.LaneFrontFraction(origin, point, tower:GetLocation(), boundary)
     if fraction == 1 then return point end
     if fraction == nil then return nil, 'no-room' end
     local function sample(t)
@@ -97,9 +131,8 @@ function Safety.ObserveRejectedLaneFront(J, unit, tower, enemies)
         or J.GetHP(unit) < 0.62 or unit:WasRecentlyDamagedByAnyHero(1.5)
         or tower:GetAttackTarget() == unit then return nil, 'committed-or-threatened' end
 
-    local origin, center, radius = unit:GetLocation(), tower:GetLocation(), tower:GetAttackRange()
-    if type(radius) ~= 'number' or radius <= 0 then return nil, 'unknown-radius' end
-    radius = radius + LaneBuffer
+    local origin, center, radius = unit:GetLocation(), tower:GetLocation(), Safety.TowerBoundary(tower)
+    if not radius then return nil, 'unknown-radius' end
     local function distance(a,b)
         return math.sqrt((a.x-b.x)^2 + (a.y-b.y)^2)
     end

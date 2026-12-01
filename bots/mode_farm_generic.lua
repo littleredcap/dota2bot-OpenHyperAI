@@ -2022,7 +2022,16 @@ function X.ShouldRun(bot)
 	
 
 	-- 前期谨慎冲塔
-	if botLevel <= 10 and DotaTime() > 0
+	local towerBid, towerReason, towerDistance, towerBoundary = SideTowerSafety.SharedEarlyTowerBid(J, bot)
+    if towerBid ~= nil then
+        local cfg = J.Customize
+        if cfg.TraceEngineDispatch and cfg.TraceSideLaneExit then
+            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'shared-side-tower-bid-farm', 1.5,
+                towerReason, math.floor(towerDistance), math.floor(towerBoundary))
+        end
+        if towerBid > 0 then return towerBid end
+    else
+        if botLevel <= 10 and DotaTime() > 0
 		and (#hEnemyHeroList > 0 or bot:GetHealth() < 700)
 	then
 		local nLongEnemyTowers = bot:GetNearbyTowers(1200, true);
@@ -2083,8 +2092,9 @@ function X.ShouldRun(bot)
 			return 1;
 		end
 	end
+    end
 
-	if #hAllyHeroList <= 1 
+    if #hAllyHeroList <= 1
 	   and botMode ~= BOT_MODE_TEAM_ROAM
 	   and botMode ~= BOT_MODE_LANING
 	   and botMode ~= BOT_MODE_RETREAT

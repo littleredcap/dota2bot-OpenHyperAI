@@ -36,6 +36,7 @@ Customize.TestSideTowerReposition = false
 Customize.TestSideRecoveryTransit = false
 -- Local A/B only: do not retreat on fixed tower proximity outside range.
 Customize.TestSideLaneTowerRadius = false
+Customize.TestUnifiedSideTowerBid = false
 -- Local A/B only: keep a visibly screened first side wave in lane mode.
 Customize.TestScreenedOpeningDefense = false
 -- Local observation only; requires TraceEngineDispatch and never issues orders.

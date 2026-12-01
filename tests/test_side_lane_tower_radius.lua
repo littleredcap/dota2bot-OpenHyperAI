@@ -148,3 +148,49 @@ local laneSource=read('bots/mode_laning_generic.lua')
 local _, paths=laneSource:gsub("side%-tower%-reposition%-order","")
 assert(paths==1 and laneSource:find('if canIssue and candidate then',1,true), 'one final gated action owner')
 print('PASS: optional tower-side dispatch requires an idle rejection and a bounded cooldown')
+
+-- Runtime radius is one physical quantity even while the engine changes its
+-- current mode. Farm and retreat must not mistake discovery for exposure.
+ctx.DotaTime=value(88.13)
+ctx.BOT_MODE_FARM=17
+ctx.BOT_MODE_RETREAT=4
+ctx.J.IsInLaningPhase=value(true)
+ctx.J.Customize.TestUnifiedSideTowerBid=true
+bot.GetLevel=value(2)
+bot.GetNearbyTowers=function(_,range,enemyTower) assert(range==1200 and enemyTower); return {tower} end
+bot.WasRecentlyDamagedByTower=value(false)
+tower.GetAttackTarget=value(nil)
+tower.distance=1169
+for _,mode in ipairs({1,17,4}) do
+    bot.GetActiveMode=value(mode)
+    local duration,reason,distance,boundary=safety.SharedEarlyTowerBid(ctx.J,bot)
+    assert(duration==0 and reason=='outside-tower-reach' and distance==1169 and boundary==800)
+end
+tower.distance=790
+local duration,reason=safety.SharedEarlyTowerBid(ctx.J,bot)
+assert(duration==2 and reason=='unobserved-focus-in-buffer')
+tower.GetAttackTarget=focus
+assert(safety.SharedEarlyTowerBid(ctx.J,bot)==0,'known other target outside actual tower reach')
+bot.WasRecentlyDamagedByTower=value(true)
+assert(safety.SharedEarlyTowerBid(ctx.J,bot)==2,'recent tower hit in the buffer keeps the emergency')
+bot.WasRecentlyDamagedByTower=value(false)
+tower.distance=699
+assert(safety.SharedEarlyTowerBid(ctx.J,bot)==2,'inside actual range remains an emergency')
+tower.distance=1169
+tower.GetAttackTarget=value(bot)
+local d,r=safety.SharedEarlyTowerBid(ctx.J,bot)
+assert(d==2 and r=='tower-focus','actual tower target bypasses the distance estimate')
+tower.CanBeSeen=value(false)
+assert(safety.SharedEarlyTowerBid(ctx.J,bot)==nil,'unseen tower does not provide live safety information')
+tower.CanBeSeen=value(true)
+bot.GetAssignedLane=value(2)
+assert(safety.SharedEarlyTowerBid(ctx.J,bot)==nil,'do not change mid arbitration')
+bot.GetAssignedLane=value(1)
+ctx.DotaTime=value(300)
+assert(safety.SharedEarlyTowerBid(ctx.J,bot)==nil,'do not change post-lane arbitration')
+ctx.DotaTime=value(88.13)
+ctx.J.Customize.TestUnifiedSideTowerBid=false
+assert(safety.SharedEarlyTowerBid(ctx.J,bot)==nil,'one switch restores both legacy callers')
+assert(farm:find('SideTowerSafety.SharedEarlyTowerBid(J, bot)',1,true)
+    and retreat:find('SideTowerSafety.SharedEarlyTowerBid(J, bot)',1,true))
+print('PASS: both safe-lane and offlane withdrawal bids distinguish search distance from live tower danger')

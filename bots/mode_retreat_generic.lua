@@ -785,7 +785,16 @@ function X.ShouldRun()
     end
         
 	-- 前期谨慎冲塔
-	if botLevel <= 10 and DotaTime() > 0
+	local towerBid, towerReason, towerDistance, towerBoundary = SideTowerSafety.SharedEarlyTowerBid(J, bot)
+    if towerBid ~= nil then
+        local cfg = J.Customize
+        if cfg.TraceEngineDispatch and cfg.TraceSideLaneExit then
+            require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'shared-side-tower-bid-retreat', 1.5,
+                towerReason, math.floor(towerDistance), math.floor(towerBoundary))
+        end
+        if towerBid > 0 then return towerBid, towerReason end
+    else
+        if botLevel <= 10 and DotaTime() > 0
     and (#hEnemyHeroList > 0 or bot:GetHealth() < 800)
     then
         local nLongEnemyTowers = bot:GetNearbyTowers(1200, true);
@@ -815,6 +824,7 @@ function X.ShouldRun()
         then
             return 2, 'enemy-tower-attacking-self';
         end
+    end
     end
 
     if #hAllyHeroList <= 1 
