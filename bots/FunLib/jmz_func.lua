@@ -11528,7 +11528,12 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 				and (not creep.CanBeSeen or creep:CanBeSeen()) then
 				local gap = GetUnitToUnitDistance(bot, creep) - range
 				local weight = siege and 2 or 1
-				if gap > 0 and gap <= shortStep and weight > nextPriority then
+				-- The old priority always attacked any in-range creep before a
+				-- staged shot, even if that attack could not earn gold. Never
+				-- displace an immediate last hit, active siege, or live windup.
+				local _, valuable
+				if rankLastHits and not siege then _, valuable = J.GetLaneCreepGoldValue(bot, creep) end
+				if gap > 0 and gap <= shortStep and (weight > nextPriority or valuable) then
 					local origin = bot:GetLocation()
 					local point = J.VectorTowards(origin, creep:GetLocation(), gap + 30)
 					local mid = J.VectorTowards(origin, point, (gap + 30) * 0.5)
@@ -11536,11 +11541,43 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 						and IsLocationPassable(point) and IsLocationVisible(point) and IsLocationPassable(mid)
 						and J.CanCommitToLaneTeleport(bot, point, true, 950)
 						and J.CanCommitToLaneTeleport(bot, mid, true, 950) then
-						nextPoint, nextPriority = point, weight
+						if valuable and J.CanSupportTakeLaneLastHit(bot, creep) then
+							local delay = J.GetAttackProDelayTime(bot, creep)
+							if delay <= 1.15 then
+								attackers = attackers or GetLaneAttackers(bot, sideTower,
+									J.GetEnemiesNearLoc(origin, 1500), bot:GetNearbyHeroes(1500, false, BOT_MODE_NONE))
+								local damage = LaneAttackDamage(bot, creep, J.GetLaningAttackDamage(bot))
+								local hp = GetLaneCreepHealthAt(creep, delay, attackers, bot)
+								if hp > 0 and hp <= damage
+									and GetLaneCreepHealthAt(creep, delay + 0.16, attackers, bot) > 0 then
+									local safe = true
+									for _, at in ipairs({mid, point}) do
+										local harm, control = J.GetVisibleThreatAt(bot, J.GetEnemiesNearLoc(at, 1450), at, delay, true)
+										if not IsLocationVisible(at) or control or harm >= bot:GetHealth() * 0.12 then
+											safe = false
+											break
+										end
+									end
+									if safe then weight = 2.25 end
+								end
+							end
+						end
+						if weight > nextPriority then nextPoint, nextPriority = point, weight end
 					end
 				end
 			end
 		end
+	end
+	if nextPoint and nextPriority == 2.25 and nextPriority > priority then
+		local current = bot:GetAttackTarget()
+		if J.HasPendingLaningLastHit(bot) or J.IsFinishingLaningAttack(bot, current) then return true end
+		if traceRanked then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
+				'side-tower-value-step', 0.35, assignment.lane, sideTower:GetUnitName(),
+				math.floor(nextPoint.x), math.floor(nextPoint.y))
+		end
+		bot:Action_MoveToLocation(nextPoint)
+		return true
 	end
 	if target ~= nil then return issueRankedAttack(target, bestGold, priority, 'hold') end
 	if nextPoint then

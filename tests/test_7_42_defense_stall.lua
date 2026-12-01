@@ -428,6 +428,41 @@ do
     j.Customize.TraceEngineDispatch=false
     shotBeforeFormation(ranged)
     assert(#probes==3, 'ranked order trace is opt-in')
+
+    -- A short, safe step to a predicted lethal ranged creep can beat
+    -- a nonlethal auto, but never a secured last hit or live tower siege.
+    bot.x, bot.order, selected, reserved = -250, nil, nil, nil
+    bot.ohaTowerAttack = nil
+    j.GetTowerHoldFormationPoint = nil
+    j.GetEnemiesNearLoc = function() return {foe1} end
+    j.GetVisibleThreatAt = function() return 0, false end
+    melee.hp, ranged.hp, ranged.x = 220, 35, 370
+    j.GetLaneCreepGoldValue=function(_,unit) return unit==ranged and 47 or 37, unit==ranged end
+    e.GetLaneCreepHealthAt=function(unit) return unit.hp end
+    for _, u in ipairs({melee,ranged,flag,siege}) do
+        u.GetLocation=function(self) return self.x end
+    end
+    j.HasPendingLaningLastHit=no
+    wave={melee,ranged}
+    local function hold()
+        return j.RunOuterTowerHold(bot,0,850,false,-250,{tower=tower,lane=1})
+    end
+    assert(hold() and bot.order==-150 and not selected,
+        'safe predicted ranged kill beats merely chipping a melee creep')
+    melee.hp, bot.order, selected = 20, nil, nil
+    assert(hold() and selected==melee and not bot.order)
+    melee.hp, bot.order, selected = 220, nil, nil
+    j.GetVisibleThreatAt=function() return 0, true end
+    assert(hold() and selected==melee and not bot.order)
+
+    selected, bot.order = nil, nil
+    j.GetVisibleThreatAt=function() return 0, false end
+    wave={melee,ranged,siege}
+    assert(hold() and selected==siege and not bot.order, 'active siege remains first')
+    selected, bot.order = nil, nil
+    wave={melee,ranged}
+    j.HasPendingLaningLastHit=yes
+    assert(hold() and not selected and not bot.order, 'never cancel an already committed shot')
 end
 print('PASS: early side tower prefers an actionable last hit without abandoning an active siege target')
 
