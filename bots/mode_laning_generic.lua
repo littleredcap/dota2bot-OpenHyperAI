@@ -519,6 +519,9 @@ local function TrySideLaneReturn(coveredRecovery, enemyTower)
 	TraceLaneDecision(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', anchor)
 	TraceSideTowerApproach(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', point, enemyTower)
 	if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-wave-reentry') end
+	if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize, J, bot, 'lane-return', point, nInRangeEnemy)
+	end
 	bot:Action_MoveToLocation(point)
 	return true
 end
@@ -921,6 +924,9 @@ local function ThinkLane()
 			TraceLaneDecision('screen-return')
 			TraceSideTowerApproach('screen-return', screen, enemyTower)
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'screen-return') end
+			if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
+				require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize, J, bot, 'screen-return', screen, nInRangeEnemy)
+			end
 			bot:Action_MoveToLocation(screen)
 			return
 		end
@@ -1017,6 +1023,9 @@ local function ThinkLane()
 		if step ~= nil then
 			TraceLaneDecision('side-pressure-step')
 			TraceSideTowerApproach('side-pressure-step', step, enemyTower)
+			if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
+				require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize, J, bot, 'side-pressure-step', step, nInRangeEnemy)
+			end
 			bot:Action_MoveToLocation(step)
 			return
 		end

@@ -102,6 +102,89 @@ function Probe.LaneExit(config, jmz, bot, branch, destination, enemies, bid)
         jmz.IsValidBuilding(tower) and xy(tower:GetLocation()) or '-',
         #hostiles > 0 and table.concat(hostiles, ',') or '-')
 end
+
+-- Evidence for a move already selected by the lane executor. No planning,
+-- safety evaluation, enemy discovery or action dispatch belongs in this probe.
+function Probe.SupportAdvance(config, jmz, bot, source, point, enemies)
+    if not config or not config.TraceEngineDispatch or not config.TraceSideLaneExit then return end
+    local now = DotaTime()
+    if now < 180 or now >= 600 or not bot or not point then return end
+    local function query(method, ...)
+        if type(method) ~= 'function' then return nil end
+        local ok, value = pcall(method, ...)
+        if ok then return value end
+    end
+    -- Eligibility queries precede state collection. Core heroes never read
+    -- coordinates/health/partners/enemies merely because this probe was called.
+    if not jmz or query(jmz.IsCore, bot) ~= false then return end
+    local lane = query(bot.GetAssignedLane, bot)
+    if lane ~= LANE_TOP and lane ~= LANE_BOT then return end
+    source = tostring(source or '-')
+    local times = bot.ohaSupportAdvanceProbeTimes
+    if not times then times = {}; bot.ohaSupportAdvanceProbeTimes = times end
+    if times[source] and now >= times[source] and now - times[source] < 1 then return end
+    times[source] = now
+
+    local function read(unit, name)
+        if unit == nil then return nil end
+        return query(unit[name], unit)
+    end
+    local function finite(value)
+        return type(value) == 'number' and value == value and math.abs(value) < math.huge
+    end
+    local function scalar(value, format)
+        if finite(value) then return string.format(format or '%.3f', value) end
+        if type(value) == 'boolean' or type(value) == 'string' then return tostring(value) end
+        return '-'
+    end
+    local function spatial(p)
+        local kind = type(p)
+        return (kind == 'table' or kind == 'userdata') and finite(p.x) and finite(p.y)
+    end
+    local function xy(p)
+        return spatial(p) and string.format('%.6f,%.6f', p.x, p.y) or '-'
+    end
+    local function distance(a, b)
+        if spatial(a) and spatial(b) then return math.sqrt((a.x - b.x)^2 + (a.y - b.y)^2) end
+    end
+    local actor = read(bot, 'GetLocation')
+    local partner = query(jmz.GetLanePartner, bot, true)
+    local partnerCore = partner and query(jmz.IsCore, partner)
+    local core = partnerCore == true and partner or nil
+    local corePoint = read(core, 'GetLocation')
+    local hostiles, unseen, unknown = {}, 0, 0
+    if enemies ~= nil then
+        for _, enemy in ipairs(enemies) do
+            local visible = read(enemy, 'CanBeSeen')
+            if visible == true then
+                local location = read(enemy, 'GetLocation')
+                hostiles[#hostiles + 1] = 'id=' .. scalar(read(enemy, 'GetPlayerID'), '%.0f')
+                    .. ',name=' .. scalar(read(enemy, 'GetUnitName')) .. ',visible=true,pos=' .. xy(location)
+                    .. ',mp=' .. scalar(read(enemy, 'GetMana')) .. ',dpoint=' .. scalar(distance(location, point))
+            elseif visible == false then
+                unseen = unseen + 1
+            else
+                unknown = unknown + 1
+            end
+        end
+    end
+    local fields = {'source=' .. source, 'lane=' .. scalar(lane, '%.0f'),
+        'actor=' .. scalar(read(bot, 'GetPlayerID'), '%.0f'), 'actor-pos=' .. xy(actor),
+        'actor-hp=' .. scalar(read(bot, 'GetHealth')) .. '/' .. scalar(read(bot, 'GetMaxHealth')),
+        'actor-mp=' .. scalar(read(bot, 'GetMana')) .. '/' .. scalar(read(bot, 'GetMaxMana')),
+        'point=' .. xy(point), 'partner-is-core=' .. scalar(partnerCore),
+        'core=' .. scalar(read(core, 'GetPlayerID'), '%.0f'), 'core-pos=' .. xy(corePoint),
+        'core-alive=' .. scalar(read(core, 'IsAlive')),
+        'core-hp=' .. scalar(read(core, 'GetHealth')) .. '/' .. scalar(read(core, 'GetMaxHealth')),
+        'core-action=' .. scalar(read(core, 'GetCurrentActionType'), '%.0f'),
+        'core-mode=' .. scalar(read(core, 'GetActiveMode'), '%.0f'),
+        'core-desire=' .. scalar(read(core, 'GetActiveModeDesire')),
+        'core-channel=' .. scalar(read(core, 'IsChanneling')), 'core-using=' .. scalar(read(core, 'IsUsingAbility')),
+        'core-dpoint=' .. scalar(distance(corePoint, point)),
+        'enemies=' .. (enemies == nil and '-' or #hostiles > 0 and ('{' .. table.concat(hostiles, ';') .. '}') or 'none-in-input'),
+        'unseen=' .. unseen, 'unknown-vis=' .. unknown, 'scope=before-existing-move,visible-inputs'}
+    print(string.format('[OHA support-advance] %.3f %s', now, table.concat(fields, ' ')))
+end
 -- Explicit game-clock receipt, independent of lane/action decision logging.
 function Probe.SideTrialClock(config, bot)
     if not config or not config.TraceSideTrialClock or bot:GetTeam() ~= TEAM_RADIANT then return end
