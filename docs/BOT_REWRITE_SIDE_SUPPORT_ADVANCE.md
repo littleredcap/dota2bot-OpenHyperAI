@@ -27,3 +27,7 @@
 代码候选`533b691926a0ebd07f65743529a1935e32a934de`保持本职责策略冻结，仅在已决定的lane-return、screen-return、side-pressure-step原Move之前共用有界回执。传入原point与现有敌表，不重复规划/算伤害/发现敌人；来源每秒最多一次，180–600秒非核心边路。记录原目标与actor/core坐标、core存活/HP/模式/欲望/动作及读条状态、core到目标距离，以及先确认可见后才读取的敌位置/蓝量/目标距离。未知为'-'，未见敌不读状态。搭档用同线分配（含已死亡）并显式alive，不能把缺搭档当零风险。
 
 旧版缺共享回执测试失败，新版实际发令块验证probe→原single Move、同point/敌表引用及trace关闭/窗口外/核心零额外状态读取。干净Lua5.1全套、391文件语法和diff通过，未构建；322个Bot/配置/指定测试与冻结候选逐一核对。行为包含独立泉水修复16132db，此日志只区分原目标与可兑现掩护输入，不证明入场已安全、移动已执行或本故障已修。
+
+R179实际有辅助移动（如191.70 pressure-step），但正常support回执0；生产`aba_global_overrides.lua`非Debug print过滤未放行新前缀是可复现的确定断点，不是没有合格机会、flags未开启或已证API类型错误。原测试裸print遗漏生产过滤。纯观测修复`69056f35cab0a4ebb2b907e869c17b2d020f8aca`改用已有`[OHA engine] ... support-advance`，真实过滤回归先失败后通过，不扩全局白名单；可调用对象及资格missing/failed/unknown均限频留据，未知仍不读actor/enemy。干净391文件全套、diff通过。下局需实际见该回执，不能只凭离线通过再次宣称装载闭合。
+
+接管范围补充：`GetSideLaneRejoinAfterYield`的step及`GetRangedLaneTrade(step=true)`也必须共享actor资格，旧`CanAdvanceSideLaneStep`对辅助直接放行不能留下回灌。判断应先检查当前位置能否继续接触，再审新候选；核心模式仍Laning但真实退位也是失掩护输入。仅拒绝新Move会把已前出满血辅助留在接控位置，因此需产出经过原安全路径检查的peel/yield，或明确交接既有生存职责。`GetSideLaneContactResponse`/`GetSideLaneYieldPoint`不能靠伪造confirmedPair敌意绕过健康辅助资格；ReturnPoint免退、shortYield、KeepSelectedSideYield及可选攻击等待同步消费同一状态。只有原Lane执行器发令，实际发令后才记原起点/目标/搭档/issuedAt/deadline回执，GetDesire不创建或续期。未接管前仍冻结行为阈值补丁。
