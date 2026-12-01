@@ -36,6 +36,26 @@ Counted deaths: allied Warlock 7:17.43 (Dire WK Hellfire), enemy Shaman 8:19.60 
 
 No `side-tower-value-step` order by the 10-minute cutoff. Nine existing tower attack-order receipts were observed; a no-trigger match is not a strategy pass, and this match does not isolate the cause of the much worse team score. Keep the immediate-hit and siege guardrails. Next review: compare lower-lane commitment/coverage from minute 5 while tracing the new step gates, not repeated re-tuning on a non-trigger.
 
+## Replay inventory audit: why Shaman walked back
+
+The replay's hero handles identify Radiant Shadow Shaman as team 2/player ID 8, even though the bot-side trace labels him p=4. The real slot 15 scroll and supply slots show:
+
+| Clock | Recorded before or after reset | Slot 15 cooldown remaining |
+|---|---|---:|
+| 6:03.67 | No Tango or Salve, only a ready 3-charge Stick; 153 mana | 0.0 s |
+| 6:04.67 | Scroll channel in progress; mana dropped from 153 to about 80 | 79.4 s |
+| 6:07.67 | At fountain: Stick spent, three new Tangos arrive in inventory | Slot empty in this sample |
+| 6:15.67 | Replacement scroll has 1 charge; 406 mana and full HP, leaving base | 68.24 s |
+| 6:36.67 | Walking, 495 mana, three Tangos | 47.24 s |
+| 7:23.67 | 1 Tango; Wand 6.10 s cooldown; still under 30 percent HP | 0.24 s |
+| 7:24.67 | Second home trip underway; the replacement scroll shares cooldown | 79.3 s |
+| 7:35.67 | 484 mana, 1 Tango, walking out after recovering | 68.24 s |
+| 7:57.67 | 495 mana, 1 Tango; still moving back to bottom | 46.24 s |
+
+At 6:03.53 the courier with stash value 150 was recalled; the log does not identify that cargo, and the actual inventory proves no Tango/Salve had arrived. At 6:05 the supply gate recorded no safe tower. The available 3-charge Stick does not establish that Shaman could safely stay. During the second retreat the last Tango charge still existed, but he had already used Tango and Wand and fell to 219/830. Do not use this as evidence to block a real escape.
+
+The inability to teleport back is confirmed, not an item-slot search failure. The alternative of walking costs time but is faster than waiting 68 seconds for a scroll. The actionable question is whether the first departure could have been avoided by a safe earlier resupply or a genuinely safe nearby hold; these data do not establish either. Positive controls are the second necessary retreat and leaving once healthy instead of waiting out cooldown. In minutes 5-10, bottom-region occupancy missed approximately 80 one-second samples for Shaman versus one for WK; receipt losses cannot all be attributed to those trips.
+
 ## Complete stationary-candidate inventory
 
 Nearby resources and positions are descriptive. A candidate with ongoing damage/healing, last-hit waiting, no reachable unit, or combat risk is not proof of a script stall.
