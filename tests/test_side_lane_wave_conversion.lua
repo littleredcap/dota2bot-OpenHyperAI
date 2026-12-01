@@ -74,6 +74,8 @@ assert(not J.GetSideLaneRejoinAfterYield(b,3,enemies,nil,425),'an old yield cann
 local mode=assert(io.open('bots/mode_laning_generic.lua'))
 local body=mode:read('*a'); mode:close()
 local from=assert(body:find('local function ThinkLane()',1,true))
+local moveFrom=assert(body:find('local function IssueQualifiedSupportMove(',1,true))
+local moveTo=assert(body:find('-- Returning to the lane is movement',moveFrom,true))
 local traceFrom=assert(body:find('local function TraceSideTowerApproach(',1,true))
 local traceTo=assert(body:find('local function TryBlockedSideLaneReplan(',traceFrom,true))
 local to=assert(body:find('local holdTower, coveredRecovery',from,true))
@@ -91,7 +93,21 @@ J.GetSideLaneYieldPoint=no
 J.GetSideLaneContactResponse=function() if s.yield then return 'yield', 100,nil,nil,true end return 'lane' end
 env.bot,env.DotaTime,env.GetOpeningLaneDestination=b,function() return s.now end,function() end
 env.TraceLaneDecision,env.LaneCamp=no,{Cancel=no}
-setfenv(assert(loadstring(body:sub(traceFrom,traceTo-1)..body:sub(from,to-1)..'end\n'..body:sub(finish,after-1)..'\nTick=ThinkLane')),env)()
+-- This old conversion fixture exercises the paired legacy route explicitly.
+-- Load the real new qualification and order adapter, rather than replacing
+-- the missing helper with an unconditional Move/true stub.
+J.Customize={TestSideSupportAdvance=false}
+loadPart('function J.UsesSideSupportAdvance(', 'function J.ObserveSideSupportAdvance(',env)
+loadPart('function J.GetSideSupportAdvanceDecision(', 'function J.CanSideSupportAdvance(',env)
+loadPart('function J.CanSideSupportAdvance(', 'function J.TraceSideSupportBid(',env)
+loadPart('function J.RecordSideSupportAdvance(', 'function J.CanLandByTeleport(',env)
+local qualify=J.CanSideSupportAdvance
+local qualified={}
+J.CanSideSupportAdvance=function(actor,point,seen,tower,source)
+    qualified[source or 'current']=(qualified[source or 'current'] or 0)+1
+    return qualify(actor,point,seen,tower,source)
+end
+setfenv(assert(loadstring(body:sub(traceFrom,traceTo-1)..body:sub(moveFrom,moveTo-1)..body:sub(from,to-1)..'end\n'..body:sub(finish,after-1)..'\nTick=ThinkLane')),env)()
 local function startYield(now)
     s.now,s.yield,s.lethal=now,true,false
     env.Tick()
@@ -103,6 +119,8 @@ end
 startYield(430)
 env.Tick()
 assert(orders[#orders]==580,'the live Laning callback reconnects after a short mode interruption')
+assert((qualified['after-yield-step'] or 0)>0 and not b.ohaSupportAdvanceReceipt,
+    'the real unique Move adapter calls the production disabled qualification without creating a support task')
 startYield(440)
 s.fountain=true
 env.Tick()

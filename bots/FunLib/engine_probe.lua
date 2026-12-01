@@ -15,6 +15,36 @@ function Probe.Emit(config, bot, event, interval, ...)
         now, bot:GetPlayerID(), bot:GetUnitName(), event, bot:GetActiveMode(), bot:GetActiveModeDesire(),
         bot:GetCurrentActionType(), bot:NumQueuedActions(), math.floor(point.x), math.floor(point.y), table.concat(suffix, ' ')))
 end
+-- Actual returned bids and actual post-order receipts, never a second planner.
+function Probe.SupportAdvanceBid(config,bot,source,bid,prior,decision)
+    if not config or not config.TraceEngineDispatch or not config.TraceSideLaneExit then return bid end
+    local reason=decision and decision.reason or '-'
+    local unsafe=decision and decision.knownUnsafe==true or false
+    local states=bot.ohaSupportAdvanceBidProbeState or {}
+    bot.ohaSupportAdvanceBidProbeState=states
+    local key=table.concat({tostring(bid),tostring(decision and decision.kind),reason,tostring(unsafe)},':')
+    local changed=states[source]~=key
+    states[source]=key
+    Probe.Emit(config,bot,'support-advance-bid-'..source,changed and 0 or 0.7,
+        string.format('clock=%.5f',decision and decision.now or DotaTime()),
+        'bid='..tostring(bid),'prior='..tostring(prior or '-'),'reason='..reason,'knownUnsafe='..tostring(unsafe))
+    return bid
+end
+
+function Probe.SupportAdvanceReceipt(config,bot,event,receipt,reason)
+    if not config or not config.TraceEngineDispatch or not config.TraceSideLaneExit or not receipt then return end
+    if event~='issued' and receipt.supportTraceTerminal==event..':'..tostring(reason) then return end
+    if event~='issued' then receipt.supportTraceTerminal=event..':'..tostring(reason) end
+    -- Actual exit transitions are finite order/lifecycle events, not periodic
+    -- samples. A different exit must not lose its sole terminal receipt.
+    Probe.Emit(config,bot,'support-advance-receipt-'..event..'-'..receipt.source,receipt.kind=='exit' and 0 or 0.7,
+        string.format('clock=%.5f',DotaTime()),'source='..receipt.source,'kind='..tostring(receipt.kind),
+        string.format('origin=%.3f,%.3f',receipt.origin.x,receipt.origin.y),
+        string.format('point=%.3f,%.3f',receipt.point.x,receipt.point.y),
+        string.format('issuedAt=%.5f',receipt.issuedAt),string.format('deadline=%.5f',receipt.deadline),
+        'reason='..tostring(reason or event))
+end
+
 -- This records an engine API invocation, not a release, impact or last hit.
 function Probe.BreathOrder(config, bot, branch, point, range, distance, waveCount, tower, staged)
     if not config or not config.TraceEngineDispatch then return end

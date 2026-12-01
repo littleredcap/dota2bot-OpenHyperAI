@@ -1,6 +1,7 @@
 local J = {}
 local LaneTeleportPolicy = require(GetScriptDirectory() .. '/FunLib/lane_teleport_policy')
 local VisibleThreat = require(GetScriptDirectory() .. '/FunLib/visible_threat')
+local SideSupportAdvance = require(GetScriptDirectory() .. '/FunLib/side_support_advance')
 
 local bDebugMode = ( 1 == 10 )
 local tAllyIDList = GetTeamPlayers( GetTeam() )
@@ -1220,8 +1221,8 @@ function J.GetHeroesTargetingUnit(tUnits, hUnit)
     return tAttackingUnits
 end
 
-function J.GetVisibleThreatAt(bot, enemies, point, seconds, checkInterrupt, burstMana)
-    return VisibleThreat.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana)
+function J.GetVisibleThreatAt(bot, enemies, point, seconds, checkInterrupt, burstMana, breakdown)
+    return VisibleThreat.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana, breakdown)
 end
 
 local function GetNonHeroDamageAt(bot, units, point, seconds, seen, landing, retreating)
@@ -1255,6 +1256,255 @@ local function GetNonHeroDamageAt(bot, units, point, seconds, seen, landing, ret
         end
     end
     return damage
+end
+
+-- SUPPORT-ADVANCE owns qualification, not movement. Observation is not a task.
+function J.UsesSideSupportAdvance(bot)
+    if not J.Customize or J.Customize.TestSideSupportAdvance ~= true then return false end
+    local now, lane = DotaTime(), bot:GetAssignedLane()
+    local receipt=bot.ohaSupportAdvanceReceipt
+    -- Expired evidence is retained only to close/release or hand off; it never
+    -- authorizes another exit order or an entry after phase end.
+    local liveExit=receipt and receipt.kind=='exit' and now>=receipt.issuedAt
+    return now >= 0 and (lane == LANE_TOP or lane == LANE_BOT)
+        and J.IsCore(bot) == false and (J.IsInLaningPhase(bot) or liveExit)
+end
+
+function J.ObserveSideSupportAdvance(bot)
+    if not J.UsesSideSupportAdvance(bot) then return nil end
+    local now, core = DotaTime(), J.GetLanePartner(bot, true)
+    local old = bot.ohaSupportAdvanceObservation
+    if not J.IsValidHero(core) or not J.IsCore(core) then
+        bot.ohaSupportAdvanceObservation = nil
+        return nil
+    end
+    local here, at = core:GetLocation(), old and old.at
+    if old and old.core == core and now >= at and now - at < 0.38 then return old end
+    local previous = old and old.core == core and now > at and now - at <= 1.6
+        and {point=old.point,at=at} or nil
+    local observation = {core=core,at=now,point={x=here.x,y=here.y,z=here.z},previous=previous}
+    bot.ohaSupportAdvanceObservation = observation
+    return observation
+end
+
+local function SupportAdvanceUnits(bot)
+    local now=DotaTime()
+    local frame=bot.ohaSupportAdvanceFrame
+    if not frame or frame.now~=now then
+        frame={now=now,units={},risks={}}
+        bot.ohaSupportAdvanceFrame=frame
+        -- Enumerate once per actual clock sample, retaining handles only. Each
+        -- reuse below rechecks visibility/state before trusting a cached risk.
+        for _,unit in ipairs(GetUnitList(UNIT_LIST_ENEMY_CREEPS)) do frame.units[#frame.units+1]=unit end
+        for _,unit in ipairs(bot:GetNearbyTowers(1600,true)) do frame.units[#frame.units+1]=unit end
+        if bot.GetNearbyNeutralCreeps then
+            for _,unit in ipairs(bot:GetNearbyNeutralCreeps(850)) do frame.units[#frame.units+1]=unit end
+        end
+    end
+    return frame.units,frame
+end
+
+local function SupportUnitSignature(unit,visibleOnly)
+    if visibleOnly and not unit:CanBeSeen() then return tostring(unit)..':hidden' end
+    local point=unit:GetLocation()
+    local values={tostring(unit),point.x,point.y,unit:GetHealth(),unit:GetMana(),unit:GetLastAttackTime(),
+        tostring(unit:GetAttackTarget()),tostring(unit:IsDisarmed()),tostring(unit:IsRooted())}
+    for _,method in ipairs({'IsSilenced','IsUsingAbility','IsCastingAbility','IsChanneling','GetCurrentActiveAbility'}) do
+        if unit[method] then values[#values+1]=tostring(unit[method](unit)) end
+    end
+    if unit.NumModifiers then
+        for i=0,unit:NumModifiers()-1 do
+            values[#values+1]=unit:GetModifierName(i)..':'..tostring(unit:GetModifierRemainingDuration(i))
+        end
+    end
+    return table.concat(values,':')
+end
+
+function J.GetSideSupportNonHeroDamage(bot, point, seconds)
+    return GetNonHeroDamageAt(bot, SupportAdvanceUnits(bot), point, seconds, {}, false, true)
+end
+
+local function SupportAbilityCanAffect(core,foe,ability,distance)
+    if not ability or ability:IsNull() or ability:IsPassive() or ability:IsHidden() or ability:GetChannelTime()>0
+        or not J.Utils.AbilityBehaviorHasFlag(ability:GetTargetTeam(),ABILITY_TARGET_TEAM_ENEMY or DOTA_UNIT_TARGET_TEAM_ENEMY or 2)
+        or distance>ability:GetCastRange()+(ability:GetAOERadius() or 0) then return false end
+    -- Existing projectile keys, including blast_speed already used by lane projectile receipts.
+    -- A missing projectile value is unknown, never an instant hit.
+    local speed=math.max(ability:GetSpecialValueInt('projectile_speed') or 0,
+        ability:GetSpecialValueInt('blast_speed') or 0,ability:GetSpecialValueInt('speed') or 0)
+    local delay
+    if speed>0 then delay=distance/speed
+    elseif VisibleThreat.IsControl(J,ability,false) and not J.IsStunProjectileSpell(ability:GetName()) then delay=0
+    else return false end
+    return ability:GetCastPoint()+delay<=0.85 -- existing LaneContactPeel bound
+end
+
+local function SupportCoreCanAct(core, foe)
+    local distance=GetUnitToUnitDistance(core,foe)
+    if J.GetFightHardControlRemaining(foe)>=0.8 then return true end
+    if core:IsUsingAbility() or core:IsCastingAbility() then
+        return core:IsFacingLocation(foe:GetLocation(),28)
+            and SupportAbilityCanAffect(core,foe,core:GetCurrentActiveAbility(),distance)
+    end
+    if not core:IsDisarmed() and distance<=core:GetAttackRange() then
+        local impact=J.GetAttackProDelayTime(core,foe)
+        if impact and impact>0 and impact<=0.85 then return true end
+    end
+    if core:IsSilenced() then return false end
+    for slot=0,8 do
+        local ability=core:GetAbilityInSlot(slot)
+        if ability and not ability:IsNull() and ability:IsFullyCastable()
+            and SupportAbilityCanAffect(core,foe,ability,distance) then return true end
+    end
+    return false
+end
+
+function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
+    if not J.UsesSideSupportAdvance(bot) then return nil end
+    local now, origin, hp = DotaTime(), bot:GetLocation(), bot:GetHealth()
+    local receipt=bot.ohaSupportAdvanceReceipt
+    if receipt and receipt.kind=='exit' and bot:GetActiveMode()==BOT_MODE_RETREAT
+        and bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO then
+        -- Observe the selected survival executor taking the movement, not a bid.
+        if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'native-retreat',receipt,'observed-mode4-move') end
+        bot.ohaSupportAdvanceReceipt=nil
+        receipt=nil
+    end
+    local observation = J.ObserveSideSupportAdvance(bot)
+    local core = observation and observation.core
+    local corePoint = core and core:GetLocation()
+    local lane=bot:GetAssignedLane()
+    local own=GetTower(bot:GetTeam(),lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
+    local rear=J.IsValidBuilding(own) and own:GetLocation() or J.GetTeamFountain()
+    local withdrawing=observation and SideSupportAdvance.Withdrawing(observation.previous,
+        {x=corePoint.x,y=corePoint.y},{x=rear.x,y=rear.y},now,1.6,45)
+    local ready=J.IsValidHero(core) and J.GetHP(core)>=0.55 and not J.IsDisabled(core)
+        and not J.IsRetreating(core) and not core:IsChanneling()
+        and not core:HasModifier('modifier_teleporting')
+        and withdrawing == false
+    local visible, ids = {}, {}
+    for _,foe in ipairs(enemies or bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do
+        if foe:CanBeSeen() and J.IsValidHero(foe) and not J.IsSuspiciousIllusion(foe) then
+            visible[#visible+1]=foe;ids[foe:GetPlayerID()]=true
+        end
+    end
+    local nonheroes,frame=SupportAdvanceUnits(bot)
+    local keys={SupportUnitSignature(bot,false)}
+    for _,foe in ipairs(visible) do keys[#keys+1]=SupportUnitSignature(foe,true) end
+    for _,unit in ipairs(nonheroes) do keys[#keys+1]=SupportUnitSignature(unit,true) end
+    local key=table.concat(keys,'|')
+    if frame.signature~=key then frame.signature,frame.risks=key,{} end
+    local speed=math.max(1,bot:GetCurrentMovementSpeed())
+    local drawsCreeps=source=='side-pressure-step' or source=='ranged-trade-step' or source=='side-duo-step'
+    local function sample(at,seconds,route)
+        local riskKey=table.concat({at.x,at.y,seconds,tostring(route and drawsCreeps)},':')
+        local risk=frame.risks[riskKey]
+        if not risk then
+            local breakdown={}
+            local harm,control,contacts=J.GetVisibleThreatAt(bot,visible,at,seconds,true,true,breakdown)
+            local nonhero=GetNonHeroDamageAt(bot,nonheroes,at,seconds,{},route and drawsCreeps,true)
+            risk={harm=harm,control=control,contacts=contacts,nonhero=nonhero,breakdown=breakdown}
+            frame.risks[riskKey]=risk
+        end
+        local harm,control,contacts,nonhero=risk.harm,risk.control,risk.contacts,risk.nonhero
+        local known, cover, direct = true, ready, false
+        if route then
+            known=IsLocationPassable(at) and IsLocationVisible(at)
+            if J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower,at)<=1050 then known=false end
+        end
+        for _,id in ipairs(J.GetLastSeenEnemiesNearLoc(at,850)) do if not ids[id] then known=false end end
+        for _,foe in ipairs(visible) do
+            local detail=risk.breakdown[foe]
+            if detail and detail.contacts>0 then
+                cover=cover and GetUnitToUnitDistance(core,foe)<=GetUnitToLocationDistance(foe,at)
+                    and SupportCoreCanAct(core,foe)
+            end
+            if not route and VisibleThreat.ControlCue(J,foe,bot)=='windup' then direct=true end
+        end
+        return {known=known,route=known,damage=harm+nonhero,nonhero=nonhero,
+            control=control,contacts=contacts,cover=cover==true,directControl=direct,seconds=seconds}
+    end
+    local current=sample(origin,1.6,false)
+    if J.GetCreepAttackProjectileWillRealDamage then
+        current.damage=current.damage+J.GetCreepAttackProjectileWillRealDamage(bot,1.6,true)
+    end
+    local inputs={enabled=true,now=now,observedAt=now,hp=hp,origin={x=origin.x,y=origin.y},current=current,
+        protected=bot:IsChanneling() or bot:IsUsingAbility() or bot:IsCastingAbility() or bot:HasModifier('modifier_teleporting')}
+    if point then
+        local distance=GetUnitToLocationDistance(bot,point)
+        inputs.candidate={x=point.x,y=point.y}
+        inputs.path={}
+        for _,fraction in ipairs({0.25,0.50,0.75,1}) do
+            local at=fraction==1 and point or J.VectorTowards(origin,point,distance*fraction)
+            inputs.path[#inputs.path+1]=sample(at,math.min(2.5,distance*fraction/speed+0.8),true)
+        end
+    end
+    local result=SideSupportAdvance.Evaluate(inputs)
+    if receipt and receipt.kind=='exit' and now>=receipt.issuedAt and result.kind~='protected' then
+        local arrived=math.sqrt((origin.x-receipt.point.x)^2+(origin.y-receipt.point.y)^2)<=75
+        local currentSafe=SideSupportAdvance.Evaluate({enabled=true,now=now,observedAt=now,hp=hp,
+            origin=inputs.origin,current=current}).allow==true
+        if not J.IsInLaningPhase(bot) and not currentSafe and (arrived or now>=receipt.deadline) then
+            result.kind,result.reason,result.noExit,result.allow='handoff','lane-phase-closed',true,false
+            if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'expired',receipt,'lane-phase-closed') end
+        elseif arrived or now>=receipt.deadline and currentSafe then
+            -- Release is allowed in a query; creating/renewing a task is not.
+            if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'completed',receipt,arrived and 'arrived' or 'known-safe-after-deadline') end
+            bot.ohaSupportAdvanceReceipt=nil
+        elseif now>=receipt.deadline then
+            result.kind,result.reason,result.noExit,result.allow='handoff','exit-deadline',true,false
+            if J.TraceSideSupportReceipt then J.TraceSideSupportReceipt(bot,'expired',receipt,'exit-deadline') end
+        else
+            result.kind,result.reason,result.allow='exit','continue-issued-exit',false
+        end
+    end
+    if point and not J.IsInLaningPhase(bot) and result.allow then
+        result.kind,result.reason,result.allow='reject','lane-phase-closed',false
+    end
+    result.now,result.source,result.core,result.withdrawing=now,source,core,withdrawing
+    if J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
+        local function xy(p) return p and string.format('%.3f,%.3f',p.x,p.y) or '-' end
+        local path={}
+        for i,risk in ipairs(inputs.path or {}) do
+            path[#path+1]=string.format('%d:%.2f:%.2f:%s:%s:%s:%s',i,risk.seconds,risk.damage,
+                tostring(risk.control),tostring(risk.contacts),tostring(risk.cover),tostring(risk.known))
+        end
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize,bot,'support-advance-owner',0.7,
+            source or 'current',result.kind,result.reason,current.damage,current.control,current.cover,withdrawing,
+            'origin='..xy(origin),'point='..xy(point),'core='..xy(corePoint),
+            'path='..(#path>0 and table.concat(path,';') or '-'))
+    end
+    return result
+end
+
+function J.CanSideSupportAdvance(bot, point, enemies, tower, source)
+    local decision=J.GetSideSupportAdvanceDecision(bot,point,enemies,tower,source)
+    return decision==nil or decision.allow==true, decision
+end
+
+function J.TraceSideSupportBid(bot,source,bid,prior,decision)
+    if not J.Customize or not J.Customize.TraceEngineDispatch or not J.Customize.TraceSideLaneExit then return bid end
+    return require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvanceBid(J.Customize,bot,source,bid,prior,decision)
+end
+
+function J.TraceSideSupportReceipt(bot,event,receipt,reason)
+    if not J.Customize or not J.Customize.TraceEngineDispatch or not J.Customize.TraceSideLaneExit then return end
+    require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvanceReceipt(J.Customize,bot,event,receipt,reason)
+end
+
+function J.RecordSideSupportAdvance(bot, source, origin, point, kind)
+    if not J.UsesSideSupportAdvance(bot) or not J.IsInLaningPhase(bot) then return end
+    local now=DotaTime()
+    local travel=J.GetLocationToLocationDistance(origin,point)/math.max(1,bot:GetCurrentMovementSpeed())
+    local prior=bot.ohaSupportAdvanceReceipt
+    local receipt,reason=SideSupportAdvance.Issued(prior,source,
+        {x=origin.x,y=origin.y},{x=point.x,y=point.y},J.GetLanePartner(bot,true),now,
+        now+math.min(3,travel+0.6),kind or 'advance')
+    bot.ohaSupportAdvanceReceipt=receipt
+    if receipt and reason=='issued' then
+        if prior then J.TraceSideSupportReceipt(bot,'completed',prior,'replaced-by-actual-order') end
+        J.TraceSideSupportReceipt(bot,'issued',receipt,'actual-lane-move')
+    end
 end
 
 function J.CanLandByTeleport(bot, point)
@@ -2206,9 +2456,12 @@ end
 
 -- Yield just enough ground to leave active attack/disable reach. The
 -- ordinary retreat remains in charge if the contact cannot be broken safely.
-function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confirmedPair)
+function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confirmedPair, supportDecision, survivalAnchor)
     local lane = bot:GetAssignedLane()
-    if (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(bot)
+    local supportExit = supportDecision and supportDecision.now == DotaTime()
+        and (supportDecision.kind == 'exit' or supportDecision.kind == 'handoff')
+        and J.UsesSideSupportAdvance(bot)
+    if (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(bot) and not supportExit
         or not bot.DistanceFromFountain or not bot.GetCurrentMovementSpeed or J.GetHP(bot) < 0.46
         or J.IsDisabled(bot) or bot:IsRooted() or #enemies > 2 or bot:WasRecentlyDamagedByTower(2)
         or J.IsValidBuilding(enemyTower) and enemyTower:GetAttackTarget() == bot then return nil end
@@ -2218,20 +2471,26 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confir
     local linkedPair = not core and linked and J.IsValidHero(partner) and J.IsInRange(bot, partner, 950)
         and partner:HasModifier('modifier_warlock_fatal_bonds')
     local pending = bot.ohaSideLaneYield
+    if supportExit and not J.IsInLaningPhase(bot) then
+        local receipt=bot.ohaSupportAdvanceReceipt
+        if not pending or not receipt or receipt.kind~='exit' or pending.point.x~=receipt.point.x
+            or pending.point.y~=receipt.point.y then return nil end
+    end
     if pending and pending.expires <= DotaTime() then pending = nil end
-    if not (confirmedPair or core or linkedPair or pending) then return nil end
+    if not (supportExit or confirmedPair or core or linkedPair or pending) then return nil end
     local own = GetTower(bot:GetTeam(), lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
     if not J.IsValidBuilding(own) then return nil end
     local origin, front, rear = bot:GetLocation(), GetLaneFrontLocation(bot:GetTeam(), lane, 0), own:GetLocation()
     local cover = J.IsValidHero(partner) and J.GetHP(partner) >= 0.55 and not J.IsRetreating(partner)
         and not J.IsDisabled(partner) and not partner:HasModifier('modifier_teleporting')
 
-    local proactiveControl = confirmedPair or pending and pending.avoidControl or false
+    if supportExit then cover = supportDecision.current and supportDecision.current.cover == true end
+    local proactiveControl = supportExit or confirmedPair or pending and pending.avoidControl or false
     local function CanYieldTo(point, step)
         local mid = J.VectorTowards(origin, point, step / 2)
         if not IsLocationPassable(point) or not IsLocationPassable(mid) or not IsLocationVisible(point)
-            or J.GetLocationToLocationDistance(point, front) > 1350
-            or cover and GetUnitToLocationDistance(partner, point) > 1250 then return false end
+            or not survivalAnchor and J.GetLocationToLocationDistance(point, front) > 1350
+            or not survivalAnchor and cover and GetUnitToLocationDistance(partner, point) > 1250 then return false end
         for _, foe in ipairs(enemies) do
             if J.IsValidHero(foe) and not J.IsSuspiciousIllusion(foe) then
                 local reach = math.max(500, foe:GetAttackRange() + 150)
@@ -2242,6 +2501,7 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confir
         if #J.GetLastSeenEnemiesNearLoc(point, 520) > 0 then return false end
         local escapeTime = math.min(3, step / math.max(1, bot:GetCurrentMovementSpeed()) + 0.6)
         local damage, control = J.GetVisibleThreatAt(bot, enemies, point, escapeTime, true)
+        if supportExit then damage=damage+J.GetSideSupportNonHeroDamage(bot,point,escapeTime) end
         if proactiveControl then
             if control or damage >= bot:GetHealth() * 0.20 then return false end
             -- A rooted caster can still disable a hero at an interior point.
@@ -2253,7 +2513,7 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confir
                 if not IsLocationPassable(sample) or not IsLocationVisible(sample) then return false end
                 local _, canDisable = J.GetVisibleThreatAt(bot, enemies, sample,
                     math.min(escapeTime, distance / speed + 0.30), true)
-                if canDisable then return false end
+                if canDisable or supportExit and J.GetSideSupportNonHeroDamage(bot,sample,math.min(escapeTime,distance/speed+0.30)) >= bot:GetHealth()*0.20 then return false end
             end
             return true
         end
@@ -2265,9 +2525,10 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confir
         local gap = GetUnitToLocationDistance(bot, pending.point)
         if gap > 75 and CanYieldTo(pending.point, gap) then return pending.point, proactiveControl end
     end
-    proactiveControl = confirmedPair == true
-    if #enemies == 0 or not (confirmedPair or core or linkedPair) then return nil end
-    local early = underPressure == false and not confirmedPair
+    if supportExit and not J.IsInLaningPhase(bot) then return nil end
+    proactiveControl = supportExit or confirmedPair == true
+    if (#enemies == 0 and not supportExit) or not (supportExit or confirmedPair or core or linkedPair) then return nil end
+    local early = underPressure == false and not confirmedPair and not supportExit
     if early then
         local recentHit = bot:WasRecentlyDamagedByAnyHero(2)
         if not linked and bot:GetAttackRange() >= 310 then return nil end
@@ -2288,15 +2549,54 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confir
         local limit = linked and 0.10 or pendingHit and 0.24 or 0.11
         if damage < bot:GetHealth() * limit then return nil end
     end
-    if #enemies == 2 and not cover and not early and not confirmedPair then return nil end
+    if #enemies == 2 and not cover and not early and not confirmedPair and not supportExit then return nil end
     if J.GetLocationToLocationDistance(origin, rear) < 250 then rear = J.GetTeamFountain() end
     local pathLength = J.GetLocationToLocationDistance(origin, rear)
     if pathLength < 225 then return nil end
-    for _, offset in ipairs(confirmedPair and {200, 280, 360, 540} or {360, 540, 720}) do
+    if supportExit and survivalAnchor then
+        local distance=GetUnitToLocationDistance(bot,survivalAnchor)
+        if distance>75 then
+            local step=math.min(540,distance)
+            local point=J.VectorTowards(origin,survivalAnchor,step)
+            if CanYieldTo(point,step) then return point,true end
+        end
+        return nil
+    end
+    for _, offset in ipairs((confirmedPair or supportExit) and {200, 280, 360, 540} or {360, 540, 720}) do
         local step = math.min(offset, pathLength)
         local point = J.VectorTowards(origin, rear, step)
         if CanYieldTo(point, step) then return point, proactiveControl end
     end
+end
+
+-- Reuse the existing pressure-fallback anchor, but submit only a checked
+-- short segment to the original Lane executor, never an unchecked fountain run.
+function J.GetSideSupportSurvivalPoint(bot,enemies,tower,decision)
+    if not decision or decision.noExit or decision.knownUnsafe~=true or not J.UsesSideSupportAdvance(bot) then return nil end
+    local lane=bot:GetAssignedLane()
+    local own=GetTower(bot:GetTeam(),lane==LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
+    local fallback=J.GetTeamFountain()
+    if J.IsValidBuilding(own) then
+        local direction=bot:GetTeam()==TEAM_RADIANT and 1 or -1
+        local here=GetAmountAlongLane(lane,bot:GetLocation()).amount
+        local shelter=GetAmountAlongLane(lane,own:GetLocation()).amount
+        if (here-shelter)*direction>0 and not J.IsInRange(bot,own,450) then fallback=own:GetLocation() end
+    end
+    return J.GetSideLaneYieldPoint(bot,enemies,tower,true,nil,decision,fallback)
+end
+
+function J.ShouldHandSupportToNativeRetreat(bot,enemies,tower)
+    if not J.UsesSideSupportAdvance(bot) then return false end
+    if bot:IsChanneling() or bot:IsUsingAbility() or bot:IsCastingAbility() or bot:HasModifier('modifier_teleporting') then return false end
+    if J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot) then return false end
+    enemies=enemies or bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)
+    local decision=J.GetSideSupportAdvanceDecision(bot,nil,enemies,tower,'native-retreat-handoff')
+    -- An old ticket, missing observation, or absence of a candidate is no proof.
+    if not decision or decision.knownUnsafe~=true then return false end
+    if not decision.noExit and ((J.GetSideSupportPeel and J.GetSideSupportPeel(bot,enemies,tower))
+        or J.GetSideLaneYieldPoint(bot,enemies,tower,true,nil,decision)
+        or J.GetSideSupportSurvivalPoint(bot,enemies,tower,decision)) then return false end
+    return true,decision.reason,decision
 end
 
 -- A selected lane exit stays with its existing Think only while that exact
@@ -2307,7 +2607,7 @@ function J.KeepSelectedSideYield(bot, retreatDesire)
     if not cfg or cfg.TestSelectedSideYield ~= true then return false, 'disabled' end
     if not ticket or type(ticket.issuedAt) ~= 'number' or type(ticket.expires) ~= 'number'
         or not ticket.point then return false, 'not-dispatched' end
-    if now < 0 or now >= 600 or now < ticket.issuedAt or now >= ticket.expires then
+    if now < 0 or now >= 600 and (not J.UsesSideSupportAdvance or not J.UsesSideSupportAdvance(bot)) or now < ticket.issuedAt or now >= ticket.expires then
         return false, 'expired'
     end
     if type(retreatDesire) ~= 'number' or retreatDesire > BOT_MODE_DESIRE_ABSOLUTE then
@@ -2335,7 +2635,9 @@ function J.KeepSelectedSideYield(bot, retreatDesire)
     local tower = bot:GetNearbyTowers(1200, true)[1]
     -- confirmedPair requests the existing stricter no-control corridor check.
     -- If the old point fails, a newly proposed point has no dispatch ownership.
-    local point = J.GetSideLaneYieldPoint(bot, enemies, tower, true, true)
+    local support = J.GetSideSupportAdvanceDecision and J.GetSideSupportAdvanceDecision(bot,nil,enemies,tower,'keep-exit')
+    if support and support.kind == 'handoff' then return false, 'support-safety-handoff' end
+    local point = J.GetSideLaneYieldPoint(bot, enemies, tower, true, true, support)
     if point ~= ticket.point then return false, 'route-changed-or-unsafe' end
     return true, 'selected-exit-progress'
 end
@@ -2355,7 +2657,8 @@ function J.GetSideLaneReturnScreen(bot)
     local travel = GetUnitToLocationDistance(bot, point)
     if travel < 330 or travel > 1100 then return nil end
     local mid = J.VectorTowards(bot:GetLocation(), point, travel * 0.5)
-    if IsLocationPassable(mid) and #J.GetLastSeenEnemiesNearLoc(mid, 800) == 0 then return point end
+    if IsLocationPassable(mid) and #J.GetLastSeenEnemiesNearLoc(mid, 800) == 0
+        and (not J.CanSideSupportAdvance or J.CanSideSupportAdvance(bot,point,nil,nil,'screen-return')) then return point end
 end
 
 function J.GetLaningManaShortfall(bot, seconds)
@@ -3042,6 +3345,7 @@ end
 -- A short retreat is not a reset. Rejoin a locally playable wave only
 -- after the contact arbiter releases movement and the path is screened.
 function J.GetSideLaneRejoinAfterYield(bot, lane, enemies, enemyTower, now)
+    if J.CanSideSupportAdvance and not J.CanSideSupportAdvance(bot,nil,enemies,enemyTower,'after-yield-current') then return nil end
     local state = bot.ohaLaneWaveReturn
     if not state or (J.Customize and J.Customize.DisableSideLaneWaveConversion) then return nil end
     if state.lane ~= lane or now - state.started > 4 or now < state.started
@@ -3707,7 +4011,8 @@ local function GetRangedLaneTrade(bot, enemies, tower, range, step)
         or bot:WasRecentlyDamagedByCreep(1.5) or J.IsRetreating(bot) then return nil end
     for _, enemy in ipairs(enemies) do
         local trade = LaneTradeAgainst(bot, enemy, enemies, tower, range, step)
-        if trade then return trade end
+        if trade and (not step or not J.CanSideSupportAdvance
+            or J.CanSideSupportAdvance(bot,trade,enemies,tower,'ranged-trade-step')) then return trade end
     end
 end
 
@@ -3804,7 +4109,8 @@ function J.GetSideLanePressureStep(bot, enemies, tower)
                             if foe ~= enemy and J.IsValidHero(foe) and GetUnitToLocationDistance(foe, point)
                                 <= math.max(500, foe:GetAttackRange() + 160) then safe = false; break end
                         end
-                        if safe then return point end
+                        if safe and (not J.CanSideSupportAdvance
+                            or J.CanSideSupportAdvance(bot,point,enemies,tower,'side-pressure-step')) then return point end
                     end
                 end
             end
@@ -3959,6 +4265,7 @@ end
 -- Apply the same visible two-hero threat check to precise and generic
 -- lane positions. Standing still and moving away from the wave are unchanged.
 function J.CanAdvanceSideLaneStep(bot, lane, point, wave, enemies, source)
+    if J.CanSideSupportAdvance and not J.CanSideSupportAdvance(bot,point,enemies,nil,source) then return false end
     if (lane ~= LANE_TOP and lane ~= LANE_BOT) or #enemies < 2
         or bot:GetAttackRange() >= 310 or not J.IsCore(bot) then return true end
     local travel = GetUnitToLocationDistance(bot, point)
@@ -10833,11 +11140,42 @@ local function LaneContactPeel(bot, ally, enemies, tower, threat)
     return best, spell
 end
 
+-- Read-only eligibility for the same existing in-place emergency peel.
+-- Bids may inspect this candidate without mutating Contact's observation state.
+function J.GetSideSupportPeel(bot,enemies,tower)
+    local partner=J.GetLanePartner(bot,true)
+    if not J.IsValidHero(partner) or not J.IsInRange(bot,partner,750) then return nil end
+    for _,foe in ipairs(enemies) do
+        if J.IsValidHero(foe) and foe:CanBeSeen() and not J.IsSuspiciousIllusion(foe) then
+            local selfCue=VisibleThreat.ControlCue(J,foe,bot)
+            local allyCue=VisibleThreat.ControlCue(J,foe,partner)
+            local reach=math.max(480,foe:GetAttackRange()+135)
+            local allyHit=foe:GetAttackTarget()==partner and J.IsInRange(foe,partner,reach)
+                and J.GetFightHardControlRemaining(partner)>0.25
+            if selfCue~='windup' and (allyCue=='windup' or allyHit) then
+                local target,ability=LaneContactPeel(bot,partner,enemies,tower,foe)
+                if target then return target,ability end
+            end
+        end
+    end
+end
+
 -- One decision owner for deliberate 2-on-1 lane contact. Other nearby
 -- enemies, ordinary lane work, and hard survival keep their existing owners.
-function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
+function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure, supportDecision)
     local lane = bot:GetAssignedLane()
-    if (#enemies == 0 or #enemies > 2) or (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(bot)
+    local receipt=bot.ohaSupportAdvanceReceipt
+    local continuingExit=supportDecision and supportDecision.now==DotaTime() and supportDecision.kind=='exit'
+        and receipt and receipt.kind=='exit' and DotaTime()>=receipt.issuedAt and DotaTime()<receipt.deadline
+    if #enemies == 0 and supportDecision and (supportDecision.kind == 'exit' or supportDecision.kind == 'handoff') then
+        if supportDecision.noExit then return 'support-handoff' end
+        local point, avoidControl = J.GetSideLaneYieldPoint(bot,enemies,tower,underPressure,nil,supportDecision)
+        if not point then point,avoidControl=J.GetSideSupportSurvivalPoint(bot,enemies,tower,supportDecision) end
+        bot.ohaLaneContact, bot.ohaLaneFocusOffer = nil,nil
+        if point then return 'yield',point,nil,nil,avoidControl end
+        return 'support-handoff'
+    end
+    if (#enemies == 0 or #enemies > 2) or (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(bot) and not continuingExit
         or J.IsDisabled(bot) or bot:IsRooted()
         or (J.Customize and J.Customize.DisableSideLaneContact) then
         bot.ohaLaneContact, bot.ohaLaneFocusOffer = nil, nil
@@ -10850,6 +11188,8 @@ function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
         end
     end
 
+    local support = supportDecision or J.GetSideSupportAdvanceDecision and J.GetSideSupportAdvanceDecision(bot,nil,enemies,tower,'contact-current')
+    local supportExit = support and (support.kind == 'exit' or support.kind == 'handoff')
     local arbiter = require(GetScriptDirectory() .. '/FunLib/side_lane_contact')
     local now, origin = DotaTime(), bot:GetLocation()
     local s = bot.ohaLaneContact or {}
@@ -10903,6 +11243,14 @@ function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure)
             bot.ohaLaneFocusOffer = nil
             return ability and 'peel-cast' or 'peel-shot', nil, target, nil, nil, ability
         end
+    end
+    if supportExit then
+        bot.ohaLaneFocusOffer = nil
+        if support.noExit then return 'support-handoff' end
+        local point, avoidControl = J.GetSideLaneYieldPoint(bot,enemies,tower,underPressure,nil,support)
+        if not point then point,avoidControl=J.GetSideSupportSurvivalPoint(bot,enemies,tower,support) end
+        if point then return 'yield',point,nil,nil,avoidControl end
+        return 'support-handoff'
     end
     if #enemies < 2 and not confirmed and not emergency then bot.ohaLaneFocusOffer = nil; return nil end
 

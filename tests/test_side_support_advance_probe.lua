@@ -174,15 +174,15 @@ do
     end
     local pieces={
         {'lane-return',block('local function TrySideLaneReturn(', 'local function ThinkLane()'),true},
-        {'screen-return',block("TraceLaneDecision('screen-return')",'bot:Action_MoveToLocation(screen)')},
-        {'side-pressure-step',block("TraceLaneDecision('side-pressure-step')",'bot:Action_MoveToLocation(step)')},
+        {'screen-return',block("TraceLaneDecision('screen-return')","if IssueQualifiedSupportMove(screen,'screen-return') then return end")},
+        {'side-pressure-step',block("TraceLaneDecision('side-pressure-step')","if IssueQualifiedSupportMove(step,'side-pressure-step') then return end")},
     }
     for _,piece in ipairs(pieces) do
         local point,enemies,events={x=11.125,y=12.75},{},{}
         local J={Customize={TraceEngineDispatch=true,TraceSideLaneExit=true},
             HasPendingLaningLastHit=function() return false end,
             GetSideLaneReturnPoint=function() return point end}
-        local bot={GetAssignedLane=function() return 1 end,
+        local bot={GetAssignedLane=function() return 1 end,GetLocation=function() return {x=0,y=0} end,
             Action_MoveToLocation=function(_,target) assert(target==point);events[#events+1]='move' end}
         local env=setmetatable({J=J,bot=bot,point=point,screen=point,step=point,nInRangeEnemy=enemies,
             DotaTime=function() return 300 end,TraceLaneDecision=function() end,TraceSideTowerApproach=function() end,
@@ -193,7 +193,7 @@ do
                     events[#events+1]='probe'
                 end}
             end}, {__index=_G})
-        local code=piece[2]
+        local code=block('local function IssueQualifiedSupportMove(', '-- Returning')..'\n'..piece[2]
         if piece[3] then code=code:gsub('local function ThinkLane%(%)$','')..'\nTrySideLaneReturn(false,nil)' end
         setfenv(assert(loadstring(code)),env)()
         assert(table.concat(events,',')=='probe,move', 'the '..piece[1]..' observer must precede the unchanged order')
@@ -216,3 +216,38 @@ do
         'unknown eligibility diagnostics must survive the same production print filter')
 end
 print('PASS: bounded support-move evidence preserves original targets, public visibility and command ownership')
+
+do
+    local s,b,_,_,J,p,cfg=fixture(true)
+    local decision={now=300,reason='uncovered-control',knownUnsafe=true}
+    local before=#s.lines
+    assert(p.SupportAdvanceBid(cfg,b,'lane',1,0,decision)==1)
+    assert(#s.lines==before+1 and s.lines[#s.lines]:find('clock=300.00000',1,true)
+        and s.lines[#s.lines]:find('bid=1',1,true) and s.lines[#s.lines]:find('knownUnsafe=true',1,true),
+        'actual returned bid survives the real production print filter with its exact clock')
+    p.SupportAdvanceBid(cfg,b,'lane',1,0,decision)
+    assert(#s.lines==before+1,'actual bid diagnostic is bounded per source, not per query')
+    s.now=300.1;decision.now=s.now;decision.reason='safe';decision.knownUnsafe=false
+    p.SupportAdvanceBid(cfg,b,'lane',0,1,decision)
+    assert(#s.lines==before+2,'a changed actual bid must not vanish inside the periodic sample interval')
+    p.SupportAdvanceBid(cfg,b,'lane',0,.9,decision)
+    assert(#s.lines==before+2,'a changing prior bid alone must not cause per-query logging')
+    local receipt={source='support-yield',kind='exit',origin={x=1,y=2},point={x=3,y=4},issuedAt=300,deadline=302}
+    p.SupportAdvanceReceipt(cfg,b,'issued',receipt,'actual-lane-move')
+    assert(s.lines[#s.lines]:find('deadline=302.00000',1,true) and s.lines[#s.lines]:find('origin=1.000,2.000',1,true))
+    p.SupportAdvanceReceipt(cfg,b,'expired',receipt,'exit-deadline')
+    local count=#s.lines
+    p.SupportAdvanceReceipt(cfg,b,'expired',receipt,'exit-deadline')
+    assert(#s.lines==count and receipt.deadline==302,'query cannot renew expiry or repeatedly log the same terminal transition')
+    local another={source='support-yield',kind='exit',origin={x=2,y=3},point={x=4,y=5},issuedAt=300.1,deadline=302.1}
+    p.SupportAdvanceReceipt(cfg,b,'issued',another,'actual-lane-move')
+    p.SupportAdvanceReceipt(cfg,b,'expired',another,'exit-deadline')
+    assert(#s.lines==count+2,'distinct actual exit transitions must survive the source sample interval')
+    count=#s.lines
+    cfg.TraceEngineDispatch=false
+    local reads=s.reads
+    assert(p.SupportAdvanceBid(cfg,b,'retreat',.7,0,decision)==.7)
+    p.SupportAdvanceReceipt(cfg,b,'completed',receipt,'safe')
+    assert(s.reads==reads and #s.lines==count,'disabled diagnostics pass actual bid through and make no extra state query')
+end
+print('PASS actual support bid and post-order receipt diagnostics survive production filtering')

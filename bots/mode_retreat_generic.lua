@@ -214,6 +214,17 @@ function GetDesire()
                 keep and 'keep' or 'release', reason, prior, ticket.issuedAt or '-', ticket.expires)
         end
     end
+    -- The shared known-unsafe decision delegates to this existing survival
+    -- executor only when original Lane has no checked peel/yield/fallback.
+    -- Fresh observation each time: no persistent desire floor or ticket renewal.
+    if res < BOT_MODE_DESIRE_ABSOLUTE and J.ShouldHandSupportToNativeRetreat then
+        local handoff,reason,decision=J.ShouldHandSupportToNativeRetreat(bot,nil,bot:GetNearbyTowers(1200,true)[1])
+        if handoff then
+            local prior=res
+            res=BOT_MODE_DESIRE_ABSOLUTE
+            if J.TraceSideSupportBid then J.TraceSideSupportBid(bot,'retreat',res,prior,decision) end
+        end
+    end
     if type(settings) == 'table' and settings.TraceSideRecoveryHandoff then
         require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryBid(settings, bot, 'retreat', res)
     end
@@ -311,12 +322,17 @@ function GetDesireHelper()
         end
     end
 
-    local shortYield = botHP >= 0.46 and botHP <= 0.62 and J.GetSideLaneYieldPoint
+    local support = J.GetSideSupportAdvanceDecision and J.GetSideSupportAdvanceDecision(bot,nil,nEnemyHeroes,nEnemyTowers[1],'retreat-current')
+    local supportExit = support and (support.kind=='exit' or support.kind=='handoff')
+    local shortYield = not supportExit and botHP >= 0.46 and botHP <= 0.62 and J.GetSideLaneYieldPoint
         and J.IsLaningUnderPressure(bot, nEnemyHeroes, nEnemyTowers[1])
         and J.GetSideLaneYieldPoint(bot, nEnemyHeroes, nEnemyTowers[1])
     if shortYield then return BOT_MODE_DESIRE_MODERATE end
-    if J.GetSideLaneReturnPoint and botHP >= 0.58 and J.GetSideLaneReturnPoint(bot, bot:GetAssignedLane())
-        and not J.IsLaningUnderPressure(bot, nEnemyHeroes, nEnemyTowers[1]) then return BOT_MODE_DESIRE_NONE end
+    if not supportExit and J.GetSideLaneReturnPoint and botHP >= 0.58 then
+        local point=J.GetSideLaneReturnPoint(bot,bot:GetAssignedLane())
+        if point and (not J.CanSideSupportAdvance or J.CanSideSupportAdvance(bot,point,nEnemyHeroes,nEnemyTowers[1],'retreat-return'))
+            and not J.IsLaningUnderPressure(bot,nEnemyHeroes,nEnemyTowers[1]) then return BOT_MODE_DESIRE_NONE end
+    end
 
     if botHP <= 0.62 and J.IsInLaningPhase(bot) and not bot:IsChanneling()
         and J.IsLaningUnderPressure(bot, nEnemyHeroes, nEnemyTowers[1])

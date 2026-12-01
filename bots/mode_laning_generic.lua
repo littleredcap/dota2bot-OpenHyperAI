@@ -300,7 +300,10 @@ function GetDesire()
 		botAssignedLane = bot:GetAssignedLane()
 	end
 	local opening, openingRune = GetOpeningLaneDestination(botAssignedLane, nInRangeEnemy)
-	if opening ~= nil then return openingRune ~= nil and 0.93 or 0.72 end
+    local openingSupport=not local_mode_laning_generic and currentTime>=0 and J.GetSideSupportAdvanceDecision
+        and J.GetSideSupportAdvanceDecision(bot,nil,nInRangeEnemy,bot:GetNearbyTowers(1200,true)[1],'opening-bid-current')
+    local openingExit=openingSupport and (openingSupport.kind=='exit' or openingSupport.kind=='handoff')
+	if opening ~= nil and not openingExit then return openingRune ~= nil and 0.93 or 0.72 end
 	if GetGameMode() == 23 then currentTime = currentTime * 1.65 end
 	if currentTime < 0 then return BOT_ACTION_DESIRE_NONE end
 	local enemyTower = bot:GetNearbyTowers(1200, true)[1]
@@ -319,6 +322,18 @@ function GetDesire()
 	if J.GetEnemiesAroundAncient(bot, 3200) > 0 then
 		return BOT_MODE_DESIRE_NONE
 	end
+    if not local_mode_laning_generic and J.GetSideSupportAdvanceDecision then
+        local support=J.GetSideSupportAdvanceDecision(bot,nil,nInRangeEnemy,enemyTower,'lane-bid-current')
+        if support and (support.kind=='exit' or support.kind=='handoff') then
+            if not support.noExit and ((J.GetSideSupportPeel and J.GetSideSupportPeel(bot,nInRangeEnemy,enemyTower))
+                or J.GetSideLaneYieldPoint(bot,nInRangeEnemy,enemyTower,underPressure,nil,support)
+                or J.GetSideSupportSurvivalPoint(bot,nInRangeEnemy,enemyTower,support)) then
+                local bid=support.knownUnsafe and BOT_MODE_DESIRE_ABSOLUTE or 0.88
+                return J.TraceSideSupportBid and J.TraceSideSupportBid(bot,'lane',bid,nil,support) or bid
+            end
+            return J.TraceSideSupportBid and J.TraceSideSupportBid(bot,'lane',BOT_MODE_DESIRE_NONE,nil,support) or BOT_MODE_DESIRE_NONE
+        end
+    end
 	if bot.ohaCreepDrag ~= nil then return 0.82 end
 	if not local_mode_laning_generic and J.GetRecoveredMidReturnPoint
 		and not (J.UsesOwnedNativeMidReconnect and J.UsesOwnedNativeMidReconnect(bot)) then
@@ -334,8 +349,12 @@ function GetDesire()
 	if not local_mode_laning_generic and J.GetSideLaneYieldPoint
 		and J.GetSideLaneYieldPoint(bot, nInRangeEnemy, enemyTower, underPressure) then return 0.88 end
 	-- A safe side-lane return also helps ranged supports rejoin their core.
-	if not local_mode_laning_generic and J.GetSideLaneReturnPoint
-		and J.GetSideLaneReturnPoint(bot, botAssignedLane) ~= nil then return J.IsCore(bot) and 0.84 or 0.68 end
+	if not local_mode_laning_generic and J.GetSideLaneReturnPoint then
+        local point=J.GetSideLaneReturnPoint(bot,botAssignedLane)
+        if point and (not J.CanSideSupportAdvance or J.CanSideSupportAdvance(bot,point,nInRangeEnemy,enemyTower,'return-bid')) then
+            return J.IsCore(bot) and 0.84 or 0.68
+        end
+    end
 	if not local_mode_laning_generic and not underPressure and J.GetSideLaneReturnScreen
 		and J.GetSideLaneReturnScreen(bot) then return 0.79 end
 	if J.GetLaningHoldTower(bot) ~= nil then return 0.82 end
@@ -504,6 +523,15 @@ local function TrySideTowerResidentShot(tower, wave, enemies, enemyTower)
     return true
 end
 
+-- This adapter qualifies the same original point; only this selected Lane issues it.
+local function IssueQualifiedSupportMove(point, source)
+    if J.CanSideSupportAdvance and not J.CanSideSupportAdvance(bot,point,nInRangeEnemy,nil,source) then return false end
+    local origin=bot:GetLocation()
+    bot:Action_MoveToLocation(point)
+    if J.RecordSideSupportAdvance then J.RecordSideSupportAdvance(bot,source,origin,point,'advance') end
+    return true
+end
+
 -- Returning to the lane is movement, including while disarmed. Keep one
 -- executor for the existing safe planner and its original ownership checks.
 local function TrySideLaneReturn(coveredRecovery, enemyTower)
@@ -515,6 +543,7 @@ local function TrySideLaneReturn(coveredRecovery, enemyTower)
 	if not J.GetSideLaneReturnPoint then return false, 'no-return-planner' end
 	local point, recovered, anchor = J.GetSideLaneReturnPoint(bot, botAssignedLane or bot:GetAssignedLane())
 	if not point then return false, 'no-safe-return' end
+	if J.CanSideSupportAdvance and not J.CanSideSupportAdvance(bot,point,nInRangeEnemy,enemyTower,'lane-return') then return false,'support-qualification' end
 	if recovered then bot.ohaSideLaneReturnUntil = DotaTime() + 50 end
 	TraceLaneDecision(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', anchor)
 	TraceSideTowerApproach(anchor and 'side-rear-tower-reentry' or 'side-wave-reentry', point, enemyTower)
@@ -522,8 +551,7 @@ local function TrySideLaneReturn(coveredRecovery, enemyTower)
 	if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
 		require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize, J, bot, 'lane-return', point, nInRangeEnemy)
 	end
-	bot:Action_MoveToLocation(point)
-	return true
+	return IssueQualifiedSupportMove(point,'lane-return')
 end
 
 local function ThinkLane()
@@ -559,6 +587,11 @@ local function ThinkLane()
 	end
 	nInRangeEnemy = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
 	local nearbyTower, clash = J.GetTowerCoveredLaneClash(bot)
+    local supportTower=bot:GetNearbyTowers(1200,true)[1]
+    local supportDecision=not local_mode_laning_generic and J.GetSideSupportAdvanceDecision
+        and J.GetSideSupportAdvanceDecision(bot,nil,nInRangeEnemy,supportTower,'lane-think-current')
+    local supportExit=supportDecision and (supportDecision.kind=='exit' or supportDecision.kind=='handoff')
+    if supportExit then laneShot,contactShot=nil,nil end
 	if laneShot then
 		local target = laneShot.target
 		local released = bot:GetLastAttackTime() ~= laneShot.previous
@@ -572,9 +605,9 @@ local function ThinkLane()
 			end
 		end
 	end
-	if bot.ohaCreepDrag and J.RunSideLaneCreepDrag(bot, nInRangeEnemy, nil, true) then return end
+	if not supportExit and bot.ohaCreepDrag and J.RunSideLaneCreepDrag(bot, nInRangeEnemy, nil, true) then return end
 	local opening, spot, screenGain = GetOpeningLaneDestination(botAssignedLane or bot:GetAssignedLane(), nInRangeEnemy)
-	if opening ~= nil then
+	if opening ~= nil and not supportExit then
 		if screenGain and J.Customize.TraceEngineDispatch then
 			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'opening-side-screen', 0.5,
 				botAssignedLane or bot:GetAssignedLane(), math.floor(opening.x), math.floor(opening.y), math.floor(screenGain))
@@ -590,8 +623,15 @@ local function ThinkLane()
 		local kind, point, target, release, avoidControl, focusClash
 		if type(J.GetSideLaneContactResponse) == 'function' then
 			kind, point, target, release, avoidControl, focusClash =
-				J.GetSideLaneContactResponse(bot, nInRangeEnemy, enemyTower, underPressure)
+				J.GetSideLaneContactResponse(bot, nInRangeEnemy, enemyTower, underPressure, supportDecision)
 		end
+		if supportExit and not kind then kind='support-handoff' end
+		if kind=='support-handoff' then
+            if bot.ohaLaneCamp then LaneCamp.Cancel(bot,'support-safety-handoff') end
+            bot.ohaCreepDrag=nil
+            TraceLaneDecision('support-safety-handoff')
+            return
+        end
 		if contactShot then
 			local released = bot:GetLastAttackTime() ~= contactShot.attack
 			if not released and kind == 'yield' and point and DotaTime() < contactShot.expires
@@ -651,7 +691,7 @@ local function ThinkLane()
 			local pending = bot.ohaSideLaneYield
 			if not pending or pending.expires <= DotaTime() or pending.point ~= point then
 				local travel = GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed())
-				bot.ohaSideLaneYield = {point=point, expires=DotaTime() + math.min(3, travel + 0.6),
+                pending = {point=point, expires=DotaTime() + math.min(3, travel + 0.6),
 					avoidControl=avoidControl, issuedAt=DotaTime()}
 			end
 			local now, lane = DotaTime(), bot:GetAssignedLane()
@@ -668,7 +708,10 @@ local function ThinkLane()
 				require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneExit(J.Customize, J, bot,
 					kind == 'yield' and 'pair-yield' or 'short-yield', point, nInRangeEnemy)
 			end
+            local origin=bot:GetLocation()
 			bot:Action_MoveToLocation(point)
+            bot.ohaSideLaneYield=pending
+            if J.RecordSideSupportAdvance then J.RecordSideSupportAdvance(bot,'support-yield',origin,point,'exit') end
 			return
 		end
 		bot.ohaSideLaneYield = nil
@@ -686,11 +729,11 @@ local function ThinkLane()
 		and J.RunRecoveredMidReturn(bot, botAssignedLane or bot:GetAssignedLane()) then return end
 	if not underPressure and type(J.GetSideLaneRejoinAfterYield) == 'function' then
 		local kind, creep, point = J.GetSideLaneRejoinAfterYield(bot, bot:GetAssignedLane(), nInRangeEnemy, enemyTower, DotaTime())
-		if kind then
+		if kind and (kind=='hit' or not J.CanSideSupportAdvance or J.CanSideSupportAdvance(bot,point,nInRangeEnemy,enemyTower,'after-yield-step')) then
 			TraceLaneDecision(kind == 'hit' and 'side-rejoin-hit' or 'side-rejoin-step', creep)
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-rejoin-wave') end
 			if kind == 'hit' then bot:SetTarget(creep); J.IssueLaningAttack(bot, creep)
-			else TraceSideTowerApproach('rejoin', point, enemyTower); bot:Action_MoveToLocation(point) end
+			else TraceSideTowerApproach('rejoin', point, enemyTower); IssueQualifiedSupportMove(point,'after-yield-step') end
 			return
 		end
 	end
@@ -894,7 +937,7 @@ local function ThinkLane()
 	if firingPosition ~= nil and (urgentApproach or J.IsCore(bot)) then
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'safe-core-last-hit') end
 		TraceSideTowerApproach('firing-position', firingPosition, enemyTower)
-		bot:Action_MoveToLocation(firingPosition)
+		IssueQualifiedSupportMove(firingPosition,'last-hit-position')
 		return
 	end
 
@@ -927,8 +970,7 @@ local function ThinkLane()
 			if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
 				require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize, J, bot, 'screen-return', screen, nInRangeEnemy)
 			end
-			bot:Action_MoveToLocation(screen)
-			return
+			if IssueQualifiedSupportMove(screen,'screen-return') then return end
 		end
 	end
 	local cover = J.GetSideLaneCoverAttack(bot, nInRangeEnemy, enemyTower)
@@ -949,7 +991,7 @@ local function ThinkLane()
 		end
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'last-hit-approach') end
 		TraceSideTowerApproach('last-hit-step', approachStep, enemyTower)
-		bot:Action_MoveToLocation(approachStep)
+		IssueQualifiedSupportMove(approachStep,'last-hit-step')
 		return
 	end
 	if not urgentDeny and denyCreep and J.ShouldSaveSideDenySwing
@@ -984,7 +1026,7 @@ local function ThinkLane()
 			TraceLaneDecision('deny-step', deny)
 			TraceSideTowerApproach('deny-step', point, enemyTower)
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'valuable-deny') end
-			bot:Action_MoveToLocation(point)
+			IssueQualifiedSupportMove(point,'deny-step')
 			return
 		end
 	end
@@ -995,7 +1037,7 @@ local function ThinkLane()
 			if step then
 				TraceLaneDecision('side-duo-step', target)
 				TraceSideTowerApproach('side-duo-step', step, enemyTower)
-				bot:Action_MoveToLocation(step)
+				IssueQualifiedSupportMove(step,'side-duo-step')
 			else
 				IssueLaneTradeShot(target, tradeClash, 'side-duo-shot')
 			end
@@ -1026,8 +1068,7 @@ local function ThinkLane()
 			if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
 				require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize, J, bot, 'side-pressure-step', step, nInRangeEnemy)
 			end
-			bot:Action_MoveToLocation(step)
-			return
+			if IssueQualifiedSupportMove(step,'side-pressure-step') then return end
 		end
 	end
 	if firingPosition == nil and J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false) then return end

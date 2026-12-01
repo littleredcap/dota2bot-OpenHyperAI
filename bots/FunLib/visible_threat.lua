@@ -123,7 +123,7 @@ local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkIn
     return earliest, physicalSpell, interrupt
 end
 
-function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana)
+function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana, breakdown)
     local damage, interrupt, contacts = 0, false, 0
     for _, enemy in ipairs(enemies) do
         if enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
@@ -153,6 +153,7 @@ function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana)
                     end
                 end
                 if physical + estimate > 0 or stop then contacts = contacts + 1 end
+                if breakdown then breakdown[enemy]={damage=physical+estimate,control=stop,contacts=(physical+estimate>0 or stop) and 1 or 0} end
                 damage, interrupt = damage + physical + estimate, interrupt or stop
             end
         end
