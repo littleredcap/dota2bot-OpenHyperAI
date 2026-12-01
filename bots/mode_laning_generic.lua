@@ -401,7 +401,16 @@ local function TryLaneCreepApproachFallback(setup, setupDecision, lane, creeps, 
 		if GetUnitToLocationDistance(bot, setup) <= 30 then
 			lastDecision = QueryLaneCreepApproach(resource, setup, tower, enemies, 'lane-setup')
 			if lastDecision and lastDecision.kind == 'protected' then return true, false, lastDecision end
-			if lastDecision and lastDecision.allow then bot.ohaLaneCreepApproachLastOrder = nil; J.HoldLaningAttack(bot, attackTarget);return true,false,lastDecision end
+			if lastDecision and lastDecision.allow then
+				-- An admitted step/stage is not arrival. Use the same one-unit
+				-- goal precision as the typed model, including a reached rear stage.
+				if lastDecision.kind == 'in-range' or GetUnitToLocationDistance(bot, setup) <= 1 then
+					bot.ohaLaneCreepApproachLastOrder = nil; J.HoldLaningAttack(bot, attackTarget);return true,false,lastDecision
+				end
+				local handled, issued = try(setup, resource, 'lane-setup', setup,
+					function() TraceSideTowerApproach('creep-setup', setup, tower) end)
+				if handled then return true, issued, lastDecision end
+			end
 		else
 			local handled, issued = try(setup, resource, 'lane-setup', setup,
 				function() TraceSideTowerApproach('creep-setup', setup, tower) end)
@@ -413,7 +422,14 @@ local function TryLaneCreepApproachFallback(setup, setupDecision, lane, creeps, 
 		if GetUnitToLocationDistance(bot, point) <= 100 then
 			lastDecision = QueryLaneCreepApproach(target, point, tower, enemies, 'lane-fallback')
 			if lastDecision and lastDecision.kind == 'protected' then return true,false,lastDecision end
-			if lastDecision and lastDecision.allow then bot.ohaLaneCreepApproachLastOrder = nil; J.HoldLaningAttack(bot, attackTarget);return true,false,lastDecision end
+			if lastDecision and lastDecision.allow then
+				if lastDecision.kind == 'in-range' or GetUnitToLocationDistance(bot, point) <= 1 then
+					bot.ohaLaneCreepApproachLastOrder = nil; J.HoldLaningAttack(bot, attackTarget);return true,false,lastDecision
+				end
+				local handled, issued = try(point, target, 'lane-fallback', requested,
+					function() TraceSideTowerApproach('lane-front-fallback', point, tower) end)
+				if handled then return true, issued, lastDecision end
+			end
 		else
 			local handled, issued = try(point, target, 'lane-fallback', requested,
 				function() TraceSideTowerApproach('lane-front-fallback', point, tower) end)

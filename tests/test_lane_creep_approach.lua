@@ -21,6 +21,7 @@ local adapter=section(jsrc,'local laneCreepApproachPurposes=', 'function J.GetLa
 local pending=section(jsrc,'function J.HasPendingLaningLastHit(', 'function J.HoldLaningAttack(')
 local finishing=section(jsrc,'local function LaneAttackDamage(', 'function J.IssueLaningAttack(')
 local projectile=section(jsrc,'function J.GetCreepAttackProjectileWillRealDamage(', 'function J.GetAttackProjectileDamageByRange(')
+local vectorTowards=section(jsrc,'function J.VectorTowards(', 'function J.VectorAway(')
 local laneSource=read('bots/mode_laning_generic.lua')
 local actualMove=section(laneSource,'local function LaneCreepApproachEnabled(', 'local function TryBlockedSideLaneReplan(')
 local count,failures=0,{}
@@ -533,6 +534,121 @@ run('expired or forged continuation cannot acquire the original exception',funct
         local d=continue(s,supplied,target,p,purpose)
         check(not d.allow and d.reason=='continuation-invalid',kind..' is not the actual live original Move')
         check(#s.orders==1 and s.bot.ohaLaneCreepApproachLastOrder==order,kind..' query cannot manufacture an action or replace owner evidence')
+    end
+end)
+
+-- Synthetic Z metadata, not a reconstruction of R184's unrecorded point Z.
+-- Install the actual 3D production helper so an XY-only fixture stub cannot
+-- conceal its difference from the planar movement route under test.
+local function nativeVector3D(x,y,z)
+    local result=newproxy(true);local mt=getmetatable(result)
+    mt.__index={x=x,y=y,z=z}
+    mt.__index.Normalized=function(u)
+        local uz=u.z or 0;local norm=math.sqrt(u.x*u.x+u.y*u.y+uz*uz)
+        return norm==0 and nativeVector3D(0,0,0) or nativeVector3D(u.x/norm,u.y/norm,uz/norm)
+    end
+    mt.__add=function(a,b) return nativeVector3D(a.x+b.x,a.y+b.y,(a.z or 0)+(b.z or 0)) end
+    mt.__sub=function(a,b) return nativeVector3D(a.x-b.x,a.y-b.y,(a.z or 0)-(b.z or 0)) end
+    mt.__mul=function(a,b)
+        if type(a)=='number' then return nativeVector3D(a*b.x,a*b.y,a*(b.z or 0)) end
+        return nativeVector3D(a.x*b,a.y*b,(a.z or 0)*b)
+    end
+    mt.__div=function(a,b) return nativeVector3D(a.x/b,a.y/b,(a.z or 0)/b) end
+    return result
+end
+local function planarScene(z,endpointZ)
+    local s=fixture();s.env.Vector=nativeVector3D
+    s.bot.loc=nativeVector3D(0,0,z);s.creep.loc=nativeVector3D(650,0,z)
+    s.endpoint=nativeVector3D(500,0,endpointZ)
+    setfenv(assert(loadstring(vectorTowards)),s.env)()
+    local actualHeight=s.env.GetHeightLevel
+    s.env.GetHeightLevel=function(p)
+        s.heightQueries=(s.heightQueries or 0)+1;return actualHeight(p)
+    end
+    local hidden=s.unit(9,250,0);hidden.hidden=true
+    local function private() s.hiddenReads=(s.hiddenReads or 0)+1;error('forbidden hidden state read') end
+    hidden.GetLocation,hidden.GetPlayerID,hidden.GetHealth=private,private,private
+    s.enemies[#s.enemies+1]=hidden
+    return s
+end
+local function realSceneIssue(s)
+    s.env.bot=s.bot;s.env.botAssignedLane=s.lane;s.env.nInRangeEnemy=s.enemies
+    return setfenv(assert(loadstring(actualMove..'\nreturn IssueQualifiedLaneCreepMove')),s.env)()
+end
+run('mixed native Z checks the actual XY half-route and keeps its endpoint reference',function()
+    local s=planarScene(384,0)
+    local old=s.j.VectorTowards(s.bot:GetLocation(),s.endpoint,250)
+    check(type(old)=='userdata' and math.abs(old.x-198.2738703814)<0.000001,
+        'actual unchanged 3D production helper reproduces the synthetic old displaced sample')
+    local d=s:qualify(s.endpoint)
+    check(d.allow and d.kind=='step','different native Z alone does not invalidate an otherwise covered planar route')
+    local mid,last=d.evaluated.path[1],d.evaluated.path[2]
+    check(type(mid.point)=='userdata' and mid.point.x==250 and mid.point.y==0 and mid.point.z==192,
+        'actual intermediate point is the exact XY fraction with interpolated Z, not 3D normalized distance')
+    check(d.point==s.endpoint and last.point==s.endpoint,'final sample and decision preserve the exact supplied native endpoint')
+    check(math.abs(mid.seconds-(250/300+.8))<0.000001 and math.abs(last.seconds-(500/300+.8))<0.000001,
+        'risk horizons still use the same actual planar movement distance')
+    check(s.calls.passable==2 and s.calls.visible==2 and s.heightQueries==4 and s.calls.seen==2
+        and s.calls.threat==2 and s.projectileQueries==2 and s.enumerations==1,
+        'two original path queries and one visible nonhero enumeration remain unchanged')
+    check(not s.hiddenReads and mid.heroDamage==20 and last.heroDamage==20,
+        'nonzero hero budget and hidden-state guard are retained')
+    noOrders(s)
+    local issue=realSceneIssue(s)
+    check(issue(s.endpoint,s.creep,nil,s.enemies,'lane-last-hit') and #s.orders==1 and s.orders[1][2]==s.endpoint,
+        'the original single dispatcher executes the exact approved native endpoint')
+end)
+run('unknown or blocked true XY middle prevents the actual dispatcher from moving',function()
+    for _,kind in ipairs({'unknown','blocked','height'}) do
+        local s=planarScene(384,0)
+        local function middle(p) return p.x>=240 and p.x<=260 end
+        if kind=='unknown' then s.unknownAt=middle end
+        if kind=='blocked' then s.blockedAt=middle end
+        if kind=='height' then s.env.GetHeightLevel=function(p) return middle(p) and 1 or 0 end end
+        local d=s:qualify(s.endpoint)
+        check(not d.allow and d.reason=='unobserved-or-blocked-path',kind..' at the true XY middle cannot be skipped by native Z')
+        check(#d.evaluated.path==1 and d.evaluated.path[1].point.x==250 and s.calls.threat==0,
+            kind..' stops on the first real path sample before querying risk or the endpoint')
+        local issue=realSceneIssue(s)
+        check(not issue(s.endpoint,s.creep,nil,s.enemies,'lane-last-hit') and #s.orders==0,
+            kind..' is rejected by the real executor rather than only an isolated model assertion')
+        check(not s.hiddenReads,kind..' adds no private-state query')
+    end
+end)
+run('damage at the true XY middle retains the original24 15 and8 percent gates',function()
+    for _,kind in ipairs({'damage','paired','reposition'}) do
+        local s=planarScene(384,0)
+        s.control=kind=='paired'
+        local high=({damage=220,paired=140,reposition=80})[kind]
+        s.harmAt=function(p) return p.x>=240 and p.x<=260 and high or 20 end
+        local purpose=kind=='reposition' and 'lane-reposition' or 'lane-last-hit'
+        local d=s:qualify(s.endpoint,purpose)
+        check(not d.allow and d.reason==({damage='damage-budget',paired='paired-control-budget',reposition='reposition-budget'})[kind],
+            kind..' rejects real-middle damage with its original risk threshold')
+        check(d.evaluated.path[1].point.x==250 and d.evaluated.path[1].heroDamage==high
+            and d.evaluated.path[2].heroDamage==20,'risk is evaluated at both actual path positions, including the safe endpoint')
+        local issue=realSceneIssue(s)
+        check(not issue(s.endpoint,s.creep,nil,s.enemies,purpose) and #s.orders==0,
+            kind..' middle risk cannot produce an actual Move')
+    end
+end)
+run('flat and absent optional Z retain fresh budgets and native endpoint identity',function()
+    for _,z in ipairs({0,false}) do
+        local s=planarScene(z~=false and z or nil,z~=false and z or nil)
+        local u=s.unit('visible-ranged',250,0);u.name='npc_dota_creep_badguys_ranged'
+        u.target=s.bot;u.range=500;u.damage=10;u.period=1.5;s.nonheroes={u}
+        local d=s:qualify(s.endpoint)
+        check(d.allow and d.evaluated.path[1].point.x==250 and d.evaluated.path[1].point.z==0,
+            'flat or legacy XY-only native proxy follows the same legal planar route')
+        check(d.point==s.endpoint and d.evaluated.path[2].point==s.endpoint,
+            'optional missing Z never replaces the native endpoint or changes its type')
+        check(d.evaluated.path[1].nonheroDamage>0 and d.evaluated.path[2].nonheroDamage>0,
+            'real visible focused creep damage remains covered on the corrected route')
+        check(s.calls.threat==2 and s.calls.seen==2 and s.projectileQueries==2 and s.enumerations==1,
+            'flat and XY-only cases retain original query counts')
+        s.harm=250
+        check(not s:qualify(s.endpoint).allow,'same-clock new damage cannot reuse a corrected midpoint approval')
+        noOrders(s)
     end
 end)
 

@@ -260,4 +260,104 @@ do
     check(log:find('recentEvaluated=true',1,true) and log:find('recent=5',1,true) and log:find('unmatched=none',1,true),'trace prints already-evaluated visibility classification')
     check(log:find('budgetEvaluated=true/true/true',1,true) and log:find('hero=0',1,true),'trace distinguishes evaluated zero from missing budget')
 end
+-- Admission/risk here is explicit, as in the other adapter fixtures. Use the
+-- real typed model to distinguish step/stage/in-range; do not reconstruct the
+-- R184 unlogged frame or equate an allowed partial stage with resource arrival.
+local approachModel=assert(loadfile('bots/FunLib/lane_creep_approach.lua'))()
+local function nearPointFixture(goal, targetDistance, kind)
+    local s=fixture();s.allow=true;s.range=400
+    s.point={x=goal,y=0,z=0};s.target.loc={x=targetDistance,y=0,z=0}
+    local qualify=s.j.QualifyLaneCreepApproach
+    s.j.QualifyLaneCreepApproach=function(...)
+        local d=qualify(...)
+        if not d.allow then return d end
+        for _,sample in ipairs(d.evaluated.path) do sample.sameHeight=true end
+        local second={}
+        for k,v in pairs(d.evaluated.path[1]) do second[k]=v end
+        d.evaluated.path[2]=second
+        d.evaluated.targetDistance=s.env.GetUnitToUnitDistance(s.bot,s.target)
+        d.evaluated.remaining=s.env.GetUnitToLocationDistance(s.target,d.point)
+        d.evaluated.pressureRear=s.pressureRear or false
+        return approachModel.Evaluate({active=true,clock=s.now,observedAt=s.now,originObservedAt=s.now,
+            origin=s.bot:GetLocation(),point=d.point,target=d.target,purpose=s.lastQuery.purpose,
+            health=s.bot.hp,requiredSeconds=1.6,inRange=kind=='in-range',stage=kind=='stage',
+            evaluated=d.evaluated})
+    end
+    return s
+end
+local function nearPointFallback(s,setup)
+    return s.env.TryLaneCreepApproachFallback(setup and s.point or nil,
+        setup and {target=s.target} or nil,3,{s.target},nil,{},s.point,nil)
+end
+for _,setup in ipairs({false,true}) do
+    for _,kind in ipairs({'stage','step'}) do
+        for _,gap in ipairs({1.1,20,29.9,30,43.225,99.9,100,100.1}) do
+            -- A step endpoint can reach attack range while the real actor is
+            -- still outside it; a stage endpoint remains outside that range.
+            local targetDistance=kind=='step' and 400+gap*.5 or setup and 630 or 666
+            local s=nearPointFixture(gap,targetDistance,kind)
+            local scope,issued,d=nearPointFallback(s,setup)
+            check(scope and issued and #s.moves==1 and s.moves[1]==s.point and not s.holds,
+                (setup and 'setup' or 'fallback')..' '..kind..' must move the actual '..gap..' before claiming its goal')
+            local order=s.bot.ohaLaneCreepApproachLastOrder
+            check(d.kind==kind and order and order.nativePoint==s.point and order.target==s.target,
+                'only the exact issued partial point creates an order receipt')
+        end
+    end
+end
+for _,gap in ipairs({0,.8,1}) do
+    local s=nearPointFixture(gap,350,'in-range')
+    local scope,issued,d=nearPointFallback(s,false)
+    check(scope and not issued and #s.moves==0 and s.holds==1 and d.kind=='in-range',
+        'an actual in-range position at the original goal keeps its normal Hold')
+    s=nearPointFixture(gap,666,'stage');s.range=150;s.core=true;s.pressureRear=true
+    scope,issued,d=nearPointFallback(s,true)
+    check(scope and not issued and #s.moves==0 and s.holds==1 and d.kind=='stage'
+        and d.evaluated.targetDistance>s.range and not s.bot.ohaLaneCreepApproachLastOrder,
+        'reaching an admitted pressure-rear stage holds that point without claiming resource arrival')
+end
+for _,protection in ipairs({'pending','channel','casting','using','teleport'}) do
+    local s=nearPointFixture(43.225,666,'stage');s[protection]=true
+    local scope,issued,d=nearPointFallback(s,false)
+    check(scope and not issued and d.kind=='protected' and #s.moves==0 and not s.holds
+        and not s.cleared and not s.bot.ohaLaneCreepApproachLastOrder,
+        'near-goal '..protection..' retains the necessary action instead of moving or clearing it')
+end
+for _,change in ipairs({'hp','cue','unknown','support'}) do
+    local s=nearPointFixture(20,630,'stage')
+    local qualify=s.j.QualifyLaneCreepApproach
+    s.j.QualifyLaneCreepApproach=function(...)
+        local d=qualify(...)
+        if s.calls==1 then
+            if change=='hp' then s.bot.hp=100 elseif change=='cue' then s.cue=true
+            elseif change=='support' then s.supportAllowed=false end
+        elseif change=='unknown' then d.allow=false;d.kind='decline';d.reason='damage-budget-unknown' end
+        return d
+    end
+    local scope,issued,d=nearPointFallback(s,true)
+    check(scope and not issued and #s.moves==0 and not s.holds and s.cancels==0
+        and not s.bot.ohaLaneCreepApproachLastOrder and s.calls>=2,
+        'near-goal preview cannot bypass final fresh '..change..' or manufacture an order')
+end
+do
+    local s=nearPointFixture(43.225,666,'stage');s.allow=false
+    local qualify=s.j.QualifyLaneCreepApproach
+    s.j.QualifyLaneCreepApproach=function(...)
+        local d=qualify(...);d.reason='damage-budget-unknown';return d
+    end
+    local scope,issued,d=nearPointFallback(s,false)
+    check(scope and not issued and d.kind=='decline' and d.reason=='damage-budget-unknown'
+        and #s.moves==0 and not s.holds,'unknown near-point budget is not a guessed safe Hold')
+end
+for _,setup in ipairs({false,true}) do
+    local s=fixture(false);s.point={x=20,y=0,z=0}
+    s.env.target_loc=s.point;s.env.setup=setup and s.point or nil
+    local scope=nearPointFallback(s,setup)
+    local code=section('\tif GetUnitToLocationDistance(bot, target_loc) > (setup and 30 or 100) then',
+        '\n-- Omitting this callback')
+    -- The section includes the original Think's final end.
+    setfenv(assert(loadstring('return function()\n'..code)),s.env)()()
+    check(not scope and s.calls==0 and #s.moves==0 and s.holds==1,
+        'feature off retains the actual original '..(setup and '30' or '100')..' terminal tolerance')
+end
 print('PASS lane creep approach real consumers '..checks..' checks')

@@ -4885,7 +4885,16 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     local units,projectileCoverage
     local distance=GetUnitToLocationDistance(bot,point)
     for _,fraction in ipairs({0.5,1}) do
-        local at=(fraction==1 or distance==0) and point or J.VectorTowards(input.origin,point,distance*fraction)
+        local at=point
+        if fraction~=1 and distance~=0 then
+            -- Movement distance and the path contract are planar. Native
+            -- endpoints may carry a different Z without changing that route.
+            local originZ,pointZ=input.origin.z,point.z
+            local z=type(originZ)=='number' and originZ or 0
+            if type(originZ)=='number' and type(pointZ)=='number' then z=originZ+(pointZ-originZ)*fraction end
+            at=Vector(input.origin.x+(point.x-input.origin.x)*fraction,
+                input.origin.y+(point.y-input.origin.y)*fraction,z)
+        end
         local seconds=math.max(1.6,distance*fraction/speed+0.8)
         local sample={point=at,seconds=seconds,recentIDs={},unmatchedIDs={}}
         input.evaluated.path[#input.evaluated.path+1]=sample
