@@ -206,21 +206,15 @@ function GetDesire()
 				end
 			end
 
-			local nEnemyTowers = bot:GetNearbyTowers(700, true)
-			local nInRangeEnemy = J.GetEnemiesNearLoc(bot:GetLocation(), 1200)
-			local unsafe = #nEnemyTowers > 0 and bot:WasRecentlyDamagedByTower(1.0) and botHP < 0.3
-				or #nInRangeEnemy > 0 and not J.IsRealInvisible(bot)
-			nShrineOfWisdomTeam = not unsafe and X.GetShrineOfWisdomTeam() or nil
+			nShrineOfWisdomTeam = X.GetShrineOfWisdomTeam()
 			if nShrineOfWisdomTeam then
 				local bChecked  = wisdom.spot[nShrineOfWisdomTeam].status
 				local vLocation = wisdom.spot[nShrineOfWisdomTeam].location
 				if bChecked == false then
-					if bot == X.GetWisdomAlly(vLocation) then
-						local desire = X.GetWisdomDesire(vLocation)
-						if desire > 0 then
-							pursueWisdom = true
-							return desire
-						end
+					local collector, desire = X.GetWisdomAlly(vLocation)
+					if collector == bot then
+						pursueWisdom = true
+						return desire
 					end
 				end
 			end
@@ -396,6 +390,10 @@ function Think()
 			local nInRangeEnemy = J.GetEnemiesNearLoc(vLocation, 1600)
 
 			if wisdom.spot[nShrineOfWisdomTeam].status == false then
+				if X.GetWisdomAlly(vLocation) ~= bot then
+					CancelWisdomMove()
+					return
+				end
 				for _, enemyHero in pairs(nInRangeEnemy) do
 					if J.IsValidHero(enemyHero)
 					and ((not enemyHero:IsBot())
@@ -1049,49 +1047,47 @@ function X.GetCurrentWisdomTime()
 	return nMinuteLast
 end
 
-function X.GetWisdomAlly(vLocation)
-	local target = nil
-	local targetDistance = math.huge
-	for i = 1, 5 do
-		local member = GetTeamMember(i)
-		if J.IsValidHero(member) and not J.IsDoingTormentor(member) and not J.IsRetreating(member) and J.GetHP(member) >= 0.55
-			and (not member:IsBot() or J.CanLeaveLane(member) and CanTakeRuneTrip(member, vLocation)
-				and ((member.ohaIdleReplanUntil or 0) <= DotaTime() or GetUnitToLocationDistance(member, vLocation) <= 250)) then
-			local memberDistance = GetUnitToLocationDistance(member, vLocation)
-			if memberDistance < targetDistance then
-				target = member
-				targetDistance = memberDistance
-			end
-		end
-	end
-	return target
+-- Evaluate eligibility for the candidate, not for whichever bot is
+-- running GetDesire. An unavailable nearest ally cannot reserve the rune.
+function X.GetWisdomDesire(vLocation, member)
+    if not J.IsValidHero(member) or not member:IsBot() or member:GetLevel() >= 30
+        or J.IsMeepoClone(member) or member:HasModifier('modifier_arc_warden_tempest_double')
+        or member:HasModifier('modifier_teleporting') or member:IsChanneling()
+        or (member.IsRooted and member:IsRooted()) or J.CanNotUseAction(member)
+        or J.GetHP(member) < 0.55 or J.IsRetreating(member)
+        or J.IsDoingTormentor(member) or J.IsDoingRoshan(member)
+        or (J.IsDefending(member) and member:GetActiveModeDesire() > 0.7)
+        or (member.ohaOuterTowerHoldUntil or 0) > DotaTime()
+        or J.IsInTeamFight(member, 1600) or #J.GetEnemiesNearLoc(vLocation, 850) > 0
+        or not J.CanLeaveLane(member) or not CanTakeRuneTrip(member, vLocation) then return 0 end
+    local distance = GetUnitToLocationDistance(member, vLocation)
+    if (member.ohaIdleReplanUntil or 0) > DotaTime() and distance > 250 then return 0 end
+    if #J.GetEnemiesNearLoc(member:GetLocation(), 1200) > 0 and not J.IsRealInvisible(member) then return 0 end
+    local ownLocation = wisdomRuneSpots[GetTeam()]
+    local timeBudget = vLocation == ownLocation and 12 or 9
+    if distance / math.max(1, member:GetCurrentMovementSpeed()) > timeBudget then return 0 end
+    local level = member:GetLevel()
+    if level < 12 then return RemapValClamped(distance, 6400, 3200, 0.75, 0.95) end
+    if level < 18 then return RemapValClamped(distance, 6400, 3200, 0.65, 0.95) end
+    if level < 25 then return RemapValClamped(distance, 6400, 2400, 0.55, 0.95) end
+    return RemapValClamped(distance, 6400, 2400, 0.45, 0.95)
 end
 
-function X.GetWisdomDesire(vLocation)
-	if (J.IsDefending(bot) and botActiveModeDesire > 0.7)
-	or J.IsInTeamFight(bot, 1600) or #J.GetEnemiesNearLoc(vLocation, 850) > 0
-	or not CanTakeRuneTrip(bot, vLocation) then
-		return 0
-	end
-
-	local nDesire = 0
-	local botLevel = bot:GetLevel()
-	local distance = GetUnitToLocationDistance(bot, vLocation)
-	local ownLocation = wisdomRuneSpots[GetTeam()]
-	local timeBudget = vLocation == ownLocation and 12 or 9
-	if distance / math.max(1, bot:GetCurrentMovementSpeed()) > timeBudget then return 0 end
-
-	if botLevel < 12 then
-		nDesire = RemapValClamped(distance, 6400, 3200, 0.75, 0.95)
-	elseif botLevel < 18 then
-		nDesire = RemapValClamped(distance, 6400, 3200, 0.65, 0.95)
-	elseif botLevel < 25 then
-		nDesire = RemapValClamped(distance, 6400, 2400, 0.55, 0.95)
-	elseif botLevel < 30 then
-		nDesire = RemapValClamped(distance, 6400, 2400, 0.45, 0.95)
-	end
-
-	return nDesire
+function X.GetWisdomAlly(vLocation)
+    local target, targetDesire, targetDistance = nil, 0, math.huge
+    for i = 1, #GetTeamPlayers(GetTeam()) do
+        local member = GetTeamMember(i)
+        if J.IsValidHero(member) then
+            local distance = GetUnitToLocationDistance(member, vLocation)
+            local human = not member:IsBot() and not J.IsDoingTormentor(member)
+                and not J.IsRetreating(member) and J.GetHP(member) >= 0.55
+            local desire = not human and X.GetWisdomDesire(vLocation, member) or 0
+            if (human or desire > 0) and distance < targetDistance then
+                target, targetDesire, targetDistance = member, desire, distance
+            end
+        end
+    end
+    return target, targetDesire
 end
 
 function X.GetShrineOfWisdomTeam()

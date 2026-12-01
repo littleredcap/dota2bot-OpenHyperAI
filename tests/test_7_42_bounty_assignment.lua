@@ -638,3 +638,38 @@ do
     assert(s.orders == 1 and outcome == 'submit', 'newly observed rune starts a new episode')
 end
 print('PASS: a seen spot transition resets the bounded pickup budget; unknown status does not')
+
+do
+    local s,h,m = fixture()
+    s.time, h[1].x, h[2].x = 421, -7900, -7000
+    h[1].level, h[2].level = 30, 10
+    assert(m[2].GetDesire() >= 0.9, 'a level-30 closest bot must not reserve Wisdom')
+    m[2].Think()
+    order(h[2], 'move', -7948.152344)
+end
+
+do
+    local s,h,m,j = fixture()
+    s.time, h[1].x, h[2].x = 421, -7900, -7000
+    h[1].level, h[2].level = 10, 10
+    j.IsDefending=function(hero) return hero == h[1] end
+    h[1].GetActiveModeDesire=function() return 0.9 end
+    assert(m[2].GetDesire() >= 0.9, 'an engaged defender cannot lock the shrine')
+    j.IsDefending=no
+    m[2].Think()
+    assert(#h[2].orders==0, 'the executor must recheck a changed assignment before moving')
+    assert(m[1].GetDesire() >= 0.9)
+    m[1].Think()
+    order(h[1], 'move', -7948.152344)
+end
+
+do
+    local s,h,m = fixture()
+    s.time, h[1].x, h[2].x = 421, -7900, -7000
+    h[1].level, h[2].level = 10, 10
+    h[1].IsRooted=function() return true end
+    assert(m[2].GetDesire() >= 0.9, 'a rooted candidate cannot reserve Wisdom')
+    h[3].x=-7948
+    assert((m[2].GetDesire() or 0) < 0.9, 'respect the nearby human before dispatch')
+end
+print('PASS: Wisdom uses one eligibility rule for assignment, voting and revalidation')
