@@ -2332,9 +2332,10 @@ function J.CanRecoverWithLaneStick(bot, item, health)
     return shortfall ~= nil and gain >= shortfall
 end
 
-function J.GetLaningAttackDamage(bot)
+function J.GetLaningAttackDamage(bot, againstHero)
     local damage = bot:GetAttackDamage()
-    if bot:GetItemSlotType(bot:FindItemSlot('item_quelling_blade')) == ITEM_SLOT_TYPE_MAIN then
+    -- Most callers predict a creep hit. A hero trade must exclude Quell.
+    if not againstHero and bot:GetItemSlotType(bot:FindItemSlot('item_quelling_blade')) == ITEM_SLOT_TYPE_MAIN then
         damage = damage + ((bot:GetAttackRange() > 310 or bot:GetUnitName() == 'npc_dota_hero_templar_assassin') and 4 or 8)
     end
     if bot:GetUnitName() == 'npc_dota_hero_skeleton_king' then
@@ -3806,7 +3807,7 @@ function J.GetSideLaneTradeWhileReserved(bot, creeps, enemies, tower)
     if release <= 0 or release > 0.55 or wait > 0.16 then return nil end
     local horizon = math.max(1.0, release + 0.45)
     local harm, control = J.GetVisibleThreatAt(bot, enemies, origin, horizon, true)
-    local tradedDamage = target:GetActualIncomingDamage(J.GetLaningAttackDamage(bot), DAMAGE_TYPE_PHYSICAL)
+    local tradedDamage = target:GetActualIncomingDamage(J.GetLaningAttackDamage(bot, true), DAMAGE_TYPE_PHYSICAL)
     if control or harm + LaneTradeCreepHarm(bot, horizon, true) >= math.min(bot:GetHealth() * 0.16, tradedDamage * 0.65) then return nil end
 
     -- A competing deny is not available to spend on the poke.

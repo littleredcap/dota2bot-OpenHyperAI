@@ -47,4 +47,35 @@ J.HoldLaningAttack=function() held=held+1 end
 local dispatch=setfenv(assert(loadstring(branch)),scope)
 dispatch(); assert(sent==1 and held==0)
 hpLater=0; dispatch(); assert(sent==1 and held==1)
+-- Exercise the real shared attack estimator at the trade boundary.
+local attackDamageBody = assert(source:match('(function J.GetLaningAttackDamage%b().-)local function LaneAttackDamage'))
+scope.ITEM_SLOT_TYPE_MAIN=1
+local quelling, strikeReady, attackRange, rawCreepDamage, heroDamage, retaliation = true, false, 150, nil, nil, 48
+local heroName='npc_dota_hero_dragon_knight'
+bot.GetAttackDamage=function() return 70 end
+bot.GetHealth=function() return 400 end
+bot.GetAttackRange=function() return attackRange end
+bot.FindItemSlot=function(_,name) assert(name=='item_quelling_blade'); return quelling and 0 or -1 end
+bot.GetItemSlotType=function(_,slot) return slot==0 and 1 or 0 end
+bot.GetUnitName=function() return heroName end
+bot.GetAbilityByName=function(_,name)
+    assert(name=='skeleton_king_mortal_strike')
+    return {IsTrained=function() return true end, IsActivated=function() return true end,
+        IsCooldownReady=function() return strikeReady end, GetSpecialValueInt=function() return 150 end}
+end
+target.GetActualIncomingDamage=function(_,damage) heroDamage=damage; return damage end
+J.GetVisibleThreatAt=function() return retaliation,false end
+scope.LaneTradeCreepHarm=function() return 0 end
+scope.LaneAttackDamage=function(_,_,damage) rawCreepDamage=damage; return damage end
+hpNow,hpLater=100,75
+setfenv(assert(loadstring(attackDamageBody)),scope)()
+assert(not choose() and heroDamage==70, 'Quelling Blade must not turn an unsafe hero poke into a safe trade')
+retaliation=44
+assert(choose()==target and heroDamage==70 and rawCreepDamage==78, 'creep follow-up still includes melee Quell')
+attackRange,hpLater=600,73
+assert(choose()==target and heroDamage==70 and rawCreepDamage==74, 'ranged Quell belongs only to the creep attack')
+quelling=true; hpLater=60; heroName='npc_dota_hero_skeleton_king'; attackRange=150; retaliation=48
+assert(not choose() and heroDamage==70, 'cooling-down Mortal Strike is not credited to the poke')
+strikeReady=true
+assert(choose()==target and heroDamage==105 and rawCreepDamage==113, 'ready Mortal Strike is retained on heroes and creeps')
 print('PASS: reserved ordinary last hits allow only a bounded poke with a collectible second swing')
