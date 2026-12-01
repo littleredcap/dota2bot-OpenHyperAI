@@ -419,3 +419,32 @@ do
     assert(#probes==3, 'ranked order trace is opt-in')
 end
 print('PASS: early side tower prefers an actionable last hit without abandoning an active siege target')
+
+do
+    local f = assert(io.open('bots/FunLib/aba_defend.lua','rb'))
+    local defend = f:read('*a'); f:close()
+    local first = assert(defend:find('    local enemiesAtHub = jmz.GetEnemiesNearLoc(hub, SEARCH_RANGE_DEFAULT)', 1, true))
+    local last = assert(defend:find('    local nEnemyHeroes = bot:GetNearbyHeroes(SEARCH_RANGE_DEFAULT, true, BotMode.None)', first, true))
+    local distant, close, hidden = {x=700}, {x=130}, {x=20, hidden=true}
+    local enemies, order
+    local bot = {x=0, Action_AttackUnit=function(_, target) order=target end,
+        Action_MoveToLocation=function() order='rear' end}
+    local jmz = {GetEnemiesNearLoc=function() return enemies end,
+        IsValidHero=function(u) return u and not u.hidden end,
+        IsInRange=function(a,b,r) return math.abs(a.x-b.x)<=r end,
+        AdjustLocationWithOffsetTowardsFountain=function() return -250 end}
+    local env = setmetatable({bot=bot, jmz=jmz, attackRange=150, nSearchRange=500, ds={weAreStronger=false},
+        GetUnitToUnitDistance=function(a,b) return math.abs(a.x-b.x) end,
+        IsValidBuildingTarget=function() return false end},{__index=_G})
+    local fallback = setfenv(assert(loadstring(defend:sub(first,last-1))),env)
+    enemies={distant,close}; fallback()
+    assert(order==close,'defense cannot retreat merely because an out-of-reach enemy is listed first')
+    enemies={close,distant}; order=nil; fallback()
+    assert(order==close,'same positions with reversed listing must produce the same order')
+    enemies={distant,hidden}; order=nil; fallback()
+    assert(order=='rear','preserve rear hold without a visible in-range target')
+    env.ds.weAreStronger=true
+    enemies={distant,{x=300},close}; order=nil; fallback()
+    assert(order==close,'winning defense chooses the nearest valid target within its original search range')
+    print('PASS: fallback tower target selection is independent of hero list order')
+end

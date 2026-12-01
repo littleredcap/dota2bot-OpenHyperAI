@@ -1734,9 +1734,19 @@ function ____exports.DefendThink(bot, lane)
         jmz.RunOuterTowerHold(bot, hub, attackRange, false, jmz.AdjustLocationWithOffsetTowardsFountain(hub, 650))
         return
     end
+    local heroReach = ds.weAreStronger and nSearchRange or attackRange
+    local hubTarget, hubTargetDistance = nil, math.huge
+    for _, enemy in ipairs(enemiesAtHub) do
+        if jmz.IsValidHero(enemy) then
+            local distance = GetUnitToUnitDistance(bot, enemy)
+            if distance <= heroReach and distance < hubTargetDistance then
+                hubTarget, hubTargetDistance = enemy, distance
+            end
+        end
+    end
     if #enemiesAtHub >= 2 and not ds.weAreStronger then
-        if jmz.IsValidHero(enemiesAtHub[1]) and jmz.IsInRange(bot, enemiesAtHub[1], attackRange) then
-            bot:Action_AttackUnit(enemiesAtHub[1], true)
+        if hubTarget then
+            bot:Action_AttackUnit(hubTarget, true)
         else
             if jmz.TraceEarlySideDefense then
                 jmz.TraceEarlySideDefense(bot, lane, bld, 'two-hostile-rear', #enemiesAtHub)
@@ -1745,8 +1755,8 @@ function ____exports.DefendThink(bot, lane)
         end
         return
     end
-    if jmz.IsValidHero(enemiesAtHub[1]) and jmz.IsInRange(bot, enemiesAtHub[1], ds.weAreStronger and nSearchRange or attackRange) then
-        bot:Action_AttackUnit(enemiesAtHub[1], true)
+    if hubTarget then
+        bot:Action_AttackUnit(hubTarget, true)
         return
     end
     local nEnemyHeroes = bot:GetNearbyHeroes(SEARCH_RANGE_DEFAULT, true, BotMode.None)

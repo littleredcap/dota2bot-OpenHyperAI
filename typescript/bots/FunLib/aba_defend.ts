@@ -1362,9 +1362,21 @@ export function DefendThink(bot: Unit, lane: Lane) {
         jmz.RunOuterTowerHold(bot, hub, attackRange, false, jmz.AdjustLocationWithOffsetTowardsFountain(hub, 650));
         return;
     }
+    const heroReach = ds.weAreStronger ? nSearchRange : attackRange;
+    let hubTarget: Unit | undefined;
+    let hubTargetDistance = Infinity;
+    for (const enemy of enemiesAtHub) {
+        if (jmz.IsValidHero(enemy)) {
+            const distance = GetUnitToUnitDistance(bot, enemy);
+            if (distance <= heroReach && distance < hubTargetDistance) {
+                hubTarget = enemy;
+                hubTargetDistance = distance;
+            }
+        }
+    }
     if (enemiesAtHub.length >= 2 && !ds.weAreStronger) {
-        if (jmz.IsValidHero(enemiesAtHub[0]) && jmz.IsInRange(bot, enemiesAtHub[0], attackRange)) {
-            bot.Action_AttackUnit(enemiesAtHub[0], true);
+        if (hubTarget) {
+            bot.Action_AttackUnit(hubTarget, true);
         } else {
             const earlyTrace = (jmz as any).TraceEarlySideDefense;
             if (earlyTrace && bld) earlyTrace(bot, lane, bld, "two-hostile-rear", enemiesAtHub.length);
@@ -1372,8 +1384,8 @@ export function DefendThink(bot: Unit, lane: Lane) {
         }
         return;
     }
-    if (jmz.IsValidHero(enemiesAtHub[0]) && jmz.IsInRange(bot, enemiesAtHub[0], ds.weAreStronger ? nSearchRange : attackRange)) {
-        bot.Action_AttackUnit(enemiesAtHub[0], true);
+    if (hubTarget) {
+        bot.Action_AttackUnit(hubTarget, true);
         return;
     }
 
