@@ -25,6 +25,7 @@ config.TraceSideTowerReposition = true
 config.TraceLaneNextShadow = true
 config.TraceLaneShotTiming = true
 config.TraceCourierRoute = true
+config.TestSideCourierRetryWindow = true
 config.TestSideLaneTowerRadius = true
 config.TestUnifiedSideTowerBid = true
 config.TestSideRecoveryTransit = true

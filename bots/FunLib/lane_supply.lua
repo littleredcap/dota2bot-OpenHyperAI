@@ -233,6 +233,37 @@ function Supply.CanDeliverCourier(bot, courier, collectStash)
     return safeCargoLeg(bot, start, destination)
 end
 
+-- Stash and carry share this ordinary dispatch gate. Urgent supply has
+-- its own deadline and is not held by failed ordinary trips.
+function Supply.GetOrdinaryCourierDispatch(bot, courier, collectStash)
+    if not Supply.CanDeliverCourier(bot, courier, collectStash) then return false end
+    if not (J.Customize and J.Customize.TestSideCourierRetryWindow) then return true end
+    local now, lane = DotaTime(), bot:GetAssignedLane()
+    if now < 60 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT) then return true end
+    local trip = {at=now, from=courier:GetLocation(), to=bot:GetLocation(),
+        value=bot:GetCourierValue()+bot:GetStashValue()}
+    local retry = require(GetScriptDirectory() .. '/FunLib/side_courier_retry')
+    local untilTime = retry.GetHoldUntil(bot.ohaOrdinaryCourierRoute, trip, J.GetLocationToLocationDistance)
+    if untilTime then
+        trace(bot, 'courier-retry-hold', 2.0, trip.value, string.format('%.2f', untilTime),
+            math.floor(trip.from.x), math.floor(trip.from.y), math.floor(trip.to.x), math.floor(trip.to.y))
+        return false
+    end
+    return true, trip
+end
+
+function Supply.NoteOrdinaryCourierDispatch(bot, trip, accepted)
+    if not trip or accepted ~= true then return end
+    local retry = require(GetScriptDirectory() .. '/FunLib/side_courier_retry')
+    bot.ohaOrdinaryCourierRoute = retry.NoteDispatch(bot.ohaOrdinaryCourierRoute, trip, accepted)
+end
+
+function Supply.NoteOrdinaryCourierRecall(bot, seconds, reason, accepted)
+    if not bot.ohaOrdinaryCourierRoute then return end
+    require(GetScriptDirectory() .. '/FunLib/side_courier_retry').NoteRecall(
+        bot.ohaOrdinaryCourierRoute, seconds, reason, accepted)
+end
+
 -- Never changes a delivery route or a time-critical LaneSupply dispatch.
 -- The straight flight is a lower bound: even without turns, a long flight
 -- will remain exposed after the first sprint ends.

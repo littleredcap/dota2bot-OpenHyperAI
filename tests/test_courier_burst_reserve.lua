@@ -29,7 +29,9 @@ bot.ActionImmediate_Courier = function(_, c, action)
 end
 local J = {Customize={TestReserveCourierBurst=true}, SetReportMotive=function() end}
 local Supply = {ObserveCourier=function() end, IsCourierExposed=function() return exposed end,
-    CanDeliverCourier=function() return not unsafe end}
+    CanDeliverCourier=function() return not unsafe end,
+    GetOrdinaryCourierDispatch=function() return not unsafe end,
+    NoteOrdinaryCourierDispatch=function() end, NoteOrdinaryCourierRecall=function() end}
 local X = {IsCourierTargetedByUnit=no, IsInvFull=no, GetNumStashItem=function() return 1 end}
 local env = setmetatable({bot=bot, J=J, X=X, Supply=Supply, DotaTime=function() return now end,
     GetCourierState=function() return state end, IsFlyingCourier=function() return flying end,

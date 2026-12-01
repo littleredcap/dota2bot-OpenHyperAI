@@ -601,12 +601,12 @@ local function CourierUsageComplement()
 			nCourierReturnTime = currentTime
 			J.SetReportMotive( bDebugCourier, "信使可能会被攻击" )
 			local accepted=bot:ActionImmediate_Courier( npcCourier, COURIER_ACTION_RETURN_STASH_ITEMS )
+			local reason = exposureSource or (not bAliveBot and 'recipient-dead'
+				or bot:HasModifier('modifier_teleporting') and 'recipient-teleport' or 'delivery-route')
+			supply.NoteOrdinaryCourierRecall(bot,currentTime,reason,accepted)
 			if auditRoute then
 				supply.TraceCourierRoute(bot,npcCourier,exposed and 'exposed-return' or 'route-return',nCourierState,accepted)
 				if accepted then
-					local reason = exposureSource or (not bAliveBot and 'recipient-dead'
-						or bot:HasModifier('modifier_teleporting') and 'recipient-teleport'
-						or 'delivery-route')
 					require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'courier-return-cause',0,
 						reason, exposureTarget or '-', nCourierState, bot:GetCourierValue(), bot:GetStashValue())
 				end
@@ -684,9 +684,11 @@ local function CourierUsageComplement()
 									or X.GetNumStashItem( bot ) == 6
 									or bot:GetGold() + 80 < GetItemCost( bot.currBuyingBasicItem ) ) )
 				then
-					if not supply.CanDeliverCourier(bot, npcCourier, true) then return end
+					local canSend, trip = supply.GetOrdinaryCourierDispatch(bot, npcCourier, true)
+					if not canSend then return end
 					J.SetReportMotive( bDebugCourier, "信使取出物品并开始运输" )
 					local accepted=bot:ActionImmediate_Courier( npcCourier, COURIER_ACTION_TAKE_STASH_ITEMS )
+					supply.NoteOrdinaryCourierDispatch(bot,trip,accepted)
 					if auditRoute then supply.TraceCourierRoute(bot,npcCourier,'stash-send',nCourierState,accepted) end
 					nCourierLastActionTime = currentTime
 
@@ -731,11 +733,13 @@ local function CourierUsageComplement()
 			and ( not X.IsInvFull( bot ) or ( X.GetNumStashItem( bot ) == 0 and bot.currBuyingBasicItemList ~= nil and #bot.currBuyingBasicItemList == 0 ) )
 			and ( npcCourier:DistanceFromFountain() < 4000 + botLV * 200 or GetUnitToUnitDistance( bot, npcCourier ) < 1800 )
 			and currentTime > nCourierLastActionTime + useCourierCD
-			and supply.CanDeliverCourier(bot, npcCourier, false)
 			-- and Utils.CountBackpackEmptySpace(bot) >= 1
 		then
+			local canSend, trip = supply.GetOrdinaryCourierDispatch(bot, npcCourier, false)
+			if not canSend then return end
 			J.SetReportMotive( bDebugCourier, "信使运输背包中的东西" )
 			local accepted=bot:ActionImmediate_Courier( npcCourier, COURIER_ACTION_TRANSFER_ITEMS )
+			supply.NoteOrdinaryCourierDispatch(bot,trip,accepted)
 			if auditRoute then supply.TraceCourierRoute(bot,npcCourier,'carry-send',nCourierState,accepted) end
 			nCourierLastActionTime = currentTime
 			return
