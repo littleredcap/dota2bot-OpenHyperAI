@@ -24,7 +24,7 @@ local function Assess(J, unit, creep)
         or J.IsValidBuilding(unit:GetNearbyTowers(950, true)[1]) then
         return 'danger', gap, eta
     end
-    local damage = creep:GetActualIncomingDamage(J.GetLaningAttackDamage(unit), DAMAGE_TYPE_PHYSICAL)
+    local damage = J.GetLaningCreepAttackDamage(unit, creep)
     return creep:GetHealth() <= damage and 'lethal-now' or 'in-range', gap, eta, damage
 end
 

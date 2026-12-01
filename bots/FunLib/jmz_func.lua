@@ -2371,6 +2371,11 @@ local function LaneAttackDamage(attacker, target, damage)
     return target:GetActualIncomingDamage(damage * multiplier, DAMAGE_TYPE_PHYSICAL)
 end
 
+-- Share the actual lane-creep estimate with read-only diagnostics.
+function J.GetLaningCreepAttackDamage(attacker, creep)
+    return LaneAttackDamage(attacker, creep, J.GetLaningAttackDamage(attacker))
+end
+
 function J.IsFinishingLaningAttack(bot, target)
     if not J.IsValid(target) or not J.IsAttacking(bot) or not J.IsInRange(bot, target, bot:GetAttackRange()) then
         return false

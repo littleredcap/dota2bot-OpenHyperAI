@@ -25,6 +25,18 @@ local J = {Customize={TraceEngineDispatch=true,TraceLaneNextShadow=true},
     GetEnemiesNearLoc=function() return {} end, GetLastSeenEnemiesNearLoc=function() return {} end,
     GetVisibleThreatAt=function() return 15, condition == 'control' end,
     IsValidBuilding=function() return false end, GetLaningAttackDamage=function() return 68 end}
+local name='test_ranged'
+creep.GetUnitName=function() return name end
+ally.IsHero=function() return true end
+ally.GetUnitName=function() return 'npc_dota_hero_shadow_shaman' end
+ally.GetAttackDamage=function() return 68 end
+ally.FindItemSlot=function() return -1 end
+ally.GetItemSlotType=function() return 0 end
+local estimator=assert(io.open('bots/FunLib/jmz_func.lua'))
+local body=assert(estimator:read('*a'):match('(function J.GetLaningAttackDamage%b().-)function J.IsFinishingLaningAttack'))
+estimator:close()
+local scope=setmetatable({J=J, ITEM_SLOT_TYPE_MAIN=1}, {__index=_G})
+setfenv(assert(loadstring(body)),scope)()
 local original = require
 require=function(name)
     assert(name == 'bots/FunLib/engine_probe')
@@ -52,5 +64,9 @@ assert(prints[#prints][1]=='lane-next-shadow-empty', 'fog creep cannot be measur
 local n=#prints
 t=300; shadow.Observe(J,bot,2,{creep}); t=720; shadow.Observe(J,bot,LANE_TOP,{creep})
 assert(#prints==n, 'no middle or beyond 12 minutes')
+t=330; health,condition,allyGap,name=50,'normal',-30,'npc_dota_badguys_siege'
+shadow.Observe(J,bot,LANE_TOP,{creep}); status('in-range')
+t=t+2; ally.GetAttackCombatProficiency=function() return 0.75 end
+shadow.Observe(J,bot,LANE_TOP,{creep}); status('lethal-now')
 require=original
 print('PASS: LANE-NEXT shadow is read-only and separates position, timing, and unsafe handoffs.')
