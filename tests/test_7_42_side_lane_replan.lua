@@ -24,6 +24,9 @@ print('PASS: repeated side-route veto replans only to measurable, visible and sa
 local f=assert(io.open('bots/mode_laning_generic.lua'))
 local body=f:read('*a');f:close()
 local adapter=assert(body:match('(local function TryBlockedSideLaneReplan%b().-)local laneTierOne'))
+local helpersStart=assert(body:find('-- Main Lane creep approach',1,true))
+local helpersEnd=assert(body:find('local function TryBlockedSideLaneReplan(',helpersStart,true))
+local moveHelpers=body:sub(helpersStart,helpersEnd-1)
 local now, unsafe, moved=230.5,false,nil
 local position={x=0,y=0,z=0}
 local function dist(a,b) return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2) end
@@ -48,7 +51,12 @@ local env=setmetatable({bot=bot,DotaTime=function() return now end,Vector=functi
        end,
        GetVisibleThreatAt=function(_,_,q) return (unsafe or q.y>=0) and 207 or 18,unsafe or q.y>=0 end}
 },{__index=_G})
-local invoke=setfenv(assert(loadstring(adapter..'return TryBlockedSideLaneReplan')),env)()
+-- Preserve the production lexical forward bindings and actual Move adapter.
+-- The approach trial stays disabled; no always-allow qualification stub is
+-- needed to keep the original replan geometry and live-risk assertions.
+local invoke=setfenv(assert(loadstring(
+    'local IssueQualifiedLaneCreepMove, QueryLaneCreepApproach, StopOwnedLaneCreepMove\n'
+    ..moveHelpers..adapter..'return TryBlockedSideLaneReplan')),env)()
 for i=0,7 do now=230.5+i*0.5;assert(not invoke(nil,{}, {creep})) end
 now=234.5
 assert(invoke(nil,{}, {creep}) and moved and moved.y<0, 'production dispatcher moves only along the safe angle')

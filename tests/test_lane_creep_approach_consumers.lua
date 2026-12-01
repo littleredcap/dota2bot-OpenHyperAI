@@ -1,0 +1,263 @@
+-- Run real main-Lane consumer blocks. Threat outcomes are explicit adapter
+-- fixtures; these are not reconstructed R183 per-frame risk budgets.
+local function read(path)
+    local file=assert(io.open(path,'rb'));local value=file:read('*a');file:close();return value
+end
+local lane=read('bots/mode_laning_generic.lua')
+local function section(first,last)
+    local a=assert(lane:find(first,1,true),'missing production start: '..first)
+    local b=assert(lane:find(last,a,true),'missing production end: '..last)
+    return lane:sub(a,b-1)
+end
+local checks=0
+local function check(value,why) checks=checks+1;assert(value,why) end
+local function fixture(active)
+    local s={active=active~=false,allow=false,now=183.23334,moves={},orders={},calls=0,cancels=0,supportCalls=0,queries={},lines={}}
+    local bot={loc={x=0,y=0,z=0},hp=900,action=1}
+    function bot:GetAssignedLane() return s.assigned or 3 end
+    function bot:GetLocation() return self.loc end
+    function bot:Action_MoveToLocation(point) s.moves[#s.moves+1]=point;s.orders[#s.orders+1]='move';self.action=2 end
+    function bot:GetCurrentActionType() return self.action end
+    function bot:GetActiveMode() return s.mode or 1 end
+    function bot:NumQueuedActions() return s.queue or 0 end
+    function bot:IsUsingAbility() return s.using or false end
+    function bot:IsCastingAbility() return s.casting or false end
+    function bot:IsChanneling() return s.channel or false end
+    function bot:HasModifier() return s.teleport or false end
+    function bot:GetAttackRange() return s.range or 150 end
+    function bot:Action_ClearActions() s.cleared=(s.cleared or 0)+1;self.action=1 end
+    function bot:GetPlayerID() return 1 end
+    function bot:GetAttackTarget() return self.target end
+    function bot:SetTarget(unit) self.target=unit end
+    local target={loc={x=400,y=0,z=0},visible=true}
+    function target:CanBeSeen() return self.visible end
+    function target:GetLocation() return self.loc end
+    local point={x=285,y=0,z=0}
+    local j={Customize={TestSideLaneCreepApproach=true}}
+    j.IsCore=function() return s.core or false end
+    j.IsValid=function(unit) return unit~=nil end
+    j.IsValidHero=function(unit) return unit~=nil end
+    j.CanBeAttacked=function() return true end
+    j.HasPendingLaningLastHit=function() return s.pending or false end
+    j.HoldLaningAttack=function() s.holds=(s.holds or 0)+1 end
+    j.IssueLaningAttack=function() s.attacks=(s.attacks or 0)+1 end
+    j.GetSideLaneFallbackStep=function() return s.lateral,s.target end
+    j.UsesSideLaneCreepApproach=function(_,assigned,purpose) return s.active and assigned==3 and s.now>=0 and purpose~=nil end
+    j.QualifyLaneCreepApproach=function(_,assigned,creep,actual,tower,enemies,purpose,continuation)
+        s.calls=s.calls+1;s.lastQuery={target=creep,point=actual,purpose=purpose}
+        s.queries[#s.queries+1]={target=creep,point=actual,purpose=purpose,continuation=continuation}
+        local allowed=s.allow and not s.cue and bot.hp>=200 and (not s.allowPoint or s.allowPoint==actual)
+        local protected=s.pending or s.channel or s.casting or s.using or s.teleport
+        if protected then allowed=false end
+        if continuation and (continuation~=bot.ohaLaneCreepApproachLastOrder or s.now>=continuation.expires) then allowed=false end
+        return {active=true,allow=allowed,point=s.substitute or actual,target=creep,clock=s.now,origin=bot.loc,
+            kind=protected and 'protected' or allowed and 'stage' or 'decline',
+            reason=protected and 'fixture-protected' or allowed and 'fixture-qualified' or 'fixture-unsafe',
+            evaluated={targetPoint=creep and creep.loc,visibleIDs={5},coverage='fixture-explicit',
+                path={{point=actual,seconds=1.6,recentEvaluated=true,recentIDs={5},unmatchedIDs={},passable=true,visible=true,towerClear=true,
+                    heroEvaluated=true,nonheroEvaluated=true,projectileEvaluated=true,heroDamage=0,nonheroDamage=0,
+                    projectileDamage=0,contacts=0,control=false}}}}
+    end
+    j.GetLaningCreepPosition=function(_,assigned,creeps,tower,enemies,approaching,purpose)
+        s.positionPurpose=purpose
+        if not purpose then return point end
+        local d=j.QualifyLaneCreepApproach(bot,assigned,creeps[1],point,tower,enemies,purpose)
+        return d.allow and point or nil,d
+    end
+    j.CanSideSupportAdvance=function(_,actual)
+        s.supportCalls=s.supportCalls+1
+        return s.supportAllowed~=false,{dispatchPoint=s.supportPoint or actual,routeSegment=s.rolling}
+    end
+    j.RecordSideSupportAdvance=function() s.orders[#s.orders+1]='support-receipt' end
+    local env=setmetatable({bot=bot,J=j,botAssignedLane=3,nInRangeEnemy={},nEnemyCreeps={target},
+        approachStep=point,hitCreep=target,moveToCreep=true,urgentApproach=true,
+        LaneCamp={Cancel=function()s.cancels=s.cancels+1;s.orders[#s.orders+1]='cancel' end},
+        DotaTime=function() return s.now end,GetScriptDirectory=function() return 'bots' end,
+        BOT_MODE_LANING=1,BOT_ACTION_TYPE_MOVE_TO=2,
+        SideTowerSafety={PlanLaneFront=function(_,_,_,requested) return s.clip or requested,s.clipStatus end,
+            Enabled=function()return true end,MayIssueReposition=function()return true end,
+            ObserveRejectedLaneFront=function()return s.reposition end},
+        TraceSideTowerApproach=function()end,TraceLaneDecision=function()end,
+        GetUnitToUnitDistance=function(a,b) return math.sqrt((a.loc.x-b.loc.x)^2+(a.loc.y-b.loc.y)^2) end,
+        GetUnitToLocationDistance=function(a,b) return math.sqrt((a.loc.x-b.x)^2+(a.loc.y-b.y)^2) end,
+        require=function(name)
+            assert(name=='bots/FunLib/engine_probe')
+            return {Emit=function(_,_,event,interval,...)
+                local fields={...};s.lines[#s.lines+1]=event..' '..table.concat(fields,' ')
+                bot.ohaEngineProbeTimes=bot.ohaEngineProbeTimes or {};bot.ohaEngineProbeTimes[event]=s.now
+            end,LaneCreepSelection=function()end,SupportAdvance=function()end}
+        end}, {__index=_G})
+    s.bot,s.target,s.point,s.j,s.env=bot,target,point,j,env
+    bot.ohaLaneCamp={kind='pull'}
+    local code=''
+    if lane:find('-- Main Lane creep approach',1,true) then
+        code=section('-- Main Lane creep approach','local laneTierOne =')
+    end
+    code=code..section('local function IssueQualifiedSupportMove(','-- Returning to the lane')
+    code=code..'\nreturn {IssueQualifiedSupportMove=IssueQualifiedSupportMove,'
+        ..'IssueQualifiedLaneCreepMove=IssueQualifiedLaneCreepMove,'
+        ..'LaneCreepApproachEnabled=LaneCreepApproachEnabled,'
+        ..'GetRootLaneCreepPosition=GetRootLaneCreepPosition,'
+        ..'QueryLaneCreepApproach=QueryLaneCreepApproach,StopOwnedLaneCreepMove=StopOwnedLaneCreepMove,'
+        ..'TryLaneCreepApproachFallback=TryLaneCreepApproachFallback,TryBlockedSideLaneReplan=TryBlockedSideLaneReplan}'
+    local methods=setfenv(assert(loadstring(code)),env)()
+    for name,method in pairs(methods) do env[name]=method end
+    return s
+end
+local function earlyFiring(s)
+    local code=section('\tlocal positionSeqBefore = bot.ohaLaneCreepPositionTraceSeq',
+        '\tif not hitCreep and TrySideTowerResidentShot(')
+    return setfenv(assert(loadstring('return function() '..code..' return "later-work" end')),s.env)()
+end
+do
+    local s=fixture();local result=earlyFiring(s)()
+    check(#s.moves==0 and s.cancels==0,'old approachStep must not bypass final qualification or clear camp')
+    check(result=='later-work','a rejected optional approach must leave later legal work reachable')
+    check(s.calls>0,'the real main-Lane consumer must query the new final qualifier')
+end
+
+do
+    local s=fixture();s.allow=true
+    earlyFiring(s)()
+    local order=s.bot.ohaLaneCreepApproachLastOrder
+    check(#s.moves==1 and s.moves[1]==s.point and s.cancels==1,'qualified old step issues one exact Move and then owns its receipt')
+    check(order and order.target==s.target and order.nativePoint==s.point and order.clock==s.now,'actual receipt preserves target, native point and clock')
+    check(order.expires>s.now and order.expires<=s.now+2.5 and order.waveSnapshot.x==s.target.loc.x,'receipt expiry and geometry use already-evaluated evidence')
+    check(s.orders[1]=='cancel' and s.orders[2]=='move','camp effects occur only after both final qualifications pass')
+end
+for _,change in ipairs({'hp','cue','point','support-point','rolling'}) do
+    local s=fixture();s.allow=true
+    local preview=s.env.QueryLaneCreepApproach(s.target,s.point,nil,{},'lane-last-hit')
+    check(preview.allow,'fixture starts from a qualified preview')
+    if change=='hp' then s.bot.hp=100 elseif change=='cue' then s.cue=true
+    elseif change=='point' then s.substitute={x=999,y=0}
+    elseif change=='support-point' then s.supportPoint={x=999,y=0} else s.rolling=true end
+    earlyFiring(s)()
+    check(#s.moves==0 and s.cancels==0,'fresh '..change..' cannot borrow a preview or mutate camp')
+end
+do
+    local s=fixture(false);s.allow=false
+    earlyFiring(s)()
+    check(#s.moves==1 and s.cancels==1 and s.calls==0,'feature off retains the old exact approach and support adapter')
+    check(s.bot.ohaLaneCreepApproachLastOrder==nil,'legacy Move never mints new approach ownership')
+end
+
+-- The original later deny remains reachable after the actual early block.
+do
+    local s=fixture();s.env.denyCreep=s.target
+    local start=assert(lane:find('\tif firingPosition == nil and J.RunSideLaneCreepDrag',1,true))
+    local a=assert(lane:find('\tif J.IsValid(denyCreep) then',start,true))
+    local z=assert(lane:find('\n\tif reserveDeny then',a,true))
+    local code=section('\tlocal positionSeqBefore = bot.ohaLaneCreepPositionTraceSeq',
+        '\tif not hitCreep and TrySideTowerResidentShot(')..lane:sub(a,z-1)
+    setfenv(assert(loadstring('return function() '..code..' end')),s.env)()()
+    check(s.attacks==1 and #s.moves==0 and s.cancels==0,'a vetoed approach leaves a genuine legal deny executable')
+end
+for _,kind in ipairs({'late','step'}) do
+    local code=kind=='late' and section('\tif firingPosition and not firingApproachDeclined then',
+        '\tif J.IsFinishingLaningAttack(bot, attackTarget) then return end')
+        or section('\tif approachStep ~= nil and not firingApproachDeclined then','\tif not urgentDeny and denyCreep')
+    for _,allow in ipairs({false,true}) do
+        local s=fixture();s.allow=allow;s.env.firingPosition=s.point;s.env.firingApproachDeclined=false
+        local result=setfenv(assert(loadstring('return function() '..code..' return "next" end')),s.env)()()
+        check(#s.moves==(allow and 1 or 0),'real '..kind..' branch uses final qualification')
+        check(allow or result=='next','real '..kind..' rejection preserves later work')
+    end
+end
+
+do
+    local s=fixture();s.allow=true;s.env.currentTime=s.now
+    local code=section('\t\tif approachStep then','\t\tif reserve and botAssignedLane')
+    local get=setfenv(assert(loadstring('return function() '..code..' return 7 end')),s.env)()
+    check(get()==.55 and s.calls==1,'real GetDesire consults the same explicit purpose')
+    check(#s.moves==0 and s.cancels==0 and not s.bot.ohaLaneCreepApproachLastOrder,'GetDesire creates no order, camp mutation or receipt')
+    s.allow=false;check(get()==7,'unsafe existing step does not acquire its old bid')
+end
+for _,mode in ipairs({'on','off','local','mid','pre-horn'}) do
+    local s=fixture();s.allow=true
+    if mode=='off' then s.active=false elseif mode=='local' then s.env.local_mode_laning_generic={}
+    elseif mode=='mid' then s.env.botAssignedLane=2;s.assigned=2 elseif mode=='pre-horn' then s.now=-1 end
+    local point=s.env.GetRootLaneCreepPosition({s.target},nil,{},true,'lane-last-hit')
+    check(point==s.point,'position wrapper keeps original point for '..mode)
+    check(s.positionPurpose==(mode=='on' and 'lane-last-hit' or nil),'only scoped '..mode..' passes the seventh purpose')
+end
+
+do
+    local s=fixture();s.allow=true;s.clip={x=200,y=0};s.allowPoint=s.clip
+    local inScope,issued=s.env.TryLaneCreepApproachFallback(nil,nil,3,{s.target},nil,{},s.point,nil)
+    check(inScope and issued and #s.moves==1 and s.moves[1]==s.clip,'clipped final point is the only actual fallback Move')
+    check(s.lastQuery.point==s.clip and s.lastQuery.target==s.target,'clipping is requalified against the real visible target')
+    check(s.bot.ohaLaneCreepApproachLastOrder.requested.x==s.point.x,'actual receipt retains the requested point separately')
+    s=fixture();s.allow=true;s.clip={x=200,y=0};s.allowPoint=s.point
+    inScope,issued=s.env.TryLaneCreepApproachFallback(nil,nil,3,{s.target},nil,{},s.point,nil)
+    check(inScope and not issued and #s.moves==0,'an allowed original point cannot certify an unsafe clip')
+    s=fixture();s.allow=true;s.clip={x=200,y=0};s.lateral={x=150,y=100};s.allowPoint=s.lateral
+    inScope,issued=s.env.TryLaneCreepApproachFallback(nil,nil,3,{s.target},nil,{},s.point,nil)
+    check(inScope and issued and s.moves[1]==s.lateral and s.lastQuery.purpose=='lane-lateral','rejected first candidate permits a separately qualified real lateral')
+end
+do
+    local s=fixture();s.target.visible=false;s.target.GetLocation=function()error('hidden target position read')end
+    s.j.Customize.TraceEngineDispatch=true;s.j.Customize.TraceSideLaneExit=true
+    local scope=s.env.TryLaneCreepApproachFallback(nil,nil,3,{s.target},nil,{},s.point,nil)
+    check(not scope and s.calls==0 and #s.moves==0,'no visible resource is out of scope, never a fabricated fallback target')
+    check(table.concat(s.lines,'\n'):find('no%-visible%-resource%-navigation'),'real no-wave entry logs its navigation boundary')
+end
+
+-- A real issued receipt permits only observed continuation; it is not a lease
+-- that can clear another owner or renew itself through another query.
+do
+    local s=fixture();s.allow=true;s.env.IssueQualifiedLaneCreepMove(s.point,s.target,nil,{},'lane-last-hit')
+    local order=s.bot.ohaLaneCreepApproachLastOrder;local expiry=order.expires;s.now=s.now+.1
+    s.env.StopOwnedLaneCreepMove(nil,{})
+    check(#s.moves==1 and s.bot.ohaLaneCreepApproachLastOrder==order and order.expires==expiry,'safe continuation neither reissues Move nor renews the actual receipt')
+    check(s.queries[#s.queries].continuation==order,'fresh continuation uses the actual issued object')
+    s.allow=false;s.env.StopOwnedLaneCreepMove(nil,{})
+    check(s.cleared==1 and #s.moves==1 and not s.bot.ohaLaneCreepApproachLastOrder,'new danger cancels only the still-owned actual Move')
+end
+for _,change in ipairs({'mode','action','queue','channel','pending','stale'}) do
+    local s=fixture();s.allow=true;s.env.IssueQualifiedLaneCreepMove(s.point,s.target,nil,{},'lane-last-hit')
+    if change=='mode' then s.mode=4 elseif change=='action' then s.bot.action=4 elseif change=='queue' then s.queue=1
+    elseif change=='channel' then s.channel=true elseif change=='pending' then s.pending=true else s.now=s.now+20 end
+    s.allow=false;s.env.StopOwnedLaneCreepMove(nil,{})
+    check(not s.cleared and not s.bot.ohaLaneCreepApproachLastOrder,'known '..change..' owner/stale observation cannot be cleared by an old receipt')
+end
+do
+    local s=fixture();s.allow=true;s.env.IssueQualifiedLaneCreepMove(s.point,s.target,nil,{},'lane-last-hit')
+    local order=s.bot.ohaLaneCreepApproachLastOrder;s.now=order.expires-.05;order.lastObserved=s.now;s.now=order.expires+.01
+    s.env.StopOwnedLaneCreepMove(nil,{})
+    check(s.cleared==1 and #s.moves==1,'a continuously observed own Move is cancelled when its fixed qualification expires')
+    s=fixture();s.allow=true;s.env.IssueQualifiedLaneCreepMove(s.point,s.target,nil,{},'lane-last-hit')
+    s.env.IssueQualifiedSupportMove({x=-300,y=0},'opening-step')
+    check(not s.bot.ohaLaneCreepApproachLastOrder,'another real native Move releases approach ownership')
+    s.allow=false;s.env.StopOwnedLaneCreepMove(nil,{})
+    check(not s.cleared,'old approach proof cannot stop the later independent Move')
+    local onEnd=section('function OnEnd()','function PickOneAnnouncer()')
+    s.allow=true;s.env.IssueQualifiedLaneCreepMove(s.point,s.target,nil,{},'lane-last-hit')
+    setfenv(assert(loadstring(onEnd)),s.env)();s.env.OnEnd()
+    check(not s.bot.ohaLaneCreepApproachLastOrder,'the real mode OnEnd releases ownership')
+end
+
+do
+    local function early(s)
+        s.now=100;s.j.Customize.TestSideEarlySupportStance=true
+        s.j.IsTryingtoUseAbility=function()return false end;s.j.HasQueuedAction=function()return false end
+        s.j.GetScreenedSideWaveSetup=function()return s.point,s.target end
+        local code=section('local function TryEarlyScreenedSetup(','local function TraceSideTowerApproach(')
+        return setfenv(assert(loadstring(code..'\nreturn TryEarlyScreenedSetup')),s.env)()
+    end
+    local s=fixture();local run=early(s)
+    check(not run(3,{s.target},nil,{}) and #s.moves==0 and s.cancels==0 and not s.bot.ohaEarlySupportStance,'real early prepared stance cannot bypass or mutate before rejection')
+    s.allow=true;check(run(3,{s.target},nil,{}) and #s.moves==1 and s.cancels==1,'real early stance retains its qualified original Move')
+    local order=s.bot.ohaLaneCreepApproachLastOrder;s.now=s.now+.1
+    check(run(3,{s.target},nil,{}) and #s.moves==1 and s.bot.ohaLaneCreepApproachLastOrder==order,'early stance continuation does not mint a duplicate order')
+    s.allow=false;check(not run(3,{s.target},nil,{}) and s.cleared==1,'unsafe early continuation stops the actual owned Move')
+end
+do
+    local s=fixture();s.allow=true;s.j.Customize.TraceEngineDispatch=true;s.j.Customize.TraceSideLaneExit=true
+    s.env.IssueQualifiedLaneCreepMove(s.point,s.target,nil,{},'lane-last-hit')
+    local log=table.concat(s.lines,'\n')
+    check(log:find('TestSideLaneCreepApproach=true',1,true) and log:find('purpose=lane-last-hit',1,true),'runtime evidence identifies the actual trial and purpose')
+    check(log:find('recentEvaluated=true',1,true) and log:find('recent=5',1,true) and log:find('unmatched=none',1,true),'trace prints already-evaluated visibility classification')
+    check(log:find('budgetEvaluated=true/true/true',1,true) and log:find('hero=0',1,true),'trace distinguishes evaluated zero from missing budget')
+end
+print('PASS lane creep approach real consumers '..checks..' checks')

@@ -4682,7 +4682,363 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
     return best, bestTarget
 end
 
-function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approachingLastHit)
+-- Only explicit main-Lane creep purposes opt into this responsibility. Other
+-- callers retain the old helper, including mid, Farm and local overrides.
+local laneCreepApproachPurposes={['lane-last-hit']=true,['lane-setup']=true,
+    ['lane-fallback']=true,['lane-lateral']=true,['lane-reposition']=true,['lane-replan']=true}
+function J.UsesSideLaneCreepApproach(bot,lane,purpose)
+    if not J.Customize or J.Customize.TestSideLaneCreepApproach~=true then return false end
+    return laneCreepApproachPurposes[purpose]==true and (lane==LANE_TOP or lane==LANE_BOT)
+        and DotaTime()>=0 and J.IsInLaningPhase(bot)==true
+end
+
+local function LaneApproachProtected(bot)
+    if not bot:IsAlive() or J.IsDisabled(bot) or bot:IsRooted() or bot:IsDisarmed()
+        or J.IsRetreating(bot) then return 'actor-unavailable' end
+    if bot:IsChanneling() or bot:IsUsingAbility() or bot:IsCastingAbility()
+        or bot:HasModifier('modifier_teleporting') then return 'necessary-cast-or-teleport' end
+    if J.HasPendingLaningLastHit(bot) then return 'pending-last-hit' end
+    local target=bot:GetAttackTarget()
+    if J.IsValid(target) and bot.ohaLaningAttackTarget==target
+        and bot:GetLastAttackTime()==bot.ohaLaningAttackPreviousShot
+        and J.IsAttacking(bot) and J.IsInRange(bot,target,bot:GetAttackRange()) then
+        return 'unreleased-lane-attack'
+    end
+    if J.IsValid(target) and target:IsCreep() and J.IsFinishingLaningAttack(bot,target) then
+        return 'necessary-creep-windup'
+    end
+end
+
+local function LaneApproachOngoingUnknown(bot)
+    -- Reuse publicly observable effects already treated as ongoing danger in
+    -- teleport/contact. Their full future ticks are not in VisibleThreat.
+    if bot:HasModifier('modifier_warlock_fatal_bonds')
+        or bot:HasModifier('modifier_warlock_golem_permanent_immolation_debuff')
+        or bot:HasModifier('modifier_sniper_shrapnel_slow') then return true end
+    for modifier in pairs(teleportPeriodicDamage) do if bot:HasModifier(modifier) then return true end end
+    -- Shadow Word is also an allied heal. Without caster ownership, recent
+    -- hero damage is conservative evidence; its name alone is not hostile.
+    local word=bot:HasModifier('modifier_warlock_shadow_word')
+    local recent=word and bot:WasRecentlyDamagedByAnyHero(2)
+    return recent,word and not recent
+end
+
+function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,continuation)
+    local input={active=J.UsesSideLaneCreepApproach(bot,lane,purpose),target=target,point=point,purpose=purpose,evaluated={path={}}}
+    if not input.active then return {active=false,kind='legacy',allow=false,reason='inactive',target=target,point=point,purpose=purpose,evaluated=input.evaluated} end
+    local model=require(GetScriptDirectory()..'/FunLib/lane_creep_approach')
+    input.clock=DotaTime()
+    input.observedAt,input.originObservedAt=input.clock,input.clock
+    input.origin=bot:GetLocation()
+    input.protected=LaneApproachProtected(bot)
+    if input.protected then return model.Evaluate(input) end
+    if not point then input.decline='missing-point';return model.Evaluate(input) end
+    if not model.IsPoint(point) or not model.IsPoint(input.origin) then input.decline='unknown-coordinates';return model.Evaluate(input) end
+    if continuation then
+        local order=continuation
+        if type(order)~='table' then input.decline='continuation-invalid';return model.Evaluate(input) end
+        local issued,expires=order.issuedAt,order.expires
+        if order~=bot.ohaLaneCreepApproachLastOrder or order.target~=target or order.nativePoint~=point or order.purpose~=purpose
+            or type(issued)~='number' or type(expires)~='number' or issued~=issued or expires~=expires
+            or input.clock<issued or input.clock>=expires or expires-issued<=0 or expires-issued>2.5 or order.clock~=issued
+            or not model.IsPoint(order.origin) or not model.IsPoint(order.waveSnapshot) or not model.IsPoint(order.point)
+            or order.point.x~=point.x or order.point.y~=point.y
+            or bot:GetActiveMode()~=BOT_MODE_LANING or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO then
+            input.decline='continuation-invalid';return model.Evaluate(input)
+        end
+        input.evaluated.continuation={issuedAt=issued,expires=expires,geometryOrigin=order.origin,geometryWave=order.waveSnapshot}
+    end
+    if not target or not target:CanBeSeen() or not J.IsValid(target) or not target:IsCreep() or not J.CanBeAttacked(target) then
+        input.decline='target-invalid';return model.Evaluate(input)
+    end
+    if purpose=='lane-last-hit' and not J.IsCore(bot) and not J.CanSupportTakeLaneLastHit(bot,target) then
+        input.decline='core-resource-owned';return model.Evaluate(input)
+    end
+    input.health=bot:GetHealth()
+    local hp,range,core=J.GetHP(bot),bot:GetAttackRange(),J.IsCore(bot)
+    if type(hp)~='number' or type(range)~='number' or type(core)~='boolean' then input.decline='unknown-actor-state';return model.Evaluate(input) end
+    if not core and range<310 then input.decline='role-ineligible';return model.Evaluate(input) end
+    if hp<(range<310 and 0.52 or 0.65) then input.decline='low-health';return model.Evaluate(input) end
+    local travel=GetUnitToLocationDistance(bot,point)
+    local speed=bot:GetCurrentMovementSpeed()
+    if type(speed)~='number' or speed<=0 then input.decline='unknown-movement-speed';return model.Evaluate(input) end
+    input.requiredSeconds=math.max(1.6,travel/speed+0.8)
+    input.ongoingUnknown,input.evaluated.effectOwnershipUnknown=LaneApproachOngoingUnknown(bot)
+    input.evaluated.coverage='visible-model-focused-nonhero-projectiles;ongoing-known-effects-guarded-not-complete'
+    if input.requiredSeconds>2.5 or input.ongoingUnknown then return model.Evaluate(input) end
+    if type(enemies)~='table' then input.decline='visible-input-missing';return model.Evaluate(input) end
+    local visible,ids={},{ }
+    for _,enemy in ipairs(enemies or {}) do
+        if enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+            local id=enemy:GetPlayerID()
+            if type(id)~='number' or id<0 or id~=id then input.decline='visible-identity-unknown';return model.Evaluate(input) end
+            if not ids[id] then visible[#visible+1]=enemy;ids[id]=true end
+        end
+    end
+    input.evaluated.visibleIDs={}
+    for id in pairs(ids) do input.evaluated.visibleIDs[#input.evaluated.visibleIDs+1]=id end
+    table.sort(input.evaluated.visibleIDs)
+    local wave=target:GetLocation()
+    local gap=J.GetLocationToLocationDistance(input.origin,wave)
+    local remaining=J.GetLocationToLocationDistance(point,wave)
+    input.evaluated.targetPoint,input.evaluated.targetDistance,input.evaluated.remaining=wave,gap,remaining
+    if range<310 and (purpose=='lane-last-hit' or purpose=='lane-setup') then
+        if gap>1200 then input.decline='target-too-far';return model.Evaluate(input) end
+        if gap>range+550 then
+            if hp<0.65 or bot:WasRecentlyDamagedByAnyHero(3) then input.decline='far-melee-pressure';return model.Evaluate(input) end
+            local screen=0
+            for _,ally in ipairs(bot:GetNearbyLaneCreeps(1600,false)) do
+                if J.IsValid(ally) and J.IsInRange(ally,target,550) then screen=screen+1 end
+            end
+            if screen<2 then input.decline='far-melee-no-screen';return model.Evaluate(input) end
+        elseif #bot:GetNearbyLaneCreeps(750,false)==0 then input.decline='melee-no-screen';return model.Evaluate(input) end
+    elseif purpose=='lane-setup' then
+        local partner=J.GetLanePartner(bot)
+        if gap>range+250 or bot:WasRecentlyDamagedByAnyHero(2) or bot:WasRecentlyDamagedByCreep(1)
+            or J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower,input.origin)<=850
+            or #bot:GetNearbyLaneCreeps(750,false)<2 or not J.IsValidHero(partner)
+            or not J.IsInRange(bot,partner,800) or J.IsRetreating(partner) or J.GetHP(partner)<0.50 then
+            input.decline='ranged-staging-eligibility';return model.Evaluate(input)
+        end
+    end
+    input.inRange=travel<=1 and gap<=range
+    input.stage=remaining>range
+    local pressureRear=false
+    if remaining>range and remaining>=gap then
+        -- Only the original pressure geometry, supported by real visible
+        -- proximity, may deliberately step back from this resource.
+        if purpose=='lane-setup' and range<310 then
+            local rear=GetLaneFrontLocation(GetTeam(),lane,-1450)
+            local hold=J.GetLocationTowardDistanceLocation(target,rear,math.max(50,range-35))
+            local threats,offset=0,650
+            for _,enemy in ipairs(visible) do
+                local reach=enemy:GetAttackRange()
+                if GetUnitToLocationDistance(enemy,hold)<math.max(450,reach+100) then threats=threats+1 end
+                offset=math.max(offset,reach+240)
+            end
+            if threats>=2 or threats==1 and (bot:WasRecentlyDamagedByAnyHero(2) or hp<0.65) then
+                local safe=J.GetLocationTowardDistanceLocation(target,rear,offset)
+                pressureRear=J.GetLocationToLocationDistance(safe,point)<=1
+            end
+        end
+        if not pressureRear then input.decline='no-resource-progress';return model.Evaluate(input) end
+    end
+    input.evaluated.pressureRear=pressureRear
+    if purpose=='lane-lateral' then
+        local screened=false
+        for _,ally in ipairs(bot:GetNearbyLaneCreeps(1050,false)) do
+            if J.IsValid(ally) and GetUnitToLocationDistance(ally,point)<=375
+                and GetUnitToLocationDistance(ally,wave)<=475 then screened=true;break end
+        end
+        if range>=310 or not J.IsCore(bot) or gap<=range+110 or gap>range+500
+            or travel<100 or travel>420 or remaining>range+165 or remaining+100>=gap or not screened
+            or hp<0.52 or bot:WasRecentlyDamagedByAnyHero(1.25) then
+            input.decline='lateral-geometry-or-screen';return model.Evaluate(input)
+        end
+    elseif purpose=='lane-reposition' then
+        if gap<range+85 or gap>range+740 then input.decline='reposition-target-distance';return model.Evaluate(input) end
+        if hp<0.62 or bot:WasRecentlyDamagedByAnyHero(1.5)
+            or J.IsValidBuilding(tower) and tower:GetAttackTarget()==bot then
+            input.decline='reposition-actor-pressure';return model.Evaluate(input)
+        end
+    elseif purpose=='lane-replan' then
+        -- Only the original generator geometry may use an actual order's
+        -- immutable origin/wave. Current progress, path and risk stay fresh.
+        local geometryOrigin=continuation and continuation.origin or input.origin
+        local geometryWave=continuation and continuation.waveSnapshot or wave
+        local geometryGap=J.GetLocationToLocationDistance(geometryOrigin,geometryWave)
+        local geometryTravel=J.GetLocationToLocationDistance(geometryOrigin,point)
+        local geometryRemaining=J.GetLocationToLocationDistance(point,geometryWave)
+        local forward=(point.x-geometryOrigin.x)*(geometryWave.x-geometryOrigin.x)/geometryGap+(point.y-geometryOrigin.y)*(geometryWave.y-geometryOrigin.y)/geometryGap
+        local lateral=-(point.x-geometryOrigin.x)*(geometryWave.y-geometryOrigin.y)/geometryGap+(point.y-geometryOrigin.y)*(geometryWave.x-geometryOrigin.x)/geometryGap
+        local geometry=false
+        for _,advance in ipairs({150,255,340}) do
+            for _,offset in ipairs({145,-145,265,-265}) do
+                if math.abs(forward-advance)<=1 and math.abs(lateral-offset)<=1 then geometry=true end
+            end
+        end
+        if geometryGap<range+330 or geometryGap>1400 or geometryTravel<100 or geometryTravel>470
+            or geometryRemaining+100>geometryGap or not geometry
+            or hp<0.62 or bot:WasRecentlyDamagedByAnyHero(1.5) then
+            input.decline='replan-geometry-or-pressure';return model.Evaluate(input)
+        end
+    elseif range<310 and gap>1200 then
+        input.decline='target-too-far';return model.Evaluate(input)
+    end
+    if not J.IsCore(bot) and J.GetSideSupportAdvanceDecision then
+        local support=J.GetSideSupportAdvanceDecision(bot,point,visible,tower,'last-hit-position')
+        input.evaluated.support=support
+        if support then input.supportAllowed,input.supportReason=support.allow==true,support.reason end
+        if support and not input.supportAllowed then return model.Evaluate(input) end
+    end
+    local towerBoundary=purpose=='lane-replan' and 900 or 850
+    if J.IsValidBuilding(tower) and (purpose=='lane-fallback' or purpose=='lane-reposition') then
+        local attack=tower:GetAttackRange()
+        if type(attack)~='number' or attack<=0 then input.decline='tower-range-unknown';return model.Evaluate(input) end
+        towerBoundary=attack+100 -- existing SideTowerSafety.TowerBoundary
+    end
+    input.evaluated.towerBoundary=towerBoundary
+    if J.IsValidBuilding(tower) then
+        input.evaluated.towerSegmentClear=model.PathClearsTower(input.origin,point,tower:GetLocation(),towerBoundary)
+        if input.evaluated.towerSegmentClear~=true then input.decline='tower-segment-crossing';return model.Evaluate(input) end
+    end
+    local units,projectileCoverage
+    local distance=GetUnitToLocationDistance(bot,point)
+    for _,fraction in ipairs({0.5,1}) do
+        local at=(fraction==1 or distance==0) and point or J.VectorTowards(input.origin,point,distance*fraction)
+        local seconds=math.max(1.6,distance*fraction/speed+0.8)
+        local sample={point=at,seconds=seconds,recentIDs={},unmatchedIDs={}}
+        input.evaluated.path[#input.evaluated.path+1]=sample
+        sample.passable=IsLocationPassable(at)
+        if sample.passable then sample.visible=IsLocationVisible(at) end
+        if sample.visible then
+            local height,originHeight=GetHeightLevel(at),GetHeightLevel(input.origin)
+            sample.height,sample.originHeight=height,originHeight
+            sample.sameHeight=type(height)=='number' and type(originHeight)=='number' and height==originHeight
+        end
+        sample.towerClear=not J.IsValidBuilding(tower) or GetUnitToLocationDistance(tower,at)>towerBoundary
+        if not sample.passable or not sample.visible or not sample.sameHeight or not sample.towerClear then
+            return model.Evaluate(input)
+        end
+        local okSeen,recent=pcall(J.GetLastSeenEnemiesNearLoc,at,750)
+        sample.recentEvaluated=okSeen and type(recent)=='table'
+        if not okSeen then sample.recentError=tostring(recent) end
+        if sample.recentEvaluated then
+            for _,id in ipairs(recent) do
+                sample.recentIDs[#sample.recentIDs+1]=id
+                if not ids[id] then sample.unmatchedIDs[#sample.unmatchedIDs+1]=id end
+            end
+        end
+        if not sample.recentEvaluated then return model.Evaluate(input) end
+        if #sample.unmatchedIDs>0 then return model.Evaluate(input) end
+        if not units then
+            -- Fresh handles as well as fresh state: same-clock new summons
+            -- cannot inherit an earlier preview's list or certificate.
+            units={}
+            for _,unit in ipairs(GetUnitList(UNIT_LIST_ENEMY_CREEPS)) do units[#units+1]=unit end
+            for _,unit in ipairs(bot:GetNearbyTowers(1600,true)) do units[#units+1]=unit end
+            if bot.GetNearbyNeutralCreeps then
+                for _,unit in ipairs(bot:GetNearbyNeutralCreeps(850)) do units[#units+1]=unit end
+            end
+            local ok,incoming=pcall(bot.GetIncomingTrackingProjectiles,bot)
+            projectileCoverage={evaluated=ok and type(incoming)=='table',unknown={}}
+            if not ok then projectileCoverage.error=tostring(incoming) end
+            if projectileCoverage.evaluated then
+                for _,shot in ipairs(incoming) do
+                    local caster=shot.caster
+                    if not caster then projectileCoverage.unknown[#projectileCoverage.unknown+1]='missing-caster'
+                    elseif not caster:CanBeSeen() then projectileCoverage.unknown[#projectileCoverage.unknown+1]='unseen-caster'
+                    elseif not shot.is_attack and caster:GetTeam()~=bot:GetTeam() then
+                        projectileCoverage.unknown[#projectileCoverage.unknown+1]='unmodeled-hostile-spell'
+                    end
+                end
+            end
+        end
+        sample.projectileCoverage=projectileCoverage
+        if not projectileCoverage.evaluated or #projectileCoverage.unknown>0 then
+            input.decline='projectile-coverage-unknown';return model.Evaluate(input)
+        end
+        local breakdown={}
+        local ok,harm,control,contacts=pcall(J.GetVisibleThreatAt,bot,visible,at,seconds,true,true,breakdown)
+        sample.heroEvaluated=ok and type(harm)=='number' and type(control)=='boolean' and type(contacts)=='number'
+        if sample.heroEvaluated then sample.heroDamage,sample.control,sample.contacts=harm,control,contacts end
+        if not ok then sample.heroError=tostring(harm) end
+        sample.heroBreakdown=breakdown
+        local okNon,nonhero=pcall(GetNonHeroDamageAt,bot,units,at,seconds,{},false,true)
+        sample.nonheroEvaluated=okNon and type(nonhero)=='number'
+        if sample.nonheroEvaluated then sample.nonheroDamage=nonhero end
+        if not okNon then sample.nonheroError=tostring(nonhero) end
+        local okProjectile,projectiles=pcall(J.GetCreepAttackProjectileWillRealDamage,bot,seconds,true)
+        sample.projectileEvaluated=okProjectile and type(projectiles)=='number'
+        if sample.projectileEvaluated then sample.projectileDamage=projectiles end
+        if not okProjectile then sample.projectileError=tostring(projectiles) end
+        for _,enemy in ipairs(visible) do
+            local cue=VisibleThreat.ControlCue(J,enemy,bot)
+            if cue=='windup' then sample.directCue=cue end
+        end
+    end
+    return model.Evaluate(input)
+end
+
+function J.GetLaneCreepApproach(bot,lane,creeps,tower,enemies,approachingLastHit,purpose)
+    if not J.UsesSideLaneCreepApproach(bot,lane,purpose) then
+        return J.GetLaningCreepPosition(bot,lane,creeps,tower,enemies,approachingLastHit)
+    end
+    local function rejected(reason,target,point)
+        return nil,{active=true,kind='decline',allow=false,reason=reason,clock=DotaTime(),
+            origin=bot:GetLocation(),target=target,point=point,purpose=purpose,evaluated={path={}}}
+    end
+    local protected=LaneApproachProtected(bot)
+    if protected then
+        local _,decision=rejected(protected);decision.kind='protected';return nil,decision
+    end
+    local range,core,hp=bot:GetAttackRange(),J.IsCore(bot),J.GetHP(bot)
+    local melee=range<310
+    if not core and melee then return rejected('role-ineligible') end
+    if hp<(melee and 0.52 or 0.65) then return rejected('low-health') end
+    local closest,distance=nil,math.huge
+    for _,creep in ipairs(creeps or {}) do
+        if creep:CanBeSeen() and J.IsValid(creep) and J.CanBeAttacked(creep) then
+            local d=GetUnitToUnitDistance(bot,creep)
+            if d<distance then closest,distance=creep,d end
+        end
+    end
+    if not closest then return rejected('no-target') end
+    if purpose=='lane-last-hit' and not core and not J.CanSupportTakeLaneLastHit(bot,closest) then return rejected('core-resource-owned',closest) end
+    if not melee and not approachingLastHit then
+        local partner=J.GetLanePartner(bot)
+        if distance>range+250 or bot:WasRecentlyDamagedByAnyHero(2) or bot:WasRecentlyDamagedByCreep(1)
+            or J.IsValidBuilding(tower) and GetUnitToLocationDistance(tower,bot:GetLocation())<=850
+            or #bot:GetNearbyLaneCreeps(750,false)<2 or not J.IsValidHero(partner)
+            or not J.IsInRange(bot,partner,800) or J.IsRetreating(partner) or J.GetHP(partner)<0.50 then
+            return rejected('ranged-staging-eligibility',closest)
+        end
+    end
+    if melee then
+        if distance>1200 then return rejected('target-too-far',closest) end
+        if distance>range+550 then
+            if hp<0.65 or bot:WasRecentlyDamagedByAnyHero(3) then return rejected('far-melee-pressure',closest) end
+            local screen=0
+            for _,ally in ipairs(bot:GetNearbyLaneCreeps(1600,false)) do
+                if J.IsValid(ally) and J.IsInRange(ally,closest,550) then screen=screen+1 end
+            end
+            if screen<2 then return rejected('far-melee-no-screen',closest) end
+        elseif #bot:GetNearbyLaneCreeps(750,false)==0 then return rejected('melee-no-screen',closest) end
+    end
+    local origin=bot:GetLocation()
+    local rear=GetLaneFrontLocation(GetTeam(),lane,-1450)
+    local wave=closest:GetLocation()
+    local inRange=distance<=range-(melee and 12 or 55)
+    local candidates={}
+    if inRange then candidates[#candidates+1]={point=origin,source='in-range'} end
+    if not inRange and GetUnitToLocationDistance(closest,rear)<range then candidates[#candidates+1]={point=rear,source='rear'} end
+    candidates[#candidates+1]={point=inRange and origin
+        or J.GetLocationTowardDistanceLocation(closest,rear,math.max(50,range-(melee and 35 or 105))),source='hold'}
+    local offset=650
+    for _,enemy in ipairs(enemies or {}) do
+        if enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+            offset=math.max(offset,enemy:GetAttackRange()+240)
+        end
+    end
+    if melee then candidates[#candidates+1]={point=J.GetLocationTowardDistanceLocation(closest,rear,offset),source='pressure-rear'} end
+    local attempts={}
+    local last
+    for _,candidate in ipairs(candidates) do
+        local decision=J.QualifyLaneCreepApproach(bot,lane,closest,candidate.point,tower,enemies,purpose)
+        decision.candidateSource=candidate.source
+        attempts[#attempts+1]={source=candidate.source,point=candidate.point,kind=decision.kind,reason=decision.reason,evaluated=decision.evaluated}
+        if decision.allow then decision.attempts=attempts;return candidate.point,decision end
+        last=decision
+        if decision.kind=='protected' then break end
+    end
+    last.attempts=attempts
+    return nil,last
+end
+
+function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approachingLastHit, purpose)
+    if purpose and J.UsesSideLaneCreepApproach and J.UsesSideLaneCreepApproach(bot,lane,purpose) then
+        return J.GetLaneCreepApproach(bot,lane,creeps,tower,enemies,approachingLastHit,purpose)
+    end
     local cfg=J.Customize
     local trace=cfg and cfg.TraceEngineDispatch and cfg.TraceSideLaneExit
     local evidence

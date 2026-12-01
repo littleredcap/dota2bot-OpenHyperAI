@@ -36,6 +36,7 @@ config.TraceSideRecoveryHandoff = true
 config.TestSelectedSideYield = true
 config.TestSideEarlySupportStance = true
 config.TestSideSupportAdvance = true
+config.TestSideLaneCreepApproach = true
 config.TestVisibleWatcherYield = true
 config.TestObservedTowerApproach = true
 config.TestNativeRangedChaseScreen = true

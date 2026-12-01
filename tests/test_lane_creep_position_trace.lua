@@ -15,6 +15,7 @@ local picker=section(source,'function J.GetLaningCreepPosition(', 'function J.Ca
 local advance=section(source,'function J.CanAdvanceSideLaneStep(', '-- A veto of the default straight approach')
 local toward=section(source,'function J.GetLocationTowardDistanceLocation(', 'function J.GetFaceTowardDistanceLocation(')
 local issueMove=section(laneSource,'local function IssueQualifiedSupportMove(', '-- Returning to the lane is movement')
+local approachConsumers=section(laneSource,'-- Main Lane creep approach','local function TryBlockedSideLaneReplan(')
 local firing=section(laneSource,'\tlocal positionSeqBefore = bot.ohaLaneCreepPositionTraceSeq',
     '\n\tif not hitCreep and TrySideTowerResidentShot(')
 local checks,failures=0,{}
@@ -279,7 +280,7 @@ local function installFiring(s,step)
         end
         originalPrint(...)
     end
-    s.fire=setfenv(assert(loadstring(issueMove..'\nreturn function()\n'..firing.."\nreturn 'continued'\nend")),env)()
+    s.fire=setfenv(assert(loadstring(approachConsumers..'\n'..issueMove..'\nreturn function()\n'..firing.."\nreturn 'continued'\nend")),env)()
 end
 run('actual Lane query is separate from its one issued Move',function()
     local s=fixture(true);installFiring(s);s.fire()

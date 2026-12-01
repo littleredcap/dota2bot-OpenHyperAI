@@ -21,6 +21,7 @@ local now=135.47
 local danger,control,lastSeen,pass,future,claim=0,false,false,true,92,false
 local moved=0
 support.GetTeam=function()return 2 end
+support.GetAssignedLane=function()return 1 end
 support.GetNearbyLaneCreeps=function()return screen end
 support.GetNearbyTowers=function()return {}end
 support.GetNearbyHeroes=function()return {}end
@@ -62,6 +63,11 @@ claim=true;assert(not setup());claim=false
 local old=core.p;core.p=vec(-6135,4810);assert(not setup(),'do not stage to take a core window');core.p=old
 old=core.p;core.p=vec(-6206,3688);assert(not setup(),'the support cannot overextend alone');core.p=old
 now=150;assert(not setup());now=135.47
+-- The existing early-stance consumer now reaches the real final Move adapter.
+-- Load that dependency; leave its new trial disabled so these old geometry,
+-- ownership and native-order assertions still exercise the legacy path.
+setfenv(assert(loadstring(excerpt('bots/mode_laning_generic.lua','-- Main Lane creep approach',
+    'local function TryBlockedSideLaneReplan('))),e)()
 local run=setfenv(assert(loadstring(excerpt('bots/mode_laning_generic.lua','local function TryEarlyScreenedSetup(','local function TraceSideTowerApproach(')..'return TryEarlyScreenedSetup')),e)()
 target.GetUnitName=function()return 'npc_dota_creep_badguys_ranged'end
 assert(run(1,{target},tower,opponents) and moved==1)

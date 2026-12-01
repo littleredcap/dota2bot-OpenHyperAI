@@ -58,6 +58,8 @@ Customize.TestProtectedDefenseChannel = false
 Customize.TestSideEarlySupportStance = false
 -- Scoped support entry/continue/exit owner. Off restores the paired legacy paths.
 Customize.TestSideSupportAdvance = false
+-- Scoped main Lane creep approach qualification and final order recheck.
+Customize.TestSideLaneCreepApproach = false
 Customize.TraceEngineDispatch = false
 Customize.TraceSideTrialClock = false
 -- Local A/B: preserve the escape sprint on long ordinary courier deliveries.
