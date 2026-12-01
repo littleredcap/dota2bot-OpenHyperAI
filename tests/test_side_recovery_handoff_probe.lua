@@ -1,7 +1,7 @@
 local function read(path)
     local f=assert(io.open(path,'rb')); local s=f:read('*a'); f:close(); return (s:gsub('\r\n','\n'))
 end
-local source=read('bots/FunLib/jmz_func.lua')
+local source=read(arg and arg[1] or 'bots/FunLib/jmz_func.lua')
 local transit=dofile('bots/FunLib/side_recovery_transit.lua')
 local probe=dofile('bots/FunLib/engine_probe.lua')
 local function fixture(text)
@@ -58,6 +58,26 @@ local function fixture(text)
     return s,bot,J,env
 end
 
+do
+    -- R176 7:34.90: actual home distance closes 82.7 since the last observation,
+    -- but the future linear point is blocked. Both bids previously released.
+    local s,b,J=fixture(source)
+    s.now=454.9;s.hp=387/1070;s.maxHealth=1070;s.home=6114.33;s.projected=6044.60;s.blocked=true
+    b.ohaSideRecoveryTransit={started=435.6,at=454.6667,distance=6197.04,untilTime=456.6667}
+    assert(J.KeepSideRecoveryTransit(b),'R176: retain the real native homeward trip across a blocked linear extrapolation')
+    assert(J.KeepSideRecoveryDesire(b,-.6871444)==.86,'R176: the same owner must govern the retreat bid')
+    -- R176 7:42.57: even the current-location nav query returned false while
+    -- replay positions continued walking; navigation is not a route executor.
+    s.now=462.57;s.hp=534/1070;s.home=3539.43;s.projected=3400.71
+    b.ohaSideRecoveryTransit.at=462.233;b.ohaSideRecoveryTransit.distance=3656.11
+    b.ohaSideRecoveryTransit.untilTime=464.233
+    assert(J.KeepSideRecoveryTransit(b),'already observed physical motion does not require a new nav plan')
+    s.home=3712.12
+    assert(not J.KeepSideRecoveryTransit(b),'actual reversal releases even when a future projection looks homeward')
+    s.home=3539.43;s.hp=.5
+    assert(not J.KeepSideRecoveryTransit(b),'the common recovery completion still releases immediately')
+end
+
 local cases={
     {function()end,true,'homeward-progress'},
     {function(s,b)b.ohaSideRecoveryTransit=nil end,false,'no-trip'},
@@ -71,33 +91,32 @@ local cases={
     {function(s)s.tp=true end,false,'teleport'},
     {function(s)s.channel=true end,false,'channel'},
     {function(s)s.action=1 end,false,'not-moving'},
-    {function(s,b)b.GetExtrapolatedLocation=nil end,false,'no-projection-api'},
+    {function(s,b)b.GetExtrapolatedLocation=nil end,true,'homeward-progress'},
     {function(s)s.lane=2 end,false,'not-side-lane'},
-    {function(s)s.projected=nil end,false,'no-projection'},
-    {function(s)s.blocked=true end,false,'projection-blocked'},
-    {function(s)s.unseen=true end,false,'projection-unseen'},
-    {function(s)s.projected=8100 end,false,'projected-away'},
+    {function(s)s.projected=nil end,true,'homeward-progress'},
+    {function(s)s.blocked=true end,true,'homeward-progress'},
+    {function(s)s.unseen=true end,true,'homeward-progress'},
+    {function(s)s.projected=8100 end,true,'homeward-progress'},
+    {function(s)s.home=8056 end,false,'observed-away'},
+    {function(s)s.home=7099 end,false,'position-jump'},
+    {function(s,b)b.ohaSideRecoveryTransit.distance=nil end,false,'no-progress-distance'},
     {function(s)s.hold=true end,false,'local-tower'},
 }
 for _,case in ipairs(cases) do
     local s,b,J=fixture(source);case[1](s,b)
     local keep,reason=J.KeepSideRecoveryTransit(b)
     assert(keep==case[2] and reason==case[3],case[3])
-    if arg and arg[1] then
-        local oldS,oldB,oldJ=fixture(read(arg[1]));case[1](oldS,oldB)
-        assert(oldJ.KeepSideRecoveryTransit(oldB)==keep,
-            'spatial receipts changed the existing ownership decision: '..case[3])
-    end
 end
 
 do
     local s,b,J=fixture(source)
     s.blocked=true
     local keep,reason,distance,projected,_,point=J.KeepSideRecoveryTransit(b)
-    assert(not keep and reason=='projection-blocked','observation must preserve the existing veto')
+    assert(keep and reason=='homeward-progress','an imagined blocked point cannot cancel actual bounded progress')
     assert(distance==8000 and projected==7900 and point==s.lastProjection,
         'R175 first failed projection gate must retain both gaps and the exact sampled point')
 end
+
 
 do
     -- R174 8:27.43: same-pass lane deferral, live homeward lease, just over 30%.

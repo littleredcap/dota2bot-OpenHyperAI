@@ -1,6 +1,7 @@
 -- Bounded ownership handoff: observe a real recovery trip, never choose a route.
 local Transit = {}
 local maxTrip, lease = 30, 2.0
+local minProgress, maxStep = 55, 900
 function Transit.CanArm(now)
     return now >= 240 and now < 600
 end
@@ -21,14 +22,31 @@ function Transit.Observe(state, now, homeDistance, escaping, criticalHit)
     if now - state.at >= 0.35 then
         -- Movement speed or a mode bid alone is not evidence of a trip.
         local change = state.distance - homeDistance
-        if change >= 55 and change <= 900 then
+        if change >= minProgress and change <= maxStep then
             state.untilTime = math.min(state.started + maxTrip, now + lease)
-        elseif change < -55 or change > 900 then
+        elseif change < -minProgress or change > maxStep then
             state.untilTime = now
         end
         state.at, state.distance = now, homeDistance
     end
     return state
+end
+
+-- Keep only a walk proved by the live progress lease. A linear prediction is
+-- not the native path: it can cross impassable terrain while the actual path
+-- goes around it. Apply the same observed reversal/jump bounds before either
+-- consumer yields; this neither renews the lease nor chooses a destination.
+function Transit.FollowsObservedProgress(state, homeDistance)
+    local previous = state and state.distance
+    if type(previous) ~= 'number' or type(homeDistance) ~= 'number'
+        or previous ~= previous or homeDistance ~= homeDistance
+        or previous < 0 or homeDistance < 0 or previous == math.huge or homeDistance == math.huge then
+        return false, 'no-progress-distance'
+    end
+    local change = previous - homeDistance
+    if change < -minProgress then return false, 'observed-away' end
+    if change > maxStep then return false, 'position-jump' end
+    return true
 end
 
 function Transit.Keep(state, now, moving, headingHome, recoverableOnLane, distant)

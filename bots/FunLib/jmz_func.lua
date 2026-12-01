@@ -2002,7 +2002,8 @@ end
 function J.KeepSideRecoveryTransit(bot)
     local s, now = bot.ohaSideRecoveryTransit, DotaTime()
     local p = require(GetScriptDirectory() .. '/FunLib/side_recovery_transit')
-    -- Extra returns describe this exact evaluation without changing its vetoes.
+    -- Lane and Retreat share this observed-progress owner. No consumer plans
+    -- a new route or judges a native walk by an imagined straight-line path.
     if not s then return false, 'no-trip' end
     if not bot:IsAlive() or bot:IsIllusion()
         or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
@@ -2015,19 +2016,16 @@ function J.KeepSideRecoveryTransit(bot)
     if bot:HasModifier('modifier_teleporting') then return false, 'teleport' end
     if bot:IsChanneling() then return false, 'channel' end
     if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO then return false, 'not-moving' end
-    if not bot.GetExtrapolatedLocation then return false, 'no-projection-api' end
     local lane = bot:GetAssignedLane()
     if lane ~= LANE_TOP and lane ~= LANE_BOT then return false, 'not-side-lane' end
-    local home, projected = J.GetTeamFountain(), bot:GetExtrapolatedLocation(0.40)
-    if not projected then return false, 'no-projection' end
+    local home = J.GetTeamFountain()
     local distance = GetUnitToLocationDistance(bot, home)
-    local projectedDistance = J.GetLocationToLocationDistance(projected, home)
-    -- Retain the first failed point; a linear extrapolation is not itself
-    -- evidence about the native path that produced the actual movement.
-    if not IsLocationPassable(projected) then return false, 'projection-blocked', distance, projectedDistance, nil, projected end
-    if not IsLocationVisible(projected) then return false, 'projection-unseen', distance, projectedDistance, nil, projected end
-    local toward = projectedDistance + 28 < distance
-    if not toward then return false, 'projected-away', distance, projectedDistance, nil, projected end
+    local toward, progressReason = p.FollowsObservedProgress(s, distance)
+    if not toward then return false, progressReason, distance end
+    -- Diagnostic only. Prediction/nav visibility cannot veto measured motion;
+    -- the existing short lease expires unless actual retreat progress renews it.
+    local projected = bot.GetExtrapolatedLocation and bot:GetExtrapolatedLocation(0.40) or nil
+    local projectedDistance = projected and J.GetLocationToLocationDistance(projected, home) or nil
     if distance < 1200 then return false, 'near-fountain', distance, projectedDistance, nil, projected end
     if J.GetLaningHoldTower(bot) then return false, 'local-tower', distance, projectedDistance, true, projected end
     local keep = p.Keep(s, now, true, toward, false, true)

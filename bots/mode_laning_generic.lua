@@ -507,8 +507,18 @@ local function ThinkLane()
     if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
         require(GetScriptDirectory() .. '/FunLib/lane_shot_timing').Poll(J.Customize, bot)
     end
-	if not bot:IsAlive() or J.CanNotUseAction(bot, DotaTime() < 0)
-		or bot:IsUsingAbility() or bot.IsCastingAbility and bot:IsCastingAbility() or bot:IsChanneling() then return end
+	local actionBlocked = not bot:IsAlive() or J.CanNotUseAction(bot, DotaTime() < 0)
+		or bot:IsUsingAbility() or bot.IsCastingAbility and bot:IsCastingAbility() or bot:IsChanneling()
+	if J.Customize and J.Customize.TraceEngineDispatch and bot:IsAlive()
+		and DotaTime() >= 0 and DotaTime() < 600 and bot:DistanceFromFountain() < 1400 then
+		local scroll = bot:GetItemInSlot(15)
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'lane-fountain-entry', 2,
+			actionBlocked, bot:IsDisarmed(), bot:IsStunned(), bot:IsNightmared(),
+			bot:IsUsingAbility(), bot:IsCastingAbility(), bot:IsChanneling(), bot:IsInvulnerable(),
+			bot:HasModifier('modifier_fountain_invulnerability'), bot:GetHealth(), bot:GetMaxHealth(),
+			bot:GetMana(), bot:GetMaxMana(), scroll and scroll:GetCooldownTimeRemaining() or '-')
+	end
+	if actionBlocked then return end
 	if J.Customize and J.Customize.TestSideRecoveryTransit then
 		local keep, reason, distance, projected, tower, point = J.KeepSideRecoveryTransit(bot)
 		if J.Customize.TraceSideRecoveryHandoff and J.Customize.TraceEngineDispatch then
@@ -637,7 +647,12 @@ local function ThinkLane()
 		end
 		bot.ohaSideLaneYield = nil
 	end
-	if bot:IsDisarmed() then return end
+	if bot:IsDisarmed() then
+		if J.Customize and J.Customize.TraceEngineDispatch and bot:DistanceFromFountain() < 1400 then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'lane-fountain-blocked', 2, 'disarmed')
+		end
+		return
+	end
 	if not local_mode_laning_generic and J.RunRecoveredMidReturn
 		and J.RunRecoveredMidReturn(bot, botAssignedLane or bot:GetAssignedLane()) then return end
 	if not underPressure and type(J.GetSideLaneRejoinAfterYield) == 'function' then
