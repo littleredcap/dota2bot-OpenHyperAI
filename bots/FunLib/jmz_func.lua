@@ -13033,7 +13033,7 @@ end
 -- A watched bot may not abandon a real cast, hold, active attack, or
 -- temporary concealment. Facing threats is evidence to evaluate a short
 -- outward route, not permission to farm or chase.
-function J.GetVisibleWatcherYield(bot, destination, lateralDestination)
+function J.GetVisibleWatcherYield(bot, destination, lateralDestination, inboundDestination)
     local cfg = J.Customize
     if not cfg or cfg.TestVisibleWatcherYield ~= true
         or J.CanNotUseAction(bot, false, true) or bot:IsRooted() or J.IsTryingtoUseAbility(bot)
@@ -13063,7 +13063,8 @@ function J.GetVisibleWatcherYield(bot, destination, lateralDestination)
         return false
     end
     if #enemies == 0 or #enemies > 3 or UntrackedAt(origin,1450)
-        or lateralDestination and not cfg.TestWatcherLateralEgress then return nil end
+        or lateralDestination and not cfg.TestWatcherLateralEgress
+        or inboundDestination and not cfg.TestWatcherInboundEgress then return nil end
     local towers = bot:GetNearbyTowers(1500,true)
     local home = J.GetLocationToLocationDistance(origin, fountain)
     if home < 800 then return nil end
@@ -13083,8 +13084,9 @@ function J.GetVisibleWatcherYield(bot, destination, lateralDestination)
         Vector(origin.x+dx*0.88+dy*0.56,origin.y+dy*0.88-dx*0.56,origin.z),
     }
     local rule=require(GetScriptDirectory()..'/FunLib/watcher_visible_yield')
-    local lateral = {}
+    local lateral, inbound = {}, {}
     if destination and lateralDestination then lateral[destination] = true end
+    if destination and inboundDestination then inbound[destination] = true end
     if not destination and cfg.TestWatcherLateralEgress then
         local nearest, gap = nil, math.huge
         for _, enemy in ipairs(enemies) do
@@ -13095,10 +13097,25 @@ function J.GetVisibleWatcherYield(bot, destination, lateralDestination)
             points[#points+1], lateral[point] = point, true
         end
     end
+    if not destination and cfg.TestWatcherInboundEgress then
+        local now = DotaTime()
+        for _, sample in ipairs(bot.ohaWatcherInboundTrail or {}) do
+            local distance = J.GetLocationToLocationDistance(origin,sample.location)
+            if now >= sample.at and now - sample.at <= 13 and distance >= 160 and distance <= 730 then
+                local point = J.VectorTowards(origin,sample.location,math.min(distance,390,speed*1.48))
+                points[#points+1], inbound[point] = point, true
+            end
+        end
+    end
     local rows = {}
     for _, point in ipairs(points) do
         local travel=J.GetLocationToLocationDistance(origin,point)
         if travel >= 120 and travel <= 400 and travel/speed <= 1.55 then
+            local sent = bot.ohaWatcherMove
+            local remaining = inbound[point] and destination and sent
+                and sent.goal == point and sent.window == bot.ohaWatcherRecoveryUntil
+                and DotaTime() - sent.sentAt >= 0 and DotaTime() - sent.sentAt <= 1.65
+                and J.GetLocationToLocationDistance(sent.origin,point) - travel >= 25 and travel or nil
             local height = GetHeightLevel(origin)
             local visible,passable,holdsHeight,control,unknown = true,true,true,false,false
             local damage,enemyGain,minTravelGain = 0, math.huge, math.huge
@@ -13122,7 +13139,7 @@ function J.GetVisibleWatcherYield(bot, destination, lateralDestination)
                     if scale == 1 then enemyGain=math.min(enemyGain,gain) end
                 end
             end
-            rows[#rows+1]={point=point, lateral=lateral[point], visible=visible, passable=passable, holdsHeight=holdsHeight,
+            rows[#rows+1]={point=point, lateral=lateral[point], inbound=inbound[point], remaining=remaining, visible=visible, passable=passable, holdsHeight=holdsHeight,
                 homeGain=home-J.GetLocationToLocationDistance(point,fountain), enemyGain=enemyGain,
                 minTravelGain=minTravelGain, damage=damage, control=control, unknownContact=unknown}
         end
@@ -13135,7 +13152,17 @@ function J.GetVisibleWatcherYield(bot, destination, lateralDestination)
         require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'watcher-lateral-route',4,
             choice and choice.lateral and 'lateral' or choice and 'backward' or 'no-route', #enemies, tested)
     end
-    return choice and choice.point, originRisk, choice and choice.damage, choice and choice.lateral
+    if cfg.TestWatcherInboundEgress and cfg.TraceEngineDispatch and not destination then
+        local reasons = {}
+        for _, row in ipairs(rows) do
+            local label = row.inbound and 'inbound' or row.lateral and 'lateral' or 'home'
+            reasons[#reasons+1] = label .. ':' .. (rule.Rejection(row,originRisk,bot:GetHealth()) or 'eligible')
+        end
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'watcher-inbound-route',4,
+            choice and (choice.inbound and 'inbound' or choice.lateral and 'lateral' or 'home') or 'no-route',
+            #(bot.ohaWatcherInboundTrail or {}), table.concat(reasons,','))
+    end
+    return choice and choice.point, originRisk, choice and choice.damage, choice and choice.lateral, choice and choice.inbound
 end
 
 -- Sample net movement across decisions. A hero can keep receiving move orders
@@ -13157,6 +13184,7 @@ function J.CheckBotIdleState()
 		end
 		bot.ohaMoveSample, bot.ohaIdleRecoveryUntil, bot.ohaIdleReplanUntil = nil, nil, nil
 		bot.ohaWatcherRecoveryUntil, bot.ohaWatcherExitBreadcrumb, bot.ohaWatcherDefensiveExit = nil, nil, nil
+		bot.ohaWatcherInboundTrail = nil
 		return false
 	end
 	local mode = bot:GetActiveMode()
@@ -13178,6 +13206,20 @@ function J.CheckBotIdleState()
 		and sample.mode ~= (BOT_MODE_WATCHER or 28) and (bot.ohaIdleRecoveryUntil or 0) <= now then
 		bot.ohaWatcherExitBreadcrumb = {location=sample.location, expires=now + 24}
 	end
+	if J.Customize and J.Customize.TestWatcherInboundEgress then
+        if reset or not watching or bot:WasRecentlyDamagedByAnyHero(3) then
+            bot.ohaWatcherInboundTrail = nil
+        elseif displacement > 180 and displacement <= math.min(640, elapsed*bot:GetCurrentMovementSpeed()+80)
+            and (bot.ohaIdleRecoveryUntil or 0) <= now and not bot.ohaWatcherDefensiveExit then
+            local trail = bot.ohaWatcherInboundTrail or {}
+            local prev = trail[1]
+            if not prev or J.GetLocationToLocationDistance(prev.location,sample.location) > 90 then
+                table.insert(trail,1,{location=sample.location,at=sample.time})
+                if #trail > 3 then table.remove(trail) end
+            end
+            bot.ohaWatcherInboundTrail = trail
+        end
+    end
 	-- The native mode can retake a bot while its recovery still has work to do.
 	if reset or enteredWatcher or displacement > 180 then
 		if watching and J.Customize and J.Customize.TraceEngineDispatch then
@@ -13215,16 +13257,16 @@ function J.CheckBotIdleState()
 			and now >= (bot.ohaWatcherDefensiveNextAt or 0)
 			and bot.ohaWatcherDefensiveSample ~= sample.time then
 			bot.ohaWatcherDefensiveNextAt = now+1.75
-			local point, before, after, lateral = J.GetVisibleWatcherYield(bot)
+			local point, before, after, lateral, inbound = J.GetVisibleWatcherYield(bot)
 			if point then
-				bot.ohaWatcherDefensiveExit = {point=point, lateral=lateral, untilTime=now+2.5}
+				bot.ohaWatcherDefensiveExit = {point=point, lateral=lateral, inbound=inbound, untilTime=now+2.5}
 				bot.ohaWatcherDefensiveNextAt = now+14
 				bot.ohaWatcherDefensiveSample = sample.time
 				bot.ohaWatcherRecoveryUntil, bot.ohaIdleRecoveryUntil = now+2.5, now+2.5
 				bot.ohaIdleRecoveryOrigin = location
 				if J.Customize.TraceEngineDispatch then
 					require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'watcher-defensive-yield-armed',0,
-						math.floor(now-sample.time), math.floor(point.x), math.floor(point.y), math.floor(before), math.floor(after))
+						math.floor(now-sample.time), math.floor(point.x), math.floor(point.y), math.floor(before), math.floor(after), inbound and 'inbound' or lateral and 'lateral' or 'home')
 				end
 				return true
 			end
@@ -13282,7 +13324,7 @@ function J.GetStalledWatcherExit(bot, destination)
 	local defensive = bot.ohaWatcherDefensiveExit
 	if defensive and now < defensive.untilTime then
 		if GetUnitToLocationDistance(bot,defensive.point) < 120 then return nil end
-		return J.GetVisibleWatcherYield(bot,defensive.point,defensive.lateral)
+		return J.GetVisibleWatcherYield(bot,defensive.point,defensive.lateral,defensive.inbound)
 	end
 	local blocked
 	if J.CanNotUseAction(bot, false, true) or bot:IsRooted() or J.IsTryingtoUseAbility(bot)

@@ -72,7 +72,7 @@ function GetDesireHelper()
 	local cfg = J.Customize
 	if cfg and cfg.TraceEngineDispatch and cfg.TestVisibleWatcherYield == true and not bot.ohaWatcherYieldConfigSeen then
 		bot.ohaWatcherYieldConfigSeen = true
-		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'watcher-defensive-yield-config', 0, 'effective=true', 'lateral=' .. tostring(cfg.TestWatcherLateralEgress == true))
+		require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'watcher-defensive-yield-config', 0, 'effective=true', 'lateral=' .. tostring(cfg.TestWatcherLateralEgress == true), 'inbound=' .. tostring(cfg.TestWatcherInboundEgress == true))
 	end
 	chronoAvoidanceLocation = J.GetChronosphereAvoidanceLocation(bot)
 	if chronoAvoidanceLocation ~= nil then return BOT_MODE_DESIRE_ABSOLUTE end

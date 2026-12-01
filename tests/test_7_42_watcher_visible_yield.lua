@@ -41,17 +41,40 @@ assert(not rule.Choose({option({lateral=true,homeGain=-75,enemyGain=160,unknownC
 assert(not rule.Choose({option({lateral=true,homeGain=-75,enemyGain=160,minTravelGain=-21})},0,1140))
 print('PASS: contact-relative Watcher route restores a spatial option without dropping danger and sight guards')
 
+-- R149 replay: a short reverse projection of terrain actually traversed can
+-- improve separation, but the last point alone cannot and contact moves.
+local stuck, anchor, close, far = vec(1081,-4304),vec(1367,-4569),vec(829,-4651),vec(578,-4686)
+local quarter = vec(1152.5,-4370.25)
+local function inbound(contact)
+    return option({inbound=true, point=anchor, homeGain=dist(rHome,stuck)-dist(rHome,anchor),
+        enemyGain=dist(contact,anchor)-dist(contact,stuck),
+        minTravelGain=dist(contact,quarter)-dist(contact,stuck)})
+end
+local observed = inbound(far)
+assert(rule.Choose({observed},0,1120)==observed)
+assert(rule.Choose({observed,lateral,okay},0,1120)==okay)
+assert(rule.Choose({observed,lateral},0,1120)==lateral, 'usual safe route before a reversed trail')
+assert(rule.Rejection(inbound(close),0,1120)=='insufficient-separation')
+assert(rule.Rejection(option({inbound=true,homeGain=-246}),0,1120)=='home-drift')
+local progress = option({inbound=true,homeGain=-136,enemyGain=78,remaining=220})
+assert(rule.Choose({progress},0,1120)==progress)
+progress.control=true
+assert(not rule.Choose({progress},0,1120),'moving never exempts changed danger')
+print('PASS: previously traversed reverse path still needs real separation and safety; continuation scales to remaining distance')
+
 local file=assert(io.open('bots/FunLib/jmz_func.lua','rb'))
 local source=file:read('*a'); file:close()
 local first=assert(source:find('function J.CheckBotIdleState()',1,true))
 local last=assert(source:find('function J.AreTreesBetween',first,true))
 local now, threat, concealed, blocked, route = 108, true, false, false, nil
+local seenInbound, choseInbound
 local point, origin = {x=-240,y=0,z=0},{x=0,y=0,z=0}
 local b={}
 local yes,no=function() return true end,function() return false end
 b.IsAlive=yes; b.IsRooted=no; b.HasModifier=no; b.WasRecentlyDamagedByAnyHero=no
 b.DistanceFromFountain=function()return 3500 end
 b.GetLocation=function()return origin end
+b.GetCurrentMovementSpeed=function() return 325 end
 b.GetCurrentActionType=function()return 1 end
 b.GetActiveMode=function()return 28 end
 b.GetLastAttackTime=function()return 1 end
@@ -62,7 +85,10 @@ local J={
     IsDefending=function()return blocked end, IsDoingRoshan=no, IsDoingTormentor=no,
     IsRetreating=no, HasQueuedAction=no,
     GetEnemiesNearLoc=function()return threat and {9} or {} end, GetLastSeenEnemiesNearLoc=function()return {} end,
-    GetVisibleWatcherYield=function(_, requested) return route and (requested or route),0,0 end,
+    GetVisibleWatcherYield=function(_, requested, _, fromInbound)
+        seenInbound=fromInbound
+        return route and (requested or route),0,0,nil,choseInbound
+    end,
 }
 local env=setmetatable({J=J,DotaTime=function()return now end,GetBot=function()return b end,
     GetUnitToLocationDistance=function(_,p)return math.abs(p.x-origin.x) end,
@@ -90,4 +116,16 @@ now=102.5
 assert(not J.CanSendStalledWatcherMove(b),'the same defensive lease cannot queue another move')
 route=nil
 assert(not J.GetStalledWatcherExit(b), 'a changed scene cannot use an old safe destination')
+reset(); J.Customize.TestWatcherInboundEgress=true; route=point; choseInbound=true
+b.ohaMoveSample.location=vec(240,0)
+assert(not J.CheckBotIdleState() and b.ohaWatcherInboundTrail[1].location.x==240,
+    'watcher movement samples actual previously traversed ground even inside the native mode')
+now=109
+for t=102,109 do now=t; J.CheckBotIdleState() end
+assert(b.ohaWatcherDefensiveExit and b.ohaWatcherDefensiveExit.inbound)
+assert(J.GetStalledWatcherExit(b)==point and seenInbound,
+    'the same route type must be revalidated before the sole move')
+concealed=true; now=110
+assert(not J.CheckBotIdleState() and not b.ohaWatcherInboundTrail,'a cast or transport invalidates old trail')
+concealed=false
 print('PASS: Watcher armed handoff revalidates and shares the existing single-send mode')

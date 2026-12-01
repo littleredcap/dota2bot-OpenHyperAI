@@ -15,19 +15,33 @@ function M.LateralPoints(origin, enemy, vector)
     }
 end
 
+-- The same acceptance rule serves selection, revalidation and diagnostics.
+function M.Rejection(row, originRisk, health)
+    local homeMin = row.inbound and -245 or row.lateral and -110 or 75
+    local enemyMin = (row.inbound or row.lateral) and 145 or 110
+    -- Once owned and already moving, a shorter remaining step cannot be
+    -- required to produce the full initial separation a second time.
+    if row.inbound and row.remaining then enemyMin = math.max(20,row.remaining*0.28) end
+    if not row.visible then return 'not-visible' end
+    if not row.passable then return 'not-passable' end
+    if not row.holdsHeight then return 'height-change' end
+    if row.unknownContact then return 'untracked-contact-or-tower' end
+    if row.control then return 'control' end
+    if row.minTravelGain < -20 then return 'crosses-threat' end
+    if row.homeGain < homeMin then return 'home-drift' end
+    if row.enemyGain < enemyMin then return 'insufficient-separation' end
+    if row.damage > math.max(0, math.min(0.06 * health, originRisk - 8)) then return 'damage' end
+    return nil
+end
+
 function M.Choose(rows, originRisk, health)
-    local rank
+    local rank, priority
     for _, row in ipairs(rows) do
-        local lateral = row.lateral == true
-        local away = lateral and row.homeGain >= -110 and row.enemyGain >= 145
-            or not lateral and row.homeGain >= 75 and row.enemyGain >= 110
-        local better = not rank or (rank.lateral == true and not lateral)
-            or (rank.lateral == true) == lateral and (row.enemyGain > rank.enemyGain
+        local order = row.inbound and 3 or row.lateral and 2 or 1
+        local better = not rank or order < priority
+            or order == priority and (row.enemyGain > rank.enemyGain
                 or row.enemyGain == rank.enemyGain and row.damage < rank.damage)
-        if row.visible and row.passable and row.holdsHeight and away and row.minTravelGain >= -20
-            and not row.unknownContact and not row.control
-            and row.damage <= math.max(0, math.min(0.06 * health, originRisk - 8))
-            and better then rank = row end
+        if better and not M.Rejection(row, originRisk, health) then rank, priority = row, order end
     end
     return rank
 end
