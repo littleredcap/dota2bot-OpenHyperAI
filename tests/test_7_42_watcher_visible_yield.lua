@@ -129,6 +129,8 @@ local env=setmetatable({J=J,DotaTime=function()return now end,GetBot=function()r
     GetScriptDirectory=function()return 'bots' end,
     require=function()return rule end,
     BOT_ACTION_TYPE_IDLE=1,BOT_MODE_WATCHER=28}, {__index=_G})
+b.Action_MoveToLocation=function()end
+dofile('tests/helpers/action_owner.lua')(env,J)
 setfenv(assert(loadstring(source:sub(first,last-1))),env)()
 local function reset()
     b.ohaMoveSample={sampled=100,time=100,attack=1,mode=28,location=origin}
@@ -147,6 +149,7 @@ assert(not J.CheckBotIdleState(), 'old logic remains intact without the experime
 reset(); J.Customize.TestVisibleWatcherYield=true; b.ohaMoveSample.time=93
 assert(J.CheckBotIdleState() and b.ohaWatcherDefensiveExit.point==point)
 assert(J.GetStalledWatcherExit(b)==point and J.CanSendStalledWatcherMove(b))
+J.IssueOwnedAction(b,'fixture-watcher','Action_MoveToLocation',point)
 J.RecordStalledWatcherMove(b,point)
 now=102.5
 assert(not J.CanSendStalledWatcherMove(b),'the same defensive lease cannot queue another move')

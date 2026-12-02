@@ -285,6 +285,8 @@ do
     local watcherExit = pos(-700)
     local firstSend = assert(source:find('function J.CanSendStalledWatcherMove(', 1, true))
     local lastSend = assert(source:find('function J.GetStalledWatcherExit(', firstSend, true))
+    local owner=dofile('tests/helpers/action_owner.lua')(env,j)
+    owner.Install(bot)
     setfenv(assert(loadstring(source:sub(firstSend, lastSend - 1))), env)()
     bot.ohaWatcherRecoveryUntil = 528
     j.GetStalledWatcherExit = function() return not state.channeling and watcherExit or nil end

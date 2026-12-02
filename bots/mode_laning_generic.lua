@@ -865,8 +865,7 @@ local function TrySideTowerResidentShot(tower, wave, enemies, enemyTower)
         TraceLaneDecision('tower-resident-shot', target)
         if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'tower-resident-shot') end
         bot.ohaLaneCreepApproachLastOrder = nil
-        J.IssueLaningAttack(bot, target)
-        return true
+        return J.IssueLaningAttack(bot, target) ~= nil
     end
     local now = DotaTime()
     local pending = bot.ohaResidentTowerStep

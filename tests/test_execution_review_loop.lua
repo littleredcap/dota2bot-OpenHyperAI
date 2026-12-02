@@ -175,6 +175,79 @@ run('pending sentry placement cancellation',function()
     check(j.HasSentryCoverage(p),'live ward remains coverage after order replacement')
 end)
 
+local function lastHitFixture()
+    local s,e,j=fixture();e.GameTime=e.DotaTime
+    s.bot.GetLastAttackTime=function()return 0 end
+    j.GetAttackProDelayTime=function()return 0,.3 end
+    install(e,'bots/FunLib/jmz_func.lua','function J.IssueLaningAttack(', 'function J.HasPendingLaningLastHit(')
+    return s,e,j
+end
+run('last-hit submission propagation',function()
+    local s,e,j=lastHitFixture()
+    check(j.IssueLaningAttack(s.bot,{})==j.CurrentActionSubmission(s.bot) and #s.calls==1,
+        'last-hit producer returns the real receipt to its consumers')
+end)
+run('ward travel shot commit',function()
+    local s,e,j=lastHitFixture();local target={}
+    e.Customize={};j.GetWardTravelLastHit=function()return target,.3 end
+    s.bot.Action_AttackUnit=function()error('ward-shot-error')end
+    local block=section('bots/mode_ward_generic.lua','                if DotaTime() >= (bot.ohaNextWardTravelShot',
+        '                if bot.ohaWardTravelShot and Customize')
+    local f=setfenv(assert(loadstring('return function() '..block..'end')),e)()
+    local ok,err=pcall(f)
+    check(not ok and tostring(err):find('ward%-shot%-error'),'ward travel preserves actual API error')
+    check(not s.bot.ohaWardTravelShot and not s.bot.ohaNextWardTravelShot,'unsubmitted ward shot cannot consume its five-second opportunity')
+end)
+run('native reconnect hit rejection',function()
+    local s,e,j=lastHitFixture();e.BOT_MODE_ROAM=1
+    s.bot.ohaOwnedMidReconnect={};local traces=0
+    e.TraceNativeMidReconnect=function()traces=traces+1 end
+    j.PlanOwnedNativeMidReconnect=function()return 'hit',{GetUnitName=function()return 'creep'end}end
+    j.IssueOwnedAction=function()return nil end
+    install(e,'bots/FunLib/jmz_func.lua','function J.ExecuteOwnedNativeMidReconnect(', '-- This is a handoff guard')
+    check(not j.ExecuteOwnedNativeMidReconnect(s.bot) and traces==0,'rejected native reconnect shot cannot report a hit order')
+end)
+run('native mid last-hit rejection',function()
+    local s,e,j=lastHitFixture();local creep={}
+    s.bot.ohaEngineMid=true;s.bot.GetSecondsPerAttack=function()return 1.5 end
+    s.bot.GetAttackRange=function()return 600 end;s.bot.GetAttackTarget=function()end
+    s.bot.GetNearbyLaneCreeps=function()return {creep}end;s.bot.GetNearbyTowers=function()return {}end
+    s.bot.IsDisarmed=function()return false end
+    j.IsLaning=function()return true end;j.IsInLaningPhase=j.IsLaning
+    j.CanNotUseAction=function()return false end;j.HasPendingLaningLastHit=j.CanNotUseAction
+    j.IsValid=function(x)return x~=nil end;j.IsAttacking=j.CanNotUseAction
+    j.GetNearbyHeroes=function()return {}end;j.IsLaningUnderPressure=j.CanNotUseAction
+    j.GetLaningAttackDamage=function()return 100 end;j.GetLaningLastHitTarget=function()return creep,false end
+    j.IssueOwnedAction=function()return nil end
+    install(e,'bots/FunLib/jmz_func.lua','function J.TrySecureNativeMidLastHit(', '-- The tower is about to take')
+    check(not j.TrySecureNativeMidLastHit(s.bot),'rejected native last hit cannot report success')
+end)
+run('watcher dispatch identity',function()
+    local s,e,j=fixture();local p={x=200,y=0};s.bot.ohaWatcherRecoveryUntil=110
+    install(e,'bots/FunLib/jmz_func.lua','function J.CanSendStalledWatcherMove(', 'function J.GetStalledWatcherExit(')
+    j.RecordStalledWatcherMove(s.bot,p)
+    check(not s.bot.ohaWatcherMove,'unsubmitted point cannot acquire Watcher dispatch')
+    j.SubmitLaneMove(s.bot,p,'watcher');j.RecordStalledWatcherMove(s.bot,p)
+    check(not j.CanSendStalledWatcherMove(s.bot),'current Watcher move retains original send throttle')
+    j.SubmitLaneMove(s.bot,{x=-200,y=0},'another-task')
+    check(j.CanSendStalledWatcherMove(s.bot),'replaced Watcher move cannot keep the selected executor waiting')
+end)
+run('watcher failure attribution',function()
+    local s,e,j=fixture();local p={x=200,y=0};s.bot.ohaWatcherRecoveryUntil=110
+    j.GetLocationToLocationDistance=function(a,b)return math.abs(a.x-b.x)end
+    install(e,'bots/FunLib/jmz_func.lua','function J.CanSendStalledWatcherMove(', 'function J.GetStalledWatcherExit(')
+    local f=setfenv(assert(loadstring('return function() '..section('bots/FunLib/jmz_func.lua',
+        '\tlocal last = bot.ohaWatcherMove\n\tif last','\n\tlocal failures = bot.ohaWatcherBadSteps')..'\nend')),e)()
+    j.SubmitLaneMove(s.bot,p,'watcher');j.RecordStalledWatcherMove(s.bot,p)
+    e.now,e.origin=101.2,s.bot:GetLocation();f()
+    check(s.bot.ohaWatcherBadSteps and #s.bot.ohaWatcherBadSteps==1,'unchanged own no-progress order retains old bounded failure policy')
+    s.bot.ohaWatcherBadSteps=nil;s.now=102
+    j.SubmitLaneMove(s.bot,p,'watcher');j.RecordStalledWatcherMove(s.bot,p)
+    j.SubmitLaneMove(s.bot,{x=-200,y=0},'another-task')
+    e.now=103.2;f()
+    check(not s.bot.ohaWatcherBadSteps,'replacement cannot be blamed on the old path and blacklist its direction')
+end)
+
 for _,e in ipairs(failed)do io.stderr:write('FAIL '..e..'\n')end
 assert(#failed==0,tostring(#failed)..' continuation review groups failed')
 print('PASS execution review loop '..checks..' checks')

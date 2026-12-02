@@ -72,6 +72,13 @@ local e=setmetatable({J=J,DotaTime=function()return now end,LANE_MID=2,TOWER_MID
     require=function()return m end}, {__index=_G})
 dofile('tests/helpers/action_owner.lua')(e,J)
 local f=assert(io.open('bots/FunLib/jmz_func.lua','rb')); local src=f:read('*a'); f:close()
+bot.GetLastAttackTime=function()return 0 end
+bot.Action_AttackUnit=function()shots=shots+1 end
+J.GetAttackProDelayTime=function()return 0,.3 end
+e.GameTime=function()return now end
+local attackStart=assert(src:find('function J.IssueLaningAttack(',1,true))
+local attackEnd=assert(src:find('function J.HasPendingLaningLastHit(',attackStart,true))
+setfenv(assert(loadstring(src:sub(attackStart,attackEnd-1))),e)()
 local i=assert(src:find('function J.RunRecoveredMidReturn(',1,true))
 local j=assert(src:find('-- This is a handoff guard, not a second movement owner.',i,true))
 setfenv(assert(loadstring(src:sub(i,j-1))),e)()

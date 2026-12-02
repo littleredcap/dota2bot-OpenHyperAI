@@ -547,6 +547,8 @@ do
     bot.ohaIdleRecoveryOrigin, bot.ohaWatcherRecoveryUntil = originalOrigin, 102
     assert(j.CanSendStalledWatcherMove and j.RecordStalledWatcherMove, 'Watcher route execution must retain attempted movement')
     assert(j.GetStalledWatcherExit(bot, failedPoint) == failedPoint)
+    dofile('tests/helpers/action_owner.lua')(env,j)
+    j.IssueOwnedAction(bot,'fixture-watcher','Action_MoveToLocation',failedPoint)
     j.RecordStalledWatcherMove(bot, failedPoint)
     state.time = 90.67
     assert(not j.CanSendStalledWatcherMove(bot), 'brief Roam interruption does not reset the send cooldown')
@@ -565,12 +567,14 @@ do
 
     bot.ohaWatcherMove, bot.ohaWatcherBadSteps = nil, nil
     state.time, current = 93, point(0)
+    j.IssueOwnedAction(bot,'fixture-watcher','Action_MoveToLocation',failedPoint)
     j.RecordStalledWatcherMove(bot, failedPoint)
     state.time, current = 94.11, point(-190)
     assert(j.GetStalledWatcherExit(bot, failedPoint) == failedPoint and not bot.ohaWatcherBadSteps,
         'a genuinely progressing step remains valid across scheduler interruptions')
     bot.ohaWatcherMove, bot.ohaWatcherBadSteps = nil, nil
     state.time, current = 95, point(0)
+    j.IssueOwnedAction(bot,'fixture-watcher','Action_MoveToLocation',failedPoint)
     j.RecordStalledWatcherMove(bot, failedPoint)
     state.time, current = 96.11, point(0, 90)
     assert(j.GetStalledWatcherExit(bot, failedPoint) == failedPoint and not bot.ohaWatcherBadSteps,

@@ -135,9 +135,9 @@ function Think()
                 if DotaTime() >= (bot.ohaNextWardTravelShot or 0) then
                     local target, impact = J.GetWardTravelLastHit(bot)
                     if target then
+                        if not J.IssueLaningAttack(bot, target) then return end
                         bot.ohaWardTravelShot = target
                         bot.ohaNextWardTravelShot = DotaTime() + 5
-                        J.IssueLaningAttack(bot, target)
                         if Customize.TraceEngineDispatch then
                             local point = target:GetLocation()
                             require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(Customize, bot, 'ward-lane-shot', 0,

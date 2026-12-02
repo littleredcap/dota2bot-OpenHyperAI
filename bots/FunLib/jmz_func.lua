@@ -2426,7 +2426,7 @@ function J.ExecuteOwnedNativeMidReconnect(bot)
             TraceNativeMidReconnect(bot,'order',s.phase,math.floor(data.x),math.floor(data.y))
         end
     elseif action == 'hit' then
-        J.IssueLaningAttack(bot,data)
+        if not J.IssueLaningAttack(bot,data) then return false end
         TraceNativeMidReconnect(bot,'hit-order',data:GetUnitName())
     end
     return true
@@ -2966,6 +2966,7 @@ function J.IssueLaningAttack(bot, target, fromLanePicker)
         require(GetScriptDirectory() .. '/FunLib/lane_shot_timing').Order(
             J.Customize, bot, target, bot.ohaLaningAttackPreviousShot, release, fromLanePicker)
     end
+    return order
 end
 
 function J.HasPendingLaningLastHit(bot)
@@ -3471,7 +3472,7 @@ function J.TrySecureNativeMidLastHit(bot)
     if J.IsLaningUnderPressure(bot, enemies, tower) then return false end
     local target, approach = J.GetLaningLastHitTarget(bot, creeps, tower, J.GetLaningAttackDamage(bot), enemies)
     if target == nil or approach then return false end
-    J.IssueLaningAttack(bot, target)
+    if not J.IssueLaningAttack(bot, target) then return false end
     if J.Customize and J.Customize.TraceLaneDecisions then
         print('[OHA lane native-mid]', DotaTime(), bot:GetPlayerID(), target:GetUnitName())
     end
@@ -15107,6 +15108,7 @@ local watcherExitSteps = {
 function J.CanSendStalledWatcherMove(bot)
 	local previous = bot.ohaWatcherMove
 	local now = DotaTime()
+	if previous and (not previous.order or J.CurrentActionSubmission(bot)~=previous.order) then return true end
 	local defensive = bot.ohaWatcherDefensiveExit
 	if defensive and now < defensive.untilTime and previous and previous.window == defensive.untilTime then return false end
 	return not previous or previous.window ~= bot.ohaWatcherRecoveryUntil
@@ -15114,9 +15116,11 @@ function J.CanSendStalledWatcherMove(bot)
 end
 
 function J.RecordStalledWatcherMove(bot, point)
+	local order=J.CurrentActionSubmission(bot)
+	if not order or order.method~='Action_MoveToLocation' then return end
 	bot.ohaWatcherMove = {
 		window = bot.ohaWatcherRecoveryUntil, sentAt = DotaTime(),
-		origin = bot:GetLocation(), goal = point,
+		origin = bot:GetLocation(), goal = point, order=order,
 	}
 end
 
@@ -15171,7 +15175,8 @@ function J.GetStalledWatcherExit(bot, destination)
 	-- progress. Retire the failed point and nearby retries, not the whole
 	-- recovery. Wait for a real dispatch to age and do not blacklist detours.
 	local last = bot.ohaWatcherMove
-	if last and last.window == bot.ohaWatcherRecoveryUntil and now - last.sentAt >= 1.1 and not last.evaluated then
+	if last and last.order ~= nil and J.CurrentActionSubmission(bot)==last.order
+        and last.window == bot.ohaWatcherRecoveryUntil and now - last.sentAt >= 1.1 and not last.evaluated then
 		last.evaluated = true
 		local moved = J.GetLocationToLocationDistance(last.origin, origin)
 		local gained = J.GetLocationToLocationDistance(last.origin, last.goal)

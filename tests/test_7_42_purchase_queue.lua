@@ -1032,7 +1032,7 @@ do
         assert(unit == bot)
         if available then return creep, 0.54 end
     end
-    j.IssueLaningAttack = function(_, target)
+    bot.Action_AttackUnit = function(_, target)
         assert(target == creep)
         pending = true
         orders[#orders + 1] = 'attack'
@@ -1062,6 +1062,14 @@ do
         return req(name)
     end
     assert(math.abs(bot:GetLocation() - destination) > 500)
+    bot.GetLastAttackTime=function()return 0 end
+    j.GetAttackProDelayTime=function()return 0,.3 end
+    env.GameTime=env.DotaTime
+    dofile('tests/helpers/action_owner.lua')(env,j)
+    local f=assert(io.open('bots/FunLib/jmz_func.lua','rb'));local src=f:read('*a');f:close()
+    local a=assert(src:find('function J.IssueLaningAttack(',1,true))
+    local b=assert(src:find('function J.HasPendingLaningLastHit(',a,true))
+    setfenv(assert(loadstring(src:sub(a,b-1))),env)()
     setfenv(assert(loadfile('bots/mode_ward_generic.lua')), env)()
     assert(env.GetDesire() == 0.8)
     env.Think()
