@@ -450,6 +450,51 @@ run('pregame ability caller ownership gate',function()
     check(#s.calls==3,'ability callback cannot skip a replaced opening walk merely because of old throttle time')
 end)
 
+run('Rubick specialized stolen spell commits before generic fallback',function()
+    local s,e,j=fixture();local selected=true;local ready=true;local generic=0
+    j.GetProperTarget=function()return {}end;j.CanNotUseAbility=function()return false end
+    e.GetBot=function()return s.bot end
+    local spell={GetName=function()return 'abaddon_aphotic_shield' end,IsFullyCastable=function()return ready end}
+    local specialist={};local ae=setmetatable({X=specialist,bot=s.bot,J=j,GetBot=e.GetBot},{__index=_G})
+    specialist.ConsiderAphoticShield=function()return selected and 1 or 0,{}end
+    install(ae,'bots/FunLib/rubick_hero/abaddon.lua','function X.ConsiderStolenSpell(', 'function X.ConsiderMistCoil(')
+    local originalRequire=e.require
+    e.require=function(path)
+        if path:find('/rubick_hero/',1,true)then
+            return path:find('/abaddon',1,true) and specialist or {ConsiderStolenSpell=function()end}
+        end
+        if path:find('/jmz_func',1,true)then return j end
+        return originalRequire(path)
+    end
+    install(e,'bots/FunLib/rubick_utility.lua','local Abaddon =', 'function X.ConsiderSpellBehavior(')
+    e.X.LoadAbilityProperties=function()generic=generic+1;return {isForNoTarget=true}end
+    e.X.ConsiderSpellBehavior=function()return 1 end
+    j.SetReportMotive=function()end;j.SetQueuePtToINT=function()end
+    e.X.ConsiderStolenSpell(spell)
+    check(generic==0 and #s.calls==1 and s.calls[1][2]==spell,'specialist API call cannot be overwritten by generic fallback in the same dispatch')
+    selected=false;s.calls={};e.X.ConsiderStolenSpell(spell)
+    check(generic==1 and #s.calls==1 and s.calls[1][1]=='ActionQueue_UseAbility','generic fallback remains reachable when every specialist declines')
+    ready=false;s.calls={};e.X.ConsiderStolenSpell(spell)
+    check(#s.calls==0 and generic==1,'unavailable generic spell still declines without acquiring a submission')
+end)
+run('Rubick stolen slots commit before another independent spell',function()
+    local s,e,j=fixture();local first,second=true,true
+    local slots={{GetName=function()return 'first' end,IsFullyCastable=function()return first end},
+        {GetName=function()return 'second' end,IsFullyCastable=function()return second end}}
+    s.bot.GetAbilityInSlot=function(_,i)return slots[i-2]end
+    j.CanNotUseAbility=function()return false end;j.GetHP=function()return .2 end;j.GetProperTarget=function()end
+    e.SpellSteal={};e.R={ConsiderStolenSpell=function(a)s.bot:Action_UseAbilityOnEntity(a,{})end}
+    e.X.ConsiderSpellSteal=function()return 1,{}end
+    install(e,'bots/BotLib/hero_rubick.lua','function X.ConsiderStolenSpell1()', 'function X.ConsiderSpellSteal(')
+    install(e,'bots/BotLib/hero_rubick.lua','function X.SkillsComplement()', 'function X.ConsiderTelekinesis(')
+    e.X.SkillsComplement()
+    check(#s.calls==1 and s.calls[1][2]==slots[1],'first actual stolen spell cannot be replaced by second slot or native Spell Steal')
+    first=false;s.calls={};e.X.SkillsComplement()
+    check(#s.calls==1 and s.calls[1][2]==slots[2],'empty or unavailable first slot cannot block the second actual choice')
+    second=false;s.calls={};e.X.SkillsComplement()
+    check(#s.calls==1 and s.calls[1][2]==e.SpellSteal,'both declined slots preserve the existing native spell priority')
+end)
+
 for _,e in ipairs(failed)do io.stderr:write('FAIL '..e..'\n')end
 assert(#failed==0,tostring(#failed)..' continuation review groups failed')
 print('PASS execution review loop '..checks..' checks')

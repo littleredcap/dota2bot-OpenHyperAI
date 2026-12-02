@@ -205,8 +205,11 @@ function X.SkillsComplement()
     StolenSpell2 = bot:GetAbilityInSlot(4)
 
     -- consider using whatever it has first
+    local before = J.CurrentActionSubmission(bot)
     X.ConsiderStolenSpell1()
+    if J.CurrentActionSubmission(bot) ~= before then return end
     X.ConsiderStolenSpell2()
+    if J.CurrentActionSubmission(bot) ~= before then return end
 
     -- consdier stealing
     SpellStealDesire, SpellStealTarget = X.ConsiderSpellSteal()

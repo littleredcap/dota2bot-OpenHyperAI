@@ -24,6 +24,12 @@ local CrystalMaiden = require(GetScriptDirectory()..'/FunLib/rubick_hero/crystal
 local Clockwerk = require(GetScriptDirectory()..'/FunLib/rubick_hero/rattletrap')
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
+local stolenSpellHandlers = {
+    Abaddon, AbyssalUnderlord, Alchemist, AncientApparition, Antimage,
+    ArcWarden, Axe, Bane, Batrider, Beastmaster, Bloodseeker, BountyHunter,
+    Brewmaster, Bristleback, Broodmother, Centaur, ChaosKnight, Chen,
+    Clinkz, CrystalMaiden, Clockwerk,
+}
 local botTarget = nil
 local lastCheck = -90
 local abilityProps = nil
@@ -42,27 +48,11 @@ if DOTA_UNIT_TARGET_TEAM_BOTH == nil then DOTA_UNIT_TARGET_TEAM_BOTH = 3 end
 function X.ConsiderStolenSpell(ability)
     botTarget = J.GetProperTarget(bot)
 
-    Abaddon.ConsiderStolenSpell(ability)
-    AbyssalUnderlord.ConsiderStolenSpell(ability)
-    Alchemist.ConsiderStolenSpell(ability)
-    AncientApparition.ConsiderStolenSpell(ability)
-    Antimage.ConsiderStolenSpell(ability)
-    ArcWarden.ConsiderStolenSpell(ability)
-    Axe.ConsiderStolenSpell(ability)
-    Bane.ConsiderStolenSpell(ability)
-    Batrider.ConsiderStolenSpell(ability)
-    Beastmaster.ConsiderStolenSpell(ability)
-    Bloodseeker.ConsiderStolenSpell(ability)
-    BountyHunter.ConsiderStolenSpell(ability)
-    Brewmaster.ConsiderStolenSpell(ability)
-    Bristleback.ConsiderStolenSpell(ability)
-    Broodmother.ConsiderStolenSpell(ability)
-    Centaur.ConsiderStolenSpell(ability)
-    ChaosKnight.ConsiderStolenSpell(ability)
-    Chen.ConsiderStolenSpell(ability)
-    Clinkz.ConsiderStolenSpell(ability)
-    CrystalMaiden.ConsiderStolenSpell(ability)
-    Clockwerk.ConsiderStolenSpell(ability)
+    local before = J.CurrentActionSubmission(bot)
+    for _, handler in ipairs(stolenSpellHandlers) do
+        handler.ConsiderStolenSpell(ability)
+        if J.CurrentActionSubmission(bot) ~= before then return end
+    end
     --D's next
 
 
