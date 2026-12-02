@@ -460,7 +460,10 @@ end
 -- After a real reset, the hero is already at the shop. An exposed delivery
 -- route should not leave the next trip to lane without regeneration as well.
 local function sideRecoveryRestock(bot, now, distance)
-    if now < 180 or now >= 570 then
+    -- Update already owns the opening/alive/lane-phase gates. A pressured
+    -- trip in that phase can reach the shop before 3:00 as well; its actual
+    -- lane observation and fountain arrival, not the minute, qualify restock.
+    if now >= 570 then
         bot.ohaLaneRestock = nil
         return
     end
@@ -481,6 +484,7 @@ local function sideRecoveryRestock(bot, now, distance)
     if distance >= 2300 then
         if observe and J.IsInRange(bot, tower, 2600) then
             bot.ohaLaneRestock = {lane=lane, expires=now + 65}
+            trace(bot, 'supply-fountain-reset-observed', 3, lane, now + 65)
         end
         return
     end
@@ -511,7 +515,7 @@ local function sideRecoveryRestock(bot, now, distance)
         return
     end
     if GetItemStockCount(name) == 0 or not Item.CanBuyOptionalConsumable(bot, name, nextItem, remaining) then
-        trace(bot, 'supply-fountain-blocked', 3, lane, 'stock-or-build-budget')
+        trace(bot, 'supply-fountain-blocked', 3, lane, 'stock-or-build-budget', name, bot:GetGold(), nextItem or '-', remaining)
         return
     end
     bot.ohaLaneRestock = nil
@@ -522,7 +526,7 @@ local function sideRecoveryRestock(bot, now, distance)
         and bot:GetItemInSlot(backpack) and bot:GetItemInSlot(backpack):GetName() == 'item_tango_single' then
         bot:ActionImmediate_SwapItems(backpack, slot)
     end
-    trace(bot, 'supply-fountain-restock', 0, lane, name, receipt, slot)
+    trace(bot, 'supply-fountain-restock', 0, lane, name, receipt, slot, nextItem or '-', remaining)
     return receipt == PURCHASE_ITEM_SUCCESS
 end
 

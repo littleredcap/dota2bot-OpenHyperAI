@@ -360,6 +360,29 @@ end
 
 
 -- A side laner who actually returned to fountain can restock without a courier.
+-- R200's first real fountain visit was before 3:00. Public clock/health
+-- shape is historical; shop geometry and affordable gold are explicit fixture
+-- inputs, not a reconstruction of the unlogged historical purchase budget.
+for _, trip in ipairs({{113,163,0.12},{48,80,0.31}}) do
+    local o={time=trip[1],hp=trip[3],hitAgo=1,sideLane=true,dead=true,
+        gold=340,scrolls=1,localBuy=true}
+    local s=laneFixture(o)
+    local update=s.env.require('bots/FunLib/lane_supply').Update
+    s.slots[0]=item('item_tango',1)
+    update(s.bot)
+    assert(#s.orders==0 and s.bot.ohaLaneRestock,
+        'the first observed pressured lane trip must not wait until minute three to be remembered')
+    s.advance(trip[2]-trip[1])
+    s.slots[0]=nil
+    o.distance,o.hp,o.hitAgo,o.modifier=200,0.97,trip[2]-trip[1]+1,'modifier_fountain_aura_buff'
+    assert(update(s.bot) and #s.orders==1 and s.orders[1][2]=='item_tango',
+        'a qualified early fountain visit may carry one affordable refill back to lane')
+    assert(not s.bot.ohaLaneSupply and not s.bot.ohaLaneRestock and #s.commands==0,
+        'restocking creates no hold, return route, courier command or second reset owner')
+    s.slots[0]=nil
+    update(s.bot)
+    assert(#s.orders==1,'the same early visit cannot purchase a duplicate refill')
+end
 do
     local o = {time = 378, hp = 0.63, hitAgo = 2, sideLane = true, dead = true, gold = 340,
         scrolls = 1, localBuy = true, probe = {}}
@@ -420,8 +443,8 @@ do
 end
 print('PASS: temporary Tango does not veto fountain restock; backpack regen activates in a quiet gap')
 
-local function restockNegative(config, setup)
-    local o = {time=388, hp=0.62, hitAgo=1, sideLane=true, dead=true, gold=340, scrolls=1, localBuy=true}
+local function restockNegative(config, setup, start)
+    local o = {time=start or 388, hp=0.62, hitAgo=1, sideLane=true, dead=true, gold=340, scrolls=1, localBuy=true}
     local s = laneFixture(o)
     local update=s.env.require('bots/FunLib/lane_supply').Update
     if config ~= 'no-pressure' then update(s.bot) end
@@ -449,6 +472,20 @@ restockNegative('mid lane', function(o) o.sideLane=false end)
 restockNegative('tower lost', function(o) o.lostTower=true end)
 restockNegative('sold out', function(o) o.soldOut='item_tango' end)
 restockNegative('still channeling', function(o,s) o.modifier='modifier_teleporting'; s.bot.HasModifier=function(_,m) return m==o.modifier or m=='modifier_fountain_aura_buff' end end)
+for _, start in ipairs({20,112}) do
+    restockNegative('no-pressure',nil,start)
+    restockNegative('stale',nil,start)
+    restockNegative('no fountain aura',function(o) o.modifier=nil end,start)
+    restockNegative('delays queued item',function(o,s) o.gold=535; s.bot.currBuyingBasicItemList={'item_boots'} end,start)
+    restockNegative('stored supply duplicate',function(_,s) s.slots[9]=item('item_flask',1) end,start)
+end
+do
+    local o={time=20,hp=.31,hitAgo=1,sideLane=true,dead=true,gold=340,scrolls=1,localBuy=true}
+    local s=laneFixture(o)
+    s.env.require('bots/FunLib/lane_supply').Update(s.bot)
+    assert(not s.bot.ohaLaneRestock and #s.orders==0 and #s.commands==0,
+        'the existing outer opening phase guard still forbids early restock ownership')
+end
 
 do
     local o={time=384,hp=0.63,hitAgo=1,sideLane=true,dead=true,gold=350,scrolls=1,localBuy=true}

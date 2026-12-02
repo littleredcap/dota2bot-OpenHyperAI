@@ -277,6 +277,43 @@ function Probe.SupportAdvance(config, jmz, bot, source, point, enemies)
         'unseen=' .. unseen, 'unknown-vis=' .. unknown, 'scope=before-existing-move,visible-inputs'}
     print(string.format('[OHA engine] %.3f support-advance %s', now, table.concat(fields, ' ')))
 end
+-- Selected Lane reached the old tower fallback without another work action.
+-- The bounded visible-wave snapshot is diagnostic, never a new planner or an
+-- admission certificate. Hidden handles contribute no private state reads.
+function Probe.LaneTowerWork(config, bot, state)
+    if not config or not config.TraceEngineDispatch or not config.TraceSideLaneExit or not state then return end
+    local now, lane = DotaTime(), bot:GetAssignedLane()
+    if now < 0 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT) then return end
+    if bot.ohaTowerWorkProbeAt and now >= bot.ohaTowerWorkProbeAt and now-bot.ohaTowerWorkProbeAt < 1.5 then return end
+    bot.ohaTowerWorkProbeAt=now
+    local point, tower = bot:GetLocation(), state.tower:GetLocation()
+    local function xy(p) return string.format('%.2f,%.2f',p.x,p.y) end
+    local function gap(a,b) return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2) end
+    local function value(v) return v==nil and '-' or tostring(v) end
+    local raw,filtered={},{}
+    for _,unit in ipairs(state.rawWave or {}) do raw[unit]=true end
+    for _,unit in ipairs(state.wave or {}) do filtered[unit]=true end
+    local samples,unobserved={},0
+    for _,unit in ipairs(bot:GetNearbyLaneCreeps(1600,true)) do
+        if unit.CanBeSeen and unit:CanBeSeen() and not unit:IsNull() then
+            if #samples<8 then
+                local at=unit:GetLocation()
+                samples[#samples+1]=string.format('%s@%s:xy=%s,hp=%.0f,bot=%.1f,tower=%.1f,raw=%s,filtered=%s',
+                    tostring(unit),unit:GetUnitName(),xy(at),unit:GetHealth(),gap(point,at),gap(tower,at),
+                    tostring(raw[unit]==true),tostring(filtered[unit]==true))
+            end
+        else unobserved=unobserved+1 end
+    end
+    Probe.Emit(config,bot,'lane-tower-work-fallback',0,
+        'scope=observed-snapshot-not-planner-or-command',
+        'raw='..#(state.rawWave or {}),'filtered='..#(state.wave or {}),
+        'covered='..value(state.covered),'recovery='..value(state.coveredRecovery),
+        'pressure='..value(state.underPressure),'target='..value(state.target),
+        'approach='..value(state.approach),'reserve='..value(state.reserve),
+        'hold='..xy(state.hold),'holdDistance='..value(state.holdDistance),
+        'visible='..#samples,'unobserved='..unobserved,
+        'waves='..(#samples>0 and table.concat(samples,';') or '-'))
+end
 -- Explicit game-clock receipt, independent of lane/action decision logging.
 function Probe.SideTrialClock(config, bot)
     if not config or not config.TraceSideTrialClock or bot:GetTeam() ~= TEAM_RADIANT then return end

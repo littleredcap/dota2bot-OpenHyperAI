@@ -1161,7 +1161,8 @@ local function ThinkLane()
 	local holdTower, coveredRecovery = J.GetLaningHoldTower(bot)
 	if TrySideLaneReturn(coveredRecovery, enemyTower) then return end
 	if holdTower ~= nil then
-		local wave, covered = J.GetTowerCoveredLaneCreeps(bot, holdTower, bot:GetNearbyLaneCreeps(1000, true), nInRangeEnemy)
+		local towerWave = bot:GetNearbyLaneCreeps(1000, true)
+		local wave, covered = J.GetTowerCoveredLaneCreeps(bot, holdTower, towerWave, nInRangeEnemy)
 		local current = bot:GetAttackTarget()
 		local hold = J.AdjustLocationWithOffsetTowardsFountain(holdTower:GetLocation(), 300)
 		local pending = J.HasPendingLaningLastHit(bot) and bot.ohaLaningAttackTarget or nil
@@ -1261,7 +1262,15 @@ local function ThinkLane()
 			if bot:GetAttackTarget() ~= press then bot.ohaLaneCreepApproachLastOrder = nil; IssueModeLaneAttack(press, true) end
 			return
 		end
-		if GetUnitToLocationDistance(bot, hold) > 90 then
+		local towerHoldDistance = GetUnitToLocationDistance(bot, hold)
+		if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
+			require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneTowerWork(J.Customize, bot, {
+				tower=holdTower, hold=hold, rawWave=towerWave, wave=wave, covered=covered,
+				coveredRecovery=coveredRecovery, underPressure=underPressure,
+				target=creep, approach=approach, reserve=reserve, holdDistance=towerHoldDistance,
+			})
+		end
+		if towerHoldDistance > 90 then
 			if coveredRecovery then TraceLaneDecision('covered-tower-recovery', holdTower) end
 			if J.Customize and J.Customize.TraceSideRecoveryHandoff and J.Customize.TraceEngineDispatch then
 				require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryMove(J.Customize, bot, 'hold-tower', hold)
