@@ -2725,7 +2725,7 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confir
             and (not control or J.GetHP(bot) > 0.62)
     end
 
-    if pending then
+    if pending and (not survivalAnchor or supportExit) then
         local gap = GetUnitToLocationDistance(bot, pending.point)
         if gap > 75 and CanYieldTo(pending.point, gap) then return pending.point, proactiveControl end
     end
@@ -2757,7 +2757,7 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confir
     if J.GetLocationToLocationDistance(origin, rear) < 250 then rear = J.GetTeamFountain() end
     local pathLength = J.GetLocationToLocationDistance(origin, rear)
     if pathLength < 225 then return nil end
-    if supportExit and survivalAnchor then
+    if survivalAnchor then
         local distance=GetUnitToLocationDistance(bot,survivalAnchor)
         if distance>75 then
             local step=math.min(540,distance)
@@ -4914,7 +4914,7 @@ function J.GetBlockedLaneResourceYield(bot,lane,target,goal,tower,enemies)
     local origin,rear,wave=bot:GetLocation(),own:GetLocation(),target:GetLocation()
     if J.GetLocationToLocationDistance(goal,rear)>=J.GetLocationToLocationDistance(origin,rear)
         or J.GetLocationToLocationDistance(goal,wave)<=J.GetLocationToLocationDistance(origin,wave) then return nil end
-    return J.GetSideLaneYieldPoint(bot,enemies,tower,true,nil,nil,rear)
+    return J.GetSideLaneYieldPoint(bot,enemies,tower,true,nil,nil,goal)
 end
 
 local function LaneApproachOngoingUnknown(bot)

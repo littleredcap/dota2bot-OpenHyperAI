@@ -108,4 +108,34 @@ do
     check(issued and #s.orders==1 and s.orders[1][2]==s.goal,'a normal qualified short resource move retains priority')
     check(s.bot.ohaSideLaneYield==nil,'normal work does not acquire exit ownership')
 end
+
+for _,case in ipairs({
+    {-6317.0,3550.0,-6273.199,3494.216},
+    {-6289.0,3515.0,-6273.199,3494.216},
+}) do
+    local s=fixture()
+    s.bot.loc=s.env.Vector(case[1],case[2],0)
+    s.goal=s.env.Vector(case[3],case[4],0)
+    local _,issued=run(s)
+    check(not issued and #s.orders==0,'R198 a 26-to-71-unit homeward adjustment must not become an independent 360-unit retreat')
+    s.bot.ohaSideLaneYield={point=s.env.Vector(case[1],case[2]-360,0),expires=s.now+1,issuedAt=s.now-1}
+    local _,reissued=run(s)
+    check(not reissued and #s.orders==0,'a previous yield destination cannot expand a new short homeward intent')
+end
+do
+    local s=fixture()
+    s.goal=s.env.Vector(-6227.483,3968.719,0)
+    local _,issued=run(s)
+    check(issued and #s.orders==1 and s.orders[1][2].x==s.goal.x and s.orders[1][2].y==s.goal.y,
+        'a short qualified homeward goal retains its original endpoint and direction')
+    s=fixture()
+    local _,longIssued=run(s)
+    local actual=s.orders[1] and s.orders[1][2]
+    check(longIssued and actual and s.j.GetLocationToLocationDistance(s.bot.loc,actual)<=540.01,
+        'the existing survival segment bounds a long original homeward goal')
+    local expectedX=s.bot.loc.x+(s.goal.x-s.bot.loc.x)*540/s.j.GetLocationToLocationDistance(s.bot.loc,s.goal)
+    local expectedY=s.bot.loc.y+(s.goal.y-s.bot.loc.y)*540/s.j.GetLocationToLocationDistance(s.bot.loc,s.goal)
+    check(math.abs(actual.x-expectedX)<0.01 and math.abs(actual.y-expectedY)<0.01,
+        'the long goal segment follows the original intent instead of inventing a towerward angle')
+end
 print('PASS blocked lane resource handoff '..checks..' checks')
