@@ -2953,7 +2953,7 @@ end
 function J.IssueLaningAttack(bot, target, fromLanePicker)
     local previous = bot:GetLastAttackTime()
     local now = GameTime()
-    local _, release = J.GetAttackProDelayTime(bot, target)
+    local impact, release = J.GetAttackProDelayTime(bot, target)
     local order = J.IssueOwnedAction(bot, 'lane-last-hit', 'Action_AttackUnit', target, true)
     if not order then return end
     bot.ohaLaningAttackOrder = order
@@ -2964,7 +2964,7 @@ function J.IssueLaningAttack(bot, target, fromLanePicker)
     bot.ohaLaningAttackUntil = now + (release or 0.3) + 0.13
     if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
         require(GetScriptDirectory() .. '/FunLib/lane_shot_timing').Order(
-            J.Customize, bot, target, bot.ohaLaningAttackPreviousShot, release, fromLanePicker)
+            J.Customize, bot, target, bot.ohaLaningAttackPreviousShot, release, fromLanePicker, order, impact)
     end
     return order
 end

@@ -85,7 +85,9 @@ now=221.1; target={}; lastAttack=now; module.Poll(config,bot); latest('different
 now=222; assert(pick(true)==creep); J.IssueLaningAttack(bot,creep,true)
 now=222.1; J.IssueLaningAttack(bot,{},false); latest('superseded')
 now=223; assert(pick(true)==creep); J.IssueLaningAttack(bot,creep,true)
-now=223.8; module.Poll(config,bot); latest('unconfirmed')
+now=223.7; module.Poll(config,bot)
+assert(bot.ohaSideShotTiming.pending, 'a ranged shot stays observed through its full impact horizon')
+now=223.9; module.Poll(config,bot); latest('unconfirmed')
 now=224; bot.ohaSideShotTiming=nil
 local beforeOrders=#records
 module.Observe(config,bot,creep,79,-0.755,67,0.525,0,212,
@@ -136,5 +138,64 @@ assert(events[#events-1][1]=='side-shot-forecast-input','existing forecast-input
 assert(#records==beforeOrders,'extra receipts never dispatch or cancel an attack')
 module.Observe({TraceEngineDispatch=false,TraceLaneShotTiming=true},{},{},190,78,69,.81,0,490)
 assert(#records==beforeOrders and events[#events][15]==receipt,'disabled tracing reads no bot or creep state')
+
+-- Follow the first real API submission after a selected last hit. The probe
+-- neither protects it nor calls a replacement; the production observer owns IDs.
+local mode=1
+bot.GetActiveMode=function() return mode end
+bot.GetCurrentActionType=function() return 4 end
+bot.NumQueuedActions=function() return 0 end
+bot.IsUsingAbility=function() return false end
+bot.IsCastingAbility=function() return false end
+bot.IsChanneling=function() return false end
+local function arm(at)
+    now=at;seen=true;target=creep;shots={};bot.ohaSideShotTiming=nil
+    module.Observe(config,bot,creep,65,40,69,.59,0,490)
+    local order=J.IssueLaningAttack(bot,creep,true)
+    latest('order')
+    assert(events[#events][7]:find('impact=0.590',1,true), 'impact and windup are distinct in the order receipt')
+    return order
+end
+local original=arm(300)
+local oldSource=original.source
+original.source='mutated-after-capture'
+local other={CanBeSeen=function() return true end,GetUnitName=function() return 'visible-enemy' end}
+local replacement=J.IssueOwnedAction(bot,'actual-foreign','Action_AttackUnit',other,true)
+local issued=#records
+now=300.02;module.Poll(config,bot);latest('submission-change')
+local change=events[#events][7]
+assert(change:find('original='..original.id..'/'..oldSource..'/Action_AttackUnit',1,true)
+    and change:find('current='..replacement.id..'/actual-foreign/Action_AttackUnit',1,true),
+    'same-method submissions retain different IDs and the original captured source')
+assert(change:find('using=false casting=false channel=false',1,true), 'false is observed, not missing')
+local count=#events
+now=300.05;module.Poll(config,bot);assert(#events==count,'unchanged replacement does not print per frame')
+now=300.2;module.Poll(config,bot);latest('target-change')
+assert(events[#events][7]:find('target=different:visible-enemy',1,true))
+assert(#records==issued and bot.ohaLaningAttackOrder==original,
+    'observing a replacement does not retry, clear or alter tactical attack ownership')
+now=300.9;module.Poll(config,bot);latest('unconfirmed')
+assert(events[#events][7]:find('different-lua-submission',1,true), 'terminal outcome retains actual submission evidence')
+
+original=arm(302)
+bot.ohaActionSubmission=nil
+now=302.02;module.Poll(config,bot);latest('submission-change')
+assert(events[#events][7]:find('no-current-submission',1,true), 'missing identity does not invent a Clear or its caller')
+
+original=arm(304);mode=4
+target={CanBeSeen=function() return false end,GetUnitName=function() error('hidden target name read') end}
+count=#events;issued=#records
+now=304.2;module.Poll(config,bot);latest('target-change')
+local native=events[#events][7]
+assert(#events==count+1 and native:find('same-lua-submission',1,true)
+    and native:find('original-mode=1 mode=4',1,true)
+    and native:find('target=different-unobserved',1,true),
+    'mode/target can change without a new Lua submission; do not blame a fabricated script command')
+assert(#records==issued and bot.ohaActionSubmission==original, 'native observation does not seize the order')
+bot.GetActiveMode=function() error('getter unavailable') end
+now=304.3;module.Poll(config,bot)
+assert(#records==issued, 'a diagnostic getter failure does not alter orders')
+module.Poll({TraceEngineDispatch=false,TraceLaneShotTiming=true},
+    {ohaSideShotTiming={pending={}},IsAlive=function() error('disabled read') end})
 require=originalRequire
 print('PASS: side-lane production picker traces visible timing and distinguishes order from release.')

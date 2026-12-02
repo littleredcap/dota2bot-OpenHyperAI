@@ -105,6 +105,42 @@ local function ownAttackInFlight(bot, creep)
     return false
 end
 
+-- Submission identity is Lua evidence only: native actions can change while
+-- the same receipt remains current. Observe the first change, never arbitrate.
+local function safeRead(actor, name, ...)
+    local ok, value = pcall(function(object, key, ...) return object[key](object, ...) end, actor, name, ...)
+    if ok then return value end
+end
+
+local function label(value)
+    return value == nil and '-' or tostring(value):gsub('%s', '_'):sub(1, 96)
+end
+
+local function submission(receipt)
+    if type(receipt) ~= 'table' then return {id='-',source='-',method='-',mode='-'} end
+    return {id=label(receipt.id),source=label(receipt.source),method=label(receipt.method),mode=label(receipt.mode)}
+end
+
+local function actionSnapshot(bot, pending)
+    local current = bot.ohaActionSubmission
+    local original = pending.submitted or submission(pending.order)
+    local present = submission(current)
+    local target = safeRead(bot, 'GetAttackTarget')
+    local targetState = target == pending.target and 'same' or target == nil and 'none' or 'different-unobserved'
+    if target and target ~= pending.target and safeRead(target, 'CanBeSeen') == true then
+        targetState = 'different:' .. label(safeRead(target, 'GetUnitName'))
+    end
+    local relation = pending.order == nil and 'original-untracked'
+        or current == pending.order and 'same-lua-submission' or current == nil and 'no-current-submission' or 'different-lua-submission'
+    return {current=current,target=target,text=string.format(
+        'submission=%s original=%s/%s/%s current=%s/%s/%s original-mode=%s mode=%s action=%s q=%s target=%s last-attack=%s previous=%s using=%s casting=%s channel=%s scope=own-state-not-execution',
+        relation,original.id,original.source,original.method,present.id,present.source,present.method,
+        original.mode,label(safeRead(bot,'GetActiveMode')),label(safeRead(bot,'GetCurrentActionType')),
+        label(safeRead(bot,'NumQueuedActions')),targetState,label(safeRead(bot,'GetLastAttackTime')),
+        label(pending.previous),label(safeRead(bot,'IsUsingAbility')),label(safeRead(bot,'IsCastingAbility')),
+        label(safeRead(bot,'IsChanneling')))}
+end
+
 function M.Poll(config, bot)
     local data = bot.ohaSideShotTiming
     if not data or not M.Enabled(config) then return end
@@ -118,6 +154,15 @@ function M.Poll(config, bot)
     end
     local pending = data.pending
     if not pending then return end
+    local state = actionSnapshot(bot, pending)
+    if pending.order ~= nil and state.current ~= pending.order and not pending.submissionChanged then
+        pending.submissionChanged = true
+        emit(config, bot, 'submission-change', pending.row, string.format('%.2f', pending.orderedAt), state.text)
+    end
+    if now - pending.orderedAt > 0.12 and state.target ~= pending.target and not pending.targetChanged then
+        pending.targetChanged = true
+        emit(config, bot, 'target-change', pending.row, string.format('%.2f', pending.orderedAt), state.text)
+    end
     local status, target = nil, pending.target
     if now > pending.expires then
         status = 'unconfirmed'
@@ -134,11 +179,11 @@ function M.Poll(config, bot)
     end
     if status then
         data.pending = nil
-        emit(config, bot, status, pending.row, string.format('%.2f', pending.orderedAt))
+        emit(config, bot, status, pending.row, string.format('%.2f', pending.orderedAt), state.text)
     end
 end
 
-function M.Order(config, bot, creep, previousAttack, release, fromPicker)
+function M.Order(config, bot, creep, previousAttack, release, fromPicker, order, impact)
     local data = bot.ohaSideShotTiming
     if not data or not M.Enabled(config) or not active(bot) then return end
     M.Poll(config, bot)
@@ -148,10 +193,11 @@ function M.Order(config, bot, creep, previousAttack, release, fromPicker)
     end
     local now, row = DotaTime(), data.tracks[creep]
     if not fromPicker or not row or row.readyAt ~= now or not visible(creep) then return end
-    data.pending = {row=row, target=creep, previous=previousAttack, orderedAt=now,
-        expires=now + math.max(0.2, math.min(1.5, release or 0.3)) + 0.25,
+    data.pending = {row=row, target=creep, previous=previousAttack, orderedAt=now,order=order,submitted=submission(order),
+        expires=now + math.max(0.2, math.min(1.5, impact or release or 0.3)) + 0.25,
         hadProjectile=ownAttackInFlight(bot, creep)}
-    emit(config, bot, 'order', row, string.format('%.3f', release or 0))
+    emit(config, bot, 'order', row, string.format('%.3f', release or 0),
+        'impact=' .. scalar(impact, '%.3f') .. ' ' .. actionSnapshot(bot, data.pending).text)
 end
 
 return M
