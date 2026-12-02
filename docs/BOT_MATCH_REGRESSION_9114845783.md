@@ -179,7 +179,7 @@
 
 ### 原生短目标补充审查（赛后离线）
 
-按每条原receipt有效窗配对registered→同authority idle/q0，并要求无施法/引导/眩晕/缠绕、距原点≤2且离实际点>30，得到51条受理但未位移的记录（WK18、DK33），原目标跨度94.225–149.268。分母是受理记录而非独立机会；同authority只指资源receipt，不能排除未观察Lua环境或原生替换。按跨度分箱：64–128共74受理/12此类不动，128–192共94/39，192–256共23/0、256–512共73/0、>512共46/0；这些记录被新动作替换时不算成功或失败，仅作线索，不能反推出固定150边界。详见native-move-distance-audit.json。
+执行细诊断模块原有时窗是前150秒。只在此范围按每条原receipt有效窗配对registered→同authority idle/q0，并要求无施法/引导/眩晕/缠绕、距原点≤2且离实际点>30，得到51条受理但未位移的记录（WK18、DK33），原目标跨度94.225–149.268。分母是受理记录而非独立机会；同authority只指资源receipt，不能排除未观察Lua环境或原生替换。按跨度分箱：64–128共74受理/12此类不动，128–192共94/39，192–256共23/0、256–512共73/0、>512共46/0；这些记录被新动作替换时不算成功或失败，仅作线索，不能反推出固定150边界或全10分钟执行率。详见native-move-distance-audit.json；完整actions和录像仍覆盖全局。
 
 [dotaservice一手开发笔记](https://github.com/TimZaman/dotaservice/blob/master/NOTES.md)报告过旧API的小距离量化，[原生API声明](https://docs.moddota.com/lua_bots/)区分MoveToLocation的bot-pathfind与MoveDirectly。本build尚未做同输入API对照。下一候选按[精度职责合同](BOT_REWRITE_LANE_PRECISE_MOVE.md)试验原已核点的精度执行，原点不延长，不把旧笔记的250当战术阈值。与本局已改善的首波setup分段分别验收。
 
