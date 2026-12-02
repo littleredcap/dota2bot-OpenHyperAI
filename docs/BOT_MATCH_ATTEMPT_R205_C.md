@@ -15,3 +15,5 @@
 后续只读诊断：网页工具仍传输失败；Windows curl在公开无凭据查询中先报CRYPT_E_REVOCATION_OFFLINE，单次使用`--ssl-revoke-best-effort`、继续校验证书链后能读取GitHub/Valve/OpenDota，没有更改系统、Steam或全局TLS。取得[Valve服务器API原文](https://partner.steamgames.com/doc/api/ISteamGameServer)，其BLoggedOn/登录回调属于服务器，支持区分客户端与服务器回执；并没有给出本机5005的确定原因。[Valve旧用户issue13003](https://github.com/ValveSoftware/Dota2-Gameplay/issues/13003)在2023由用户称重装Steam解决，不是维护者确认的6999修复，不据此重装、换DLL或改网络。实际取得的7.42职业录像及12窗复核另见[职业参考](BOT_LANE_PRO_REFERENCE_9114793831.md)，不把它冒充R205实战。
 
 06:19–06:21用原生F10控制台、由find实际列出的`net_status`/`net_connections_stats`/`status_json`只读查询，随后F10收起。status确认build6999/11286306、map为空、0Bot的大厅背景会话；loopback双连接健康不代表比赛服务器认证。客户端05:19:59已有steamid证书OK，而C启动后的服务器身份仍invalid；没有新的服务器认证恢复依据，未盲开D尝试。原始查询与登记偏移存`native-steam-query.json/.log`，客户端保持1600×900有边框。代理与全局网络未改，当前无比赛/计时器。
+
+后续第三个goal turn完成了[匿名服务器网络诊断及Steam本体校验](BOT_CLIENT_STEAM_AUTH_R205.md)：8580文件全通过，build/关键DLL/76对手文件无变化；`connection_log_27015.txt`定位匿名目录与CM失败，同一公开Steam目录直连HTTP200/54节点，经现有代理TLS失败。已从Steam重开到大厅，06:38:54新客户端Welcome；尚未启动D。已请求只追加两个Steam域名的Windows代理例外授权，原值/拟值已备份、未应用，保留客户端和全部历史证据。
