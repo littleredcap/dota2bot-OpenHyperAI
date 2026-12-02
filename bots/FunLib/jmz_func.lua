@@ -14990,6 +14990,7 @@ function J.CheckBotIdleState()
 			require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'watcher-sample-reset', 2, resetReason)
 		end
 		bot.ohaMoveSample, bot.ohaIdleRecoveryUntil, bot.ohaIdleReplanUntil = nil, nil, nil
+		bot.ohaIdleQueueObservation = nil
 		bot.ohaWatcherRecoveryUntil, bot.ohaWatcherExitBreadcrumb, bot.ohaWatcherDefensiveExit = nil, nil, nil
 		bot.ohaWatcherInboundTrail, bot.ohaWatcherTrailSample = nil, nil
 		return false
@@ -15002,6 +15003,17 @@ function J.CheckBotIdleState()
 	if elapsed and elapsed >= 0 and elapsed < 0.50 then
 		return (bot.ohaIdleRecoveryUntil or 0) > now
 	end
+    -- Position stasis predates a newly submitted queue. Keep a separate
+    -- observation clock; repeated Move calls must not reset position evidence.
+    if J.HasQueuedAction(bot) then
+        local observed=bot.ohaIdleQueueObservation
+        local submission=bot.ohaActionSubmission
+        if not observed or observed.submission~=submission or now<observed.since then
+            bot.ohaIdleQueueObservation={submission=submission,since=now}
+        end
+    else
+        bot.ohaIdleQueueObservation=nil
+    end
 	local attack = bot:GetLastAttackTime()
 	local location = bot:GetLocation()
 	local reset = sample == nil or elapsed < 0 or elapsed > 2 or sample.attack ~= attack
@@ -15081,7 +15093,12 @@ function J.CheckBotIdleState()
 		end
 		return false
 	end
-	if J.HasQueuedAction(bot) and not bot:GetAttackTarget() then bot:Action_ClearActions(false) end
+	if J.HasQueuedAction(bot) and not bot:GetAttackTarget() then
+        local observed=bot.ohaIdleQueueObservation
+        if not observed or observed.submission~=bot.ohaActionSubmission
+            or now-observed.since < (watching and 4 or 9) then return false end
+        bot:Action_ClearActions(false)
+    end
 	bot.ohaIdleRecoveryUntil = now + 15
 	if watching then bot.ohaWatcherRecoveryUntil = now + 12 end
 	bot.ohaIdleRecoveryOrigin = location

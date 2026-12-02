@@ -297,6 +297,47 @@ run('wisdom movement commit',function()
         'normal wisdom movement records its actual current order and original window')
 end)
 
+local function idleFixture()
+    local src=read('tests/test_7_42_laning_decisions.lua')
+    local a=assert(src:find('-- R170 3:44.63',1,true))
+    local make=assert(loadstring(src:sub(1,a-1)..'return fixture'))()
+    local s,e,_,_,bot=make(false,false);local j=e.J
+    s.time=100;bot.GetLastAttackTime=function()return 0 end
+    bot.GetActiveMode=function()return 1 end;bot.DistanceFromFountain=function()return 5000 end
+    bot.GetAttackTarget=function()end
+    j.IsDefending=function()return false end;j.IsDoingRoshan=j.IsDefending;j.IsDoingTormentor=j.IsDefending;j.IsRetreating=j.IsDefending
+    j.HasQueuedAction=function()return s.queue==true end
+    j.GetEnemiesNearLoc=function()return {}end;j.GetLastSeenEnemiesNearLoc=j.GetEnemiesNearLoc
+    j.GetHP=function()return .9 end;j.GetMP=j.GetHP
+    j.CanNotUseAction=j.IsDefending;j.IsTryingtoUseAbility=j.IsDefending
+    install(e,'bots/FunLib/jmz_func.lua','function J.CheckBotIdleState(', 'local watcherExitSteps =')
+    local owner=e.require('bots/FunLib/action_owner')
+    local api={ActionQueue_UseAbility=function()s.queue=true end,
+        Action_ClearActions=function(_,stop)s.queue=false;s.orders[#s.orders+1]={'hold',stop}end}
+    owner.Install(api);bot.Action_ClearActions=api.Action_ClearActions
+    return s,e,j,bot,function()api.ActionQueue_UseAbility(bot,{})end
+end
+run('fresh queue versus old idle sample',function()
+    local s,e,j,bot,enqueue=idleFixture()
+    for t=100,108 do s.time=t;j.CheckBotIdleState()end
+    s.time=109;enqueue();s.orders={};j.CheckBotIdleState()
+    check(s.queue and #s.orders==0 and not bot.ohaIdleRecoveryUntil,'old stationary clock cannot clear a newly submitted queue')
+end)
+run('stale queue keeps existing recovery',function()
+    local s,e,j,bot,enqueue=idleFixture();enqueue()
+    for t=100,109 do s.time=t;j.CheckBotIdleState()end
+    check(not s.queue and s.orders[#s.orders][1]=='hold' and s.orders[#s.orders][2]==false,
+        'the same stale queue remains eligible for the existing bounded clear')
+end)
+run('repeated Move cannot hide position stasis',function()
+    local s,e,j,bot=idleFixture()
+    for t=100,109 do
+        s.time=t;j.SubmitLaneMove(bot,{x=500,y=0},'repeated-move');j.CheckBotIdleState()
+    end
+    check(bot.ohaIdleRecoveryUntil and bot.ohaIdleRecoveryUntil>109,
+        'fresh Move IDs cannot endlessly restart the old physical no-progress clock')
+end)
+
 for _,e in ipairs(failed)do io.stderr:write('FAIL '..e..'\n')end
 assert(#failed==0,tostring(#failed)..' continuation review groups failed')
 print('PASS execution review loop '..checks..' checks')
