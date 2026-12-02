@@ -18,6 +18,24 @@
 
 R156 1:27.93 术士发出尾刀，1:28.13 刷野塔撤票，1:29.10 敌方反补。历史评估阶段清动作已由 `428f3cf` 修复，不重复修。`d051c08` 的统一塔危险候选默认关闭，R158 专项配置开启，验证原分歧窗口，不承诺解决双人接线。分母是前五分钟普通边线状态中实际进入统一塔检查、见到正确敌边一塔的独立机会。塔外且无实际攻击时，不凭搜索半径退出；实际被锁、被塔打或越入危险区时仍主动脱离。以等价位置历史片段核对留线、已发尾刀是否释放和入账、承塔伤与真实撤离；仅有两处消费者同意，不算获得经济收益。
 
+## R188预登记：只读实际移动执行边界，尚未开赛
+
+策略基于R187的0988797；本局完整实载代码SHA **6a009c3322ceb3dfcf0dc64cfbc2b791bf496446**（新增执行观测，文档SHA另列），不能把观察提交算新策略已修。R187完整35窗口/28停位/4raw死亡已0e75ec2推送，实际Move→下一动作/位移断点尚未唯一定位，不再猜100/128死区或放宽2.5秒/伤害门。
+
+见[执行观测合同](BOT_LANE_CREEP_EXECUTION_TRACE.md)：TraceLaneCreepExecution默认false、专项true，只在前150秒原实际Move后绑定独立diagID与真实receipt固定issuedAt/expires/point。原Lane资格/动作/取消/优先级不变，无清令/续票/重试/第二执行器；authority清空仍仅保诊断至原期限。最终Lane bid/Think/OnEnd及generic ability/item回调保单次原调用、全部nil返回和原异常，只有自身getter/日志隔离；entry/exit用真实callSeq配对，actor刷新只unknown，状态变化和0.5秒进展有界输出。GetDesire不建立可执行票，原native Think=nil保留。观测未覆盖的其它生产者不因缺日志被排除。
+
+明确区分假设：同次callback entry为Move而exit已idle/权威票被换，则查该callback；两个callback之间变化仍unknown，不伪称引擎故障；持续Move却无位移则查路径/局部阻挡。原未知/危险/必要施法、同pointfresh风险、Word局部准入与在途信使规则均保持。离线只验证观测不改变决策，不能据此关闭资源职责。
+
+最终干净Lua5.1全套check:offline、**412文件语法**和diff通过，不构建；完整冻结代码/测试/配置归一化一致、他人hero_warlock.lua及参数测试两份修改排除。定向module156/真实consumer29及相邻回归通过、双方独审无阻断。首轮clean412语法绿但新consumer按固定换行提取失败，已字节证实CRLF差异，只将新test读入正规化、保原断言后在全新clean全套重跑通过；失败记录保留。真实Think仅测必要动作早退、generic Refresh用stub不换actor，极端换actor/异常由module验证，不冒称完整ARDM链。过期diag仍每callback多一次轻量DotaTime而无实体/日志，header2位小数以actor订单ID/callSeq关联，有限边界见合同；未称本局实战已执行。
+
+仍7.42/build6999/Source11286306、本地主机私人镜像/双困难/十Bot，天辉OHA对固定搭配1627071163。双方SN中、WK+SS优势路、DK+WL劣势路；实际API、十Bot和真人天辉左教练席开局再核，不套R187 API。FretBots/Buff关闭，全屏、不改分辨率、不微操。号角前原生粘贴和Enter分调用，clear后单条help，必须实际读到host_timescale当前4与sv_cheats当前1；未获得先处理控制、必要时按授权重启，仍失败手动中止并归档，不带缺口继续。root守600.7、10分共同样本后手动F10，保留客户端、真实尾部独立记。
+
+实载`oha-r188-6a009c3/bots`，314 Bot清单`6EF830AABD52095A43DC590B2ADEFBBE48C6EE2485BA8896C0449C75A4E140D1`；配置`6E7720E2C0B9D0F1F2368BF0F8DB7B765B9A7AEC4CCC14198BA48C4196BFA375`、对手`054DDEC22DD85B8695B088A7A1B0D5ECD46C6F82C32DCECF21E43EBBD3C2D23B`、选人覆盖`E876AE2152B0BAE5228951E8E21A63DBB00810EC89737DF04A79ACB528A1E911`。bots_example保留；十选完恢复工坊选人，赛后恢复联接/配置/F10。准确比赛号和原生CVar读回另存输入详单，不将预登记当实际回执。
+
+至少10个带钟双路决策窗口、全部计分/raw/延死与尾部、完整actions含友军反补/HEAL的停位母集，5/10 NW/XP、0–5/5–10普通源钱/unknown与兵种/核心辅助归属、消耗/补给/TP/恢复独立归档推送后才下一局或行为变更。R187−2881/XP−27、四边路−3985/−1523、上路源至少亏1304/下路未知；R186−4353及较好R180同时保留，不能以中路收益掩盖边路。
+
+这是有区分假设的10分钟诊断，不计完整胜负；稳定15分钟五局批次未开始。策略没有因这次观察提交被宣称修好，新的实际代码SHA/配置单独记录，不混版本累计。
+
 ## R187：在途配送已到手，主Lane实发后仍有无位移断点
 
 [9113891847](BOT_MATCH_REGRESSION_9113891847.md)，行为0988797312c48a502867ae5455b30bd5f8a8994e/预登记55ec41e，build6999/Source11286306、十Bot左教练镜像已核；实际API0WK1SS2DK3WL4SN，与R186不同。干净Lua5.1全套/409语法/diff绿、431文件冻结一致，保护他人两份修改，不构建。313 Bot清单25180BC0…/配置F65B836E…/对手054DDEC2…/选人E876AE21…，完整哈希与脚本回执见报告。
