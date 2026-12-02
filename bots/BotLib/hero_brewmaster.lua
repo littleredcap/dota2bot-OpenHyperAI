@@ -203,7 +203,7 @@ function X.SkillsComplement()
     PrimalCompanionDesire = X.ConsiderPrimalCompanion()
     if PrimalCompanionDesire > 0
     then
-        bot:Action_UseAbility(PrimalSplit)
+        bot:Action_UseAbility(PrimalCompanion)
         return
     end
 end

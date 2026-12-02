@@ -550,6 +550,37 @@ for _,kind in ipairs({'hero','stolen'})do
  end)
 end
 
+run('Brewmaster submits the chosen companion spell',function()
+    local s,e,j=fixture();local companion,split=true,false
+    j.CanNotUseAbility=function()return false end
+    for _,name in ipairs({'CinderBrew','ThunderClap','DrunkenBrawler','LiquidCourage'})do e.X['Consider'..name]=function()return 0 end end
+    e.X.ConsiderPrimalCompanion=function()return companion and 1 or 0 end
+    e.X.ConsiderPrimalSplit=function()return split and 1 or 0 end
+    e.PrimalCompanion,e.PrimalSplit={},{}
+    install(e,'bots/BotLib/hero_brewmaster.lua','function X.SkillsComplement()', 'function X.ConsiderThunderClap(')
+    e.X.SkillsComplement()
+    check(#s.calls==1 and s.calls[1][2]==e.PrimalCompanion,'a companion decision must not submit the unavailable Primal Split')
+    companion,split=false,true;s.calls={};e.X.SkillsComplement()
+    check(#s.calls==1 and s.calls[1][2]==e.PrimalSplit,'the original separate Primal Split priority remains unchanged')
+end)
+run('Storm reserves the complete queued spell cost',function()
+    local s,e,j=fixture();local mana=225;local target={}
+    e.StaticRemnant,e.ElectricVortex={GetManaCost=function()return 200 end},{GetManaCost=function()return 200 end}
+    e.X.ConsiderElectricVortex=function()return 1,target end
+    s.bot.GetMana=function()return mana end;s.bot.HasScepter=function()return false end
+    j.CanCastAbility=function()return true end;j.SetQueuePtToINT=function()end
+    local api={ActionQueue_Delay=function(_,t)s.calls[#s.calls+1]={'ActionQueue_Delay',t}end}
+    s.owner.Install(api);s.bot.ActionQueue_Delay=api.ActionQueue_Delay
+    local f=setfenv(assert(loadstring('return function() '..section('bots/BotLib/hero_storm_spirit.lua',
+        '\tElectricVortexDesire, ElectricVortexTarget = X.ConsiderElectricVortex()', '\tStaticRemnantDesire, StaticRemnantLocation = X.ConsiderStaticRemnant()')..'end')),e)()
+    f();check(#s.calls==1 and s.calls[1][1]=='Action_UseAbilityOnEntity','individually ready spells cannot queue a combo whose aggregate cost is unavailable')
+    mana=600;s.calls={};f()
+    check(#s.calls==3 and s.calls[1][2]==e.ElectricVortex and s.calls[3][2]==e.StaticRemnant,
+        'a funded combo retains Vortex then its existing delay then Remnant')
+    mana=500;s.calls={};f()
+    check(#s.calls==1 and s.calls[1][1]=='Action_UseAbilityOnEntity','the existing 150 mana margin remains a reserve, not an insufficient-mana trigger')
+end)
+
 for _,e in ipairs(failed)do io.stderr:write('FAIL '..e..'\n')end
 assert(#failed==0,tostring(#failed)..' continuation review groups failed')
 print('PASS execution review loop '..checks..' checks')

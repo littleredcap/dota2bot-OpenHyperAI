@@ -175,7 +175,7 @@ function X.SkillsComplement()
 			return
 		else
 			if J.CanCastAbility(StaticRemnant)
-			and StaticRemnant:GetManaCost() + ElectricVortex:GetManaCost() > bot:GetMana() + 150
+			and bot:GetMana() > StaticRemnant:GetManaCost() + ElectricVortex:GetManaCost() + 150
 			then
 				J.SetQueuePtToINT(bot, true)
 				bot:ActionQueue_UseAbilityOnEntity(ElectricVortex, ElectricVortexTarget)
