@@ -132,6 +132,23 @@ function J.CanNotUseAbility( bot )
 end
 
 
+-- Lane movement ownership: only actual submissions hand off cancellation rights.
+function J.SubmitLaneMove(bot, point, source)
+	return require(GetScriptDirectory() .. '/FunLib/lane_move_owner').Submit(bot, point, source, DotaTime())
+end
+
+function J.SubmitLaneMoveToUnit(bot, target, source)
+	return require(GetScriptDirectory() .. '/FunLib/lane_move_owner').SubmitToUnit(bot, target, source, DotaTime())
+end
+
+function J.OwnsLaneMove(bot, owner)
+	return require(GetScriptDirectory() .. '/FunLib/lane_move_owner').Owns(bot, owner)
+end
+
+function J.CancelLaneMove(bot, owner)
+	return require(GetScriptDirectory() .. '/FunLib/lane_move_owner').Cancel(bot, owner)
+end
+
 local TempMovableModifierNames = {
     'modifier_abaddon_borrowed_time',
     'modifier_dazzle_shallow_grave',

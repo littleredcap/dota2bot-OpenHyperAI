@@ -182,7 +182,7 @@ function X.SkillsComplement()
 	castQDesire, castQTarget, laneStep = X.ConsiderQ()
 	if ( castQDesire > 0 )
 	then
-		if laneStep then bot:Action_MoveToLocation(laneStep); return end
+		if laneStep then J.SubmitLaneMove(bot, laneStep, 'ability-wk-blast'); return end
 
 		J.SetQueuePtToINT( bot, false )
 

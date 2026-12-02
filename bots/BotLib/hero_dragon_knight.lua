@@ -239,7 +239,7 @@ function X.SkillsComplement()
 
 	if not holdingTower then BreatheFireDesire, BreatheFireLocation, laneStep, breathBranch = X.ConsiderBreatheFire() end
 	if BreatheFireDesire > 0 then
-		if laneStep then bot:Action_MoveToLocation(laneStep); return end
+		if laneStep then J.SubmitLaneMove(bot, laneStep, 'ability-dk-breath'); return end
 		J.SetQueuePtToINT(bot, false)
 		bot:ActionQueue_UseAbilityOnLocation(BreatheFire, BreatheFireLocation)
 		if J.Customize and J.Customize.TraceEngineDispatch and J.IsDefending(bot) then

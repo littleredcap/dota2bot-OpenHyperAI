@@ -52,6 +52,7 @@ local env=setmetatable({bot=bot,DotaTime=function() return now end,Vector=functi
        GetVisibleThreatAt=function(_,_,q) return (unsafe or q.y>=0) and 207 or 18,unsafe or q.y>=0 end}
 },{__index=_G})
 -- Preserve the production lexical forward bindings and actual Move adapter.
+dofile('tests/helpers/lane_move_owner.lua')(env)
 -- The approach trial stays disabled; no always-allow qualification stub is
 -- needed to keep the original replan geometry and live-risk assertions.
 local invoke=setfenv(assert(loadstring(

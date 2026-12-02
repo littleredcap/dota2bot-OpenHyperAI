@@ -178,6 +178,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
     j.GetSideLaneFallbackStep = no
     j.GetVisibleThreatAt = function() return state.incomingDamage or 0 end
     j.GetCreepAttackProjectileWillRealDamage = function() return state.creepProjectiles or 0 end
+    dofile('tests/helpers/lane_move_owner.lua')(env)
     setfenv(assert(loadfile('bots/mode_laning_generic.lua')), env)()
     return state, env, creep, enemy, bot, tower
 end

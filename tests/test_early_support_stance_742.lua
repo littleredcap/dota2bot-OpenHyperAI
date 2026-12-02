@@ -64,6 +64,7 @@ local old=core.p;core.p=vec(-6135,4810);assert(not setup(),'do not stage to take
 old=core.p;core.p=vec(-6206,3688);assert(not setup(),'the support cannot overextend alone');core.p=old
 now=150;assert(not setup());now=135.47
 -- The existing early-stance consumer now reaches the real final Move adapter.
+dofile('tests/helpers/lane_move_owner.lua')(e)
 -- Load that dependency; leave its new trial disabled so these old geometry,
 -- ownership and native-order assertions still exercise the legacy path.
 setfenv(assert(loadstring(excerpt('bots/mode_laning_generic.lua','-- Main Lane creep approach',

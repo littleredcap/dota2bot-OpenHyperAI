@@ -87,6 +87,7 @@ local function fixture(active)
                 bot.ohaEngineProbeTimes=bot.ohaEngineProbeTimes or {};bot.ohaEngineProbeTimes[event]=s.now
             end,LaneCreepSelection=function()end,SupportAdvance=function()end}
         end}, {__index=_G})
+    dofile('tests/helpers/lane_move_owner.lua')(env)
     s.bot,s.target,s.point,s.j,s.env=bot,target,point,j,env
     bot.ohaLaneCamp={kind='pull'}
     local code=''

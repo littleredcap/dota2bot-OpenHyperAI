@@ -193,6 +193,7 @@ do
                     events[#events+1]='probe'
                 end}
             end}, {__index=_G})
+        dofile('tests/helpers/lane_move_owner.lua')(env)
         local code=block('local function IssueQualifiedSupportMove(', '-- Returning')..'\n'..piece[2]
         if piece[3] then code=code:gsub('local function ThinkLane%(%)$','')..'\nTrySideLaneReturn(false,nil)' end
         setfenv(assert(loadstring(code)),env)()

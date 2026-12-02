@@ -92,6 +92,8 @@ J.GetTowerCoveredLaneClash,J.CanNotUseAction,J.IsLaningUnderPressure=no,no,no
 J.GetSideLaneYieldPoint=no
 J.GetSideLaneContactResponse=function() if s.yield then return 'yield', 100,nil,nil,true end return 'lane' end
 env.bot,env.DotaTime,env.GetOpeningLaneDestination=b,function() return s.now end,function() end
+env.GetScriptDirectory=function() return 'bots' end
+dofile('tests/helpers/lane_move_owner.lua')(env)
 env.TraceLaneDecision,env.LaneCamp=no,{Cancel=no}
 -- This old conversion fixture exercises the paired legacy route explicitly.
 -- Load the real new qualification and order adapter, rather than replacing

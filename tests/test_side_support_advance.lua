@@ -118,6 +118,7 @@ local function fixture()
         GetUnitToUnitDistance=function(a,b) return distance(a.loc,b.loc) end,
         IsLocationPassable=function() return s.blocked~=true end,IsLocationVisible=function() return s.dark~=true end}, {__index=_G})
     setfenv(assert(loadstring(adapter)),env)()
+    dofile('tests/helpers/lane_move_owner.lua')(env)
     s.j=jj;s.env=env
     function s:sample()
         self.now=self.now-.5;self.j.ObserveSideSupportAdvance(self.bot);self.now=self.now+.5

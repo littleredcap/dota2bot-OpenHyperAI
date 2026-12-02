@@ -46,6 +46,8 @@ local function loadHero(name, spells, bot, common, abilityOrder, role)
         ABILITY_BEHAVIOR_POINT = 16,
         BOT_ACTION_DESIRE_NONE = NONE, BOT_ACTION_DESIRE_HIGH = HIGH, DAMAGE_TYPE_MAGICAL = MAGICAL,
     }, {__index = _G})
+    env.J = common
+    dofile('tests/helpers/lane_move_owner.lua')(env)
     return setfenv(assert(loadfile('bots/BotLib/hero_' .. name .. '.lua')), env)()
 end
 

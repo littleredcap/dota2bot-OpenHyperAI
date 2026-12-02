@@ -56,6 +56,7 @@ local function fixture()
         TraceLaneDecision=function() end,
         TraceSideTowerApproach=function() end,
     },{__index=_G})
+    dofile('tests/helpers/lane_move_owner.lua')(env)
     setfenv(assert(loadstring(source:sub(first,last-1))),env)()
     setfenv(assert(loadstring(retreat:sub(rf,rl-1))),env)()
     return s,bot,J,env,cfg

@@ -199,6 +199,10 @@ end
 StopOwnedLaneCreepMove = function(tower, enemies)
 	local order = bot.ohaLaneCreepApproachLastOrder
 	if not order then return false end
+	if not J.OwnsLaneMove(bot, order.moveOwner) then
+		bot.ohaLaneCreepApproachLastOrder = nil
+		return false
+	end
 	local now = DotaTime()
 	local otherOwner = bot:GetActiveMode() ~= BOT_MODE_LANING
 		or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or bot:NumQueuedActions() > 0
@@ -221,7 +225,7 @@ StopOwnedLaneCreepMove = function(tower, enemies)
 		return false, decision
 	end
 	bot.ohaLaneCreepApproachLastOrder = nil
-	bot:Action_ClearActions(true)
+	if not J.CancelLaneMove(bot, order.moveOwner) then return false, decision end
 	TraceLaneCreepApproach('cancel', order.target, order.nativePoint, order.purpose, decision)
 	return true, decision
 end
@@ -280,14 +284,13 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 		origin = bot:GetLocation()
 	end
 	if onQualified then onQualified() end
-	if not active then bot.ohaLaneCreepApproachLastOrder = nil end
 	local executionTrace
 	if J.Customize and J.Customize.TraceLaneCreepExecution == true
 		and J.Customize.TraceEngineDispatch == true and J.Customize.TraceSideLaneExit == true then
 		local loaded, probe = pcall(require, GetScriptDirectory() .. '/FunLib/lane_creep_execution_trace')
 		if loaded then executionTrace=probe;executionTrace.BeforeMove(J.Customize,bot) end
 	end
-	bot:Action_MoveToLocation(point)
+	local moveOwner = J.SubmitLaneMove(bot, point, 'lane-creep:' .. purpose)
 	if active then
 		local now = DotaTime()
 		local duration = 0
@@ -296,7 +299,7 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 		end
 		local wave = decision.evaluated and decision.evaluated.targetPoint
 		bot.ohaLaneCreepApproachLastOrder = {clock=now,issuedAt=now,lastObserved=now,expires=now+math.min(2.5,duration),
-			purpose=purpose,target=target,nativePoint=point,
+			purpose=purpose,target=target,nativePoint=point,moveOwner=moveOwner,
 			origin={x=origin.x,y=origin.y},point={x=point.x,y=point.y},
 			waveSnapshot=wave and {x=wave.x,y=wave.y} or nil,
 			requested={x=(requested or point).x,y=(requested or point).y},reason=decision.reason}
@@ -866,8 +869,7 @@ local function TrySideTowerResidentShot(tower, wave, enemies, enemyTower)
     }
     TraceLaneDecision('tower-resident-step', target)
     if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'tower-resident-step') end
-    bot.ohaLaneCreepApproachLastOrder = nil
-    bot:Action_MoveToLocation(point)
+    J.SubmitLaneMove(bot, point, 'tower-resident-step')
     return true
 end
 
@@ -887,8 +889,7 @@ local function IssueQualifiedSupportMove(point, source, enemyTower, onQualified)
         and (source=='lane-return' or source=='screen-return' or source=='side-pressure-step') then
         require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize,J,bot,source,dispatch,nInRangeEnemy)
     end
-    bot.ohaLaneCreepApproachLastOrder = nil
-    bot:Action_MoveToLocation(dispatch)
+    J.SubmitLaneMove(bot, dispatch, source)
     if J.RecordSideSupportAdvance then J.RecordSideSupportAdvance(bot,source,origin,dispatch,'advance',point) end
     return true
 end
@@ -1086,8 +1087,7 @@ local function ThinkLane()
 					kind == 'yield' and 'pair-yield' or 'short-yield', point, nInRangeEnemy)
 			end
             local origin=bot:GetLocation()
-			bot.ohaLaneCreepApproachLastOrder = nil
-			bot:Action_MoveToLocation(point)
+			J.SubmitLaneMove(bot, point, 'support-yield')
             bot.ohaSideLaneYield=pending
             if J.RecordSideSupportAdvance then J.RecordSideSupportAdvance(bot,'support-yield',origin,point,'exit') end
 			return
@@ -1143,8 +1143,7 @@ local function ThinkLane()
 			if point then
 				TraceLaneDecision('tower-ranged-step', ranged)
 				TraceSideTowerApproach('hold-ranged-step', point, enemyTower)
-				bot.ohaLaneCreepApproachLastOrder = nil
-				bot:Action_MoveToLocation(point)
+				J.SubmitLaneMove(bot, point, 'hold-ranged-step')
 				return
 			end
 		end
@@ -1152,7 +1151,7 @@ local function ThinkLane()
 			if reserve then bot.ohaLaneCreepApproachLastOrder = nil; J.HoldLaningAttack(bot, current); return end
 			if approach and bot:GetAttackRange() < 310 and not J.IsLaningUnderPressure(bot, nInRangeEnemy, nil)
 				and #J.GetEnemiesNearLoc(creep:GetLocation(), 750) == 0 then
-				bot:Action_MoveToUnit(creep)
+				J.SubmitLaneMoveToUnit(bot, creep, 'hold-wave-unit')
 				return
 			end
 			if (approach or not covered) and not underPressure and J.GetHP(bot) >= 0.70 and not bot:WasRecentlyDamagedByAnyHero(2)
@@ -1171,8 +1170,7 @@ local function ThinkLane()
 						and J.GetVisibleThreatAt(bot, nInRangeEnemy, point, 1.5) < bot:GetHealth() * 0.20 then
 						TraceLaneDecision('tower-wave-step', front)
 						TraceSideTowerApproach('hold-wave-step', point, enemyTower)
-						bot.ohaLaneCreepApproachLastOrder = nil
-						bot:Action_MoveToLocation(point)
+						J.SubmitLaneMove(bot, point, 'hold-wave-step')
 						return
 					end
 				end
@@ -1225,8 +1223,7 @@ local function ThinkLane()
 			if J.Customize and J.Customize.TraceSideRecoveryHandoff and J.Customize.TraceEngineDispatch then
 				require(GetScriptDirectory() .. '/FunLib/engine_probe').RecoveryMove(J.Customize, bot, 'hold-tower', hold)
 			end
-			bot.ohaLaneCreepApproachLastOrder = nil
-			bot:Action_MoveToLocation(hold)
+			J.SubmitLaneMove(bot, hold, 'hold-tower')
 		elseif J.IsValid(current) then
 			bot.ohaLaneCreepApproachLastOrder = nil
 			bot:Action_ClearActions(true)
@@ -1260,8 +1257,7 @@ local function ThinkLane()
 			require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneExit(J.Customize, J, bot,
 				'pressure-fallback', fallback, nInRangeEnemy)
 		end
-		bot.ohaLaneCreepApproachLastOrder = nil
-		bot:Action_MoveToLocation(fallback)
+		J.SubmitLaneMove(bot, fallback, 'pressure-fallback')
 		return
 	end
 
@@ -1358,8 +1354,7 @@ local function ThinkLane()
 		TraceLaneDecision('tower-ranged-step', ranged)
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'tower-ranged-step') end
 		TraceSideTowerApproach('ranged-position', rangedPosition, enemyTower)
-		bot.ohaLaneCreepApproachLastOrder = nil
-		bot:Action_MoveToLocation(rangedPosition)
+		J.SubmitLaneMove(bot, rangedPosition, 'ranged-position')
 		return
 	end
 
@@ -1568,8 +1563,7 @@ local function ThinkLane()
 			bot.ohaLaneAdvanceBlockedAt = nil
 			TraceLaneDecision('side-fallback-lateral', creep)
 			TraceSideTowerApproach('side-fallback-lateral', lateral, enemyTower)
-			bot.ohaLaneCreepApproachLastOrder = nil
-			bot:Action_MoveToLocation(lateral)
+			J.SubmitLaneMove(bot, lateral, 'side-fallback-lateral')
 			return
 		end
 		bot.ohaLaneAdvanceBlockedAt = DotaTime()
@@ -1613,8 +1607,7 @@ local function ThinkLane()
 				end
 				if canIssue and candidate then
 					bot.ohaLastTowerReposition = now
-					bot.ohaLaneCreepApproachLastOrder = nil
-					bot:Action_MoveToLocation(candidate)
+					J.SubmitLaneMove(bot, candidate, 'tower-reposition')
 					if cfg.TraceEngineDispatch then
 						require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'side-tower-reposition-order', 0,
 							status, math.floor(gap), math.floor(remaining), math.floor(harm), count,
@@ -1627,8 +1620,7 @@ local function ThinkLane()
 	end
 	if GetUnitToLocationDistance(bot, target_loc) > (setup and 30 or 100) then
 		TraceSideTowerApproach(setup and 'creep-setup' or 'lane-front-fallback', target_loc, enemyTower)
-		bot.ohaLaneCreepApproachLastOrder = nil
-		bot:Action_MoveToLocation(target_loc)
+		J.SubmitLaneMove(bot, target_loc, setup and 'creep-setup' or 'lane-front-fallback')
 	else
 		bot.ohaLaneCreepApproachLastOrder = nil
 		J.HoldLaningAttack(bot, attackTarget)

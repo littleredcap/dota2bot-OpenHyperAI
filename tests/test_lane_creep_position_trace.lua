@@ -136,6 +136,7 @@ local function fixture(enabled)
     setfenv(assert(loadstring(toward)),env)()
     setfenv(assert(loadstring(advance)),env)()
     setfenv(assert(loadstring(picker)),env)()
+    dofile('tests/helpers/lane_move_owner.lua')(env)
     s.j,s.env,s.probe=j,env,probe
     function s:pick() return self.j.GetLaningCreepPosition(self.bot,self.lane,self.creeps,self.tower,self.enemies,self.approaching) end
     function s:traceRows()

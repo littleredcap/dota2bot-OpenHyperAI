@@ -249,7 +249,7 @@ function X.SkillsComplement()
 		castQDesire, castQTarget, sMotive, laneStep = X.ConsiderQ()
 		if castQDesire > 0 then
 			J.SetReportMotive(bDebugMode, sMotive)
-			if laneStep then bot:Action_MoveToLocation(laneStep); return end
+			if laneStep then J.SubmitLaneMove(bot, laneStep, 'ability-ss-shock'); return end
 			J.SetQueuePtToINT(bot, true)
 			bot:ActionQueue_UseAbilityOnEntity(abilityQ, castQTarget)
 			return
