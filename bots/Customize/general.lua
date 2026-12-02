@@ -62,6 +62,8 @@ Customize.TestSideSupportAdvance = false
 Customize.TestSideLaneCreepApproach = false
 -- Shared public self-effect coverage for current/candidate lane safety.
 Customize.TestSideLaneOngoingEffects = false
+Customize.TestSideLaneResourceStages = false
+Customize.TestCourierInflightSafety = false
 Customize.TraceEngineDispatch = false
 Customize.TraceSideTrialClock = false
 -- Local A/B: preserve the escape sprint on long ordinary courier deliveries.

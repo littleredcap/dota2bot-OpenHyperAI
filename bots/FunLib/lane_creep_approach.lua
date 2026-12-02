@@ -7,6 +7,58 @@ local function point(value)
     return ok and finite(x) and finite(y)
 end
 M.IsPoint=point
+
+local function resourceDistance(a,b)
+    local dx,dy=a.x-b.x,a.y-b.y
+    if not finite(dx) or not finite(dy) then return nil end
+    local scale=math.max(math.abs(dx),math.abs(dy))
+    if scale==0 then return 0 end
+    local length=scale*math.sqrt((dx/scale)^2+(dy/scale)^2)
+    return finite(length) and length or nil
+end
+
+-- Geometry proposal for the existing main-Lane melee fallback only. It does
+-- not certify a route, exposure budget, attack range or resource collection.
+-- The caller must convert/requalify/dispatch the same actual native point.
+function M.ResourceStage(input)
+    if type(input)~='table' or input.purpose~=nil and input.purpose~='lane-fallback' then
+        return nil,'purpose-invalid'
+    end
+    local origin,goal,target=input.origin,input.goal,input.target
+    if not point(origin) or not point(goal) or not point(target) then return nil,'unknown-coordinates' end
+    if not finite(input.speed) or input.speed<=0 then return nil,'unknown-movement-speed' end
+    local originalDistance=resourceDistance(origin,goal)
+    local targetDistance=resourceDistance(origin,target)
+    if not originalDistance or not targetDistance then return nil,'unknown-geometry' end
+    if originalDistance==0 or targetDistance==0 then return nil,'no-resource-progress' end
+    local cap,settle=2.5,0.8
+    local fullSeconds=math.max(1.6,originalDistance/input.speed+settle)
+    if not finite(fullSeconds) then return nil,'unknown-time-budget' end
+    local actual,segmented=goal,fullSeconds>cap
+    if segmented then
+        local limit=input.speed*(cap-settle)
+        -- Same two-coordinate-ULP allowance as the existing RouteSegment.
+        -- This is native numeric precision, never a tactical distance margin.
+        local magnitude=math.max(1,math.abs(origin.x),math.abs(origin.y),math.abs(goal.x),math.abs(goal.y),limit)
+        local length=limit-magnitude*2^-22
+        if not finite(length) or length<=0 then return nil,'stage-coordinate-precision' end
+        local fraction=length/originalDistance
+        actual={x=origin.x+(goal.x-origin.x)*fraction,y=origin.y+(goal.y-origin.y)*fraction}
+        if finite(origin.z) then actual.z=origin.z end
+    end
+    local distance,remaining=resourceDistance(origin,actual),resourceDistance(actual,target)
+    if not distance or not remaining then return nil,'unknown-geometry' end
+    local requiredSeconds=math.max(1.6,distance/input.speed+settle)
+    if not finite(requiredSeconds) or requiredSeconds>cap then return nil,'stage-coordinate-precision' end
+    if distance==0 or remaining>=targetDistance then return nil,'no-resource-progress' end
+    local proposal={origin=origin,intentGoal=goal,target=target,point=actual,purpose='lane-fallback',
+        segmented=segmented,kind=segmented and 'stage' or 'short',distance=distance,
+        originalDistance=originalDistance,requiredSeconds=requiredSeconds,fullSeconds=fullSeconds,
+        targetDistance=targetDistance,remaining=remaining,progress=targetDistance-remaining,
+        reason=segmented and 'bounded-resource-stage' or 'original-short-point'}
+    return proposal,proposal.reason
+end
+
 -- Whole straight segment, including circle entries away from its midpoint.
 -- Like the existing LaneFrontFraction, an actor already inside may walk out.
 function M.PathClearsTower(origin,destination,center,radius)
@@ -78,6 +130,9 @@ function M.Evaluate(input)
         end
     end
     if #path<2 then return result(input,'decline','missing-path-evaluation') end
-    return result(input,input.inRange and 'in-range' or input.stage and 'stage' or 'step','qualified-covered-inputs')
+    local legacyWord=input.evaluated and input.evaluated.effectsCoverage
+        and input.evaluated.effectsCoverage.kind=='ownership-unknown' and input.evaluated.effectsAdmissionAllowed==true
+    return result(input,input.inRange and 'in-range' or input.stage and 'stage' or 'step',
+        legacyWord and 'qualified-legacy-word-resource' or 'qualified-covered-inputs')
 end
 return M

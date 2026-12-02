@@ -208,4 +208,56 @@ do
     check(not d.allow and d.reason=='ongoing-damage-unknown','switch off preserves the exact old ambiguous Word/recent-hit guard')
 end
 
+do
+    local s=support();s.effects={{name=word}};s.bot.GetModifierSourceAbility=nil
+    local point=s.vector(s.bot.loc.x+40,s.bot.loc.y+40)
+    local d=decide(s)
+    check(d.constrained and not d.strictSafe and not d.effectsKnown,'missing source with no recent hurt still cannot certify current safety')
+    d=s.j.GetSideSupportAdvanceDecision(s.bot,point,s.enemies,nil,'last-hit-position')
+    check(d.allow and d.resourceAdmission and not d.strictSafe and not d.effectsKnown,
+        'resource-only legacy Word admission restores the old no-recent-hurt gate without a safety certificate')
+    check(d.effectsCoverage.kind=='ownership-unknown' and d.current.effectsAdmissionAllowed==true,
+        'admission leaves public ownership/evaluation unknown')
+    d=decide(s,point)
+    check(not d.allow,'hero-pressure contact cannot borrow the resource-only Word fallback')
+    s.recentDamage=true
+    d=s.j.GetSideSupportAdvanceDecision(s.bot,point,s.enemies,nil,'last-hit-position')
+    check(not d.allow and d.effectsCoverage.kind=='ownership-unknown','same-clock actual recent damage revokes resource admission without inventing Word ownership')
+    s.recentDamage=false;s.effects[#s.effects+1]={name=bonds}
+    check(not s.j.GetSideSupportAdvanceDecision(s.bot,point,s.enemies,nil,'last-hit-position').allow,
+        'another recognized hostile effect prevents the Word fallback')
+    s.effects={{name=word}};s.harm=300;s.now=s.now+.01
+    d=s.j.GetSideSupportAdvanceDecision(s.bot,point,s.enemies,nil,'last-hit-position')
+    check(d.kind=='exit' and d.knownUnsafe,'legacy resource admission cannot erase a fresh damage-budget emergency')
+end
+for _,core in ipairs({false,true}) do
+    for _,kind in ipairs({'hit','step'}) do
+        local s=rejoinFixture(kind)
+        if core then s.j.IsCore=function(u) return u==s.bot end end
+        s.effects={{name=word}};s.bot.GetModifierSourceAbility=nil
+        check(s.j.GetSideLaneRejoinAfterYield(s.bot,1,{},nil,s.now)==kind,
+            'real '..(core and 'core' or 'support')..' AfterYield '..kind..' uses the same missing-source legacy fact')
+        s.recentDamage=true
+        check(s.j.GetSideLaneRejoinAfterYield(s.bot,1,{},nil,s.now)==nil,
+            'real AfterYield cannot keep a previous no-hurt admission after a fresh hurt')
+    end
+end
+do
+    local s=creepFixture();installEffects(s);s.effects={{name=word}};s.bot.GetModifierSourceAbility=nil
+    local point=s.env.Vector(285,0,0)
+    local d=s:qualify(point)
+    check(d.allow and d.reason=='qualified-legacy-word-resource' and d.evaluated.effectsCoverage.kind=='ownership-unknown',
+        'creep preview clearly labels restored legacy resource admission, not known-friendly safety')
+    s.env.bot=s.bot;s.env.botAssignedLane=s.lane;s.env.nInRangeEnemy=s.enemies
+    local issue=setfenv(assert(loadstring(executor..'\nreturn IssueQualifiedLaneCreepMove')),s.env)()
+    check(issue(point,s.creep,nil,s.enemies,'lane-last-hit') and #s.orders==1,'real final Issue also admits the same fresh no-hurt Word fact')
+    local order=s.bot.ohaLaneCreepApproachLastOrder;local expires=order.expires
+    s.recentDamage=true
+    d=s.j.QualifyLaneCreepApproach(s.bot,s.lane,s.creep,point,nil,s.enemies,'lane-last-hit',order)
+    check(not d.allow and d.reason=='ongoing-damage-unknown' and order.expires==expires,
+        'actual owned continuation loses its same-clock legacy permission without renewing a lease')
+    check(not issue(point,s.creep,nil,s.enemies,'lane-last-hit') and #s.orders==1,
+        'a new Issue cannot borrow the old no-hurt receipt')
+end
+
 print('PASS lane ongoing production consumers: '..checks..' checks')

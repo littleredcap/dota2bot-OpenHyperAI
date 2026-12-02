@@ -179,5 +179,116 @@ run('necessary actions and missing actor risk retain their original priorities',
     metadata(d,c,false)
 end)
 
+-- These booleans are explicit successful results of the common adapter's
+-- AllowsResourceAdmission predicate, not an alternate Word ownership model.
+local function resourceObservation()
+    local c=coverage('ownership-unknown')
+    c.evaluated=false;c.observationKnown=true
+    c.legacyResourceAdmission={actor=c.actor,observedAt=300,basis='missing-word-source-legacy-2s',
+        evaluated=true,recentHeroDamage=false}
+    local o=withPath(observation(c),c)
+    o.actor=c.actor;o.resourceIntent=true;o.current.effectsAdmissionAllowed=true
+    for _,sample in ipairs(o.path) do sample.effectsAdmissionAllowed=true end
+    return o,c
+end
+run('resource-only legacy admission is distinct from strict coverage and ordinary current work',function()
+    local o,c=resourceObservation();o.candidate=nil;o.path=nil
+    local d=M.Evaluate(o)
+    check(d.kind=='constrained' and d.allow and not d.strictSafe and not d.knownUnsafe,
+        'a current body never becomes strictly safe merely because resources may be admitted')
+    metadata(d,c,false)
+    o,c=resourceObservation();d=M.Evaluate(o)
+    check(d.kind=='enter' and d.allow and d.constrained and d.strictSafe==false and d.knownUnsafe==false,
+        'only a fully admitted resource path recovers ordinary entry without a strict certificate')
+    check(d.reason=='resource-legacy-admission' and d.resourceAdmission==true,
+        'the successful local fallback remains observable without relabeling Word friendly')
+    metadata(d,c,false)
+    check(c.kind=='ownership-unknown' and not c.evaluated and c.legacyResourceAdmission.recentHeroDamage==false,
+        'entry does not rewrite ownership, evaluation or public recent-damage facts')
+end)
+run('admitted resources still need the original control and cover qualification',function()
+    local o=resourceObservation();o.path[1].control=true;o.path[1].cover=false
+    local d=M.Evaluate(o)
+    check(d.kind=='reject' and d.reason=='uncovered-control' and not d.allow,
+        'legacy resources cannot turn unprotected potential control into an entry permit')
+    o.path[1].cover=true;d=M.Evaluate(o)
+    check(d.kind=='enter' and d.allow and not d.strictSafe,'actual existing cover permits the same constrained resource path')
+    o.path[1].control=false;o.path[1].cover=false
+    check(M.Evaluate(o).allow,'an independently covered no-control path does not invent a core cover requirement')
+end)
+run('resource admission never bypasses already computed current or path danger',function()
+    for _,location in ipairs({'current','path'}) do
+        for _,danger in ipairs({'cue','damage','paired'}) do
+            local o=resourceObservation();local sample=location=='current' and o.current or o.path[1]
+            if danger=='cue' then sample.directControl=true
+            elseif danger=='damage' then sample.damage=216
+            else sample.damage=135;sample.control=true end
+            local d=M.Evaluate(o)
+            check(not d.allow and d.reason==({cue='actor-control-cue',damage='actor-damage-budget',paired='paired-control-budget'})[danger],
+                'resource '..location..' retains original '..danger..' priority')
+            if location=='current' then check(d.kind=='exit' and d.knownUnsafe,'real current danger retains survival owner')
+            else check(d.kind=='reject','candidate danger remains a rejected optional move') end
+        end
+    end
+end)
+run('an explicit resource intent and every fresh path admission are mandatory',function()
+    for _,change in ipairs({'no-intent','false-intent','missing-current-allow','false-current-allow',
+        'missing-path-allow','false-path-allow','missing-path-coverage','copied-path-coverage','different-covered-path'}) do
+        local o,c=resourceObservation()
+        if change=='no-intent' then o.resourceIntent=nil
+        elseif change=='false-intent' then o.resourceIntent=false
+        elseif change=='missing-current-allow' then o.current.effectsAdmissionAllowed=nil
+        elseif change=='false-current-allow' then o.current.effectsAdmissionAllowed=false
+        elseif change=='missing-path-allow' then o.path[2].effectsAdmissionAllowed=nil
+        elseif change=='false-path-allow' then o.path[2].effectsAdmissionAllowed=false
+        elseif change=='missing-path-coverage' then o.path[2].effectsCoverage=nil
+        elseif change=='different-covered-path' then o.path[2].effectsCoverage=coverage('none')
+        else local copy={};for key,value in pairs(c) do copy[key]=value end;o.path[2].effectsCoverage=copy end
+        local d=M.Evaluate(o)
+        check(d.kind=='reject' and not d.allow and not d.strictSafe,change..' cannot borrow another sample/current permission')
+        metadata(d,c,false)
+    end
+end)
+run('stale malformed or changed legacy facts cannot reuse true admission booleans',function()
+    for _,change in ipairs({'missing-legacy','legacy-false','missing-actor','other-actor','legacy-actor',
+        'stale-observation','stale-admission','future-admission','unevaluated','recent-true','recent-missing',
+        'wrong-basis','hostile-kind','unknown-observation','wrong-observation-known'}) do
+        local o,c=resourceObservation();local a=c.legacyResourceAdmission
+        if change=='missing-legacy' then c.legacyResourceAdmission=nil
+        elseif change=='legacy-false' then c.legacyResourceAdmission=false
+        elseif change=='missing-actor' then c.actor=nil;a.actor=nil;o.actor=nil
+        elseif change=='other-actor' then o.actor={}
+        elseif change=='legacy-actor' then a.actor={}
+        elseif change=='stale-observation' then c.observedAt=299.9
+        elseif change=='stale-admission' then a.observedAt=299.9
+        elseif change=='future-admission' then a.observedAt=300.1
+        elseif change=='unevaluated' then a.evaluated=false
+        elseif change=='recent-true' then a.recentHeroDamage=true
+        elseif change=='recent-missing' then a.recentHeroDamage=nil
+        elseif change=='wrong-basis' then a.basis='friendly-word-assumed'
+        elseif change=='hostile-kind' then c.kind='hostile-unquantified'
+        elseif change=='unknown-observation' then c.kind='observation-unknown'
+        else c.observationKnown=false end
+        local d=M.Evaluate(o)
+        check(d.kind=='reject' and not d.allow and not d.strictSafe,change..' cannot inherit the previous resource permit')
+        check(d.effectsKnown==false and d.effectsCoverage==c,'stale admission cannot upgrade original coverage evidence')
+    end
+end)
+run('resource entry retains missing route and protected action semantics',function()
+    local o=resourceObservation();o.protected=true
+    local d=M.Evaluate(o)
+    check(d.kind=='protected' and not d.allow,'a necessary channel/cast is not interrupted for admitted resources')
+    o.protected=false;o.path[1].known=false
+    check(M.Evaluate(o).reason=='unknown-risk','legacy admission is not a visible-risk oracle')
+    o=resourceObservation();o.path[1].route=false
+    check(M.Evaluate(o).reason=='unobserved-or-blocked-route','legacy admission cannot cross an unknown route')
+    o=resourceObservation();o.path[1].budgetComplete=false
+    check(M.Evaluate(o).reason=='full-action-horizon','legacy admission cannot shrink a full action budget')
+    o=resourceObservation();o.current.effectsCoverage=nil
+    check(not M.Evaluate(o).allow,'nil current cannot borrow an explicitly unknown path admission')
+    local legacy=withPath(observation(),nil);legacy.resourceIntent=true
+    check(M.Evaluate(legacy).allow and M.Evaluate(legacy).strictSafe,'all-nil paired feature-off behavior stays unchanged')
+end)
+
 if #failures>0 then error('FAIL effect coverage model:\n'..table.concat(failures,'\n')) end
 print('PASS side support effect coverage '..checks..' checks')

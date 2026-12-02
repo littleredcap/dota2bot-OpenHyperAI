@@ -98,12 +98,22 @@ local function isNearCourierLeg(point, start, finish, length, reach)
     return J.IsPointWithinFiniteSegment(point, start, finish, reach, true, length)
 end
 
-local function safeCourierLeg(start, finish)
+local function safeCourierLeg(start, finish, observable)
     local length = J.GetLocationToLocationDistance(start, finish)
-    for _, enemy in ipairs(J.GetEnemiesNearLoc(start, length + 2050)) do
-        local reach = math.max(850, enemy:GetAttackRange() + enemy:GetCurrentMovementSpeed() * 1.5 + 115)
-        local at = enemy:GetLocation()
-        if isNearCourierLeg(at, start, finish, length, reach) then return false, 'visible', enemy, at, reach end
+    local enemies
+    if observable then enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES)
+    else enemies = J.GetEnemiesNearLoc(start, length + 2050) end
+    for _, enemy in ipairs(enemies) do
+        -- The legacy dispatch path keeps its original query order. An inflight
+        -- observation must establish visibility before reading enemy state.
+        if not observable or enemy:CanBeSeen() and J.IsValidHero(enemy)
+            and GetUnitToLocationDistance(enemy, start) <= length + 2050
+            and not J.IsSuspiciousIllusion(enemy) and not J.IsMeepoClone(enemy)
+            and not enemy:HasModifier('modifier_arc_warden_tempest_double') then
+            local reach = math.max(850, enemy:GetAttackRange() + enemy:GetCurrentMovementSpeed() * 1.5 + 115)
+            local at = enemy:GetLocation()
+            if isNearCourierLeg(at, start, finish, length, reach) then return false, 'visible', enemy, at, reach end
+        end
     end
     for _, player in ipairs(GetTeamPlayers(GetOpposingTeam())) do
         if IsHeroAlive(player) then
@@ -136,15 +146,24 @@ function Supply.ObserveCourier(bot, courier, state, now)
         and {location=courier:GetLocation(),time=now} or nil
 end
 
-local function safeCargoLeg(bot, start, finish)
-    if not safeCourierLeg(start, finish) then return false end
-    local now = DotaTime()
+local function safeCargoLeg(bot, start, finish, evidence)
+    local safe, source, actor, contact, reach = safeCourierLeg(start, finish, evidence ~= nil)
+    if not safe then
+        if evidence then
+            evidence.source, evidence.actor, evidence.contact, evidence.reach = source, actor, contact, reach
+            evidence.contactUnsafe = true
+        end
+        return false
+    end
+    local now = evidence and evidence.observedAt or DotaTime()
     local length = J.GetLocationToLocationDistance(start, finish)
     local function blocked(member)
         local loss = member and member.ohaCourierLoss
         if not loss or now < loss.time or now - loss.time >= 105
             or not isNearCourierLeg(loss.location, start, finish, length, 650) then return false end
-        if J.Customize and J.Customize.TraceEngineDispatch then
+        if evidence then
+            evidence.source, evidence.actor, evidence.contact, evidence.reach = 'courier-loss', member, loss.location, 650
+        elseif J.Customize and J.Customize.TraceEngineDispatch then
             trace(bot, 'courier-loss-route', 4, member:GetPlayerID(), math.floor(now - loss.time))
         end
         return true
@@ -155,6 +174,54 @@ local function safeCargoLeg(bot, start, finish)
         if ally ~= bot and blocked(ally) then return false end
     end
     return true
+end
+
+-- An observation of the command already in flight, never a new transfer or a
+-- certificate for the whole recipient leg. All consumers reuse this same object.
+function Supply.ReviewCourierInflight(bot, courier, state, observedAt)
+    if not (J.Customize and J.Customize.TestCourierInflightSafety)
+        or state ~= COURIER_STATE_DELIVERING_ITEMS then return nil end
+    local review = {bot=bot,courier=courier,state=state,observedAt=observedAt or DotaTime(),
+        horizon=0.9,allow=false,reason='short-unknown',contactUnsafe=false}
+    bot.ohaCourierInflightReview = review
+    local ok, safe = pcall(function()
+        local function pointKnown(point)
+            return point ~= nil and type(point.x)=='number' and type(point.y)=='number'
+                and point.x==point.x and point.y==point.y
+                and math.abs(point.x)<math.huge and math.abs(point.y)<math.huge
+        end
+        review.origin, review.projected = courier:GetLocation(), courier:GetExtrapolatedLocation(0.9)
+        if not pointKnown(review.origin) or not pointKnown(review.projected) then return nil end
+        return safeCargoLeg(bot,review.origin,review.projected,review)
+    end)
+    if ok and safe ~= nil then
+        review.allow = safe == true
+        review.reason = review.allow and 'short-clear' or review.source or 'short-unknown'
+    elseif not ok then
+        review.error = tostring(safe):sub(1,160)
+    end
+    return review
+end
+
+local function currentInflightReview(bot, courier, state, review)
+    return type(review) == 'table' and review == bot.ohaCourierInflightReview
+        and review.bot == bot and review.courier == courier and review.state == state
+        and review.observedAt == DotaTime()
+end
+
+function Supply.TraceCourierInflight(bot, review, event, accepted)
+    if not (review and J.Customize and J.Customize.TraceCourierRoute and J.Customize.TraceEngineDispatch) then return end
+    local last = bot.ohaCourierInflightTrace
+    if event == 'review' and last and last.reason == review.reason
+        and review.observedAt >= last.at and review.observedAt < last.at + 1.5 then return end
+    if event == 'review' then bot.ohaCourierInflightTrace={reason=review.reason,at=review.observedAt} end
+    local function coord(point,key) return point and point[key] or '-' end
+    trace(bot,'courier-inflight-review',0,'TestCourierInflightSafety=true',event,
+        review.observedAt,review.state,tostring(review.allow),review.reason,
+        review.source or '-',tostring(review.actor or '-'),
+        coord(review.origin,'x'),coord(review.origin,'y'),coord(review.projected,'x'),coord(review.projected,'y'),
+        coord(review.contact,'x'),coord(review.contact,'y'),review.reach or '-',review.horizon,
+        accepted == nil and '-' or tostring(accepted),review.error or '-')
 end
 
 -- Opt-in ordinary delivery audit. Keep decisions and ActionImmediate calls in
@@ -297,7 +364,7 @@ function Supply.ShouldReserveOrdinaryCourierBurst(bot, courier)
     return travel >= 16, travel
 end
 
-local function deliveryTime(bot, courier, aboard, tower)
+local function deliveryTime(bot, courier, aboard, tower, inflight)
     if not courier or courier:IsNull() or not courier:IsAlive() or J.GetHP(courier) < 0.9
         or (bot.ohaCourierUnsafeUntil or 0) > DotaTime() or bot.SShopUser then return nil, "courier-unavailable" end
     local state = GetCourierState(courier)
@@ -312,7 +379,10 @@ local function deliveryTime(bot, courier, aboard, tower)
         if courier:DistanceFromFountain() > 800 and not safeCargoLeg(bot, start, fountain) then return nil, "pickup-route" end
         start = fountain
     end
-    if not safeCargoLeg(bot, start, destination) then return nil, "delivery-route" end
+    if inflight ~= nil and aboard and state == COURIER_STATE_DELIVERING_ITEMS
+        and J.Customize and J.Customize.TestCourierInflightSafety then
+        if not currentInflightReview(bot,courier,state,inflight) or not inflight.allow then return nil, "delivery-route" end
+    elseif not safeCargoLeg(bot, start, destination) then return nil, "delivery-route" end
     local enemies = J.GetEnemiesNearLoc(destination, 900)
     if #enemies > 0 and (not J.IsInRange(bot, tower, 1050) or #J.GetHeroesTargetingUnit(enemies, bot) > 0) then return nil, "recipient-exposed" end
     return 2 + 1.15 * distance / math.max(1, courier:GetCurrentMovementSpeed())
@@ -589,7 +659,7 @@ end
 
 -- The hero has its own courier. Confirm the cargo at each transition and never
 -- redirect an existing delivery for an item still sitting in the stash.
-function Supply.CourierAction(bot, courier, state)
+function Supply.CourierAction(bot, courier, state, inflight)
     local order, now = bot.ohaLaneSupply, DotaTime()
     if not order or now > order.deadline or not bot:IsAlive() or bot.SShopUser then return nil end
     local aboard = courier:FindItemSlot(order.item) >= 0
@@ -603,8 +673,12 @@ function Supply.CourierAction(bot, courier, state)
         if not inStash then return nil end
     end
     if state == COURIER_STATE_MOVING or state == COURIER_STATE_DEAD then return nil end
+    -- Planning calls without a review retain the full-route estimate. Only the
+    -- actual aboard-delivering consumer requires this frame's shared observation.
+    if inflight == nil and aboard and state == COURIER_STATE_DELIVERING_ITEMS
+        and J.Customize and J.Customize.TestCourierInflightSafety then inflight = false end
     local tower = J.GetSafeLaneSupplyTower(bot)
-    if not tower or Item.GetEmptyInventoryAmount(bot) == 0 or not deliveryTime(bot, courier, aboard, tower) then
+    if not tower or Item.GetEmptyInventoryAmount(bot) == 0 or not deliveryTime(bot, courier, aboard, tower, inflight) then
         order.waitUntil = 0
         if aboard and state == COURIER_STATE_DELIVERING_ITEMS then return COURIER_ACTION_RETURN_STASH_ITEMS, true end
         return nil, true

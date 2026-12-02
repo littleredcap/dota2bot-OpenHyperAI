@@ -7,7 +7,7 @@ local names={bonds='modifier_warlock_fatal_bonds',golem='modifier_warlock_golem_
     shrapnel='modifier_sniper_shrapnel_slow',urn='modifier_item_urn_damage',
     corrosive='modifier_dragon_knight_corrosive_breath_dot',word='modifier_warlock_shadow_word'}
 local function fixture(callable)
-    local s={mods={},team=2,calls={},missing={},throws={},lookups={},forbidden=0}
+    local s={mods={},team=2,calls={},missing={},throws={},lookups={},forbidden=0,recentHeroDamage=false}
     local function invoke(key,fn)
         local call=function(...)
             s.calls[key]=(s.calls[key] or 0)+1
@@ -54,6 +54,9 @@ local function fixture(callable)
             local m=s.mods[index+1];if m.noSource then return nil end;return m.ability
         end,
         GetTeam=function() return s.team end,
+        WasRecentlyDamagedByAnyHero=function(_,seconds)
+            s.recentWindow=seconds;return s.recentHeroDamage
+        end,
     })
     return s
 end
@@ -209,5 +212,124 @@ do
     local m=s.mods[1];m.noSource=true;r=observe(s,'hostile-unquantified',false,'unknown summary source')
     check(r.apiSummary:find('strue/function/nil,c-/-,t-/-',1,true),
         'successful source call returning nil is distinct from uncalled caster/team APIs')
+end
+-- Resource admission is a separate, weaker fact. These synthetic API proxies
+-- deliberately include the real R186 missing-method shape, without asserting
+-- that an unknown Word is friendly or that any unrecorded route is safe.
+do
+    local s=fixture();s:add('word',9,2);s.missing['actor.GetModifierSourceAbility']=true
+    local r=observe(s,'ownership-unknown',false,'missing source legacy resource admission')
+    local a=r.legacyResourceAdmission
+    check(a and a.actor==s.bot and a.observedAt==340.7 and a.basis=='missing-word-source-legacy-2s',
+        'legacy admission retains exact actor/time and the original two-second basis')
+    check(a.evaluated==true and a.recentHeroDamage==false and s.recentWindow==2,
+        'only the actual successful boolean false restores the old resource guard')
+    check(s.calls['actor.WasRecentlyDamagedByAnyHero']==1,'one eligible Observe makes exactly one recent-hero-damage query')
+    local reads=s.calls['actor.WasRecentlyDamagedByAnyHero']
+    local allowed,why=M.AllowsResourceAdmission(r,340.7)
+    check(allowed and why==a.basis,'strict missing-method evidence permits legacy resource admission')
+    for _=1,3 do check(M.AllowsResourceAdmission(r,340.7),'read-only repeated admission check') end
+    check(s.calls['actor.WasRecentlyDamagedByAnyHero']==reads,'the pure helper never refreshes its evidence')
+    check(r.kind=='ownership-unknown' and not r.evaluated and not r.ownershipKnown
+        and effect(r,'word').instances[1].ownership=='unknown' and r.strictSafe==nil,
+        'legacy permission never becomes friendly ownership or a strict safety certificate')
+    check(r.apiSummary:find('legacy=etrue,hurtfalse,apiboolean',1,true),
+        'runtime summary reports the already evaluated recent-damage boolean')
+    s.recentHeroDamage=true
+    local later=observe(s,'ownership-unknown',false,'same clock unrelated hero hit')
+    check(not M.AllowsResourceAdmission(later,340.7) and later.legacyResourceAdmission.recentHeroDamage==true,
+        'a recent unrelated AA rejects legacy admission without calling Word hostile')
+    check(s.calls['actor.WasRecentlyDamagedByAnyHero']==reads+1 and a.recentHeroDamage==false,
+        'a new same-clock observation is fresh and leaves old evidence immutable')
+    s.recentHeroDamage=false;s:add('bonds',5)
+    local blocked=observe(s,'hostile-unquantified',false,'same clock added Bonds')
+    check(not blocked.legacyResourceAdmission and not M.AllowsResourceAdmission(blocked,340.7),
+        'new Bonds cannot inherit the earlier Word-only admission')
+    check(s.calls['actor.WasRecentlyDamagedByAnyHero']==reads+1,'ineligible mixed effects make no recent-damage query')
+end
+do
+    for _,team in ipairs({2,3}) do
+        local s=fixture();s:add('word',9,team)
+        local r=observe(s,team==2 and 'friendly-only' or 'hostile-unquantified',true,'known Word admission')
+        check(M.AllowsResourceAdmission(r,340.7)==(team==2),'confirmed ownership keeps the existing admission meaning')
+        check(not r.legacyResourceAdmission and not s.calls['actor.WasRecentlyDamagedByAnyHero'],
+            'known friendly or enemy source never falls back to recent damage')
+    end
+    local s=fixture();local r=observe(s,'none',true,'normal none admission')
+    check(M.AllowsResourceAdmission(r,340.7) and not s.calls['actor.WasRecentlyDamagedByAnyHero'],
+        'recognized empty set retains normal admission with no new query')
+end
+for _,failure in ipairs({'returned-nil','source-throw','source-lookup','caster-missing','team-missing',
+    'duration-missing','duration-invalid','index-missing','actor-team-missing'}) do
+    local s=fixture();local m=s:add('word',9,2)
+    if failure=='returned-nil' then m.noSource=true
+    elseif failure=='source-throw' then s.throws['actor.GetModifierSourceAbility']='source failure'
+    elseif failure=='source-lookup' then s.lookups['actor.GetModifierSourceAbility']='source lookup failure'
+    elseif failure=='caster-missing' then s.missing['ability1.GetCaster']=true
+    elseif failure=='team-missing' then s.missing['caster1.GetTeam']=true
+    else
+        s.missing['actor.GetModifierSourceAbility']=true
+        if failure=='duration-missing' then m.noDuration=true
+        elseif failure=='duration-invalid' then m.duration=-2
+        elseif failure=='index-missing' then s.count=0
+        elseif failure=='actor-team-missing' then s.missing['actor.GetTeam']=true end
+    end
+    local r=M.Observe(s.bot,340.7)
+    check(not r.legacyResourceAdmission and not M.AllowsResourceAdmission(r,340.7),failure..' is not the narrow missing-source interface')
+    check(not s.calls['actor.WasRecentlyDamagedByAnyHero'] and s.forbidden==0,failure..' must not probe recent damage or private state')
+end
+for _,id in ipairs({'bonds','golem','shrapnel','urn','corrosive'}) do
+    local s=fixture();s:add('word',9,2);s:add(id,4);s.missing['actor.GetModifierSourceAbility']=true
+    local r=M.Observe(s.bot,340.7)
+    check(not r.legacyResourceAdmission and not M.AllowsResourceAdmission(r,340.7),id..' forbids the Word-only exception')
+    check(not s.calls['actor.WasRecentlyDamagedByAnyHero'],id..' cannot trigger the extra legacy query')
+end
+for _,failure in ipairs({'missing','throw','lookup','nil','number','string'}) do
+    local s=fixture();s:add('word',9,2);s.missing['actor.GetModifierSourceAbility']=true
+    if failure=='missing' then s.missing['actor.WasRecentlyDamagedByAnyHero']=true
+    elseif failure=='throw' then s.throws['actor.WasRecentlyDamagedByAnyHero']='recent damage unavailable'
+    elseif failure=='lookup' then s.lookups['actor.WasRecentlyDamagedByAnyHero']='recent damage lookup unavailable'
+    elseif failure=='nil' then s.recentHeroDamage=nil
+    elseif failure=='number' then s.recentHeroDamage=0
+    else s.recentHeroDamage='false' end
+    local r=observe(s,'ownership-unknown',false,'legacy recent '..failure)
+    local a=r.legacyResourceAdmission
+    check(a and a.evaluated==false and a.recentHeroDamage==nil and not M.AllowsResourceAdmission(r,340.7),
+        failure..' cannot be converted to observed no recent hero damage')
+    check(a.recentHeroDamageAPI and s.forbidden==0,'legacy failure retains its actual API diagnostic')
+end
+do
+    local s=fixture('userdata');s:add('word',9);s:add('word',7);s.missing['actor.GetModifierSourceAbility']=true
+    local r=observe(s,'ownership-unknown',false,'multiple missing-source Word instances')
+    check(#effect(r,'word').instances==2 and M.AllowsResourceAdmission(r,340.7),
+        'all complete missing-method instances share one old presence guard')
+    check(s.calls['actor.GetModifierRemainingDuration']==2 and s.calls['actor.WasRecentlyDamagedByAnyHero']==1,
+        'multiple instances are fully observed but query recent damage only once')
+    local a=r.legacyResourceAdmission
+    for _,bad in ipairs({'stale','future','wrong-actor','wrong-basis','unevaluated','missing-bool','different-source-error','missing-id','bad-instance'}) do
+        local previous
+        if bad=='stale' then previous=a.observedAt;a.observedAt=340.6
+        elseif bad=='future' then previous=a.observedAt;a.observedAt=340.8
+        elseif bad=='wrong-actor' then previous=a.actor;a.actor={}
+        elseif bad=='wrong-basis' then previous=a.basis;a.basis='unscoped'
+        elseif bad=='unevaluated' then a.evaluated=false
+        elseif bad=='missing-bool' then a.recentHeroDamage=nil
+        elseif bad=='different-source-error' then previous=effect(r,'word').instances[2].sourceAPI.reason;effect(r,'word').instances[2].sourceAPI.reason='call-error'
+        elseif bad=='missing-id' then previous=r.effects[1].id;r.effects[1].id=nil
+        else previous=effect(r,'word').instances[2];effect(r,'word').instances[2]=false end
+        check(not M.AllowsResourceAdmission(r,340.7),bad..' cannot borrow the current legacy observation')
+        if bad=='stale' or bad=='future' then a.observedAt=previous
+        elseif bad=='wrong-actor' then a.actor=previous
+        elseif bad=='wrong-basis' then a.basis=previous
+        elseif bad=='unevaluated' then a.evaluated=true
+        elseif bad=='missing-bool' then a.recentHeroDamage=false
+        elseif bad=='different-source-error' then effect(r,'word').instances[2].sourceAPI.reason=previous
+        elseif bad=='missing-id' then r.effects[1].id=previous
+        else effect(r,'word').instances[2]=previous end
+    end
+    check(not M.AllowsResourceAdmission(r,340.8),'the top-level evidence clock must also match exactly')
+    r.modifierCount=1.5
+    check(not M.AllowsResourceAdmission(r,340.7),'an invalid index count cannot certify complete Word-only observations')
+    check(s.calls['actor.WasRecentlyDamagedByAnyHero']==1,'all stale/invalid helper queries remain pure')
 end
 print('PASS lane effect coverage '..checks..' checks')

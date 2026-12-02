@@ -1338,6 +1338,10 @@ function J.GetLaneOngoingEffectCoverage(bot)
     return effects
 end
 
+function J.AllowsLaneResourceEffectAdmission(effects,now)
+    return require(GetScriptDirectory()..'/FunLib/lane_effect_coverage').AllowsResourceAdmission(effects,now)
+end
+
 local function SupportAbilityCanAffect(core,foe,ability,distance)
     if not ability or ability:IsNull() or ability:IsPassive() or ability:IsHidden() or ability:GetChannelTime()>0
         or not J.Utils.AbilityBehaviorHasFlag(ability:GetTargetTeam(),ABILITY_TARGET_TEAM_ENEMY or DOTA_UNIT_TARGET_TEAM_ENEMY or 2)
@@ -1389,6 +1393,11 @@ local supportRouteSources={['opening-step']=true,['lane-return']=true,['return-b
     ['retreat-return']=true,['screen-return']=true}
 local optionalContactSteps={['after-yield-step']=true,['side-pressure-step']=true,['ranged-trade-step']=true,
     ['side-duo-step']=true,['last-hit-position']=true,['last-hit-step']=true,['deny-step']=true}
+-- Resource/return purposes alone may consume the explicit old Word guard.
+-- Hero pressure, ranged trades and duo contact never borrow that admission.
+local supportResourceSources={['setup']=true,['fallback']=true,['lateral']=true,
+    ['last-hit-position']=true,['last-hit-step']=true,['deny-step']=true,['after-yield-step']=true,
+    ['opening-step']=true,['lane-return']=true,['return-bid']=true,['retreat-return']=true,['screen-return']=true}
 
 function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
     if not J.UsesSideSupportAdvance(bot) then return nil end
@@ -1426,6 +1435,8 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
     end
     local nonheroes,frame=SupportAdvanceUnits(bot)
     local effectsCoverage=J.Customize.TestSideLaneOngoingEffects==true and J.GetLaneOngoingEffectCoverage(bot) or nil
+    local effectsAdmissionAllowed
+    if effectsCoverage then effectsAdmissionAllowed=J.AllowsLaneResourceEffectAdmission(effectsCoverage,now) end
     local keys={SupportUnitSignature(bot,false)}
     for _,foe in ipairs(visible) do keys[#keys+1]=SupportUnitSignature(foe,true) end
     for _,unit in ipairs(nonheroes) do keys[#keys+1]=SupportUnitSignature(unit,true) end
@@ -1497,13 +1508,14 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         return {known=known,route=known,damage=harm+nonhero,nonhero=nonhero,
             control=control,contacts=contacts,cover=cover==true,directControl=direct,cue=cue,seconds=seconds,
             coreChecks=coreChecks,enemyEstimates=enemyEstimates,routeChecks=routeChecks,samplePoint={x=at.x,y=at.y},
-            effectsCoverage=effectsCoverage}
+            effectsCoverage=effectsCoverage,effectsAdmissionAllowed=effectsAdmissionAllowed}
     end
     local current=sample(origin,1.6,false)
     if J.GetCreepAttackProjectileWillRealDamage then
         current.damage=current.damage+J.GetCreepAttackProjectileWillRealDamage(bot,1.6,true)
     end
-    local inputs={enabled=true,now=now,observedAt=now,hp=hp,origin={x=origin.x,y=origin.y},current=current,
+    local inputs={enabled=true,actor=bot,now=now,observedAt=now,hp=hp,origin={x=origin.x,y=origin.y},current=current,
+        resourceIntent=point~=nil and supportResourceSources[source]==true,
         protected=bot:IsChanneling() or bot:IsUsingAbility() or bot:IsCastingAbility() or bot:HasModifier('modifier_teleporting')}
     local horizonKind='current'
     if point then
@@ -1610,6 +1622,8 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
             'current-cue='..tostring(current.cue),'current-contacts='..tostring(current.contacts),'current-known='..tostring(current.known),
             'current-effects='..tostring(effectsCoverage and effectsCoverage.summary or 'legacy'),
             'effectsKnown='..tostring(result.effectsKnown),'effectsKind='..tostring(result.sourcekind),
+            'effectsAdmissionAllowed='..tostring(effectsAdmissionAllowed),
+            'resourceIntent='..tostring(inputs.resourceIntent),'resourceAdmission='..tostring(result.resourceAdmission),
             'strictSafe='..tostring(result.strictSafe),'core-gates='..table.concat(gates,','),
             'core-checks='..table.concat(checks,','),'enemy-estimates='..table.concat(estimates,','))
     end
@@ -3575,8 +3589,7 @@ function J.GetSideLaneRejoinAfterYield(bot, lane, enemies, enemyTower, now)
         -- owner. Observe only for an actual live rejoin opportunity, after
         -- the original ticket cleanup and necessary-action gates.
         local effects=decision and decision.effectsCoverage or J.GetLaneOngoingEffectCoverage(bot)
-        if not effects or effects.evaluated~=true or effects.observedAt~=now
-            or (effects.kind~='none' and effects.kind~='friendly-only') then return nil end
+        if not J.AllowsLaneResourceEffectAdmission(effects,now) then return nil end
     end
     local clash = J.GetVisibleLaneClash(bot)
     if not clash or GetUnitToLocationDistance(bot, clash) > 900 then return nil end
@@ -4784,6 +4797,26 @@ function J.UsesSideLaneCreepApproach(bot,lane,purpose)
         and DotaTime()>=0 and J.IsInLaningPhase(bot)==true
 end
 
+-- Only propose a new actual endpoint for the original long melee resource
+-- fallback. The normal qualifier still reviews the complete actual segment.
+function J.GetLaneCreepResourceStage(bot,lane,target,goal,purpose)
+    if not J.Customize or J.Customize.TestSideLaneResourceStages~=true or purpose~='lane-fallback'
+        or not J.UsesSideLaneCreepApproach(bot,lane,purpose) or not J.IsCore(bot)
+        or bot:GetAttackRange()>=310 then return goal end
+    local model=require(GetScriptDirectory()..'/FunLib/lane_creep_approach')
+    if not model.IsPoint(goal) then return goal end
+    local origin,speed=bot:GetLocation(),bot:GetCurrentMovementSpeed()
+    if not model.IsPoint(origin) or type(speed)~='number' or speed~=speed or speed<=0 then return goal end
+    if math.max(1.6,J.GetLocationToLocationDistance(origin,goal)/speed+0.8)<=2.5 then return goal end
+    if not target or not target:CanBeSeen() or not J.IsValid(target) or not target:IsCreep()
+        or not J.CanBeAttacked(target) then return goal end
+    local plan=model.ResourceStage({origin=origin,goal=goal,target=target:GetLocation(),speed=speed,purpose=purpose})
+    if not plan or not plan.segmented then return goal end
+    local native=Vector(plan.point.x,plan.point.y,plan.point.z or origin.z or 0)
+    if math.max(1.6,GetUnitToLocationDistance(bot,native)/speed+0.8)>2.5 then return goal end
+    return native,plan
+end
+
 local function LaneApproachProtected(bot)
     if not bot:IsAlive() or J.IsDisabled(bot) or bot:IsRooted() or bot:IsDisarmed()
         or J.IsRetreating(bot) then return 'actor-unavailable' end
@@ -4804,9 +4837,8 @@ end
 local function LaneApproachOngoingUnknown(bot)
     if J.Customize and J.Customize.TestSideLaneOngoingEffects==true then
         local effects=J.GetLaneOngoingEffectCoverage(bot)
-        local known=effects and effects.evaluated==true and effects.observedAt==DotaTime()
-            and (effects.kind=='none' or effects.kind=='friendly-only')
-        return not known,effects and effects.kind=='ownership-unknown',effects
+        local admitted=J.AllowsLaneResourceEffectAdmission(effects,DotaTime())
+        return not admitted,effects and effects.kind=='ownership-unknown',effects,admitted
     end
     -- Reuse publicly observable effects already treated as ongoing danger in
     -- teleport/contact. Their full future ticks are not in VisibleThreat.
@@ -4861,8 +4893,13 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     local speed=bot:GetCurrentMovementSpeed()
     if type(speed)~='number' or speed<=0 then input.decline='unknown-movement-speed';return model.Evaluate(input) end
     input.requiredSeconds=math.max(1.6,travel/speed+0.8)
-    input.ongoingUnknown,input.evaluated.effectOwnershipUnknown,input.evaluated.effectsCoverage=LaneApproachOngoingUnknown(bot)
+    input.ongoingUnknown,input.evaluated.effectOwnershipUnknown,input.evaluated.effectsCoverage,
+        input.evaluated.effectsAdmissionAllowed=LaneApproachOngoingUnknown(bot)
     input.evaluated.coverage='visible-model-focused-nonhero-projectiles;ongoing-known-effects-guarded-not-complete'
+    if input.evaluated.effectsCoverage and input.evaluated.effectsCoverage.kind=='ownership-unknown'
+        and input.evaluated.effectsAdmissionAllowed==true then
+        input.evaluated.coverage=input.evaluated.coverage..';legacy-word-resource-admission-not-strict-safe'
+    end
     if input.requiredSeconds>2.5 or input.ongoingUnknown then return model.Evaluate(input) end
     if type(enemies)~='table' then input.decline='visible-input-missing';return model.Evaluate(input) end
     local visible,ids={},{ }

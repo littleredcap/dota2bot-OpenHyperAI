@@ -37,6 +37,63 @@ local function call(object,name,...)
     return value,info
 end
 
+local legacyWordBasis='missing-word-source-legacy-2s'
+local function missingWordSourceOnly(evidence)
+    if type(evidence)~='table' or not handle(evidence.actor)
+        or evidence.observationKnown~=true or evidence.indexEvaluated~=true
+        or evidence.actorTeamKnown~=true or (evidence.actorTeam~=2 and evidence.actorTeam~=3)
+        or evidence.hasConfirmedHostile~=false or evidence.activeCount~=1
+        or not finite(evidence.modifierCount) or evidence.modifierCount<0
+        or evidence.modifierCount%1~=0 or evidence.modifierCount>256
+        or type(evidence.effects)~='table' or #evidence.effects~=#effects then return false end
+    local byId={}
+    for _,effect in ipairs(evidence.effects) do
+        if type(effect)~='table' or type(effect.id)~='string' or byId[effect.id] then return false end
+        byId[effect.id]=effect
+    end
+    for _,definition in ipairs(effects) do
+        local effect=byId[definition.id]
+        if not effect or effect.name~=definition.name or effect.presenceEvaluated~=true
+            or type(effect.instances)~='table' then return false end
+        if definition.id~='word' then
+            if effect.present~=false or #effect.instances~=0 then return false end
+        else
+            if effect.present~=true or #effect.instances==0 then return false end
+            local indices={}
+            for _,instance in ipairs(effect.instances) do
+                if type(instance)~='table' then return false end
+                local source=instance.sourceAPI
+                if not finite(instance.index) or instance.index<0 or instance.index%1~=0
+                    or not finite(evidence.modifierCount) or instance.index>=evidence.modifierCount
+                    or indices[instance.index] or not instance.nameAPI or instance.nameAPI.evaluated~=true
+                    or instance.durationKnown~=true or not instance.durationAPI or instance.durationAPI.evaluated~=true
+                    or not finite(instance.remaining) or instance.remaining<0 and instance.remaining~=-1
+                    or instance.ownership~='unknown' or instance.ownershipKnown~=false
+                    or type(source)~='table' or source.evaluated~=false
+                    or source.reason~='missing-method' or source.methodType~='nil' then return false end
+                indices[instance.index]=true
+            end
+        end
+    end
+    return true
+end
+
+-- Resource admission is deliberately weaker than the strict safety certificate.
+-- This function reads evidence only; it cannot refresh or manufacture a permit.
+function M.AllowsResourceAdmission(evidence,now)
+    if type(evidence)~='table' or not finite(now) or evidence.observedAt~=now then return false,'effects-not-current' end
+    if evidence.evaluated==true and (evidence.kind=='none' or evidence.kind=='friendly-only') then
+        return true,'covered-effects'
+    end
+    if evidence.kind~='ownership-unknown' or not missingWordSourceOnly(evidence) then return false,'effects-uncovered' end
+    local admission=evidence.legacyResourceAdmission
+    if type(admission)~='table' or admission.actor~=evidence.actor or admission.observedAt~=now
+        or admission.basis~=legacyWordBasis or admission.evaluated~=true
+        or type(admission.recentHeroDamage)~='boolean' then return false,'legacy-admission-unknown' end
+    if admission.recentHeroDamage then return false,'legacy-recent-hero-damage' end
+    return true,legacyWordBasis
+end
+
 function M.Observe(bot,now)
     local result={actor=bot,observedAt=now,evaluated=false,kind='observation-unknown',
         effects={},reasons={},scope='recognized-self-effects-only',
@@ -72,7 +129,10 @@ function M.Observe(bot,now)
             if type(value)=='number' then return string.format('%.6g',value) end
             return tostring(value)
         end
-        local details={'scan='..show(result.indexEvaluated),'actorTeam='..show(result.actorTeam)}
+        local admission=result.legacyResourceAdmission
+        local legacy=admission and ('e'..show(admission.evaluated)..',hurt'..show(admission.recentHeroDamage)
+            ..',api'..show(admission.recentHeroDamageAPI and (admission.recentHeroDamageAPI.reason or admission.recentHeroDamageAPI.resultType))) or '-'
+        local details={'scan='..show(result.indexEvaluated),'actorTeam='..show(result.actorTeam),'legacy='..legacy}
         for _,effect in ipairs(result.effects) do
             if effect.id~='word' then
                 local first=effect.instances[1]
@@ -193,6 +253,15 @@ function M.Observe(bot,now)
     end
     word.ownershipKnown=allFriendly or not result.hasOwnershipUnknown
     word.ownership=allFriendly and 'friendly' or wordHostile and 'hostile' or 'unknown'
+    if missingWordSourceOnly(result) then
+        -- The R186 build omits this source method. Restore only its old public
+        -- two-second resource guard, without changing unknown Word ownership.
+        local recent,proof=call(bot,'WasRecentlyDamagedByAnyHero',2)
+        local admission={actor=bot,observedAt=now,basis=legacyWordBasis,
+            evaluated=proof.evaluated and type(recent)=='boolean',recentHeroDamageAPI=proof}
+        if admission.evaluated then admission.recentHeroDamage=recent end
+        result.legacyResourceAdmission=admission
+    end
     return finish()
 end
 

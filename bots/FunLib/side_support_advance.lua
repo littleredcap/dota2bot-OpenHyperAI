@@ -35,7 +35,20 @@ local function effectsCoverage(sample,now)
     return known==true,sourcekind,reasons,coverage
 end
 
-local function safe(sample,hp,current,effectsKnown)
+-- The adapter's common predicate owns the complete source/API contract. This
+-- only checks the exact fresh admission fact, never infers Word ownership.
+local function resourceAdmission(o,coverage)
+    if o.resourceIntent~=true or type(coverage)~='table' or coverage.kind~='ownership-unknown'
+        or coverage.observationKnown~=true or not finite(coverage.observedAt) or coverage.observedAt~=o.now
+        or (type(coverage.actor)~='table' and type(coverage.actor)~='userdata')
+        or o.actor~=nil and o.actor~=coverage.actor or o.current.effectsAdmissionAllowed~=true then return false end
+    local admission=coverage.legacyResourceAdmission
+    return type(admission)=='table' and admission.actor==coverage.actor and admission.evaluated==true
+        and finite(admission.observedAt) and admission.observedAt==o.now
+        and admission.basis=='missing-word-source-legacy-2s' and admission.recentHeroDamage==false
+end
+
+local function safe(sample,hp,current,effectsKnown,resourceAllowed)
     if not sample or sample.known~=true or not finite(sample.damage) or sample.damage<0
         or type(sample.control)~='boolean' then return nil,'unknown-risk' end
     if sample.directControl then return false,'actor-control-cue' end
@@ -46,7 +59,7 @@ local function safe(sample,hp,current,effectsKnown)
     end
     -- Incomplete self-effect coverage cannot erase already computed danger.
     -- It constrains ordinary current work without manufacturing a new exit.
-    if effectsKnown==false then
+    if effectsKnown==false and not (current~=true and resourceAllowed==true) then
         return current==true,'effects-coverage-unknown',current==true
     end
     if not sample.control then return true,'independent-safe' end
@@ -78,21 +91,27 @@ function M.Evaluate(o)
         if not point(o.candidate) or not o.path or #o.path==0 then
             return result({kind='reject',allow=false,reason='missing-route',current=o.current})
         end
+        local admitted=effectsKnown==false and resourceAdmission(o,coverage)
+        local allAdmitted=admitted==true
         for _,sample in ipairs(o.path) do
             local sampleEffectsKnown=effectsCoverage(sample,o.now)
             if coverage~=nil and sampleEffectsKnown==nil then sampleEffectsKnown=false end
-            local ok,reason=safe(sample,o.hp,false,sampleEffectsKnown)
+            local sampleAdmitted=admitted and sample.effectsAdmissionAllowed==true and sample.effectsCoverage==coverage
+            if not sampleAdmitted then allAdmitted=false end
+            local ok,reason=safe(sample,o.hp,false,sampleEffectsKnown,sampleAdmitted)
             if sample.budgetComplete==false then ok,reason=false,'full-action-horizon' end
             if sample.route~=true then ok,reason=false,'unobserved-or-blocked-route' end
             if ok~=true then return result({kind='reject',allow=false,reason=reason,current=o.current,constrained=constrained==true,strictSafe=false}) end
         end
         -- Self effects follow the actor. A path with omitted coverage cannot
         -- turn an explicitly uncovered current body into a new entry permit.
-        if effectsKnown==false then
+        if effectsKnown==false and not allAdmitted then
             return result({kind='reject',allow=false,reason='effects-coverage-unknown',current=o.current,
                 constrained=true,strictSafe=false,knownUnsafe=false})
         end
-        return result({kind='enter',allow=true,reason=why,current=o.current,constrained=constrained==true,strictSafe=not constrained,knownUnsafe=false})
+        return result({kind='enter',allow=true,reason=allAdmitted and 'resource-legacy-admission' or why,
+            current=o.current,constrained=constrained==true,strictSafe=not constrained,knownUnsafe=false,
+            resourceAdmission=allAdmitted and true or nil})
     end
     return result({kind=constrained and 'constrained' or 'continue',allow=true,reason=why,current=o.current,
         constrained=constrained==true,strictSafe=not constrained,knownUnsafe=false})

@@ -584,9 +584,14 @@ local function CourierUsageComplement()
 	end
 	if auditRoute then supply.TraceCourierRoute(bot,npcCourier,'motion',nCourierState) end
 	if nCourierState == COURIER_STATE_DEAD then return end
+	local inflight
+	if J.Customize and J.Customize.TestCourierInflightSafety then
+		inflight = supply.ReviewCourierInflight(bot,npcCourier,nCourierState,currentTime)
+	end
+	if inflight then supply.TraceCourierInflight(bot,inflight,'review') end
 	local exposed, exposureSource, exposureTarget
 	if npcCourier:DistanceFromFountain() > 900 then
-		if supply.IsCourierExposed(npcCourier, bot) then
+		if inflight and inflight.contactUnsafe or not inflight and supply.IsCourierExposed(npcCourier, bot) then
 			exposed, exposureSource = true, 'short-trajectory-contact'
 		else
 			exposed, exposureSource, exposureTarget = X.IsCourierTargetedByUnit(npcCourier)
@@ -595,15 +600,17 @@ local function CourierUsageComplement()
 	local recipientVeto = nCourierState == COURIER_STATE_DELIVERING_ITEMS
 		and supply.GetCourierRecipientVeto(bot) or nil
 	local unsafeDelivery = nCourierState == COURIER_STATE_DELIVERING_ITEMS
-		and (recipientVeto ~= nil or not supply.CanDeliverCourier(bot, npcCourier, false))
+		and (recipientVeto ~= nil or (inflight and not inflight.allow)
+			or (not inflight and not supply.CanDeliverCourier(bot, npcCourier, false)))
 	if exposed or unsafeDelivery then
 		bot.ohaCourierUnsafeUntil = currentTime + protectCourierCD
 		if nCourierState ~= COURIER_STATE_RETURNING_TO_BASE and currentTime > nCourierReturnTime + 1.0 then
 			nCourierReturnTime = currentTime
 			J.SetReportMotive( bDebugCourier, "信使可能会被攻击" )
 			local accepted=bot:ActionImmediate_Courier( npcCourier, COURIER_ACTION_RETURN_STASH_ITEMS )
-			local reason = exposureSource or recipientVeto or 'delivery-route'
+			local reason = exposureSource or recipientVeto or (inflight and inflight.reason) or 'delivery-route'
 			supply.NoteOrdinaryCourierRecall(bot,currentTime,reason,accepted)
+			if inflight then supply.TraceCourierInflight(bot,inflight,'return',accepted) end
 			if auditRoute then
 				supply.TraceCourierRoute(bot,npcCourier,exposed and 'exposed-return' or 'route-return',nCourierState,accepted)
 				if accepted then
@@ -639,7 +646,7 @@ local function CourierUsageComplement()
 
 
 	if bot.ohaLaneSupply then
-		local action, handling = supply.CourierAction(bot, npcCourier, nCourierState)
+		local action, handling = supply.CourierAction(bot, npcCourier, nCourierState, inflight)
 		if handling then
 			if action and currentTime > nCourierLastActionTime + useCourierCD then
 				bot:ActionImmediate_Courier(npcCourier, action)

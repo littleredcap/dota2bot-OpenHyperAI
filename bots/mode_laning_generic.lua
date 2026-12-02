@@ -177,6 +177,10 @@ local function TraceLaneCreepApproach(stage, target, point, purpose, decision, r
 		'target=' .. tostring(target or '-'), 'point=' .. xy(point), 'requested=' .. xy(requested or point),
 		'kind=' .. tostring(decision and decision.kind or '-'), 'reason=' .. tostring(reason),
 		'allow=' .. tostring(decision and decision.allow == true), 'origin=' .. xy(decision and decision.origin),
+		'resourceStage=' .. tostring(evaluated.resourceStage~=nil),
+		'stageIntent=' .. xy(evaluated.resourceStage and evaluated.resourceStage.intentGoal),
+		'stageFullSeconds=' .. value(evaluated.resourceStage and evaluated.resourceStage.fullSeconds),
+		'stageSeconds=' .. value(evaluated.resourceStage and evaluated.resourceStage.requiredSeconds),
 		'targetPoint=' .. xy(evaluated.targetPoint), 'visibleIDs=' .. ids(evaluated.visibleIDs),
 		'coverage=' .. value(evaluated.coverage), 'path=' .. (#samples > 0 and table.concat(samples, ';') or '-'))
 end
@@ -390,6 +394,19 @@ local function TryLaneCreepApproachFallback(setup, setupDecision, lane, creeps, 
 	local lastDecision, lastPoint
 	local function try(point, resource, purpose, requestedPoint, onQualified)
 		if not point then return false end
+		if purpose=='lane-fallback' and J.Customize and J.Customize.TestSideLaneResourceStages==true
+			and J.GetLaneCreepResourceStage then
+			local plan
+			point,plan=J.GetLaneCreepResourceStage(bot,lane,resource or target,point,purpose)
+			if plan then
+				-- A geometry proposal has no permission until the original Issue
+				-- freshly reviews this exact native point and its actual budget.
+				TraceLaneCreepApproach('stage-proposal',resource or target,point,purpose,
+					{active=true,allow=false,kind='stage-proposal',reason='bounded-original-fallback',
+						origin=plan.origin,evaluated={resourceStage=plan,targetPoint=plan.target}},plan.intentGoal)
+				requestedPoint=plan.intentGoal
+			end
+		end
 		lastPoint = point
 		local issued, decision = IssueQualifiedLaneCreepMove(point, resource or target, tower,
 			enemies, purpose, onQualified, requestedPoint)
