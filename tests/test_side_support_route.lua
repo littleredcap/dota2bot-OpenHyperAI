@@ -228,7 +228,8 @@ do
  check(#s.orders==1,'a released pending last hit permits the original opening move')
  for _,kind in ipairs({'laneShot','contactShot'}) do
   s=openingCase();s.bot.ohaLaningAttackTarget=nil;s.foe.loc=s.vector(s.bot.loc.x+100,s.bot.loc.y);s.bot.target=s.foe
-  s.env[kind]=kind=='laneShot' and {target=s.foe,previous=s.last} or {target=s.foe,attack=s.last,expires=s.now+.5}
+  local order=s.j.IssueOwnedAction(s.bot,'fixture-trade','Action_AttackUnit',s.foe,true)
+  s.env[kind]=kind=='laneShot' and {target=s.foe,previous=s.last,order=order} or {target=s.foe,attack=s.last,expires=s.now+.5,order=order}
   s.think();check(#s.orders==0,'unreleased active tracked '..kind..' retains its necessary shot')
   s.last=s.last+.1;s.think();check(#s.orders==1,'released '..kind..' is free to navigate even while still attacking')
   s=openingCase();s.bot.ohaLaningAttackTarget=nil;s.env[kind]=kind=='laneShot' and {target=s.foe,previous=s.last} or {target=s.foe,attack=s.last,expires=s.now+.5}

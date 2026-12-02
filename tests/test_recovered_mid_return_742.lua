@@ -63,6 +63,7 @@ local e=setmetatable({J=J, DotaTime=function()return state.now end,
     GetAmountAlongLane=function()return {distance=state.offLane and 800 or 0} end}, {__index=_G})
 install('bots/FunLib/jmz_func.lua','function J.GetRecoveredMidReturnPoint(', 'function J.GetLaningHoldTower(',e)
 local run=J.RunRecoveredMidReturn
+dofile('tests/helpers/action_owner.lua')(e,J)
 local function eligible() return J.GetRecoveredMidReturnPoint(bot,2) ~= nil end
 assert(run(bot,2) and state.order.x==-360, 'a healthy displaced mid immediately walks toward the protected rear of T1')
 assert(state.tag=='mid-recovery-walk', 'runtime proof tags actual movement orders')

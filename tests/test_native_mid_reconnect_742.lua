@@ -70,6 +70,7 @@ local e=setmetatable({J=J,DotaTime=function()return now end,LANE_MID=2,TOWER_MID
     GetUnitToLocationDistance=function(u,p)return d(u:GetLocation(),p)end,
     GetUnitToUnitDistance=function(u,v)return d(u:GetLocation(),v:GetLocation())end,
     require=function()return m end}, {__index=_G})
+dofile('tests/helpers/action_owner.lua')(e,J)
 local f=assert(io.open('bots/FunLib/jmz_func.lua','rb')); local src=f:read('*a'); f:close()
 local i=assert(src:find('function J.RunRecoveredMidReturn(',1,true))
 local j=assert(src:find('-- This is a handoff guard, not a second movement owner.',i,true))

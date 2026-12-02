@@ -36,7 +36,11 @@ local function fixture()
     bot.IsCastingAbility=bot.IsUsingAbility
     bot.IsChanneling=function() return s.channel end
     bot.HasModifier=function(_, name) return name=='modifier_teleporting' and s.tp end
-    bot.Action_MoveToLocation=function() error('a bid must not issue movement') end
+    bot.Action_MoveToLocation=function(_,p)
+        if s.settingUp then return end
+        if s.moveSink then return s.moveSink(p) end
+        error('a bid must not issue movement')
+    end
     bot.Action_ClearActions=function() error('a bid must not cancel movement') end
     J.IsDisabled=function() return s.disabled end
     J.GetHP=function() return s.health end
@@ -57,6 +61,9 @@ local function fixture()
         TraceSideTowerApproach=function() end,
     },{__index=_G})
     dofile('tests/helpers/lane_move_owner.lua')(env)
+    s.settingUp=true
+    bot.ohaSideLaneYield.order=J.SubmitLaneMove(bot,540,'fixture-yield')
+    s.settingUp=false
     setfenv(assert(loadstring(source:sub(first,last-1))),env)()
     setfenv(assert(loadstring(retreat:sub(rf,rl-1))),env)()
     return s,bot,J,env,cfg
@@ -77,7 +84,7 @@ do
     local s,bot,J,env=fixture()
     bot.ohaSideLaneYield=nil
     local orders=0
-    bot.Action_MoveToLocation=function(_,point) assert(point==540); orders=orders+1 end
+    s.moveSink=function(point) assert(point==540); orders=orders+1 end
     env.point,env.avoidControl=540,true
     local issue=setfenv(dispatch,env)()
     issue()

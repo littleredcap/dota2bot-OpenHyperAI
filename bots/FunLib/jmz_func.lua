@@ -2119,13 +2119,18 @@ function J.RunRecoveredMidReturn(bot, lane)
     local point, tower = J.GetRecoveredMidReturnPoint(bot, lane)
     if not point then return false end
     local now = DotaTime()
-    bot.ohaMidReturnUntil = now + 2
     local previous = bot.ohaMidReturnOrder
-    if previous and now - previous.time < 0.45
+    if previous and previous.order ~= nil and J.CurrentActionSubmission(bot)==previous.order
+        and now - previous.time < 0.45
         and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO
-        and J.GetLocationToLocationDistance(previous.point, point) < 100 then return true end
-    bot.ohaMidReturnOrder = {time = now, point = point}
-    bot:Action_MoveToLocation(point)
+        and J.GetLocationToLocationDistance(previous.point, point) < 100 then
+        bot.ohaMidReturnUntil = now + 2
+        return true
+    end
+    local order=J.IssueOwnedAction(bot,'mid-return','Action_MoveToLocation',point)
+    if not order then return false end
+    bot.ohaMidReturnUntil = now + 2
+    bot.ohaMidReturnOrder = {time = now, point = point, order=order}
     if J.Customize and J.Customize.TraceEngineDispatch then
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, 'mid-recovery-walk', 1,
             math.floor(GetUnitToUnitDistance(bot, tower)), math.floor(GetUnitToLocationDistance(bot, point)))
@@ -2412,11 +2417,12 @@ function J.ExecuteOwnedNativeMidReconnect(bot)
     if not action then return false end
     if action == 'walk' then
         local now = DotaTime()
-        if not s.sent or now-s.sent > 0.85
+        if not s.sent or not s.order or J.CurrentActionSubmission(bot)~=s.order or now-s.sent > 0.85
             and (bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO
                 or J.GetLocationToLocationDistance(s.point,data) > 90) then
-            bot:Action_MoveToLocation(data)
-            s.sent,s.point = now,data
+            local order=J.IssueOwnedAction(bot,'native-mid-reconnect','Action_MoveToLocation',data)
+            if not order then return false end
+            s.sent,s.point,s.order = now,data,order
             TraceNativeMidReconnect(bot,'order',s.phase,math.floor(data.x),math.floor(data.y))
         end
     elseif action == 'hit' then
@@ -2817,6 +2823,7 @@ function J.KeepSelectedSideYield(bot, retreatDesire)
         or J.IsDisabled(bot) or bot:IsRooted() or bot:IsUsingAbility()
         or bot:IsCastingAbility() or bot:IsChanneling() or bot:HasModifier('modifier_teleporting')
         or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO then return false, 'owner-interrupted' end
+    if not ticket.order or J.CurrentActionSubmission(bot)~=ticket.order then return false, 'owner-interrupted' end
     local gap = GetUnitToLocationDistance(bot, ticket.point)
     if gap <= 75 then return false, 'arrived' end
     local projected = bot.GetExtrapolatedLocation and bot:GetExtrapolatedLocation(0.40)

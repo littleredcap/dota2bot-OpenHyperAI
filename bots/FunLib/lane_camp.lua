@@ -457,9 +457,12 @@ function Camp.Think(bot, plan)
                 end
             end
             local _, release = J.GetAttackProDelayTime(bot, target)
-            plan.attackTime, plan.drawAt = bot:GetLastAttackTime(), now + math.min(1, (release or 0.3) + 0.25)
+            local attackTime = bot:GetLastAttackTime()
+            local order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_AttackUnit', target, true)
+            if not order then Camp.Cancel(bot,'submission-rejected'); return false end
+            plan.attackTime, plan.drawAt = attackTime, now + math.min(1, (release or 0.3) + 0.25)
             plan.target = target
-            plan.order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_AttackUnit', target, true)
+            plan.order = order
         else
             J.CancelOwnedAction(bot, plan.order)
         end
@@ -467,6 +470,11 @@ function Camp.Think(bot, plan)
     end
     if not plan.released then
         local aggro = J.IsValid(plan.target) and plan.target:GetAttackTarget() == bot
+        if not aggro and bot:GetLastAttackTime()==plan.attackTime
+            and (not plan.order or J.CurrentActionSubmission(bot)~=plan.order) then
+            Camp.Cancel(bot,'attack-replaced')
+            return false
+        end
         if plan.kind == 'pull' and not aggro then
             if now <= plan.drawAt + math.max(0.4, plan.impact or 0.5) then return true end
             Camp.Cancel(bot, 'no-aggro')

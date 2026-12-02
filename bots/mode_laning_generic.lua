@@ -556,7 +556,8 @@ local function HasUnreleasedOpeningLaneShot()
 	local target = bot:GetAttackTarget()
 	local last = bot:GetLastAttackTime()
 	local function unreleased(shot, previous)
-		return shot and shot.target == target and previous == last and J.IsValidHero(target)
+		return shot and shot.order ~= nil and J.CurrentActionSubmission(bot)==shot.order
+			and shot.target == target and previous == last and J.IsValidHero(target)
 			and J.IsAttacking(bot) and J.IsInRange(bot, target, bot:GetAttackRange())
 	end
 	return unreleased(laneShot, laneShot and laneShot.previous)
@@ -976,6 +977,8 @@ local function ThinkLane()
         and J.GetSideSupportAdvanceDecision(bot,nil,nInRangeEnemy,supportTower,'lane-think-current')
     local supportExit=supportDecision and (supportDecision.kind=='exit' or supportDecision.kind=='handoff')
     if supportExit then laneShot,contactShot=nil,nil;bot.ohaLaneCreepApproachLastOrder=nil end
+    if laneShot and (not laneShot.order or J.CurrentActionSubmission(bot)~=laneShot.order) then laneShot=nil end
+    if contactShot and (not contactShot.order or J.CurrentActionSubmission(bot)~=contactShot.order) then contactShot=nil end
 	if laneShot then
 		local target = laneShot.target
 		local released = bot:GetLastAttackTime() ~= laneShot.previous
@@ -1083,21 +1086,23 @@ local function ThinkLane()
 					avoidControl=avoidControl, issuedAt=DotaTime()}
 			end
 			local now, lane = DotaTime(), bot:GetAssignedLane()
-			local state = bot.ohaLaneWaveReturn
-			if not state or state.lane ~= lane or now - state.lastYield > 0.7 then
-				state = {lane=lane,started=now,origin=bot:GetLocation()}
-				bot.ohaLaneWaveReturn = state
-			end
-			state.lastYield = now
 			TraceLaneDecision(kind == 'yield' and 'pair-yield' or 'short-yield')
 			TraceSideTowerApproach(kind == 'yield' and 'pair-yield' or 'short-yield', point, enemyTower)
-			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'short-yield') end
 			if J.Customize and J.Customize.TraceSideLaneExit then
 				require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneExit(J.Customize, J, bot,
 					kind == 'yield' and 'pair-yield' or 'short-yield', point, nInRangeEnemy)
 			end
             local origin=bot:GetLocation()
-			bot.ohaLaneModeAction = J.SubmitLaneMove(bot, point, 'support-yield')
+			local order = J.SubmitLaneMove(bot, point, 'support-yield')
+            if not order then return end
+            bot.ohaLaneModeAction,pending.order = order,order
+            local state=bot.ohaLaneWaveReturn
+            if not state or state.lane~=lane or now-state.lastYield>0.7 then
+                state={lane=lane,started=now,origin=origin}
+                bot.ohaLaneWaveReturn=state
+            end
+            state.lastYield=now
+            if bot.ohaLaneCamp then LaneCamp.Cancel(bot,'short-yield') end
             bot.ohaSideLaneYield=pending
             if J.RecordSideSupportAdvance then J.RecordSideSupportAdvance(bot,'support-yield',origin,point,'exit') end
 			return

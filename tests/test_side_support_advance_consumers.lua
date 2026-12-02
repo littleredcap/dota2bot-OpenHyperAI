@@ -156,6 +156,10 @@ run('selected-yield suppression requires a real progressing checked order',funct
     setfenv(assert(loadstring(keep)),env)()
     check(not s.j.KeepSelectedSideYield(s.bot,.95),'allow=true without an actual dispatched ticket cannot suppress native Retreat')
     local ticket={point=target,issuedAt=s.now-.1,expires=s.now+1};s.bot.ohaSideLaneYield=ticket
+    local owner=env.require('bots/FunLib/action_owner')
+    local api={Action_MoveToLocation=function()end};owner.Install(api)
+    api.Action_MoveToLocation(s.bot,target)
+    ticket.order=owner.Current(s.bot)
     s.checkedPoint=target
     check(not s.j.KeepSelectedSideYield(s.bot,.95),'an existing but stationary order cannot suppress native Retreat')
     s.bot.extrap=s.j.VectorTowards(s.bot.loc,target,150);s.checkedPoint=nil
