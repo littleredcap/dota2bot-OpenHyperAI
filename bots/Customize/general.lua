@@ -28,6 +28,7 @@ Customize.TraceLaneShotTiming = false
 Customize.TestOpeningSideWaveScreen = false
 Customize.TraceOpeningSideDefenseHandoff = false
 Customize.TraceSideLaneExit = false
+Customize.TraceLaneCreepExecution = false
 -- Observe alternate tower-safe contact points, without changing orders.
 Customize.TraceSideTowerReposition = false
 -- Local pilot only: perform a short verified move after the default direction fails.

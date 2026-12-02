@@ -281,6 +281,12 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 	end
 	if onQualified then onQualified() end
 	if not active then bot.ohaLaneCreepApproachLastOrder = nil end
+	local executionTrace
+	if J.Customize and J.Customize.TraceLaneCreepExecution == true
+		and J.Customize.TraceEngineDispatch == true and J.Customize.TraceSideLaneExit == true then
+		local loaded, probe = pcall(require, GetScriptDirectory() .. '/FunLib/lane_creep_execution_trace')
+		if loaded then executionTrace=probe;executionTrace.BeforeMove(J.Customize,bot) end
+	end
 	bot:Action_MoveToLocation(point)
 	if active then
 		local now = DotaTime()
@@ -294,6 +300,7 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 			origin={x=origin.x,y=origin.y},point={x=point.x,y=point.y},
 			waveSnapshot=wave and {x=wave.x,y=wave.y} or nil,
 			requested={x=(requested or point).x,y=(requested or point).y},reason=decision.reason}
+		if executionTrace then executionTrace.Register(J.Customize,bot,bot.ohaLaneCreepApproachLastOrder) end
 		TraceLaneCreepApproach('order', target, point, purpose, decision, requested)
 		if J.RecordSideSupportAdvance then
 			J.RecordSideSupportAdvance(bot, purpose == 'lane-last-hit' and 'last-hit-position'
@@ -1700,5 +1707,18 @@ function AnnounceMessages()
 			bot:ActionImmediate_Chat(Localization.Get('pos_select_closed'), true)
 			isChangePosMessageDone = true
 		end
+	end
+end
+
+-- Lane creep execution callback boundary: observe final callbacks, never add a
+-- Think callback to modes that deliberately leave attack timing to the engine.
+if J.Customize and J.Customize.TraceLaneCreepExecution == true
+	and J.Customize.TraceEngineDispatch == true and J.Customize.TraceSideLaneExit == true then
+	local loaded, probe = pcall(require, GetScriptDirectory() .. '/FunLib/lane_creep_execution_trace')
+	if loaded then
+		local actor = function() return bot end
+		GetDesire = probe.Wrap(J.Customize,actor,'Lane.GetDesire',GetDesire)
+		Think = probe.Wrap(J.Customize,actor,'Lane.Think',Think)
+		OnEnd = probe.Wrap(J.Customize,actor,'Lane.OnEnd',OnEnd)
 	end
 end

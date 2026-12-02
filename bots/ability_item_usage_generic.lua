@@ -8910,6 +8910,18 @@ function X.SetAbilityItemList(heroAbility, items, abilityLvlup)
 	pendingLevelUp = nil
 end
 
+-- Lane creep execution callback boundary: globals and X exports share exactly
+-- one wrapper, including the original RefreshBotHandle and early returns.
+if J.Customize and J.Customize.TraceLaneCreepExecution == true
+	and J.Customize.TraceEngineDispatch == true and J.Customize.TraceSideLaneExit == true then
+	local loaded, probe = pcall(require, GetScriptDirectory() .. '/FunLib/lane_creep_execution_trace')
+	if loaded then
+		local actor = function() return bot end
+		AbilityUsageThink = probe.Wrap(J.Customize,actor,'AbilityUsageThink',AbilityUsageThink)
+		ItemUsageThink = probe.Wrap(J.Customize,actor,'ItemUsageThink',ItemUsageThink)
+	end
+end
+
 X.AbilityLevelUpThink = AbilityLevelUpThink
 X.BuybackUsageThink = BuybackUsageThink
 X.AbilityUsageThink = AbilityUsageThink

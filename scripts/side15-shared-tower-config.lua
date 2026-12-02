@@ -21,6 +21,7 @@ config.TraceSideTrialClock = true
 config.SideTrialMinutes = 10 -- set to 15 only for the frozen stability batch
 config.TraceEngineDispatch = true
 config.TraceSideLaneExit = true
+config.TraceLaneCreepExecution = true
 config.TraceSideTowerReposition = true
 -- R168/R171 found qualified idle alternatives; pilot the existing single owner.
 config.TestSideTowerReposition = true
