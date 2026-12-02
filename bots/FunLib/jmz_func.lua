@@ -4893,6 +4893,30 @@ local function LaneApproachProtected(bot)
     end
 end
 
+-- A homeward fallback after rejected resource work belongs to the existing
+-- short-yield qualifier. Its endpoint must still pass that qualifier.
+function J.GetBlockedLaneResourceYield(bot,lane,target,goal,tower,enemies)
+    local cfg=J.Customize
+    if not cfg or cfg.TestSideLaneBlockedYield~=true
+        or not J.UsesSideLaneCreepApproach(bot,lane,'lane-fallback')
+        or not J.IsCore(bot) or bot:GetAttackRange()>=310 or DotaTime()>=600
+        or bot:GetActiveMode()~=BOT_MODE_LANING or J.CanNotUseAction(bot)
+        or LaneApproachProtected(bot) or type(enemies)~='table' or #enemies==0 or #enemies>2
+        or J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot) then return nil end
+    if not target or not target:CanBeSeen() or not J.IsValid(target)
+        or not target:IsCreep() or not J.CanBeAttacked(target) then return nil end
+    for _,enemy in ipairs(enemies) do
+        if not J.IsValidHero(enemy) or not enemy:CanBeSeen() or J.IsSuspiciousIllusion(enemy) then return nil end
+    end
+    local own=GetTower(bot:GetTeam(),lane==LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
+    local model=require(GetScriptDirectory()..'/FunLib/lane_creep_approach')
+    if not J.IsValidBuilding(own) or not model.IsPoint(goal) then return nil end
+    local origin,rear,wave=bot:GetLocation(),own:GetLocation(),target:GetLocation()
+    if J.GetLocationToLocationDistance(goal,rear)>=J.GetLocationToLocationDistance(origin,rear)
+        or J.GetLocationToLocationDistance(goal,wave)<=J.GetLocationToLocationDistance(origin,wave) then return nil end
+    return J.GetSideLaneYieldPoint(bot,enemies,tower,true,nil,nil,rear)
+end
+
 local function LaneApproachOngoingUnknown(bot)
     if J.Customize and J.Customize.TestSideLaneOngoingEffects==true then
         local effects=J.GetLaneOngoingEffectCoverage(bot)

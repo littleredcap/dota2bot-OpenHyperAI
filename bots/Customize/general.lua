@@ -65,6 +65,8 @@ Customize.TestSideLaneCreepApproach = false
 Customize.TestSideLaneNavigationHandoff = false
 -- Keep unassigned early outer-tower travel inside its existing bid envelope.
 Customize.TestSideLaneDefenseWalk = false
+-- Qualify a blocked homeward resource fallback through the short-yield owner.
+Customize.TestSideLaneBlockedYield = false
 -- Shared public self-effect coverage for current/candidate lane safety.
 Customize.TestSideLaneOngoingEffects = false
 Customize.TestSideLaneResourceStages = false

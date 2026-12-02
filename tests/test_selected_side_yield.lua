@@ -10,9 +10,11 @@ local retreat = read('bots/mode_retreat_generic.lua')
 local rf = assert(retreat:find('function GetDesire()', 1, true))
 local rl = assert(retreat:find('function GetDesireHelper()', rf, true))
 local lane = read('bots/mode_laning_generic.lua')
-local lf = assert(lane:find('\t\tif point then\n\t\t\tlocal pending = bot.ohaSideLaneYield', 1, true))
+local lf = assert(lane:find('\t\tif point then\n            IssueSideLaneYield(', 1, true))
 local ll = assert(lane:find('\t\tbot.ohaSideLaneYield = nil\n\tend', lf, true))
-local dispatch = assert(loadstring('return function()\n' .. lane:sub(lf,ll-1) .. '\nend'))
+local yf = assert(lane:find('local function IssueSideLaneYield(',1,true))
+local yl = assert(lane:find('-- Main Lane creep approach',yf,true))
+local dispatch = assert(loadstring(lane:sub(yf,yl-1)..'return function()\n' .. lane:sub(lf,ll-1) .. '\nend'))
 
 local function fixture()
     -- R172 6:22: a selected 540-unit rearward step still has time to finish.

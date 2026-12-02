@@ -288,7 +288,8 @@ do
  local contact=section(laneSource,'	if not local_mode_laning_generic and J.GetSideLaneYieldPoint then','	if bot:IsDisarmed() then')
  s.env.DotaTime=function() return s.now end
  local optional=0;s.env.optionalDeny=function() optional=optional+1 end
- local run=setfenv(assert(loadstring('return function() '..contact..' optionalDeny() end')),s.env)()
+ local dispatch=section(laneSource,'local function IssueSideLaneYield(', '-- Main Lane creep approach')
+ local run=setfenv(assert(loadstring(dispatch..'return function() '..contact..' optionalDeny() end')),s.env)()
  run();check(optional==0,'current exposed actor with no point cannot fall through to optional deny after channel ends')
  s.env.supportDecision=nil;s.env.supportExit=false
  run();check(optional==1,'safe empty contact preserves normal optional deny')
@@ -332,7 +333,8 @@ do
      'same original exit point reaches the actual order before any dispatched ownership receipt')
    moves=moves+1
  end
- local run=setfenv(assert(loadstring('return function() '..contact..' error("optional deny must not follow exit") end')),s.env)()
+ local dispatch=section(laneSource,'local function IssueSideLaneYield(', '-- Main Lane creep approach')
+ local run=setfenv(assert(loadstring(dispatch..'return function() '..contact..' error("optional deny must not follow exit") end')),s.env)()
  run()
  check(moves==1 and s.bot.ohaSupportAdvanceReceipt.kind=='exit' and s.bot.ohaSideLaneYield,
    'one original Lane Move creates one bounded exit receipt and cannot fall through to optional deny')
@@ -436,7 +438,8 @@ do
  s.env.TraceLaneDecision=function() end;s.env.TraceSideTowerApproach=function() end;s.env.LaneCamp={Cancel=function() end}
  local moves=0;s.bot.Action_MoveToLocation=function(_,point) check(point==exit,'only the original post-phase point may execute');moves=moves+1 end
  local contact=section(laneSource,'	if not local_mode_laning_generic and J.GetSideLaneYieldPoint then','	if bot:IsDisarmed() then')
- setfenv(assert(loadstring('return function() '..contact..' error("live exit fell through") end')),s.env)()()
+ local dispatch=section(laneSource,'local function IssueSideLaneYield(', '-- Main Lane creep approach')
+ setfenv(assert(loadstring(dispatch..'return function() '..contact..' error("live exit fell through") end')),s.env)()()
  check(moves==1 and s.bot.ohaSupportAdvanceReceipt==receipt and receipt.deadline==s.bot.ohaSideLaneYield.expires,
    'visible enemy does not block actual post-phase exit execution or renew the original deadline')
 end

@@ -115,6 +115,34 @@ local function TraceSideTowerApproach(kind, point, tower)
         focus == bot and 'self' or focus and 'other' or '-')
 end
 
+local function IssueSideLaneYield(point,avoidControl,reason,tower,enemies)
+    local now,lane=DotaTime(),bot:GetAssignedLane()
+    local pending=bot.ohaSideLaneYield
+    if not pending or pending.expires<=now or pending.point~=point then
+        local travel=GetUnitToLocationDistance(bot,point)/math.max(1,bot:GetCurrentMovementSpeed())
+        pending={point=point,expires=now+math.min(3,travel+0.6),avoidControl=avoidControl,issuedAt=now}
+    end
+    TraceLaneDecision(reason)
+    TraceSideTowerApproach(reason,point,tower)
+    if J.Customize and J.Customize.TraceSideLaneExit then
+        require(GetScriptDirectory()..'/FunLib/engine_probe').LaneExit(J.Customize,J,bot,reason,point,enemies)
+    end
+    local origin=bot:GetLocation()
+    local order=J.SubmitLaneMove(bot,point,'support-yield')
+    if not order then return false end
+    bot.ohaLaneModeAction,pending.order=order,order
+    local state=bot.ohaLaneWaveReturn
+    if not state or state.lane~=lane or now-state.lastYield>0.7 then
+        state={lane=lane,started=now,origin=origin}
+        bot.ohaLaneWaveReturn=state
+    end
+    state.lastYield=now
+    if bot.ohaLaneCamp then LaneCamp.Cancel(bot,'short-yield') end
+    bot.ohaSideLaneYield=pending
+    if J.RecordSideSupportAdvance then J.RecordSideSupportAdvance(bot,'support-yield',origin,point,'exit') end
+    return true
+end
+
 -- Main Lane creep approach: an explicit purpose opts this caller into one
 -- final-point qualification. Other modes and ordinary no-wave navigation
 -- retain their legacy executor; a query is never an order or a lease.
@@ -492,6 +520,19 @@ local function TryLaneCreepApproachFallback(setup, setupDecision, lane, creeps, 
 		end
 	end
 	lastDecision = lastDecision or {active=true,allow=false,kind='decline',reason=status or 'no-qualified-candidate'}
+    if lastDecision.kind~='protected' and J.GetBlockedLaneResourceYield then
+        local exit,avoidControl=J.GetBlockedLaneResourceYield(bot,lane,target,requested,tower,enemies)
+        if exit and IssueSideLaneYield(exit,avoidControl,'blocked-resource-yield',tower,enemies) then
+            local cfg=J.Customize
+            if cfg.TraceEngineDispatch then
+                require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'blocked-resource-yield-order',0.7,
+                    'resourceReason='..lastDecision.reason,
+                    string.format('requested=%.3f,%.3f',requested.x,requested.y),
+                    string.format('point=%.3f,%.3f',exit.x,exit.y))
+            end
+            return true,true,lastDecision
+        end
+    end
 	StopOwnedLaneCreepMove(tower, enemies)
 	TraceLaneCreepApproach('decline', target, lastPoint, 'lane-fallback', lastDecision, requested)
 	return true, false, lastDecision
@@ -1091,32 +1132,7 @@ local function ThinkLane()
 		end
 		if not kind then point, avoidControl = J.GetSideLaneYieldPoint(bot, nInRangeEnemy, enemyTower, underPressure) end
 		if point then
-			local pending = bot.ohaSideLaneYield
-			if not pending or pending.expires <= DotaTime() or pending.point ~= point then
-				local travel = GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed())
-                pending = {point=point, expires=DotaTime() + math.min(3, travel + 0.6),
-					avoidControl=avoidControl, issuedAt=DotaTime()}
-			end
-			local now, lane = DotaTime(), bot:GetAssignedLane()
-			TraceLaneDecision(kind == 'yield' and 'pair-yield' or 'short-yield')
-			TraceSideTowerApproach(kind == 'yield' and 'pair-yield' or 'short-yield', point, enemyTower)
-			if J.Customize and J.Customize.TraceSideLaneExit then
-				require(GetScriptDirectory() .. '/FunLib/engine_probe').LaneExit(J.Customize, J, bot,
-					kind == 'yield' and 'pair-yield' or 'short-yield', point, nInRangeEnemy)
-			end
-            local origin=bot:GetLocation()
-			local order = J.SubmitLaneMove(bot, point, 'support-yield')
-            if not order then return end
-            bot.ohaLaneModeAction,pending.order = order,order
-            local state=bot.ohaLaneWaveReturn
-            if not state or state.lane~=lane or now-state.lastYield>0.7 then
-                state={lane=lane,started=now,origin=origin}
-                bot.ohaLaneWaveReturn=state
-            end
-            state.lastYield=now
-            if bot.ohaLaneCamp then LaneCamp.Cancel(bot,'short-yield') end
-            bot.ohaSideLaneYield=pending
-            if J.RecordSideSupportAdvance then J.RecordSideSupportAdvance(bot,'support-yield',origin,point,'exit') end
+            IssueSideLaneYield(point,avoidControl,kind=='yield' and 'pair-yield' or 'short-yield',enemyTower,nInRangeEnemy)
 			return
 		end
 		bot.ohaSideLaneYield = nil
