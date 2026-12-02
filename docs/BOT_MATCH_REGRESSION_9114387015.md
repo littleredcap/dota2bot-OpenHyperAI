@@ -112,6 +112,8 @@ PR同帧计分5分0:0、10分击杀／死亡均1:1；全段两个英雄死亡，
 - 中路撤退：5:20.8 SN死亡前已多次位移，未到安全位置；先核最早可见危险、续攻和撤退接手，不能只从最终受击总量推当时必可预测击杀。
 - 统计归属：a825510连接原始ID而非除二，两个共同截点十名主英雄全部核对，三路汇总守恒；13项新回归和8项原截点回归通过。它修报告能力，不是Bot战力提升。
 
+后续观测修正cefef76已通过独立干净候选全套检查：将真正提交的尾刀身份和完整命中时间传给现有诊断，捕获首个后来的Lua提交及首个自身目标变化，并在终态保留模式／队列／施法状态；只读自身与可见目标，不清动作、不重发、不改战术保护时间。旧观测只按出手时间结束，新增完整弹道边界回归能在旧模块复现失败。此SHA没有参加本局，留给R194实际触发验证，不能回填R193或宣称经济改善。
+
 下一局前完成这份报告和索引推送；补齐同一尾刀职责的观测并检查后，才以明确假设再跑一局10分钟。不改危险阈值、不特判对手、不读迷雾状态。逐局仍需至少十个决策窗口、全部计分死亡／完整actions停位、三路补刀／经济／赏金符汇报；不能用其余收入或中路优势替代两边路普通源钱门槛。
 
 工作证据：`temp_build/r193-review-completion.json`、r193-preflight内`speed-accepted.json`／`actual-full-clock-rate.json`／`cutoff-due.json`／`cutoffs.txt`／`lane-summary.json`／`lane-map.json`／`scoreboard-kda.json`／`source-income-report.json`／`summary.txt`／`window-review.txt`，以及analysis内完整actions和`whole-match-idle.json`／`source-income-evidence.json`。原始state与变换说明保留，报告数字可复算。
