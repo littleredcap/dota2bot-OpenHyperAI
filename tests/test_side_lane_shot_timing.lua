@@ -33,6 +33,8 @@ local J = {Customize=config, IsCore=function() return false end, GetLanePartner=
     IsValid=function() return true end, CanBeAttacked=function() return true end,
     CanSupportTakeLaneLastHit=function() return allowed end, GetLaneCreepGoldValue=function() return 70,true end,
     GetAttackProDelayTime=function() return 0.59, 0.32, wait end}
+local actionEnv = setmetatable({J=J}, {__index=_G})
+dofile('tests/helpers/action_owner.lua')(actionEnv, J)
 local module = dofile('bots/FunLib/lane_shot_timing.lua')
 local originalRequire = require
 function require(name)

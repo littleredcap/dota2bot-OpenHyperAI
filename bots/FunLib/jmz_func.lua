@@ -133,6 +133,18 @@ end
 
 
 -- Lane movement ownership: only actual submissions hand off cancellation rights.
+function J.IssueOwnedAction(bot, source, method, ...)
+    return require(GetScriptDirectory() .. '/FunLib/action_owner').Issue(bot,source,method,...)
+end
+
+function J.CancelOwnedAction(bot, receipt, stop)
+    return require(GetScriptDirectory() .. '/FunLib/action_owner').Cancel(bot,receipt,stop)
+end
+
+function J.CurrentActionSubmission(bot)
+    return require(GetScriptDirectory() .. '/FunLib/action_owner').Current(bot)
+end
+
 function J.SubmitLaneMove(bot, point, source)
 	return require(GetScriptDirectory() .. '/FunLib/lane_move_owner').Submit(bot, point, source, DotaTime())
 end
@@ -2932,17 +2944,21 @@ function J.IsFinishingLaningAttack(bot, target)
 end
 
 function J.IssueLaningAttack(bot, target, fromLanePicker)
-    bot.ohaLaningAttackTarget = target
-    bot.ohaLaningAttackPreviousShot = bot:GetLastAttackTime()
+    local previous = bot:GetLastAttackTime()
     local now = GameTime()
     local _, release = J.GetAttackProDelayTime(bot, target)
+    local order = J.IssueOwnedAction(bot, 'lane-last-hit', 'Action_AttackUnit', target, true)
+    if not order then return end
+    bot.ohaLaningAttackOrder = order
+    bot.ohaLaneModeAction = order
+    bot.ohaLaningAttackTarget = target
+    bot.ohaLaningAttackPreviousShot = previous
     bot.ohaLaningAttackOrderedAt = now
     bot.ohaLaningAttackUntil = now + (release or 0.3) + 0.13
     if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
         require(GetScriptDirectory() .. '/FunLib/lane_shot_timing').Order(
             J.Customize, bot, target, bot.ohaLaningAttackPreviousShot, release, fromLanePicker)
     end
-    bot:Action_AttackUnit(target, true)
 end
 
 function J.HasPendingLaningLastHit(bot)
@@ -2957,7 +2973,17 @@ end
 
 function J.HoldLaningAttack(bot, target)
     bot.ohaLaningAttackTarget = nil
-    if J.IsValid(target) then bot:Action_ClearActions(true) end
+    if J.IsValid(target) then
+        if bot.ohaLaningAttackOrder then
+            J.CancelOwnedAction(bot, bot.ohaLaningAttackOrder)
+        elseif bot:GetAttackTarget()==target and bot:GetCurrentActionType()==BOT_ACTION_TYPE_ATTACK
+            and not J.CanNotUseAction(bot) then
+            -- The native lane picker can be waiting on an unsubmitted attack.
+            -- This fresh timing decision may stop that exact attack, not a Move.
+            J.IssueOwnedAction(bot,'native-lane-timing','Action_ClearActions',true)
+        end
+    end
+    bot.ohaLaningAttackOrder = nil
 end
 
 local function GetLaneAttackers(bot, tower, enemies, allies)
@@ -3829,12 +3855,17 @@ function J.RunSideLaneCreepDrag(bot, enemies, tower, noStart)
     if bot.ohaCreepDrag then
         local point = bot.ohaCreepDrag
         bot.ohaCreepDrag = nil
+        if J.CurrentActionSubmission(bot) ~= bot.ohaCreepDragOrder or not bot.ohaCreepDragOrder then
+            bot.ohaCreepDragOrder = nil
+            return false
+        end
         if bot.ohaCreepDragExpires and now <= bot.ohaCreepDragExpires
             and IsLocationPassable(point) and #J.GetEnemiesNearLoc(point, 660) == 0
             and #J.GetLastSeenEnemiesNearLoc(point, 660) == 0 then
-            bot:Action_MoveToLocation(point)
+            bot.ohaCreepDragOrder = J.IssueOwnedAction(bot, 'creep-drag', 'Action_MoveToLocation', point)
         else
-            bot:Action_ClearActions(true)
+            J.CancelOwnedAction(bot, bot.ohaCreepDragOrder)
+            bot.ohaCreepDragOrder = nil
         end
         return true
     end
@@ -3847,7 +3878,7 @@ function J.RunSideLaneCreepDrag(bot, enemies, tower, noStart)
         sample.creeps[#sample.creeps + 1] = {unit=creep, distance=GetUnitToLocationDistance(creep, point)}
     end
     bot.ohaLaneDragSample = sample
-    bot:Action_AttackUnit(enemy, true)
+    bot.ohaCreepDragOrder = J.IssueOwnedAction(bot, 'creep-drag', 'Action_AttackUnit', enemy, true)
     return true
 end
 
@@ -10493,7 +10524,9 @@ function J.TryHoldFightApproach(bot, target)
 	if not J.ShouldHoldFightApproach(bot, target) then return false end
 	if bot:GetTarget() == target then bot:SetTarget(nil) end
 	if bot:IsRooted() or (J.IsAttacking and J.IsAttacking(bot)) then
-		if bot:IsRooted() and bot:GetAttackTarget() == target then bot:Action_ClearActions(true) end
+		if bot:IsRooted() and bot:GetAttackTarget() == target and bot:GetCurrentActionType()==BOT_ACTION_TYPE_ATTACK then
+			bot:Action_ClearActions(true)
+		end
 		return true
 	end
 	local best, towers = FindFightApproachHoldPoint(bot, target, false)
@@ -10501,11 +10534,14 @@ function J.TryHoldFightApproach(bot, target)
 	local now = DotaTime()
 	if best ~= nil then
 		local old = bot.ohaFightApproachPoint
-		if old ~= nil and bot.ohaFightApproachTarget == target and (bot.ohaFightApproachUntil or 0) > now
+		if old ~= nil and bot.ohaFightApproachOrder ~= nil and J.CurrentActionSubmission(bot)==bot.ohaFightApproachOrder
+			and bot.ohaFightApproachTarget == target and (bot.ohaFightApproachUntil or 0) > now
 			and J.GetLocationToLocationDistance(old, best) <= 140 and IsLocalFightStep(bot, old, towers) then return true end
+		local order=J.IssueOwnedAction(bot,'fight-approach','Action_MoveToLocation',best)
+		if not order then return true end
 		bot.ohaFightApproachPoint, bot.ohaFightApproachTarget, bot.ohaFightApproachUntil = best, target, now + 0.5
-		bot:Action_MoveToLocation(best)
-	elseif bot:GetAttackTarget() == target then
+		bot.ohaFightApproachOrder=order
+	elseif bot:GetAttackTarget() == target and bot:GetCurrentActionType()==BOT_ACTION_TYPE_ATTACK then
 		bot:Action_ClearActions(true)
 	end
 	return true
@@ -12835,7 +12871,7 @@ function J.RunOuterTowerHold(bot, hub, reach, cover, stage, assignment)
 	if awayFromHold then
 		bot:Action_MoveToLocation(hold)
 		return true
-	elseif J.IsValidHero(bot:GetAttackTarget()) then
+	elseif J.IsValidHero(bot:GetAttackTarget()) and bot:GetCurrentActionType()==BOT_ACTION_TYPE_ATTACK then
 		bot:Action_ClearActions(true)
 	end
 	return false

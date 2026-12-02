@@ -13,6 +13,7 @@ local env = setmetatable({
 }, {__index = _G})
 local probe = setfenv(assert(loadfile('bots/FunLib/engine_probe.lua')), env)()
 env.require = function(path)
+    if path == 'bots/FunLib/action_owner' then return assert(loadfile(path .. '.lua'))() end
     if path == 'bots/FunLib/utils' then return {DebugMode=false} end
     if path == 'game/Customize/general' then return cfg end
     if path == 'bots/FunLib/custom_loader' then

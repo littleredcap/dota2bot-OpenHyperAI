@@ -274,8 +274,10 @@ end
 
 local fNextMovementTime = 0
 local fStillAlive = 0
+local tormentorOrder
 function OnEnd()
-    if J.IsTormentor(bot:GetAttackTarget()) then bot:Action_ClearActions(true) end
+    if J.IsTormentor(bot:GetAttackTarget()) then J.CancelOwnedAction(bot, tormentorOrder) end
+    tormentorOrder = nil
 end
 
 function Think()
@@ -340,7 +342,7 @@ function Think()
                         return
                     else
                         if canDoTormentor and X.IsEnoughAllies(TormentorLocation, 900) then
-                            bot:Action_AttackUnit(c, true)
+                            tormentorOrder = J.IssueOwnedAction(bot, 'tormentor', 'Action_AttackUnit', c, true)
                             return
                         end
                     end

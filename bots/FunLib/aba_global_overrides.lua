@@ -309,6 +309,9 @@ function CDOTA_Bot_Script:GetUnitName()
 	return uName
 end
 
+-- Observe below the existing validation wrappers: a rejected hidden ability
+-- never reaches the original API and therefore receives no submission identity.
+require(GetScriptDirectory() .. '/FunLib/action_owner').Install(CDOTA_Bot_Script)
 local originalAction_UseAbility = CDOTA_Bot_Script.Action_UseAbility
 function CDOTA_Bot_Script:Action_UseAbility(hAbility)
     if hAbility == nil or hAbility:IsHidden() then

@@ -87,6 +87,7 @@ local function tormentorFixture(time, turbo, lastKill)
         IsLocationVisible = function() return state.bossVisible end,
         BOT_MODE_DESIRE_NONE = NONE, BOT_MODE_DESIRE_VERYHIGH = HIGH,
     }, {__index = _G})
+    dofile('tests/helpers/action_owner.lua')(env, j)
     setfenv(assert(loadfile('bots/mode_side_shop_generic.lua')), env)()
     return state, env, members
 end

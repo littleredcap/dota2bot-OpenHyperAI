@@ -1,4 +1,10 @@
 import * as jmz from "bots/FunLib/jmz_func";
+
+function IssuePushAction(bot: Unit, method: string, ...args: any[]) {
+    const receipt = jmz.IssueOwnedAction(bot, "push", method, ...args);
+    (bot as any)._ohaPushAction = receipt;
+    return receipt;
+}
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 import Customize = require("bots/Customize/general");
 import { Barracks, BotMode, BotModeDesire, DamageType, Lane, Team, Tower, Unit, UnitType, Vector } from "bots/ts_libs/dota";
@@ -1247,7 +1253,8 @@ export function CancelPushOrder(bot: Unit, lane?: Lane): void {
     }
     if (lane !== undefined && (bot as any).ohaCounterPushLane === lane) (bot as any).ohaCounterPushLane = undefined;
     if (!(bot as any)._ohaIssuedPushOrder) return;
-    if (!jmz.CanNotUseAction(bot)) bot.Action_ClearActions(true);
+    jmz.CancelOwnedAction(bot, (bot as any)._ohaPushAction);
+    (bot as any)._ohaPushAction = undefined;
     (bot as any)._ohaIssuedPushOrder = false;
 }
 
@@ -1260,7 +1267,7 @@ function RunOuterTowerPlan(bot: Unit, plan: OuterTowerPlan): void {
                     && GetUnitToLocationDistance(creep, plan.waveFront) <= 700 && GetUnitToUnitDistance(creep, plan.tower) > 950
                     && GetAmountAlongLane(plan.lane, creep.GetLocation()).distance <= 460) {
                     (bot as any)._ohaIssuedPushOrder = true;
-                    if (bot.GetAttackTarget() !== creep) bot.Action_AttackUnit(creep, false);
+                    if (bot.GetAttackTarget() !== creep) IssuePushAction(bot, "Action_AttackUnit", creep, false);
                     return;
                 }
             }
@@ -1272,7 +1279,7 @@ function RunOuterTowerPlan(bot: Unit, plan: OuterTowerPlan): void {
             for (const ally of bot.GetNearbyLaneCreeps(1600, false)) {
                 if (creep.GetAttackTarget() === ally || ally.GetAttackTarget() === creep) {
                     (bot as any)._ohaIssuedPushOrder = true;
-                    if (bot.GetAttackTarget() !== creep) bot.Action_AttackUnit(creep, false);
+                    if (bot.GetAttackTarget() !== creep) IssuePushAction(bot, "Action_AttackUnit", creep, false);
                     return;
                 }
             }
@@ -1282,10 +1289,10 @@ function RunOuterTowerPlan(bot: Unit, plan: OuterTowerPlan): void {
             return;
         }
         (bot as any)._ohaIssuedPushOrder = true;
-        bot.Action_MoveToLocation(plan.staging);
+        IssuePushAction(bot, "Action_MoveToLocation", plan.staging);
     } else if (bot.GetAttackTarget() !== plan.tower) {
         (bot as any)._ohaIssuedPushOrder = true;
-        bot.Action_AttackUnit(plan.tower, false);
+        IssuePushAction(bot, "Action_AttackUnit", plan.tower, false);
     }
 }
 
@@ -1313,7 +1320,7 @@ export function PushThink(bot: Unit, lane: Lane): void {
         if (!plan) {
             (bot as any).ohaCounterPushLane = undefined;
             CancelPushOrder(bot);
-            if (bot.WasRecentlyDamagedByTower(2)) bot.Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 350));
+            if (bot.WasRecentlyDamagedByTower(2)) IssuePushAction(bot, "Action_MoveToLocation", jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 350));
             return;
         }
         RunOuterTowerPlan(bot, plan);
@@ -1351,10 +1358,10 @@ export function PushThink(bot: Unit, lane: Lane): void {
                 && GetUnitToUnitDistance(ally, target) <= 1100 && GetUnitToUnitDistance(ally, bot) <= 1400);
             if (paired && GetUnitToUnitDistance(bot, target) <= Math.max(550, bot.GetAttackRange() + 100)) {
                 (bot as any)._ohaIssuedPushOrder = true;
-                if (bot.GetAttackTarget() !== target) bot.Action_AttackUnit(target, false);
+                if (bot.GetAttackTarget() !== target) IssuePushAction(bot, "Action_AttackUnit", target, false);
             } else if (GetUnitToLocationDistance(bot, advance.staging) > 120) {
                 (bot as any)._ohaIssuedPushOrder = true;
-                bot.Action_MoveToLocation(advance.staging);
+                IssuePushAction(bot, "Action_MoveToLocation", advance.staging);
             } else {
                 CancelPushOrder(bot);
             }
@@ -1364,7 +1371,7 @@ export function PushThink(bot: Unit, lane: Lane): void {
         if (!IsStandingBuilding(tower)) { CancelPushOrder(bot, lane); return; }
         if (bot.WasRecentlyDamagedByTower(2) || (jmz.IsValidBuilding(tower) && tower.GetAttackTarget() === bot)) {
             CancelPushOrder(bot, lane);
-            bot.Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 350));
+            IssuePushAction(bot, "Action_MoveToLocation", jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 350));
             return;
         }
         const [wave] = jmz.GetLaneWaveAtBuilding(tower, lane);
@@ -1383,7 +1390,7 @@ export function PushThink(bot: Unit, lane: Lane): void {
         if (jmz.IsValidBuilding(plan.tower)
             && (plan.tower.GetAttackTarget() === bot || bot.WasRecentlyDamagedByTower(2))) {
             CancelPushOrder(bot, lane);
-            bot.Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 350));
+            IssuePushAction(bot, "Action_MoveToLocation", jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 350));
             return;
         }
         const opportunity = !criticalBaseCreeps && ((bot as any).ohaOuterTowerHoldUntil ?? 0) <= now
@@ -1394,8 +1401,8 @@ export function PushThink(bot: Unit, lane: Lane): void {
         }
         if (opportunity.earlyChip) {
             (bot as any)._ohaIssuedPushOrder = true;
-            if (opportunity.staging) bot.Action_MoveToLocation(opportunity.staging);
-            else if (bot.GetAttackTarget() !== opportunity.tower) bot.Action_AttackUnit(opportunity.tower, true);
+            if (opportunity.staging) IssuePushAction(bot, "Action_MoveToLocation", opportunity.staging);
+            else if (bot.GetAttackTarget() !== opportunity.tower) IssuePushAction(bot, "Action_AttackUnit", opportunity.tower, true);
             return;
         }
         RunOuterTowerPlan(bot, opportunity);
@@ -1404,7 +1411,7 @@ export function PushThink(bot: Unit, lane: Lane): void {
     hEnemyAncient = gameState.enemyAncient;
     if (hEnemyAncient && !HasHighGroundCover(bot, hEnemyAncient, lane)) {
         CancelPushOrder(bot);
-        bot.Action_MoveToLocation(jmz.VectorTowards(bot.GetLocation(), locationState.teamFountain, 850));
+        IssuePushAction(bot, "Action_MoveToLocation", jmz.VectorTowards(bot.GetLocation(), locationState.teamFountain, 850));
         return;
     }
 
@@ -1483,7 +1490,7 @@ export function PushThink(bot: Unit, lane: Lane): void {
             const retreat = Math.min(fDeltaFromFront - 200, -300);
             const retreatLoc = GetLaneFrontLocation(gameState.team, lane, retreat);
             (bot as any)._ohaIssuedPushOrder = false;
-            bot.Action_MoveToLocation(retreatLoc);
+            IssuePushAction(bot, "Action_MoveToLocation", retreatLoc);
             return;
         }
     }
@@ -1491,7 +1498,7 @@ export function PushThink(bot: Unit, lane: Lane): void {
     // 7) Ancient-endgame logic: if we're in range and it's hittable, do it
     if (!criticalBaseCreeps && hEnemyAncient && CanFinishAncient(bot, hEnemyAncient)) {
         (bot as any)._ohaIssuedPushOrder = true;
-        bot.Action_AttackUnit(hEnemyAncient, true);
+        IssuePushAction(bot, "Action_AttackUnit", hEnemyAncient, true);
         return;
     }
 
@@ -1518,7 +1525,7 @@ export function PushThink(bot: Unit, lane: Lane): void {
         if (bTowerNearby && GetUnitToLocationDistance(creep, vTeamFountain) >= towerDistanceToFountain) continue;
 
         (bot as any)._ohaIssuedPushOrder = true;
-        bot.Action_AttackUnit(creep, true);
+        IssuePushAction(bot, "Action_AttackUnit", creep, true);
         return;
     }
 
@@ -1528,29 +1535,29 @@ export function PushThink(bot: Unit, lane: Lane): void {
     if (hgTarget) {
         (bot as any)._ohaIssuedPushOrder = true;
         if (jmz.IsInRange(bot, hgTarget, botAttackRange + 150)) {
-            bot.Action_AttackUnit(hgTarget, true);
+            IssuePushAction(bot, "Action_AttackUnit", hgTarget, true);
         } else {
-            bot.Action_MoveToLocation(hgTarget.GetLocation());
+            IssuePushAction(bot, "Action_MoveToLocation", hgTarget.GetLocation());
         }
         return;
     }
 
     if (protectedObjective) {
         CancelPushOrder(bot);
-        bot.Action_MoveToLocation(targetLoc);
+        IssuePushAction(bot, "Action_MoveToLocation", targetLoc);
         return;
     }
 
     // 10) Movement fallback: path to approach point, then do small attack-move jitter to hold space
     if (botState.distanceToTargetLoc > 500) {
         (bot as any)._ohaIssuedPushOrder = true;
-        bot.Action_MoveToLocation(targetLoc);
+        IssuePushAction(bot, "Action_MoveToLocation", targetLoc);
         return;
     } else {
         if (DotaTime() >= fNextMovementTime) {
             const attackMoveLoc = jmz.GetRandomLocationWithinDist(targetLoc, 0, 400);
             (bot as any)._ohaIssuedPushOrder = true;
-            bot.Action_AttackMove(attackMoveLoc);
+            IssuePushAction(bot, "Action_AttackMove", attackMoveLoc);
             fNextMovementTime = DotaTime() + RandomFloat(0.05, 0.3);
             return;
         }

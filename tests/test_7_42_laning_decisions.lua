@@ -57,6 +57,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
     bot.GetLastAttackTime = function() return state.previousShot or 0 end
     bot.GetIncomingTrackingProjectiles = empty
     bot.GetAttackTarget = function() return state.attackTarget end
+    bot.GetCurrentActionType = function() return state.attackTarget and 4 or 1 end
     bot.IsInvulnerable, bot.IsIllusion, bot.IsDisarmed, bot.IsRooted = no, no, no, no
     bot.IsCreep = no
     bot.IsAlive, bot.IsHero, bot.IsUsingAbility, bot.IsChanneling = yes, yes, no, no
@@ -166,7 +167,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
         RandomVector = function() return 0 end, RandomFloat = function() return 0.1 end,
         DotaTime = function() return state.time end, GameTime = function() return state.time end,
         TEAM_RADIANT = 2, LANE_TOP = 1, LANE_MID = 2, LANE_BOT = 3,
-        ITEM_SLOT_TYPE_MAIN = 1, BOT_MODE_NONE = 0, GAMEMODE_1V1MID = 1, GAMEMODE_MO = 2,
+        ITEM_SLOT_TYPE_MAIN = 1, BOT_MODE_NONE = 0, BOT_ACTION_TYPE_ATTACK = 4, GAMEMODE_1V1MID = 1, GAMEMODE_MO = 2,
         DAMAGE_TYPE_PHYSICAL = 1,
         BOT_ACTION_DESIRE_NONE = NONE, BOT_MODE_DESIRE_NONE = NONE, BOT_MODE_DESIRE_VERYLOW = 0.1,
     }, {__index = _G})
@@ -1867,6 +1868,8 @@ do
         'the primary setup detects the two-hero risk')
     env.GetDesire()
     expect(s, env, 'hold', true)
+    j.SubmitLaneMove(bot, 120, 'ability-approach')
+    expect(s, env, nil)
     j.GetVisibleThreatAt = function(_, _, point)
         if point > 300 then return 163, true, 2 end
         return 0, false, 0

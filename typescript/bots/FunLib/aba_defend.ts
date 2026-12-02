@@ -3,6 +3,20 @@ declare function GetScriptDirectory(): string;
 declare const BOT_ACTION_TYPE_MOVE_TO: number;
 
 import * as jmz from "bots/FunLib/jmz_func";
+
+function IssueDefendAction(bot: Unit, method: string, ...args: any[]) {
+    const receipt = jmz.IssueOwnedAction(bot, "defend", method, ...args);
+    (bot as any)._ohaDefendAction = receipt;
+    return receipt;
+}
+
+function RunDefendStep(bot: Unit, operation: (this: void, actor: Unit, ...args: any[]) => boolean, ...args: any[]) {
+    const before = jmz.CurrentActionSubmission(bot);
+    const result = operation(bot, ...args);
+    const current = jmz.CurrentActionSubmission(bot);
+    if (current !== before) (bot as any)._ohaDefendAction = current;
+    return result;
+}
 // Avoid static resolution; mirror Lua's pcall(require(...))
 let [okLoc, Localization] = pcall(require, GetScriptDirectory() + "/FunLib/localization");
 if (!okLoc) Localization = { Get: (_: string) => "Defend here!" };
@@ -1171,7 +1185,7 @@ function AttackHighGroundWaveFromHere(bot: Unit, tower: Unit, rear: Vector | und
         }
     }
     if (!target || !jmz.CanCommitToLaneTeleport(bot, bot.GetLocation(), true, 850)) return false;
-    return jmz.IssueTowerDefenseAttack(bot, target);
+    return RunDefendStep(bot, jmz.IssueTowerDefenseAttack, target);
 }
 
 export function DefendThink(bot: Unit, lane: Lane) {
@@ -1198,13 +1212,13 @@ export function DefendThink(bot: Unit, lane: Lane) {
                 point = jmz.GetHighGroundWalkPoint(bot, response.rear);
             }
             if (point && GetUnitToLocationDistance(bot, point) > 180) {
-                bot.Action_MoveToLocation(point);
+                IssueDefendAction(bot, "Action_MoveToLocation", point);
             } else if (!point && bot.GetCurrentActionType() === BOT_ACTION_TYPE_MOVE_TO) {
-                bot.Action_ClearActions(true);
+                jmz.CancelOwnedAction(bot, (bot as any)._ohaDefendAction);
             }
             return;
         }
-        jmz.RunOuterTowerHold(bot, response.tower.GetLocation(), response.reach, response.cover, response.stage);
+        RunDefendStep(bot, jmz.RunOuterTowerHold, response.tower.GetLocation(), response.reach, response.cover, response.stage);
         return;
     }
     let guard = (bot as any).ohaMidCover;
@@ -1232,7 +1246,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
     if (guard && lane === guard.lane && now < guard.expires && !IsBaseThreatActive()
         && ((bot as any)._ohaCreepDefenseUntil ?? -1) <= now && jmz.IsValidBuilding(guard.tower)) {
         const stage = guard.staging && jmz.CanCommitToLaneTeleport(bot, guard.staging, true, 650) ? guard.staging : undefined;
-        jmz.RunOuterTowerHold(bot, guard.tower.GetLocation(), guard.reach, guard.cover, stage, guard);
+        RunDefendStep(bot, jmz.RunOuterTowerHold, guard.tower.GetLocation(), guard.reach, guard.cover, stage, guard);
         return;
     }
     if (jmz.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "defend")) {
@@ -1262,7 +1276,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
         if (traceDispatch) traceDispatch(bot, lane, "path-retreat");
         // step back toward fountain a bit, then re-eval next tick
         const safe = jmz.AdjustLocationWithOffsetTowardsFountain(bot.GetLocation(), 700);
-        bot.Action_MoveToLocation(add(safe, jmz.RandomForwardVector(120)));
+        IssueDefendAction(bot, "Action_MoveToLocation", add(safe, jmz.RandomForwardVector(120)));
         return;
     }
 
@@ -1273,13 +1287,13 @@ export function DefendThink(bot: Unit, lane: Lane) {
 
         const intruder = GetInnerBaseAttacker(ancient);
         if (intruder && jmz.CanBeAttacked(intruder) && jmz.IsInRange(bot, intruder, bot.GetAttackRange())) {
-            jmz.IssueTowerDefenseAttack(bot, intruder);
+            RunDefendStep(bot, jmz.IssueTowerDefenseAttack, intruder);
             return;
         }
         const toAnc = GetUnitToUnitDistance(bot, ancient);
         if (toAnc > BASE_LEASH_OUTBOUND) {
             const moveLoc = add(anchor, jmz.RandomForwardVector(250));
-            bot.Action_MoveToLocation(moveLoc);
+            IssueDefendAction(bot, "Action_MoveToLocation", moveLoc);
             return;
         }
 
@@ -1304,23 +1318,23 @@ export function DefendThink(bot: Unit, lane: Lane) {
 
         const baseCreep = GetBaseCreepAttacker(ancient);
         if (baseCreep && ((bot as any)._ohaCreepDefenseUntil ?? -1) > now && GetUnitToUnitDistance(bot, baseCreep) <= BASE_THREAT_RADIUS) {
-            bot.Action_AttackUnit(baseCreep, true);
+            IssueDefendAction(bot, "Action_AttackUnit", baseCreep, true);
             return;
         }
         if (jmz.IsValidHero(enemiesNear[0]) && jmz.IsInRange(bot, enemiesNear[0], nSearchRange)) {
-            bot.Action_AttackUnit(enemiesNear[0], true);
+            IssueDefendAction(bot, "Action_AttackUnit", enemiesNear[0], true);
             return;
         }
 
         // Hit the actual creep threatening the Ancient/T4 instead of
         // attack-moving randomly within base while it keeps damaging us.
         if (baseCreep && GetUnitToUnitDistance(bot, baseCreep) <= BASE_THREAT_RADIUS) {
-            bot.Action_AttackUnit(baseCreep, true);
+            IssueDefendAction(bot, "Action_AttackUnit", baseCreep, true);
             return;
         }
 
         const attackMoveLoc = add(anchor, jmz.RandomForwardVector(300));
-        bot.Action_AttackMove(attackMoveLoc);
+        IssueDefendAction(bot, "Action_AttackMove", attackMoveLoc);
         return;
     }
 
@@ -1353,10 +1367,10 @@ export function DefendThink(bot: Unit, lane: Lane) {
             : ds.waveClearGather && threat ? "assigned-contest" : ds.waveClearCover ? "assigned-cover" : "assigned-clear",
             threat?.count ?? 0);
         if (ds.waveClearGather && threat) {
-            issued = jmz.RunOuterTowerContest(bot, bld!, threat, ds);
+            issued = RunDefendStep(bot, jmz.RunOuterTowerContest, bld!, threat, ds);
         } else {
             const assignment = !holdTower && buildingTier <= 2 && IsValidBuildingTarget(bld) ? {tower: bld!, lane} : undefined;
-            issued = jmz.RunOuterTowerHold(bot, holdLocation, ds.waveClearReach ?? attackRange, ds.waveClearCover === true, undefined, assignment);
+            issued = RunDefendStep(bot, jmz.RunOuterTowerHold, holdLocation, ds.waveClearReach ?? attackRange, ds.waveClearCover === true, undefined, assignment);
         }
         if (traceDispatch) traceDispatch(bot, lane, issued ? "assigned-handled" : "assigned-no-action",
             ds.waveClearLane, (bot as any).ohaOuterTowerHoldUntil);
@@ -1372,9 +1386,9 @@ export function DefendThink(bot: Unit, lane: Lane) {
         if (IsStandingHighGroundBuilding(bld)) {
             const threat = jmz.GetOuterTowerThreat(bld, lane);
             const stage = jmz.GetSiegeFiringPosition(bot, bld, threat, edgeInside);
-            jmz.RunOuterTowerHold(bot, bld.GetLocation(), attackRange, false, stage ?? edgeInside);
+            RunDefendStep(bot, jmz.RunOuterTowerHold, bld.GetLocation(), attackRange, false, stage ?? edgeInside);
         } else {
-            jmz.RunOuterTowerHold(bot, edgeInside, attackRange, false);
+            RunDefendStep(bot, jmz.RunOuterTowerHold, edgeInside, attackRange, false);
         }
         return;
     }
@@ -1383,7 +1397,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
     if (released && released.lane === lane && now < released.expires) {
         OnEnd(bot, lane);
         if (GetUnitToLocationDistance(bot, hub) < 1500 && jmz.GetLastSeenEnemiesNearLoc(hub, 1600).length >= 2) {
-            bot.Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(hub, 1650));
+            IssueDefendAction(bot, "Action_MoveToLocation", jmz.AdjustLocationWithOffsetTowardsFountain(hub, 1650));
         }
         return;
     }
@@ -1393,7 +1407,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
     if (IsValidBuildingTarget(bld) && enemiesAtHub.length >= 3
         && jmz.GetAvailableFightAllies(bot, hub, 1500) < Math.max(2, enemiesAtHub.length - 2)) {
         // Hold behind the tower until the backline can join.
-        jmz.RunOuterTowerHold(bot, hub, attackRange, false, jmz.AdjustLocationWithOffsetTowardsFountain(hub, 650));
+        RunDefendStep(bot, jmz.RunOuterTowerHold, hub, attackRange, false, jmz.AdjustLocationWithOffsetTowardsFountain(hub, 650));
         return;
     }
     const heroReach = ds.weAreStronger ? nSearchRange : attackRange;
@@ -1410,22 +1424,22 @@ export function DefendThink(bot: Unit, lane: Lane) {
     }
     if (enemiesAtHub.length >= 2 && !ds.weAreStronger) {
         if (hubTarget) {
-            bot.Action_AttackUnit(hubTarget, true);
+            IssueDefendAction(bot, "Action_AttackUnit", hubTarget, true);
         } else {
             const earlyTrace = (jmz as any).TraceEarlySideDefense;
             if (earlyTrace && bld) earlyTrace(bot, lane, bld, "two-hostile-rear", enemiesAtHub.length);
-            bot.Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(hub, 250));
+            IssueDefendAction(bot, "Action_MoveToLocation", jmz.AdjustLocationWithOffsetTowardsFountain(hub, 250));
         }
         return;
     }
     if (hubTarget) {
-        bot.Action_AttackUnit(hubTarget, true);
+        IssueDefendAction(bot, "Action_AttackUnit", hubTarget, true);
         return;
     }
 
     const nEnemyHeroes = bot.GetNearbyHeroes(SEARCH_RANGE_DEFAULT, true, BotMode.None);
     if (jmz.IsValidHero(nEnemyHeroes[0]) && jmz.IsInRange(bot, nEnemyHeroes[0], ds.weAreStronger ? nSearchRange : attackRange)) {
-        bot.Action_AttackUnit(nEnemyHeroes[0], true);
+        IssueDefendAction(bot, "Action_AttackUnit", nEnemyHeroes[0], true);
         return;
     }
 
@@ -1444,7 +1458,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
             }
         }
         if (best) {
-            bot.Action_AttackUnit(best, true);
+            IssueDefendAction(bot, "Action_AttackUnit", best, true);
             return;
         }
     }
@@ -1452,20 +1466,20 @@ export function DefendThink(bot: Unit, lane: Lane) {
     // Move with small jitter; prefer assertive move if ShouldDefend says we're the responder
     if (bld && ShouldDefend(bot, bld, 1600)) {
         const attackMoveLoc = add(hub, jmz.RandomForwardVector(300));
-        bot.Action_AttackMove(attackMoveLoc);
+        IssueDefendAction(bot, "Action_AttackMove", attackMoveLoc);
         return;
     }
 
     const dist = ds.distanceToLane[lane] || GetUnitToLocationDistance(bot, hub);
     if ((ds.weAreStronger || ds.nInRangeAlly.length >= ds.nInRangeEnemy.length) && dist < SEARCH_RANGE_DEFAULT) {
         const attackMoveLoc = add(hub, jmz.RandomForwardVector(300));
-        bot.Action_AttackMove(attackMoveLoc);
+        IssueDefendAction(bot, "Action_AttackMove", attackMoveLoc);
     } else if (dist > SEARCH_RANGE_DEFAULT * 1.7) {
         const moveLoc = add(hub, jmz.RandomForwardVector(300));
-        bot.Action_MoveToLocation(moveLoc);
+        IssueDefendAction(bot, "Action_MoveToLocation", moveLoc);
     } else {
         const moveLoc = add(hub, jmz.RandomForwardVector(1000));
-        bot.Action_MoveToLocation(moveLoc);
+        IssueDefendAction(bot, "Action_MoveToLocation", moveLoc);
     }
 }
 
@@ -1474,6 +1488,6 @@ export function OnEnd(bot: Unit, lane: Lane): void {
     if (ds && ds.waveClearLane === lane) ds.waveClearTarget = undefined;
     if ((bot as any).ohaIssuedOuterHold !== lane) return;
     (bot as any).ohaIssuedOuterHold = undefined;
-    if (!bot.IsUsingAbility() && !bot.IsCastingAbility() && !bot.IsChanneling()) bot.Action_ClearActions(true);
+    if (!bot.IsUsingAbility() && !bot.IsCastingAbility() && !bot.IsChanneling()) jmz.CancelOwnedAction(bot, (bot as any)._ohaDefendAction);
     // no-op
 }

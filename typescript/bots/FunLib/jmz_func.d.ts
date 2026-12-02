@@ -29,6 +29,10 @@ declare function IsGoingOnSomeone(bot: Unit): boolean;
 declare function CanNotUseAbility(bot: Unit): boolean;
 declare function CanNotUseAction(bot: Unit): boolean;
 
+declare function IssueOwnedAction(bot: Unit, source: string, method: string, ...args: any[]): any;
+declare function CancelOwnedAction(bot: Unit, receipt: any, stop?: boolean): boolean;
+declare function CurrentActionSubmission(bot: Unit): any;
+
 declare function GetMP(bot: Unit): number;
 
 declare function GetHP(bot: Unit): number;

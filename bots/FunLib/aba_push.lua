@@ -25,6 +25,12 @@ end
 local ____exports = {}
 local updateGameStateCache, updateLocationStateCache, updateUnitStateCache, presence_adjust, pingTimeDelta, StartToPushTime, BOT_MODE_DESIRE_EXTRA_LOW, hEnemyAncient, PUSH_CACHE_TTL, gameStateCache, locationStateCache, unitStateCache, BASE_ANC_RADIUS
 local jmz = require(GetScriptDirectory().."/FunLib/jmz_func")
+local function IssuePushAction(bot, method, ...)
+    local receipt = jmz.IssueOwnedAction(bot, 'push', method, ...)
+    bot._ohaPushAction = receipt
+    return receipt
+end
+
 local ____dota = require(GetScriptDirectory().."/ts_libs/dota/index")
 local Barracks = ____dota.Barracks
 local BotMode = ____dota.BotMode
@@ -1265,7 +1271,8 @@ function ____exports.CancelPushOrder(bot, lane)
     end
     if lane ~= nil and bot.ohaCounterPushLane == lane then bot.ohaCounterPushLane = nil end
     if not bot._ohaIssuedPushOrder then return end
-    if not jmz.CanNotUseAction(bot) then bot:Action_ClearActions(true) end
+    jmz.CancelOwnedAction(bot, bot._ohaPushAction)
+    bot._ohaPushAction = nil
     bot._ohaIssuedPushOrder = false
 end
 local function RunOuterTowerPlan(bot, plan)
@@ -1277,7 +1284,7 @@ local function RunOuterTowerPlan(bot, plan)
                     and GetUnitToLocationDistance(creep, plan.waveFront) <= 700 and GetUnitToUnitDistance(creep, plan.tower) > 950
                     and GetAmountAlongLane(plan.lane, creep:GetLocation()).distance <= 460 then
                     bot._ohaIssuedPushOrder = true
-                    if bot:GetAttackTarget() ~= creep then bot:Action_AttackUnit(creep, false) end
+                    if bot:GetAttackTarget() ~= creep then IssuePushAction(bot, 'Action_AttackUnit', creep, false) end
                     return
                 end
             end
@@ -1289,7 +1296,7 @@ local function RunOuterTowerPlan(bot, plan)
                 for _, ally in ipairs(bot:GetNearbyLaneCreeps(1600, false)) do
                     if creep:GetAttackTarget() == ally or ally:GetAttackTarget() == creep then
                         bot._ohaIssuedPushOrder = true
-                        if bot:GetAttackTarget() ~= creep then bot:Action_AttackUnit(creep, false) end
+                        if bot:GetAttackTarget() ~= creep then IssuePushAction(bot, 'Action_AttackUnit', creep, false) end
                         return
                     end
                 end
@@ -1300,10 +1307,10 @@ local function RunOuterTowerPlan(bot, plan)
             return
         end
         bot._ohaIssuedPushOrder = true
-        bot:Action_MoveToLocation(plan.staging)
+        IssuePushAction(bot, 'Action_MoveToLocation', plan.staging)
     elseif bot:GetAttackTarget() ~= plan.tower then
         bot._ohaIssuedPushOrder = true
-        bot:Action_AttackUnit(plan.tower, false)
+        IssuePushAction(bot, 'Action_AttackUnit', plan.tower, false)
     end
 end
 function ____exports.PushThink(bot, lane)
@@ -1332,7 +1339,7 @@ function ____exports.PushThink(bot, lane)
             bot.ohaCounterPushLane = nil
             ____exports.CancelPushOrder(bot)
             if bot:WasRecentlyDamagedByTower(2) then
-                bot:Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(bot:GetLocation(), 350))
+                IssuePushAction(bot, 'Action_MoveToLocation', jmz.AdjustLocationWithOffsetTowardsFountain(bot:GetLocation(), 350))
             end
             return
         end
@@ -1372,10 +1379,10 @@ function ____exports.PushThink(bot, lane)
             end
             if paired and GetUnitToUnitDistance(bot, target) <= math.max(550, bot:GetAttackRange() + 100) then
                 bot._ohaIssuedPushOrder = true
-                if bot:GetAttackTarget() ~= target then bot:Action_AttackUnit(target, false) end
+                if bot:GetAttackTarget() ~= target then IssuePushAction(bot, 'Action_AttackUnit', target, false) end
             elseif GetUnitToLocationDistance(bot, advance.staging) > 120 then
                 bot._ohaIssuedPushOrder = true
-                bot:Action_MoveToLocation(advance.staging)
+                IssuePushAction(bot, 'Action_MoveToLocation', advance.staging)
             else
                 ____exports.CancelPushOrder(bot)
             end
@@ -1385,7 +1392,7 @@ function ____exports.PushThink(bot, lane)
         if not IsStandingBuilding(tower) then ____exports.CancelPushOrder(bot, lane); return end
         if bot:WasRecentlyDamagedByTower(2) or (jmz.IsValidBuilding(tower) and tower:GetAttackTarget() == bot) then
             ____exports.CancelPushOrder(bot, lane)
-            bot:Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(bot:GetLocation(), 350))
+            IssuePushAction(bot, 'Action_MoveToLocation', jmz.AdjustLocationWithOffsetTowardsFountain(bot:GetLocation(), 350))
             return
         end
         local wave = jmz.GetLaneWaveAtBuilding(tower, lane)
@@ -1404,7 +1411,7 @@ function ____exports.PushThink(bot, lane)
         if jmz.IsValidBuilding(plan.tower)
             and (plan.tower:GetAttackTarget() == bot or bot:WasRecentlyDamagedByTower(2)) then
             ____exports.CancelPushOrder(bot, lane)
-            bot:Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(bot:GetLocation(), 350))
+            IssuePushAction(bot, 'Action_MoveToLocation', jmz.AdjustLocationWithOffsetTowardsFountain(bot:GetLocation(), 350))
             return
         end
         local opportunity = not criticalBaseCreeps and (bot.ohaOuterTowerHoldUntil or 0) <= now
@@ -1415,8 +1422,8 @@ function ____exports.PushThink(bot, lane)
         end
         if opportunity.earlyChip then
             bot._ohaIssuedPushOrder = true
-            if opportunity.staging then bot:Action_MoveToLocation(opportunity.staging)
-            elseif bot:GetAttackTarget() ~= opportunity.tower then bot:Action_AttackUnit(opportunity.tower, true) end
+            if opportunity.staging then IssuePushAction(bot, 'Action_MoveToLocation', opportunity.staging)
+            elseif bot:GetAttackTarget() ~= opportunity.tower then IssuePushAction(bot, 'Action_AttackUnit', opportunity.tower, true) end
             return
         end
         RunOuterTowerPlan(bot, opportunity)
@@ -1425,7 +1432,7 @@ function ____exports.PushThink(bot, lane)
     hEnemyAncient = gameState.enemyAncient
     if hEnemyAncient and not HasHighGroundCover(bot, hEnemyAncient, lane) then
         ____exports.CancelPushOrder(bot)
-        bot:Action_MoveToLocation(jmz.VectorTowards(bot:GetLocation(), locationState.teamFountain, 850))
+        IssuePushAction(bot, 'Action_MoveToLocation', jmz.VectorTowards(bot:GetLocation(), locationState.teamFountain, 850))
         return
     end
     local botState = updateBotStateCache(bot)
@@ -1487,13 +1494,13 @@ function ____exports.PushThink(bot, lane)
             local retreat = math.min(fDeltaFromFront - 200, -300)
             local retreatLoc = GetLaneFrontLocation(gameState.team, lane, retreat)
             bot._ohaIssuedPushOrder = false
-            bot:Action_MoveToLocation(retreatLoc)
+            IssuePushAction(bot, 'Action_MoveToLocation', retreatLoc)
             return
         end
     end
     if not criticalBaseCreeps and hEnemyAncient and CanFinishAncient(bot, hEnemyAncient) then
         bot._ohaIssuedPushOrder = true
-        bot:Action_AttackUnit(hEnemyAncient, true)
+        IssuePushAction(bot, 'Action_AttackUnit', hEnemyAncient, true)
         return
     end
     local nRange = math.min(700 + botAttackRange, 1600)
@@ -1527,7 +1534,7 @@ function ____exports.PushThink(bot, lane)
                     break
                 end
                 bot._ohaIssuedPushOrder = true
-                bot:Action_AttackUnit(creep, true)
+                IssuePushAction(bot, 'Action_AttackUnit', creep, true)
                 return
             until true
             if not __continue125 then
@@ -1539,26 +1546,26 @@ function ____exports.PushThink(bot, lane)
     if hgTarget then
         bot._ohaIssuedPushOrder = true
         if jmz.IsInRange(bot, hgTarget, botAttackRange + 150) then
-            bot:Action_AttackUnit(hgTarget, true)
+            IssuePushAction(bot, 'Action_AttackUnit', hgTarget, true)
         else
-            bot:Action_MoveToLocation(hgTarget:GetLocation())
+            IssuePushAction(bot, 'Action_MoveToLocation', hgTarget:GetLocation())
         end
         return
     end
     if protectedObjective then
         ____exports.CancelPushOrder(bot)
-        bot:Action_MoveToLocation(targetLoc)
+        IssuePushAction(bot, 'Action_MoveToLocation', targetLoc)
         return
     end
     if botState.distanceToTargetLoc > 500 then
         bot._ohaIssuedPushOrder = true
-        bot:Action_MoveToLocation(targetLoc)
+        IssuePushAction(bot, 'Action_MoveToLocation', targetLoc)
         return
     else
         if DotaTime() >= fNextMovementTime then
             local attackMoveLoc = jmz.GetRandomLocationWithinDist(targetLoc, 0, 400)
             bot._ohaIssuedPushOrder = true
-            bot:Action_AttackMove(attackMoveLoc)
+            IssuePushAction(bot, 'Action_AttackMove', attackMoveLoc)
             fNextMovementTime = DotaTime() + RandomFloat(0.05, 0.3)
             return
         end

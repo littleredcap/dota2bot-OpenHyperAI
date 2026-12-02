@@ -145,14 +145,13 @@ end
 
 local function CancelFarmOrder()
 	if not issuedFarmOrder then return end
-	bot:Action_ClearActions(true)
+	J.CancelOwnedAction(bot, issuedFarmOrder)
 	issuedFarmOrder = false
 end
 
 local function MoveToFarm(location)
 	if J.CanTakePostFightTrip and not J.CanTakePostFightTrip(bot, location, false, true) then CancelFarmOrder(); return false end
-	bot:Action_MoveToLocation(location)
-	issuedFarmOrder = true
+	issuedFarmOrder = J.IssueOwnedAction(bot, 'farm', 'Action_MoveToLocation', location)
 	return true
 end
 
@@ -161,8 +160,7 @@ local function AttackFarmTarget(target)
 		CancelFarmOrder()
 		return false
 	end
-	bot:Action_AttackUnit(target, true)
-	issuedFarmOrder = true
+	issuedFarmOrder = J.IssueOwnedAction(bot, 'farm', 'Action_AttackUnit', target, true)
 	return true
 end
 

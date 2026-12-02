@@ -274,7 +274,7 @@ test("generated mode checks emergency before team-pushing and hero-only early ex
     local x=assert(ts:find("const creepBaseDesire = GetCreepBaseDefenseDesire(bot, lane, ancient);",1,true))
     local y=assert(ts:find("if (teamIsPushing) return",x,true))
     assert(x<y,"Creep-only Ancient emergency must bypass normal pushing heuristic")
-    assert(ts:find("bot.Action_AttackUnit(baseCreep, true);",1,true),
+    assert(ts:find("IssueDefendAction(bot, \"Action_AttackUnit\", baseCreep, true);",1,true),
         "DefendThink must target the actual threatening creep")
 end)
 

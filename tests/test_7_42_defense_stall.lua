@@ -482,7 +482,10 @@ do
     local env = setmetatable({bot=bot, jmz=jmz, attackRange=150, nSearchRange=500, ds={weAreStronger=false},
         GetUnitToUnitDistance=function(a,b) return math.abs(a.x-b.x) end,
         IsValidBuildingTarget=function() return false end},{__index=_G})
-    local fallback = setfenv(assert(loadstring(defend:sub(first,last-1))),env)
+    dofile('tests/helpers/action_owner.lua')(env, jmz)
+    local helperStart = assert(defend:find('local function IssueDefendAction(',1,true))
+    local helperEnd = assert(defend:find('local function RunDefendStep(',helperStart,true))
+    local fallback = setfenv(assert(loadstring(defend:sub(helperStart,helperEnd-1) .. defend:sub(first,last-1))),env)
     enemies={distant,close}; fallback()
     assert(order==close,'defense cannot retreat merely because an out-of-reach enemy is listed first')
     enemies={close,distant}; order=nil; fallback()

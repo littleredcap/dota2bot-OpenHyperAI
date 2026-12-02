@@ -1221,7 +1221,7 @@ function ____exports.RemoveValueFromTable(arr, valueToRemove, removeAll)
 end
 function ____exports.NumActionTypeInQueue(bot, searchedActionType)
     local count = 0
-    for index = 1, bot:NumQueuedActions() do
+    for index = 0, bot:NumQueuedActions() - 1 do
         local actionType = bot:GetQueuedActionType(index)
         if actionType == searchedActionType then
             count = count + 1
@@ -2288,7 +2288,7 @@ function ____exports.IsBotThinkingMeaningfulAction(bot, thinkLess, ____type)
     end
     local numQueuedActions = bot:NumQueuedActions()
     if numQueuedActions > 0 then
-        for index = 1, numQueuedActions do
+        for index = 0, numQueuedActions - 1 do
             local actionType = bot:GetQueuedActionType(index)
             if actionType ~= BotActionType.None then
                 ____exports.SetCachedVars(cacheKey, true)

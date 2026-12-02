@@ -10,7 +10,14 @@ local function install(file, begin, finish, env)
     local src=f:read('*a'); f:close()
     local first=assert(src:find(begin,1,true), begin)
     local last=assert(src:find(finish,first+1,true), finish)
-    setfenv(assert(loadstring(src:sub(first,last-1))),env)()
+    local helper = ''
+    if file == 'bots/FunLib/aba_defend.lua' then
+        dofile('tests/helpers/action_owner.lua')(env, env.jmz)
+        local a=assert(src:find('local function IssueDefendAction(',1,true))
+        local b=assert(src:find('local ____dota =',a,true))
+        helper=src:sub(a,b-1)
+    end
+    setfenv(assert(loadstring(helper .. src:sub(first,last-1))),env)()
 end
 local state={now=415, hp=.95, mp=.70, order=nil}
 local bot,tower,creep=unit(-3300),unit(0),unit(1130)

@@ -43,6 +43,7 @@ local laneAndT1s = {
 }
 
 local watcherEvaluated = false
+local roamExecutor
 
 local function WatcherTask()
 	if not watcherEvaluated then return nil, 'earlier-roam-action' end
@@ -66,6 +67,7 @@ function GetDesire()
 	return res
 end
 function GetDesireHelper()
+	roamExecutor = nil
 	botName = bot:GetUnitName()
 	gankPlan, deaggroTarget = nil, nil
 	if bot:IsInvulnerable() or not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion() then return BOT_MODE_DESIRE_NONE end
@@ -110,16 +112,19 @@ function GetDesireHelper()
 
 	tangoDesire, tangoTarget = ConsiderUseTango()
 	if tangoDesire > 0 then
+		roamExecutor = ThinkIndividualRoaming
 		return BOT_MODE_DESIRE_ABSOLUTE
 	end
 
 	TinkerShouldWaitInBaseToHeal = TinkerWaitInBaseAndHeal()
 	if TinkerShouldWaitInBaseToHeal
 	then
+		roamExecutor = ThinkIndividualRoaming
 		return BOT_ACTION_DESIRE_ABSOLUTE
 	end
 
 	if bot:HasModifier('modifier_fountain_aura_buff') and DotaTime() > 0 and DotaTime() - ShouldMoveOutsideFountainCheckTime < 2 then
+		roamExecutor = ThinkGeneralRoaming
 		return Clamp(bot:GetActiveModeDesire() + 0.2, 0, 1.1)
 	else
 		ShouldMoveOutsideFountain = false
@@ -127,6 +132,7 @@ function GetDesireHelper()
 
 	if ConsiderHeroMoveOutsideFountain() then
 		ShouldMoveOutsideFountain = true
+		roamExecutor = ThinkGeneralRoaming
 		ShouldMoveOutsideFountainCheckTime = DotaTime()
 		return Clamp(bot:GetActiveModeDesire() + 0.2, 0, 1.1)
 	end
@@ -137,6 +143,7 @@ function GetDesireHelper()
 		-- return specialRoaming
 		local specialDesire = specialRoaming()
 		if specialDesire and specialDesire > 0 then
+			roamExecutor = ThinkIndividualRoaming
 			if specialDesire <= 1 then
 				return Clamp(specialDesire, 0, 0.99)
 			else
@@ -146,8 +153,10 @@ function GetDesireHelper()
 	end
 
 	-- general items or conditions.
+	AnyUnitAffectedByChainFrost, HasPossibleWallOfReplicaAround, ShouldBotsSpreadOut = false, false, false
 	local generalRoaming = ConsiderGeneralRoamingInConditions()
 	if generalRoaming then
+		if generalRoaming > 0 then roamExecutor = ThinkGeneralRoaming end
 		if generalRoaming > 0 and generalRoaming <= 1 then
 			return Clamp(generalRoaming, 0, 0.99)
 		else
@@ -214,8 +223,7 @@ function Think()
 	end
 	if gankPlan ~= nil then ThinkLaneGank(); return end
 
-	ThinkIndividualRoaming() -- unit special abilities
-	ThinkGeneralRoaming() -- general items or conditions.
+	if roamExecutor then return roamExecutor() end
 end
 
 function ThinkIndividualRoaming()
@@ -966,19 +974,6 @@ function ThinkGeneralRoaming()
 	end
 end
 
-function GeneralReactToStackedDebuff(enemyHeroName)
-	local enemy = GetTargetEnemy(enemyHeroName)
-	if enemy ~= nil then -- nil check is enough here
-		if J.GetHP(bot) > 0.6 and not J.Utils.NumActionTypeInQueue(BOT_ACTION_TYPE_ATTACK) <= 2 then
-			bot:ActionImmediate_Ping(enemy:GetLocation().x, enemy:GetLocation().y, true)
-			bot:ActionQueue_AttackUnit(enemy, false)
-		else
-			local fountainLoc = J.GetTeamFountain()
-			bot:Action_MoveToLocation(fountainLoc)
-		end
-	end
-end
-
 function MoveAwayFromTarget(target, keepDistance)
 	if J.IsValidHero(target) and GetUnitToUnitDistance(bot, target) < keepDistance then
 		if GetUnitToLocationDistance(target, J.GetTeamFountain()) > GetUnitToLocationDistance(bot, J.GetTeamFountain()) then
@@ -1160,6 +1155,7 @@ function OnStart()
 end
 
 function OnEnd()
+	roamExecutor = nil
 	EndLaneGank()
 	gankPlan = nil
 	watcherExitLocation = nil

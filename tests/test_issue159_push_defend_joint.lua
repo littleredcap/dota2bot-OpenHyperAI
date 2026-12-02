@@ -356,6 +356,7 @@ local function fixture(opts)
         local last = assert(source:find('function J.ShouldRetreatFromEnemyReinforcements(', first, true))
         setfenv(assert(loadstring(source:sub(first, last - 1))), env)()
     end
+    dofile('tests/helpers/action_owner.lua')(env, jmz)
     local defend = setfenv(assert(loadfile('bots/FunLib/aba_defend.lua')), env)()
     modules['bots/FunLib/aba_defend']=defend
     local push = setfenv(assert(loadfile('bots/FunLib/aba_push.lua')), env)()

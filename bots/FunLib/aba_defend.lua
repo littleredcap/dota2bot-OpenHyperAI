@@ -203,6 +203,20 @@ end
 local ____exports = {}
 local getDefendState, updateDefendGameStateCache, updateDefendLocationStateCache, updateDefendUnitStateCache, _q, _keyLoc, _recentHeroCountNear, IsValidBuildingTarget, IsBaseThreatActive, WeightedEnemiesAroundLocation, GetBaseCreepThreatCount, GetBaseCreepDefender, GetCreepBaseDefenseDesire, GetThreatenedLane, GetClosestAllyPos, IsThereNoTeammateTravelBootsDefender, GetHighGroundEdgeWaitPoint, ConsiderPingedDefend, okLoc, Localization, PING_DELTA, MAX_DESIRE_CAP, BASE_THREAT_RADIUS, BASE_THREAT_HOLD, CACHE_ENEMY_AROUND_LOC_HZ, CACHE_LASTSEEN_WINDOW, nTeam, _threatLaneSticky, baseThreatUntil, fTraveBootsDefendTime, _cacheEnemyAroundLoc, DEFEND_CACHE_TTL, defendGameStateCache, defendLocationStateCache, defendUnitStateCache
 local jmz = require(GetScriptDirectory().."/FunLib/jmz_func")
+local function IssueDefendAction(bot, method, ...)
+    local receipt = jmz.IssueOwnedAction(bot, 'defend', method, ...)
+    bot._ohaDefendAction = receipt
+    return receipt
+end
+
+local function RunDefendStep(bot, operation, ...)
+    local before = jmz.CurrentActionSubmission(bot)
+    local result = operation(bot, ...)
+    local current = jmz.CurrentActionSubmission(bot)
+    if current ~= before then bot._ohaDefendAction = current end
+    return result
+end
+
 local ____dota = require(GetScriptDirectory().."/ts_libs/dota/index")
 local Barracks = ____dota.Barracks
 local BotActionDesire = ____dota.BotActionDesire
@@ -1493,7 +1507,7 @@ local function AttackHighGroundWaveFromHere(bot, tower, rear)
         end
     end
     if not target or not jmz.CanCommitToLaneTeleport(bot, bot:GetLocation(), true, 850) then return false end
-    return jmz.IssueTowerDefenseAttack(bot, target)
+    return RunDefendStep(bot, jmz.IssueTowerDefenseAttack, target)
 end
 
 local function TryCollectHighGroundReserveWave(bot, response)
@@ -1522,10 +1536,10 @@ local function TryCollectHighGroundReserveWave(bot, response)
         or jmz.GetHighGroundWalkPoint(bot, step) ~= step then return false end
     local issued
     if advance then
-        bot:Action_MoveToLocation(step)
+        IssueDefendAction(bot, 'Action_MoveToLocation', step)
         issued = true
     else
-        issued = jmz.IssueTowerDefenseAttack(bot, target)
+        issued = RunDefendStep(bot, jmz.IssueTowerDefenseAttack, target)
     end
     if issued and Customize.TraceLaneDecisions and DotaTime() >= (bot.ohaNextReserveWaveTrace or 0) then
         bot.ohaNextReserveWaveTrace = DotaTime() + 2
@@ -1558,13 +1572,13 @@ function ____exports.DefendThink(bot, lane)
                 point = jmz.GetHighGroundWalkPoint(bot, response.rear)
             end
             if point and GetUnitToLocationDistance(bot, point) > 180 then
-                bot:Action_MoveToLocation(point)
+                IssueDefendAction(bot, 'Action_MoveToLocation', point)
             elseif not point and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then
-                bot:Action_ClearActions(true)
+                jmz.CancelOwnedAction(bot, bot._ohaDefendAction)
             end
             return
         end
-        jmz.RunOuterTowerHold(bot, response.tower:GetLocation(), response.reach, response.cover, response.stage)
+        RunDefendStep(bot, jmz.RunOuterTowerHold, response.tower:GetLocation(), response.reach, response.cover, response.stage)
         return
     end
     local guard = bot.ohaMidCover
@@ -1594,7 +1608,7 @@ function ____exports.DefendThink(bot, lane)
         and (bot._ohaCreepDefenseUntil or -1) <= now and jmz.IsValidBuilding(guard.tower) then
         local stage = guard.staging
         if stage and not jmz.CanCommitToLaneTeleport(bot, stage, true, 650) then stage = nil end
-        jmz.RunOuterTowerHold(bot, guard.tower:GetLocation(), guard.reach, guard.cover, stage, guard)
+        RunDefendStep(bot, jmz.RunOuterTowerHold, guard.tower:GetLocation(), guard.reach, guard.cover, stage, guard)
         return
     end
     if jmz.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "defend") then
@@ -1625,7 +1639,7 @@ function ____exports.DefendThink(bot, lane)
             bot:GetLocation(),
             700
         )
-        bot:Action_MoveToLocation(add(
+        IssueDefendAction(bot, 'Action_MoveToLocation', add(
             safe,
             jmz.RandomForwardVector(120)
         ))
@@ -1639,7 +1653,7 @@ function ____exports.DefendThink(bot, lane)
         )
         local intruder = GetInnerBaseAttacker(ancient)
         if intruder and jmz.CanBeAttacked(intruder) and jmz.IsInRange(bot, intruder, bot:GetAttackRange()) then
-            jmz.IssueTowerDefenseAttack(bot, intruder)
+            RunDefendStep(bot, jmz.IssueTowerDefenseAttack, intruder)
             return
         end
         local toAnc = GetUnitToUnitDistance(bot, ancient)
@@ -1648,7 +1662,7 @@ function ____exports.DefendThink(bot, lane)
                 anchor,
                 jmz.RandomForwardVector(250)
             )
-            bot:Action_MoveToLocation(moveLoc)
+            IssueDefendAction(bot, 'Action_MoveToLocation', moveLoc)
             return
         end
         local nSearchRange = 1400
@@ -1672,22 +1686,22 @@ function ____exports.DefendThink(bot, lane)
         end
         local baseCreep = GetBaseCreepAttacker(ancient)
         if baseCreep and (bot._ohaCreepDefenseUntil or -1) > now and GetUnitToUnitDistance(bot, baseCreep) <= BASE_THREAT_RADIUS then
-            bot:Action_AttackUnit(baseCreep, true)
+            IssueDefendAction(bot, 'Action_AttackUnit', baseCreep, true)
             return
         end
         if jmz.IsValidHero(enemiesNear[1]) and jmz.IsInRange(bot, enemiesNear[1], nSearchRange) then
-            bot:Action_AttackUnit(enemiesNear[1], true)
+            IssueDefendAction(bot, 'Action_AttackUnit', enemiesNear[1], true)
             return
         end
         if baseCreep and GetUnitToUnitDistance(bot, baseCreep) <= BASE_THREAT_RADIUS then
-            bot:Action_AttackUnit(baseCreep, true)
+            IssueDefendAction(bot, 'Action_AttackUnit', baseCreep, true)
             return
         end
         local attackMoveLoc = add(
             anchor,
             jmz.RandomForwardVector(300)
         )
-        bot:Action_AttackMove(attackMoveLoc)
+        IssueDefendAction(bot, 'Action_AttackMove', attackMoveLoc)
         return
     end
     local attackRange = bot:GetAttackRange()
@@ -1725,10 +1739,10 @@ function ____exports.DefendThink(bot, lane)
                 threat and threat.count or 0)
         end
         if ds.waveClearGather and threat then
-            issued = jmz.RunOuterTowerContest(bot, bld, threat, ds)
+            issued = RunDefendStep(bot, jmz.RunOuterTowerContest, bld, threat, ds)
         else
             local assignment = not holdTower and buildingTier <= 2 and IsValidBuildingTarget(bld) and {tower = bld, lane = lane} or nil
-            issued = jmz.RunOuterTowerHold(bot, holdLocation, ds.waveClearReach or attackRange, ds.waveClearCover, nil, assignment)
+            issued = RunDefendStep(bot, jmz.RunOuterTowerHold, holdLocation, ds.waveClearReach or attackRange, ds.waveClearCover, nil, assignment)
         end
         if traceDispatch then traceDispatch(bot, lane, issued and "assigned-handled" or "assigned-no-action",
             ds.waveClearLane, bot.ohaOuterTowerHoldUntil) end
@@ -1743,9 +1757,9 @@ function ____exports.DefendThink(bot, lane)
         if IsStandingHighGroundBuilding(bld) then
             local threat = jmz.GetOuterTowerThreat(bld, lane)
             local stage = jmz.GetSiegeFiringPosition(bot, bld, threat, edgeInside)
-            jmz.RunOuterTowerHold(bot, bld:GetLocation(), attackRange, false, stage or edgeInside)
+            RunDefendStep(bot, jmz.RunOuterTowerHold, bld:GetLocation(), attackRange, false, stage or edgeInside)
         else
-            jmz.RunOuterTowerHold(bot, edgeInside, attackRange, false)
+            RunDefendStep(bot, jmz.RunOuterTowerHold, edgeInside, attackRange, false)
         end
         return
     end
@@ -1753,7 +1767,7 @@ function ____exports.DefendThink(bot, lane)
     if released and released.lane == lane and now < released.expires then
         ____exports.OnEnd(bot, lane)
         if GetUnitToLocationDistance(bot, hub) < 1500 and #jmz.GetLastSeenEnemiesNearLoc(hub, 1600) >= 2 then
-            bot:Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(hub, 1650))
+            IssueDefendAction(bot, 'Action_MoveToLocation', jmz.AdjustLocationWithOffsetTowardsFountain(hub, 1650))
         end
         return
     end
@@ -1763,7 +1777,7 @@ function ____exports.DefendThink(bot, lane)
         and jmz.GetAvailableFightAllies(bot, hub, 1500) < math.max(2, #enemiesAtHub - 2) then
         -- No scripted contest was assigned: hold behind the tower instead of
         -- letting the first melee defender start a fight before the backline.
-        jmz.RunOuterTowerHold(bot, hub, attackRange, false, jmz.AdjustLocationWithOffsetTowardsFountain(hub, 650))
+        RunDefendStep(bot, jmz.RunOuterTowerHold, hub, attackRange, false, jmz.AdjustLocationWithOffsetTowardsFountain(hub, 650))
         return
     end
     local heroReach = ds.weAreStronger and nSearchRange or attackRange
@@ -1778,22 +1792,22 @@ function ____exports.DefendThink(bot, lane)
     end
     if #enemiesAtHub >= 2 and not ds.weAreStronger then
         if hubTarget then
-            bot:Action_AttackUnit(hubTarget, true)
+            IssueDefendAction(bot, 'Action_AttackUnit', hubTarget, true)
         else
             if jmz.TraceEarlySideDefense then
                 jmz.TraceEarlySideDefense(bot, lane, bld, 'two-hostile-rear', #enemiesAtHub)
             end
-            bot:Action_MoveToLocation(jmz.AdjustLocationWithOffsetTowardsFountain(hub, 250))
+            IssueDefendAction(bot, 'Action_MoveToLocation', jmz.AdjustLocationWithOffsetTowardsFountain(hub, 250))
         end
         return
     end
     if hubTarget then
-        bot:Action_AttackUnit(hubTarget, true)
+        IssueDefendAction(bot, 'Action_AttackUnit', hubTarget, true)
         return
     end
     local nEnemyHeroes = bot:GetNearbyHeroes(SEARCH_RANGE_DEFAULT, true, BotMode.None)
     if jmz.IsValidHero(nEnemyHeroes[1]) and jmz.IsInRange(bot, nEnemyHeroes[1], ds.weAreStronger and nSearchRange or attackRange) then
-        bot:Action_AttackUnit(nEnemyHeroes[1], true)
+        IssueDefendAction(bot, 'Action_AttackUnit', nEnemyHeroes[1], true)
         return
     end
     local creeps = bot:GetNearbyCreeps(900, true)
@@ -1810,7 +1824,7 @@ function ____exports.DefendThink(bot, lane)
             end
         end
         if best then
-            bot:Action_AttackUnit(best, true)
+            IssueDefendAction(bot, 'Action_AttackUnit', best, true)
             return
         end
     end
@@ -1819,7 +1833,7 @@ function ____exports.DefendThink(bot, lane)
             hub,
             jmz.RandomForwardVector(300)
         )
-        bot:Action_AttackMove(attackMoveLoc)
+        IssueDefendAction(bot, 'Action_AttackMove', attackMoveLoc)
         return
     end
     local dist = ds.distanceToLane[lane] or GetUnitToLocationDistance(bot, hub)
@@ -1828,19 +1842,19 @@ function ____exports.DefendThink(bot, lane)
             hub,
             jmz.RandomForwardVector(300)
         )
-        bot:Action_AttackMove(attackMoveLoc)
+        IssueDefendAction(bot, 'Action_AttackMove', attackMoveLoc)
     elseif dist > SEARCH_RANGE_DEFAULT * 1.7 then
         local moveLoc = add(
             hub,
             jmz.RandomForwardVector(300)
         )
-        bot:Action_MoveToLocation(moveLoc)
+        IssueDefendAction(bot, 'Action_MoveToLocation', moveLoc)
     else
         local moveLoc = add(
             hub,
             jmz.RandomForwardVector(1000)
         )
-        bot:Action_MoveToLocation(moveLoc)
+        IssueDefendAction(bot, 'Action_MoveToLocation', moveLoc)
     end
 end
 function ____exports.OnEnd(bot, lane)
@@ -1849,7 +1863,7 @@ function ____exports.OnEnd(bot, lane)
     if bot.ohaIssuedOuterHold ~= lane then return end
     bot.ohaIssuedOuterHold = nil
     if not bot:IsUsingAbility() and not bot:IsCastingAbility() and not bot:IsChanneling() then
-        bot:Action_ClearActions(true)
+        jmz.CancelOwnedAction(bot, bot._ohaDefendAction)
     end
 end
 return ____exports

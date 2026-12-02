@@ -138,6 +138,7 @@ local function fixture(rescue)
     setfenv(assert(loadstring(source:sub(allyFirst, allyLast - 1) .. source:sub(first, last - 1))), env)()
     j.GetPostFightCoverage=function() return nil end
     local path = rescue and 'bots/mode_team_roam_generic.lua' or 'bots/mode_attack_generic.lua'
+    dofile('tests/helpers/action_owner.lua')(env, j)
     setfenv(assert(loadfile(path)), env)()
     return state, env, bot, core, backup, enemy, reinforcement, j
 end

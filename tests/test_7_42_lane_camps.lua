@@ -91,6 +91,7 @@ local function fixture(stack, mirrored)
         GetTeamPlayers = function() return {1, 2} end, GetTeamMember = function(slot) return slot == 1 and support or carry end,
         TEAM_RADIANT = 2, TEAM_NEUTRAL = 4, LANE_TOP = 1, LANE_BOT = 3, TOWER_TOP_1 = 10, TOWER_BOT_1 = 12,
     }, {__index = _G})
+    dofile('tests/helpers/action_owner.lua')(env, j)
     local mode = setfenv(assert(loadfile('bots/FunLib/lane_camp.lua')), env)()
     return state, support, carry, neutral, waveCreep, mode
 end

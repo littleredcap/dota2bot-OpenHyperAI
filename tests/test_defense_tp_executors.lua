@@ -51,7 +51,8 @@ local function fixture()
     }
     local body = between(defend, 'function ____exports.DefendThink(bot, lane)',
         '    if jmz.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "defend") then')
-    run(body .. '    recordFallback()\nend', env)
+    dofile('tests/helpers/action_owner.lua')(env, J)
+    run(between(defend, 'local function IssueDefendAction(', 'local ____dota =') .. body .. '    recordFallback()\nend', env)
     return s, bot, J, env.____exports.DefendThink, env
 end
 
@@ -117,6 +118,7 @@ local function runeFixture()
         CancelBountyMove=cancel,CancelRiverMove=cancel,CancelWisdomMove=cancel,
         BOT_MODE_NONE=0,BOT_MODE_DESIRE_NONE=0,
         recordFallback=function() s.fallback=s.fallback+1 end}
+    dofile('tests/helpers/action_owner.lua')(env, J)
     run(between(rune, 'local function MustStayForObjective()', 'local function CancelBountyMove(')
         .. ' exportedMustStay=MustStayForObjective',env)
     env.MustStayForObjective=env.exportedMustStay

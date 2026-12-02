@@ -41,6 +41,7 @@ local env=setmetatable({J=j, LANE_TOP=1,LANE_MID=2,LANE_BOT=3, TOWER_MID_1=21,
     GetTower=function(_,index) if index==21 then return tower end end,
     GetAmountAlongLane=function() return {distance=0} end,
     GetUnitToLocationDistance=function(u,p) return math.abs(u.x-p) end}, {__index=_G})
+    dofile('tests/helpers/action_owner.lua')(env, j)
 local function extract(first,last)
     local i=assert(source:find(first,1,true)); local k=assert(source:find(last,i+1,true))
     setfenv(assert(loadstring(source:sub(i,k-1))),env)()

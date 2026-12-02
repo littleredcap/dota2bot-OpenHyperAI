@@ -58,6 +58,7 @@ local BountyPickup = require(GetScriptDirectory() .. '/FunLib/bounty_pickup')
 local bountyPickupState = {}
 local bountyApproach
 local issuedRiverMove = false
+local bountyOrder, riverOrder, wisdomOrder
 
 local function IsBountySpot(rune)
 	return type(rune) == 'number' and (rune == RUNE_BOUNTY_1 or rune == RUNE_BOUNTY_2)
@@ -116,7 +117,8 @@ local function CancelBountyMove(keepTrip)
 	if issuedBountySpot ~= nil then
 		BountyPickup.Suspend(bountyPickupState[issuedBountySpot], DotaTime())
 	end
-	if issuedBountySpot ~= nil and not J.CanNotUseAction(bot) then bot:Action_ClearActions(true) end
+	if issuedBountySpot ~= nil then J.CancelOwnedAction(bot, bountyOrder) end
+	bountyOrder = nil
 	issuedBountySpot = nil
 	bountyApproach = nil
 	if keepTrip and bot.ohaBountyTask then
@@ -144,14 +146,16 @@ local function IsBountyApproachStalled(spot, now)
 end
 
 local function CancelRiverMove()
-	if issuedRiverMove and not J.CanNotUseAction(bot) then bot:Action_ClearActions(true) end
+	if issuedRiverMove then J.CancelOwnedAction(bot, riverOrder) end
+	riverOrder = nil
 	issuedRiverMove = false
 end
 
 local function CancelWisdomMove()
 	if bot.ohaWisdomMoveUntil and not bot:IsChanneling() and not J.CanNotUseAction(bot) then
-		bot:Action_ClearActions(true)
+		J.CancelOwnedAction(bot, wisdomOrder)
 	end
+	wisdomOrder = nil
 	bot.ohaWisdomMoveUntil = nil
 end
 
@@ -350,14 +354,17 @@ function Think()
 		CancelWisdomMove()
 		return
 	end
+	local openingBefore = J.CurrentActionSubmission(bot)
 	local openingRune, openingLocation = Opening.Target(bot)
 	if openingRune then
 		if now >= 0 then
 			if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_PICK_UP_RUNE or issuedBountySpot ~= openingRune then
-				bot:Action_PickUpRune(openingRune)
+				bountyOrder = J.IssueOwnedAction(bot, 'bounty', 'Action_PickUpRune', openingRune)
 			end
 			issuedBountySpot = openingRune
 		elseif Opening.Walk(bot, openingRune, openingLocation) then
+            local current = J.CurrentActionSubmission(bot)
+            if current ~= openingBefore then bountyOrder = current end
 			issuedBountySpot = openingRune
 		end
 		return
@@ -414,7 +421,7 @@ function Think()
 
 				bot.rune.location = vLocation
 				bot.ohaWisdomMoveUntil = DotaTime() + 2
-				bot:Action_MoveToLocation(vLocation)
+				wisdomOrder = J.IssueOwnedAction(bot, 'wisdom', 'Action_MoveToLocation', vLocation)
 				return
 			else
 				nInRangeEnemy = J.GetEnemiesNearLoc(vLocation, 300)
@@ -425,7 +432,7 @@ function Think()
 			end
 
 			if DotaTime() < wisdom.time + 3.5 then
-				bot:Action_ClearActions(false)
+				J.CancelOwnedAction(bot, wisdomOrder, false)
 				return
 			end
 		end
@@ -480,7 +487,7 @@ function Think()
 				end
 				if IsBountyApproachStalled(assigned, now) then CancelBountyMove(); return end
 				trip.interrupted = nil
-				bot:Action_MoveToLocation(location)
+				bountyOrder = J.IssueOwnedAction(bot, 'bounty', 'Action_MoveToLocation', location)
 				if J.Customize and J.Customize.TraceEngineDispatch then
 					require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
 						'bounty-move', 2, assigned, status, math.floor(distance))
@@ -489,7 +496,7 @@ function Think()
 				bountyApproach = nil
 				if result == 'submit' or result == 'retry' then
 					trip.interrupted = nil
-					bot:Action_PickUpRune(assigned)
+					bountyOrder = J.IssueOwnedAction(bot, 'bounty', 'Action_PickUpRune', assigned)
 					if J.Customize and J.Customize.TraceLaneDecisions then
 						print('[OHA bounty pickup]', now, bot:GetPlayerID(), assigned, math.floor(distance), result)
 					end
@@ -532,7 +539,7 @@ function Think()
 			return
 		end
 		if distance > 100 then
-			bot:Action_MoveToLocation(vRuneLocation)
+			riverOrder = J.IssueOwnedAction(bot, 'river', 'Action_MoveToLocation', vRuneLocation)
 			issuedRiverMove = true
 		end
 		bot.rune.location = vRuneLocation

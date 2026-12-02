@@ -35,6 +35,7 @@ local function fixture(hero)
     s.bot.GetMana=function()return 291 end
     s.bot.GetMaxMana=function()return 291 end
     s.bot.Action_ClearActions=function()s.orders[#s.orders+1]={'clear'};s.bot.action=1 end
+    s.bot.Action_MoveToUnit=function(_,target)s.orders[#s.orders+1]={'unit',target}end
     s.j.GetNearbyHeroes=function()return s.enemies end
     s.j.GetAlliesNearLoc=function()return {} end
     s.j.GetProperTarget=function()return nil end
@@ -56,6 +57,7 @@ local function fixture(hero)
     end
     setfenv(assert(loadstring(guards..'\n'..skills[hero])),s.env)()
     s.issue,s.stop=setfenv(assert(loadstring(executor..'\nreturn IssueQualifiedLaneCreepMove,StopOwnedLaneCreepMove')),s.env)()
+    s.env.require('bots/FunLib/action_owner').Install(s.bot)
     function s:approach()
         return self.issue(self.goal,self.creep,nil,self.enemies,'lane-fallback')
     end
@@ -125,7 +127,6 @@ do
         and s.bot.ohaLaneMoveOwner==old and s.bot.ohaLaneCreepApproachLastOrder==receipt,
         'an API exception must not publish a new owner or retire the prior receipt')
     s.bot.Action_MoveToLocation=move
-    s.bot.Action_MoveToUnit=function(_,target)s.orders[#s.orders+1]={'unit',target}end
     local nextOwner=s.j.SubmitLaneMoveToUnit(s.bot,s.creep,'hold-wave-unit')
     check(nextOwner~=old and nextOwner.target==s.creep and s.orders[2][2]==s.creep
         and not s.bot.ohaLaneCreepApproachLastOrder,'MoveToUnit preserves the original target and hands off too')

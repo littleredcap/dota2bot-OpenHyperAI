@@ -402,7 +402,7 @@ function Camp.Think(bot, plan)
         end
         if bot.ohaLaneCamp ~= plan then TracePull(bot, plan, 'probe-order') end
         bot.ohaLaneCamp = plan
-        bot:Action_MoveToLocation(plan.goal)
+        plan.order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_MoveToLocation', plan.goal)
         return true
     end
     if bot.ohaLaneCamp ~= plan then TracePull(bot, plan, 'plan') end
@@ -424,7 +424,7 @@ function Camp.Think(bot, plan)
                 point = GetPullAttackStep(bot, target)
                 if not point then Camp.Cancel(bot, 'camp-approach'); return false end
             end
-            bot:Action_MoveToLocation(point)
+            plan.order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_MoveToLocation', point)
         elseif plan.attackAt == nil or now >= plan.attackAt then
             if plan.kind == 'pull' then
                 local impact, travel = PullIntercept(bot, target, plan.goal)
@@ -459,9 +459,9 @@ function Camp.Think(bot, plan)
             local _, release = J.GetAttackProDelayTime(bot, target)
             plan.attackTime, plan.drawAt = bot:GetLastAttackTime(), now + math.min(1, (release or 0.3) + 0.25)
             plan.target = target
-            bot:Action_AttackUnit(target, true)
+            plan.order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_AttackUnit', target, true)
         else
-            bot:Action_ClearActions(true)
+            J.CancelOwnedAction(bot, plan.order)
         end
         return true
     end
@@ -522,7 +522,7 @@ function Camp.Think(bot, plan)
             end
         end
     end
-    if GetUnitToLocationDistance(bot, plan.goal) > 120 then bot:Action_MoveToLocation(plan.goal) end
+    if GetUnitToLocationDistance(bot, plan.goal) > 120 then plan.order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_MoveToLocation', plan.goal) end
     return true
 end
 

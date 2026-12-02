@@ -61,9 +61,17 @@ local function CanSupportCommitToTarget(target)
     return not J.IsInLaningPhase(bot) or not J.IsValidHero(target) or J.HasLaneFightFollowUp(bot, target)
 end
 
+local rescueOrder, focusOrder, courierOrder
+local legacyOrder
+local function IssueLegacyRoam(method, ...)
+    legacyOrder = J.IssueOwnedAction(bot, 'team-roam', method, ...)
+end
+
+
 local function CancelRescueOrder()
     if issuedRescueTarget == nil then return end
-    if not J.CanNotUseAction(bot) then bot:Action_ClearActions(true) end
+    J.CancelOwnedAction(bot, rescueOrder)
+    rescueOrder = nil
     if bot:GetTarget() == issuedRescueTarget then bot:SetTarget(nil) end
     issuedRescueTarget = nil
 end
@@ -90,8 +98,9 @@ end
 
 local function CancelLaneCourierOrder()
     if issuedLaneCourier and bot:GetAttackTarget() == issuedLaneCourier and not J.CanNotUseAction(bot) then
-        bot:Action_ClearActions(true)
+        J.CancelOwnedAction(bot, courierOrder)
     end
+    courierOrder = nil
     issuedLaneCourier = nil
 end
 
@@ -344,12 +353,12 @@ local function CancelFocusOrder()
     if issuedFocusTarget == nil then return end
     if bot:GetTarget() == issuedFocusTarget then
         bot:SetTarget(nil)
-        if not J.CanNotUseAction(bot) then bot:Action_ClearActions(true) end
+        J.CancelOwnedAction(bot, focusOrder)
     end
     if bot.ohaFightFocus == issuedFocusTarget then
         bot.ohaFightFocus, bot.ohaFightFocusUntil = nil, nil
     end
-    issuedFocusTarget = nil
+    issuedFocusTarget, focusOrder = nil, nil
 end
 
 function OnEnd()
@@ -397,7 +406,7 @@ function Think()
                 -- Keep a continuous local attack, but never issue an
                 -- indefinite chase when still outside attack reach.
                 local contact = J.IsInRange(bot, focusEnemy, bot:GetAttackRange() + 75)
-                bot:Action_AttackUnit(focusEnemy, not contact)
+                focusOrder = J.IssueOwnedAction(bot, 'fight-focus', 'Action_AttackUnit', focusEnemy, not contact)
             end
             issuedFocusTarget = focusEnemy
         else
@@ -410,7 +419,7 @@ function Think()
     if rescueEnemy ~= nil then
         if FindRescueEnemy(rescueAlly, rescueEnemy) ~= nil then
             bot:SetTarget(rescueEnemy)
-            bot:Action_AttackUnit(rescueEnemy, true)
+            rescueOrder = J.IssueOwnedAction(bot, 'rescue', 'Action_AttackUnit', rescueEnemy, true)
             issuedRescueTarget = rescueEnemy
         else
             CancelRescueOrder()
@@ -425,7 +434,7 @@ function Think()
 		if not CanShootLaneCourier(laneCourier, enemies) then
 			CancelLaneCourierOrder()
 		elseif bot:GetAttackTarget() ~= laneCourier then
-			bot:Action_AttackUnit(laneCourier, true)
+			courierOrder = J.IssueOwnedAction(bot, 'lane-courier', 'Action_AttackUnit', laneCourier, true)
 			issuedLaneCourier = laneCourier
 			if J.Customize and J.Customize.TraceLaneDecisions then
 				print('[OHA courier]', DotaTime(), bot:GetPlayerID(), 'one-shot')
@@ -436,14 +445,14 @@ function Think()
 
 	if J.IsValid(hTargetCreep) and not IsSideLaneMicroTarget(hTargetCreep) and J.CanSupportTakeLaneLastHit(bot, hTargetCreep) then
 		if bot:GetAttackTarget() ~= hTargetCreep or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK then
-			bot:Action_AttackUnit(hTargetCreep, true)
+			IssueLegacyRoam('Action_AttackUnit', hTargetCreep, true)
 		end
 		return
 	end
 
 	-- Leash & validity guard to prevent pacing back and forth
 	if IsSupport and J.IsValidHero(targetUnit) and not CanSupportCommitToTarget(targetUnit) then
-		if bot:GetAttackTarget() == targetUnit then bot:Action_ClearActions(true) end
+		if bot:GetAttackTarget() == targetUnit then J.CancelOwnedAction(bot, legacyOrder) end
 		if bot:GetTarget() == targetUnit then bot:SetTarget(nil) end
 		targetUnit = nil
 	end
@@ -459,7 +468,7 @@ function Think()
 	end
 
     if IsAvoidingAbilityZone then
-        bot:Action_MoveToLocation(Utils.GetOffsetLocationTowardsTargetLocation(bot:GetLocation(), J.GetTeamFountain(), 600) + RandomVector(200))
+        IssueLegacyRoam('Action_MoveToLocation', Utils.GetOffsetLocationTowardsTargetLocation(bot:GetLocation(), J.GetTeamFountain(), 600) + RandomVector(200))
         return
     end
 
@@ -468,7 +477,7 @@ function Think()
     end
 
     if towerCreepMode and X.IsValid(towerCreep) and not IsSideLaneMicroTarget(towerCreep) then
-        bot:Action_AttackUnit(towerCreep, false)
+        IssueLegacyRoam('Action_AttackUnit', towerCreep, false)
         return
     end
 
@@ -480,7 +489,7 @@ function Think()
             local location = bot:GetLocation()
             if J.TryTeamfightSpread(bot, targetUnit, J.GetEnemiesNearLoc(location, 1600), J.GetAlliesNearLoc(location, 1600)) then return end
         end
-        bot:Action_AttackUnit(targetUnit, false)
+        IssueLegacyRoam('Action_AttackUnit', targetUnit, false)
         return
     end
 end

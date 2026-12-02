@@ -662,7 +662,7 @@ export function RemoveValueFromTable<T>(arr: T[], valueToRemove: T, removeAll: b
 
 export function NumActionTypeInQueue(bot: Unit, searchedActionType: BotActionType) {
     let count: number = 0;
-    for (const index of $range(1, bot.NumQueuedActions())) {
+    for (const index of $range(0, bot.NumQueuedActions() - 1)) {
         const actionType = bot.GetQueuedActionType(index);
         if (actionType === searchedActionType) {
             count++;
@@ -2080,7 +2080,7 @@ export function IsBotThinkingMeaningfulAction(bot: Unit, thinkLess: number = 1, 
     const numQueuedActions = bot.NumQueuedActions();
     if (numQueuedActions > 0) {
         // Check for meaningful action types
-        for (const index of $range(1, numQueuedActions)) {
+        for (const index of $range(0, numQueuedActions - 1)) {
             const actionType = bot.GetQueuedActionType(index);
             // Check if the action type indicates meaningful activity
             if (actionType !== BotActionType.None) {

@@ -79,6 +79,7 @@ local function fixture()
             if name == 'bots/FunLib/opening_rune' or name == 'bots/FunLib/bounty_pickup' then return setfenv(assert(loadfile(name .. '.lua')), env)() end
             return {}
         end
+    dofile('tests/helpers/action_owner.lua')(env, j)
         setfenv(assert(loadfile('bots/mode_rune_generic.lua')), env)()
         modes[i] = env
     end
