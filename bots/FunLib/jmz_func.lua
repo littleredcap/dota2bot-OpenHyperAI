@@ -5064,7 +5064,9 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     if hp<LaneApproachHealthFloor(range) then input.decline='low-health';return model.Evaluate(input) end
     local travel=GetUnitToLocationDistance(bot,point)
     local speed=bot:GetCurrentMovementSpeed()
-    if type(speed)~='number' or speed<=0 then input.decline='unknown-movement-speed';return model.Evaluate(input) end
+    if type(speed)~='number' or speed~=speed or math.abs(speed)==math.huge or speed<=0 then
+        input.decline='unknown-movement-speed';return model.Evaluate(input)
+    end
     input.requiredSeconds=math.max(1.6,travel/speed+0.8)
     input.ongoingUnknown,input.evaluated.effectOwnershipUnknown,input.evaluated.effectsCoverage,
         input.evaluated.effectsAdmissionAllowed=LaneApproachOngoingUnknown(bot)

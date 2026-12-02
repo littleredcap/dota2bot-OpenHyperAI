@@ -180,6 +180,7 @@ local function TraceLaneCreepApproach(stage, target, point, purpose, decision, r
 	end
 	local function errorText(item) return item == nil and '-' or tostring(item):gsub('[\r\n]', ' '):sub(1, 96) end
 	local evaluated = decision and decision.evaluated or {}
+	local segment = evaluated.retainedStage or evaluated.stageSubmission or {}
 	local attempts = {}
 	for _, attempt in ipairs(decision and decision.attempts or {}) do
 		attempts[#attempts+1] = tostring(attempt.source) .. ':' .. tostring(attempt.reason)
@@ -220,6 +221,8 @@ local function TraceLaneCreepApproach(stage, target, point, purpose, decision, r
 		'precisionReason=' .. value(evaluated.preciseMove and evaluated.preciseMove.reason),
 		'corridorSamples=' .. value(evaluated.preciseMove and evaluated.preciseMove.samples),
 		'corridorRadius=' .. value(evaluated.preciseMove and evaluated.preciseMove.radius),
+		'stageStart=' .. value(segment.started), 'stageDeadline=' .. value(segment.expires),
+		'stageCorrection=' .. value(segment.correction),
 		'targetPoint=' .. xy(evaluated.targetPoint), 'visibleIDs=' .. ids(evaluated.visibleIDs),
 		'coverage=' .. value(evaluated.coverage), 'path=' .. (#samples > 0 and table.concat(samples, ';') or '-'))
 end
@@ -299,7 +302,30 @@ local function NearestVisibleLaneCreep(creeps)
 	return nearest
 end
 
-IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, onQualified, requested)
+local function CurrentLaneResourceStage(order, target, point, now)
+	local cfg=J.Customize
+	if not cfg or cfg.TestSideLaneResourceStages~=true or not order or not order.resourceStage
+		or order~=bot.ohaLaneCreepApproachLastOrder or order.target~=target or order.nativePoint~=point
+		or not J.OwnsLaneMove(bot,order.moveOwner) or not LaneCreepApproachEnabled(order.purpose)
+		or order.purpose~='lane-setup' and order.purpose~='lane-fallback'
+		or bot:GetActiveMode()~=BOT_MODE_LANING or not J.IsCore(bot) or bot:GetAttackRange()>=310 then return false end
+	local start=order.stageStartedAt
+	if type(start)~='number' or start~=start or math.abs(start)==math.huge
+		or type(now)~='number' or now~=now or math.abs(now)==math.huge
+		or type(order.issuedAt)~='number' or order.issuedAt~=order.issuedAt or order.clock~=order.issuedAt
+		or order.issuedAt<start or order.issuedAt>now
+		or type(order.expires)~='number' or order.expires~=order.expires
+		or order.expires<=order.issuedAt or order.expires-start<=0 or order.expires-start>2.5
+		or now<start or now>=order.expires then return false end
+	local model=require(GetScriptDirectory()..'/FunLib/lane_creep_approach')
+	return model.IsPoint(order.origin) and model.IsPoint(order.waveSnapshot) and model.IsPoint(order.point)
+		and model.IsPoint(order.requested)
+		and model.IsPoint(point) and point.x==order.point.x and point.y==order.point.y
+		and J.GetLocationToLocationDistance(point,order.waveSnapshot)
+			<J.GetLocationToLocationDistance(order.origin,order.waveSnapshot)
+end
+
+IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, onQualified, requested, stageCorrection)
 	local active = LaneCreepApproachEnabled(purpose)
 	local decision, origin
 	if active then
@@ -340,6 +366,17 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 		end
 		decision.evaluated.preciseMove=precision
 	end
+	if stageCorrection then
+		local now,speed=DotaTime(),bot:GetCurrentMovementSpeed()
+		if not active or not CurrentLaneResourceStage(stageCorrection,target,point,now)
+			or stageCorrection.purpose~=purpose or stageCorrection.precisionCorrection
+			or method~='Action_MoveDirectly' or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_IDLE
+			or bot:NumQueuedActions()~=0 or type(speed)~='number' or speed~=speed or math.abs(speed)==math.huge or speed<=0
+			or GetUnitToLocationDistance(bot,point)/speed+0.8>stageCorrection.expires-now then
+			return false,{active=true,allow=false,kind='decline',reason='stage-correction-invalid',point=point,target=target}
+		end
+		decision.evaluated.retainedStage={started=stageCorrection.stageStartedAt,expires=stageCorrection.expires}
+	end
 	local prior = bot.ohaLaneCreepApproachLastOrder
 	if method=='Action_MoveDirectly' and prior and prior.moveOwner
 		and prior.moveOwner.method==method and J.OwnsLaneMove(bot,prior.moveOwner)
@@ -360,6 +397,9 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 		local loaded, probe = pcall(require, GetScriptDirectory() .. '/FunLib/lane_creep_execution_trace')
 		if loaded then executionTrace=probe;executionTrace.BeforeMove(J.Customize,bot) end
 	end
+	if stageCorrection and not CurrentLaneResourceStage(stageCorrection,target,point,DotaTime()) then
+		return false,{active=true,allow=false,kind='decline',reason='stage-correction-expired-or-replaced',point=point,target=target}
+	end
 	local moveOwner = J.SubmitLaneMove(bot, point, 'lane-creep:' .. purpose, method=='Action_MoveDirectly')
     if not moveOwner then return false, decision end
     bot.ohaLaneModeAction = moveOwner
@@ -372,11 +412,20 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 			if type(sample.seconds) == 'number' then duration = math.max(duration, sample.seconds) end
 		end
 		local wave = decision.evaluated and decision.evaluated.targetPoint
-		bot.ohaLaneCreepApproachLastOrder = {clock=now,issuedAt=now,lastObserved=now,expires=now+math.min(2.5,duration),
+		local resourceStage=J.Customize.TestSideLaneResourceStages==true
+			and (purpose=='lane-setup' or purpose=='lane-fallback') and J.IsCore(bot) and bot:GetAttackRange()<310
+			and requested and (requested.x~=point.x or requested.y~=point.y)
+		local expires=now+math.min(2.5,duration)
+		if stageCorrection then expires=math.min(expires,stageCorrection.expires);resourceStage=true end
+		bot.ohaLaneCreepApproachLastOrder = {clock=now,issuedAt=now,lastObserved=now,expires=expires,
 			purpose=purpose,target=target,nativePoint=point,moveOwner=moveOwner,
 			origin={x=origin.x,y=origin.y},point={x=point.x,y=point.y},
 			waveSnapshot=wave and {x=wave.x,y=wave.y} or nil,
-			requested={x=(requested or point).x,y=(requested or point).y},reason=decision.reason}
+			requested={x=(requested or point).x,y=(requested or point).y},reason=decision.reason,
+			resourceStage=resourceStage==true,precisionCorrection=stageCorrection~=nil,
+			stageStartedAt=resourceStage and (stageCorrection and stageCorrection.stageStartedAt or now) or nil}
+		decision.evaluated.stageSubmission={started=bot.ohaLaneCreepApproachLastOrder.stageStartedAt,
+			expires=expires,correction=stageCorrection~=nil}
 		if executionTrace then executionTrace.Register(J.Customize,bot,bot.ohaLaneCreepApproachLastOrder) end
 		TraceLaneCreepApproach('order', target, point, purpose, decision, requested)
 		if J.RecordSideSupportAdvance then
@@ -386,6 +435,78 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 		end
 	end
 	return true, decision
+end
+
+-- Finish one actual segment before proposing a farther segment. Keeping it
+-- requires fresh old-point risk, its original owner/target and original expiry.
+local function TryContinueLaneResourceStage(target,tower,enemies)
+	local order=bot.ohaLaneCreepApproachLastOrder
+	if not order or not order.resourceStage or not J.Customize
+		or J.Customize.TestSideLaneResourceStages~=true then return false end
+	local point,now=order.nativePoint,DotaTime()
+	local expected=BOT_ACTION_TYPE_MOVE_TO
+	if order.moveOwner and order.moveOwner.method=='Action_MoveDirectly' then expected=BOT_ACTION_TYPE_MOVE_TO_DIRECTLY end
+	local function release(reason,decision,stop)
+		local observation={active=true,allow=false,kind='stage-release',reason=reason,
+			point=point,target=order.target,origin=bot:GetLocation(),evaluated=decision and decision.evaluated or {}}
+		if stop and J.OwnsLaneMove(bot,order.moveOwner) and bot:GetActiveMode()==BOT_MODE_LANING
+			and expected~=nil and bot:GetCurrentActionType()==expected then
+			-- Arrival/target loss may happen during an independent native
+			-- windup. Use the same mandatory-work protection before cleanup.
+			local fresh=QueryLaneCreepApproach(order.target,point,tower,enemies,order.purpose)
+			if fresh and fresh.kind=='protected' then
+				if bot.ohaLaneCreepApproachLastOrder==order then bot.ohaLaneCreepApproachLastOrder=nil end
+				TraceLaneCreepApproach('stage-release',order.target,point,order.purpose,fresh,order.requested)
+				return true,false,fresh
+			end
+			if bot:NumQueuedActions()>0 then
+				observation.kind='protected';observation.reason='stage-release-queued-action'
+				TraceLaneCreepApproach('stage-release-wait',order.target,point,order.purpose,observation,order.requested)
+				return true,false,observation
+			end
+			J.CancelLaneMove(bot,order.moveOwner)
+		end
+		if bot.ohaLaneCreepApproachLastOrder==order then bot.ohaLaneCreepApproachLastOrder=nil end
+		TraceLaneCreepApproach('stage-release',order.target,point,order.purpose,observation,order.requested)
+		return false,false,observation
+	end
+	if not J.OwnsLaneMove(bot,order.moveOwner) then return release('stage-owner-changed') end
+	if target~=order.target then return release('stage-target-changed',nil,true) end
+	if not CurrentLaneResourceStage(order,target,point,now) then return release('stage-window-or-scope-ended',nil,true) end
+	local action=bot:GetCurrentActionType()
+	local moving=expected~=nil and action==expected
+	local idle=BOT_ACTION_TYPE_IDLE~=nil and action==BOT_ACTION_TYPE_IDLE
+	if not moving and not idle then return release('stage-native-type-changed') end
+	local decision=QueryLaneCreepApproach(target,point,tower,enemies,order.purpose,moving and order or nil)
+	if decision and decision.kind=='protected' then
+		release('stage-necessary-action',decision)
+		return true,false,decision
+	end
+	if GetUnitToLocationDistance(bot,point)<=1 then return release('stage-arrived',decision,true) end
+	if target and target:CanBeSeen() and J.IsValid(target)
+		and GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange() then return release('stage-contact',decision,true) end
+	if not decision or not decision.allow then return release('stage-'..tostring(decision and decision.reason or 'missing-risk'),decision,true) end
+	-- A query or a getter cannot regain an identity replaced while observing.
+	if not CurrentLaneResourceStage(order,target,point,DotaTime()) then return release('stage-authority-changed-during-query') end
+	if moving then
+		if order.moveOwner.method=='Action_MoveDirectly' then
+			local method,evidence=J.GetLaneCreepMoveMethod(bot,botAssignedLane or bot:GetAssignedLane(),target,point,order.purpose,decision)
+			decision.evaluated.preciseMove=evidence
+			if method~='Action_MoveDirectly' then return release('stage-precision-corridor-changed',decision,true) end
+			decision=QueryLaneCreepApproach(target,point,tower,enemies,order.purpose,order)
+			if not decision or not decision.allow then return release('stage-precision-risk-changed',decision,true) end
+		end
+		if not CurrentLaneResourceStage(order,target,point,DotaTime()) then return release('stage-authority-changed-during-query') end
+		decision.evaluated.retainedStage={started=order.stageStartedAt,expires=order.expires}
+		TraceLaneCreepApproach('stage-retained',target,point,order.purpose,decision,order.requested)
+		return true,false,decision
+	end
+	if order.moveOwner.method=='Action_MoveToLocation' and not order.precisionCorrection then
+		local issued,correction=IssueQualifiedLaneCreepMove(point,target,tower,enemies,order.purpose,nil,order.requested,order)
+		if issued then return true,true,correction end
+		if correction and correction.kind=='protected' then return true,false,correction end
+	end
+	return release('stage-native-idle-not-corrected',decision)
 end
 
 local function TryBlockedSideLaneReplan(tower, enemies, creeps)
@@ -469,6 +590,8 @@ end
 local function TryLaneCreepApproachFallback(setup, setupDecision, lane, creeps, tower, enemies, requested, attackTarget)
 	if not LaneCreepApproachEnabled('lane-fallback') then return false end
 	local target = NearestVisibleLaneCreep(creeps)
+	local retained,issued,retainedDecision=TryContinueLaneResourceStage(setupDecision and setupDecision.target or target,tower,enemies)
+	if retained then return true,issued,retainedDecision end
 	-- No visible resource is ordinary navigation, not an invented creep target.
 	if not target then
 		TraceLaneCreepApproach('out-of-scope', nil, requested, 'lane-fallback',
