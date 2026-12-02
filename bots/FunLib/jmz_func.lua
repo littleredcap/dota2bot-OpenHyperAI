@@ -1414,12 +1414,13 @@ local supportAdvanceSources={
     ['retreat-current']=true,['retreat-return']=true,['keep-exit']=true,['ranged-trade-step']=true,
     ['side-pressure-step']=true,['side-duo-step']=true,['last-hit-position']=true,['last-hit-step']=true,
     ['deny-step']=true,['setup']=true,['fallback']=true,['lateral']=true,
+    ['ward-approach']=true,['ward-place']=true,
 }
 local function SupportAdvanceSource(source) return supportAdvanceSources[source] and source or 'other' end
 -- Purpose whitelist only. Contact/last-hit/deny points never become routes
 -- merely because they are far away.
 local supportRouteSources={['opening-step']=true,['lane-return']=true,['return-bid']=true,
-    ['retreat-return']=true,['screen-return']=true}
+    ['retreat-return']=true,['screen-return']=true,['ward-approach']=true}
 local optionalContactSteps={['after-yield-step']=true,['side-pressure-step']=true,['ranged-trade-step']=true,
     ['side-duo-step']=true,['last-hit-position']=true,['last-hit-step']=true,['deny-step']=true}
 -- Resource/return purposes alone may consume the explicit old Word guard.
