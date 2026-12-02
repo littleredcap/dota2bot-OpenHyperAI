@@ -11,3 +11,7 @@
 证据在`temp_build/r205-preflight/attempt-C.json`、`start-journal.attempt-C.json`、`attempt-C-console-slice.log`、`attempt-C-connection-read.txt`；完整独立slice343893字节、SHA256 `62feb86cf3aa607cfecf23a5404122818a487de300e96ae9b84390fd471df6ab`。A/B原始证据均保留；有效R204录像与独立日志未覆盖。临时联接已恢复到工作区bots、外部临时general.lua已移除、对手选择器恢复，bots_example保留；旧watcher已停止，Dota客户端保持打开。
 
 故障`CLIENT-STEAM-SESSION`仍在开赛前的服务器认证门。A/B发生在前一goal turn，本次C为连续第二个goal turn；不是三次启动就满足三个goal turn阻塞门槛。没有新恢复依据前不盲目重建第四个房间。继续只读核查服务器认证与网络状态，并推进R204勾兵后实际兵线/补刀收益及公开战术资料核对。内置与连接器网页检索均报传输连接失败，未获得新官方故障说明或同补丁职业录像，不能冒充已查证。
+
+后续只读诊断：网页工具仍传输失败；Windows curl在公开无凭据查询中先报CRYPT_E_REVOCATION_OFFLINE，单次使用`--ssl-revoke-best-effort`、继续校验证书链后能读取GitHub/Valve/OpenDota，没有更改系统、Steam或全局TLS。取得[Valve服务器API原文](https://partner.steamgames.com/doc/api/ISteamGameServer)，其BLoggedOn/登录回调属于服务器，支持区分客户端与服务器回执；并没有给出本机5005的确定原因。[Valve旧用户issue13003](https://github.com/ValveSoftware/Dota2-Gameplay/issues/13003)在2023由用户称重装Steam解决，不是维护者确认的6999修复，不据此重装、换DLL或改网络。实际取得的7.42职业录像及12窗复核另见[职业参考](BOT_LANE_PRO_REFERENCE_9114793831.md)，不把它冒充R205实战。
+
+06:19–06:21用原生F10控制台、由find实际列出的`net_status`/`net_connections_stats`/`status_json`只读查询，随后F10收起。status确认build6999/11286306、map为空、0Bot的大厅背景会话；loopback双连接健康不代表比赛服务器认证。客户端05:19:59已有steamid证书OK，而C启动后的服务器身份仍invalid；没有新的服务器认证恢复依据，未盲开D尝试。原始查询与登记偏移存`native-steam-query.json/.log`，客户端保持1600×900有边框。代理与全局网络未改，当前无比赛/计时器。
