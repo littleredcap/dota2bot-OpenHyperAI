@@ -188,3 +188,5 @@ E13 的活跃 `IsBotThinkingMeaningfulAction` 消费者包括 Farm、Roam、Defe
 - Lua 5.1.5 `npm run check:offline`：418 个文件语法、103 组 Lua 回归和 2 组 JS 日志测试通过。新动作合同回归 **93 项断言**；既有 Lane handoff **72 项**通过；`git diff --check` 通过。未运行构建、未开游戏、未产生新比赛或经济验收结果。
 - 回归使用真实生产适配器与取消消费者，API 替身不模拟导航、动画或历史回调全序。TS 与生成 Lua 同步手工修改，未通过构建重新生成。
 - 本地可复算证据：`temp_build/execution-audit-20261202/fix-candidate.json`（基线、覆盖文件与哈希）、`clean-final-offline.log`／`clean-final-exit.txt`、`post-fix-clear-review.json`。这些是忽略的工作证据；提交的长期正确行为回归位于 `tests/test_action_execution_contract.lua`。
+
+后续状态：此后完成[第三轮复审](BOT_OFFLINE_EXECUTION_REVIEW_20261202.md)和[九轮循环修复及最终复审](BOT_OFFLINE_EXECUTION_LOOP_20261202.md)，当前行为 `eca09dc`。本篇计数及未关闭项保留为当时快照；最新离线结果与仍需引擎证据的边界以循环报告为准，尚无实战收益验收。
