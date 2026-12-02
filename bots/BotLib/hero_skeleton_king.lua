@@ -186,11 +186,11 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, false )
 
+		local disableOrder=J.IssueOwnedAction(bot,'wk-blast','ActionQueue_UseAbilityOnEntity',abilityQ,castQTarget)
 		if J.IsValidHero(castQTarget) and J.NoteFightDisable then
 			J.NoteFightDisable(bot, castQTarget, abilityQ:GetCastPoint()
-				+ GetUnitToUnitDistance(bot, castQTarget) / math.max(1, abilityQ:GetSpecialValueInt('blast_speed')), abilityQ)
+				+ GetUnitToUnitDistance(bot, castQTarget) / math.max(1, abilityQ:GetSpecialValueInt('blast_speed')), abilityQ, disableOrder)
 		end
-		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
 		return
 	end
 

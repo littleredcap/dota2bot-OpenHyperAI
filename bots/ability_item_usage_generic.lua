@@ -988,7 +988,8 @@ local function UseConsideredItem(choice)
 	if bDebugMode and choice.motive ~= nil and J.Item.IsSpecifiedItem(choice.name) then
 		J.SetReportMotive(bDebugMode, choice.name .. '→' .. choice.motive)
 	end
-	X.SetUseItem(choice.item, choice.target, choice.castType)
+	local submission=X.SetUseItem(choice.item, choice.target, choice.castType)
+	if not submission then return BOT_ACTION_DESIRE_NONE end
 	if choice.name == 'item_tpscroll' then J.TraceLaneTeleport(bot, choice.motive, choice.target) end
 	local fade = concealmentFade[choice.name]
 	if fade ~= nil or choice.name == 'item_trickster_cloak' then
@@ -1053,28 +1054,24 @@ function X.SetUseItem( hItem, hItemTarget, sCastType )
 
 	if sCastType == 'none'
 	then
-		bot:Action_UseAbility( hItem )
-		return
+		return J.IssueOwnedAction(bot,'item-use','Action_UseAbility',hItem)
 	elseif sCastType == 'unit'
 	then
 		local targetType = type(hItemTarget)
 		if targetType == 'table' or targetType == 'userdata' then
-			bot:Action_UseAbilityOnEntity( hItem, hItemTarget )
+			return J.IssueOwnedAction(bot,'item-use','Action_UseAbilityOnEntity',hItem,hItemTarget)
 		end
 		return
 	elseif sCastType == 'ground' or (hItemTarget and type(hItemTarget) ~= 'number' and type(hItemTarget) ~= 'table' and hItemTarget.x ~= nil) -- in case target is a location
 	then
-		bot:Action_UseAbilityOnLocation( hItem, hItemTarget )
-		return
+		return J.IssueOwnedAction(bot,'item-use','Action_UseAbilityOnLocation',hItem,hItemTarget)
 	elseif sCastType == 'tree'
 	then
-		bot:Action_UseAbilityOnTree( hItem, hItemTarget )
-		return
+		return J.IssueOwnedAction(bot,'item-use','Action_UseAbilityOnTree',hItem,hItemTarget)
 	elseif sCastType == 'twice'
 	then
-		bot:Action_UseAbility( hItem )
-		bot:ActionQueue_UseAbility( hItem )
-		return
+		if not J.IssueOwnedAction(bot,'item-use','Action_UseAbility',hItem) then return end
+		return J.IssueOwnedAction(bot,'item-use','ActionQueue_UseAbility',hItem)
 	end
 
 end

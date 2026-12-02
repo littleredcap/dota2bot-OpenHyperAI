@@ -2964,7 +2964,9 @@ end
 function J.HasPendingLaningLastHit(bot)
     local target = bot.ohaLaningAttackTarget
     local now = GameTime()
-    return J.IsValid(target) and target:IsCreep()
+    local order = bot.ohaLaningAttackOrder
+    return order ~= nil and J.CurrentActionSubmission(bot)==order
+        and J.IsValid(target) and target:IsCreep()
         and (bot.ohaLaningAttackUntil or 0) > now
         and bot:GetLastAttackTime() == bot.ohaLaningAttackPreviousShot
         and J.IsInRange(bot, target, bot:GetAttackRange() + 50)
@@ -4094,6 +4096,7 @@ function J.GetSideLaneDuoTrade(bot, enemies, tower, range, castPoint, spellStep,
             and (not linkedOnly or enemy:HasModifier('modifier_warlock_fatal_bonds'))
             and GetUnitToLocationDistance(enemy, clash) <= 585
             and (partnerChannel and partner.ohaFightControlTarget == enemy
+                and partner.ohaFightControlOrder ~= nil and J.CurrentActionSubmission(partner)==partner.ohaFightControlOrder
                 or not partnerChannel and (J.CanFollowLaneFight(partner, enemy) or castPoint and J.IsInRange(partner, enemy, 850)))
             and (not J.IsValidBuilding(tower) or not J.IsInRange(enemy, tower, 900)) then
             local gap = GetUnitToUnitDistance(bot, enemy) - range
@@ -10119,7 +10122,8 @@ function J.GetFightDisableDelay(bot, enemy)
 	local remaining = J.GetFightHardControlRemaining(enemy)
 	local now = DotaTime()
 	local pending = enemy.ohaFightDisable
-	if pending and pending.caster ~= bot and pending.expiry > now and J.IsValidHero(pending.caster) then
+	if pending and pending.caster ~= bot and pending.expiry > now and J.IsValidHero(pending.caster)
+		and pending.order ~= nil and J.CurrentActionSubmission(pending.caster)==pending.order then
 		remaining = math.max(remaining, pending.impact - now + 0.65)
 	end
 	-- A teammate's projectile is observable even when their queued order isn't.
@@ -10136,9 +10140,10 @@ function J.GetFightDisableDelay(bot, enemy)
 	return remaining
 end
 
-function J.NoteFightDisable(bot, enemy, delay)
+function J.NoteFightDisable(bot, enemy, delay, ability, order)
+	if not order or order.actor ~= bot or J.CurrentActionSubmission(bot) ~= order then return end
 	local now = DotaTime()
-	enemy.ohaFightDisable = {caster=bot, impact=now+delay, expiry=now+delay+0.22}
+	enemy.ohaFightDisable = {caster=bot, order=order, impact=now+delay, expiry=now+delay+0.22}
 end
 
 -- Follow-up for a proactive single-target opening, not a peel or interrupt.
@@ -10164,7 +10169,8 @@ function J.GetSupportedFightTarget(bot, enemies, allies)
 	local engaged, controlling = false, {}
 	for _, ally in ipairs(allies) do
 		local t = ally.ohaFightControlTarget
-		if t and ally.IsChanneling and ally:IsChanneling() and J.IsValidHero(t)
+		if t and ally.ohaFightControlOrder ~= nil and J.CurrentActionSubmission(ally)==ally.ohaFightControlOrder
+			and ally.IsChanneling and ally:IsChanneling() and J.IsValidHero(t)
 			and J.GetFightHardControlRemaining(t) > 0 then controlling[t] = true end
 		if ally ~= bot and CanProvideFightContact(ally) then
 			ready[#ready + 1] = ally

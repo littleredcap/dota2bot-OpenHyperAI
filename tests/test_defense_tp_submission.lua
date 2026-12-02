@@ -48,8 +48,10 @@ local function fixture(kind, role)
         CanTeleportForTowerDefense=yes,GetDefendTPLocation=function() return 5800,tower end,
         IsFarmingAlways=no,
         IsInvFull=function() return state.full==true end,GetNumStashItem=function() return 1 end,
-        IsThereRecipeInStash=yes,GetLaningTPLocation=function() return 5800,true end,
-        SetUseItem=function(_,target,cast) state.orders[#state.orders+1]={target=target,cast=cast} end}
+        IsThereRecipeInStash=yes,GetLaningTPLocation=function() return 5800,true end}
+    bot.Action_UseAbilityOnLocation=function(_,item,target)
+        state.orders[#state.orders+1]={target=target,cast='ground'}
+    end
     local env=setmetatable({X=X,J=J,bot=bot,botName='npc_dota_hero_dragon_knight',team=2,
         DotaTime=function() return state.now end,GetUnitToLocationDistance=function(_,point) return math.abs(point) end,
         GetLaneFrontAmount=function() return .5 end,GetAmountAlongLane=function() return {distance=6000,amount=0} end,
@@ -58,6 +60,8 @@ local function fixture(kind, role)
         BOT_ACTION_DESIRE_NONE=0,BOT_ACTION_DESIRE_HIGH=.75,BOT_ACTION_DESIRE_ABSOLUTE=1,
         BOT_MODE_DESIRE_MODERATE=.5,concealmentFade={},
         TraceSubmittedOuterTP=function() state.traces=(state.traces or 0)+1 end}, {__index=_G})
+    dofile('tests/helpers/action_owner.lua')(env, J)
+    setfenv(assert(loadstring(chunk('function X.SetUseItem(', 'function X.IsWithoutSpellShield('))),env)()
     setfenv(assert(loadstring(chunk('X.ConsiderItemDesire["item_tpscroll"] = function',
         'X.ConsiderItemDesire["item_urn_of_shadows"]'))),env)()
     local use=setfenv(assert(loadstring(chunk('local function UseConsideredItem(',

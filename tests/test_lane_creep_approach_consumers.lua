@@ -124,7 +124,12 @@ do
     check(#s.moves==1 and s.moves[1]==s.point and s.cancels==1,'qualified old step issues one exact Move and then owns its receipt')
     check(order and order.target==s.target and order.nativePoint==s.point and order.clock==s.now,'actual receipt preserves target, native point and clock')
     check(order.expires>s.now and order.expires<=s.now+2.5 and order.waveSnapshot.x==s.target.loc.x,'receipt expiry and geometry use already-evaluated evidence')
-    check(s.orders[1]=='cancel' and s.orders[2]=='move','camp effects occur only after both final qualifications pass')
+    check(s.orders[1]=='move' and s.orders[2]=='cancel','camp state changes only after final qualification and actual move submission')
+end
+do
+    local s=fixture(false);s.supportAllowed=false
+    earlyFiring(s)()
+    check(#s.moves==0 and s.cancels==0,'legacy last-hit entry cannot clear camp before support qualification rejects the move')
 end
 for _,change in ipairs({'hp','cue','point','support-point','rolling'}) do
     local s=fixture();s.allow=true
@@ -164,6 +169,13 @@ for _,kind in ipairs({'late','step'}) do
         check(#s.moves==(allow and 1 or 0),'real '..kind..' branch uses final qualification')
         check(allow or result=='next','real '..kind..' rejection preserves later work')
     end
+end
+
+do
+    local s=fixture(false);s.supportAllowed=false;s.env.firingApproachDeclined=false
+    local code=section('\tif approachStep ~= nil and not firingApproachDeclined then','\tif not urgentDeny and denyCreep')
+    setfenv(assert(loadstring('return function() '..code..' end')),s.env)()()
+    check(#s.moves==0 and s.cancels==0,'legacy later approach cannot clear camp before support qualification rejects the move')
 end
 
 do

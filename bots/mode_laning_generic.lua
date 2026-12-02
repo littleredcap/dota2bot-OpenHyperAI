@@ -68,7 +68,8 @@ local function TryEarlyScreenedSetup(lane, creeps, tower, enemies)
     if not point then return false end
     local now = DotaTime()
     local previous = bot.ohaEarlySupportStance
-    if previous and now >= previous.at and now-previous.at <= 0.65
+    if previous and previous.order ~= nil and J.CurrentActionSubmission(bot)==previous.order
+        and now >= previous.at and now-previous.at <= 0.65
         and previous.target == target and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then
 		if not local_mode_laning_generic and J.UsesSideLaneCreepApproach
 			and J.UsesSideLaneCreepApproach(bot, lane, 'lane-setup') then
@@ -83,7 +84,7 @@ local function TryEarlyScreenedSetup(lane, creeps, tower, enemies)
 		return true
 	end
 	return IssueQualifiedLaneCreepMove(point, target, tower, enemies, 'lane-setup', function()
-		bot.ohaEarlySupportStance={at=now,target=target}
+		bot.ohaEarlySupportStance={at=now,target=target,order=J.CurrentActionSubmission(bot)}
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot,'screened-support-ready') end
 		TraceLaneDecision('early-support-stance',target)
 		if cfg.TraceEngineDispatch then
@@ -283,7 +284,6 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 		end
 		origin = bot:GetLocation()
 	end
-	if onQualified then onQualified() end
 	local executionTrace
 	if J.Customize and J.Customize.TraceLaneCreepExecution == true
 		and J.Customize.TraceEngineDispatch == true and J.Customize.TraceSideLaneExit == true then
@@ -291,7 +291,9 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 		if loaded then executionTrace=probe;executionTrace.BeforeMove(J.Customize,bot) end
 	end
 	local moveOwner = J.SubmitLaneMove(bot, point, 'lane-creep:' .. purpose)
+    if not moveOwner then return false, decision end
     bot.ohaLaneModeAction = moveOwner
+	if onQualified then onQualified() end
 	if active then
 		local now = DotaTime()
 		local duration = 0
@@ -888,14 +890,15 @@ local function IssueQualifiedSupportMove(point, source, enemyTower, onQualified)
     if not allowed then return false end
     local dispatch=decision and decision.dispatchPoint or point
     local origin=bot:GetLocation()
-    -- Only the existing return-state/camp effects live here. Nothing is
-    -- claimed or cancelled before the final shared qualification succeeds.
-    if type(onQualified)=='function' then onQualified() end
     if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit
         and (source=='lane-return' or source=='screen-return' or source=='side-pressure-step') then
         require(GetScriptDirectory() .. '/FunLib/engine_probe').SupportAdvance(J.Customize,J,bot,source,dispatch,nInRangeEnemy)
     end
-    bot.ohaLaneModeAction = J.SubmitLaneMove(bot, dispatch, source)
+    local order=J.SubmitLaneMove(bot, dispatch, source)
+    if not order then return false end
+    bot.ohaLaneModeAction = order
+    -- Publish existing return/camp state only after an actual submission.
+    if type(onQualified)=='function' then onQualified() end
     if J.RecordSideSupportAdvance then J.RecordSideSupportAdvance(bot,source,origin,dispatch,'advance',point) end
     return true
 end
@@ -1343,8 +1346,7 @@ local function ThinkLane()
 			issued, decision = IssueQualifiedLaneCreepMove(firingPosition, hitCreep, enemyTower,
 				nInRangeEnemy, 'lane-last-hit', onQualified)
 		else
-			onQualified()
-			issued = IssueQualifiedSupportMove(firingPosition, 'last-hit-position')
+			issued = IssueQualifiedSupportMove(firingPosition, 'last-hit-position', nil, onQualified)
 		end
 		if positionTrace then
 			require(GetScriptDirectory()..'/FunLib/engine_probe').LaneCreepSelection(J.Customize,bot,issued and 'issued' or 'declined',hitCreep,approachStep,firingPosition,positionSeq)
@@ -1409,8 +1411,7 @@ local function ThinkLane()
 			issued, decision = IssueQualifiedLaneCreepMove(approachStep, hitCreep, enemyTower,
 				nInRangeEnemy, 'lane-last-hit', onQualified)
 		else
-			onQualified()
-			issued = IssueQualifiedSupportMove(approachStep, 'last-hit-step')
+			issued = IssueQualifiedSupportMove(approachStep, 'last-hit-step', nil, onQualified)
 		end
 		if issued or not LaneCreepApproachEnabled('lane-last-hit') or decision and decision.kind == 'protected' then return end
 		firingApproachDeclined = true

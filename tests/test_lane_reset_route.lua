@@ -39,12 +39,17 @@ local source=f:read('*a');f:close()
 assert(source:find('return BOT_ACTION_DESIRE_HIGH, tpLoc, sCastType, sCastMotive, nil, nil, nil, true',1,true))
 local body=assert(source:match('(local function UseConsideredItem%b().-)local function ItemUsageComplement'))
 local walked, tps, permitted = nil,0,true
-local receive = {Action_MoveToLocation=function(_,loc) walked=loc end}
+local receive = {Action_MoveToLocation=function(_,loc) walked=loc end,
+    Action_UseAbilityOnLocation=function()tps=tps+1 end}
 local env=setmetatable({bot=receive, J={Customize={}, TraceLaneTeleport=function() end},
-    X={SetUseItem=function() tps=tps+1 end}, concealmentFade={},
+    X={},concealmentFade={},
     WalkInsteadOfPursuitReset=function() if permitted then receive:Action_MoveToLocation(360); return true end end}, {__index=_G})
+dofile('tests/helpers/action_owner.lua')(env,env.J)
+local from=assert(source:find('function X.SetUseItem(',1,true))
+local to=assert(source:find('function X.IsWithoutSpellShield(',from,true))
+setfenv(assert(loadstring(source:sub(from,to-1))),env)()
 local fn=setfenv(assert(loadstring(body .. '\nreturn UseConsideredItem')),env)()
-local choice={name='item_tpscroll',pursuitReset=true,slot=15}
+local choice={name='item_tpscroll',pursuitReset=true,slot=15,item={},target=360,castType='ground'}
 assert(fn(choice)==16 and walked==360 and tps==0)
 permitted=false; walked=nil; assert(fn(choice)==16 and walked==nil and tps==1)
 permitted=true; choice.pursuitReset=false; assert(fn(choice)==16 and walked==nil and tps==2)

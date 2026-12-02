@@ -256,6 +256,10 @@ run('necessary actions and actual pending attack are protected',function()
     local s=fixture();s.creep.loc=point(s,100,0);s.bot.target=s.creep
     s.bot.ohaLaningAttackTarget=s.creep;s.bot.ohaLaningAttackPreviousShot=s.bot:GetLastAttackTime()
     s.bot.ohaLaningAttackOrderedAt=s.now-.05;s.bot.ohaLaningAttackUntil=s.now+.2
+    dofile('tests/helpers/action_owner.lua')(s.env,s.j)
+    s.bot.ohaLaningAttackOrder=s.j.IssueOwnedAction(s.bot,'fixture-last-hit','Action_AttackUnit',s.creep,true)
+    check(#s.orders==1 and s.orders[1][1]=='attack','protection fixture contains a real submitted attack')
+    s.orders={} -- The following qualification queries must issue no actions.
     check(s.j.HasPendingLaningLastHit(s.bot),'real production pending predicate is actually satisfied')
     local p,d=s:get();check(not p and d.kind=='protected','actual pending attack keeps its original ownership')
     s.bot.ohaLaningAttackUntil=s.now-.1;s.bot.attacking=true

@@ -731,13 +731,23 @@ do
     local state, _, bot, channeler, _, enemy, other, j = fixture(false)
     state.time, channeler.x, enemy.x = 36 * 60 + 28, 300, 400
     channeler.IsChanneling, channeler.ohaFightControlTarget = yes, enemy
+    channeler.ActionQueue_UseAbilityOnEntity=function()end
+    channeler.Action_UseAbilityOnLocation=function()end
+    local control={}
+    local order=j.IssueOwnedAction(channeler,'test-control','ActionQueue_UseAbilityOnEntity',control,enemy)
+    channeler.ohaFightControlOrder=order
     enemy.NumModifiers = function() return 1 end
     enemy.GetModifierName = function() return 'modifier_shadow_shaman_shackles' end
     enemy.GetModifierRemainingDuration = function() return 1.5 end
     assert(j.GetAvailableFightAllies(bot, enemy:GetLocation(), 900) == 0, 'a channel still is not a mobile ally')
     assert(j.GetSupportedFightTarget(bot, {enemy}, {channeler}) == enemy,
         'a live, reachable controlled target does not need a teammate to issue the first attack')
-    j.NoteFightDisable(channeler, enemy, 0.45, {})
+    j.IssueOwnedAction(channeler,'test-tp','Action_UseAbilityOnLocation',{},pos(-6000))
+    assert(not j.GetSupportedFightTarget(bot,{enemy},{channeler}),
+        'an unrelated later channel cannot masquerade as the old committed control')
+    order=j.IssueOwnedAction(channeler,'test-control','ActionQueue_UseAbilityOnEntity',control,enemy)
+    channeler.ohaFightControlOrder=order
+    j.NoteFightDisable(channeler, enemy, 0.45, control, order)
     assert(j.GetFightDisableDelay(bot, enemy) > 0.45, 'later caster waits for imminent allied disable')
     assert(j.GetFightDisableDelay(bot, enemy) >= 1.5, 'a pending cast cannot hide longer observed control')
     state.time = state.time + 0.8

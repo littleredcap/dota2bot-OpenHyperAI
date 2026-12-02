@@ -2267,10 +2267,11 @@ function ____exports.IsBotThinkingMeaningfulAction(bot, thinkLess, ____type)
     elseif thinkLess > 10 then
         thinkLess = 10
     end
-    local cacheKey = (("IsBotThinkingMeaningfulAction" .. tostring(bot:GetPlayerID())) .. "_") .. ____type
+    local cacheKey = (("IsBotThinkingMeaningfulAction" .. tostring(bot:GetPlayerID())) .. "_") .. ____type .. "_submission"
+    local submission = bot.ohaActionSubmission
     local cachedRes = ____exports.GetCachedVars(cacheKey, 0.11 * thinkLess)
-    if cachedRes ~= nil then
-        return cachedRes
+    if cachedRes ~= nil and cachedRes.submission == submission then
+        return cachedRes.value
     end
     do
         local ____try, ____hasReturned, ____returnValue = pcall(function()
@@ -2278,7 +2279,7 @@ function ____exports.IsBotThinkingMeaningfulAction(bot, thinkLess, ____type)
                 meaningfulActivities,
                 bot:GetAnimActivity()
             ) then
-                ____exports.SetCachedVars(cacheKey, true)
+                ____exports.SetCachedVars(cacheKey, {submission=submission,value=true})
                 return true, true
             end
         end)
@@ -2291,7 +2292,7 @@ function ____exports.IsBotThinkingMeaningfulAction(bot, thinkLess, ____type)
         for index = 0, numQueuedActions - 1 do
             local actionType = bot:GetQueuedActionType(index)
             if actionType ~= BotActionType.None then
-                ____exports.SetCachedVars(cacheKey, true)
+                ____exports.SetCachedVars(cacheKey, {submission=submission,value=true})
                 return true
             end
         end

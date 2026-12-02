@@ -214,8 +214,8 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, true )
 
-		if J.NoteFightDisable then J.NoteFightDisable(bot, castWTarget, abilityW:GetCastPoint(), abilityW) end
-		bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget )
+		local disableOrder=J.IssueOwnedAction(bot,'ss-hex','ActionQueue_UseAbilityOnEntity',abilityW,castWTarget)
+		if J.NoteFightDisable then J.NoteFightDisable(bot, castWTarget, abilityW:GetCastPoint(), abilityW, disableOrder) end
 		return
 	end
 
@@ -262,9 +262,9 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, true )
 
-		bot.ohaFightControlTarget = castETarget
-		if J.NoteFightDisable then J.NoteFightDisable(bot, castETarget, abilityE:GetCastPoint(), abilityE) end
-		bot:ActionQueue_UseAbilityOnEntity( abilityE, castETarget )
+		local disableOrder=J.IssueOwnedAction(bot,'ss-shackles','ActionQueue_UseAbilityOnEntity',abilityE,castETarget)
+		if disableOrder then bot.ohaFightControlTarget,bot.ohaFightControlOrder = castETarget,disableOrder end
+		if J.NoteFightDisable then J.NoteFightDisable(bot, castETarget, abilityE:GetCastPoint(), abilityE, disableOrder) end
 		return
 	end
 

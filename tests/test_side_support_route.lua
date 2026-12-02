@@ -217,6 +217,9 @@ do
   local creep=s.unit(s.bot.loc.x+100,s.bot.loc.y);creep.IsCreep=function() return true end
   s.creep=creep;s.bot.target=creep;s.bot.ohaLaningAttackTarget=creep
   s.bot.ohaLaningAttackUntil=s.now+.5;s.bot.ohaLaningAttackPreviousShot=s.last;s.bot.ohaLaningAttackOrderedAt=s.now
+  s.bot.Action_AttackUnit=function()end
+  dofile('tests/helpers/action_owner.lua')(s.env,s.j)
+  s.bot.ohaLaningAttackOrder=s.j.IssueOwnedAction(s.bot,'fixture-last-hit','Action_AttackUnit',creep,true)
   return s
  end
  local s=openingCase();s.think()

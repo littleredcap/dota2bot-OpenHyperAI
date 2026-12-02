@@ -203,6 +203,7 @@ local function fixture(itemNames, heroName)
         ABILITY_BEHAVIOR_UNIT_TARGET = 8, DAMAGE_TYPE_MAGICAL = 2,
     }, {__index = _G})
     setfenv(assert(loadstring(staticDetectionSource .. detectionCoverageSource)), env)()
+    dofile('tests/helpers/action_owner.lua')(env, j)
     local usage = setfenv(assert(loadfile('bots/ability_item_usage_generic.lua')), env)()
     local function tick()
         state.orders = {}

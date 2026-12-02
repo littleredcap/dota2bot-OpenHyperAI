@@ -127,6 +127,7 @@ env.J = {
     IsPushing = function() return pushing end,
     Utils = {IsTeamPushingSecondTierOrHighGround = function() return supported end},
 }
+dofile('tests/helpers/action_owner.lua')(env, env.J)
 local useItems = setfenv(assert(loadstring(usageCode)), env)()
 slots[6], slots[7] = horn, defaultItem
 useItems()

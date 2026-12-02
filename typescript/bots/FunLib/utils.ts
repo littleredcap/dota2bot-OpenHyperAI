@@ -2061,14 +2061,17 @@ export function IsBotThinkingMeaningfulAction(bot: Unit, thinkLess: number = 1, 
     } else if (thinkLess > 10) {
         thinkLess = 10;
     }
-    const cacheKey = "IsBotThinkingMeaningfulAction" + bot.GetPlayerID() + "_" + type;
+    const cacheKey = "IsBotThinkingMeaningfulAction" + bot.GetPlayerID() + "_" + type + "_submission";
+    // A new Lua submission invalidates a cached busy result before TTL.
+    // Native changes without a Lua submission retain the existing bounded TTL.
+    const submission = (bot as any).ohaActionSubmission;
     const cachedRes = GetCachedVars(cacheKey, 0.11 * thinkLess);
-    if (cachedRes !== null) return cachedRes;
+    if (cachedRes !== null && cachedRes.submission === submission) return cachedRes.value;
 
     // Check bot's current animation activity for meaningful actions
     try {
         if (meaningfulActivities.includes(bot.GetAnimActivity())) {
-            SetCachedVars(cacheKey, true);
+            SetCachedVars(cacheKey, {submission, value: true});
             return true;
         }
     } catch (error) {
@@ -2084,7 +2087,7 @@ export function IsBotThinkingMeaningfulAction(bot: Unit, thinkLess: number = 1, 
             const actionType = bot.GetQueuedActionType(index);
             // Check if the action type indicates meaningful activity
             if (actionType !== BotActionType.None) {
-                SetCachedVars(cacheKey, true);
+                SetCachedVars(cacheKey, {submission, value: true});
                 return true;
             }
         }

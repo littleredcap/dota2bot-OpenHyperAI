@@ -298,12 +298,18 @@ do
     state.secondEnemy = second
     assert(not j.GetSideLaneDuoTrade(bot, {enemy, second}, nil, 150), 'a second enemy cancels the ordinary opening')
     local partner = j.GetLanePartner(bot)
+    partner.ActionQueue_UseAbilityOnEntity=function()end
+    partner.Action_UseAbilityOnLocation=function()end
+    partner.ohaFightControlOrder=j.IssueOwnedAction(partner,'test-shackles','ActionQueue_UseAbilityOnEntity',{},enemy)
     partner.IsChanneling, partner.ohaFightControlTarget = yes, enemy
     enemy.control = 0.10
     assert(not j.GetSideLaneDuoTrade(bot, {enemy, second}, nil, 150), 'the control must last through attack windup')
     enemy.control = 1.0
     assert(j.GetSideLaneDuoTrade(bot, {enemy, second}, nil, 150) == enemy,
         'take the protected attack during a confirmed partner channel')
+    j.IssueOwnedAction(partner,'test-tp','Action_UseAbilityOnLocation',{},0)
+    assert(not j.GetSideLaneDuoTrade(bot,{enemy,second},nil,150),
+        'a later unrelated channel cannot reuse the old Shackles target to authorize a trade')
     partner.IsChanneling, partner.ohaFightControlTarget, enemy.control = no, nil, nil
     enemy.HasModifier = function(_, name) return name == 'modifier_warlock_fatal_bonds' end
     second.HasModifier = no
@@ -2000,6 +2006,8 @@ do
     assert(not j.CanSupportTakeLaneLastHit(bot, creep), 'core back in range owns the last hit')
     partner.x = creep.x + 180
     partner.ohaLaningAttackTarget, partner.ohaLaningAttackUntil = creep, state.time + 0.3
+    partner.Action_AttackUnit=function()end
+    partner.ohaLaningAttackOrder=j.IssueOwnedAction(partner,'test-last-hit','Action_AttackUnit',creep,true)
     partner.GetLastAttackTime = function() return 0 end
     partner.ohaLaningAttackPreviousShot = 0
     assert(not j.CanSupportTakeLaneLastHit(bot, creep), 'preserve a pending core swing even just outside normal range')
@@ -2258,6 +2266,8 @@ do
     partner.ohaLaningAttackOrderedAt = state.time - 0.04
     partner.ohaLaningAttackUntil = state.time + 0.31
     partner.GetAttackTarget = function() return other end
+    partner.Action_AttackUnit=function()end
+    partner.ohaLaningAttackOrder=j.IssueOwnedAction(partner,'test-last-hit','Action_AttackUnit',other,true)
     assert(j.HasPendingLaningLastHit(partner), 'the core is winding up on another creep')
     assert(j.CanSupportTakeLaneLastHit(bot, creep),
         'the support can secure an expiring second last hit while the core is committed elsewhere')
