@@ -18,6 +18,24 @@
 
 R156 1:27.93 术士发出尾刀，1:28.13 刷野塔撤票，1:29.10 敌方反补。历史评估阶段清动作已由 `428f3cf` 修复，不重复修。`d051c08` 的统一塔危险候选默认关闭，R158 专项配置开启，验证原分歧窗口，不承诺解决双人接线。分母是前五分钟普通边线状态中实际进入统一塔检查、见到正确敌边一塔的独立机会。塔外且无实际攻击时，不凭搜索半径退出；实际被锁、被塔打或越入危险区时仍主动脱离。以等价位置历史片段核对留线、已发尾刀是否释放和入账、承塔伤与真实撤离；仅有两处消费者同意，不算获得经济收益。
 
+## R187预登记：实际资源短进展、在途配送与Word局部资源准入，尚未开赛
+
+行为`0988797312c48a502867ae5455b30bd5f8a8994e`已推送，文档SHA另列；仍7.42/build6999/Source11286306、本地主机私人十Bot镜像、双困难，天辉OHA对固定搭配1627071163。双方SN中、WK+SS优势路、DK+WL劣势路，实际API与教练/十controller开局再核；FretBots/Buff关闭、全屏、不改分辨率、不微操。赛前原生粘贴命令并用**help host_timescale/help sv_cheats可靠核当前值**，不再把裸查询和设置记录当读回。未获值先修核验，不带缺口作严格可比；root守600.7手动F10后保留客户端，真实尾部另记。
+
+修复范围一见[接兵进展合同](BOT_REWRITE_LANE_RESOURCE_PROGRESS.md)：仅mainLane近战核心lane-fallback原远point，超过2.5秒时生成沿原intent的actual短stage，再完整fresh审该点；原远窗口不截短后继续发远令。原短point引用、setup压力几何、firing/尾刀ETA、资源归属与必要动作不改。只有原Issue发同一核过nativepoint，requested保Plan原intent、proposal明确allow=false；新step不冒称到刀或剩余路安全。
+
+范围二见[在途信使合同](BOT_REWRITE_COURIER_INFLIGHT_SAFETY.md)：初次派发/重试仍fullleg；已实际DELIVERING以原0.9秒实际轨迹和loss/contact检查继续或原owner召回，普通/已载urgent同ref复用一次review，不因远端终点变化在基地反复回召。未知短段、targeted/塔兵/recipient死TP、特殊deadline/库存/recipient-exposed等资格保留，ETA不冒称整程已安全；safe只继续已有命令，不重发TRANSFER。
+
+范围三见[持续效果合同末节](BOT_REWRITE_LANE_ONGOING_EFFECTS.md)：对R186证实缺失的来源getter，只在完整Word-only/allmissing-method/index-duration-team已知时fresh读原recentHeroDamage(2)。明确false仅恢复d297374旧资源/有票重返准入；所有权仍unknown/current仍constrained/strictSafe=false，主动pressure/ranged/duo不享该回退，Bonds/其它异常、真实cue/24/15/08及原native评分不放松。它恢复首个敌Word跳伤前的旧盲区，**不是完整DoT杀伤防护**；下一局须实际核recentBool与每跳/动作，不用proxy作实测。
+
+默认两个新开关TestSideLaneResourceStages/TestCourierInflightSafety均false、专项true；原effect开关仍true且可成对旧路回退。真实旧fallback、冻结R186缺Word准入和旧courier消费者均已明确旧红→新绿；pure stage151、真实stage21、effectadapter574/pure302/真实消费者67、courier101及相邻回归通过。独立审查无阻断，最终**干净Lua5.1全套/409文件语法/diff**绿、不构建；431文件与冻结树归一化逐一一致，排除他人术士/参数测试两份修改。离线不等于实效。
+
+实载`oha-r187-0988797/bots`、313 Bot清单`25180BC02569DC5BBF1EA52E43D1568696C62F152D7AFED610ACC2BECDC59478`；新配置`F65B836E000F7773A2DB277BDB789DD9F335CAA44FEF0D1CB0170F776786C559`、对手`054DDEC22DD85B8695B088A7A1B0D5ECD46C6F82C32DCECF21E43EBBD3C2D23B`、选人覆盖`E876AE2152B0BAE5228951E8E21A63DBB00810EC89737DF04A79ACB528A1E911`。bots_example保留，赛后恢复联接/工坊选人/F10。比赛号、确实CVar读回与末钟开局后另存，不套旧API slot。
+
+本局优先验原WK32–60秒partial→下一actualstage→真正到资源/释放/金币及伤退；SN发货→连续进展→主包/瞬用与信使损失；未知Word资源准入和正常/危险反例。至少10带钟双路窗、全部计分死/复活/tail与完整actions停位，5/10 NW/XP、分段普通源收入/价值兵/核心辅助、恢复/补给/离线/塔钱等独立归档。R186−4353/两路源至少亏883/1086且速度缺证只诊断，R184和较好R180并列；跨SHA不累计稳定。
+
+仍10分钟日常诊断，不计完整胜负，稳定15分钟批次未开始；实战按两场三合格机会/至少2/3有实际首效且无同结构/明显安全经济代价，双路稳定门槛另判。上一局归档已369557e推送，本局完整复盘推送后才下一局。
+
 ## R186：零阵亡仍亏普通兵，首段之后与配送进展是下一责任
 
 [录像9113865972](BOT_MATCH_REGRESSION_9113865972.md)，实际`f0e87f82e753250d8baa0d8db49354878d4226ba`，预登记8fe4762不是Bot版本；build6999/Source11286306、十Bot/左教练/镜像分路已核。API0SN1WK2SS3WL4DK，与R185不同。原生4x设置和裸查询已发，但值未可靠读回仍继续，未满足预登记门；保留诊断、排除严格速度可比及稳定验收，下次按规范help host_timescale核值，不再同样查询绕圈。adapter423/pure205/真实消费者48/观测51通过，首clean只修旧channel提取前置后最终干净Lua5.1全套406语法/diff绿，428文件冻结一致，不构建、不加载他人两份修改。冻结313 Bot清单2AB4A4FE…、新配置92DBC154…，完整哈希见报告。

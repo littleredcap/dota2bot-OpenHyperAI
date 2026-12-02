@@ -49,3 +49,17 @@ R185（9113840625/d297374）小Y339.7链接、340.2暗言术后，340.7共享cur
 66条活动Word instance打印的GetModifierSourceAbility methodType=nil/evaluated=false，未调用GetCaster/GetTeam；53最终ownership-unknown、13与其它hostile叠加。五段观测到的DK Word经回放确认友方（91.833–101.833、114.567–124.567、201.667–211.667、338.2–348.2、567.3–577.3），均有新接近ongoing-unknown拒绝；119.567仍原地收36，是不应忽略的反例。第六段414.833–424.833无effect调用，不补none/通过。缺下一步反事实预算，不能把全部损失算Word，但正常友方source成功路径实战未成立，不能关闭职责。
 
 暂停依靠该未提供的API继续放权或以proxy宣称能力。下一版本先固定可得公开输入/未知代价和成对止损方案；不读回放真值、不把unknown当friendly或编DPS，也不只删除guard放开未建模敌伤。新职责未通过两局三机会/收益门，回退开关与d297374基线仍按合同。30窗/33停位和配送/首段进展独立责任已归档，不能用这次安全证书一致性代替整体对线改进。
+
+## 下一纠正合同：资源准入局部回退不冒充安全证书
+
+R186证明来源API缺失，继续以“必须识别来源才能任何新接近”放权会抑制原友方治疗行为。保留已生效的Bonds/current一致性；只将**资源接近与有有效票的返线重返**的准入，在精确受控条件下回退到d297374原Word受伤守门。原strictSafe证书与准入是两个含义，不以准入将未知来源改成friendly/none。
+
+- 单一Observe仍fresh、无cache。只有自体观察完整、仅Word活动、其它已识别presence明确false、所有Word index/duration完整、自身团队可读、每个source getter均明确`missing-method/type=nil`时，才新增一次公开自体`WasRecentlyDamagedByAnyHero(2)`读取。近期受伤是准入事实，不是Word所有权；必须成功返回boolean false才准许legacy资源准入。true/缺失/异常均拒。
+- 方法存在但返回nil、lookup/call错误、缺caster/team、duration/index异常、任何其它hostile都不得借这条回退。kind/evaluated/unknown理由保持原值，另存有actor、observedAt、basis、evaluated和recentBool的legacy admission事实；不升级strictSafe，不抵扣任何伤害。
+- pure模型current仍constrained/strictSafe=false；只有明确资源/返线用途及全部path同新鲜准入事实才可恢复原准入，candidate仍strictSafe=false/effectsKnown=false。主动side-pressure/ranged-trade/duo英雄接触不消费回退。creep preview、最后Issue、原Move continuation与AfterYield资源hit/step同一入口消费；关闭原effect开关仍成对旧路。
+- 原known/路径/可见资源、2.5秒、screen/刀权、24%/15%/8%及直接cue危险保持。native免退、KeepSelected、到点/过期安全完成继续只认strictSafe；准入不造出口、任务或租期。同clock新hurt/Bonds使最终Issue/续走失效，查询不续原票。
+- 该回退**恢复旧盲区**：来源方法不存在且首个敌Word伤害跳点前、或recentHeroDamage返回false时，未量化敌Word下也可能准入资源接近。它不是完整敌Word杀伤防护；实际跳伤是否进入该recent API需下局同clock对照记录，不能把proxy当实测。阶段门仍看实效与代价，不因unknown减少宣称已修。
+
+反证须包括：仅missing源/无近期伤准入但不严格安全；友Word+另一AA近期伤仍未知并拒；confirmed敌Word/Bonds/其它异常不回退；多instance任一非missing错误不借另一个missing；sameclock新伤、path漏准入、直接危险/必要动作、core及support重返、原native评分与off行为。沿原2秒，不新造宽限时间或对手例外。恢复的真实Move/补刀、误放敌Word风险及友方治疗经济代价都要按独立过程复核，未通过不关闭职责。
+
+R187候选0988797312c48a502867ae5455b30bd5f8a8994e实现上述局部准入，adapter574/纯模型302/真实消费者67检查通过；冻结R186实际入口有明确旧红，不依赖正式测试内Git历史。当前、candidate和最终发令/续走已在真实生产消费者验证，不把准入提升成strictSafe；独立审查和最终干净409文件Lua5.1全套/diff通过、431文件冻结一致，不构建。客户端recentBool、跳伤与实际资源收益仍待实战，旧Word盲区仍按上文保留。
