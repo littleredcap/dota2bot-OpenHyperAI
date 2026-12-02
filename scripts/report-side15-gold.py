@@ -72,6 +72,24 @@ def source_wave(side, trajectory, horn):
     proof = {"lane": "unknown", "reason": "missing-launch-samples", "launch": [list(x) for x in first]}
     if len(first) < 3: return proof
     if first[0][0] < horn or (first[0][0]-horn) % 900 > 90:
+        # Some exports include precreated active creeps waiting at their launch
+        # point. Entity creation is not wave release. Accept only an uninterrupted
+        # stationary, full-health prefix followed by the first actual movement;
+        # never scan past damage or an earlier move to find a convenient route.
+        birth = trajectory[0]
+        moved = next((i for i, sample in enumerate(trajectory)
+                      if sample[1:3] != birth[1:3]), None)
+        if moved is not None and moved >= 2:
+            observed = trajectory[:moved+3]
+            intact = all(hp > 0 and hp == maximum for _, _, _, hp, maximum in observed)
+            continuous = all(0 < b[0]-a[0] <= 31 for a,b in zip(observed,observed[1:]))
+            birth_route = launch_gate(side,birth[1],birth[2])
+            if (intact and continuous and birth_route != 'unknown'
+                    and launch_gate(side,trajectory[moved][1],trajectory[moved][2]) == birth_route):
+                first = trajectory[moved:moved+3]
+                proof.update(held_origin=list(birth), launch=[list(x) for x in first])
+                if len(first) < 3: return proof
+    if first[0][0] < horn or (first[0][0]-horn) % 900 > 90:
         proof["reason"] = "first-observed-outside-spawn-window"; return proof
     if any(b[0]-a[0] > 31 or b[0] <= a[0] for a, b in zip(first, first[1:])):
         proof["reason"] = "launch-sampling-gap"; return proof

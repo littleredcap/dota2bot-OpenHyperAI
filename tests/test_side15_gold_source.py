@@ -23,8 +23,41 @@ def unit(tick, side, cls, uid, x, y, hp=550, maximum=550):
 
 
 class SourceGold(unittest.TestCase):
+    def held_wave(self):
+        # R190 restored export sees an active, stationary full-health creep
+        # before the horn. Its first movement is still in the real spawn window.
+        return [(t,-6608,-4064,300,300) for t in range(700,1001,30)] + [
+            (1020,-6720,-4203,300,300),(1050,-6695,-3994,300,300),(1080,-6673,-3675,300,300)]
+
+    def test_precreated_stationary_wave_uses_first_observed_release(self):
+        proof=M.source_wave('2',self.held_wave(),HORN)
+        self.assertEqual(proof['lane'],'top')
+        self.assertEqual(proof['launch'][0][0],1020)
+        self.assertEqual(proof['held_origin'],[700,-6608,-4064,300,300])
+
+    def test_held_wave_cannot_hide_damage_or_a_sampling_gap(self):
+        for change in ('damage','gap'):
+            seq=self.held_wave()
+            if change=='damage':seq[3]=(790,-6608,-4064,299,300)
+            else:del seq[3]
+            self.assertEqual(M.source_wave('2',seq,HORN)['lane'],'unknown')
+
+    def test_held_wave_released_outside_spawn_window_stays_unknown(self):
+        seq=self.held_wave();seq[-3:]=[(t+120,x,y,hp,maximum)for t,x,y,hp,maximum in seq[-3:]]
+        self.assertEqual(M.source_wave('2',seq,HORN)['lane'],'unknown')
+
+    def test_a_moving_or_late_seen_creep_cannot_borrow_a_later_release(self):
+        seq=self.held_wave();seq[1]=(730,-6600,-4050,300,300)
+        self.assertEqual(M.source_wave('2',seq,HORN)['lane'],'unknown')
+        self.assertEqual(M.source_wave('2',self.held_wave()[-3:],HORN)['lane'],'top')
+
+    def test_held_wave_cannot_jump_into_another_launch_route(self):
+        seq=self.held_wave();seq[-3:]=[(1020,-3500,-6150,300,300),
+            (1050,-3100,-6150,300,300),(1080,-2700,-6150,300,300)]
+        self.assertEqual(M.source_wave('2',seq,HORN)['lane'],'unknown')
+
     def run_fixture(self, *, waves=None, deaths=None, receipts=None, mirror_near=False, broken=False,
-                    late_birth=False, delayed_receipt=False, missing_coordinate=False, evidence=False):
+                    late_birth=False, delayed_receipt=False, missing_coordinate=False, evidence=False, held_birth=False):
         if waves is None: waves = [("a", "bottom", 550)]
         if deaths is None: deaths = [("melee", "npc_dota_hero_dragon_knight", "npc_dota_hero_dragon_knight")]
         if receipts is None: receipts = [("dragon_knight", 35)]
@@ -33,6 +66,9 @@ class SourceGold(unittest.TestCase):
             points = {"bottom": [(-3500,-6150),(-3100,-6150),(-2700,-6150)],
                       "top": [(-6600,-4000),(-6600,-3700),(-6600,-3400)],
                       "mid": [(-4800,-4300),(-4550,-4050),(-4300,-3800)]}[route]
+            if held_birth:
+                assert route == 'bottom'
+                rows.extend(unit(tick,'2','wave',uid,-3600,-6150,maximum,maximum)for tick in range(700,1001,30))
             for tick, (x,y) in zip((1110,1140,1170) if late_birth else (1020,1050,1080), points):
                 rows.append(unit(tick,"2","wave",uid,x,y,maximum,maximum))
             rows.append(unit(1290,"2","wave",uid,6636,-2390,20,maximum))
@@ -62,6 +98,12 @@ class SourceGold(unittest.TestCase):
         self.assertEqual(result["ordinary_receipt_location"]["0/3/other"],35)
         self.assertEqual(result["source_lane_income"]["0/3/bottom"],35)
         self.assertEqual(result["source_lane_unknown"].get("0/3",0),0)
+
+    def test_precreated_release_keeps_exact_death_and_receipt_ledger(self):
+        result=self.run_fixture(held_birth=True)
+        self.assertEqual(result['source_lane_income'],{'0/3/bottom':35})
+        self.assertEqual(result['source_lane_unknown'],{})
+        self.assertTrue(result['conservation']['ok'])
 
     def test_flag_share_does_not_follow_recipient_or_require_killer(self):
         result=self.run_fixture(deaths=[("flagbearer","npc_dota_hero_warlock","npc_dota_hero_warlock")], receipts=[("shadow_shaman",48)])
