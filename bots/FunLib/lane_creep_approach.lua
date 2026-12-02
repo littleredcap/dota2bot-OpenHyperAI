@@ -60,6 +60,29 @@ function M.ResourceStage(input)
     return proposal,proposal.reason
 end
 
+-- Extra geometry for native precision, never a risk/route permission. Bound
+-- API cost by30 samples and derive spacing/width from the actor's own hull.
+function M.PreciseCorridor(origin,goal,radius)
+    if not point(origin) or not point(goal) then return nil,'unknown-coordinates' end
+    if not finite(radius) or radius<=0 then return nil,'unknown-hull' end
+    local length=resourceDistance(origin,goal)
+    if not length or length<=1 then return nil,'no-precision-work' end
+    local steps=math.ceil(length/radius)
+    if (steps+1)*3>30 then return nil,'corridor-query-budget' end
+    local dx,dy=(goal.x-origin.x)/length,(goal.y-origin.y)/length
+    local samples={}
+    for i=0,steps do
+        local fraction=i/steps
+        local x,y=origin.x+(goal.x-origin.x)*fraction,origin.y+(goal.y-origin.y)*fraction
+        for _,offset in ipairs({0,-radius,radius}) do
+            local sx,sy=x-dy*offset,y+dx*offset
+            if not finite(sx) or not finite(sy) then return nil,'unknown-corridor-geometry' end
+            samples[#samples+1]={x=sx,y=sy,z=origin.z}
+        end
+    end
+    return samples,'bounded-hull-corridor'
+end
+
 -- Whole straight segment, including circle entries away from its midpoint.
 -- Like the existing LaneFrontFraction, an actor already inside may walk out.
 function M.PathClearsTower(origin,destination,center,radius)

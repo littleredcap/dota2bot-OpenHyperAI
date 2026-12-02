@@ -145,8 +145,8 @@ function J.CurrentActionSubmission(bot)
     return require(GetScriptDirectory() .. '/FunLib/action_owner').Current(bot)
 end
 
-function J.SubmitLaneMove(bot, point, source)
-	return require(GetScriptDirectory() .. '/FunLib/lane_move_owner').Submit(bot, point, source, DotaTime())
+function J.SubmitLaneMove(bot, point, source, precise)
+	return require(GetScriptDirectory() .. '/FunLib/lane_move_owner').Submit(bot, point, source, DotaTime(), precise)
 end
 
 function J.SubmitLaneMoveToUnit(bot, target, source)
@@ -4888,6 +4888,49 @@ function J.GetLaneCreepResourceStage(bot,lane,target,goal,purpose)
     return native,plan
 end
 
+-- Method selection only after fresh original qualification. Unknown corridor
+-- inputs retain the original bot-pathfind API, never authorize a new point.
+function J.GetLaneCreepMoveMethod(bot,lane,target,goal,purpose,decision)
+    local original='Action_MoveToLocation'
+    local cfg=J.Customize
+    if not cfg or cfg.TestSideLanePreciseResourceMove~=true or DotaTime()>=600
+        or purpose~='lane-setup' and purpose~='lane-fallback'
+        or not J.UsesSideLaneCreepApproach(bot,lane,purpose) or not J.IsCore(bot)
+        or bot:GetAttackRange()>=310 or bot:GetActiveMode()~=BOT_MODE_LANING then return original end
+    local evidence={method=original,reason='fresh-qualification-missing',samples=0}
+    if not decision or decision.allow~=true or decision.point~=goal or decision.target~=target
+        or decision.clock~=DotaTime() then return original,evidence end
+    if not target or not target:CanBeSeen() or not J.IsValid(target) then
+        evidence.reason='target-not-visible';return original,evidence
+    end
+    if type(BOT_ACTION_TYPE_MOVE_TO_DIRECTLY)~='number' or BOT_ACTION_TYPE_MOVE_TO_DIRECTLY==BOT_ACTION_TYPE_MOVE_TO
+        or type(bot.Action_MoveDirectly)~='function' or type(bot.GetBoundingRadius)~='function'
+        or type(IsLocationVisible)~='function' or type(IsLocationPassable)~='function'
+        or type(GetHeightLevel)~='function' then evidence.reason='corridor-api-missing';return original,evidence end
+    local ok,radius=pcall(bot.GetBoundingRadius,bot)
+    if not ok then evidence.reason='hull-getter-error';return original,evidence end
+    local origin=bot:GetLocation()
+    local samples,reason=require(GetScriptDirectory()..'/FunLib/lane_creep_approach').PreciseCorridor(origin,goal,radius)
+    evidence.radius,evidence.reason=radius,reason
+    if not samples then return original,evidence end
+    local heightOK,height=pcall(GetHeightLevel,origin)
+    if not heightOK or type(height)~='number' or height~=height or height==math.huge or height==-math.huge then
+        evidence.reason='corridor-height-unknown';return original,evidence
+    end
+    for _,sample in ipairs(samples) do
+        local at=Vector(sample.x,sample.y,sample.z or 0)
+        local seen,visible=pcall(IsLocationVisible,at)
+        if not seen or visible~=true then evidence.reason='corridor-not-visible';return original,evidence end
+        local passOK,passable=pcall(IsLocationPassable,at)
+        if not passOK or passable~=true then evidence.reason='corridor-not-passable';return original,evidence end
+        local levelOK,level=pcall(GetHeightLevel,at)
+        if not levelOK or level~=height then evidence.reason='corridor-height-change';return original,evidence end
+        evidence.samples=evidence.samples+1
+    end
+    evidence.method,evidence.reason='Action_MoveDirectly','visible-passable-hull-corridor'
+    return evidence.method,evidence
+end
+
 local function LaneApproachProtected(bot)
     if not bot:IsAlive() or J.IsDisabled(bot) or bot:IsRooted() or bot:IsDisarmed()
         or J.IsRetreating(bot) then return 'actor-unavailable' end
@@ -4995,12 +5038,15 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
         local order=continuation
         if type(order)~='table' then input.decline='continuation-invalid';return model.Evaluate(input) end
         local issued,expires=order.issuedAt,order.expires
+        local expectedAction=BOT_ACTION_TYPE_MOVE_TO
+        if order.moveOwner and order.moveOwner.method=='Action_MoveDirectly' then expectedAction=BOT_ACTION_TYPE_MOVE_TO_DIRECTLY end
         if order~=bot.ohaLaneCreepApproachLastOrder or order.target~=target or order.nativePoint~=point or order.purpose~=purpose
             or type(issued)~='number' or type(expires)~='number' or issued~=issued or expires~=expires
             or input.clock<issued or input.clock>=expires or expires-issued<=0 or expires-issued>2.5 or order.clock~=issued
             or not model.IsPoint(order.origin) or not model.IsPoint(order.waveSnapshot) or not model.IsPoint(order.point)
             or order.point.x~=point.x or order.point.y~=point.y
-            or bot:GetActiveMode()~=BOT_MODE_LANING or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO then
+            or bot:GetActiveMode()~=BOT_MODE_LANING or expectedAction==nil
+            or bot:GetCurrentActionType()~=expectedAction then
             input.decline='continuation-invalid';return model.Evaluate(input)
         end
         input.evaluated.continuation={issuedAt=issued,expires=expires,geometryOrigin=order.origin,geometryWave=order.waveSnapshot}

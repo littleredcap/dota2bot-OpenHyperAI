@@ -3,8 +3,8 @@
 local M = {}
 local ActionOwner = require(GetScriptDirectory() .. '/FunLib/action_owner')
 
-local function record(bot, source, clock, point, target)
-    local method = target and 'Action_MoveToUnit' or 'Action_MoveToLocation'
+local function record(bot, source, clock, point, target, precise)
+    local method = target and 'Action_MoveToUnit' or precise==true and 'Action_MoveDirectly' or 'Action_MoveToLocation'
     local owner = ActionOwner.Issue(bot,source,method,target or point)
     if not owner then return nil end
     owner.clock, owner.point, owner.target = clock,point,target
@@ -13,8 +13,8 @@ local function record(bot, source, clock, point, target)
     return owner
 end
 
-function M.Submit(bot, point, source, clock)
-    return record(bot, source, clock, point)
+function M.Submit(bot, point, source, clock, precise)
+    return record(bot, source, clock, point, nil, precise)
 end
 
 function M.SubmitToUnit(bot, target, source, clock)

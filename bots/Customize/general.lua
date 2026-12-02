@@ -70,6 +70,8 @@ Customize.TestSideLaneBlockedYield = false
 -- Shared public self-effect coverage for current/candidate lane safety.
 Customize.TestSideLaneOngoingEffects = false
 Customize.TestSideLaneResourceStages = false
+-- Native precision only for a freshly qualified, locally observed resource point.
+Customize.TestSideLanePreciseResourceMove = false
 Customize.TestCourierInflightSafety = false
 Customize.TraceEngineDispatch = false
 Customize.TraceSideTrialClock = false

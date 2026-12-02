@@ -216,6 +216,10 @@ local function TraceLaneCreepApproach(stage, target, point, purpose, decision, r
 		'stageIntent=' .. xy(evaluated.resourceStage and evaluated.resourceStage.intentGoal),
 		'stageFullSeconds=' .. value(evaluated.resourceStage and evaluated.resourceStage.fullSeconds),
 		'stageSeconds=' .. value(evaluated.resourceStage and evaluated.resourceStage.requiredSeconds),
+		'moveMethod=' .. value(evaluated.moveMethod),
+		'precisionReason=' .. value(evaluated.preciseMove and evaluated.preciseMove.reason),
+		'corridorSamples=' .. value(evaluated.preciseMove and evaluated.preciseMove.samples),
+		'corridorRadius=' .. value(evaluated.preciseMove and evaluated.preciseMove.radius),
 		'targetPoint=' .. xy(evaluated.targetPoint), 'visibleIDs=' .. ids(evaluated.visibleIDs),
 		'coverage=' .. value(evaluated.coverage), 'path=' .. (#samples > 0 and table.concat(samples, ';') or '-'))
 end
@@ -239,8 +243,12 @@ StopOwnedLaneCreepMove = function(tower, enemies)
 		return false
 	end
 	local now = DotaTime()
+	local currentAction = bot:GetCurrentActionType()
+	local expectedAction = BOT_ACTION_TYPE_MOVE_TO
+	if order.moveOwner.method=='Action_MoveDirectly' then expectedAction=BOT_ACTION_TYPE_MOVE_TO_DIRECTLY end
+	local ownMove = expectedAction~=nil and currentAction==expectedAction
 	local otherOwner = bot:GetActiveMode() ~= BOT_MODE_LANING
-		or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or bot:NumQueuedActions() > 0
+		or not ownMove or bot:NumQueuedActions() > 0
 		or bot:IsUsingAbility() or bot:IsCastingAbility() or bot:IsChanneling()
 		or bot:HasModifier('modifier_teleporting') or J.HasPendingLaningLastHit(bot)
 	if otherOwner or not LaneCreepApproachEnabled(order.purpose) or now < order.clock
@@ -318,17 +326,46 @@ IssueQualifiedLaneCreepMove = function(point, target, tower, enemies, purpose, o
 		end
 		origin = bot:GetLocation()
 	end
+	local method, precision = 'Action_MoveToLocation', nil
+	if active and J.GetLaneCreepMoveMethod then
+		method, precision = J.GetLaneCreepMoveMethod(bot, botAssignedLane or bot:GetAssignedLane(),
+			target, point, purpose, decision)
+	end
+	if precision then
+		-- Extra corridor observations never borrow the earlier risk permission.
+		decision=QueryLaneCreepApproach(target,point,tower,enemies,purpose)
+		if not decision or decision.allow~=true then return false,decision end
+		if not decision.point or decision.point.x~=point.x or decision.point.y~=point.y then
+			return false,{active=true,allow=false,kind='decline',reason='qualification-point-changed',point=point,target=target}
+		end
+		decision.evaluated.preciseMove=precision
+	end
+	local prior = bot.ohaLaneCreepApproachLastOrder
+	if method=='Action_MoveDirectly' and prior and prior.moveOwner
+		and prior.moveOwner.method==method and J.OwnsLaneMove(bot,prior.moveOwner)
+		and prior.target==target and prior.purpose==purpose and prior.nativePoint
+		and prior.nativePoint.x==point.x and prior.nativePoint.y==point.y
+		and DotaTime()>=prior.issuedAt and DotaTime()<prior.expires
+		and bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO_DIRECTLY then
+		local continued=QueryLaneCreepApproach(target,prior.nativePoint,tower,enemies,purpose,prior)
+		if continued and continued.allow then
+			TraceLaneCreepApproach('continuation',target,prior.nativePoint,purpose,continued,requested)
+			return true,continued
+		end
+		return false,continued
+	end
 	local executionTrace
 	if J.Customize and J.Customize.TraceLaneCreepExecution == true
 		and J.Customize.TraceEngineDispatch == true and J.Customize.TraceSideLaneExit == true then
 		local loaded, probe = pcall(require, GetScriptDirectory() .. '/FunLib/lane_creep_execution_trace')
 		if loaded then executionTrace=probe;executionTrace.BeforeMove(J.Customize,bot) end
 	end
-	local moveOwner = J.SubmitLaneMove(bot, point, 'lane-creep:' .. purpose)
+	local moveOwner = J.SubmitLaneMove(bot, point, 'lane-creep:' .. purpose, method=='Action_MoveDirectly')
     if not moveOwner then return false, decision end
     bot.ohaLaneModeAction = moveOwner
 	if onQualified then onQualified() end
 	if active then
+		decision.evaluated.moveMethod=moveOwner.method
 		local now = DotaTime()
 		local duration = 0
 		for _, sample in ipairs(decision.evaluated and decision.evaluated.path or {}) do

@@ -81,6 +81,7 @@ local function emit(diag,s,name,phase,seq)
             table.concat({'TraceLaneCreepExecution=true','id='..diag.id,'callback='..name,'phase='..phase,
                 'callSeq='..show(seq),'issuedAt='..diag.issuedAt,'deadline='..diag.expires,
                 'purpose='..diag.purpose,'target='..diag.target,'origin='..xy(diag.origin),
+                'moveMethod='..show(diag.method),
                 'actualPoint='..xy(diag.point),'requested='..xy(diag.requested),
                 'authority='..s.authority,'authorityRef='..s.authorityRef,'queued0='..show(s.queued),
                 'using='..show(s.using),'casting='..show(s.casting),'channel='..show(s.channel),
@@ -129,6 +130,7 @@ function M.Register(config,actor,authority)
         local diag={id=state.nextId,authority=authority,issuedAt=authority.issuedAt,expires=authority.expires,
             purpose=authority.purpose,target=show(authority.target),origin=origin,point=point,
             requested=vector(authority.requested),player=method(actor,'GetPlayerID'),hero=method(actor,'GetUnitName') or '-'}
+        diag.method=authority.moveOwner and authority.moveOwner.method
         state.diag=diag;actor[field]=state
         local s=capture(actor,diag,now,true)
         emit(diag,s,'IssueQualifiedLaneCreepMove','registered',nil);remember(diag,s)
