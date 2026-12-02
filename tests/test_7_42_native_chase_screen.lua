@@ -40,6 +40,7 @@ local env={J=J,BOT_MODE_ATTACK=2,BOT_MODE_ROAM=16,BOT_ACTION_TYPE_MOVE_TO=2,
     FindFightApproachHoldPoint=function(who,foe,strict)
         assert(who==bot and foe==target and strict);return not r.unsafeRear and hold or nil
     end}
+dofile('tests/helpers/action_owner.lua')(env,J)
 setfenv(assert(loadstring(src:sub(start,stop-1))),setmetatable(env,{__index=_G}))()
 local function reset()
     bot.ohaNativeChaseScreenNextAt=nil;bot.ohaNativeChaseLease=nil

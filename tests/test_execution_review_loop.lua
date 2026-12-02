@@ -92,6 +92,89 @@ run('camp wait after replacement',function()
     check(not camp.Think(bot,plan),'old unreleased camp attack cannot keep waiting after replacement')
 end)
 
+run('opening walk identity',function()
+    local s,e,j=fixture();s.now=-30;e.Opening={}
+    e.GetUnitToLocationDistance=function()return 500 end;j.CanNotUseAction=function()return false end
+    install(e,'bots/FunLib/opening_rune.lua','function Opening.Walk(', 'return Opening')
+    check(e.Opening.Walk(s.bot,1,{x=500,y=0}) and #s.calls==1,'fresh opening walk submits once')
+    check(e.Opening.Walk(s.bot,1,{x=500,y=0}) and #s.calls==1,'normal opening throttle preserves the same current order')
+    local gate=setfenv(assert(loadstring('return function() '..section('bots/mode_laning_generic.lua',
+        '\t\tif DotaTime() < 0 and bot.ohaOpeningRuneSpot','\t\tif IssueQualifiedSupportMove(opening')..'return "next" end')),e)()
+    check(gate()==nil,'main Lane caller also preserves the current opening step')
+    j.SubmitLaneMove(s.bot,{x=-100,y=0},'another-task')
+    check(gate()=='next','main Lane cannot wait on a replaced opening step')
+    check(e.Opening.Walk(s.bot,1,{x=500,y=0}) and #s.calls==3,'old opening throttle cannot claim another move')
+end)
+run('opening error cannot publish a walk',function()
+    local s,e,j=fixture();s.now=-30;e.Opening={}
+    e.GetUnitToLocationDistance=function()return 500 end;j.CanNotUseAction=function()return false end
+    s.bot.Action_MoveToLocation=function()error('opening-api-error')end
+    install(e,'bots/FunLib/opening_rune.lua','function Opening.Walk(', 'return Opening')
+    local ok,err=pcall(e.Opening.Walk,s.bot,1,{x=500,y=0})
+    check(not ok and tostring(err):find('opening%-api%-error'),'original opening error propagates')
+    check(not s.bot.ohaOpeningRuneSpot and not s.bot.ohaOpeningRuneStepAt,'failed opening does not publish spot/throttle')
+end)
+for _,kind in ipairs({'trade','kite'})do
+ run(kind..' shot publish after API',function()
+    local s,e,j=fixture();local target={}
+    s.bot.GetLastAttackTime=function()return 0 end;s.bot.GetSecondsPerAttack=function()return 1.5 end
+    s.bot.GetAttackTarget=function()end;s.bot.Action_AttackUnit=function()error('shot-api-error')end
+    s.bot.ohaLaneContact={nextShot=0};e.TraceLaneDecision=function()end
+    j.IsFinishingLaningAttack=function()return false end
+    local f
+    if kind=='trade'then
+        f=setfenv(assert(loadstring(section('bots/mode_laning_generic.lua','local function IssueLaneTradeShot(',
+            'local function ShootAtLaneClash(')..'return IssueLaneTradeShot')),e)()
+    else
+        e.kind,e.target,e.release='kite',target,.35
+        f=setfenv(assert(loadstring('return function() '..section('bots/mode_laning_generic.lua',
+            "\t\tif kind == 'kite' then",'\t\tif not kind then point, avoidControl')..'end')),e)()
+    end
+    local ok,err=pcall(f,target,{},'test')
+    check(not ok and tostring(err):find('shot%-api%-error'),'original shot API error propagates')
+    check(not e.laneShot and not e.contactShot and s.bot.ohaLaneContact.nextShot==0,'failed shot acquires no wait or shot throttle')
+    j.IssueOwnedAction=function()return nil end -- explicit rejected boundary
+    check(f(target,{},'test')~=true and not e.laneShot and not e.contactShot and s.bot.ohaLaneContact.nextShot==0,
+        'rejected shot also acquires no protection state')
+ end)
+end
+
+local function chaseFixture()
+    local src=read('tests/test_7_42_native_chase_screen.lua')
+    local a=assert(src:find('\narm()\n',1,true))
+    local r,bot,j,e,arm,reset=assert(loadstring(src:sub(1,a-1)..'\nreturn r,bot,J,env,arm,reset'))()
+    local owner=dofile('tests/helpers/action_owner.lua')(e,j);owner.Install(bot)
+    return r,bot,j,arm,reset
+end
+run('chase lease exact order',function()
+    local r,bot,j,arm,reset=chaseFixture();reset();arm();r.mode=16
+    check(j.ExecuteNativeChaseScreen(bot,1106.6),'fresh chase brake submits')
+    bot:Action_MoveToLocation({x=-6300,y=-1500})
+    check(not j.GetNativeChaseScreenLease(bot,1106.7),'another MOVE cannot retain a dispatched chase brake lease')
+end)
+run('chase brake publish after API',function()
+    local r,bot,j,arm,reset=chaseFixture();reset();arm();r.mode=16
+    bot.Action_MoveToLocation=function()error('chase-api-error')end
+    local ok,err=pcall(j.ExecuteNativeChaseScreen,bot,1106.6)
+    check(not ok and tostring(err):find('chase%-api%-error'),'original chase API error propagates')
+    check(not bot.ohaNativeChaseLease.sentAt,'failed brake cannot publish dispatch')
+end)
+run('pending sentry placement cancellation',function()
+    local s,e,j=fixture();local p={x=10,y=0}
+    e.GetTeamPlayers=function()return {1}end;e.GetTeam=function()return 2 end;e.GetTeamMember=function()return s.bot end
+    j.Site={SentryTrueSightRange=1000,IsLocationHaveTrueSight=function()return s.liveWard==true end}
+    j.GetDistance=function(a,b)return math.abs(a.x-b.x)end
+    install(e,'bots/FunLib/jmz_func.lua','local function HasTeamDetectionArea(', 'function J.IsClosestToDustLocation(')
+    j.RecordSentryOrder(s.bot,p)
+    check(not j.HasSentryCoverage(p),'no actual placement submission cannot reserve true sight')
+    j.IssueOwnedAction(s.bot,'sentry','Action_UseAbilityOnLocation',{},p);j.RecordSentryOrder(s.bot,p)
+    check(j.HasSentryCoverage(p),'current submitted placement retains its brief bridge')
+    s.bot:Action_ClearActions(true)
+    check(not j.HasSentryCoverage(p),'cancelled unobserved placement is not actual true sight')
+    s.liveWard=true
+    check(j.HasSentryCoverage(p),'live ward remains coverage after order replacement')
+end)
+
 for _,e in ipairs(failed)do io.stderr:write('FAIL '..e..'\n')end
 assert(#failed==0,tostring(#failed)..' continuation review groups failed')
 print('PASS execution review loop '..checks..' checks')

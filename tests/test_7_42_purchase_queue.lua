@@ -995,11 +995,15 @@ do
         assert(not observer and loc == s.bot:GetLocation() + 250)
         orders[#orders + 1] = 'sentry'
     end
+    local owner=dofile('tests/helpers/action_owner.lua')(env,s.j)
+    owner.Install(s.bot)
     setfenv(assert(loadfile('bots/mode_ward_generic.lua')), env)()
     assert(env.GetDesire() == 0.8)
     env.Think()
     assert(orders[1] == 'switch', 'a deward assignment switches the combined item to sentry')
     assert(env.GetDesire() == 0.8)
+    local allyApi={Action_UseAbilityOnLocation=function()end};owner.Install(allyApi)
+    allyApi.Action_UseAbilityOnLocation(s.ally,{},s.bot:GetLocation()+250)
     s.j.RecordSentryOrder(s.ally, s.bot:GetLocation() + 250)
     env.Think()
     assert(#orders == 1, 'another bot placed a sentry after the warding desire was computed')

@@ -507,9 +507,11 @@ end
 local function IssueLaneTradeShot(target, clash, reason, fromTower)
 	if target ~= bot:GetAttackTarget() or not J.IsFinishingLaningAttack(bot, target) then
 		TraceLaneDecision(reason, target)
-		laneShot = {target = target, previous = bot:GetLastAttackTime(), clash = clash, fromTower = fromTower}
+		local shot = {target = target, previous = bot:GetLastAttackTime(), clash = clash, fromTower = fromTower}
+		shot.order = J.IssueOwnedAction(bot, 'lane-trade', 'Action_AttackUnit', target, true)
+        if not shot.order then return false end
 		bot.ohaLaneCreepApproachLastOrder = nil
-		laneShot.order = J.IssueOwnedAction(bot, 'lane-trade', 'Action_AttackUnit', target, true)
+        laneShot=shot
 	end
 	return true
 end
@@ -1003,7 +1005,9 @@ local function ThinkLane()
 				botAssignedLane or bot:GetAssignedLane(), math.floor(opening.x), math.floor(opening.y), math.floor(screenGain))
 		end
 		if spot ~= nil then bot.ohaLaneCreepApproachLastOrder=nil;OpeningRune.Walk(bot, spot, opening); return end
-		if DotaTime() < 0 and bot.ohaOpeningRuneSpot ~= nil and DotaTime() < (bot.ohaOpeningRuneStepAt or -math.huge) then return end
+		if DotaTime() < 0 and bot.ohaOpeningRuneSpot ~= nil and bot.ohaOpeningRuneOrder ~= nil
+            and J.CurrentActionSubmission(bot)==bot.ohaOpeningRuneOrder
+            and DotaTime() < (bot.ohaOpeningRuneStepAt or -math.huge) then return end
 		if IssueQualifiedSupportMove(opening,'opening-step',supportTower) then return end
 	end
 	local enemyTower = supportTower
@@ -1069,12 +1073,14 @@ local function ThinkLane()
 		end
 		if kind == 'kite' then
 			local now = DotaTime()
-			bot.ohaLaneContact.nextShot = now + math.max(1.10, bot:GetSecondsPerAttack())
-			contactShot = {target=target, attack=bot:GetLastAttackTime(), expires=now + release + 0.15}
-			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'pair-kite') end
+			local shot = {target=target, attack=bot:GetLastAttackTime(), expires=now + release + 0.15}
 			TraceLaneDecision('pair-kite', target)
+			shot.order = J.IssueOwnedAction(bot, 'lane-contact', 'Action_AttackUnit', target, true)
+            if not shot.order then return end
+			bot.ohaLaneContact.nextShot = now + math.max(1.10, bot:GetSecondsPerAttack())
+            contactShot=shot
+			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'pair-kite') end
 			bot.ohaLaneCreepApproachLastOrder = nil
-			contactShot.order = J.IssueOwnedAction(bot, 'lane-contact', 'Action_AttackUnit', target, true)
 			return
 		end
 		if not kind then point, avoidControl = J.GetSideLaneYieldPoint(bot, nInRangeEnemy, enemyTower, underPressure) end

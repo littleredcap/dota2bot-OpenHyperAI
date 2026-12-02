@@ -10638,6 +10638,7 @@ function J.GetNativeChaseScreenLease(bot, now)
 	local point, origin = lease.point, bot:GetLocation()
 	local distance = J.GetLocationToLocationDistance(origin,point)
 	if lease.sentAt then
+		if not lease.order or J.CurrentActionSubmission(bot)~=lease.order then return release('action-replaced',distance) end
 		if distance <= 62 then return release('reached',distance) end
 		if now >= lease.sentAt + 0.22 and bot:GetCurrentActionType() ~= (BOT_ACTION_TYPE_MOVE_TO or 2) then
 			return release('action-replaced',distance)
@@ -10671,10 +10672,11 @@ function J.ExecuteNativeChaseScreen(bot, now)
 	local lease = J.GetNativeChaseScreenLease(bot,now)
 	if lease == nil or bot:GetActiveMode() ~= BOT_MODE_ROAM then return false end
 	if not lease.sentAt then
-		lease.sentAt = now
-		lease.startDistance = J.GetLocationToLocationDistance(bot:GetLocation(),lease.point)
+		local startDistance = J.GetLocationToLocationDistance(bot:GetLocation(),lease.point)
 		if bot:GetTarget() == lease.target then bot:SetTarget(nil) end
-		bot:Action_MoveToLocation(lease.point)
+		local order=J.IssueOwnedAction(bot,'native-chase-brake','Action_MoveToLocation',lease.point)
+        if not order then return false end
+        lease.sentAt,lease.startDistance,lease.order=now,startDistance,order
 		TraceNativeChase(bot,'owned-order',lease.target:GetPlayerID(),math.floor(lease.gap),lease.contacts,
 			math.floor(lease.here),math.floor(lease.forward),math.floor(lease.projected.x),math.floor(lease.projected.y),
 			math.floor(lease.point.x),math.floor(lease.point.y))
@@ -14254,7 +14256,8 @@ local function HasTeamDetectionArea(field, location, margin, time)
     for teamSlot in ipairs(GetTeamPlayers(GetTeam())) do
         local member = GetTeamMember(teamSlot)
         local area = member and member[field]
-        if area and time < area.untilTime and J.GetDistance(area.location, location) + margin <= area.radius then
+        if area and time < area.untilTime and J.GetDistance(area.location, location) + margin <= area.radius
+            and (field~='ohaSentryOrder' or area.order~=nil and J.CurrentActionSubmission(member)==area.order) then
             return true
         end
     end
@@ -14272,7 +14275,9 @@ end
 
 function J.RecordSentryOrder(bot, location)
     -- Cover the interval between issuing a placement and seeing a live ward.
-    bot.ohaSentryOrder = {location = location, radius = J.Site.SentryTrueSightRange, untilTime = DotaTime() + 0.65}
+    local order=J.CurrentActionSubmission(bot)
+    if not order or order.method~='Action_UseAbilityOnLocation' then return end
+    bot.ohaSentryOrder = {location = location, radius = J.Site.SentryTrueSightRange, untilTime = DotaTime() + 0.65,order=order}
 end
 
 function J.HasLocalTrueSight(location, margin)

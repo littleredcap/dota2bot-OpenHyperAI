@@ -387,6 +387,10 @@ do
     assert(#tick() == 0, 'dust keeps covering the area after its caster leaves')
     ally.ohaDustCoverage = nil
     ally.ohaSentryOrder = {location = pos(0), radius = 1050, untilTime = state.time + 0.65}
+    local owner=dofile('bots/FunLib/action_owner.lua')
+    local api={Action_UseAbilityOnLocation=function()end};owner.Install(api)
+    api.Action_UseAbilityOnLocation(ally,{},pos(0))
+    ally.ohaSentryOrder.order=owner.Current(ally)
     assert(#tick() == 0, 'give an already issued sentry order time to land')
     state.placedWards = {{x = 0, IsNull = no, IsAlive = yes}}
     state.time = state.time + 1

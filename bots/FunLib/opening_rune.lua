@@ -57,12 +57,15 @@ function Opening.Walk(bot, spot, location)
         end
         return false
     end
-    if spot ~= bot.ohaOpeningRuneSpot or now >= (bot.ohaOpeningRuneStepAt or -math.huge) then
+    if spot ~= bot.ohaOpeningRuneSpot or not bot.ohaOpeningRuneOrder
+        or J.CurrentActionSubmission(bot)~=bot.ohaOpeningRuneOrder
+        or now >= (bot.ohaOpeningRuneStepAt or -math.huge) then
         if spot ~= bot.ohaOpeningRuneSpot and J.Customize and J.Customize.TraceLaneDecisions then
             print('[OHA opening rune]', now, bot:GetPlayerID(), spot, GetUnitToLocationDistance(bot, location), bot:GetActiveMode())
         end
-        bot.ohaOpeningRuneSpot, bot.ohaOpeningRuneStepAt = spot, now + 0.30
-        bot:Action_MoveToLocation(location)
+        local order=J.IssueOwnedAction(bot,'opening-rune','Action_MoveToLocation',location)
+        if not order then return false end
+        bot.ohaOpeningRuneSpot, bot.ohaOpeningRuneStepAt,bot.ohaOpeningRuneOrder = spot, now + 0.30,order
     end
     return true
 end
