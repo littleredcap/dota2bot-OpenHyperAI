@@ -1707,7 +1707,9 @@ local function ThinkLane()
 			if IssueQualifiedSupportMove(step,'side-pressure-step') then return end
 		end
 	end
-	if firingPosition == nil and J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false) then bot.ohaLaneCreepApproachLastOrder=nil;return end
+	-- A rejected forward proposal owns no last-hit work. Without a selected
+	-- deny, let the existing drag qualifier check its backward alternative.
+	if (firingPosition == nil or firingApproachDeclined and not denyCreep and not reserveDeny) and J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false) then bot.ohaLaneCreepApproachLastOrder=nil;return end
 	if J.IsValid(denyCreep) then
 		bot:SetTarget(denyCreep)
 		bot.ohaLaneCreepApproachLastOrder = nil

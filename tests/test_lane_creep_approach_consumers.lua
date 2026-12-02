@@ -151,7 +151,7 @@ end
 -- The original later deny remains reachable after the actual early block.
 do
     local s=fixture();s.env.denyCreep=s.target
-    local start=assert(lane:find('\tif firingPosition == nil and J.RunSideLaneCreepDrag',1,true))
+    local start=assert(lane:find('J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false)',1,true))
     local a=assert(lane:find('\tif J.IsValid(denyCreep) then',start,true))
     local z=assert(lane:find('\n\tif reserveDeny then',a,true))
     local code=section('\tlocal positionSeqBefore = bot.ohaLaneCreepPositionTraceSeq',
@@ -372,5 +372,73 @@ for _,setup in ipairs({false,true}) do
     setfenv(assert(loadstring('return function()\n'..code)),s.env)()()
     check(not scope and s.calls==0 and #s.moves==0 and s.holds==1,
         'feature off retains the actual original '..(setup and '30' or '100')..' terminal tolerance')
+end
+-- A forward last-hit proposal that failed final qualification owns no work.
+-- Compose the real first consumer, the real later drag dispatch, and the real
+-- drag runner/action owner. Qualification outcomes are explicit adapter inputs,
+-- not a reconstruction of an unrecorded R204 drag opportunity.
+local function rejectedApproachThenDrag(s)
+    local start=assert(lane:find('J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false)',1,true))
+    while start>1 and lane:sub(start-1,start-1)~='\n' do start=start-1 end
+    local finish=assert(lane:find('\tif firingPosition and not firingApproachDeclined then',start,true))
+    local code=section('\tlocal positionSeqBefore = bot.ohaLaneCreepPositionTraceSeq',
+        '\tif not hitCreep and TrySideTowerResidentShot(')..lane:sub(start,finish-1)
+    local jtext=read('bots/FunLib/jmz_func.lua')
+    local a=assert(jtext:find('function J.RunSideLaneCreepDrag(',1,true))
+    local b=assert(jtext:find('function J.GetLaningDenyTarget(',a,true))
+    setfenv(assert(loadstring(jtext:sub(a,b-1))),s.env)()
+    s.j.GetSideLaneCreepDrag=function(actor,enemies,tower)
+        s.dragQueries=(s.dragQueries or 0)+1
+        check(actor==s.bot and enemies==s.env.nInRangeEnemy,'drag uses this caller and fresh current enemies')
+        if s.dragAllowed then return s.target,{x=-330,y=0,z=0},{s.target} end
+    end
+    s.bot.Action_AttackUnit=function(_,target,once)
+        check(target==s.target and once==true,'existing drag submits its single fake attack through the real owner')
+        s.orders[#s.orders+1]='drag-attack';s.bot.action=4
+    end
+    return setfenv(assert(loadstring('return function()\n'..code..'\nreturn "later-work" end')),s.env)()
+end
+do
+    local s=fixture();s.core=true;s.dragAllowed=true
+    local result=rejectedApproachThenDrag(s)()
+    check(result==nil and s.dragQueries==1 and s.orders[1]=='drag-attack'and #s.orders==1,
+        'a finally rejected forward proposal must not block independently qualified existing creep drag')
+    check(s.bot.ohaCreepDrag and s.bot.ohaCreepDragOrder==s.j.CurrentActionSubmission(s.bot),
+        'the actual existing drag runner owns its resulting attack and bounded pull continuation')
+end
+do
+    local s=fixture();s.core=true
+    check(rejectedApproachThenDrag(s)()=='later-work'and s.dragQueries==1 and #s.orders==0,
+        'a rejected drag alternative falls through without moving, attacking, or canceling other work')
+end
+for _,selected in ipairs({'deny','reserve-deny'}) do
+    local s=fixture();s.core=true;s.dragAllowed=true
+    if selected=='deny' then s.env.denyCreep=s.target else s.env.reserveDeny=true end
+    rejectedApproachThenDrag(s)()
+    check(not s.dragQueries and #s.orders==0 and (selected=='deny' and s.attacks==1 or selected=='reserve-deny' and s.holds==1),
+        'a rejected forward proposal retains its original selected '..selected..' before the new drag alternative')
+end
+do
+    local s=fixture();s.core=true;s.dragAllowed=true
+    s.env.approachStep=nil;s.env.moveToCreep=false;s.env.hitCreep=nil
+    rejectedApproachThenDrag(s)()
+    check(s.dragQueries==1 and s.orders[1]=='drag-attack','no forward proposal preserves the original drag path')
+end
+for _,protection in ipairs({'pending','channel','casting','using','teleport'}) do
+    local s=fixture();s.core=true;s.dragAllowed=true;s[protection]=true
+    rejectedApproachThenDrag(s)()
+    check(not s.dragQueries and #s.orders==0,
+        'protected '..protection..' is not a rejected optional move and must never fall through to drag')
+end
+do
+    local s=fixture();s.core=true;s.allow=true;s.dragAllowed=true
+    rejectedApproachThenDrag(s)()
+    check(#s.moves==1 and not s.dragQueries and not s.bot.ohaCreepDrag,
+        'a real qualified forward last-hit move retains priority over optional creep drag')
+end
+do
+    local s=fixture(false);s.core=true;s.dragAllowed=true
+    rejectedApproachThenDrag(s)()
+    check(not s.dragQueries and #s.moves==1,'feature off keeps the original successful legacy forward consumer')
 end
 print('PASS lane creep approach real consumers '..checks..' checks')
