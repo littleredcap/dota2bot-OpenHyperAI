@@ -63,6 +63,8 @@ Customize.TestSideSupportAdvance = false
 Customize.TestSideLaneCreepApproach = false
 -- Paired default-bid/final-navigation release after a damaged low-state reset.
 Customize.TestSideLaneNavigationHandoff = false
+-- Keep unassigned early outer-tower travel inside its existing bid envelope.
+Customize.TestSideLaneDefenseWalk = false
 -- Shared public self-effect coverage for current/candidate lane safety.
 Customize.TestSideLaneOngoingEffects = false
 Customize.TestSideLaneResourceStages = false

@@ -13014,6 +13014,13 @@ local function GetOuterTowerSpellStep(bot, tower, threat)
 	if bestTarget then return bestGap > 0 and bestPoint or nil, bestTarget end
 end
 
+function J.TraceOrdinaryOuterDefenseWalk(bot, lane, distance, reach, reason)
+    if not J.Customize or not J.Customize.TraceEngineDispatch then return end
+    require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
+        'ordinary-outer-defense-walk-declined', 0.7, 'lane=' .. lane, 'distance=' .. math.floor(distance),
+        'reach=' .. math.floor(reach), 'reason=' .. reason)
+end
+
 -- Observe the original early side-defense branch without changing its orders.
 -- The probe's geometry is a shortlist for replay, not a last-hit decision.
 function J.TraceSideDefenseDispatch(bot, lane, reason, assignmentLane, holdUntil)

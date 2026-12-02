@@ -1039,6 +1039,23 @@ local function GetPrimaryTowerSiege(highGround, earlyResponse)
     return selectedLane, selectedThreat
 end
 
+local function OuterDefenseWalkReach(bot)
+    return 450 + 8 * math.max(250, bot:GetCurrentMovementSpeed())
+end
+
+local function HasCurrentDefensePing(team, lane)
+    local human, humanPing = jmz.GetHumanPing()
+    if not human or not humanPing or humanPing.normal_ping or DotaTime() <= 0 then return false end
+    local isPinged, pingedLane = jmz.IsPingCloseToValidTower(team, humanPing, 800, PING_DELTA)
+    return isPinged and lane == pingedLane and GameTime() < humanPing.time + PING_DELTA
+end
+
+local function GetHighGroundAlarmLane(team, recentlyHit)
+    if recentlyHit or jmz.Utils.CountEnemyHeroesOnHighGround(team) < 2 then return nil end
+    local siegeLane = GetPrimaryTowerSiege(true)
+    return siegeLane or GetThreatenedLane()
+end
+
 function ____exports.GetDefendDesireHelper(bot, lane)
     if DotaTime() < 0 then return BotModeDesire.None end
     if bot.laneToDefend == nil then
@@ -1195,10 +1212,10 @@ function ____exports.GetDefendDesireHelper(bot, lane)
     end
     local recentlyHit = bot:WasRecentlyDamagedByAnyHero(5) or bot:WasRecentlyDamagedByTower(5)
     local enemiesAtAncient = ancient and jmz.Utils.CountEnemyHeroesNear(ancient:GetLocation(), 2200) or 0
-    local laneAlarm = not recentlyHit and jmz.Utils.CountEnemyHeroesOnHighGround(gameState.team) >= 2
+    local alarmLane = GetHighGroundAlarmLane(gameState.team, recentlyHit)
+    local laneAlarm = alarmLane ~= nil
     if laneAlarm then
-        local siegeLane = GetPrimaryTowerSiege(true)
-        if lane ~= (siegeLane or GetThreatenedLane()) then return BotModeDesire.VeryLow end
+        if lane ~= alarmLane then return BotModeDesire.VeryLow end
         bot.laneToDefend = lane
         ds.defendLoc = GetHighGroundEdgeWaitPoint(team, lane)
     elseif jmz.Utils.GetLocationToLocationDistance(gameState.teamFountainTpPoint, ds.defendLoc) < 3000 then
@@ -1222,13 +1239,9 @@ function ____exports.GetDefendDesireHelper(bot, lane)
     local lEnemies = jmz.GetLastSeenEnemiesNearLoc(hub, 2500)
 
     local pingFloor = 0
-    local human, humanPing = jmz.GetHumanPing()
-    if human and humanPing and not humanPing.normal_ping and DotaTime() > 0 then
-        local isPinged, pingedLane = jmz.IsPingCloseToValidTower(gameState.team, humanPing, 800, 5)
-        if isPinged and lane == pingedLane and GameTime() < humanPing.time + PING_DELTA then
-            bot.laneToDefend = lane
-            pingFloor = 0.95
-        end
+    if HasCurrentDefensePing(gameState.team, lane) then
+        bot.laneToDefend = lane
+        pingFloor = 0.95
     end
 
     local highGround = buildingTier >= 3
@@ -1302,8 +1315,7 @@ function ____exports.GetDefendDesireHelper(bot, lane)
     end
     if buildingTier <= 2 and not laneAlarm and pingFloor == 0 then
         -- Only the explicit assignments above can send a remote responder.
-        local walkReach = 450 + 8 * math.max(250, bot:GetCurrentMovementSpeed())
-        if GetUnitToLocationDistance(bot, hub) > walkReach then return BotModeDesire.None end
+        if GetUnitToLocationDistance(bot, hub) > OuterDefenseWalkReach(bot) then return BotModeDesire.None end
         if teamIsPushing then return BotModeDesire.VeryLow end
     end
     local pos = jmz.GetPosition(bot)
@@ -1548,6 +1560,21 @@ local function TryCollectHighGroundReserveWave(bot, response)
     return issued
 end
 
+local function CanRunOrdinaryOuterDefense(bot, lane, hub, now)
+    local assigned = bot:GetAssignedLane()
+    if now >= 600 or (assigned ~= Lane.Top and assigned ~= Lane.Bot) or jmz.IsModeTurbo() then return true end
+    local distance, reach = GetUnitToLocationDistance(bot, hub), OuterDefenseWalkReach(bot)
+    if distance <= reach and bot:GetActiveModeDesire() > BotModeDesire.None then return true end
+    if HasCurrentDefensePing(nTeam, lane) then return true end
+    local recentlyHit = bot:WasRecentlyDamagedByAnyHero(5) or bot:WasRecentlyDamagedByTower(5)
+    if lane == GetHighGroundAlarmLane(nTeam, recentlyHit) then return true end
+    if jmz.TraceOrdinaryOuterDefenseWalk then
+        jmz.TraceOrdinaryOuterDefenseWalk(bot, lane, distance, reach,
+            distance > reach and 'outside-walk-reach' or 'inactive-bid')
+    end
+    return false
+end
+
 function ____exports.DefendThink(bot, lane)
     local now = DotaTime()
     local traceDispatch = jmz.TraceSideDefenseDispatch
@@ -1772,6 +1799,11 @@ function ____exports.DefendThink(bot, lane)
         return
     end
     if lane == Lane.Mid and jmz.RunRecoveredMidReturn and jmz.RunRecoveredMidReturn(bot, lane) then return end
+    -- At this point base response, committed cover, assigned wave defense,
+    -- and local safety have already had the chance to act. A stale mode can
+    -- still enter Think, so apply the walk contract at the action boundary.
+    if jmz.Customize and jmz.Customize.TestSideLaneDefenseWalk == true
+        and not CanRunOrdinaryOuterDefense(bot, lane, hub, now) then return end
     local enemiesAtHub = jmz.GetEnemiesNearLoc(hub, SEARCH_RANGE_DEFAULT)
     if IsValidBuildingTarget(bld) and #enemiesAtHub >= 3
         and jmz.GetAvailableFightAllies(bot, hub, 1500) < math.max(2, #enemiesAtHub - 2) then

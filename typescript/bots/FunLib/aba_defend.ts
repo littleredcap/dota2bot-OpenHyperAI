@@ -775,6 +775,23 @@ function GetPrimaryTowerSiege(highGround: boolean, earlyResponse = false): LuaMu
     return $multi(selectedLane, selectedThreat);
 }
 
+function OuterDefenseWalkReach(bot: Unit): number {
+    return 450 + 8 * math.max(250, bot.GetCurrentMovementSpeed());
+}
+
+function HasCurrentDefensePing(team: Team, lane: Lane): boolean {
+    const [human, humanPing] = jmz.GetHumanPing();
+    if (!human || !humanPing || humanPing.normal_ping || DotaTime() <= 0) return false;
+    const [isPinged, pingedLane] = jmz.IsPingCloseToValidTower(team, humanPing, 800, PING_DELTA);
+    return isPinged && lane === pingedLane && GameTime() < humanPing.time + PING_DELTA;
+}
+
+function GetHighGroundAlarmLane(team: Team, recentlyHit: boolean): Lane | undefined {
+    if (recentlyHit || jmz.Utils.CountEnemyHeroesOnHighGround(team) < 2) return;
+    const [siegeLane] = GetPrimaryTowerSiege(true);
+    return siegeLane ?? GetThreatenedLane();
+}
+
 export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     if (DotaTime() < 0) return BotModeDesire.None;
     if ((bot as any).laneToDefend == null) (bot as any).laneToDefend = lane;
@@ -946,10 +963,10 @@ export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     const recentlyHit = bot.WasRecentlyDamagedByAnyHero(5) || bot.WasRecentlyDamagedByTower(5);
 
     const enemiesAtAncient = ancient ? jmz.Utils.CountEnemyHeroesNear(ancient.GetLocation(), 2200) : 0;
-    const laneAlarm = !recentlyHit && jmz.Utils.CountEnemyHeroesOnHighGround(gameState.team) >= 2;
+    const alarmLane = GetHighGroundAlarmLane(gameState.team, recentlyHit);
+    const laneAlarm = alarmLane !== undefined;
     if (laneAlarm) {
-        const [siegeLane] = GetPrimaryTowerSiege(true);
-        if (lane !== (siegeLane ?? GetThreatenedLane())) return BotModeDesire.VeryLow;
+        if (lane !== alarmLane) return BotModeDesire.VeryLow;
         bot.laneToDefend = lane;
         ds.defendLoc = GetHighGroundEdgeWaitPoint(team, lane);
     } else if (jmz.Utils.GetLocationToLocationDistance(gameState.teamFountainTpPoint, ds.defendLoc) < 3000) {
@@ -973,13 +990,9 @@ export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
 
     // Human priority ping (use a hint floor instead of early-return).
     let pingFloor = 0;
-    const [human, humanPing] = jmz.GetHumanPing();
-    if (human && humanPing && !humanPing.normal_ping && DotaTime() > 0) {
-        const [isPinged, pingedLane] = jmz.IsPingCloseToValidTower(gameState.team, humanPing, 800, 5.0);
-        if (isPinged && lane === pingedLane && GameTime() < humanPing.time + PING_DELTA) {
-            (bot as any).laneToDefend = lane;
-            pingFloor = 0.95;
-        }
+    if (HasCurrentDefensePing(gameState.team, lane)) {
+        (bot as any).laneToDefend = lane;
+        pingFloor = 0.95;
     }
 
     const highGround = buildingTier >= 3;
@@ -1052,8 +1065,7 @@ export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     }
     if (buildingTier <= 2 && !laneAlarm && pingFloor === 0) {
         // Only the explicit assignments above can send a remote responder.
-        const walkReach = 450 + 8 * math.max(250, bot.GetCurrentMovementSpeed());
-        if (GetUnitToLocationDistance(bot, hub) > walkReach) return BotModeDesire.None;
+        if (GetUnitToLocationDistance(bot, hub) > OuterDefenseWalkReach(bot)) return BotModeDesire.None;
         if (teamIsPushing) return BotModeDesire.VeryLow;
     }
 
@@ -1186,6 +1198,20 @@ function AttackHighGroundWaveFromHere(bot: Unit, tower: Unit, rear: Vector | und
     }
     if (!target || !jmz.CanCommitToLaneTeleport(bot, bot.GetLocation(), true, 850)) return false;
     return RunDefendStep(bot, jmz.IssueTowerDefenseAttack, target);
+}
+
+function CanRunOrdinaryOuterDefense(bot: Unit, lane: Lane, hub: Vector, now: number): boolean {
+    const assigned = bot.GetAssignedLane();
+    if (now >= 600 || (assigned !== Lane.Top && assigned !== Lane.Bot) || (jmz as any).IsModeTurbo()) return true;
+    const distance = GetUnitToLocationDistance(bot, hub);
+    const reach = OuterDefenseWalkReach(bot);
+    if (distance <= reach && bot.GetActiveModeDesire() > BotModeDesire.None) return true;
+    if (HasCurrentDefensePing(nTeam, lane)) return true;
+    const recentlyHit = bot.WasRecentlyDamagedByAnyHero(5) || bot.WasRecentlyDamagedByTower(5);
+    if (lane === GetHighGroundAlarmLane(nTeam, recentlyHit)) return true;
+    const trace = (jmz as any).TraceOrdinaryOuterDefenseWalk;
+    if (trace) trace(bot, lane, distance, reach, distance > reach ? "outside-walk-reach" : "inactive-bid");
+    return false;
 }
 
 export function DefendThink(bot: Unit, lane: Lane) {
@@ -1401,6 +1427,12 @@ export function DefendThink(bot: Unit, lane: Lane) {
         }
         return;
     }
+
+    const recoveredMidReturn = (jmz as any).RunRecoveredMidReturn;
+    if (lane === Lane.Mid && recoveredMidReturn && recoveredMidReturn(bot, lane)) return;
+    // Scope the original fallback to the same walk reach as its bid.
+    if ((jmz as any).Customize?.TestSideLaneDefenseWalk === true
+        && !CanRunOrdinaryOuterDefense(bot, lane, hub, now)) return;
 
     // Prefer nearest valid enemy hero within range (cheap local queries first)
     const enemiesAtHub = jmz.GetEnemiesNearLoc(hub, SEARCH_RANGE_DEFAULT);
