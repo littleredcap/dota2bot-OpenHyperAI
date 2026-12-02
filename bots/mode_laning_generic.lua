@@ -180,6 +180,10 @@ local function TraceLaneCreepApproach(stage, target, point, purpose, decision, r
 	end
 	local function errorText(item) return item == nil and '-' or tostring(item):gsub('[\r\n]', ' '):sub(1, 96) end
 	local evaluated = decision and decision.evaluated or {}
+	local attempts = {}
+	for _, attempt in ipairs(decision and decision.attempts or {}) do
+		attempts[#attempts+1] = tostring(attempt.source) .. ':' .. tostring(attempt.reason)
+	end
 	local path, samples = evaluated.path or {}, {}
 	for _, index in ipairs(#path > 1 and {1, #path} or {1}) do
 		local sample = path[index]
@@ -206,6 +210,8 @@ local function TraceLaneCreepApproach(stage, target, point, purpose, decision, r
 		'target=' .. tostring(target or '-'), 'point=' .. xy(point), 'requested=' .. xy(requested or point),
 		'kind=' .. tostring(decision and decision.kind or '-'), 'reason=' .. tostring(reason),
 		'allow=' .. tostring(decision and decision.allow == true), 'origin=' .. xy(decision and decision.origin),
+		'candidate=' .. value(decision and decision.candidateSource),
+		'attempts=' .. (#attempts>0 and table.concat(attempts, ';') or '-'),
 		'resourceStage=' .. tostring(evaluated.resourceStage~=nil),
 		'stageIntent=' .. xy(evaluated.resourceStage and evaluated.resourceStage.intentGoal),
 		'stageFullSeconds=' .. value(evaluated.resourceStage and evaluated.resourceStage.fullSeconds),
@@ -456,6 +462,8 @@ local function TryLaneCreepApproachFallback(setup, setupDecision, lane, creeps, 
 	end
 	if setup then
 		local resource = setupDecision and setupDecision.target or target
+		local stage = setupDecision and setupDecision.evaluated and setupDecision.evaluated.resourceStage
+		local setupIntent = stage and stage.intentGoal or setup
 		if GetUnitToLocationDistance(bot, setup) <= 30 then
 			lastDecision = QueryLaneCreepApproach(resource, setup, tower, enemies, 'lane-setup')
 			if lastDecision and lastDecision.kind == 'protected' then return true, false, lastDecision end
@@ -465,12 +473,12 @@ local function TryLaneCreepApproachFallback(setup, setupDecision, lane, creeps, 
 				if lastDecision.kind == 'in-range' or GetUnitToLocationDistance(bot, setup) <= 1 then
 					bot.ohaLaneCreepApproachLastOrder = nil; J.HoldLaningAttack(bot, attackTarget);return true,false,lastDecision
 				end
-				local handled, issued = try(setup, resource, 'lane-setup', setup,
+				local handled, issued = try(setup, resource, 'lane-setup', setupIntent,
 					function() TraceSideTowerApproach('creep-setup', setup, tower) end)
 				if handled then return true, issued, lastDecision end
 			end
 		else
-			local handled, issued = try(setup, resource, 'lane-setup', setup,
+			local handled, issued = try(setup, resource, 'lane-setup', setupIntent,
 				function() TraceSideTowerApproach('creep-setup', setup, tower) end)
 			if handled then return true, issued, lastDecision end
 		end

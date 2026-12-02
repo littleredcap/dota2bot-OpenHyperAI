@@ -85,7 +85,12 @@ do
     check(first and first.remaining<300,'first prefix can progress without certifying the distant remainder')
     rejected(scene(first.point,first.intentGoal,p(300,0),300),'no-resource-progress','no automatic multi-stage chase after resource passed')
 end
-for _,purpose in ipairs({'lane-last-hit','lane-setup','lane-lateral','lane-reposition','lane-replan','lane-return','attack'}) do
+do
+    local setup=M.ResourceStage(scene(p(0,0),p(535,0),p(650,0),310,'lane-setup'))
+    check(setup and setup.segmented and setup.purpose=='lane-setup' and setup.requiredSeconds<=2.5,
+        'ordinary setup geometry shares the same bounded actual-segment proposal')
+end
+for _,purpose in ipairs({'lane-last-hit','lane-lateral','lane-reposition','lane-replan','lane-return','attack'}) do
     rejected(scene(p(0,0),p(1000,0),p(1500,0),300,purpose),'purpose-invalid','other purpose is never a resource-route bypass')
 end
 for _,value in ipairs({false,1,'point',p(math.huge,0),p(0,0/0)}) do

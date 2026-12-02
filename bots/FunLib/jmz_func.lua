@@ -4868,9 +4868,10 @@ function J.UsesSideLaneCreepApproach(bot,lane,purpose)
 end
 
 -- Only propose a new actual endpoint for the original long melee resource
--- fallback. The normal qualifier still reviews the complete actual segment.
+-- fallback or ordinary setup hold. The normal qualifier reviews the actual segment.
 function J.GetLaneCreepResourceStage(bot,lane,target,goal,purpose)
-    if not J.Customize or J.Customize.TestSideLaneResourceStages~=true or purpose~='lane-fallback'
+    if not J.Customize or J.Customize.TestSideLaneResourceStages~=true
+        or purpose~='lane-fallback' and purpose~='lane-setup'
         or not J.UsesSideLaneCreepApproach(bot,lane,purpose) or not J.IsCore(bot)
         or bot:GetAttackRange()>=310 then return goal end
     local model=require(GetScriptDirectory()..'/FunLib/lane_creep_approach')
@@ -5294,10 +5295,18 @@ function J.GetLaneCreepApproach(bot,lane,creeps,tower,enemies,approachingLastHit
     local attempts={}
     local last
     for _,candidate in ipairs(candidates) do
-        local decision=J.QualifyLaneCreepApproach(bot,lane,closest,candidate.point,tower,enemies,purpose)
+        local actual,stage=candidate.point,nil
+        if purpose=='lane-setup' and candidate.source=='hold' and not inRange then
+            -- Reaching the old pressure-rear point does not complete resource
+            -- work. Bound this existing ordinary hold, never the pressure stance.
+            actual,stage=J.GetLaneCreepResourceStage(bot,lane,closest,actual,purpose)
+        end
+        local decision=J.QualifyLaneCreepApproach(bot,lane,closest,actual,tower,enemies,purpose)
+        if stage then decision.evaluated.resourceStage=stage end
         decision.candidateSource=candidate.source
-        attempts[#attempts+1]={source=candidate.source,point=candidate.point,kind=decision.kind,reason=decision.reason,evaluated=decision.evaluated}
-        if decision.allow then decision.attempts=attempts;return candidate.point,decision end
+        attempts[#attempts+1]={source=candidate.source,point=actual,intentGoal=candidate.point,
+            kind=decision.kind,reason=decision.reason,evaluated=decision.evaluated}
+        if decision.allow then decision.attempts=attempts;return actual,decision end
         last=decision
         if decision.kind=='protected' then break end
     end

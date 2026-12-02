@@ -17,11 +17,12 @@ local function resourceDistance(a,b)
     return finite(length) and length or nil
 end
 
--- Geometry proposal for the existing main-Lane melee fallback only. It does
+-- Geometry proposal for the existing main-Lane melee fallback/setup hold. It does
 -- not certify a route, exposure budget, attack range or resource collection.
 -- The caller must convert/requalify/dispatch the same actual native point.
 function M.ResourceStage(input)
-    if type(input)~='table' or input.purpose~=nil and input.purpose~='lane-fallback' then
+    if type(input)~='table' or input.purpose~=nil
+        and input.purpose~='lane-fallback' and input.purpose~='lane-setup' then
         return nil,'purpose-invalid'
     end
     local origin,goal,target=input.origin,input.goal,input.target
@@ -51,7 +52,7 @@ function M.ResourceStage(input)
     local requiredSeconds=math.max(1.6,distance/input.speed+settle)
     if not finite(requiredSeconds) or requiredSeconds>cap then return nil,'stage-coordinate-precision' end
     if distance==0 or remaining>=targetDistance then return nil,'no-resource-progress' end
-    local proposal={origin=origin,intentGoal=goal,target=target,point=actual,purpose='lane-fallback',
+    local proposal={origin=origin,intentGoal=goal,target=target,point=actual,purpose=input.purpose or 'lane-fallback',
         segmented=segmented,kind=segmented and 'stage' or 'short',distance=distance,
         originalDistance=originalDistance,requiredSeconds=requiredSeconds,fullSeconds=fullSeconds,
         targetDistance=targetDistance,remaining=remaining,progress=targetDistance-remaining,
