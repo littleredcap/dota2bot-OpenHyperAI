@@ -338,6 +338,118 @@ run('repeated Move cannot hide position stasis',function()
         'fresh Move IDs cannot endlessly restart the old physical no-progress clock')
 end)
 
+run('Elder Titan minion preserves hero channel',function()
+    local s,e,j=fixture();e.X={};local phase,channel=true,false
+    local stomp={IsInAbilityPhase=function()return phase end}
+    local returning={IsHidden=function()return false end,GetCooldownTimeRemaining=function()return 0 end}
+    s.bot.GetAbilityByName=function(_,name)return name=='elder_titan_echo_stomp' and stomp or returning end
+    s.bot.IsChanneling=function()return channel end;s.bot.IsCastingAbility=function()return false end;s.bot.IsUsingAbility=s.bot.IsCastingAbility
+    e.GetBot=function()return s.bot end;s.bot.IsAlive=function()return true end
+    s.bot.NumQueuedActions=function()return s.queue and 1 or 0 end
+    for _,name in ipairs({'IsInvulnerable','HasModifier','IsStunned','IsHexed','IsNightmared','IsSilenced'})do s.bot[name]=function()return false end end
+    install(e,'bots/FunLib/jmz_func.lua','function J.HasQueuedAction(', '-- Lane movement ownership:')
+    j.Utils={IsUnitWithName=function()return true end}
+    local unit={IsUsingAbility=function()return false end,IsCastingAbility=function()return false end}
+    e.Minion={MinionThink=function()end};e.ConsiderEchoStomp=function()return 1 end;e.ConsiderReturnMinion=function()return 0 end
+    install(e,'bots/BotLib/hero_elder_titan.lua','function SpiritShouldBeAvailable()', 'function ConsiderMoveAstralSpirit(')
+    install(e,'bots/BotLib/hero_elder_titan.lua','function X.MinionThink(', 'function X.SkillsComplement(')
+    e.X.MinionThink(unit)
+    check(#s.calls==0,'spirit callback cannot cancel hero Echo Stomp windup')
+    phase,channel=false,true;e.X.MinionThink(unit)
+    check(#s.calls==0,'spirit callback cannot clear another hero channel such as TP')
+    channel=false;e.X.MinionThink(unit)
+    check(#s.calls==1 and s.calls[1][1]=='Action_UseAbility' and s.calls[1][2]==stomp,'normal ready spirit may still request the hero stomp')
+    s.queue=true;s.calls={};e.X.MinionThink(unit)
+    check(#s.calls==0,'spirit callback also respects the hero existing queue through the common guard')
+end)
+run('Lion channel ownership',function()
+    local s,e,j=fixture();e.X={};e.abilityE={};local active={name='tp'}
+    s.bot.IsChanneling=function()return true end;s.bot.GetCurrentActiveAbility=function()return active end
+    s.bot.GetNearbyCreeps=function()return {{HasModifier=function()return true end}}end
+    j.GetNearbyHeroes=function()return {}end;j.IsRetreating=function()return true end;j.CanNotUseAbility=function()return true end
+    e.BOT_ACTION_DESIRE_HIGH=1;e.BOT_ACTION_DESIRE_NONE=0
+    install(e,'bots/BotLib/hero_lion.lua','function X.ConsiderStopDrain()', 'function X.ConsiderQ(')
+    install(e,'bots/BotLib/hero_lion.lua','function X.SkillsComplement()', 'function X.ConsiderStopDrain(')
+    e.X.SkillsComplement()
+    check(#s.calls==0,'another caster drain modifier cannot make Lion cancel his TP')
+    active=e.abilityE;e.X.SkillsComplement()
+    check(#s.calls==1 and s.calls[1][1]=='Action_ClearActions','own Mana Drain can still be stopped by existing retreat decision')
+end)
+for _,hero in ipairs({'elder_titan','ringmaster','void_spirit'})do
+ run(hero..' exclusive independent spells',function()
+    local s,e,j=fixture();e.X={};local first=true
+    s.bot.IsCastingAbility=function()return false end;s.bot.IsChanneling=s.bot.IsCastingAbility
+    s.bot.NumQueuedActions=function()return 0 end;s.bot.GetLevel=function()return 10 end
+    j.CanNotUseAbility=function()return false end;j.GetProperTarget=function()end;j.GetNearbyHeroes=function()return {}end
+    j.IsPTReady=function()return true end
+    install(e,'bots/FunLib/jmz_func.lua','function J.SetQueuePtToINT(', 'function J.IsPTReady(')
+    local api={ActionQueue_UseAbilityOnLocation=function(_,a,p)s.calls[#s.calls+1]={'ActionQueue_UseAbilityOnLocation',a,p}end}
+    s.owner.Install(api);s.bot.ActionQueue_UseAbilityOnLocation=api.ActionQueue_UseAbilityOnLocation
+    local expected,later
+    if hero=='elder_titan'then
+        local spells={}
+        s.bot.GetAbilityByName=function(_,name)spells[name]=spells[name] or {};return spells[name]end
+        expected=s.bot:GetAbilityByName('elder_titan_ancestral_spirit');later=s.bot:GetAbilityByName('elder_titan_earth_splitter')
+        e.ConsiderEchoStomp=function()return 0 end
+        e.ConsiderAstralSpirit=function()return first and 1 or 0,{}end
+        e.ConsiderEarthSplitter=function()return 1,{}end;e.ConsiderMoveAstralSpirit=function()return 1,{}end
+        install(e,'bots/BotLib/hero_elder_titan.lua','function X.SkillsComplement()', 'function ConsiderAstralSpirit(')
+    elseif hero=='ringmaster'then
+        for _,name in ipairs({'WhoopeeCushion','WheelOfWonder','TameTheBeastsCrack','TameTheBeasts'})do e.X['Consider'..name]=function()return 0 end end
+        for _,name in ipairs({'EscapeAct','ImpalementArts','StrongmanTonic','Spotlight','FunhouseMirror','CrystalBall','WeightedPie','Unicycle'})do
+            local n=name;e[n]={};e.X['Consider'..n]=function()return (n=='EscapeAct' and not first) and 0 or 1,{}end
+        end
+        expected,later=e.EscapeAct,e.ImpalementArts
+        install(e,'bots/BotLib/hero_ringmaster.lua','function X.SkillsComplement()', 'function X.ConsiderTameTheBeasts(')
+    else
+        e.AstralStep,e.AetherRemnant,e.Dissimilate,e.ResonantPulse={},{},{},{}
+        e.X.ConsiderAstralStep=function()return 0 end
+        e.X.ConsiderAetherRemnant=function()return first and 1 or 0,{}end
+        e.X.ConsiderDissimilate=function()return 1 end;e.X.ConsiderResonantPulse=function()return 1 end
+        expected,later=e.AetherRemnant,e.Dissimilate
+        install(e,'bots/BotLib/hero_void_spirit.lua','function X.SkillsComplement()', 'function X.ConsiderAetherRemnant(')
+    end
+    local function casts()
+        local a={};for _,c in ipairs(s.calls)do if c[1]:find('UseAbility',1,true)then a[#a+1]=c end end;return a
+    end
+    e.X.SkillsComplement();local a=casts()
+    check(#a==1 and a[1][2]==expected,'selected first independent spell cannot be overwritten in the same callback')
+    first=false;s.calls={};e.X.SkillsComplement();a=casts()
+    check(#a==1 and a[1][2]==later,'next existing priority remains reachable when the earlier option declines')
+ end)
+end
+run('Legion queued preparation survives Duel',function()
+    local s,e,j=fixture();e.X={};local target={};local ready=true;local mana=100
+    e.X.ConsiderR=function()return 1,target end;j.SetReportMotive=function()end
+    e.abilityW={IsTrained=function()return true end,IsFullyCastable=function()return ready end,GetManaCost=function()return 10 end}
+    e.abilityR={GetManaCost=function()return 10 end};e.talent5={IsTrained=function()return false end}
+    local mail={IsFullyCastable=function()return true end,GetManaCost=function()return 7 end}
+    j.IsItemAvailable=function()return ready and mail or nil end;s.bot.GetMana=function()return mana end
+    local f=setfenv(assert(loadstring('return function() '..section('bots/BotLib/hero_legion_commander.lua',
+        '\tcastRDesire, castRTarget, sMotive = X.ConsiderR()', '\tcastQDesire, castQTarget, sMotive = X.ConsiderQ()')..'end')),e)()
+    f()
+    check(#s.calls==3 and s.calls[3][1]=='ActionQueue_UseAbilityOnEntity' and s.calls[3][2]==e.abilityR,
+        'Duel must follow its actual queued Press/Blade Mail preparation')
+    ready=false;s.calls={};f()
+    check(#s.calls==1 and s.calls[1][1]=='Action_UseAbilityOnEntity','Duel without preparation keeps the original direct API')
+    ready=true;mana=26;s.calls={};f()
+    check(#s.calls==2 and s.calls[1][2]==e.abilityW and s.calls[2][2]==e.abilityR,
+        'preparation must reserve aggregate mana for the actual Duel, not double-spend its budget')
+end)
+run('pregame ability caller ownership gate',function()
+    local s,e,j=fixture();s.now=-30;e.Opening={}
+    e.GetUnitToLocationDistance=function()return 500 end;j.CanNotUseAction=function()return false end
+    s.bot.IsIllusion=function()return false end;e.RefreshBotHandle=function()return false end
+    e.GAME_STATE_PRE_GAME=1;e.GetGameState=function()return 1 end
+    install(e,'bots/FunLib/opening_rune.lua','function Opening.Walk(', 'return Opening')
+    e.OpeningRune={Target=function()return 1,{x=500,y=0}end,Walk=e.Opening.Walk}
+    setfenv(assert(loadstring(section('bots/ability_item_usage_generic.lua','function AbilityUsageThink()',
+        '\tif not bot:IsHero() or not bot:IsAlive()')..'end')),e)()
+    e.AbilityUsageThink();check(#s.calls==1,'pregame ability callback starts the original opening walk')
+    j.SubmitLaneMove(s.bot,{x=-100,y=0},'another-task');e.AbilityUsageThink()
+    check(#s.calls==3,'ability callback cannot skip a replaced opening walk merely because of old throttle time')
+end)
+
 for _,e in ipairs(failed)do io.stderr:write('FAIL '..e..'\n')end
 assert(#failed==0,tostring(#failed)..' continuation review groups failed')
 print('PASS execution review loop '..checks..' checks')

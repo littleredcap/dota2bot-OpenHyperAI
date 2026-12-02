@@ -176,8 +176,8 @@ function X.MinionThink(hMinionUnit)
 	if J.Utils.IsUnitWithName(hMinionUnit, 'elder_titan_ancestral_spirit') and SpiritShouldBeAvailable() then
         bot.theAstralSpirit = hMinionUnit
 
-		if EchoStomp:IsInAbilityPhase() or bot:IsChanneling() then bot:Action_ClearActions(false); return end
-		if bot:IsUsingAbility() or bot:IsCastingAbility() then return end
+		if EchoStomp:IsInAbilityPhase() or bot:IsChanneling() then return end
+		if J.CanNotUseAbility(bot) then return end
 		if hMinionUnit:IsUsingAbility() or hMinionUnit:IsCastingAbility() then return end
 
         if ConsiderEchoStomp(bot.theAstralSpirit) > 0 then
@@ -222,12 +222,14 @@ function X.SkillsComplement()
 		touchedUnits = { }
         targetTouchUnits = nil
 		bot:ActionQueue_UseAbilityOnLocation(AstralSpirit, AstralSpiritLocation)
+        return
     end
 
     local EarthSplitterDesire, EarthSplitterLocation = ConsiderEarthSplitter()
     if EarthSplitterDesire > 0 then
 		J.SetQueuePtToINT(bot, false)
 		bot:ActionQueue_UseAbilityOnLocation(EarthSplitter, EarthSplitterLocation)
+        return
     end
 
     local castMoveAstralSpiritDesire, castMoveAstralSpiritLocation = ConsiderMoveAstralSpirit();

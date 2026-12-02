@@ -207,6 +207,7 @@ function X.SkillsComplement()
     then
         J.SetQueuePtToINT(bot, false)
         bot:ActionQueue_UseAbilityOnEntity(EscapeAct, EscapeActTarget)
+        return
     end
 
     ImpalementArtsDesire, ImpalementArtsLocation = X.ConsiderImpalementArts()
@@ -214,6 +215,7 @@ function X.SkillsComplement()
     then
         J.SetQueuePtToINT(bot, false)
         bot:ActionQueue_UseAbilityOnLocation(ImpalementArts, ImpalementArtsLocation)
+        return
     end
 
     StrongmanTonicDesire, StrongmanTonicTarget = X.ConsiderStrongmanTonic()

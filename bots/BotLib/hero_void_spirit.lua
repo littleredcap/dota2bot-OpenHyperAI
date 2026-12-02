@@ -155,18 +155,21 @@ function X.SkillsComplement()
     then
         bot:Action_UseAbilityOnLocation(AstralStep, AstralStepLocation)
         RemnantCastTime = DotaTime()
+        return
     end
 
 	AetherRemnantDesire, AetherRemnantLocation = X.ConsiderAetherRemnant()
     if AetherRemnantDesire > 0
     then
         bot:Action_UseAbilityOnLocation(AetherRemnant, AetherRemnantLocation)
+        return
     end
 
 	DissimilateDesire = X.ConsiderDissimilate()
     if DissimilateDesire > 0
     then
         bot:Action_UseAbility(Dissimilate)
+        return
     end
 
 	ResonantPulseDesire = X.ConsiderResonantPulse()

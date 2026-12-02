@@ -155,11 +155,13 @@ function X.SkillsComplement()
 		J.SetReportMotive( bDebugMode, sMotive )
 
 		--J.SetQueuePtToINT( bot, true )
+		local queuedPreparation = false
+        local preparationMana = bot:GetMana() - abilityR:GetManaCost()
 		
 		--释放强攻给自己 (7.41: abilities can now be used during Duel)
 		if abilityW:IsTrained()
 			and abilityW:IsFullyCastable()
-			and bot:GetMana() > abilityW:GetManaCost() + abilityR:GetManaCost()
+			and preparationMana > abilityW:GetManaCost()
 		then
 			if talent5:IsTrained()
 			then
@@ -167,18 +169,25 @@ function X.SkillsComplement()
 			else
 				bot:ActionQueue_UseAbilityOnEntity( abilityW, bot )
 			end
+			queuedPreparation = true
+            preparationMana = preparationMana - abilityW:GetManaCost()
 		end
 			
 		--释放刃甲
 		local abilityBM = J.IsItemAvailable( "item_blade_mail" )
 		if abilityBM ~= nil 
 			and abilityBM:IsFullyCastable()
-			and bot:GetMana() > abilityBM:GetManaCost() + abilityR:GetManaCost()
+			and preparationMana > abilityBM:GetManaCost()
 		then
 			bot:ActionQueue_UseAbility( abilityBM )
+			queuedPreparation = true
 		end
 
-		bot:Action_UseAbilityOnEntity( abilityR, castRTarget )
+		if queuedPreparation then
+			bot:ActionQueue_UseAbilityOnEntity( abilityR, castRTarget )
+		else
+			bot:Action_UseAbilityOnEntity( abilityR, castRTarget )
+		end
 		return
 	end
 	

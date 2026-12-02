@@ -8818,7 +8818,8 @@ end
 function AbilityUsageThink()
 	if RefreshBotHandle() then return end
 	if GetGameState() == GAME_STATE_PRE_GAME and DotaTime() < 0 and not bot:IsIllusion()
-		and DotaTime() >= (bot.ohaOpeningRuneStepAt or -math.huge) then
+		and (DotaTime() >= (bot.ohaOpeningRuneStepAt or -math.huge) or not bot.ohaOpeningRuneOrder
+            or J.CurrentActionSubmission(bot)~=bot.ohaOpeningRuneOrder) then
 		local spot, location = OpeningRune.Target(bot)
 		if J.Customize and J.Customize.TraceLaneDecisions and not bot.ohaOpeningRuneTick then
 			bot.ohaOpeningRuneTick = true

@@ -289,7 +289,7 @@ end
 
 function X.IsAbilityEChanneling()
 
-	if bot:IsChanneling()
+	if abilityE ~= nil and bot:IsChanneling() and bot:GetCurrentActiveAbility() == abilityE
 	then
 		local nEnemyCreepList = bot:GetNearbyCreeps( 1200, true )
 		for _, nCreep in pairs( nEnemyCreepList )
