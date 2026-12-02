@@ -11,3 +11,9 @@
 `temp_build/r205-preflight/attempt-B.json`保存原日志`console.log`的登记偏移144452；独立完整slice189643 bytes，SHA256 `1a961cd6300b62f6b81340ad4d19df6a3d2fc854347e579929fd1a950ba3f3ae`，另存`start-journal.attempt-B.json`和`attempt-B-connection-read.txt`。A记录完整保留。临时联接/外部配置/选择器已恢复，bots_example保留；有效R204录像和归档日志未覆盖。
 
 故障编号 `CLIENT-STEAM-SESSION` / 开赛须取得本地服务器认证与本局ID/负钟 / R205-B、05:09–05:12、6d0452d / 客户端Welcome→服务器Init→认证失败→人工中止 / 断点在服务器会话，无Bot决策样本 / 本goal-turn内第二次启动失败，不冒充跨三turn阻塞 / 未完成实战、继续恢复 / 下一项Steam会话恢复及明确AuthStatus OK后重试。
+
+## 中止后的恢复记录
+
+已正常退出Dota，再用Steam菜单正常退出Steam；经`sky.launch_app`启动Steam、Steam库“开始游戏”启动Dota。Steam创意工坊任务持续0%、网络/磁盘均0，已仅暂停这一条Dota工坊任务，未改全局更新策略；暂停后再次核76个对手文件哈希全部未变。`content_log`表明是Workshop Reconfiguring/Running Update，不把它说成客户端build已经升级；steam.inf仍6999/11286306。暂停更新是否与服务器认证故障有关未知。
+
+05:19:55新客户端logged on=1、05:19:59收到GC Welcome，原1600×900有边框大厅可见。当前Dota窗口83431022、Steam113118114，客户端保留；**尚未开C尝试或验证新的本地主机服务器认证**，不声称实战已恢复。`steam-restart-recovery.json`记录过程。stage状态restored，A/B journal与slice完整保存，旧watcher均已结束，无后台对局/计时器。下一轮从此大厅和同一冻结候选继续，不重复旧离线总审。
