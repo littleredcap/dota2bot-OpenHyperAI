@@ -419,9 +419,10 @@ function Think()
 					wisdom.spot[nShrineOfWisdomTeam].status = true
 				end
 
+				wisdomOrder = J.IssueOwnedAction(bot, 'wisdom', 'Action_MoveToLocation', vLocation)
+                if not wisdomOrder then return end
 				bot.rune.location = vLocation
 				bot.ohaWisdomMoveUntil = DotaTime() + 2
-				wisdomOrder = J.IssueOwnedAction(bot, 'wisdom', 'Action_MoveToLocation', vLocation)
 				return
 			else
 				nInRangeEnemy = J.GetEnemiesNearLoc(vLocation, 300)

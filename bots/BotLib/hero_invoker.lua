@@ -682,7 +682,7 @@ function X.ConsiderClearActions()
             return
         end
 
-        for i=1, nActions do
+        for i=0, nActions-1 do
             local aType = bot:GetQueuedActionType(i)
             print("Enqueued actions i="..i..", type="..tostring(aType))
             if aType == -1 then
@@ -693,7 +693,7 @@ function X.ConsiderClearActions()
         end
 
         -- -- 只有当第一个action是 -1 时才clean queue。以免导致它之前的动作被撤销
-        -- if bot:GetQueuedActionType(1) == -1 then
+        -- if bot:GetQueuedActionType(0) == -1 then
         --     print("Invokers has queued invalid action (-1). Clear action queue.")
         --     bot:Action_ClearActions(false)
         -- end

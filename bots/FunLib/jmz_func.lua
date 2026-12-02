@@ -12900,11 +12900,13 @@ function J.IssueTowerDefenseAttack(bot, target)
 	local last = bot.ohaTowerAttack
 	local attackTime = math.max(0.26, bot:GetSecondsPerAttack())
 	if bot:GetAttackTarget() == target then
-		if last and last.target == target and now - last.issued < attackTime then return true end
+		if last and last.order ~= nil and J.CurrentActionSubmission(bot)==last.order
+            and last.target == target and now - last.issued < attackTime then return true end
 		if (bot.ohaIdleReplanUntil or 0) <= now and J.IsAttacking(bot) then return true end
 	end
-	bot.ohaTowerAttack = {target=target, issued=now}
-	bot:Action_AttackUnit(target, true)
+	local order=J.IssueOwnedAction(bot,'tower-defense-attack','Action_AttackUnit',target,true)
+    if not order then return false end
+	bot.ohaTowerAttack = {target=target, issued=now,order=order}
 	return true
 end
 

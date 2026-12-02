@@ -248,6 +248,55 @@ run('watcher failure attribution',function()
     check(not s.bot.ohaWatcherBadSteps,'replacement cannot be blamed on the old path and blacklist its direction')
 end)
 
+run('Invoker zero-based queue reader',function()
+    local s,e,j=fixture();e.X={};e.print=function()end
+    local queried={};s.bot.NumQueuedActions=function()return s.queue end
+    s.bot.GetQueuedActionType=function(_,i)queried[#queried+1]=i;if i<0 or i>=s.queue then return -1 end;return s.invalid and i==0 and -1 or 7 end
+    install(e,'bots/BotLib/hero_invoker.lua','function X.ConsiderClearActions()', '-- cast/use a spell available')
+    for n=0,5 do
+        s.queue=n;s.calls={};queried={};e.X.ConsiderClearActions()
+        check(#s.calls==0 and #queried==n and (n==0 or queried[1]==0 and queried[n]==n-1),
+            'normal Invoker queue '..n..' must not be cleared by an out-of-range read')
+    end
+    s.queue=1;s.invalid=true;queried={};e.X.ConsiderClearActions()
+    check(#s.calls==1 and queried[1]==0,'existing invalid-head policy sees the actual first entry')
+    s.queue=6;s.calls={};queried={};e.X.ConsiderClearActions()
+    check(#s.calls==1 and #queried==0,'existing six-action backlog policy is unchanged')
+end)
+run('tower attack commit',function()
+    local s,e,j=fixture();s.bot.GetAttackTarget=function()end
+    s.bot.GetSecondsPerAttack=function()return 1 end;j.IsAttacking=function()return false end
+    s.bot.Action_AttackUnit=function()error('tower-attack-error')end
+    install(e,'bots/FunLib/jmz_func.lua','function J.IssueTowerDefenseAttack(', 'function J.GetTowerDefenseTarget(')
+    local ok,err=pcall(j.IssueTowerDefenseAttack,s.bot,{})
+    check(not ok and tostring(err):find('tower%-attack%-error'),'tower attack preserves API failure')
+    check(not s.bot.ohaTowerAttack,'failed tower attack cannot publish its retry-suppression cache')
+end)
+run('tower attack current cache',function()
+    local s,e,j=fixture();local target={}
+    s.bot.GetAttackTarget=function()return target end;s.bot.GetSecondsPerAttack=function()return 1 end
+    j.IsAttacking=function()return false end
+    install(e,'bots/FunLib/jmz_func.lua','function J.IssueTowerDefenseAttack(', 'function J.GetTowerDefenseTarget(')
+    check(j.IssueTowerDefenseAttack(s.bot,target) and #s.calls==1,'fresh tower attack submits')
+    check(j.IssueTowerDefenseAttack(s.bot,target) and #s.calls==1,'own short tower-attack cache prevents windup churn')
+    j.SubmitLaneMove(s.bot,{x=-100,y=0},'another-task')
+    check(j.IssueTowerDefenseAttack(s.bot,target) and #s.calls==3,'old tower attack cache cannot treat a replacement as its own shot')
+end)
+run('wisdom movement commit',function()
+    local s,e,j=fixture();s.bot.rune={};e.vLocation={x=500,y=0}
+    e.GetUnitToLocationDistance=function()return 500 end
+    local original=s.bot.Action_MoveToLocation;s.bot.Action_MoveToLocation=function()error('wisdom-move-error')end
+    local f=setfenv(assert(loadstring('return function() '..section('bots/mode_rune_generic.lua',
+        '\t\t\t\tif GetUnitToLocationDistance(bot, vLocation) < 250 then',
+        '\t\t\telse\n\t\t\t\tnInRangeEnemy')..'end')),e)()
+    local ok,err=pcall(f)
+    check(not ok and tostring(err):find('wisdom%-move%-error'),'wisdom movement preserves original API failure')
+    check(not s.bot.ohaWisdomMoveUntil,'unsubmitted wisdom step cannot reserve a two-second movement window')
+    s.bot.Action_MoveToLocation=original;f()
+    check(s.bot.ohaWisdomMoveUntil==102 and e.wisdomOrder==j.CurrentActionSubmission(s.bot),
+        'normal wisdom movement records its actual current order and original window')
+end)
+
 for _,e in ipairs(failed)do io.stderr:write('FAIL '..e..'\n')end
 assert(#failed==0,tostring(#failed)..' continuation review groups failed')
 print('PASS execution review loop '..checks..' checks')

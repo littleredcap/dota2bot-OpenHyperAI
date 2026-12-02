@@ -20,7 +20,11 @@ bot.WasRecentlyDamagedByAnyHero = no
 bot.IsUsingAbility = function() return busy end
 bot.IsCastingAbility, bot.IsChanneling, bot.IsRooted, bot.IsDisarmed = no,no,no,no
 bot.GetAttackTarget = function() end
-bot.Action_AttackUnit = function(_,target) assert(target==creep); bot.order='attack' end
+local attackSink
+bot.Action_AttackUnit = function(_,target)
+    if attackSink then return attackSink(target) end
+    assert(target==creep); bot.order='attack'
+end
 bot.Action_MoveToLocation = function(_,point) bot.order=point end
 local foe1,foe2={},{}
 local now, attacking = 1200, false
@@ -37,6 +41,7 @@ local e=setmetatable({J=j, DotaTime=function() return now end, GetOuterTowerHold
     IsLocationPassable=yes, IsLocationVisible=yes,
     GetUnitToLocationDistance=function(a,x) return gap(a.x,x) end,
     GetUnitToUnitDistance=function(a,b) return gap(a.x,b.x) end},{__index=_G})
+dofile('tests/helpers/action_owner.lua')(e,j)
 setfenv(assert(loadstring(source:sub(a,b-1))),e)()
 assert(j.RunOuterTowerHold(bot,0,1200,false,-800) and bot.order==-745,'only take the small step to enable the attack')
 bot.x,bot.order=bot.order,nil
@@ -362,7 +367,7 @@ do
     bot.GetNearbyHeroes=empty
     bot.GetNearbyLaneCreeps=function() return wave end
     bot.GetAttackTarget=function() return committed end
-    bot.Action_AttackUnit=function(_,unit) selected=unit end
+    attackSink=function(unit) selected=unit end
     j.IsFinishingLaningAttack=function(_,unit) return unit ~= nil and unit==committed end
     j.GetAttackProDelayTime=function() return 0.63 end
     j.GetLaningAttackDamage=function() return 65 end
@@ -408,6 +413,7 @@ do
         assert(event=='side-tower-attack-order')
         probes[#probes+1]={...}
     end} end
+    dofile('tests/helpers/action_owner.lua')(e,j)
     for _, creep in ipairs({melee,ranged,flag,siege}) do
         creep.GetHealth=function(self) return self.hp end
         creep.GetLocation=function(self) return {x=self.x,y=0} end
