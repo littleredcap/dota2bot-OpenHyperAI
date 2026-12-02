@@ -495,6 +495,61 @@ run('Rubick stolen slots commit before another independent spell',function()
     check(#s.calls==1 and s.calls[1][2]==e.SpellSteal,'both declined slots preserve the existing native spell priority')
 end)
 
+run('stolen Shuriken targets the selected unit',function()
+    local s,e,j=fixture();local target={unit=true}
+    e.GetBot=function()return s.bot end
+    j.CanNotUseAbility=function()return false end;j.GetProperTarget=function()return target end
+    j.GetNearbyHeroes=function()return {}end;j.GetAlliesNearLoc=j.GetNearbyHeroes
+    s.bot.GetLevel=function()return 10 end;s.bot.GetMana=function()return 100 end;s.bot.GetMaxMana=s.bot.GetMana
+    s.bot.GetHealth=s.bot.GetMana;s.bot.GetMaxHealth=s.bot.GetMana
+    local spell={GetName=function()return 'bounty_hunter_shuriken_toss' end}
+    local selected=true;e.X.ConsiderShurikenToss=function()return selected and 1 or 0,target end
+    install(e,'bots/FunLib/rubick_hero/bounty_hunter.lua','function X.ConsiderStolenSpell(', 'function X.ConsiderShurikenToss(')
+    e.X.ConsiderStolenSpell(spell)
+    check(#s.calls==1 and s.calls[1][3]==target,'Shuriken API receives its selected unit, not the ability handle')
+    selected=false;s.calls={};e.X.ConsiderStolenSpell(spell)
+    check(#s.calls==0,'declined Shuriken still emits no action')
+end)
+for _,kind in ipairs({'hero','stolen'})do
+ run(kind..' Brain Sap argument shape',function()
+    local s,e,j=fixture();local point={x=50,y=30};local target={GetLocation=function()return point end}
+    local api={ActionQueue_UseAbilityOnLocation=function(_,a,p)s.calls[#s.calls+1]={'ActionQueue_UseAbilityOnLocation',a,p}end}
+    s.owner.Install(api);s.bot.ActionQueue_UseAbilityOnLocation=api.ActionQueue_UseAbilityOnLocation
+    local behavior,targetType=8,2
+    local spell={GetName=function()return 'bane_brain_sap' end,IsTrained=function()return true end,
+        GetTargetType=function()return targetType end,GetBehavior=function()return behavior end}
+    e.ABILITY_BEHAVIOR_UNIT_TARGET,e.ABILITY_BEHAVIOR_POINT=8,16
+    e.bit={band=function(a,b)local n,p=0,1;while a>0 and b>0 do if a%2==1 and b%2==1 then n=n+p end;a,b,p=math.floor(a/2),math.floor(b/2),p*2 end;return n end}
+    e.____exports={};install(e,'bots/FunLib/utils.lua','function ____exports.AbilityBehaviorHasFlag(', 'local everySecondsCallRegistry =')
+    j.Utils=e.____exports;j.SetReportMotive=function()end;j.SetQueuePtToINT=function()end
+    e.abilityWFirstType=1 -- Old mask-comparison branch; this is not a cast-shape flag.
+    local selected=true
+    local f
+    if kind=='hero'then
+        e.abilityW=spell;e.X.ConsiderW=function()return selected and 1 or 0,target end
+        f=setfenv(assert(loadstring('return function() '..section('bots/BotLib/hero_bane.lua',
+            '\tcastWDesire, castWTarget, sMotive = X.ConsiderW()', '\tcastRDesire, castRTarget, sMotive = X.ConsiderR()')..'end')),e)()
+    else
+        e.GetBot=function()return s.bot end
+        j.CanNotUseAbility=function()return false end;j.GetProperTarget=function()return target end
+        j.GetNearbyHeroes=function()return {}end;j.GetAlliesNearLoc=j.GetNearbyHeroes
+        s.bot.GetLevel=function()return 10 end;s.bot.GetMana=function()return 100 end;s.bot.GetMaxMana=s.bot.GetMana
+        e.X.ConsiderBrainSap=function()return selected and 1 or 0,target end
+        install(e,'bots/FunLib/rubick_hero/bane.lua','function X.ConsiderStolenSpell(', 'function X.ConsiderEnfeeble(')
+        f=function()e.X.ConsiderStolenSpell(spell)end
+    end
+    f();check(#s.calls==1 and s.calls[1][1]=='ActionQueue_UseAbilityOnEntity' and s.calls[1][3]==target,
+        'unit-target Brain Sap retains the selected unit even if its target-category mask changed')
+    behavior=48;s.calls={};f()
+    check(#s.calls==1 and s.calls[1][1]=='ActionQueue_UseAbilityOnLocation' and s.calls[1][3]==point,
+        'point-target behavior uses the target unit location and a location API')
+    behavior=24;s.calls={};f()
+    check(#s.calls==1 and s.calls[1][1]=='ActionQueue_UseAbilityOnEntity' and s.calls[1][3]==target,
+        'optional point behavior does not discard a still-supported unit target')
+    selected=false;s.calls={};f();check(#s.calls==0,'no Brain Sap selection still declines without orders')
+ end)
+end
+
 for _,e in ipairs(failed)do io.stderr:write('FAIL '..e..'\n')end
 assert(#failed==0,tostring(#failed)..' continuation review groups failed')
 print('PASS execution review loop '..checks..' checks')

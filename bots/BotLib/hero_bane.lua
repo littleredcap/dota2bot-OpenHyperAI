@@ -191,17 +191,9 @@ local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive
 local aetherRange = 0
 local talent7Damage = 0
 
-local abilityWFirstType = nil
 
 
 function X.SkillsComplement()
-
-	if abilityWFirstType == nil
-		and abilityW:IsTrained()
-	then
-		abilityWFirstType = abilityW:GetTargetType()
-	end
-
 
 	if J.CanNotUseAbility( bot ) or bot:IsInvisible() then return end
 
@@ -241,10 +233,11 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, true )
 
-		if abilityWFirstType ~= nil
-			and abilityWFirstType ~= abilityW:GetTargetType()
+		local behavior = abilityW:GetBehavior()
+		if J.Utils.AbilityBehaviorHasFlag(behavior, ABILITY_BEHAVIOR_POINT)
+			and not J.Utils.AbilityBehaviorHasFlag(behavior, ABILITY_BEHAVIOR_UNIT_TARGET)
 		then
-			bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget:GetLocation() )
+			bot:ActionQueue_UseAbilityOnLocation( abilityW, castWTarget:GetLocation() )
 		else
 			bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget )
 		end

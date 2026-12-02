@@ -9,7 +9,6 @@ local FiendsGrip
 
 local botTarget
 
-local abilityWFirstType
 local nMP, nLV, hEnemyList, hAllyList
 
 function X.ConsiderStolenSpell(ability)
@@ -43,18 +42,11 @@ function X.ConsiderStolenSpell(ability)
         BrainSapDesire, BrainSapTarget = X.ConsiderBrainSap()
         if BrainSapDesire > 0
         then
-            BrainSap = ability
-
-            if abilityWFirstType == nil
-            and BrainSap:IsTrained()
+            local behavior = BrainSap:GetBehavior()
+            if J.Utils.AbilityBehaviorHasFlag(behavior, ABILITY_BEHAVIOR_POINT)
+                and not J.Utils.AbilityBehaviorHasFlag(behavior, ABILITY_BEHAVIOR_UNIT_TARGET)
             then
-                abilityWFirstType = BrainSap:GetTargetType()
-            end
-
-            if abilityWFirstType ~= nil
-                and abilityWFirstType ~= BrainSap:GetTargetType()
-            then
-                bot:ActionQueue_UseAbilityOnEntity(BrainSap, BrainSap:GetLocation())
+                bot:ActionQueue_UseAbilityOnLocation(BrainSap, BrainSapTarget:GetLocation())
             else
                 bot:ActionQueue_UseAbilityOnEntity(BrainSap, BrainSapTarget)
             end

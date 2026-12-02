@@ -65,7 +65,7 @@ function X.ConsiderStolenSpell(ability)
         ShurikenTossDesire, ShurikenTossTarget = X.ConsiderShurikenToss()
         if ShurikenTossDesire > 0
         then
-            bot:ActionQueue_UseAbilityOnEntity(ShurikenToss, ShurikenToss)
+            bot:ActionQueue_UseAbilityOnEntity(ShurikenToss, ShurikenTossTarget)
             return
         end
     end
