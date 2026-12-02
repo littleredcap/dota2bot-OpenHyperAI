@@ -41,3 +41,11 @@ R185（9113840625/d297374）小Y339.7链接、340.2暗言术后，340.7共享cur
 附带观测仅主Lane Think两个真实CanSpend caller、前5分钟，原pending/原picker/价值反补首门，未求nil；51检查验证原getter顺序/次数及单bool一致、有限桶/变化即时/稳定节流、零目标属性读取。它不是GetLaningHarassTarget全筛选日志，不用allow=true推断后续必有安全英雄攻击。
 
 默认新开关false，专项true，窄回退成对关闭TestSideLaneOngoingEffects，行为基线d297374/原配置02031158…。冻结313 Bot清单2AB4A4FE…、新配置92DBC154…；完整清单与开局前门见专项预登记。首局尚未开赛，运行API真值/独立机会/有效退出与兵线收益仍待实战，不按离线测试关闭职责。
+
+## R186实测：来源能力缺失，正常友方反例未通过
+
+[9113865972](BOT_MATCH_REGRESSION_9113865972.md)实际f0e87f8，10分−4353/XP−1055、双路源钱均确定亏、全段0死；4x值未可靠读回，不能作严格速度可比验收。Bonds期间共享owner采样不再strictSafe，SS220退行/221到点uncertified已有实效；unknown AfterYield带有效票的首拒过程仍未闭合，不凭缺日志验收。
+
+66条活动Word instance打印的GetModifierSourceAbility methodType=nil/evaluated=false，未调用GetCaster/GetTeam；53最终ownership-unknown、13与其它hostile叠加。五段观测到的DK Word经回放确认友方（91.833–101.833、114.567–124.567、201.667–211.667、338.2–348.2、567.3–577.3），均有新接近ongoing-unknown拒绝；119.567仍原地收36，是不应忽略的反例。第六段414.833–424.833无effect调用，不补none/通过。缺下一步反事实预算，不能把全部损失算Word，但正常友方source成功路径实战未成立，不能关闭职责。
+
+暂停依靠该未提供的API继续放权或以proxy宣称能力。下一版本先固定可得公开输入/未知代价和成对止损方案；不读回放真值、不把unknown当friendly或编DPS，也不只删除guard放开未建模敌伤。新职责未通过两局三机会/收益门，回退开关与d297374基线仍按合同。30窗/33停位和配送/首段进展独立责任已归档，不能用这次安全证书一致性代替整体对线改进。

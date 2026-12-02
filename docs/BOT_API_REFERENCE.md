@@ -1339,6 +1339,8 @@ end
 | `GetModifierSourceAbility(nIndex)` | `hAbility` | The ability that applied this modifier |
 | `GetModifierAuxiliaryUnits(nIndex)` | `{hUnit...}` | Units associated with the modifier |
 
+**Runtime limit (7.42 / build6999):** [R186](BOT_MATCH_REGRESSION_9113865972.md) observed `GetModifierSourceAbility` as a missing method (`type=nil`) on the Bot actor, despite its listing here. Source ability/caster/team were not successfully read; missing lookup is not a successful call returning nil. Do not use this reference or an offline proxy as proof that the client provides the method. `GetCaster` was not reached in this test and has no positive compatibility result from it.
+
 ### Ping
 
 ### `GetMostRecentPing()`
