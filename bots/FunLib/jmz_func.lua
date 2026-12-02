@@ -4912,6 +4912,38 @@ local function LaneApproachOngoingUnknown(bot)
     return recent,word and not recent
 end
 
+local function LaneApproachHealthFloor(range)
+    if type(range)~='number' or range~=range then return nil end
+    return range<310 and 0.52 or 0.65
+end
+
+function J.ShouldDeferOrdinaryLaneNavigation(bot,lane,creeps,source)
+    local cfg=J.Customize
+    if not cfg or cfg.TestSideLaneNavigationHandoff~=true then return false end
+    local now=DotaTime()
+    if now<0 or now>=600 or lane~=LANE_TOP and lane~=LANE_BOT then return false end
+    local input={active=true,clock=now,observedAt=now}
+    if type(creeps)=='table' then
+        input.hasVisibleResource=false
+        for _,creep in ipairs(creeps) do
+            if creep:CanBeSeen() and J.IsValid(creep) and J.CanBeAttacked(creep) then
+                input.hasVisibleResource=true;break
+            end
+        end
+    end
+    if input.hasVisibleResource==false then
+        input.healthFraction=J.GetHP(bot)
+        input.healthFloor=LaneApproachHealthFloor(bot:GetAttackRange())
+    end
+    local release,reason=require(GetScriptDirectory()..'/FunLib/lane_navigation_handoff').Decide(input)
+    if cfg.TraceEngineDispatch and cfg.TraceSideLaneExit then
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'lane-navigation-handoff-'..source,0.7,
+            'release='..tostring(release),'reason='..reason,'visibleResource='..tostring(input.hasVisibleResource),
+            'hp='..tostring(input.healthFraction),'floor='..tostring(input.healthFloor))
+    end
+    return release,reason
+end
+
 function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,continuation)
     local input={active=J.UsesSideLaneCreepApproach(bot,lane,purpose),target=target,point=point,purpose=purpose,evaluated={path={}}}
     if not input.active then return {active=false,kind='legacy',allow=false,reason='inactive',target=target,point=point,purpose=purpose,evaluated=input.evaluated} end
@@ -4947,7 +4979,7 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     local hp,range,core=J.GetHP(bot),bot:GetAttackRange(),J.IsCore(bot)
     if type(hp)~='number' or type(range)~='number' or type(core)~='boolean' then input.decline='unknown-actor-state';return model.Evaluate(input) end
     if not core and range<310 then input.decline='role-ineligible';return model.Evaluate(input) end
-    if hp<(range<310 and 0.52 or 0.65) then input.decline='low-health';return model.Evaluate(input) end
+    if hp<LaneApproachHealthFloor(range) then input.decline='low-health';return model.Evaluate(input) end
     local travel=GetUnitToLocationDistance(bot,point)
     local speed=bot:GetCurrentMovementSpeed()
     if type(speed)~='number' or speed<=0 then input.decline='unknown-movement-speed';return model.Evaluate(input) end

@@ -817,6 +817,13 @@ function GetDesire()
 	end
 	if local_mode_laning_generic and local_mode_laning_generic.GetDesire ~= nil then return local_mode_laning_generic.GetDesire() end
 
+	-- The default no-wave bid must not reclaim a low-state actor
+	-- after the resource qualifier has already refused the same reentry.
+	if not local_mode_laning_generic and not engineSideCore and J.ShouldDeferOrdinaryLaneNavigation
+		and J.ShouldDeferOrdinaryLaneNavigation(bot,botAssignedLane,nEnemyCreeps,'bid') then
+		return BOT_MODE_DESIRE_NONE
+	end
+
 	if GetGameMode() == GAMEMODE_1V1MID or GetGameMode() == GAMEMODE_MO then
 		return 1
 	end
@@ -1641,6 +1648,14 @@ local function ThinkLane()
 			end
 			return
 		end
+	end
+	-- Recheck at the sole final no-resource navigation submission. A preview
+	-- cannot certify a later Think, and a refusal cannot fall into legacy Move.
+	if not setup and not local_mode_laning_generic and not engineSideCore and J.ShouldDeferOrdinaryLaneNavigation
+		and J.ShouldDeferOrdinaryLaneNavigation(bot,botAssignedLane,nEnemyCreeps,'think') then
+		local order=bot.ohaLaneModeAction
+		if order and order.source=='lane-front-fallback' then J.CancelOwnedAction(bot,order) end
+		return
 	end
 	if GetUnitToLocationDistance(bot, target_loc) > (setup and 30 or 100) then
 		TraceSideTowerApproach(setup and 'creep-setup' or 'lane-front-fallback', target_loc, enemyTower)

@@ -61,6 +61,8 @@ Customize.TestSideEarlySupportStance = false
 Customize.TestSideSupportAdvance = false
 -- Scoped main Lane creep approach qualification and final order recheck.
 Customize.TestSideLaneCreepApproach = false
+-- Paired default-bid/final-navigation release after a damaged low-state reset.
+Customize.TestSideLaneNavigationHandoff = false
 -- Shared public self-effect coverage for current/candidate lane safety.
 Customize.TestSideLaneOngoingEffects = false
 Customize.TestSideLaneResourceStages = false
