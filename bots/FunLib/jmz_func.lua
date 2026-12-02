@@ -1554,7 +1554,18 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
         local contactStep=optionalContactSteps[source] and #visible>0
         horizonKind=contactStep and 'bounded-contact' or 'rolling-route'
         for _,fraction in ipairs({0.25,0.50,0.75,1}) do
-            local at=fraction==1 and point or J.VectorTowards(origin,point,distance*fraction)
+            local at=point
+            if fraction~=1 then
+                -- Match the main creep-approach route: engine walking distance
+                -- is planar, while Vector:Normalized includes native Z. Check
+                -- the actual XY fraction even if a proposed point carries a
+                -- different height, and retain the exact final native point.
+                local originZ,pointZ=origin.z,point.z
+                local z=type(originZ)=='number' and originZ or 0
+                if type(originZ)=='number' and type(pointZ)=='number' then z=originZ+(pointZ-originZ)*fraction end
+                at=Vector(origin.x+(point.x-origin.x)*fraction,
+                    origin.y+(point.y-origin.y)*fraction,z)
+            end
             -- Never certify a short contact with a smaller window than the
             -- current body. Long return routes retain the original rolling cap;
             -- this is explicitly not a certificate for their entire journey.

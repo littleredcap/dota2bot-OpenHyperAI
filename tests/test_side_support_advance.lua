@@ -18,8 +18,8 @@ local adapter=src:sub(start,stop-1)
 local checks=0
 local function fixture()
     local s={now=483.4,control=true,harm=50,calls=0,enumerations=0,units={},visible=true,phase=true}
-    local function vector(x,y)
-        local p=newproxy(true);getmetatable(p).__index={x=x,y=y,z=0};return p
+    local function vector(x,y,z)
+        local p=newproxy(true);getmetatable(p).__index={x=x,y=y,z=z or 0};return p
     end
     local function distance(a,b) return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2) end
     local function unit(x,y)
@@ -110,7 +110,7 @@ local function fixture()
         return #enemies>0 and s.harm or 0,#enemies>0 and s.control or false,#enemies
     end
     local env=setmetatable({J=jj,SideSupportAdvance=M,VisibleThreat={ControlCue=function() return s.cue end,IsControl=function() return false end},
-        DotaTime=function() return s.now end,GameTime=function() return s.now end,
+        DotaTime=function() return s.now end,GameTime=function() return s.now end,Vector=vector,
         LANE_TOP=1,LANE_BOT=3,TOWER_TOP_1=0,TOWER_BOT_1=6,UNIT_LIST_ENEMY_CREEPS=2,
         DAMAGE_TYPE_PHYSICAL=1,BOT_MODE_NONE=0,BOT_MODE_RETREAT=4,BOT_ACTION_TYPE_MOVE_TO=2,
         GetTower=function() return nil end,GetUnitList=function() s.enumerations=s.enumerations+1;return s.units end,
@@ -444,3 +444,75 @@ do
    'visible enemy does not block actual post-phase exit execution or renew the original deadline')
 end
 print('PASS support-advance full post-phase dispatcher '..checks..' cumulative checks')
+
+-- The native movement API measures XY distance, while Vector:Normalized()
+-- includes Z. Exercise the real production helper so flat fixture Vectors
+-- cannot conceal shifted route samples when a lane point carries another Z.
+local function nativeVector3D(x,y,z)
+ local p=newproxy(true);local mt=getmetatable(p)
+ mt.__index={x=x,y=y,z=z or 0}
+ mt.__index.Normalized=function(a)
+  local length=math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z)
+  return nativeVector3D(a.x/length,a.y/length,a.z/length)
+ end
+ mt.__add=function(a,b) return nativeVector3D(a.x+b.x,a.y+b.y,a.z+b.z) end
+ mt.__sub=function(a,b) return nativeVector3D(a.x-b.x,a.y-b.y,a.z-b.z) end
+ mt.__mul=function(a,b) return nativeVector3D(a.x*b,a.y*b,a.z*b) end
+ return p
+end
+local vectorTowards=section(src,'function J.VectorTowards(', 'function J.VectorAway(')
+local function routeScene(z,endpointZ)
+ local s=fixture();s:sample();s.enemies={};s.harm=0;s.control=false
+ s.bot.loc=nativeVector3D(0,0,z);s.endpoint=nativeVector3D(480,0,endpointZ)
+ s.env.Vector=nativeVector3D
+ setfenv(assert(loadstring(vectorTowards)),s.env)()
+ s.samples={}
+ s.env.IsLocationPassable=function(point)
+  s.samples[#s.samples+1]=point
+  return not s.blockedAt or not s.blockedAt(point)
+ end
+ return s
+end
+do
+ for _,zs in ipairs({{128,320},{384,0},{0,0}}) do
+  local s=routeScene(zs[1],zs[2])
+  local d=s.j.GetSideSupportAdvanceDecision(s.bot,s.endpoint,s.enemies,nil,'last-hit-position')
+  check(d.allow,'covered resource route keeps its original qualification with either native Z direction')
+  check(#s.samples==4,'qualification retains all four original route samples')
+  for i,p in ipairs(s.samples) do
+   check(type(p)=='userdata' and math.abs(p.x-120*i)<.00001 and p.y==0,
+     'each actual route check uses the exact XY fraction, independent of native Z')
+   check(math.abs(p.z-(zs[1]+(zs[2]-zs[1])*i/4))<.00001,
+     'intermediate native Z is interpolated without changing the planar route')
+  end
+  check(s.samples[4]==s.endpoint,'final qualification preserves the original native endpoint reference')
+ end
+end
+do
+ for _,kind in ipairs({'blocked','dark','damage','control','last-seen'}) do
+  local s=routeScene(384,0)
+  local function first(point) return math.abs(point.x-120)<.00001 end
+  if kind=='blocked' then s.blockedAt=first end
+  if kind=='dark' then s.env.IsLocationVisible=function(point) return not first(point) end end
+  if kind=='last-seen' then s.j.GetLastSeenEnemiesNearLoc=function(point) return first(point) and {99} or {} end end
+  if kind=='damage' or kind=='control' then
+   s.j.GetVisibleThreatAt=function(_,_,point)
+    if first(point) then return kind=='damage' and 500 or 200,kind=='control',kind=='control' and 2 or 1 end
+    return 0,false,0
+   end
+  end
+  local d=s.j.GetSideSupportAdvanceDecision(s.bot,s.endpoint,s.enemies,nil,'last-hit-position')
+  check(not d.allow,kind..' at the true first quarter must prevent the original resource approach')
+  check(s.bot.ohaSupportAdvanceReceipt==nil,kind..' rejection creates no movement ownership or order')
+ end
+end
+do
+ local s=routeScene(384,0)
+ -- Explicit synthetic obstruction, not a claim about the historical map.
+ s.blockedAt=function(point) return point.x>90 and point.x<100 end
+ local old=s.j.VectorTowards(s.bot.loc,s.endpoint,120)
+ check(old.x>90 and old.x<100,'the unchanged production helper reproduces the displaced old sample')
+ check(s.j.GetSideSupportAdvanceDecision(s.bot,s.endpoint,s.enemies,nil,'last-hit-position').allow,
+   'a synthetic obstruction only at the displaced sample cannot veto the different actual XY route samples')
+end
+print('PASS support-advance planar route '..checks..' cumulative checks')
