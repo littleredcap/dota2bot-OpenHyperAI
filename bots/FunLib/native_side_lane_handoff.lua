@@ -37,7 +37,7 @@ function M.ProtectsWindup(bot, enemies, tower)
     return harm < bot:GetHealth()
 end
 
-local function trace(bot, phase, kind, detail, order, point, replan)
+local function trace(bot, phase, kind, detail, order, point, replan, resource)
     if J.Customize and J.Customize.TraceEngineDispatch then
         if phase == 'yielded' then
             detail = detail .. string.format(' apiSeq=%d apiErrors=%d',
@@ -58,6 +58,12 @@ local function trace(bot, phase, kind, detail, order, point, replan)
         if (kind == 'rejoin' or kind == 'stage') and point then
             submission = submission .. string.format(' endpoint=%d,%d remaining=%.0f%s',
                 math.floor(point.x), math.floor(point.y), GetUnitToLocationDistance(bot, point), replan and ' replan=true' or '')
+        end
+        if kind == 'stage' and J.IsValid(resource) and resource:CanBeSeen() then
+            local at = resource:GetLocation()
+            detail = detail .. string.format(' resource=%s resourcePos=%d,%d resourceHP=%.0f resourceDistance=%.0f',
+                resource:GetUnitName(), math.floor(at.x), math.floor(at.y), resource:GetHealth(),
+                GetUnitToLocationDistance(bot, at))
         end
         local interval = phase == 'yielded' and 1 or 0
         if phase == 'yielded' and J.Customize.TraceNativeSideActions == true and DotaTime() <= 180 then interval = 0.05 end
@@ -168,7 +174,7 @@ function M.End(bot, reason)
         bot.ohaCreepDrag, bot.ohaCreepDragOrder, bot.ohaCreepDragExpires = nil, nil, nil
     end
     bot.ohaNativeSideLaneRearmAt = DotaTime() + bot:GetSecondsPerAttack()
-    trace(bot, 'release', task.kind, reason, task.order, task.point)
+    trace(bot, 'release', task.kind, reason, task.order, task.point, nil, task.target)
 end
 
 function M.Think(bot)
@@ -228,7 +234,7 @@ function M.Think(bot)
         order=order, expires=deadline, attackAt=attackAt, dragPending=dragPending,
         avoidControl=action.avoidControl}
     bot.ohaNativeSideLaneTask.purpose, bot.ohaNativeSideLaneTask.resourceTower = action.purpose, action.resourceTower
-    trace(bot, 'order', action.kind, order.method .. (action.purpose and ' purpose=' .. action.purpose or ''), order, point, replan)
+    trace(bot, 'order', action.kind, order.method .. (action.purpose and ' purpose=' .. action.purpose or ''), order, point, replan, action.target)
 end
 
 return M

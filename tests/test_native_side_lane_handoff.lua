@@ -124,6 +124,26 @@ local function selectRoam(s)
     s.env.Think()
 end
 
+do
+    local s=fixture()
+    s.env.J.Customize.TraceEngineDispatch=true
+    local observe=setfenv(assert(loadstring(section(read('bots/FunLib/native_side_lane_handoff.lua'),
+        'local function trace(', 'local function laneTask(')..'\nreturn trace')),s.env)()
+    local visible=true
+    local creep={CanBeSeen=function() return visible end,
+        GetLocation=function() assert(visible);return {x=395,y=0} end,
+        GetUnitName=function() assert(visible);return 'npc_dota_creep_badguys_ranged' end,
+        GetHealth=function() assert(visible);return 70 end}
+    s.env.GetUnitToLocationDistance=function(_,point) return point.x end
+    observe(s.bot,'order','stage','move',{id=1},{x=265,y=0},nil,creep)
+    assert(s.probeDetails:find('resourcePos=395,0 resourceHP=70 resourceDistance=395',1,true)
+        and #s.commands==0,'visible resource diagnostics record the real candidate without issuing an action')
+    visible=false
+    observe(s.bot,'release','stage','resource-gone',{id=1},{x=265,y=0},nil,creep)
+    assert(not s.probeDetails:find('resourcePos=',1,true) and #s.commands==0,
+        'release diagnostics do not read hidden target coordinates, name or health')
+end
+
 for _, side in ipairs({1, 3}) do
     local s = fixture()
     s.now,s.assigned,s.action=503.67,side,1

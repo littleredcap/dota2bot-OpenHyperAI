@@ -16,9 +16,10 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current)
         if J.IsInRange(bot, current.target, bot:GetAttackRange()) then
             return {kind='stage', finish='resource-contact'}
         end
-        local point
+        local point, reason
         if current.purpose == 'screen' then
-            point = J.GetScreenedSideWaveSetup(bot, lane, {current.target}, enemyTower, enemies, nil, current)
+            local target
+            point, target, reason = J.GetScreenedSideWaveSetup(bot, lane, {current.target}, enemyTower, enemies, nil, current)
         else
             local own = current.resourceTower
             if own and not J.IsValidBuilding(own) then return {kind='stage', finish='resource-tower-gone'} end
@@ -32,10 +33,10 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current)
                 available = J.GetTowerRangedPrepareStep(bot, own, {current.target}, enemies, enemyTower) ~= nil
             end
             if not available then return {kind='stage', finish='resource-unavailable'} end
-            point = J.GetLaningResourceStep(bot, current.target, enemyTower, enemies, current.point, own)
+            point, reason = J.GetLaningResourceStep(bot, current.target, enemyTower, enemies, current.point, own)
         end
         if point then return offer(current.point, current.target, current.purpose, current.resourceTower) end
-        return {kind='stage', finish='resource-route-unavailable'}
+        return {kind='stage', finish='resource-route-unavailable:' .. (reason or 'unknown')}
     end
 
     local wave = bot:GetNearbyLaneCreeps(1200, true)

@@ -3064,9 +3064,9 @@ end
 -- or reapplying the acquisition distance. Dispatch remains with its owner.
 function J.GetLaningResourceStep(bot, creep, tower, enemies, point, friendlyTower)
     if not J.IsValid(creep) or not creep:IsCreep() or not creep:CanBeSeen()
-        or not J.CanBeAttacked(creep) then return nil end
+        or not J.CanBeAttacked(creep) then return nil, 'resource-invalid' end
     local distance = GetUnitToUnitDistance(bot, creep)
-    if point and J.GetLocationToLocationDistance(point, creep:GetLocation()) >= distance then return nil end
+    if point and J.GetLocationToLocationDistance(point, creep:GetLocation()) >= distance then return nil, 'point-no-progress' end
     return GetLaningLastHitStep(bot, creep, distance, tower, enemies, friendlyTower, point)
 end
 
@@ -4670,7 +4670,7 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
     local range = bot:GetAttackRange()
     local early = earlyRequest == true and J.Customize and J.Customize.TestSideEarlySupportStance == true
         and now >= 75 and now < 150 and range >= 400 and not J.IsCore(bot)
-    if earlyRequest and not early then return end
+    if earlyRequest and not early then return nil,nil,'inactive-early-phase' end
     local meleeCore = range < 310 and J.IsCore(bot)
     local enemyLimit = (early or meleeCore) and 2 or 1
     if (now < 150 and not early) or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT)
@@ -4678,21 +4678,22 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
         or J.IsRetreating(bot) or J.IsDisabled(bot) or bot:IsRooted() or bot:IsDisarmed()
         or bot:HasModifier('modifier_teleporting') or bot:WasRecentlyDamagedByAnyHero(2)
         or bot:WasRecentlyDamagedByCreep(1.2) or J.HasPendingLaningLastHit(bot)
-        or (bot.ohaOuterTowerHoldUntil or 0) > now then return end
+        or (bot.ohaOuterTowerHoldUntil or 0) > now then return nil,nil,'body-or-priority' end
     local origin = bot:GetLocation()
     local partner = J.GetLanePartner(bot, true)
-    if not meleeCore and range < 310 then return end
+    if not meleeCore and range < 310 then return nil,nil,'actor-role' end
     if not J.IsValidHero(partner) or not J.IsInRange(bot, partner, 950)
         or J.GetHP(partner) < 0.60 or J.IsRetreating(partner) or J.IsDisabled(partner)
-        or partner:HasModifier('modifier_teleporting') or partner:WasRecentlyDamagedByAnyHero(1.5) then return end
+        or partner:HasModifier('modifier_teleporting') or partner:WasRecentlyDamagedByAnyHero(1.5) then return nil,nil,'partner-not-ready' end
 
     local friendly = bot:GetNearbyLaneCreeps(1300, false)
-    if #friendly < 2 then return end
+    if #friendly < 2 then return nil,nil,'friendly-count' end
     local rear = GetLaneFrontLocation(bot:GetTeam(), lane, -1450)
     local best, bestTarget, bestScore
+    local decline = 'resource-window-or-owner'
     local phaseContacts
     local observed = J.GetEnemiesNearLoc(origin, 1650)
-    if #observed > enemyLimit then return end
+    if #observed > enemyLimit then return nil,nil,'observed-enemy-limit' end
     local visibleIds = {}
     if early then
         for _, enemy in ipairs(observed) do
@@ -4746,6 +4747,7 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
                 -- same actual endpoint, not nominal versus actual offsets.
                 offset = J.GetLocationToLocationDistance(point, pos)
                 local travel = GetUnitToLocationDistance(bot, point)
+                decline = 'travel-or-partner-reach'
                 if (current or travel >= 85) and travel <= 465
                     and travel / math.max(1, bot:GetCurrentMovementSpeed()) <= 1.55
                     and GetUnitToLocationDistance(partner, point) <= (early and 250 or 800) then
@@ -4770,6 +4772,8 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
                         local estimate = GetLaneCreepHealthAt(creep, math.min(3.0,impact+1.25), phaseContacts, bot)
                         timeReady = estimate > 0 and estimate <= hit * 2.2
                     end
+                    decline = not timeReady and 'resource-not-soon' or count < 2 and 'screen-count'
+                        or not ahead and 'screen-ahead' or 'route-visibility-or-threat'
                     if timeReady and count >= 2 and ahead and IsLocationVisible(mid) and IsLocationVisible(point)
                         and IsLocationPassable(mid) and IsLocationPassable(point)
                         and GetHeightLevel(point) == GetHeightLevel(origin)
@@ -4777,6 +4781,7 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
                             and GetUnitToLocationDistance(tower, point) > 925))
                         and ClearRecent(mid,675) and ClearRecent(point,750) then
                         local contact = false
+                        decline = 'visible-contact-or-risk'
                         for _, enemy in ipairs(enemies) do
                             if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy)
                                 and (GetUnitToLocationDistance(enemy, point) < math.max(525, enemy:GetAttackRange() + 135)
@@ -4827,7 +4832,7 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
             end
         end
     end
-    return best, bestTarget
+    return best, bestTarget, not best and decline or nil
 end
 
 -- Only explicit main-Lane creep purposes opt into this responsibility. Other

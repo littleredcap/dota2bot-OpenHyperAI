@@ -50,7 +50,8 @@ setfenv(assert(loadstring(section('function J.VectorTowards(','function J.Vector
 setfenv(assert(loadstring(section('function J.GetScreenedSideWaveSetup(',
     '-- Only explicit main-Lane creep purposes'))),env)()
 local function plan(current) return J.GetScreenedSideWaveSetup(bot,1,{target},nil,{},nil,current) end
-assert(not plan(),
+local rejected, _, reason=plan()
+assert(not rejected and reason=='screen-ahead',
     'acquisition must check the actual horizontal endpoint screen, not nominal 3D offset132 that continuation rejects')
 friendly[1].pos=vector(370,0,128)
 local point,creep=plan()
@@ -61,5 +62,6 @@ bot.pos=vector(250,0,128)
 local continued=plan(held)
 assert(continued==point,'unchanged safe geometry keeps the held endpoint through a sub85-unit remainder')
 friendly[1].pos=vector(355,0,128)
-assert(not plan(held),'genuinely lost cover still rejects the same held endpoint')
+rejected,_,reason=plan(held)
+assert(not rejected and reason=='screen-ahead','genuinely lost cover still rejects the same held endpoint')
 print('PASS: native resource acquisition and continuation use the same actual horizontal screen geometry')
