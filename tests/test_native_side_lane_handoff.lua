@@ -191,6 +191,33 @@ for _,side in ipairs({1,3}) do
         'reaching the tower cover yields back to native laning')
 end
 
+for _, side in ipairs({1, 3}) do
+    for _, team in ipairs({2, 3}) do
+        local s = firstWave(side)
+        local env, bot = s.env, s.bot
+        local outward = side == env.LANE_TOP and -1 or 1
+        s.team, s.now, s.pos = team, 28.83, s.anchor + outward * 2450
+        local wave = {GetLocation=function() return s.anchor + outward * 3200 end,
+            GetUnitName=function() return 'npc_dota_creep_test_melee' end, CanBeSeen=yes}
+        local cover = {GetLocation=function() return wave:GetLocation() - outward * 200 end,
+            GetUnitName=function() return 'npc_dota_creep_own_melee' end}
+        env.UNIT_LIST_ENEMY_CREEPS, env.UNIT_LIST_ALLIED_CREEPS = 1, 2
+        env.GetUnitList = function(kind) return kind == 1 and {wave} or {cover} end
+        env.GetLaneFrontLocation = function() return wave:GetLocation() end
+        env.J.IsKeyWordUnit = function(word, unit) return unit:GetUnitName():find(word, 1, true) ~= nil end
+        selectRoam(s)
+        local task = assert(bot.ohaNativeSideLaneTask)
+        assert((task.point - s.pos) * outward > 0, 'a screened visible wave permits a forward return')
+        s.now, s.pos = s.now + .1, s.pos + outward * 15
+        env.J.GetEnemiesNearLoc = function(point)
+            return (point - s.pos) * outward > 0 and {s.enemy} or {}
+        end
+        selectRoam(s)
+        assert(not bot.ohaNativeSideLaneTask and #s.commands == 2 and s.commands[2][1] == 'clear',
+            'a front route losing safety cannot be replanned to a rear tower from an already reached lane')
+    end
+end
+
 do
     local s = firstWave(3)
     s.gank = {}

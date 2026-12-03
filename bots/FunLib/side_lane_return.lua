@@ -28,6 +28,13 @@ local function context(J, E, bot, lane, opening)
         and not J.IsDisabled(partner) and not J.IsRetreating(partner) and not partner:HasModifier('modifier_teleporting')
     if not core and not returning and (not J.IsValidHero(partner) or not J.IsCore(partner)) then return nil, 'partner-missing' end
     local hub, wave, distance = tower:GetLocation(), nil, (core or returning) and 20000 or 4800
+    local behindTower = false
+    if returning then
+        local here = E.GetAmountAlongLane(lane, origin).amount
+        local shelter = E.GetAmountAlongLane(lane, hub).amount
+        local direction = team == E.TEAM_RADIANT and 1 or -1
+        behindTower = (here - shelter) * direction < 0
+    end
     local front = E.GetLaneFrontLocation(team, lane, 0)
     for _, creep in ipairs(E.GetUnitList(E.UNIT_LIST_ENEMY_CREEPS)) do
         if J.IsValid(creep) and creep:CanBeSeen()
@@ -43,10 +50,7 @@ local function context(J, E, bot, lane, opening)
         if not returning then return nil, 'no-visible-wave' end
         -- An absent wave permits transit from home, not a recall from an
         -- already reached lane. Retreat remains a separate qualified duty.
-        local here = E.GetAmountAlongLane(lane, origin).amount
-        local shelter = E.GetAmountAlongLane(lane, hub).amount
-        local direction = team == E.TEAM_RADIANT and 1 or -1
-        if (here - shelter) * direction >= 0 then return nil, 'already-in-lane' end
+        if not behindTower then return nil, 'already-in-lane' end
         distance = E.GetUnitToUnitDistance(bot, tower)
     end
     if distance <= math.max(600, bot:GetAttackRange() + 370) then
@@ -70,7 +74,7 @@ local function context(J, E, bot, lane, opening)
             and E.GetUnitToLocationDistance(creep, point) <= 700 then hasLaneCover = true; break end
     end
     return {bot=bot, lane=lane, now=now, origin=origin, tower=tower, hub=hub, point=point, distance=distance,
-        team=team, returning=returning, recovered=recovered and early, towerOnly=towerOnly,
+        team=team, returning=returning, behindTower=behindTower, recovered=recovered and early, towerOnly=towerOnly,
         distanceToTower=distanceToTower, sheltered=not towerOnly and (covered or hasLaneCover),
         radius=covered and 775 or 950,
         enemyTower=E.GetTower(E.GetOpposingTeam(), lane == E.LANE_TOP and E.TOWER_TOP_1 or E.TOWER_BOT_1)}
@@ -115,9 +119,9 @@ local function candidates(J, E, c, held)
         add(step, c.radius, nil, advances(step, 90), same(J, held, step) and advances(step, 0), 'front'..i)
     end
     if c.returning then
-        local canAcquireRear = not J.IsInRange(c.bot, c.tower, 2400)
+        local canAcquireRear = c.behindTower and not J.IsInRange(c.bot, c.tower, 2400)
         local rear = J.AdjustLocationWithOffsetTowardsFountain(c.hub, 850)
-        add(rear, 950, c.tower, canAcquireRear, same(J, held, rear), 'rear')
+        add(rear, 950, c.tower, canAcquireRear, c.behindTower and same(J, held, rear), 'rear')
         local towerDistance = E.GetUnitToUnitDistance(c.bot, c.tower)
         local rearTowers = c.lane == E.LANE_TOP and {E.TOWER_TOP_2,E.TOWER_TOP_3} or {E.TOWER_BOT_2,E.TOWER_BOT_3}
         for i, id in ipairs(rearTowers) do
@@ -125,7 +129,7 @@ local function candidates(J, E, c, held)
             if J.IsValidBuilding(anchor) then
                 local step, gap = anchor:GetLocation(), E.GetUnitToUnitDistance(anchor, c.tower)
                 add(step, 950, anchor, canAcquireRear and gap + 225 < towerDistance,
-                    same(J, held, step) and gap < towerDistance, 'rear-tower'..i)
+                    c.behindTower and same(J, held, step) and gap < towerDistance, 'rear-tower'..i)
             end
         end
     end

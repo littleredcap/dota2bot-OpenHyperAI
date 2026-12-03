@@ -1245,7 +1245,7 @@ do
     bot.DistanceFromFountain = function() return 4000 end
     lane.UNIT_LIST_ENEMY_CREEPS, lane.UNIT_LIST_ALLIED_CREEPS = 2, 3
     lane.GetUnitList = function(which) return which == 2 and {creep} or {} end
-    lane.GetAmountAlongLane = function() return {distance=0} end
+    lane.GetAmountAlongLane = function(_, point) return {distance=0,amount=point} end
     lane.IsLocationVisible = yes
     assert(lane.GetDesire() == 0.68, 'a ranged support far from a real wave can rejoin its lane core')
     expect(s, lane, 'move', 530)
