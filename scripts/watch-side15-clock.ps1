@@ -45,7 +45,7 @@ function Read-LogBlock($stream, [long]$start, [int]$count) {
 function Read-ClockSnapshot {
     $stream = [IO.File]::Open($Log, 'Open', 'Read', $share)
     $datedClock = [regex]::new(('(?m)^(\d{2}/\d{2} \d{2}:\d{2}:\d{2}) [^\r\n]*?' + $rx))
-    $game, $first, $last = $null, $null, $null
+    $game, $first, $last, $wall = $null, $null, $null, $null
     $ended = $false
     try {
         $length = $stream.Length
@@ -62,8 +62,9 @@ function Read-ClockSnapshot {
                 if ($dated.Count -gt 0) {
                     $sample = $dated[$dated.Count - 1]
                     $seconds = [double]::Parse($sample.Groups[2].Value, $culture)
-                    if ($seconds -eq $game -and $seconds -ge 0) {
-                        $last = @{game=$seconds; wall=$sample.Groups[1].Value}
+                    if ($seconds -eq $game) {
+                        $wall = $sample.Groups[1].Value
+                        if ($seconds -ge 0) { $last = @{game=$seconds; wall=$wall} }
                     }
                 }
             }
@@ -83,15 +84,28 @@ function Read-ClockSnapshot {
             }
         }
     } finally { $stream.Dispose() }
-    return [pscustomobject]@{game=$game; ended=$ended; first=$first; last=$last}
+    return [pscustomobject]@{game=$game; ended=$ended; first=$first; last=$last; wall=$wall}
 }
 
 do {
     $snapshot = Read-ClockSnapshot
     $game, $ended = $snapshot.game, $snapshot.ended
+    $age = $null
+    $clockDate = [DateTime]::MinValue
+    $now = [DateTime]::Now
+    if ($snapshot.wall -and [DateTime]::TryParseExact("$($now.Year)/$($snapshot.wall)",
+        'yyyy/MM/dd HH:mm:ss', $culture, [Globalization.DateTimeStyles]::None, [ref]$clockDate)) {
+        if ($clockDate -gt $now.AddDays(1)) { $clockDate = $clockDate.AddYears(-1) }
+        $age = [Math]::Max(0, ($now - $clockDate).TotalSeconds)
+    }
+    # Observation failure is an abort signal, never permission to invent time.
+    $status = if ($null -eq $game) { 'missing' } elseif ($null -eq $age) { 'undated' }
+        elseif ($age -gt 40) { 'stale' } else { 'ready' }
+    $stale = $status -ne 'ready'
     $due = $null -ne $game -and $game -ge $Target
-    if ($due -or $ended -or [DateTime]::UtcNow -ge $deadline) {
-        $result = [ordered]@{gameSeconds=$game;target=$Target;due=$due;ended=$ended;readAt=[DateTime]::UtcNow.ToString('o')}
+    if ($due -or $ended -or $stale -or [DateTime]::UtcNow -ge $deadline) {
+        $result = [ordered]@{gameSeconds=$game;target=$Target;due=$due;ended=$ended;
+            clockStatus=$status;stale=$stale;heartbeatAgeSeconds=$age;readAt=[DateTime]::UtcNow.ToString('o')}
         if ($MeasureSpeed) { $result.speedSample = Get-SpeedSample $snapshot.first $snapshot.last }
         $result | ConvertTo-Json -Compress
         return

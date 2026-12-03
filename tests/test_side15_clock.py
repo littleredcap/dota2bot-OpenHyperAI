@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +73,20 @@ class ClockTest(unittest.TestCase):
                               + 'noise\n' * 100000)
         self.assertEqual(got['gameSeconds'], 590)
         self.assertFalse(got['due'])
+
+    def test_stalled_heartbeat_is_an_abort_signal_before_target(self):
+        old = (datetime.now() - timedelta(seconds=61)).strftime('%m/%d %H:%M:%S')
+        got = self.read_clock(old + ' [VScript] [OHA side15 clock] 500.000 p=0 lane=3\n')
+        self.assertEqual(got['gameSeconds'], 500)
+        self.assertFalse(got['due'])
+        self.assertEqual(got['clockStatus'], 'stale')
+
+    def test_fresh_heartbeat_does_not_abort(self):
+        now = datetime.now().strftime('%m/%d %H:%M:%S')
+        got = self.read_clock(now + ' [VScript] [OHA side15 clock] 500.000 p=0 lane=3\n')
+        self.assertFalse(got['due'])
+        self.assertFalse(got['stale'])
+        self.assertEqual(got['clockStatus'], 'ready')
 
 
 if __name__ == '__main__':
