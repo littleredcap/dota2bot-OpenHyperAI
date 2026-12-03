@@ -397,11 +397,11 @@ end
 
 **Returns:** `float` -- Distance reported by the Bot engine between the two units.
 
-> **Contract under calibration (7.42):** The previous claim that this always subtracts both bounding radii was not supported by an engine measurement. The [Bot API declaration](https://docs.moddota.com/lua_bots/) only describes a distance. In [R222](BOT_MATCH_REGRESSION_9117007148.md), native melee attacks completed with point distance 181 and listed attack range 150; that does not establish this function's distance formula. Keep unit distance, point distance, attack range and both public radii separate in evidence. Do not add/subtract radii or change global safety ranges based on the old claim; calibration is pending.
+> **Measured contact contract (7.42 build7004):** The previous edge-to-edge claim was wrong for this measured engine. [R223](BOT_MATCH_REGRESSION_9117080769.md) recorded unit distance181.5, point distance181, attack range150 and public radii24/8 during a native windup; the same stationary attacker completed the deny at0:39.40. Unit distance matched center distance. Physical attack contact therefore uses base attack range plus both visible units' public radii, through the shared [attack-contact primitive](BOT_REWRITE_ATTACK_CONTACT_GEOMETRY.md). Keep generic distances, spell ranges, tower danger and formation margins separate. The [API declaration](https://docs.moddota.com/lua_bots/) alone did not document this detail; recheck after an engine change, and do not invent radii when evidence is missing.
 
 ### `GetUnitToUnitDistanceSqr(hA, hB)`
 
-**Returns:** `float` -- Squared engine-reported distance. The same distance-contract caveat applies. It avoids a square root for comparisons whose semantics have been confirmed.
+**Returns:** `float` -- Squared engine-reported distance. R223 measured the unsquared API; do not treat that as a separate engine measurement of this function. It avoids a square root for comparisons whose semantics have been confirmed.
 
 ```lua
 -- GOOD: Compare squared distances (fast)
