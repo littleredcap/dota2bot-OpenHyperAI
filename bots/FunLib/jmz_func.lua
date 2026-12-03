@@ -3872,12 +3872,25 @@ function J.ObserveSideLaneCreepDrag(bot)
     bot.ohaLaneDragSample = nil
 end
 
-function J.RunSideLaneCreepDrag(bot, enemies, tower, noStart)
+function J.RunSideLaneCreepDrag(bot, enemies, tower, noStart, traceContext)
     local now = DotaTime()
+    local function trace(phase, point, receipt, attempted, eligible)
+        if not J.Customize or not J.Customize.TraceLaneDecisions then return end
+        -- Cached point/receipt fields only; no opponent getters or new task state.
+        -- A native API boundary is evidence of submission, never of movement.
+        pcall(function()
+            print(string.format('[OHA lane-drag-dispatch] %.5f player=%d phase=%s context=%s point=%.3f,%.3f apiObserved=%s order=%s method=%s current=%s deadline=%.5f eligible=%s',
+                now, bot:GetPlayerID(), phase, traceContext or 'unspecified', point.x, point.y,
+                attempted and tostring(receipt ~= nil) or '-', receipt and tostring(receipt.id) or '-',
+                receipt and receipt.method or '-', tostring(receipt ~= nil and J.CurrentActionSubmission(bot) == receipt),
+                bot.ohaCreepDragExpires or -1, eligible and tostring(eligible) or '-'))
+        end)
+    end
     if bot.ohaCreepDrag then
         local point = bot.ohaCreepDrag
         bot.ohaCreepDrag = nil
         if J.CurrentActionSubmission(bot) ~= bot.ohaCreepDragOrder or not bot.ohaCreepDragOrder then
+            trace('replaced', point, bot.ohaCreepDragOrder, false)
             bot.ohaCreepDragOrder = nil
             return false
         end
@@ -3885,9 +3898,12 @@ function J.RunSideLaneCreepDrag(bot, enemies, tower, noStart)
             and IsLocationPassable(point) and #J.GetEnemiesNearLoc(point, 660) == 0
             and #J.GetLastSeenEnemiesNearLoc(point, 660) == 0 then
             bot.ohaCreepDragOrder = J.IssueOwnedAction(bot, 'creep-drag', 'Action_MoveToLocation', point)
+            trace('pull', point, bot.ohaCreepDragOrder, true)
         else
+            local previous = bot.ohaCreepDragOrder
             J.CancelOwnedAction(bot, bot.ohaCreepDragOrder)
             bot.ohaCreepDragOrder = nil
+            trace('cancel-unsafe-or-expired', point, previous, false)
         end
         return true
     end
@@ -3901,6 +3917,7 @@ function J.RunSideLaneCreepDrag(bot, enemies, tower, noStart)
     end
     bot.ohaLaneDragSample = sample
     bot.ohaCreepDragOrder = J.IssueOwnedAction(bot, 'creep-drag', 'Action_AttackUnit', enemy, true)
+    trace('fake-attack', point, bot.ohaCreepDragOrder, true, #creeps)
     return true
 end
 

@@ -151,7 +151,7 @@ end
 -- The original later deny remains reachable after the actual early block.
 do
     local s=fixture();s.env.denyCreep=s.target
-    local start=assert(lane:find('J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false)',1,true))
+    local start=assert(lane:find('J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false',1,true))
     local a=assert(lane:find('\tif J.IsValid(denyCreep) then',start,true))
     local z=assert(lane:find('\n\tif reserveDeny then',a,true))
     local code=section('\tlocal positionSeqBefore = bot.ohaLaneCreepPositionTraceSeq',
@@ -378,7 +378,7 @@ end
 -- drag runner/action owner. Qualification outcomes are explicit adapter inputs,
 -- not a reconstruction of an unrecorded R204 drag opportunity.
 local function rejectedApproachThenDrag(s)
-    local start=assert(lane:find('J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false)',1,true))
+    local start=assert(lane:find('J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false',1,true))
     while start>1 and lane:sub(start-1,start-1)~='\n' do start=start-1 end
     local finish=assert(lane:find('\tif firingPosition and not firingApproachDeclined then',start,true))
     local code=section('\tlocal positionSeqBefore = bot.ohaLaneCreepPositionTraceSeq',
@@ -440,5 +440,47 @@ do
     local s=fixture(false);s.core=true;s.dragAllowed=true
     rejectedApproachThenDrag(s)()
     check(not s.dragQueries and #s.moves==1,'feature off keeps the original successful legacy forward consumer')
+end
+do
+    local s=fixture();s.core=true;s.dragAllowed=true;s.j.Customize.TraceLaneDecisions=true
+    local lines={};s.env.print=function(line)lines[#lines+1]=line end
+    rejectedApproachThenDrag(s)()
+    check(#lines==1 and lines[1]:find('phase=fake-attack',1,true)
+        and lines[1]:find('context=declined-forward',1,true)and lines[1]:find('apiObserved=true',1,true),
+        'the real rejected-forward consumer reports the actual drag API boundary and its context')
+    check(lines[1]:find('point=-330.000,0.000',1,true)and lines[1]:find('eligible=1',1,true),
+        'trace preserves the already-qualified actual pull point and candidate count')
+    s.env.IsLocationPassable=function()return true end
+    s.j.GetEnemiesNearLoc=function()return{}end;s.j.GetLastSeenEnemiesNearLoc=function()return{}end
+    s.j.RunSideLaneCreepDrag(s.bot,s.env.nInRangeEnemy,nil,true)
+    check(#lines==2 and lines[2]:find('phase=pull',1,true)and lines[2]:find('apiObserved=true',1,true)
+        and #s.moves==1 and s.moves[1].x==-330,'the pending callback separately reports the real backward Move boundary')
+end
+do
+    local s=fixture();s.core=true;s.dragAllowed=true;s.j.Customize.TraceLaneDecisions=true
+    local run=rejectedApproachThenDrag(s);local lines={};s.env.print=function(line)lines[#lines+1]=line end
+    s.j.IssueOwnedAction=function()return nil end -- explicit rejected API-boundary fixture
+    run()
+    check(#lines==1 and lines[1]:find('apiObserved=false',1,true)and lines[1]:find('order=-',1,true)
+        and #s.orders==0,'a qualified candidate without a boundary receipt is never logged as an observed API order')
+end
+do
+    local s=fixture();s.core=true;s.dragAllowed=true;s.j.Customize.TraceLaneDecisions=true
+    s.env.print=function()error('trace sink unavailable')end
+    rejectedApproachThenDrag(s)()
+    check(#s.orders==1 and s.bot.ohaCreepDragOrder==s.j.CurrentActionSubmission(s.bot),
+        'diagnostic failure cannot prevent or replace the real drag order')
+end
+do
+    local s=fixture();s.core=true;s.dragAllowed=true;s.j.Customize.TraceLaneDecisions=true
+    local lines={};s.env.print=function(line)lines[#lines+1]=line end
+    rejectedApproachThenDrag(s)()
+    local newer=s.j.IssueOwnedAction(s.bot,'other-work','Action_MoveToLocation',{x=0,y=100,z=0})
+    local count=#s.orders
+    check(not s.j.RunSideLaneCreepDrag(s.bot,s.env.nInRangeEnemy,nil,true)
+        and #s.orders==count and s.j.CurrentActionSubmission(s.bot)==newer,
+        'the observation keeps the original handoff to a newer actual owner intact')
+    check(#lines==2 and lines[2]:find('phase=replaced',1,true)and lines[2]:find('apiObserved=-',1,true),
+        'a release with no new API call is not mislabeled as a failed or successful dispatch')
 end
 print('PASS lane creep approach real consumers '..checks..' checks')
