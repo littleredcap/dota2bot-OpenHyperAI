@@ -10,23 +10,8 @@ $rx = '\[OHA side15 clock\]\s+(-?\d+\.\d+)\s+p=\d+\s+lane=\d+'
 $share = [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete
 $culture = [Globalization.CultureInfo]::InvariantCulture
 
-function Measure-MatchClock {
-    $datedClock = [regex]::new(('^(\d{2}/\d{2} \d{2}:\d{2}:\d{2}) [^\r\n]*?' + $rx))
-    $stream = [IO.File]::Open($Log, 'Open', 'Read', $share)
-    $reader = [IO.StreamReader]::new($stream)
-    $first, $last = $null, $null
-    try {
-        while ($null -ne ($line = $reader.ReadLine())) {
-            if (!$line.Contains('[OHA side15 clock]')) { continue }
-            $sample = $datedClock.Match($line)
-            if (!$sample.Success) { continue }
-            $seconds = [double]::Parse($sample.Groups[2].Value, $culture)
-            if ($seconds -lt 0) { continue }
-            $last = @{game = $seconds; wall = $sample.Groups[1].Value}
-            if ($null -eq $first) { $first = $last }
-        }
-    } finally { $reader.Dispose() }
-    if ($null -eq $first -or $last.game -le $first.game) { return }
+function Get-SpeedSample($first, $last) {
+    if ($null -eq $first -or $null -eq $last -or $last.game -le $first.game) { return }
     # The console omits the year. Use a leap year for archived February logs.
     $year = 2000
     $format = 'yyyy/MM/dd HH:mm:ss'
@@ -43,19 +28,71 @@ function Measure-MatchClock {
     }
 }
 
-do {
-    $f = [IO.File]::Open($Log, 'Open', 'Read', $share)
+function Read-LogBlock($stream, [long]$start, [int]$count) {
+    $null = $stream.Seek($start, 'Begin')
+    $bytes = [byte[]]::new($count)
+    $read = 0
+    while ($read -lt $count) {
+        $n = $stream.Read($bytes, $read, $count - $read)
+        if ($n -le 0) { break }
+        $read += $n
+    }
+    return [Text.Encoding]::UTF8.GetString($bytes, 0, $read)
+}
+
+# Read exactly the length observed on opening. Neither noise beyond the last
+# heartbeat nor a live writer can hide that heartbeat or extend a scan forever.
+function Read-ClockSnapshot {
+    $stream = [IO.File]::Open($Log, 'Open', 'Read', $share)
+    $datedClock = [regex]::new(('(?m)^(\d{2}/\d{2} \d{2}:\d{2}:\d{2}) [^\r\n]*?' + $rx))
+    $game, $first, $last = $null, $null, $null
+    $ended = $false
     try {
-        $null = $f.Seek([Math]::Max(0,$f.Length-131072), 'Begin')
-        $tail = [IO.StreamReader]::new($f).ReadToEnd()
-    } finally { $f.Dispose() }
-    $last = [regex]::Matches($tail,$rx) | Select-Object -Last 1
-    $game = if ($last) { [double]::Parse($last.Groups[1].Value, $culture) } else { $null }
-    $ended = $tail -match 'GameShutdown uninstalled game|NETWORK_DISCONNECT_DISCONNECT_BY_USER|DOTA_GAMERULES_STATE_POST_GAME'
+        $length = $stream.Length
+        $position = $length
+        do {
+            $start = [Math]::Max(0, $position - 131072)
+            $count = [int]([Math]::Min($length, $position + 256) - $start)
+            $block = Read-LogBlock $stream $start $count
+            $ended = $ended -or $block -match 'GameShutdown uninstalled game|NETWORK_DISCONNECT_DISCONNECT_BY_USER|DOTA_GAMERULES_STATE_POST_GAME'
+            $matches = [regex]::Matches($block, $rx)
+            if ($matches.Count -gt 0) {
+                $game = [double]::Parse($matches[$matches.Count - 1].Groups[1].Value, $culture)
+                $dated = $datedClock.Matches($block)
+                if ($dated.Count -gt 0) {
+                    $sample = $dated[$dated.Count - 1]
+                    $seconds = [double]::Parse($sample.Groups[2].Value, $culture)
+                    if ($seconds -eq $game -and $seconds -ge 0) {
+                        $last = @{game=$seconds; wall=$sample.Groups[1].Value}
+                    }
+                }
+            }
+            $position = $start
+        } while ($position -gt 0 -and $null -eq $game)
+
+        if ($MeasureSpeed -and $null -ne $last) {
+            for ($offset = 0L; $offset -lt $length -and $null -eq $first; $offset += 131072) {
+                $block = Read-LogBlock $stream $offset ([int][Math]::Min(131328, $length - $offset))
+                foreach ($sample in $datedClock.Matches($block)) {
+                    $seconds = [double]::Parse($sample.Groups[2].Value, $culture)
+                    if ($seconds -ge 0) {
+                        $first = @{game=$seconds; wall=$sample.Groups[1].Value}
+                        break
+                    }
+                }
+            }
+        }
+    } finally { $stream.Dispose() }
+    return [pscustomobject]@{game=$game; ended=$ended; first=$first; last=$last}
+}
+
+do {
+    $snapshot = Read-ClockSnapshot
+    $game, $ended = $snapshot.game, $snapshot.ended
     $due = $null -ne $game -and $game -ge $Target
     if ($due -or $ended -or [DateTime]::UtcNow -ge $deadline) {
         $result = [ordered]@{gameSeconds=$game;target=$Target;due=$due;ended=$ended;readAt=[DateTime]::UtcNow.ToString('o')}
-        if ($MeasureSpeed) { $result.speedSample = Measure-MatchClock }
+        if ($MeasureSpeed) { $result.speedSample = Get-SpeedSample $snapshot.first $snapshot.last }
         $result | ConvertTo-Json -Compress
         return
     }
