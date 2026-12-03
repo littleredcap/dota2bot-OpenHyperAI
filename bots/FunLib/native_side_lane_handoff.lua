@@ -1,5 +1,7 @@
 local J = require(GetScriptDirectory() .. '/FunLib/jmz_func')
 local OpeningRune = require(GetScriptDirectory() .. '/FunLib/opening_rune')
+local Resource = require(GetScriptDirectory() .. '/FunLib/native_side_resource')
+local resourceEngine = {BOT_ACTION_TYPE_IDLE=BOT_ACTION_TYPE_IDLE}
 local M = {}
 
 local bid = {yield=0.88, rejoin=0.84, stage=0.82, drag=0.82, trade=0.78}
@@ -53,7 +55,7 @@ local function trace(bot, phase, kind, detail, order, point, replan)
             end
         end
         local submission = tostring(order and order.id or '-')
-        if kind == 'rejoin' and point then
+        if (kind == 'rejoin' or kind == 'stage') and point then
             submission = submission .. string.format(' endpoint=%d,%d remaining=%.0f%s',
                 math.floor(point.x), math.floor(point.y), GetUnitToLocationDistance(bot, point), replan and ' replan=true' or '')
         end
@@ -72,14 +74,18 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     end
     if pressure or J.IsRetreating(bot) or DotaTime() < (bot.ohaNativeSideLaneRearmAt or 0) then return end
 
+    if current and current.kind == 'stage' then
+        return Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, current)
+    end
+
     local currentPoint = current and current.kind == 'rejoin' and current.point or nil
     local rejoin, recovered, _, handoff, veto = J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
     if rejoin then return {kind='rejoin', point=rejoin, recovered=recovered} end
     if currentPoint then return {kind='rejoin', finish=handoff or veto or 'route-unavailable'} end
     if watching then return end
-    local wave = bot:GetNearbyLaneCreeps(1200, true)
-    local step, creep = J.GetScreenedSideWaveSetup(bot, lane, wave, tower, enemies)
-    if step then return {kind='stage', point=step, target=creep} end
+    local resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower)
+    if resource then return resource end
+    if nativeWork then return end
     local dragTarget = J.GetSideLaneCreepDrag(bot, enemies, tower)
     if dragTarget
         and J.CanSpendLaneTradeTime(bot, tower, enemies, 0.35 + 330 / math.max(1, bot:GetCurrentMovementSpeed())) then
@@ -137,7 +143,7 @@ local function plan(bot)
     if task.point and GetUnitToLocationDistance(bot, task.point) <= close then
         return {kind=task.kind, finish='arrived'}
     end
-    if task.kind == 'rejoin' and candidate and candidate.finish then return candidate end
+    if (task.kind == 'rejoin' or task.kind == 'stage') and candidate and candidate.finish then return candidate end
     if task.kind == 'drag' and not pressure then
         if IsLocationPassable(task.point) and #J.GetEnemiesNearLoc(task.point, 660) == 0
             and #J.GetLastSeenEnemiesNearLoc(task.point, 660) == 0 then return {kind='drag', keep=true} end
@@ -221,7 +227,8 @@ function M.Think(bot)
     bot.ohaNativeSideLaneTask = {kind=action.kind, lane=bot:GetAssignedLane(), point=point, target=action.target,
         order=order, expires=deadline, attackAt=attackAt, dragPending=dragPending,
         avoidControl=action.avoidControl}
-    trace(bot, 'order', action.kind, order.method, order, point, replan)
+    bot.ohaNativeSideLaneTask.purpose, bot.ohaNativeSideLaneTask.resourceTower = action.purpose, action.resourceTower
+    trace(bot, 'order', action.kind, order.method .. (action.purpose and ' purpose=' .. action.purpose or ''), order, point, replan)
 end
 
 return M

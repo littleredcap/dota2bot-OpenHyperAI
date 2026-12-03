@@ -1,0 +1,64 @@
+-- Resource position planning for the existing selected native-lane executor.
+-- This module never dispatches, clears or renews an order.
+local M = {}
+
+local function live(J, target)
+    return J.IsValid(target) and target:IsCreep() and target:CanBeSeen()
+end
+
+local function offer(point, target, purpose, tower)
+    return {kind='stage', point=point, target=target, purpose=purpose, resourceTower=tower}
+end
+
+function M.Plan(J, E, bot, lane, enemies, enemyTower, current)
+    if current then
+        if not live(J, current.target) then return {kind='stage', finish='resource-gone'} end
+        if J.IsInRange(bot, current.target, bot:GetAttackRange()) then
+            return {kind='stage', finish='resource-contact'}
+        end
+        local point
+        if current.purpose == 'screen' then
+            point = J.GetScreenedSideWaveSetup(bot, lane, {current.target}, enemyTower, enemies, nil, current)
+        else
+            local own = current.resourceTower
+            if own and not J.IsValidBuilding(own) then return {kind='stage', finish='resource-tower-gone'} end
+            local target, approach = J.GetLaningLastHitTarget(bot, {current.target}, enemyTower,
+                J.GetLaningAttackDamage(bot), enemies)
+            local available = target == current.target and approach
+            if not available and current.purpose == 'tower-shot' then
+                local _, eligible = J.GetSideTowerResidentShot(bot, own, {current.target}, enemies, enemyTower)
+                available = eligible ~= nil
+            elseif not available and current.purpose == 'tower-prepare' then
+                available = J.GetTowerRangedPrepareStep(bot, own, {current.target}, enemies, enemyTower) ~= nil
+            end
+            if not available then return {kind='stage', finish='resource-unavailable'} end
+            point = J.GetLaningResourceStep(bot, current.target, enemyTower, enemies, current.point, own)
+        end
+        if point then return offer(current.point, current.target, current.purpose, current.resourceTower) end
+        return {kind='stage', finish='resource-route-unavailable'}
+    end
+
+    local wave = bot:GetNearbyLaneCreeps(1200, true)
+    -- Native attacks and useful native movement keep their work. Only an idle
+    -- native core borrows the existing last-hit/tower position proposals.
+    if bot:GetCurrentActionType() == E.BOT_ACTION_TYPE_IDLE then
+        local target, approach, holdsAttack, _, point = J.GetLaningLastHitTarget(bot, wave, enemyTower,
+            J.GetLaningAttackDamage(bot), enemies)
+        if holdsAttack or target and not approach then return nil, true end
+        if approach and live(J, target) and not J.IsInRange(bot, target, bot:GetAttackRange()) then
+            point = J.GetLaningResourceStep(bot, target, enemyTower, enemies, point)
+            if point then return offer(point, target, 'last-hit') end
+        end
+        local own = bot:GetNearbyTowers(1200, false)[1]
+        if J.IsValidBuilding(own) then
+            target, point = J.GetSideTowerResidentShot(bot, own, wave, enemies, enemyTower)
+            if point and live(J, target) then return offer(point, target, 'tower-shot', own) end
+            point, target = J.GetTowerRangedPrepareStep(bot, own, wave, enemies, enemyTower)
+            if point and live(J, target) then return offer(point, target, 'tower-prepare', own) end
+        end
+    end
+    local point, target = J.GetScreenedSideWaveSetup(bot, lane, wave, enemyTower, enemies)
+    if point then return offer(point, target, 'screen') end
+end
+
+return M

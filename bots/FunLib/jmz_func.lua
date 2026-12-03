@@ -3027,15 +3027,16 @@ local function CanReserveLaneCreepShot(creep, damage, impact, nextImpact, attack
     return false
 end
 
-local function GetLaningLastHitStep(bot, creep, distance, tower, enemies, friendlyTower)
+local function GetLaningLastHitStep(bot, creep, distance, tower, enemies, friendlyTower, heldPoint)
     local range, lane = bot:GetAttackRange(), bot:GetAssignedLane()
     if (not J.IsCore(bot) and (range < 310 or (lane ~= LANE_TOP and lane ~= LANE_BOT)))
         or not J.IsInLaningPhase(bot)
         or J.GetHP(bot) < 0.65 or J.IsRetreating(bot)
         or bot:WasRecentlyDamagedByAnyHero(2) or bot:WasRecentlyDamagedByCreep(1.5) then return nil, "hero-not-ready" end
     local origin = bot:GetLocation()
-    local point = J.VectorTowards(origin, creep:GetLocation(), distance - range + 20)
-    local middle = J.VectorTowards(origin, point, (distance - range + 20) * 0.5)
+    local point = heldPoint or J.VectorTowards(origin, creep:GetLocation(), distance - range + 20)
+    local travel = heldPoint and GetUnitToLocationDistance(bot, point) or distance - range + 20
+    local middle = J.VectorTowards(origin, point, travel * 0.5)
     if not IsLocationVisible(point) then return nil, "endpoint-unseen" end
     if not IsLocationPassable(point) or not IsLocationPassable(middle) then return nil, "path-blocked" end
     if GetHeightLevel(point) ~= GetHeightLevel(origin) then return nil, "height-change" end
@@ -3057,6 +3058,16 @@ local function GetLaningLastHitStep(bot, creep, distance, tower, enemies, friend
         if J.IsValid(ally) and J.IsInRange(ally, creep, 500) then return point end
     end
     return nil, "no-friendly-screen"
+end
+
+-- Requalify an already issued resource endpoint without choosing a new point
+-- or reapplying the acquisition distance. Dispatch remains with its owner.
+function J.GetLaningResourceStep(bot, creep, tower, enemies, point, friendlyTower)
+    if not J.IsValid(creep) or not creep:IsCreep() or not creep:CanBeSeen()
+        or not J.CanBeAttacked(creep) then return nil end
+    local distance = GetUnitToUnitDistance(bot, creep)
+    if point and J.GetLocationToLocationDistance(point, creep:GetLocation()) >= distance then return nil end
+    return GetLaningLastHitStep(bot, creep, distance, tower, enemies, friendlyTower, point)
 end
 
 -- The laner is already at a standing side T1. A nonlethal first hit is useful
@@ -4654,7 +4665,7 @@ function J.GetOpeningSideWaveScreen(bot, tower, front)
     return best, bestGain
 end
 
-function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequest)
+function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequest, current)
     local now, hp = DotaTime(), J.GetHP(bot)
     local range = bot:GetAttackRange()
     local early = earlyRequest == true and J.Customize and J.Customize.TestSideEarlySupportStance == true
@@ -4697,14 +4708,15 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
         return true
     end
     for _, creep in ipairs(creeps) do
-        if J.IsValid(creep) and creep.CanBeSeen and creep:CanBeSeen() and J.CanBeAttacked(creep) then
+        if (not current or creep == current.target) and J.IsValid(creep)
+            and creep.CanBeSeen and creep:CanBeSeen() and J.CanBeAttacked(creep) then
             local value, important = J.GetLaneCreepGoldValue(bot, creep)
             local gap = GetUnitToUnitDistance(bot, creep) - range
             local pos = creep:GetLocation()
             -- An unengaged wave walking toward our side can reach a screened
             -- stance before the current creep position is directly reachable.
             -- Keep the original path, screen and hostile-contact vetoes.
-            if important and meleeCore and gap > 420 and gap <= 585
+            if not current and important and meleeCore and gap > 420 and gap <= 585
                 and #enemies == 0 and #observed == 0
                 and creep.GetExtrapolatedLocation and creep.GetAttackTarget and not creep:GetAttackTarget() then
                 local future = creep:GetExtrapolatedLocation(0.65)
@@ -4721,13 +4733,17 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
                     and GetUnitToUnitDistance(partner,creep)-partner:GetAttackRange() > 395
                     and J.CanSupportTakeLaneLastHit(bot,creep)
             end
-            if safeOwner and important and gap >= 75 and gap <= (early and 435 or range < 310 and 420 or 320)
+            local newWindow = not current and gap >= 75 and gap <= (early and 435 or range < 310 and 420 or 320)
                 and creep:GetHealth() > 2 * LaneAttackDamage(bot, creep, J.GetLaningAttackDamage(bot))
+            local continuing = current and gap > 0 and current.point
+                and J.GetLocationToLocationDistance(current.point, pos) < GetUnitToUnitDistance(bot, creep)
+            if safeOwner and important and (newWindow or continuing)
                 and J.GetLocationToLocationDistance(pos, rear) >= range then
                 local offset = math.max(60, range - (early and 15 or range < 310 and 18 or 45))
-                local point = J.VectorTowards(pos, rear, offset)
+                local point = current and current.point or J.VectorTowards(pos, rear, offset)
+                if current then offset = J.GetLocationToLocationDistance(point, pos) end
                 local travel = GetUnitToLocationDistance(bot, point)
-                if travel >= 85 and travel <= 465
+                if (current or travel >= 85) and travel <= 465
                     and travel / math.max(1, bot:GetCurrentMovementSpeed()) <= 1.55
                     and GetUnitToLocationDistance(partner, point) <= (early and 250 or 800) then
                     local mid = J.VectorTowards(origin, point, travel * 0.50)

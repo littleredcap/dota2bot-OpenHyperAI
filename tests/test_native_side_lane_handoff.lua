@@ -50,7 +50,7 @@ local function fixture()
     bot.GetSecondsPerAttack = function() return 1.5 end
     bot.GetNearbyTowers, bot.GetNearbyLaneCreeps, bot.GetNearbyHeroes = empty, empty, empty
     bot.NumQueuedActions = function() return s.queued or 0 end
-    bot.HasModifier = function() return s.teleport end
+    bot.HasModifier = function(_, name) return name=='modifier_teleporting' and s.teleport end
     local J = {Customize={}, Item={GetItemCharges=function() return 0 end},
         Utils={IsBotThinkingMeaningfulAction=no, GetItemFromFullInventory=none},
         IsInLaningPhase=function() return not s.late end, IsDisabled=no, IsRetreating=no,
@@ -67,6 +67,9 @@ local function fixture()
         end,
         GetSideLaneReturnPoint=function(_, _, current) if s.rejoin then return current or s.rejoin end end,
         GetScreenedSideWaveSetup=none,
+        GetLaningLastHitTarget=none, GetLaningAttackDamage=function() return 60 end,
+        GetLaningResourceStep=function(_, _, _, _, point) return s.safe and point or nil end,
+        GetSideTowerResidentShot=none, GetTowerRangedPrepareStep=none,
         GetSideLaneDuoTrade=function() if s.trade then return enemy, s.approach end end,
         GetSideLaneCreepDrag=function() if s.drag then return enemy, -330, {} end end,
         CanSpendLaneTradeTime=function() return not s.valuableDeny end,
@@ -81,7 +84,7 @@ local function fixture()
         TOWER_TOP_1=11, TOWER_TOP_2=12, TOWER_MID_1=13, TOWER_MID_2=14, TOWER_BOT_1=15, TOWER_BOT_2=16,
         TEAM_RADIANT=2, LANE_TOP=1, LANE_BOT=3, LANE_MID=2, BOT_MODE_LANING=lane, BOT_MODE_ROAM=roamMode,
         BOT_MODE_NONE=0, BOT_MODE_WATCHER=watcher, BOT_MODE_DESIRE_NONE=0, BOT_MODE_DESIRE_ABSOLUTE=1,
-        BOT_ACTION_TYPE_MOVE_TO=move, BOT_ACTION_TYPE_ATTACK=attack, ACTIVITY_ATTACK=8, ACTIVITY_ATTACK2=9,
+        BOT_ACTION_TYPE_IDLE=1, BOT_ACTION_TYPE_MOVE_TO=move, BOT_ACTION_TYPE_ATTACK=attack, ACTIVITY_ATTACK=8, ACTIVITY_ATTACK2=9,
         ConsiderUseTango=function() return 0 end, TinkerWaitInBaseAndHeal=no, ConsiderHeroMoveOutsideFountain=no,
         ConsiderHeroSpecificRoaming={}, EndLaneGank=none,
         FindLaneGank=function() return s.gank end,
@@ -95,6 +98,7 @@ local function fixture()
     env.require = function(path)
         if path == 'bots/FunLib/jmz_func' then return J end
         if path == 'bots/FunLib/side_lane_return' then return dofile('bots/FunLib/side_lane_return.lua') end
+        if path == 'bots/FunLib/native_side_resource' then return dofile('bots/FunLib/native_side_resource.lua') end
         if path == 'bots/FunLib/opening_rune' then return {Target=function() return s.rune end} end
         if path == 'bots/FunLib/engine_probe' then
             return {Emit=function(_, _, event, _, ...)
@@ -118,6 +122,110 @@ local function selectRoam(s)
     assert(s.env.GetDesireHelper() > 0)
     s.mode = roamMode
     s.env.Think()
+end
+
+for _, side in ipairs({1, 3}) do
+    local s = fixture()
+    s.now,s.assigned,s.action=503.67,side,1
+    s.env.BOT_ACTION_TYPE_IDLE=1
+    local creep={IsCreep=yes,CanBeSeen=yes,GetLocation=function() return 395 end,
+        GetHealth=function() return 70 end}
+    s.bot.GetNearbyLaneCreeps=function() return {creep} end
+    s.env.J.GetLaningAttackDamage=function() return 60 end
+    s.env.J.GetLaningLastHitTarget=function()
+        return creep,true,false,true,265
+    end
+    -- Qualified production picker output, with the real picker/safety already
+    -- covered by its consumer tests. The missing boundary is native dispatch:
+    -- a wave within 600 is handed back, yet the idle core is outside 150 range.
+    assert(s.env.GetDesireHelper()>0 and #s.commands==0,
+        'an idle native core must consume a safe short resource approach before handing the final hit to the engine')
+    selectRoam(s)
+    assert(#s.commands==1 and s.commands[1][1]=='move' and s.commands[1][2]==265,
+        'the selected sole executor moves to the qualified point without issuing a Lua attack')
+end
+
+local function resourceFixture()
+    local s=fixture()
+    s.now,s.action,s.resourceX,s.resourcePoint=503.67,1,395,265
+    s.resourceAvailable,s.resourceVisible=true,true
+    local creep={IsCreep=yes,CanBeSeen=function() return s.resourceVisible end,
+        GetLocation=function() return s.resourceX end}
+    s.bot.GetNearbyLaneCreeps=function() return {creep} end
+    s.env.J.GetLaningLastHitTarget=function()
+        if s.resourceAvailable then return creep,true,false,true,s.resourcePoint end
+    end
+    s.resource=creep
+    return s
+end
+
+do
+    local s=resourceFixture()
+    selectRoam(s)
+    local original=assert(s.bot.ohaNativeSideLaneTask)
+    s.pos,s.now,s.resourceX,s.resourcePoint=200,s.now+0.5,400,270
+    selectRoam(s)
+    assert(#s.commands==1 and s.bot.ohaNativeSideLaneTask==original and original.point==265,
+        'resource continuation retains the actual endpoint and original deadline through a sub-85-unit remainder')
+    s.pos,s.resourceX=230,380
+    selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and s.commands[2][1]=='clear',
+        'contact returns the final hit to native without issuing a Lua attack')
+end
+
+for _,failure in ipairs({'danger','hidden','unavailable','expired'}) do
+    local s=resourceFixture()
+    selectRoam(s)
+    if failure=='danger' then s.safe=false
+    elseif failure=='hidden' then s.resourceVisible=false
+    elseif failure=='unavailable' then s.resourceAvailable=false
+    else s.now=s.bot.ohaNativeSideLaneTask.expires+0.1 end
+    selectRoam(s)
+    assert(#s.commands==2 and s.commands[2][1]=='clear' and not s.bot.ohaNativeSideLaneTask,
+        'resource failure releases only its still-owned move: '..failure)
+end
+
+do
+    local s=resourceFixture()
+    selectRoam(s)
+    local newer=s.owner.Issue(s.bot,'other-mode','Action_AttackUnit',s.enemy,true)
+    selectRoam(s)
+    assert(#s.commands==2 and s.owner.Current(s.bot)==newer and not s.bot.ohaNativeSideLaneTask,
+        'resource cleanup cannot clear a newer real submission')
+end
+
+do
+    local s=resourceFixture()
+    assert(s.env.GetDesireHelper()>0)
+    s.mode,s.target,s.windup,s.action=roamMode,s.resource,true,attack
+    s.env.Think()
+    assert(#s.commands==0 and not s.bot.ohaNativeSideLaneTask,
+        'a native last hit begun after the resource vote survives the selected executor')
+end
+
+for _,gate in ipairs({'channel','teleport','defense','rooted','queued'}) do
+    local s=resourceFixture()
+    s[gate]=gate=='queued' and 1 or true
+    assert(s.env.GetDesireHelper()==0 and #s.commands==0,
+        'resource acquisition cannot override priority work: '..gate)
+end
+
+do
+    local s=resourceFixture()
+    s.action=move
+    assert(s.env.GetDesireHelper()==0 and #s.commands==0,
+        'a useful native move is not replaced merely because a short resource route exists')
+    s.action=1
+    s.env.J.GetLaningResourceStep=none
+    assert(s.env.GetDesireHelper()==0 and #s.commands==0,
+        'a picker candidate without a qualified route grants no movement authority')
+    s.env.J.GetLaningLastHitTarget=function() return s.resource,false end
+    s.trade=true
+    assert(s.env.GetDesireHelper()==0,
+        'an in-range native resource takes precedence over optional trade work')
+    s.env.J.GetLaningLastHitTarget=function() return nil,false,true end
+    assert(s.env.GetDesireHelper()==0,
+        'an imminent reserved native resource window also stays with the engine')
 end
 
 local function firstWave(side)

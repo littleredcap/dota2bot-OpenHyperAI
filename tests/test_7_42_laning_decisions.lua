@@ -169,13 +169,15 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
         RandomVector = function() return 0 end, RandomFloat = function() return 0.1 end,
         DotaTime = function() return state.time end, GameTime = function() return state.time end,
         TEAM_RADIANT = 2, LANE_TOP = 1, LANE_MID = 2, LANE_BOT = 3,
-        ITEM_SLOT_TYPE_MAIN = 1, BOT_MODE_NONE = 0, BOT_ACTION_TYPE_ATTACK = 4, GAMEMODE_1V1MID = 1, GAMEMODE_MO = 2,
+        ITEM_SLOT_TYPE_MAIN = 1, BOT_MODE_NONE = 0, BOT_ACTION_TYPE_IDLE = 1, BOT_ACTION_TYPE_ATTACK = 4,
+        BOT_MODE_LANING = 1, BOT_MODE_ROAM = 6, GAMEMODE_1V1MID = 1, GAMEMODE_MO = 2,
         DAMAGE_TYPE_PHYSICAL = 1,
         BOT_ACTION_DESIRE_NONE = NONE, BOT_MODE_DESIRE_NONE = NONE, BOT_MODE_DESIRE_VERYLOW = 0.1,
     }, {__index = _G})
     env.dofile = function(path) return setfenv(assert(loadfile(path .. '.lua')), env)() end
     modules['bots/FunLib/opening_rune'] = env.dofile('bots/FunLib/opening_rune')
     modules['bots/FunLib/side_lane_return'] = dofile('bots/FunLib/side_lane_return.lua')
+    modules['bots/FunLib/native_side_resource'] = dofile('bots/FunLib/native_side_resource.lua')
     modules['bots/FunLib/side_lane_tower_safety'] = env.dofile('bots/FunLib/side_lane_tower_safety')
     modules['bots/FunLib/native_side_lane_handoff'] = env.dofile('bots/FunLib/native_side_lane_handoff')
     setfenv(laneSafety, env)()
@@ -2598,4 +2600,64 @@ do
     occupied=nil
     j.GetLastSeenEnemiesNearLoc=function() return {enemy} end
     assert(not intercept(), 'an approach must still respect recent enemy information')
+end
+
+do
+    local s, env, creep, _, bot = fixture(true, false)
+    local j = env.J
+    bot.GetAttackRange=function() return 150 end
+    creep.x, s.creepHP = 395, 70
+    creep.GetLocation=function(self) return self.x end
+    creep.CanBeSeen=yes
+    s.allies={{x=310}}
+    local target, approach, _, _, point=j.GetLaningLastHitTarget(bot,{creep},nil,50,{})
+    assert(target==creep and approach and point==nil,
+        'the real core picker defers the near-lethal approach position to the core route')
+    local resource=dofile('bots/FunLib/native_side_resource.lua')
+    local proposal=resource.Plan(j,{BOT_ACTION_TYPE_IDLE=1},bot,env.LANE_BOT,{},nil)
+    assert(proposal and proposal.point==265 and proposal.target==creep,
+        'native handoff qualifies a real deferred core route through the shared production safety checks')
+    bot.ohaNativeSideLaneHandoff=true
+    bot.GetActiveMode=function() return env.BOT_MODE_ROAM end
+    bot.NumQueuedActions=function() return 0 end
+    j.Customize={}
+    j.GetNearbyHeroes=empty
+    j.GetDefenseTeleportDuty=no
+    j.GetSideLaneYieldPoint=no
+    j.GetSideLaneReturnPoint=no
+    j.IsLaningUnderPressure=no
+    local handoff=env.dofile('bots/FunLib/native_side_lane_handoff')
+    assert(handoff.Desire(bot)>0 and #s.orders==0)
+    handoff.Think(bot)
+    assert(#s.orders==1 and s.orders[1][1]=='move' and s.orders[1][2]==265,
+        'the real picker and qualifier reach the selected production executor through the real order adapter')
+    bot.x=200
+    proposal=resource.Plan(j,{BOT_ACTION_TYPE_IDLE=1},bot,env.LANE_BOT,{},nil,proposal)
+    assert(proposal and proposal.point==265 and not proposal.finish,
+        'an owned resource endpoint continues through the last 65 units without a new acquisition window')
+    j.GetLastSeenEnemiesNearLoc=function() return {6} end
+    proposal=resource.Plan(j,{BOT_ACTION_TYPE_IDLE=1},bot,env.LANE_BOT,{},nil,proposal)
+    assert(proposal and proposal.finish,
+        'fresh production route danger ends the resource move instead of extending its endpoint')
+end
+
+do
+    local s, env, creep, _, bot = fixture(true, false)
+    local j=env.J
+    s.partner,s.partnerHP,s.creepHP=true,0.9,300
+    bot.GetAttackRange=function() return 150 end
+    creep.x=450
+    creep.GetLocation=function(self) return self.x end
+    creep.GetUnitName=function() return 'npc_dota_creep_badguys_ranged' end
+    creep.CanBeSeen=yes
+    s.allies={{x=310},{x=360}}
+    local point=j.GetScreenedSideWaveSetup(bot,env.LANE_BOT,{creep},nil,{})
+    assert(point==318)
+    local held={target=creep,point=point}
+    bot.x,s.creepHP=250,80
+    assert(j.GetScreenedSideWaveSetup(bot,env.LANE_BOT,{creep},nil,{},nil,held)==318,
+        'shrinking distance and health cannot revoke the original safe screened endpoint')
+    j.GetVisibleThreatAt=function() return 0,true end
+    assert(not j.GetScreenedSideWaveSetup(bot,env.LANE_BOT,{creep},nil,{},nil,held),
+        'continuation still rechecks fresh projected control')
 end
