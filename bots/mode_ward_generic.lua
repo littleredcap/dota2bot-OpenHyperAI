@@ -27,6 +27,11 @@ local function WardPilot()
 	return Customize.TestSideSupportWardWork==true and J.UsesSideSupportAdvance(bot)
 		and J.IsInLaningPhase(bot)
 end
+local function WardHasRequiredDuty()
+	local now = math.max(0, DotaTime())
+	return (bot.ohaIdleRecoveryUntil or 0) > now or (bot.ohaOuterTowerHoldUntil or 0) > now
+		or WardPilot() and J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot) ~= nil
+end
 local function TraceWardWork(stage,plan,reason)
 	if not Customize.TraceEngineDispatch then return end
 	local function xy(point)return point and string.format('%.3f,%.3f',point.x,point.y) or '-' end
@@ -64,6 +69,7 @@ end
 local function QueryWardWork()
 	if not WardPilot() then return nil end
 	if WardProtected() then return {allow=false,kind='protected',reason='necessary-action'} end
+	if WardHasRequiredDuty() then return {allow=false,reason='necessary-duty'} end
 	local item=plantingSentry and SentryWard or ObserverWard
 	local active=false
 	for slot=0,5 do if item and bot:GetItemInSlot(slot)==item then active=true;break end end
@@ -117,7 +123,7 @@ local function FreshWardPlan()
 	return plan
 end
 local function WardPlanFresh(plan)
-	if not plan or DotaTime()~=plan.now or WardProtected() or bot:GetActiveMode()~=BOT_MODE_WARD
+	if not plan or DotaTime()~=plan.now or WardProtected() or WardHasRequiredDuty() or bot:GetActiveMode()~=BOT_MODE_WARD
 		or J.CurrentActionSubmission(bot)~=plan.before or not hTargetSpot then return false end
 	local here,goal=bot:GetLocation(),hTargetSpot.location
 	return here.x==plan.origin.x and here.y==plan.origin.y
@@ -158,8 +164,7 @@ function OnEnd()
 end
 
 function GetDesire()
-	if (bot.ohaIdleRecoveryUntil or 0) > math.max(0, DotaTime())
-		or (bot.ohaOuterTowerHoldUntil or 0) > math.max(0, DotaTime()) then return BOT_MODE_DESIRE_NONE end
+	if WardHasRequiredDuty() then return BOT_MODE_DESIRE_NONE end
 	if J.GetPosition(bot) <= 3 then return false end
 	-- local cacheKey = 'GetWardDesire'..tostring(bot:GetPlayerID())
 	-- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.6 * (1 + Customize.ThinkLess))

@@ -7,6 +7,7 @@ local base=assert(loadstring(src:sub(1,assert(src:find("run('actual old visible-
 local mode=read('bots/mode_laning_generic.lua')
 local executor=part(mode,'local function LaneCreepApproachEnabled(', 'local function TryBlockedSideLaneReplan(')
 local fallback=part(mode,'local function TryLaneCreepApproachFallback(', 'local laneTierOne =')
+local entry=part(mode,'local function ThinkLane()', '\t-- A selected-mode Think may lag arbitration.')
 local hold=part(read('bots/FunLib/jmz_func.lua'),'function J.HoldLaningAttack(', 'local function GetLaneAttackers(')
 local valid=part(read('bots/FunLib/jmz_func.lua'),'function J.IsValid( nTarget )', 'function J.IsValidTarget(')
 local checks=0;local function check(v,m)checks=checks+1;assert(v,m)end
@@ -36,7 +37,10 @@ local function fixture()
  s.j.GetSideLaneFallbackStep=function()return nil end
  s.env.SideTowerSafety={PlanLaneFront=function()return nil,'no-alternative'end}
  s.env.TraceSideTowerApproach=function()end;s.env.TraceLaneDecision=function()end
- s.run,s.retain=setfenv(assert(loadstring(valid..'\n'..hold..'\n'..executor..'\n'..fallback..'\nreturn TryLaneCreepApproachFallback,TryContinueLaneResourceStage')),s.env)()
+ s.bot.IsAlive=function()return true end
+ s.j.CanNotUseAction=function()return false end
+ s.run,s.retain,s.enter=setfenv(assert(loadstring(valid..'\n'..hold..'\n'..executor..'\n'..fallback..'\n'
+  ..entry..'\nend\nreturn TryLaneCreepApproachFallback,TryContinueLaneResourceStage,ThinkLane')),s.env)()
  function s:plan()return self.j.GetLaneCreepApproach(self.bot,self.lane,self.creeps,nil,self.enemies,false,'lane-setup')end
  function s:consume(point,d)return self.run(point,d,self.lane,self.creeps,nil,self.enemies,point or self.env.Vector(785,0,128),nil)end
  function s:begin()
@@ -59,12 +63,28 @@ do
 end
 do
  local s=fixture();local old=s:begin();s.bot.loc=s.env.Vector(430,0,128);s.bot.action=1
+ s:enter()
+ check(s.bot.ohaLaneCreepApproachLastOrder==old,
+  'the real Think entry must preserve an owned idle stage for the bounded correction consumer')
  local point,d=s:plan();local handled,issued=s:consume(point,d)
  local nextOrder=s.bot.ohaLaneCreepApproachLastOrder
  check(handled and issued and #s.orders==2 and s.orders[2][1]=='direct'and s.orders[2][2]==old.nativePoint,
   'an owned native idle gets only the freshly qualified original endpoint correction')
  check(nextOrder~=old and nextOrder.expires==old.expires and nextOrder.stageStartedAt==old.stageStartedAt,
   'the real correction acquires its own API identity but never renews the original stage deadline')
+ s.now=34.1;s.bot.loc=s.env.Vector(465,0,128);s:enter()
+ check(s.bot.ohaLaneCreepApproachLastOrder==nextOrder,'the real Think entry recognizes its own direct movement')
+ local point,d=s:plan();s:consume(point,d)
+ check(#s.orders==2 and s.bot.ohaLaneCreepApproachLastOrder==nextOrder,
+  'a freshly safe direct correction completes its original segment without replanning or another command')
+end
+do
+ local s=fixture();local old=s:begin();s.bot.action=1;s.queue=1;s:enter()
+ check(not s.bot.ohaLaneCreepApproachLastOrder and #s.orders==1,
+  'an owned idle stage cannot take the entry back from necessary queued work')
+ s=fixture();old=s:begin();s.bot.action=3;s:enter()
+ check(not s.bot.ohaLaneCreepApproachLastOrder and #s.orders==1,
+  'an unrelated direct movement does not inherit the old MoveToLocation stage')
 end
 for _,why in ipairs({'unsafe-old-point','unknown-old-path','new-target','arrived','contact','expired','off','cast','teleport','windup','new-target-windup','hidden','dead','new-owner','native-type-change','mode-changed','insufficient-time'})do
  local s=fixture();local old=s:begin()

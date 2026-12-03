@@ -498,6 +498,12 @@ do
     assert(not update(b) and #s.orders==1 and not b.ohaLaneSupply, 'failed receipt is not delivery or a reason to wait')
     update(b)
     assert(#s.orders==1, 'do not retry a rejected purchase each tick')
+    o.failure=nil
+    s.advance(4.1)
+    assert(update(b) and #s.orders==2 and s.slots[0]:GetCurrentCharges()==3,
+        'a failed shop receipt leaves the original eligible visit open for one rate-limited retry')
+    update(b)
+    assert(#s.orders==2 and not b.ohaLaneSupply, 'the successful refill closes the visit without starting a courier hold')
 end
 
 do

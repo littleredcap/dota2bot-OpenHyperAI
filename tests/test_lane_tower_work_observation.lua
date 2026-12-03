@@ -2,6 +2,10 @@ local function read(path)
  local f=assert(io.open(path));local s=f:read('*a');f:close();return s
 end
 local mode=read('bots/mode_laning_generic.lua')
+local strategy=read('bots/FunLib/jmz_func.lua')
+local function part(text,first,nextMarker)
+ local a=assert(text:find(first,1,true));return text:sub(a,assert(text:find(nextMarker,a,true))-1)
+end
 local start=assert(mode:find('\t\tlocal towerHoldDistance =',1,true))
 local finish=assert(mode:find('\t\treturn\n\tend\n\tlocal attackTarget',start,true))
 local fallback=mode:sub(start,finish-1)
@@ -92,5 +96,100 @@ do
  local s=fixture(true,0,false);s.units={}
  for i=1,12 do s.units[i]=s.visible end
  s.run();check(s.prints[1]:find('visible=8',1,true),'visible output is capped instead of growing with the wave')
+end
+do
+ -- R203 SS at 3:19.97. The final approach risk is a separate fixture.
+ local s=fixture(false,5,false)
+ local creep, outside, hidden=s.visible,{},s.units[2]
+ function creep:GetLocation() return {x=5459.89,y=-5921.37} end
+ function outside:CanBeSeen() return true end
+ function outside:GetLocation() return {x=5560,y=-5750} end
+ function s.env.bot:GetNearbyLaneCreeps(radius,enemy)
+  if enemy and radius==1600 then return {outside,hidden,creep} end
+  return {}
+ end
+ local j=s.env.J
+ j.IsValid=function(u)return u~=nil end;j.CanBeAttacked=function()return true end
+ j.GetHP=function()return .9 end
+ j.IsInRange=function(u,v,r)
+  local a,b=u:GetLocation(),v:GetLocation();return (a.x-b.x)^2+(a.y-b.y)^2<=r*r
+ end
+ j.GetEnemiesNearLoc=function()return{}end;j.GetLastSeenEnemiesNearLoc=j.GetEnemiesNearLoc
+ setfenv(assert(loadstring(part(strategy,'function J.GetTowerCoveredLaneCreeps(', '-- When one side laner'))),s.env)()
+ local wave,_,extended=j.GetTowerCoveredLaneCreeps(s.bot,s.env.holdTower,{}, {}, true)
+ check(extended and #wave==1 and wave[1]==creep and s.private==0,
+  'a live visible unit in the original tower work radius is considered even outside the actor search')
+ local legacy=j.GetTowerCoveredLaneCreeps(s.bot,s.env.holdTower,{}, {}, false)
+ check(#legacy==0,'the old working set remains available when the scoped consumer is off')
+end
+do
+ local s=fixture(false,310,false);local bot,j=s.bot,s.env.J
+ local shot={GetTeam=function()return 3 end};bot.ohaLaningAttackTarget=shot
+ bot.GetTeam=function()return 2 end;bot.GetAttackTarget=function()return nil end
+ bot.GetNearbyLaneCreeps=function()return{}end
+ j.HasPendingLaningLastHit=function()return true end
+ j.GetTowerCoveredLaneCreeps=function()return {},false end
+ j.IsInRange=function()return false end;j.GetSideLaneCoverAttack=function()end
+ s.env.GetTower=function()return s.env.holdTower end
+ s.env.laneTierOne={[3]=3};s.env.LaneCreepApproachEnabled=function()return true end
+ j.IsFinishingLaningAttack=function()return false end
+ s.env.AdjustedHold={x=0,y=0}
+ j.AdjustLocationWithOffsetTowardsFountain=function()return s.env.AdjustedHold end
+ bot.GetNearbyTowers=function()return{}end
+ local holdBlock=part(mode,'\tif holdTower ~= nil then','\tlocal attackTarget = bot:GetAttackTarget()')
+ setfenv(assert(loadstring(holdBlock)),s.env)()
+ check(#s.orders==0,'guarding a tower must not replace a still-pending own last hit omitted by the tower wave filter')
+end
+for _,kind in ipairs({'qualified','blocked','supply','recovery','not-assigned-tower'}) do
+ local s=fixture(false,5,false);local bot,j=s.bot,s.env.J
+ local creep=s.visible
+ local function distance(a,b)return ((a.x-b.x)^2+(a.y-b.y)^2)^0.5 end
+ function creep:GetLocation() return {x=5459.89,y=-5921.37} end
+ function bot:GetNearbyLaneCreeps(radius,enemy)
+  if enemy and radius==1600 then s.queries=s.queries+1;return {creep} end
+  return {}
+ end
+ bot.GetTeam=function()return 2 end;bot.GetAttackTarget=function()return nil end
+ bot.GetAttackRange=function()return 400 end;bot.GetHealth=function()return 700 end
+ bot.WasRecentlyDamagedByAnyHero=function()return false end;bot.GetNearbyTowers=function()return{}end
+ j.IsInRange=function(a,b,r)return distance(a:GetLocation(),b:GetLocation())<=r end
+ j.GetHP=function()return .84 end;j.CanBeAttacked=function()return true end
+ j.GetLaningAttackDamage=function()return 70 end
+ j.VectorTowards=function(a,b,len)
+  local scale=len/distance(a,b);return {x=a.x+(b.x-a.x)*scale,y=a.y+(b.y-a.y)*scale}
+ end
+ j.GetVisibleThreatAt=function()return 0 end
+ j.AdjustLocationWithOffsetTowardsFountain=function()return s.hold end
+ j.GetEnemiesNearLoc=function()return{}end;j.GetLastSeenEnemiesNearLoc=j.GetEnemiesNearLoc
+ for _,func in ipairs({'HasPendingLaningLastHit','GetLaningLastHitTarget','IsFinishingLaningAttack',
+  'GetLaningTowerJointHit','TryClearTowerSiege','GetTowerRangedPrepareStep','GetLaningDenyTarget',
+  'GetSideLaneCoverAttack','GetSideLanePressureTarget'}) do j[func]=function()end end
+ local env=s.env
+ env.holdReason=(kind=='supply' or kind=='recovery') and kind or nil
+ env.nInRangeEnemy={{}};env.GetTower=function()return kind~='not-assigned-tower' and env.holdTower or {} end
+ env.laneTierOne={[3]=3};env.LaneCreepApproachEnabled=function()return true end
+ env.IsLocationVisible=function()return true end;env.IsLocationPassable=env.IsLocationVisible
+ env.TraceLaneDecision=function()end;env.TraceSideTowerApproach=env.TraceLaneDecision;env.TraceLaneThinkResult=env.TraceLaneDecision
+ env.GetUnitToLocationDistance=function(a,b)return distance(a:GetLocation(),b) end
+ env.GetUnitToUnitDistance=function(a,b)return distance(a:GetLocation(),b:GetLocation()) end
+ env.TrySideTowerResidentShot=function()return false end
+ local qualified=0
+ env.IssueQualifiedLaneCreepMove=function(actual,target,enemyTower,foes,purpose,onOrder)
+  qualified=qualified+1
+  check(target==creep and foes==env.nInRangeEnemy and purpose=='lane-fallback',
+   'tower work reaches the existing exact-point resource checker')
+  check(distance(bot:GetLocation(),actual)<=325.001 and env.GetUnitToLocationDistance(env.holdTower,actual)<=700,
+   'the tower job uses the original bounded step, not a move to the distant creep')
+  if kind=='blocked' then return false,{kind='decline'} end
+  j.SubmitLaneMove(bot,actual,'checked-work');onOrder();return true
+ end
+ local work=part(strategy,'function J.GetTowerCoveredLaneCreeps(', '-- When one side laner')
+ local move=part(mode,'local function IssueTowerWaveMove(', '-- This adapter qualifies')
+ local selected=part(mode,'\tif holdTower ~= nil then','\tlocal attackTarget = bot:GetAttackTarget()')
+ setfenv(assert(loadstring(work..'\n'..move..'\n'..selected)),env)()
+ local permitted=kind=='qualified' or kind=='blocked'
+ check(s.queries==(permitted and 1 or 0) and qualified==(permitted and 1 or 0),
+  'only optional work for the assigned tower evaluates a new visible candidate: '..kind)
+ check(#s.orders==(kind=='qualified' and 1 or 0), 'a declined resource point may not fall through to a raw forward Move: '..kind)
 end
 print('PASS real tower fallback observation '..checks..' checks')

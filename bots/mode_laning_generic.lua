@@ -238,6 +238,11 @@ QueryLaneCreepApproach = function(target, point, tower, enemies, purpose, contin
 	return decision
 end
 
+local function ExpectedLaneCreepMoveAction(order)
+	if order.moveOwner and order.moveOwner.method=='Action_MoveDirectly' then return BOT_ACTION_TYPE_MOVE_TO_DIRECTLY end
+	return BOT_ACTION_TYPE_MOVE_TO
+end
+
 StopOwnedLaneCreepMove = function(tower, enemies)
 	local order = bot.ohaLaneCreepApproachLastOrder
 	if not order then return false end
@@ -247,8 +252,7 @@ StopOwnedLaneCreepMove = function(tower, enemies)
 	end
 	local now = DotaTime()
 	local currentAction = bot:GetCurrentActionType()
-	local expectedAction = BOT_ACTION_TYPE_MOVE_TO
-	if order.moveOwner.method=='Action_MoveDirectly' then expectedAction=BOT_ACTION_TYPE_MOVE_TO_DIRECTLY end
+	local expectedAction = ExpectedLaneCreepMoveAction(order)
 	local ownMove = expectedAction~=nil and currentAction==expectedAction
 	local otherOwner = bot:GetActiveMode() ~= BOT_MODE_LANING
 		or not ownMove or bot:NumQueuedActions() > 0
@@ -444,8 +448,7 @@ local function TryContinueLaneResourceStage(target,tower,enemies)
 	if not order or not order.resourceStage or not J.Customize
 		or J.Customize.TestSideLaneResourceStages~=true then return false end
 	local point,now=order.nativePoint,DotaTime()
-	local expected=BOT_ACTION_TYPE_MOVE_TO
-	if order.moveOwner and order.moveOwner.method=='Action_MoveDirectly' then expected=BOT_ACTION_TYPE_MOVE_TO_DIRECTLY end
+	local expected=ExpectedLaneCreepMoveAction(order)
 	local function release(reason,decision,stop)
 		local observation={active=true,allow=false,kind='stage-release',reason=reason,
 			point=point,target=order.target,origin=bot:GetLocation(),evaluated=decision and decision.evaluated or {}}
@@ -715,25 +718,26 @@ end
 
 local function IssueLaneTradeShot(target, clash, reason, fromTower)
 	if target ~= bot:GetAttackTarget() or not J.IsFinishingLaningAttack(bot, target) then
-		TraceLaneDecision(reason, target)
 		local shot = {target = target, previous = bot:GetLastAttackTime(), clash = clash, fromTower = fromTower}
 		shot.order = J.IssueOwnedAction(bot, 'lane-trade', 'Action_AttackUnit', target, true)
         if not shot.order then return false end
+		TraceLaneDecision(reason, target)
 		bot.ohaLaneCreepApproachLastOrder = nil
         laneShot=shot
 	end
 	return true
 end
 
-local function ShootAtLaneClash(enemies, enemyTower, nearbyTower)
+local function ShootAtLaneClash(enemies, enemyTower, nearbyTower, towerClash)
 	local target, clash
-	if nearbyTower then
+	local covered = nearbyTower ~= nil and towerClash ~= nil
+	if covered then
 		target, clash = J.GetTowerLaneHarassTarget(bot, enemies, enemyTower, bot:GetAttackRange())
 	else
 		target, clash = J.GetCoveredRangedLaneShot(bot, enemies, enemyTower)
 	end
 	if not target then return false end
-	return IssueLaneTradeShot(target, clash, nearbyTower and 'tower-lane-trade' or 'ranged-lane-trade', nearbyTower ~= nil)
+	return IssueLaneTradeShot(target, clash, covered and 'tower-lane-trade' or 'ranged-lane-trade', covered)
 end
 
 -- Announcer state
@@ -899,7 +903,10 @@ function GetDesire()
             return J.TraceSideSupportBid and J.TraceSideSupportBid(bot,'lane',BOT_MODE_DESIRE_NONE,nil,support) or BOT_MODE_DESIRE_NONE
         end
     end
-	if bot.ohaCreepDrag ~= nil then return 0.82 end
+	if bot.ohaCreepDrag ~= nil then
+		local order, deadline = bot.ohaCreepDragOrder, bot.ohaCreepDragExpires
+		if order and deadline and currentTime <= deadline and J.CurrentActionSubmission(bot) == order then return 0.82 end
+	end
 	if not local_mode_laning_generic and J.GetRecoveredMidReturnPoint
 		and not (J.UsesOwnedNativeMidReconnect and J.UsesOwnedNativeMidReconnect(bot)) then
 		local point, tower = J.GetRecoveredMidReturnPoint(bot, botAssignedLane)
@@ -976,14 +983,18 @@ function GetDesire()
             local target, point = J.GetSideTowerResidentShot(bot, bot:GetNearbyTowers(850, false)[1],
                 nEnemyCreeps, nInRangeEnemy, enemyTower)
             local pending = bot.ohaResidentTowerStep
-            if target and (not point or not pending or pending.target ~= target or currentTime < pending.untilTime) then
+            if target and (not point or not pending or pending.target ~= target
+                or currentTime < pending.untilTime and J.OwnsLaneMove(bot, pending.order)) then
                 return J.IsCore(bot) and 0.71 or 0.66
             end
         end
-		if not local_mode_laning_generic and not deny and not reserveDeny
-			and J.GetLaningDenyStep(bot, nAllyCreeps, enemyTower, nInRangeEnemy) then return 0.69 end
-		local nearbyTower = J.GetTowerCoveredLaneClash(bot)
-		if not local_mode_laning_generic and hitCreep == nil and not reserve
+		if not local_mode_laning_generic and not deny and not reserveDeny then
+			local point = J.GetLaningDenyStep(bot, nAllyCreeps, enemyTower, nInRangeEnemy)
+			if point and (not J.CanSideSupportAdvance
+				or J.CanSideSupportAdvance(bot, point, nInRangeEnemy, enemyTower, 'deny-step')) then return 0.69 end
+		end
+		local nearbyTower, towerClash = J.GetTowerCoveredLaneClash(bot)
+		if not local_mode_laning_generic and hitCreep == nil and not reserve and not deny and not reserveDeny
 			and J.GetSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower) then return 0.73 end
 		if not local_mode_laning_generic
 			and J.GetSideLaneCoverAttack(bot, nInRangeEnemy, enemyTower) ~= nil then return 0.75 end
@@ -994,11 +1005,20 @@ function GetDesire()
 		if campPlan and campPlan.kind == 'probe' then return bot.ohaLaneCamp and 0.72 or 0.68 end
 		if not local_mode_laning_generic then
 			local target, step = J.GetSideLaneDuoTrade(bot, nInRangeEnemy, enemyTower, botAttackRange)
-			if target then return step and 0.68 or 0.71 end
-			if J.GetSideLanePressureTarget(bot, nInRangeEnemy, enemyTower, botAttackRange) ~= nil then return 0.71 end
-			if J.GetSideLanePressureStep(bot, nInRangeEnemy, enemyTower) ~= nil then return 0.68 end
+			if target and (not step or not J.CanSideSupportAdvance
+				or J.CanSideSupportAdvance(bot, step, nInRangeEnemy, enemyTower, 'side-duo-step')) then
+				return step and 0.68 or 0.71
+			end
+			local press = J.GetSideLanePressureTarget(bot, nInRangeEnemy, enemyTower, botAttackRange)
+			local pressStep = not press and J.GetSideLanePressureStep(bot, nInRangeEnemy, enemyTower)
+			if (press or pressStep) and J.CanSpendLaneTradeTime(bot, enemyTower, nInRangeEnemy, bot:GetSecondsPerAttack()) then
+				if press then return 0.71 end
+				if not J.CanSideSupportAdvance or J.CanSideSupportAdvance(bot, pressStep, nInRangeEnemy, enemyTower, 'side-pressure-step') then
+					return 0.68
+				end
+			end
 		end
-		if not local_mode_laning_generic and nearbyTower then
+		if not local_mode_laning_generic and nearbyTower and towerClash then
 			if not deny and not reserveDeny and J.GetTowerLaneHarassTarget(bot, nInRangeEnemy, enemyTower, botAttackRange) then
 				return 0.71
 			end
@@ -1087,16 +1107,31 @@ local function TrySideTowerResidentShot(tower, wave, enemies, enemyTower)
     local pending = bot.ohaResidentTowerStep
     if pending and pending.target == target then
         -- Give one bounded order time to execute; don't reissue a blocked path.
-        return now < pending.untilTime
+        return J.OwnsLaneMove(bot, pending.order) and now < pending.untilTime
     end
+    local order = J.SubmitLaneMove(bot, point, 'tower-resident-step')
+    if not order then return false end
     bot.ohaResidentTowerStep = {
         target = target,
+        order = order,
         untilTime = now + math.min(1.2, GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed()) + 0.25),
     }
     TraceLaneDecision('tower-resident-step', target)
     if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'tower-resident-step') end
-    bot.ohaLaneModeAction = J.SubmitLaneMove(bot, point, 'tower-resident-step')
+    bot.ohaLaneModeAction = order
     return true
+end
+
+local function IssueTowerWaveMove(scoped, point, target, tower, enemies, source, onOrder)
+	if scoped then
+		local issued, decision = IssueQualifiedLaneCreepMove(point, target, tower, enemies, 'lane-fallback', onOrder)
+		return issued or decision and decision.kind == 'protected'
+	end
+	local order = J.SubmitLaneMove(bot, point, source)
+	if not order then return false end
+	bot.ohaLaneModeAction = order
+	onOrder()
+	return true
 end
 
 -- This adapter qualifies the same original point; only this selected Lane issues it.
@@ -1105,7 +1140,7 @@ local function IssueQualifiedSupportMove(point, source, enemyTower, onQualified)
     -- safety permit. HP, cast cues and observed enemies may have changed.
     local allowed,decision=true,nil
     if J.CanSideSupportAdvance then allowed,decision=J.CanSideSupportAdvance(bot,point,nInRangeEnemy,enemyTower,source) end
-    if not allowed then return false end
+    if not allowed then return false,decision end
     local dispatch=decision and decision.dispatchPoint or point
     local origin=bot:GetLocation()
     if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit
@@ -1150,15 +1185,25 @@ local function ThinkLane()
 	local thinkClock=alive and DotaTime() or nil
 	local actionBlocked = not alive or J.CanNotUseAction(bot, thinkClock < 0)
 		or bot:IsUsingAbility() or bot.IsCastingAbility and bot:IsCastingAbility() or bot:IsChanneling()
-	if bot.ohaLaneCreepApproachLastOrder and (actionBlocked or bot:NumQueuedActions() > 0
-		or bot:GetActiveMode() ~= BOT_MODE_LANING or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO
-		or J.HasPendingLaningLastHit(bot)) then bot.ohaLaneCreepApproachLastOrder = nil end
 	local approachOrder = bot.ohaLaneCreepApproachLastOrder
 	if approachOrder then
-		if DotaTime() >= approachOrder.expires then
-			StopOwnedLaneCreepMove(nil, nInRangeEnemy)
+		if actionBlocked or bot:NumQueuedActions() > 0 or bot:GetActiveMode() ~= BOT_MODE_LANING
+			or J.HasPendingLaningLastHit(bot) or not J.OwnsLaneMove(bot, approachOrder.moveOwner) then
+			bot.ohaLaneCreepApproachLastOrder = nil
 		else
-			approachOrder.lastObserved = DotaTime()
+			local action, expected = bot:GetCurrentActionType(), ExpectedLaneCreepMoveAction(approachOrder)
+			-- An idle native stage is still eligible for one checked correction at
+			-- its original endpoint and deadline. The stage consumer decides it.
+			local idleStage = approachOrder.resourceStage and J.Customize
+				and J.Customize.TestSideLaneResourceStages == true
+				and BOT_ACTION_TYPE_IDLE ~= nil and action == BOT_ACTION_TYPE_IDLE
+			if (expected == nil or action ~= expected) and not idleStage then
+				bot.ohaLaneCreepApproachLastOrder = nil
+			elseif thinkClock >= approachOrder.expires then
+				StopOwnedLaneCreepMove(nil, nInRangeEnemy)
+			else
+				approachOrder.lastObserved = thinkClock
+			end
 		end
 	end
 	if J.Customize and J.Customize.TraceEngineDispatch and bot:IsAlive()
@@ -1188,7 +1233,8 @@ local function ThinkLane()
 		end
 	end
 	nInRangeEnemy = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
-	local nearbyTower, clash = J.GetTowerCoveredLaneClash(bot)
+	local nearbyTower, towerClash = J.GetTowerCoveredLaneClash(bot)
+	local clash = towerClash
     local supportTower=bot:GetNearbyTowers(1200,true)[1]
     local supportDecision=not local_mode_laning_generic and J.GetSideSupportAdvanceDecision
         and J.GetSideSupportAdvanceDecision(bot,nil,nInRangeEnemy,supportTower,'lane-think-current')
@@ -1318,24 +1364,38 @@ local function ThinkLane()
 		and J.RunRecoveredMidReturn(bot, botAssignedLane or bot:GetAssignedLane()) then return end
 	if not underPressure and type(J.GetSideLaneRejoinAfterYield) == 'function' then
 		local kind, creep, point = J.GetSideLaneRejoinAfterYield(bot, bot:GetAssignedLane(), nInRangeEnemy, enemyTower, DotaTime())
-		if kind and (kind=='hit' or not J.CanSideSupportAdvance or J.CanSideSupportAdvance(bot,point,nInRangeEnemy,enemyTower,'after-yield-step')) then
-			TraceLaneDecision(kind == 'hit' and 'side-rejoin-hit' or 'side-rejoin-step', creep)
+		local issued, decision
+		if kind == 'hit' then
+			issued = J.IssueLaningAttack(bot, creep)
+			if issued then bot:SetTarget(creep); TraceLaneDecision('side-rejoin-hit', creep) end
+		elseif kind == 'step' then
+			issued, decision = IssueQualifiedSupportMove(point, 'after-yield-step', enemyTower, function()
+				TraceLaneDecision('side-rejoin-step', creep)
+				TraceSideTowerApproach('rejoin', point, enemyTower)
+			end)
+		end
+		if issued then
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-rejoin-wave') end
-			if kind == 'hit' then bot:SetTarget(creep); bot.ohaLaneCreepApproachLastOrder = nil; J.IssueLaningAttack(bot, creep)
-			else TraceSideTowerApproach('rejoin', point, enemyTower); IssueQualifiedSupportMove(point,'after-yield-step') end
 			return
 		end
+		if decision and decision.kind == 'protected' then return end
 	end
-	local holdTower, coveredRecovery = J.GetLaningHoldTower(bot)
+	local holdTower, coveredRecovery, holdReason = J.GetLaningHoldTower(bot)
 	if TrySideLaneReturn(coveredRecovery, enemyTower) then return end
 	if holdTower ~= nil then
+		local assignedLane = bot:GetAssignedLane()
+		local scopedWork = (assignedLane == LANE_TOP or assignedLane == LANE_BOT)
+			and LaneCreepApproachEnabled('lane-fallback')
+			and GetTower(bot:GetTeam(), laneTierOne[assignedLane]) == holdTower
+		local pending = J.HasPendingLaningLastHit(bot) and bot.ohaLaningAttackTarget or nil
+		if pending and not underPressure and (scopedWork or pending:GetTeam() == bot:GetTeam()
+			and J.IsInRange(pending, holdTower, 875)) then return end
 		local towerWave = bot:GetNearbyLaneCreeps(1000, true)
-		local wave, covered = J.GetTowerCoveredLaneCreeps(bot, holdTower, towerWave, nInRangeEnemy)
+		local findTowerWork = scopedWork and not underPressure and not coveredRecovery
+			and holdReason ~= 'supply' and holdReason ~= 'recovery'
+		local wave, covered, extended = J.GetTowerCoveredLaneCreeps(bot, holdTower, towerWave, nInRangeEnemy, findTowerWork)
 		local current = bot:GetAttackTarget()
 		local hold = J.AdjustLocationWithOffsetTowardsFountain(holdTower:GetLocation(), 300)
-		local pending = J.HasPendingLaningLastHit(bot) and bot.ohaLaningAttackTarget or nil
-		if pending and not underPressure and pending:GetTeam() == bot:GetTeam()
-			and J.IsInRange(pending, holdTower, 875) then return end
 		local creep, approach, reserve
 		if #wave > 0 then
 			if pending or J.IsFinishingLaningAttack(bot, current) then
@@ -1352,21 +1412,19 @@ local function ThinkLane()
 		if not underPressure and not pending and not reserve and not J.IsFinishingLaningAttack(bot, current) then
 			if not creep and TrySideTowerResidentShot(holdTower, wave, nInRangeEnemy, enemyTower) then return end
 			local point, ranged = J.GetTowerRangedPrepareStep(bot, holdTower, wave, nInRangeEnemy, enemyTower)
-			if point then
+			if point and IssueTowerWaveMove(scopedWork, point, ranged, enemyTower, nInRangeEnemy, 'hold-ranged-step', function()
 				TraceLaneDecision('tower-ranged-step', ranged)
 				TraceSideTowerApproach('hold-ranged-step', point, enemyTower)
-				bot.ohaLaneModeAction = J.SubmitLaneMove(bot, point, 'hold-ranged-step')
-				return
-			end
+			end) then return end
 		end
 		if #wave > 0 then
 			if reserve then bot.ohaLaneCreepApproachLastOrder = nil; J.HoldLaningAttack(bot, current); return end
-			if approach and bot:GetAttackRange() < 310 and not J.IsLaningUnderPressure(bot, nInRangeEnemy, nil)
+			if not scopedWork and approach and bot:GetAttackRange() < 310 and not J.IsLaningUnderPressure(bot, nInRangeEnemy, nil)
 				and #J.GetEnemiesNearLoc(creep:GetLocation(), 750) == 0 then
-				bot.ohaLaneModeAction = J.SubmitLaneMoveToUnit(bot, creep, 'hold-wave-unit')
-				return
+				local order = J.SubmitLaneMoveToUnit(bot, creep, 'hold-wave-unit')
+				if order then bot.ohaLaneModeAction = order; return end
 			end
-			if (approach or not covered) and not underPressure and J.GetHP(bot) >= 0.70 and not bot:WasRecentlyDamagedByAnyHero(2)
+			if (approach or not covered or extended) and not underPressure and J.GetHP(bot) >= 0.70 and not bot:WasRecentlyDamagedByAnyHero(2)
 				and not J.IsFinishingLaningAttack(bot, current) then
 				local front = approach and creep or wave[1]
 				local gap = GetUnitToUnitDistance(bot, front) - bot:GetAttackRange()
@@ -1380,14 +1438,14 @@ local function ThinkLane()
 						and #J.GetLastSeenEnemiesNearLoc(point, 850) == 0
 						and #J.GetEnemiesNearLoc(midpoint, 750) == 0
 						and J.GetVisibleThreatAt(bot, nInRangeEnemy, point, 1.5) < bot:GetHealth() * 0.20 then
-						TraceLaneDecision('tower-wave-step', front)
-						TraceSideTowerApproach('hold-wave-step', point, enemyTower)
-						bot.ohaLaneModeAction = J.SubmitLaneMove(bot, point, 'hold-wave-step')
-						return
+						if IssueTowerWaveMove(scopedWork, point, front, enemyTower, nInRangeEnemy, 'hold-wave-step', function()
+							TraceLaneDecision('tower-wave-step', front)
+							TraceSideTowerApproach('hold-wave-step', point, enemyTower)
+						end) then return end
 					end
 				end
 			end
-			if covered then
+			if covered and not extended then
 				local point = J.AdjustLocationWithOffsetTowardsFountain(wave[1]:GetLocation(), math.max(240, bot:GetAttackRange() - 50))
 				if IsLocationPassable(point) and #J.GetLastSeenEnemiesNearLoc(point, 900) == 0 then hold = point end
 			end
@@ -1424,7 +1482,7 @@ local function ThinkLane()
 			IssueModeLaneAttack(cover, true)
 			return
 		end
-		if nearbyTower and ShootAtLaneClash(nInRangeEnemy, enemyTower, nearbyTower) then return end
+		if nearbyTower and ShootAtLaneClash(nInRangeEnemy, enemyTower, nearbyTower, towerClash) then return end
 		local press = not nearbyTower and J.GetSideLanePressureTarget(bot, nInRangeEnemy, enemyTower, botAttackRange)
 		if press and J.IsInRange(bot, press, botAttackRange) then
 			if bot:GetAttackTarget() ~= press then bot.ohaLaneCreepApproachLastOrder = nil; IssueModeLaneAttack(press, true) end
@@ -1658,25 +1716,31 @@ local function ThinkLane()
 	if not denyCreep and not reserveDeny and not J.IsFinishingLaningAttack(bot, attackTarget) then
 		local point, deny = J.GetLaningDenyStep(bot, nAllyCreeps, enemyTower, nInRangeEnemy)
 		if point then
-			TraceLaneDecision('deny-step', deny)
-			TraceSideTowerApproach('deny-step', point, enemyTower)
-			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'valuable-deny') end
-			IssueQualifiedSupportMove(point,'deny-step')
-			return
+			local issued, decision = IssueQualifiedSupportMove(point, 'deny-step', enemyTower, function()
+				TraceLaneDecision('deny-step', deny)
+				TraceSideTowerApproach('deny-step', point, enemyTower)
+				if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'valuable-deny') end
+			end)
+			if issued or decision and decision.kind == 'protected' then return end
 		end
 	end
 	if not convert and not J.IsFinishingLaningAttack(bot, attackTarget) then
 		local target, step, tradeClash = J.GetSideLaneDuoTrade(bot, nInRangeEnemy, enemyTower, botAttackRange)
 		if target then
-			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-duo-trade') end
+			local issued, decision
 			if step then
-				TraceLaneDecision('side-duo-step', target)
-				TraceSideTowerApproach('side-duo-step', step, enemyTower)
-				IssueQualifiedSupportMove(step,'side-duo-step')
+				issued, decision = IssueQualifiedSupportMove(step, 'side-duo-step', enemyTower, function()
+					TraceLaneDecision('side-duo-step', target)
+					TraceSideTowerApproach('side-duo-step', step, enemyTower)
+				end)
 			else
-				IssueLaneTradeShot(target, tradeClash, 'side-duo-shot')
+				issued = IssueLaneTradeShot(target, tradeClash, 'side-duo-shot')
 			end
-			return
+			if issued then
+				if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'side-duo-trade') end
+				return
+			end
+			if decision and decision.kind == 'protected' then return end
 		end
 	end
 	if not convert and campPlan ~= nil and campPlan.kind == 'stack' and not J.IsFinishingLaningAttack(bot, attackTarget)
@@ -1696,20 +1760,23 @@ local function ThinkLane()
 	if not convert and not J.IsCore(bot) and not J.IsFinishingLaningAttack(bot, attackTarget)
 		and J.CanSpendLaneTradeTime(bot, enemyTower, nInRangeEnemy, bot:GetSecondsPerAttack(),pressureObservation) then
 		local press = J.GetSideLanePressureTarget(bot, nInRangeEnemy, enemyTower, botAttackRange)
-		if press ~= nil then
-			IssueLaneTradeShot(press, J.GetVisibleLaneClash(bot), 'side-pressure-shot')
-			return
-		end
+		if press ~= nil and IssueLaneTradeShot(press, J.GetVisibleLaneClash(bot), 'side-pressure-shot') then return end
 		local step = J.GetSideLanePressureStep(bot, nInRangeEnemy, enemyTower)
 		if step ~= nil then
-			TraceLaneDecision('side-pressure-step')
-			TraceSideTowerApproach('side-pressure-step', step, enemyTower)
-			if IssueQualifiedSupportMove(step,'side-pressure-step') then return end
+			local issued, decision = IssueQualifiedSupportMove(step, 'side-pressure-step', enemyTower, function()
+				TraceLaneDecision('side-pressure-step')
+				TraceSideTowerApproach('side-pressure-step', step, enemyTower)
+			end)
+			if issued or decision and decision.kind == 'protected' then return end
 		end
 	end
 	-- A rejected forward proposal owns no last-hit work. Without a selected
 	-- deny, let the existing drag qualifier check its backward alternative.
-	if (firingPosition == nil or firingApproachDeclined and not denyCreep and not reserveDeny) and J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false, firingApproachDeclined and 'declined-forward' or 'no-forward') then bot.ohaLaneCreepApproachLastOrder=nil;return end
+	if not denyCreep and not reserveDeny and (firingPosition == nil or firingApproachDeclined)
+		and J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false, firingApproachDeclined and 'declined-forward' or 'no-forward') then
+		bot.ohaLaneCreepApproachLastOrder = nil
+		return
+	end
 	if J.IsValid(denyCreep) then
 		bot:SetTarget(denyCreep)
 		bot.ohaLaneCreepApproachLastOrder = nil
@@ -1730,7 +1797,7 @@ local function ThinkLane()
 	end
 
 	if J.IsFinishingLaningAttack(bot, attackTarget) then return end
-	if not convert and ShootAtLaneClash(nInRangeEnemy, enemyTower, nearbyTower) then return end
+	if not convert and ShootAtLaneClash(nInRangeEnemy, enemyTower, nearbyTower, towerClash) then return end
 	local genericObservation=J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit
 		and not local_mode_laning_generic and not convert and not nearbyTower
 		and thinkClock and thinkClock>=0 and thinkClock<300 and (botAssignedLane==LANE_TOP or botAssignedLane==LANE_BOT)

@@ -1926,13 +1926,14 @@ function J.IsPointWithinFiniteSegment(point, start, finish, radius, inclusive, l
     return distance2 < radius2 or (inclusive and distance2 == radius2)
 end
 
-function J.GetTowerCoveredLaneCreeps(bot, tower, creeps, enemies)
+function J.GetTowerCoveredLaneCreeps(bot, tower, creeps, enemies, findTowerWork)
     local covered = #enemies == 0 and J.GetHP(bot) >= 0.55 and #bot:GetNearbyLaneCreeps(900, false) > 0
+    local workRadius = 780
     local safe = {}
     for _, creep in ipairs(creeps) do
         if J.IsValid(creep) then
             local limit = covered and 1400 or 1050
-            if J.IsInRange(creep, tower, 780) then
+            if J.IsInRange(creep, tower, workRadius) then
                 safe[#safe + 1] = creep
             elseif (covered or J.GetHP(bot) >= 0.65 and J.IsInRange(bot, creep, bot:GetAttackRange())
                 and #J.GetEnemiesNearLoc(creep:GetLocation(), 750) == 0)
@@ -1941,7 +1942,15 @@ function J.GetTowerCoveredLaneCreeps(bot, tower, creeps, enemies)
             end
         end
     end
-    return safe, covered
+    if not findTowerWork or #safe > 0 then return safe, covered end
+
+    -- The laner can be behind its tower while a visible creep is already
+    -- inside the same tower work area. This only extends the candidate set.
+    for _, creep in ipairs(bot:GetNearbyLaneCreeps(1600, true)) do
+        if creep:CanBeSeen() and J.IsValid(creep) and J.CanBeAttacked(creep)
+            and J.IsInRange(creep, tower, workRadius) then safe[#safe + 1] = creep end
+    end
+    return safe, covered, #safe > 0
 end
 
 -- When one side laner needs to reset, the healthier partner can give ground to the T1.
@@ -2526,7 +2535,7 @@ function J.GetLaningHoldTower(bot)
         and (delivery.item ~= 'item_clarity' or J.GetHP(bot) < 0.68)
         and bot.theCourier and not bot.theCourier:IsNull() and bot.theCourier:IsAlive() then
         local tower = J.GetSafeLaneSupplyTower(bot)
-        if tower then return tower end
+        if tower then return tower, nil, 'supply' end
     end
     local tower = J.GetSideLaneHoldTower(bot) or GetPressuredMidLaneTower(bot)
     if tower then return tower end
@@ -2562,7 +2571,7 @@ function J.GetLaningHoldTower(bot)
         if J.IsValid(creep) and (J.IsKeyWordUnit('npc_dota_creep_', creep) or J.IsKeyWordUnit('_siege', creep))
             and J.IsInRange(creep, tower, coveredRecovery and 1750 or 1300)
             and GetAmountAlongLane(lane, creep:GetLocation()).distance <= 550 then
-            return tower, coveredRecovery and (travel > 440 or not J.IsInRange(creep, tower, 1300))
+            return tower, coveredRecovery and (travel > 440 or not J.IsInRange(creep, tower, 1300)), 'recovery'
         end
     end
 end
@@ -2582,7 +2591,9 @@ function J.GetSideLaneReturnPoint(bot, lane)
     local recovered = fountainDistance < 1300 and J.GetHP(bot) > 0.90 and J.GetMP(bot) > 0.80
     if fountainDistance < 1000 and not recovered then return nil end
     local supply = bot.ohaLaneSupply
-    if supply and supply.waitUntil > now and (bot.ohaCourierUnsafeUntil or 0) <= now
+    local courier = bot.theCourier
+    if supply and not supply.proactive and supply.waitUntil > now and (bot.ohaCourierUnsafeUntil or 0) <= now
+        and courier and not courier:IsNull() and courier:IsAlive()
         and (supply.item ~= 'item_clarity' or J.GetHP(bot) < 0.68) then return nil end
     local origin, team = bot:GetLocation(), bot:GetTeam()
     local tower = GetTower(team, lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
@@ -3874,7 +3885,7 @@ end
 
 function J.RunSideLaneCreepDrag(bot, enemies, tower, noStart, traceContext)
     local now = DotaTime()
-    local function trace(phase, point, receipt, attempted, eligible)
+    local function trace(phase, point, receipt, attempted, deadline, eligible)
         if not J.Customize or not J.Customize.TraceLaneDecisions then return end
         -- Cached point/receipt fields only; no opponent getters or new task state.
         -- A native API boundary is evidence of submission, never of movement.
@@ -3883,41 +3894,42 @@ function J.RunSideLaneCreepDrag(bot, enemies, tower, noStart, traceContext)
                 now, bot:GetPlayerID(), phase, traceContext or 'unspecified', point.x, point.y,
                 attempted and tostring(receipt ~= nil) or '-', receipt and tostring(receipt.id) or '-',
                 receipt and receipt.method or '-', tostring(receipt ~= nil and J.CurrentActionSubmission(bot) == receipt),
-                bot.ohaCreepDragExpires or -1, eligible and tostring(eligible) or '-'))
+                deadline or -1, eligible and tostring(eligible) or '-'))
         end)
     end
     if bot.ohaCreepDrag then
-        local point = bot.ohaCreepDrag
-        bot.ohaCreepDrag = nil
-        if J.CurrentActionSubmission(bot) ~= bot.ohaCreepDragOrder or not bot.ohaCreepDragOrder then
-            trace('replaced', point, bot.ohaCreepDragOrder, false)
-            bot.ohaCreepDragOrder = nil
+        local point, previous, deadline = bot.ohaCreepDrag, bot.ohaCreepDragOrder, bot.ohaCreepDragExpires
+        bot.ohaCreepDrag, bot.ohaCreepDragOrder, bot.ohaCreepDragExpires = nil, nil, nil
+        if not previous or J.CurrentActionSubmission(bot) ~= previous then
+            trace('replaced', point, previous, false, deadline)
             return false
         end
-        if bot.ohaCreepDragExpires and now <= bot.ohaCreepDragExpires
+        if deadline and now <= deadline
             and IsLocationPassable(point) and #J.GetEnemiesNearLoc(point, 660) == 0
             and #J.GetLastSeenEnemiesNearLoc(point, 660) == 0 then
-            bot.ohaCreepDragOrder = J.IssueOwnedAction(bot, 'creep-drag', 'Action_MoveToLocation', point)
-            trace('pull', point, bot.ohaCreepDragOrder, true)
-        else
-            local previous = bot.ohaCreepDragOrder
-            J.CancelOwnedAction(bot, bot.ohaCreepDragOrder)
-            bot.ohaCreepDragOrder = nil
-            trace('cancel-unsafe-or-expired', point, previous, false)
+            local order = J.IssueOwnedAction(bot, 'creep-drag', 'Action_MoveToLocation', point)
+            trace('pull', point, order, true, deadline)
+            if order then return true end
+            J.CancelOwnedAction(bot, previous)
+            return false
         end
-        return true
+        local cancelled = J.CancelOwnedAction(bot, previous)
+        trace('cancel-unsafe-or-expired', point, previous, false, deadline)
+        return cancelled
     end
     if noStart then return false end
     local enemy, point, creeps = J.GetSideLaneCreepDrag(bot, enemies, tower)
     if not enemy then return false end
-    bot.ohaCreepDrag, bot.ohaCreepDragExpires, bot.ohaCreepDragNext = point, now + 0.35, now + 5
+    local deadline = now + 0.35
     local sample = {point=point, started=now, expires=now + 1.8, creeps={}}
     for _, creep in ipairs(creeps) do
         sample.creeps[#sample.creeps + 1] = {unit=creep, distance=GetUnitToLocationDistance(creep, point)}
     end
-    bot.ohaLaneDragSample = sample
-    bot.ohaCreepDragOrder = J.IssueOwnedAction(bot, 'creep-drag', 'Action_AttackUnit', enemy, true)
-    trace('fake-attack', point, bot.ohaCreepDragOrder, true, #creeps)
+    local order = J.IssueOwnedAction(bot, 'creep-drag', 'Action_AttackUnit', enemy, true)
+    trace('fake-attack', point, order, true, deadline, #creeps)
+    if not order then return false end
+    bot.ohaCreepDrag, bot.ohaCreepDragOrder, bot.ohaCreepDragExpires = point, order, deadline
+    bot.ohaCreepDragNext, bot.ohaLaneDragSample = now + 5, sample
     return true
 end
 

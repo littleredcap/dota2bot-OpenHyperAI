@@ -493,7 +493,7 @@ local function sideRecoveryRestock(bot, now, distance)
         return
     end
     if distance > 750 or not bot:HasModifier('modifier_fountain_aura_buff')
-        or bot:HasModifier('modifier_teleporting') then return end
+        or bot:HasModifier('modifier_teleporting') or now < (bot.ohaLaneRestockCooldown or 0) then return end
     if findRegen(bot, bot, 0, 14, true, true) or findRegen(bot, bot.theCourier, 0, 5, true, true) then
         trace(bot, 'supply-fountain-blocked', 3, lane, 'already-supplied')
         bot.ohaLaneRestock = nil
@@ -518,16 +518,18 @@ local function sideRecoveryRestock(bot, now, distance)
         trace(bot, 'supply-fountain-blocked', 3, lane, 'stock-or-build-budget', name, bot:GetGold(), nextItem or '-', remaining)
         return
     end
-    bot.ohaLaneRestock = nil
-    bot.ohaLaneRestockCooldown = now + 75
     if backpack then bot:ActionImmediate_SwapItems(slot, backpack) end
     local receipt = bot:ActionImmediate_PurchaseItem(name)
-    if receipt ~= PURCHASE_ITEM_SUCCESS and backpack and not bot:GetItemInSlot(slot)
+    local purchased = receipt == PURCHASE_ITEM_SUCCESS
+    if purchased then
+        bot.ohaLaneRestock = nil
+    elseif backpack and not bot:GetItemInSlot(slot)
         and bot:GetItemInSlot(backpack) and bot:GetItemInSlot(backpack):GetName() == 'item_tango_single' then
         bot:ActionImmediate_SwapItems(backpack, slot)
     end
+    bot.ohaLaneRestockCooldown = now + (purchased and 75 or 4)
     trace(bot, 'supply-fountain-restock', 0, lane, name, receipt, slot, nextItem or '-', remaining)
-    return receipt == PURCHASE_ITEM_SUCCESS
+    return purchased
 end
 
 -- Called once per purchase tick. A purchase receipt alone never makes a hero wait.

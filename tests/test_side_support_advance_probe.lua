@@ -175,7 +175,8 @@ do
     local pieces={
         {'lane-return',block('local function TrySideLaneReturn(', 'local function ThinkLane()'),true},
         {'screen-return',block("TraceLaneDecision('screen-return')","if IssueQualifiedSupportMove(screen,'screen-return',enemyTower) then return end")},
-        {'side-pressure-step',block("TraceLaneDecision('side-pressure-step')","if IssueQualifiedSupportMove(step,'side-pressure-step') then return end")},
+        {'side-pressure-step',block("local issued, decision = IssueQualifiedSupportMove(step, 'side-pressure-step'",
+            "if issued or decision and decision.kind == 'protected' then return end")},
     }
     for _,piece in ipairs(pieces) do
         local point,enemies,events={x=11.125,y=12.75},{},{}

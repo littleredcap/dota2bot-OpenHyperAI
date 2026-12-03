@@ -378,8 +378,7 @@ end
 -- drag runner/action owner. Qualification outcomes are explicit adapter inputs,
 -- not a reconstruction of an unrecorded R204 drag opportunity.
 local function rejectedApproachThenDrag(s)
-    local start=assert(lane:find('J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false',1,true))
-    while start>1 and lane:sub(start-1,start-1)~='\n' do start=start-1 end
+    local start=assert(lane:find('\t-- A rejected forward proposal owns no last-hit work.',1,true))
     local finish=assert(lane:find('\tif firingPosition and not firingApproachDeclined then',start,true))
     local code=section('\tlocal positionSeqBefore = bot.ohaLaneCreepPositionTraceSeq',
         '\tif not hitCreep and TrySideTowerResidentShot(')..lane:sub(start,finish-1)
@@ -460,9 +459,28 @@ do
     local s=fixture();s.core=true;s.dragAllowed=true;s.j.Customize.TraceLaneDecisions=true
     local run=rejectedApproachThenDrag(s);local lines={};s.env.print=function(line)lines[#lines+1]=line end
     s.j.IssueOwnedAction=function()return nil end -- explicit rejected API-boundary fixture
-    run()
+    check(run()=='later-work' and not s.bot.ohaCreepDrag and not s.bot.ohaLaneDragSample and not s.bot.ohaCreepDragNext,
+        'a rejected fake attack cannot seize the lane tick, schedule a pull, start a cooldown or arm a result sample')
     check(#lines==1 and lines[1]:find('apiObserved=false',1,true)and lines[1]:find('order=-',1,true)
         and #s.orders==0,'a qualified candidate without a boundary receipt is never logged as an observed API order')
+end
+do
+    local s=fixture();s.core=true;s.dragAllowed=true
+    rejectedApproachThenDrag(s)()
+    s.env.IsLocationPassable=function()return true end
+    s.j.GetEnemiesNearLoc=function()return{}end;s.j.GetLastSeenEnemiesNearLoc=function()return{}end
+    s.j.IssueOwnedAction=function()return nil end
+    check(not s.j.RunSideLaneCreepDrag(s.bot,s.env.nInRangeEnemy,nil,true) and not s.bot.ohaCreepDrag
+        and not s.bot.ohaCreepDragOrder and s.bot.action==1,
+        'a rejected pull stops its own fake attack and leaves alternative lane work reachable')
+end
+for _,selected in ipairs({'deny','reserve-deny'}) do
+    local s=fixture();s.core=true;s.dragAllowed=true
+    s.env.approachStep=nil;s.env.moveToCreep=false;s.env.hitCreep=nil
+    if selected=='deny' then s.env.denyCreep=s.target else s.env.reserveDeny=true end
+    rejectedApproachThenDrag(s)()
+    check(not s.dragQueries and #s.orders==0 and (selected=='deny' and s.attacks==1 or selected=='reserve-deny' and s.holds==1),
+        'the no-forward drag observes the same selected '..selected..' priority as a declined forward approach')
 end
 do
     local s=fixture();s.core=true;s.dragAllowed=true;s.j.Customize.TraceLaneDecisions=true
@@ -482,5 +500,112 @@ do
         'the observation keeps the original handoff to a newer actual owner intact')
     check(#lines==2 and lines[2]:find('phase=replaced',1,true)and lines[2]:find('apiObserved=-',1,true),
         'a release with no new API call is not mislabeled as a failed or successful dispatch')
+end
+local function residentShot(s)
+    s.j.GetSideTowerResidentShot=function()return s.target,s.point end
+    s.j.GetLaningDenyTarget=function()end
+    s.bot.GetNearbyLaneCreeps=function()return{}end
+    s.bot.GetCurrentMovementSpeed=function()return 300 end
+    local code=section('local function TrySideTowerResidentShot(', '-- This adapter qualifies')
+    return setfenv(assert(loadstring(code..'\nreturn TrySideTowerResidentShot')),s.env)()
+end
+do
+    local s=fixture();local work=residentShot(s)
+    s.j.SubmitLaneMove=function()return nil end
+    check(not work(nil,{},{}), 'a rejected tower preparation cannot consume the tick')
+    check(not s.bot.ohaResidentTowerStep and s.cancels==0,
+        'no actual tower Move means no wait window or canceled camp work')
+end
+do
+    local s=fixture();local work=residentShot(s)
+    check(work(nil,{},{}) and #s.moves==1, 'a qualified resident preparation dispatches its exact point')
+    check(work(nil,{},{}) and #s.moves==1, 'the same still-owned movement has one bounded wait window')
+    local other=s.j.IssueOwnedAction(s.bot,'other-work','Action_MoveToLocation',{x=0,y=120})
+    check(not work(nil,{},{}) and #s.moves==2 and s.j.CurrentActionSubmission(s.bot)==other,
+        'the stale tower wait cannot consume later work or replace a newer owner')
+end
+do
+    local code=section('local function IssueLaneTradeShot(', 'local function ShootAtLaneClash(')
+        ..section('local function IssueQualifiedSupportMove(', '-- Returning to the lane')
+        ..'\nreturn function()\n'
+        ..section('\tif not convert and not J.IsFinishingLaningAttack(bot, attackTarget) then\n\t\tlocal target, step, tradeClash',
+            '\tif not convert and campPlan ~= nil and campPlan.kind')
+        ..'\nreturn "later-work"\nend'
+    for _,kind in ipairs({'rejected-step','protected-step','rejected-shot','accepted-step','accepted-shot'}) do
+        local s=fixture()
+        local shot=kind:find('shot',1,true)~=nil
+        local accepted=kind:find('accepted',1,true)~=nil
+        s.j.GetSideLaneDuoTrade=function() return s.target,not shot and s.point or nil,s.point end
+        s.j.IsFinishingLaningAttack=function() return false end
+        s.bot.GetLastAttackTime=function() return 0 end
+        s.bot.Action_AttackUnit=function()s.orders[#s.orders+1]='attack' end
+        local issue=s.j.IssueOwnedAction
+        s.j.IssueOwnedAction=function(...)
+            if kind~='rejected-shot' then return issue(...) end
+        end
+        local tower={};s.env.enemyTower=tower
+        local seenTower
+        s.j.CanSideSupportAdvance=function(_,point,_,observedTower)
+            seenTower=observedTower
+            return accepted,{dispatchPoint=point,kind=kind=='protected-step' and 'protected' or 'fixture'}
+        end
+        local execute=setfenv(assert(loadstring(code)),s.env)()
+        local result=execute()
+        check((result==nil)==(accepted or kind=='protected-step'),kind..' consumes only an actual order or protected work')
+        check(s.cancels==(accepted and 1 or 0),kind..' releases camp work only on actual substitution')
+        check(shot or seenTower==tower,kind..' keeps the enemy tower in the final support path check')
+    end
+end
+do
+    local s=fixture();local tower={};local clash={x=10,y=20}
+    local towerQueries, otherQueries, shots=0,0,{}
+    s.j.GetTowerLaneHarassTarget=function()towerQueries=towerQueries+1;return s.towerTarget,clash end
+    s.j.GetCoveredRangedLaneShot=function()otherQueries=otherQueries+1;return s.target,clash end
+    s.env.IssueLaneTradeShot=function(t,c,_,towerCovered)shots[#shots+1]={t,c,towerCovered};return true end
+    local body=section('local function ShootAtLaneClash(', '-- Announcer state')
+    local shoot=setfenv(assert(loadstring(body..'\nreturn ShootAtLaneClash')),s.env)()
+    check(shoot({},nil,tower,nil) and otherQueries==1 and shots[1][1]==s.target and not shots[1][3],
+        'a nearby friendly tower without a covered clash must not hide a qualified ordinary wave shot')
+    check(not shoot({},nil,tower,clash) and towerQueries==1 and otherQueries==1,
+        'a rejected tower-clash shot cannot bypass its safety and timing checks through the other picker')
+    s.towerTarget=s.target
+    check(shoot({},nil,tower,clash) and shots[2][3], 'a real tower-clash shot keeps its tower continuation rules')
+end
+do
+    local s=fixture();local tower={};s.env.enemyTower=tower
+    s.j.GetSideLaneRejoinAfterYield=function()return 'step',s.target,s.point end
+    local attempts=0
+    s.env.IssueQualifiedSupportMove=function(point,source,actualTower)
+        attempts=attempts+1;check(point==s.point and source=='after-yield-step','the checked return keeps its original point')
+        s.returnTower=actualTower;return false,{kind='decline'}
+    end
+    local rejoin=section('\tif not underPressure and type(J.GetSideLaneRejoinAfterYield)', '\tlocal holdTower, coveredRecovery, holdReason')
+    local run=setfenv(assert(loadstring('return function()\n'..rejoin..'\nreturn "later-work"\nend')),s.env)()
+    check(run()=='later-work' and attempts==1 and s.returnTower==tower,
+        'a rejected final rejoin step preserves the enemy tower and defers to other eligible work')
+end
+do
+    local s=fixture();local tower={};s.env.enemyTower=tower;s.env.reserve=true
+    s.j.GetLaningDenyStep=function()end;s.j.GetTowerCoveredLaneClash=function()end
+    s.j.GetSideLaneCoverAttack=function()end;s.j.GetSideLaneFinishTarget=function()end
+    s.env.LaneCamp.Plan=function()end
+    s.j.GetSideLaneDuoTrade=function()return s.target,s.point end
+    s.j.GetSideLanePressureTarget=function()end;s.j.GetSideLanePressureStep=function()end
+    s.j.GetCoveredRangedLaneShot=function()end
+    local bidBlock=section('\t\tif not local_mode_laning_generic and not deny and not reserveDeny',
+        '\t\tif deny ~= nil or reserveDeny then return 0.7 end')
+    local run=setfenv(assert(loadstring('return function()\n'..bidBlock..'\nreturn 0\nend')),s.env)()
+    s.j.CanSideSupportAdvance=function(_,point,_,enemyTower,source)
+        check(point==s.point and enemyTower==tower and source=='side-duo-step','bid uses the same exact setup and tower as Think')
+        return s.supportAllowed
+    end
+    s.supportAllowed=false;check(run()==0,'unqualified duo step cannot win a higher mode bid')
+    s.supportAllowed=true;check(run()==.68,'the original achievable step keeps its existing score')
+    s.j.GetSideLaneDuoTrade=function()end
+    s.j.GetSideLanePressureTarget=function()return s.target end
+    s.bot.GetSecondsPerAttack=function()return 1.45 end
+    s.j.CanSpendLaneTradeTime=function()return s.tradeTime==true end
+    check(run()==0,'a pressure bid cannot claim the tick when the same attack time is reserved for a creep')
+    s.tradeTime=true;check(run()==.71,'a free pressure shot retains the existing priority')
 end
 print('PASS lane creep approach real consumers '..checks..' checks')

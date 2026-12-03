@@ -83,6 +83,26 @@ do
  s.leave=false;s.env.Think()
  check(#s.orders==0,'selected optional ward cannot leave after the core needs lane coverage')
 end
+for _,field in ipairs({'ohaIdleRecoveryUntil','ohaOuterTowerHoldUntil'}) do
+ local s=started();local old=work(s);local now=s.now
+ s.bot[field]=now+2
+ check(s.env.GetDesire()==0,'the necessary '..field..' claim rejects a Ward bid')
+ s.env.Think()
+ check(s.clears==1 and #s.orders==1 and not work(s),
+  'a late selected Ward Think releases its own obsolete move after '..field..' claims the bot')
+ s=case();s.spot.location=s.vector(s.bot.loc.x+75,s.bot.loc.y)
+ check(s.env.GetDesire()>0,'an in-range ward can be selected before a higher priority claim')
+ s.bot[field]=s.now+2;s.env.Think()
+ check(#s.spells==0,'an in-range ward cannot bypass a newer '..field..' claim during Think')
+end
+do
+ local s=started();local duty=false
+ s.j.GetDefenseTeleportDuty=function()return duty and {role='cover'} or nil end
+ duty=true
+ check(s.env.GetDesire()==0,'an actual defense TP commitment is a required duty before its old tower timer is armed')
+ s.env.Think()
+ check(s.clears==1 and #s.orders==1 and not work(s),'a committed defense TP releases only the older optional Ward move')
+end
 do
  local s=case();check(s.env.GetDesire()>0,'safe route bid')
  s.env.Think();check(#s.orders==1,'safe route has one actual Ward order')

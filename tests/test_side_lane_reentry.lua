@@ -48,6 +48,15 @@ local env=setmetatable({J=j,LANE_TOP=1,LANE_BOT=2,TOWER_TOP_1=1,TOWER_BOT_1=2,TO
     {__index=_G})
 setfenv(assert(loadstring(src:sub(a,b-1))),env)()
 assert(j.GetSideLaneReturnPoint(bot,1)==1750,'walk back to a screened wave before the last-hit scan can see it')
+bot.ohaLaneSupply={proactive=true,item='item_tango',waitUntil=302,deadline=318}
+bot.theCourier={IsNull=noop,IsAlive=function()return not state.courierDead end}
+assert(j.GetSideLaneReturnPoint(bot,1)==1750,'a proactive courier top-up cannot veto the safe return to the lane')
+bot.ohaLaneSupply.proactive=false
+assert(not j.GetSideLaneReturnPoint(bot,1),'a current actual recovery hold still protects the paid delivery')
+state.courierDead=true
+assert(j.GetSideLaneReturnPoint(bot,1)==1750,'a vanished delivery cannot block the same screened return')
+state.courierDead=false
+bot.ohaLaneSupply=nil
 state.fountainDistance, state.hp, state.mp = 200, 0.99, 0.9
 assert(j.GetSideLaneReturnPoint(bot,1)==1750,'a healed side core can start the safe return inside the fountain radius')
 state.mp=0.5
