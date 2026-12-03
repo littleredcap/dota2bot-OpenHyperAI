@@ -40,7 +40,10 @@ local function fixture(active)
     j.CanBeAttacked=function() return true end
     j.HasPendingLaningLastHit=function() return s.pending or false end
     j.HoldLaningAttack=function() s.holds=(s.holds or 0)+1 end
-    j.IssueLaningAttack=function() s.attacks=(s.attacks or 0)+1 end
+    j.IssueLaningAttack=function(_, unit)
+        s.attacks=(s.attacks or 0)+1
+        return {actor=bot, target=unit, method='Action_AttackUnit'}
+    end
     j.GetSideLaneFallbackStep=function() return s.lateral,s.target end
     j.UsesSideLaneCreepApproach=function(_,assigned,purpose) return s.active and assigned==3 and s.now>=0 and purpose~=nil end
     j.QualifyLaneCreepApproach=function(_,assigned,creep,actual,tower,enemies,purpose,continuation)
@@ -152,7 +155,7 @@ end
 do
     local s=fixture();s.env.denyCreep=s.target
     local start=assert(lane:find('J.RunSideLaneCreepDrag(bot, nInRangeEnemy, enemyTower, false',1,true))
-    local a=assert(lane:find('\tif J.IsValid(denyCreep) then',start,true))
+    local a=assert(lane:find('\tif J.IsValid(denyCreep)',start,true))
     local z=assert(lane:find('\n\tif reserveDeny then',a,true))
     local code=section('\tlocal positionSeqBefore = bot.ohaLaneCreepPositionTraceSeq',
         '\tif not hitCreep and TrySideTowerResidentShot(')..lane:sub(a,z-1)

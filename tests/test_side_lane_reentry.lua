@@ -28,6 +28,7 @@ local j={IsInLaningPhase=function() return not state.laneEnded end,IsCore=functi
     GetHP=function(unit) return unit==bot and state.hp or state.allyHP or 0.9 end,
     GetMP=function() return state.mp or 1 end,
     IsDisabled=noop, IsValidBuilding=function(x) return x==tower or x~=nil and x==state.rearTower end, IsValid=function(x) return x~=nil end,
+    IsKeyWordUnit=function(word, unit) return unit:GetUnitName():find(word,1,true) ~= nil end,
     IsValidHero=function(x) return x==ally end, GetLanePartner=function() return ally end,
     IsRetreating=noop, GetLocationTowardDistanceLocation=function(unit,b,d) return toward(unit:GetLocation(),b,d) end,VectorTowards=toward,
     GetLocationToLocationDistance=distance,GetEnemiesNearLoc=hostile,
@@ -48,6 +49,17 @@ local env=setmetatable({J=j,LANE_TOP=1,LANE_BOT=2,TOWER_TOP_1=1,TOWER_BOT_1=2,TO
     {__index=_G})
 setfenv(assert(loadstring(src:sub(a,b-1))),env)()
 assert(j.GetSideLaneReturnPoint(bot,1)==1750,'walk back to a screened wave before the last-hit scan can see it')
+local waveName = wave.GetUnitName
+for _, name in ipairs({'npc_dota_badguys_siege', 'npc_dota_goodguys_siege_upgraded'}) do
+    wave.GetUnitName = function() return name end
+    assert(j.GetSideLaneReturnPoint(bot,1)==1750,'a visible siege creep still anchors the screened return')
+    wave.hidden = true
+    assert(not j.GetSideLaneReturnPoint(bot,1),'an unseen siege creep cannot anchor a return')
+    wave.hidden = false
+end
+wave.GetUnitName = function() return 'npc_dota_warlock_golem' end
+assert(not j.GetSideLaneReturnPoint(bot,1),'an enemy summon is not a lane wave')
+wave.GetUnitName = waveName
 bot.ohaLaneSupply={proactive=true,item='item_tango',waitUntil=302,deadline=318}
 bot.theCourier={IsNull=noop,IsAlive=function()return not state.courierDead end}
 assert(j.GetSideLaneReturnPoint(bot,1)==1750,'a proactive courier top-up cannot veto the safe return to the lane')

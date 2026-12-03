@@ -274,7 +274,7 @@ local function PlanPull(bot, camp, lane, lanePoint, neutral, campCreeps)
     return nil, eta and 'intercept-window' or 'wave-not-found'
 end
 
-local function PlanStack(bot, camp, lanePoint, distance)
+local function PlanStack(bot, camp, lane, lanePoint, distance)
     if J.Site.IsAncientCamp(camp) or distance > 1100 then return end
     local now = DotaTime()
     local minute = math.floor(now / 60) * 60
@@ -291,17 +291,53 @@ local function PlanStack(bot, camp, lanePoint, distance)
     if camp.min and camp.max and goal.x >= camp.min.x and goal.x <= camp.max.x
         and goal.y >= camp.min.y and goal.y <= camp.max.y then return end
     if J.GetLocationToLocationDistance(camp.location, goal) >= 540 and IsSafe(goal) then
-        return {kind = 'stack', camp = camp, goal = goal, owner = owner:GetPlayerID(),
+        return {kind = 'stack', camp = camp, lane = lane, goal = goal, owner = owner:GetPlayerID(),
             attackAt = attackAt, spawnAt = minute + 60, expires = minute + 63}
     end
 end
 
-function Camp.Cancel(bot, reason)
-    if bot.ohaLaneCamp == nil then return end
-    if reason ~= 'confirmed' then TracePull(bot, bot.ohaLaneCamp, 'cancel', reason or 'mode-exit') end
-    bot.ohaLaneCamp.expires = DotaTime()
+local function ReleaseCamp(bot, plan)
+    plan.expires = DotaTime()
     bot.ohaLaneCamp = nil
+    local order = plan.order
+    -- A native attack can replace the camp move without a new Lua receipt.
+    if order and (bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK
+        or order.method == 'Action_AttackUnit' and bot:GetAttackTarget() == plan.target) then
+        J.CancelOwnedAction(bot, order)
+    end
+end
+
+function Camp.Cancel(bot, reason)
+    local plan = bot.ohaLaneCamp
+    if not plan then return end
+    if reason ~= 'confirmed' then TracePull(bot, plan, 'cancel', reason or 'mode-exit') end
+    ReleaseCamp(bot, plan)
     bot.ohaNextCampWork = DotaTime() + 5
+end
+
+local function FinishProbe(bot, plan)
+    TracePull(bot, plan, 'probe-ready')
+    ReleaseCamp(bot, plan)
+end
+
+local function MoveForCamp(bot, plan, point)
+    local order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_MoveToLocation', point)
+    if not order then
+        Camp.Cancel(bot, 'submission-rejected')
+        return false
+    end
+    plan.order = order
+    return true
+end
+
+local function CanContinue(bot, plan, now)
+    if plan.lane ~= bot:GetAssignedLane() or plan.expires <= now or not IsSafe(plan.goal)
+        or ThreatAt(plan.camp.location) or CampTaken(bot, plan.camp.location) then return false end
+    if plan.kind == 'pull' then return CanPullLane(bot, plan.lane, plan.tower, plan.goal) end
+    if plan.kind == 'probe' then
+        return IsLocationVisible(plan.goal) and CanPullLane(bot, plan.lane, plan.tower, plan.crossing)
+    end
+    return plan.kind == 'stack' and IsLocationPassable(plan.camp.location) and J.CanLeaveLane(bot)
 end
 
 function Camp.Plan(bot, lane)
@@ -309,15 +345,11 @@ function Camp.Plan(bot, lane)
     if (lane ~= LANE_TOP and lane ~= LANE_BOT) or now < 60 or now >= 14 * 60
         or now < (bot.ohaNextCampWork or 0) or not CanWorkCamp(bot) then return end
     local work = bot.ohaLaneCamp
-    if work and work.kind == 'probe' and CanInspectCamp(bot, work.camp) then
-        TracePull(bot, work, 'probe-ready')
-        bot.ohaLaneCamp, work = nil, nil
+    if work and not (work.kind == 'probe' and CanInspectCamp(bot, work.camp)) then
+        -- A desire query can veto work but has no authority to stop it.
+        if work.lane == lane and CanContinue(bot, work, now) then return work end
+        return
     end
-    if work ~= nil and work.expires > now and IsSafe(work.goal)
-        and (work.kind == 'pull' and CanPullLane(bot, lane, work.tower, work.goal)
-            or work.kind == 'probe' and CanPullLane(bot, lane, work.tower, work.crossing)
-            or work.kind == 'stack' and J.CanLeaveLane(bot)) then return work end
-    if work ~= nil then Camp.Cancel(bot); return end
     local best, bestScore, probe, probeDistance, rejection
     local safeLane = bot:GetTeam() == TEAM_RADIANT and LANE_BOT or LANE_TOP
     local trace = Customize.TraceLanePull and now >= (bot.ohaNextPullTrace or 0)
@@ -351,7 +383,7 @@ function Camp.Plan(bot, lane)
                         local plan, reason = PlanPull(bot, camp, lane, point, neutral, creeps)
                         rejection = reason or rejection
                         if not plan and ownCamp and IsLocationPassable(camp.location) and J.CanLeaveLane(bot) then
-                            plan = PlanStack(bot, camp, point, distance)
+                            plan = PlanStack(bot, camp, lane, point, distance)
                         end
                         local score = distance - (plan and plan.kind == 'pull' and 500 or 0)
                         if plan and (bestScore == nil or score < bestScore) then
@@ -381,28 +413,28 @@ end
 
 function Camp.Think(bot, plan)
     local now = DotaTime()
-    if plan.expires <= now or not CanWorkCamp(bot) or not IsSafe(plan.goal) or ThreatAt(plan.camp.location)
-        or (plan.kind == 'pull' and not CanPullLane(bot, plan.lane, plan.tower, plan.goal))
-        or (plan.kind == 'probe' and (not IsLocationVisible(plan.goal)
-            or not CanPullLane(bot, plan.lane, plan.tower, plan.crossing)))
-        or (plan.kind == 'stack' and (not J.CanLeaveLane(bot) or not IsLocationPassable(plan.camp.location)))
-        or CampTaken(bot, plan.camp.location) then
+    local current = bot.ohaLaneCamp
+    if current and current ~= plan then
+        if current.kind ~= 'probe' or not CanInspectCamp(bot, current.camp) then return false end
+        FinishProbe(bot, current)
+    end
+    if not CanWorkCamp(bot) or not CanContinue(bot, plan, now) then
         Camp.Cancel(bot, plan.expires <= now and 'expired' or 'unsafe-or-claimed')
         return false
     end
     if plan.kind == 'probe' then
         if CanInspectCamp(bot, plan.camp) then
-            TracePull(bot, plan, 'probe-ready')
-            bot.ohaLaneCamp = nil
+            FinishProbe(bot, plan)
             return false
         end
         if GetUnitToLocationDistance(bot, plan.goal) <= 55 then
             Camp.Cancel(bot, 'camp-out-of-view-or-range')
             return false
         end
-        if bot.ohaLaneCamp ~= plan then TracePull(bot, plan, 'probe-order') end
+        local starting = bot.ohaLaneCamp ~= plan
         bot.ohaLaneCamp = plan
-        plan.order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_MoveToLocation', plan.goal)
+        if not MoveForCamp(bot, plan, plan.goal) then return false end
+        if starting then TracePull(bot, plan, 'probe-order') end
         return true
     end
     if bot.ohaLaneCamp ~= plan then TracePull(bot, plan, 'plan') end
@@ -424,7 +456,7 @@ function Camp.Think(bot, plan)
                 point = GetPullAttackStep(bot, target)
                 if not point then Camp.Cancel(bot, 'camp-approach'); return false end
             end
-            plan.order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_MoveToLocation', point)
+            return MoveForCamp(bot, plan, point)
         elseif plan.attackAt == nil or now >= plan.attackAt then
             if plan.kind == 'pull' then
                 local impact, travel = PullIntercept(bot, target, plan.goal)
@@ -530,7 +562,7 @@ function Camp.Think(bot, plan)
             end
         end
     end
-    if GetUnitToLocationDistance(bot, plan.goal) > 120 then plan.order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_MoveToLocation', plan.goal) end
+    if GetUnitToLocationDistance(bot, plan.goal) > 120 then return MoveForCamp(bot, plan, plan.goal) end
     return true
 end
 

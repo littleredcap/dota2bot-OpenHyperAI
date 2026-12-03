@@ -26,14 +26,21 @@ local function findRegen(bot, unit, first, last, health, durableOnly)
     end
 end
 
-local function usableSlot(bot)
-    local branch
+local function usableSlot(bot, allowUtilitySwap)
+    local component, utility
     for i = 0, 5 do
         local item = bot:GetItemInSlot(i)
         if not item then return i end
-        if item:GetName() == 'item_branches' or string.find(item:GetName(), '^item_recipe_') then branch = i end
+        local name = item:GetName()
+        if name == 'item_branches' or string.find(name, '^item_recipe_') then
+            component = i
+        elseif allowUtilitySwap and utility == nil
+            and (name == 'item_smoke_of_deceit' or name == 'item_ward_observer'
+                or name == 'item_ward_sentry' or name == 'item_ward_dispenser') then
+            utility = i
+        end
     end
-    return branch
+    return component or utility
 end
 
 local function fountainRestockSlot(bot)
@@ -62,15 +69,7 @@ local function activateCarriedHealth(bot, hp)
     if findRegen(bot, bot, 0, 5, true) then return end
     local name, slot = findRegen(bot, bot, 6, 8, true)
     if not name then return end
-    local main = usableSlot(bot)
-    if main == nil then
-        for i = 0, 5 do
-            local item = bot:GetItemInSlot(i)
-            local n = item and item:GetName()
-            if n == 'item_smoke_of_deceit' or n == 'item_ward_observer'
-                or n == 'item_ward_sentry' or n == 'item_ward_dispenser' then main = i; break end
-        end
-    end
+    local main = usableSlot(bot, true)
     if main ~= nil then
         bot:ActionImmediate_SwapItems(slot, main)
         trace(bot, 'supply-activate-carried', 5, name, slot, main)
@@ -576,7 +575,9 @@ function Supply.Update(bot)
     local tower = J.GetSafeLaneSupplyTower(bot)
     if not tower then blocked("no-safe-tower", math.floor(hp * 100), held or "-", proactive == true); return end
     if not health then held, slot = findRegen(bot, bot, 0, 8, false) end
-    local main = usableSlot(bot)
+    -- Health cargo can occupy a free backpack slot until it is safe to
+    -- activate it. Use the same utility slot selection as activation.
+    local main = usableSlot(bot, health and bot:GetActiveMode() ~= BOT_MODE_WARD)
     if order and held == order.item then trace(bot, 'supply-held', 5, held, slot) end
     if held and not proactive then
         blocked("regen-held", held, slot)

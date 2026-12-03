@@ -2610,7 +2610,8 @@ function J.GetSideLaneReturnPoint(bot, lane)
     local front = GetLaneFrontLocation(team, lane, 0)
     -- Don't turn a distant recovery route into a chase into enemy territory.
     for _, creep in ipairs(GetUnitList(UNIT_LIST_ENEMY_CREEPS)) do
-        if J.IsValid(creep) and creep:CanBeSeen() and string.find(creep:GetUnitName(), 'npc_dota_creep_', 1, true)
+        if J.IsValid(creep) and creep:CanBeSeen()
+            and (J.IsKeyWordUnit('npc_dota_creep_', creep) or J.IsKeyWordUnit('_siege', creep))
             and GetAmountAlongLane(lane, creep:GetLocation()).distance <= 525
             and GetUnitToUnitDistance(creep, tower) <= 3200
             and GetUnitToLocationDistance(creep, front) <= 1600 then
@@ -3577,7 +3578,9 @@ function J.CanSpendLaneTradeTime(bot, tower, enemies, seconds, observation)
     if pending then if finish then finish(false,'pending-last-hit') end;return false end
     local range=bot:GetAttackRange()
     local core=J.IsCore(bot)
-    local reach = math.min(1600, range + (core and 425 or 120))
+    -- Look far enough for the picker to see a support's valuable-creep step.
+    -- The picker still limits ordinary creeps to the shorter reach.
+    local reach = math.min(1600, range + (core and 425 or 240))
     local creeps=bot:GetNearbyLaneCreeps(reach,true)
     local attackDamage=J.GetLaningAttackDamage(bot)
     local hit, approach, reserve, urgent = J.GetLaningLastHitTarget(bot,
@@ -5538,7 +5541,7 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
             and not ally:IsDisarmed() and not J.IsDisabled(ally) and not J.IsRetreating(ally)
             and not ally:HasModifier('modifier_teleporting')
             and not (ally.IsChanneling and ally:IsChanneling())
-            and not (ally.IsCastingAbility and ally:IsCastingAbility() and ally:GetAttackTarget() ~= creep)
+            and not (ally.IsCastingAbility and ally:IsCastingAbility())
             and J.IsInRange(ally, creep, ally:GetAttackRange() + 500)
         then
             local displacement = (ally.ohaCarryLaneRecoveryUntil or 0) > DotaTime()

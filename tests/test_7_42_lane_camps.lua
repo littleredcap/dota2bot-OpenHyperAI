@@ -27,6 +27,7 @@ local function fixture(stack, mirrored)
     state.wave = {waveCreep, rearCreep}
     state.front = sign * 1450
     local support = unit(sign * 800, 160, own)
+    support.GetAssignedLane = function() return state.assignedLane or lane end
     state.neutrals = {neutral}
     carry.IsBot, carry.GetPlayerID = yes, function() return 2 end
     carry.GetAttackDamage, carry.GetSecondsPerAttack = function() return 160 end, function() return 1 end
@@ -41,6 +42,7 @@ local function fixture(stack, mirrored)
     end
     state.laneUnit = function(x, enemy) return unit(sign * x, 0, enemy and foe or own) end
     support.GetLastAttackTime = function() return state.lastShot end
+    support.GetCurrentActionType = function() return state.action or 2 end
     support.Action_AttackUnit = function(_, target) state.orders[#state.orders + 1] = {attack = target} end
     support.Action_MoveToLocation = function(_, loc) state.orders[#state.orders + 1] = {move = loc} end
     support.Action_ClearActions = function() end
@@ -90,10 +92,11 @@ local function fixture(stack, mirrored)
         GetLaneFrontLocation = function() return point(state.front, 0) end,
         GetTeamPlayers = function() return {1, 2} end, GetTeamMember = function(slot) return slot == 1 and support or carry end,
         TEAM_RADIANT = 2, TEAM_NEUTRAL = 4, LANE_TOP = 1, LANE_BOT = 3, TOWER_TOP_1 = 10, TOWER_BOT_1 = 12,
+        BOT_ACTION_TYPE_ATTACK = 4,
     }, {__index = _G})
-    dofile('tests/helpers/action_owner.lua')(env, j)
+    local owner = dofile('tests/helpers/action_owner.lua')(env, j)
     local mode = setfenv(assert(loadfile('bots/FunLib/lane_camp.lua')), env)()
-    return state, support, carry, neutral, waveCreep, mode
+    return state, support, carry, neutral, waveCreep, mode, owner
 end
 
 do
@@ -288,4 +291,68 @@ do
     state.wave = {state.laneUnit(200), state.laneUnit(190), state.laneUnit(180), state.laneUnit(170)}
     state.wave[4].name = 'npc_dota_creep_ranged'
     assert(not mode.Plan(support, 3), 'an unseparated full wave would feed an ordinary small camp surviving creeps')
+end
+
+for _, phase in ipairs({'probe', 'approach', 'draw'}) do
+    local state, support, _, neutral, wave, mode, owner = fixture(false)
+    if phase == 'probe' then
+        state.campFog, state.neutrals, support.y = true, {}, -110
+    elseif phase == 'approach' then
+        state.camp.location.y, neutral.y, support.y = 1240, 1240, 700
+        wave.x, state.wave[2].x = -850, -880
+    end
+    local plan = assert(mode.Plan(support, 3))
+    owner.Install(support)
+    if phase == 'draw' then
+        state.now = plan.attackAt
+        assert(mode.Think(support, plan) and plan.order, 'the attack has a real submission')
+        neutral.target = support
+    end
+    support.Action_MoveToLocation = function() end
+    assert(not mode.Think(support, plan), phase .. ' without submission leaves Think free for lane work')
+    assert(support.ohaLaneCamp == nil and plan.expires <= state.now,
+        phase .. ' releases its rejected assignment')
+end
+
+for _, replaced in ipairs({false, true}) do
+    local state, support, _, neutral, wave, mode, owner = fixture(false)
+    state.camp.location.y, neutral.y, support.y = 1240, 1240, 700
+    wave.x, state.wave[2].x = -850, -880
+    local plan = assert(mode.Plan(support, 3))
+    assert(mode.Think(support, plan) and owner.Current(support) == plan.order)
+    local order = plan.order
+    if replaced then order = owner.Issue(support, 'last-hit', 'Action_AttackUnit', wave, true) end
+    state.campInvaded = true
+    assert(not mode.Plan(support, 3) and owner.Current(support) == order and support.ohaLaneCamp == plan,
+        'a camp desire veto does not clear or forget the live order')
+    assert(not mode.Think(support, plan) and support.ohaLaneCamp == nil,
+        'the executor releases the unsafe camp')
+    if replaced then
+        assert(owner.Current(support) == order, 'keep the replacement last-hit submission')
+    else
+        assert(owner.Current(support).method == 'Action_ClearActions', 'stop the original unsafe route')
+    end
+end
+
+do
+    local state, support, _, neutral, wave, mode, owner = fixture(false)
+    state.camp.location.y, neutral.y, support.y = 1240, 1240, 700
+    wave.x, state.wave[2].x = -850, -880
+    local plan = assert(mode.Plan(support, 3))
+    assert(mode.Think(support, plan))
+    state.assignedLane = 1
+    assert(not mode.Think(support, plan), 'an old pull must not send the support back to its previous lane')
+    assert(not support.ohaLaneCamp and owner.Current(support).method == 'Action_ClearActions')
+end
+
+do
+    local state, support, _, neutral, wave, mode, owner = fixture(false)
+    state.camp.location.y, neutral.y, support.y = 1240, 1240, 700
+    wave.x, state.wave[2].x = -850, -880
+    local plan = assert(mode.Plan(support, 3))
+    assert(mode.Think(support, plan))
+    state.action, support.target = 4, wave
+    mode.Cancel(support, 'native-lane-return')
+    assert(not support.ohaLaneCamp and owner.Current(support) == plan.order,
+        'a Lua move receipt cannot authorize clearing a now-observed native lane attack')
 end

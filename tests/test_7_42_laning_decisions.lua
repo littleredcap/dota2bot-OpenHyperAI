@@ -1960,6 +1960,32 @@ do
         and state.cancelCamp == 'last-hit-now', 'issue the last hit, not the camp order')
 end
 
+for _, covered in ipairs({false, true}) do
+    local state, lane, creep, _, bot = fixture(true, false)
+    state.deniable = true
+    local deny = setmetatable({
+        x=170, GetTeam=function() return 2 end,
+        GetUnitName=function() return 'npc_dota_creep_goodguys_ranged' end
+    }, {__index=creep})
+    state.allies = {deny}
+    if covered then
+        local tower = lane.GetTower()
+        tower.x = 0
+        lane.J.GetLaningHoldTower = function() return tower end
+    end
+    local owner = lane.require('bots/FunLib/action_owner')
+    owner.Install(bot)
+    local attempt, attack = 0, bot.Action_AttackUnit
+    bot.Action_AttackUnit = function(self, target, once)
+        if target == creep then attempt = attempt + 1; return end
+        return attack(self, target, once)
+    end
+    lane.GetDesire()
+    expect(state, lane, 'attack', deny)
+    assert(attempt == 1 and bot.ohaLaningAttackTarget == deny,
+        'a rejected last-hit order consumes neither the tick nor the deny opportunity')
+end
+
 do
     local state, mode, creep, _, bot = fixture(false, false)
     state.noCreeps, state.deniable = true, true
@@ -2284,6 +2310,52 @@ do
         'leave the second last hit when the core recovers before it dies')
 end
 print('PASS: support covers a simultaneous last-hit window without stealing the core follow-up')
+
+do
+    local state, lane, creep, _, bot = fixture(false)
+    local j = lane.J
+    state.partner = true
+    local core = j.GetLanePartner(bot)
+    core.GetAttackTarget = function() return creep end
+    core.IsCastingAbility = yes
+    assert(j.CanSupportTakeLaneLastHit(bot, creep),
+        'a stale attack target during a cast cannot reserve an unlaunched swing')
+    lane.GetDesire()
+    expect(state, lane, 'attack', creep)
+
+    core.GetTeam = bot.GetTeam
+    core.GetAttackProjectileSpeed = function() return 1000 end
+    creep.GetIncomingTrackingProjectiles = function()
+        return {{caster=core, is_attack=true, location=100}}
+    end
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep),
+        'a lethal released projectile still owns the creep when its caster starts a spell')
+    creep.GetIncomingTrackingProjectiles, core.IsCastingAbility = empty, no
+    assert(not j.CanSupportTakeLaneLastHit(bot, creep), 'the core owns the shot when free to attack again')
+end
+
+do
+    local state, lane, creep, _, bot = fixture(false)
+    local j = lane.J
+    creep.x, creep.GetLocation, creep.CanBeSeen = 610, function(self) return self.x end, yes
+    state.allies = {{x=530, GetUnitName=function() return 'npc_dota_creep_goodguys_melee' end}}
+    creep.GetUnitName = function() return 'npc_dota_creep_badguys_flagbearer' end
+    bot.GetNearbyLaneCreeps = function(_, radius, hostile)
+        if not hostile then return state.allies end
+        return creep.x - bot.x <= radius and {creep} or {}
+    end
+    local hit, move, _, urgent, step = j.GetLaningLastHitTarget(bot, {creep}, nil, 50, {})
+    assert(hit == creep and move and urgent and step, 'the actual picker sees a short, safe flagbearer step')
+    assert(not j.CanSpendLaneTradeTime(bot, nil, {}, 0.45),
+        'a trade must protect the same ready flagbearer just beyond the ordinary support scan')
+
+    creep.GetUnitName = function() return 'npc_dota_creep_badguys_melee' end
+    assert(j.CanSpendLaneTradeTime(bot, nil, {}, 0.45),
+        'the wider scan must not widen the ordinary melee-creep step')
+    creep.GetUnitName = function() return 'npc_dota_creep_badguys_flagbearer' end
+    lane.IsLocationVisible = no
+    assert(j.CanSpendLaneTradeTime(bot, nil, {}, 0.45), 'an unsafe flagbearer step cannot block the trade')
+end
 
 do
     local state, mode, creep, _, bot = fixture(false, false)

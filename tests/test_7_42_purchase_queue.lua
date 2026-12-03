@@ -626,6 +626,41 @@ expectPurchase({hp = 0.73, hitAgo = 5}, 'item_tango',
     'after a trade a safely reachable lane may replenish zero remaining Tango charges before HP collapses')
 expectPurchase({hp = 0.73}, nil, 'no proactive purchase just because tango charges are zero in a quiet lane')
 
+do
+    local function fullMain(options)
+        options.creeps = 5
+        local s = laneFixture(options)
+        s.env.BOT_MODE_WARD = 9
+        for slot, name in ipairs({'item_boots', 'item_smoke_of_deceit', 'item_faerie_fire',
+            'item_magic_wand', 'item_blood_grenade', 'item_bracer'}) do
+            s.slots[slot - 1] = item(name, name == 'item_magic_wand' and 0 or 1)
+        end
+        return s, s.env.require('bots/FunLib/lane_supply').Update
+    end
+
+    local s, update = fullMain({sideLane=true, support=true})
+    assert(update(s.bot) and s.bot.ohaLaneSupply.item == 'item_flask',
+        'health supply is usable when the backpack can hold existing utility')
+    assert(s.slots[1]:GetName() == 'item_smoke_of_deceit' and s.slots[6] == nil,
+        'planning does not move utility before the regen arrives')
+    s.slots[6], s.slots[9] = s.slots[9], nil
+    update(s.bot)
+    assert(s.slots[1]:GetName() == 'item_flask' and s.slots[6]:GetName() == 'item_smoke_of_deceit',
+        'activate the delivered health using the same eligible slot')
+    assert(#s.orders == 1, 'activating the shipment cannot buy it again')
+
+    s, update = fullMain({sideLane=true, support=true})
+    s.bot.GetActiveMode = function() return s.env.BOT_MODE_WARD end
+    assert(not update(s.bot) and #s.orders == 0, 'leave utility in place during an active ward task')
+    s.bot.GetActiveMode = function() return s.env.BOT_MODE_NONE end
+    for slot = 6, 8 do s.slots[slot] = item('item_bracer') end
+    assert(not update(s.bot) and #s.orders == 0, 'do not buy into a full inventory')
+
+    s, update = fullMain({sideLane=true, support=true, gold=985})
+    s.bot.currBuyingBasicItemList = {'item_blade_of_alacrity'}
+    assert(not update(s.bot) and #s.orders == 0, 'do not consume the next equipment budget')
+end
+
 -- Directly exercise the optional supply decision while a multi-part build is
 -- pending. Neither individual component is the budget being crossed.
 do

@@ -1403,9 +1403,12 @@ local function ThinkLane()
 			end
 			creep, approach, reserve = J.GetLaningLastHitTarget(bot, wave, nil, J.GetLaningAttackDamage(bot), nInRangeEnemy, true)
 			TraceLaneThinkResult('tower', creep, approach, reserve)
-			if creep ~= nil and not approach then bot.ohaLaneCreepApproachLastOrder = nil; J.IssueLaningAttack(bot, creep); return end
+			if creep ~= nil and not approach and J.IssueLaningAttack(bot, creep) then return end
 			local together = not underPressure and J.GetLaningTowerJointHit(bot, holdTower, nInRangeEnemy)
-			if together then TraceLaneDecision('joint-tower-hit', together); bot.ohaLaneCreepApproachLastOrder = nil; J.IssueLaningAttack(bot, together); return end
+			if together and (approach or together ~= creep) and J.IssueLaningAttack(bot, together) then
+				TraceLaneDecision('joint-tower-hit', together)
+				return
+			end
 		end
 		if not underPressure and not pending and not J.IsFinishingLaningAttack(bot, current)
 			and J.TryClearTowerSiege(bot, holdTower) then return end
@@ -1467,10 +1470,8 @@ local function ThinkLane()
 		-- On a real reset, the laner covering the tower can still deny from safety.
 		if not underPressure and J.IsInRange(bot, holdTower, 900) then
 			local deny = J.GetLaningDenyTarget(bot, bot:GetNearbyLaneCreeps(bot:GetAttackRange(), false), enemyTower, nInRangeEnemy)
-			if deny and J.IsInRange(deny, holdTower, 875) then
+			if deny and J.IsInRange(deny, holdTower, 875) and J.IssueLaningAttack(bot, deny) then
 				TraceLaneDecision('tower-lane-deny', deny)
-				bot.ohaLaneCreepApproachLastOrder = nil
-				J.IssueLaningAttack(bot, deny)
 				return
 			end
 		end
@@ -1513,11 +1514,13 @@ local function ThinkLane()
 	if local_mode_laning_generic then
 		if campPlan ~= nil and not underPressure and not J.IsFinishingLaningAttack(bot, attackTarget)
 			and LaneCamp.Think(bot, campPlan) then bot.ohaLaneCreepApproachLastOrder=nil;return end
+		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'native-lane-return') end
 		bot.ohaLaneCreepApproachLastOrder = nil
 		local_mode_laning_generic.Think()
 		return
 	end
 	if underPressure then
+		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'yield-pressure') end
 		TraceLaneDecision('yield-pressure')
 		local lane = botAssignedLane or bot:GetAssignedLane()
 		local team = bot:GetTeam()
@@ -1552,7 +1555,7 @@ local function ThinkLane()
 	elseif moveToCreep then TraceLaneDecision(approachStep and not urgentApproach and 'stage-last-hit' or 'approach-window', hitCreep)
 	elseif reserve then TraceLaneDecision('hold-for-shot')
 	elseif hitCreep == nil then TraceLaneDecision('no-lethal-window') end
-	if hitCreep ~= nil and not moveToCreep then
+	if hitCreep ~= nil and not moveToCreep and J.IssueLaningAttack(bot, hitCreep, true) then
 		TraceLaneDecision('last-hit-order', hitCreep)
         local stance = bot.ohaEarlySupportStance
         if stance and stance.target == hitCreep and DotaTime()-stance.at <= 3.0
@@ -1563,16 +1566,12 @@ local function ThinkLane()
         end
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'last-hit-now') end
 		bot:SetTarget(hitCreep)
-		bot.ohaLaneCreepApproachLastOrder = nil
-		J.IssueLaningAttack(bot, hitCreep, true)
 		return
 	end
 	local together = J.GetLaningTowerJointHit(bot, bot:GetNearbyTowers(1050, false)[1], nInRangeEnemy)
-	if together then
+	if together and (moveToCreep or together ~= hitCreep) and J.IssueLaningAttack(bot, together) then
 		TraceLaneDecision('joint-tower-hit', together)
 		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'joint-tower-hit') end
-		bot.ohaLaneCreepApproachLastOrder = nil
-		J.IssueLaningAttack(bot, together)
 		return
 	end
 	local convert, conversionScreen, conversionClash
@@ -1637,12 +1636,13 @@ local function ThinkLane()
 
 	local denyCreep, reserveDeny, urgentDeny = J.GetLaningDenyTarget(bot, nAllyCreeps, enemyTower, nInRangeEnemy)
 	if urgentDeny and J.IsValid(denyCreep) then
-		TraceLaneDecision('deny-order',denyCreep)
-		if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'deny-now') end
-		bot:SetTarget(denyCreep)
-		bot.ohaLaneCreepApproachLastOrder = nil
-		J.IssueLaningAttack(bot, denyCreep)
-		return
+		if J.IssueLaningAttack(bot, denyCreep) then
+			TraceLaneDecision('deny-order',denyCreep)
+			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'deny-now') end
+			bot:SetTarget(denyCreep)
+			return
+		end
+		denyCreep = nil
 	end
 	if J.GetSideLaneReturnScreen and not J.IsFinishingLaningAttack(bot, attackTarget) then
 		local screen = J.GetSideLaneReturnScreen(bot)
@@ -1697,19 +1697,20 @@ local function ThinkLane()
 		and LaneCamp.Think(bot, camp) then bot.ohaLaneCreepApproachLastOrder=nil;return end
 	if convert and not J.IsFinishingLaningAttack(bot, attackTarget) then
 		if denyCreep then
-			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'convert-safe-deny') end
-			TraceLaneDecision('side-convert-deny', denyCreep)
-			bot:SetTarget(denyCreep)
-			bot.ohaLaneCreepApproachLastOrder = nil
-			J.IssueLaningAttack(bot, denyCreep)
-			return
-		elseif reserveDeny then
+			if J.IssueLaningAttack(bot, denyCreep) then
+				if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'convert-safe-deny') end
+				TraceLaneDecision('side-convert-deny', denyCreep)
+				bot:SetTarget(denyCreep)
+				return
+			end
+			denyCreep = nil
+		end
+		if reserveDeny then
 			bot.ohaLaneCreepApproachLastOrder = nil
 			J.HoldLaningAttack(bot, attackTarget)
 			return
-		elseif conversionScreen then
+		elseif conversionScreen and IssueLaneTradeShot(conversionScreen, conversionClash, 'side-convert-screen') then
 			if bot.ohaLaneCamp then LaneCamp.Cancel(bot, 'convert-screen') end
-			IssueLaneTradeShot(conversionScreen, conversionClash, 'side-convert-screen')
 			return
 		end
 	end
@@ -1777,10 +1778,8 @@ local function ThinkLane()
 		bot.ohaLaneCreepApproachLastOrder = nil
 		return
 	end
-	if J.IsValid(denyCreep) then
+	if J.IsValid(denyCreep) and J.IssueLaningAttack(bot, denyCreep) then
 		bot:SetTarget(denyCreep)
-		bot.ohaLaneCreepApproachLastOrder = nil
-		J.IssueLaningAttack(bot, denyCreep)
 		return
 	end
 
