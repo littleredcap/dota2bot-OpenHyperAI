@@ -2579,130 +2579,19 @@ end
 -- A side laner can recover contact without waiting for the wave to enter the
 -- local last-hit scan. This is a walk to experience range, not a commit.
 function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
-    local now = DotaTime()
-    if (lane ~= LANE_TOP and lane ~= LANE_BOT) or now < 0 or (now < 40 and not opening)
-        or not J.IsInLaningPhase(bot) then return nil end
-    local core = J.IsCore(bot)
-    if J.GetHP(bot) < (core and 0.58 or 0.65)
-        or not core and bot:GetAttackRange() < 310
-        or not bot.DistanceFromFountain or bot:WasRecentlyDamagedByAnyHero(2)
-        or bot:HasModifier('modifier_teleporting') or J.IsDisabled(bot)
-        or (bot.ohaOuterTowerHoldUntil or 0) > now or not GetUnitList then return nil end
-    local fountainDistance = bot:DistanceFromFountain()
-    local recovered = fountainDistance < 1300 and J.GetHP(bot) > 0.90 and J.GetMP(bot) > 0.80
-    if fountainDistance < 1000 and not recovered then return nil end
-    local supply = bot.ohaLaneSupply
-    local courier = bot.theCourier
-    if supply and not supply.proactive and supply.waitUntil > now and (bot.ohaCourierUnsafeUntil or 0) <= now
-        and courier and not courier:IsNull() and courier:IsAlive()
-        and (supply.item ~= 'item_clarity' or J.GetHP(bot) < 0.68) then return nil end
-    local origin, team = bot:GetLocation(), bot:GetTeam()
-    local tower = GetTower(team, lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
-    if not J.IsValidBuilding(tower) then return nil end
-    -- After the initial lane phase, reconnect only to a nearby wave.
-    local early = now < (J.IsModeTurbo() and 480 or 600)
-    if not early and not J.IsInRange(bot, tower, 2800) then return nil end
-    local returning = early and (now < 40 and opening or recovered or (bot.ohaSideLaneReturnUntil or 0) > now)
-    local partner = J.GetLanePartner(bot, true)
-    local partnerReady = J.IsValidHero(partner) and J.GetHP(partner) >= 0.60
-        and not J.IsDisabled(partner) and not J.IsRetreating(partner) and not partner:HasModifier('modifier_teleporting')
-    if not core and not returning and (not J.IsValidHero(partner) or not J.IsCore(partner)) then return nil end
-    local hub, wave, distance = tower:GetLocation(), nil, (core or returning) and 20000 or 4800
-    local front = GetLaneFrontLocation(team, lane, 0)
-    -- Don't turn a distant recovery route into a chase into enemy territory.
-    for _, creep in ipairs(GetUnitList(UNIT_LIST_ENEMY_CREEPS)) do
-        if J.IsValid(creep) and creep:CanBeSeen()
-            and (J.IsKeyWordUnit('npc_dota_creep_', creep) or J.IsKeyWordUnit('_siege', creep))
-            and GetAmountAlongLane(lane, creep:GetLocation()).distance <= 525
-            and GetUnitToUnitDistance(creep, tower) <= 3200
-            and GetUnitToLocationDistance(creep, front) <= 1600 then
-            local d = GetUnitToUnitDistance(bot, creep)
-            if d < distance then wave, distance = creep, d end
-        end
-    end
-    if not wave then
-        if not returning then return nil end
-        distance = GetUnitToUnitDistance(bot, tower)
-    end
-    if distance <= math.max(600, bot:GetAttackRange() + 370) then
-        return nil, nil, nil, currentPoint and (wave and 'wave-contact' or 'tower-covered')
-    end
-    local point = wave and wave:GetLocation() or hub
-    local covered = J.IsValidHero(partner) and J.GetHP(partner) >= 0.50 and not J.IsDisabled(partner)
-        and not partner:HasModifier('modifier_teleporting') and not J.IsRetreating(partner)
-        and GetUnitToLocationDistance(partner, point) <= 1050
-    local distanceToTower = J.GetLocationToLocationDistance(point, hub)
-    -- A healthy support can return to a defending partner even if neither
-    -- can safely advance into the enemy wave yet.
-    local towerOnly = not wave or not core and (not partnerReady or not covered or distance > 2200)
-    if towerOnly then
-        if J.GetHP(bot) < 0.75
-            or not returning and (distanceToTower > 1750 or not J.IsInRange(partner, tower, 800)) then return nil end
-        if J.IsInRange(bot, tower, 650) then return nil, nil, nil, currentPoint and 'tower-covered' end
-    end
-    local hasLaneCover = false
-    for _, creep in ipairs(GetUnitList(UNIT_LIST_ALLIED_CREEPS)) do
-        if J.IsValid(creep) and string.find(creep:GetUnitName(), 'npc_dota_creep_', 1, true)
-            and GetUnitToLocationDistance(creep, point) <= 700 then hasLaneCover = true; break end
-    end
-    local sheltered = not towerOnly and (covered or hasLaneCover)
-    local threatRadius = covered and 775 or 950
-    local enemyTower = GetTower(GetOpposingTeam(), lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
-    local function IsCurrentStep(step)
-        return currentPoint and J.GetLocationToLocationDistance(currentPoint, step) <= 1
-    end
-    local function Advances(step, goal, remaining, minimum)
-        local margin = IsCurrentStep(step) and 0 or minimum
-        return J.GetLocationToLocationDistance(step, goal) + margin < remaining
-    end
-    local function IsSafeReturnStep(step, radius)
-        local travel = GetUnitToLocationDistance(bot, step)
-        -- The minimum step length qualifies a new order. Safety is checked
-        -- on the remaining path on every evaluation of an existing order.
-        if travel <= 225 and not IsCurrentStep(step) then return false end
-        local mid = travel > 0 and J.VectorTowards(origin, step, travel * 0.5) or origin
-        return IsLocationPassable(step) and IsLocationPassable(mid) and IsLocationVisible(step)
-            and (not J.IsValidBuilding(enemyTower) or GetUnitToLocationDistance(enemyTower, step) > 1050)
-            and #J.GetEnemiesNearLoc(origin, radius) == 0
-            and #J.GetEnemiesNearLoc(mid, radius) == 0
-            and #J.GetLastSeenEnemiesNearLoc(mid, radius) == 0
-            and #J.GetEnemiesNearLoc(step, radius) == 0
-            and #J.GetLastSeenEnemiesNearLoc(step, radius) == 0
-    end
-
-    if currentPoint and sheltered and Advances(currentPoint, point, distance, 90)
-        and IsSafeReturnStep(currentPoint, threatRadius) then return currentPoint, recovered and early end
-    -- If the wave is contested, return to the tower instead of abandoning
-    -- the lane or walking all the way into the contested wave.
-    local offsets = towerOnly and {math.max(distanceToTower, 825)}
-        or sheltered and {math.max(500, bot:GetAttackRange() + 120), 825, 1125, 1325}
-        or {distanceToTower > 1050 and distanceToTower or 825, 1325}
-    for _, offset in ipairs(offsets) do
-        local step = distanceToTower > offset + 70 and J.VectorTowards(point, hub, offset) or hub
-        if Advances(step, point, distance, 90) and IsSafeReturnStep(step, threatRadius) then
-            return step, recovered and early
-        end
-    end
-    -- Rejoin from the rear while the wave or the T1 approach is contested.
-    -- Each stop still has to advance toward the lane from the bot's current location.
-    if returning then
-        local canAcquireRear = not J.IsInRange(bot, tower, 2400)
-        if not canAcquireRear and not currentPoint then return nil end
-        local rear = J.AdjustLocationWithOffsetTowardsFountain(hub, 850)
-        if (canAcquireRear or IsCurrentStep(rear)) and IsSafeReturnStep(rear, 950) then return rear, recovered, tower end
-        local towerDistance = GetUnitToUnitDistance(bot, tower)
-        local rearTowers = lane == LANE_TOP and {TOWER_TOP_2, TOWER_TOP_3} or {TOWER_BOT_2, TOWER_BOT_3}
-        for _, id in ipairs(rearTowers) do
-            local anchor = GetTower(team, id)
-            if J.IsValidBuilding(anchor) then
-                local step = anchor:GetLocation()
-                local continuing = IsCurrentStep(step)
-                local minimum = continuing and 0 or 225
-                if (canAcquireRear or continuing) and GetUnitToUnitDistance(anchor, tower) + minimum < towerDistance
-                    and IsSafeReturnStep(step, 950) then return step, recovered, anchor end
-            end
-        end
-    end
+    local planner = require(GetScriptDirectory() .. '/FunLib/side_lane_return')
+    local engine = {
+        DotaTime=DotaTime, GetUnitList=GetUnitList, GetTower=GetTower, GetOpposingTeam=GetOpposingTeam,
+        GetLaneFrontLocation=GetLaneFrontLocation, GetAmountAlongLane=GetAmountAlongLane,
+        GetUnitToUnitDistance=GetUnitToUnitDistance, GetUnitToLocationDistance=GetUnitToLocationDistance,
+        IsLocationPassable=IsLocationPassable, IsLocationVisible=IsLocationVisible,
+        LANE_TOP=LANE_TOP, LANE_BOT=LANE_BOT,
+        TOWER_TOP_1=TOWER_TOP_1, TOWER_TOP_2=TOWER_TOP_2, TOWER_TOP_3=TOWER_TOP_3,
+        TOWER_BOT_1=TOWER_BOT_1, TOWER_BOT_2=TOWER_BOT_2, TOWER_BOT_3=TOWER_BOT_3,
+        UNIT_LIST_ENEMY_CREEPS=UNIT_LIST_ENEMY_CREEPS, UNIT_LIST_ALLIED_CREEPS=UNIT_LIST_ALLIED_CREEPS,
+    }
+    if currentPoint then return planner.Continue(J, engine, bot, lane, currentPoint, opening) end
+    return planner.Acquire(J, engine, bot, lane, opening)
 end
 
 -- Yield just enough ground to leave active attack/disable reach. The

@@ -73,9 +73,9 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     if pressure or J.IsRetreating(bot) or DotaTime() < (bot.ohaNativeSideLaneRearmAt or 0) then return end
 
     local currentPoint = current and current.kind == 'rejoin' and current.point or nil
-    local rejoin, recovered, _, handoff = J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
+    local rejoin, recovered, _, handoff, veto = J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
     if rejoin then return {kind='rejoin', point=rejoin, recovered=recovered} end
-    if currentPoint then return {kind='rejoin', finish=handoff or 'route-unavailable'} end
+    if currentPoint then return {kind='rejoin', finish=handoff or veto or 'route-unavailable'} end
     if watching then return end
     local wave = bot:GetNearbyLaneCreeps(1200, true)
     local step, creep = J.GetScreenedSideWaveSetup(bot, lane, wave, tower, enemies)

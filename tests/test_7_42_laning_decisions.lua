@@ -174,6 +174,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
     }, {__index = _G})
     env.dofile = function(path) return setfenv(assert(loadfile(path .. '.lua')), env)() end
     modules['bots/FunLib/opening_rune'] = env.dofile('bots/FunLib/opening_rune')
+    modules['bots/FunLib/side_lane_return'] = dofile('bots/FunLib/side_lane_return.lua')
     modules['bots/FunLib/side_lane_tower_safety'] = env.dofile('bots/FunLib/side_lane_tower_safety')
     modules['bots/FunLib/native_side_lane_handoff'] = env.dofile('bots/FunLib/native_side_lane_handoff')
     setfenv(laneSafety, env)()

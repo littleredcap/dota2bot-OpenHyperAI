@@ -94,6 +94,7 @@ local function fixture()
     local handoff
     env.require = function(path)
         if path == 'bots/FunLib/jmz_func' then return J end
+        if path == 'bots/FunLib/side_lane_return' then return dofile('bots/FunLib/side_lane_return.lua') end
         if path == 'bots/FunLib/opening_rune' then return {Target=function() return s.rune end} end
         if path == 'bots/FunLib/engine_probe' then
             return {Emit=function(_, _, event, _, ...)
@@ -356,6 +357,28 @@ do
     s.last = s.now
     selectRoam(s)
     assert(#s.commands == 2 and not s.bot.ohaNativeSideLaneTask, 'one released hero attack ends the short task')
+end
+
+for _, side in ipairs({1, 3}) do
+    local s = firstWave(side)
+    selectRoam(s)
+    local task = assert(s.bot.ohaNativeSideLaneTask)
+    s.now, s.pos = s.now + 1, s.anchor * 0.1
+    -- MoveToLocation delegates the actual route to native navigation. A
+    -- geometric midpoint can fall in trees after an already safe detour.
+    s.env.IsLocationPassable = function(point) return point == task.point end
+    selectRoam(s)
+    assert(s.bot.ohaNativeSideLaneTask == task and #s.commands == 1,
+        'a blocked untraversed midpoint cannot cancel a progressing native route')
+    local middle = (s.pos + task.point) * 0.5
+    s.env.J.GetEnemiesNearLoc = function(point)
+        return point == middle and {s.enemy} or {}
+    end
+    selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and s.commands[2][1] == 'clear',
+        'fresh visible danger on the corridor still stops only the owned route')
+    local _, _, _, _, veto = s.env.J.GetSideLaneReturnPoint(s.bot, side, task.point, true)
+    assert(veto:find('visible-threat-middle', 1, true), 'a real safety refusal retains its specific cause')
 end
 
 print('PASS: native side lane keeps last-hit and deny windups, preserves urgent exits and returns after one owned task')

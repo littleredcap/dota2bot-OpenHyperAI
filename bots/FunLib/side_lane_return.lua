@@ -1,0 +1,167 @@
+-- Planning only. Native navigation and the selected caller own execution.
+local M = {}
+
+local function context(J, E, bot, lane, opening)
+    local now = E.DotaTime()
+    if (lane ~= E.LANE_TOP and lane ~= E.LANE_BOT) or now < 0 or (now < 40 and not opening)
+        or not J.IsInLaningPhase(bot) then return nil, 'inactive-lane' end
+    local core = J.IsCore(bot)
+    if J.GetHP(bot) < (core and 0.58 or 0.65) or not core and bot:GetAttackRange() < 310
+        or not bot.DistanceFromFountain or bot:WasRecentlyDamagedByAnyHero(2)
+        or bot:HasModifier('modifier_teleporting') or J.IsDisabled(bot)
+        or (bot.ohaOuterTowerHoldUntil or 0) > now or not E.GetUnitList then return nil, 'body-unready' end
+    local fountainDistance = bot:DistanceFromFountain()
+    local recovered = fountainDistance < 1300 and J.GetHP(bot) > 0.90 and J.GetMP(bot) > 0.80
+    if fountainDistance < 1000 and not recovered then return nil, 'fountain-recovery' end
+    local supply, courier = bot.ohaLaneSupply, bot.theCourier
+    if supply and not supply.proactive and supply.waitUntil > now and (bot.ohaCourierUnsafeUntil or 0) <= now
+        and courier and not courier:IsNull() and courier:IsAlive()
+        and (supply.item ~= 'item_clarity' or J.GetHP(bot) < 0.68) then return nil, 'delivery-hold' end
+    local team, origin = bot:GetTeam(), bot:GetLocation()
+    local tower = E.GetTower(team, lane == E.LANE_TOP and E.TOWER_TOP_1 or E.TOWER_BOT_1)
+    if not J.IsValidBuilding(tower) then return nil, 'tower-missing' end
+    local early = now < (J.IsModeTurbo() and 480 or 600)
+    if not early and not J.IsInRange(bot, tower, 2800) then return nil, 'late-too-far' end
+    local returning = early and (now < 40 and opening or recovered or (bot.ohaSideLaneReturnUntil or 0) > now)
+    local partner = J.GetLanePartner(bot, true)
+    local partnerReady = J.IsValidHero(partner) and J.GetHP(partner) >= 0.60
+        and not J.IsDisabled(partner) and not J.IsRetreating(partner) and not partner:HasModifier('modifier_teleporting')
+    if not core and not returning and (not J.IsValidHero(partner) or not J.IsCore(partner)) then return nil, 'partner-missing' end
+    local hub, wave, distance = tower:GetLocation(), nil, (core or returning) and 20000 or 4800
+    local front = E.GetLaneFrontLocation(team, lane, 0)
+    for _, creep in ipairs(E.GetUnitList(E.UNIT_LIST_ENEMY_CREEPS)) do
+        if J.IsValid(creep) and creep:CanBeSeen()
+            and (J.IsKeyWordUnit('npc_dota_creep_', creep) or J.IsKeyWordUnit('_siege', creep))
+            and E.GetAmountAlongLane(lane, creep:GetLocation()).distance <= 525
+            and E.GetUnitToUnitDistance(creep, tower) <= 3200
+            and E.GetUnitToLocationDistance(creep, front) <= 1600 then
+            local gap = E.GetUnitToUnitDistance(bot, creep)
+            if gap < distance then wave, distance = creep, gap end
+        end
+    end
+    if not wave then
+        if not returning then return nil, 'no-visible-wave' end
+        distance = E.GetUnitToUnitDistance(bot, tower)
+    end
+    if distance <= math.max(600, bot:GetAttackRange() + 370) then
+        return nil, wave and 'wave-contact' or 'tower-covered'
+    end
+    local point = wave and wave:GetLocation() or hub
+    local covered = J.IsValidHero(partner) and J.GetHP(partner) >= 0.50 and not J.IsDisabled(partner)
+        and not partner:HasModifier('modifier_teleporting') and not J.IsRetreating(partner)
+        and E.GetUnitToLocationDistance(partner, point) <= 1050
+    local distanceToTower = J.GetLocationToLocationDistance(point, hub)
+    local towerOnly = not wave or not core and (not partnerReady or not covered or distance > 2200)
+    if towerOnly then
+        if J.GetHP(bot) < 0.75 or not returning and (distanceToTower > 1750 or not J.IsInRange(partner, tower, 800)) then
+            return nil, 'tower-return-unready'
+        end
+        if J.IsInRange(bot, tower, 650) then return nil, 'tower-covered' end
+    end
+    local hasLaneCover = false
+    for _, creep in ipairs(E.GetUnitList(E.UNIT_LIST_ALLIED_CREEPS)) do
+        if J.IsValid(creep) and string.find(creep:GetUnitName(), 'npc_dota_creep_', 1, true)
+            and E.GetUnitToLocationDistance(creep, point) <= 700 then hasLaneCover = true; break end
+    end
+    return {bot=bot, lane=lane, now=now, origin=origin, tower=tower, hub=hub, point=point, distance=distance,
+        team=team, returning=returning, recovered=recovered and early, towerOnly=towerOnly,
+        distanceToTower=distanceToTower, sheltered=not towerOnly and (covered or hasLaneCover),
+        radius=covered and 775 or 950,
+        enemyTower=E.GetTower(E.GetOpposingTeam(), lane == E.LANE_TOP and E.TOWER_TOP_1 or E.TOWER_BOT_1)}
+end
+
+local function same(J, a, b)
+    return a and J.GetLocationToLocationDistance(a, b) <= 1
+end
+
+-- Endpoint traversability is a navigation prerequisite. A geometric midpoint
+-- is a threat sample, not a promise that the native path traverses that cell.
+local function safeStep(J, E, c, step, radius)
+    if not E.IsLocationPassable(step) then return false, 'endpoint-blocked' end
+    if not E.IsLocationVisible(step) then return false, 'endpoint-unseen' end
+    if J.IsValidBuilding(c.enemyTower) and E.GetUnitToLocationDistance(c.enemyTower, step) <= 1050 then
+        return false, 'enemy-tower'
+    end
+    local travel = E.GetUnitToLocationDistance(c.bot, step)
+    local middle = travel > 0 and J.VectorTowards(c.origin, step, travel * 0.5) or c.origin
+    if #J.GetEnemiesNearLoc(c.origin, radius) > 0 then return false, 'visible-threat-origin' end
+    if #J.GetEnemiesNearLoc(middle, radius) > 0 then return false, 'visible-threat-middle' end
+    if #J.GetLastSeenEnemiesNearLoc(middle, radius) > 0 then return false, 'lastseen-threat-middle' end
+    if #J.GetEnemiesNearLoc(step, radius) > 0 then return false, 'visible-threat-endpoint' end
+    if #J.GetLastSeenEnemiesNearLoc(step, radius) > 0 then return false, 'lastseen-threat-endpoint' end
+    return true
+end
+
+local function candidates(J, E, c, held)
+    local entries = {}
+    local function add(point, radius, anchor, fresh, keep, label)
+        entries[#entries+1] = {point=point, radius=radius, anchor=anchor, fresh=fresh, keep=keep, label=label}
+    end
+    local function advances(point, margin)
+        return J.GetLocationToLocationDistance(point, c.point) + margin < c.distance
+    end
+    if held and c.sheltered and advances(held, 0) then add(held, c.radius, nil, false, true, 'held') end
+    local offsets = c.towerOnly and {math.max(c.distanceToTower, 825)}
+        or c.sheltered and {math.max(500, c.bot:GetAttackRange() + 120), 825, 1125, 1325}
+        or {c.distanceToTower > 1050 and c.distanceToTower or 825, 1325}
+    for i, offset in ipairs(offsets) do
+        local step = c.distanceToTower > offset + 70 and J.VectorTowards(c.point, c.hub, offset) or c.hub
+        add(step, c.radius, nil, advances(step, 90), same(J, held, step) and advances(step, 0), 'front'..i)
+    end
+    if c.returning then
+        local canAcquireRear = not J.IsInRange(c.bot, c.tower, 2400)
+        local rear = J.AdjustLocationWithOffsetTowardsFountain(c.hub, 850)
+        add(rear, 950, c.tower, canAcquireRear, same(J, held, rear), 'rear')
+        local towerDistance = E.GetUnitToUnitDistance(c.bot, c.tower)
+        local rearTowers = c.lane == E.LANE_TOP and {E.TOWER_TOP_2,E.TOWER_TOP_3} or {E.TOWER_BOT_2,E.TOWER_BOT_3}
+        for i, id in ipairs(rearTowers) do
+            local anchor = E.GetTower(c.team, id)
+            if J.IsValidBuilding(anchor) then
+                local step, gap = anchor:GetLocation(), E.GetUnitToUnitDistance(anchor, c.tower)
+                add(step, 950, anchor, canAcquireRear and gap + 225 < towerDistance,
+                    same(J, held, step) and gap < towerDistance, 'rear-tower'..i)
+            end
+        end
+    end
+    return entries
+end
+
+local function acquire(J, E, c, entries, failures)
+    for _, entry in ipairs(entries) do
+        if entry.fresh and E.GetUnitToLocationDistance(c.bot, entry.point) > 225 then
+            local safe, why = safeStep(J, E, c, entry.point, entry.radius)
+            if safe then return entry.point, c.recovered, entry.anchor end
+            failures[#failures+1] = entry.label..':'..why
+        end
+    end
+    return nil,nil,nil,nil,#failures > 0 and table.concat(failures,'|') or 'no-progressing-step'
+end
+
+local function stopped(reason, continuing)
+    local handoff = continuing and (reason == 'wave-contact' or reason == 'tower-covered') and reason or nil
+    return nil,nil,nil,handoff,reason
+end
+
+function M.Acquire(J, E, bot, lane, opening)
+    local c, reason = context(J, E, bot, lane, opening)
+    if not c then return stopped(reason, false) end
+    return acquire(J, E, c, candidates(J, E, c), {})
+end
+
+function M.Continue(J, E, bot, lane, held, opening)
+    local c, reason = context(J, E, bot, lane, opening)
+    if not c then return stopped(reason, true) end
+    local entries, failures = candidates(J, E, c, held), {}
+    for _, entry in ipairs(entries) do
+        if entry.keep then
+            local safe, why = safeStep(J, E, c, entry.point, entry.radius)
+            if safe then return held, c.recovered, entry.anchor end
+            failures[#failures+1] = entry.label..':'..why
+        end
+    end
+    -- A fresh alternative replaces the move in the existing executor. There
+    -- is no Clear, second owner, retry or extended deadline in this planner.
+    return acquire(J, E, c, entries, failures)
+end
+
+return M
