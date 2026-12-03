@@ -1795,25 +1795,23 @@ function J.CanStartTeleportHere(bot)
     local now = DotaTime()
     local denied = bot.ohaUnsafeChannel
     local recentlyHit = bot:WasRecentlyDamagedByAnyHero(2)
-    local lostContact = false
-    if denied and now < denied.expires and J.GetLocationToLocationDistance(location, denied.point) <= 475 then
-        lostContact = #enemies == 0
-        if not lostContact then
-            local visible = {}
-            for _, enemy in ipairs(enemies) do
-                if enemy:CanBeSeen() then visible[enemy:GetPlayerID()] = true end
-            end
-            -- Retaining vision of one enemy does not clear a recently unsafe channel.
-            for _, id in ipairs(J.GetLastSeenEnemiesNearLoc(location, 1150)) do
-                if not visible[id] then lostContact = true; break end
-            end
-        end
+    -- Contact belongs to the current public observation, not to a previous
+    -- rejected TP or its old location. Account for every recently seen foe
+    -- even on the first request and when another harmless foe remains visible.
+    local reach = 1150
+    if #enemies == 0 and recentlyHit and (hp <= 0.25 or inShrapnel and hp <= 0.40)
+        and (hp <= 0.15 and ongoing > 0 or inShrapnel) then reach = 1400 end
+    local visible = {}
+    for _, enemy in ipairs(enemies) do
+        if enemy:CanBeSeen() then visible[enemy:GetPlayerID()] = true end
     end
-    if not lostContact and #enemies == 0 and recentlyHit and (hp <= 0.25 or inShrapnel and hp <= 0.40) then
-        -- With critical HP and damage still ticking, a pursuer can finish
-        -- the channel from farther away than the normal melee chase radius.
-        local reach = (hp <= 0.15 and ongoing > 0 or inShrapnel) and 1400 or 750
-        lostContact = #J.GetLastSeenEnemiesNearLoc(location, reach) > 0
+    -- Keep the existing short negative observation if every current handle
+    -- disappears and the public history briefly supplies no identity at all.
+    -- It supplements evidence; it never gates the fresh contact check below.
+    local lostContact = #enemies == 0 and denied ~= nil and now < denied.expires
+        and J.GetLocationToLocationDistance(location, denied.point) <= 475
+    for _, id in ipairs(J.GetLastSeenEnemiesNearLoc(location, reach)) do
+        if not visible[id] then lostContact = true; break end
     end
     if #enemies == 0 and not lostContact and not projectile and inFlight == 0 and focused == 0 then return true end
     local damage, interrupt, contacts = J.GetVisibleThreatAt(bot, enemies, location, channel, true, recentlyHit and hp <= 0.70)

@@ -158,7 +158,9 @@ do
     now = now + 0.9
     assert(not j.CanStartTeleportHere(bot), '7:52: keep the unsafe origin when only one of two contacts drops from sight')
     now = now + 1
-    assert(j.CanStartTeleportHere(bot), 'a brief partial loss of vision expires')
+    assert(not j.CanStartTeleportHere(bot), 'a rejected-request timer cannot expire still-fresh missing contact')
+    j.GetLastSeenEnemiesNearLoc=function() return {} end
+    assert(j.CanStartTeleportHere(bot), 'public contact expiry releases the channel without retaining an old denial')
     enemies, j.GetLastSeenEnemiesNearLoc = {dk}, function() return {} end
 end
 do
