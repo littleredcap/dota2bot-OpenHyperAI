@@ -37,6 +37,15 @@ end
 
 local function trace(bot, phase, kind, detail, order, point, replan)
     if J.Customize and J.Customize.TraceEngineDispatch then
+        if phase == 'yielded' then
+            local target = bot:GetAttackTarget()
+            if J.IsValid(target) and target:CanBeSeen() then
+                local location = target:GetLocation()
+                detail = detail .. string.format(' target=%s team=%d targetPos=%d,%d hp=%.0f distance=%.0f lastAttack=%.3f',
+                    target:GetUnitName(), target:GetTeam(), math.floor(location.x), math.floor(location.y),
+                    target:GetHealth(), GetUnitToLocationDistance(bot, location), bot:GetLastAttackTime())
+            end
+        end
         local submission = tostring(order and order.id or '-')
         if kind == 'rejoin' and point then
             submission = submission .. string.format(' endpoint=%d,%d remaining=%.0f%s',

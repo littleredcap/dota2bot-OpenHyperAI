@@ -95,6 +95,11 @@ local function fixture()
     env.require = function(path)
         if path == 'bots/FunLib/jmz_func' then return J end
         if path == 'bots/FunLib/opening_rune' then return {Target=function() return s.rune end} end
+        if path == 'bots/FunLib/engine_probe' then
+            return {Emit=function(_, _, event, _, ...)
+                s.probeEvent, s.probeDetails = event, table.concat({...}, ' ')
+            end}
+        end
         assert(path == 'bots/FunLib/native_side_lane_handoff', path)
         return handoff
     end
@@ -205,6 +210,23 @@ for _,team in ipairs({2,3}) do
     assert(not s.handoff.ProtectsWindup(s.bot), 'backswing neither holds the task nor waits for projectile impact')
     selectRoam(s)
     assert(#s.commands == 1 and s.commands[1][2] == 450)
+end
+
+do
+    local s = fixture()
+    s.env.J.Customize.TraceEngineDispatch = true
+    s.target = {IsCreep=yes, CanBeSeen=yes, GetLocation=function() return {x=100,y=0} end,
+        GetUnitName=function() return 'npc_dota_creep_badguys_ranged' end,
+        GetTeam=function() return 3 end, GetHealth=function() return 44 end}
+    s.env.GetUnitToLocationDistance = function(_, point) return math.abs(s.pos - point.x) end
+    s.windup, s.action = true, attack
+    assert(s.env.GetDesireHelper() == 0 and #s.commands == 0)
+    assert(s.probeEvent == 'native-side-yielded' and s.probeDetails:find('team=3 targetPos=100,0 hp=44 distance=100', 1, true),
+        'the observed native swing records its actual visible target without issuing an action')
+    s.target.CanBeSeen = no
+    s.target.GetHealth = function() error('hidden target health must not be inspected') end
+    assert(s.env.GetDesireHelper() == 0 and not s.probeDetails:find('targetPos=', 1, true),
+        'a hidden native target has no health or target snapshot in diagnostics')
 end
 
 do
