@@ -2578,9 +2578,10 @@ end
 
 -- A side laner can recover contact without waiting for the wave to enter the
 -- local last-hit scan. This is a walk to experience range, not a commit.
-function J.GetSideLaneReturnPoint(bot, lane, currentPoint)
+function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
     local now = DotaTime()
-    if (lane ~= LANE_TOP and lane ~= LANE_BOT) or now < 40 or not J.IsInLaningPhase(bot) then return nil end
+    if (lane ~= LANE_TOP and lane ~= LANE_BOT) or now < 0 or (now < 40 and not opening)
+        or not J.IsInLaningPhase(bot) then return nil end
     local core = J.IsCore(bot)
     if J.GetHP(bot) < (core and 0.58 or 0.65)
         or not core and bot:GetAttackRange() < 310
@@ -2601,7 +2602,7 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint)
     -- After the initial lane phase, reconnect only to a nearby wave.
     local early = now < (J.IsModeTurbo() and 480 or 600)
     if not early and not J.IsInRange(bot, tower, 2800) then return nil end
-    local returning = early and (recovered or (bot.ohaSideLaneReturnUntil or 0) > now)
+    local returning = early and (now < 40 and opening or recovered or (bot.ohaSideLaneReturnUntil or 0) > now)
     local partner = J.GetLanePartner(bot, true)
     local partnerReady = J.IsValidHero(partner) and J.GetHP(partner) >= 0.60
         and not J.IsDisabled(partner) and not J.IsRetreating(partner) and not partner:HasModifier('modifier_teleporting')
@@ -5549,10 +5550,17 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
         then
             local displacement = (ally.ohaCarryLaneRecoveryUntil or 0) > DotaTime()
                 and not J.IsInRange(ally, creep, ally:GetAttackRange() + 230)
-            -- Count approach time only when the core has already targeted this creep.
             local range = ally:GetAttackRange()
             local canTake = J.IsInRange(ally, creep, range)
-            if not canTake and ally:GetAttackTarget() == creep then
+            local active = not canTake and ally:GetAttackTarget()
+            -- Native laning can walk the last few steps before exposing an
+            -- attack target. Reserve only its first reachable lethal impact.
+            local nativeApproach = not canTake and active == nil and ally.ohaNativeSideLaneHandoff == true
+                and ally:GetActiveMode() == BOT_MODE_LANING and ally:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO
+                and ally:GetAssignedLane() == bot:GetAssignedLane() and not ally:IsRooted()
+                and J.IsInRange(ally, creep, range + math.min(100, ally:GetCurrentMovementSpeed() * 0.30))
+                and ally:IsFacingLocation(creep:GetLocation(), 25)
+            if not canTake and (active == creep or nativeApproach) then
                 -- A target pointer can persist even when the core is not able
                 -- to walk into range. Reserve only a reachable approach.
                 local origin = ally:GetLocation()
@@ -5612,7 +5620,7 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
                 end
                 local damage = LaneAttackDamage(ally, creep, J.GetLaningAttackDamage(ally))
                 local health = GetLaneCreepHealthAt(creep, delay, attackers, ally)
-                if (health > 0 and health <= damage) or (health > damage
+                if (health > 0 and health <= damage) or (not nativeApproach and health > damage
                     and CanReserveLaneCreepShot(creep, damage, delay, delay + math.min(1.3, ally:GetSecondsPerAttack()), attackers, ally)) then
                     return false
                 end

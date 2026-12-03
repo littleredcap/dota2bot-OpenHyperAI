@@ -1521,6 +1521,42 @@ do
 end
 
 do
+    -- R206 1:20.93 was a direct Shock at 72 HP with the native core 171
+    -- away in the preceding sample. Test a feasible arrival separately
+    -- from a creep which would die before the core's first impact.
+    local s, lane, creep, _, bot = fixture(false)
+    local j = lane.J
+    s.time, s.partner, s.partnerHP, s.partnerDamage, s.creepHP, s.attackDelay = 80.67, true, 0.99, 80, 72, 0.42
+    local core = j.GetLanePartner(bot)
+    core.ohaNativeSideLaneHandoff = true
+    lane.BOT_MODE_LANING, lane.BOT_ACTION_TYPE_MOVE_TO = 1, 2
+    local facing, side, action = true, lane.LANE_BOT, lane.BOT_ACTION_TYPE_MOVE_TO
+    core.GetAssignedLane, bot.GetAssignedLane = function() return side end, function() return side end
+    core.GetActiveMode = function() return lane.BOT_MODE_LANING end
+    core.GetCurrentActionType = function() return action end
+    core.GetCurrentMovementSpeed = function() return 300 end
+    core.IsFacingLocation, core.IsRooted = function() return facing end, no
+    creep.x, core.x = 220, 49
+    creep.GetLocation, creep.CanBeSeen = function(self) return self.x end, yes
+    for _, assigned in ipairs({lane.LANE_TOP, lane.LANE_BOT}) do
+        side = assigned
+        assert(not j.CanSupportTakeLaneLastHit(bot, creep), 'a closing native core can reach and finish the creep next')
+        assert(not j.CanSecureLaneCreepWithSpell(bot, creep, 125, 2, 0.2, {}), 'the support spell yields the same creep')
+    end
+    s.finishingDamageAt = 0.3
+    assert(j.CanSecureLaneCreepWithSpell(bot, creep, 125, 2, 0.2, {}), 'save a creep whose death beats the core to impact')
+    s.finishingDamageAt, facing = nil, false
+    assert(j.CanSupportTakeLaneLastHit(bot, creep), 'a core moving away does not reserve the creep')
+    facing, action = true, lane.BOT_ACTION_TYPE_ATTACK
+    assert(j.CanSupportTakeLaneLastHit(bot, creep), 'facing alone does not prove an approach')
+    action, core.x = lane.BOT_ACTION_TYPE_MOVE_TO, -200
+    assert(j.CanSupportTakeLaneLastHit(bot, creep), 'preserve the support fallback if the core is several steps away')
+    core.x, s.creepHP = 49, 100
+    s.incomingHits = {{time=0.8, damage=35}}
+    assert(j.CanSupportTakeLaneLastHit(bot, creep), 'an uncommitted approach does not reserve a second attack window')
+end
+
+do
     local s, lane, creep, enemy, bot = fixture(false)
     s.time, s.noCreeps, s.partner = 14, true, true
     creep.x, creep.GetLocation = 1050, function(self) return self.x end

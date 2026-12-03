@@ -1,8 +1,10 @@
 local J = require(GetScriptDirectory() .. '/FunLib/jmz_func')
+local OpeningRune = require(GetScriptDirectory() .. '/FunLib/opening_rune')
 local M = {}
 
 local bid = {yield=0.88, rejoin=0.84, stage=0.82, drag=0.82, trade=0.78}
 local arrival = 75
+local watcherMode = BOT_MODE_WATCHER or 28
 
 local function active(bot)
     if bot.ohaNativeSideLaneHandoff ~= true or not J.IsInLaningPhase(bot) then return false end
@@ -15,10 +17,11 @@ end
 function M.ProtectsWindup(bot, enemies, tower)
     if not active(bot) or not J.IsAttacking(bot) then return false end
     local mode = bot:GetActiveMode()
-    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM then return false end
     local target = bot:GetAttackTarget()
     local visibleTarget = J.IsValid(target)
     if visibleTarget and not target:IsCreep() then return false end
+    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM
+        and (not visibleTarget or (mode ~= BOT_MODE_NONE and mode ~= watcherMode)) then return false end
     tower = tower or bot:GetNearbyTowers(1200, true)[1]
     if J.IsValidBuilding(tower) and tower:GetAttackTarget() == bot then return false end
     enemies = enemies or J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE)
@@ -39,15 +42,18 @@ local function trace(bot, phase, kind, detail, order)
     end
 end
 
-local function laneTask(bot, lane, enemies, tower, pressure, current)
-    local currentYield = current and current.kind == 'yield' and current or nil
-    local retreat, avoidControl = J.GetSideLaneYieldPoint(bot, enemies, tower, pressure, nil, nil, nil, currentYield)
-    if retreat then return {kind='yield', point=retreat, avoidControl=avoidControl} end
+local function laneTask(bot, lane, enemies, tower, pressure, current, opening, watching)
+    if not watching then
+        local currentYield = current and current.kind == 'yield' and current or nil
+        local retreat, avoidControl = J.GetSideLaneYieldPoint(bot, enemies, tower, pressure, nil, nil, nil, currentYield)
+        if retreat then return {kind='yield', point=retreat, avoidControl=avoidControl} end
+    end
     if pressure or J.IsRetreating(bot) or DotaTime() < (bot.ohaNativeSideLaneRearmAt or 0) then return end
 
     local currentPoint = current and current.kind == 'rejoin' and current.point or nil
-    local rejoin, recovered = J.GetSideLaneReturnPoint(bot, lane, currentPoint)
+    local rejoin, recovered = J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
     if rejoin then return {kind='rejoin', point=rejoin, recovered=recovered} end
+    if watching then return end
     local wave = bot:GetNearbyLaneCreeps(1200, true)
     local step, creep = J.GetScreenedSideWaveSetup(bot, lane, wave, tower, enemies)
     if step then return {kind='stage', point=step, target=creep} end
@@ -63,10 +69,15 @@ end
 local function plan(bot)
     local task, now = bot.ohaNativeSideLaneTask, DotaTime()
     local mode = bot:GetActiveMode()
-    if not active(bot) or now < 0 or (mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_NONE)
+    if not active(bot) or now < 0 then return end
+    local gameMode = now < 40 and GetGameMode()
+    local opening = now < 40 and gameMode ~= GAMEMODE_MO and gameMode ~= GAMEMODE_1V1MID
+    local watching = mode == watcherMode
+    if (mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_NONE and not (opening and watching))
         or J.CanNotUseAction(bot, false, true) or J.IsDisabled(bot) or bot:IsRooted()
         or bot:HasModifier('modifier_teleporting')
         or J.GetDefenseTeleportDuty(bot) or (bot.ohaOuterTowerHoldUntil or 0) > now then return end
+    if opening and now <= 6 and OpeningRune.Target(bot) then return end
     if J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then return end
     local enemies = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE)
     local tower = bot:GetNearbyTowers(1200, true)[1]
@@ -87,7 +98,7 @@ local function plan(bot)
     if task and task.dragPending and not pressure then
         return {kind='drag', follow=true, enemies=enemies, tower=tower}
     end
-    local candidate = laneTask(bot, lane, enemies, tower, pressure, task)
+    local candidate = laneTask(bot, lane, enemies, tower, pressure, task, opening, watching)
     if not task then return candidate end
     if candidate and candidate.kind == 'yield' and task.kind ~= 'yield' then return candidate end
     if now >= task.expires then return {kind=task.kind, finish='deadline'} end

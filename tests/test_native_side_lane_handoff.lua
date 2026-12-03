@@ -19,8 +19,9 @@ local function distance(a, b) return math.abs(a - b) end
 local strategy = read('bots/FunLib/jmz_func.lua')
 local shared = section(strategy, 'function J.IsAttacking(', 'function J.IsChasingTarget(')
     .. section(strategy, 'function J.RunSideLaneCreepDrag(', 'function J.GetLaningDenyTarget(')
+local returnRoute = section(strategy, 'function J.GetSideLaneReturnPoint(', '-- Yield just enough ground')
 local roam = read('bots/mode_roam_generic.lua')
-local move, attack, lane, roamMode = 2, 3, 1, 6
+local move, attack, lane, roamMode, watcher = 2, 3, 1, 6, 28
 
 local function fixture()
     local s = {now=180, mode=lane, pos=0, anim=0.1, last=179, hp=630, commands={}, safe=true}
@@ -75,9 +76,10 @@ local function fixture()
     local env = setmetatable({J=J, bot=bot, GetBot=function() return bot end,
         GetScriptDirectory=function() return 'bots' end, GetUnitToLocationDistance=function(unit, x) return distance(unit:GetLocation(), x) end,
         DotaTime=function() return s.now end, IsLocationPassable=function() return s.safe end, IsLocationVisible=yes,
+        GetGameMode=function() return s.gameMode or 1 end, GAMEMODE_1V1MID=21, GAMEMODE_MO=23,
         TOWER_TOP_1=11, TOWER_TOP_2=12, TOWER_MID_1=13, TOWER_MID_2=14, TOWER_BOT_1=15, TOWER_BOT_2=16,
         LANE_TOP=1, LANE_BOT=3, LANE_MID=2, BOT_MODE_LANING=lane, BOT_MODE_ROAM=roamMode,
-        BOT_MODE_NONE=0, BOT_MODE_DESIRE_NONE=0, BOT_MODE_DESIRE_ABSOLUTE=1,
+        BOT_MODE_NONE=0, BOT_MODE_WATCHER=watcher, BOT_MODE_DESIRE_NONE=0, BOT_MODE_DESIRE_ABSOLUTE=1,
         BOT_ACTION_TYPE_MOVE_TO=move, BOT_ACTION_TYPE_ATTACK=attack, ACTIVITY_ATTACK=8, ACTIVITY_ATTACK2=9,
         ConsiderUseTango=function() return 0 end, TinkerWaitInBaseAndHeal=no, ConsiderHeroMoveOutsideFountain=no,
         ConsiderHeroSpecificRoaming={}, ConsiderGeneralRoamingInConditions=none, EndLaneGank=none,
@@ -90,6 +92,7 @@ local function fixture()
     local handoff
     env.require = function(path)
         if path == 'bots/FunLib/jmz_func' then return J end
+        if path == 'bots/FunLib/opening_rune' then return {Target=function() return s.rune end} end
         assert(path == 'bots/FunLib/native_side_lane_handoff', path)
         return handoff
     end
@@ -105,6 +108,76 @@ local function selectRoam(s)
     assert(s.env.GetDesireHelper() > 0)
     s.mode = roamMode
     s.env.Think()
+end
+
+local function firstWave(side)
+    local s = fixture()
+    local env, bot = s.env, s.bot
+    local J = env.J
+    -- R206 0:03.67: the core is on Watcher, far from its first wave, with
+    -- no local fight, casting, or queued command preventing the return.
+    s.now, s.mode, s.assigned = 3.67, watcher, side
+    s.anchor = side == env.LANE_TOP and -4290 or 4290
+    local tower = {GetLocation=function() return s.anchor end}
+    bot.GetTeam = function() return 2 end
+    bot.DistanceFromFountain = function() return 4500 end
+    bot.WasRecentlyDamagedByAnyHero = no
+    J.IsCore, J.GetHP, J.IsModeTurbo = yes, function() return 1 end, no
+    J.IsValidBuilding = function(unit) return unit == tower end
+    J.GetLanePartner, J.IsValidHero, J.GetNearbyHeroes = none, no, empty
+    J.VectorTowards = function(a, b, d) return a + (b > a and d or -d) end
+    J.AdjustLocationWithOffsetTowardsFountain = function(point, d) return J.VectorTowards(point, 0, d) end
+    env.GetTower = function(team, id)
+        if team == 2 and id == (side == env.LANE_TOP and env.TOWER_TOP_1 or env.TOWER_BOT_1) then return tower end
+    end
+    env.GetOpposingTeam = function() return 3 end
+    env.GetUnitList = empty
+    env.GetLaneFrontLocation = function() return s.anchor end
+    env.GetUnitToUnitDistance = function(a, b) return distance(a:GetLocation(), b:GetLocation()) end
+    env.IsLocationVisible = function() return not s.fog end
+    setfenv(assert(loadstring(returnRoute)), env)()
+    return s
+end
+
+for _,side in ipairs({1,3}) do
+    local s = firstWave(side)
+    assert(s.env.GetDesireHelper() > 0.476 and #s.commands == 0,
+        'a safe first-wave return must beat the observed Watcher bid without voting a move')
+    selectRoam(s)
+    assert(#s.commands == 1 and s.commands[1][1] == 'move' and s.commands[1][2] == s.anchor,
+        'the selected executor walks toward the correct side tower')
+    s.now, s.pos = s.now + 2, s.anchor / 8
+    selectRoam(s)
+    assert(#s.commands == 1, 'the route keeps its submission while the bot is making progress')
+    s.now, s.pos = 15.67, s.anchor * 0.9
+    selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and s.env.GetDesireHelper() == 0,
+        'reaching the tower cover yields back to native laning')
+end
+
+do
+    local s = firstWave(3)
+    s.rune = 2
+    assert(s.env.GetDesireHelper() == 0, 'a live assigned opening rune retains priority')
+    s.rune, s.queued = nil, 1
+    assert(s.env.GetDesireHelper() == 0, 'a committed queue cannot be preempted to reach wave one')
+    s.queued, s.fog = 0, true
+    assert(s.env.GetDesireHelper() == 0, 'an unobserved opening destination cannot bid')
+    s.fog, s.gameMode = false, s.env.GAMEMODE_1V1MID
+    assert(s.env.GetDesireHelper() == 0, 'the standard opening route does not override a special game mode')
+    s.gameMode = 1
+    assert(s.env.GetDesireHelper() > 0.476)
+    s.mode, s.safe = roamMode, false
+    s.env.Think()
+    assert(#s.commands == 0, 'a route that becomes dangerous after the mode vote sends no order')
+end
+
+do
+    local s = firstWave(1)
+    s.target, s.windup, s.action = {IsCreep=yes}, true, attack
+    assert(s.env.GetDesireHelper() == 0, 'an observed creep swing vetoes the opening handoff before changing native mode')
+    s.target = s.enemy
+    assert(s.env.GetDesireHelper() > 0.476, 'the first-wave route can still replace an optional hero attack')
 end
 
 for _,team in ipairs({2,3}) do
