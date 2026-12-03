@@ -12,6 +12,7 @@ ROOT=Path(__file__).resolve().parent.parent
 
 class IdleAuditTests(unittest.TestCase):
     def setUp(self):
+        (ROOT/'temp_build').mkdir(exist_ok=True)
         self.temporary=tempfile.TemporaryDirectory(prefix='idle-audit-',dir=ROOT/'temp_build')
         self.folder=Path(self.temporary.name)
         self.addCleanup(self.cleanup)
