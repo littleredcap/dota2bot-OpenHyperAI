@@ -1810,8 +1810,9 @@ function J.CanStartTeleportHere(bot)
     -- It supplements evidence; it never gates the fresh contact check below.
     local lostContact = #enemies == 0 and denied ~= nil and now < denied.expires
         and J.GetLocationToLocationDistance(location, denied.point) <= 475
+    local missingContact
     for _, id in ipairs(J.GetLastSeenEnemiesNearLoc(location, reach)) do
-        if not visible[id] then lostContact = true; break end
+        if not visible[id] then lostContact, missingContact = true, id; break end
     end
     if #enemies == 0 and not lostContact and not projectile and inFlight == 0 and focused == 0 then return true end
     local damage, interrupt, contacts = J.GetVisibleThreatAt(bot, enemies, location, channel, true, recentlyHit and hp <= 0.70)
@@ -1840,10 +1841,10 @@ function J.CanStartTeleportHere(bot)
                     GetUnitToUnitDistance(bot, enemy), enemy:GetMana())
             end
         end
-        print(string.format('[OHA tp] %.2f hero=%s denied=%s hp=%.0f incoming=%.0f enemies=%s',
+        print(string.format('[OHA tp] %.2f hero=%s denied=%s hp=%.0f incoming=%.0f enemies=%s missing=%s reach=%d',
             DotaTime(), bot:GetUnitName(), projectile and 'projectile' or interrupt and 'control'
                 or lostContact and 'last-seen' or 'damage',
-            bot:GetHealth(), damage, table.concat(sources, ',')))
+            bot:GetHealth(), damage, table.concat(sources, ','), tostring(missingContact or '-'), reach))
     end
     return false
 end
