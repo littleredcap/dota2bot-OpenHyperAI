@@ -234,6 +234,18 @@ for _,purpose in ipairs({'screen','tower-shot','tower-prepare'}) do
         'every native resource acquisition shares actual contact rather than dispatching an unnecessary '..purpose..' move')
 end
 
+for _,lost in ipairs({'hidden','gone'}) do
+    local s=resourceFixture()
+    s.env.J.GetLaningLastHitTarget=none
+    s.resourceVisible=false
+    s.resource.GetLocation=function() error('stale screened target must not supply coordinates') end
+    s.env.J.GetScreenedSideWaveSetup=function()
+        return s.resourcePoint,lost=='hidden' and s.resource or nil
+    end
+    assert(s.env.GetDesireHelper()==0 and #s.commands==0,
+        'a screened proposal with a '..lost..' resource cannot acquire native movement ownership')
+end
+
 do
     local s=resourceFixture()
     selectRoam(s)

@@ -1,6 +1,6 @@
 -- Reuse the production lane fixture; do not replace either picker or owner.
 local f=assert(io.open('tests/test_7_42_laning_decisions.lua','rb'))
-local source=f:read('*a');f:close()
+local source=f:read('*a'):gsub('\r\n','\n');f:close()
 local stop=assert(source:find('\ndo\n',1,true))
 local prefix=source:sub(1,stop-1)
 if arg[2] then

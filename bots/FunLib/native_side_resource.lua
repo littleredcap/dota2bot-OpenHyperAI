@@ -70,8 +70,8 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current)
         end
     end
     local point, target = J.GetScreenedSideWaveSetup(bot, lane, wave, enemyTower, enemies)
-    if point then
-        if live(J,target) and contact(J,bot,target) then return nil,true end
+    if point and live(J,target) then
+        if contact(J,bot,target) then return nil,true end
         return offer(point, target, 'screen')
     end
 end
