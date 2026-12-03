@@ -4741,7 +4741,10 @@ function J.GetScreenedSideWaveSetup(bot, lane, creeps, tower, enemies, earlyRequ
                 and J.GetLocationToLocationDistance(pos, rear) >= range then
                 local offset = math.max(60, range - (early and 15 or range < 310 and 18 or 45))
                 local point = current and current.point or J.VectorTowards(pos, rear, offset)
-                if current then offset = J.GetLocationToLocationDistance(point, pos) end
+                -- VectorTowards normalizes in 3D, while lane cover is measured
+                -- horizontally. Acquisition and continuation must certify the
+                -- same actual endpoint, not nominal versus actual offsets.
+                offset = J.GetLocationToLocationDistance(point, pos)
                 local travel = GetUnitToLocationDistance(bot, point)
                 if (current or travel >= 85) and travel <= 465
                     and travel / math.max(1, bot:GetCurrentMovementSpeed()) <= 1.55
