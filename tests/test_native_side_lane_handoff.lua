@@ -133,15 +133,28 @@ do
     local creep={CanBeSeen=function() return visible end,
         GetLocation=function() assert(visible);return {x=395,y=0} end,
         GetUnitName=function() assert(visible);return 'npc_dota_creep_badguys_ranged' end,
-        GetHealth=function() assert(visible);return 70 end}
+        GetHealth=function() assert(visible);return 70 end,
+        GetBoundingRadius=function() assert(visible);return 16 end}
+    s.bot.GetBoundingRadius=function() return 24 end
+    s.env.GetUnitToUnitDistance=function(_,target) assert(visible and target==creep);return 345 end
     s.env.GetUnitToLocationDistance=function(_,point) return point.x end
     observe(s.bot,'order','stage','move',{id=1},{x=265,y=0},nil,creep)
     assert(s.probeDetails:find('resourcePos=395,0 resourceHP=70 resourceDistance=395',1,true)
         and #s.commands==0,'visible resource diagnostics record the real candidate without issuing an action')
+    assert(s.probeDetails:find('unitDistance=345.0 attackRange=150 selfHull=24.0 targetHull=16.0',1,true),
+        'diagnostics keep distinct engine distance, point distance, attack range and public hulls without assuming their contract')
+    creep.GetBoundingRadius=function() error('unsupported engine getter') end
+    observe(s.bot,'order','stage','move',{id=1},{x=265,y=0},nil,creep)
+    assert(s.probeDetails:find('targetHull=-1.0',1,true) and #s.commands==0,
+        'a failed optional radius getter stays unknown and cannot break or change the live order')
     visible=false
     observe(s.bot,'release','stage','resource-gone',{id=1},{x=265,y=0},nil,creep)
     assert(not s.probeDetails:find('resourcePos=',1,true) and #s.commands==0,
         'release diagnostics do not read hidden target coordinates, name or health')
+    s.env.J.Customize.TraceEngineDispatch=false
+    s.bot.GetBoundingRadius=function() error('disabled diagnostics must not query geometry') end
+    observe(s.bot,'order','stage','move',{id=1},{x=265,y=0},nil,creep)
+    assert(#s.commands==0)
 end
 
 for _, side in ipairs({1, 3}) do

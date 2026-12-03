@@ -39,6 +39,20 @@ end
 
 local function trace(bot, phase, kind, detail, order, point, replan, resource)
     if J.Customize and J.Customize.TraceEngineDispatch then
+        -- Evidence only: keep engine unit distance separate from point distance
+        -- and public hulls. Missing/failed getters are unknown, never policy.
+        local function number(fn, ...)
+            if type(fn) ~= 'function' then return -1 end
+            local ok, value = pcall(fn, ...)
+            if ok and type(value) == 'number' and value == value
+                and value >= 0 and value < math.huge then return value end
+            return -1
+        end
+        local function geometry(target)
+            return string.format(' unitDistance=%.1f attackRange=%.0f selfHull=%.1f targetHull=%.1f',
+                number(GetUnitToUnitDistance, bot, target), number(bot.GetAttackRange, bot),
+                number(bot.GetBoundingRadius, bot), number(target.GetBoundingRadius, target))
+        end
         if phase == 'yielded' then
             detail = detail .. string.format(' apiSeq=%d apiErrors=%d',
                 bot.ohaActionSequence or 0, bot.ohaActionObserverErrors or 0)
@@ -51,7 +65,7 @@ local function trace(bot, phase, kind, detail, order, point, replan, resource)
                 local location = target:GetLocation()
                 detail = detail .. string.format(' target=%s team=%d targetPos=%d,%d hp=%.0f distance=%.0f lastAttack=%.3f',
                     target:GetUnitName(), target:GetTeam(), math.floor(location.x), math.floor(location.y),
-                    target:GetHealth(), GetUnitToLocationDistance(bot, location), bot:GetLastAttackTime())
+                    target:GetHealth(), GetUnitToLocationDistance(bot, location), bot:GetLastAttackTime()) .. geometry(target)
             end
         end
         local submission = tostring(order and order.id or '-')
@@ -63,7 +77,7 @@ local function trace(bot, phase, kind, detail, order, point, replan, resource)
             local at = resource:GetLocation()
             detail = detail .. string.format(' resource=%s resourcePos=%d,%d resourceHP=%.0f resourceDistance=%.0f',
                 resource:GetUnitName(), math.floor(at.x), math.floor(at.y), resource:GetHealth(),
-                GetUnitToLocationDistance(bot, at))
+                GetUnitToLocationDistance(bot, at)) .. geometry(resource)
         end
         local interval = phase == 'yielded' and 1 or 0
         if phase == 'yielded' and J.Customize.TraceNativeSideActions == true and DotaTime() <= 180 then interval = 0.05 end
