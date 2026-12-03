@@ -763,6 +763,9 @@ if local_mode_laning_generic == nil and J.Customize and (sideHandoff or J.Custom
 	end
 end
 bot.ohaNativeSideLaneHandoff = engineSideCore and sideHandoff and not J.Customize.TestNativeSideLaneCores
+if bot.ohaNativeSideLaneHandoff and J.Customize.TraceNativeSideActions == true then
+	require(GetScriptDirectory() .. '/FunLib/native_side_action_probe').Install(bot, J.Customize)
+end
 
 local function HasUnreleasedOpeningLaneShot()
 	-- Only the new post-horn support navigation yields to these existing shots.

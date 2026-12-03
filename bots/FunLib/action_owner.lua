@@ -31,8 +31,19 @@ function M.Install(api)
             local original=api[name]
             if type(original)=='function' then
                 api[name]=function(actor,...)
+                    local observer = actor.ohaActionSubmissionObserver
+                    local before
+                    if type(observer)=='function' then
+                        local ok, snapshot=pcall(observer,actor,'before',name)
+                        if ok then before=snapshot
+                        else actor.ohaActionObserverErrors=(actor.ohaActionObserverErrors or 0)+1 end
+                    end
                     local function after(...)
-                        record(actor,name)
+                        local receipt=record(actor,name)
+                        if type(observer)=='function' then
+                            local ok=pcall(observer,actor,'after',name,before,receipt)
+                            if not ok then actor.ohaActionObserverErrors=(actor.ohaActionObserverErrors or 0)+1 end
+                        end
                         return ...
                     end
                     return after(original(actor,...))

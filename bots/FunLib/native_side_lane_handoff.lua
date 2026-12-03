@@ -38,6 +38,12 @@ end
 local function trace(bot, phase, kind, detail, order, point, replan)
     if J.Customize and J.Customize.TraceEngineDispatch then
         if phase == 'yielded' then
+            detail = detail .. string.format(' apiSeq=%d apiErrors=%d',
+                bot.ohaActionSequence or 0, bot.ohaActionObserverErrors or 0)
+            if J.Customize.TraceNativeSideActions == true and DotaTime() <= 180 then
+                detail = detail .. string.format(' activity=%d cycle=%.3f point=%.3f speed=%.3f',
+                    bot:GetAnimActivity(), bot:GetAnimCycle(), bot:GetAttackPoint(), bot:GetAttackSpeed())
+            end
             local target = bot:GetAttackTarget()
             if J.IsValid(target) and target:CanBeSeen() then
                 local location = target:GetLocation()
@@ -51,8 +57,10 @@ local function trace(bot, phase, kind, detail, order, point, replan)
             submission = submission .. string.format(' endpoint=%d,%d remaining=%.0f%s',
                 math.floor(point.x), math.floor(point.y), GetUnitToLocationDistance(bot, point), replan and ' replan=true' or '')
         end
+        local interval = phase == 'yielded' and 1 or 0
+        if phase == 'yielded' and J.Customize.TraceNativeSideActions == true and DotaTime() <= 180 then interval = 0.05 end
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
-            'native-side-' .. phase, phase == 'yielded' and 1 or 0, kind, detail, submission)
+            'native-side-' .. phase, interval, kind, detail, submission)
     end
 end
 
