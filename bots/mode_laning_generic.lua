@@ -753,7 +753,8 @@ local engineMid = local_mode_laning_generic == nil and botAttackRange >= 400
 	and (assignedLane == LANE_MID or ((assignedLane == LANE_NONE or assignedLane == nil) and J.GetPosition(bot) == 2))
 bot.ohaEngineMid = engineMid
 local engineSideCore = false
-if local_mode_laning_generic == nil and J.Customize and J.Customize.TestNativeSideLaneCores
+local sideHandoff = J.Customize and J.Customize.NativeSideLaneTaskHandoff == true
+if local_mode_laning_generic == nil and J.Customize and (sideHandoff or J.Customize.TestNativeSideLaneCores)
 	and (assignedLane == LANE_TOP or assignedLane == LANE_BOT or assignedLane == LANE_NONE or assignedLane == nil) then
 	local role = J.GetPosition(bot)
 	engineSideCore = role == 1 or role == 3
@@ -761,6 +762,7 @@ if local_mode_laning_generic == nil and J.Customize and J.Customize.TestNativeSi
 		print('[OHA lane controller]', bot:GetPlayerID(), botName, 'native-side-core')
 	end
 end
+bot.ohaNativeSideLaneHandoff = engineSideCore and sideHandoff and not J.Customize.TestNativeSideLaneCores
 
 local function HasUnreleasedOpeningLaneShot()
 	-- Only the new post-horn support navigation yields to these existing shots.
@@ -817,6 +819,16 @@ local function GetOpeningLaneDestination(lane, enemies)
 	return tower:GetLocation()
 end
 
+local function OrdinaryLaneDesire(level, clock)
+	if GetGameMode() == GAMEMODE_1V1MID or GetGameMode() == GAMEMODE_MO then return 1 end
+	if clock <= 10 then return 0.268 end
+	if clock <= 9 * 60 and level <= 7 then return 0.446 end
+	if clock <= 12 * 60 and level <= 11 then return 0.369 end
+	if level <= 14 and J.GetCoresAverageNetworth() < 7000 then return 0.2 end
+	J.Utils.GameStates.passiveLaningTime = true
+	return 0.01
+end
+
 function GetDesire()
 	campPlan = nil
 	J.ObserveSideLaneCreepDrag(bot)
@@ -863,6 +875,19 @@ function GetDesire()
 		botAssignedLane = local_mode_laning_generic.GetBotTargetLane()
 	else
 		botAssignedLane = bot:GetAssignedLane()
+	end
+	if bot.ohaNativeSideLaneHandoff then
+		if currentTime < 0 or J.GetEnemiesAroundAncient(bot, 3200) > 0 then return BOT_MODE_DESIRE_NONE end
+		local tower = bot:GetNearbyTowers(1200, true)[1]
+		local handoff = require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff')
+		if handoff.ProtectsWindup(bot, nInRangeEnemy, tower) then return 0.90 end
+		if J.IsLaningUnderPressure(bot, nInRangeEnemy, tower)
+			or J.ShouldDeferOrdinaryLaneNavigation(bot, botAssignedLane, nEnemyCreeps, 'bid') then
+			return BOT_MODE_DESIRE_NONE
+		end
+		if J.IsInLaningPhase(bot) and #nEnemyCreeps > 0 then return 0.74 end
+		if GetGameMode() == 23 then currentTime = currentTime * 1.65 end
+		return OrdinaryLaneDesire(botLV, currentTime)
 	end
 	local opening, openingRune = GetOpeningLaneDestination(botAssignedLane, nInRangeEnemy)
     local openingTower=bot:GetNearbyTowers(1200,true)[1]
@@ -1053,17 +1078,7 @@ function GetDesire()
 		return BOT_MODE_DESIRE_NONE
 	end
 
-	if GetGameMode() == GAMEMODE_1V1MID or GetGameMode() == GAMEMODE_MO then
-		return 1
-	end
-
-	if currentTime <= 10 then return 0.268 end
-	if currentTime <= 9 * 60 and botLV <= 7 then return 0.446 end
-	if currentTime <= 12 * 60 and botLV <= 11 then return 0.369 end
-	if botLV <= 14 and J.GetCoresAverageNetworth() < 7000 then return 0.2 end
-
-	J.Utils.GameStates.passiveLaningTime = true
-	return 0.01
+	return OrdinaryLaneDesire(botLV, currentTime)
 end
 
 -- Diagnostic wrapper covers every early return, without reevaluating any
@@ -1939,7 +1954,7 @@ function OnEnd()
 	bot.ohaSideLaneReplan = nil
 	bot.ohaLaneAdvanceBlockedAt = nil
 	laneShot = nil
-	if bot.ohaCreepDrag then
+	if not bot.ohaNativeSideLaneHandoff and bot.ohaCreepDrag then
 		bot.ohaCreepDrag = nil
 		J.CancelOwnedAction(bot, bot.ohaCreepDragOrder)
         bot.ohaCreepDragOrder = nil

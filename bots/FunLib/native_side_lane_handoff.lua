@@ -1,0 +1,186 @@
+local J = require(GetScriptDirectory() .. '/FunLib/jmz_func')
+local M = {}
+
+local bid = {yield=0.88, rejoin=0.84, stage=0.82, drag=0.82, trade=0.78}
+local arrival = 75
+
+local function active(bot)
+    if bot.ohaNativeSideLaneHandoff ~= true or not J.IsInLaningPhase(bot) then return false end
+    local lane = bot:GetAssignedLane()
+    return lane == LANE_TOP or lane == LANE_BOT
+end
+
+-- Observe the swing itself. A projected kill or a Lua order is not required:
+-- the engine can also be winding up on a friendly creep for a deny.
+function M.ProtectsWindup(bot, enemies, tower)
+    if not active(bot) or not J.IsAttacking(bot) then return false end
+    local mode = bot:GetActiveMode()
+    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM then return false end
+    local target = bot:GetAttackTarget()
+    local visibleTarget = J.IsValid(target)
+    if visibleTarget and not target:IsCreep() then return false end
+    tower = tower or bot:GetNearbyTowers(1200, true)[1]
+    if J.IsValidBuilding(tower) and tower:GetAttackTarget() == bot then return false end
+    enemies = enemies or J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE)
+    local remaining = bot:GetAttackPoint()
+    if visibleTarget then
+        local _, release = J.GetAttackProDelayTime(bot, target, true)
+        if release > 0 then remaining = release end
+    end
+    local harm = J.GetCreepAttackProjectileWillRealDamage(bot, remaining, true)
+    if #enemies > 0 then harm = harm + J.GetVisibleThreatAt(bot, enemies, bot:GetLocation(), remaining) end
+    return harm < bot:GetHealth()
+end
+
+local function trace(bot, phase, kind, detail, order)
+    if J.Customize and J.Customize.TraceEngineDispatch then
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
+            'native-side-' .. phase, phase == 'yielded' and 1 or 0, kind, detail, order and order.id or '-')
+    end
+end
+
+local function laneTask(bot, lane, enemies, tower, pressure, current)
+    local currentYield = current and current.kind == 'yield' and current or nil
+    local retreat, avoidControl = J.GetSideLaneYieldPoint(bot, enemies, tower, pressure, nil, nil, nil, currentYield)
+    if retreat then return {kind='yield', point=retreat, avoidControl=avoidControl} end
+    if pressure or J.IsRetreating(bot) or DotaTime() < (bot.ohaNativeSideLaneRearmAt or 0) then return end
+
+    local currentPoint = current and current.kind == 'rejoin' and current.point or nil
+    local rejoin, recovered = J.GetSideLaneReturnPoint(bot, lane, currentPoint)
+    if rejoin then return {kind='rejoin', point=rejoin, recovered=recovered} end
+    local wave = bot:GetNearbyLaneCreeps(1200, true)
+    local step, creep = J.GetScreenedSideWaveSetup(bot, lane, wave, tower, enemies)
+    if step then return {kind='stage', point=step, target=creep} end
+    local dragTarget = J.GetSideLaneCreepDrag(bot, enemies, tower)
+    if dragTarget
+        and J.CanSpendLaneTradeTime(bot, tower, enemies, 0.35 + 330 / math.max(1, bot:GetCurrentMovementSpeed())) then
+        return {kind='drag', target=dragTarget, enemies=enemies, tower=tower}
+    end
+    local target, approach = J.GetSideLaneDuoTrade(bot, enemies, tower, bot:GetAttackRange())
+    if target then return {kind='trade', point=approach, target=target} end
+end
+
+local function plan(bot)
+    local task, now = bot.ohaNativeSideLaneTask, DotaTime()
+    local mode = bot:GetActiveMode()
+    if not active(bot) or now < 0 or (mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_NONE)
+        or J.CanNotUseAction(bot, false, true) or J.IsDisabled(bot) or bot:IsRooted()
+        or bot:HasModifier('modifier_teleporting')
+        or J.GetDefenseTeleportDuty(bot) or (bot.ohaOuterTowerHoldUntil or 0) > now then return end
+    if J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then return end
+    local enemies = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE)
+    local tower = bot:GetNearbyTowers(1200, true)[1]
+    local lane = bot:GetAssignedLane()
+    if M.ProtectsWindup(bot, enemies, tower) then return nil, 'creep-windup' end
+
+    local pressure = J.IsLaningUnderPressure(bot, enemies, tower)
+    if task and (task.lane ~= lane or J.CurrentActionSubmission(bot) ~= task.order) then
+        return {kind=task.kind, finish='superseded'}
+    end
+    if bot:NumQueuedActions() > 0 then
+        if task and now < task.expires and not pressure then return {kind=task.kind, keep=true} end
+        return
+    end
+    if task and task.attackAt and bot:GetLastAttackTime() ~= task.attackAt then
+        return {kind=task.kind, finish='attack-released'}
+    end
+    if task and task.dragPending and not pressure then
+        return {kind='drag', follow=true, enemies=enemies, tower=tower}
+    end
+    local candidate = laneTask(bot, lane, enemies, tower, pressure, task)
+    if not task then return candidate end
+    if candidate and candidate.kind == 'yield' and task.kind ~= 'yield' then return candidate end
+    if now >= task.expires then return {kind=task.kind, finish='deadline'} end
+    if task.attackAt then
+        if not J.IsValidHero(task.target) or not J.IsInRange(bot, task.target, bot:GetAttackRange()) or pressure then
+            return {kind=task.kind, finish='trade-ended'}
+        end
+        return {kind=task.kind, keep=true}
+    end
+    if task.kind == 'trade' and candidate and candidate.kind == 'trade'
+        and candidate.target == task.target and not candidate.point then return candidate end
+    local close = (task.kind == 'stage' or task.kind == 'trade') and 25 or arrival
+    if task.point and GetUnitToLocationDistance(bot, task.point) <= close then
+        return {kind=task.kind, finish='arrived'}
+    end
+    if task.kind == 'drag' and not pressure then
+        if IsLocationPassable(task.point) and #J.GetEnemiesNearLoc(task.point, 660) == 0
+            and #J.GetLastSeenEnemiesNearLoc(task.point, 660) == 0 then return {kind='drag', keep=true} end
+    elseif candidate and candidate.kind == task.kind and candidate.target == task.target and candidate.point
+        and J.GetLocationToLocationDistance(candidate.point, task.point) <= 1 then
+        return {kind=task.kind, keep=true}
+    end
+    return {kind=task.kind, finish='no-longer-qualified'}
+end
+
+function M.Desire(bot)
+    local offer, reason = plan(bot)
+    if reason then trace(bot, 'yielded', 'laning', reason) end
+    if offer then return bid[offer.kind] end
+end
+
+function M.End(bot, reason)
+    local task = bot.ohaNativeSideLaneTask
+    if not task then return end
+    bot.ohaNativeSideLaneTask = nil
+    if task.dragPending and bot.ohaCreepDragOrder == task.order then
+        bot.ohaCreepDrag, bot.ohaCreepDragOrder, bot.ohaCreepDragExpires = nil, nil, nil
+    end
+    bot.ohaNativeSideLaneRearmAt = DotaTime() + bot:GetSecondsPerAttack()
+    trace(bot, 'release', task.kind, reason, task.order)
+end
+
+function M.Think(bot)
+    if bot:GetActiveMode() ~= BOT_MODE_ROAM then return end
+    local action, reason = plan(bot)
+    local task = bot.ohaNativeSideLaneTask
+    if not action then M.End(bot, reason or 'priority'); return end
+    if action.keep then return end
+    if action.finish then
+        if action.finish ~= 'arrived' and action.finish ~= 'attack-released' and task then
+            local current = bot:GetCurrentActionType()
+            if (task.point and current == BOT_ACTION_TYPE_MOVE_TO)
+                or ((task.attackAt or task.dragPending) and current == BOT_ACTION_TYPE_ATTACK
+                    and bot:GetAttackTarget() == task.target) then
+                J.CancelOwnedAction(bot, task.order)
+            end
+        end
+        M.End(bot, action.finish)
+        return
+    end
+
+    local now = DotaTime()
+    local order, point, attackAt, deadline, dragPending
+    if action.kind == 'drag' then
+        local before = J.CurrentActionSubmission(bot)
+        point = bot.ohaCreepDrag
+        J.RunSideLaneCreepDrag(bot, action.enemies, action.tower, action.follow, 'native-side')
+        order = J.CurrentActionSubmission(bot)
+        if order == before or not order or order.source ~= 'creep-drag' then
+            M.End(bot, 'drag-ended')
+            return
+        end
+        dragPending = order == bot.ohaCreepDragOrder
+        deadline = dragPending and bot.ohaCreepDragExpires or nil
+    elseif action.point then
+        point = action.point
+        order = J.IssueOwnedAction(bot, 'native-side-' .. action.kind, 'Action_MoveToLocation', point)
+    else
+        attackAt = bot:GetLastAttackTime()
+        local _, release = J.GetAttackProDelayTime(bot, action.target)
+        order = J.IssueOwnedAction(bot, 'native-side-trade', 'Action_AttackUnit', action.target, true)
+        deadline = now + release + 0.15
+    end
+    if not order then M.End(bot, 'order-rejected'); return end
+    if task and task.dragPending and action.kind ~= 'drag' then M.End(bot, 'safer-task') end
+    if action.recovered then bot.ohaSideLaneReturnUntil = now + 50 end
+    if not deadline then
+        deadline = now + math.min(14, GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed()) + 0.8)
+    end
+    bot.ohaNativeSideLaneTask = {kind=action.kind, lane=bot:GetAssignedLane(), point=point, target=action.target,
+        order=order, expires=deadline, attackAt=attackAt, dragPending=dragPending,
+        avoidControl=action.avoidControl}
+    trace(bot, 'order', action.kind, order.method, order)
+end
+
+return M

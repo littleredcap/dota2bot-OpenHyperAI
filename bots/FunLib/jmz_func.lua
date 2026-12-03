@@ -2578,7 +2578,7 @@ end
 
 -- A side laner can recover contact without waiting for the wave to enter the
 -- local last-hit scan. This is a walk to experience range, not a commit.
-function J.GetSideLaneReturnPoint(bot, lane)
+function J.GetSideLaneReturnPoint(bot, lane, currentPoint)
     local now = DotaTime()
     if (lane ~= LANE_TOP and lane ~= LANE_BOT) or now < 40 or not J.IsInLaningPhase(bot) then return nil end
     local core = J.IsCore(bot)
@@ -2654,6 +2654,9 @@ function J.GetSideLaneReturnPoint(bot, lane)
             and #J.GetEnemiesNearLoc(step, radius) == 0
             and #J.GetLastSeenEnemiesNearLoc(step, radius) == 0
     end
+
+    if currentPoint and sheltered and J.GetLocationToLocationDistance(currentPoint, point) + 90 < distance
+        and IsSafeReturnStep(currentPoint, threatRadius) then return currentPoint, recovered and early end
     -- If the wave is contested, return to the tower instead of abandoning
     -- the lane or walking all the way into the contested wave.
     local offsets = towerOnly and {math.max(distanceToTower, 825)}
@@ -2684,7 +2687,7 @@ end
 
 -- Yield just enough ground to leave active attack/disable reach. The
 -- ordinary retreat remains in charge if the contact cannot be broken safely.
-function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confirmedPair, supportDecision, survivalAnchor)
+function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confirmedPair, supportDecision, survivalAnchor, currentYield)
     local lane = bot:GetAssignedLane()
     local supportExit = supportDecision and supportDecision.now == DotaTime()
         and (supportDecision.kind == 'exit' or supportDecision.kind == 'handoff')
@@ -2698,7 +2701,7 @@ function J.GetSideLaneYieldPoint(bot, enemies, enemyTower, underPressure, confir
     local linked = bot:HasModifier('modifier_warlock_fatal_bonds')
     local linkedPair = not core and linked and J.IsValidHero(partner) and J.IsInRange(bot, partner, 950)
         and partner:HasModifier('modifier_warlock_fatal_bonds')
-    local pending = bot.ohaSideLaneYield
+    local pending = currentYield or bot.ohaSideLaneYield
     if supportExit and not J.IsInLaningPhase(bot) then
         local receipt=bot.ohaSupportAdvanceReceipt
         if not pending or not receipt or receipt.kind~='exit' or pending.point.x~=receipt.point.x

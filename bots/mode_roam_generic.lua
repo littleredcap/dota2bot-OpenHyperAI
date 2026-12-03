@@ -44,6 +44,7 @@ local laneAndT1s = {
 
 local watcherEvaluated = false
 local roamExecutor
+local nativeSideTaskSelected = false
 
 local function WatcherTask()
 	if not watcherEvaluated then return nil, 'earlier-roam-action' end
@@ -68,6 +69,7 @@ function GetDesire()
 end
 function GetDesireHelper()
 	roamExecutor = nil
+	nativeSideTaskSelected = false
 	botName = bot:GetUnitName()
 	gankPlan, deaggroTarget = nil, nil
 	if bot:IsInvulnerable() or not bot:IsHero() or not bot:IsAlive() or not string.find(botName, "hero") or bot:IsIllusion() then return BOT_MODE_DESIRE_NONE end
@@ -112,8 +114,13 @@ function GetDesireHelper()
 
 	tangoDesire, tangoTarget = ConsiderUseTango()
 	if tangoDesire > 0 then
-		roamExecutor = ThinkIndividualRoaming
-		return BOT_MODE_DESIRE_ABSOLUTE
+		if bot.ohaNativeSideLaneHandoff
+			and require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').ProtectsWindup(bot) then
+			tangoDesire, tangoTarget = 0, nil
+		else
+			roamExecutor = ThinkIndividualRoaming
+			return BOT_MODE_DESIRE_ABSOLUTE
+		end
 	end
 
 	TinkerShouldWaitInBaseToHeal = TinkerWaitInBaseAndHeal()
@@ -163,6 +170,14 @@ function GetDesireHelper()
 			return generalRoaming
 		end
 	end
+	if bot.ohaNativeSideLaneHandoff then
+		local handoff = require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff')
+		local desire = handoff.Desire(bot)
+		if desire then
+			nativeSideTaskSelected = true
+			return desire
+		end
+	end
 
 	-- if J.IsValidHero(botTarget)
 	-- and (J.GetModifierTime(botTarget, 'modifier_dazzle_shallow_grave') > 0.5
@@ -179,6 +194,9 @@ function GetDesireHelper()
 end
 
 function Think()
+	if not nativeSideTaskSelected and bot.ohaNativeSideLaneTask then
+		require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').End(bot, 'roam-priority')
+	end
 	if J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot)
 		and chronoAvoidanceLocation == nil and shrapnelEscapeLocation == nil then return end
 	if watcherExitLocation ~= nil and chronoAvoidanceLocation == nil and shrapnelEscapeLocation == nil then
@@ -214,6 +232,10 @@ function Think()
 	end
 	if bot.ohaNativeChaseLease and J.ExecuteNativeChaseScreen(bot,DotaTime()) then return end
 	if bot.ohaOwnedMidReconnect and J.ExecuteOwnedNativeMidReconnect(bot) then return end
+	if nativeSideTaskSelected then
+		require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').Think(bot)
+		return
+	end
 	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "roam") then return end
 
 	nInRangeEnemy = bot:GetNearbyHeroes(1200, true, BOT_MODE_NONE)
@@ -228,6 +250,8 @@ end
 
 function ThinkIndividualRoaming()
 	if tangoDesire and tangoDesire > 0 and tangoTarget then
+		if bot.ohaNativeSideLaneHandoff
+			and require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').ProtectsWindup(bot) then return end
 		local hItem = bot:GetItemInSlot( tangoSlot )
 		bot:Action_UseAbilityOnTree( hItem, tangoTarget )
 		return
@@ -1155,7 +1179,11 @@ function OnStart()
 end
 
 function OnEnd()
+	if bot.ohaNativeSideLaneTask then
+		require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').End(bot, 'mode-ended')
+	end
 	roamExecutor = nil
+	nativeSideTaskSelected = false
 	EndLaneGank()
 	gankPlan = nil
 	watcherExitLocation = nil

@@ -85,6 +85,8 @@ Customize.TracePostFightCoverage = false
 Customize.TestWarlockEarlyMek = false
 -- Local A/B only: supported side-lane cores let the engine handle lane actions.
 Customize.TestNativeSideLaneCores = false
+-- Native creep attacks with scripted short tasks. Set false to restore Lua laning.
+Customize.NativeSideLaneTaskHandoff = true
 
 -- Set it to true to turn on ALL of the custom settings in this file, or set it to false to turn off the settings.
 Customize.Enable = true

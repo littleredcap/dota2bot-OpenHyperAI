@@ -8738,6 +8738,8 @@ function ItemUsageThink()
 	if bot.lastItemFrameProcessTime == nil then bot.lastItemFrameProcessTime = DotaTime() end
 	if DotaTime() > 30 and (DotaTime() - bot.lastItemFrameProcessTime < (bot.frameProcessTime * (1 + Customize.ThinkLess))) then return end
 	bot.lastItemFrameProcessTime = DotaTime()
+	if bot.ohaNativeSideLaneHandoff
+		and require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').ProtectsWindup(bot) then return end
 	if not J.IsNoItemIllution(bot) then ItemUsageComplement() end
 end
 
@@ -8840,6 +8842,8 @@ function AbilityUsageThink()
 	if J.Customize and J.Customize.TraceSideTrialClock then
 		require(GetScriptDirectory() .. '/FunLib/engine_probe').SideTrialClock(J.Customize, bot)
 	end
+	if bot.ohaNativeSideLaneHandoff
+		and require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').ProtectsWindup(bot) then return end
 	J.CheckBotIdleState()
 	-- Fountain protection must not disable safe movement recovery. Still
 	-- suppress all hero ability decisions until the protection is gone.

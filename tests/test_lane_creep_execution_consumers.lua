@@ -125,6 +125,22 @@ do
     s.env.X.AbilityUsageThink();s.env.ItemUsageThink()
     check(refreshes==2 and abilities==1 and items==1,'real ability/item callbacks execute their original refresh/complement exactly once')
     check(#s.orders==1,'callback observation adds no second Move/Clear')
+    local priorRequire = s.env.require
+    local protecting = true
+    s.env.require = function(path)
+        if path == 'bots/FunLib/native_side_lane_handoff' then
+            return {ProtectsWindup=function(actor) return actor == s.bot and protecting end}
+        end
+        return priorRequire(path)
+    end
+    s.bot.ohaNativeSideLaneHandoff = true
+    s.now = s.now + 1
+    s.env.X.AbilityUsageThink();s.env.ItemUsageThink()
+    check(abilities==1 and items==1,'ability and item consumers do not interrupt the native windup')
+    protecting = false
+    s.now = s.now + 1
+    s.env.X.AbilityUsageThink();s.env.ItemUsageThink()
+    check(abilities==2 and items==2,'a released or unsafe windup leaves ability and item decisions available')
     s.j.Customize.TraceLaneCreepExecution=false
     s.env.AbilityUsageThink=originalAbility;s.env.ItemUsageThink=originalItem
     setfenv(assert(loadstring(genericInstall)),s.env)()

@@ -45,7 +45,8 @@ local function fixture()
         TraceSideTowerApproach=function()end,
         require=function(name)check(name=='bots/FunLib/lane_navigation_handoff','no new risk/API provider');return model end}, {__index=_G})
     setfenv(assert(loadstring(section(jcode,'local function LaneApproachHealthFloor(range)','function J.QualifyLaneCreepApproach('))),env)()
-    local bid=setfenv(assert(loadstring('return function()\n'..section(lane,
+    local bid=setfenv(assert(loadstring(section(lane,'local function OrdinaryLaneDesire(', 'function GetDesire()')
+        ..'return function()\n'..section(lane,
         '\tif local_mode_laning_generic and local_mode_laning_generic.GetDesire ~= nil then',
         '-- Diagnostic wrapper covers every early return'))),env)()
     local think=setfenv(assert(loadstring('return function()\n'..section(lane,

@@ -89,7 +89,8 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
         GetLastSeenEnemyIdsNearLocation = empty}
     local j = {
         Utils = utils, GetPosition = function() return core and (state.mid and 2 or 1) or 5 end,
-        Customize = nativeSideTrial and {TestNativeSideLaneCores = true} or nil,
+        Customize = nativeSideTrial and {TestNativeSideLaneCores = nativeSideTrial == true,
+            NativeSideLaneTaskHandoff = nativeSideTrial == 'handoff'} or nil,
         IsPosxHuman = no, IsInLaningPhase = yes, IsModeTurbo = no,
         GetEnemiesAroundAncient = function() return 0 end,
         IsValid = function(unit) return unit ~= nil end,
@@ -174,6 +175,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
     env.dofile = function(path) return setfenv(assert(loadfile(path .. '.lua')), env)() end
     modules['bots/FunLib/opening_rune'] = env.dofile('bots/FunLib/opening_rune')
     modules['bots/FunLib/side_lane_tower_safety'] = env.dofile('bots/FunLib/side_lane_tower_safety')
+    modules['bots/FunLib/native_side_lane_handoff'] = env.dofile('bots/FunLib/native_side_lane_handoff')
     setfenv(laneSafety, env)()
     -- This fixture uses one-dimensional positions; the production lateral route has its own two-dimensional fixture.
     j.GetSideLaneFallbackStep = no
@@ -363,6 +365,26 @@ do
         'the local trial changes supported side-core lane actions without enabling the mid fallback')
     assert(type(support.Think) == 'function' and type(overridden.Think) == 'function',
         'the trial preserves support lane actions and required hero overrides')
+end
+
+do
+    local state, mode, creep, _, bot = fixture(true, false, false, 'handoff')
+    local _, support = fixture(false, false, false, 'handoff')
+    local _, override = fixture(true, true, false, 'handoff')
+    assert(mode.Think == nil and bot.ohaNativeSideLaneHandoff and not bot.ohaEngineMid)
+    assert(type(support.Think) == 'function' and type(override.Think) == 'function',
+        'neutral pull execution and required hero overrides keep their original Lane callback')
+    bot.GetActiveMode = function() return mode.BOT_MODE_LANING end
+    bot.GetAttackPoint = function() return 0.3 end
+    mode.BOT_MODE_LANING, mode.BOT_MODE_ROAM = 1, 6
+    state.attackTarget, state.attacking = creep, true
+    assert(mode.GetDesire() == 0.90 and #state.orders == 0,
+        'the native windup keeps a higher Lane bid using the real production callback')
+    state.attacking = false
+    assert(mode.GetDesire() == 0.74 and #state.orders == 0,
+        'ordinary native laning bids without assigning a Lua last hit, deny or camp')
+    state.time = -10
+    assert(mode.GetDesire() == 0, 'opening rune can win without a competing native Lane bid')
 end
 
 do
