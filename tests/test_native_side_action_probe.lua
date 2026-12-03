@@ -1,13 +1,14 @@
 local function yes() return true end
 local function no() return false end
 local owner = dofile('bots/FunLib/action_owner.lua')
-local calls, events, now, hidden = 0, {}, 100, false
+local calls, events, markers, now, hidden = 0, {}, {}, 100, false
 local target = {CanBeSeen=function() return not hidden end,
     GetUnitName=function() assert(not hidden); return 'npc_dota_creep_badguys_melee' end,
     GetTeam=function() assert(not hidden); return 3 end,
     GetLocation=function() assert(not hidden); return {x=10,y=20} end,
     GetHealth=function() assert(not hidden); return 44 end}
 local bot = {IsAlive=yes, IsIllusion=no, GetAttackTarget=function() return target end,
+    GetUnitName=function() return 'npc_dota_hero_dragon_knight' end,
     GetLocation=function() return {x=0,y=0} end, GetActiveMode=function() return 1 end,
     GetCurrentActionType=function() return 4 end, GetAnimActivity=function() return 8 end,
     GetAnimCycle=function() return 0.1 end, GetLastAttackTime=function() return 68 end}
@@ -19,9 +20,11 @@ end
 function bot:Action_ClearActions() error('native error') end
 owner.Install(bot)
 local env=setmetatable({DotaTime=function() return now end,GetScriptDirectory=function() return 'bots' end,
+    print=function(value) markers[#markers+1]=value end,
     require=function(path)
         assert(path=='bots/FunLib/engine_probe')
-        return {Emit=function(_,_,event,_,...)
+        return {Emit=function(_,actor,event,_,...)
+            actor:GetActiveMode()
             events[#events+1]={event=event,detail=table.concat({...},' ')}
         end}
     end}, {__index=_G})
@@ -30,20 +33,23 @@ probe.Install(bot,{TraceEngineDispatch=true})
 assert(not bot.ohaActionSubmissionObserver and #events==0)
 local a,b,c=bot:Action_AttackUnit(target,true)
 assert(a=='returned' and b==nil and c==7 and calls==1)
+local modeGetter=bot.GetActiveMode
+bot.GetActiveMode=function() error('active mode is not constructed during module load') end
 probe.Install(bot,{TraceEngineDispatch=true,TraceNativeSideActions=true})
-assert(events[1].event=='native-side-audit-config')
+assert(#events==0 and markers[1]:find('enabled=true until=180',1,true))
+bot.GetActiveMode=modeGetter
 bot:Action_AttackUnit(target,true)
-assert(calls==2 and events[2].event=='native-side-api')
-assert(events[2].detail:find('beforeAttack=68.000',1,true))
-assert(events[2].detail:find('beforeTarget=npc_dota_creep_badguys_melee:3:10,20:44',1,true))
+assert(calls==2 and events[1].event=='native-side-api')
+assert(events[1].detail:find('beforeAttack=68.000',1,true))
+assert(events[1].detail:find('beforeTarget=npc_dota_creep_badguys_melee:3:10,20:44',1,true))
 local prior=owner.Current(bot)
-assert(not pcall(bot.Action_ClearActions,bot) and owner.Current(bot)==prior and #events==2)
+assert(not pcall(bot.Action_ClearActions,bot) and owner.Current(bot)==prior and #events==1)
 hidden=true
 bot:Action_AttackUnit(target,true)
-assert(events[3].detail:find('beforeTarget=- afterTarget=-',1,true))
+assert(events[2].detail:find('beforeTarget=- afterTarget=-',1,true))
 now=181
 bot:Action_AttackUnit(target,true)
-assert(calls==4 and #events==3, 'the diagnostic window is bounded')
+assert(calls==4 and #events==2, 'the diagnostic window is bounded')
 bot.ohaActionSubmissionObserver=function() error('observer error') end
 a,b,c=bot:Action_AttackUnit(target,true)
 assert(a=='returned' and b==nil and c==7 and calls==5, 'diagnostic failure cannot change dispatch or returns')

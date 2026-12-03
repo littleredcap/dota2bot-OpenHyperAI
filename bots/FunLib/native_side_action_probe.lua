@@ -31,7 +31,9 @@ function M.Install(bot, config)
                 math.floor(before.x), math.floor(before.y)),
             'beforeTarget=' .. before.target, 'afterTarget=' .. target(actor))
     end
-    Probe.Emit(config, bot, 'native-side-audit-config', 0, 'enabled=true', 'until=' .. untilTime)
+    -- Mode scripts load before the engine has selected an active mode.
+    -- GetActiveMode here can assert in C++; Lua pcall cannot guard that.
+    print('[OHA native-side-audit-config] ' .. bot:GetUnitName() .. ' enabled=true until=' .. untilTime)
 end
 
 return M
