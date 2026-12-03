@@ -20,6 +20,7 @@ end
 function bot:Action_ClearActions() error('native error') end
 owner.Install(bot)
 local env=setmetatable({DotaTime=function() return now end,GetScriptDirectory=function() return 'bots' end,
+    Utils={DebugMode=false},
     print=function(value) markers[#markers+1]=value end,
     require=function(path)
         assert(path=='bots/FunLib/engine_probe')
@@ -28,6 +29,12 @@ local env=setmetatable({DotaTime=function() return now end,GetScriptDirectory=fu
             events[#events+1]={event=event,detail=table.concat({...},' ')}
         end}
     end}, {__index=_G})
+-- Use the production trace whitelist: an unrecognized prefix is silent.
+local printFile=assert(io.open('bots/FunLib/aba_global_overrides.lua','rb'))
+local printSource=printFile:read('*a');printFile:close()
+local printStart=assert(printSource:find('local orig_print = print',1,true))
+local printEnd=assert(printSource:find('local original_GetUnitToUnitDistance',printStart,true))
+setfenv(assert(loadstring(printSource:sub(printStart,printEnd-1))),env)()
 local probe=setfenv(assert(loadfile('bots/FunLib/native_side_action_probe.lua')),env)()
 probe.Install(bot,{TraceEngineDispatch=true})
 assert(not bot.ohaActionSubmissionObserver and #events==0)

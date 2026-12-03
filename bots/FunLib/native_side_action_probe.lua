@@ -33,7 +33,7 @@ function M.Install(bot, config)
     end
     -- Mode scripts load before the engine has selected an active mode.
     -- GetActiveMode here can assert in C++; Lua pcall cannot guard that.
-    print('[OHA native-side-audit-config] ' .. bot:GetUnitName() .. ' enabled=true until=' .. untilTime)
+    print('[OHA engine] native-side-audit-config ' .. bot:GetUnitName() .. ' enabled=true until=' .. untilTime)
 end
 
 return M
