@@ -6363,9 +6363,7 @@ end
 
 
 local function GetAttackSpeedMultiplier(unit)
-	local speed = unit:GetAttackSpeed()
-	if speed > 10 then speed = speed / 100 end
-	return math.max(0.1, speed)
+	return require(GetScriptDirectory() .. '/FunLib/attack_timing').Speed(unit:GetAttackSpeed())
 end
 
 function J.GetAttackProDelayTime(bot, target, currentAttackOnly)

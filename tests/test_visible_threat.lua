@@ -2,7 +2,7 @@ local function value(n) return function() return n end end
 local no, yes = value(false), value(true)
 local now, landingUnits = 277.6, {}
 local env = setmetatable({
-    DotaTime=function() return now end, GameTime=function() return now end,
+    DotaTime=function() return now end, GameTime=function() return now end, GetScriptDirectory=function() return 'bots' end,
     GetUnitToLocationDistance=function(e, p) return math.abs(e.x-p) end,
     GetUnitToUnitDistance=function(a, b) return math.abs(a.x-b.x) end,
     IsLocationVisible=yes, GetUnitList=function() return landingUnits end, UNIT_LIST_ENEMY_CREEPS=3,
@@ -30,7 +30,7 @@ local function caster(id, x, mana, range, cost, name)
         NumModifiers=function(self) return self.effect and 1 or 0 end,
         GetModifierName=function(self) return self.effect end,GetModifierRemainingDuration=function(self) return self.duration end,
         GetCurrentMovementSpeed=value(290),GetAttackDamage=value(62),GetSecondsPerAttack=value(1.5),
-        GetAttackPoint=value(0.45), GetAttackRange=value(150),GetMana=function(self) return self.mana end,
+        GetAttackPoint=value(0.45), GetAttackSpeed=value(1), GetAttackRange=value(150),GetMana=function(self) return self.mana end,
         GetStunDuration=value(1.5), GetAbilityInSlot=function(_, slot) if slot==0 then return ability end end,
         GetCurrentActiveAbility=value(ability),GetEstimatedDamageToTarget=function(self, available, _, t, types)
             assert(available and t>0 and types==6);return self.magic or 40
@@ -38,6 +38,24 @@ local function caster(id, x, mana, range, cost, name)
     return e
 end
 local dk = caster(7,692,196,150,70,'dragon_knight_dragon_tail')
+do
+    local attacker = caster(7,100,0,150,70,'dragon_knight_dragon_tail')
+    attacker.GetAttackPoint, attacker.GetAttackSpeed, attacker.GetSecondsPerAttack = value(0.5), value(2), value(0.85)
+    local hit = bot:GetActualIncomingDamage(attacker:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL or 1)
+    assert(threat.Evaluate(j,bot,{attacker},0,0.30,false)==hit,
+        'a fast visible attacker releases inside the window before its unscaled base attack point')
+    assert(threat.Evaluate(j,bot,{attacker},0,1.10,false)==2*hit,
+        'the next full interval is measured from the speed-adjusted first attack')
+    attacker.GetAttackSpeed=value(200)
+    assert(threat.Evaluate(j,bot,{attacker},0,0.30,false)==hit,
+        'integer attack-speed observations use the same existing normalization')
+    attacker.GetAttackSpeed,attacker.GetSecondsPerAttack=value(0.5),value(3.4)
+    assert(threat.Evaluate(j,bot,{attacker},0,0.70,false)==0,
+        'a slowed attacker cannot deal a first attack before its actual windup finishes')
+    attacker.visible=false
+    attacker.GetAttackSpeed=function() error('hidden attack speed is not public input') end
+    assert(threat.Evaluate(j,bot,{attacker},0,1.6,false)==0)
+end
 do
     local range = 150
     local tail = dk:GetAbilityInSlot(0)

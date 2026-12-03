@@ -1677,7 +1677,7 @@ do
     local timingStart = assert(source:find('local function GetAttackSpeedMultiplier(', 1, true))
     local timingEnd = assert(source:find('function J.GetCreepAttackActivityWillRealDamage(', timingStart, true))
     local j = {IsAttacking = function(bot) return bot.windup end}
-    local env = setmetatable({J = j, GameTime = function() return 100 end,
+    local env = setmetatable({J = j, GameTime = function() return 100 end, GetScriptDirectory=function() return 'bots' end,
         GetUnitToUnitDistance = function(a, b) return math.abs(a.x - b.x) end}, {__index = _G})
     setfenv(assert(loadstring(source:sub(timingStart, timingEnd - 1))), env)()
     local target = {x=670}

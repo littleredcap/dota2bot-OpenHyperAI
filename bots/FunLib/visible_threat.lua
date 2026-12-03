@@ -1,5 +1,6 @@
 -- Estimate what a visible opponent can do before a move or channel completes.
 local M = {}
+local AttackTiming = require(GetScriptDirectory() .. '/FunLib/attack_timing')
 
 local rootEffects = {'root', 'frostbite', 'overgrowth', 'rod_of_atos', 'gungir', 'searing_chains', 'ensnare'}
 local silenceEffects = {'silence', 'orchid_malevolence_debuff', 'bloodthorn_debuff', 'ancient_seal', 'waning_rift'}
@@ -135,9 +136,10 @@ function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana, 
                 local attackTime = travelTime(distance, enemy:GetAttackRange(), enemy, rooted)
                 local physicalWindow = available - attackTime
                 local physical = 0
-                if not enemy:IsDisarmed() and physicalWindow >= enemy:GetAttackPoint() then
+                local windup = not enemy:IsDisarmed() and AttackTiming.Windup(enemy:GetAttackPoint(), enemy:GetAttackSpeed())
+                if windup and physicalWindow >= windup then
                     physical = bot:GetActualIncomingDamage(enemy:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
-                        * (1 + math.floor((physicalWindow - enemy:GetAttackPoint()) / math.max(0.25, enemy:GetSecondsPerAttack())))
+                        * (1 + math.floor((physicalWindow - windup) / math.max(0.25, enemy:GetSecondsPerAttack())))
                 end
                 local physicalBase = physical
                 local estimate, stop = 0, false

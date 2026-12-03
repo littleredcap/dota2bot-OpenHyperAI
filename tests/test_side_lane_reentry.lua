@@ -245,6 +245,7 @@ do
         foe.CanBeSeen=function(self) return not self.hidden end
         foe.IsRooted, foe.IsSilenced, foe.IsDisarmed = yes, noop, noop
         foe.GetCurrentMovementSpeed, foe.GetAttackRange, foe.GetAttackPoint = value(300), value(150), value(0.5)
+        foe.GetAttackSpeed = value(1)
         foe.GetStunDuration, foe.NumModifiers, foe.GetModifierName = value(0), value(1), value('modifier_rooted')
         foe.GetModifierRemainingDuration, foe.GetEstimatedDamageToTarget = value(4), value(50)
         foe.GetMana=function(self) return self.mana end
@@ -271,7 +272,7 @@ do
         LANE_TOP=1,LANE_BOT=2,TOWER_TOP_1=1,TOWER_BOT_1=2, DotaTime=value(300),
         ABILITY_BEHAVIOR_UNIT_TARGET=8,ABILITY_BEHAVIOR_POINT=16,ABILITY_TARGET_TEAM_ENEMY=2,
         DAMAGE_TYPE_PHYSICAL=1,DAMAGE_TYPE_MAGICAL=2,DAMAGE_TYPE_PURE=4,
-        J=shared,
+        J=shared, GetScriptDirectory=function() return 'bots' end,
     },{__index=_G})
     local threat=setfenv(assert(loadfile('bots/FunLib/visible_threat.lua')),geo)()
     shared.GetVisibleThreatAt=function(bot,enemies,p,seconds,check)
