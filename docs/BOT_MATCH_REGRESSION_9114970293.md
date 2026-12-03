@@ -247,6 +247,8 @@ WK5:23.03补给拒绝为`stock-or-build-budget`，条目含tango、库存5、hel
 
 ## 本地可复现资料
 
+补充按真实独立前缀读取`lane-trade-time-gate`共1104条回执：接触期30–300秒术士389条中383允许、小Y348条中346允许；去重查询钟261/202，至少一次允许257/201。查询有节流/同钟多调用者，不能作为独立消耗机会分母，但足以排除“时间/补刀保护门几乎全拒绝”作为早期0普攻的充分解释。允许后是否存在可见且可打的英雄、合格落点或其它提前返回仍待核；停位表最近兵距不是敌英雄射程。完整提取保存在`r204-preflight/lane-trade-gates-all-receipts.json`，并入[最近五局汇总](BOT_LANE_REVIEW_R200_R204.md)。未据此放宽任何风险/补刀保护。
+
 - `abort-r204-9114970293.dem`：16648063 bytes，SHA256 `c0cb62b16caa3cc861b02664a2e3fc5134ad268a94071350d4f9a27b489418d8`。
 - `console.9114970293.r204.log`：15477084 bytes，SHA256 `17343558d469cfd58c04fdb75b848e3ac112c4a4f3a0390455e204b877dd7d46`。
 - `review-r204-9114970293-raw/`完整Clarity导出；`…-analysis/`保留9094行actions与原始events、units、inventory、hero-details、source-income-evidence、whole-match-idle。

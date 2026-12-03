@@ -30,4 +30,8 @@
 
 ## 本地证据
 
+2026-12-03 09:41续接状态：客户端当前没有运行，Steam从09:07起正在下载Dota本体约3.309GB更新，原生界面已见67%且content_log持续约11.7–11.9Mbps；不是新比赛或下载0字节。已安装SteamBuild27041011、目标27101949，实际完成后的引擎build/patch仍须重新读取，不以旧6999填新局。Windows代理例外仍未授权、未应用；用户询问“开局认证”不构成系统代理授权。这里的认证是本地服务器连接Steam后台的自动会话流程，不是人为追加的开赛审批，不需要用户提供账号或验证码。
+
+最新已推送代码7e86df2只给既有勾兵加有界发令取证，策略仍ff13d11，尚未实战。新成套草案`stage-next-D-observed.json`状态为`pending-client-update-not-staged`，311 Bot清单`751B13C84C9809D5FA97456A632811F757899C67B81454CC4CE8D4544D3BC83E`、配置`B71CB83D09EF92C229816B5FC06174A637C2776E4E667AC6E1518E86E6F87FB1`；旧ff13d11草案已标superseded。实际stage.json仍为已恢复的C/6d0452d，未开始D；更新完成后按实际新文件重核，禁止直接激活带旧build的草案。
+
 `temp_build/r205-preflight/client-verify-recovery/`保存before.json、76文件原始备份、validation-result/progress、console-before-relaunch（2087814字节，SHA256`680b7870cfe3642bdc35954107b16b4dbba825c061999ec37ac78805e204f9cd`）、gameserver-connection-C、cm-list-direct/proxy及headers、路径比较JSON、代理原值/合并方案和重开登录回执。代理原值仅本地保存，不提交网络配置或账号材料。C独立slice、BY_USER及完整R204原始录像/日志均保留。
