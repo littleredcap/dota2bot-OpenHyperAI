@@ -43,10 +43,13 @@ local a,b,c=bot:Action_AttackUnit(target,true)
 assert(a=='returned' and b==nil and c==7 and calls==1)
 local modeGetter=bot.GetActiveMode
 bot.GetActiveMode=function() error('active mode is not constructed during module load') end
-probe.Install(bot,{TraceEngineDispatch=true,TraceNativeSideActions=true})
+local stamp='round=221 code='..string.rep('a',40)..' behavior='..string.rep('b',40)..' cutoff=600'
+probe.Install(bot,{TraceEngineDispatch=true,TraceNativeSideActions=true,ValidationRuntimeStamp=stamp})
 assert(#events==0 and markers[1]:find('enabled=true until=180',1,true))
 assert(markers[1]:find('returnPolicy=own-tower-direction-v2',1,true),
     'the safe initialization marker identifies the actual imported return module revision')
+assert(markers[2]=='[OHA engine] config-version '..stamp,
+    'after draft log rollover the mode installation repeats the immutable trial stamp without querying the mode')
 bot.GetActiveMode=modeGetter
 bot:Action_AttackUnit(target,true)
 assert(calls==2 and events[1].event=='native-side-api')

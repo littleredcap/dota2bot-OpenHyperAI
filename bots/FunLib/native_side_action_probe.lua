@@ -36,6 +36,11 @@ function M.Install(bot, config)
     -- GetActiveMode here can assert in C++; Lua pcall cannot guard that.
     print('[OHA engine] native-side-audit-config ' .. bot:GetUnitName() .. ' enabled=true until=' .. untilTime
         .. ' returnPolicy=' .. ReturnPolicy.Revision)
+    -- Customization loads during drafting, before the console switches to the
+    -- new match suffix. Re-emit its plain stamp here beside the module marker.
+    if type(config.ValidationRuntimeStamp) == 'string' then
+        print('[OHA engine] config-version ' .. config.ValidationRuntimeStamp)
+    end
 end
 
 return M
