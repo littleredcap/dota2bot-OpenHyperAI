@@ -110,6 +110,12 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
         return Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, current)
     end
 
+    if (not current or current.kind == 'rejoin')
+        and Resource.NativeWork(J, bot, bot:GetNearbyLaneCreeps(1200, true), enemies, tower) then
+        if current then return {kind='rejoin', finish='native-work-ready'} end
+        return
+    end
+
     local currentPoint = current and current.kind == 'rejoin' and current.point or nil
     local rejoin, recovered, _, handoff, veto = J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
     if rejoin then return {kind='rejoin', point=rejoin, recovered=recovered} end

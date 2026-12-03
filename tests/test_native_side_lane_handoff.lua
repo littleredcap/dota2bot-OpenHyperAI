@@ -260,6 +260,25 @@ end
 
 do
     local s=resourceFixture()
+    s.rejoin=800
+    s.env.J.GetLaningDenyTarget=function() return {IsCreep=yes} end
+    assert(s.env.GetDesireHelper()==0 and #s.commands==0,
+        'a qualified farther enemy-wave return cannot take ownership over an immediate friendly deny')
+end
+
+do
+    local s=resourceFixture()
+    s.rejoin=800
+    selectRoam(s)
+    assert(s.bot.ohaNativeSideLaneTask.kind=='rejoin')
+    s.env.J.GetLaningDenyTarget=function() return {IsCreep=yes} end
+    selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and #s.commands==2 and s.commands[2][1]=='clear',
+        'a newly eligible native deny releases the still-owned rejoin Move without a Lua attack')
+end
+
+do
+    local s=resourceFixture()
     selectRoam(s)
     local original=assert(s.bot.ohaNativeSideLaneTask)
     s.pos,s.now,s.resourceX,s.resourcePoint=200,s.now+0.5,400,270
