@@ -3876,13 +3876,13 @@ end
 
 function J.GetLaningDenyTarget(bot, creeps, tower, enemies)
     if #creeps == 0 then return nil, false end
-    local range = bot:GetAttackRange()
     local damage = bot:GetAttackDamage()
     -- Account for an allied deny windup as well as the existing projectile pass.
     local attackers = GetLaneAttackers(bot, tower, enemies or {}, bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE))
     local best, score, reserve, urgent = nil, -math.huge, false, false
     for _, creep in ipairs(creeps) do
-        if J.IsValid(creep) and J.CanBeAttacked(creep) and J.IsInRange(bot, creep, range) and J.GetHP(creep) < 0.5 then
+        if J.IsValid(creep) and J.CanBeAttacked(creep)
+            and J.IsInRange(bot,creep,J.GetAttackRangeToTarget(bot,creep)) and J.GetHP(creep) < 0.5 then
             local delay, _, wait = J.GetAttackProDelayTime(bot, creep)
             local remaining = GetLaneCreepHealthAt(creep, delay, attackers)
             local actual = LaneAttackDamage(bot, creep, damage)
@@ -3918,7 +3918,7 @@ function J.ShouldSaveSideDenySwing(bot, deny, creeps, tower, enemies)
     local attackers
     for _, creep in ipairs(creeps) do
         if J.IsValid(creep) and creep.CanBeSeen and creep:CanBeSeen() and J.CanBeAttacked(creep)
-            and J.IsInRange(bot, creep, range) then
+            and J.IsInRange(bot,creep,J.GetAttackRangeToTarget(bot,creep)) then
             local _, valuable = J.GetLaneCreepGoldValue(bot, creep)
             if valuable and J.CanSupportTakeLaneLastHit(bot, creep) then
                 attackers = attackers or GetLaneAttackers(bot, tower, enemies or {}, bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE))
@@ -3946,7 +3946,7 @@ function J.GetLaningDenyStep(bot, creeps, enemyTower, enemies)
     local attackers
     for _, creep in ipairs(creeps) do
         if J.IsValid(creep) and J.CanBeAttacked(creep) and J.GetHP(creep) < 0.5 then
-            local gap = GetUnitToUnitDistance(bot, creep) - range
+            local gap = GetUnitToUnitDistance(bot,creep) - J.GetAttackRangeToTarget(bot,creep)
             if gap > 0 and gap <= (core and 160 or 210) then
                 local valuable = J.IsKeyWordUnit('_ranged', creep) or J.IsKeyWordUnit('_siege', creep)
                     or J.IsKeyWordUnit('_flagbearer', creep)
@@ -5497,7 +5497,7 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
         then
             local displacement = (ally.ohaCarryLaneRecoveryUntil or 0) > DotaTime()
                 and not J.IsInRange(ally, creep, ally:GetAttackRange() + 230)
-            local range = ally:GetAttackRange()
+            local range = J.GetAttackRangeToTarget(ally,creep)
             local canTake = J.IsInRange(ally, creep, range)
             local active = not canTake and ally:GetAttackTarget()
             -- Native laning can walk the last few steps before exposing an
@@ -5522,7 +5522,7 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
                     and (lane == LANE_TOP or lane == LANE_BOT) and ally == J.GetLanePartner(bot)
                     and veto and now >= veto and now - veto <= 2.5
                     and not (ally.ohaLaningAttackTarget == creep and J.HasPendingLaningLastHit(ally))
-                    and creep.CanBeSeen and creep:CanBeSeen() and J.IsInRange(bot, creep, bot:GetAttackRange())
+                    and creep.CanBeSeen and creep:CanBeSeen() and J.IsInRange(bot,creep,J.GetAttackRangeToTarget(bot,creep))
                     and not J.IsRetreating(bot) and not J.IsDisabled(bot) and not bot:IsDisarmed()
                     and not bot:WasRecentlyDamagedByAnyHero(2) then
                     -- A fresh route veto supersedes a stale out-of-range attack

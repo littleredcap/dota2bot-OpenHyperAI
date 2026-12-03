@@ -38,6 +38,7 @@ dofile('tests/helpers/action_owner.lua')(actionEnv, J)
 local module = dofile('bots/FunLib/lane_shot_timing.lua')
 local originalRequire = require
 function require(name)
+    if name == 'bots/FunLib/attack_timing' then return dofile('bots/FunLib/attack_timing.lua') end
     if name == 'bots/FunLib/lane_shot_timing' then return module end
     assert(name == 'bots/FunLib/engine_probe', name)
     return {Emit=function(_, _, event, _, ...) events[#events+1] = {event,...} end}
