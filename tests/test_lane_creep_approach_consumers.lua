@@ -1,7 +1,7 @@
 -- Run real main-Lane consumer blocks. Threat outcomes are explicit adapter
 -- fixtures; these are not reconstructed R183 per-frame risk budgets.
 local function read(path)
-    local file=assert(io.open(path,'rb'));local value=file:read('*a');file:close();return value
+    local file=assert(io.open(path,'rb'));local value=file:read('*a');file:close();return value:gsub('\r\n','\n')
 end
 local lane=read('bots/mode_laning_generic.lua')
 local function section(first,last)
