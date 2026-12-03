@@ -37,6 +37,18 @@ function M.ProtectsWindup(bot, enemies, tower)
     return harm < bot:GetHealth()
 end
 
+function M.OwnsLaneWork(bot,enemies,tower)
+    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
+    local protected=J.CanNotUseAction(bot,false,true) or bot:NumQueuedActions()>0
+        or bot:HasModifier('modifier_teleporting')
+    local moving=action==BOT_ACTION_TYPE_MOVE_TO or action==BOT_ACTION_TYPE_ATTACK
+    if protected or moving then
+        return mode==BOT_MODE_LANING,mode==BOT_MODE_LANING and 'native-action' or 'other-active-work'
+    end
+    local owns,reason=Resource.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,tower)
+    return owns,reason
+end
+
 local function trace(bot, phase, kind, detail, order, point, replan, resource)
     if J.Customize and J.Customize.TraceEngineDispatch then
         -- Evidence only: keep engine unit distance separate from point distance

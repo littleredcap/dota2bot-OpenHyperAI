@@ -888,7 +888,15 @@ function GetDesire()
 			or J.ShouldDeferOrdinaryLaneNavigation(bot, botAssignedLane, nEnemyCreeps, 'bid') then
 			return BOT_MODE_DESIRE_NONE
 		end
-		if J.IsInLaningPhase(bot) and #nEnemyCreeps > 0 then return 0.74 end
+		if J.IsInLaningPhase(bot) then
+			local owns,reason=handoff.OwnsLaneWork(bot,nInRangeEnemy,tower)
+			if cfg and cfg.TraceEngineDispatch then
+				require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'native-side-work-bid',0.7,
+					tostring(owns),reason)
+			end
+			if owns then return 0.74 end
+			if #nEnemyCreeps > 0 then return BOT_MODE_DESIRE_NONE end
+		end
 		if GetGameMode() == 23 then currentTime = currentTime * 1.65 end
 		return OrdinaryLaneDesire(botLV, currentTime)
 	end

@@ -58,6 +58,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
     bot.GetIncomingTrackingProjectiles = empty
     bot.GetAttackTarget = function() return state.attackTarget end
     bot.GetCurrentActionType = function() return state.attackTarget and 4 or 1 end
+    bot.NumQueuedActions = function() return state.queued or 0 end
     bot.IsInvulnerable, bot.IsIllusion, bot.IsDisarmed, bot.IsRooted = no, no, no, no
     bot.IsCreep = no
     bot.IsAlive, bot.IsHero, bot.IsUsingAbility, bot.IsChanneling = yes, yes, no, no

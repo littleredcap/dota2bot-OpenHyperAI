@@ -68,6 +68,7 @@ local function fixture()
         GetSideLaneReturnPoint=function(_, _, current) if s.rejoin then return current or s.rejoin end end,
         GetScreenedSideWaveSetup=none,
         GetLaningLastHitTarget=none, GetLaningAttackDamage=function() return 60 end,
+        GetLaningDenyTarget=none,
         GetAttackRangeToTarget=dofile('bots/FunLib/attack_timing.lua').Reach,
         GetLaningResourceStep=function(_, _, _, _, point) return s.safe and point or nil end,
         GetSideTowerResidentShot=none, GetTowerRangedPrepareStep=none,
@@ -244,6 +245,17 @@ for _,lost in ipairs({'hidden','gone'}) do
     end
     assert(s.env.GetDesireHelper()==0 and #s.commands==0,
         'a screened proposal with a '..lost..' resource cannot acquire native movement ownership')
+end
+
+do
+    local s=resourceFixture()
+    selectRoam(s)
+    local friendly={IsCreep=yes,CanBeSeen=yes,GetLocation=function() return 100 end}
+    s.bot.GetNearbyLaneCreeps=function(_,_,enemy) return enemy and {s.resource} or {friendly} end
+    s.env.J.GetLaningDenyTarget=function(_,wave) assert(wave[1]==friendly);return friendly end
+    selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and #s.commands==2 and s.commands[2][1]=='clear',
+        'a fresh real native deny window releases only the owned resource Move before the old route expires')
 end
 
 do

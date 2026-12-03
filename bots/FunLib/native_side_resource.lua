@@ -14,12 +14,24 @@ local function contact(J,bot,target)
     return J.IsInRange(bot,target,J.GetAttackRangeToTarget(bot,target))
 end
 
+-- Shared, read-only native work observation. Seeing a wave is not a shot.
+function M.NativeWork(J,bot,wave,enemies,tower)
+    local target,approach,holds,_,point=J.GetLaningLastHitTarget(bot,wave,tower,
+        J.GetLaningAttackDamage(bot),enemies)
+    if holds or target and not approach then return true,'last-hit-window',target,approach,point end
+    local deny,reserve=J.GetLaningDenyTarget(bot,bot:GetNearbyLaneCreeps(1200,false),tower,enemies)
+    if deny or reserve then return true,'deny-window',target,approach,point end
+    return false,'no-native-window',target,approach,point
+end
+
 function M.Plan(J, E, bot, lane, enemies, enemyTower, current)
     if current then
         if not live(J, current.target) then return {kind='stage', finish='resource-gone'} end
         if contact(J,bot,current.target) then
             return {kind='stage', finish='resource-contact'}
         end
+        local nativeWork=M.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,enemyTower)
+        if nativeWork then return {kind='stage',finish='native-work-ready'} end
         local point, reason
         if current.purpose == 'screen' then
             local target
@@ -44,12 +56,11 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current)
     end
 
     local wave = bot:GetNearbyLaneCreeps(1200, true)
+    local nativeWork,_,target,approach,point=M.NativeWork(J,bot,wave,enemies,enemyTower)
+    if nativeWork then return nil,true end
     -- Native attacks and useful native movement keep their work. Only an idle
     -- native core borrows the existing last-hit/tower position proposals.
     if bot:GetCurrentActionType() == E.BOT_ACTION_TYPE_IDLE then
-        local target, approach, holdsAttack, _, point = J.GetLaningLastHitTarget(bot, wave, enemyTower,
-            J.GetLaningAttackDamage(bot), enemies)
-        if holdsAttack or target and not approach then return nil, true end
         if approach and live(J, target) then
             if contact(J,bot,target) then return nil,true end
             point = J.GetLaningResourceStep(bot, target, enemyTower, enemies, point)
