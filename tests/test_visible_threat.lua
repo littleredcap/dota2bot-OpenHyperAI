@@ -105,6 +105,15 @@ do
         'a real observed enemy swing with 0.05 seconds left is not restarted at its full 0.25-second windup')
     assert(threat.Evaluate(j,bot,{attacker},0,.92,false)==2*hit,
         'following attack intervals start from the actually committed first release')
+    local oldSeen,oldHull=bot.CanBeSeen,bot.GetBoundingRadius
+    bot.CanBeSeen,bot.GetBoundingRadius=yes,value(24)
+    attacker.x,attacker.GetAttackRange,attacker.GetBoundingRadius=181,value(150),value(24)
+    assert(select(2,j.GetAttackProDelayTime(attacker,bot,true))>0,
+        'an actually committed swing within public native contact range has no fictitious approach time')
+    assert(threat.Evaluate(j,bot,{attacker},0,.10,false)==hit,
+        'the visible risk window includes an already committed attack outside base range but inside both public radii')
+    attacker.x,attacker.GetBoundingRadius=100,nil
+    bot.CanBeSeen,bot.GetBoundingRadius=oldSeen,oldHull
     attacker.target={}
     assert(threat.Evaluate(j,bot,{attacker},0,.10,false)==0,
         'an enemy committed to another unit cannot reuse that swing against this bot')

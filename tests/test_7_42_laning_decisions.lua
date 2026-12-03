@@ -2606,6 +2606,27 @@ do
     local s, env, creep, _, bot = fixture(true, false)
     local j = env.J
     bot.GetAttackRange=function() return 150 end
+    bot.CanBeSeen,bot.GetBoundingRadius=yes,function() return 24 end
+    creep.x,s.creepHP=181.3,30
+    creep.GetLocation=function(self) return self.x end
+    creep.CanBeSeen,creep.GetBoundingRadius=yes,function() return 16 end
+    local target,approach=j.GetLaningLastHitTarget(bot,{creep},nil,50,{})
+    assert(target==creep and not approach,
+        'the production last-hit picker agrees with native contact instead of inventing a 51-unit walk')
+    creep.GetTeam=function() return 2 end
+    target,approach=j.GetLaningLastHitTarget(bot,{creep},nil,50,{})
+    assert(target==creep and not approach,'friendly denies use the same calibrated contact without moving first')
+    creep.GetTeam=function() return 3 end
+    creep.x,s.creepHP=395,70
+    s.allies={{x=310}}
+    assert(j.GetLaningResourceStep(bot,creep,nil,{})==225,
+        'a genuinely distant target keeps the qualified approach but its endpoint uses the same public contact reach')
+end
+
+do
+    local s, env, creep, _, bot = fixture(true, false)
+    local j = env.J
+    bot.GetAttackRange=function() return 150 end
     creep.x, s.creepHP = 395, 70
     creep.GetLocation=function(self) return self.x end
     creep.CanBeSeen=yes

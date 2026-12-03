@@ -3033,8 +3033,9 @@ local function GetLaningLastHitStep(bot, creep, distance, tower, enemies, friend
         or J.GetHP(bot) < 0.65 or J.IsRetreating(bot)
         or bot:WasRecentlyDamagedByAnyHero(2) or bot:WasRecentlyDamagedByCreep(1.5) then return nil, "hero-not-ready" end
     local origin = bot:GetLocation()
-    local point = heldPoint or J.VectorTowards(origin, creep:GetLocation(), distance - range + 20)
-    local travel = heldPoint and GetUnitToLocationDistance(bot, point) or distance - range + 20
+    local reach = require(GetScriptDirectory() .. '/FunLib/attack_timing').Reach(bot,creep)
+    local point = heldPoint or J.VectorTowards(origin, creep:GetLocation(), distance - reach + 20)
+    local travel = heldPoint and GetUnitToLocationDistance(bot, point) or distance - reach + 20
     local middle = J.VectorTowards(origin, point, travel * 0.5)
     if not IsLocationVisible(point) then return nil, "endpoint-unseen" end
     if not IsLocationPassable(point) or not IsLocationPassable(middle) then return nil, "path-blocked" end
@@ -3057,6 +3058,11 @@ local function GetLaningLastHitStep(bot, creep, distance, tower, enemies, friend
         if J.IsValid(ally) and J.IsInRange(ally, creep, 500) then return point end
     end
     return nil, "no-friendly-screen"
+end
+
+-- Physical contact only; generic distance and spell ranges remain unchanged.
+function J.GetAttackRangeToTarget(attacker,target)
+    return require(GetScriptDirectory() .. '/FunLib/attack_timing').Reach(attacker,target)
 end
 
 -- Requalify an already issued resource endpoint without choosing a new point
@@ -3269,6 +3275,7 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
         end
         if ownerAllows then
             local distance = GetUnitToUnitDistance(bot, creep)
+            local range = require(GetScriptDirectory() .. '/FunLib/attack_timing').Reach(bot,creep)
             local inRange = distance <= range
             local value, valuable = J.GetLaneCreepGoldValue(bot, creep)
             local approachRange = (core or coveringLane) and 425 or (valuable and 240 or 120)
@@ -6404,7 +6411,7 @@ function J.GetAttackProDelayTime(bot, target, currentAttackOnly)
 	local attackPoint = bot:GetAttackPoint()
 	local windup = attackPoint / speed
 	local distance = GetUnitToUnitDistance(bot, target)
-	local range = bot:GetAttackRange()
+	local range = require(GetScriptDirectory() .. '/FunLib/attack_timing').Reach(bot,target)
 	local approach = math.max(0, distance - range) / math.max(1, bot:GetCurrentMovementSpeed())
 	if approach > 0 and type(bot.IsFacingLocation) == 'function'
 		and not bot:IsFacingLocation(target:GetLocation(), 45) then approach = approach + 0.08 end

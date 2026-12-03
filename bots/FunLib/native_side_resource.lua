@@ -10,10 +10,14 @@ local function offer(point, target, purpose, tower)
     return {kind='stage', point=point, target=target, purpose=purpose, resourceTower=tower}
 end
 
+local function contact(J,bot,target)
+    return J.IsInRange(bot,target,J.GetAttackRangeToTarget(bot,target))
+end
+
 function M.Plan(J, E, bot, lane, enemies, enemyTower, current)
     if current then
         if not live(J, current.target) then return {kind='stage', finish='resource-gone'} end
-        if J.IsInRange(bot, current.target, bot:GetAttackRange()) then
+        if contact(J,bot,current.target) then
             return {kind='stage', finish='resource-contact'}
         end
         local point, reason
@@ -46,20 +50,30 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current)
         local target, approach, holdsAttack, _, point = J.GetLaningLastHitTarget(bot, wave, enemyTower,
             J.GetLaningAttackDamage(bot), enemies)
         if holdsAttack or target and not approach then return nil, true end
-        if approach and live(J, target) and not J.IsInRange(bot, target, bot:GetAttackRange()) then
+        if approach and live(J, target) then
+            if contact(J,bot,target) then return nil,true end
             point = J.GetLaningResourceStep(bot, target, enemyTower, enemies, point)
             if point then return offer(point, target, 'last-hit') end
         end
         local own = bot:GetNearbyTowers(1200, false)[1]
         if J.IsValidBuilding(own) then
             target, point = J.GetSideTowerResidentShot(bot, own, wave, enemies, enemyTower)
-            if point and live(J, target) then return offer(point, target, 'tower-shot', own) end
+            if point and live(J, target) then
+                if contact(J,bot,target) then return nil,true end
+                return offer(point, target, 'tower-shot', own)
+            end
             point, target = J.GetTowerRangedPrepareStep(bot, own, wave, enemies, enemyTower)
-            if point and live(J, target) then return offer(point, target, 'tower-prepare', own) end
+            if point and live(J, target) then
+                if contact(J,bot,target) then return nil,true end
+                return offer(point, target, 'tower-prepare', own)
+            end
         end
     end
     local point, target = J.GetScreenedSideWaveSetup(bot, lane, wave, enemyTower, enemies)
-    if point then return offer(point, target, 'screen') end
+    if point then
+        if live(J,target) and contact(J,bot,target) then return nil,true end
+        return offer(point, target, 'screen')
+    end
 end
 
 return M

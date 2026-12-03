@@ -68,6 +68,7 @@ local function fixture()
         GetSideLaneReturnPoint=function(_, _, current) if s.rejoin then return current or s.rejoin end end,
         GetScreenedSideWaveSetup=none,
         GetLaningLastHitTarget=none, GetLaningAttackDamage=function() return 60 end,
+        GetAttackRangeToTarget=dofile('bots/FunLib/attack_timing.lua').Reach,
         GetLaningResourceStep=function(_, _, _, _, point) return s.safe and point or nil end,
         GetSideTowerResidentShot=none, GetTowerRangedPrepareStep=none,
         GetSideLaneDuoTrade=function() if s.trade then return enemy, s.approach end end,
@@ -190,6 +191,47 @@ local function resourceFixture()
     end
     s.resource=creep
     return s
+end
+
+do
+    local s=resourceFixture()
+    s.bot.CanBeSeen=yes
+    s.bot.GetBoundingRadius=function() return 24 end
+    s.resource.GetBoundingRadius=function() return 16 end
+    s.resourceX,s.resourcePoint=181.3,51.3
+    assert(s.env.GetDesireHelper()==0 and #s.commands==0,
+        'R223: a 150-range core with public 24/16 radii already owns the creep at 181.3 and must not receive an extra approach Move')
+    s.resourceX,s.resourcePoint=395,265
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask)
+    s.pos,s.now=210,s.now+.5
+    selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and #s.commands==2 and s.commands[2][1]=='clear',
+        'real 185-unit native contact returns only the owned move without waiting to reach the old 150-unit endpoint')
+    assert(task.point==265 and task.expires>s.now,'native contact does not renew or expire the original endpoint')
+end
+
+for _,purpose in ipairs({'screen','tower-shot','tower-prepare'}) do
+    local s=resourceFixture()
+    s.bot.CanBeSeen=yes
+    s.bot.GetBoundingRadius=function() return 24 end
+    s.resource.GetBoundingRadius=function() return 16 end
+    s.resourceX,s.resourcePoint=181.3,51.3
+    s.env.J.GetLaningLastHitTarget=none
+    if purpose=='screen' then
+        s.env.J.GetScreenedSideWaveSetup=function() return s.resourcePoint,s.resource end
+    else
+        local tower={}
+        s.bot.GetNearbyTowers=function() return {tower} end
+        s.env.J.IsValidBuilding=function(t) return t==tower end
+        if purpose=='tower-shot' then
+            s.env.J.GetSideTowerResidentShot=function() return s.resource,s.resourcePoint end
+        else
+            s.env.J.GetTowerRangedPrepareStep=function() return s.resourcePoint,s.resource end
+        end
+    end
+    assert(s.env.GetDesireHelper()==0 and #s.commands==0,
+        'every native resource acquisition shares actual contact rather than dispatching an unnecessary '..purpose..' move')
 end
 
 do

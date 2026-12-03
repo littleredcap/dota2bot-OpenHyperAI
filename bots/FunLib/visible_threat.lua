@@ -137,14 +137,15 @@ function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana, 
             local available = seconds - delay
             if available > 0 then
                 local rooted = enemy:IsRooted() and math.max(0, restrictionTime(enemy, rootEffects) - delay) or 0
-                local attackTime = travelTime(distance, enemy:GetAttackRange(), enemy, rooted)
+                local attackReach = AttackTiming.Reach(enemy,bot)
+                local attackTime = travelTime(distance, attackReach, enemy, rooted)
                 local physicalWindow = available - attackTime
                 local physical = 0
                 local windup = not enemy:IsDisarmed() and AttackTiming.Windup(enemy:GetAttackPoint(), enemy:GetAttackSpeed())
                 -- The visible attacker may already be winding up on this bot.
                 -- Reuse the lane timing contract rather than restarting that
                 -- committed swing; another target's windup cannot be borrowed.
-                if windup and distance <= enemy:GetAttackRange() and enemy.GetAttackTarget
+                if windup and distance <= attackReach and enemy.GetAttackTarget
                     and enemy:GetAttackTarget() == bot and J.GetAttackProDelayTime then
                     local _, remaining = J.GetAttackProDelayTime(enemy, bot, true)
                     if remaining > 0 then windup = math.min(windup, remaining) end
