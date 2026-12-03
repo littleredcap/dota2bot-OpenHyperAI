@@ -395,13 +395,13 @@ end
 **Parameters:**
 - `hA`, `hB` (hUnit): Two unit handles.
 
-**Returns:** `float` -- **Edge-to-edge** distance between the two units.
+**Returns:** `float` -- Distance reported by the Bot engine between the two units.
 
-> **Gotcha:** This subtracts both units' bounding radii from the center-to-center distance. A return value of 0 means the units are touching. This matches how ability cast ranges work in Dota.
+> **Contract under calibration (7.42):** The previous claim that this always subtracts both bounding radii was not supported by an engine measurement. The [Bot API declaration](https://docs.moddota.com/lua_bots/) only describes a distance. In [R222](BOT_MATCH_REGRESSION_9117007148.md), native melee attacks completed with point distance 181 and listed attack range 150; that does not establish this function's distance formula. Keep unit distance, point distance, attack range and both public radii separate in evidence. Do not add/subtract radii or change global safety ranges based on the old claim; calibration is pending.
 
 ### `GetUnitToUnitDistanceSqr(hA, hB)`
 
-**Returns:** `float` -- Squared edge-to-edge distance. **Use this for comparisons** -- it avoids the expensive square root operation.
+**Returns:** `float` -- Squared engine-reported distance. The same distance-contract caveat applies. It avoids a square root for comparisons whose semantics have been confirmed.
 
 ```lua
 -- GOOD: Compare squared distances (fast)
