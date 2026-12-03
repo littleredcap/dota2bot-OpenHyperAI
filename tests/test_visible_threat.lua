@@ -152,6 +152,18 @@ do
     assert(allow(),'a visible Wand in the backpack is not an immediate refill')
     wandSlot,dk.mana=0,54
     assert(allow(),'one charge cannot fund a farther mana shortfall')
+    wandCharges,dk.mana=5,0
+    assert(not allow(),'one activation consumes all five visible Wand charges and can fund the control')
+    wandCharges,dk.mana=4,0
+    assert(allow(),'four visible charges cannot pay the same seventy-mana control')
+    local firstItem=dk.GetItemInSlot
+    local secondWand={IsNull=no,GetName=value('item_magic_stick'),GetCurrentCharges=value(5),
+        GetSpecialValueInt=value(15),IsFullyCastable=function() error('private enemy readiness') end}
+    wandCharges=1
+    dk.GetItemInSlot=function(unit,slot) if slot==1 then return secondWand end;return firstItem(unit,slot) end
+    assert(not allow(),'the strongest single visible activation is used regardless of inventory order')
+    dk.GetItemInSlot=firstItem
+    wandCharges=1
     dk.mana,dk.x=57,1250
     assert(allow(),'the affordable control must be able to reach the stationary channel')
     dk.x,dk.visible=790,false

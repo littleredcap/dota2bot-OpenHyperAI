@@ -25,19 +25,23 @@ local function travelTime(distance, reach, enemy, rooted)
     return rooted + (distance - reach) / math.max(1, enemy:GetCurrentMovementSpeed())
 end
 
-local function oneVisibleManaCharge(enemy)
+local function visibleManaActivation(enemy)
     if not enemy.GetItemInSlot then return 0 end
+    local best = 0
     for slot = 0, 5 do
         local item = enemy:GetItemInSlot(slot)
         if item and not item:IsNull() then
             local name = item:GetName()
-            if (name == 'item_magic_stick' or name == 'item_magic_wand') and item:GetCurrentCharges() > 0 then
-                -- Count only one public charge. Enemy item cooldown is not available.
-                return math.max(0, item:GetSpecialValueInt('restore_per_charge') or 0)
+            if name == 'item_magic_stick' or name == 'item_magic_wand' then
+                -- One activation spends all visible charges. Cooldown remains
+                -- unknown; do not ask an opponent item whether it is ready.
+                local restore = math.max(0, item:GetCurrentCharges() or 0)
+                    * math.max(0, item:GetSpecialValueInt('restore_per_charge') or 0)
+                best = math.max(best, restore)
             end
         end
     end
-    return 0
+    return best
 end
 
 local instantControl = {shadow_shaman_voodoo=true, lion_voodoo=true, shadow_shaman_shackles=true}
@@ -112,7 +116,7 @@ local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkIn
                             if mana >= cost then
                                 interrupt = true
                             elseif burstMana and ready + cast + 0.15 < seconds then
-                                if charge == nil then charge = oneVisibleManaCharge(enemy) end
+                                if charge == nil then charge = visibleManaActivation(enemy) end
                                 if mana + charge >= cost then interrupt = true end
                             end
                         end

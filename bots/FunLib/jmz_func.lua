@@ -3534,11 +3534,12 @@ end
 -- with a discount for healing that takes time or is interrupted by damage.
 local function GetLaneRecoveryBudget(unit)
     if not unit.CanBeSeen or not unit:CanBeSeen() then return 0, false end
+    local allied = unit:GetTeam() == GetTeam()
     local breakable = unit:HasModifier('modifier_flask_healing') or unit:HasModifier('modifier_bottle_regeneration')
     local budget = unit:HasModifier('modifier_tango_heal') and 35 or 0
     for slot = 0, 5 do
         local item = unit:GetItemInSlot(slot)
-        if item and not item:IsNull() and item:IsFullyCastable() then
+        if item and not item:IsNull() and (not allied or item:IsFullyCastable()) then
             local name, charges = item:GetName(), item:GetCurrentCharges()
             if name == 'item_magic_stick' or name == 'item_magic_wand' then
                 budget = budget + charges * item:GetSpecialValueInt('restore_per_charge')
