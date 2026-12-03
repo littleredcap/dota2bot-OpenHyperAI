@@ -126,6 +126,32 @@ local function fixture()
     return s
 end
 local function check(value,message) checks=checks+1;assert(value,message) end
+-- A core already finishing a creep cannot supply an overlapping hero attack.
+do
+ local s=fixture()
+ s.bot.loc,s.core.loc,s.foe.loc=s.vector(-180,0),s.vector(0,0),s.vector(100,0)
+ s.core.ability=nil
+ local creep={IsCreep=function() return true end}
+ s.core.target=creep
+ s.j.IsValid=function(u) return u~=nil end
+ local committed,interval=.2,1.7
+ s.core.GetSecondsPerAttack=function() return interval end
+ s.j.GetAttackProDelayTime=function(_,target,currentOnly)
+  if target==creep then return committed,committed,0 end
+  return .3,.3,0
+ end
+ s:sample()
+ local point=s.vector(-150,0)
+ local result=s.j.GetSideSupportAdvanceDecision(s.bot,point,s.enemies,nil,'side-pressure-step')
+ check(not result.allow and not result.current.cover,
+  'a core finishing its last hit cannot certify a second attack inside the same cover window')
+ committed=0;s.now=s.now+.01
+ check(s.j.GetSideSupportAdvanceDecision(s.bot,point,s.enemies,nil,'side-pressure-step').allow,
+  'a stale target after release is not a second unobserved windup')
+ committed,interval=.1,.3;s.now=s.now+.01
+ check(s.j.GetSideSupportAdvanceDecision(s.bot,point,s.enemies,nil,'side-pressure-step').allow,
+  'a real follow-up that still fits the existing deadline remains useful cover')
+end
 -- Whole production adapter, with opaque userdata Vectors, not a mock core-cover boolean.
 do
  local s=fixture();s:sample()

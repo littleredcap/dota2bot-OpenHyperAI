@@ -1394,7 +1394,15 @@ local function SupportCoreCanAct(core, foe)
             and SupportAbilityCanAffect(core,foe,core:GetCurrentActiveAbility(),distance)
     end
     if not core:IsDisarmed() and distance<=core:GetAttackRange() then
-        local impact=J.GetAttackProDelayTime(core,foe)
+        local impact,release=J.GetAttackProDelayTime(core,foe)
+        local current=core:GetAttackTarget()
+        if current~=nil and current~=foe and J.IsValid(current) and current:IsCreep() then
+            local _,committedRelease=J.GetAttackProDelayTime(core,current,true)
+            if committedRelease and committedRelease>0 then
+                impact=require(GetScriptDirectory()..'/FunLib/attack_timing').AfterCommittedSwing(
+                    impact,release,committedRelease,core:GetSecondsPerAttack())
+            end
+        end
         if impact and impact>0 and impact<=0.85 then return true end
     end
     if core:IsSilenced() then return false end
@@ -5521,10 +5529,10 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
                     end
                 end
                 if committedRelease > 0 then
-                    local flight = math.max(0, delay - release)
                     -- A core cannot land two windups at once. Its next release must
                     -- wait one attack interval after the already-committed shot.
-                    delay = math.max(delay, committedRelease + ally:GetSecondsPerAttack() + flight)
+                    delay = require(GetScriptDirectory()..'/FunLib/attack_timing').AfterCommittedSwing(
+                        delay,release,committedRelease,ally:GetSecondsPerAttack())
                 end
                 local damage = LaneAttackDamage(ally, creep, J.GetLaningAttackDamage(ally))
                 local health = GetLaneCreepHealthAt(creep, delay, attackers, ally)

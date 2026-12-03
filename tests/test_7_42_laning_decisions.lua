@@ -142,6 +142,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
     }
     local modules = {['bots/FunLib/utils'] = utils, ['bots/FunLib/jmz_func'] = j,
         ['bots/FunLib/version'] = {}, ['bots/FunLib/localization'] = {Get = empty},
+        ['bots/FunLib/attack_timing'] = dofile('bots/FunLib/attack_timing.lua'),
         ['bots/FunLib/lane_camp'] = {
             Plan = function() return state.campPlan end,
             Cancel = function(unit, reason) unit.ohaLaneCamp=nil; state.cancelCamp=reason end,

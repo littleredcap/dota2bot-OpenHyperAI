@@ -11,4 +11,11 @@ function M.Windup(basePoint, attackSpeed)
     return basePoint / M.Speed(attackSpeed)
 end
 
+-- A committed release and a second windup cannot occupy the same attack.
+function M.AfterCommittedSwing(impact, release, committedRelease, interval)
+    if committedRelease <= 0 then return impact end
+    local flight = math.max(0, impact - release)
+    return math.max(impact, committedRelease + interval + flight)
+end
+
 return M
