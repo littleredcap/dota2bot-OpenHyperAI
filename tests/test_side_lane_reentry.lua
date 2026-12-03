@@ -35,14 +35,14 @@ local j={IsInLaningPhase=function() return not state.laneEnded end,IsCore=functi
     AdjustLocationWithOffsetTowardsFountain=function(x,d) return x-d end,
     IsInRange=function(a,b,r) return distance(a.x,b.x) <= r end,
     GetLastSeenEnemiesNearLoc=hostile}
-local env=setmetatable({J=j,GetScriptDirectory=function()return 'bots'end,LANE_TOP=1,LANE_BOT=2,TOWER_TOP_1=1,TOWER_BOT_1=2,TOWER_TOP_2=3,TOWER_TOP_3=5,
+local env=setmetatable({J=j,GetScriptDirectory=function()return 'bots'end,TEAM_RADIANT=2,LANE_TOP=1,LANE_BOT=2,TOWER_TOP_1=1,TOWER_BOT_1=2,TOWER_TOP_2=3,TOWER_TOP_3=5,
     UNIT_LIST_ENEMY_CREEPS=1,UNIT_LIST_ALLIED_CREEPS=2,DotaTime=function() return state.time or 300 end,
     GetUnitList=function(k) return k==1 and {wave} or {cover} end,
     GetTower=function(team,id)
         if team==2 and id==3 then return state.rearTower end
         if team==2 and (id==1 or id==2) then return tower end
     end,GetOpposingTeam=function() return 3 end,
-    GetLaneFrontLocation=function() return wave.x end,GetAmountAlongLane=function() return {distance=0} end,
+    GetLaneFrontLocation=function() return wave.x end,GetAmountAlongLane=function(_,point) return {distance=0,amount=point} end,
     GetUnitToUnitDistance=function(a,b) return distance(a.x,b.x) end,
     GetUnitToLocationDistance=function(a,b) return distance(a.x,b) end,
     IsLocationPassable=function() return true end,IsLocationVisible=function() return not state.fog end},

@@ -79,7 +79,7 @@ local function fixture()
         Clamp=function(value, low, high) return math.max(low, math.min(high, value)) end,
         GetGameMode=function() return s.gameMode or 1 end, GAMEMODE_1V1MID=21, GAMEMODE_MO=23,
         TOWER_TOP_1=11, TOWER_TOP_2=12, TOWER_MID_1=13, TOWER_MID_2=14, TOWER_BOT_1=15, TOWER_BOT_2=16,
-        LANE_TOP=1, LANE_BOT=3, LANE_MID=2, BOT_MODE_LANING=lane, BOT_MODE_ROAM=roamMode,
+        TEAM_RADIANT=2, LANE_TOP=1, LANE_BOT=3, LANE_MID=2, BOT_MODE_LANING=lane, BOT_MODE_ROAM=roamMode,
         BOT_MODE_NONE=0, BOT_MODE_WATCHER=watcher, BOT_MODE_DESIRE_NONE=0, BOT_MODE_DESIRE_ABSOLUTE=1,
         BOT_ACTION_TYPE_MOVE_TO=move, BOT_ACTION_TYPE_ATTACK=attack, ACTIVITY_ATTACK=8, ACTIVITY_ATTACK2=9,
         ConsiderUseTango=function() return 0 end, TinkerWaitInBaseAndHeal=no, ConsiderHeroMoveOutsideFountain=no,
@@ -129,7 +129,7 @@ local function firstWave(side)
     s.now, s.mode, s.assigned = 3.67, watcher, side
     s.anchor = side == env.LANE_TOP and -4290 or 4290
     local tower = {GetLocation=function() return s.anchor end}
-    bot.GetTeam = function() return 2 end
+    bot.GetTeam = function() return s.team or 2 end
     bot.DistanceFromFountain = function() return 4500 end
     bot.WasRecentlyDamagedByAnyHero = no
     J.IsCore, J.GetHP, J.IsModeTurbo = yes, function() return 1 end, no
@@ -138,15 +138,38 @@ local function firstWave(side)
     J.VectorTowards = function(a, b, d) return a + (b > a and d or -d) end
     J.AdjustLocationWithOffsetTowardsFountain = function(point, d) return J.VectorTowards(point, 0, d) end
     env.GetTower = function(team, id)
-        if team == 2 and id == (side == env.LANE_TOP and env.TOWER_TOP_1 or env.TOWER_BOT_1) then return tower end
+        if team == (s.team or 2) and id == (side == env.LANE_TOP and env.TOWER_TOP_1 or env.TOWER_BOT_1) then return tower end
     end
-    env.GetOpposingTeam = function() return 3 end
+    env.GetOpposingTeam = function() return s.team == 3 and 2 or 3 end
     env.GetUnitList = empty
     env.GetLaneFrontLocation = function() return s.anchor end
+    env.GetAmountAlongLane = function(_, point)
+        return {amount=point * (side == env.LANE_TOP and -1 or 1) * (s.team == 3 and -1 or 1), distance=0}
+    end
     env.GetUnitToUnitDistance = function(a, b) return distance(a:GetLocation(), b:GetLocation()) end
     env.IsLocationVisible = function() return not s.fog end
     setfenv(assert(loadstring(returnRoute)), env)()
     return s
+end
+
+for _, side in ipairs({1, 3}) do
+    for _, team in ipairs({2, 3}) do
+        local s = firstWave(side)
+        s.team, s.now, s.pos = team, 29.63, s.anchor * 1.55
+        -- R217: after reaching the first-wave meeting area, the temporary
+        -- absence of an eligible visible wave sent DK 3,000 units backwards.
+        assert(s.env.GetDesireHelper() == 0 and #s.commands == 0,
+            'no visible wave cannot recall a core already beyond its own tower')
+        s.pos = 0
+        selectRoam(s)
+        local task = assert(s.bot.ohaNativeSideLaneTask)
+        s.pos, s.now = s.anchor * 1.55, s.now + 1
+        selectRoam(s)
+        assert(not s.bot.ohaNativeSideLaneTask and #s.commands == 2 and s.commands[2][1] == 'clear',
+            'continuation releases its own obsolete return instead of sending the hero back')
+        assert(s.env.GetDesireHelper() == 0 and task.order ~= nil,
+            'after release native laning keeps the already reached lane')
+    end
 end
 
 for _,side in ipairs({1,3}) do

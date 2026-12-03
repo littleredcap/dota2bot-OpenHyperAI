@@ -41,6 +41,12 @@ local function context(J, E, bot, lane, opening)
     end
     if not wave then
         if not returning then return nil, 'no-visible-wave' end
+        -- An absent wave permits transit from home, not a recall from an
+        -- already reached lane. Retreat remains a separate qualified duty.
+        local here = E.GetAmountAlongLane(lane, origin).amount
+        local shelter = E.GetAmountAlongLane(lane, hub).amount
+        local direction = team == E.TEAM_RADIANT and 1 or -1
+        if (here - shelter) * direction >= 0 then return nil, 'already-in-lane' end
         distance = E.GetUnitToUnitDistance(bot, tower)
     end
     if distance <= math.max(600, bot:GetAttackRange() + 370) then
@@ -138,7 +144,7 @@ local function acquire(J, E, c, entries, failures)
 end
 
 local function stopped(reason, continuing)
-    local handoff = continuing and (reason == 'wave-contact' or reason == 'tower-covered') and reason or nil
+    local handoff = continuing and (reason == 'wave-contact' or reason == 'tower-covered' or reason == 'already-in-lane') and reason or nil
     return nil,nil,nil,handoff,reason
 end
 

@@ -2585,7 +2585,7 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
         GetLaneFrontLocation=GetLaneFrontLocation, GetAmountAlongLane=GetAmountAlongLane,
         GetUnitToUnitDistance=GetUnitToUnitDistance, GetUnitToLocationDistance=GetUnitToLocationDistance,
         IsLocationPassable=IsLocationPassable, IsLocationVisible=IsLocationVisible,
-        LANE_TOP=LANE_TOP, LANE_BOT=LANE_BOT,
+        TEAM_RADIANT=TEAM_RADIANT, LANE_TOP=LANE_TOP, LANE_BOT=LANE_BOT,
         TOWER_TOP_1=TOWER_TOP_1, TOWER_TOP_2=TOWER_TOP_2, TOWER_TOP_3=TOWER_TOP_3,
         TOWER_BOT_1=TOWER_BOT_1, TOWER_BOT_2=TOWER_BOT_2, TOWER_BOT_3=TOWER_BOT_3,
         UNIT_LIST_ENEMY_CREEPS=UNIT_LIST_ENEMY_CREEPS, UNIT_LIST_ALLIED_CREEPS=UNIT_LIST_ALLIED_CREEPS,
