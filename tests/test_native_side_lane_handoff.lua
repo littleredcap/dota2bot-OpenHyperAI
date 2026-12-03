@@ -76,13 +76,15 @@ local function fixture()
     local env = setmetatable({J=J, bot=bot, GetBot=function() return bot end,
         GetScriptDirectory=function() return 'bots' end, GetUnitToLocationDistance=function(unit, x) return distance(unit:GetLocation(), x) end,
         DotaTime=function() return s.now end, IsLocationPassable=function() return s.safe end, IsLocationVisible=yes,
+        Clamp=function(value, low, high) return math.max(low, math.min(high, value)) end,
         GetGameMode=function() return s.gameMode or 1 end, GAMEMODE_1V1MID=21, GAMEMODE_MO=23,
         TOWER_TOP_1=11, TOWER_TOP_2=12, TOWER_MID_1=13, TOWER_MID_2=14, TOWER_BOT_1=15, TOWER_BOT_2=16,
         LANE_TOP=1, LANE_BOT=3, LANE_MID=2, BOT_MODE_LANING=lane, BOT_MODE_ROAM=roamMode,
         BOT_MODE_NONE=0, BOT_MODE_WATCHER=watcher, BOT_MODE_DESIRE_NONE=0, BOT_MODE_DESIRE_ABSOLUTE=1,
         BOT_ACTION_TYPE_MOVE_TO=move, BOT_ACTION_TYPE_ATTACK=attack, ACTIVITY_ATTACK=8, ACTIVITY_ATTACK2=9,
         ConsiderUseTango=function() return 0 end, TinkerWaitInBaseAndHeal=no, ConsiderHeroMoveOutsideFountain=no,
-        ConsiderHeroSpecificRoaming={}, ConsiderGeneralRoamingInConditions=none, EndLaneGank=none,
+        ConsiderHeroSpecificRoaming={}, EndLaneGank=none,
+        FindLaneGank=function() return s.gank end,
         Customize=J.Customize,
     }, {__index=_G})
     local owner = dofile('bots/FunLib/action_owner.lua')
@@ -97,8 +99,10 @@ local function fixture()
         return handoff
     end
     handoff = setfenv(assert(loadfile('bots/FunLib/native_side_lane_handoff.lua')), env)()
+    env.ConsiderGeneralRoamingInConditions = function() return env.ActualGankDesire() end
     setfenv(assert(loadstring('local nativeSideTaskSelected, roamExecutor\n'
         .. section(roam, 'function GetDesireHelper()', 'function ThinkIndividualRoaming()')
+        .. section(roam, 'function ActualGankDesire()', 'ThinkLaneGank = function()')
         .. section(roam, 'function OnEnd()', 'function IsInHealthyState()'))), env)()
     s.bot, s.enemy, s.owner, s.handoff, s.env = bot, enemy, owner, handoff, env
     return s
@@ -141,6 +145,7 @@ end
 
 for _,side in ipairs({1,3}) do
     local s = firstWave(side)
+    assert(s.env.ActualGankDesire() == 0, 'the production gank picker returns zero when no work exists')
     assert(s.env.GetDesireHelper() > 0.476 and #s.commands == 0,
         'a safe first-wave return must beat the observed Watcher bid without voting a move')
     selectRoam(s)
@@ -153,6 +158,13 @@ for _,side in ipairs({1,3}) do
     selectRoam(s)
     assert(not s.bot.ohaNativeSideLaneTask and s.env.GetDesireHelper() == 0,
         'reaching the tower cover yields back to native laning')
+end
+
+do
+    local s = firstWave(3)
+    s.gank = {}
+    assert(s.env.GetDesireHelper() == 0.66 and #s.commands == 0,
+        'a positive general Roam task retains priority over the opening handoff')
 end
 
 do

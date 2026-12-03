@@ -162,13 +162,13 @@ function GetDesireHelper()
 	-- general items or conditions.
 	AnyUnitAffectedByChainFrost, HasPossibleWallOfReplicaAround, ShouldBotsSpreadOut = false, false, false
 	local generalRoaming = ConsiderGeneralRoamingInConditions()
-	if generalRoaming then
-		if generalRoaming > 0 then roamExecutor = ThinkGeneralRoaming end
-		if generalRoaming > 0 and generalRoaming <= 1 then
+	-- A zero score is an empty bid in Lua too: native lane tasks may still offer work.
+	if generalRoaming and generalRoaming > BOT_MODE_DESIRE_NONE then
+		roamExecutor = ThinkGeneralRoaming
+		if generalRoaming <= 1 then
 			return Clamp(generalRoaming, 0, 0.99)
-		else
-			return generalRoaming
 		end
+		return generalRoaming
 	end
 	if bot.ohaNativeSideLaneHandoff then
 		local handoff = require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff')
