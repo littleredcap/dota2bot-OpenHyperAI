@@ -890,6 +890,15 @@ function GetDesire()
 		end
 		if J.IsInLaningPhase(bot) then
 			local owns,reason=handoff.OwnsLaneWork(bot,nInRangeEnemy,tower)
+			if not owns and reason ~= 'other-active-work' then
+				if handoff.Desire(bot) then
+					reason = 'qualified-lua-work'
+				elseif #nEnemyCreeps > 0 then
+					-- Native Lane also owns ordinary approach/positioning. An
+					-- immediate Lua shot is not its whole work contract.
+					owns,reason = true,'native-positioning'
+				end
+			end
 			if cfg and cfg.TraceEngineDispatch then
 				require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'native-side-work-bid',0.7,
 					tostring(owns),reason)

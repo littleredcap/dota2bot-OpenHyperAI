@@ -5,6 +5,13 @@ local stop=assert(source:find('\ndo\n',1,true))
 local fixture=assert(loadstring(source:sub(1,stop-1)..'\nreturn fixture'))()
 local function yes() return true end
 local s,env,creep,_,bot=fixture(true,false,false,'handoff')
+local handoff=env.require('bots/FunLib/native_side_lane_handoff')
+local alternative,queries=nil,0
+handoff.Desire=function(unit)
+    assert(unit==bot)
+    queries=queries+1
+    return alternative
+end
 env.BOT_MODE_LANING,env.BOT_MODE_ROAM=1,6
 env.BOT_ACTION_TYPE_IDLE,env.BOT_ACTION_TYPE_MOVE_TO,env.BOT_ACTION_TYPE_ATTACK=1,2,4
 local mode,action,queued=1,1,0
@@ -17,8 +24,16 @@ bot.GetNearbyHeroes=function() return {} end
 creep.CanBeSeen,creep.GetBoundingRadius=yes,function() return 16 end
 creep.GetLocation=function(self) return self.x end
 s.time,s.creepHP,creep.x=420,300,368
-assert(env.GetDesire()==0 and #s.orders==0,
-    'R224: visible but uncollectible wave is not native work and cannot claim the fixed Lane bid while idle')
+assert(env.GetDesire()==.74 and #s.orders==0,
+    'R225: no immediate last hit and no qualified successor must retain native approach and positioning')
+alternative=.78
+assert(env.GetDesire()==0 and queries==2 and #s.orders==0,
+    'R224: a qualified existing Lua trade can take over idle native positioning without raising its bid')
+alternative=nil
+mode=13
+assert(env.GetDesire()==.74 and #s.orders==0,
+    'R225: an idle declined outer-defense mode must be able to return to native positioning')
+mode=1
 s.creepHP,creep.x=30,181.3
 assert(env.GetDesire()==.74 and #s.orders==0,'an actual native last hit retains the original bid without a Lua order')
 s.creepHP,s.incomingHits=80,{{time=.4,damage=40}}
@@ -53,4 +68,4 @@ queued,s.noCreeps=0,true
 assert(env.GetDesire()>0 and env.GetDesire()<.74 and #s.orders==0,
     'an empty idle lane retains its ordinary return bid rather than the real-work bid')
 assert(bot.ohaNativeSideLaneTask==nil,'bid inspection creates no native task or ownership lease')
-print('PASS: native Lane bids for real work and yields idle presence without issuing orders')
+print('PASS: native Lane retains navigation unless a qualified successor takes over, without issuing orders')
