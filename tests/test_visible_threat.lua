@@ -86,6 +86,36 @@ local d=assert(src:find('function J.GetOuterTowerThreat',c,true))
 env.J,env.VisibleThreat=j,threat
 setfenv(assert(loadstring(src:sub(a,b-1))),env)()
 setfenv(assert(loadstring(src:sub(c,d-1))),env)()
+do
+    local first=assert(src:find('local function GetAttackSpeedMultiplier(',1,true))
+    local last=assert(src:find('function J.GetCreepAttackActivityWillRealDamage(',first,true))
+    local previousTiming,previousAttacking=j.GetAttackProDelayTime,j.IsAttacking
+    setfenv(assert(loadstring(src:sub(first,last-1))),env)()
+    j.IsAttacking=function(actor) return actor.attacking end
+    local attacker=caster(27,100,0,150,70,'dragon_knight_dragon_tail')
+    attacker.GetAttackPoint,attacker.GetAttackSpeed=value(.5),value(2)
+    attacker.GetSecondsPerAttack=value(.85)
+    attacker.GetLastAttackTime=value(now-1)
+    attacker.GetAnimCycle=value(.4)
+    attacker.GetAttackProjectileSpeed=value(0)
+    attacker.GetAttackTarget=function() return attacker.target end
+    attacker.attacking,attacker.target=true,bot
+    local hit=bot:GetActualIncomingDamage(attacker:GetAttackDamage(),1)
+    assert(threat.Evaluate(j,bot,{attacker},0,.10,false)==hit,
+        'a real observed enemy swing with 0.05 seconds left is not restarted at its full 0.25-second windup')
+    assert(threat.Evaluate(j,bot,{attacker},0,.92,false)==2*hit,
+        'following attack intervals start from the actually committed first release')
+    attacker.target={}
+    assert(threat.Evaluate(j,bot,{attacker},0,.10,false)==0,
+        'an enemy committed to another unit cannot reuse that swing against this bot')
+    attacker.target,attacker.attacking=bot,false
+    assert(threat.Evaluate(j,bot,{attacker},0,.10,false)==0,
+        'a stale target pointer without a current windup grants no early attack')
+    attacker.visible=false
+    attacker.GetAttackTarget=function() error('hidden target is not public input') end
+    assert(threat.Evaluate(j,bot,{attacker},0,.10,false)==0)
+    j.GetAttackProDelayTime,j.IsAttacking=previousTiming,previousAttacking
+end
 j.GetEnemiesNearLoc=function() return enemies end
 j.GetLastSeenEnemiesNearLoc=function() return {} end
 j.GetCreepAttackProjectileWillRealDamage=value(0)

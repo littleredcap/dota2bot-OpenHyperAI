@@ -141,6 +141,14 @@ function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana, 
                 local physicalWindow = available - attackTime
                 local physical = 0
                 local windup = not enemy:IsDisarmed() and AttackTiming.Windup(enemy:GetAttackPoint(), enemy:GetAttackSpeed())
+                -- The visible attacker may already be winding up on this bot.
+                -- Reuse the lane timing contract rather than restarting that
+                -- committed swing; another target's windup cannot be borrowed.
+                if windup and distance <= enemy:GetAttackRange() and enemy.GetAttackTarget
+                    and enemy:GetAttackTarget() == bot and J.GetAttackProDelayTime then
+                    local _, remaining = J.GetAttackProDelayTime(enemy, bot, true)
+                    if remaining > 0 then windup = math.min(windup, remaining) end
+                end
                 if windup and physicalWindow >= windup then
                     physical = bot:GetActualIncomingDamage(enemy:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
                         * (1 + math.floor((physicalWindow - windup) / math.max(0.25, enemy:GetSecondsPerAttack())))
