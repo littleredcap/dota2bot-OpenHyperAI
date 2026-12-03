@@ -2624,7 +2624,9 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
         if not returning then return nil end
         distance = GetUnitToUnitDistance(bot, tower)
     end
-    if distance <= math.max(600, bot:GetAttackRange() + 370) then return nil end
+    if distance <= math.max(600, bot:GetAttackRange() + 370) then
+        return nil, nil, nil, currentPoint and (wave and 'wave-contact' or 'tower-covered')
+    end
     local point = wave and wave:GetLocation() or hub
     local covered = J.IsValidHero(partner) and J.GetHP(partner) >= 0.50 and not J.IsDisabled(partner)
         and not partner:HasModifier('modifier_teleporting') and not J.IsRetreating(partner)
@@ -2633,8 +2635,11 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
     -- A healthy support can return to a defending partner even if neither
     -- can safely advance into the enemy wave yet.
     local towerOnly = not wave or not core and (not partnerReady or not covered or distance > 2200)
-    if towerOnly and (J.GetHP(bot) < 0.75 or J.IsInRange(bot, tower, 650)
-        or not returning and (distanceToTower > 1750 or not J.IsInRange(partner, tower, 800))) then return nil end
+    if towerOnly then
+        if J.GetHP(bot) < 0.75
+            or not returning and (distanceToTower > 1750 or not J.IsInRange(partner, tower, 800)) then return nil end
+        if J.IsInRange(bot, tower, 650) then return nil, nil, nil, currentPoint and 'tower-covered' end
+    end
     local hasLaneCover = false
     for _, creep in ipairs(GetUnitList(UNIT_LIST_ALLIED_CREEPS)) do
         if J.IsValid(creep) and string.find(creep:GetUnitName(), 'npc_dota_creep_', 1, true)
@@ -2643,10 +2648,19 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
     local sheltered = not towerOnly and (covered or hasLaneCover)
     local threatRadius = covered and 775 or 950
     local enemyTower = GetTower(GetOpposingTeam(), lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
+    local function IsCurrentStep(step)
+        return currentPoint and J.GetLocationToLocationDistance(currentPoint, step) <= 1
+    end
+    local function Advances(step, goal, remaining, minimum)
+        local margin = IsCurrentStep(step) and 0 or minimum
+        return J.GetLocationToLocationDistance(step, goal) + margin < remaining
+    end
     local function IsSafeReturnStep(step, radius)
         local travel = GetUnitToLocationDistance(bot, step)
-        if travel <= 225 then return false end
-        local mid = J.VectorTowards(origin, step, travel * 0.5)
+        -- The minimum step length qualifies a new order. Safety is checked
+        -- on the remaining path on every evaluation of an existing order.
+        if travel <= 225 and not IsCurrentStep(step) then return false end
+        local mid = travel > 0 and J.VectorTowards(origin, step, travel * 0.5) or origin
         return IsLocationPassable(step) and IsLocationPassable(mid) and IsLocationVisible(step)
             and (not J.IsValidBuilding(enemyTower) or GetUnitToLocationDistance(enemyTower, step) > 1050)
             and #J.GetEnemiesNearLoc(origin, radius) == 0
@@ -2656,7 +2670,7 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
             and #J.GetLastSeenEnemiesNearLoc(step, radius) == 0
     end
 
-    if currentPoint and sheltered and J.GetLocationToLocationDistance(currentPoint, point) + 90 < distance
+    if currentPoint and sheltered and Advances(currentPoint, point, distance, 90)
         and IsSafeReturnStep(currentPoint, threatRadius) then return currentPoint, recovered and early end
     -- If the wave is contested, return to the tower instead of abandoning
     -- the lane or walking all the way into the contested wave.
@@ -2665,22 +2679,27 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
         or {distanceToTower > 1050 and distanceToTower or 825, 1325}
     for _, offset in ipairs(offsets) do
         local step = distanceToTower > offset + 70 and J.VectorTowards(point, hub, offset) or hub
-        if J.GetLocationToLocationDistance(step, point) + 90 < distance and IsSafeReturnStep(step, threatRadius) then
+        if Advances(step, point, distance, 90) and IsSafeReturnStep(step, threatRadius) then
             return step, recovered and early
         end
     end
     -- Rejoin from the rear while the wave or the T1 approach is contested.
     -- Each stop still has to advance toward the lane from the bot's current location.
-    if returning and not J.IsInRange(bot, tower, 2400) then
+    if returning then
+        local canAcquireRear = not J.IsInRange(bot, tower, 2400)
+        if not canAcquireRear and not currentPoint then return nil end
         local rear = J.AdjustLocationWithOffsetTowardsFountain(hub, 850)
-        if IsSafeReturnStep(rear, 950) then return rear, recovered, tower end
+        if (canAcquireRear or IsCurrentStep(rear)) and IsSafeReturnStep(rear, 950) then return rear, recovered, tower end
         local towerDistance = GetUnitToUnitDistance(bot, tower)
         local rearTowers = lane == LANE_TOP and {TOWER_TOP_2, TOWER_TOP_3} or {TOWER_BOT_2, TOWER_BOT_3}
         for _, id in ipairs(rearTowers) do
             local anchor = GetTower(team, id)
-            if J.IsValidBuilding(anchor) and GetUnitToUnitDistance(anchor, tower) + 225 < towerDistance
-                and IsSafeReturnStep(anchor:GetLocation(), 950) then
-                return anchor:GetLocation(), recovered, anchor
+            if J.IsValidBuilding(anchor) then
+                local step = anchor:GetLocation()
+                local continuing = IsCurrentStep(step)
+                local minimum = continuing and 0 or 225
+                if (canAcquireRear or continuing) and GetUnitToUnitDistance(anchor, tower) + minimum < towerDistance
+                    and IsSafeReturnStep(step, 950) then return step, recovered, anchor end
             end
         end
     end

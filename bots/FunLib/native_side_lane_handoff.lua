@@ -35,10 +35,15 @@ function M.ProtectsWindup(bot, enemies, tower)
     return harm < bot:GetHealth()
 end
 
-local function trace(bot, phase, kind, detail, order)
+local function trace(bot, phase, kind, detail, order, point, replan)
     if J.Customize and J.Customize.TraceEngineDispatch then
+        local submission = tostring(order and order.id or '-')
+        if kind == 'rejoin' and point then
+            submission = submission .. string.format(' endpoint=%d,%d remaining=%.0f%s',
+                math.floor(point.x), math.floor(point.y), GetUnitToLocationDistance(bot, point), replan and ' replan=true' or '')
+        end
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
-            'native-side-' .. phase, phase == 'yielded' and 1 or 0, kind, detail, order and order.id or '-')
+            'native-side-' .. phase, phase == 'yielded' and 1 or 0, kind, detail, submission)
     end
 end
 
@@ -51,8 +56,9 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     if pressure or J.IsRetreating(bot) or DotaTime() < (bot.ohaNativeSideLaneRearmAt or 0) then return end
 
     local currentPoint = current and current.kind == 'rejoin' and current.point or nil
-    local rejoin, recovered = J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
+    local rejoin, recovered, _, handoff = J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
     if rejoin then return {kind='rejoin', point=rejoin, recovered=recovered} end
+    if currentPoint then return {kind='rejoin', finish=handoff or 'route-unavailable'} end
     if watching then return end
     local wave = bot:GetNearbyLaneCreeps(1200, true)
     local step, creep = J.GetScreenedSideWaveSetup(bot, lane, wave, tower, enemies)
@@ -114,12 +120,13 @@ local function plan(bot)
     if task.point and GetUnitToLocationDistance(bot, task.point) <= close then
         return {kind=task.kind, finish='arrived'}
     end
+    if task.kind == 'rejoin' and candidate and candidate.finish then return candidate end
     if task.kind == 'drag' and not pressure then
         if IsLocationPassable(task.point) and #J.GetEnemiesNearLoc(task.point, 660) == 0
             and #J.GetLastSeenEnemiesNearLoc(task.point, 660) == 0 then return {kind='drag', keep=true} end
-    elseif candidate and candidate.kind == task.kind and candidate.target == task.target and candidate.point
-        and J.GetLocationToLocationDistance(candidate.point, task.point) <= 1 then
-        return {kind=task.kind, keep=true}
+    elseif candidate and candidate.kind == task.kind and candidate.target == task.target and candidate.point then
+        if J.GetLocationToLocationDistance(candidate.point, task.point) <= 1 then return {kind=task.kind, keep=true} end
+        if task.kind == 'rejoin' then return candidate end
     end
     return {kind=task.kind, finish='no-longer-qualified'}
 end
@@ -138,7 +145,7 @@ function M.End(bot, reason)
         bot.ohaCreepDrag, bot.ohaCreepDragOrder, bot.ohaCreepDragExpires = nil, nil, nil
     end
     bot.ohaNativeSideLaneRearmAt = DotaTime() + bot:GetSecondsPerAttack()
-    trace(bot, 'release', task.kind, reason, task.order)
+    trace(bot, 'release', task.kind, reason, task.order, task.point)
 end
 
 function M.Think(bot)
@@ -161,6 +168,7 @@ function M.Think(bot)
     end
 
     local now = DotaTime()
+    local replan = task and task.kind == 'rejoin' and action.kind == 'rejoin'
     local order, point, attackAt, deadline, dragPending
     if action.kind == 'drag' then
         local before = J.CurrentActionSubmission(bot)
@@ -182,16 +190,21 @@ function M.Think(bot)
         order = J.IssueOwnedAction(bot, 'native-side-trade', 'Action_AttackUnit', action.target, true)
         deadline = now + release + 0.15
     end
-    if not order then M.End(bot, 'order-rejected'); return end
+    if not order then
+        if replan and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then J.CancelOwnedAction(bot, task.order) end
+        M.End(bot, 'order-rejected')
+        return
+    end
     if task and task.dragPending and action.kind ~= 'drag' then M.End(bot, 'safer-task') end
     if action.recovered then bot.ohaSideLaneReturnUntil = now + 50 end
     if not deadline then
         deadline = now + math.min(14, GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed()) + 0.8)
     end
+    if replan then deadline = math.min(deadline, task.expires) end
     bot.ohaNativeSideLaneTask = {kind=action.kind, lane=bot:GetAssignedLane(), point=point, target=action.target,
         order=order, expires=deadline, attackAt=attackAt, dragPending=dragPending,
         avoidControl=action.avoidControl}
-    trace(bot, 'order', action.kind, order.method, order)
+    trace(bot, 'order', action.kind, order.method, order, point, replan)
 end
 
 return M

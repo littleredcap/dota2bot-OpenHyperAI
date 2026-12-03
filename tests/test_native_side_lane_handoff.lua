@@ -155,6 +155,8 @@ for _,side in ipairs({1,3}) do
     selectRoam(s)
     assert(#s.commands == 1, 'the route keeps its submission while the bot is making progress')
     s.now, s.pos = 15.67, s.anchor * 0.9
+    local _, _, _, handoff = s.env.J.GetSideLaneReturnPoint(s.bot, side, s.anchor, true)
+    assert(handoff == 'tower-covered', 'reaching tower cover is distinguished from losing the route')
     selectRoam(s)
     assert(not s.bot.ohaNativeSideLaneTask and s.env.GetDesireHelper() == 0,
         'reaching the tower cover yields back to native laning')
@@ -230,6 +232,61 @@ do
     selectRoam(s)
     assert(#s.commands == 1 and not s.bot.ohaNativeSideLaneTask and s.env.GetDesireHelper() == 0,
         'arrival cedes the lane without clearing or immediately bidding again')
+end
+
+do
+    local s = firstWave(3)
+    local env = s.env
+    local tier1, ownTeam = env.GetTower(2, env.TOWER_BOT_1), 2
+    local tier2 = {GetLocation=function() return 1650 end}
+    env.GetTower = function(team, id)
+        if team ~= ownTeam then return end
+        if id == env.TOWER_BOT_1 then return tier1 end
+        if id == env.TOWER_BOT_2 then return tier2 end
+    end
+    env.J.IsValidBuilding = function(unit) return unit == tier1 or unit == tier2 end
+    env.IsLocationVisible = function(point) return point == tier2:GetLocation() end
+    selectRoam(s)
+    local task = assert(s.bot.ohaNativeSideLaneTask)
+    assert(task.point == 1650, 'the screened T2 route is available when T1 is not visible')
+    s.now, s.pos = s.now + 4.5, 1451
+    selectRoam(s)
+    assert(s.bot.ohaNativeSideLaneTask == task and #s.commands == 1,
+        'a safe owned return can finish the last 199 units of an already qualified route')
+    s.now, s.pos = s.now + 0.5, 1580
+    selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and #s.commands == 1,
+        'the rear waypoint releases on arrival')
+end
+
+do
+    local s = fixture()
+    s.rejoin = 900
+    s.env.J.GetSideLaneReturnPoint = function() return s.rejoin end
+    selectRoam(s)
+    local original = assert(s.bot.ohaNativeSideLaneTask)
+    s.now, s.pos, s.rejoin = s.now + 1, 250, 1200
+    selectRoam(s)
+    assert(#s.commands == 2 and s.commands[2][1] == 'move' and s.commands[2][2] == 1200,
+        'an adjusted safe return waypoint replaces the move without clearing it or rearming')
+    assert(s.bot.ohaNativeSideLaneTask.expires == original.expires and not s.bot.ohaNativeSideLaneRearmAt,
+        'changing waypoints cannot extend the original task or start a cooldown')
+    s.rejoin = nil
+    selectRoam(s)
+    assert(s.commands[3][1] == 'clear' and not s.bot.ohaNativeSideLaneTask,
+        'losing all safe waypoints still ends the owned move')
+end
+
+do
+    local s = fixture()
+    s.rejoin = 900
+    s.env.J.GetSideLaneReturnPoint = function() return s.rejoin end
+    selectRoam(s)
+    s.now, s.pos, s.rejoin = s.now + 1, 250, 1200
+    s.env.J.IssueOwnedAction = none
+    selectRoam(s)
+    assert(#s.commands == 2 and s.commands[2][1] == 'clear' and not s.bot.ohaNativeSideLaneTask,
+        'a rejected route replacement cannot leave the abandoned move in control')
 end
 
 do
