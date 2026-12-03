@@ -6,7 +6,7 @@ import re
 import time
 
 
-def inspect_pregame(text, expected):
+def inspect_pregame(text, expected, plan=None):
     scripts = {}
     for side in ('radiant', 'dire'):
         match = re.search(rf'CSODOTALobby\.bot_{side}: (\d+)', text)
@@ -25,6 +25,19 @@ def inspect_pregame(text, expected):
             result['status'] = 'too-late'
         elif scripts == {'radiant': 1, 'dire': 1627071163}:
             result['status'] = 'ready'
+    if plan is not None:
+        stamps = re.findall(r'\[OHA engine\] config-version ([^\r\n]+)', text)
+        wanted = f"round={plan['round']} code={plan['code']} behavior={plan['behavior']} cutoff={plan['cutoffGameSeconds']}"
+        policy_rows = re.findall(r'native-side-audit-config (npc_dota_hero_\w+) enabled=true until=\d+ returnPolicy=([\w-]+)', text)
+        policies = dict(policy_rows)
+        result['runtimeStamp'] = stamps
+        result['returnPolicies'] = policies
+        if stamps and any(stamp != wanted for stamp in stamps):
+            result['status'] = 'wrong-code'
+        elif any(value != plan['returnPolicy'] for _, value in policy_rows):
+            result['status'] = 'wrong-policy'
+        elif result['status'] == 'ready' and (not stamps or not set(plan['nativeSideCores']) <= policies.keys()):
+            result['status'] = 'waiting'
     return result
 
 
@@ -47,11 +60,13 @@ def main():
     parser.add_argument('--directory', type=Path)
     parser.add_argument('--known', type=Path, help='JSON array of console filenames present before Start')
     parser.add_argument('--expected', type=Path, help='previous confirmed entry-ready.json')
+    parser.add_argument('--plan', type=Path, help='require this trial stamp and actual imported return revision')
     parser.add_argument('--log', type=Path)
     parser.add_argument('--offset', type=int)
     parser.add_argument('--before', type=float)
     parser.add_argument('--wait', type=float, default=45)
     args = parser.parse_args()
+    plan = json.loads(args.plan.read_text(encoding='utf-8-sig')) if args.plan else None
     assert 0 <= args.wait <= 55
     if args.log:
         assert args.offset is not None and args.before is not None
@@ -72,7 +87,7 @@ def main():
                 raise RuntimeError('More than one new match log. Inspect the active client before continuing.')
             if paths:
                 path = paths[0]
-                result = inspect_pregame(path.read_text(encoding='utf-8', errors='replace'), expected)
+                result = inspect_pregame(path.read_text(encoding='utf-8', errors='replace'), expected, plan)
                 result.update(log=str(path), matchId=path.name.split('.')[1])
         if result['status'] != 'waiting' or time.monotonic() >= deadline:
             print(json.dumps(result))

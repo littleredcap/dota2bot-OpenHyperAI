@@ -1,5 +1,6 @@
 -- Planning only. Native navigation and the selected caller own execution.
 local M = {}
+M.Revision = 'own-tower-direction-v2'
 
 local function context(J, E, bot, lane, opening)
     local now = E.DotaTime()

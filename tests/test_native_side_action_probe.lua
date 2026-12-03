@@ -23,6 +23,7 @@ local env=setmetatable({DotaTime=function() return now end,GetScriptDirectory=fu
     Utils={DebugMode=false},
     print=function(value) markers[#markers+1]=value end,
     require=function(path)
+        if path=='bots/FunLib/side_lane_return' then return dofile('bots/FunLib/side_lane_return.lua') end
         assert(path=='bots/FunLib/engine_probe')
         return {Emit=function(_,actor,event,_,...)
             actor:GetActiveMode()
@@ -44,6 +45,8 @@ local modeGetter=bot.GetActiveMode
 bot.GetActiveMode=function() error('active mode is not constructed during module load') end
 probe.Install(bot,{TraceEngineDispatch=true,TraceNativeSideActions=true})
 assert(#events==0 and markers[1]:find('enabled=true until=180',1,true))
+assert(markers[1]:find('returnPolicy=own-tower-direction-v2',1,true),
+    'the safe initialization marker identifies the actual imported return module revision')
 bot.GetActiveMode=modeGetter
 bot:Action_AttackUnit(target,true)
 assert(calls==2 and events[1].event=='native-side-api')

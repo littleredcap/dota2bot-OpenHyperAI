@@ -1,6 +1,7 @@
 -- Read-only, opt-in observation of Lua calls while diagnosing native laning.
 -- Native engine orders do not traverse the Lua API adapter.
 local Probe = require(GetScriptDirectory() .. '/FunLib/engine_probe')
+local ReturnPolicy = require(GetScriptDirectory() .. '/FunLib/side_lane_return')
 local M = {}
 local untilTime = 180
 
@@ -33,7 +34,8 @@ function M.Install(bot, config)
     end
     -- Mode scripts load before the engine has selected an active mode.
     -- GetActiveMode here can assert in C++; Lua pcall cannot guard that.
-    print('[OHA engine] native-side-audit-config ' .. bot:GetUnitName() .. ' enabled=true until=' .. untilTime)
+    print('[OHA engine] native-side-audit-config ' .. bot:GetUnitName() .. ' enabled=true until=' .. untilTime
+        .. ' returnPolicy=' .. ReturnPolicy.Revision)
 end
 
 return M
