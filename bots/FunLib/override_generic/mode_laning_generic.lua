@@ -69,7 +69,7 @@ function X.Think()
 	-- Tango usage (local addition)
 	if tangoDesire and tangoDesire > 0 and tangoTarget then
 		local hItem = bot:GetItemInSlot(tangoSlot)
-		bot:Action_UseAbilityOnTree(hItem, tangoTarget)
+		J.IssueRecoveryTreeItem(bot,'override-lane-tango',hItem,tangoTarget)
 		return
 	end
 

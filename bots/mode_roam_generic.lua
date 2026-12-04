@@ -286,7 +286,7 @@ function ThinkIndividualRoaming()
 		if bot.ohaNativeSideLaneHandoff
 			and require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').ProtectsWindup(bot) then return end
 		local hItem = bot:GetItemInSlot( tangoSlot )
-		bot:Action_UseAbilityOnTree( hItem, tangoTarget )
+		J.IssueRecoveryTreeItem(bot,'roam-tango',hItem,tangoTarget)
 		return
 	end
 

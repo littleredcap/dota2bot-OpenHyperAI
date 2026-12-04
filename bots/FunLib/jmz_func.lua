@@ -145,6 +145,33 @@ function J.CurrentActionSubmission(bot)
     return require(GetScriptDirectory() .. '/FunLib/action_owner').Current(bot)
 end
 
+-- A recovery consumable may temporarily interrupt the native homeward walk,
+-- but must not replace its action stack. All Tango issuers share this boundary.
+function J.IssueRecoveryTreeItem(bot, source, item, tree)
+    local cfg=J.Customize
+    local name=item and type(item.GetName)=='function' and item:GetName()
+    local tango=name=='item_tango' or name=='item_tango_single'
+    local scoped=tango and cfg and cfg.TestSideRecoveryTransit==true
+    if scoped and (J.CanNotUseAction(bot) or bot:HasModifier('modifier_teleporting')) then return end
+    local keep=scoped and J.KeepSideRecoveryTransit(bot) or false
+    local method=keep and type(bot.ActionPush_UseAbilityOnTree)=='function'
+        and 'ActionPush_UseAbilityOnTree' or 'Action_UseAbilityOnTree'
+    local before=scoped and bot:GetCurrentActionType() or nil
+    local order=J.IssueOwnedAction(bot,source,method,item,tree)
+    if order and scoped and cfg.TraceEngineDispatch and cfg.TraceSideRecoveryHandoff then
+        local kinds={}
+        local queued=bot:NumQueuedActions()
+        if type(bot.GetQueuedActionType)=='function' then
+            for i=0,math.min(queued,6)-1 do kinds[#kinds+1]=tostring(bot:GetQueuedActionType(i)) end
+        end
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'recovery-tango-order',0,
+            'source='..source,'method='..method,'confirmedTrip='..tostring(keep),
+            'beforeAction='..tostring(before),'queued='..tostring(queued),
+            'queueTypes='..table.concat(kinds,','),'tree='..tostring(tree))
+    end
+    return order
+end
+
 function J.SubmitLaneMove(bot, point, source, precise)
 	return require(GetScriptDirectory() .. '/FunLib/lane_move_owner').Submit(bot, point, source, DotaTime(), precise)
 end

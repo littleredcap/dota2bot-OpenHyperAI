@@ -1075,7 +1075,7 @@ function X.SetUseItem( hItem, hItemTarget, sCastType )
 		return J.IssueOwnedAction(bot,'item-use','Action_UseAbilityOnLocation',hItem,hItemTarget)
 	elseif sCastType == 'tree'
 	then
-		return J.IssueOwnedAction(bot,'item-use','Action_UseAbilityOnTree',hItem,hItemTarget)
+		return J.IssueRecoveryTreeItem(bot,'item-use',hItem,hItemTarget)
 	elseif sCastType == 'twice'
 	then
 		if not J.IssueOwnedAction(bot,'item-use','Action_UseAbility',hItem) then return end
