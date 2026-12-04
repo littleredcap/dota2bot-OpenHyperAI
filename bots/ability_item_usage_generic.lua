@@ -946,8 +946,19 @@ local function ConsiderItemSlot(slot, combat, preserveConcealment, revealed)
 	local consider = X.ConsiderItemDesire[name]
 	if consider ~= nil and not X.IsItemInStash(name) then
 		local desire, target, castType, motive, followUp, emergency, defenseTP, pursuitReset = consider(item)
-		if name == 'item_tpscroll' and desire > 0
-			and (not J.CanStartTeleportHere(bot) or castType == 'ground' and not J.CanLandByTeleport(bot, target)) then return end
+		if name == 'item_tpscroll' and desire > 0 then
+            local trace=cfg and cfg.TraceEngineDispatch and cfg.TraceSideLaneExit and motive=='出去发育'
+            local landing=trace and {} or nil
+            local start=J.CanStartTeleportHere(bot)
+            local land=start and (castType~='ground' or J.CanLandByTeleport(bot,target,landing))
+            if trace then
+                require(GetScriptDirectory()..'/FunLib/engine_probe').LaneReturnDecision(cfg,bot,'cast-gates',tostring(start)..':'..tostring(land),
+                    'origin='..tostring(start),'landing='..(start and tostring(land)or'not-evaluated'),
+                    'damage='..tostring(landing.damage or '-'),'budget='..tostring(landing.budget or '-'),
+                    'visible='..tostring(landing.visible))
+            end
+            if not start or not land then return end
+        end
 		if desire > 0 and (not preserveConcealment or name == 'item_armlet' or emergency == 'always'
 			or (revealed and emergency == 'revealed')) then
 			-- At this point the unmodified route, source-tower, and immediate
@@ -1000,6 +1011,12 @@ local function UseConsideredItem(choice)
 		J.SetReportMotive(bDebugMode, choice.name .. '→' .. choice.motive)
 	end
 	local submission=X.SetUseItem(choice.item, choice.target, choice.castType)
+	if choice.name=='item_tpscroll' and choice.motive=='出去发育'
+        and J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'lane-return-submit',0,
+            'submitted='..tostring(submission and true or false),'id='..tostring(submission and submission.id),
+            'method='..tostring(submission and submission.method))
+    end
 	if not submission then return BOT_ACTION_DESIRE_NONE end
 	if choice.name == 'item_tpscroll' then
         J.TraceLaneTeleport(bot, choice.motive, choice.target)
@@ -5243,8 +5260,8 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 	local postFightDuty, postFightPlan
 	if J.GetPostFightDuty then postFightDuty, postFightPlan = J.GetPostFightDuty(bot) end
 	local midCover = postFightDuty or (bot.ohaMidCover and bot.ohaMidCover.expires > DotaTime())
-	local function CanSpendOnTrip(loc)
-		return not J.CanTakePostFightTrip or J.CanTakePostFightTrip(bot, loc, true)
+	local function CanSpendOnTrip(loc, diagnostic)
+		return not J.CanTakePostFightTrip or J.CanTakePostFightTrip(bot, loc, true, nil, diagnostic)
 	end
 	if highGroundResponse then
 		local anchors = {}
@@ -5374,8 +5391,22 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		local shouldTp
 		hEffectTarget, shouldTp = X.GetLaningTPLocation(bot, nMinTPDistance, botLocation)
 		sCastMotive = '出去发育'
-		if shouldTp and (laning and J.CanReturnToLaneByTeleport(bot,hEffectTarget,nMinTPDistance-900)
-            or not laning and J.CanCommitToLaneTeleport(bot,hEffectTarget,true)) and CanSpendOnTrip(hEffectTarget)
+		local qualified=shouldTp and (laning and J.CanReturnToLaneByTeleport(bot,hEffectTarget,nMinTPDistance-900)
+            or not laning and J.CanCommitToLaneTeleport(bot,hEffectTarget,true))
+        local trace=J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit
+        local budget=trace and shouldTp and {} or nil
+        local spend=qualified and CanSpendOnTrip(hEffectTarget,budget)
+        if shouldTp and trace then
+            local point=(type(hEffectTarget)=='table' or type(hEffectTarget)=='userdata') and type(hEffectTarget.x)=='number'
+                and string.format('%.0f,%.0f',hEffectTarget.x,hEffectTarget.y) or tostring(hEffectTarget)
+            local key=table.concat({tostring(qualified),tostring(spend),tostring(budget.reason),tostring(budget.role),tostring(budget.lane),tostring(budget.covered),point},':')
+            require(GetScriptDirectory()..'/FunLib/engine_probe').LaneReturnDecision(J.Customize,bot,'consumer',key,
+                'qualified='..tostring(qualified),'spend='..(qualified and tostring(spend)or'not-evaluated'),
+                'reason='..tostring(budget.reason or '-'),'role='..tostring(budget.role or '-'),
+                'covered='..tostring(budget.covered),'lane='..tostring(budget.lane or '-'),
+                'deadline='..tostring(budget.deadline or '-'),'cost='..tostring(budget.total or '-'),'target='..point)
+        end
+		if spend
 		then
 			if botName == 'npc_dota_hero_furion'
 			then

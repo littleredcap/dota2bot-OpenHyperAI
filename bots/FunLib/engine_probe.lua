@@ -15,6 +15,17 @@ function Probe.Emit(config, bot, event, interval, ...)
         now, bot:GetPlayerID(), bot:GetUnitName(), event, bot:GetActiveMode(), bot:GetActiveModeDesire(),
         bot:GetCurrentActionType(), bot:NumQueuedActions(), math.floor(point.x), math.floor(point.y), table.concat(suffix, ' ')))
 end
+-- A brief approval or a changed veto must not lose its only receipt to the
+-- periodic limit. Keys contain outcomes/targets, not changing cost estimates.
+function Probe.LaneReturnDecision(config,bot,phase,key,...)
+    if not config or not config.TraceEngineDispatch or not config.TraceSideLaneExit then return end
+    local keys=bot.ohaLaneReturnTraceKeys or {}
+    bot.ohaLaneReturnTraceKeys=keys
+    local changed=keys[phase]~=key
+    keys[phase]=key
+    Probe.Emit(config,bot,'lane-return-'..phase,changed and 0 or 0.7,...)
+end
+
 -- Actual returned bids and actual post-order receipts, never a second planner.
 function Probe.SupportAdvanceBid(config,bot,source,bid,prior,decision)
     if not config or not config.TraceEngineDispatch or not config.TraceSideLaneExit then return bid end

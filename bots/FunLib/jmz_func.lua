@@ -1792,10 +1792,16 @@ function J.RecordSideSupportAdvance(bot, source, origin, point, kind, intentGoal
     end
 end
 
-function J.CanLandByTeleport(bot, point)
-    if not IsLocationVisible(point) then return true end
+function J.CanLandByTeleport(bot, point, diagnostic)
+    if not IsLocationVisible(point) then
+        if diagnostic then diagnostic.visible=false;diagnostic.allowed=true end
+        return true
+    end
     local damage = GetNonHeroDamageAt(bot, GetUnitList(UNIT_LIST_ENEMY_CREEPS), point, 4, {}, true)
-    return damage < (bot:GetHealth() + 4 * bot:GetHealthRegen()) * 0.60
+    local budget = (bot:GetHealth() + 4 * bot:GetHealthRegen()) * 0.60
+    local allowed = damage < budget
+    if diagnostic then diagnostic.visible=true;diagnostic.damage=damage;diagnostic.budget=budget;diagnostic.allowed=allowed end
+    return allowed
 end
 
 local function IsVisibleEnemyShrapnel(bot, zone)
@@ -11912,9 +11918,14 @@ function J.HasAssignedWaveDefense(plan, lane)
 	return false
 end
 
-function J.CanTakePostFightTrip(bot, point, spendTeleport, localResource)
+function J.CanTakePostFightTrip(bot, point, spendTeleport, localResource, diagnostic)
+	local function Finish(allowed, reason)
+		if diagnostic then diagnostic.allowed=allowed;diagnostic.reason=reason end
+		return allowed
+	end
 	local role, plan = J.GetPostFightDuty(bot)
-	if not plan or not role and plan.earlyCatch then return true end
+	if diagnostic then diagnostic.role=role or 'unassigned';diagnostic.plan=plan~=nil end
+	if not plan or not role and plan.earlyCatch then return Finish(true,not plan and 'no-plan' or 'early-catch') end
 	local covered, nearestDeadline = true, plan
 	for _, other in ipairs(plan.lanes or {plan}) do
 		local primary, backup = other.primary, other.backup
@@ -11925,8 +11936,9 @@ function J.CanTakePostFightTrip(bot, point, spendTeleport, localResource)
 			covered = false
 		end
 	end
-	if not point then return role == nil and covered == true end
-	if role == nil and covered then return true end
+	if diagnostic then diagnostic.covered=covered end
+	if not point then return Finish(role == nil and covered == true,'no-destination') end
+	if role == nil and covered then return Finish(true,'covered') end
 	local speed = math.max(250, bot:GetCurrentMovementSpeed())
 	local currentPlan = role and plan or nearestDeadline
 	local reach = J.GetLocationToLocationDistance(point, currentPlan.hold)
@@ -11935,8 +11947,13 @@ function J.CanTakePostFightTrip(bot, point, spendTeleport, localResource)
 	local outbound = spendTeleport and 4 or GetUnitToLocationDistance(bot, point) / speed * 1.25
 	local action = spendTeleport and 3.5 or 2.0
 	local returnTime = math.max(0, reach - 550) / speed * 1.25
+	if diagnostic then
+		diagnostic.lane=currentPlan.lane;diagnostic.deadline=currentPlan.deadline
+		diagnostic.reach=reach;diagnostic.outbound=outbound;diagnostic.action=action
+		diagnostic.returnTime=returnTime;diagnostic.total=outbound+action+returnTime+1
+	end
 	if role == 'clear' then
-		return not spendTeleport and reach <= 850 and outbound + returnTime <= currentPlan.deadline
+		return Finish(not spendTeleport and reach <= 850 and outbound + returnTime <= currentPlan.deadline,'assigned-clear')
 	end
 	if role == nil and not spendTeleport and localResource then
 		-- An unassigned bot cannot be treated as the backup for a tower
@@ -11959,11 +11976,11 @@ function J.CanTakePostFightTrip(bot, point, spendTeleport, localResource)
 			and J.CanCommitToLaneTeleport(bot, point, true, 1200)
 			and J.CanCommitToLaneTeleport(bot, origin, true, 1000) then
 			local mid = gap > 25 and J.VectorTowards(origin, point, gap * 0.5) or origin
-			if IsLocationPassable(mid) and J.CanCommitToLaneTeleport(bot, mid, true, 1050) then return true end
+			if IsLocationPassable(mid) and J.CanCommitToLaneTeleport(bot, mid, true, 1050) then return Finish(true,'local-resource') end
 		end
 	end
-	if reach <= 850 and not spendTeleport then return outbound + returnTime < currentPlan.deadline end
-	return outbound + action + returnTime + 1 < currentPlan.deadline
+	if reach <= 850 and not spendTeleport then return Finish(outbound + returnTime < currentPlan.deadline,'near-hold-walk') end
+	return Finish(outbound + action + returnTime + 1 < currentPlan.deadline,'coverage-cost')
 end
 
 -- Safe home waves have a unique owner; unused teammates retain normal camp choices.
