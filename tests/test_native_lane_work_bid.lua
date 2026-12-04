@@ -69,3 +69,51 @@ assert(env.GetDesire()>0 and env.GetDesire()<.74 and #s.orders==0,
     'an empty idle lane retains its ordinary return bid rather than the real-work bid')
 assert(bot.ohaNativeSideLaneTask==nil,'bid inspection creates no native task or ownership lease')
 print('PASS: native Lane retains navigation unless a qualified successor takes over, without issuing orders')
+
+local function urgentScene()
+    local st,ev,target,_,actor=fixture(true,false,false,'handoff')
+    local j=ev.J
+    local s={state=st,env=ev,target=target,bot=actor,mode=1,action=1}
+    st.time,st.creepHP=420,30
+    actor.GetActiveMode=function() return s.mode end
+    actor.GetCurrentActionType=function() return s.action end
+    actor.GetAttackRange=function() return 150 end
+    actor.CanBeSeen,actor.GetBoundingRadius=yes,function() return 24 end
+    target.x=395;target.GetLocation=function(u) return u.x end
+    target.CanBeSeen,target.GetBoundingRadius=yes,function() return 16 end
+    st.allies={setmetatable({x=300,GetTeam=function() return 2 end,
+        GetHealth=function() return 550 end}, {__index=target})}
+    j.GetDefenseTeleportDuty=function() end
+    j.GetNearbyHeroes=function() return {} end
+    j.GetSideLaneYieldPoint=function() end
+    j.IsLaningUnderPressure=function() return false end
+    j.GetScreenedSideWaveSetup=function() error('rearm may not evaluate optional screen work') end
+    j.GetSideLaneReturnPoint=function() error('rearm may not evaluate optional return work') end
+    ev.BOT_MODE_LANING,ev.BOT_MODE_ROAM,ev.BOT_ACTION_TYPE_MOVE_TO=1,6,2
+    actor.ohaNativeSideLaneRearmAt=st.time+actor:GetSecondsPerAttack()
+    s.handoff=ev.require('bots/FunLib/native_side_lane_handoff')
+    return s
+end
+
+do
+    local s=urgentScene()
+    assert(s.handoff.Desire(s.bot)==.82 and #s.state.orders==0,
+        'the actual lane picker and short-route qualifier must supply an urgent successor during optional rearm')
+    s.mode=6;s.handoff.Think(s.bot)
+    local task=assert(s.bot.ohaNativeSideLaneTask)
+    assert(#s.state.orders==1 and s.state.orders[1][1]=='move' and task.point==225
+        and task.purpose=='last-hit','actual producer urgency reaches the existing native position executor')
+    s.action=2;s.state.time=s.state.time+.1;s.handoff.Think(s.bot)
+    assert(s.bot.ohaNativeSideLaneTask==task and #s.state.orders==1,
+        'actual held-point qualification continues during the previous task rearm')
+    s=urgentScene();s.state.creepHP=70
+    assert(not s.handoff.Desire(s.bot) and #s.state.orders==0,
+        'the real near-window picker output is insufficient when the predicted arrival is not lethal')
+    s.state.incomingHits={{time=.25,damage=30}}
+    assert(s.handoff.Desire(s.bot)==.82 and #s.state.orders==0,
+        'real currently incoming damage can make the same future arrival collectible')
+    s=urgentScene();s.state.towerDive=true
+    assert(not s.handoff.Desire(s.bot) and #s.state.orders==0,
+        'actual existing last-seen route refusal still vetoes an otherwise lethal future impact')
+end
+print('PASS: actual native picker urgency retains the original short-route safety and sole dispatcher')

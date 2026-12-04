@@ -147,23 +147,34 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
 
     local rearming = DotaTime() < (bot.ohaNativeSideLaneRearmAt or 0)
     local resource, nativeWork, checkedResource
-    if not watching and (not current or current.kind == 'stage')
-        and (ordinaryDefense or ordinaryDefenseScope(bot, lane)) then
+    local ordinaryResourceScope=not watching and (not current or current.kind=='stage')
+        and (ordinaryDefense or ordinaryDefenseScope(bot,lane))
+    if rearming and not current then
+        if not watching then
+            -- The old optional-task cooldown is not a reservation on a new
+            -- collectible creep. Reuse the same current picker and short route.
+            resource,nativeWork=Resource.Plan(J,resourceEngine,bot,lane,enemies,tower,nil,audit,not ordinaryResourceScope)
+            if resource and resource.urgentResource==true then
+                if audit then audit.rearm='necessary-approach' end
+                return resource
+            end
+        end
+        if audit then
+            audit.stop='rearm'
+            audit.rearm=nativeWork and 'native-work' or 'no-necessary-successor'
+        end
+        return nil,nativeWork
+    end
+    if ordinaryResourceScope then
         -- Give the qualified successor the same priority on both sides of a
         -- mode change. No resource still means the original ordinary fallback.
         resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, current, audit)
         checkedResource = true
-        -- Rearming blocks new Lua exceptions, not native work at contact.
-        if rearming then return nil, nativeWork end
         if ordinaryDefense and resource and resource.resourceWork==false then
             if audit then audit.stop='defense-needs-resource-successor' end
             return
         end
         if ordinaryDefense or resource or nativeWork then return resource, nativeWork end
-    end
-    if rearming then
-        if audit then audit.stop='rearm' end
-        return
     end
 
     if current and current.kind == 'stage' then
@@ -307,7 +318,7 @@ function M.Desire(bot)
         -- Read the decisions already made above. Never rerun a qualifier or
         -- inspect a rejected/hidden unit merely to explain an idle native bid.
         local details = {}
-        for _, key in ipairs({'stop','yield','native','rejoin','resourceNative','lastHit',
+        for _, key in ipairs({'stop','yield','native','rejoin','rearm','resourceNative','lastHit','lastHitUrgent',
             'lastHitStep','resourceTower','towerShot','towerPrepare','screen','setup','drag','dragTime','trade'}) do
             details[#details+1] = key .. '=' .. tostring(audit[key] or 'not-evaluated')
         end

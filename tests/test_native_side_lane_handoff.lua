@@ -1268,3 +1268,98 @@ do
     end
 end
 print('PASS: ordinary defense and native resource ownership keep the same qualified successor across mode selection')
+
+for _,side in ipairs({1,3}) do
+    local s=resourceFixture();s.assigned=side
+    s.bot.ohaNativeSideLaneRearmAt=s.now+1.5
+    assert(s.handoff.Desire(s.bot)==.82 and #s.commands==0,
+        'a freshly qualified lethal-on-arrival step must not wait for optional handoff rearm')
+    local rearm=s.bot.ohaNativeSideLaneRearmAt
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask);local expires=task.expires
+    assert(task.purpose=='last-hit' and task.point==265 and #s.commands==1
+        and s.bot.ohaNativeSideLaneRearmAt==rearm,
+        'the selected original executor issues the qualified point without changing the old rearm clock')
+    s.now=s.now+.1;selectRoam(s)
+    assert(s.bot.ohaNativeSideLaneTask==task and task.expires==expires and #s.commands==1,
+        'the acquired necessary stage continues instead of being dropped by the old cooldown next tick')
+    s.resourceX=s.pos+150;selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and #s.commands==2 and s.commands[2][1]=='clear',
+        'contact still hands the last hit to native execution after one owned move')
+end
+
+do
+    local s=resourceFixture();s.resourceAvailable=false;s.rejoin=-100
+    selectRoam(s);s.pos=-100;selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and s.bot.ohaNativeSideLaneRearmAt>s.now,
+        'actual return completion establishes the existing handback cooldown')
+    s.resourceAvailable,s.action=true,1
+    local before=#s.commands
+    assert(s.handoff.Desire(s.bot)==.82)
+    selectRoam(s)
+    assert(#s.commands==before+1 and s.bot.ohaNativeSideLaneTask.purpose=='last-hit',
+        'an actual completed return cannot delay an independently qualified expiring creep approach')
+end
+
+for _,urgency in ipairs({false,'missing'}) do
+    local s=resourceFixture();s.bot.ohaNativeSideLaneRearmAt=s.now+1.5
+    s.env.J.GetLaningLastHitTarget=function()
+        local urgent=urgency;if urgent=='missing' then urgent=nil end
+        return s.resource,true,false,urgent,s.resourcePoint
+    end
+    s.env.J.GetLaningResourceStep=function() error('no urgent qualification is authorized') end
+    s.env.J.GetSideLaneReturnPoint=function() error('optional return cannot enter during rearm') end
+    s.env.J.GetScreenedSideWaveSetup=function() error('screen setup cannot enter during rearm') end
+    s.env.J.GetSideLaneDuoTrade=function() error('optional trade cannot enter during rearm') end
+    assert(not s.handoff.Desire(s.bot) and #s.commands==0,
+        'nonlethal or absent urgency retains the original optional-task cooldown')
+end
+
+for _,reason in ipairs({'move','attack','queue','channel','teleport','root','pressure','risk','hidden','defense','windup','deny'}) do
+    local s=resourceFixture();s.bot.ohaNativeSideLaneRearmAt=s.now+1.5
+    if reason=='move' then s.action=move end
+    if reason=='attack' then s.action,s.target=attack,s.enemy end
+    if reason=='queue' then s.queued=1 end
+    if reason=='channel' then s.channel=true end
+    if reason=='teleport' then s.teleport=true end
+    if reason=='root' then s.rooted=true end
+    if reason=='pressure' then s.pressure=true end
+    if reason=='risk' then s.safe=false end
+    if reason=='hidden' then s.resourceVisible=false end
+    if reason=='defense' then s.defense='clear' end
+    if reason=='windup' then s.action,s.target,s.windup=attack,s.resource,true end
+    if reason=='deny' then s.env.J.GetLaningDenyTarget=function() return s.resource end end
+    assert(not s.handoff.Desire(s.bot) and #s.commands==0,
+        'necessary approach cannot overrule existing action, native work or fresh safety refusal: '..reason)
+end
+
+do
+    local s=ordinaryDefenseFixture(3)
+    s.bot.ohaNativeSideLaneRearmAt=s.now+1.5
+    s.env.J.GetLaningLastHitTarget=function() return s.resource,true,false,true,s.resourcePoint end
+    assert(s.handoff.Desire(s.bot)==.82 and s.handoff.OrdinaryDefenseWorkReady(s.bot,3))
+    s.defend.DefendThink(s.bot,3)
+    assert(#s.commands==0,'ordinary defense still yields only to this fresh necessary successor')
+    selectRoam(s)
+    local before=#s.commands
+    s.bot:Action_MoveToLocation(900);s.env.Think()
+    assert(not s.bot.ohaNativeSideLaneTask and #s.commands==before+1,
+        'cleanup of a necessary step cannot clear a newer external move')
+    s=resourceFixture();s.bot.ohaNativeSideLaneRearmAt=s.now+1.5
+    assert(s.env.GetDesireHelper()>0)
+    s.safe=false;s.mode=roamMode;s.env.Think()
+    assert(#s.commands==0,'a necessary step still rechecks its original qualification before selection issues it')
+end
+print('PASS: optional handback rearm yields to freshly qualified lethal resource approaches only')
+
+do
+    local s=resourceFixture();s.bot.ohaNativeSideLaneRearmAt=s.now+1.5
+    local picker=s.env.J.GetLaningLastHitTarget;local queries=0
+    s.env.J.GetLaningLastHitTarget=function(...) queries=queries+1;return picker(...) end
+    assert(s.handoff.Desire(s.bot)==.82 and queries==1 and #s.commands==0)
+    s.env.J.Customize.TraceEngineDispatch,s.env.J.Customize.TraceNativeSideActions=true,true
+    assert(s.handoff.Desire(s.bot)==.82 and queries==2 and #s.commands==0
+        and s.probeDetails:find('rearm=necessary-approach',1,true)
+        and s.probeDetails:find('lastHitUrgent=true',1,true),
+        'rearm diagnostics report the existing urgency decision without rerunning any picker or submitting')
+end
