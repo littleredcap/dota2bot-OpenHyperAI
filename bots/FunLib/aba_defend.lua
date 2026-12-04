@@ -1056,10 +1056,9 @@ local function GetHighGroundAlarmLane(team, recentlyHit)
     return siegeLane or GetThreatenedLane()
 end
 
-function ____exports.CanHandOrdinarySideDefenseToNative(bot, lane)
+function ____exports.CanHandOrdinarySideDefenseToLane(bot, lane)
     local cfg, now = jmz.Customize, DotaTime()
-    if not cfg or cfg.NativeSideLaneTaskHandoff ~= true or cfg.TestSideLaneDefenseWalk ~= true
-        or bot.ohaNativeSideLaneHandoff ~= true or now < 0 or now >= 600 or jmz.IsModeTurbo()
+    if not cfg or cfg.TestSideLaneDefenseWalk ~= true or now < 0 or now >= 600 or jmz.IsModeTurbo()
         or not jmz.IsInLaningPhase(bot) or bot:GetAssignedLane() ~= lane
         or (lane ~= Lane.Top and lane ~= Lane.Bot) then return false end
     local building, _, tier = unpack(____exports.GetFurthestBuildingOnLane(lane))
@@ -1072,9 +1071,21 @@ function ____exports.CanHandOrdinarySideDefenseToNative(bot, lane)
     return not require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').HasCommittedDefense(bot)
 end
 
+function ____exports.CanHandOrdinarySideDefenseToNative(bot, lane)
+    local cfg=jmz.Customize
+    return cfg and cfg.NativeSideLaneTaskHandoff == true and bot.ohaNativeSideLaneHandoff == true
+        and ____exports.CanHandOrdinarySideDefenseToLane(bot,lane) or false
+end
+
 local function ShouldYieldOrdinarySideDefense(bot, lane, phase)
-    if not ____exports.CanHandOrdinarySideDefenseToNative(bot, lane) then return false end
-    return require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').OrdinaryDefenseWorkReady(bot, lane, phase)
+    if ____exports.CanHandOrdinarySideDefenseToNative(bot, lane) then
+        return require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').OrdinaryDefenseWorkReady(bot, lane, phase)
+    end
+    if jmz.UsesSideSupportAdvance and jmz.UsesSideSupportAdvance(bot) and ____exports.CanHandOrdinarySideDefenseToLane(bot,lane) then
+        return require(GetScriptDirectory() .. '/FunLib/ordinary_side_support_work').Ready(jmz,
+            {DotaTime=DotaTime,BOT_MODE_NONE=BotMode.None},bot,lane)
+    end
+    return false
 end
 
 function ____exports.GetDefendDesireHelper(bot, lane)

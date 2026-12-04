@@ -740,6 +740,33 @@ local function ShootAtLaneClash(enemies, enemyTower, nearbyTower, towerClash)
 	return IssueLaneTradeShot(target, clash, covered and 'tower-lane-trade' or 'ranged-lane-trade', covered)
 end
 
+local function GetOrdinarySideSupportWork()
+    if local_mode_laning_generic or not J.UsesSideSupportAdvance or not J.UsesSideSupportAdvance(bot) then return end
+    local lane=bot:GetAssignedLane()
+    local defense=require(GetScriptDirectory() .. '/FunLib/aba_defend')
+    if not defense.CanHandOrdinarySideDefenseToLane(bot,lane) then return end
+    return require(GetScriptDirectory() .. '/FunLib/ordinary_side_support_work').Plan(J,
+        {DotaTime=DotaTime,BOT_MODE_NONE=BOT_MODE_NONE},bot,lane)
+end
+
+local function RunOrdinarySideSupportWork()
+    local work=GetOrdinarySideSupportWork()
+    if not work then return false end
+    if work.kind=='protected' or work.kind=='keep' then return true end
+    local issued,decision
+    if work.kind=='shot' then
+        issued=J.IssueLaningAttack(bot,work.target,true)
+        if issued then bot.ohaLaneCreepApproachLastOrder=nil end
+    else
+        issued,decision=IssueQualifiedLaneCreepMove(work.point,work.target,work.tower,work.enemies,'lane-last-hit')
+    end
+    if issued then
+        TraceLaneDecision('ordinary-support-resource',work.target)
+        return true
+    end
+    return decision~=nil and decision.kind=='protected'
+end
+
 -- Announcer state
 local hasPickedOneAnnouncer      = false
 local lastAnnouncePrintedTime    = 0
@@ -1000,6 +1027,7 @@ function GetDesire()
 	-- 	return 0.2
 	-- end
 
+	if GetOrdinarySideSupportWork() then return 0.55 end
 	if J.IsInLaningPhase() and not underPressure then
 		if engineMid and botAssignedLane == LANE_MID and #nEnemyCreeps > 0
 			and GetUnitToLocationDistance(bot, GetLaneFrontLocation(GetTeam(), LANE_MID, 0)) < 1500 then
@@ -1448,6 +1476,7 @@ local function ThinkLane()
 	end
 	local holdTower, coveredRecovery, holdReason = J.GetLaningHoldTower(bot)
 	if TrySideLaneReturn(coveredRecovery, enemyTower) then return end
+	if RunOrdinarySideSupportWork() then return end
 	if holdTower ~= nil then
 		local assignedLane = bot:GetAssignedLane()
 		local scopedWork = (assignedLane == LANE_TOP or assignedLane == LANE_BOT)

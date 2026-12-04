@@ -792,11 +792,10 @@ function GetHighGroundAlarmLane(team: Team, recentlyHit: boolean): Lane | undefi
     return siegeLane ?? GetThreatenedLane();
 }
 
-export function CanHandOrdinarySideDefenseToNative(bot: Unit, lane: Lane): boolean {
+export function CanHandOrdinarySideDefenseToLane(bot: Unit, lane: Lane): boolean {
     const cfg = (jmz as any).Customize;
     const now = DotaTime();
-    if (!cfg || cfg.NativeSideLaneTaskHandoff !== true || cfg.TestSideLaneDefenseWalk !== true
-        || (bot as any).ohaNativeSideLaneHandoff !== true || now < 0 || now >= 600 || jmz.IsModeTurbo()
+    if (!cfg || cfg.TestSideLaneDefenseWalk !== true || now < 0 || now >= 600 || jmz.IsModeTurbo()
         || !jmz.IsInLaningPhase(bot) || bot.GetAssignedLane() !== lane
         || (lane !== Lane.Top && lane !== Lane.Bot)) return false;
     const [building, , tier] = GetFurthestBuildingOnLane(lane);
@@ -812,12 +811,27 @@ export function CanHandOrdinarySideDefenseToNative(bot: Unit, lane: Lane): boole
     return !handoff.HasCommittedDefense(bot);
 }
 
+export function CanHandOrdinarySideDefenseToNative(bot: Unit, lane: Lane): boolean {
+    const cfg = (jmz as any).Customize;
+    return !!cfg && cfg.NativeSideLaneTaskHandoff === true && (bot as any).ohaNativeSideLaneHandoff === true
+        && CanHandOrdinarySideDefenseToLane(bot, lane);
+}
+
 function ShouldYieldOrdinarySideDefense(bot: Unit, lane: Lane, phase: string): boolean {
-    if (!CanHandOrdinarySideDefenseToNative(bot, lane)) return false;
-    const handoff = require(GetScriptDirectory() + "/FunLib/native_side_lane_handoff") as {
-        OrdinaryDefenseWorkReady: (this: void, bot: Unit, lane: Lane, phase: string) => boolean;
-    };
-    return handoff.OrdinaryDefenseWorkReady(bot, lane, phase);
+    if (CanHandOrdinarySideDefenseToNative(bot, lane)) {
+        const handoff = require(GetScriptDirectory() + "/FunLib/native_side_lane_handoff") as {
+            OrdinaryDefenseWorkReady: (this: void, bot: Unit, lane: Lane, phase: string) => boolean;
+        };
+        return handoff.OrdinaryDefenseWorkReady(bot, lane, phase);
+    }
+    const j = jmz as any;
+    if (j.UsesSideSupportAdvance && j.UsesSideSupportAdvance(bot) && CanHandOrdinarySideDefenseToLane(bot, lane)) {
+        const work = require(GetScriptDirectory() + "/FunLib/ordinary_side_support_work") as {
+            Ready: (this: void, j: any, engine: any, bot: Unit, lane: Lane) => boolean;
+        };
+        return work.Ready(jmz, {DotaTime, BOT_MODE_NONE: BotMode.None}, bot, lane);
+    }
+    return false;
 }
 
 export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
