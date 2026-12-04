@@ -145,7 +145,10 @@ local function buildContext()
                     then
                         C.enemyNearbyExtra = C.enemyNearbyExtra + 1
                     end
-                    if string.find(name, 'shadow_shaman_ward', 1, true) or string.find(name, 'warlock_golem', 1, true) then
+                    -- J.IsValid already requires a live, visible non-building.
+                    -- Hero damage is evaluated separately; include every other
+                    -- focused attacker here, using the same range/DPS window.
+                    if not u:IsHero() then
                         addFocusedDamage(u)
                     end
                 else
@@ -162,6 +165,20 @@ local function buildContext()
 
 	-- J.Utils.SetCachedVars(cacheKey, C)
 	return C
+end
+
+local function FocusedThreatBid(nonhero, hero, budget, bid)
+    local settings=J.Customize
+    if settings and settings.TraceEngineDispatch and settings.TraceSideLaneExit then
+        local now=DotaTime()
+        if now>=0 and now<600 then
+            require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(settings,bot,
+                'retreat-focused-threat-bid',0.7,'nonhero='..tostring(nonhero),
+                'hero='..tostring(hero or 'not-evaluated'),'healthBudget='..tostring(budget),
+                'bid='..tostring(bid))
+        end
+    end
+    return bid
 end
 
 -- === existing functions, now reusing context ===
@@ -293,11 +310,12 @@ function GetDesireHelper()
             or #nEnemyHeroes >= 2 and #nAllyHeroes <= 1) then
         local damage = J.GetVisibleThreatAt(bot, nEnemyHeroes, botLocation, 3)
         if damage + structureDamage >= botHealth + botHealthRegen * 3 then
-            return BOT_MODE_DESIRE_ABSOLUTE * 1.15
+            return FocusedThreatBid(structureDamage,damage,botHealth+botHealthRegen*3,
+                BOT_MODE_DESIRE_ABSOLUTE * 1.15)
         end
     end
     if structureDamage - botHealthRegen * 3 >= botHealth * 0.55 then
-        return BOT_MODE_DESIRE_ABSOLUTE
+        return FocusedThreatBid(structureDamage,nil,botHealth+botHealthRegen*3,BOT_MODE_DESIRE_ABSOLUTE)
     end
 
     if botHP < 0.50 and bot:GetAttackRange() < 310 and J.IsCore(bot) and J.IsInLaningPhase()

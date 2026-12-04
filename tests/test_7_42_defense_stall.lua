@@ -209,7 +209,7 @@ do
         GetActualIncomingDamage=function(_, damage) return damage end}
     local function attacker(name, damage)
         return {visible=true, target=hero, x=300, GetUnitName=function() return name end,
-            GetAttackTarget=function(self) return self.target end, IsDisarmed=no, HasModifier=no,
+            GetAttackTarget=function(self) return self.target end, IsDisarmed=no, IsHero=no, HasModifier=no,
             GetTeam=function() return 3 end, GetAttackRange=function() return 700 end,
             GetAttackDamage=function() return damage end, GetSecondsPerAttack=function() return 1 end,
             CanBeSeen=function(self) return self.visible end}
