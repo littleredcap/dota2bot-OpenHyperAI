@@ -67,11 +67,13 @@ function M.CanOfferNativeMoveSuccessor(J,E,bot,observation,audit)
     local moving=E.BOT_ACTION_TYPE_MOVE_TO~=nil and action==E.BOT_ACTION_TYPE_MOVE_TO
         or E.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY~=nil and action==E.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY
     if entering then
-        if not proof or proof.actor~=bot or proof.mode~=E.BOT_MODE_LANING
-            or proof.lane~=bot:GetAssignedLane()
-            or not finite(proof.observedAt) or now<proof.observedAt
-            or proof.order~=J.CurrentActionSubmission(bot)
-            or (action~=proof.action and action~=E.BOT_ACTION_TYPE_IDLE) then return rejectNativeMove(audit,'stale-selected-evidence') end
+        if not proof then return rejectNativeMove(audit,'missing-selected-evidence') end
+        if proof.actor~=bot then return rejectNativeMove(audit,'different-selected-actor') end
+        if proof.mode~=E.BOT_MODE_LANING then return rejectNativeMove(audit,'non-native-selected-mode') end
+        if proof.lane~=bot:GetAssignedLane() then return rejectNativeMove(audit,'changed-selected-lane') end
+        if not finite(proof.observedAt) or now<proof.observedAt then return rejectNativeMove(audit,'invalid-selected-clock') end
+        if proof.order~=J.CurrentActionSubmission(bot) then return rejectNativeMove(audit,'changed-selected-order') end
+        if action~=proof.action and action~=E.BOT_ACTION_TYPE_IDLE then return rejectNativeMove(audit,'changed-selected-action') end
     elseif not moving then return rejectNativeMove(audit,'not-moving-action') end
     if not bot.GetExtrapolatedLocation then return rejectNativeMove(audit,'missing-motion-interface') end
     if J.CanNotUseAction(bot,false,true) then return rejectNativeMove(audit,'action-unavailable') end

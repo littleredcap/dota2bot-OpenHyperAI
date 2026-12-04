@@ -921,7 +921,7 @@ function GetDesire()
 		if J.IsInLaningPhase(bot) then
 			local owns,reason=handoff.OwnsLaneWork(bot,nInRangeEnemy,tower)
 			if not owns and reason ~= 'other-active-work' then
-				if handoff.Desire(bot) then
+				if handoff.Desire(bot,nil,'lane-preview') then
 					reason = 'qualified-lua-work'
 				elseif #nEnemyCreeps > 0 then
 					-- Native Lane also owns ordinary approach/positioning. An

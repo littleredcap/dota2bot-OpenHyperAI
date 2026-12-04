@@ -62,6 +62,19 @@ function GetDesire()
 	-- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
 	watcherEvaluated = false
 	local res = GetDesireHelper()
+	if bot.ohaNativeSideLaneHandoff and J.Customize and J.Customize.TraceNativeSideActions then
+		local handoff=require(GetScriptDirectory()..'/FunLib/native_side_lane_handoff')
+		if handoff.ObserveRoam then
+			local owner=nativeSideTaskSelected and 'native' or roamExecutor~=nil and
+				(roamExecutor==ThinkGeneralRoaming and 'general' or 'individual') or 'none'
+			handoff.ObserveRoam(bot,'bid',res,nativeSideTaskSelected,nativeSideSelectedOffer,owner,
+				'healHold='..tostring(ShouldWaitInBaseToHeal)..' home='..tostring(shouldGoBackToFountain)
+				..' tango='..tostring(tangoDesire or 0)..' leaveFountain='..tostring(ShouldMoveOutsideFountain)
+				..' watcher='..tostring(watcherExitLocation~=nil)..' chrono='..tostring(chronoAvoidanceLocation~=nil)
+				..' shrapnel='..tostring(shrapnelEscapeLocation~=nil)..' gank='..tostring(gankPlan~=nil)
+				..' deaggro='..tostring(deaggroTarget~=nil))
+		end
+	end
 	if J.Customize and J.Customize.TraceTeamTaskShadow then
 		require(GetScriptDirectory() .. '/FunLib/team_task_shadow').Capture(J.Customize, bot, 'watcher', WatcherTask)
 	end
@@ -175,7 +188,7 @@ function GetDesireHelper()
 	end
 	if bot.ohaNativeSideLaneHandoff then
 		local handoff = require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff')
-		local desire,offer = handoff.Desire(bot,priorNativeSideOffer)
+		local desire,offer = handoff.Desire(bot,priorNativeSideOffer,'roam')
 		if desire then
 			nativeSideTaskSelected = true
 			nativeSideSelectedOffer=offer
@@ -198,11 +211,21 @@ function GetDesireHelper()
 end
 
 function Think()
+	if bot.ohaNativeSideLaneHandoff and J.Customize and J.Customize.TraceNativeSideActions then
+		local handoff=require(GetScriptDirectory()..'/FunLib/native_side_lane_handoff')
+		if handoff.ObserveRoam then handoff.ObserveRoam(bot,'entry',nil,nativeSideTaskSelected,nativeSideSelectedOffer) end
+	end
 	if not nativeSideTaskSelected and bot.ohaNativeSideLaneTask then
 		require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').End(bot, 'roam-priority')
 	end
 	if J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot)
-		and chronoAvoidanceLocation == nil and shrapnelEscapeLocation == nil then return end
+		and chronoAvoidanceLocation == nil and shrapnelEscapeLocation == nil then
+		if bot.ohaNativeSideLaneHandoff then
+			local handoff=require(GetScriptDirectory()..'/FunLib/native_side_lane_handoff')
+			if handoff.ObserveRoam then handoff.ObserveRoam(bot,'defense-duty',nil,nativeSideTaskSelected,nativeSideSelectedOffer) end
+		end
+		return
+	end
 	if watcherExitLocation ~= nil and chronoAvoidanceLocation == nil and shrapnelEscapeLocation == nil then
 		local point = J.GetStalledWatcherExit(bot, watcherExitLocation)
 		if point ~= nil and J.CanSendStalledWatcherMove(bot) then
@@ -217,7 +240,13 @@ function Think()
 		end
 		return
 	end
-    if J.CanNotUseAction(bot) then return end
+    if J.CanNotUseAction(bot) then
+		if bot.ohaNativeSideLaneHandoff then
+			local handoff=require(GetScriptDirectory()..'/FunLib/native_side_lane_handoff')
+			if handoff.ObserveRoam then handoff.ObserveRoam(bot,'action-blocked',nil,nativeSideTaskSelected,nativeSideSelectedOffer) end
+		end
+		return
+	end
 	if chronoAvoidanceLocation ~= nil then
 		local safe = J.GetChronosphereAvoidanceLocation(bot)
 		if safe ~= nil then

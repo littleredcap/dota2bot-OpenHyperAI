@@ -273,7 +273,8 @@ end
 local function plan(bot, audit, nativeMoveEvidence)
     local task, now = bot.ohaNativeSideLaneTask, DotaTime()
     local mode = bot:GetActiveMode()
-    if not active(bot) or now < 0 then return end
+    if not active(bot) then if audit then audit.stop='outside-native-scope' end;return end
+    if now < 0 then if audit then audit.stop='before-horn' end;return end
     local lane = bot:GetAssignedLane()
     local gameMode = now < 40 and GetGameMode()
     local opening = now < 40 and gameMode ~= GAMEMODE_MO and gameMode ~= GAMEMODE_1V1MID
@@ -283,12 +284,18 @@ local function plan(bot, audit, nativeMoveEvidence)
         and bot:GetCurrentActionType()==BOT_ACTION_TYPE_IDLE and bot:GetAttackTarget()==nil
     local idleRecoveryFarm=BOT_MODE_FARM~=nil and mode==BOT_MODE_FARM and recoveryReturn
     if (mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_NONE
-            and not (opening and watching) and not ordinaryDefense and not idleRecoveryFarm)
-        or J.CanNotUseAction(bot, false, true) or J.IsDisabled(bot) or bot:IsRooted()
-        or bot:HasModifier('modifier_teleporting')
-        or M.HasCommittedDefense(bot) then return end
-    if opening and now <= 6 and OpeningRune.Target(bot) then return end
-    if J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then return end
+            and not (opening and watching) and not ordinaryDefense and not idleRecoveryFarm) then
+        if audit then audit.stop='other-mode' end;return
+    end
+    if J.CanNotUseAction(bot, false, true) then if audit then audit.stop='action-unavailable' end;return end
+    if J.IsDisabled(bot) then if audit then audit.stop='actor-disabled' end;return end
+    if bot:IsRooted() then if audit then audit.stop='actor-rooted' end;return end
+    if bot:HasModifier('modifier_teleporting') then if audit then audit.stop='teleporting' end;return end
+    if M.HasCommittedDefense(bot) then if audit then audit.stop='committed-defense' end;return end
+    if opening and now <= 6 and OpeningRune.Target(bot) then if audit then audit.stop='opening-rune' end;return end
+    if J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
+        if audit then audit.stop='recovery-transit' end;return
+    end
     local enemies = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE)
     local tower = bot:GetNearbyTowers(1200, true)[1]
     if task and task.kind=='shot' then
@@ -407,14 +414,16 @@ function M.OrdinaryDefenseWorkReady(bot, lane, phase)
     return ready == true
 end
 
-function M.Desire(bot, selectedOffer)
+local function planAudit(bot,event)
     local cfg = J.Customize
     local now, times = DotaTime(), bot.ohaEngineProbeTimes
-    local lastProbe = times and times['native-side-work-plan']
-    local audit = cfg and cfg.TraceEngineDispatch and cfg.TraceNativeSideActions
+    local lastProbe = times and times[event]
+    return cfg and cfg.TraceEngineDispatch and cfg.TraceNativeSideActions
         and now >= 0 and now < 600
         and (not lastProbe or now < lastProbe or now-lastProbe >= 0.7) and {} or nil
-    local offer, reason = plan(bot, audit,selectedOffer and selectedOffer.nativeMoveEvidence)
+end
+
+local function emitPlan(bot,audit,event,source,offer,reason,selectedOffer)
     if audit then
         -- Read the decisions already made above. Never rerun a qualifier or
         -- inspect a rejected/hidden unit merely to explain an idle native bid.
@@ -423,11 +432,38 @@ function M.Desire(bot, selectedOffer)
             'lastHitStep','lastHitStepModel','nativeMove','nativeMoveDistance','shot','resourceTower','towerShot','towerPrepare','screen','setup','drag','dragTime','trade'}) do
             details[#details+1] = key .. '=' .. tostring(audit[key] or 'not-evaluated')
         end
-        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'native-side-work-plan', 0.7,
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, event, 0.7,
+            'source=' .. source,
             'offer=' .. tostring(offer and offer.kind or 'none'),
             'finish=' .. tostring(offer and offer.finish or '-'), 'yielded=' .. tostring(reason or '-'),
-            table.concat(details, ' '))
+            'selectedEvidence=' .. tostring(selectedOffer~=nil and selectedOffer.nativeMoveEvidence~=nil),table.concat(details, ' '))
     end
+end
+
+-- These are actual callback state and already-selected Lua values, never a
+-- second bid or a request to execute a previously previewed opportunity.
+function M.ObserveRoam(bot,phase,score,selected,offer,owner,context)
+    local cfg=J.Customize
+    if not cfg or not cfg.TraceEngineDispatch or not cfg.TraceNativeSideActions
+        or not bot.ohaNativeSideLaneHandoff then return end
+    local now=DotaTime()
+    if now<0 or now>=600 then return end
+    local kind=type(offer)=='table' and offer.kind or 'none'
+    local evidence=type(offer)=='table' and offer.nativeMoveEvidence~=nil or false
+    owner=owner or (selected and 'native' or 'other')
+    require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'native-side-roam-'..phase..'-'..owner,0.7,
+        'bid='..tostring(score or '-'),'selected='..tostring(selected==true),
+        'offer='..tostring(kind),'evidence='..tostring(evidence),
+        'nativeChase='..tostring(bot.ohaNativeChaseLease~=nil),'midReturn='..tostring(bot.ohaOwnedMidReconnect~=nil),
+        'task='..tostring(bot.ohaNativeSideLaneTask and bot.ohaNativeSideLaneTask.kind or 'none'),context or '-')
+end
+
+function M.Desire(bot, selectedOffer, source)
+    source=source or 'direct'
+    local event=source=='lane-preview' and 'native-side-lane-preview' or 'native-side-work-plan'
+    local audit=planAudit(bot,event)
+    local offer, reason = plan(bot, audit,selectedOffer and selectedOffer.nativeMoveEvidence)
+    emitPlan(bot,audit,event,source,offer,reason,selectedOffer)
     if reason then trace(bot, 'yielded', 'laning', reason) end
     if offer then return bid[offer.kind],offer end
 end
@@ -444,8 +480,13 @@ function M.End(bot, reason)
 end
 
 function M.Think(bot, selectedOffer)
-    if bot:GetActiveMode() ~= BOT_MODE_ROAM then return end
-    local action, reason = plan(bot,nil,selectedOffer and selectedOffer.nativeMoveEvidence)
+    if bot:GetActiveMode() ~= BOT_MODE_ROAM then
+        M.ObserveRoam(bot,'wrong-mode',nil,true,selectedOffer)
+        return
+    end
+    local audit=planAudit(bot,'native-side-think-plan')
+    local action, reason = plan(bot,audit,selectedOffer and selectedOffer.nativeMoveEvidence)
+    emitPlan(bot,audit,'native-side-think-plan','roam-think',action,reason,selectedOffer)
     local task = bot.ohaNativeSideLaneTask
     if not action then M.End(bot, reason or 'priority'); return end
     if action.keep then return end

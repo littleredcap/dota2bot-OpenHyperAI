@@ -240,7 +240,7 @@ do
     local desire=setfenv(assert(loadstring(between(roam,'function GetDesireHelper()',
         '\ttrySeduce = false')..'return "normal-roam" end\nreturn GetDesireHelper')),env)()
     local think=setfenv(assert(loadstring(between(roam,'function Think()',
-        '    if J.CanNotUseAction(bot) then return end')
+        '    if J.CanNotUseAction(bot) then')
         ..'return "normal-roam-think" end\nreturn Think')),env)()
     assert(desire()==0 and think()==nil and b.ohaDefenseTPTask==task,
         'ordinary watcher cannot outbid or dispatch before the committed defense owner')
