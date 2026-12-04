@@ -75,6 +75,7 @@ local function fixture()
     s.j.IsInLaningPhase=function() return s.phase end
     s.j.IsDisabled=function(u) return u.disabled==true end
     s.j.IsAttacking=function(u) return u.attacking==true end
+    s.j.GetAttackRangeToTarget=dofile('bots/FunLib/attack_timing.lua').Reach
     s.j.GetLaningAttackDamage=function(u) return u:GetAttackDamage() end
     s.j.CanSupportTakeLaneLastHit=function()
         s.ownerQueries=(s.ownerQueries or 0)+1;return s.ownerAllowed~=false

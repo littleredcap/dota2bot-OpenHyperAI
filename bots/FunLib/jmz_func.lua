@@ -2892,7 +2892,8 @@ function J.GetLaningCreepAttackDamage(attacker, creep)
 end
 
 function J.IsFinishingLaningAttack(bot, target)
-    if not J.IsValid(target) or not J.IsAttacking(bot) or not J.IsInRange(bot, target, bot:GetAttackRange()) then
+    if not J.IsValid(target) or not J.IsAttacking(bot)
+        or not J.IsInRange(bot, target, J.GetAttackRangeToTarget(bot, target)) then
         return false
     end
     if not target:IsCreep() or (target == bot.ohaLaningAttackTarget
@@ -4939,7 +4940,7 @@ local function LaneApproachProtected(bot)
     local target=bot:GetAttackTarget()
     if J.IsValid(target) and bot.ohaLaningAttackTarget==target
         and bot:GetLastAttackTime()==bot.ohaLaningAttackPreviousShot
-        and J.IsAttacking(bot) and J.IsInRange(bot,target,bot:GetAttackRange()) then
+        and J.IsAttacking(bot) and J.IsInRange(bot,target,J.GetAttackRangeToTarget(bot,target)) then
         return 'unreleased-lane-attack'
     end
     if J.IsValid(target) and target:IsCreep() and J.IsFinishingLaningAttack(bot,target) then

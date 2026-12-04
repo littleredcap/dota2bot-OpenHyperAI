@@ -134,6 +134,28 @@ do
  s.run();check(#s.orders==0,'a real unfinished creep swing outside the tower filter is preserved')
 end
 do
+ local s=scene();s.bot.target=s.near;s.bot.attacking=true
+ s.bot.GetBoundingRadius=function()return 24 end
+ s.near.GetBoundingRadius=function()return 16 end
+ s.near.loc=s.env.Vector(-416,0)
+ s.j.AdjustLocationWithOffsetTowardsFountain=function()return s.env.Vector(300,0)end
+ s.run();check(#s.orders==0,
+  'a necessary physical-contact swing outside base range must not be replaced by tower hold movement')
+ s.near.hp=209
+ s.bot.ohaLaningAttackTarget=s.near;s.bot.ohaLaningAttackPreviousShot=s.bot:GetLastAttackTime()
+ local d=s.j.QualifyLaneCreepApproach(s.bot,s.lane,s.near,s.bot:GetLocation(),nil,s.enemies,'lane-last-hit')
+ check(not d.allow and d.kind=='protected' and d.reason=='unreleased-lane-attack',
+  'the same contact range protects a matching unreleased own shot before any new resource qualification')
+end
+for _,kind in ipairs({'outside-contact','unknown-hull','no-windup'})do
+ local s=scene();s.bot.target=s.near;s.bot.attacking=kind~='no-windup'
+ s.bot.GetBoundingRadius=function()return 24 end
+ s.near.GetBoundingRadius=function()return kind~='unknown-hull' and 16 or nil end
+ s.near.loc=s.env.Vector(kind=='outside-contact' and -441 or -416,0)
+ check(not s.j.IsFinishingLaningAttack(s.bot,s.near),
+  'the contact repair grants no new finishing protection for '..kind)
+end
+do
  local s=scene();s.near.loc=s.env.Vector(440,0);s.ranged.hp=50
  s.run();check(#s.orders==1 and s.orders[1][2]==s.ranged,
   'the original qualified immediate tower last hit retains priority')

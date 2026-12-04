@@ -30,6 +30,7 @@ local function case()
  j.HasSentryCoverage=function()return s.covered==true end
  j.HoldLaningAttack=function()error('a qualification must never call the attack cancellation mutator')end
  j.IsValid=function(u)return u~=nil end;j.IsAttacking=function()return s.windup==true end
+ j.GetAttackRangeToTarget=dofile('bots/FunLib/attack_timing.lua').Reach
  j.IsInRange=function(u,v,range)return j.GetLocationToLocationDistance(u.loc,v.loc)<=range end
  local src=read('bots/FunLib/jmz_func.lua')
  local first=assert(src:find('function J.IsFinishingLaningAttack(',1,true))
