@@ -990,7 +990,15 @@ local function UseConsideredItem(choice)
 	end
 	local submission=X.SetUseItem(choice.item, choice.target, choice.castType)
 	if not submission then return BOT_ACTION_DESIRE_NONE end
-	if choice.name == 'item_tpscroll' then J.TraceLaneTeleport(bot, choice.motive, choice.target) end
+	if choice.name == 'item_tpscroll' then
+        J.TraceLaneTeleport(bot, choice.motive, choice.target)
+        if J.Customize and J.Customize.TestDefenseTPHandoff then
+            local point=choice.castType=='unit' and choice.target:GetLocation() or choice.target
+            if (type(point)=='table' or type(point)=='userdata') and type(point.x)=='number' and type(point.y)=='number' then
+                bot.ohaRecentTeleport={time=DotaTime(),landing=Vector(point.x,point.y,point.z or 0)}
+            end
+        end
+    end
 	local fade = concealmentFade[choice.name]
 	if fade ~= nil or choice.name == 'item_trickster_cloak' then
 		local recipient = choice.castType == 'unit' and choice.target or bot
@@ -5236,6 +5244,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		evaluatedAt = evaluatedAt or now
 		local actionKind = eta ~= nil and 'existing-plan-action' or 'existing-defense-action-window'
 		local reason
+        local channelDelay,channelPrior
 		if not J.CommitDefenseTeleport then reason = 'missing-task-owner'
 		elseif not J.IsValidBuilding(building) then reason = 'invalid-building'
 		elseif role == 'cover' and not (primary and primary.hero) then reason = 'no-protected-clearer' end
@@ -5247,10 +5256,15 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			local life = rate > 0 and building:GetHealth() / rate or math.huge
 			deadline = now + math.min(9, life - 1)
 		end
-		if not reason and eta == nil then
+		if not reason and eta~=nil and (type(eta)~='number' or eta~=eta or eta<0 or eta==math.huge) then
+            reason='no-timely-first-action'
+        end
+		if not reason then
 			local ready = math.max(bot:GetAttackRange(), reach or 0, 250)
-			eta = 4.5 + math.max(0, J.GetLocationToLocationDistance(landing, building:GetLocation()) - ready)
+            channelDelay,channelPrior=J.GetDefenseTeleportActionDelay(bot,landing)
+			local fresh = channelDelay + math.max(0, J.GetLocationToLocationDistance(landing, building:GetLocation()) - ready)
 				/ math.max(bot:GetCurrentMovementSpeed(), 250) * 1.15
+			eta = math.max(eta or 0,fresh)
 		end
 		if not reason and (type(deadline) ~= 'number' or deadline ~= deadline or deadline == math.huge
 			or type(eta) ~= 'number' or eta ~= eta or eta < 0 or eta == math.huge
@@ -5262,8 +5276,8 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 				bot.ohaDefenseTPRejectTrace = traces
 				if now >= (traces[key] or -math.huge) then
 					traces[key] = now + 2
-					print(string.format('[OHA defense-tp] %.2f source=%s lane=%s rejected=%s',
-						now, tostring(source), tostring(lane), reason))
+					print(string.format('[OHA defense-tp] %.2f source=%s lane=%s rejected=%s channel=%s prior=%s',
+						now, tostring(source), tostring(lane), reason,tostring(channelDelay or '-'),tostring(channelPrior or '-')))
 				end
 			end
 			return false
@@ -5271,7 +5285,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		return true, {lane=lane, building=building, role=role, landing=landing, deadline=deadline,
 			hold=hold or J.AdjustLocationWithOffsetTowardsFountain(building:GetLocation(), 550),
 			reach=reach or bot:GetAttackRange(), staging=staging, source=source, primary=primary,
-			firstActionEvidence={eta=eta, evaluatedAt=now, sourceEvaluatedAt=evaluatedAt,
+			firstActionEvidence={eta=eta, evaluatedAt=now, sourceEvaluatedAt=evaluatedAt,channelDelay=channelDelay,channelPrior=channelPrior,
 				kind=actionKind}}
 	end
 	local function RememberDefense(lane, landing, source, tower, anchor, proposal)

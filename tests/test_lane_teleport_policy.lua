@@ -1,4 +1,89 @@
 local P = dofile('bots/FunLib/lane_teleport_policy.lua')
+do
+    local f=assert(io.open('bots/FunLib/jmz_func.lua','rb'));local src=f:read('*a');f:close()
+    local a=assert(src:find('function J.GetHighGroundResponseTeleport(',1,true))
+    local z=assert(src:find('-- Explicit, conservative roster knowledge.',a,true))
+    local bot={GetCurrentMovementSpeed=function()return 300 end,GetLocation=function()return -10000 end,
+        WasRecentlyDamagedByAnyHero=function()return false end}
+    local first={GetLocation=function()return 1000 end}
+    local second={GetLocation=function()return 1400 end}
+    local j={Customize={TestDefenseTPHandoff=true},GetHP=function()return 1 end,
+        CanCommitToLaneTeleport=function()return true end,IsValidBuilding=function()return true end,
+        AdjustLocationWithOffsetTowardsFountain=function(p,d)return p-d end,
+        GetLocationToLocationDistance=function(p,q)return math.abs(p-q)end,
+        GetDefenseTeleportActionDelay=function(_,point)return point==760 and 6.5 or 4.5 end,
+        CanHoldDefenseLandingUntilArrival=function()return true end}
+    local env=setmetatable({J=j,GetUnitToLocationDistance=function(b,p)return math.abs(b:GetLocation()-p)end,
+        GetHighGroundPathThreats=function()return{}end,IsLocationPassable=function()return true end,
+        HighGroundSegmentClear=function()return true end},{__index=_G})
+    setfenv(assert(loadstring(src:sub(a,z-1))),env)()
+    local point,anchor=j.GetHighGroundResponseTeleport(bot,0,{first,second})
+    assert(anchor==second and point==1160,
+        'anchor choice must compare fresh stacking channel budgets rather than fixed four-second estimates')
+    j.Customize.TestDefenseTPHandoff=false
+    assert(select(2,j.GetHighGroundResponseTeleport(bot,0,{first,second}))==first,
+        'the off switch retains the old anchor choice')
+end
+assert(P.DefenseChannel(0)==4.5 and P.DefenseChannel(1)==6.5 and P.DefenseChannel(2)==7,
+    'ordinary defense uses one stacking channel allowance without extending a task deadline')
+assert(P.RecentTeleport(100,75.01) and not P.RecentTeleport(100,75) and not P.RecentTeleport(100,101),
+    'recent teleport timing expires at the mechanic window and rejects future observations')
+do
+    local f=assert(io.open('bots/FunLib/jmz_func.lua','rb'));local src=f:read('*a');f:close()
+    local a=assert(src:find('function J.GetDefenseTeleportActionDelay(',1,true))
+    local z=assert(src:find('function J.CanTakeLaneDefenseTeleport(',a,true))
+    local function scene()
+        local s={now=100,incoming={},reads=0}
+        local scroll={IsNull=function()return false end,GetName=function()return 'item_tpscroll'end}
+        local bot={GetTeam=function()return 2 end,GetPlayerID=function()return 0 end,
+            HasModifier=function()return s.teleporting==true end}
+        local one={GetPlayerID=function()return 1 end,GetCurrentActiveAbility=function()return scroll end}
+        local two={GetPlayerID=function()return 2 end,GetCurrentActiveAbility=function()return scroll end}
+        s.members={bot,one,two}
+        local j={Customize={TestDefenseTPHandoff=true},GetLocationToLocationDistance=function(p,q)return math.abs(p-q)end}
+        local env=setmetatable({J=j,LaneTeleportPolicy=P,DotaTime=function()return s.now end,
+            GetTeamPlayers=function()s.reads=s.reads+1;return{0,1,2}end,
+            GetTeamMember=function(i)return s.members[i]end,
+            GetTeamForPlayer=function(id)return id<5 and 2 or 3 end,
+            GetIncomingTeleports=function()return s.incoming end},{__index=_G})
+        setfenv(assert(loadstring(src:sub(a,z-1))),env)()
+        function s:delay()return j.GetDefenseTeleportActionDelay(bot,6000)end
+        return s,bot,one,two,j
+    end
+    local s,b,one,two,j=scene()
+    assert(s:delay()==4.5,'no known preceding scroll keeps the original allowance')
+    one.ohaRecentTeleport={time=99,landing=6000}
+    assert(s:delay()==6.5,'an actual recent same-destination allied submission raises the channel budget')
+    s.incoming={{playerid=1,location=6000,time_remaining=2},{playerid=0,location=6000,time_remaining=3},
+        {playerid=7,location={},time_remaining=3}}
+    assert(s:delay()==6.5,'memo plus incoming counts one actor once, without reading enemy or self geometry')
+    two.ohaRecentTeleport={time=99,landing=6000}
+    assert(s:delay()==7,'a second distinct known actor contributes the next stacking increment')
+    local s,b,one,two=scene()
+    one.ohaRecentTeleport={time=75,landing=6000}
+    two.ohaRecentTeleport={time=101,landing=6000}
+    assert(s:delay()==4.5,'expired and future timing observations create no penalty')
+    one.ohaRecentTeleport={time=99,landing=9000}
+    assert(s:delay()==4.5,'a different destination is not a same-location stack')
+    local s,b=scene()
+    b.ohaRecentTeleport={time=99,landing=6000}
+    assert(s:delay()==6.5,'an earlier own scroll also contributes when a later scroll becomes available')
+    s.teleporting=true
+    assert(s:delay()==4.5,'the current own channel is not invented as a preceding extra cast')
+    local s,b,one,two,j=scene()
+    s.incoming={{playerid=1,location=6000,time_remaining=2}}
+    assert(s:delay()==6.5,'a publicly identified allied scroll channel can supply an observation without Lua memo sharing')
+    s.incoming={};s.now=110
+    assert(s:delay()==6.5,'an observed completed channel still has a recent stacking cost')
+    s.now=125
+    assert(s:delay()==4.5,'observed history expires without a new channel or a task lease')
+    local s,b,one,two,j=scene()
+    one.GetCurrentActiveAbility=function()return{IsNull=function()return false end,GetName=function()return 'furion_teleportation'end}end
+    s.incoming={{playerid=1,location=6000,time_remaining=2}}
+    assert(s:delay()==4.5,'a different teleport ability is not invented as a scroll stack')
+    j.Customize.TestDefenseTPHandoff=false;s.reads=0
+    assert(j.GetDefenseTeleportActionDelay(b,6000,4)==4 and s.reads==0,'disabled pilot retains the original caller allowance without new reads')
+end
 local function test(expected, changes)
     local f = { observed = true, pressure = true, arrival = 5, timeToFall = 15 }
     for key, val in pairs(changes) do f[key] = val end

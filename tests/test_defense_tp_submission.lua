@@ -38,6 +38,7 @@ local function fixture(kind, role)
         GetLaningHoldTower=function() end,GetTeamFountain=function() return -7000 end,
         GetOuterTowerThreat=function() return {damageRate=100,waveSize=4,count=2,eta=3} end,
         GetLocationToLocationDistance=function(a,b) return math.abs(a-b) end,
+        GetDefenseTeleportActionDelay=function()return state.tpDelay or 4.5 end,
         AdjustLocationWithOffsetTowardsFountain=function(point,offset) return point-offset end,
         CanTakePostFightTrip=yes,TraceLaneTeleport=function() end,
         CommitDefenseTeleport=function(who,proposal)
@@ -71,6 +72,16 @@ local function fixture(kind, role)
         use({name='item_tpscroll',item={},slot=15,target=target,castType=cast,motive=motive,followUp=followUp})
     end
     return state,bot,plan,tower,rear,consider,submit,env
+end
+
+for _,role in ipairs({'clear','cover'}) do
+    local s,_,plan,_,_,consider,_,env=fixture('post-fight',role)
+    plan.deadline=5.5
+    plan.primary.arrival=4
+    if plan.backup then plan.backup.coverArrival=4 end
+    env.J.GetDefenseTeleportActionDelay=function()return 6.5 end
+    assert(consider()==0,
+        'a defense TP must reject an expired first-action budget even when the cached plan understates stacked channel time')
 end
 
 for _,role in ipairs({'clear','cover'}) do
@@ -127,12 +138,12 @@ end
 
 do
     local s,bot,plan,_,_,consider,submit=fixture('post-fight','clear')
-    plan.deadline=3;plan.primary.arrival=2
+    plan.deadline=6;plan.primary.arrival=5
     local d,target,cast,motive,followUp=consider()
     assert(d>0)
     submit(d,target,cast,motive,followUp)
     local p=s.submissions[1]
-    assert(math.abs(p.deadline-482.46667)<.00001 and p.firstActionEvidence.eta==2,
+    assert(math.abs(p.deadline-485.46667)<.00001 and p.firstActionEvidence.eta==5,
         'a timely source deadline below nine seconds keeps its original absolute end')
 end
 
@@ -199,3 +210,16 @@ for _,kind in ipairs({'return','home'}) do
         'ordinary lane returns and fountain trips do not acquire a defense task')
 end
 print('PASS: only actually submitted defense teleports acquire one bounded task with their original assignment')
+
+do
+    local s,b,_,_,_,consider,submit,e=fixture('post-fight','clear')
+    e.Vector=function(x,y,z)return{x=x,y=y,z=z}end
+    local point={x=5800,y=100,z=0}
+    submit(1,point,'ground','ordinary-return',nil)
+    local receipt=assert(b.ohaRecentTeleport)
+    assert(#s.orders==1 and #s.submissions==0 and receipt.time==s.now and receipt.landing~=point
+        and receipt.landing.x==5800,'only an actual accepted scroll records a copied friendly timing observation, without a defense task')
+    e.X.SetUseItem=function()end
+    submit(1,{x=5900,y=200},'ground','rejected',nil)
+    assert(b.ohaRecentTeleport==receipt and #s.orders==1,'rejected item submission cannot publish a new timing observation')
+end

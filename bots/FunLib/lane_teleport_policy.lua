@@ -19,6 +19,15 @@ function M.ActionETA(channel, distance, reach, speed)
     return channel + math.max(0, distance - reach) / math.max(speed, 250) * 1.15
 end
 
+-- Scroll stacking is a channel cost, not a longer defense-task lease.
+function M.DefenseChannel(prior)
+    return 4.5 + (prior>0 and 2 + 0.5*(prior-1) or 0)
+end
+
+function M.RecentTeleport(now,at)
+    return type(at)=='number' and at==at and at<=now and now-at<25
+end
+
 function M.CoversDeadline(eta, timeToFall)
     return eta <= 9 and eta + 1 < timeToFall
 end

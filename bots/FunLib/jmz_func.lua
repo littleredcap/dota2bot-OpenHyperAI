@@ -9956,6 +9956,44 @@ end
 
 -- Both planned and legacy defense must justify spending the scroll. Follow-up
 -- claims are written only after the item action is issued.
+function J.GetDefenseTeleportActionDelay(bot,landing,legacy)
+    if not J.Customize or J.Customize.TestDefenseTPHandoff~=true then return legacy or 4.5 end
+    local now,team=DotaTime(),bot:GetTeam()
+    local counted,members={},{}
+    local function near(record)
+        return record and record.landing and LaneTeleportPolicy.RecentTeleport(now,record.time)
+            and J.GetLocationToLocationDistance(record.landing,landing)<=1150
+    end
+    for slot=1,#GetTeamPlayers(team) do
+        local ally=GetTeamMember(slot)
+        if ally then
+            local id=ally:GetPlayerID()
+            if ally~=bot then members[id]=ally end
+            if (ally~=bot or not bot:HasModifier('modifier_teleporting'))
+                and near(ally.ohaRecentTeleport or ally.ohaLaneDefenseTP) then counted[id]=true end
+        end
+    end
+    local observed=bot.ohaObservedFriendlyTeleports or {}
+    bot.ohaObservedFriendlyTeleports=observed
+    for id,record in pairs(observed) do
+        if not LaneTeleportPolicy.RecentTeleport(now,record.time) then observed[id]=nil end
+    end
+    for _,tp in ipairs(GetIncomingTeleports()) do
+        if tp.playerid~=nil and tp.playerid~=bot:GetPlayerID() and GetTeamForPlayer(tp.playerid)==team
+            and tp.location and tp.time_remaining and tp.time_remaining>=0 then
+            local ally=members[tp.playerid]
+            local ability=ally and ally:GetCurrentActiveAbility()
+            if ability and not ability:IsNull() and ability:GetName()=='item_tpscroll' then
+                observed[tp.playerid]={time=now,landing=tp.location}
+            end
+        end
+    end
+    for id,record in pairs(observed) do if near(record) then counted[id]=true end end
+    local count=0
+    for _ in pairs(counted) do count=count+1 end
+    return LaneTeleportPolicy.DefenseChannel(count),count
+end
+
 function J.CanTakeLaneDefenseTeleport(bot, lane, landing, tower, rear, planned, reach, observed)
 	if not J.IsInLaningPhase(bot) then
 		if not landing or (not observed and not J.IsValidBuilding(tower)) then return false end
@@ -9998,7 +10036,8 @@ function J.CanTakeLaneDefenseTeleport(bot, lane, landing, tower, rear, planned, 
 	local hub = tower:GetLocation()
 	local speed = math.max(bot:GetCurrentMovementSpeed(), 250)
 	local ready = math.max(bot:GetAttackRange(), reach or 0, 250)
-	local arrival = LaneTeleportPolicy.ActionETA(4.5, J.GetLocationToLocationDistance(landing, hub), ready, speed)
+	local channel=J.Customize and J.Customize.TestDefenseTPHandoff==true and J.GetDefenseTeleportActionDelay(bot,landing) or 4.5
+	local arrival = LaneTeleportPolicy.ActionETA(channel, J.GetLocationToLocationDistance(landing, hub), ready, speed)
 	local timeToFall = threat.damageRate > 0 and tower:GetHealth() / threat.damageRate or math.huge
 	local urgent = threat.heroAttacking and (threat.count >= 2 or threat.waveSize >= 2)
 		or threat.count >= 2 and threat.waveSize >= 3 and threat.eta <= 6
@@ -10209,7 +10248,8 @@ function J.GetHighGroundResponseTeleport(bot, stage, anchors)
         if J.IsValidBuilding(tower) then
             local point = J.AdjustLocationWithOffsetTowardsFountain(tower:GetLocation(), 240)
             local distance = J.GetLocationToLocationDistance(point, stage)
-            local time = 4 + distance / speed
+            local channel=J.Customize and J.Customize.TestDefenseTPHandoff==true and J.GetDefenseTeleportActionDelay(bot,point) or 4
+            local time = channel + distance / speed
             if time < bestTime and IsLocationPassable(point)
                 and J.CanCommitToLaneTeleport(bot, point, true, 1050)
                 and HighGroundSegmentClear(point, stage, threats) and J.CanHoldDefenseLandingUntilArrival(point, threats) then
@@ -11204,6 +11244,7 @@ function J.GetEarlySideDefenseActionETA(bot, landing, tower, threat, speed)
     local hub = tower:GetLocation()
     if J.GetLocationToLocationDistance(hub, wave) > 1800 then return nil end
     local gap = J.GetLocationToLocationDistance(landing, wave)
+    local channel=J.Customize and J.Customize.TestDefenseTPHandoff==true and J.GetDefenseTeleportActionDelay(bot,landing) or 4.5
     local function Impact(reach, lead)
         local step = math.max(0, gap - reach)
         if step > 450 then return math.huge end
@@ -11216,11 +11257,11 @@ function J.GetEarlySideDefenseActionETA(bot, landing, tower, threat, speed)
                 or not J.CanCommitToLaneTeleport(bot, point, true, 650)
                 or not J.CanCommitToLaneTeleport(bot, midpoint, true, 650) then return math.huge end
         end
-        return LaneTeleportPolicy.ActionETA(4.5, gap, reach, speed) + lead
+        return LaneTeleportPolicy.ActionETA(channel, gap, reach, speed) + lead
     end
     local eta = not bot:IsDisarmed() and Impact(bot:GetAttackRange(), 0.65) or math.huge
     if not bot:IsSilenced() then
-        local _, reach, damage, lead = GetWaveClearScore(bot, 4.5, true)
+        local _, reach, damage, lead = GetWaveClearScore(bot, channel, true)
         if damage > 0 then eta = math.min(eta, Impact(math.max(0, reach - 80), lead)) end
     end
     if eta < math.huge then return eta end
@@ -11373,7 +11414,8 @@ local function BuildDefenseLanePlan(team, demand, claimed, now)
 					and not J.ShouldKeepLaningWave(ally, lane, sight) then
 					local landing, anchor = J.GetHighGroundResponseTeleport(ally, hold, anchors)
 					if landing then
-						local tpETA = 4 + math.max(0, J.GetLocationToLocationDistance(landing, hold) - 550) / speed * 1.25
+						local channel=J.Customize and J.Customize.TestDefenseTPHandoff==true and J.GetDefenseTeleportActionDelay(ally,landing) or 4
+						local tpETA = channel + math.max(0, J.GetLocationToLocationDistance(landing, hold) - 550) / speed * 1.25
 						if tpETA < arrival and tpETA < deadline and (not J.IsInLaningPhase(ally)
 							or J.CanTakeLaneDefenseTeleport(ally, lane, landing, building, nil, true, nil, sight)) then
 							arrival, teleport, teleportAnchor = tpETA, landing, anchor
