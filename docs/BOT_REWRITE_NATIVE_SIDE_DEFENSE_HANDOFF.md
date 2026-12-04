@@ -47,3 +47,5 @@ Lua与TypeScript源同步手改，不跑构建；行为与回归同提交，文�
 已实现并推送`e1ea986b3efc155e4a8d9ae44c549a6e1965ef27`。`resourceWork`只传递同一次已评估用途，不是缓存许可；持有的原向前点若只能按后撤资格续行，也不能用旧用途取得守塔交接。真实主Lane资格与native消费者、Defend/Roam消费者两项旧红新绿；到点25/26、实际危险、原任务/新订单、开关与真实反补反例通过。精确隔离121组Lua、442语法、两组JS及diff通过，无构建；921份行为归档与受检内容逐字节一致，八份其他WIP未混入，冻结目录`temp_build/candidates/offline-native-side-rear-work-r2-frozen`。回退该提交可恢复b3ddd26的这项边界，最后实际出场仍为e60ec59。
 
 本轮限定复审未再找到同一用途边界的新离线反例；[R234后继复核](BOT_OFFLINE_RESOURCE_HANDOFF_R234.md)列出全部11条实际后撤、61次接触的后继观察及正常输出/受压反例。pressure-rear不算资源机会/有效接兵，接触仍不算命中或收金。用户暂停实战继续有效。
+
+其后`7be1697`完善同一后继优先级：原可选任务冷却中，当前picker已经预测到场致死且原短步合格的必要接近可交接；普通setup/后撤等仍受冷却约束。已有任务、原生真实动作和防守指派保护不变，仍由原Roam执行器只移动，原生最终出刀。详见[紧迫接近契约](BOT_REWRITE_NATIVE_SIDE_WORK_BID.md)及[逐兵证据](BOT_OFFLINE_BOTTOM_DENIES_R234.md)；尚未实战。
