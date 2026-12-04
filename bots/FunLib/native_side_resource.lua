@@ -64,30 +64,29 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit)
     if nativeWork then return nil,true end
     -- Native attacks and useful native movement keep their work. Only an idle
     -- native core borrows the existing last-hit/tower position proposals.
-    if bot:GetCurrentActionType() == E.BOT_ACTION_TYPE_IDLE then
-        if approach and live(J, target) then
+    if bot:GetCurrentActionType() ~= E.BOT_ACTION_TYPE_IDLE then return end
+    if approach and live(J, target) then
+        if contact(J,bot,target) then return nil,true end
+        local reason
+        point, reason = J.GetLaningResourceStep(bot, target, enemyTower, enemies, point)
+        if audit then audit.lastHitStep=point and 'candidate' or reason or 'no-reason' end
+        if point then return offer(point, target, 'last-hit') end
+    end
+    local own = bot:GetNearbyTowers(1200, false)[1]
+    local validTower = J.IsValidBuilding(own)
+    if audit then audit.resourceTower=validTower and 'available' or 'none' end
+    if validTower then
+        target, point = J.GetSideTowerResidentShot(bot, own, wave, enemies, enemyTower)
+        if audit then audit.towerShot=point and 'step' or target and 'contact' or 'none' end
+        if point and live(J, target) then
             if contact(J,bot,target) then return nil,true end
-            local reason
-            point, reason = J.GetLaningResourceStep(bot, target, enemyTower, enemies, point)
-            if audit then audit.lastHitStep=point and 'candidate' or reason or 'no-reason' end
-            if point then return offer(point, target, 'last-hit') end
+            return offer(point, target, 'tower-shot', own)
         end
-        local own = bot:GetNearbyTowers(1200, false)[1]
-        local validTower = J.IsValidBuilding(own)
-        if audit then audit.resourceTower=validTower and 'available' or 'none' end
-        if validTower then
-            target, point = J.GetSideTowerResidentShot(bot, own, wave, enemies, enemyTower)
-            if audit then audit.towerShot=point and 'step' or target and 'contact' or 'none' end
-            if point and live(J, target) then
-                if contact(J,bot,target) then return nil,true end
-                return offer(point, target, 'tower-shot', own)
-            end
-            point, target = J.GetTowerRangedPrepareStep(bot, own, wave, enemies, enemyTower)
-            if audit then audit.towerPrepare=point and 'step' or 'none' end
-            if point and live(J, target) then
-                if contact(J,bot,target) then return nil,true end
-                return offer(point, target, 'tower-prepare', own)
-            end
+        point, target = J.GetTowerRangedPrepareStep(bot, own, wave, enemies, enemyTower)
+        if audit then audit.towerPrepare=point and 'step' or 'none' end
+        if point and live(J, target) then
+            if contact(J,bot,target) then return nil,true end
+            return offer(point, target, 'tower-prepare', own)
         end
     end
     local point, target, reason = J.GetScreenedSideWaveSetup(bot, lane, wave, enemyTower, enemies)

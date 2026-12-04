@@ -4872,21 +4872,11 @@ function J.GetLaneCreepResourceStage(bot,lane,target,goal,purpose)
     return native,plan
 end
 
--- Method selection only after fresh original qualification. Unknown corridor
--- inputs retain the original bot-pathfind API, never authorize a new point.
-function J.GetLaneCreepMoveMethod(bot,lane,target,goal,purpose,decision)
+-- Geometry only, never a movement permission. Each caller must qualify its
+-- original target/point before and after these additional observations.
+function J.GetLaneResourcePrecisionMethod(bot,goal)
     local original='Action_MoveToLocation'
-    local cfg=J.Customize
-    if not cfg or cfg.TestSideLanePreciseResourceMove~=true or DotaTime()>=600
-        or purpose~='lane-setup' and purpose~='lane-fallback'
-        or not J.UsesSideLaneCreepApproach(bot,lane,purpose) or not J.IsCore(bot)
-        or bot:GetAttackRange()>=310 or bot:GetActiveMode()~=BOT_MODE_LANING then return original end
-    local evidence={method=original,reason='fresh-qualification-missing',samples=0}
-    if not decision or decision.allow~=true or decision.point~=goal or decision.target~=target
-        or decision.clock~=DotaTime() then return original,evidence end
-    if not target or not target:CanBeSeen() or not J.IsValid(target) then
-        evidence.reason='target-not-visible';return original,evidence
-    end
+    local evidence={method=original,samples=0}
     if type(BOT_ACTION_TYPE_MOVE_TO_DIRECTLY)~='number' or BOT_ACTION_TYPE_MOVE_TO_DIRECTLY==BOT_ACTION_TYPE_MOVE_TO
         or type(bot.Action_MoveDirectly)~='function' or type(bot.GetBoundingRadius)~='function'
         or type(IsLocationVisible)~='function' or type(IsLocationPassable)~='function'
@@ -4913,6 +4903,24 @@ function J.GetLaneCreepMoveMethod(bot,lane,target,goal,purpose,decision)
     end
     evidence.method,evidence.reason='Action_MoveDirectly','visible-passable-hull-corridor'
     return evidence.method,evidence
+end
+
+-- Method selection only after fresh original qualification. Unknown corridor
+-- inputs retain the original bot-pathfind API, never authorize a new point.
+function J.GetLaneCreepMoveMethod(bot,lane,target,goal,purpose,decision)
+    local original='Action_MoveToLocation'
+    local cfg=J.Customize
+    if not cfg or cfg.TestSideLanePreciseResourceMove~=true or DotaTime()>=600
+        or purpose~='lane-setup' and purpose~='lane-fallback'
+        or not J.UsesSideLaneCreepApproach(bot,lane,purpose) or not J.IsCore(bot)
+        or bot:GetAttackRange()>=310 or bot:GetActiveMode()~=BOT_MODE_LANING then return original end
+    local evidence={method=original,reason='fresh-qualification-missing',samples=0}
+    if not decision or decision.allow~=true or decision.point~=goal or decision.target~=target
+        or decision.clock~=DotaTime() then return original,evidence end
+    if not target or not target:CanBeSeen() or not J.IsValid(target) then
+        evidence.reason='target-not-visible';return original,evidence
+    end
+    return J.GetLaneResourcePrecisionMethod(bot,goal)
 end
 
 local function LaneApproachProtected(bot)

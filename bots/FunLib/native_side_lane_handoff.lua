@@ -8,6 +8,18 @@ local bid = {yield=0.88, rejoin=0.84, stage=0.82, drag=0.82, trade=0.78}
 local arrival = 75
 local watcherMode = BOT_MODE_WATCHER or 28
 
+local function moving(action)
+    return action == BOT_ACTION_TYPE_MOVE_TO
+        or BOT_ACTION_TYPE_MOVE_TO_DIRECTLY ~= nil and action == BOT_ACTION_TYPE_MOVE_TO_DIRECTLY
+end
+
+local function samePoint(a,b)
+    if a == b then return true end
+    local ta,tb=type(a),type(b)
+    return (ta=='table' or ta=='userdata') and (tb=='table' or tb=='userdata')
+        and a.x==b.x and a.y==b.y and a.z==b.z
+end
+
 local function active(bot)
     if bot.ohaNativeSideLaneHandoff ~= true or not J.IsInLaningPhase(bot) then return false end
     local lane = bot:GetAssignedLane()
@@ -41,8 +53,7 @@ function M.OwnsLaneWork(bot,enemies,tower)
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local protected=J.CanNotUseAction(bot,false,true) or bot:NumQueuedActions()>0
         or bot:HasModifier('modifier_teleporting')
-    local moving=action==BOT_ACTION_TYPE_MOVE_TO or action==BOT_ACTION_TYPE_ATTACK
-    if protected or moving then
+    if protected or moving(action) or action==BOT_ACTION_TYPE_ATTACK then
         return mode==BOT_MODE_LANING,mode==BOT_MODE_LANING and 'native-action' or 'other-active-work'
     end
     local owns,reason=Resource.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,tower)
@@ -248,7 +259,7 @@ function M.Think(bot)
     if action.finish then
         if action.finish ~= 'arrived' and action.finish ~= 'attack-released' and task then
             local current = bot:GetCurrentActionType()
-            if (task.point and current == BOT_ACTION_TYPE_MOVE_TO)
+            if (task.point and moving(current))
                 or ((task.attackAt or task.dragPending) and current == BOT_ACTION_TYPE_ATTACK
                     and bot:GetAttackTarget() == task.target) then
                 J.CancelOwnedAction(bot, task.order)
@@ -274,7 +285,25 @@ function M.Think(bot)
         deadline = dragPending and bot.ohaCreepDragExpires or nil
     elseif action.point then
         point = action.point
-        order = J.IssueOwnedAction(bot, 'native-side-' .. action.kind, 'Action_MoveToLocation', point)
+        local method='Action_MoveToLocation'
+        if not task and action.kind=='stage' and J.Customize and J.Customize.TestSideLanePreciseResourceMove==true
+            and DotaTime()<600 then
+            local before=J.CurrentActionSubmission(bot)
+            local precision
+            method,precision=J.GetLaneResourcePrecisionMethod(bot,point)
+            if precision then
+                -- A corridor certificate is geometry, not a new work/risk
+                -- permission. Observe the original planner again before issuing.
+                local fresh=plan(bot)
+                if J.CurrentActionSubmission(bot)~=before or bot:GetActiveMode()~=BOT_MODE_ROAM
+                    or DotaTime()>=600 or not fresh or fresh.finish or fresh.keep
+                    or fresh.kind~=action.kind or fresh.target~=action.target
+                    or fresh.purpose~=action.purpose or fresh.resourceTower~=action.resourceTower
+                    or not samePoint(fresh.point,point) then return end
+                now=DotaTime()
+            end
+        end
+        order = J.IssueOwnedAction(bot, 'native-side-' .. action.kind, method, point)
     else
         attackAt = bot:GetLastAttackTime()
         local _, release = J.GetAttackProDelayTime(bot, action.target)
@@ -282,7 +311,7 @@ function M.Think(bot)
         deadline = now + release + 0.15
     end
     if not order then
-        if replan and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then J.CancelOwnedAction(bot, task.order) end
+        if replan and moving(bot:GetCurrentActionType()) then J.CancelOwnedAction(bot, task.order) end
         M.End(bot, 'order-rejected')
         return
     end

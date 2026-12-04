@@ -31,6 +31,7 @@ local function fixture()
         s.commands[#s.commands + 1] = {method, target}
     end
     function bot:Action_MoveToLocation(point) record('move', point); s.action, s.target = move, nil end
+    function bot:Action_MoveDirectly(point) record('direct', point); s.action, s.target = 5, nil end
     function bot:Action_AttackUnit(target) record('attack', target); s.action, s.target = attack, target end
     function bot:Action_ClearActions() record('clear'); s.action, s.target = 0, nil end
     bot.GetUnitName = function() return 'npc_dota_hero_test' end
@@ -192,6 +193,102 @@ local function resourceFixture()
     end
     s.resource=creep
     return s
+end
+
+local function preciseResourceFixture()
+    local s=resourceFixture()
+    s.resourceX,s.resourcePoint=205,35
+    s.env.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY=5
+    s.env.J.Customize.TestSideLanePreciseResourceMove=true
+    s.env.J.GetLaneResourcePrecisionMethod=function(_,point)
+        assert(point==s.resourcePoint)
+        if s.duringCorridor then s.duringCorridor() end
+        return s.originalMethod and 'Action_MoveToLocation' or 'Action_MoveDirectly',{reason='fixture-corridor'}
+    end
+    return s
+end
+
+for _,action in ipairs({move,attack,5}) do
+    local s=resourceFixture();s.action=action
+    s.env.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY=5
+    s.env.J.GetLaningLastHitTarget=none
+    local queries=0
+    s.env.J.GetScreenedSideWaveSetup=function()
+        queries=queries+1;return s.resourcePoint,s.resource
+    end
+    assert(s.handoff.Desire(s.bot)==nil and queries==0 and #s.commands==0,
+        'a screened resource proposal must not steal an already active native move or attack')
+end
+
+do
+    local s=resourceFixture()
+    s.env.J.GetLaningLastHitTarget=none
+    s.env.J.GetScreenedSideWaveSetup=function() return s.resourcePoint,s.resource end
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask);local expires=task.expires
+    s.now=s.now+.1;selectRoam(s)
+    assert(#s.commands==1 and s.bot.ohaNativeSideLaneTask==task and task.expires==expires,
+        'the idle-only acquisition guard must not reject continuation of its own screened move')
+end
+
+do
+    local s=preciseResourceFixture()
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask)
+    assert(#s.commands==1 and s.commands[1][1]=='direct' and s.commands[1][2]==35,
+        'R230: the selected native 35-unit resource step must consume the shared precision method')
+    local expires=task.expires
+    s.now=s.now+.1;selectRoam(s)
+    assert(#s.commands==1 and s.bot.ohaNativeSideLaneTask==task and task.expires==expires,
+        'an owned direct stage keeps its single submission and original deadline')
+    s.resourceVisible=false;selectRoam(s)
+    assert(#s.commands==2 and s.commands[2][1]=='clear' and not s.bot.ohaNativeSideLaneTask,
+        'fresh invalidity cancels only the exact owned direct stage')
+end
+
+for _,change in ipairs({'risk','target','point','purpose','native-deny','queue','cast','windup','teleport','mode','new-order','late'}) do
+    local s=preciseResourceFixture()
+    s.duringCorridor=function()
+        if change=='risk' then s.safe=false end
+        if change=='target' then s.resourceVisible=false end
+        if change=='point' then s.resourcePoint=75 end
+        if change=='purpose' then
+            s.env.J.GetLaningLastHitTarget=none
+            s.env.J.GetScreenedSideWaveSetup=function() return s.resourcePoint,s.resource end
+        end
+        if change=='native-deny' then s.env.J.GetLaningDenyTarget=function() return s.enemy end end
+        if change=='queue' then s.queued=1 end
+        if change=='cast' then s.channel=true end
+        if change=='windup' then s.windup,s.target=true,s.resource end
+        if change=='teleport' then s.teleport=true end
+        if change=='mode' then s.mode=lane end
+        if change=='new-order' then s.owner.Issue(s.bot,'new-owner','Action_MoveToLocation',-100) end
+        if change=='late' then s.now=601 end
+    end
+    selectRoam(s)
+    assert(#s.commands==(change=='new-order' and 1 or 0) and not s.bot.ohaNativeSideLaneTask,
+        'precision observation changing '..change..' must not authorize a stale resource order')
+end
+
+do
+    local s=preciseResourceFixture();s.originalMethod=true
+    selectRoam(s)
+    assert(#s.commands==1 and s.commands[1][1]=='move',
+        'an unavailable precise corridor retains the original pathfinding API')
+    s=preciseResourceFixture();s.originalMethod=true;s.duringCorridor=function() s.safe=false end
+    selectRoam(s)
+    assert(#s.commands==0,'a failed corridor observation still requires fresh original qualification')
+    s=preciseResourceFixture();selectRoam(s)
+    local old=s.bot.ohaNativeSideLaneTask
+    s.owner.Issue(s.bot,'new-owner','Action_MoveDirectly',-100)
+    s.resourceVisible=false;selectRoam(s)
+    assert(#s.commands==2 and not s.bot.ohaNativeSideLaneTask,
+        'a replaced direct order is not cleared or overwritten by the old resource task')
+    s=preciseResourceFixture();s.action=5;s.mode=lane
+    assert(s.handoff.OwnsLaneWork(s.bot)==true,'real native direct movement retains Lane work')
+    s.mode=roamMode
+    local owns,reason=s.handoff.OwnsLaneWork(s.bot)
+    assert(not owns and reason=='other-active-work','another mode direct movement cannot be reclaimed as idle Lane')
 end
 
 do
