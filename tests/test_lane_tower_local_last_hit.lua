@@ -156,6 +156,41 @@ for _,kind in ipairs({'outside-contact','unknown-hull','no-windup'})do
   'the contact repair grants no new finishing protection for '..kind)
 end
 do
+ local s=scene()
+ s.bot.GetBoundingRadius=function()return 24 end
+ s.near.GetBoundingRadius=function()return 16 end
+ s.near.loc=s.env.Vector(-416,0)
+ local d=s.j.QualifyLaneCreepApproach(s.bot,s.lane,s.near,s.bot:GetLocation(),nil,s.enemies,'lane-last-hit')
+ local rear=s.j.QualifyLaneCreepApproach(s.bot,s.lane,s.near,s.env.Vector(5,0),nil,s.enemies,'lane-last-hit')
+ s.run();check(#s.orders==1 and s.orders[1][1]=='attack' and s.orders[1][2]==s.near,
+  'an idle in-contact tower last hit must pass the final same-point qualification')
+ check(d.allow and d.kind=='in-range','actual contact is recognized by the complete unchanged safety model')
+ check(not rear.allow and rear.reason=='no-resource-progress',
+  'stepping away while still physically in range cannot borrow the stationary contact exception')
+end
+for _,kind in ipairs({'unknown-hull','outside-contact','danger','unknown-risk','core-owned'})do
+ local s=scene()
+ s.bot.GetBoundingRadius=function()return 24 end
+ s.near.GetBoundingRadius=function()return kind~='unknown-hull' and 16 or nil end
+ s.near.loc=s.env.Vector(kind=='outside-contact' and -441 or -416,0)
+ if kind=='danger' then s.harm=600 end
+ if kind=='unknown-risk' then s.heroMissing=true end
+ if kind=='core-owned' then
+  local core=s.unit('core',-400,0);core.team=2;core.core=true;core.damage=100;s.owners={core}
+ end
+ s.run();check(#s.orders==0 and s.bot.ohaLaningAttackTarget==nil,
+  'same-point physical contact does not bypass safety, ownership or range evidence: '..kind)
+end
+do
+ local s=scene();s.core=true;s.bot.range=150
+ s.bot.GetBoundingRadius=function()return 24 end
+ s.near.GetBoundingRadius=function()return 16 end
+ s.near.loc=s.env.Vector(-188,0)
+ local d=s.j.QualifyLaneCreepApproach(s.bot,s.lane,s.near,s.bot:GetLocation(),nil,s.enemies,'lane-last-hit')
+ check(d.allow and d.kind=='in-range' and #s.orders==0,
+  'the shared melee qualifier recognizes actual contact without giving a native core a new Lua attack')
+end
+do
  local s=scene();s.near.loc=s.env.Vector(440,0);s.ranged.hp=50
  s.run();check(#s.orders==1 and s.orders[1][2]==s.ranged,
   'the original qualified immediate tower last hit retains priority')

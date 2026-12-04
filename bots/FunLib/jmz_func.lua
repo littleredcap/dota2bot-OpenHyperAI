@@ -5111,10 +5111,11 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
             input.decline='ranged-staging-eligibility';return model.Evaluate(input)
         end
     end
-    input.inRange=travel<=1 and gap<=range
-    input.stage=remaining>range
+    local contactRange=J.GetAttackRangeToTarget(bot,target)
+    input.inRange=travel<=1 and gap<=contactRange
+    input.stage=remaining>contactRange
     local pressureRear=false
-    if remaining>range and remaining>=gap then
+    if not input.inRange and remaining>range and remaining>=gap then
         -- Only the original pressure geometry, supported by real visible
         -- proximity, may deliberately step back from this resource.
         if purpose=='lane-setup' and range<310 then
