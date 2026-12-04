@@ -22,7 +22,7 @@ Lua与TypeScript源同步手改，不跑构建；行为与回归同提交，文�
 
 ## 实现与离线复审
 
-行为提交`b3ddd264d64bf1dc69b004e2dfdc26501f98623e`已推送到`fix/7.42-confirmed-followups`，最后实际出场仍为`e60ec59be2cd58f01ce1746235a19d9dc18fbce0`。本次未操作客户端、未开始R235。辅助不属于原生边路核心交接范围，R234小Y9:24候选继续待查。
+行为提交`b3ddd264d64bf1dc69b004e2dfdc26501f98623e`已推送到`fix/7.42-confirmed-followups`，最后实际出场仍为`e60ec59be2cd58f01ce1746235a19d9dc18fbce0`。本次未操作客户端、未开始R235。辅助不属于原生边路核心交接范围；后续确认R234小Y9:24实际为Lane塔工作集遗漏，不能混入Defend归因，详见[独立复核](BOT_OFFLINE_TOWER_LOCAL_RESOURCE_R234.md)。
 
 | 交接环节 | 实现与反例 |
 | --- | --- |
