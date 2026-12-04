@@ -3,22 +3,26 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {run} from '../scripts/control-side-cutoff.mjs';
 const folder=new URL('../temp_build/cutoff-controller-tests/',import.meta.url);
 await mkdir(folder,{recursive:true});
-for(const kind of ['minimized','activation-retry','preparation-failed','post-refresh-failed','keypress-unknown','already-ended']){
+for(const kind of ['minimized','minimized-activation-retry','activation-retry','preparation-failed','post-refresh-failed','keypress-unknown','already-ended']){
   const log=new URL(kind+'.log',folder),statusPath=new URL(kind+'.json',folder);
   const began='12/04 22:00:00 [OHA side15 clock] 600.133 p=0 lane=1\n';
   await writeFile(log,began+(kind==='already-ended'?'NETWORK_DISCONNECT_DISCONNECT_BY_USER\n':''));
-  let latest=0,activations=0,presses=0,captured=0;const sequence=[];
+  let latest=0,activations=0,presses=0,captured=0,attempted=0;
+  let minimized=kind.startsWith('minimized');const sequence=[];
   const sky={
     async get_window(w){sequence.push('get');return {...w,generation:++latest};},
     async activate_window({window}){
       sequence.push('activate');activations++;
       assert.equal(window.generation,latest,'cached minimized window cannot activate');
-      assert.equal(captured,latest,'activation must follow a fresh state, not just a fresh handle');
-      if(kind==='preparation-failed'||kind==='activation-retry'&&activations===1)throw Error('user input was detected');
+      assert.equal(minimized?attempted:captured,latest,'activation must follow a fresh state attempt, not just a fresh handle');
+      if(kind==='preparation-failed'||kind.endsWith('activation-retry')&&activations===1)throw Error('user input was detected');
+      minimized=false;
     },
     async get_window_state({window}){
       sequence.push('state');
-      assert.equal(window.generation,latest);captured=latest;
+      assert.equal(window.generation,latest);attempted=latest;
+      if(minimized)throw Error('window is minimized; call activate_window, refresh with get_window, then retry get_window_state');
+      captured=latest;
       if(presses&&kind==='post-refresh-failed')throw Error('state disappeared after input');
       return {window,accessibility:{tree:'0 window Dota 2'}};
     },

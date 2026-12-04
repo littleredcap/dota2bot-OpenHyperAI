@@ -53,12 +53,27 @@ export async function run({sky,window,log,statusPath,target=600,maxWallMs=330000
           // get_window alone does not acknowledge input since the last view.
           // R236 activation was rejected before its later state could run.
           window=await sky.get_window({id:window.id,app:window.app});
-          const observed=await sky.get_window_state({window,include_screenshot:false,include_text:true});
+          let observed,restored=false;
+          try{
+            observed=await sky.get_window_state({window,include_screenshot:false,include_text:true});
+          }catch(error){
+            // A minimized window cannot be captured. Follow that specific
+            // recovery response, rather than repeating the impossible view
+            // or borrowing an old observation for input.
+            if(!String(error).includes('window is minimized'))throw error;
+            await sky.activate_window({window});
+            window=await sky.get_window({id:window.id,app:window.app});
+            observed=await sky.get_window_state({window,include_screenshot:false,include_text:true});
+            restored=true;
+          }
           window=observed.window;
-          await sky.activate_window({window});
-          window=await sky.get_window({id:window.id,app:window.app});
-          const current=await sky.get_window_state({window,include_screenshot:false,include_text:true});
-          window=current.window;preparationError=null;break;
+          if(!restored){
+            await sky.activate_window({window});
+            window=await sky.get_window({id:window.id,app:window.app});
+            const current=await sky.get_window_state({window,include_screenshot:false,include_text:true});
+            window=current.window;
+          }
+          preparationError=null;break;
         }catch(error){preparationError=String(error);}
       }
       if(preparationError)return publish({state:'input-preparation-failed',reason,ended:false,error:preparationError});
