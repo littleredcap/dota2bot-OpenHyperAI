@@ -106,9 +106,12 @@ local function runeFixture()
     local s={now=490, role='clear', canceled=0, fallback=0}
     local bot={GetActiveMode=function() return 1 end, GetActiveModeDesire=function() return .5 end,
         GetAssignedLane=function() return 1 end, GetNearbyHeroes=function() return {} end,
-        FindItemSlot=function() return -1 end, WasRecentlyDamagedByAnyHero=function() return false end}
+        FindItemSlot=function() return -1 end, WasRecentlyDamagedByAnyHero=function() return false end,
+        IsBot=function()return true end,GetAttackTarget=function()end}
     local J={CanNotUseAction=function() return s.channel or s.blocked or false end,
         GetDefenseTeleportDuty=function() return s.role,{} end,
+        HasPendingLaningLastHit=function()return s.pending end,IsInLaningPhase=function()return true end,
+        IsValid=function(u)return u~=nil end,
         GetHP=function() return 1 end,GetMP=function() return 1 end,GetPosition=function() return 3 end,
         Utils={IsTeamPushingSecondTierOrHighGround=function() return false end}}
     local function cancel() s.canceled=s.canceled+1 end
@@ -119,6 +122,9 @@ local function runeFixture()
         BOT_MODE_NONE=0,BOT_MODE_DESIRE_NONE=0,
         recordFallback=function() s.fallback=s.fallback+1 end}
     dofile('tests/helpers/action_owner.lua')(env, J)
+    run(between(rune,'local function HasProtectedLaneShot(', 'local function IsMidPowerRuneWindow(')
+        .. ' exportedShotProtection=HasProtectedLaneShot',env)
+    env.HasProtectedLaneShot=env.exportedShotProtection
     run(between(rune, 'local function MustStayForObjective()', 'local function CancelBountyMove(')
         .. ' exportedMustStay=MustStayForObjective',env)
     env.MustStayForObjective=env.exportedMustStay

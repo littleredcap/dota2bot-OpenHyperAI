@@ -22,6 +22,7 @@ local function fixture()
         hero.GetActiveMode, hero.GetActiveModeDesire = function() return 0 end, function() return 0 end
         hero.GetLevel = function(self) return self.level or 30 end
         hero.GetAttackRange = function() return 600 end
+        hero.GetAttackTarget = function(self) return self.attackTarget end
         hero.GetAssignedLane = function(self) return self.role == 2 and 2 or 3 end
         hero.GetNearbyLaneCreeps = function(self) return self.creeps or (self.wave and {{}} or {}) end
         hero.FindItemSlot = function(self) return self.bottle and 0 or -1 end
@@ -72,7 +73,8 @@ local function fixture()
             RUNE_BOUNTY_1=bounty1, RUNE_BOUNTY_2=bounty2, RUNE_POWERUP_1=power1, RUNE_POWERUP_2=power2,
             RUNE_STATUS_MISSING=missing, RUNE_STATUS_AVAILABLE=available, RUNE_STATUS_UNKNOWN=unknown, RUNE_WATER=8,
             TEAM_RADIANT=2, TEAM_DIRE=3, LANE_TOP=1, LANE_MID=2, LANE_BOT=3, BOT_MODE_NONE=0, BOT_ACTION_TYPE_IDLE=1,
-            BOT_ACTION_TYPE_PICK_UP_RUNE=2, BOT_MODE_DESIRE_NONE=0, BOT_MODE_DESIRE_MODERATE=0.5, BOT_MODE_DESIRE_HIGH=0.75
+            BOT_ACTION_TYPE_PICK_UP_RUNE=2, BOT_MODE_DESIRE_NONE=0, BOT_MODE_DESIRE_ABSOLUTE=1,
+            BOT_MODE_DESIRE_MODERATE=0.5, BOT_MODE_DESIRE_HIGH=0.75
         }, {__index=_G})
         env.require = function(name)
             if name == 'bots/FunLib/jmz_func' then return j end
@@ -80,7 +82,9 @@ local function fixture()
             return {}
         end
     dofile('tests/helpers/action_owner.lua')(env, j)
-        setfenv(assert(loadfile('bots/mode_rune_generic.lua')), env)()
+        local f=assert(io.open('bots/mode_rune_generic.lua','rb'))
+        local code=f:read('*a');f:close()
+        env.logic=setfenv(assert(loadstring(code..'\nreturn X')),env)()
         modes[i] = env
     end
     return state, heroes, modes, j
@@ -743,6 +747,67 @@ do
     assert(m[1].GetDesire()==0,'a lane core does not turn the local exception into pre-spawn scouting')
 end
 print('PASS: lane bounties use supports, with protected local core and safe contested exceptions')
+
+do
+    local s,h,m,j=fixture()
+    s.time,h[1].x,h[2].x=421,-7000,-6500
+    h[1].level,h[2].level=10,10
+    j.HasPendingLaningLastHit=function(member)return member==h[1]end
+    assert(m[1].GetDesire()==0 and m[2].GetDesire()>=.9,
+        'both bot views must release a protected Wisdom collector and elect an executable alternative')
+    m[2].Think();order(h[2],'move',-7948.152344)
+    j.HasPendingLaningLastHit=no
+    assert(m[1].GetDesire()>=.9,'normal Wisdom assignment resumes after the necessary shot releases')
+end
+
+do
+    local s,h,m,j=fixture()
+    s.time,h[1].x=421,-7000;h[1].level=10
+    assert(m[1].GetDesire()>=.9)
+    h[1].rune.wisdom[7].time=s.time;h[1].rune.location=-7948.152344
+    j.HasPendingLaningLastHit=function(member)return member==h[1]end
+    assert(m[1].GetDesire()==0,'the recent-Wisdom cached bid cannot bypass a new pending last hit')
+    m[1].Think()
+    assert(#h[1].orders==0,'the cached path cannot submit or clear an action after protection appears')
+    j.HasPendingLaningLastHit=no
+    assert(m[1].GetDesire()==1,'the same short Wisdom receipt remains usable after actual shot protection ends')
+end
+
+do
+    local s,h,m,j=fixture()
+    s.time,h[1].x,h[2].x=421,-7000,-6500;h[1].level,h[2].level=10,10
+    h[1].attackTarget={IsCreep=function()return true end}
+    j.IsFinishingLaningAttack=function(member)return member==h[1]end
+    assert(m[1].GetDesire()==0 and m[2].GetDesire()>=.9,
+        'a native necessary creep swing without a Lua pending receipt also releases Wisdom assignment')
+    j.IsFinishingLaningAttack=no
+    assert(m[1].GetDesire()>=.9,'a stale native target without a finishing swing grants no reservation')
+    h[3].x=-7940
+    j.HasPendingLaningLastHit=function(member)return member==h[3]end
+    assert(m[1].logic.GetWisdomAlly(-7948.152344)==h[3],
+        'script shot qualification cannot revoke an existing nearby human reservation')
+end
+
+do
+    local s,h,m,j=fixture()
+    s.time,h[1].x,h[2].x=421,0,300
+    j.HasPendingLaningLastHit=function(member)return member==h[1]end
+    assert(not m[1].logic.IsTheClosestAlly(h[1],0) and m[2].logic.IsTheClosestAlly(h[2],0),
+        'a protected river collector must not block the other executable nearest bot')
+    j.HasPendingLaningLastHit=no
+    assert(m[1].logic.IsTheClosestAlly(h[1],0),'ordinary distance ownership returns after the shot')
+end
+
+for _,clock in ipairs({480,539,839.9,840,900})do
+    local s,h,m=fixture()
+    s.time,h[1].x=clock,-7000;h[1].level=10
+    local cycle=math.floor(clock/420)*7
+    assert(m[1].logic.GetCurrentWisdomTime()==cycle,
+        'a callback skipped during the spawn minute must still discover the current Wisdom cycle')
+    assert(m[1].GetDesire()>=.9 and h[1].rune.wisdom[cycle],
+        'the current unclaimed Wisdom remains executable after delayed eligibility')
+end
+print('PASS: rune assignment and actual dispatch preserve necessary shots and delayed Wisdom eligibility')
 
 do
     local s,h,m=fixture()

@@ -92,6 +92,21 @@ local function CanTakeRuneTrip(member, point, localResource)
 	return not J.CanTakePostFightTrip or J.CanTakePostFightTrip(member, point, false, localResource)
 end
 
+-- One read-only work boundary for assignment, bidding and final dispatch.
+-- A bot that must finish its current creep shot cannot reserve a rune from
+-- another collector. Human reservations and the opening have other owners.
+local function HasProtectedLaneShot(member)
+	if not member:IsBot() then return false end
+	if J.HasPendingLaningLastHit(member) then return true end
+	if not J.IsInLaningPhase(member) then return false end
+	if member.ohaNativeSideLaneHandoff then
+		local native=require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff')
+		if native.OwnsShot(member) or native.ProtectsWindup(member) then return true end
+	end
+	local target=member:GetAttackTarget()
+	return J.IsValid(target) and target:IsCreep() and J.IsFinishingLaningAttack(member,target)
+end
+
 local function IsMidPowerRuneWindow()
 	return DotaTime() >= 6 * 60 - 6 and botPos == 2 and botAssignedLane == LANE_MID and J.IsInLaningPhase(bot)
 end
@@ -190,6 +205,7 @@ function GetDesire()
 	if DotaTime() >= 0 and MustStayForObjective() then return BOT_MODE_DESIRE_NONE end
 	if Opening.Target(bot) then return 0.93 end
 	if DotaTime() < 0 then return BOT_MODE_DESIRE_NONE end
+	if HasProtectedLaneShot(bot) then return BOT_MODE_DESIRE_NONE end
 
 	-- Wisdom Rune
 	if bot:GetLevel() < 30 then
@@ -258,9 +274,9 @@ function GetDesire()
 				local trip = bot.ohaBountyTask
 				if rune.quickPickup then return 0.86 end
 				if rune.status == RUNE_STATUS_AVAILABLE and rune.distance <= 375 and botHP >= 0.55
-					and #nEnemyHeroes == 0 and not J.HasPendingLaningLastHit(bot) then return 0.86 end
+					and #nEnemyHeroes == 0 and not HasProtectedLaneShot(bot) then return 0.86 end
 				if rune.status == RUNE_STATUS_AVAILABLE and trip and trip.spot == rune.location and trip.expires > now
-					and not J.HasPendingLaningLastHit(bot) then return 0.81 end
+					and not HasProtectedLaneShot(bot) then return 0.81 end
 				if not J.IsCore(bot) and botHP >= 0.68 and #nEnemyHeroes == 0
 					and #bot:GetNearbyLaneCreeps(850, true) == 0 then
 					-- The roster assignment has already checked the route and
@@ -272,7 +288,7 @@ function GetDesire()
 						return preparing and 0.76 or 0.70
 					end
 				end
-				if rune.prepare and botHP >= 0.68 and not J.HasPendingLaningLastHit(bot) then return 0.76 end
+				if rune.prepare and botHP >= 0.68 and not HasProtectedLaneShot(bot) then return 0.76 end
 				local priority = rune.status == RUNE_STATUS_AVAILABLE and BOT_MODE_DESIRE_HIGH or BOT_MODE_DESIRE_MODERATE
 				return X.GetScaledDesire(priority, rune.distance, 3000)
 			else
@@ -348,6 +364,7 @@ end
 function Think()
 	local now = DotaTime()
 	if J.CanNotUseAction(bot, now < 0) then return end
+	if now>=0 and HasProtectedLaneShot(bot) then return end
 	if DotaTime() >= 0 and MustStayForObjective() then
 		CancelBountyMove()
 		CancelRiverMove()
@@ -604,7 +621,7 @@ end
 -- Assign bounty spots from the same allied roster in every bot's VM.
 --------------------------------------------------------------------
 local function CanFinishLocalBounty(member, location, distance, foes)
-	if distance > 625 or J.GetHP(member) < 0.68 or J.HasPendingLaningLastHit(member)
+	if distance > 625 or J.GetHP(member) < 0.68 or HasProtectedLaneShot(member)
 		or not IsLocationVisible(location) or not IsLocationPassable(location) then return false end
 	local midpoint = distance > 0 and J.GetLocationTowardDistanceLocation(member, location, distance * 0.5)
 		or member:GetLocation()
@@ -688,8 +705,8 @@ end
 -- All candidate paths share this gate. A confirmed in-range pickup is
 -- not a walking trip; unknown or pre-spawn spots still require lane cover.
 local function CanAssignBountyTrip(member, creeps, distance, available, quickPickup)
+	if HasProtectedLaneShot(member) then return false end
 	if not J.IsInLaningPhase(member) then return true end
-	if J.HasPendingLaningLastHit(member) then return false end
 	-- Routine lane-time collection belongs to supports. A core may collect
 	-- an available local rune or the existing verified short contested pickup.
 	if J.IsCore(member) then return available and (distance <= 375 or quickPickup == true) end
@@ -744,7 +761,7 @@ function X.GetBountyAssignment()
 						and trip and trip.spot == spot and trip.expires > now and distance <= BountyScoutRange(member)
 					local localTrip = spot == ownSpot and (available and distance <= 3600
 						or not available and (continuing or CanPrepareBounty(member, spot, distance, now)))
-						and J.GetHP(member) >= 0.68 and not J.HasPendingLaningLastHit(member)
+						and J.GetHP(member) >= 0.68 and not HasProtectedLaneShot(member)
 						and (J.IsCore(member) or support and J.CanLeaveLane(member))
 						and CanLeaveBountyWave(member, creeps)
 					local freeSupport = support and #creeps == 0
@@ -839,14 +856,15 @@ function X.GetBestRune()
 end
 
 --------------------------------------------------------------------
--- IsTheClosestAlly  (reference version — pure distance)
+-- Nearest eligible collector; protected bots cannot hold another bot's rune.
 --------------------------------------------------------------------
 function X.IsTheClosestAlly(hUnit, vLocation)
+	if hUnit:IsBot() and HasProtectedLaneShot(hUnit) then return false end
 	local targetAlly = hUnit
 	local targetAllyDistance = GetUnitToLocationDistance(hUnit, vLocation)
 	for i = 1, 5 do
 		local member = GetTeamMember(i)
-		if J.IsValidHero(member) then
+		if J.IsValidHero(member) and not HasProtectedLaneShot(member) then
 			local memberDistance = GetUnitToLocationDistance(member, vLocation)
 			if memberDistance < targetAllyDistance
 				or (memberDistance == targetAllyDistance and member:GetPlayerID() < targetAlly:GetPlayerID()) then
@@ -1061,19 +1079,17 @@ function X.UpdateWisdom()
 	end
 end
 
-local nMinuteLast = 0
 function X.GetCurrentWisdomTime()
-	local nMinuteCurr = math.floor(DotaTime() / 60)
-	if nMinuteCurr > nMinuteLast and nMinuteCurr % 7 == 0 then
-		nMinuteLast = nMinuteCurr
-	end
-	return nMinuteLast
+	-- Eligibility can skip a whole spawn minute. The current seven-minute
+	-- cycle belongs to the clock, not to the last successful bidding callback.
+	return math.max(0,math.floor(DotaTime() / (7 * 60)) * 7)
 end
 
 -- Evaluate eligibility for the candidate, not for whichever bot is
 -- running GetDesire. An unavailable nearest ally cannot reserve the rune.
 function X.GetWisdomDesire(vLocation, member)
     if not J.IsValidHero(member) or not member:IsBot() or member:GetLevel() >= 30
+        or HasProtectedLaneShot(member)
         or J.IsMeepoClone(member) or member:HasModifier('modifier_arc_warden_tempest_double')
         or member:HasModifier('modifier_teleporting') or member:IsChanneling()
         or (member.IsRooted and member:IsRooted()) or J.CanNotUseAction(member)

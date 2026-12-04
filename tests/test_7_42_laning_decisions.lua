@@ -61,7 +61,7 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
     bot.NumQueuedActions = function() return state.queued or 0 end
     bot.IsInvulnerable, bot.IsIllusion, bot.IsDisarmed, bot.IsRooted = no, no, no, no
     bot.IsCreep = no
-    bot.IsAlive, bot.IsHero, bot.IsUsingAbility, bot.IsChanneling = yes, yes, no, no
+    bot.IsAlive, bot.IsHero, bot.IsBot, bot.IsUsingAbility, bot.IsChanneling = yes, yes, yes, no, no
     bot.HasModifier = function(_, name) return name == 'modifier_tango_heal' end
     bot.WasRecentlyDamagedByAnyHero = function() return state.pressure or state.wasHit end
     bot.WasRecentlyDamagedByCreep = function() return state.creepAggro end

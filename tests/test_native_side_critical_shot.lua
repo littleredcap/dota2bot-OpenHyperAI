@@ -288,4 +288,88 @@ do
     check(b.ohaNativeSideLaneTask==nil and ev.GetDesire()==.74 and #st.orders==1,
         'after actual release the normal native work bid is restored without cancelling')
 end
+local function runeConsumer(s)
+    local b,j=s.bot,s.env.J
+    b.IsBot=yes;b.GetLevel=function()return 10 end;b.FindItemSlot=function()return -1 end
+    b.GetActiveModeDesire=function()return .82 end
+    b.IsChanneling=no
+    b.GetPlayerID=function()return 0 end
+    s.creep.GetHealth=function()return 30 end
+    s.creep.GetUnitName=function()return 'npc_dota_creep_badguys_melee'end
+    s.creep.GetActualIncomingDamage=function(_,damage)return damage end
+    j.GetHP=function()return .9 end;j.GetMP=function()return 1 end;j.GetPosition=function()return 1 end
+    j.IsMeepoClone,j.IsInTeamFight,j.IsDoingTormentor,j.IsDoingRoshan,j.IsDefending=no,no,no,no,no
+    j.IsRealInvisible=no;j.CanLeaveLane=yes
+    j.Utils.IsTeamPushingSecondTierOrHighGround=no
+    j.Utils.CountEnemyHeroesNear=function()return 0 end
+    local valid=j.IsValidHero;j.IsValidHero=function(u)return u==b or valid(u)end
+    setfenv(assert(loadstring(section(read('bots/FunLib/jmz_func.lua'),
+        'local function LaneAttackDamage(', 'function J.IssueLaningAttack('))),s.env)()
+    local e=setmetatable({GetTeam=function()return 2 end,
+        GetTeamPlayers=function()return {1}end,GetTeamMember=function(i)if i==1 then return b end end,
+        GetAncient=function()end,Vector=function(x)return x+7200 end,
+        RemapValClamped=function(n,lo,hi,a,z)return a+(z-a)*math.max(0,math.min(1,(n-lo)/(hi-lo)))end,
+        Clamp=function(n,lo,hi)return math.max(lo,math.min(hi,n))end,
+        RUNE_BOUNTY_1=0,RUNE_BOUNTY_2=1,RUNE_POWERUP_1=2,RUNE_POWERUP_2=3,
+        RUNE_STATUS_MISSING=0,RUNE_STATUS_AVAILABLE=1,RUNE_STATUS_UNKNOWN=2,
+        GetRuneStatus=function()return 0 end,GetRuneType=function()return 0 end,
+        GetRuneSpawnLocation=function(id)return ({[0]=-900,[1]=600,[2]=-5000,[3]=5000})[id]end,
+        TEAM_DIRE=3,BOT_MODE_DESIRE_ABSOLUTE=1}, {__index=s.env})
+    local previous=e.require
+    e.require=function(path)
+        if path=='bots/Customize/general' then return j.Customize end
+        if path=='bots/FunLib/bounty_pickup' then return dofile('bots/FunLib/bounty_pickup.lua')end
+        return previous(path)
+    end
+    e.runeLogic=setfenv(assert(loadstring(read('bots/mode_rune_generic.lua')..'\nreturn X')),e)()
+    return e
+end
+
+do
+    local s=dispatchScene();s.now=421;selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask);local order=task.order
+    local rune=runeConsumer(s)
+    check(rune.GetDesire()==0 and #s.commands==1 and s.owner.Current(s.bot)==order,
+        'a selected unreleased side-lane shot must not be outbid by optional Wisdom collection')
+    check(rune.runeLogic.GetWisdomAlly(-748.152344)==nil,'a protected collector must not reserve Wisdom from another ally')
+    s.now=s.now+.16;s.target=nil
+    check(not s.env.J.HasPendingLaningLastHit(s.bot) and s.handoff.OwnsShot(s.bot),
+        'the fixture covers the original Issue lease after its shorter no-target pending grace')
+    check(rune.GetDesire()==0 and s.bot.ohaNativeSideLaneTask==task,
+        'Rune uses the actual native task protection, not only the generic pending cache')
+    s.last=s.now;s.action=1
+    check(rune.GetDesire()>=.9 and #s.commands==1,'actual release restores ordinary Wisdom bidding without a stale-target block')
+    s.handoff.Think(s.bot)
+    s.mode=7;rune.Think()
+    check(#s.commands==2 and s.commands[2][1]=='move','the original Wisdom consumer still dispatches normally after release')
+end
+do
+    local s=dispatchScene();s.now=421
+    local rune=runeConsumer(s)
+    check(rune.GetDesire()>=.9,'a normal available Wisdom collector retains its original opportunity')
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask);s.now=s.now+.16;s.target=nil;s.mode=7
+    rune.Think()
+    check(#s.commands==1 and s.owner.Current(s.bot)==task.order,
+        'a necessary shot created after the Rune bid survives its real final Think without Move or Clear')
+end
+do
+    local s=dispatchScene();s.now=421;s.mode=1;s.windup=true;s.target=s.creep
+    local rune=runeConsumer(s)
+    check(rune.GetDesire()==0 and #s.commands==0,'a necessary actual native creep swing also keeps Rune from taking over')
+    s.windup=false
+    check(rune.GetDesire()>=.9,'an idle native core may still take the same normally eligible Wisdom trip')
+end
+do
+    local s=dispatchScene();s.now=421
+    local rune=runeConsumer(s)
+    check(rune.GetDesire()>=.9,'the original Wisdom move can start before later lane work')
+    s.mode=7;rune.Think()
+    check(#s.commands==1 and s.commands[1][1]=='move','the real old Rune order is present for cleanup')
+    s.mode,s.action,s.target=1,1,nil;selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask);local count=#s.commands
+    rune.OnEnd()
+    check(s.owner.Current(s.bot)==task.order and #s.commands==count,
+        'actual Rune OnEnd cannot clear the newer accepted lane shot through its obsolete move identity')
+end
 print('PASS native side critical-shot ownership '..checks..' checks')
