@@ -680,4 +680,67 @@ do
     check(b.ohaNativeSideLaneTask and b.ohaNativeSideLaneTask.kind=='shot' and #s.commands==2,
         'the same necessary approach completes into a fresh legal shot without requiring a new visible contest or clearing first')
 end
+-- R236 had urgent native-Move observations but no actual successor orders.
+-- Explain the guard that really ran without extra unit/API reads or changing
+-- the result. A diagnostic preview cannot create its own second safety path.
+for _,case in ipairs({
+    {'away','candidate',true},
+    {'toward','not-moving-away',false},
+    {'stationary','motion-not-confirmed',false},
+    {'different-target','different-attack-target',false},
+    {'hidden-target','no-live-urgent-target',false},
+    {'casting','action-unavailable',false},
+    {'queued','queued-action',false},
+}) do
+    local function observe(withAudit)
+        local s=nativeAwayScene();local b,j=s.bot,s.j
+        if case[1]=='toward' then s.forward=true
+        elseif case[1]=='stationary' then b.GetExtrapolatedLocation=function()return s.env.Vector(0,0)end
+        elseif case[1]=='different-target' then b.GetAttackTarget=function()return s.other end
+        elseif case[1]=='hidden-target' then s.near.hidden=true
+        elseif case[1]=='casting' then b.casting=true
+        elseif case[1]=='queued' then s.queued=1 end
+        local observation={target=s.near,approach=false,urgent=true}
+        local calls={}
+        for _,entry in ipairs({
+            {b,{'GetActiveMode','GetCurrentActionType','GetExtrapolatedLocation','GetLocation',
+                'GetAttackTarget','NumQueuedActions','IsDisarmed','IsRooted','HasModifier'}},
+            {j,{'IsMoving','CanNotUseAction','IsDisabled','IsAttacking','HasPendingLaningLastHit',
+                'CurrentActionSubmission','GetLocationToLocationDistance','IsValid'}},
+            {s.near,{'CanBeSeen','GetLocation','IsCreep'}},
+        }) do
+            for _,name in ipairs(entry[2]) do
+                local owner,fn,label=entry[1],entry[1][name],name
+                if fn then owner[name]=function(...)
+                    calls[#calls+1]=label
+                    return fn(...)
+                end end
+            end
+        end
+        local audit=withAudit and {} or nil
+        local accepted=Resource.CanOfferNativeMoveSuccessor(j,s.engine,b,observation,audit)
+        check(#s.orders==0 and not b.ohaNativeSideLaneTask,'native-motion explanations never issue or reserve work')
+        return accepted,table.concat(calls,','),audit
+    end
+    local quiet,quietReads=observe(false)
+    local traced,tracedReads,audit=observe(true)
+    check(quiet==traced and traced==case[3],'motion audit preserves acceptance for '..case[1])
+    check(quietReads==tracedReads,'motion audit reads exactly the same inputs for '..case[1])
+    check(audit.nativeMove==case[2],'a silent urgent-Move rejection must retain its evaluated cause for '..case[1])
+    if case[1]=='away' or case[1]=='toward' then
+        check(audit.nativeMoveDistance~=nil,'only existing self-to-visible-resource geometry explains motion direction')
+    else
+        check(audit.nativeMoveDistance==nil,'a refused target/action cannot cause extra geometry reads')
+    end
+end
+for _,confirmed in ipairs({false,true}) do
+    local s=movingDispatch()
+    s.env.J.Customize.TraceEngineDispatch,s.env.J.Customize.TraceNativeSideActions=true,true
+    if not confirmed then s.env.J.IsMoving=no end
+    s.handoff.Desire(s.bot)
+    check(s.probeEvent=='native-side-work-plan' and s.probeDetails:find(
+        'nativeMove='..(confirmed and 'candidate' or 'motion-not-confirmed'),1,true),
+        'the real emitted plan carries its evaluated native-motion cause')
+    check(#s.commands==0,'actual plan logging cannot submit an order')
+end
 print('PASS native side critical-shot ownership '..checks..' checks')
