@@ -37,6 +37,7 @@ local function fixture()
     bot.GetUnitName = function() return 'npc_dota_hero_test' end
     bot.IsHero, bot.IsAlive, bot.IsInvulnerable, bot.IsIllusion = yes, yes, no, no
     bot.IsRooted = function() return s.rooted end
+    bot.IsDisarmed = function() return s.disarmed == true end
     bot.GetAttackPoint, bot.GetAttackRange = function() return 0.3 end, function() return 150 end
     bot.GetAnimActivity = function() return s.windup and 8 or 0 end
     bot.GetAnimCycle = function() return s.anim end

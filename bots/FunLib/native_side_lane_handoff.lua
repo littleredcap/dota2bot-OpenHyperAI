@@ -343,6 +343,12 @@ local function plan(bot, audit, nativeMoveEvidence)
     if not task then return candidate, nil, nativeWork end
     if candidate and candidate.kind == 'yield' and task.kind ~= 'yield' then return candidate end
     if now >= task.expires then return {kind=task.kind, finish='deadline'} end
+    if task.kind=='stage' and candidate then
+        if candidate.kind=='shot' then return candidate,nil,true end
+        if candidate.kind=='stage' and candidate.contact==true then
+            return {kind='stage',keep=true,resourceWork=true}
+        end
+    end
     if task.attackAt then
         if not J.IsValidHero(task.target) or not J.IsInRange(bot, task.target, bot:GetAttackRange()) or pressure then
             return {kind=task.kind, finish='trade-ended'}
@@ -429,7 +435,7 @@ local function emitPlan(bot,audit,event,source,offer,reason,selectedOffer)
         -- inspect a rejected/hidden unit merely to explain an idle native bid.
         local details = {}
         for _, key in ipairs({'stop','yield','native','rejoin','rearm','resourceNative','lastHit','lastHitUrgent',
-            'lastHitStep','lastHitStepModel','nativeMove','nativeMoveDistance','shot','resourceTower','towerShot','towerPrepare','screen','setup','drag','dragTime','trade'}) do
+            'lastHitStep','lastHitStepModel','nativeMove','nativeMoveDistance','shot','contact','resourceTower','towerShot','towerPrepare','screen','setup','drag','dragTime','trade'}) do
             details[#details+1] = key .. '=' .. tostring(audit[key] or 'not-evaluated')
         end
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, event, 0.7,

@@ -178,6 +178,39 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
         resourceWork=true,urgentResource=true,nativeMoveEvidence=moveEvidence} end
 end
 
+-- Contact is not a completed last hit. Keep only this already-owned ordinary
+-- stage, at its literal submitted point and within its original deadline.
+-- No new route, wait lease or early attack is created by this handoff.
+local function contactContinuation(J,E,bot,lane,enemies,tower,current,audit)
+    if current.kind~='stage' or not current.point then return end
+    if current.purpose~='ordinary-setup' and current.purpose~='last-hit'
+        and current.purpose~='native-away-last-hit' then return end
+    local now=E.DotaTime and E.DotaTime()
+    if not J.Customize or J.Customize.NativeSideLaneTaskHandoff~=true
+        or not J.IsCore or not J.IsCore(bot) or not ordinarySetupEnabled(J,bot,lane)
+        or not finite(now) or now>=600 or not ownsResourceMove(J,E,bot,lane,current,now)
+        or J.CanNotUseAction(bot,false,true) or J.IsDisabled(bot) or bot:IsDisarmed() or bot:IsRooted()
+        or bot:NumQueuedActions()>0 or bot:HasModifier('modifier_teleporting')
+        or (J.IsAttacking and J.IsAttacking(bot)) then return end
+    local nativeWork,_,_,_,_,_,observation=M.NativeWork(J,bot,
+        bot:GetNearbyLaneCreeps(1200,true),enemies,tower)
+    local shot=M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
+    if shot then return shot end
+    -- Reservations and other ready native resources retain their old owner;
+    -- contact is permission to use otherwise empty time, not to steal a shot.
+    if nativeWork then return end
+    local decision=J.QualifyLaneCreepApproach(bot,lane,current.target,current.point,
+        tower,enemies,'lane-setup')
+    local qualified=qualifiedSetup(J,current.point,current.target,decision)
+        and decision.clock==now and not pressureRear(decision)
+    if audit then audit.contact=qualified and 'finite-original-stage'
+        or decision and decision.reason or 'qualification-missing' end
+    if not qualified then return end
+    local candidate=offer(current.point,current.target,current.purpose)
+    candidate.contact=true
+    return candidate
+end
+
 -- Acquisition and continuation of ordinary last-hit moves share the model
 -- already used by native setup and shots. Legacy tower/screen work retains
 -- its own existing contract. A rejected model never falls through to the
@@ -216,6 +249,8 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
     if current then
         if not live(J, current.target) then return {kind='stage', finish='resource-gone'} end
         if contact(J,bot,current.target) then
+            local continuation=contactContinuation(J,E,bot,lane,enemies,enemyTower,current,audit)
+            if continuation then return continuation end
             return {kind='stage', finish='resource-contact'}
         end
         local nativeWork=M.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,enemyTower)
