@@ -19,8 +19,14 @@ R237/9118880658，行为22b1a8c，6:53.33：原生Lane Move，当前picker识别
 
 ## 验证与状态
 
-`63a1fb10c8d0442a44c185cd58afa53db4ef8ba9`已提交推送、945文件精确冻结；未实战。原native_side_resource获取与普通last-hit/native-away-last-hit续行复用完整模型：picker已有字面点就直接复核，没有点才以单一原target生成；再核kind/target/point/当刻clock、真实接触射程及非pressure-rear。拒绝不再尝试旧启发式；现有模型开关关闭才成对回原路。塔下特殊资源、screen及其它模式未迁移。
+`63a1fb10c8d0442a44c185cd58afa53db4ef8ba9`已提交推送、945文件精确冻结；后续R238已实战，效果未达标。原native_side_resource获取与普通last-hit/native-away-last-hit续行复用完整模型：picker已有字面点就直接复核，没有点才以单一原target生成；再核kind/target/point/当刻clock、真实接触射程及非pressure-rear。拒绝不再尝试旧启发式；现有模型开关关闭才成对回原路。塔下特殊资源、screen及其它模式未迁移。
 
 两轮反证与复审：真实旧picker/旧短步/完整2D模型复现近期轻伤的hero-not-ready拒绝，旧版红、新版通过；已接收点只在原点复核，禁止生成替代点。危险、可见控制读条、未知风险/路径、不可行路径、低血、隐藏、未知效果、队列/前摇、缺点、过期决定、换目标、pressure-rear、未到接触均拒绝，近战和远程核心同路。80专项、隔离126 Lua入口/448语法/2JS、diff与保护文件校验通过，无构建；现有496关键刀消费者断言也通过。复审确认完整adapter/generator没有补刀picker/交易时间的直接递归边，实际调用深度回归为1；Action_MoveDirectly只出现于旧续行订单的方法比较，不发令。日志lastHitStepModel只记录同次已评估模型，不重复预测或补读隐藏状态。
 
 当前职责再次静态审查未再形成新的可离线复现遗漏，不把这句话外推为全Bot无问题。下一局用冻结候选10分钟验证，先确认lastHitStepModel=complete和原生退离的真实机会，核候选→选中→命令→位移→释放→兵源收益及安全代价。R237本局上/下源仍不领先，稳定15分钟批次0；不能把赛后离线修复算成本局收益。
+
+## R238实战回执
+
+63a1fb1首次实战[9119040430](BOT_MATCH_REGRESSION_9119040430.md)，预horn4倍、10:01.47成功结束，零运行错误。完整模型实际出现25条审计采样，7次普通last-hit提交、2次shot-takeover，其余接触/到点；没有证明每次释放/收金，所以仅确认链路有执行正例。native-away0，真实合格分母仍缺来源/重验日志。两路源钱至少亏128/80，不能验收改进。
+
+Lane预览与Roam真实出价共用native-side-work-plan及0.7秒限频，M.Think又缺同样规划回执，预览可能盖掉真正的执行检查。下一步只分开实际来源及复合拒绝，保持资格/动作/优先级不变，不能拿一条预览stage当成真正获选。继续第一阶段，稳定15分批次0。

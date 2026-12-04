@@ -6,7 +6,7 @@
 
 用户要求修复循环复审后自行重启，已退出旧客户端，通过Steam返回的`steam://rungameid/570`重新启动；有边框窗口、桌面分辨率未改。23:44:37点击开始，本地主机私人隐藏/全英雄选择、双方困难、十Bot、天辉本地脚本1对夜魇1627071163，FretBots/Buff关闭。人类不入队，教练位空，普通观战，无人工微操。启动时Steam GC短暂NO_SESSION，23:45:33重连、23:45:37产生比赛ID；此段还在INIT，未将加载页当对线计时。
 
-冻结`temp_build/candidates/r236-empty-native-target-r2-frozen`，317 Bot Lua与22b1a8c逐字节相等，八份WIP排除。preflight中保留双方原/临时镜像清单、完整配置、build与保护文件哈希。己槽0WK/1火枪/2术士/3DK/4小Y；敌5火枪/6DK/7WK/8小Y/9术士。35–105秒各70票核开局三路，沿用镜像搭配。逐兵工具本次从实际roster/分路推导核心，不沿用R236的2号DK。
+冻结`temp_build/candidates/r236-empty-native-target-r2-frozen`，317 Bot Lua与22b1a8c逐字节相等，八份WIP排除。preflight中保留Bot及对手原清单、可重放镜像选人覆盖、完整配置、build与保护文件哈希；本局未单独落盘实际镜像全清单，不把事后重建值当赛前记录。己槽0WK/1火枪/2术士/3DK/4小Y；敌5火枪/6DK/7WK/8小Y/9术士。35–105秒各70票核开局三路，沿用镜像搭配。逐兵工具本次从实际roster/分路推导核心，不沿用R236的2号DK。
 
 23:47:14在−79.9负钟执行速度cfg，读回4/true/END及F11=disconnect，后钟−39.9；两条完整22b1a8c戳、两核心returnPolicy=v4通过。实际速度设置4，负载下并非每秒恒定推进4秒。
 
