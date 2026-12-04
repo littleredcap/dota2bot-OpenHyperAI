@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 1 | 原生接触兵后先退再接近 | 本项三轮静态复审及隔离回归完成；9971523已推送冻结。原生内部依据及实战效果仍待验证。 |
 | 2 | 有攻击前摇仍未收兵 | 两轮静态复审及隔离回归完成；03cdd64统一必要shot保护，已推送冻结。历史原生迟起手仍未知。 |
-| 3 | 部分辅助塔后停位／消耗转化不足 | 未开始本轮专项。 |
+| 3 | 部分辅助塔后停位／消耗转化不足 | 三轮复审及精确隔离回归完成；7240bc4已推送冻结辅助资源交接，可选消耗机会仍缺完整历史预算。 |
 | 4 | 核心回泉前的换血／退场选择 | 未开始本轮专项。 |
 | 5 | 健康核心转野／返线脱节 | 未开始本轮专项。 |
 | 6 | 部分守塔TP后缺后续工作 | 未开始本轮专项。 |
@@ -39,3 +39,17 @@
 反例先在未修改生产代码时失败，断言`generic lane protection must retain the accepted unreleased native task after the no-target grace`。修复后HasPending只在原native shot任务匹配该订单与目标时复用OwnsShot，普通无任务攻击继续原grace。实际CanSpendLaneTradeTime联测确认必要shot会在重新选兵／允许可选技能之前短路，不改抢占或发令入口。
 
 第二轮复审追到Lane、Farm、Rune、核心技能、补刀预测／辅助归属及接兵资格等消费者；OwnsShot不反调HasPending，无递归或新的订单权限。释放、到期、新身份、其它目标、隐藏目标、换路不滞留；旧任务元数据不妨碍新普通订单，缺回执不制造保护。335专项、隔离123 Lua入口／444语法／2JS及diff全部通过。行为`03cdd643f28e341135c92f190cabee682b7fc188`已推送，`temp_build/offline-pending-native-shot-r11-check.json`／`-frozen.json`确认旧红新绿及934文件精确冻结、八份WIP不变。当前职责未再发现静态遗漏，才转第3项；原生预测／动画契约缺完整历史输入，未盲改全局时序或把未收兵总现象标已解决。
+
+## 第3项：辅助停位与消耗
+
+先重联真实窗口：WL2:51–3:07全为Defend/mode11，2:52.20已有last-hit-position的enter/independent-safe；4:48–4:55为Lane，部分近兵not-lethal／ranged-staging-eligibility；6:47–6:58有实际setup小移和full-action-horizon／uncovered-control否决，不把每次查询或安全站位当可收尾刀。SS9:24的raw／塔集合遗漏已由8406857修复，未实战。WL1:06、9:36等持续伤害正常反例保留。
+
+首个新代码断点：普通Defend交回范围明确只接原生边路核心，辅助即使主Lane有合格资源短步仍没有该仲裁边界。生产普通bid反例先失败于`ordinary defense must yield its actual bid to a necessary accepted support lane shot`。按[同一普通守塔职责契约](BOT_REWRITE_NATIVE_SIDE_DEFENSE_HANDOFF.md)补齐公共范围与辅助只读资源方案，辅助不启用原生核心路径、不抬竞价。
+
+第二次静态复审：仅检查辅助候选然后让权会被旧主Lane塔表/分支再次过滤，因此改为Defend及主Lane共同消费同一Plan，原Lane唯一执行。原型连续回调会重发Move的失败反例已补，改为原短步重验并保留原点/期限；新鲜原地尾刀优先，不先Clear。可选消耗不作为交接凭据；继续沿原分支和完整安全模型，未据累计伤害认定可无限前压。
+
+第三次复审覆盖指派、TP、人类信号、基地高地、恢复／补给、拉野、原返线优先级、核心归属、必要前摇、不可见读取和共同主Lane前置；真实picker及完整2D资格／实际投票／Issue／移动消费者59项通过。初次完整检查发现旧“拒绝返线后继续其它工作”片段混入了新调用，现把新消费放在原返线处理之后，221项旧消费者通过；没有放宽生产安全判断。完整隔离检查仍在进行。
+
+窗口证据`temp_build/r234-e60ec59-preflight/support-loop-windows.json`，SHA256 `80181d235554832ddf69affd095b5cd6d12d5a635c0967a03459e94fb8720b4b`；原console哈希与本局e60ec59身份写在同一补证。辅助可选消耗的具体机会仍缺逐次完整预算，暂不声称其总量／转化已改善。
+
+最终行为`7240bc4782cc10d2ec15457e91a9a6ae445af108`已推送。59专项、124个Lua入口、446语法文件、两组JS及diff通过，无构建；生成Lua与TS源同步。首次冻结发现两份新文件仅换行符不同，未声称冻结成功；按Git归档格式在r12c重新完整验证，936个提交文件逐字节一致，八份WIP未变。证据`temp_build/offline-support-defense-resource-r12c-check.json`／`-frozen.json`。同一职责本轮未再形成静态反例，才转第4项。该历史窗是否另有未记录指派、即时完整风险和实际收益仍不得由生产反例反推；真实客户端继续暂停。
