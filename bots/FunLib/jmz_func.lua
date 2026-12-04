@@ -1274,6 +1274,13 @@ local function GetNonHeroDamageAt(bot, units, point, seconds, seen, landing, ret
                 local close = gap == 0 and 0 or (speed > 0 and gap / speed or math.huge)
                 local period = math.max(0.25, unit:GetSecondsPerAttack())
                 local windup = unit.GetAttackPoint and unit:GetAttackPoint() or 0
+                if type(unit.GetAttackSpeed) == 'function' then
+                    local ok, attackSpeed = pcall(unit.GetAttackSpeed, unit)
+                    if ok and type(attackSpeed) == 'number' and attackSpeed == attackSpeed
+                        and attackSpeed > 0 and attackSpeed < math.huge then
+                        windup = require(GetScriptDirectory() .. '/FunLib/attack_timing').Windup(windup, attackSpeed)
+                    end
+                end
                 local wait = math.max(close + windup, period - (GameTime() - unit:GetLastAttackTime()))
                 local projectile = unit:GetAttackProjectileSpeed()
                 if projectile > 0 then wait = wait + math.min(distance, range + 60) / projectile end
@@ -13483,8 +13490,7 @@ function J.ShouldRetreatFromEnemyReinforcements(bot)
 		end
 	end
 	local isolatedLaner = false
-	if now >= 40 and now < 14 * 60 and #enemies >= 2 and backup == 0 and J.IsInLaningPhase(bot)
-		and (bot:GetAttackRange() >= 400 or J.GetHP(bot) <= 0.74) then
+	if now >= 40 and now < 14 * 60 and #enemies >= 2 and backup == 0 and J.IsInLaningPhase(bot) then
 		local lane = bot:GetAssignedLane()
 		isolatedLaner = lane == LANE_TOP or lane == LANE_BOT
 	end
@@ -13518,7 +13524,7 @@ function J.ShouldRetreatFromEnemyReinforcements(bot)
 		-- Leave a margin for follow-up attacks while a reachable disable prevents escape.
 		local unsafeLaneHold = unsupportedRangedSupport and control and damage >= health * 0.65
 		losingGank = contacts >= 2 and (unsafeLaneHold
-			or advancing and (exposedRangedHero or control) and damage >= health * (control and 0.80 or 1))
+			or advancing and damage >= health * (control and 0.80 or 1))
 		keepLeaving = exposureUntil > now and backup == 0 and control and contacts >= 2 and damage >= health * 0.60
 		if losingGank then bot.ohaExposureRetreatUntil = now + 4.0 end
 		if losingGank and J.Customize and J.Customize.TraceLaneDecisions

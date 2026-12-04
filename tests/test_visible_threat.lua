@@ -439,4 +439,56 @@ do
     threat.Evaluate(j,bot,{unit},0,1.6,true,false,evidence)
     assert(next(evidence)==nil,'optional evidence never reads or fabricates hidden enemy estimates')
 end
+do
+    local attacker=caster(39,100,0,150,70,'dragon_knight_dragon_tail')
+    attacker.GetLastAttackTime=value(now-.1)
+    attacker.GetSecondsPerAttack=value(1.5)
+    local hit=bot:GetActualIncomingDamage(attacker:GetAttackDamage(),1)
+    assert(threat.Evaluate(j,bot,{attacker},0,.5,false)==0,
+        'a visible enemy that just released cannot restart a new attack at its base windup')
+    assert(threat.Evaluate(j,bot,{attacker},0,1.41,false)==hit
+        and threat.Evaluate(j,bot,{attacker},0,2.91,false)==2*hit,
+        'future releases start at the public remaining attack interval')
+    attacker.x=440
+    assert(threat.Evaluate(j,bot,{attacker},0,1.5,false)==hit,
+        'walking into reach overlaps the recovery rather than adding a second cooldown')
+    attacker.x,attacker.disabled=100,.7
+    assert(threat.Evaluate(j,bot,{attacker},0,1.3,false)==0
+        and threat.Evaluate(j,bot,{attacker},0,1.45,false)==hit,
+        'existing disable time overlaps recovery without making the next release earlier')
+    attacker.disabled=0
+    for _,last in ipairs({now+1,math.huge,0/0,'unknown'}) do
+        attacker.GetLastAttackTime=value(last)
+        assert(threat.Evaluate(j,bot,{attacker},0,.5,false)==hit,
+            'unknown or incompatible release clocks retain the conservative original estimate')
+    end
+    attacker.GetLastAttackTime=function() error('unavailable public release clock') end
+    assert(threat.Evaluate(j,bot,{attacker},0,.5,false)==hit,
+        'an optional release getter failure cannot break the risk decision')
+    attacker.visible=false
+    assert(threat.Evaluate(j,bot,{attacker},0,.5,false)==0,
+        'a hidden release clock must never be read')
+end
+
+do
+    local a=assert(src:find('local function GetNonHeroDamageAt(',1,true))
+    local b=assert(src:find('-- SUPPORT-ADVANCE owns qualification',a,true))
+    local damageAt=setfenv(assert(loadstring(src:sub(a,b-1)..'\nreturn GetNonHeroDamageAt')),env)()
+    local unit={x=100,CanBeSeen=yes,IsAlive=yes,IsDisarmed=no,IsRooted=no,
+        GetAttackTarget=value(bot),GetAttackRange=value(150),GetSecondsPerAttack=value(.85),
+        GetAttackPoint=value(.5),GetAttackSpeed=value(2),GetLastAttackTime=value(now-5),
+        GetAttackProjectileSpeed=value(0),GetAttackDamage=value(80),GetCurrentMovementSpeed=value(310)}
+    local hit=bot:GetActualIncomingDamage(80,1)
+    assert(damageAt(bot,{unit},0,.3,{},false,false)==hit,
+        'a fast focused nonhero releases before its unscaled base point')
+    unit.GetAttackSpeed=value(200)
+    assert(damageAt(bot,{unit},0,.3,{},false,false)==hit,'nonhero integer attack speed uses the same conversion')
+    unit.GetAttackSpeed,unit.GetSecondsPerAttack=value(.5),value(3.4)
+    assert(damageAt(bot,{unit},0,.7,{},false,false)==0,'a slowed nonhero cannot release before its real windup')
+    unit.GetAttackSpeed=function() error('optional nonhero speed missing') end
+    assert(damageAt(bot,{unit},0,.7,{},false,false)==hit,'unknown nonhero speed preserves the old base-point estimate')
+    unit.CanBeSeen=no
+    assert(damageAt(bot,{unit},0,.7,{},false,false)==0,'hidden nonhero speed is not public input')
+end
+
 print('PASS: visible mana, available control, cast time, movement and damage at a proposed position')

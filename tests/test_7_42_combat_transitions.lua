@@ -866,4 +866,38 @@ do
     mode.Think()
     assert(#state.orders == 2, 'leave the creep when a defensive assignment needs the bot')
 end
+local function healthyMeleeExposure(damage,control,backupReady)
+    local s,mode,bot,core,_,enemy,other,j=fixture(false)
+    mode.LANE_TOP,mode.LANE_MID,mode.LANE_BOT=1,2,3
+    s.time,s.hp,bot.core,core.retreating=455,1,true,not backupReady
+    bot.GetAssignedLane=function() return 3 end
+    bot.GetAttackRange=function() return 150 end
+    bot.GetHealthRegen=function() return 0 end
+    enemy.x,other.x,other.alive=430,550,true
+    enemy.GetExtrapolatedLocation=function(self) return pos(self.x-170) end
+    other.GetExtrapolatedLocation=enemy.GetExtrapolatedLocation
+    j.IsInLaningPhase=yes
+    local calls=0
+    j.GetVisibleThreatAt=function(actor,foes,point,seconds,interrupt)
+        assert(actor==bot and #foes==2 and seconds==5 and interrupt)
+        calls=calls+1;return damage,control,2
+    end
+    return s,mode,bot,j,function() return calls end
+end
+
+do
+    local s,mode,bot,j,calls=healthyMeleeExposure(900,true,false)
+    assert(j.ShouldRetreatFromEnemyReinforcements(bot) and calls()==1,
+        'a healthy isolated melee laner must evaluate two closing controls before losing health')
+    setfenv(assert(loadfile('bots/mode_retreat_generic.lua')),mode)()
+    assert(mode.GetDesire()>mode.BOT_MODE_DESIRE_ABSOLUTE and #s.orders==0,
+        'the existing retreat controller must receive the high-health exposure bid without issuing from a vote')
+end
+for _,case in ipairs({{700,true,false,false},{900,false,false,false},{1100,false,false,true},{900,true,true,false}}) do
+    local s,_,bot,j=healthyMeleeExposure(case[1],case[2],case[3])
+    assert(not not j.ShouldRetreatFromEnemyReinforcements(bot)==case[4],
+        'high-health melee exposure preserves nonlethal fights and real backup, but rejects lethal unopposed damage')
+    assert(#s.orders==0,'exposure observation does not create a second escape executor')
+end
+
 print('PASS: side-lane creep orders use lane mode while roaming keeps non-wave targets')

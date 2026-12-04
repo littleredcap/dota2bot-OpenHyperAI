@@ -139,20 +139,34 @@ function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana, 
                 local rooted = enemy:IsRooted() and math.max(0, restrictionTime(enemy, rootEffects) - delay) or 0
                 local attackReach = AttackTiming.Reach(enemy,bot)
                 local attackTime = travelTime(distance, attackReach, enemy, rooted)
-                local physicalWindow = available - attackTime
                 local physical = 0
                 local windup = not enemy:IsDisarmed() and AttackTiming.Windup(enemy:GetAttackPoint(), enemy:GetAttackSpeed())
+                local committed = false
                 -- The visible attacker may already be winding up on this bot.
                 -- Reuse the lane timing contract rather than restarting that
                 -- committed swing; another target's windup cannot be borrowed.
                 if windup and distance <= attackReach and enemy.GetAttackTarget
                     and enemy:GetAttackTarget() == bot and J.GetAttackProDelayTime then
                     local _, remaining = J.GetAttackProDelayTime(enemy, bot, true)
-                    if remaining > 0 then windup = math.min(windup, remaining) end
+                    if remaining > 0 then windup,committed = math.min(windup, remaining),true end
                 end
-                if windup and physicalWindow >= windup then
-                    physical = bot:GetActualIncomingDamage(enemy:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
-                        * (1 + math.floor((physicalWindow - windup) / math.max(0.25, enemy:GetSecondsPerAttack())))
+                if windup and available >= attackTime + windup then
+                    local period = math.max(0.25, enemy:GetSecondsPerAttack())
+                    local first = attackTime + windup
+                    -- A released swing consumes its real attack interval.
+                    -- Recovery overlaps walking/disable time; it is not an
+                    -- extra interval after arrival. An actual windup wins.
+                    if not committed and type(enemy.GetLastAttackTime)=='function' and type(GameTime)=='function' then
+                        local ok,last = pcall(enemy.GetLastAttackTime,enemy)
+                        local clock = GameTime()
+                        if ok and type(last)=='number' and last==last and last>-math.huge and last<=clock then
+                            first = math.max(first,period-(clock-last)-delay)
+                        end
+                    end
+                    if available >= first then
+                        physical = bot:GetActualIncomingDamage(enemy:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
+                            * (1 + math.floor((available-first)/period))
+                    end
                 end
                 local physicalBase = physical
                 local estimate, stop = 0, false
