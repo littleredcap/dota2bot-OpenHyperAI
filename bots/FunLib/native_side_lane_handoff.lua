@@ -60,6 +60,30 @@ function M.OwnsLaneWork(bot,enemies,tower)
     return owns,reason
 end
 
+function M.HasCommittedDefense(bot)
+    local now = DotaTime()
+    if J.GetDefenseTeleportDuty(bot) or (bot.ohaOuterTowerHoldUntil or 0) > now then return true end
+    if not J.Customize or J.Customize.TestSideLaneDefenseWalk ~= true then return false end
+    local response, cover = bot.ohaHighGroundResponse, bot.ohaMidCover
+    return response ~= nil and now < response.expires
+        or cover ~= nil and now < cover.expires
+        or now < (bot.ohaInnerHeroDefenseUntil or 0)
+        or now < (bot._ohaCreepDefenseUntil or 0)
+end
+
+local function ordinaryDefenseScope(bot, lane)
+    local cfg = J.Customize
+    if not cfg or cfg.TestSideLaneDefenseWalk ~= true or cfg.NativeSideLaneTaskHandoff ~= true then return false end
+    return require(GetScriptDirectory() .. '/FunLib/aba_defend').CanHandOrdinarySideDefenseToNative(bot, lane)
+end
+
+local function ordinaryDefenseMode(bot, mode, lane)
+    return bot:GetCurrentActionType() == BOT_ACTION_TYPE_IDLE
+        and (lane == LANE_TOP and mode == BOT_MODE_DEFEND_TOWER_TOP
+            or lane == LANE_BOT and mode == BOT_MODE_DEFEND_TOWER_BOT)
+        and ordinaryDefenseScope(bot, lane)
+end
+
 local function trace(bot, phase, kind, detail, order, point, replan, resource)
     if J.Customize and J.Customize.TraceEngineDispatch then
         -- Evidence only: keep engine unit distance separate from point distance
@@ -109,15 +133,32 @@ local function trace(bot, phase, kind, detail, order, point, replan, resource)
     end
 end
 
-local function laneTask(bot, lane, enemies, tower, pressure, current, opening, watching, audit)
-    if not watching then
+local function laneTask(bot, lane, enemies, tower, pressure, current, opening, watching, audit, ordinaryDefense)
+    if not watching and not ordinaryDefense then
         local currentYield = current and current.kind == 'yield' and current or nil
         local retreat, avoidControl = J.GetSideLaneYieldPoint(bot, enemies, tower, pressure, nil, nil, nil, currentYield)
         if audit then audit.yield=retreat and 'candidate' or 'none' end
         if retreat then return {kind='yield', point=retreat, avoidControl=avoidControl} end
     end
-    if pressure or J.IsRetreating(bot) or DotaTime() < (bot.ohaNativeSideLaneRearmAt or 0) then
-        if audit then audit.stop='pressure-retreat-or-rearm' end
+    if pressure or J.IsRetreating(bot) then
+        if audit then audit.stop='pressure-retreat' end
+        return
+    end
+
+    local rearming = DotaTime() < (bot.ohaNativeSideLaneRearmAt or 0)
+    local resource, nativeWork, checkedResource
+    if not watching and (not current or current.kind == 'stage')
+        and (ordinaryDefense or ordinaryDefenseScope(bot, lane)) then
+        -- Give the qualified successor the same priority on both sides of a
+        -- mode change. No resource still means the original ordinary fallback.
+        resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, current, audit)
+        checkedResource = true
+        -- Rearming blocks new Lua exceptions, not native work at contact.
+        if rearming then return nil, nativeWork end
+        if ordinaryDefense or resource or nativeWork then return resource, nativeWork end
+    end
+    if rearming then
+        if audit then audit.stop='rearm' end
         return
     end
 
@@ -130,7 +171,7 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
         if audit then audit.native=reason end
         if nativeWork then
             if current then return {kind='rejoin', finish='native-work-ready'} end
-            return
+            return nil, true
         end
     end
 
@@ -142,9 +183,11 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     if rejoin then return {kind='rejoin', point=rejoin, recovered=recovered, legSeconds=legSeconds, returnGoal=returnGoal} end
     if currentPoint then return {kind='rejoin', finish=handoff or veto or 'route-unavailable'} end
     if watching then return end
-    local resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, nil, audit)
+    if not checkedResource then
+        resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, nil, audit)
+    end
     if resource then return resource end
-    if nativeWork then return end
+    if nativeWork then return nil, true end
     local dragTarget = J.GetSideLaneCreepDrag(bot, enemies, tower)
     if audit then audit.drag=dragTarget and 'candidate' or 'none' end
     if dragTarget then
@@ -161,19 +204,21 @@ local function plan(bot, audit)
     local task, now = bot.ohaNativeSideLaneTask, DotaTime()
     local mode = bot:GetActiveMode()
     if not active(bot) or now < 0 then return end
+    local lane = bot:GetAssignedLane()
     local gameMode = now < 40 and GetGameMode()
     local opening = now < 40 and gameMode ~= GAMEMODE_MO and gameMode ~= GAMEMODE_1V1MID
     local watching = mode == watcherMode
-    if (mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_NONE and not (opening and watching))
+    local ordinaryDefense = ordinaryDefenseMode(bot, mode, lane)
+    if (mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_NONE
+            and not (opening and watching) and not ordinaryDefense)
         or J.CanNotUseAction(bot, false, true) or J.IsDisabled(bot) or bot:IsRooted()
         or bot:HasModifier('modifier_teleporting')
-        or J.GetDefenseTeleportDuty(bot) or (bot.ohaOuterTowerHoldUntil or 0) > now then return end
+        or M.HasCommittedDefense(bot) then return end
     if opening and now <= 6 and OpeningRune.Target(bot) then return end
     if J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then return end
     local enemies = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE)
     local tower = bot:GetNearbyTowers(1200, true)[1]
-    local lane = bot:GetAssignedLane()
-    if M.ProtectsWindup(bot, enemies, tower) then return nil, 'creep-windup' end
+    if M.ProtectsWindup(bot, enemies, tower) then return nil, 'creep-windup', true end
 
     local pressure = J.IsLaningUnderPressure(bot, enemies, tower)
     if task and (task.lane ~= lane or J.CurrentActionSubmission(bot) ~= task.order) then
@@ -189,8 +234,8 @@ local function plan(bot, audit)
     if task and task.dragPending and not pressure then
         return {kind='drag', follow=true, enemies=enemies, tower=tower}
     end
-    local candidate = laneTask(bot, lane, enemies, tower, pressure, task, opening, watching, audit)
-    if not task then return candidate end
+    local candidate, nativeWork = laneTask(bot, lane, enemies, tower, pressure, task, opening, watching, audit, ordinaryDefense)
+    if not task then return candidate, nil, nativeWork end
     if candidate and candidate.kind == 'yield' and task.kind ~= 'yield' then return candidate end
     if now >= task.expires then return {kind=task.kind, finish='deadline'} end
     if task.attackAt then
@@ -203,7 +248,9 @@ local function plan(bot, audit)
         and candidate.target == task.target and not candidate.point then return candidate end
     local close = (task.kind == 'stage' or task.kind == 'trade') and 25 or arrival
     if task.point and GetUnitToLocationDistance(bot, task.point) <= close then
-        return {kind=task.kind, finish='arrived'}
+        local qualifiedStage = task.kind == 'stage' and candidate and candidate.kind == 'stage'
+            and (candidate.point ~= nil or candidate.finish == 'resource-contact' or candidate.finish == 'native-work-ready')
+        return {kind=task.kind, finish='arrived'}, nil, qualifiedStage == true
     end
     if (task.kind == 'rejoin' or task.kind == 'stage') and candidate and candidate.finish then return candidate end
     if task.kind == 'drag' and not pressure then
@@ -214,6 +261,30 @@ local function plan(bot, audit)
         if task.kind == 'rejoin' then return candidate end
     end
     return {kind=task.kind, finish='no-longer-qualified'}
+end
+
+function M.OrdinaryDefenseWorkReady(bot, lane, phase)
+    if not active(bot) or bot:GetAssignedLane() ~= lane or not ordinaryDefenseScope(bot, lane) then return false end
+    local mode, action = bot:GetActiveMode(), bot:GetCurrentActionType()
+    local ready, detail
+    if mode == BOT_MODE_LANING and action ~= BOT_ACTION_TYPE_IDLE and M.OwnsLaneWork(bot) then
+        ready, detail = true, 'native-action'
+    else
+        local offer, reason, nativeWork = plan(bot)
+        local task = bot.ohaNativeSideLaneTask
+        local ownStage = task and task.kind == 'stage' and mode == BOT_MODE_ROAM
+            and task.order == J.CurrentActionSubmission(bot)
+        local normalFinish = offer and (offer.finish == 'resource-contact'
+            or offer.finish == 'native-work-ready')
+        ready = nativeWork == true or offer ~= nil and offer.kind == 'stage'
+            and (offer.point ~= nil or ownStage and (offer.keep or normalFinish))
+        detail = reason or (nativeWork and 'native-work') or (ready and 'resource-stage' or 'no-qualified-successor')
+    end
+    if phase and J.Customize.TraceEngineDispatch then
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot,
+            'side-defense-native-work', 0.7, phase, ready == true, detail)
+    end
+    return ready == true
 end
 
 function M.Desire(bot)

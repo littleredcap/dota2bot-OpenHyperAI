@@ -792,6 +792,34 @@ function GetHighGroundAlarmLane(team: Team, recentlyHit: boolean): Lane | undefi
     return siegeLane ?? GetThreatenedLane();
 }
 
+export function CanHandOrdinarySideDefenseToNative(bot: Unit, lane: Lane): boolean {
+    const cfg = (jmz as any).Customize;
+    const now = DotaTime();
+    if (!cfg || cfg.NativeSideLaneTaskHandoff !== true || cfg.TestSideLaneDefenseWalk !== true
+        || (bot as any).ohaNativeSideLaneHandoff !== true || now < 0 || now >= 600 || jmz.IsModeTurbo()
+        || !jmz.IsInLaningPhase(bot) || bot.GetAssignedLane() !== lane
+        || (lane !== Lane.Top && lane !== Lane.Bot)) return false;
+    const [building, , tier] = GetFurthestBuildingOnLane(lane);
+    if (tier !== 1 || !IsValidBuildingTarget(building)
+        || building !== GetTower(nTeam, lane === Lane.Top ? Tower.Top1 : Tower.Bot1)
+        || GetUnitToLocationDistance(bot, building.GetLocation()) > OuterDefenseWalkReach(bot)
+        || IsBaseThreatActive() || HasCurrentDefensePing(nTeam, lane)) return false;
+    const recentlyHit = bot.WasRecentlyDamagedByAnyHero(5) || bot.WasRecentlyDamagedByTower(5);
+    if (lane === GetHighGroundAlarmLane(nTeam, recentlyHit)) return false;
+    const handoff = require(GetScriptDirectory() + "/FunLib/native_side_lane_handoff") as {
+        HasCommittedDefense: (this: void, bot: Unit) => boolean;
+    };
+    return !handoff.HasCommittedDefense(bot);
+}
+
+function ShouldYieldOrdinarySideDefense(bot: Unit, lane: Lane, phase: string): boolean {
+    if (!CanHandOrdinarySideDefenseToNative(bot, lane)) return false;
+    const handoff = require(GetScriptDirectory() + "/FunLib/native_side_lane_handoff") as {
+        OrdinaryDefenseWorkReady: (this: void, bot: Unit, lane: Lane, phase: string) => boolean;
+    };
+    return handoff.OrdinaryDefenseWorkReady(bot, lane, phase);
+}
+
 export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     if (DotaTime() < 0) return BotModeDesire.None;
     if ((bot as any).laneToDefend == null) (bot as any).laneToDefend = lane;
@@ -1098,6 +1126,9 @@ export function GetDefendDesireHelper(bot: Unit, lane: Lane): BotModeDesire {
     }
 
     let nDefendDesire = GetDefendLaneDesire(lane);
+    if (!laneAlarm && pingFloor === 0 && ShouldYieldOrdinarySideDefense(bot, lane, "bid")) {
+        return BotModeDesire.None;
+    }
 
     // Avoid dogpile if enemies absent & allies/core already covering
     const nDefendAllies = jmz.GetAlliesNearLoc(hub, 2500);
@@ -1433,6 +1464,7 @@ export function DefendThink(bot: Unit, lane: Lane) {
     // Scope the original fallback to the same walk reach as its bid.
     if ((jmz as any).Customize?.TestSideLaneDefenseWalk === true
         && !CanRunOrdinaryOuterDefense(bot, lane, hub, now)) return;
+    if (ShouldYieldOrdinarySideDefense(bot, lane, "think")) return;
 
     // Prefer nearest valid enemy hero within range (cheap local queries first)
     const enemiesAtHub = jmz.GetEnemiesNearLoc(hub, SEARCH_RANGE_DEFAULT);

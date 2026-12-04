@@ -1006,3 +1006,192 @@ do
         'ordinary stage cleanup cannot clear a newer external submission')
 end
 print('PASS: ordinary native resource setup uses the existing qualified planner and sole executor')
+
+local function ordinaryDefenseFixture(side)
+    local s=ordinarySetupFixture(side,170.93)
+    s.mode=side==1 and 11 or 13
+    s.env.BOT_MODE_DEFEND_TOWER_TOP,s.env.BOT_MODE_DEFEND_TOWER_BOT=11,13
+    s.env.J.Customize.TestSideLaneDefenseWalk=true
+    s.env.J.Customize.NativeSideLaneTaskHandoff=true
+    -- Use the production Defend scope and its reciprocal call back into this
+    -- actual handoff module. Only public engine observations are fixtures.
+    local defend={GetFurthestBuildingOnLane=function() return {s.ownTower,1,s.defenseScope==false and 2 or 1} end}
+    s.ownTower={GetLocation=function() return 0 end}
+    s.env.____exports,s.env.jmz=defend,s.env.J
+    s.env.Lane,s.env.Tower,s.env.nTeam={Top=1,Mid=2,Bot=3},{Top1=11,Bot1=15},2
+    s.env.GetTower=function() return s.ownTower end
+    s.env.IsBaseThreatActive=no
+    s.env.IsValidBuildingTarget=function(target) return target==s.ownTower end
+    s.env.J.IsModeTurbo=no
+    s.env.J.GetHumanPing=none
+    s.env.J.Utils.CountEnemyHeroesOnHighGround=function() return 0 end
+    s.bot.WasRecentlyDamagedByAnyHero,s.bot.WasRecentlyDamagedByTower=no,no
+    s.bot.GetActiveModeDesire=function() return .913 end
+    s.bot.GetPlayerID=function() return 2 end
+    s.env.BotModeDesire,s.env.SEARCH_RANGE_DEFAULT={None=0},1600
+    s.env.GetLaneFrontLocation=function() return 0 end
+    s.env.getDefendState=function() return {nInRangeEnemy={},nInRangeAlly={},distanceToLane={}} end
+    s.env.__TS__ArrayForEach,s.env.__TS__ObjectKeys=none,empty
+    s.env.GetUnitToUnitDistance=function(a,b) return distance(a:GetLocation(),b:GetLocation()) end
+    s.env.J.GetEnemiesNearLoc=function() return {s.enemy,s.enemy} end
+    s.env.J.AdjustLocationWithOffsetTowardsFountain=function() return -250 end
+    local oldRequire=s.env.require
+    s.env.require=function(path)
+        if path=='bots/FunLib/aba_defend' then
+            return defend
+        end
+        return oldRequire(path)
+    end
+    local source=read('bots/FunLib/aba_defend.lua')
+    setfenv(assert(loadstring(
+        section(source,'local function IssueDefendAction(', 'local ____dota =') ..
+        section(source,'local function OuterDefenseWalkReach(', 'function ____exports.GetDefendDesireHelper(') ..
+        section(source,'local function CanRunOrdinaryOuterDefense(', 'function ____exports.DefendThink(') ..
+        section(source,'function ____exports.DefendThink(', 'function ____exports.OnEnd('))),s.env)()
+    s.defend=defend
+    return s
+end
+
+for _,side in ipairs({1,3}) do
+    local s=ordinaryDefenseFixture(side)
+    assert(s.handoff.Desire(s.bot)==.82 and #s.commands==0,
+        'idle ordinary Defend must offer an already-qualified native resource successor')
+    assert(s.handoff.OrdinaryDefenseWorkReady(s.bot,side),
+        'the same offered successor must qualify ordinary defense release')
+    s.defend.DefendThink(s.bot,side)
+    assert(#s.commands==0,'the actual defense Think cannot send a competing rear order over this qualified successor')
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask)
+    assert(task.purpose=='ordinary-setup' and #s.commands==1,
+        'the original selected Roam executor remains the only resource dispatcher after defense release')
+    assert(s.handoff.OrdinaryDefenseWorkReady(s.bot,side) and #s.commands==1,
+        'ordinary defense must not retake an already owned resource stage')
+    s.resourceX=s.pos+150
+    assert(s.handoff.OrdinaryDefenseWorkReady(s.bot,side),
+        'normal resource contact keeps the final handback eligible before the owner releases it')
+    selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask,'normal contact finishes the original resource task')
+    s.action=1
+    assert(not s.handoff.Desire(s.bot) and s.handoff.OrdinaryDefenseWorkReady(s.bot,side),
+        'native contact remains ready during the unchanged Lua rearm interval after normal release')
+
+    s=ordinaryDefenseFixture(side);s.rejoin=1100;s.trade=true;s.drag=true
+    selectRoam(s)
+    assert(s.bot.ohaNativeSideLaneTask.kind=='stage' and s.commands[1][2]==450,
+        'the same resource successor keeps priority after the engine selects Roam, before optional return/trade')
+    local task=assert(s.bot.ohaNativeSideLaneTask);local expires=task.expires
+    s.now,s.pos=s.now+.2,60
+    assert(s.handoff.OrdinaryDefenseWorkReady(s.bot,side))
+    selectRoam(s)
+    assert(s.bot.ohaNativeSideLaneTask==task and task.expires==expires and #s.commands==1,
+        'a ready held stage keeps one original point, order and deadline')
+
+    for _,reason in ipairs({'pressure','risk','hidden','deadline','superseded','unsafe-arrival'}) do
+        s=ordinaryDefenseFixture(side);selectRoam(s)
+        local task=s.bot.ohaNativeSideLaneTask
+        if reason=='pressure' then s.pressure=true end
+        if reason=='risk' then s.safe=false end
+        if reason=='hidden' then s.resourceVisible=false end
+        if reason=='deadline' then s.now=task.expires end
+        if reason=='superseded' then s.bot:Action_MoveToLocation(900) end
+        if reason=='unsafe-arrival' then s.pos=task.point;s.pressure=true end
+        local count=#s.commands
+        assert(not s.handoff.OrdinaryDefenseWorkReady(s.bot,side) and #s.commands==count,
+            'an invalid stage cannot be treated as a qualified defense successor: '..reason)
+        s.env.Think()
+        assert(not s.bot.ohaNativeSideLaneTask)
+        if reason=='superseded' then
+            assert(#s.commands==count,'releasing an old stage cannot cancel a newer external move')
+        end
+    end
+
+    for _,kind in ipairs({'last-hit','deny','windup','native-move','native-cast'}) do
+        s=ordinaryDefenseFixture(side);s.mode=lane
+        if kind=='last-hit' then s.env.J.GetLaningLastHitTarget=function() return s.resource,false end end
+        if kind=='deny' then s.env.J.GetLaningDenyTarget=function() return s.resource end end
+        if kind=='windup' then s.action,s.target,s.windup=attack,s.resource,true end
+        if kind=='native-move' then s.action=move end
+        if kind=='native-cast' then s.action,s.channel=7,true end
+        assert(s.handoff.OrdinaryDefenseWorkReady(s.bot,side) and not s.handoff.Desire(s.bot)
+            and #s.commands==0,'ordinary defense cannot steal real native work: '..kind)
+    end
+end
+
+for _,reason in ipairs({'wrong-defend-lane','mid-defend','other-mode','moving','attacking','queue','channel',
+    'teleport','root','pressure','risk','hidden','off','native-off','scope','rearm'}) do
+    local s=ordinaryDefenseFixture(3)
+    if reason=='wrong-defend-lane' then s.mode=11 end
+    if reason=='mid-defend' then s.mode=12 end
+    if reason=='other-mode' then s.mode=4 end
+    if reason=='moving' then s.action=move end
+    if reason=='attacking' then s.action,s.target=attack,s.enemy end
+    if reason=='queue' then s.queued=1 end
+    if reason=='channel' then s.channel=true end
+    if reason=='teleport' then s.teleport=true end
+    if reason=='root' then s.rooted=true end
+    if reason=='pressure' then s.pressure=true end
+    if reason=='risk' then s.safe=false end
+    if reason=='hidden' then s.resourceVisible=false end
+    if reason=='off' then s.env.J.Customize.TestSideLaneDefenseWalk=false end
+    if reason=='native-off' then s.env.J.Customize.NativeSideLaneTaskHandoff=false end
+    if reason=='scope' then s.defenseScope=false end
+    if reason=='rearm' then s.bot.ohaNativeSideLaneRearmAt=s.now+1 end
+    assert(not s.handoff.Desire(s.bot) and not s.handoff.OrdinaryDefenseWorkReady(s.bot,3)
+        and #s.commands==0,'a blocked new defense handoff cannot bid, release or issue: '..reason)
+end
+
+for _,commitment in ipairs({'tp','outer','high-ground','cover','inner','creeps'}) do
+    local s=ordinaryDefenseFixture(3)
+    assert(s.env.GetDesireHelper()>0)
+    if commitment=='tp' then s.defense='clear' end
+    if commitment=='outer' then s.bot.ohaOuterTowerHoldUntil=s.now+1 end
+    if commitment=='high-ground' then s.bot.ohaHighGroundResponse={expires=s.now+1} end
+    if commitment=='cover' then s.bot.ohaMidCover={expires=s.now+1} end
+    if commitment=='inner' then s.bot.ohaInnerHeroDefenseUntil=s.now+1 end
+    if commitment=='creeps' then s.bot._ohaCreepDefenseUntil=s.now+1 end
+    assert(s.handoff.HasCommittedDefense(s.bot))
+    s.mode=roamMode;s.env.Think()
+    assert(#s.commands==0 and not s.bot.ohaNativeSideLaneTask,
+        'a defense assignment appearing between bidding and Think prevents the resource issue: '..commitment)
+    s.now=s.now+2;s.defense=nil;s.action=1
+    assert(not s.handoff.HasCommittedDefense(s.bot) and s.handoff.Desire(s.bot),
+        'an expired own assignment cannot block resource work indefinitely: '..commitment)
+end
+
+do
+    local s=ordinaryDefenseFixture(3);s.safe=false;s.rejoin=1100;s.trade=true;s.drag=true
+    assert(not s.handoff.Desire(s.bot) and not s.handoff.OrdinaryDefenseWorkReady(s.bot,3)
+        and #s.commands==0,'Defend acquisition only offers resource work, never an optional return/trade/drag')
+    s.defend.DefendThink(s.bot,3)
+    assert(#s.commands==1 and s.commands[1][2]==-250,
+        'without a successor the actual existing two-hostile defense fallback retains its order')
+    s.mode=lane
+    assert(s.handoff.Desire(s.bot)==.84 and #s.commands==1,
+        'no qualified resource keeps the original optional return fallback in Lane')
+    s=ordinaryDefenseFixture(3)
+    assert(s.env.GetDesireHelper()>0)
+    s.safe=false;s.mode=roamMode;s.env.Think()
+    assert(#s.commands==0,'a resource qualification lost after voting cannot be borrowed at the issue boundary')
+end
+
+do
+    local s=ordinaryDefenseFixture(3)
+    assert(s.handoff.OrdinaryDefenseWorkReady(s.bot,3))
+    local before=s.setupQueries
+    s.env.J.Customize.TraceEngineDispatch=true
+    local originalRequire=s.env.require
+    s.env.require=function(path)
+        if path=='bots/FunLib/engine_probe' then
+            return {Emit=function(_,actor,event,interval,phase,ready,reason)
+                assert(actor==s.bot and event=='side-defense-native-work' and interval==.7
+                    and phase=='bid' and ready==true and reason=='resource-stage')
+                s.logged=true
+            end}
+        end
+        return originalRequire(path)
+    end
+    assert(s.handoff.OrdinaryDefenseWorkReady(s.bot,3,'bid') and s.logged
+        and s.setupQueries-before==1 and #s.commands==0,
+        'defense handoff diagnostics read the existing decision without another qualification or any order')
+end
+print('PASS: ordinary defense and native resource ownership keep the same qualified successor across mode selection')

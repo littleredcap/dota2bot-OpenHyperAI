@@ -1056,6 +1056,27 @@ local function GetHighGroundAlarmLane(team, recentlyHit)
     return siegeLane or GetThreatenedLane()
 end
 
+function ____exports.CanHandOrdinarySideDefenseToNative(bot, lane)
+    local cfg, now = jmz.Customize, DotaTime()
+    if not cfg or cfg.NativeSideLaneTaskHandoff ~= true or cfg.TestSideLaneDefenseWalk ~= true
+        or bot.ohaNativeSideLaneHandoff ~= true or now < 0 or now >= 600 or jmz.IsModeTurbo()
+        or not jmz.IsInLaningPhase(bot) or bot:GetAssignedLane() ~= lane
+        or (lane ~= Lane.Top and lane ~= Lane.Bot) then return false end
+    local building, _, tier = unpack(____exports.GetFurthestBuildingOnLane(lane))
+    if tier ~= 1 or not IsValidBuildingTarget(building)
+        or building ~= GetTower(nTeam, lane == Lane.Top and Tower.Top1 or Tower.Bot1)
+        or GetUnitToLocationDistance(bot, building:GetLocation()) > OuterDefenseWalkReach(bot)
+        or IsBaseThreatActive() or HasCurrentDefensePing(nTeam, lane) then return false end
+    local recentlyHit = bot:WasRecentlyDamagedByAnyHero(5) or bot:WasRecentlyDamagedByTower(5)
+    if lane == GetHighGroundAlarmLane(nTeam, recentlyHit) then return false end
+    return not require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').HasCommittedDefense(bot)
+end
+
+local function ShouldYieldOrdinarySideDefense(bot, lane, phase)
+    if not ____exports.CanHandOrdinarySideDefenseToNative(bot, lane) then return false end
+    return require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').OrdinaryDefenseWorkReady(bot, lane, phase)
+end
+
 function ____exports.GetDefendDesireHelper(bot, lane)
     if DotaTime() < 0 then return BotModeDesire.None end
     if bot.laneToDefend == nil then
@@ -1348,6 +1369,9 @@ function ____exports.GetDefendDesireHelper(bot, lane)
         end
     end
     local nDefendDesire = GetDefendLaneDesire(lane)
+    if not laneAlarm and pingFloor == 0 and ShouldYieldOrdinarySideDefense(bot, lane, 'bid') then
+        return BotModeDesire.None
+    end
     local nDefendAllies = jmz.GetAlliesNearLoc(hub, 2500)
     local nEffAllies = #nDefendAllies + #jmz.Utils.GetAllyIdsInTpToLocation(hub, 2500)
     if #lEnemies == 0 and (jmz.IsAnyAllyDefending(bot, lane) or not shouldDef) then
@@ -1804,6 +1828,7 @@ function ____exports.DefendThink(bot, lane)
     -- still enter Think, so apply the walk contract at the action boundary.
     if jmz.Customize and jmz.Customize.TestSideLaneDefenseWalk == true
         and not CanRunOrdinaryOuterDefense(bot, lane, hub, now) then return end
+    if ShouldYieldOrdinarySideDefense(bot, lane, 'think') then return end
     local enemiesAtHub = jmz.GetEnemiesNearLoc(hub, SEARCH_RANGE_DEFAULT)
     if IsValidBuildingTarget(bld) and #enemiesAtHub >= 3
         and jmz.GetAvailableFightAllies(bot, hub, 1500) < math.max(2, #enemiesAtHub - 2) then
