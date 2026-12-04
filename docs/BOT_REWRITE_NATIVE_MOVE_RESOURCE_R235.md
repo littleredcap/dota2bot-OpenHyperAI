@@ -1,5 +1,11 @@
 # NATIVE-SIDE-HANDOFF：原生后退移动与必要资源工作的交接
 
+## R239导航二次复核的凭据遗漏
+
+[9119229892](BOT_MATCH_REGRESSION_9119229892.md)/e48aced新增分源审计显示：8:35.70 WK实际选择stage且evidence=true，8:35.80实际Think在Roam/IDLE又通过相同stage，但没有该订单；3:38.10 DK等同类。首次规划已传nativeMoveEvidence，之后导航方法检查的fresh=plan(bot)却漏传。真实GetLaneResourcePrecisionMethod连降级原方法也返回证据表，因此该二次规划会运行；mode已是Roam时缺proof被拒，或变成普通last-hit而在purpose一致性检查被挡。直接shot绕过移动导航分支，故本局两次native-away shot发令与stage无令不矛盾，其中一次攻城车收金、另一次近战漏收，收益各自验。
+
+`2a713844041dc9564c885f35169d9f59f2dfbd68`只补回同一次已新鲜资格的action.nativeMoveEvidence，仍对目标、actor/clock/lane/order/action、队列、风险与原字面点再规划，唯一原执行器发令，不加阈值/执行入口/租期。两路实际handoff+Resource+Roam+订单回归旧红新绿，新指令、隐藏、危险、队列和到600仍拒绝。574专项、隔离127入口/449语法/2JS通过，947文件精确冻结、八份WIP不变，无构建。逐个再查plan调用，Desire/初次Think已正确，导航fresh为本次定位的唯一漏传；没有将独立查询变成旧许可。已推送未实战，按同一职责继续验收，不能因离线完成关闭经济目标。
+
 ## 为什么收归边界
 
 R234/e60ec59的2:18.93接触交回后后退、2:19.80反补，9971523只补自有Move仍有效时的关键刀转移。R235/0ebaf4a的0:35.67交回后原生向后走，0:36.30已识别迫近尾刀却被IDLE守门挡住，0:36.73敌方反补。二者不能靠再加距离/伤害阈值解释：原生Lane既负责尾刀也负责走位，交回不是只交出攻击数学。旧OwnsLaneWork把任何MOVE均视为原生有用工作，而资源planner也只接受IDLE，完整漏掉“正在离开可收窗口”的后继。
