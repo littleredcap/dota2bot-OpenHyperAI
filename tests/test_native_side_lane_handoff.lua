@@ -657,4 +657,60 @@ for _, side in ipairs({1, 3}) do
     assert(veto:find('visible-threat-middle', 1, true), 'a real safety refusal retains its specific cause')
 end
 
+do
+    local s=fixture()
+    s.action=1
+    s.env.J.GetSideLaneReturnPoint=function() return nil,nil,nil,nil,'wave-outside-reach' end
+    s.env.J.GetScreenedSideWaveSetup=function() return nil,nil,'partner-not-ready' end
+    local calls={}
+    for _,name in ipairs({'GetSideLaneYieldPoint','GetLaningLastHitTarget','GetLaningDenyTarget',
+        'GetSideLaneReturnPoint','GetScreenedSideWaveSetup','GetSideLaneCreepDrag',
+        'CanSpendLaneTradeTime','GetSideLaneDuoTrade','IsValidBuilding'}) do
+        local original,key=s.env.J[name],name
+        s.env.J[name]=function(...)
+            calls[key]=(calls[key] or 0)+1
+            return original(...)
+        end
+    end
+    local function observed(enabled)
+        calls={}
+        s.env.J.Customize.TraceEngineDispatch=enabled
+        s.env.J.Customize.TraceNativeSideActions=enabled
+        s.probeEvent,s.probeDetails=nil,nil
+        local desire=s.handoff.Desire(s.bot)
+        assert(#s.commands==0 and not s.bot.ohaNativeSideLaneTask,
+            'a work preview must not dispatch or acquire an order, including with diagnostics enabled')
+        return desire,calls
+    end
+    local plain,plainCalls=observed(false)
+    local traced,tracedCalls=observed(true)
+    assert(plain==nil and traced==plain and s.probeEvent=='native-side-work-plan',
+        'an idle failed succession needs its actual rejection record, without changing the returned bid')
+    assert(s.probeDetails:find('rejoin=wave-outside-reach',1,true)
+        and s.probeDetails:find('screen=partner-not-ready',1,true)
+        and s.probeDetails:find('native=no-native-window',1,true)
+        and s.probeDetails:find('trade=none',1,true),
+        'the record distinguishes observed rejections from unevaluated alternatives')
+    for key,n in pairs(plainCalls) do assert(tracedCalls[key]==n,'diagnostics repeated qualifier '..key) end
+    for key,n in pairs(tracedCalls) do assert(plainCalls[key]==n,'diagnostics added qualifier '..key) end
+    s.trade=true
+    plain=observed(false)
+    traced=observed(true)
+    assert(plain==.78 and traced==plain and s.probeDetails:find('offer=trade',1,true),
+        'a qualified successor keeps the same bid when tracing is on')
+    s.env.J.GetLaningDenyTarget=function() return s.enemy end
+    assert(observed(true)==nil and s.probeDetails:find('native=deny-window',1,true)
+        and s.probeDetails:find('screen=not-evaluated',1,true),
+        'a real native window stops planning; diagnostics must not run rejected downstream candidates')
+    s.bot.ohaEngineProbeTimes={['native-side-work-plan']=s.now}
+    assert(observed(true)==nil and s.probeEvent==nil,
+        'a throttled preview must not format or emit another decision record')
+    s.now=s.now+1
+    assert(observed(true)==nil and s.probeEvent=='native-side-work-plan',
+        'a fresh due sample resumes the same observed decision without a new timer')
+    s.now=-1
+    assert(observed(true)==nil and s.probeEvent==nil,
+        'pregame planning cannot introduce an engine probe from this diagnostic')
+end
+
 print('PASS: native side lane keeps last-hit and deny windups, preserves urgent exits and returns after one owned task')

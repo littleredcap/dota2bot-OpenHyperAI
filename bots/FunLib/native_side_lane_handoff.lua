@@ -98,42 +98,53 @@ local function trace(bot, phase, kind, detail, order, point, replan, resource)
     end
 end
 
-local function laneTask(bot, lane, enemies, tower, pressure, current, opening, watching)
+local function laneTask(bot, lane, enemies, tower, pressure, current, opening, watching, audit)
     if not watching then
         local currentYield = current and current.kind == 'yield' and current or nil
         local retreat, avoidControl = J.GetSideLaneYieldPoint(bot, enemies, tower, pressure, nil, nil, nil, currentYield)
+        if audit then audit.yield=retreat and 'candidate' or 'none' end
         if retreat then return {kind='yield', point=retreat, avoidControl=avoidControl} end
     end
-    if pressure or J.IsRetreating(bot) or DotaTime() < (bot.ohaNativeSideLaneRearmAt or 0) then return end
-
-    if current and current.kind == 'stage' then
-        return Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, current)
+    if pressure or J.IsRetreating(bot) or DotaTime() < (bot.ohaNativeSideLaneRearmAt or 0) then
+        if audit then audit.stop='pressure-retreat-or-rearm' end
+        return
     end
 
-    if (not current or current.kind == 'rejoin')
-        and Resource.NativeWork(J, bot, bot:GetNearbyLaneCreeps(1200, true), enemies, tower) then
-        if current then return {kind='rejoin', finish='native-work-ready'} end
-        return
+    if current and current.kind == 'stage' then
+        return Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, current, audit)
+    end
+
+    if not current or current.kind == 'rejoin' then
+        local nativeWork, reason = Resource.NativeWork(J, bot, bot:GetNearbyLaneCreeps(1200, true), enemies, tower)
+        if audit then audit.native=reason end
+        if nativeWork then
+            if current then return {kind='rejoin', finish='native-work-ready'} end
+            return
+        end
     end
 
     local currentPoint = current and current.kind == 'rejoin' and current.point or nil
     local rejoin, recovered, _, handoff, veto = J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
+    if audit then audit.rejoin=rejoin and 'candidate' or handoff or veto or 'no-reason' end
     if rejoin then return {kind='rejoin', point=rejoin, recovered=recovered} end
     if currentPoint then return {kind='rejoin', finish=handoff or veto or 'route-unavailable'} end
     if watching then return end
-    local resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower)
+    local resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, nil, audit)
     if resource then return resource end
     if nativeWork then return end
     local dragTarget = J.GetSideLaneCreepDrag(bot, enemies, tower)
-    if dragTarget
-        and J.CanSpendLaneTradeTime(bot, tower, enemies, 0.35 + 330 / math.max(1, bot:GetCurrentMovementSpeed())) then
-        return {kind='drag', target=dragTarget, enemies=enemies, tower=tower}
+    if audit then audit.drag=dragTarget and 'candidate' or 'none' end
+    if dragTarget then
+        local canSpend = J.CanSpendLaneTradeTime(bot, tower, enemies, 0.35 + 330 / math.max(1, bot:GetCurrentMovementSpeed()))
+        if audit then audit.dragTime=canSpend and 'allowed' or 'denied' end
+        if canSpend then return {kind='drag', target=dragTarget, enemies=enemies, tower=tower} end
     end
     local target, approach = J.GetSideLaneDuoTrade(bot, enemies, tower, bot:GetAttackRange())
+    if audit then audit.trade=target and 'candidate' or 'none' end
     if target then return {kind='trade', point=approach, target=target} end
 end
 
-local function plan(bot)
+local function plan(bot, audit)
     local task, now = bot.ohaNativeSideLaneTask, DotaTime()
     local mode = bot:GetActiveMode()
     if not active(bot) or now < 0 then return end
@@ -165,7 +176,7 @@ local function plan(bot)
     if task and task.dragPending and not pressure then
         return {kind='drag', follow=true, enemies=enemies, tower=tower}
     end
-    local candidate = laneTask(bot, lane, enemies, tower, pressure, task, opening, watching)
+    local candidate = laneTask(bot, lane, enemies, tower, pressure, task, opening, watching, audit)
     if not task then return candidate end
     if candidate and candidate.kind == 'yield' and task.kind ~= 'yield' then return candidate end
     if now >= task.expires then return {kind=task.kind, finish='deadline'} end
@@ -193,7 +204,26 @@ local function plan(bot)
 end
 
 function M.Desire(bot)
-    local offer, reason = plan(bot)
+    local cfg = J.Customize
+    local now, times = DotaTime(), bot.ohaEngineProbeTimes
+    local lastProbe = times and times['native-side-work-plan']
+    local audit = cfg and cfg.TraceEngineDispatch and cfg.TraceNativeSideActions
+        and now >= 0 and now < 600
+        and (not lastProbe or now < lastProbe or now-lastProbe >= 0.7) and {} or nil
+    local offer, reason = plan(bot, audit)
+    if audit then
+        -- Read the decisions already made above. Never rerun a qualifier or
+        -- inspect a rejected/hidden unit merely to explain an idle native bid.
+        local details = {}
+        for _, key in ipairs({'stop','yield','native','rejoin','resourceNative','lastHit',
+            'lastHitStep','resourceTower','towerShot','towerPrepare','screen','drag','dragTime','trade'}) do
+            details[#details+1] = key .. '=' .. tostring(audit[key] or 'not-evaluated')
+        end
+        require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'native-side-work-plan', 0.7,
+            'offer=' .. tostring(offer and offer.kind or 'none'),
+            'finish=' .. tostring(offer and offer.finish or '-'), 'yielded=' .. tostring(reason or '-'),
+            table.concat(details, ' '))
+    end
     if reason then trace(bot, 'yielded', 'laning', reason) end
     if offer then return bid[offer.kind] end
 end
