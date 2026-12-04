@@ -1,5 +1,11 @@
 # NATIVE-SIDE-HANDOFF：原生后退移动与必要资源工作的交接
 
+## R240首次完整执行正例
+
+[9119294264](BOT_MATCH_REGRESSION_9119294264.md)/2a71384，217.57原目标stage实际发令，317码→187码，218.07唯一执行器接shot，218.60同实体7161483死亡并给WK38金，218.67见attack-released回执。导航proof修复已加载、有真实收益，不能再记未实战。第一瞬时Think因urgency变化拒绝，随后新鲜候选通过；保留这一正常重验反例。
+
+本局实际此类stage发令一条、后续shot一条，是同一收兵过程，不算两个成功机会。完整可执行分母仍需核，且缺至少两场/三机会，职责不关闭。整体两路普通源仍亏，5–10核心严重掉速；后续先查持续占线、进攻撤退和回线，不以局部38金验收经济目标。
+
 ## R239导航二次复核的凭据遗漏
 
 [9119229892](BOT_MATCH_REGRESSION_9119229892.md)/e48aced新增分源审计显示：8:35.70 WK实际选择stage且evidence=true，8:35.80实际Think在Roam/IDLE又通过相同stage，但没有该订单；3:38.10 DK等同类。首次规划已传nativeMoveEvidence，之后导航方法检查的fresh=plan(bot)却漏传。真实GetLaneResourcePrecisionMethod连降级原方法也返回证据表，因此该二次规划会运行；mode已是Roam时缺proof被拒，或变成普通last-hit而在purpose一致性检查被挡。直接shot绕过移动导航分支，故本局两次native-away shot发令与stage无令不矛盾，其中一次攻城车收金、另一次近战漏收，收益各自验。
