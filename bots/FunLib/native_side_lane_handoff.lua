@@ -534,7 +534,7 @@ function M.Think(bot, selectedOffer)
             if precision then
                 -- A corridor certificate is geometry, not a new work/risk
                 -- permission. Observe the original planner again before issuing.
-                local fresh=plan(bot)
+                local fresh=plan(bot,nil,action.nativeMoveEvidence)
                 if J.CurrentActionSubmission(bot)~=before or bot:GetActiveMode()~=BOT_MODE_ROAM
                     or DotaTime()>=600 or not fresh or fresh.finish or fresh.keep
                     or fresh.kind~=action.kind or fresh.target~=action.target

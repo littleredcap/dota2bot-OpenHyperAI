@@ -637,6 +637,47 @@ local function movingDispatch()
     s.env.J.IsMoving=yes
     return s
 end
+
+-- A selected native approach is requalified a second time after the navigation
+-- certificate. Both observations need the same original, still-current proof.
+-- Previously the second plan silently lost it and no move was submitted.
+for _,side in ipairs({1,3})do
+    for _,changed in ipairs({'none','newer-order','hidden','unsafe','queue','clock'})do
+        local s=movingDispatch();local b,j=s.bot,s.env.J
+        s.assigned=side;s.resourceAt,s.resourcePoint=395,265
+        s.creep.GetLocation=function()return s.resourceAt end
+        j.GetNearbyHeroes=function()return {}end
+        j.GetLaningCreepPosition=function()end
+        j.GetLaningLastHitTarget=function()
+            return s.creep,true,false,true,s.resourcePoint
+        end
+        j.Customize.TestSideLanePreciseResourceMove=true
+        local precisionCalls=0
+        j.GetLaneResourcePrecisionMethod=function(_,point)
+            precisionCalls=precisionCalls+1
+            check(point==265,'the navigation certificate uses the qualified literal point')
+            if changed=='newer-order' then b:Action_MoveToLocation(-700)
+            elseif changed=='hidden' then s.hiddenCreep=true
+            elseif changed=='unsafe' then s.safe=false
+            elseif changed=='queue' then s.queued=1
+            elseif changed=='clock' then s.now=600 end
+            return 'Action_MoveDirectly',true
+        end
+        check(s.env.GetDesireHelper()==.82 and #s.commands==0,'the native approach selection remains read-only')
+        s.mode,s.action=s.env.BOT_MODE_ROAM,1
+        s.env.Think()
+        local task=b.ohaNativeSideLaneTask
+        if changed=='none' then
+            check(task and task.kind=='stage' and task.purpose=='native-away-last-hit'
+                and #s.commands==1 and s.commands[1][1]=='direct' and s.commands[1][2]==265,
+                'a selected native approach must retain its proof through the precision recheck')
+        else
+            check(not task and #s.commands==(changed=='newer-order' and 1 or 0),
+                'precision revalidation must still reject changed '..changed)
+        end
+        check(precisionCalls==1,'qualification does not loop or renew the navigation certificate')
+    end
+end
 for _,reason in ipairs({'newer-order','lane-change','hidden','unsafe','channel','queue','clock','switch'})do
     local s=movingDispatch()
     check(s.env.GetDesireHelper()==.82 and #s.commands==0,'the selected offer is read-only')
