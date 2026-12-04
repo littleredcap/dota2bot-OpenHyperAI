@@ -92,7 +92,7 @@ NATIVE-SIDE-HANDOFF：新native-away发令仍0。1300余条计划采样的native
 
 修复`a4d5519d2b86af1c56ef6bca140426cb131251dd`取消额外速度门槛，沿既有严格projectedDistance>currentDistance证明非零退离；仍重跑完整预测/风险，保留静止、向兵走、施法/前摇/队列、其它目标、未知风险、隐藏、缺接口/缺点。没有新计时器、租约或竞价值，没有改全局J.IsMoving。454关键刀+30慢移专项通过；隔离125入口/447语法/2JS通过。首次全套暴露缺观测接口假体过晚早退，补齐后重跑；新文件Git归档CRLF与已测LF仅换行差异，严格归一化相等后在精确字节重跑30项与语法，全942文件冻结相等，八份WIP不变，无构建。此修复尚未实战，不能把本局数据说成新修复收益。
 
-再次静态审查发现另一处尚未改的资格不一致：核心picker近场可返回`defer-to-core-route`，但Native Resource接近及续行仍调用旧GetLaningResourceStep→GetLaningLastHitStep，而普通setup/shot使用QualifyLaneCreepApproach完整模型。R237唯一通过退离的6:53.33窗口随后在旧路径hero-not-ready被拒。机械首断点已证，完整模型在该历史帧是否应该许可仍缺输入。按重复故障政策，不继续改受伤秒数或敌650阈值；下一项收归紧迫资源接近/续行的同一完整资格，保留准确原目标/点/期限、完整预算、安全反例和唯一Roam发令。塔下特殊收兵和未迁移职责暂保留原路，避免全局一改影响其它模式。
+再次静态审查当时发现另一处尚未改的资格不一致：核心picker近场可返回`defer-to-core-route`，但Native Resource接近及续行仍调用旧GetLaningResourceStep→GetLaningLastHitStep，而普通setup/shot使用QualifyLaneCreepApproach完整模型。R237唯一通过退离的6:53.33窗口随后在旧路径hero-not-ready被拒。机械首断点已证，完整模型在该历史帧是否应该许可仍缺输入。按重复故障政策，不继续改受伤秒数或敌650阈值；下一项收归紧迫资源接近/续行的同一完整资格，保留准确原目标/点/期限、完整预算、安全反例和唯一Roam发令。塔下特殊收兵和未迁移职责暂保留原路，避免全局一改影响其它模式。
 
 结束控制修复1547ea1已单独推送，R237实际控制版本仍22410ce，不能倒写成功。下一局前必须完成本局报告/索引/专项归档，继续离线统一上述资格职责并复审；客户端保留，不先连开刷局。稳定15分仍0，未达到两路兵源稳定领先，更未进入完整胜率验收。
 
@@ -106,3 +106,7 @@ NATIVE-SIDE-HANDOFF：新native-away发令仍0。1300余条计划采样的native
 | source-income-report.json | `cab27a97027fcd2aa9ae34d1cba63902e848f390b054e70cad3de353de409e03` |
 | loss-windows.json | `5f0fb7f9863aedd3d5a31918a696906810d775ba97ba705d350f41ef2d1b81bf` |
 | death-review.json | `3315e69f2f02df6133ce7dfaeb79f2156a8df8e743333e53159e5f342a1f5146` |
+
+## 赛后资格收归完成（未实战）
+
+后续`63a1fb10c8d0442a44c185cd58afa53db4ef8ba9`统一普通资源接近与原点续行的完整风险资格，未动塔下特殊职责及其它模式。80真实生产专项、隔离126入口/448语法/2JS及diff通过，945文件精确冻结，八份WIP不变，无构建；两轮复审、原点/原目标/同刻身份、控制/危险/未知等反例及递归深度校验见[资格职责](BOT_REWRITE_NATIVE_RESOURCE_QUALIFICATION_R237.md)。当前未实战，R237行为仍22b1a8c，既有指标不变；下一局才检验是否真实到场出手和收金。
