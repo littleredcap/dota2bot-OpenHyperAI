@@ -67,6 +67,16 @@ local CleanupCachedVarsTime = -100
 
 local runStarted, runUntil
 local runBid
+local function TraceFarmWithdrawal(phase, point)
+    local cfg=J.Customize
+    if not cfg or not cfg.TraceEngineDispatch or not cfg.TraceSideLaneExit
+        or DotaTime()<0 or DotaTime()>=600 or bot:GetActiveMode()~=BOT_MODE_FARM
+        or not (runBid or runStarted and DotaTime()<runUntil) then return end
+    local detail='remaining='..tostring(runUntil and runUntil-DotaTime() or '-')
+    if point then detail=detail..string.format(' point=%d,%d',math.floor(point.x),math.floor(point.y)) end
+    require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,
+        'farm-withdraw-'..phase,0.7,detail)
+end
 -- GetDesire is called for inactive modes too. Only the selected farm Think
 -- can turn a fresh withdrawal proposal into a queue change.
 local function FarmWithdrawalActive(now)
@@ -84,6 +94,7 @@ local function StartFarmWithdrawal(now)
     preferedCamp = nil
     bot:Action_ClearActions(true)
     issuedFarmOrder = false
+    TraceFarmWithdrawal('started')
     return true
 end
 
@@ -1395,9 +1406,12 @@ local function RefreshSideWaveAction(request, task)
 end
 
 function Think()
-	if J.CanNotUseAction(bot) then return end
-	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "farm") then return end
+	if J.CanNotUseAction(bot) or bot:HasModifier('modifier_teleporting') then
+        TraceFarmWithdrawal('blocked-action');return
+    end
     local now = DotaTime()
+    -- The selected escape must replace the old pursuit/run. Its animation is
+    -- not proof that this fresh withdrawal has already submitted a move.
     if FarmWithdrawalActive(now) or StartFarmWithdrawal(now) then
 		if not bot:IsInvisible() and bot:GetLevel() >= 15
 			and not bot:HasModifier('modifier_medusa_stone_gaze_facing')
@@ -1433,9 +1447,11 @@ function Think()
 			if bot:GetTeam() == TEAM_RADIANT
 			then
 				bot:Action_MoveToLocation(RB);
+				TraceFarmWithdrawal('issued',RB)
 				return;
 			else
 				bot:Action_MoveToLocation(DB);
+				TraceFarmWithdrawal('issued',DB)
 				return;
 			end
 		else
@@ -1443,15 +1459,18 @@ function Think()
 			then
 			    local mLoc = J.GetLocationTowardDistanceLocation(bot,DB,-700);
 				bot:Action_MoveToLocation(mLoc);
+				TraceFarmWithdrawal('issued',mLoc)
 				return;
 			else
 			    local mLoc = J.GetLocationTowardDistanceLocation(bot,RB,-700);
 				bot:Action_MoveToLocation(mLoc);
+				TraceFarmWithdrawal('issued',mLoc)
 				return;
 			end
 		end
 	end
 
+	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "farm") then return end
 	if ShouldYieldForBaseDefense() or (bot.ohaOuterTowerHoldUntil or 0) > DotaTime()
 		or (J.GetPostFightDuty and J.GetPostFightDuty(bot)) then
 		sideWaveTask, sideWaveDesire, bot.ohaRallySideWave = nil, nil, nil
