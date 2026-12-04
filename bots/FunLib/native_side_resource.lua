@@ -84,7 +84,9 @@ function M.CanOfferNativeMoveSuccessor(J,E,bot,observation,audit)
     if J.HasPendingLaningLastHit and J.HasPendingLaningLastHit(bot) then return rejectNativeMove(audit,'pending-last-hit') end
     local target=observation.target and (not observation.approach or observation.urgent==true) and observation.target
         or not observation.holds and observation.denyUrgent and observation.deny
-    if not live(J,target) then return rejectNativeMove(audit,'no-live-urgent-target') end
+    -- The deny picker returns false urgency when allied creeps are healthy;
+    -- the and/or expression can therefore be false rather than a unit/nil.
+    if not target or not live(J,target) then return rejectNativeMove(audit,'no-live-urgent-target') end
     if entering and proof.target~=target then return rejectNativeMove(audit,'changed-target') end
     local attacked=bot:GetAttackTarget()
     if attacked~=nil and attacked~=target then return rejectNativeMove(audit,'different-attack-target') end

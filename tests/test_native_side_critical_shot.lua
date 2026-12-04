@@ -743,4 +743,31 @@ for _,confirmed in ipairs({false,true}) do
         'the real emitted plan carries its evaluated native-motion cause')
     check(#s.commands==0,'actual plan logging cannot submit an order')
 end
+do
+    -- Production deny prediction returns (nil,false,false) for a healthy
+    -- allied wave. Unit fakes that silently accept false hid this boundary.
+    local s=nativeAwayScene();local b,j,e=s.bot,s.j,s.env
+    s.creeps={};s.allied={s.near};s.near.hp,s.near.maxhp=1000,1000
+    s.near.team=2;s.near.IsBuilding=no;s.near.IsAlive=yes;s.near.IsNull=no
+    local valid=section(read('bots/FunLib/jmz_func.lua'),'function J.IsValid( nTarget )',
+        'function J.IsValidTarget(')
+    setfenv(assert(loadstring(attack..'\n'..picker..'\n'..denyPicker..'\n'..valid)),e)()
+    local _,_,_,_,_,_,observation=Resource.NativeWork(j,b,s.creeps,{},nil)
+    check(observation.target==nil and observation.deny==nil and observation.denyUrgent==false,
+        'the real healthy-wave pickers must reproduce their nil/false return contract')
+    local ok,accepted=pcall(Resource.CanOfferNativeMoveSuccessor,j,s.engine,b,observation,{})
+    check(ok and accepted==false,
+        'a healthy allied wave without a last-hit target must not pass boolean false as a unit')
+    for _,missing in ipairs({
+        {holds=true,denyUrgent=false},
+        {target=s.near,approach=true,urgent=false,denyUrgent=false},
+        {deny=s.near,denyUrgent=false},
+    }) do
+        local audit={}
+        local safe,value=pcall(Resource.CanOfferNativeMoveSuccessor,j,s.engine,b,missing,audit)
+        check(safe and value==false and audit.nativeMove=='no-live-urgent-target',
+            'reservations and nonurgent work cannot turn false picker flags into a unit')
+    end
+    check(#s.orders==0 and not b.ohaNativeSideLaneTask,'missing targets cannot dispatch or reserve lane work')
+end
 print('PASS native side critical-shot ownership '..checks..' checks')
