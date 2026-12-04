@@ -141,3 +141,5 @@ PR槽己0龙骑/1术士/2骷髅王/3火枪/4小Y，敌5火枪/6龙骑/7骷髅王
 - `temp_build/r239-e48aced-preflight/loss-windows.json` SHA256 `ab9802a842437cb40f847df9cff9da9e445bfa49d6563b84643e85d752b6d0a8`
 - `temp_build/r239-e48aced-preflight/death-review.json` SHA256 `708df342e150dd4f15c30697646929a86277adf01ea7478d15cb1f4194246e72`
 - `temp_build/r239-e48aced-preflight/supporting-metrics.json` SHA256 `cd83dc9e5d41c88e1a1a2d34812739c6c549d0565e5bbe97467abf84f93f0f44`
+
+赛后修复、隔离回归、冻结与归档推送完成后，按用户此前明确要求关闭旧窗口142804438，通过Steam已返回的启动项重启，新窗口73731222已可见返回首页，仍有边框四分之一左右、桌面分辨率未改。新修复尚未实战；尚未开始第240局。
