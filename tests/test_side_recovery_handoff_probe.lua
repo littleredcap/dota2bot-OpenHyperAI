@@ -52,6 +52,13 @@ local function fixture(text)
             error(name)
         end,
     },{__index=_G})
+    -- Load the real shared pending-item predicate when present. The old source
+    -- remains loadable for the transition regression's expected failure.
+    local pending=text:find('function J.HasPendingRecoveryTreeItem(',1,true)
+    if pending then
+        local finish=assert(text:find('function J.IssueRecoveryTreeItem(',pending,true))
+        setfenv(assert(loadstring(text:sub(pending,finish-1))),env)()
+    end
     local first=assert(text:find('function J.KeepSideRecoveryTransit(',1,true))
     local last=assert(text:find('function J.GetLaningHoldTower(',first,true))
     setfenv(assert(loadstring(text:sub(first,last-1))),env)()

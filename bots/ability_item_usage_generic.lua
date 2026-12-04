@@ -4651,6 +4651,8 @@ end
 
 X.ConsiderItemDesire["item_tango_single"] = function( hItem )
 
+	if bot.ohaSideRecoveryTransit and bot.ohaSideRecoveryTransit.recoveryTree
+		and J.HasPendingRecoveryTreeItem(bot) then return 0 end
 	if bot:DistanceFromFountain() < 2300 or bot:HasModifier( "modifier_tango_heal" ) then return 0 end
 
 	local nCastRange = 300 + aetherRange

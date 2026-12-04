@@ -147,17 +147,50 @@ end
 
 -- A recovery consumable may temporarily interrupt the native homeward walk,
 -- but must not replace its action stack. All Tango issuers share this boundary.
+function J.HasPendingRecoveryTreeItem(bot)
+    local cfg, s = J.Customize, bot.ohaSideRecoveryTransit
+    local pending = s and s.recoveryTree
+    if not cfg or cfg.TestSideRecoveryTransit ~= true or not pending then return false, 'no-item' end
+    if DotaTime() < pending.submittedAt then return false, 'item-clock-reversed' end
+    if J.CurrentActionSubmission(bot) ~= pending.order then return false, 'new-submission' end
+    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_USE_ABILITY then return false, 'not-item-action' end
+    if type(bot.GetQueuedActionType) ~= 'function' then return false, 'queue-api-missing' end
+    local n = bot:NumQueuedActions()
+    -- The submitted Push was the only addition to an unqueued native walk.
+    -- Accept both the immediate Push stack and the executing-item frame.
+    if n == 1 and bot:GetQueuedActionType(0) == BOT_ACTION_TYPE_MOVE_TO
+        or n == 2 and bot:GetQueuedActionType(0) == BOT_ACTION_TYPE_USE_ABILITY
+            and bot:GetQueuedActionType(1) == BOT_ACTION_TYPE_MOVE_TO then
+        return true, 'item-with-original-walk'
+    end
+    return false, 'original-walk-missing'
+end
+
+-- An owned native walk must not first change mode merely to request the same
+-- consumable. The ordinary item callback can push it without taking the mode.
+function J.ShouldYieldRecoveryTreeItemMode(bot)
+    if not J.Customize or J.Customize.TestSideRecoveryTransit ~= true then return false end
+    if J.HasPendingRecoveryTreeItem(bot) then return true end
+    return J.KeepSideRecoveryTransit(bot) == true
+end
+
 function J.IssueRecoveryTreeItem(bot, source, item, tree)
     local cfg=J.Customize
     local name=item and type(item.GetName)=='function' and item:GetName()
     local tango=name=='item_tango' or name=='item_tango_single'
     local scoped=tango and cfg and cfg.TestSideRecoveryTransit==true
+    if scoped and J.HasPendingRecoveryTreeItem(bot) then return end
     if scoped and (J.CanNotUseAction(bot) or bot:HasModifier('modifier_teleporting')) then return end
     local keep=scoped and J.KeepSideRecoveryTransit(bot) or false
+    local trip=keep and bot.ohaSideRecoveryTransit or nil
     local method=keep and type(bot.ActionPush_UseAbilityOnTree)=='function'
         and 'ActionPush_UseAbilityOnTree' or 'Action_UseAbilityOnTree'
     local before=scoped and bot:GetCurrentActionType() or nil
     local order=J.IssueOwnedAction(bot,source,method,item,tree)
+    if order and trip and bot.ohaSideRecoveryTransit==trip
+        and method=='ActionPush_UseAbilityOnTree' and order.method==method then
+        trip.recoveryTree={order=order,submittedAt=DotaTime()}
+    end
     if order and scoped and cfg.TraceEngineDispatch and cfg.TraceSideRecoveryHandoff then
         local kinds={}
         local queued=bot:NumQueuedActions()
@@ -2535,7 +2568,18 @@ function J.KeepSideRecoveryTransit(bot)
     if J.IsDisabled(bot) then return false, 'disabled' end
     if bot:HasModifier('modifier_teleporting') then return false, 'teleport' end
     if bot:IsChanneling() then return false, 'channel' end
-    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO then return false, 'not-moving' end
+    local pending, itemReason = J.HasPendingRecoveryTreeItem(bot)
+    if s.recoveryTree and J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideRecoveryHandoff then
+        local current=J.CurrentActionSubmission(bot)
+        local key=table.concat({itemReason,tostring(current and current.id),tostring(bot:GetCurrentActionType()),tostring(bot:NumQueuedActions())},':')
+        local changed=s.recoveryTree.traceKey~=key
+        s.recoveryTree.traceKey=key
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'recovery-tree-queue',changed and 0 or 0.7,
+            'pushId='..tostring(s.recoveryTree.order.id),'pending='..tostring(pending),'reason='..itemReason,
+            'lastId='..tostring(current and current.id),'lastSource='..tostring(current and current.source),
+            'lastMethod='..tostring(current and current.method))
+    end
+    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO and not pending then return false, 'not-moving' end
     local lane = bot:GetAssignedLane()
     if lane ~= LANE_TOP and lane ~= LANE_BOT then return false, 'not-side-lane' end
     local home = J.GetTeamFountain()
@@ -2549,7 +2593,7 @@ function J.KeepSideRecoveryTransit(bot)
     if distance < 1200 then return false, 'near-fountain', distance, projectedDistance, nil, projected end
     if J.GetLaningHoldTower(bot) then return false, 'local-tower', distance, projectedDistance, true, projected end
     local keep = p.Keep(s, now, true, toward, false, true)
-    return keep, keep and 'homeward-progress' or 'trip-not-ready', distance, projectedDistance, false, projected
+    return keep, keep and (pending and 'recovery-item-pending' or 'homeward-progress') or 'trip-not-ready', distance, projectedDistance, false, projected
 end
 
 -- The same owner predicate serves Lane's deferral and Retreat's bid. An
