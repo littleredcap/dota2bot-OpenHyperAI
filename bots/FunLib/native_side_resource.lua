@@ -176,6 +176,40 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
         resourceWork=true,urgentResource=true,nativeMoveEvidence=moveEvidence} end
 end
 
+-- Acquisition and continuation of ordinary last-hit moves share the model
+-- already used by native setup and shots. Legacy tower/screen work retains
+-- its own existing contract. A rejected model never falls through to the
+-- older recent-damage/enemy-distance heuristic for this same responsibility.
+local function lastHitStep(J,E,bot,lane,target,point,tower,enemies)
+    if not J.Customize or J.Customize.NativeSideLaneTaskHandoff~=true
+        or bot.ohaNativeSideLaneHandoff~=true or not J.UsesSideLaneCreepApproach
+        or not J.UsesSideLaneCreepApproach(bot,lane,'lane-last-hit') then
+        local legacyPoint,reason=J.GetLaningResourceStep(bot,target,tower,enemies,point)
+        return legacyPoint,reason,'legacy'
+    end
+    if not J.QualifyLaneCreepApproach or not point and not J.GetLaneCreepApproach then
+        return nil,'missing-resource-model','complete'
+    end
+    local decision
+    if point then
+        -- Recheck the submitted point, never choose a new continuation goal.
+        decision=J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,'lane-last-hit')
+    else
+        point,decision=J.GetLaneCreepApproach(bot,lane,{target},tower,enemies,true,'lane-last-hit')
+    end
+    local now=E.DotaTime and E.DotaTime()
+    if not point or not decision or decision.allow~=true
+        or decision.kind~='step' and decision.kind~='in-range'
+        or decision.target~=target or decision.point~=point or not finite(now) or decision.clock~=now then
+        return nil,decision and decision.reason or 'missing-resource-qualification','complete'
+    end
+    if pressureRear(decision) then return nil,'resource-point-is-pressure-rear','complete' end
+    local remaining=J.GetLocationToLocationDistance(point,target:GetLocation())
+    local reach=J.GetAttackRangeToTarget(bot,target)
+    if not finite(remaining) or not finite(reach) or remaining>reach then return nil,'resource-point-out-of-reach','complete' end
+    return point,nil,'complete'
+end
+
 function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly)
     if current then
         if not live(J, current.target) then return {kind='stage', finish='resource-gone'} end
@@ -212,7 +246,13 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
                 available = J.GetTowerRangedPrepareStep(bot, own, {current.target}, enemies, enemyTower) ~= nil
             end
             if not available then return {kind='stage', finish='resource-unavailable'} end
-            point, reason = J.GetLaningResourceStep(bot, current.target, enemyTower, enemies, current.point, own)
+            if current.purpose=='last-hit' or current.purpose=='native-away-last-hit' then
+                local model
+                point,reason,model=lastHitStep(J,E,bot,lane,current.target,current.point,enemyTower,enemies)
+                if audit then audit.lastHitStepModel=model;audit.lastHitStep=point and 'candidate' or reason end
+            else
+                point, reason = J.GetLaningResourceStep(bot, current.target, enemyTower, enemies, current.point, own)
+            end
         end
         if point then
             local candidate=offer(current.point,current.target,current.purpose,current.resourceTower)
@@ -242,9 +282,9 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
     end
     if approach and live(J, target) then
         if contact(J,bot,target) then return nil,true end
-        local reason
-        point, reason = J.GetLaningResourceStep(bot, target, enemyTower, enemies, point)
-        if audit then audit.lastHitStep=point and 'candidate' or reason or 'no-reason' end
+        local reason,model
+        point, reason,model = lastHitStep(J,E,bot,lane,target,point,enemyTower,enemies)
+        if audit then audit.lastHitStepModel=model;audit.lastHitStep=point and 'candidate' or reason or 'no-reason' end
         if point then
             local candidate=offer(point,target,away and 'native-away-last-hit' or 'last-hit')
             candidate.urgentResource=urgent
