@@ -24,7 +24,7 @@ local roam = read('bots/mode_roam_generic.lua')
 local move, attack, lane, roamMode, watcher = 2, 3, 1, 6, 28
 
 local function fixture()
-    local s = {now=180, mode=lane, pos=0, anim=0.1, last=179, hp=630, commands={}, safe=true}
+    local s = {now=180, mode=lane, pos=0, anim=0.1, last=179, hp=630, commands={}, safe=true, pressure=false}
     local bot = {ohaNativeSideLaneHandoff=true}
     local enemy = {GetLocation=function() return 500 end, IsCreep=no}
     local function record(method, target)
@@ -87,7 +87,8 @@ local function fixture()
         TOWER_TOP_1=11, TOWER_TOP_2=12, TOWER_MID_1=13, TOWER_MID_2=14, TOWER_BOT_1=15, TOWER_BOT_2=16,
         TEAM_RADIANT=2, LANE_TOP=1, LANE_BOT=3, LANE_MID=2, BOT_MODE_LANING=lane, BOT_MODE_ROAM=roamMode,
         BOT_MODE_NONE=0, BOT_MODE_WATCHER=watcher, BOT_MODE_DESIRE_NONE=0, BOT_MODE_DESIRE_ABSOLUTE=1,
-        BOT_ACTION_TYPE_IDLE=1, BOT_ACTION_TYPE_MOVE_TO=move, BOT_ACTION_TYPE_ATTACK=attack, ACTIVITY_ATTACK=8, ACTIVITY_ATTACK2=9,
+        BOT_ACTION_TYPE_IDLE=1, BOT_ACTION_TYPE_MOVE_TO=move, BOT_ACTION_TYPE_MOVE_TO_DIRECTLY=5,
+        BOT_ACTION_TYPE_ATTACK=attack, ACTIVITY_ATTACK=8, ACTIVITY_ATTACK2=9,
         ConsiderUseTango=function() return 0 end, TinkerWaitInBaseAndHeal=no, ConsiderHeroMoveOutsideFountain=no,
         ConsiderHeroSpecificRoaming={}, EndLaneGank=none,
         FindLaneGank=function() return s.gank end,

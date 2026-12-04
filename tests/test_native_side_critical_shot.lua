@@ -372,4 +372,156 @@ do
     check(s.owner.Current(s.bot)==task.order and #s.commands==count,
         'actual Rune OnEnd cannot clear the newer accepted lane shot through its obsolete move identity')
 end
+local function contactMoveScene(kind,baseScene)
+    local s=baseScene or dispatchScene();local j=s.env.J
+    kind=kind or 'stage'
+    if kind=='rejoin' then s.rejoin=1000 end
+    s.resourceX,s.resourcePoint=395,265
+    s.creep.GetLocation=function()return s.resourceX end
+    s.creep.GetTeam=function()return s.deny and 2 or 3 end
+    j.GetLaningLastHitTarget=function()
+        if s.hold then return nil,false,true end
+        if s.deny then return end
+        if math.abs(s.pos-s.resourceX)>190 then return s.creep,true,false,true,s.resourcePoint end
+        return s.creep,false
+    end
+    selectRoam(s)
+    check(s.bot.ohaNativeSideLaneTask.kind==kind and #s.commands==1,
+        'the contact fixture owns a real qualified resource Move before the shot opens')
+    s.pos,s.now=215,s.now+.1
+    return s
+end
+do
+    local s=contactMoveScene();local previous=s.bot.ohaNativeSideLaneTask
+    selectRoam(s)
+    local shot=s.bot.ohaNativeSideLaneTask
+    check(shot and shot.kind=='shot' and #s.commands==2 and s.commands[2][1]=='attack',
+        'qualified contact must transfer the owned move directly to one shot before native handback')
+    check(shot.order~=previous.order and shot.order==s.bot.ohaLaningAttackOrder
+        and shot.expires==s.bot.ohaLaningAttackUntil,'the transition holds the real new shot receipt and original Issue deadline')
+    s.now=s.now+.05;selectRoam(s)
+    check(#s.commands==2 and s.bot.ohaNativeSideLaneTask==shot,'a completed Move cannot renew or repeat its successor shot')
+end
+for _,kind in ipairs({'rejoin','arrived','direct'})do
+    local s=contactMoveScene(kind=='rejoin' and 'rejoin' or 'stage')
+    if kind=='arrived' then s.pos=s.resourcePoint
+    elseif kind=='direct' then
+        local previous=s.bot.ohaNativeSideLaneTask
+        previous.order=s.env.J.IssueOwnedAction(s.bot,'native-side-stage','Action_MoveDirectly',s.resourcePoint)
+        s.action=5
+    end
+    local count=#s.commands;selectRoam(s)
+    check(s.bot.ohaNativeSideLaneTask and s.bot.ohaNativeSideLaneTask.kind=='shot'
+        and #s.commands==count+1 and s.commands[#s.commands][1]=='attack',
+        'the same completed resource owner must cover '..kind)
+end
+do
+    local s=contactMoveScene();s.deny,s.denyUrgent=true,true
+    selectRoam(s)
+    check(s.bot.ohaNativeSideLaneTask and s.bot.ohaNativeSideLaneTask.kind=='shot'
+        and s.bot.ohaNativeSideLaneTask.purpose=='contested-deny' and #s.commands==2,
+        'an original urgent deny may be the real immediate successor to an owned resource Move')
+end
+do
+    local s=contactMoveScene();s.pos=s.resourcePoint;s.pressure=true
+    s.handoff.Think(s.bot)
+    for i=2,#s.commands do check(s.commands[i][1]~='attack',
+        'an arrived resource point must not bypass the existing pressure veto')end
+end
+do
+    local s=contactMoveScene();local previous=s.creep
+    local other=setmetatable({gone=false},{__index=previous})
+    previous.gone=true
+    s.env.J.IsValid=function(u)return u~=nil and not u.gone end
+    s.env.J.GetLaningLastHitTarget=function()return other,false end
+    s.env.J.QualifyLaneCreepApproach=function(_,_,u,p)
+        check(u==other,'a gone old target cannot grant a cached resource permission')
+        return {allow=true,kind='in-range',target=u,point=p,clock=s.now}
+    end
+    selectRoam(s)
+    check(s.bot.ohaNativeSideLaneTask and s.bot.ohaNativeSideLaneTask.kind=='shot'
+        and s.bot.ohaNativeSideLaneTask.target==other and #s.commands==2,
+        'a disappeared old resource can hand over only to the new freshly qualified actual target')
+end
+for _,kind in ipairs({'unsafe','reserved','queue','cast','tp','native-windup','deadline','newer-order','no-contest','switch-off'})do
+    local s=contactMoveScene();local j=s.env.J
+    if kind=='unsafe' then s.safe=false
+    elseif kind=='reserved' then s.hold=true
+    elseif kind=='queue' then s.queued=1
+    elseif kind=='cast' then s.channel=true
+    elseif kind=='tp' then s.teleport=true
+    elseif kind=='native-windup' then s.windup=true;s.target=s.creep;s.action=3
+    elseif kind=='deadline' then s.now=s.bot.ohaNativeSideLaneTask.expires+.01
+    elseif kind=='newer-order' then j.IssueOwnedAction(s.bot,'new-duty','Action_MoveToLocation',-500)
+    elseif kind=='no-contest' then s.hiddenEnemy=true
+    elseif kind=='switch-off' then j.UsesSideLaneCreepApproach=no end
+    local before=#s.commands
+    s.handoff.Think(s.bot)
+    for i=before+1,#s.commands do check(s.commands[i][1]~='attack','no completion shot for '..kind)end
+    if kind=='queue' or kind=='cast' or kind=='tp' or kind=='native-windup' or kind=='newer-order' then
+        check(#s.commands==before,'completion cleanup must preserve necessary/newer work: '..kind)
+    end
+end
+do
+    local s=contactMoveScene();s.env.J.IssueOwnedAction=function()end
+    s.handoff.Think(s.bot)
+    check(not s.bot.ohaNativeSideLaneTask and not s.bot.ohaLaningAttackOrder
+        and #s.commands==2 and s.commands[2][1]=='clear',
+        'a rejected transition releases only its old Move and never fabricates a shot task')
+end
+do
+    local s=contactMoveScene();local issue=s.env.J.IssueOwnedAction
+    s.env.J.IssueOwnedAction=function(actor,source,method,...)
+        if method=='Action_AttackUnit' then issue(actor,'new-duty','Action_MoveToLocation',-600);return end
+        return issue(actor,source,method,...)
+    end
+    s.handoff.Think(s.bot)
+    check(not s.bot.ohaNativeSideLaneTask and #s.commands==2 and s.commands[2][1]=='move'
+        and s.owner.Current(s.bot).source=='new-duty',
+        'transition failure cannot clear work submitted after the old resource Move')
+end
+for _,side in ipairs({1,3})do
+    local s=contactMoveScene('stage',defenseFixture(side))
+    check(s.handoff.OrdinaryDefenseWorkReady(s.bot,side) and #s.commands==1,
+        'ordinary defense sees the same actual shot successor before a resource Move is handed back')
+    selectRoam(s)
+    check(s.bot.ohaNativeSideLaneTask.kind=='shot' and s.handoff.OrdinaryDefenseWorkReady(s.bot,side)
+        and #s.commands==2,'ordinary defense cannot reopen the completion gap around the new shot')
+end
+local function realMoveObservation(kind)
+    local s=realScene();local b,j,e=s.bot,s.j,s.engine
+    b.mode=6;e.BOT_MODE_ROAM=6;e.BOT_ACTION_TYPE_MOVE_TO=2;e.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY=5
+    local point=s.env.Vector(-100,0)
+    local order=j.IssueOwnedAction(b,'native-side-'..kind,'Action_MoveToLocation',point)
+    local task={kind=kind,lane=s.lane,point=point,target=kind=='stage' and s.near or nil,
+        order=order,expires=s.now+100/b:GetCurrentMovementSpeed()+.8}
+    b.ohaNativeSideLaneTask=task;s.task=task
+    local _,_,_,_,_,_,observation=Resource.NativeWork(j,b,s.creeps,s.enemies,nil)
+    s.observation=observation
+    return s
+end
+for _,kind in ipairs({'stage','rejoin'})do
+    local s=realMoveObservation(kind)
+    local shot=Resource.ShotCandidate(s.j,s.engine,s.bot,s.lane,s.enemies,nil,s.observation,nil,s.task)
+    check(shot and shot.kind=='shot' and #s.orders==1,
+        'the actual picker and complete 2D qualifier accept the owned-move handoff in real Roam mode: '..kind)
+end
+for _,kind in ipairs({'unknown-risk','unsafe','unknown-effects','low-health','native-action','unowned',
+    'other-mode','expired','wrong-method','wrong-actor','other-duty','receipt-mode'})do
+    local s=realMoveObservation('stage')
+    if kind=='unknown-risk' then s.heroMissing=true
+    elseif kind=='unsafe' then s.harm=600
+    elseif kind=='unknown-effects' then s.bot.mods.modifier_warlock_fatal_bonds=true
+    elseif kind=='low-health' then s.bot.hp=500
+    elseif kind=='native-action' then s.bot.action=4
+    elseif kind=='unowned' then s.bot.ohaNativeSideLaneTask=nil
+    elseif kind=='other-mode' then s.bot.mode=1
+    elseif kind=='expired' then s.now=s.task.expires
+    elseif kind=='wrong-method' then s.task.order.method='Action_AttackUnit'
+    elseif kind=='wrong-actor' then s.task.order.actor={}
+    elseif kind=='other-duty' then s.task.kind='yield'
+    elseif kind=='receipt-mode' then s.task.order.mode=1 end
+    local shot=Resource.ShotCandidate(s.j,s.engine,s.bot,s.lane,s.enemies,nil,s.observation,nil,s.task)
+    check(not shot and #s.orders==1,'real owned-move qualification cannot borrow permission for '..kind)
+end
 print('PASS native side critical-shot ownership '..checks..' checks')

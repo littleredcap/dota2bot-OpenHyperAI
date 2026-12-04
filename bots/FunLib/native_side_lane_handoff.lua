@@ -1,7 +1,9 @@
 local J = require(GetScriptDirectory() .. '/FunLib/jmz_func')
 local OpeningRune = require(GetScriptDirectory() .. '/FunLib/opening_rune')
 local Resource = require(GetScriptDirectory() .. '/FunLib/native_side_resource')
-local resourceEngine = {BOT_ACTION_TYPE_IDLE=BOT_ACTION_TYPE_IDLE,DotaTime=DotaTime}
+local resourceEngine = {BOT_ACTION_TYPE_IDLE=BOT_ACTION_TYPE_IDLE,DotaTime=DotaTime,
+    BOT_MODE_ROAM=BOT_MODE_ROAM,BOT_ACTION_TYPE_MOVE_TO=BOT_ACTION_TYPE_MOVE_TO,
+    BOT_ACTION_TYPE_MOVE_TO_DIRECTLY=BOT_ACTION_TYPE_MOVE_TO_DIRECTLY}
 local M = {}
 
 local bid = {yield=0.88, rejoin=0.84, stage=0.82, shot=0.82, drag=0.82, trade=0.78}
@@ -233,6 +235,20 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     if target then return {kind='trade', point=approach, target=target} end
 end
 
+local normalResourceFinish={['resource-contact']=true,['native-work-ready']=true,
+    ['wave-contact']=true,['resource-gone']=true,arrived=true}
+
+local function finishResourceMove(bot,task,offer,lane,enemies,tower,audit,nativeWork,pressure)
+    if pressure==false and not J.IsRetreating(bot)
+        and (task.kind=='stage' or task.kind=='rejoin') and normalResourceFinish[offer.finish] then
+        local _,_,_,_,_,_,observation=Resource.NativeWork(J,bot,
+            bot:GetNearbyLaneCreeps(1200,true),enemies,tower)
+        local shot=Resource.ShotCandidate(J,resourceEngine,bot,lane,enemies,tower,observation,audit,task)
+        if shot then return shot,nil,true end
+    end
+    return offer,nil,nativeWork
+end
+
 local function plan(bot, audit)
     local task, now = bot.ohaNativeSideLaneTask, DotaTime()
     local mode = bot:GetActiveMode()
@@ -300,9 +316,11 @@ local function plan(bot, audit)
         local qualifiedStage = task.kind == 'stage' and candidate and candidate.kind == 'stage'
             and (candidate.point ~= nil and candidate.resourceWork~=false
                 or candidate.finish == 'resource-contact' or candidate.finish == 'native-work-ready')
-        return {kind=task.kind, finish='arrived'}, nil, qualifiedStage == true
+        return finishResourceMove(bot,task,{kind=task.kind,finish='arrived'},lane,enemies,tower,audit,qualifiedStage==true,pressure)
     end
-    if (task.kind == 'rejoin' or task.kind == 'stage') and candidate and candidate.finish then return candidate end
+    if (task.kind == 'rejoin' or task.kind == 'stage') and candidate and candidate.finish then
+        return finishResourceMove(bot,task,candidate,lane,enemies,tower,audit,nativeWork,pressure)
+    end
     if task.kind == 'drag' and not pressure then
         if IsLocationPassable(task.point) and #J.GetEnemiesNearLoc(task.point, 660) == 0
             and #J.GetLastSeenEnemiesNearLoc(task.point, 660) == 0 then return {kind='drag', keep=true} end
@@ -451,8 +469,13 @@ function M.Think(bot)
     end
     if not order then
         if replan and moving(bot:GetCurrentActionType()) then J.CancelOwnedAction(bot, task.order) end
+        if action.kind=='shot' and task and (task.kind=='stage' or task.kind=='rejoin')
+            and moving(bot:GetCurrentActionType()) then J.CancelOwnedAction(bot,task.order) end
         M.End(bot, 'order-rejected')
         return
+    end
+    if action.kind=='shot' and task and (task.kind=='stage' or task.kind=='rejoin') then
+        trace(bot,'release',task.kind,'shot-takeover',task.order,task.point,nil,task.target)
     end
     if task and task.dragPending and action.kind ~= 'drag' then M.End(bot, 'safer-task') end
     if action.recovered then bot.ohaSideLaneReturnUntil = now + 50 end

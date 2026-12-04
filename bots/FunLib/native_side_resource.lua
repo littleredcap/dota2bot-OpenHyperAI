@@ -47,15 +47,34 @@ local function finite(value)
     return type(value)=='number' and value==value and value>=0 and value<math.huge
 end
 
+local function ownsResourceMove(J,E,bot,lane,current,now)
+    if not current or current~=bot.ohaNativeSideLaneTask
+        or (current.kind~='stage' and current.kind~='rejoin') or current.lane~=lane
+        or not finite(current.expires) or now>=current.expires then return false end
+    local order=current.order
+    if type(order)~='table' or order.actor~=bot or J.CurrentActionSubmission(bot)~=order
+        or E.BOT_MODE_ROAM==nil or order.mode~=E.BOT_MODE_ROAM
+        or bot:GetActiveMode()~=E.BOT_MODE_ROAM then return false end
+    local action=bot:GetCurrentActionType()
+    local method=order.method
+    if method~='Action_MoveToLocation' and method~='Action_MoveDirectly' then return false end
+    return action==E.BOT_ACTION_TYPE_IDLE
+        or method=='Action_MoveToLocation' and E.BOT_ACTION_TYPE_MOVE_TO~=nil and action==E.BOT_ACTION_TYPE_MOVE_TO
+        or method=='Action_MoveDirectly' and E.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY~=nil and action==E.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY
+end
+
 -- Critical shots share the same observation as native work. A bid is still
 -- read-only: only the selected handoff executor can submit the actual shot.
-function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit)
+function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
     local cfg=J.Customize
     local now=E.DotaTime and E.DotaTime()
     if not cfg or cfg.NativeSideLaneTaskHandoff~=true or bot.ohaNativeSideLaneHandoff~=true
         or not finite(now) or now>=600 or not J.IsCore or not J.IsCore(bot)
         or not J.UsesSideLaneCreepApproach or not J.UsesSideLaneCreepApproach(bot,lane,'lane-last-hit')
-        or bot:GetCurrentActionType()~=E.BOT_ACTION_TYPE_IDLE or not observation then return end
+        or not observation then return end
+    if current then
+        if not ownsResourceMove(J,E,bot,lane,current,now) then return end
+    elseif bot:GetCurrentActionType()~=E.BOT_ACTION_TYPE_IDLE then return end
     if J.CanNotUseAction(bot,false,true) or J.IsDisabled(bot) or bot:IsDisarmed() or bot:IsRooted()
         or bot:NumQueuedActions()>0 or bot:HasModifier('modifier_teleporting') then return end
     local target=observation.target and not observation.approach and observation.target
