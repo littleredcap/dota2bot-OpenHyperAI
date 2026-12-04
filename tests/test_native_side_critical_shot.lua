@@ -1,0 +1,291 @@
+-- Real resource prediction/qualification, then the actual selected Roam and
+-- Lane consumers. Risk budgets are fixtures, never invented replay evidence.
+local function read(path)
+    local f=assert(io.open(path,'rb'));local text=f:read('*a'):gsub('\r\n','\n');f:close();return text
+end
+local function section(text,first,last)
+    local a=assert(text:find(first,1,true),first)
+    return text:sub(a,assert(text:find(last,a+#first,true),last)-1)
+end
+local function prefix(path,result)
+    local text=read(path)
+    return assert(loadstring(text:sub(1,assert(text:find('\ndo\n',1,true))-1)..'\nreturn '..result))()
+end
+local checks=0
+local function check(v,why)checks=checks+1;assert(v,why)end
+local function yes()return true end
+local function no()return false end
+local Resource=dofile('bots/FunLib/native_side_resource.lua')
+local scene,attack,picker=prefix('tests/test_lane_tower_local_last_hit.lua','scene,attack,picker')
+local denyPicker=section(read('bots/FunLib/jmz_func.lua'),'function J.GetLaningDenyTarget(',
+    '-- A non-urgent melee deny')
+local function realScene()
+    local s=scene();local b,j=s.bot,s.j
+    s.core=true;b.range=150;b.ohaNativeSideLaneHandoff=true
+    j.Customize.NativeSideLaneTaskHandoff=true
+    j.GetScreenedSideWaveSetup=function()end
+    j.GetLaningResourceStep=function()end
+    j.IsKeyWordUnit=function(word,u)return u:GetUnitName():find(word,1,true)~=nil end
+    b.GetBoundingRadius=function()return 24 end
+    s.near.GetBoundingRadius=function()return 16 end
+    s.near.loc=s.env.Vector(-188,0);s.creeps={s.near}
+    local enemy=s.unit(7,-220,100)
+    s.enemies={enemy};s.enemy=enemy
+    s.engine={BOT_ACTION_TYPE_IDLE=1,DotaTime=s.env.DotaTime}
+    return s
+end
+local function proposal(s,audit)
+    return Resource.Plan(s.j,s.engine,s.bot,s.lane,s.enemies,nil,nil,audit)
+end
+
+do
+    local s=realScene()
+    local audit={}
+    local shot,work=proposal(s,audit)
+    check(shot and shot.kind=='shot' and shot.target==s.near and work,
+        'a qualified idle contested last hit must have an executable shot owner: '..tostring(audit.shot)..' '..tostring(audit.lastHit))
+    check(#s.orders==0 and not s.bot.ohaNativeSideLaneTask,'the real prediction and full safety bid are read-only')
+    local d=s.j.QualifyLaneCreepApproach(s.bot,s.lane,s.near,s.bot:GetLocation(),nil,s.enemies,'lane-last-hit')
+    check(d.allow and d.kind=='in-range' and d.clock==s.now,'the complete model accepts real physical contact')
+end
+for _,kind in ipairs({'no-enemy','hidden-enemy','disabled-enemy','disarmed-enemy','illusion-enemy',
+    'rooted-away','late-enemy','unknown-eta','move','attack','windup','out-of-range','hidden-creep',
+    'not-lethal','dies-first','recovery','danger','unknown-risk','unknown-effects','low-health',
+    'queue','cast','channel','tp','disabled-switch','approach-switch','support','mid','after-ten','before-horn'}) do
+    local s=realScene();local b,j=s.bot,s.j
+    if kind=='no-enemy' then s.enemies={}
+    elseif kind=='hidden-enemy' then
+        s.enemy.hidden=true;s.enemy.GetLocation=function()error('hidden enemy geometry read')end
+    elseif kind=='disabled-enemy' then s.enemy.disabled=true
+    elseif kind=='disarmed-enemy' then s.enemy.disarmed=true
+    elseif kind=='illusion-enemy' then s.enemy.IsIllusion=yes
+    elseif kind=='rooted-away' then s.enemy.rooted=true;s.enemy.loc=s.env.Vector(-600,0)
+    elseif kind=='late-enemy' or kind=='unknown-eta' then
+        local timing=j.GetAttackProDelayTime
+        j.GetAttackProDelayTime=function(actor,...)
+            local args={...}
+            if actor==s.enemy then if kind=='late-enemy' then return 20 end;return nil end
+            return timing(actor,unpack(args))
+        end
+    elseif kind=='move' then b.action=2
+    elseif kind=='attack' then b.action=4
+    elseif kind=='windup' then b.attacking=true;b.target=s.near
+    elseif kind=='out-of-range' then s.near.loc=s.env.Vector(-210,0)
+    elseif kind=='hidden-creep' then s.near.hidden=true
+    elseif kind=='not-lethal' then s.near.hp=260
+    elseif kind=='dies-first' then s.incoming=72
+    elseif kind=='recovery' then s.wait=.6
+    elseif kind=='danger' then s.harm=600
+    elseif kind=='unknown-risk' then s.heroMissing=true
+    elseif kind=='unknown-effects' then b.mods.modifier_warlock_fatal_bonds=true
+    elseif kind=='low-health' then b.hp=500
+    elseif kind=='queue' then s.queued=1
+    elseif kind=='cast' then b.casting=true
+    elseif kind=='channel' then b.channeling=true
+    elseif kind=='tp' then b.mods.modifier_teleporting=true
+    elseif kind=='disabled-switch' then j.Customize.NativeSideLaneTaskHandoff=false
+    elseif kind=='approach-switch' then j.Customize.TestSideLaneCreepApproach=false
+    elseif kind=='support' then s.core=false
+    elseif kind=='mid' then s.lane=2
+    elseif kind=='after-ten' then s.now=600
+    elseif kind=='before-horn' then s.now=-1 end
+    local shot=proposal(s)
+    check(not shot or shot.kind~='shot','the real model/picker must not grant a critical shot for '..kind)
+    check(#s.orders==0,'rejected resource observations stay read-only: '..kind)
+end
+do
+    local s=realScene()
+    setfenv(assert(loadstring(attack..'\n'..picker..'\n'..denyPicker)),s.env)()
+    s.creeps={};s.allied={s.near};s.near.team=2;s.near.hp=30
+    s.near.name='npc_dota_creep_goodguys_ranged'
+    local shot=proposal(s)
+    check(shot and shot.kind=='shot' and shot.purpose=='contested-deny',
+        'the actual urgent ranged-deny picker passes the complete safety model')
+    s.near.name='npc_dota_creep_goodguys_melee'
+    local ordinary,work=proposal(s)
+    check(not ordinary and work,'an actual nonurgent melee deny stays with native Lane')
+    s.creeps={s.other};s.other.loc=s.env.Vector(-180,0);s.other.hp=30
+    s.other.GetBoundingRadius=function()return 16 end
+    s.near.name='npc_dota_creep_goodguys_ranged'
+    shot=proposal(s)
+    check(shot and shot.target==s.other and shot.purpose=='contested-last-hit',
+        'the actual own last-hit picker wins over an available valuable deny')
+end
+
+-- Reuse the existing real handoff/Roam/action-owner fixture, with the original
+-- IssueLaningAttack receipt implementation rather than a fabricated task.
+local fixture,selectRoam=prefix('tests/test_native_side_lane_handoff.lua','fixture,selectRoam')
+local issue=section(read('bots/FunLib/jmz_func.lua'),'function J.IssueLaningAttack(', 'function J.HoldLaningAttack(')
+local function dispatchScene()
+    local s=fixture();local b,j,e=s.bot,s.env.J,s.env
+    s.now,s.action=180,1
+    b.IsDisarmed=no
+    e.GameTime=e.DotaTime
+    j.Customize.NativeSideLaneTaskHandoff=true;j.Customize.TestSideLaneCreepApproach=true
+    b.CanBeSeen=yes;b.GetBoundingRadius=function()return 24 end
+    j.IsCore=yes;j.UsesSideLaneCreepApproach=function(_,lane)return lane==1 or lane==3 end
+    j.CanBeAttacked=function(u)return u.attackable~=false end
+    s.enemy.CanBeSeen=function()return not s.hiddenEnemy end
+    s.enemy.IsIllusion,s.enemy.IsDisarmed,s.enemy.IsRooted=no,no,no
+    local creep={IsCreep=yes,CanBeSeen=function()return not s.hiddenCreep end,
+        GetLocation=function()return 180 end,GetBoundingRadius=function()return 16 end,
+        GetTeam=function()return s.team==3 and 2 or 3 end}
+    s.creep=creep
+    b.GetNearbyLaneCreeps=function(_,_,enemy)return enemy and (s.deny and {} or {creep}) or (s.deny and {creep} or {})end
+    j.GetLaningLastHitTarget=function()
+        if s.hold then return nil,false,true end
+        if not s.deny then return creep,false end
+    end
+    j.GetLaningDenyTarget=function()if s.deny then return creep,false,s.denyUrgent end end
+    j.QualifyLaneCreepApproach=function(_,_,target,point,_,_,purpose)
+        check(target==creep and purpose=='lane-last-hit','the final qualifier uses the literal current shot target')
+        return {allow=s.safe,kind='in-range',target=target,point=point,clock=s.now}
+    end
+    setfenv(assert(loadstring(issue)),e)()
+    return s
+end
+for _,side in ipairs({1,3})do for _,team in ipairs({2,3})do
+    local s=dispatchScene();s.assigned,s.team=side,team
+    local owns,reason=s.handoff.OwnsLaneWork(s.bot)
+    check(not owns and reason=='qualified-lua-work' and #s.commands==0,
+        'only the actual complete critical-shot planner may displace idle native work')
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask)
+    check(task.kind=='shot' and #s.commands==1 and s.commands[1][1]=='attack',
+        'the selected existing Roam executor submits one real last-hit command')
+    check(task.order==s.owner.Current(s.bot) and task.order==s.bot.ohaLaningAttackOrder
+        and task.attackAt==s.last and task.expires==s.bot.ohaLaningAttackUntil,
+        'the task holds only the original receipt and original Issue release deadline')
+    check(s.handoff.OwnsShot(s.bot) and s.handoff.ProtectsWindup(s.bot)
+        and s.env.J.HasPendingLaningLastHit(s.bot),'a newly accepted first-frame shot is protected before animation')
+    local expires=task.expires
+    s.now=s.now+.05;selectRoam(s)
+    check(#s.commands==1 and s.bot.ohaNativeSideLaneTask==task and task.expires==expires,
+        'repeated callbacks never renew or repeat the pending shot')
+    s.windup=true;s.now=s.now+.05;selectRoam(s)
+    check(#s.commands==1 and s.bot.ohaNativeSideLaneTask==task,'the real swing retains its selected owner')
+    s.last=s.now;s.windup=false;s.handoff.Think(s.bot)
+    check(s.bot.ohaNativeSideLaneTask==nil and #s.commands==1,'actual attack release ends ownership without cancelling the shot')
+    s.action=1;s.hiddenEnemy=true
+    check(s.handoff.OwnsLaneWork(s.bot),'normal native work resumes after the critical shot')
+end end
+do
+    local s=dispatchScene();s.deny=true;s.denyUrgent=true
+    selectRoam(s)
+    check(s.bot.ohaNativeSideLaneTask.purpose=='contested-deny' and s.commands[1][2]==s.creep,
+        'an urgent original deny uses the same single shot executor')
+    s=dispatchScene();s.deny=true
+    check(not s.handoff.HasReadyShot(s.bot) and s.handoff.OwnsLaneWork(s.bot),
+        'a nonurgent deny remains native work')
+    s=dispatchScene();s.deny=true;s.denyUrgent=true;s.hold=true
+    check(not s.handoff.HasReadyShot(s.bot),'a native own-last-hit reservation prevents a Lua deny takeover')
+end
+for _,kind in ipairs({'move','attack','native-windup','queue','cast','tp','root','pressure','defense',
+    'recovery-transit','rune','unsafe','hidden-enemy','missing-receipt'})do
+    local s=dispatchScene();local b,j=s.bot,s.env.J
+    if kind=='move' then s.action=2
+    elseif kind=='attack' then s.action=3
+    elseif kind=='native-windup' then s.windup=true;s.target=s.creep
+    elseif kind=='queue' then s.queued=1
+    elseif kind=='cast' then s.channel=true
+    elseif kind=='tp' then s.teleport=true
+    elseif kind=='root' then s.rooted=true
+    elseif kind=='pressure' then s.pressure=true
+    elseif kind=='defense' then s.defense={}
+    elseif kind=='recovery-transit' then
+        j.Customize.TestSideRecoveryTransit=true;j.KeepSideRecoveryTransit=yes
+    elseif kind=='rune' then s.now=3;s.rune={}
+    elseif kind=='unsafe' then s.safe=false
+    elseif kind=='hidden-enemy' then s.hiddenEnemy=true
+    elseif kind=='missing-receipt' then j.IssueOwnedAction=function()end end
+    local desire=s.handoff.Desire(b)
+    check(#s.commands==0 and not b.ohaNativeSideLaneTask,'bid must not submit or lease: '..kind)
+    s.mode=6;s.handoff.Think(b)
+    check(#s.commands==0 and not b.ohaNativeSideLaneTask,'priority/refused receipts prevent any shot: '..kind)
+    if kind=='missing-receipt' then check(desire==.82 and not b.ohaLaningAttackOrder,'failed Issue has no pending ownership')end
+end
+do
+    local s=dispatchScene();check(s.handoff.Desire(s.bot)==.82,'a fresh safe shot is offered')
+    s.safe=false;s.mode=6;s.handoff.Think(s.bot)
+    check(#s.commands==0 and not s.bot.ohaNativeSideLaneTask,'selected Think must reject safety changed after the bid')
+end
+for _,kind in ipairs({'newer-order','native-new-target','deadline','necessary-windup','lethal-threat'})do
+    local s=dispatchScene();selectRoam(s);local task=s.bot.ohaNativeSideLaneTask
+    if kind=='newer-order' then s.env.J.IssueOwnedAction(s.bot,'new-duty','Action_MoveToLocation',-500)
+    elseif kind=='native-new-target' then s.target={IsCreep=yes,CanBeSeen=yes}
+    elseif kind=='deadline' then s.now=task.expires+.01
+    elseif kind=='necessary-windup' then s.now=task.expires+.01;s.windup=true
+    elseif kind=='lethal-threat' then s.harm=1000;s.pressure=true end
+    local count=#s.commands
+    s.handoff.Think(s.bot)
+    check(not s.bot.ohaNativeSideLaneTask,'a shot task cannot survive its release boundary: '..kind)
+    if kind=='deadline' or kind=='lethal-threat' then
+        check(#s.commands==count+1 and s.commands[#s.commands][1]=='clear','only its own unsafe or expired attack is cancelled')
+    else check(#s.commands==count,'newer work and necessary actual windups are never cleared')end
+end
+
+-- Reuse the established public-engine Defend fixture around this shot scene;
+-- its production scope and reciprocal Defend callbacks remain unmodified.
+local defenseFixture=setfenv(assert(loadstring(section(read('tests/test_native_side_lane_handoff.lua'),
+    'local function ordinaryDefenseFixture(side)', '\nfor _,side in ipairs({1,3}) do')..'\nreturn ordinaryDefenseFixture')),
+    setmetatable({ordinarySetupFixture=function(side,now)
+        local s=dispatchScene();s.assigned,s.now=side,now;return s
+    end,read=read,section=section,no=no,none=function()end,empty=function()return {}end,
+    distance=function(a,b)return math.abs(a-b)end},{__index=_G}))()
+for _,side in ipairs({1,3})do for _,rearming in ipairs({false,true})do
+    local s=defenseFixture(side)
+    if rearming then s.bot.ohaNativeSideLaneRearmAt=s.now+1 end
+    check(s.handoff.OrdinaryDefenseWorkReady(s.bot,side) and s.handoff.Desire(s.bot)==.82
+        and #s.commands==0,'ordinary Defend must see the same executable shot even during optional rearm')
+    s.mode=6;s.handoff.Think(s.bot)
+    local task=assert(s.bot.ohaNativeSideLaneTask)
+    check(task.kind=='shot' and s.handoff.OrdinaryDefenseWorkReady(s.bot,side),
+        'ordinary Defend cannot reclaim an accepted unreleased shot')
+    s.defense={}
+    check(not s.handoff.OrdinaryDefenseWorkReady(s.bot,side),'a committed defense duty still takes priority')
+end end
+
+-- The real native Lane callback must yield both before Issue and throughout
+-- the selected Lua swing. A stronger native windup bid would undo ownership.
+local laneFixture=prefix('tests/test_7_42_laning_decisions.lua','fixture')
+do
+    local st,ev,target,enemy,b=laneFixture(true,false,false,'handoff')
+    local j=ev.J;local mode,action=1,1
+    st.time,st.creepHP,st.enemies=420,30,{enemy};target.x=180
+    target.GetLocation=function(u)return u.x end;target.CanBeSeen=yes
+    target.GetBoundingRadius=function()return 16 end
+    b.GetActiveMode=function()return mode end;b.GetCurrentActionType=function()return action end
+    b.GetAttackRange=function()return 150 end;b.GetBoundingRadius=function()return 24 end
+    b.CanBeSeen=yes
+    b.GetAttackPoint=function()return .3 end
+    b.GetNearbyHeroes=function()return {}end
+    j.GetNearbyHeroes=function()return {enemy}end
+    j.GetDefenseTeleportDuty=function()end;j.GetSideLaneYieldPoint=function()end
+    j.IsLaningUnderPressure=no;j.UsesSideLaneCreepApproach=yes
+    j.Customize.TestSideLaneCreepApproach=true
+    j.QualifyLaneCreepApproach=function(_,_,u,p)
+        return {allow=true,kind='in-range',target=u,point=p,clock=st.time}
+    end
+    enemy.CanBeSeen,enemy.IsIllusion,enemy.IsDisarmed,enemy.IsRooted=yes,no,no,no
+    st.enemyEta,st.enemyRelease=.3,.18
+    local handoff=ev.require('bots/FunLib/native_side_lane_handoff')
+    local hit,approach=j.GetLaningLastHitTarget(b,{target},nil,j.GetLaningAttackDamage(b),{enemy})
+    check(hit==target and not approach,
+        'the actual Lane fixture has an immediate physical-contact last hit')
+    check(ev.GetDesire()==0 and handoff.Desire(b)==.82 and #st.orders==0,
+        'the actual Lane callback yields idle native work only to an executable critical shot')
+    mode=6;handoff.Think(b)
+    local task=assert(b.ohaNativeSideLaneTask)
+    check(#st.orders==1 and task.kind=='shot','the actual producer and selected handoff submit the one real shot')
+    action=4;st.attackTarget=target;st.attacking=true
+    check(handoff.ProtectsWindup(b) and ev.GetDesire()==0 and handoff.Desire(b)==.82,
+        'Lane cannot outbid its own selected Lua shot by treating it as a native windup')
+    handoff.Think(b)
+    check(#st.orders==1 and b.ohaNativeSideLaneTask==task,'actual Lane/shot arbitration preserves the same order')
+    st.previousShot=st.time;st.attacking=false;action=1;st.enemies={}
+    j.GetNearbyHeroes=function()return {}end
+    handoff.Think(b)
+    check(b.ohaNativeSideLaneTask==nil and ev.GetDesire()==.74 and #st.orders==1,
+        'after actual release the normal native work bid is restored without cancelling')
+end
+print('PASS native side critical-shot ownership '..checks..' checks')

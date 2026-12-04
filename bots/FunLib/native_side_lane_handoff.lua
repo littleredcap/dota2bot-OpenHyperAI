@@ -1,10 +1,10 @@
 local J = require(GetScriptDirectory() .. '/FunLib/jmz_func')
 local OpeningRune = require(GetScriptDirectory() .. '/FunLib/opening_rune')
 local Resource = require(GetScriptDirectory() .. '/FunLib/native_side_resource')
-local resourceEngine = {BOT_ACTION_TYPE_IDLE=BOT_ACTION_TYPE_IDLE}
+local resourceEngine = {BOT_ACTION_TYPE_IDLE=BOT_ACTION_TYPE_IDLE,DotaTime=DotaTime}
 local M = {}
 
-local bid = {yield=0.88, rejoin=0.84, stage=0.82, drag=0.82, trade=0.78}
+local bid = {yield=0.88, rejoin=0.84, stage=0.82, shot=0.82, drag=0.82, trade=0.78}
 local arrival = 75
 local watcherMode = BOT_MODE_WATCHER or 28
 
@@ -26,12 +26,24 @@ local function active(bot)
     return lane == LANE_TOP or lane == LANE_BOT
 end
 
+function M.OwnsShot(bot)
+    local task=bot.ohaNativeSideLaneTask
+    if not task or task.kind~='shot' or task.lane~=bot:GetAssignedLane()
+        or J.CurrentActionSubmission(bot)~=task.order or DotaTime()>=task.expires
+        or bot:GetLastAttackTime()~=task.attackAt or not J.IsValid(task.target)
+        or not task.target:CanBeSeen() then return false end
+    local current=bot:GetAttackTarget()
+    return current==nil or current==task.target
+end
+
 -- Observe the swing itself. A projected kill or a Lua order is not required:
 -- the engine can also be winding up on a friendly creep for a deny.
 function M.ProtectsWindup(bot, enemies, tower)
-    if not active(bot) or not J.IsAttacking(bot) then return false end
+    if not active(bot) then return false end
+    local ownShot=M.OwnsShot(bot)
+    if not ownShot and not J.IsAttacking(bot) then return false end
     local mode = bot:GetActiveMode()
-    local target = bot:GetAttackTarget()
+    local target = ownShot and bot.ohaNativeSideLaneTask.target or bot:GetAttackTarget()
     local visibleTarget = J.IsValid(target)
     if visibleTarget and not target:IsCreep() then return false end
     if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM
@@ -41,7 +53,7 @@ function M.ProtectsWindup(bot, enemies, tower)
     enemies = enemies or J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE)
     local remaining = bot:GetAttackPoint()
     if visibleTarget then
-        local _, release = J.GetAttackProDelayTime(bot, target, true)
+        local _, release = J.GetAttackProDelayTime(bot, target, not ownShot)
         if release > 0 then remaining = release end
     end
     local harm = J.GetCreepAttackProjectileWillRealDamage(bot, remaining, true)
@@ -57,6 +69,7 @@ function M.OwnsLaneWork(bot,enemies,tower)
         return mode==BOT_MODE_LANING,mode==BOT_MODE_LANING and 'native-action' or 'other-active-work'
     end
     local owns,reason=Resource.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,tower)
+    if owns and M.HasReadyShot(bot) then return false,'qualified-lua-work' end
     return owns,reason
 end
 
@@ -120,7 +133,7 @@ local function trace(bot, phase, kind, detail, order, point, replan, resource)
             submission = submission .. string.format(' endpoint=%d,%d remaining=%.0f%s',
                 math.floor(point.x), math.floor(point.y), GetUnitToLocationDistance(bot, point), replan and ' replan=true' or '')
         end
-        if kind == 'stage' and J.IsValid(resource) and resource:CanBeSeen() then
+        if (kind == 'stage' or kind == 'shot') and J.IsValid(resource) and resource:CanBeSeen() then
             local at = resource:GetLocation()
             detail = detail .. string.format(' resource=%s resourcePos=%d,%d resourceHP=%.0f resourceDistance=%.0f',
                 resource:GetUnitName(), math.floor(at.x), math.floor(at.y), resource:GetHealth(),
@@ -156,7 +169,7 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
             resource,nativeWork=Resource.Plan(J,resourceEngine,bot,lane,enemies,tower,nil,audit,not ordinaryResourceScope)
             if resource and resource.urgentResource==true then
                 if audit then audit.rearm='necessary-approach' end
-                return resource
+                return resource,nativeWork
             end
         end
         if audit then
@@ -182,10 +195,15 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     end
 
     if not current or current.kind == 'rejoin' then
-        local nativeWork, reason = Resource.NativeWork(J, bot, bot:GetNearbyLaneCreeps(1200, true), enemies, tower)
+        local nativeWork, reason, _, _, _, _, observation = Resource.NativeWork(J, bot,
+            bot:GetNearbyLaneCreeps(1200, true), enemies, tower)
         if audit then audit.native=reason end
         if nativeWork then
             if current then return {kind='rejoin', finish='native-work-ready'} end
+            if not watching then
+                local shot=Resource.ShotCandidate(J,resourceEngine,bot,lane,enemies,tower,observation,audit)
+                if shot then return shot,true end
+            end
             return nil, true
         end
     end
@@ -201,7 +219,7 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     if not checkedResource then
         resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, nil, audit)
     end
-    if resource then return resource end
+    if resource then return resource,nativeWork end
     if nativeWork then return nil, true end
     local dragTarget = J.GetSideLaneCreepDrag(bot, enemies, tower)
     if audit then audit.drag=dragTarget and 'candidate' or 'none' end
@@ -233,6 +251,22 @@ local function plan(bot, audit)
     if J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then return end
     local enemies = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE)
     local tower = bot:GetNearbyTowers(1200, true)[1]
+    if task and task.kind=='shot' then
+        local current=bot:GetAttackTarget()
+        if task.lane~=lane or J.CurrentActionSubmission(bot)~=task.order
+            or current~=nil and current~=task.target then return {kind='shot',finish='superseded'} end
+        if bot:GetLastAttackTime()~=task.attackAt then return {kind='shot',finish='attack-released'} end
+        if M.ProtectsWindup(bot,enemies,tower) then
+            if now<task.expires and M.OwnsShot(bot) then return {kind='shot',keep=true},nil,true end
+            return nil,'creep-windup',true
+        end
+        if now>=task.expires then return {kind='shot',finish='deadline'} end
+        if bot:NumQueuedActions()>0 then return end
+        local pressure=J.IsLaningUnderPressure(bot,enemies,tower)
+        local retreat,avoidControl=J.GetSideLaneYieldPoint(bot,enemies,tower,pressure)
+        if retreat then return {kind='yield',point=retreat,avoidControl=avoidControl} end
+        return {kind='shot',finish='shot-unavailable'}
+    end
     if M.ProtectsWindup(bot, enemies, tower) then return nil, 'creep-windup', true end
 
     local pressure = J.IsLaningUnderPressure(bot, enemies, tower)
@@ -281,6 +315,13 @@ local function plan(bot, audit)
     return {kind=task.kind, finish='no-longer-qualified'}
 end
 
+function M.HasReadyShot(bot)
+    if not J.UsesSideLaneCreepApproach
+        or not J.UsesSideLaneCreepApproach(bot,bot:GetAssignedLane(),'lane-last-hit') then return false end
+    local offer=plan(bot)
+    return offer~=nil and offer.kind=='shot' and not offer.finish and not offer.keep
+end
+
 function M.OrdinaryDefenseWorkReady(bot, lane, phase)
     if not active(bot) or bot:GetAssignedLane() ~= lane or not ordinaryDefenseScope(bot, lane) then return false end
     local mode, action = bot:GetActiveMode(), bot:GetCurrentActionType()
@@ -319,7 +360,7 @@ function M.Desire(bot)
         -- inspect a rejected/hidden unit merely to explain an idle native bid.
         local details = {}
         for _, key in ipairs({'stop','yield','native','rejoin','rearm','resourceNative','lastHit','lastHitUrgent',
-            'lastHitStep','resourceTower','towerShot','towerPrepare','screen','setup','drag','dragTime','trade'}) do
+            'lastHitStep','shot','resourceTower','towerShot','towerPrepare','screen','setup','drag','dragTime','trade'}) do
             details[#details+1] = key .. '=' .. tostring(audit[key] or 'not-evaluated')
         end
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'native-side-work-plan', 0.7,
@@ -375,6 +416,12 @@ function M.Think(bot)
         end
         dragPending = order == bot.ohaCreepDragOrder
         deadline = dragPending and bot.ohaCreepDragExpires or nil
+    elseif action.kind=='shot' then
+        order=J.IssueLaningAttack(bot,action.target,true)
+        if order then
+            attackAt=bot.ohaLaningAttackPreviousShot
+            deadline=now+math.max(0,bot.ohaLaningAttackUntil-GameTime())
+        end
     elseif action.point then
         point = action.point
         local method='Action_MoveToLocation'

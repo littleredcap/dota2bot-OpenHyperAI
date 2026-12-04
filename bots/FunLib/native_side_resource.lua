@@ -33,10 +33,59 @@ end
 function M.NativeWork(J,bot,wave,enemies,tower)
     local target,approach,holds,urgent,point=J.GetLaningLastHitTarget(bot,wave,tower,
         J.GetLaningAttackDamage(bot),enemies)
-    if holds or target and not approach then return true,'last-hit-window',target,approach,point,urgent==true end
-    local deny,reserve=J.GetLaningDenyTarget(bot,bot:GetNearbyLaneCreeps(1200,false),tower,enemies)
-    if deny or reserve then return true,'deny-window',target,approach,point,urgent==true end
-    return false,'no-native-window',target,approach,point,urgent==true
+    local observation={target=target,approach=approach,holds=holds,urgent=urgent,point=point}
+    if holds or target and not approach then
+        return true,'last-hit-window',target,approach,point,urgent==true,observation
+    end
+    observation.deny,observation.reserve,observation.denyUrgent=J.GetLaningDenyTarget(bot,
+        bot:GetNearbyLaneCreeps(1200,false),tower,enemies)
+    local reason=(observation.deny or observation.reserve) and 'deny-window' or 'no-native-window'
+    return observation.deny and true or observation.reserve==true,reason,target,approach,point,urgent==true,observation
+end
+
+local function finite(value)
+    return type(value)=='number' and value==value and value>=0 and value<math.huge
+end
+
+-- Critical shots share the same observation as native work. A bid is still
+-- read-only: only the selected handoff executor can submit the actual shot.
+function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit)
+    local cfg=J.Customize
+    local now=E.DotaTime and E.DotaTime()
+    if not cfg or cfg.NativeSideLaneTaskHandoff~=true or bot.ohaNativeSideLaneHandoff~=true
+        or not finite(now) or now>=600 or not J.IsCore or not J.IsCore(bot)
+        or not J.UsesSideLaneCreepApproach or not J.UsesSideLaneCreepApproach(bot,lane,'lane-last-hit')
+        or bot:GetCurrentActionType()~=E.BOT_ACTION_TYPE_IDLE or not observation then return end
+    if J.CanNotUseAction(bot,false,true) or J.IsDisabled(bot) or bot:IsDisarmed() or bot:IsRooted()
+        or bot:NumQueuedActions()>0 or bot:HasModifier('modifier_teleporting') then return end
+    local target=observation.target and not observation.approach and observation.target
+        or not observation.holds and observation.denyUrgent and observation.deny
+    if not target or not live(J,target) or not J.CanBeAttacked(target) or not contact(J,bot,target) then return end
+    if J.HasPendingLaningLastHit and J.HasPendingLaningLastHit(bot) then return end
+    local impact=J.GetAttackProDelayTime(bot,target)
+    local cycle=bot:GetSecondsPerAttack()
+    if not finite(impact) or not finite(cycle) or cycle<=0 then return end
+    local contested=false
+    for _,enemy in ipairs(enemies or {}) do
+        -- No geometry, mana or cooldown reads on hidden or unusable opponents.
+        if J.IsValidHero(enemy) and enemy:CanBeSeen() and not enemy:IsIllusion()
+            and not J.IsDisabled(enemy) and not enemy:IsDisarmed() then
+            local eta=J.GetAttackProDelayTime(enemy,target)
+            if finite(eta) and eta<=impact+cycle
+                and (not enemy:IsRooted() or contact(J,enemy,target)) then contested=true;break end
+        end
+    end
+    if not contested then
+        if audit then audit.shot='no-visible-contest' end
+        return
+    end
+    local at=bot:GetLocation()
+    local decision=J.QualifyLaneCreepApproach(bot,lane,target,at,tower,enemies,'lane-last-hit')
+    local qualified=decision and decision.allow==true and decision.kind=='in-range'
+        and decision.target==target and decision.point==at and decision.clock==now
+    if audit then audit.shot=qualified and 'candidate' or decision and decision.reason or 'missing-qualification' end
+    if qualified then return {kind='shot',target=target,purpose=target==observation.deny and 'contested-deny'
+        or 'contested-last-hit',resourceWork=true,urgentResource=true} end
 end
 
 function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly)
@@ -86,12 +135,14 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
     end
 
     local wave = bot:GetNearbyLaneCreeps(1200, true)
-    local nativeWork,nativeReason,target,approach,point,urgent=M.NativeWork(J,bot,wave,enemies,enemyTower)
+    local nativeWork,nativeReason,target,approach,point,urgent,observation=M.NativeWork(J,bot,wave,enemies,enemyTower)
     if audit then
         audit.resourceNative=nativeReason
         audit.lastHit=target and (approach and 'approach' or 'shot') or 'no-target'
         audit.lastHitUrgent=tostring(urgent)
     end
+    local shot=M.ShotCandidate(J,E,bot,lane,enemies,enemyTower,observation,audit)
+    if shot then return shot,true end
     if nativeWork then return nil,true end
     -- Native attacks and useful native movement keep their work. Only an idle
     -- native core borrows the existing last-hit/tower position proposals.

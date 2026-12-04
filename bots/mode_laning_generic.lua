@@ -883,7 +883,10 @@ function GetDesire()
 		if currentTime < 0 or J.GetEnemiesAroundAncient(bot, 3200) > 0 then return BOT_MODE_DESIRE_NONE end
 		local tower = bot:GetNearbyTowers(1200, true)[1]
 		local handoff = require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff')
-		if handoff.ProtectsWindup(bot, nInRangeEnemy, tower) then return 0.90 end
+		if handoff.ProtectsWindup(bot, nInRangeEnemy, tower) then
+			if handoff.OwnsShot(bot) then return BOT_MODE_DESIRE_NONE end
+			return 0.90
+		end
 		if J.IsLaningUnderPressure(bot, nInRangeEnemy, tower)
 			or J.ShouldDeferOrdinaryLaneNavigation(bot, botAssignedLane, nEnemyCreeps, 'bid') then
 			return BOT_MODE_DESIRE_NONE
