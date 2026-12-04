@@ -34,3 +34,7 @@
 `temp_build/r234-e60ec59-preflight/swing-window-134-141-v2`含318条三个实体实帧、字段表及`window-complete.json`：实际horn5080、读至tick9311、completeWindow=true、fullReplay=false。只是局部补导，不替换原完整对局导出，也不增加比赛/计分/机会样本。
 
 补证汇总`temp_build/r234-e60ec59-preflight/native-handoff-gap.json`的SHA256：`464f636c4504f0412f53816339ae2f1f12e0beaadf9f6529c0d1039f3d7de843`，内含每帧位置/旋转/活动、原Lua日志和源文件哈希。辅助源码`temp_build/tools/replay/src/ReplaySwingWindow.java`，仅为本地离线分析编译到`window-classes-v2`，未构建Bot或改动原解析类；使用现有二进制依赖，不将sources.jar放进编译类路径。早先无完成标记的目录为工具失败残留，不纳入证据。原录像/日志身份与哈希见[R234主报告](BOT_MATCH_REGRESSION_9117783259.md)。
+
+## 完整补刀链的后续修订
+
+继续核验对手76文件均匹配本局manifest后，确认其通用Lane虽没有Think，TeamRoam却有CarryFindTarget／SupportFindTarget及Lua AttackUnit，WK/DK在适用名单。我方实际版本排除边路兵且核心Lane无Lua Think；不能据通用Lane相同断言完整链相同。此新增源码证据支持[关键刀最小职责修订](BOT_OFFLINE_NATIVE_CRITICAL_SHOT_R234.md)，行为a9220b9已离线修复并推送，普通原生保持，仅新鲜安全且有争抢的闲置窗口获得一次明确shot任务。前文R7仍无Lua核心尾刀；本次不凭位置画面直接恢复整条旧链，也不反推2:19历史安全或对手具体回调。原生回退依据仍未证，实际收益待恢复实战。
