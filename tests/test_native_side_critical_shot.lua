@@ -686,7 +686,7 @@ end
 for _,case in ipairs({
     {'away','candidate',true},
     {'toward','not-moving-away',false},
-    {'stationary','motion-not-confirmed',false},
+    {'stationary','not-moving-away',false},
     {'different-target','different-attack-target',false},
     {'hidden-target','no-live-urgent-target',false},
     {'casting','action-unavailable',false},
@@ -727,7 +727,7 @@ for _,case in ipairs({
     check(quiet==traced and traced==case[3],'motion audit preserves acceptance for '..case[1])
     check(quietReads==tracedReads,'motion audit reads exactly the same inputs for '..case[1])
     check(audit.nativeMove==case[2],'a silent urgent-Move rejection must retain its evaluated cause for '..case[1])
-    if case[1]=='away' or case[1]=='toward' then
+    if case[1]=='away' or case[1]=='toward' or case[1]=='stationary' then
         check(audit.nativeMoveDistance~=nil,'only existing self-to-visible-resource geometry explains motion direction')
     else
         check(audit.nativeMoveDistance==nil,'a refused target/action cannot cause extra geometry reads')
@@ -736,10 +736,10 @@ end
 for _,confirmed in ipairs({false,true}) do
     local s=movingDispatch()
     s.env.J.Customize.TraceEngineDispatch,s.env.J.Customize.TraceNativeSideActions=true,true
-    if not confirmed then s.env.J.IsMoving=no end
+    if not confirmed then s.bot.GetExtrapolatedLocation=function()return s.pos end end
     s.handoff.Desire(s.bot)
     check(s.probeEvent=='native-side-work-plan' and s.probeDetails:find(
-        'nativeMove='..(confirmed and 'candidate' or 'motion-not-confirmed'),1,true),
+        'nativeMove='..(confirmed and 'candidate' or 'not-moving-away'),1,true),
         'the real emitted plan carries its evaluated native-motion cause')
     check(#s.commands==0,'actual plan logging cannot submit an order')
 end
@@ -769,5 +769,13 @@ do
             'reservations and nonurgent work cannot turn false picker flags into a unit')
     end
     check(#s.orders==0 and not b.ohaNativeSideLaneTask,'missing targets cannot dispatch or reserve lane work')
+end
+do
+    local s=nativeAwayScene()
+    s.bot.GetExtrapolatedLocation=function()return s.env.Vector(60,0)end
+    check(not s.j.IsMoving(s.bot),'the real legacy movement predicate excludes a slow but nonzero away projection')
+    local shot=proposal(s)
+    check(shot and shot.kind=='shot' and shot.purpose=='native-away-last-hit' and #s.orders==0,
+        'a safe immediate shot must not require retreat motion to exceed the legacy speed fraction')
 end
 print('PASS native side critical-shot ownership '..checks..' checks')

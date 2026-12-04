@@ -73,7 +73,7 @@ function M.CanOfferNativeMoveSuccessor(J,E,bot,observation,audit)
             or proof.order~=J.CurrentActionSubmission(bot)
             or (action~=proof.action and action~=E.BOT_ACTION_TYPE_IDLE) then return rejectNativeMove(audit,'stale-selected-evidence') end
     elseif not moving then return rejectNativeMove(audit,'not-moving-action') end
-    if moving and (not J.IsMoving or not J.IsMoving(bot)) then return rejectNativeMove(audit,'motion-not-confirmed') end
+    if not bot.GetExtrapolatedLocation then return rejectNativeMove(audit,'missing-motion-interface') end
     if J.CanNotUseAction(bot,false,true) then return rejectNativeMove(audit,'action-unavailable') end
     if J.IsDisabled(bot) then return rejectNativeMove(audit,'disabled') end
     if bot:IsDisarmed() then return rejectNativeMove(audit,'disarmed') end
@@ -93,6 +93,9 @@ function M.CanOfferNativeMoveSuccessor(J,E,bot,observation,audit)
     local origin,point=bot:GetLocation(),bot:GetExtrapolatedLocation(0.6)
     if moving then
         if not point then return rejectNativeMove(audit,'missing-motion-point') end
+        -- The direction below already proves nonzero outward motion. The
+        -- general IsMoving helper additionally demands >75% nominal speed,
+        -- which is not a prerequisite for a fresh, fully qualified shot.
         local projectedDistance=J.GetLocationToLocationDistance(point,target:GetLocation())
         local currentDistance=J.GetLocationToLocationDistance(origin,target:GetLocation())
         if audit then
