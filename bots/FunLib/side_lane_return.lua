@@ -1,6 +1,6 @@
 -- Planning only. Native navigation and the selected caller own execution.
 local M = {}
-M.Revision = 'bounded-native-legs-v3'
+M.Revision = 'visible-native-legs-v4'
 local maxLegSeconds, arrivalMargin = 14, 0.8
 
 local function context(J, E, bot, lane, opening)
@@ -148,15 +148,31 @@ local function candidates(J, E, c, held)
     return entries
 end
 
+-- A distant intent can lose allied vision while a real local transit leg
+-- remains available. Vision range only bounds proposals: actual visibility,
+-- traversability and the original threat checks still decide permission.
+local function nativeLeg(J, E, c, point)
+    local distance = E.GetUnitToLocationDistance(c.bot, point)
+    local limit = c.speed * math.max(0, c.window - arrivalMargin)
+    if distance > limit then point = J.VectorTowards(c.origin, point, limit) end
+    if E.IsLocationVisible(point) then return point end
+    if type(c.bot.GetCurrentVisionRange) ~= 'function' then return point end
+    local ok, vision = pcall(c.bot.GetCurrentVisionRange, c.bot)
+    if not ok or type(vision) ~= 'number' or vision ~= vision or vision <= 0 or vision == math.huge then return point end
+    local length = math.min(distance, limit, vision)
+    while length > 225 do
+        local near = J.VectorTowards(c.origin, point, length)
+        if E.IsLocationVisible(near) then return near end
+        length = length * 0.5
+    end
+    return point
+end
+
 local function acquire(J, E, c, entries, failures)
     for _, entry in ipairs(entries) do
         if entry.fresh and E.GetUnitToLocationDistance(c.bot, entry.point) > 225 then
             local point = entry.point
-            local distance = E.GetUnitToLocationDistance(c.bot, point)
-            if c.native then
-                local limit = c.speed * math.max(0, c.window - arrivalMargin)
-                if distance > limit then point = J.VectorTowards(c.origin, point, limit) end
-            end
+            if c.native then point = nativeLeg(J, E, c, point) end
             local safe, why = safeStep(J, E, c, point, entry.radius)
             if E.GetUnitToLocationDistance(c.bot, point) <= 225 then safe, why = false, 'leg-too-short' end
             if safe then

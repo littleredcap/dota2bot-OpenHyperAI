@@ -1363,3 +1363,92 @@ do
         and s.probeDetails:find('lastHitUrgent=true',1,true),
         'rearm diagnostics report the existing urgency decision without rerunning any picker or submitting')
 end
+
+-- R234 WK 7:36.73: a far intent lost allied vision, then every return
+-- alternative failed before Farm took over. Local visibility below is an
+-- explicit fixture, not a reconstructed replay vision/safety map.
+local function localReturn(side,team)
+    local s=firstWave(side)
+    local direction=side==s.env.LANE_TOP and -1 or 1
+    s.team,s.now,s.mode,s.anchor,s.pos=team,451.07,lane,direction*11000,0
+    s.bot.DistanceFromFountain=function()return 200 end
+    s.bot.GetCurrentMovementSpeed=function()return 355 end
+    s.bot.GetCurrentVisionRange=function()return s.vision or 1800 end
+    s.env.J.GetMP=function()return 1 end
+    s.env.IsLocationVisible=function(point)return distance(point,s.pos)<1700 end
+    return s,direction
+end
+for _,side in ipairs({1,3}) do
+    for _,team in ipairs({2,3}) do
+        local s,direction=localReturn(side,team)
+        assert(s.env.GetDesireHelper()>0 and #s.commands==0,
+            'a hidden far return intent must allow a fresh visible local leg')
+        selectRoam(s)
+        local task=assert(s.bot.ohaNativeSideLaneTask)
+        assert(s.commands[1][1]=='move' and s.commands[1][2]==task.point
+            and task.point==direction*900 and task.returnGoal==s.anchor,
+            'only the actual observed near leg is submitted, with the original far intent retained')
+        local expires,order=task.expires,task.order
+        s.now,s.pos=s.now+1,direction*300
+        selectRoam(s)
+        assert(#s.commands==1 and s.bot.ohaNativeSideLaneTask.order==order
+            and s.bot.ohaNativeSideLaneTask.point==task.point and task.expires==expires,
+            'progress retains the exact visible leg, order and original deadline without rolling the endpoint')
+    end
+end
+do
+    local s,direction=localReturn(3,2)
+    s.env.IsLocationVisible=yes
+    selectRoam(s)
+    local original=assert(s.bot.ohaNativeSideLaneTask)
+    assert(distance(s.pos,original.point)>4000,'an already visible ordinary long leg stays unchanged')
+    s.now,s.pos=s.now+1,direction*355
+    s.env.IsLocationVisible=function(point)return distance(point,s.pos)<1700 end
+    selectRoam(s)
+    local replacement=assert(s.bot.ohaNativeSideLaneTask)
+    assert(#s.commands==2 and s.commands[2][1]=='move' and replacement.order~=original.order
+        and replacement.point==s.pos+direction*900 and replacement.returnGoal==original.returnGoal
+        and replacement.expires<=original.expires,
+        'lost endpoint vision replaces only the owned route with a checked near segment inside the original deadline')
+end
+for _,kind in ipairs({'missing-vision','unknown-vision','failed-vision','blind','all-unseen',
+    'local-danger','new-danger','visible-danger','blocked-near','expiry','queue','tp','windup'}) do
+    local s=localReturn(3,2)
+    if kind=='missing-vision' then s.bot.GetCurrentVisionRange=nil
+    elseif kind=='unknown-vision' then s.bot.GetCurrentVisionRange=function()return 0/0 end
+    elseif kind=='failed-vision' then s.bot.GetCurrentVisionRange=function()error('unavailable')end
+    elseif kind=='blind' then s.vision=200
+    elseif kind=='all-unseen' then s.env.IsLocationVisible=no
+    elseif kind=='blocked-near' then s.env.IsLocationPassable=function(point)return distance(point,s.pos)>1800 end
+    elseif kind=='local-danger' then s.env.J.GetEnemiesNearLoc=function()return {s.enemy} end
+    elseif kind=='visible-danger' then
+        s.env.IsLocationVisible=yes
+        s.env.J.GetEnemiesNearLoc=function(point)return distance(point,s.pos)>4000 and {s.enemy} or {} end
+    elseif kind=='queue' then s.queued=1
+    elseif kind=='tp' then s.teleport=true
+    elseif kind=='windup' then s.windup=true;s.target={IsCreep=yes}
+    elseif kind=='new-danger' then
+        assert(s.env.GetDesireHelper()>0 and #s.commands==0)
+        s.env.J.GetEnemiesNearLoc=function()return {s.enemy} end
+    elseif kind=='expiry' then
+        s.env.IsLocationVisible=yes
+        selectRoam(s)
+        local task=assert(s.bot.ohaNativeSideLaneTask)
+        s.now=task.expires-.9
+        s.env.IsLocationVisible=function(point)return distance(point,s.pos)<1700 end
+    end
+    local before=#s.commands
+    s.mode=roamMode;s.env.Think()
+    for i=before+1,#s.commands do
+        assert(s.commands[i][1]~='move','no new local return move for '..kind)
+    end
+end
+do
+    local s=localReturn(3,2)
+    s.env.IsLocationVisible=yes
+    s.bot.GetCurrentVisionRange=function()error('an already visible leg must not query vision range')end
+    selectRoam(s)
+    assert(s.bot.ohaNativeSideLaneTask and distance(s.pos,s.bot.ohaNativeSideLaneTask.point)>4000,
+        'normal already-visible transit does not gain a new API prerequisite')
+end
+print('PASS: native return selects real visible local legs without extending deadlines or bypassing known danger')
