@@ -135,9 +135,11 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     end
 
     local currentPoint = current and current.kind == 'rejoin' and current.point or nil
-    local rejoin, recovered, _, handoff, veto = J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
+    local goal = current and current.kind == 'rejoin' and current.returnGoal or nil
+    local deadline = current and current.kind == 'rejoin' and current.expires or nil
+    local rejoin, recovered, _, handoff, veto, legSeconds, returnGoal = J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening, goal, deadline)
     if audit then audit.rejoin=rejoin and 'candidate' or handoff or veto or 'no-reason' end
-    if rejoin then return {kind='rejoin', point=rejoin, recovered=recovered} end
+    if rejoin then return {kind='rejoin', point=rejoin, recovered=recovered, legSeconds=legSeconds, returnGoal=returnGoal} end
     if currentPoint then return {kind='rejoin', finish=handoff or veto or 'route-unavailable'} end
     if watching then return end
     local resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, nil, audit)
@@ -318,12 +320,13 @@ function M.Think(bot)
     if task and task.dragPending and action.kind ~= 'drag' then M.End(bot, 'safer-task') end
     if action.recovered then bot.ohaSideLaneReturnUntil = now + 50 end
     if not deadline then
-        deadline = now + math.min(14, GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed()) + 0.8)
+        deadline = now + (action.legSeconds or math.min(14,
+            GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed()) + 0.8))
     end
     if replan then deadline = math.min(deadline, task.expires) end
     bot.ohaNativeSideLaneTask = {kind=action.kind, lane=bot:GetAssignedLane(), point=point, target=action.target,
         order=order, expires=deadline, attackAt=attackAt, dragPending=dragPending,
-        avoidControl=action.avoidControl}
+        avoidControl=action.avoidControl, returnGoal=action.returnGoal}
     bot.ohaNativeSideLaneTask.purpose, bot.ohaNativeSideLaneTask.resourceTower = action.purpose, action.resourceTower
     trace(bot, 'order', action.kind, order.method .. (action.purpose and ' purpose=' .. action.purpose or ''), order, point, replan, action.target)
 end

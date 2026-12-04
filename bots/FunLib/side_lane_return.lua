@@ -1,6 +1,7 @@
 -- Planning only. Native navigation and the selected caller own execution.
 local M = {}
-M.Revision = 'own-tower-direction-v2'
+M.Revision = 'bounded-native-legs-v3'
+local maxLegSeconds, arrivalMargin = 14, 0.8
 
 local function context(J, E, bot, lane, opening)
     local now = E.DotaTime()
@@ -74,7 +75,17 @@ local function context(J, E, bot, lane, opening)
         if J.IsValid(creep) and string.find(creep:GetUnitName(), 'npc_dota_creep_', 1, true)
             and E.GetUnitToLocationDistance(creep, point) <= 700 then hasLaneCover = true; break end
     end
+    local native = bot.ohaNativeSideLaneHandoff == true
+    local speed
+    if native then
+        local ok
+        if type(bot.GetCurrentMovementSpeed) == 'function' then ok, speed = pcall(bot.GetCurrentMovementSpeed, bot) end
+        if not ok or type(speed) ~= 'number' or speed ~= speed or speed <= 0 or speed == math.huge then
+            return nil, 'movement-speed-unknown'
+        end
+    end
     return {bot=bot, lane=lane, now=now, origin=origin, tower=tower, hub=hub, point=point, distance=distance,
+        native=native, speed=speed, window=maxLegSeconds,
         team=team, returning=returning, behindTower=behindTower, recovered=recovered and early, towerOnly=towerOnly,
         distanceToTower=distanceToTower, sheltered=not towerOnly and (covered or hasLaneCover),
         radius=covered and 775 or 950,
@@ -140,8 +151,19 @@ end
 local function acquire(J, E, c, entries, failures)
     for _, entry in ipairs(entries) do
         if entry.fresh and E.GetUnitToLocationDistance(c.bot, entry.point) > 225 then
-            local safe, why = safeStep(J, E, c, entry.point, entry.radius)
-            if safe then return entry.point, c.recovered, entry.anchor end
+            local point = entry.point
+            local distance = E.GetUnitToLocationDistance(c.bot, point)
+            if c.native then
+                local limit = c.speed * math.max(0, c.window - arrivalMargin)
+                if distance > limit then point = J.VectorTowards(c.origin, point, limit) end
+            end
+            local safe, why = safeStep(J, E, c, point, entry.radius)
+            if E.GetUnitToLocationDistance(c.bot, point) <= 225 then safe, why = false, 'leg-too-short' end
+            if safe then
+                local seconds = c.native and math.min(c.window,
+                    E.GetUnitToLocationDistance(c.bot, point) / c.speed + arrivalMargin) or nil
+                return point, c.recovered, entry.anchor, nil, nil, seconds, c.native and entry.point or nil
+            end
             failures[#failures+1] = entry.label..':'..why
         end
     end
@@ -159,14 +181,33 @@ function M.Acquire(J, E, bot, lane, opening)
     return acquire(J, E, c, candidates(J, E, c), {})
 end
 
-function M.Continue(J, E, bot, lane, held, opening)
+function M.Continue(J, E, bot, lane, held, opening, goal, deadline)
     local c, reason = context(J, E, bot, lane, opening)
     if not c then return stopped(reason, true) end
+    if c.native and type(deadline) == 'number' and deadline == deadline and deadline < math.huge then
+        c.window = math.max(0, math.min(maxLegSeconds, deadline - c.now))
+    end
     local entries, failures = candidates(J, E, c, held), {}
+    -- A bounded leg may end before its qualified tower/return point. Retain
+    -- that exact leg while its original goal is still an eligible candidate;
+    -- do not project a new rolling endpoint from each observed position.
+    if c.native and goal then
+        for _, entry in ipairs(entries) do
+            if entry.fresh and same(J, entry.point, goal) then
+                table.insert(entries, 1, {point=held, radius=entry.radius, anchor=entry.anchor,
+                    keep=true, fresh=false, label='held-leg'})
+                break
+            end
+        end
+    end
     for _, entry in ipairs(entries) do
         if entry.keep then
             local safe, why = safeStep(J, E, c, entry.point, entry.radius)
-            if safe then return held, c.recovered, entry.anchor end
+            if safe then
+                local seconds = c.native and math.min(c.window,
+                    E.GetUnitToLocationDistance(c.bot, held) / c.speed + arrivalMargin) or nil
+                return held, c.recovered, entry.anchor, nil, nil, seconds, goal
+            end
             failures[#failures+1] = entry.label..':'..why
         end
     end

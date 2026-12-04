@@ -46,7 +46,7 @@ bot.GetActiveMode=function() error('active mode is not constructed during module
 local stamp='round=221 code='..string.rep('a',40)..' behavior='..string.rep('b',40)..' cutoff=600'
 probe.Install(bot,{TraceEngineDispatch=true,TraceNativeSideActions=true,ValidationRuntimeStamp=stamp})
 assert(#events==0 and markers[1]:find('enabled=true until=180',1,true))
-assert(markers[1]:find('returnPolicy=own-tower-direction-v2',1,true),
+assert(markers[1]:find('returnPolicy=bounded-native-legs-v3',1,true),
     'the safe initialization marker identifies the actual imported return module revision')
 assert(markers[2]=='[OHA engine] config-version '..stamp,
     'after draft log rollover the mode installation repeats the immutable trial stamp without querying the mode')

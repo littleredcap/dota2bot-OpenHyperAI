@@ -2592,7 +2592,7 @@ end
 
 -- A side laner can recover contact without waiting for the wave to enter the
 -- local last-hit scan. This is a walk to experience range, not a commit.
-function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
+function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening, goal, deadline)
     local planner = require(GetScriptDirectory() .. '/FunLib/side_lane_return')
     local engine = {
         DotaTime=DotaTime, GetUnitList=GetUnitList, GetTower=GetTower, GetOpposingTeam=GetOpposingTeam,
@@ -2604,7 +2604,7 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening)
         TOWER_BOT_1=TOWER_BOT_1, TOWER_BOT_2=TOWER_BOT_2, TOWER_BOT_3=TOWER_BOT_3,
         UNIT_LIST_ENEMY_CREEPS=UNIT_LIST_ENEMY_CREEPS, UNIT_LIST_ALLIED_CREEPS=UNIT_LIST_ALLIED_CREEPS,
     }
-    if currentPoint then return planner.Continue(J, engine, bot, lane, currentPoint, opening) end
+    if currentPoint then return planner.Continue(J, engine, bot, lane, currentPoint, opening, goal, deadline) end
     return planner.Acquire(J, engine, bot, lane, opening)
 end
 

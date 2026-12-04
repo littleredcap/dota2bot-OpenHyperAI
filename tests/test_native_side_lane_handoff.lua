@@ -475,6 +475,20 @@ local function firstWave(side)
     return s
 end
 
+do
+    -- R231 6:28.07: approximately 11,000 units at observed 355 speed.
+    -- Check the real assigned move against its real executor deadline.
+    local s=firstWave(3)
+    s.now,s.mode,s.anchor,s.pos=388.07,lane,11000,0
+    s.bot.DistanceFromFountain=function()return 200 end
+    s.bot.GetCurrentMovementSpeed=function()return 355 end
+    s.env.J.GetMP=function()return 1 end
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask)
+    assert(distance(s.pos,task.point)/355+0.8<=task.expires-s.now+0.0001,
+        'native return leg must fit its unchanged action deadline')
+end
+
 for _, side in ipairs({1, 3}) do
     for _, team in ipairs({2, 3}) do
         local s = firstWave(side)
@@ -501,8 +515,11 @@ for _,side in ipairs({1,3}) do
     assert(s.env.GetDesireHelper() > 0.476 and #s.commands == 0,
         'a safe first-wave return must beat the observed Watcher bid without voting a move')
     selectRoam(s)
-    assert(#s.commands == 1 and s.commands[1][1] == 'move' and s.commands[1][2] == s.anchor,
-        'the selected executor walks toward the correct side tower')
+    local firstLeg = s.bot.ohaNativeSideLaneTask
+    assert(#s.commands == 1 and s.commands[1][1] == 'move' and firstLeg.returnGoal == s.anchor
+        and s.commands[1][2] * s.anchor > 0
+        and distance(s.pos, firstLeg.point) / s.bot:GetCurrentMovementSpeed() + 0.8 <= firstLeg.expires-s.now+0.0001,
+        'the selected executor walks a finite leg toward the correct side tower')
     s.now, s.pos = s.now + 2, s.anchor / 8
     selectRoam(s)
     assert(#s.commands == 1, 'the route keeps its submission while the bot is making progress')
@@ -750,7 +767,7 @@ for _, side in ipairs({1, 3}) do
     selectRoam(s)
     assert(not s.bot.ohaNativeSideLaneTask and s.commands[2][1] == 'clear',
         'fresh visible danger on the corridor still stops only the owned route')
-    local _, _, _, _, veto = s.env.J.GetSideLaneReturnPoint(s.bot, side, task.point, true)
+    local _, _, _, _, veto = s.env.J.GetSideLaneReturnPoint(s.bot, side, task.point, true, task.returnGoal)
     assert(veto:find('visible-threat-middle', 1, true), 'a real safety refusal retains its specific cause')
 end
 
@@ -811,3 +828,99 @@ do
 end
 
 print('PASS: native side lane keeps last-hit and deny windups, preserves urgent exits and returns after one owned task')
+
+for _,side in ipairs({1,3}) do
+    for _,team in ipairs({2,3}) do
+        local s=firstWave(side)
+        local direction=side==s.env.LANE_TOP and -1 or 1
+        s.team,s.now,s.mode,s.anchor,s.pos=team,388.07,lane,direction*11000,0
+        s.bot.DistanceFromFountain=function()return 200 end
+        s.bot.GetCurrentMovementSpeed=function()return 355 end
+        s.env.J.GetMP=function()return 1 end
+        selectRoam(s)
+        local task=assert(s.bot.ohaNativeSideLaneTask)
+        local required=distance(s.pos,task.point)/355+0.8
+        assert(required<=task.expires-s.now+0.0001,
+            'native return leg must fit its unchanged action deadline')
+        assert(task.returnGoal==s.anchor and task.point~=s.anchor,
+            'the protected far intent must not be submitted as an impossible single move')
+        local endpoint,expires=task.point,task.expires
+        s.pos,s.now=direction*3000,s.now+9
+        selectRoam(s)
+        assert(#s.commands==1 and s.bot.ohaNativeSideLaneTask.point==endpoint
+            and s.bot.ohaNativeSideLaneTask.expires==expires,
+            'a progressing partial leg keeps the original endpoint, order, and deadline')
+        s.pos,s.now=endpoint,s.now+1
+        selectRoam(s)
+        assert(not s.bot.ohaNativeSideLaneTask and #s.commands==1,
+            'arrival releases the completed leg without clearing or issuing the next one')
+        s.now=s.now+2
+        selectRoam(s)
+        local nextLeg=assert(s.bot.ohaNativeSideLaneTask)
+        assert((nextLeg.point-endpoint)*direction>0 and nextLeg.returnGoal==s.anchor,
+            'a later fresh selection continues forward rather than restarting the completed leg')
+    end
+end
+print('PASS: a recovered native core returns in finite legs without rolling endpoints or renewing its move')
+
+for _,side in ipairs({1,3}) do
+    local function recovery()
+        local s=firstWave(side)
+        local direction=side==s.env.LANE_TOP and -1 or 1
+        s.now,s.mode,s.anchor,s.pos=388.07,lane,direction*11000,0
+        s.bot.DistanceFromFountain=function()return 200 end
+        s.bot.GetCurrentMovementSpeed=function()return 355 end
+        s.env.J.GetMP=function()return 1 end
+        return s
+    end
+    local s=recovery()
+    s.env.IsLocationVisible=function(point)return math.abs(point)<5000 end
+    local checked={}
+    s.env.J.GetEnemiesNearLoc=function(point)
+        checked[#checked+1]=point
+        return math.abs(point)>10000 and {s.enemy} or {}
+    end
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask)
+    assert(math.abs(task.point)<5000 and s.commands[1][2]==task.point,
+        'only the visible qualified near leg is submitted; the distant goal is not a route certificate')
+    for _,point in ipairs(checked) do
+        assert(math.abs(point)<5000,'threat checks use the actual near leg, not an unexecuted distant route')
+    end
+    s.bot:Action_MoveToLocation(123)
+    local count=#s.commands
+    s.env.Think()
+    assert(#s.commands==count and not s.bot.ohaNativeSideLaneTask,
+        'the completed ownership handoff cannot cancel or replace a newer external move')
+
+    s=recovery()
+    s.env.IsLocationVisible=function()return false end
+    assert(s.env.GetDesireHelper()==0 and #s.commands==0,
+        'a hidden actual leg cannot borrow visibility from its known tower goal')
+    s=recovery()
+    s.bot.GetCurrentMovementSpeed=function()return 0 end
+    assert(s.env.GetDesireHelper()==0 and #s.commands==0,
+        'unknown or nonpositive speed cannot authorize a bounded native leg')
+    s=recovery()
+    assert(s.env.GetDesireHelper()>0)
+    s.env.J.GetEnemiesNearLoc=function(point)
+        return math.abs(point)>4000 and {s.enemy} or {}
+    end
+    s.mode=roamMode
+    s.env.Think()
+    assert(#s.commands==0 and not s.bot.ohaNativeSideLaneTask,
+        'danger newly visible at the actual endpoint after voting vetoes submission')
+
+    s=recovery()
+    selectRoam(s)
+    local first=s.bot.ohaNativeSideLaneTask
+    local blockedEndpoint,originalExpiry=first.point,first.expires
+    s.now,s.pos=s.now+12,(side==s.env.LANE_TOP and -1 or 1)*1000
+    s.env.IsLocationPassable=function(point)return point~=blockedEndpoint end
+    selectRoam(s)
+    local replanned=assert(s.bot.ohaNativeSideLaneTask)
+    assert(distance(s.pos,replanned.point)/355+0.8<=originalExpiry-s.now+0.0001
+        and replanned.expires==originalExpiry,
+        'a replacement leg must fit the remaining original deadline, not a fresh fourteen seconds')
+end
+print('PASS: finite return legs retain fog, fresh danger, speed and newer-order protections')
