@@ -266,3 +266,22 @@ for _,lane in ipairs({1,3}) do
     end
 end
 print('PASS: actual farm/retreat callers retain the same physical tower policy through late laning')
+
+-- R224 9:48.60 and R225 7:28.93: Attack/Push selected while the
+-- visible assigned T1 was outside reach and focused another unit. Physics
+-- must not change merely because the engine changes its selected mode.
+for _,lane in ipairs({1,3}) do
+    for _,mode in ipairs({2,3,9,16,28}) do
+        for _,caller in ipairs({retreat,farm}) do
+            assert(lateTowerCaller(caller,lane,305.17,{mode=mode})==0,
+                'tower discovery distance must not reacquire authority in another active mode')
+            assert(lateTowerCaller(caller,lane,305.17,{mode=mode,focusSelf=true})==2,
+                'actual tower focus remains an emergency in every mode')
+            assert(lateTowerCaller(caller,lane,305.17,{mode=mode,distance=699})==2,
+                'actual tower reach remains an emergency in every mode')
+            assert(lateTowerCaller(caller,lane,305.17,{mode=mode,after=1.3})==1.3,
+                'independent combat safety still evaluates after the physical observation')
+        end
+    end
+end
+print('PASS: physical tower observation is independent of the selected engine mode')

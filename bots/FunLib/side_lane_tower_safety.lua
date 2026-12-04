@@ -27,8 +27,8 @@ function Safety.SharedEarlyTowerBid(J, unit)
     -- guards back a larger discovery radius midway through the same wave.
     if now <= 0 or unit:GetLevel() > 10
         or (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(unit) then return nil end
-    local mode = unit:GetActiveMode()
-    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_FARM and mode ~= BOT_MODE_RETREAT then return nil end
+    -- The consumers decide combat/chase/defense separately. Tower reach is
+    -- the same physical observation in every selected engine mode.
     for _, tower in ipairs(unit:GetNearbyTowers(1200,true)) do
         if VisibleMatchingSideT1(J, lane, tower) then
             local boundary, attack = Safety.TowerBoundary(tower)
