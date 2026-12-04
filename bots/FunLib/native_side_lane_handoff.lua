@@ -229,7 +229,7 @@ function M.Desire(bot)
         -- inspect a rejected/hidden unit merely to explain an idle native bid.
         local details = {}
         for _, key in ipairs({'stop','yield','native','rejoin','resourceNative','lastHit',
-            'lastHitStep','resourceTower','towerShot','towerPrepare','screen','drag','dragTime','trade'}) do
+            'lastHitStep','resourceTower','towerShot','towerPrepare','screen','setup','drag','dragTime','trade'}) do
             details[#details+1] = key .. '=' .. tostring(audit[key] or 'not-evaluated')
         end
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(cfg, bot, 'native-side-work-plan', 0.7,

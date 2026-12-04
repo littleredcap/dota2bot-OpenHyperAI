@@ -14,6 +14,16 @@ local function contact(J,bot,target)
     return J.IsInRange(bot,target,J.GetAttackRangeToTarget(bot,target))
 end
 
+local function ordinarySetupEnabled(J,bot,lane)
+    return bot.ohaNativeSideLaneHandoff==true and J.UsesSideLaneCreepApproach
+        and J.UsesSideLaneCreepApproach(bot,lane,'lane-setup')==true
+end
+
+local function qualifiedSetup(J,point,target,decision)
+    return point and type(decision)=='table' and decision.allow==true
+        and decision.point==point and decision.target==target and live(J,target)
+end
+
 -- Shared, read-only native work observation. Seeing a wave is not a shot.
 function M.NativeWork(J,bot,wave,enemies,tower)
     local target,approach,holds,_,point=J.GetLaningLastHitTarget(bot,wave,tower,
@@ -33,7 +43,17 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit)
         local nativeWork=M.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,enemyTower)
         if nativeWork then return {kind='stage',finish='native-work-ready'} end
         local point, reason
-        if current.purpose == 'screen' then
+        if current.purpose == 'ordinary-setup' then
+            if not ordinarySetupEnabled(J,bot,lane) then
+                return {kind='stage',finish='resource-setup-disabled'}
+            end
+            -- Recheck the literal submitted point. Generating another setup
+            -- here would turn a bounded stage into a rolling destination.
+            local decision=J.QualifyLaneCreepApproach(bot,lane,current.target,current.point,
+                enemyTower,enemies,'lane-setup')
+            if qualifiedSetup(J,current.point,current.target,decision) then point=current.point end
+            reason=decision and decision.reason or 'qualification-missing'
+        elseif current.purpose == 'screen' then
             local target
             point, target, reason = J.GetScreenedSideWaveSetup(bot, lane, {current.target}, enemyTower, enemies, nil, current)
         else
@@ -94,6 +114,19 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit)
     if point and live(J,target) then
         if contact(J,bot,target) then return nil,true end
         return offer(point, target, 'screen')
+    end
+    if ordinarySetupEnabled(J,bot,lane) then
+        -- Reuse main Lane's complete ordinary positioning qualification only
+        -- when the earlier resource duties and native work have no successor.
+        local decision
+        point,decision=J.GetLaningCreepPosition(bot,lane,wave,enemyTower,enemies,nil,'lane-setup')
+        target=decision and decision.target
+        local qualified=qualifiedSetup(J,point,target,decision)
+        if audit then audit.setup=qualified and 'candidate' or decision and decision.reason or 'no-qualified-point' end
+        if qualified then
+            if contact(J,bot,target) then return nil,true end
+            return offer(point,target,'ordinary-setup')
+        end
     end
 end
 

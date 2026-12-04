@@ -656,6 +656,39 @@ run('flat and absent optional Z retain fresh budgets and native endpoint identit
     end
 end)
 
+run('native resource fallback consumes the actual ordinary setup qualification',function()
+    local planner=dofile('bots/FunLib/native_side_resource.lua')
+    local function scene()
+        local s=fixture();s.now=143.43;s.bot.ohaNativeSideLaneHandoff=true
+        s.j.GetLaningLastHitTarget=function()end
+        s.j.GetLaningDenyTarget=function()end
+        s.j.GetScreenedSideWaveSetup=function()end
+        s.j.GetAttackRangeToTarget=dofile('bots/FunLib/attack_timing.lua').Reach
+        s.bot.GetNearbyLaneCreeps=function(_,_,enemy)return enemy and s.creeps or s.allied end
+        s.bot.GetNearbyTowers=function()return {}end
+        return s
+    end
+    local s=scene()
+    local offer=planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil)
+    check(offer and offer.purpose=='ordinary-setup' and offer.target==s.creep and offer.point.x==285,
+        'a real qualified main-Lane hold must reach native resource planning without an immediate last hit')
+    check(s.calls.threat==2 and #s.orders==0,'the real complete budget runs before a read-only offer')
+    s.harm=250
+    local declined=planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil,offer)
+    check(declined and declined.finish=='resource-route-unavailable:damage-budget',
+        'real same-clock danger blocks continuation at its literal held endpoint')
+    for _,reason in ipairs({'unseen','blocked','unknown-budget','switch-off'}) do
+        s=scene()
+        if reason=='unseen' then s.creep.hidden=true end
+        if reason=='blocked' then s.blockedAt=function()return true end end
+        if reason=='unknown-budget' then s.heroMissing=true end
+        if reason=='switch-off' then s.j.Customize.TestSideLaneCreepApproach=false end
+        check(not planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil),
+            'actual setup refuses native fallback for '..reason)
+        noOrders(s)
+    end
+end)
+
 if #failures>0 then
     for _,message in ipairs(failures) do io.stderr:write('FAIL '..message..'\n') end
     error(tostring(#failures)..' lane creep approach scenario(s) failed')

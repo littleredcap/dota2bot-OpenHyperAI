@@ -924,3 +924,85 @@ for _,side in ipairs({1,3}) do
         'a replacement leg must fit the remaining original deadline, not a fresh fourteen seconds')
 end
 print('PASS: finite return legs retain fog, fresh danger, speed and newer-order protections')
+
+local function ordinarySetupFixture(side, now)
+    local s=resourceFixture()
+    s.assigned,s.now=side,now
+    s.resourceX,s.resourcePoint=630,450
+    s.env.J.GetLaningLastHitTarget=none
+    s.env.J.UsesSideLaneCreepApproach=function(_,lane,purpose)
+        return s.env.J.Customize.TestSideLaneCreepApproach==true
+            and lane==side and purpose=='lane-setup'
+    end
+    s.env.J.Customize.TestSideLaneCreepApproach=true
+    s.setupQueries,s.setupChecks=0,0
+    s.env.J.GetLaningCreepPosition=function(_,lane,wave,tower,enemies,approaching,purpose)
+        assert(lane==side and wave[1]==s.resource and purpose=='lane-setup' and not approaching)
+        s.setupQueries=s.setupQueries+1
+        if s.beforeSetup then s.beforeSetup() end
+        return s.safe and s.resourcePoint or nil,{allow=s.safe,point=s.resourcePoint,target=s.resource}
+    end
+    s.env.J.QualifyLaneCreepApproach=function(_,lane,target,point,tower,enemies,purpose)
+        assert(lane==side and target==s.resource and purpose=='lane-setup')
+        s.setupChecks=s.setupChecks+1
+        return {allow=s.safe,point=point,target=target,reason=s.safe and 'qualified' or 'damage-budget'}
+    end
+    return s
+end
+
+for _,side in ipairs({1,3}) do
+    for _,now in ipairs({143.43,503.67}) do
+        local s=ordinarySetupFixture(side,now)
+        assert(s.handoff.Desire(s.bot)==0.82 and #s.commands==0,
+            'ordinary qualified setup must reach the existing native resource owner before or after150')
+        selectRoam(s)
+        local task=assert(s.bot.ohaNativeSideLaneTask)
+        assert(task.kind=='stage' and task.purpose=='ordinary-setup' and task.target==s.resource
+            and #s.commands==1 and s.commands[1][1]=='move' and s.commands[1][2]==450,
+            'the selected original executor dispatches one qualified ordinary position, never a Lua last hit')
+        local point,expires=task.point,task.expires
+        s.now,s.pos,s.resourcePoint=s.now+.2,60,520
+        selectRoam(s)
+        assert(s.bot.ohaNativeSideLaneTask==task and task.point==point and task.expires==expires
+            and #s.commands==1 and s.setupChecks>0,
+            'continuation requalifies the literal original endpoint without planning or issuing a rolling point')
+        s.safe=false
+        selectRoam(s)
+        assert(not s.bot.ohaNativeSideLaneTask and s.commands[2][1]=='clear',
+            'fresh danger cancels only the owned ordinary move')
+    end
+end
+
+for _,reason in ipairs({'off','moving','attacking','queue','channel','windup','last-hit','deny','hidden','risk'}) do
+    local s=ordinarySetupFixture(3,143.43)
+    if reason=='off' then s.env.J.Customize.TestSideLaneCreepApproach=false end
+    if reason=='moving' then s.action=move end
+    if reason=='attacking' then s.action=attack end
+    if reason=='queue' then s.queued=1 end
+    if reason=='channel' then s.channel=true end
+    if reason=='windup' then s.action,s.target,s.windup,s.anim=attack,s.resource,true,.1 end
+    if reason=='last-hit' then s.env.J.GetLaningLastHitTarget=function()return s.resource,false end end
+    if reason=='deny' then s.env.J.GetLaningDenyTarget=function()return s.resource end end
+    if reason=='hidden' then s.resourceVisible=false end
+    if reason=='risk' then s.safe=false end
+    assert(not s.handoff.Desire(s.bot) and #s.commands==0,
+        'ordinary setup must preserve existing scope/protection: '..reason)
+end
+
+do
+    local s=ordinarySetupFixture(1,143.43)
+    assert(s.handoff.Desire(s.bot))
+    s.safe=false;s.mode=roamMode;s.env.Think()
+    assert(#s.commands==0,'a qualification lost between bidding and selection cannot submit an ordinary move')
+    s=ordinarySetupFixture(1,143.43)
+    selectRoam(s);s.env.J.Customize.TestSideLaneCreepApproach=false
+    selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and s.commands[2][1]=='clear',
+        'disabling the paired creep approach switch releases its existing ordinary resource stage')
+    s=ordinarySetupFixture(1,143.43)
+    selectRoam(s);s.bot:Action_MoveToLocation(700)
+    local count=#s.commands;s.safe=false;s.env.Think()
+    assert(#s.commands==count and not s.bot.ohaNativeSideLaneTask,
+        'ordinary stage cleanup cannot clear a newer external submission')
+end
+print('PASS: ordinary native resource setup uses the existing qualified planner and sole executor')
