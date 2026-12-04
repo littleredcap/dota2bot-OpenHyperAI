@@ -1858,12 +1858,16 @@ end
 
 function J.IsLethalChaseStep(bot, target)
     if not J.IsValidHero(target) or target:GetTeam() == bot:GetTeam() or not target:CanBeSeen()
-        or not J.IsGoingOnSomeone(bot) or not J.IsChasingTarget(bot, target) then return false end
+        or not J.IsGoingOnSomeone(bot) then return false end
+    -- Advancing into a standing counterattacker also exposes new ground.
+    -- Keep the original chase case, but do not require the opponent to flee.
+    if not J.IsChasingTarget(bot,target)
+        and not (J.IsMoving(bot) and bot:IsFacingLocation(target:GetLocation(),20)) then return false end
     local gap = GetUnitToUnitDistance(bot, target) - bot:GetAttackRange()
     if gap <= 100 then return false end
     local point = J.VectorTowards(bot:GetLocation(), target:GetLocation(), math.min(500, gap))
     local opponents = J.GetEnemiesNearLoc(point, 1400)
-    if #opponents < 2 then return false end
+    if #opponents == 0 then return false end
     local damage = J.GetVisibleThreatAt(bot, opponents, point, 3)
     return damage >= bot:GetHealth() + 3 * bot:GetHealthRegen()
 end

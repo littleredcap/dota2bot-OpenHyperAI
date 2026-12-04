@@ -385,6 +385,56 @@ dk.x=120
 assert(not j.IsLethalChaseStep(bot,dk),'a hit already in range is not a chase into new ground')
 
 do
+    local priorChase,priorMoving,priorRunning,priorValid=j.IsChasingTarget,j.IsMoving,j.IsRunning,j.IsValid
+    local function code(first,last)
+        local at=assert(src:find(first,1,true));return src:sub(at,assert(src:find(last,at+#first,true))-1)
+    end
+    setfenv(assert(loadstring(code('function J.IsMoving(', 'function J.IsAttacking(')
+        ..code('function J.IsChasingTarget(', 'function J.IsRealInvisible('))),env)()
+    local moving,facing=true,true
+    bot.IsAlive=yes;bot.GetCurrentMovementSpeed=value(300)
+    bot.GetExtrapolatedLocation=function()return moving and 180 or 0 end
+    bot.GetAnimActivity=function()return moving and 1 or 0 end
+    bot.IsFacingLocation=function()return facing end
+    dk.IsAlive=yes;dk.GetAnimActivity=value(0);dk.IsFacingLocation=yes
+    env.ACTIVITY_RUN=1
+    j.IsValid=function(unit)return unit~=nil end
+    dk.x,dk.mana,dk.magic=572,200,800
+    j.GetEnemiesNearLoc=function(point)assert(point==422);return {dk,wl}end
+    assert(not j.IsChasingTarget(bot,dk) and j.IsMoving(bot),
+        'actual movement can approach a stationary counterattacker without a running chase pair')
+    assert(j.IsLethalChaseStep(bot,dk),
+        'a forward attack step into lethal visible counterattacks must not require the target to flee')
+    dk.GetAnimActivity=value(1);dk.IsFacingLocation=no
+    j.GetEnemiesNearLoc=function(point)assert(point==422);return {dk}end
+    assert(j.IsChasingTarget(bot,dk) and j.IsLethalChaseStep(bot,dk),
+        'one visible lethal opponent must not be excluded from the same projected-step veto')
+    dk.GetAnimActivity=value(0);dk.mana=0
+    assert(not j.IsLethalChaseStep(bot,dk),'the same forward step remains available when visible mana cannot fund the lethal spell')
+    dk.mana=200;moving=false
+    assert(not j.IsLethalChaseStep(bot,dk),'a stationary actor does not invent a new approach step')
+    moving,facing=true,false
+    assert(not j.IsLethalChaseStep(bot,dk),'movement away from the target is not vetoed as an approach')
+    facing=true;dk.visible=false
+    local location=dk.GetLocation;dk.GetLocation=function()error('hidden target geometry read')end
+    assert(not j.IsLethalChaseStep(bot,dk),'hidden target geometry cannot create a projected lethal step')
+    dk.GetLocation,dk.visible=location,true
+    local file=assert(io.open('bots/mode_retreat_generic.lua','rb'));local retreat=file:read('*a');file:close()
+    local at=assert(retreat:find('    if botTarget and not bot:IsChanneling() and J.IsLethalChaseStep',1,true))
+    local finish=assert(retreat:find('    if #nEnemyHeroes > 0',at,true))
+    env.bot,env.botTarget,env.BOT_MODE_DESIRE_ABSOLUTE=bot,dk,1
+    bot.IsChanneling=no
+    local bid=setfenv(assert(loadstring('return function() '..retreat:sub(at,finish-1)..' return 0 end')),env)()
+    assert(bid()>1 and bot.ohaReinforcementRetreatAt==env.DotaTime(),
+        'the actual retreat entry receives the projected lethal advance through its existing priority')
+    bot.IsChanneling=yes
+    assert(bid()==0,'the projected-step consumer preserves an actual channel')
+    bot.IsChanneling=no
+    j.IsChasingTarget,j.IsMoving,j.IsRunning,j.IsValid=priorChase,priorMoving,priorRunning,priorValid
+    dk.x,dk.mana,dk.magic=120,0,200
+end
+
+do
     local unit=caster(31,200,200,500,70,'dragon_knight_dragon_tail')
     unit.IsDisarmed=yes
     local calls={}
