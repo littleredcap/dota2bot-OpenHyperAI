@@ -47,6 +47,49 @@ local function finite(value)
     return type(value)=='number' and value==value and value>=0 and value<math.huge
 end
 
+-- Native Lane movement is useful only while it preserves the resource window.
+-- This admits a proposal, never an order or a safety certificate. The original
+-- picker and full step/shot qualifier still decide whether work can replace it.
+function M.CanOfferNativeMoveSuccessor(J,E,bot,observation)
+    local now=E.DotaTime and E.DotaTime()
+    if not J.Customize or J.Customize.NativeSideLaneTaskHandoff~=true
+        or bot.ohaNativeSideLaneHandoff~=true or bot.ohaNativeSideLaneTask
+        or not finite(now) or now>=600 or not observation
+        or E.BOT_MODE_LANING==nil or not J.CurrentActionSubmission then return false end
+    local mode,proof=bot:GetActiveMode(),E.nativeMoveEvidence
+    local entering=E.BOT_MODE_ROAM~=nil and mode==E.BOT_MODE_ROAM
+    if mode~=E.BOT_MODE_LANING and not entering then return false end
+    local action=bot:GetCurrentActionType()
+    local moving=E.BOT_ACTION_TYPE_MOVE_TO~=nil and action==E.BOT_ACTION_TYPE_MOVE_TO
+        or E.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY~=nil and action==E.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY
+    if entering then
+        if not proof or proof.actor~=bot or proof.mode~=E.BOT_MODE_LANING
+            or proof.lane~=bot:GetAssignedLane()
+            or not finite(proof.observedAt) or now<proof.observedAt
+            or proof.order~=J.CurrentActionSubmission(bot)
+            or (action~=proof.action and action~=E.BOT_ACTION_TYPE_IDLE) then return false end
+    elseif not moving then return false end
+    if moving and (not J.IsMoving or not J.IsMoving(bot)) then return false end
+    if J.CanNotUseAction(bot,false,true) or J.IsDisabled(bot) or bot:IsDisarmed() or bot:IsRooted()
+        or bot:NumQueuedActions()>0 or bot:HasModifier('modifier_teleporting')
+        or J.IsAttacking and J.IsAttacking(bot)
+        or J.HasPendingLaningLastHit and J.HasPendingLaningLastHit(bot) then return false end
+    local target=observation.target and (not observation.approach or observation.urgent==true) and observation.target
+        or not observation.holds and observation.denyUrgent and observation.deny
+    if not live(J,target) then return false end
+    if entering and proof.target~=target then return false end
+    local attacked=bot:GetAttackTarget()
+    if attacked~=nil and attacked~=target then return false end
+    local origin,point=bot:GetLocation(),bot:GetExtrapolatedLocation(0.6)
+    if moving and (not point or J.GetLocationToLocationDistance(point,target:GetLocation())
+        <= J.GetLocationToLocationDistance(origin,target:GetLocation())) then return false end
+    if not entering then
+        proof={actor=bot,mode=mode,action=action,order=J.CurrentActionSubmission(bot),
+            target=target,lane=bot:GetAssignedLane(),observedAt=now}
+    end
+    return true,proof
+end
+
 local function ownsResourceMove(J,E,bot,lane,current,now)
     if not current or current~=bot.ohaNativeSideLaneTask
         or (current.kind~='stage' and current.kind~='rejoin') or current.lane~=lane
@@ -72,14 +115,18 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
         or not finite(now) or now>=600 or not J.IsCore or not J.IsCore(bot)
         or not J.UsesSideLaneCreepApproach or not J.UsesSideLaneCreepApproach(bot,lane,'lane-last-hit')
         or not observation then return end
+    local nativeAway,moveEvidence
+    if not current then nativeAway,moveEvidence=M.CanOfferNativeMoveSuccessor(J,E,bot,observation) end
     if current then
         if not ownsResourceMove(J,E,bot,lane,current,now) then return end
-    elseif bot:GetCurrentActionType()~=E.BOT_ACTION_TYPE_IDLE then return end
+    elseif bot:GetCurrentActionType()~=E.BOT_ACTION_TYPE_IDLE
+        and not nativeAway then return end
     if J.CanNotUseAction(bot,false,true) or J.IsDisabled(bot) or bot:IsDisarmed() or bot:IsRooted()
         or bot:NumQueuedActions()>0 or bot:HasModifier('modifier_teleporting') then return end
     local target=observation.target and not observation.approach and observation.target
         or not observation.holds and observation.denyUrgent and observation.deny
     if not target or not live(J,target) or not J.CanBeAttacked(target) or not contact(J,bot,target) then return end
+    if current and current.purpose=='native-away-last-hit' and current.target==target then nativeAway=true end
     if J.HasPendingLaningLastHit and J.HasPendingLaningLastHit(bot) then return end
     local impact=J.GetAttackProDelayTime(bot,target)
     local cycle=bot:GetSecondsPerAttack()
@@ -94,7 +141,7 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
                 and (not enemy:IsRooted() or contact(J,enemy,target)) then contested=true;break end
         end
     end
-    if not contested then
+    if not contested and not nativeAway then
         if audit then audit.shot='no-visible-contest' end
         return
     end
@@ -103,8 +150,9 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
     local qualified=decision and decision.allow==true and decision.kind=='in-range'
         and decision.target==target and decision.point==at and decision.clock==now
     if audit then audit.shot=qualified and 'candidate' or decision and decision.reason or 'missing-qualification' end
-    if qualified then return {kind='shot',target=target,purpose=target==observation.deny and 'contested-deny'
-        or 'contested-last-hit',resourceWork=true,urgentResource=true} end
+    if qualified then return {kind='shot',target=target,
+        purpose=(nativeAway and 'native-away-' or 'contested-')..(target==observation.deny and 'deny' or 'last-hit'),
+        resourceWork=true,urgentResource=true,nativeMoveEvidence=moveEvidence} end
 end
 
 function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly)
@@ -163,9 +211,10 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
     local shot=M.ShotCandidate(J,E,bot,lane,enemies,enemyTower,observation,audit)
     if shot then return shot,true end
     if nativeWork then return nil,true end
-    -- Native attacks and useful native movement keep their work. Only an idle
-    -- native core borrows the existing last-hit/tower position proposals.
-    if bot:GetCurrentActionType() ~= E.BOT_ACTION_TYPE_IDLE then return end
+    -- Preserve useful native movement. A moving-away core may offer only the
+    -- same imminent resource step; it cannot borrow optional setup/tower work.
+    local away,moveEvidence=M.CanOfferNativeMoveSuccessor(J,E,bot,observation)
+    if bot:GetCurrentActionType() ~= E.BOT_ACTION_TYPE_IDLE and not away then return end
     if urgentOnly and not urgent then
         if audit then audit.lastHitStep='not-lethal-on-arrival' end
         return
@@ -176,11 +225,13 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
         point, reason = J.GetLaningResourceStep(bot, target, enemyTower, enemies, point)
         if audit then audit.lastHitStep=point and 'candidate' or reason or 'no-reason' end
         if point then
-            local candidate=offer(point,target,'last-hit')
+            local candidate=offer(point,target,away and 'native-away-last-hit' or 'last-hit')
             candidate.urgentResource=urgent
+            candidate.nativeMoveEvidence=moveEvidence
             return candidate
         end
     end
+    if away then return end
     if urgentOnly then return end
     local own = bot:GetNearbyTowers(1200, false)[1]
     local validTower = J.IsValidBuilding(own)

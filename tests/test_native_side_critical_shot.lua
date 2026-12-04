@@ -568,4 +568,116 @@ for _,kind in ipairs({'unknown-risk','unsafe','unknown-effects','low-health','na
     local shot=Resource.ShotCandidate(s.j,s.engine,s.bot,s.lane,s.enemies,nil,s.observation,nil,s.task)
     check(not shot and #s.orders==1,'real owned-move qualification cannot borrow permission for '..kind)
 end
+local function nativeAwayScene()
+    local s=realScene();local b,j,e=s.bot,s.j,s.env
+    b.mode,b.action=1,2
+    b.GetActiveMode=function()return b.mode end
+    b.IsAlive=yes;b.GetCurrentMovementSpeed=function()return 300 end
+    b.GetExtrapolatedLocation=function()return e.Vector(s.forward and -180 or 180,0)end
+    s.engine.BOT_MODE_LANING=1;s.engine.BOT_ACTION_TYPE_MOVE_TO=2;s.engine.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY=3
+    s.engine.BOT_MODE_ROAM=e.BOT_MODE_ROAM or 3
+    dofile('tests/helpers/action_owner.lua')(e,j)
+    local text=read('bots/FunLib/jmz_func.lua');local a=assert(text:find('function J.IsMoving( bot )',1,true))
+    local z=assert(text:find('\nfunction J.',a+30,true))
+    e.GetUnitToLocationDistance=function(u,p)return j.GetLocationToLocationDistance(u:GetLocation(),p)end
+    setfenv(assert(loadstring(text:sub(a,z-1))),e)()
+    return s
+end
+do
+    local s=nativeAwayScene()
+    check(s.j.IsMoving(s.bot),'the fixture uses actual self-motion detection')
+    local shot=proposal(s)
+    check(shot and shot.kind=='shot' and #s.orders==0,
+        'a qualified imminent shot must not disappear merely because native Lane is walking away')
+end
+for _,reason in ipairs({'toward','other-mode','other-task','other-target','windup','queue','channel',
+    'unsafe','unknown-risk','hidden-creep','not-lethal','off','expired'})do
+    local s=nativeAwayScene();local b,j=s.bot,s.j
+    if reason=='toward' then s.forward=true
+    elseif reason=='other-mode' then b.mode=3
+    elseif reason=='other-task' then b.ohaNativeSideLaneTask={}
+    elseif reason=='other-target' then b.target=s.enemy
+    elseif reason=='windup' then b.attacking=true;b.target=s.near
+    elseif reason=='queue' then s.queued=1
+    elseif reason=='channel' then b.channeling=true
+    elseif reason=='unsafe' then s.harm=600
+    elseif reason=='unknown-risk' then s.heroMissing=true
+    elseif reason=='hidden-creep' then s.near.hidden=true
+    elseif reason=='not-lethal' then s.near.hp=260
+    elseif reason=='off' then j.Customize.NativeSideLaneTaskHandoff=false
+    elseif reason=='expired' then s.now=600 end
+    check(not proposal(s) and #s.orders==0,'native movement retains ownership for '..reason)
+end
+do
+    local s=nativeAwayScene();s.enemies={}
+    check(proposal(s) and #s.orders==0,
+        'an observed native retreat from a legal tail does not need an enemy hero to make collection necessary')
+end
+for _,idle in ipairs({false,true})do
+    local s=nativeAwayScene();local initial=assert(proposal(s))
+    s.bot.mode=s.engine.BOT_MODE_ROAM
+    s.engine.nativeMoveEvidence=initial.nativeMoveEvidence
+    if idle then s.bot.action=1 end
+    local next=proposal(s)
+    check(next and next.kind=='shot' and next.target==s.near and #s.orders==0,
+        'the full 2D production qualifier must accept the same fresh resource after native-to-Roam selection')
+end
+do
+    local s=dispatchScene();s.action=2
+    s.bot.GetExtrapolatedLocation=function()return s.pos-180 end
+    s.env.J.IsMoving=yes
+    check(not s.handoff.OwnsLaneWork(s.bot),'native ownership and the qualified successor must agree')
+    selectRoam(s)
+    check(s.bot.ohaNativeSideLaneTask and s.bot.ohaNativeSideLaneTask.kind=='shot' and #s.commands==1,
+        'the native moving-away successor must survive actual Roam selection and submit once')
+end
+local function movingDispatch()
+    local s=dispatchScene();s.action=2
+    s.bot.GetExtrapolatedLocation=function()return s.pos-180 end
+    s.env.J.IsMoving=yes
+    return s
+end
+for _,reason in ipairs({'newer-order','lane-change','hidden','unsafe','channel','queue','clock','switch'})do
+    local s=movingDispatch()
+    check(s.env.GetDesireHelper()==.82 and #s.commands==0,'the selected offer is read-only')
+    s.mode=s.env.BOT_MODE_ROAM
+    if reason=='newer-order' then s.bot:Action_MoveToLocation(-700)
+    elseif reason=='lane-change' then s.assigned=1
+    elseif reason=='hidden' then s.hiddenCreep=true
+    elseif reason=='unsafe' then s.safe=false
+    elseif reason=='channel' then s.channel=true
+    elseif reason=='queue' then s.queued=1
+    elseif reason=='clock' then s.now=600
+    elseif reason=='switch' then s.env.J.Customize.NativeSideLaneTaskHandoff=false end
+    local before=#s.commands
+    s.env.Think()
+    check(not s.bot.ohaNativeSideLaneTask and #s.commands==before,
+        'actual selected-mode revalidation cannot use the earlier native observation after '..reason)
+end
+for _,idle in ipairs({false,true})do
+    local s=movingDispatch()
+    check(s.env.GetDesireHelper()==.82)
+    s.mode=s.env.BOT_MODE_ROAM
+    if idle then s.action=1 end
+    check(s.env.GetDesireHelper()==.82,'a fresh Roam bid preserves its selected native provenance before dispatch')
+    s.env.Think()
+    check(s.bot.ohaNativeSideLaneTask and #s.commands==1,'actual dispatch survives a second bid or native stop')
+end
+do
+    local s=movingDispatch();local b,j,e=s.bot,s.env.J,s.env
+    s.resourceAt,s.resourcePoint=395,265
+    s.creep.GetLocation=function()return s.resourceAt end
+    j.GetNearbyHeroes=function()return {}end
+    j.GetLaningLastHitTarget=function()
+        return s.creep,math.abs(s.resourceAt-s.pos)>190,false,true,s.resourcePoint
+    end
+    selectRoam(s)
+    local old=assert(b.ohaNativeSideLaneTask)
+    check(old.kind=='stage' and old.purpose=='native-away-last-hit' and #s.commands==1,
+        'a native backstep can transfer only the original qualified urgent approach')
+    s.pos,s.now=265,s.now+.1
+    selectRoam(s)
+    check(b.ohaNativeSideLaneTask and b.ohaNativeSideLaneTask.kind=='shot' and #s.commands==2,
+        'the same necessary approach completes into a fresh legal shot without requiring a new visible contest or clearing first')
+end
 print('PASS native side critical-shot ownership '..checks..' checks')

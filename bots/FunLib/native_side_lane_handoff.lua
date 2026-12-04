@@ -2,8 +2,11 @@ local J = require(GetScriptDirectory() .. '/FunLib/jmz_func')
 local OpeningRune = require(GetScriptDirectory() .. '/FunLib/opening_rune')
 local Resource = require(GetScriptDirectory() .. '/FunLib/native_side_resource')
 local resourceEngine = {BOT_ACTION_TYPE_IDLE=BOT_ACTION_TYPE_IDLE,DotaTime=DotaTime,
-    BOT_MODE_ROAM=BOT_MODE_ROAM,BOT_ACTION_TYPE_MOVE_TO=BOT_ACTION_TYPE_MOVE_TO,
+    BOT_MODE_ROAM=BOT_MODE_ROAM,BOT_MODE_LANING=BOT_MODE_LANING,BOT_ACTION_TYPE_MOVE_TO=BOT_ACTION_TYPE_MOVE_TO,
     BOT_ACTION_TYPE_MOVE_TO_DIRECTLY=BOT_ACTION_TYPE_MOVE_TO_DIRECTLY}
+local function resourceEngineFor(evidence)
+    return evidence and setmetatable({nativeMoveEvidence=evidence},{__index=resourceEngine}) or resourceEngine
+end
 local M = {}
 
 local bid = {yield=0.88, rejoin=0.84, stage=0.82, shot=0.82, drag=0.82, trade=0.78}
@@ -67,7 +70,15 @@ function M.OwnsLaneWork(bot,enemies,tower)
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local protected=J.CanNotUseAction(bot,false,true) or bot:NumQueuedActions()>0
         or bot:HasModifier('modifier_teleporting')
-    if protected or moving(action) or action==BOT_ACTION_TYPE_ATTACK then
+    if protected or action==BOT_ACTION_TYPE_ATTACK then
+        return mode==BOT_MODE_LANING,mode==BOT_MODE_LANING and 'native-action' or 'other-active-work'
+    end
+    if moving(action) then
+        if mode==BOT_MODE_LANING then
+            local successor=Resource.Plan(J,resourceEngine,bot,bot:GetAssignedLane(),
+                enemies or J.GetNearbyHeroes(bot,1600,true,BOT_MODE_NONE),tower,nil,nil,true)
+            if successor then return false,'qualified-lua-work' end
+        end
         return mode==BOT_MODE_LANING,mode==BOT_MODE_LANING and 'native-action' or 'other-active-work'
     end
     local owns,reason=Resource.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,tower)
@@ -157,7 +168,8 @@ local function trace(bot, phase, kind, detail, order, point, replan, resource)
     end
 end
 
-local function laneTask(bot, lane, enemies, tower, pressure, current, opening, watching, audit, ordinaryDefense)
+local function laneTask(bot, lane, enemies, tower, pressure, current, opening, watching, audit, ordinaryDefense, engine)
+    engine=engine or resourceEngine
     if not watching and not ordinaryDefense then
         local currentYield = current and current.kind == 'yield' and current or nil
         local retreat, avoidControl = J.GetSideLaneYieldPoint(bot, enemies, tower, pressure, nil, nil, nil, currentYield)
@@ -177,7 +189,7 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
         if not watching then
             -- The old optional-task cooldown is not a reservation on a new
             -- collectible creep. Reuse the same current picker and short route.
-            resource,nativeWork=Resource.Plan(J,resourceEngine,bot,lane,enemies,tower,nil,audit,not ordinaryResourceScope)
+            resource,nativeWork=Resource.Plan(J,engine,bot,lane,enemies,tower,nil,audit,not ordinaryResourceScope)
             if resource and resource.urgentResource==true then
                 if audit then audit.rearm='necessary-approach' end
                 return resource,nativeWork
@@ -192,7 +204,7 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     if ordinaryResourceScope then
         -- Give the qualified successor the same priority on both sides of a
         -- mode change. No resource still means the original ordinary fallback.
-        resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, current, audit)
+        resource, nativeWork = Resource.Plan(J, engine, bot, lane, enemies, tower, current, audit)
         checkedResource = true
         if ordinaryDefense and resource and resource.resourceWork==false then
             if audit then audit.stop='defense-needs-resource-successor' end
@@ -202,7 +214,7 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     end
 
     if current and current.kind == 'stage' then
-        return Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, current, audit)
+        return Resource.Plan(J, engine, bot, lane, enemies, tower, current, audit)
     end
 
     if not current or current.kind == 'rejoin' then
@@ -212,7 +224,7 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
         if nativeWork then
             if current then return {kind='rejoin', finish='native-work-ready'} end
             if not watching then
-                local shot=Resource.ShotCandidate(J,resourceEngine,bot,lane,enemies,tower,observation,audit)
+                local shot=Resource.ShotCandidate(J,engine,bot,lane,enemies,tower,observation,audit)
                 if shot then return shot,true end
             end
             return nil, true
@@ -228,7 +240,7 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
     if currentPoint then return {kind='rejoin', finish=handoff or veto or 'route-unavailable'} end
     if watching then return end
     if not checkedResource then
-        resource, nativeWork = Resource.Plan(J, resourceEngine, bot, lane, enemies, tower, nil, audit)
+        resource, nativeWork = Resource.Plan(J, engine, bot, lane, enemies, tower, nil, audit)
     end
     if resource then return resource,nativeWork end
     if nativeWork then return nil, true end
@@ -258,7 +270,7 @@ local function finishResourceMove(bot,task,offer,lane,enemies,tower,audit,native
     return offer,nil,nativeWork
 end
 
-local function plan(bot, audit)
+local function plan(bot, audit, nativeMoveEvidence)
     local task, now = bot.ohaNativeSideLaneTask, DotaTime()
     local mode = bot:GetActiveMode()
     if not active(bot) or now < 0 then return end
@@ -317,7 +329,10 @@ local function plan(bot, audit)
             returnGoal=goal,recoveryReturn=true} end
     end
     if idleRecoveryFarm then return end
-    local candidate, nativeWork = laneTask(bot, lane, enemies, tower, pressure, task, opening, watching, audit, ordinaryDefense)
+    local candidate, nativeWork = laneTask(bot, lane, enemies, tower, pressure, task, opening, watching, audit,
+        ordinaryDefense,resourceEngineFor(nativeMoveEvidence))
+    if not task and nativeMoveEvidence and mode==BOT_MODE_ROAM
+        and (not candidate or candidate.kind~='yield' and candidate.nativeMoveEvidence~=nativeMoveEvidence) then return end
     if not task then return candidate, nil, nativeWork end
     if candidate and candidate.kind == 'yield' and task.kind ~= 'yield' then return candidate end
     if now >= task.expires then return {kind=task.kind, finish='deadline'} end
@@ -392,14 +407,14 @@ function M.OrdinaryDefenseWorkReady(bot, lane, phase)
     return ready == true
 end
 
-function M.Desire(bot)
+function M.Desire(bot, selectedOffer)
     local cfg = J.Customize
     local now, times = DotaTime(), bot.ohaEngineProbeTimes
     local lastProbe = times and times['native-side-work-plan']
     local audit = cfg and cfg.TraceEngineDispatch and cfg.TraceNativeSideActions
         and now >= 0 and now < 600
         and (not lastProbe or now < lastProbe or now-lastProbe >= 0.7) and {} or nil
-    local offer, reason = plan(bot, audit)
+    local offer, reason = plan(bot, audit,selectedOffer and selectedOffer.nativeMoveEvidence)
     if audit then
         -- Read the decisions already made above. Never rerun a qualifier or
         -- inspect a rejected/hidden unit merely to explain an idle native bid.
@@ -414,7 +429,7 @@ function M.Desire(bot)
             table.concat(details, ' '))
     end
     if reason then trace(bot, 'yielded', 'laning', reason) end
-    if offer then return bid[offer.kind] end
+    if offer then return bid[offer.kind],offer end
 end
 
 function M.End(bot, reason)
@@ -428,9 +443,9 @@ function M.End(bot, reason)
     trace(bot, 'release', task.kind, reason, task.order, task.point, nil, task.target)
 end
 
-function M.Think(bot)
+function M.Think(bot, selectedOffer)
     if bot:GetActiveMode() ~= BOT_MODE_ROAM then return end
-    local action, reason = plan(bot)
+    local action, reason = plan(bot,nil,selectedOffer and selectedOffer.nativeMoveEvidence)
     local task = bot.ohaNativeSideLaneTask
     if not action then M.End(bot, reason or 'priority'); return end
     if action.keep then return end

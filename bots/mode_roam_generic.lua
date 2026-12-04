@@ -45,6 +45,7 @@ local laneAndT1s = {
 local watcherEvaluated = false
 local roamExecutor
 local nativeSideTaskSelected = false
+local nativeSideSelectedOffer = nil
 
 local function WatcherTask()
 	if not watcherEvaluated then return nil, 'earlier-roam-action' end
@@ -69,6 +70,8 @@ function GetDesire()
 end
 function GetDesireHelper()
 	roamExecutor = nil
+	local priorNativeSideOffer=nativeSideSelectedOffer
+	nativeSideSelectedOffer=nil
 	nativeSideTaskSelected = false
 	botName = bot:GetUnitName()
 	gankPlan, deaggroTarget = nil, nil
@@ -172,9 +175,10 @@ function GetDesireHelper()
 	end
 	if bot.ohaNativeSideLaneHandoff then
 		local handoff = require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff')
-		local desire = handoff.Desire(bot)
+		local desire,offer = handoff.Desire(bot,priorNativeSideOffer)
 		if desire then
 			nativeSideTaskSelected = true
+			nativeSideSelectedOffer=offer
 			return desire
 		end
 	end
@@ -233,7 +237,7 @@ function Think()
 	if bot.ohaNativeChaseLease and J.ExecuteNativeChaseScreen(bot,DotaTime()) then return end
 	if bot.ohaOwnedMidReconnect and J.ExecuteOwnedNativeMidReconnect(bot) then return end
 	if nativeSideTaskSelected then
-		require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').Think(bot)
+		require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').Think(bot,nativeSideSelectedOffer)
 		return
 	end
 	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "roam") then return end
@@ -1185,6 +1189,7 @@ function OnEnd()
 	roamExecutor = nil
 	nativeSideTaskSelected = false
 	EndLaneGank()
+	nativeSideSelectedOffer=nil
 	gankPlan = nil
 	watcherExitLocation = nil
 	if shouldGoBackToFountain and IsInHealthyState() then
