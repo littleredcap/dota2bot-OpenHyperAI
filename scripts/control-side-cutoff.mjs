@@ -1,0 +1,79 @@
+// One match only. Every app input goes through the documented Sky API.
+// Read-only console polling and the final known key stay in this live call.
+import {open,stat,writeFile} from 'node:fs/promises';
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const rx=/\[OHA side15 clock\]\s+(-?\d+\.\d+)\s+p=\d+\s+lane=\d+/g;
+async function snapshot(path){
+  const size=(await stat(path)).size;
+  const f=await open(path,'r');
+  try{
+    let end=size,ended=false,sourceTVComplete=false;
+    while(end>0){
+      const start=Math.max(0,end-131072),len=Math.min(size,start+131328)-start;
+      const bytes=Buffer.alloc(len);const r=await f.read(bytes,0,len,start);
+      const text=bytes.subarray(0,r.bytesRead).toString('utf8');
+      ended=ended||text.includes('NETWORK_DISCONNECT_DISCONNECT_BY_USER');
+      sourceTVComplete=sourceTVComplete||text.includes('Completed SourceTV demo');
+      const all=[...text.matchAll(rx)];
+      if(all.length)return {size,gameSeconds:Number(all.at(-1)[1]),ended:ended||sourceTVComplete,sourceTVComplete};
+      end=start;
+    }
+    return {size,gameSeconds:null,ended:ended||sourceTVComplete,sourceTVComplete};
+  }finally{await f.close();}
+}
+async function suffix(path,start){
+  const f=await open(path,'r');
+  try{
+    const size=(await f.stat()).size;if(size<start)throw new Error('Console truncated');
+    const bytes=Buffer.alloc(Math.min(1048576,size-start));
+    const r=await f.read(bytes,0,bytes.length,start);
+    return bytes.subarray(0,r.bytesRead).toString('utf8');
+  }finally{await f.close();}
+}
+export async function run({sky,window,log,statusPath,target=600,maxWallMs=330000}){
+  const began=Date.now();let lastClock=null,changed=began,last;
+  const publish=async extra=>{
+    const value={target,...last,elapsedWallSeconds:(Date.now()-began)/1000,
+      unchangedSeconds:(Date.now()-changed)/1000,readAt:new Date().toISOString(),...extra};
+    await writeFile(statusPath,JSON.stringify(value,null,2));return value;
+  };
+  for(;;){
+    last=await snapshot(log);
+    if(last.ended)return publish({state:'already-ended',ended:true});
+    if(last.gameSeconds!==lastClock){lastClock=last.gameSeconds;changed=Date.now();}
+    const reason=lastClock!==null&&lastClock>=target?'game-cutoff'
+      :Date.now()-began>=maxWallMs?'wall-failsafe'
+      :Date.now()-changed>15000?'clock-failsafe':null;
+    if(reason){
+      const offset=last.size;
+      await publish({state:'dispatching-disconnect',reason});
+      let preparationError=null,inputError=null,refreshError=null;
+      for(let attempt=0;attempt<2;attempt++){
+        try{
+          // get_window alone does not acknowledge input since the last view.
+          // R236 activation was rejected before its later state could run.
+          window=await sky.get_window({id:window.id,app:window.app});
+          const observed=await sky.get_window_state({window,include_screenshot:false,include_text:true});
+          window=observed.window;
+          await sky.activate_window({window});
+          window=await sky.get_window({id:window.id,app:window.app});
+          const current=await sky.get_window_state({window,include_screenshot:false,include_text:true});
+          window=current.window;preparationError=null;break;
+        }catch(error){preparationError=String(error);}
+      }
+      if(preparationError)return publish({state:'input-preparation-failed',reason,ended:false,error:preparationError});
+      try{await sky.press_key({window,key:'F11'});}catch(error){inputError=String(error);}
+      try{await sky.get_window_state({window,include_screenshot:false,include_text:true});}catch(error){refreshError=String(error);}
+      for(let i=0;i<12;i++){
+        await wait(250);
+        const text=await suffix(log,offset);
+        if(text.includes('NETWORK_DISCONNECT_DISCONNECT_BY_USER'))
+          return publish({state:'user-disconnected',reason,ended:true,sourceTVComplete:text.includes('Completed SourceTV demo'),inputError,refreshError});
+      }
+      // Do not guess focus, type into an unseen field or close the client.
+      return publish({state:'disconnect-unconfirmed',reason,ended:false,inputError,refreshError});
+    }
+    await publish({state:'watching',ended:false});
+    await wait(250);
+  }
+}
