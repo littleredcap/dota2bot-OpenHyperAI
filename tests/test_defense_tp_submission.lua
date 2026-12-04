@@ -33,7 +33,9 @@ local function fixture(kind, role)
         GetHP=function() return state.hp end,GetMP=function() return .7 end,
         GetAllyCount=function() return 1 end,IsItemAvailable=function() end,
         GetPostFightDuty=function() if kind=='post-fight' then return role,plan end end,
-        ShouldKeepLaningWave=no,CanCommitToLaneTeleport=yes,IsDefending=yes,
+        -- This fixture isolates defense ownership; return geometry and readiness
+        -- are exercised with the real predicates in test_lane_return_tp_handoff.
+        ShouldKeepLaningWave=no,CanCommitToLaneTeleport=yes,CanReturnToLaneByTeleport=yes,IsDefending=yes,
         IsPushing=no,IsGoingOnSomeone=no,IsInTeamFight=no,IsValidBuilding=function(u) return u~=nil end,
         GetLaningHoldTower=function() end,GetTeamFountain=function() return -7000 end,
         GetOuterTowerThreat=function() return {damageRate=100,waveSize=4,count=2,eta=3} end,

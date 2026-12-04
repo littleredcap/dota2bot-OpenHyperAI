@@ -927,7 +927,18 @@ end
 
 local function ConsiderItemSlot(slot, combat, preserveConcealment, revealed)
 	local item = bot:GetItemInSlot(slot)
-	if not J.CanCastAbility(item) then return end
+	local usable = J.CanCastAbility(item)
+    local cfg=J.Customize
+    if slot==15 and cfg and cfg.TraceEngineDispatch and cfg.TraceSideLaneExit
+        and DotaTime()>=0 and DotaTime()<600 and bot:DistanceFromFountain()<=1400
+        and (bot:GetAssignedLane()==LANE_TOP or bot:GetAssignedLane()==LANE_BOT) then
+        local present=item~=nil and not item:IsNull()
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'lane-return-scroll',1,
+            'usable='..tostring(usable),'cooldown='..tostring(present and item:GetCooldownTimeRemaining()or'-'),
+            'hp='..tostring(J.GetHP(bot)),'mp='..tostring(J.GetMP(bot)),
+            'healing='..tostring(bot.healInBase==true),'rooted='..tostring(bot:IsRooted()))
+    end
+	if not usable then return end
 	local name = item:GetName()
 	if (combatItems[name] == true) ~= combat or (slot >= 6 and slot <= 8 and name ~= battleHorn) then return end
 	-- In 7.42 Armlet's toggle preserves invisibility. Other legacy handlers can change state while evaluating.
@@ -4848,7 +4859,13 @@ function X.GetLaningTPLocation( bot, nMinTPDistance, botLocation )
 			local tower = GetTower(team, towerId)
 			if J.IsValidBuilding(tower) then
 				local point = J.AdjustLocationWithOffsetTowardsFountain(tower:GetLocation(), 250)
-				if J.CanReturnToLaneByTeleport(bot, point, nMinTPDistance - 900) then return point, true end
+                local allowed=J.CanReturnToLaneByTeleport(bot,point,nMinTPDistance-900)
+                if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
+                    require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'lane-return-candidate',1,
+                        'allowed='..tostring(allowed),'tower='..tostring(towerId),
+                        'hp='..tostring(J.GetHP(bot)),'mp='..tostring(J.GetMP(bot)))
+                end
+				if allowed then return point, true end
 				if laneToTP == LANE_MID then break end
 			end
 		end
@@ -5342,21 +5359,21 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 
 	if bot:GetLevel() > 12 and bot:DistanceFromFountain() < 600 then nMinTPDistance = nMinTPDistance + 600 end
 
-	local recoveringSideCore = (bot.ohaCarryLaneRecoveryUntil or 0) > DotaTime()
-		and bot:DistanceFromFountain() < 1400 and botHP >= 0.82 and botMP >= 0.40
-		and nEnemyCount == 0 and J.IsInLaningPhase(bot)
 	local homeLane, now = bot:GetAssignedLane(), DotaTime()
-	local recoveredSideLaner = laning and (homeLane == LANE_TOP or homeLane == LANE_BOT)
+	-- Recovery, destination and the final recheck share the original return
+    -- predicate. The current engine mode cannot hide an otherwise valid TP.
+	local sideReturn = laning and (homeLane == LANE_TOP or homeLane == LANE_BOT)
 		and now >= 40 and now < (J.IsModeTurbo() and 480 or 600) and nEnemyCount == 0
-		and botHP > 0.90 and botMP > 0.80 and bot:DistanceFromFountain() < 1300
-	if not postFightDuty and (nMode == BOT_MODE_LANING or recoveringSideCore or recoveredSideLaner
+		and bot:DistanceFromFountain() <= 1400
+	if not highGroundResponse and not midCover and (nMode == BOT_MODE_LANING or sideReturn
 		or laning and nMode == BOT_MODE_FARM and nEnemyCount == 0
 		and not midCover and bot:DistanceFromFountain() <= 1400)
 	then
 		local shouldTp
 		hEffectTarget, shouldTp = X.GetLaningTPLocation(bot, nMinTPDistance, botLocation)
 		sCastMotive = '出去发育'
-		if shouldTp and J.CanCommitToLaneTeleport(bot, hEffectTarget, true) and CanSpendOnTrip(hEffectTarget)
+		if shouldTp and (laning and J.CanReturnToLaneByTeleport(bot,hEffectTarget,nMinTPDistance-900)
+            or not laning and J.CanCommitToLaneTeleport(bot,hEffectTarget,true)) and CanSpendOnTrip(hEffectTarget)
 		then
 			if botName == 'npc_dota_hero_furion'
 			then
