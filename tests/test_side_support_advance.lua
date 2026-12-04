@@ -542,3 +542,33 @@ do
    'a synthetic obstruction only at the displaced sample cannot veto the different actual XY route samples')
 end
 print('PASS support-advance planar route '..checks..' cumulative checks')
+
+-- An intact own tower is not a direction: both a front retreat and a
+-- return from home can approach it. Exercise the real adapter with a tower.
+for _,axis in ipairs({{1,0},{-1,0},{0,1},{0,-1}}) do
+ local function scenario(previous,current)
+  local s=fixture()
+  local function at(n) return s.vector(n*axis[1],n*axis[2]) end
+  s.bot.loc,s.core.loc,s.foe.loc=at(900),at(previous),at(1200)
+  local own=s.unit(2000*axis[1],2000*axis[2])
+  s.env.GetTower=function() return own end
+  s.j.GetTeamFountain=function() return at(-6000) end
+  s:sample();s.core.loc=at(current)
+  s.bot.Action_MoveToLocation=function() error('qualification must not issue movement') end
+  local d=s.j.GetSideSupportAdvanceDecision(s.bot,at(950),s.enemies,nil,'side-pressure-step')
+  check(s.bot.ohaSupportAdvanceReceipt==nil,'direction observation cannot create an action receipt')
+  return d
+ end
+ local inbound=scenario(1000,1100)
+ check(inbound.withdrawing==false and inbound.allow and inbound.current.cover,
+  'a returning core behind its own tower is advancing from home and may provide real timely cover')
+ local leaving=scenario(1100,1000)
+ check(leaving.withdrawing==true and not leaving.allow,
+  'a core actually moving homeward still cannot promise cover despite remaining in Lane')
+ local staying=scenario(1100,1100)
+ check(staying.withdrawing==false and staying.allow,'stationary actual cover remains eligible')
+ local distant=scenario(-5000,-4900)
+ check(distant.withdrawing==false and not distant.allow and not distant.current.cover,
+  'a distant returning core still cannot cover merely because its direction is corrected')
+end
+print('PASS support-advance returning-core direction '..checks..' cumulative checks')

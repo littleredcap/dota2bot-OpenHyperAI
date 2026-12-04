@@ -1458,9 +1458,9 @@ function J.GetSideSupportAdvanceDecision(bot, point, enemies, tower, source)
     local observation = J.ObserveSideSupportAdvance(bot)
     local core = observation and observation.core
     local corePoint = core and core:GetLocation()
-    local lane=bot:GetAssignedLane()
-    local own=GetTower(bot:GetTeam(),lane == LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
-    local rear=J.IsValidBuilding(own) and own:GetLocation() or J.GetTeamFountain()
+    -- A core returning from home also approaches its own tower. Measure
+    -- homeward progress against the fountain, not that two-sided waypoint.
+    local rear=J.GetTeamFountain()
     local withdrawing=observation and SideSupportAdvance.Withdrawing(observation.previous,
         {x=corePoint.x,y=corePoint.y},{x=rear.x,y=rear.y},now,1.6,45)
     local coreFacts={valid=J.IsValidHero(core),withdrawing=withdrawing}
