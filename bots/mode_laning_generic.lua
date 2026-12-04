@@ -1157,6 +1157,34 @@ local function TrySideTowerResidentShot(tower, wave, enemies, enemyTower)
     return true
 end
 
+-- Tower coverage is a positioning certificate, not the whole local resource
+-- set. Keep omitted, already reachable creeps on the ordinary last-hit path.
+local function TryTowerLocalLastHit(rawWave, towerWave, enemies, enemyTower)
+	local covered, localWave = {}, {}
+	for _, creep in ipairs(towerWave) do covered[creep] = true end
+	for _, creep in ipairs(rawWave) do
+		if not covered[creep] and creep:CanBeSeen() and J.IsValid(creep)
+			and creep:IsCreep() and J.CanBeAttacked(creep)
+			and J.IsInRange(bot, creep, J.GetAttackRangeToTarget(bot, creep)) then
+			localWave[#localWave + 1] = creep
+		end
+	end
+	if #localWave == 0 then return false end
+	local target, approach = J.GetLaningLastHitTarget(bot, localWave, enemyTower,
+		J.GetLaningAttackDamage(bot), enemies, true, nil, true)
+	if not target or approach then return false end
+	local point = bot:GetLocation()
+	local decision = J.QualifyLaneCreepApproach(bot, bot:GetAssignedLane(), target, point,
+		enemyTower, enemies, 'lane-last-hit')
+	if decision.kind == 'protected' then return true end
+	if not decision.allow or decision.target ~= target or decision.point ~= point
+		or decision.clock ~= DotaTime() then return false end
+	if not J.IssueLaningAttack(bot, target, true) then return false end
+	bot.ohaLaneCreepApproachLastOrder = nil
+	TraceLaneDecision('tower-local-last-hit', target)
+	return true
+end
+
 local function IssueTowerWaveMove(scoped, point, target, tower, enemies, source, onOrder)
 	if scoped then
 		local issued, decision = IssueQualifiedLaneCreepMove(point, target, tower, enemies, 'lane-fallback', onOrder)
@@ -1422,6 +1450,9 @@ local function ThinkLane()
 		local scopedWork = (assignedLane == LANE_TOP or assignedLane == LANE_BOT)
 			and LaneCreepApproachEnabled('lane-fallback')
 			and GetTower(bot:GetTeam(), laneTierOne[assignedLane]) == holdTower
+		local current = bot:GetAttackTarget()
+		if scopedWork and (bot:NumQueuedActions() > 0 or not underPressure
+			and J.IsValid(current) and current:IsCreep() and J.IsFinishingLaningAttack(bot, current)) then return end
 		local pending = J.HasPendingLaningLastHit(bot) and bot.ohaLaningAttackTarget or nil
 		if pending and not underPressure and (scopedWork or pending:GetTeam() == bot:GetTeam()
 			and J.IsInRange(pending, holdTower, 875)) then return end
@@ -1429,7 +1460,6 @@ local function ThinkLane()
 		local findTowerWork = scopedWork and not underPressure and not coveredRecovery
 			and holdReason ~= 'supply' and holdReason ~= 'recovery'
 		local wave, covered, extended = J.GetTowerCoveredLaneCreeps(bot, holdTower, towerWave, nInRangeEnemy, findTowerWork)
-		local current = bot:GetAttackTarget()
 		local hold = J.AdjustLocationWithOffsetTowardsFountain(holdTower:GetLocation(), 300)
 		local creep, approach, reserve
 		if #wave > 0 then
@@ -1445,6 +1475,8 @@ local function ThinkLane()
 				return
 			end
 		end
+		if findTowerWork and not pending and not reserve
+			and TryTowerLocalLastHit(towerWave, wave, nInRangeEnemy, enemyTower) then return end
 		if not underPressure and not pending and not J.IsFinishingLaningAttack(bot, current)
 			and J.TryClearTowerSiege(bot, holdTower) then return end
 		if not underPressure and not pending and not reserve and not J.IsFinishingLaningAttack(bot, current) then

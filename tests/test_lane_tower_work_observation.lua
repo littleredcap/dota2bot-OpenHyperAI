@@ -6,6 +6,8 @@ local strategy=read('bots/FunLib/jmz_func.lua')
 local function part(text,first,nextMarker)
  local a=assert(text:find(first,1,true));return text:sub(a,assert(text:find(nextMarker,a,true))-1)
 end
+local localStart=mode:find('local function TryTowerLocalLastHit(',1,true)
+local localHit=localStart and part(mode,'local function TryTowerLocalLastHit(', 'local function IssueTowerWaveMove(') or ''
 local start=assert(mode:find('\t\tlocal towerHoldDistance =',1,true))
 local finish=assert(mode:find('\t\treturn\n\tend\n\tlocal attackTarget',start,true))
 local fallback=mode:sub(start,finish-1)
@@ -186,7 +188,7 @@ for _,kind in ipairs({'qualified','blocked','supply','recovery','not-assigned-to
  local work=part(strategy,'function J.GetTowerCoveredLaneCreeps(', '-- When one side laner')
  local move=part(mode,'local function IssueTowerWaveMove(', '-- This adapter qualifies')
  local selected=part(mode,'\tif holdTower ~= nil then','\tlocal attackTarget = bot:GetAttackTarget()')
- setfenv(assert(loadstring(work..'\n'..move..'\n'..selected)),env)()
+ setfenv(assert(loadstring(work..'\n'..localHit..'\n'..move..'\n'..selected)),env)()
  local permitted=kind=='qualified' or kind=='blocked'
  check(s.queries==(permitted and 1 or 0) and qualified==(permitted and 1 or 0),
   'only optional work for the assigned tower evaluates a new visible candidate: '..kind)
