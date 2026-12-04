@@ -22,7 +22,10 @@ function Safety.SharedEarlyTowerBid(J, unit)
     local cfg = J.Customize
     if type(cfg) ~= 'table' or cfg.TestUnifiedSideTowerBid ~= true then return nil end
     local now, lane = DotaTime(), unit:GetAssignedLane()
-    if now <= 0 or now >= 300 or unit:GetLevel() > 10
+    -- The callers also have level-based guards after five minutes. Keep this
+    -- one physical observation until laning ends, rather than handing those
+    -- guards back a larger discovery radius midway through the same wave.
+    if now <= 0 or unit:GetLevel() > 10
         or (lane ~= LANE_TOP and lane ~= LANE_BOT) or not J.IsInLaningPhase(unit) then return nil end
     local mode = unit:GetActiveMode()
     if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_FARM and mode ~= BOT_MODE_RETREAT then return nil end

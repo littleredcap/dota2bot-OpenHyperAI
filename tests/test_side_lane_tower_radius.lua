@@ -187,10 +187,82 @@ bot.GetAssignedLane=value(2)
 assert(safety.SharedEarlyTowerBid(ctx.J,bot)==nil,'do not change mid arbitration')
 bot.GetAssignedLane=value(1)
 ctx.DotaTime=value(300)
+ctx.J.IsInLaningPhase=value(false)
 assert(safety.SharedEarlyTowerBid(ctx.J,bot)==nil,'do not change post-lane arbitration')
+ctx.J.IsInLaningPhase=value(true)
 ctx.DotaTime=value(88.13)
 ctx.J.Customize.TestUnifiedSideTowerBid=false
 assert(safety.SharedEarlyTowerBid(ctx.J,bot)==nil,'one switch restores both legacy callers')
 assert(farm:find('SideTowerSafety.SharedEarlyTowerBid(J, bot)',1,true)
     and retreat:find('SideTowerSafety.SharedEarlyTowerBid(J, bot)',1,true))
 print('PASS: both safe-lane and offlane withdrawal bids distinguish search distance from live tower danger')
+
+-- R231 5:05.17: the shared physical guard expired at 300 seconds while
+-- Retreat's old level-based 898-unit trigger still owned the next branch.
+-- Run each actual caller's tower block, not a copy of its decision logic.
+local function section(text, first, last)
+    local a=assert(text:find(first,1,true),first)
+    local b=assert(text:find(last,a+#first,true),last)
+    return text:sub(a,b-1)
+end
+local function lateTowerCaller(sourceText, lane, at, options)
+    options=options or {}
+    local actor, seenTower, foe = {}, {}, {}
+    local mode=options.mode or 1
+    local J={Customize={TestUnifiedSideTowerBid=options.enabled~=false,TestSideLaneTowerRadius=true},
+        IsValidBuilding=function(t)return t==seenTower end,
+        IsValidHero=function(t)return t==foe end, GetHP=value(860/950),
+        IsInLaningPhase=value(options.laning~=false)}
+    actor.GetAssignedLane=value(lane)
+    actor.GetActiveMode=value(mode)
+    actor.GetLevel=value(options.level or 4)
+    actor.GetHealth=value(860)
+    actor.WasRecentlyDamagedByAnyHero=value(false)
+    actor.WasRecentlyDamagedByTower=value(options.recent==true)
+    seenTower.GetUnitName=value('npc_dota_badguys_tower1_'..(lane==1 and 'top' or 'bot'))
+    seenTower.CanBeSeen=value(options.visible~=false)
+    seenTower.GetAttackRange=value(700)
+    seenTower.HasModifier=value(false)
+    seenTower.distance=options.distance or 896
+    local towerFocus={}
+    if options.focusSelf then towerFocus=actor elseif options.unknownFocus then towerFocus=nil end
+    seenTower.GetAttackTarget=value(towerFocus)
+    foe.CanBeSeen=value(true)
+    foe.GetAttackTarget=value(nil)
+    foe.distance=353
+    actor.GetNearbyTowers=function(_,radius) return radius>=seenTower.distance and {seenTower} or {} end
+    local env=setmetatable({J=J,bot=actor,botLevel=options.level or 4,
+        hEnemyHeroList={foe},hAllyHeroList={{},{}},nEnemyTowers={seenTower},
+        DotaTime=value(at),GetUnitToUnitDistance=function(_,u)return u.distance end,
+        LANE_TOP=1,LANE_MID=2,LANE_BOT=3,BOT_MODE_LANING=1,BOT_MODE_RETREAT=4,BOT_MODE_FARM=17,
+        GetScriptDirectory=value('bots')},{__index=_G})
+    local policy=setfenv(assert(loadfile('bots/FunLib/side_lane_tower_safety.lua')),env)()
+    env.SideTowerSafety=policy
+    env.ShouldEscapeEarlyTower=function(u,t,enemies)return policy.ShouldEscape(J,u,t,enemies) end
+    local block=section(sourceText,'-- 前期谨慎冲塔','    if #hAllyHeroList <= 1')
+    return setfenv(assert(loadstring(block..'\nreturn '..tostring(options.after or 0))),env)()
+end
+
+for _,lane in ipairs({1,3}) do
+    for _,caller in ipairs({retreat,farm}) do
+        assert(lateTowerCaller(caller,lane,305.17)==0,
+            'R231: level-based legacy radius must not reacquire tower authority after five minutes')
+        assert(lateTowerCaller(caller,lane,305.17,{focusSelf=true})==2,
+            'actual tower focus still owns an emergency retreat')
+        assert(lateTowerCaller(caller,lane,305.17,{distance=699})==2,
+            'actual attack range remains protected')
+        assert(lateTowerCaller(caller,lane,305.17,{distance=790,recent=true})==2,
+            'recent tower hit inside the existing buffer remains protected')
+        assert(lateTowerCaller(caller,lane,305.17,{enabled=false})==2,
+            'rollback returns both actual callers to the old policy')
+        assert(lateTowerCaller(caller,lane,305.17,{laning=false})==2,
+            'post-lane work remains outside this scoped policy')
+        assert(lateTowerCaller(caller,lane,305.17,{unknownFocus=true})==0,
+            'unknown focus beyond the attack radius and buffer is not itself tower reach')
+        assert(lateTowerCaller(caller,lane,305.17,{distance=790,unknownFocus=true})==2,
+            'unknown focus inside the existing buffer remains an emergency')
+        assert(lateTowerCaller(caller,lane,305.17,{after=1.3})==1.3,
+            'a zero tower bid still reaches the following independent combat decision')
+    end
+end
+print('PASS: actual farm/retreat callers retain the same physical tower policy through late laning')
