@@ -54,7 +54,7 @@ local function fixture()
     bot.HasModifier = function(_, name) return name=='modifier_teleporting' and s.teleport end
     local J = {Customize={}, Item={GetItemCharges=function() return 0 end},
         Utils={IsBotThinkingMeaningfulAction=no, GetItemFromFullInventory=none},
-        IsInLaningPhase=function() return not s.late end, IsDisabled=no, IsRetreating=no,
+        IsInLaningPhase=function() return not s.late end, IsDisabled=no, IsRetreating=no, IsCore=yes,
         CanNotUseAction=function() return s.channel end, IsValid=function(unit) return unit ~= nil end,
         IsValidHero=function(unit) return unit == enemy end, IsValidBuilding=no,
         GetNearbyHeroes=function() return {enemy} end, GetDefenseTeleportDuty=function() return s.defense end,
@@ -1378,6 +1378,68 @@ local function localReturn(side,team)
     s.env.J.GetMP=function()return 1 end
     s.env.IsLocationVisible=function(point)return distance(point,s.pos)<1700 end
     return s,direction
+end
+local function recoveryFarm(side,team)
+    local s=localReturn(side,team)
+    s.mode,s.action,s.env.BOT_MODE_FARM=17,1,17
+    s.env.J.Customize.NativeSideLaneTaskHandoff=true
+    return s
+end
+for _,side in ipairs({1,3})do for _,team in ipairs({2,3})do
+    local s=recoveryFarm(side,team)
+    assert(s.handoff.Desire(s.bot)==.84 and #s.commands==0,
+        'an idle Farm core with a qualified recovery return must offer the original Roam successor')
+    local farm=read('bots/mode_farm_generic.lua')
+    local helper=section(farm,'local function NativeRecoveryReturnReady()', 'local LaneResourceWindow =')
+    local bidTail=section(farm,'\tif bot.ohaNativeSideLaneHandoff and NativeRecoveryReturnReady() then return BOT_MODE_DESIRE_NONE end',
+        '\tRefreshFarmCamps()')
+    local thinkAt=assert(farm:find('function Think()',1,true))
+    local tail=farm:sub(thinkAt)
+    local thinkTail=section(tail,'\tif bot.ohaNativeSideLaneHandoff and NativeRecoveryReturnReady() then return end',
+        '\tif shelterFarmActive and shelterFarmTask then')
+    local bid,think=setfenv(assert(loadstring(helper..'\nreturn function() '..bidTail
+        ..' return .76 end,function() '..thinkTail..' return "farm-work" end')),s.env)()
+    assert(bid()==0 and think()==nil and #s.commands==0,'actual Farm bid and stale Think yield only to that same executable recovery return')
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask)
+    assert(task.kind=='rejoin' and task.recoveryReturn and #s.commands==1,'the original Roam remains the only recovery-return executor')
+    local expiry,order,point=task.expires,task.order,task.point
+    s.now=s.now+.1
+    assert(s.handoff.HasReadyRecoveryReturn(s.bot) and bid()==0 and think()==nil,
+        'Farm cannot reclaim the same still-qualified held return after the mode switch')
+    selectRoam(s)
+    assert(#s.commands==1 and task.expires==expiry and task.order==order and task.point==point,
+        'the original held return endpoint, identity and deadline are not renewed')
+    s.env.J.GetSideLaneReturnPoint=function()return nil,nil,nil,nil,'new-danger' end
+    assert(not s.handoff.HasReadyRecoveryReturn(s.bot) and bid()==.76 and think()=='farm-work',
+        'a lost recovery route gives ordinary Farm back its work without fabricating permission')
+end end
+for _,kind in ipairs({'move','attack','queue','tp','cast','pressure','windup','assigned','off','late','not-recovered','no-route'})do
+    local s=recoveryFarm(3,2)
+    if kind=='move' then s.action=2
+    elseif kind=='attack' then s.action,s.target=3,s.enemy
+    elseif kind=='queue' then s.queued=1
+    elseif kind=='tp' then s.teleport=true
+    elseif kind=='cast' then s.channel=true
+    elseif kind=='pressure' then s.pressure=true
+    elseif kind=='windup' then s.windup,s.action,s.target=true,3,{IsCreep=yes}
+    elseif kind=='assigned' then s.defense=true
+    elseif kind=='off' then s.env.J.Customize.NativeSideLaneTaskHandoff=false
+    elseif kind=='late' then s.now=600
+    elseif kind=='not-recovered' then s.bot.DistanceFromFountain=function()return 6000 end
+    elseif kind=='no-route' then s.env.IsLocationVisible=no end
+    assert(not s.handoff.HasReadyRecoveryReturn(s.bot) and #s.commands==0,
+        'recovery Farm handback cannot acquire active work or missing qualification: '..kind)
+end
+do
+    local s=recoveryFarm(3,2)
+    s.bot.DistanceFromFountain=function()return 6000 end
+    s.bot.ohaSideLaneReturnUntil=s.now+20
+    s.bot.ohaNativeSideLaneRearmAt=s.now+1.5
+    assert(s.handoff.HasReadyRecoveryReturn(s.bot),'an existing recovery return is not the optional task rearm cooldown')
+    selectRoam(s)
+    assert(s.bot.ohaNativeSideLaneTask and s.bot.ohaNativeSideLaneTask.recoveryReturn and #s.commands==1,
+        'recovery return keeps the same qualified successor after Farm hands back to Roam')
 end
 for _,side in ipairs({1,3}) do
     for _,team in ipairs({2,3}) do

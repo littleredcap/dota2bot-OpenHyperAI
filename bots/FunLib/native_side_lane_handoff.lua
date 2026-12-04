@@ -99,6 +99,15 @@ local function ordinaryDefenseMode(bot, mode, lane)
         and ordinaryDefenseScope(bot, lane)
 end
 
+local function recoveryReturnScope(bot)
+    local cfg,now=J.Customize,DotaTime()
+    if not cfg or cfg.NativeSideLaneTaskHandoff~=true or now<40 or now>=600
+        or bot.ohaNativeSideLaneHandoff~=true or not J.IsCore(bot) then return false end
+    if (bot.ohaSideLaneReturnUntil or 0)>now then return true end
+    return bot.DistanceFromFountain and bot:DistanceFromFountain()<1300
+        and J.GetHP(bot)>0.90 and J.GetMP(bot)>0.80 or false
+end
+
 local function trace(bot, phase, kind, detail, order, point, replan, resource)
     if J.Customize and J.Customize.TraceEngineDispatch then
         -- Evidence only: keep engine unit distance separate from point distance
@@ -258,8 +267,11 @@ local function plan(bot, audit)
     local opening = now < 40 and gameMode ~= GAMEMODE_MO and gameMode ~= GAMEMODE_1V1MID
     local watching = mode == watcherMode
     local ordinaryDefense = ordinaryDefenseMode(bot, mode, lane)
+    local recoveryReturn=not task and not ordinaryDefense and recoveryReturnScope(bot)
+        and bot:GetCurrentActionType()==BOT_ACTION_TYPE_IDLE and bot:GetAttackTarget()==nil
+    local idleRecoveryFarm=BOT_MODE_FARM~=nil and mode==BOT_MODE_FARM and recoveryReturn
     if (mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_NONE
-            and not (opening and watching) and not ordinaryDefense)
+            and not (opening and watching) and not ordinaryDefense and not idleRecoveryFarm)
         or J.CanNotUseAction(bot, false, true) or J.IsDisabled(bot) or bot:IsRooted()
         or bot:HasModifier('modifier_teleporting')
         or M.HasCommittedDefense(bot) then return end
@@ -299,6 +311,12 @@ local function plan(bot, audit)
     if task and task.dragPending and not pressure then
         return {kind='drag', follow=true, enemies=enemies, tower=tower}
     end
+    if recoveryReturn and not pressure and not J.IsRetreating(bot) then
+        local point,recovered,_,_,_,seconds,goal=J.GetSideLaneReturnPoint(bot,lane)
+        if point then return {kind='rejoin',point=point,recovered=recovered,legSeconds=seconds,
+            returnGoal=goal,recoveryReturn=true} end
+    end
+    if idleRecoveryFarm then return end
     local candidate, nativeWork = laneTask(bot, lane, enemies, tower, pressure, task, opening, watching, audit, ordinaryDefense)
     if not task then return candidate, nil, nativeWork end
     if candidate and candidate.kind == 'yield' and task.kind ~= 'yield' then return candidate end
@@ -338,6 +356,15 @@ function M.HasReadyShot(bot)
         or not J.UsesSideLaneCreepApproach(bot,bot:GetAssignedLane(),'lane-last-hit') then return false end
     local offer=plan(bot)
     return offer~=nil and offer.kind=='shot' and not offer.finish and not offer.keep
+end
+
+function M.HasReadyRecoveryReturn(bot)
+    local task=bot.ohaNativeSideLaneTask
+    local held=task and task.kind=='rejoin' and task.recoveryReturn==true
+    if not held and not recoveryReturnScope(bot) then return false end
+    local offer=plan(bot)
+    return offer~=nil and offer.kind=='rejoin' and not offer.finish
+        and (offer.recoveryReturn==true or held==true)
 end
 
 function M.OrdinaryDefenseWorkReady(bot, lane, phase)
@@ -487,6 +514,7 @@ function M.Think(bot)
     bot.ohaNativeSideLaneTask = {kind=action.kind, lane=bot:GetAssignedLane(), point=point, target=action.target,
         order=order, expires=deadline, attackAt=attackAt, dragPending=dragPending,
         avoidControl=action.avoidControl, returnGoal=action.returnGoal}
+    bot.ohaNativeSideLaneTask.recoveryReturn=action.recoveryReturn or replan and task.recoveryReturn or nil
     bot.ohaNativeSideLaneTask.purpose, bot.ohaNativeSideLaneTask.resourceTower = action.purpose, action.resourceTower
     trace(bot, 'order', action.kind, order.method .. (action.purpose and ' purpose=' .. action.purpose or ''), order, point, replan, action.target)
 end

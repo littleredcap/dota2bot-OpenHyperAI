@@ -11,6 +11,9 @@ local Defend = require( GetScriptDirectory()..'/FunLib/aba_defend' )
 local bot = GetBot();
 local X = {}
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
+local function NativeRecoveryReturnReady()
+    return require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').HasReadyRecoveryReturn(bot)
+end
 local LaneResourceWindow = require(GetScriptDirectory() .. '/FunLib/lane_resource_window')
 local SideTowerSafety = require(GetScriptDirectory() .. '/FunLib/side_lane_tower_safety')
 local RB = Vector(-7174.000000, -6671.00000, 0.000000)
@@ -1045,6 +1048,7 @@ function GetDesireHelper()
 	end
 	if (bot.ohaOuterTowerHoldUntil or 0) > DotaTime()
 		or (J.GetPostFightDuty and J.GetPostFightDuty(bot)) then return BOT_MODE_DESIRE_NONE end
+	if bot.ohaNativeSideLaneHandoff and NativeRecoveryReturnReady() then return BOT_MODE_DESIRE_NONE end
 	RefreshFarmCamps()
 	if localRecovery and J.IsCore(bot) then
 		recoveringLane = true
@@ -1457,6 +1461,7 @@ function Think()
 		CancelFarmOrder()
 		return
 	end
+	if bot.ohaNativeSideLaneHandoff and NativeRecoveryReturnReady() then return end
 	if shelterFarmActive and shelterFarmTask then
 		ThinkShelteredResource(shelterFarmTask)
 		return
