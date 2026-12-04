@@ -79,9 +79,66 @@ reject('casting',true);reject('tp',true);reject('queued',true);reject('rooted',t
 reject('peel',true);reject('unsafeRear',true);reject('support',true);reject('noControl',true)
 reject('mode',1);reject('ahead',v(-6060,-1350));reject('target',v(-6120,-1000));reject('forwardDamage',150)
 r.currentControl=true;reject('currentDamage',435);r.currentControl=false
+-- A ranged native attacker already in reach never enters the forward-chase
+-- branch. The shared formation planner must still be able to offer its step
+-- to the same Roam owner; observation itself must remain read-only.
+do
+    reset();r.target=v(-6120,-1000)
+    J.GetTeamfightSpreadPoint=function(who,foe,enemies,friends)
+        assert(who==bot and foe==target and #enemies==2 and #friends==2)
+        return not r.noSpread and hold or nil
+    end
+    local threat=J.GetVisibleThreatAt
+    J.GetVisibleThreatAt=function(_,_,point)
+        if point==r.from then return 490,true,2 end
+        return r.spreadWorse and 600 or 450,true,2
+    end
+    assert(J.ObserveNativeRangedChaseScreen(bot,1106.47) and #cmds==0,
+        'a native ranged attacker in contact must offer the existing safe spread without requiring a forward chase')
+    assert(bot.ohaNativeChaseLease.kind=='spread')
+    local f=assert(io.open('bots/mode_roam_generic.lua','rb'));local roam=f:read('*a');f:close()
+    local a=assert(roam:find('\tif J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot)',1,true))
+    local b=assert(roam:find('\twatcherEvaluated = true',a,true))
+    env.BOT_MODE_DESIRE_NONE=0;env.bot=bot;env.DotaTime=function()return 1106.60 end
+    local bid=setfenv(assert(loadstring('return function() '..roam:sub(a,b-1)..' return 0 end')),setmetatable(env,{__index=_G}))()
+    assert(bid()==0.98,'the actual Roam bid consumes the native formation offer')
+    J.GetDefenseTeleportDuty=function()return r.defense end;r.defense=true
+    assert(bid()==0,'the actual Roam bid preserves committed defense TP priority')
+    r.defense=false;J.GetDefenseTeleportDuty=nil
+    assert(not J.ExecuteNativeChaseScreen(bot,1106.55) and #cmds==0,
+        'a native formation offer cannot write movement while Attack still owns it')
+    r.mode=16
+    assert(J.ExecuteNativeChaseScreen(bot,1106.6) and #cmds==1 and cmds[1]==hold)
+    assert(J.ExecuteNativeChaseScreen(bot,1106.7) and #cmds==1,
+        'native formation uses the original single-dispatch owner')
+    r.from=v(-6333,-1509)
+    assert(not J.ExecuteNativeChaseScreen(bot,1107.1) and reports[#reports][2]=='reached')
+    reset();r.noSpread=true
+    assert(not J.ObserveNativeRangedChaseScreen(bot,1106.47),'no formation opportunity keeps the in-range native attack')
+    r.noSpread=false;reset()
+    assert(J.ObserveNativeRangedChaseScreen(bot,1106.47))
+    r.noSpread=true;r.mode=16
+    assert(not J.ExecuteNativeChaseScreen(bot,1106.6) and #cmds==0,
+        'a withdrawn formation opportunity cannot submit after the mode handoff')
+    r.noSpread=false;reset()
+    assert(J.ObserveNativeRangedChaseScreen(bot,1106.47))
+    r.spreadWorse=true;r.mode=16
+    assert(not J.ExecuteNativeChaseScreen(bot,1106.6) and #cmds==0,
+        'a changed damage budget must be checked again before the first native formation order')
+    reset()
+    assert(not J.ObserveNativeRangedChaseScreen(bot,1106.47),'a formation cannot add predicted damage')
+    r.spreadWorse=false
+    reset();r.windup=true
+    assert(not J.ObserveNativeRangedChaseScreen(bot,1106.47),'native formation preserves a real windup')
+    r.windup=false
+    reset();r.queued=true
+    assert(not J.ObserveNativeRangedChaseScreen(bot,1106.47),'native formation preserves queued work')
+    r.queued=false
+    J.GetTeamfightSpreadPoint=nil;J.GetVisibleThreatAt=threat;r.target=v(-6195,108)
+end
 reset();bot.ohaOuterTowerHoldUntil=1110
 assert(not J.ObserveNativeRangedChaseScreen(bot,1106.47),'keep active tower assignment')
 bot.ohaOuterTowerHoldUntil=nil
 J.Customize.TestNativeRangedChaseScreen=false
 assert(not J.ObserveNativeRangedChaseScreen(bot,1106.47),'default remains off')
-print('PASS: native chase R148 geometry requires Roam ownership and confirms arrival or cancellation without repeated overrides')
+print('PASS: native chase and in-contact formation use Roam ownership, fresh dispatch gates and single submitted movement')

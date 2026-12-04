@@ -10555,7 +10555,7 @@ function J.GetTeamfightSpreadPoint(bot, target, enemies, allies)
 			if HasFightContact(ally, target, 250) then cover = true end
 		end
 	end
-	if #friends < 2 or not anchor or not cover then return nil end
+	if #friends == 0 or not anchor or not cover then return nil end
 
 	local length = math.sqrt((enemyPoint.x - origin.x)^2 + (enemyPoint.y - origin.y)^2)
 	if length < 100 then return nil end
@@ -10601,12 +10601,17 @@ function J.TryTeamfightSpread(bot, target, enemies, allies)
 	local point = J.GetTeamfightSpreadPoint(bot, target, enemies, allies)
 	if point == nil then return false end
 	if (bot.ohaSpreadUntil or 0) > now then
-		return bot.ohaSpreadPoint ~= nil and J.GetLocationToLocationDistance(point, bot.ohaSpreadPoint) <= 170
+		return bot.ohaSpreadOrder ~= nil and J.CurrentActionSubmission(bot) == bot.ohaSpreadOrder
+			and bot.ohaSpreadTarget == target and bot.ohaSpreadPoint ~= nil
+			and (now < bot.ohaSpreadIssuedAt + 0.12 or bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO)
+			and J.GetLocationToLocationDistance(point, bot.ohaSpreadPoint) <= 170
 			and IsLocalFightStep(bot, bot.ohaSpreadPoint, bot:GetNearbyTowers(1600, true))
 	end
 	if (bot.ohaNextSpreadAt or 0) > now then return false end
+	local order = J.IssueOwnedAction(bot, 'fight-spread', 'Action_MoveToLocation', point)
+	if not order then return false end
 	bot.ohaSpreadUntil, bot.ohaNextSpreadAt, bot.ohaSpreadPoint = now + 0.60, now + 1.10, point
-	bot:Action_MoveToLocation(point)
+	bot.ohaSpreadOrder, bot.ohaSpreadTarget, bot.ohaSpreadIssuedAt = order, target, now
 	return true
 end
 
@@ -10749,9 +10754,10 @@ local function TraceNativeChase(bot, event, ...)
 end
 
 -- Native attack is not owned by the Lua attack mode for most heroes.
--- Intervene only on observed forward motion toward a visible out-of-range
--- target, when taking the next step materially adds reachable control/damage.
--- Use the same local rear/lateral route owner as the Lua attack mode.
+-- Brake observed forward motion toward a visible out-of-range target when
+-- the next step materially adds reachable control/damage.
+-- In contact, also offer the shared formation step. Both use the existing
+-- Roam route owner; the observer never issues movement into native Attack.
 function J.ObserveNativeRangedChaseScreen(bot, now)
 	local cfg = J.Customize
 	if not cfg or cfg.TestNativeRangedChaseScreen ~= true or now < 8 * 60
@@ -10766,6 +10772,34 @@ function J.ObserveNativeRangedChaseScreen(bot, now)
 		or J.IsSuspiciousIllusion(target) then return false end
 	local origin, enemyPoint = bot:GetLocation(), target:GetLocation()
 	local gap = J.GetLocationToLocationDistance(origin, enemyPoint)
+	local function arm(point, kind, projected, here, forward, contacts)
+		local travel = J.GetLocationToLocationDistance(origin, point)
+		bot.ohaNativeChaseScreenNextAt = now + 1.65
+		bot.ohaNativeChaseLease = {point=point,target=target,origin=origin,armedAt=now,dispatchBy=now+0.42,
+			untilTime=now+math.min(1.55, math.max(0.85, travel / math.max(1,bot:GetCurrentMovementSpeed()) + 0.43)),
+			projected=projected,here=here,forward=forward,gap=gap,contacts=contacts,startDistance=travel,kind=kind}
+		TraceNativeChase(bot,'armed',target:GetPlayerID(),math.floor(gap),contacts,math.floor(here),math.floor(forward),
+			math.floor(point.x),math.floor(point.y),kind)
+		return true
+	end
+	if now >= 12 * 60 and J.GetTeamfightSpreadPoint then
+		bot.ohaNativeChaseScreenNextAt = now + 0.32
+		local enemies = J.GetEnemiesNearLoc(origin,1600)
+		local point = J.GetTeamfightSpreadPoint(bot,target,enemies,J.GetAlliesNearLoc(origin,1250))
+		if point then
+			-- The native owner revalidates this stricter rear/side route. Do not
+			-- arm an offer that its own dispatch gate would immediately reject.
+			local exposed = false
+			for _, enemy in ipairs(enemies) do
+				if GetUnitToLocationDistance(enemy,point)+35 < GetUnitToUnitDistance(enemy,bot) then exposed=true;break end
+			end
+			local here, hereControl = J.GetVisibleThreatAt(bot,enemies,origin,2.6,true)
+			local after, afterControl, contacts = J.GetVisibleThreatAt(bot,enemies,point,2.6,true)
+			if not exposed and after <= here and (not afterControl or hereControl) then
+				return arm(point,'spread',point,here,after,contacts)
+			end
+		end
+	end
 	if gap < bot:GetAttackRange() + 110 then return false end
 	local step = bot:GetExtrapolatedLocation(0.85)
 	if not step or J.GetLocationToLocationDistance(origin, step) < 145
@@ -10788,14 +10822,7 @@ function J.ObserveNativeRangedChaseScreen(bot, now)
 	end
 	local point = FindFightApproachHoldPoint(bot, target, true)
 	if not point then return false end
-	local travel = J.GetLocationToLocationDistance(origin, point)
-	bot.ohaNativeChaseScreenNextAt = now + 1.65
-	bot.ohaNativeChaseLease = {point=point,target=target,origin=origin,armedAt=now,dispatchBy=now+0.42,
-		untilTime=now+math.min(1.55, math.max(0.85, travel / math.max(1,bot:GetCurrentMovementSpeed()) + 0.43)),
-		projected=step,here=here,forward=forward,gap=gap,contacts=contacts,startDistance=travel}
-	TraceNativeChase(bot,'armed',target:GetPlayerID(),math.floor(gap),contacts,math.floor(here),math.floor(forward),
-		math.floor(point.x),math.floor(point.y))
-	return true
+	return arm(point,'chase',step,here,forward,contacts)
 end
 
 function J.GetNativeChaseScreenLease(bot, now)
@@ -10831,6 +10858,15 @@ function J.GetNativeChaseScreenLease(bot, now)
 		return release('not-owned',distance)
 	elseif not J.IsValidHero(lease.target) or not lease.target:CanBeSeen() then
 		return release('unseen-target',distance)
+	elseif (bot:GetAttackTarget() or bot:GetTarget()) ~= lease.target then
+		return release('target-changed',distance)
+	elseif lease.kind == 'spread' then
+		local enemies = J.GetEnemiesNearLoc(origin,1600)
+		local fresh = J.GetTeamfightSpreadPoint(bot,lease.target,enemies,J.GetAlliesNearLoc(origin,1250))
+		if not fresh or J.GetLocationToLocationDistance(fresh,point) > 170 then return release('formation-changed',distance) end
+		local here, hereControl = J.GetVisibleThreatAt(bot,enemies,origin,2.6,true)
+		local after, afterControl = J.GetVisibleThreatAt(bot,enemies,point,2.6,true)
+		if after > here or afterControl and not hereControl then return release('formation-risk-changed',distance) end
 	end
 	local towers = bot:GetNearbyTowers(1600,true)
 	if not IsLocalFightStep(bot,point,towers) or not IsLocationVisible(J.VectorTowards(origin,point,distance*0.5)) then

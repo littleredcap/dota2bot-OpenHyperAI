@@ -623,6 +623,42 @@ end
 
 do
     local state, env, bot, core, _, enemy, control, j = fixture(false)
+    state.time, bot.id = 16 * 60, 2
+    enemy.x, control.x, control.y, control.alive = 600, 680, 100, true
+    core.x, core.y, core.target = 240, 50, enemy
+    core.GetAttackRange = function() return 340 end
+    control.GetUnitName = function() return 'npc_dota_hero_warlock' end
+    local enemies, allies = {enemy, control}, {core}
+    env.BOT_ACTION_TYPE_MOVE_TO=2
+    bot.GetCurrentActionType=function()return state.action or 2 end
+    assert(j.GetTeamfightSpreadPoint(bot, enemy, enemies, allies),
+        'a ranged attacker and one ready anchor can spread without waiting for a third ally')
+    assert(j.TryTeamfightSpread(bot, enemy, enemies, allies) and #state.orders==1)
+    local receipt=assert(bot.ohaSpreadOrder)
+    assert(receipt==j.CurrentActionSubmission(bot),'the spread lease must own its actual order')
+    j.IssueOwnedAction(bot,'newer-work','Action_MoveToLocation',pos(-800))
+    assert(not j.TryTeamfightSpread(bot, enemy, enemies, allies) and #state.orders==2,
+        'a timer cannot claim a spread move after newer work replaced it')
+    assert(j.CurrentActionSubmission(bot)~=receipt,'formation release cannot clear the newer order')
+    state.time=state.time+1.2
+    assert(j.TryTeamfightSpread(bot, enemy, enemies, allies) and #state.orders==3,
+        'a later fresh formation can submit after the original throttle')
+    state.time=state.time+0.2;state.action=0
+    assert(not j.TryTeamfightSpread(bot, enemy, enemies, allies) and #state.orders==3,
+        'native interruption cannot retain a spread lease using only the old submission identity')
+    state.action=2
+    core.retreating=true
+    assert(not j.GetTeamfightSpreadPoint(bot, enemy, enemies, allies),'a retreating peer is not a formation anchor')
+    core.retreating=false;core.target=nil;core.x=-700
+    assert(not j.GetTeamfightSpreadPoint(bot, enemy, enemies, allies),'a distant peer supplies no covered firing line')
+    assert(not j.GetTeamfightSpreadPoint(bot, enemy, enemies, {}),'a lone ranged unit cannot manufacture cover')
+    env.IsLocationVisible=no
+    core.x=240
+    assert(not j.GetTeamfightSpreadPoint(bot, enemy, enemies, allies),'the pair cannot spread into fog')
+end
+
+do
+    local state, env, bot, core, _, enemy, control, j = fixture(false)
     state.time, bot.x, bot.id, core.x, enemy.x, control.x = 1144, -580, 4, -570, 650, 820
     core.GetAttackRange = function() return 150 end
     control.alive, control.GetUnitName = true, function() return 'npc_dota_hero_warlock' end
