@@ -687,9 +687,12 @@ end
 
 -- All candidate paths share this gate. A confirmed in-range pickup is
 -- not a walking trip; unknown or pre-spawn spots still require lane cover.
-local function CanAssignBountyTrip(member, creeps, distance, available)
-	if J.IsCore(member) or not J.IsInLaningPhase(member) then return true end
+local function CanAssignBountyTrip(member, creeps, distance, available, quickPickup)
+	if not J.IsInLaningPhase(member) then return true end
 	if J.HasPendingLaningLastHit(member) then return false end
+	-- Routine lane-time collection belongs to supports. A core may collect
+	-- an available local rune or the existing verified short contested pickup.
+	if J.IsCore(member) then return available and (distance <= 375 or quickPickup == true) end
 	if available and distance <= 150 then return true end
 	return (not member.ohaWaveClaim or member.ohaWaveClaim.expires <= DotaTime())
 		and J.CanLeaveLane(member) and CanLeaveBountyWave(member, creeps)
@@ -752,7 +755,7 @@ function X.GetBountyAssignment()
 					end
 					local quickPickup = rivals and #rivals == 1 and CanFinishLocalBounty(member, location, distance, rivals)
 					local unavailableUntil = member.ohaBountyPickupBackoff and member.ohaBountyPickupBackoff[spot] or -1
-					if now >= unavailableUntil and CanAssignBountyTrip(member, creeps, distance, available)
+					if now >= unavailableUntil and CanAssignBountyTrip(member, creeps, distance, available, quickPickup)
 					and (quickPickup or clear and (localTrip
 						or (not awaitingSpawn or freeSupport) and distance <= (available and 2400 or scoutRange))) then
 						local cost = BountyTravelCost(member, spot, location, distance, quickPickup)

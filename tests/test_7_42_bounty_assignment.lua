@@ -396,9 +396,9 @@ do
     assert(m[2].GetDesire() == 0, 'a support already collecting a wave does not leave it to scout')
 end
 
-do
+for _, clock in ipairs({549.43, 708.73}) do
     local s, h, m, j = fixture()
-    s.time, h[1].x, h[2].x = 708.73, s.spots[bounty2] - 435, -4500
+    s.time, h[1].x, h[2].x = clock, s.spots[bounty2] - 435, -4500
     local rival = {x=s.spots[bounty2]+940, GetPlayerID=function() return 8 end,
         GetCurrentMovementSpeed=function() return 300 end}
     j.GetEnemiesNearLoc = function(point, radius)
@@ -703,3 +703,52 @@ do
     assert((m[2].GetDesire() or 0) < 0.9, 'respect the nearby human before dispatch')
 end
 print('PASS: Wisdom uses one eligibility rule for assignment, voting and revalidation')
+
+-- During lanes an unoccupied core is still a laner, not a bounty courier.
+for _, role in ipairs({1,2,3}) do
+    local s,h,m=fixture()
+    s.time,s.spots[bounty1]=549.43,-10000
+    h[1].role,h[1].x,h[2].x=role,-101,-900
+    assert(m[1].GetDesire()==0 and m[2].GetDesire()>0,
+        'a 701-unit lane core must leave the routine bounty trip to an eligible support')
+    assert(#h[1].orders==0 and #h[2].orders==0,'role allocation remains read-only')
+    s.stayOnLane=h[2]
+    assert(m[1].GetDesire()==0 and m[2].GetDesire()==0,
+        'an unavailable support does not automatically send a distant core or abandon its protected lane')
+    s.stayOnLane=nil
+    assert(m[2].GetDesire()>0,'the newly available support receives a fresh selected vote')
+    m[1].Think();m[2].Think()
+    assert(#h[1].orders==0 and #h[2].orders==1 and h[2].orders[1][1]=='move',
+        'only the assigned eligible support executes the routine trip')
+end
+
+do
+    local s,h,m,j=fixture()
+    s.time,s.spots[bounty1],h[1].x,h[2].x=549.43,-10000,500,-6500
+    assert(m[1].GetDesire()>0,'a core already beside the available bounty retains a local exception')
+    j.HasPendingLaningLastHit=function(member) return member==h[1] end
+    m[1].Think()
+    assert(#h[1].orders==0,'a new native last-hit commitment after the local vote prevents pickup')
+    j.HasPendingLaningLastHit=no
+    assert(m[1].GetDesire()>0)
+    m[1].Think()
+    assert(h[1].orders[1][1]=='pick' and h[1].orders[1][2]==bounty2,
+        'the same eligible local exception still executes once the real last hit clears')
+end
+
+do
+    local s,h,m=fixture()
+    s.time,s.spots[bounty1],h[1].x,h[2].x,s.status[bounty2]=477,-10000,500,-6500,missing
+    h[1].role=1
+    assert(m[1].GetDesire()==0,'a lane core does not turn the local exception into pre-spawn scouting')
+end
+print('PASS: lane bounties use supports, with protected local core and safe contested exceptions')
+
+do
+    local s,h,m=fixture()
+    s.time,s.spots[bounty1],h[1].x=549.43,-10000,-6500
+    assert(m[2].GetDesire()>0,'support vote has an eligible routine trip')
+    h[2].role=1
+    m[2].Think()
+    assert(#h[2].orders==0,'selected Think rechecks the role gate before a stale distant-core move')
+end
