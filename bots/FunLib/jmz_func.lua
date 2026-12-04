@@ -2924,6 +2924,12 @@ function J.HasPendingLaningLastHit(bot)
     local target = bot.ohaLaningAttackTarget
     local now = GameTime()
     local order = bot.ohaLaningAttackOrder
+    local task = bot.ohaNativeSideLaneTask
+    if order and task and task.kind=='shot' and task.order==order and task.target==target then
+        -- A selected critical shot owns its original Issue lease even before
+        -- the engine exposes AttackTarget. Share that exact release boundary.
+        return require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').OwnsShot(bot)
+    end
     return order ~= nil and J.CurrentActionSubmission(bot)==order
         and J.IsValid(target) and target:IsCreep()
         and (bot.ohaLaningAttackUntil or 0) > now

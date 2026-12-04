@@ -333,16 +333,60 @@ do
         'a selected unreleased side-lane shot must not be outbid by optional Wisdom collection')
     check(rune.runeLogic.GetWisdomAlly(-748.152344)==nil,'a protected collector must not reserve Wisdom from another ally')
     s.now=s.now+.16;s.target=nil
-    check(not s.env.J.HasPendingLaningLastHit(s.bot) and s.handoff.OwnsShot(s.bot),
-        'the fixture covers the original Issue lease after its shorter no-target pending grace')
+    check(s.env.J.HasPendingLaningLastHit(s.bot) and s.handoff.OwnsShot(s.bot),
+        'generic lane protection must retain the accepted unreleased native task after the no-target grace')
     check(rune.GetDesire()==0 and s.bot.ohaNativeSideLaneTask==task,
-        'Rune uses the actual native task protection, not only the generic pending cache')
+        'Rune and generic consumers share the actual native task release protection')
     s.last=s.now;s.action=1
     check(rune.GetDesire()>=.9 and #s.commands==1,'actual release restores ordinary Wisdom bidding without a stale-target block')
     s.handoff.Think(s.bot)
     s.mode=7;rune.Think()
     check(#s.commands==2 and s.commands[2][1]=='move','the original Wisdom consumer still dispatches normally after release')
 end
+do
+    local s=dispatchScene();selectRoam(s)
+    local j=s.env.J;local task=assert(s.bot.ohaNativeSideLaneTask)
+    s.now=s.now+.16;s.target=nil
+    setfenv(assert(loadstring(section(read('bots/FunLib/jmz_func.lua'),
+        'function J.CanSpendLaneTradeTime(', '-- Use visible, usable inventory only.'))),s.env)()
+    j.GetLaningLastHitTarget=function()error('an accepted necessary shot must stop optional trade before selecting a new creep')end
+    local count=#s.commands
+    check(not j.CanSpendLaneTradeTime(s.bot,nil,{s.enemy},.4),
+        'actual trade-time qualification cannot offer an optional spell while the same shot is unreleased')
+    check(#s.commands==count and s.owner.Current(s.bot)==task.order,'the shared pending query neither issues nor changes ownership')
+end
+for _,kind in ipairs({'released','expired','newer-order','other-target','hidden','other-lane'})do
+    local s=dispatchScene();selectRoam(s)
+    local b,j=s.bot,s.env.J;local task=assert(b.ohaNativeSideLaneTask)
+    s.now=s.now+.16;s.target=nil
+    if kind=='released' then s.last=s.now
+    elseif kind=='expired' then s.now=task.expires+.01
+    elseif kind=='newer-order' then j.IssueOwnedAction(b,'urgent-work','Action_MoveToLocation',-400)
+    elseif kind=='other-target' then s.target=s.enemy
+    elseif kind=='hidden' then s.hiddenCreep=true
+    elseif kind=='other-lane' then s.assigned=1 end
+    local before=#s.commands
+    check(not j.HasPendingLaningLastHit(b),'a stale native shot must not block ordinary work: '..kind)
+    check(#s.commands==before,'pending release is observation only: '..kind)
+end
+do
+    local s=dispatchScene();local j=s.env.J
+    j.IssueLaningAttack(s.bot,s.creep,true)
+    check(j.HasPendingLaningLastHit(s.bot),'ordinary accepted Lua shots keep their existing protection without a native task')
+    s.now=s.now+.16;s.target=nil
+    check(not j.HasPendingLaningLastHit(s.bot),'an ordinary untracked shot still uses its original no-target grace')
+end
+do
+    local s=dispatchScene();selectRoam(s)
+    local b,j=s.bot,s.env.J;local previous=b.ohaNativeSideLaneTask
+    s.now=s.now+.16
+    j.IssueLaningAttack(b,s.creep,true)
+    check(b.ohaLaningAttackOrder~=previous.order and j.HasPendingLaningLastHit(b),
+        'stale task metadata cannot hide a newer ordinary accepted lane shot')
+    b.ohaLaningAttackOrder=nil
+    check(not j.HasPendingLaningLastHit(b),'metadata without an accepted order cannot create pending work')
+end
+
 do
     local s=dispatchScene();s.now=421
     local rune=runeConsumer(s)
