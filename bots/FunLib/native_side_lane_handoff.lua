@@ -155,6 +155,10 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
         checkedResource = true
         -- Rearming blocks new Lua exceptions, not native work at contact.
         if rearming then return nil, nativeWork end
+        if ordinaryDefense and resource and resource.resourceWork==false then
+            if audit then audit.stop='defense-needs-resource-successor' end
+            return
+        end
         if ordinaryDefense or resource or nativeWork then return resource, nativeWork end
     end
     if rearming then
@@ -246,10 +250,11 @@ local function plan(bot, audit)
     end
     if task.kind == 'trade' and candidate and candidate.kind == 'trade'
         and candidate.target == task.target and not candidate.point then return candidate end
-    local close = (task.kind == 'stage' or task.kind == 'trade') and 25 or arrival
+    local close = task.kind == 'stage' and Resource.StageArrival or task.kind == 'trade' and 25 or arrival
     if task.point and GetUnitToLocationDistance(bot, task.point) <= close then
         local qualifiedStage = task.kind == 'stage' and candidate and candidate.kind == 'stage'
-            and (candidate.point ~= nil or candidate.finish == 'resource-contact' or candidate.finish == 'native-work-ready')
+            and (candidate.point ~= nil and candidate.resourceWork~=false
+                or candidate.finish == 'resource-contact' or candidate.finish == 'native-work-ready')
         return {kind=task.kind, finish='arrived'}, nil, qualifiedStage == true
     end
     if (task.kind == 'rejoin' or task.kind == 'stage') and candidate and candidate.finish then return candidate end
@@ -257,7 +262,9 @@ local function plan(bot, audit)
         if IsLocationPassable(task.point) and #J.GetEnemiesNearLoc(task.point, 660) == 0
             and #J.GetLastSeenEnemiesNearLoc(task.point, 660) == 0 then return {kind='drag', keep=true} end
     elseif candidate and candidate.kind == task.kind and candidate.target == task.target and candidate.point then
-        if J.GetLocationToLocationDistance(candidate.point, task.point) <= 1 then return {kind=task.kind, keep=true} end
+        if J.GetLocationToLocationDistance(candidate.point, task.point) <= 1 then
+            return {kind=task.kind, keep=true, resourceWork=candidate.resourceWork}
+        end
         if task.kind == 'rejoin' then return candidate end
     end
     return {kind=task.kind, finish='no-longer-qualified'}
@@ -277,7 +284,8 @@ function M.OrdinaryDefenseWorkReady(bot, lane, phase)
         local normalFinish = offer and (offer.finish == 'resource-contact'
             or offer.finish == 'native-work-ready')
         ready = nativeWork == true or offer ~= nil and offer.kind == 'stage'
-            and (offer.point ~= nil or ownStage and (offer.keep or normalFinish))
+            and (offer.point ~= nil and offer.resourceWork~=false
+                or ownStage and (offer.keep and offer.resourceWork~=false and task.purpose~='pressure-rear' or normalFinish))
         detail = reason or (nativeWork and 'native-work') or (ready and 'resource-stage' or 'no-qualified-successor')
     end
     if phase and J.Customize.TraceEngineDispatch then

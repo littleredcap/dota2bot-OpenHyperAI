@@ -687,6 +687,40 @@ run('native resource fallback consumes the actual ordinary setup qualification',
             'actual setup refuses native fallback for '..reason)
         noOrders(s)
     end
+    s=scene()
+    s.enemies[1].loc=point(s,285,400);s.enemies[2].loc=point(s,285,-400)
+    s.harmAt=function(p) return p.x>0 and 250 or 20 end
+    local rear=planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil)
+    check(rear and rear.purpose=='pressure-rear' and rear.point.x==-250,
+        'a qualified pressure rear is safety work, not ordinary resource progress')
+    local held=planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil,rear)
+    check(held and held.point==rear.point and held.purpose=='pressure-rear',
+        'the real qualifier keeps the original rear point and purpose during continuation')
+    s.bot.loc=rear.point
+    check(not planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil),
+        'already at the qualified rear cannot offer another same-point resource move')
+    s.bot.loc=point(s,rear.point.x+planner.StageArrival,0)
+    check(not planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil),
+        'fresh rear acquisition uses the exact same arrival boundary as its existing executor')
+    s.bot.loc=point(s,rear.point.x+planner.StageArrival+1,0)
+    check(planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil).purpose=='pressure-rear',
+        'an actually unfinished qualified rear retains its original movement outside that boundary')
+    s.bot.loc=point(s,0,0);s.harmAt=nil;s.harm=250
+    local blocked=planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil,rear)
+    check(blocked and blocked.finish=='resource-route-unavailable:damage-budget',
+        'a separately named rear keeps the original actual-point risk gate')
+    noOrders(s)
+
+    s=scene()
+    local forward=planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil)
+    s.bot.loc=point(s,400,0);s.creep.loc=point(s,935,0)
+    s.enemies[1].loc=point(s,820,400);s.enemies[2].loc=point(s,820,-400)
+    s.harmAt=function(p) return p.x>400 and 250 or 20 end
+    local changed=planner.Plan(s.j,{BOT_ACTION_TYPE_IDLE=1},s.bot,s.lane,s.enemies,nil,forward)
+    check(changed and changed.point==forward.point and changed.purpose=='ordinary-setup'
+        and changed.resourceWork==false,
+        'fresh qualification can recognize a held original point as safety rear without changing its original intent')
+    noOrders(s)
 end)
 
 if #failures>0 then

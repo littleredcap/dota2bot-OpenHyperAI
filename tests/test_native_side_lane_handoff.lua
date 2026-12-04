@@ -1194,4 +1194,77 @@ do
         and s.setupQueries-before==1 and #s.commands==0,
         'defense handoff diagnostics read the existing decision without another qualification or any order')
 end
+local function pressureRearFixture()
+    local s=ordinaryDefenseFixture(3)
+    s.resourceX,s.resourcePoint=400,-250
+    local pick,qualify=s.env.J.GetLaningCreepPosition,s.env.J.QualifyLaneCreepApproach
+    s.env.J.GetLaningCreepPosition=function(...)
+        local point,decision=pick(...)
+        decision.candidateSource,decision.evaluated='pressure-rear',{pressureRear=true}
+        return point,decision
+    end
+    s.env.J.QualifyLaneCreepApproach=function(...)
+        local decision=qualify(...);decision.evaluated={pressureRear=true};return decision
+    end
+    return s
+end
+
+do
+    local s=pressureRearFixture()
+    assert(not s.handoff.Desire(s.bot) and not s.handoff.OrdinaryDefenseWorkReady(s.bot,3)
+        and #s.commands==0,'ordinary Defend cannot offer a qualified rear as a resource successor')
+    s.mode=lane
+    selectRoam(s)
+    local task=assert(s.bot.ohaNativeSideLaneTask);local expires=task.expires
+    assert(task.purpose=='pressure-rear' and task.point==-250 and #s.commands==1,
+        'the original Lane/Roam executor still issues an actually qualified safety rear')
+    assert(not s.handoff.OrdinaryDefenseWorkReady(s.bot,3),
+        'a held rear does not become native resource work merely because the original order is owned')
+    s.now=s.now+.1;selectRoam(s)
+    assert(s.bot.ohaNativeSideLaneTask==task and task.expires==expires and #s.commands==1,
+        'qualified rear continuation keeps its literal point, order and original deadline')
+    s.pos=task.point
+    assert(not s.handoff.OrdinaryDefenseWorkReady(s.bot,3),
+        'arriving at a rear point does not certify actual native resource work')
+    selectRoam(s)
+    s.action,s.now=1,s.now+3
+    assert(not s.handoff.Desire(s.bot) and not s.bot.ohaNativeSideLaneTask and #s.commands==1,
+        'an idle core already at the rear cannot reacquire and reissue the same completed move')
+
+    s=pressureRearFixture();s.mode=lane;selectRoam(s)
+    s.env.J.GetLaningDenyTarget=function() return s.resource end
+    assert(s.handoff.OrdinaryDefenseWorkReady(s.bot,3),
+        'a newly eligible real native deny is a successor even while releasing a rear')
+    selectRoam(s)
+    assert(not s.bot.ohaNativeSideLaneTask and s.commands[2][1]=='clear',
+        'the original owner releases its rear to real native work')
+
+    s=ordinaryDefenseFixture(3);s.mode=lane;selectRoam(s)
+    local original=s.bot.ohaNativeSideLaneTask
+    local qualify=s.env.J.QualifyLaneCreepApproach
+    s.env.J.QualifyLaneCreepApproach=function(...)
+        local decision=qualify(...);decision.evaluated={pressureRear=true};return decision
+    end
+    assert(not s.handoff.OrdinaryDefenseWorkReady(s.bot,3),
+        'a held ordinary intent cannot use its old work label after fresh qualification only permits a rear')
+    selectRoam(s)
+    assert(s.bot.ohaNativeSideLaneTask==original and #s.commands==1,
+        'fresh safety classification does not mutate or resubmit the original owned move')
+
+    for _,reason in ipairs({'risk','switch-off','new-order'}) do
+        s=pressureRearFixture();s.mode=lane;selectRoam(s)
+        if reason=='risk' then s.safe=false end
+        if reason=='switch-off' then s.env.J.Customize.TestSideLaneCreepApproach=false end
+        if reason=='new-order' then s.bot:Action_MoveToLocation(900) end
+        local before=#s.commands
+        assert(not s.handoff.OrdinaryDefenseWorkReady(s.bot,3))
+        s.env.Think()
+        assert(not s.bot.ohaNativeSideLaneTask,'rear release keeps its original scope and risk refusal: '..reason)
+        if reason=='new-order' then
+            assert(#s.commands==before,'rear cleanup cannot clear a newer external submission')
+        else
+            assert(s.commands[#s.commands][1]=='clear','only the original rear is released on '..reason)
+        end
+    end
+end
 print('PASS: ordinary defense and native resource ownership keep the same qualified successor across mode selection')
