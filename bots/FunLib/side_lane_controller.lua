@@ -1,7 +1,7 @@
 local Snapshot=require(GetScriptDirectory()..'/FunLib/side_lane_snapshot')
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
-local M={Revision='unified-side-lane-v5'}
+local M={Revision='unified-side-lane-v6'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -73,7 +73,7 @@ local function observe(J,bot,E,fresh,selected)
         if nextAction and (nextAction.action=='nativeLane' or nextAction.action=='native')
             and state.snapshot.mode==nextAction.mode then
             state.work,state.transition=Plan.Advance(state.work,state.decision)
-            state.execution,state.drag=nil,nil
+            state.execution,state.drag,state.returnLeg=nil,nil,nil
         end
     end
     return state,state.snapshot,state.decision

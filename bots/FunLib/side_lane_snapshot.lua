@@ -50,6 +50,45 @@ local function retreatIfBlocked(s,p,E)
     end
 end
 
+-- Trading spends time only after the existing shared resource budget permits
+-- it. This expert never selects a creep attack for a native resource owner.
+local function pressure(s,J,bot,target,kind)
+    if not J.CanSpendLaneTradeTime(bot,s.enemyTower,s.enemies,bot:GetSecondsPerAttack()) then return end
+    local trade=target
+    if kind~='focus' and kind~='kite' then
+        trade=J.GetSideLanePressureTarget(bot,s.enemies,s.enemyTower,bot:GetAttackRange())
+            or J.GetLaningHarassTarget(bot,s.enemies,s.enemyTower,#s.wave)
+    end
+    if visible(J,trade) and J.IsInRange(bot,trade,J.GetAttackRangeToTarget(bot,trade)) then
+        local impact,cast,wait=J.GetAttackProDelayTime(bot,trade)
+        if finite(cast) and finite(wait) and cast<=.45 and wait<=.10 then
+            proposal(s,'pressure','attack',{target=trade,targetVisible=true,reason='bounded-in-range-trade'})
+        end
+    else
+        local point=J.GetSideLanePressureStep(bot,s.enemies,s.enemyTower)
+        if point then proposal(s,'pressure','move',{point=point,routeKnown=true,reason='qualified-pressure-angle'}) end
+    end
+    local enemy,point=J.GetSideLaneCreepDrag(bot,s.enemies,s.enemyTower)
+    if visible(J,enemy) and point then
+        proposal(s,'drag','drag',{target=enemy,targetVisible=true,point=point,reason='qualified-creep-aggro'})
+    end
+end
+
+local function returnToLane(s,J,E,bot,state)
+    local held=state and state.returnLeg
+    if held and (held.receipt~=s.submission or s.mode~=s.scriptMode
+        or s.clock>=held.deadline or E.GetUnitToLocationDistance(bot,held.point)<=30) then held=nil end
+    -- Consume the existing return planner's continuation contract, including
+    -- its original goal and deadline. Acquire on every frame would slide a
+    -- short transit endpoint forward and replace the real move repeatedly.
+    local point,_,_,_,_,seconds,goal=J.GetSideLaneReturnPoint(bot,s.lane,
+        held and held.point,s.clock<40,held and held.goal,held and held.deadline,s)
+    if point and finite(seconds) and seconds>0 then
+        proposal(s,'returnLane','move',{point=point,routeKnown=true,reason='qualified-return-to-wave',
+            returnGoal=goal,returnDeadline=held and held.deadline or s.clock+seconds})
+    end
+end
+
 local function commitment(s,J,E,bot)
     s.queued=bot:NumQueuedActions()
     if s.queued>0 and type(bot.GetQueuedActionType)=='function' then
@@ -179,8 +218,20 @@ function M.Capture(J,E,bot,state,selected)
         return s
     end
     if acquired and not s.mustEscape then return s end
-    local hit,approach,reserve,urgent,step=J.GetLaningLastHitTarget(bot,s.wave,s.enemyTower,
-        J.GetLaningAttackDamage(bot),s.enemies,nil,nil,selected==true and s.mode==s.scriptMode)
+    s.core=J.IsCore(bot)
+    local hit,approach,reserve,urgent,step
+    if s.core then
+        -- Observe only the engine's already selected resource. Do not run the
+        -- Lua resource selector beside the native core. The shared trade-time
+        -- budget may still forecast creeps solely to veto optional hero trades.
+        local current=s.attackTarget
+        if visible(J,current) and current:IsCreep()
+            and J.IsInRange(bot,current,J.GetAttackRangeToTarget(bot,current))
+            and current:GetHealth()<=J.GetLaningCreepAttackDamage(bot,current) then hit=current end
+    else
+        hit,approach,reserve,urgent,step=J.GetLaningLastHitTarget(bot,s.wave,s.enemyTower,
+            J.GetLaningAttackDamage(bot),s.enemies,nil,nil,selected==true and s.mode==s.scriptMode)
+    end
     s.resourceObservation={target=hit,approach=approach,reserve=reserve,urgent=urgent,point=step}
     local kind,point,target,release,avoid,ability=J.GetSideLaneContactResponse(bot,s.enemies,s.enemyTower,
         s.underPressure,nil,s.resourceObservation)
@@ -255,6 +306,18 @@ function M.Capture(J,E,bot,state,selected)
         end
     end
 
+    if s.core then
+        -- Native Lane owns the complete local resource job: approach, target
+        -- choice, last hit and deny. A moving setup point must not repeatedly
+        -- evict it between attacks. OHA owns only distinct safe return/trade,
+        -- recovery and survival work, not a second resource executor.
+        local localWave=#s.wave>0 or #s.alliedWave>0
+        if not localWave then returnToLane(s,J,E,bot,state) end
+        pressure(s,J,bot,target,kind)
+        nativeLane(s,'native-core-resource-owner',not localWave)
+        return s
+    end
+
     local function qualified(creep,at,purpose)
         if not visible(J,creep) or not at then return false end
         local d=J.QualifyLaneCreepApproach(bot,s.lane,creep,at,s.enemyTower,s.enemies,purpose)
@@ -314,31 +377,9 @@ function M.Capture(J,E,bot,state,selected)
     else
         -- Existing map/visibility/route qualifier supplies the next leg; no
         -- separate return lease or endpoint arrival can suspend lane ownership.
-        local returnPoint=J.GetSideLaneReturnPoint(bot,s.lane,nil,now<40,nil,nil,s)
-        if returnPoint then
-            proposal(s,'returnLane','move',{point=returnPoint,routeKnown=true,reason='qualified-return-to-wave'})
-        end
+        returnToLane(s,J,E,bot,state)
     end
-    if J.CanSpendLaneTradeTime(bot,s.enemyTower,s.enemies,bot:GetSecondsPerAttack()) then
-        local trade=target
-        if kind~='focus' and kind~='kite' then
-            trade=J.GetSideLanePressureTarget(bot,s.enemies,s.enemyTower,bot:GetAttackRange())
-                or J.GetLaningHarassTarget(bot,s.enemies,s.enemyTower,#s.wave)
-        end
-        if visible(J,trade) and J.IsInRange(bot,trade,J.GetAttackRangeToTarget(bot,trade)) then
-            local impact,cast,wait=J.GetAttackProDelayTime(bot,trade)
-            if finite(cast) and finite(wait) and cast<=.45 and wait<=.10 then
-                proposal(s,'pressure','attack',{target=trade,targetVisible=true,reason='bounded-in-range-trade'})
-            end
-        else
-            local pressurePoint=J.GetSideLanePressureStep(bot,s.enemies,s.enemyTower)
-            if pressurePoint then proposal(s,'pressure','move',{point=pressurePoint,routeKnown=true,reason='qualified-pressure-angle'}) end
-        end
-        local enemy,dragPoint=J.GetSideLaneCreepDrag(bot,s.enemies,s.enemyTower)
-        if visible(J,enemy) and dragPoint then
-            proposal(s,'drag','drag',{target=enemy,targetVisible=true,point=dragPoint,reason='qualified-creep-aggro'})
-        end
-    end
+    pressure(s,J,bot,target,kind)
     if not J.IsCore(bot) and not s.resourceReserved and E.Camp then
         local camp=E.Camp.Plan(bot,s.lane)
         if camp then proposal(s,'pull','camp',{camp=camp,workKey='camp:'..tostring(camp),reason='qualified-camp-work'}) end

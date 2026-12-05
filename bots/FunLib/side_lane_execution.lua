@@ -62,7 +62,7 @@ function M.Run(J,E,bot,state,snapshot,decision)
     state.work,state.transition=Plan.Advance(state.work,decision)
     if decision.kind=='delegate' then
         if bot.ohaLaneCamp and E.Camp then E.Camp.Cancel(bot,'macro-duty-takeover') end
-        state.execution,state.drag=nil,nil
+        state.execution,state.drag,state.returnLeg=nil,nil,nil
         return false,decision.reason
     end
     if decision.kind=='protect' or decision.kind=='observe' then return true,decision.reason end
@@ -85,6 +85,7 @@ function M.Run(J,E,bot,state,snapshot,decision)
         return true,'camp-selected'
     end
     if bot.ohaLaneCamp and E.Camp then E.Camp.Cancel(bot,'lane-work-preemption') end
+    if decision.kind~='returnLane' then state.returnLeg=nil end
     if p.action~='drag' then state.drag=nil end
     if p.action=='drag' then
         if state.drag and state.drag.target==p.target and state.drag.receipt==J.CurrentActionSubmission(bot) then
@@ -118,6 +119,9 @@ function M.Run(J,E,bot,state,snapshot,decision)
         return true,receipt and 'healing-submitted' or 'healing-not-submitted'
     end
     local receipt,phase=M.Submit(J,E,bot,state,p.action=='attack' and 'Action_AttackUnit' or 'Action_MoveToLocation',p.target and p.action=='attack' and p.target or p.point)
+    if receipt and decision.kind=='returnLane' then
+        state.returnLeg={receipt=receipt,point=p.point,goal=p.returnGoal,deadline=p.returnDeadline}
+    end
     return true,receipt and phase or phase or 'not-submitted'
 end
 

@@ -4,12 +4,15 @@
 local function read(path)local f=assert(io.open(path,'rb'));local v=f:read('*a'):gsub('\r\n','\n');f:close();return v end
 local source=read('tests/test_lane_tower_local_last_hit.lua')
 local scene=assert(loadstring(source:sub(1,assert(source:find('\ndo\n',1,true))-1)..'\nreturn scene'))()
+local sharedSource=read('bots/FunLib/jmz_func.lua')
+local tradeFirst=assert(sharedSource:find('function J.CanSpendLaneTradeTime(',1,true))
+local sharedTrade=sharedSource:sub(tradeFirst,assert(sharedSource:find('-- Use visible, usable inventory',tradeFirst,true))-1)
 local n=0
 local function check(v,why)n=n+1;assert(v,why)end
 local function no()return false end
-local function fixture()
+local function fixture(core)
     local s=scene();local j,b,e=s.j,s.bot,s.env
-    s.now,s.lane,s.core,s.harm,s.recentIDs,s.enemies=180,3,true,0,{},{}
+    s.now,s.lane,s.core,s.harm,s.recentIDs,s.enemies=180,3,core==true,0,{},{}
     b.range=400;b.mode=3;b.action=1;b.hp=1000;b.maxHp=1000
     s.creeps={s.near};s.near.hp=71;s.near.loc=e.Vector(100,0)
     b.IsHero=function()return true end;b.IsIllusion=no;b.IsInvulnerable=no
@@ -44,8 +47,14 @@ local function fixture()
     j.GetShrapnelEscapeLocation=function()end
     j.ShouldRetreatFromEnemyReinforcements=function()return s.reinforced==true end
     j.IsLethalChaseStep=function()return s.lethalChase==true end
-    j.GetSideLaneReturnPoint=function()return s.returnPoint end
+    j.GetSideLaneReturnPoint=function(_,_,held,_,goal,deadline)
+        s.returnCall={held=held,goal=goal,deadline=deadline}
+        if s.returnBlocked then return end
+        return held or s.returnPoint,nil,nil,nil,nil,1.8,goal or s.returnPoint
+    end
     j.ShouldSaveSideDenySwing=no
+    setfenv(assert(loadstring(sharedTrade)),e)()
+    s.productionTradeBudget=j.CanSpendLaneTradeTime
     j.CanSpendLaneTradeTime=function()return s.canTrade==true end
     j.GetLaningHarassTarget=function()return s.trade end
     j.GetSideLanePressureStep=function()return s.pressurePoint end
@@ -503,5 +512,71 @@ for _,kind in ipairs({'off','mid','late','override','pre-game'})do
     elseif kind=='override' then s.bot.ohaUnifiedLaneEligible=false
     else s.now=-10 end
     check(s:bid()==nil and not s:run(),'paired old behavior remains responsible outside new scope: '..kind)
+end
+-- Native core resource responsibility is complete. A local wave is not a
+-- request for a second Lua picker or a continuously moving setup waypoint.
+do
+    local s=fixture(true);s.bot.mode=1
+    s.j.GetLaningLastHitTarget=function()error('core resource dispatch must not select a Lua last hit')end
+    s.j.GetLaningDenyTarget=function()error('core resource dispatch must not select a Lua deny')end
+    s.j.GetLaningCreepPosition=function()error('core Lua setup must not evict native resources')end
+    check(s:bid(1)==.74 and s:bid(3)==0,'ready core resource remains with native Lane')
+    s:run();check(#s.orders==0,'the ready core issues no parallel Lua creep attack')
+    s.now=180.3;s.near.loc=s.env.Vector(300,20);s:run()
+    check(#s.orders==0,'a moving local wave cannot reintroduce a core setup move')
+    check(s.controller.OptionalBid(s.j,s.bot,7,s.env)==0,
+        'optional map work cannot take the core away from a visible resource wave')
+    s.creeps={};s.allied={s.near};s.near.team=2;s.now=180.5;s:run()
+    check(#s.orders==0 and s:bid(1)==.74,'an allied deny wave has the same native resource owner')
+end
+do
+    local s=fixture(true);s.bot.mode=1;s.j.CanSpendLaneTradeTime=s.productionTradeBudget
+    s.trade=s.unit('tempting-enemy',300,0)
+    check(s:bid(1)==.74 and s:bid(3)==0,
+        'the actual shared creep forecast vetoes optional trading without selecting a Lua resource order')
+    s:run();check(#s.orders==0,'actual shared resource budgeting leaves the native core attack executor intact')
+end
+do
+    local s=fixture(true);s.bot.mode=3;s.creeps={};s.returnPoint=s.env.Vector(400,0)
+    s:run();check(#s.orders==1 and s.orders[1][1]=='move','core still has qualified OHA off-lane return')
+    local leg=s.bot.ohaUnifiedSideLane.returnLeg
+    s.now=180.2;s.bot.loc=s.env.Vector(100,0);s.returnPoint=s.env.Vector(700,0);s:run()
+    check(#s.orders==1 and s.returnCall.held==leg.point and s.returnCall.goal==leg.goal
+        and s.returnCall.deadline==leg.deadline and s.bot.ohaUnifiedSideLane.returnLeg.deadline==leg.deadline,
+        'moving-wave return intent retains the actual qualified leg and original deadline')
+    s.now=180.4;s.bot.loc=s.env.Vector(399,0);s.creeps={s.near};s.near.loc=s.env.Vector(450,0)
+    check(s:bid(1)==.74 and s:bid(3)==0,'visible-wave arrival hands the whole resource job to native Lane')
+    s.bot.mode=1;s:bid(1)
+    check(#s.orders==1 and s.bot.ohaUnifiedSideLane.execution==nil,
+        'actual native arrival retires the return without a Lua shot or rearm timer')
+end
+do
+    local s=fixture(true);s.creeps={};s.returnPoint=s.env.Vector(400,0);s:run()
+    s.now=180.2;s.returnBlocked=true
+    check(s:bid(1)==.74 and s:bid(3)==0,'fresh route failure cannot retain a return permission')
+    s.bot.mode=1;s:bid(1)
+    check(s.bot.ohaUnifiedSideLane.returnLeg==nil,'actual native successor releases the failed return leg')
+    s=fixture(true);s.creeps={};s.returnPoint=s.env.Vector(400,0);s:run()
+    s.now=182;s.returnPoint=s.env.Vector(700,0);s:bid()
+    check(s.returnCall.held==nil and s.returnCall.deadline==nil,'expired return is a fresh qualification, never a rolling continuation')
+end
+do
+    local s=fixture(true);s.bot.mode=1;s.bot.target=s.near;s.bot.attacking=true
+    s.j.GetLaningLastHitTarget=function()error('native windup must not query Lua picker')end
+    check(s:bid(1)==.90 and s.controller.ProtectsAction(s.j,s.bot,s.env),
+        'an actual native core windup keeps both its mode and expert protection')
+    s:run();check(#s.orders==0,'native windup cannot be replaced by a setup point')
+    s.now=180.2;s.bot.attacking=false;s.harm=900;s.exitPoint=s.env.Vector(-120,0);s.bot.mode=3
+    s:run();check(#s.orders==1 and s.orders[1][1]=='move','fresh lethal danger still has OHA short exit')
+end
+do
+    local s=fixture(true);s.creeps={};s.canTrade=true
+    s.dragTarget=s.unit('core-aggro-enemy',300,0);s.dragPoint=s.env.Vector(-300,0)
+    s:run();check(#s.orders==1 and s.orders[1][2]==s.dragTarget,
+        'native resource ownership retains the distinct hero fake-aggro expert')
+    s.now=180.4;s:run();check(#s.orders==2 and s.orders[2][1]=='move','core fake aggro still returns')
+    s=fixture(true);s.canTrade=true;s.trade=s.unit('core-trade-enemy',300,0)
+    s:run();check(#s.orders==1 and s.orders[1][2]==s.trade,
+        'shared no-resource-cost trade qualification still permits a core hero shot')
 end
 print('PASS real unified side-lane pipeline '..n..' checks')
