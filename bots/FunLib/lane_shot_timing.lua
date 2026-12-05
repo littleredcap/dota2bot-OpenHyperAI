@@ -116,6 +116,43 @@ local function label(value)
     return value == nil and '-' or tostring(value):gsub('%s', '_'):sub(1, 96)
 end
 
+-- A sampled refusal in the actual support picker, not an opportunity count.
+-- Core projection comes from the original owner query. All extra getter reads
+-- below are allied/public evidence and failures cannot affect that decision.
+function M.ObserveClaim(config,bot,creep,evidence,project)
+    if not M.Enabled(config) or not visible(creep) or type(evidence)~='table'
+        or not evidence.core then return end
+    local now,lane=DotaTime(),bot:GetAssignedLane()
+    if now<0 or now>=600 or lane~=LANE_TOP and lane~=LANE_BOT then return end
+    local prior=bot.ohaSideClaimTraceAt
+    if prior and now>=prior and now-prior<0.7 then return end
+    bot.ohaSideClaimTraceAt=now
+    local core=evidence.core
+    local targetKnown,target=pcall(function()return core:GetAttackTarget()end)
+    local targetKind=not targetKnown and 'unknown' or target==creep and 'same'
+        or target==nil and 'none' or 'different'
+    local projected,own
+    if type(project)=='function' then projected,own=pcall(project) end
+    own=projected and type(own)=='table' and own or {}
+    local pos=creep:GetLocation()
+    local row={id='claim',name=creep:GetUnitName(),x=math.floor(pos.x),y=math.floor(pos.y)}
+    emit(config,bot,'claim-held',row,
+        'target='..label(creep),'reason='..label(evidence.reason),
+        'hp='..label(creep:GetHealth()),'core='..label(safeRead(core,'GetPlayerID')),
+        'coreMode='..label(safeRead(core,'GetActiveMode')),
+        'coreAction='..label(safeRead(core,'GetCurrentActionType')),
+        'coreQueue='..label(safeRead(core,'NumQueuedActions')),
+        'coreTarget='..targetKind,'coreLastAttack='..label(safeRead(core,'GetLastAttackTime')),
+        'impact='..label(evidence.impact),'release='..label(evidence.release),
+        'forecast='..label(evidence.health),'damage='..label(evidence.damage),
+        'committedRelease='..label(evidence.committedRelease),
+        'nativeApproach='..label(evidence.nativeApproach),
+        'supportImpact='..label(own.impact),'supportWait='..label(own.wait),
+        'supportDistance='..label(own.distance),'supportReach='..label(own.reach),
+        'supportForecast='..label(own.health),'supportDamage='..label(own.damage),
+        'scope=selected-support-picker-sample-not-safety-permission')
+end
+
 local function submission(receipt)
     if type(receipt) ~= 'table' then return {id='-',source='-',method='-',mode='-'} end
     return {id=label(receipt.id),source=label(receipt.source),method=label(receipt.method),mode=label(receipt.mode)}

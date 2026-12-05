@@ -3505,7 +3505,21 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
     end
     for _, creep in ipairs(creeps) do
         local valid = J.IsValid(creep) and J.CanBeAttacked(creep)
-        local ownerAllows = valid and J.CanSupportTakeLaneLastHit(bot, creep)
+        local ownerEvidence=shotTiming and not core and occupiedTime==nil and {} or nil
+        local ownerAllows = valid and J.CanSupportTakeLaneLastHit(bot, creep, ownerEvidence)
+        if valid and not ownerAllows and ownerEvidence then
+            -- This is the selected picker, never a GetDesire preview. Observe
+            -- the reservation already computed below; no second owner query.
+            pcall(shotTiming.ObserveClaim,J.Customize,bot,creep,ownerEvidence,function()
+                -- Counterfactual inputs only, evaluated after the observer's
+                -- live/visible/cadence gate. Never feed these back into policy.
+                local impact,_,wait=J.GetAttackProDelayTime(bot,creep)
+                return {impact=impact,wait=wait,distance=GetUnitToUnitDistance(bot,creep),
+                    reach=require(GetScriptDirectory()..'/FunLib/attack_timing').Reach(bot,creep),
+                    health=GetLaneCreepHealthAt(creep,impact,attackers),
+                    damage=LaneAttackDamage(bot,creep,attackDamage)}
+            end)
+        end
         if traceTime and valid and not ownerAllows then
             window(creep, 'core-owner', GetUnitToUnitDistance(bot, creep))
         end
@@ -5712,7 +5726,7 @@ function J.GetLaningCreepPosition(bot, lane, creeps, tower, enemies, approaching
     return finish('hold-advance-veto')
 end
 
-function J.CanSupportTakeLaneLastHit(bot, creep)
+function J.CanSupportTakeLaneLastHit(bot, creep, evidence)
     if J.IsCore(bot) or not J.IsInLaningPhase() or creep:GetTeam() == bot:GetTeam() then return true end
 
     local name = creep:GetUnitName()
@@ -5734,7 +5748,13 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
             local impact = GetUnitToLocationDistance(creep, shot.location) / math.max(1, ally:GetAttackProjectileSpeed())
             local damage = LaneAttackDamage(ally, creep, J.GetLaningAttackDamage(ally))
             local health = GetLaneCreepHealthAt(creep, impact, laneAttackers(), ally)
-            if health > 0 and health <= damage then return false end
+            if health > 0 and health <= damage then
+                if evidence then
+                    evidence.core,evidence.reason=ally,'released-projectile'
+                    evidence.impact,evidence.damage,evidence.health=impact,damage,health
+                end
+                return false
+            end
         end
     end
     for _, ally in ipairs(allies) do
@@ -5831,7 +5851,15 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
                             claim,claimReason=require(GetScriptDirectory()..'/FunLib/native_side_lane_handoff').CanReserveLastHit(ally,creep)
                         end
                     end
-                    if claim~=false then return false end
+                    if claim~=false then
+                        if evidence then
+                            evidence.core,evidence.reason=ally,claimReason or 'legacy-reservation'
+                            evidence.impact,evidence.release=delay,release
+                            evidence.damage,evidence.health=damage,health
+                            evidence.committedRelease,evidence.nativeApproach=committedRelease,nativeApproach==true
+                        end
+                        return false
+                    end
                     if J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit
                         and creep.CanBeSeen and creep:CanBeSeen() then
                         local now=DotaTime()
