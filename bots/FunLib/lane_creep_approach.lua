@@ -101,6 +101,7 @@ local purposes={['lane-last-hit']=true,['lane-setup']=true,['lane-fallback']=tru
 local function result(input,kind,reason)
     return {kind=kind,allow=kind=='step' or kind=='stage' or kind=='in-range',reason=reason,
         clock=input.clock,origin=input.origin,point=input.point,target=input.target,purpose=input.purpose,
+        actorHealth=input.health,requiredSeconds=input.requiredSeconds,
         evaluated=input.evaluated or {},active=input.active==true,
         qualifiedSnapshot=kind=='step' or kind=='stage' or kind=='in-range'}
 end

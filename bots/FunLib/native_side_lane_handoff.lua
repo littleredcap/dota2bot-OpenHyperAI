@@ -694,7 +694,7 @@ local function emitPlan(bot,audit,event,source,offer,reason,selectedOffer)
         -- inspect a rejected/hidden unit merely to explain an idle native bid.
         local details = {}
         for _, key in ipairs({'stop','yield','native','rejoin','returnLeg','rearm','movementRelease','resourceNative','lastHit','lastHitUrgent',
-            'lastHitStep','lastHitStepModel','nativeMove','nativeMoveDistance','shot','contact','resourceTower','towerShot','towerPrepare','screen','setup','drag','dragTime','trade'}) do
+            'lastHitStep','lastHitStepModel','nativeMove','nativeMoveDistance','shot','contact','resourceTower','towerShot','towerPrepare','screen','setup','setupAttempts','drag','dragTime','trade'}) do
             details[#details+1] = key .. '=' .. tostring(audit[key] or 'not-evaluated')
         end
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, event, 0.7,

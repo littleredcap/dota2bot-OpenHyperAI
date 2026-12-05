@@ -29,6 +29,31 @@ local function pressureRear(decision)
     return decision and decision.evaluated and decision.evaluated.pressureRear==true
 end
 
+-- Existing evaluated values only. The last candidate's refusal is not the
+-- reason every earlier candidate failed. Never rerun a query or inspect units
+-- to explain this already-completed setup decision.
+local function describeSetup(decision)
+    local function number(v)
+        return type(v)=='number' and v==v and math.abs(v)<math.huge and string.format('%.3f',v) or '?'
+    end
+    local function xy(p) return p and number(p.x)..','..number(p.y) or '-' end
+    local out={}
+    for _,a in ipairs(decision and decision.attempts or {}) do
+        local e=a.evaluated or {};local path={}
+        for _,p in ipairs(e.path or {}) do
+            path[#path+1]=table.concat({xy(p.point),number(p.seconds),number(p.heroDamage),number(p.nonheroDamage),
+                number(p.projectileDamage),number(p.contacts),tostring(p.control),tostring(p.visible),
+                tostring(p.passable),tostring(p.towerClear),#(p.unmatchedIDs or {})},'/')
+        end
+        out[#out+1]=table.concat({tostring(a.source),tostring(a.kind),tostring(a.reason),
+            'point:'..xy(a.point),'goal:'..xy(a.intentGoal),'arrival:'..number(e.arrivalSeconds),
+            'effects:'..tostring(e.effectsCoverage and e.effectsCoverage.kind),
+            'path:'..table.concat(path,';')},'|')
+    end
+    return 'count:'..#out..';hp:'..number(decision and decision.actorHealth)
+        ..';seconds:'..number(decision and decision.requiredSeconds)..';'..table.concat(out,'~')
+end
+
 -- Shared, read-only native work observation. Seeing a wave is not a shot.
 function M.NativeWork(J,bot,wave,enemies,tower,traceActivePicker)
     local target,approach,holds,urgent,point=J.GetLaningLastHitTarget(bot,wave,tower,
@@ -410,8 +435,12 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
         target=decision and decision.target
         local qualified=qualifiedSetup(J,point,target,decision)
         local rear=qualified and pressureRear(decision)
-        if audit then audit.setup=qualified and (rear and 'pressure-rear' or 'candidate')
-            or decision and decision.reason or 'no-qualified-point' end
+        if audit then
+            audit.setup=qualified and (rear and 'pressure-rear' or 'candidate')
+                or decision and decision.reason or 'no-qualified-point'
+            local ok,details=pcall(describeSetup,decision)
+            audit.setupAttempts=ok and details or 'unavailable:format-error'
+        end
         if qualified then
             if contact(J,bot,target) then return nil,true end
             -- This is a qualified safety stance, not resource progress. Keep
