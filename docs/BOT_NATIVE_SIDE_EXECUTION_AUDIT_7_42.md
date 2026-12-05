@@ -1,5 +1,17 @@
 # 原生边路的动作与结算复核
 
+## R265后继：区分所有普通接近候选，而不是只记录最后一个拒绝
+
+R265/387f44b/[9121176119](BOT_MATCH_REGRESSION_9121176119.md)，DK2:02–2:12满血原生Lane、IDLE/无队列，2:12.47近战被非英雄收时距725，2:13.40才取得ordinary-setup。现日志只记`setup=full-action-horizon`；实际普通setup依次考虑hold及pressure-rear等候选，末个拒绝不能代表先前点也因时间范围被挡。既有ResourceStage已启用并会约束hold短段，没有证据再叠一个分段或放宽风险阈值。
+
+下一局只补原`TraceEngineDispatch && TraceNativeSideActions`、原0–600/0.7秒审计窗内的已计算证据：候选source、kind/reason、实际point与intentGoal、arrival、已求得的path英雄/非英雄/弹道伤害、控制/接触数、可见/可通/塔边界及未匹配近期目击数。模型结果额外保留原actorHealth/requiredSeconds供观察，缺失是`?`，不填成零伤害。格式化失败只写unavailable，不改变原提案/拒绝或订单。
+
+不新增感知、风险查询、发令、租期、角色/敌手例外或资格变化；原生状态/API及实际释放沿原回执复核。用真实原生planner/emit和生产模型建立“首候选damage-budget、末候选full-action-horizon”的相反原因输入，旧码因丢失首候选信息失败，新观测须保留两者；关闭及可选格式异常时相同提案/订单不变。新代码是诊断，不计新增修复或经济改善；R266以387f44b为策略基线，记录实际含日志代码SHA，未开始。
+
+只读代码`f906aea99f9132894fb6f97766395adb0b681d4a`已推送/冻结，R266预备目录`temp_build/r266-setup-evidence-preflight`标`diagnosticOnly=true`、`strategyBehavior=387f44b`。15专项、隔离150 Lua入口/473语法/2JS通过，1006份提交文件与受检树字节一致，八份他人WIP不变，无构建；格式异常隔离补齐后全套重验。每条path依次为point/seconds/heroDamage/nonheroDamage/projectileDamage/contacts/control/visible/passable/towerClear/unmatchedCount，来自原资格结果；没有目标句柄/隐藏对象新读取。尚未暂置或开R266，不把这个提交当第四项经济修复。
+
+另外已反证R265死亡的一项猜测：8:44.07模型计入约600非英雄伤害并给Retreat1.15，8:44.87实际进入Retreat；完整actions显示8:43.30–8:45.30中妖术。不能把该死亡归为完全漏算蛇棒或所有移动未兑现；下一步应前追控制前的可见接触与解除后的实际行动。官方API页面本次无法读取，未据第三方枚举推断蛇棒必定不在creep列表，也没有为此更改单位枚举。
+
 2026-12-03，客户端 7004。沿用 `NATIVE-SIDE-HANDOFF` 故障职责，当前决策基线 `3c8830e`，目标诊断 `b03b06a`。本次补观察，不调整补刀、安全、消耗或模式优先级。按[止补丁与局部重写规范](BOT_REWRITE_POLICY.md)冻结缺少机制证据的行为阈值修补。
 
 ## 已有录像的首个断点
