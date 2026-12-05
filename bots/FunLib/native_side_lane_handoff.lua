@@ -270,12 +270,9 @@ local function finishResourceMove(bot,task,offer,lane,enemies,tower,audit,native
     return offer,nil,nativeWork
 end
 
-local function plan(bot, audit, nativeMoveEvidence)
-    local task, now = bot.ohaNativeSideLaneTask, DotaTime()
-    local mode = bot:GetActiveMode()
-    if not active(bot) then if audit then audit.stop='outside-native-scope' end;return end
-    if now < 0 then if audit then audit.stop='before-horn' end;return end
-    local lane = bot:GetAssignedLane()
+-- One entry contract for actual core work and a support's hypothetical claim.
+-- A predicted lethal swing is not available while another duty owns the core.
+local function workEntry(bot, task, now, mode, lane)
     local gameMode = now < 40 and GetGameMode()
     local opening = now < 40 and gameMode ~= GAMEMODE_MO and gameMode ~= GAMEMODE_1V1MID
     local watching = mode == watcherMode
@@ -285,17 +282,73 @@ local function plan(bot, audit, nativeMoveEvidence)
     local idleRecoveryFarm=BOT_MODE_FARM~=nil and mode==BOT_MODE_FARM and recoveryReturn
     if (mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_NONE
             and not (opening and watching) and not ordinaryDefense and not idleRecoveryFarm) then
-        if audit then audit.stop='other-mode' end;return
+        return nil,'other-mode'
     end
-    if J.CanNotUseAction(bot, false, true) then if audit then audit.stop='action-unavailable' end;return end
-    if J.IsDisabled(bot) then if audit then audit.stop='actor-disabled' end;return end
-    if bot:IsRooted() then if audit then audit.stop='actor-rooted' end;return end
-    if bot:HasModifier('modifier_teleporting') then if audit then audit.stop='teleporting' end;return end
-    if M.HasCommittedDefense(bot) then if audit then audit.stop='committed-defense' end;return end
-    if opening and now <= 6 and OpeningRune.Target(bot) then if audit then audit.stop='opening-rune' end;return end
+    if J.CanNotUseAction(bot, false, true) then return nil,'action-unavailable' end
+    if J.IsDisabled(bot) then return nil,'actor-disabled' end
+    if bot:IsRooted() then return nil,'actor-rooted' end
+    if bot:HasModifier('modifier_teleporting') then return nil,'teleporting' end
+    if M.HasCommittedDefense(bot) then return nil,'committed-defense' end
+    if opening and now <= 6 and OpeningRune.Target(bot) then return nil,'opening-rune' end
     if J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
-        if audit then audit.stop='recovery-transit' end;return
+        return nil,'recovery-transit'
     end
+    return {opening=opening,watching=watching,ordinaryDefense=ordinaryDefense,
+        recoveryReturn=recoveryReturn,idleRecoveryFarm=idleRecoveryFarm}
+end
+
+-- Called only for an allied side core under the same public native-handoff
+-- configuration. nil means this adapter cannot disprove the old reservation.
+-- Cross-bot Lua fields are not evidence that a special task is absent.
+function M.CanReserveLastHit(bot, creep)
+    local cfg,now=J.Customize,DotaTime()
+    local lane=bot:GetAssignedLane()
+    if not cfg or cfg.NativeSideLaneTaskHandoff~=true or cfg.TestNativeSideLaneCores==true
+        or now<0 or now>=600 or lane~=LANE_TOP and lane~=LANE_BOT
+        or bot.ohaNativeSideLaneHandoff==false
+        or J.Utils and J.Utils.BuggyHeroesDueToValveTooLazy
+            and J.Utils.BuggyHeroesDueToValveTooLazy[bot:GetUnitName()] then return nil,'outside-native-scope' end
+    -- Preserve an already necessary swing independently of new-task entry.
+    if bot:GetAttackTarget()==creep and J.IsAttacking(bot) then return true,'actual-windup' end
+    if bot.ohaLaningAttackTarget==creep and J.HasPendingLaningLastHit(bot) then return true,'accepted-shot' end
+    local mode=bot:GetActiveMode()
+    -- The Lua task planner is not the native Lane executor. In particular a
+    -- rooted native core can still attack in place. Keep its existing claim
+    -- until an actual different mode has acquired it; the caller still checks
+    -- real contact, damage and timing before reserving this particular creep.
+    if mode==BOT_MODE_LANING then return true,'native-lane-owned' end
+    -- Those readers advance/release their owner's lifecycle (or trace state).
+    -- A teammate's claim query must never run them on an existing private task.
+    if bot.ohaDefenseTPTask or cfg.TestSideRecoveryTransit and bot.ohaSideRecoveryTransit then
+        return nil,'owner-lifecycle-unknown'
+    end
+    local context,reason=workEntry(bot,bot.ohaNativeSideLaneTask,now,mode,lane)
+    if not context then
+        local possiblePrivateException=mode==BOT_MODE_FARM
+            or lane==LANE_TOP and mode==BOT_MODE_DEFEND_TOWER_TOP
+            or lane==LANE_BOT and mode==BOT_MODE_DEFEND_TOWER_BOT
+        if reason=='other-mode' and possiblePrivateException and bot.ohaNativeSideLaneHandoff~=true then
+            return nil,'unknown-owner-context'
+        end
+        return false,reason
+    end
+    if bot:NumQueuedActions()>0 then return false,'queued-other-work' end
+    local enemies=J.GetNearbyHeroes(bot,1600,true,BOT_MODE_NONE)
+    local tower=bot:GetNearbyTowers(1200,true)[1]
+    if J.IsLaningUnderPressure(bot,enemies,tower) then return false,'pressure-retreat' end
+    return true,'entry-ready'
+end
+
+local function plan(bot, audit, nativeMoveEvidence)
+    local task, now = bot.ohaNativeSideLaneTask, DotaTime()
+    local mode = bot:GetActiveMode()
+    if not active(bot) then if audit then audit.stop='outside-native-scope' end;return end
+    if now < 0 then if audit then audit.stop='before-horn' end;return end
+    local lane = bot:GetAssignedLane()
+    local context,reason=workEntry(bot,task,now,mode,lane)
+    if not context then if audit then audit.stop=reason end;return end
+    local opening,watching,ordinaryDefense=context.opening,context.watching,context.ordinaryDefense
+    local recoveryReturn,idleRecoveryFarm=context.recoveryReturn,context.idleRecoveryFarm
     local enemies = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE)
     local tower = bot:GetNearbyTowers(1200, true)[1]
     if task and task.kind=='shot' then

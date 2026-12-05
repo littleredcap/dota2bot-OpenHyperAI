@@ -2988,6 +2988,13 @@ function J.IssueLaningAttack(bot, target, fromLanePicker)
     local impact, release = J.GetAttackProDelayTime(bot, target)
     local order = J.IssueOwnedAction(bot, 'lane-last-hit', 'Action_AttackUnit', target, true)
     if not order then return end
+    local cfg=J.Customize
+    local released=bot.ohaCoreClaimFrame==DotaTime() and bot.ohaReleasedCoreClaims
+        and bot.ohaReleasedCoreClaims[target]
+    if released and cfg and cfg.TraceEngineDispatch and cfg.TraceSideLaneExit then
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'side-core-claim-consumed',0,
+            'core='..released.core,'target='..tostring(target),'reason='..released.reason,'order='..order.id)
+    end
     bot.ohaLaningAttackOrder = order
     bot.ohaLaneModeAction = order
     bot.ohaLaningAttackTarget = target
@@ -5647,7 +5654,9 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
                     end
                 end
             end
-            if canTake and not displacement and not (J.GetHP(ally) < 0.48 and ally:WasRecentlyDamagedByAnyHero(4)) then
+            local mayReserve=canTake and not displacement
+                and not (J.GetHP(ally)<0.48 and ally:WasRecentlyDamagedByAnyHero(4))
+            if mayReserve then
                 laneAttackers()
                 local delay, release = J.GetAttackProDelayTime(ally, creep)
                 local committed = ally.ohaLaningAttackTarget
@@ -5673,7 +5682,31 @@ function J.CanSupportTakeLaneLastHit(bot, creep)
                 local health = GetLaneCreepHealthAt(creep, delay, attackers, ally)
                 if (health > 0 and health <= damage) or (not nativeApproach and health > damage
                     and CanReserveLaneCreepShot(creep, damage, delay, delay + math.min(1.3, ally:GetSecondsPerAttack()), attackers, ally)) then
-                    return false
+                    -- Only an actual old hypothetical reservation reaches this
+                    -- gate. Do not count geometry alone as a changed decision.
+                    local claim,claimReason
+                    if J.Customize and J.Customize.NativeSideLaneTaskHandoff==true
+                        and J.GetPosition and ally.GetAssignedLane and ally:GetAssignedLane()==bot:GetAssignedLane() then
+                        local position=J.GetPosition(ally)
+                        if position==1 or position==3 then
+                            claim,claimReason=require(GetScriptDirectory()..'/FunLib/native_side_lane_handoff').CanReserveLastHit(ally,creep)
+                        end
+                    end
+                    if claim~=false then return false end
+                    if J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit
+                        and creep.CanBeSeen and creep:CanBeSeen() then
+                        local now=DotaTime()
+                        if bot.ohaCoreClaimFrame~=now then bot.ohaCoreClaimFrame=now;bot.ohaReleasedCoreClaims={} end
+                        bot.ohaReleasedCoreClaims[creep]={core=ally:GetPlayerID(),reason=claimReason}
+                        local key=ally:GetPlayerID()..':'..tostring(creep)..':'..claimReason
+                        local changed=key~=bot.ohaCoreClaimTraceKey;bot.ohaCoreClaimTraceKey=key
+                        local at=creep:GetLocation()
+                        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'side-core-claim-released',changed and 0 or 0.7,
+                            'core='..ally:GetPlayerID(),'target='..tostring(creep),'reason='..claimReason,
+                            'name='..creep:GetUnitName(),string.format('point=%.1f,%.1f',at.x,at.y),
+                            'hp='..creep:GetHealth(),'coreMode='..ally:GetActiveMode(),'coreAction='..ally:GetCurrentActionType(),
+                            'corePrivateNative='..tostring(ally.ohaNativeSideLaneHandoff))
+                    end
                 end
             end
         end
