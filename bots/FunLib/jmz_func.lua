@@ -3006,9 +3006,13 @@ function J.IssueLaningAttack(bot, target, fromLanePicker)
     local previous = bot:GetLastAttackTime()
     local now = GameTime()
     local impact, release = J.GetAttackProDelayTime(bot, target)
+    local cfg=J.Customize
+    local timing
+    if cfg and cfg.TraceEngineDispatch and cfg.TraceLaneShotTiming then
+        timing=require(GetScriptDirectory()..'/FunLib/lane_shot_timing').CaptureTiming(bot,target)
+    end
     local order = J.IssueOwnedAction(bot, 'lane-last-hit', 'Action_AttackUnit', target, true)
     if not order then return end
-    local cfg=J.Customize
     local released=bot.ohaCoreClaimFrame==DotaTime() and bot.ohaReleasedCoreClaims
         and bot.ohaReleasedCoreClaims[target]
     if released and cfg and cfg.TraceEngineDispatch and cfg.TraceSideLaneExit then
@@ -3023,7 +3027,7 @@ function J.IssueLaningAttack(bot, target, fromLanePicker)
     bot.ohaLaningAttackUntil = now + (release or 0.3) + 0.13
     if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
         require(GetScriptDirectory() .. '/FunLib/lane_shot_timing').Order(
-            J.Customize, bot, target, bot.ohaLaningAttackPreviousShot, release, fromLanePicker, order, impact)
+            J.Customize, bot, target, bot.ohaLaningAttackPreviousShot, release, fromLanePicker, order, impact,timing)
     end
     return order
 end
@@ -3410,10 +3414,10 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                     and (lane == LANE_TOP or lane == LANE_BOT)
                     and creep.CanBeSeen and creep:CanBeSeen()
                     and HasEarlierLethalLaneSpell(bot, creep, delay)
-                local evidence = shotTiming and inRange and valuable and not spellOwns and {} or nil
+                local evidence = shotTiming and inRange and not spellOwns and {} or nil
                 local remaining = spellOwns and 0 or GetLaneCreepHealthAt(creep, delay, attackers, nil, evidence)
                 local damage = LaneAttackDamage(bot, creep, attackDamage)
-                if shotTiming and inRange and valuable and not spellOwns then
+                if shotTiming and inRange and not spellOwns then
                     shotTiming.Observe(J.Customize, bot, creep, creep:GetHealth(), remaining, damage, delay, wait or 0, distance, evidence)
                 end
                 local stepReason = not inRange and 'no-shot-window' or nil

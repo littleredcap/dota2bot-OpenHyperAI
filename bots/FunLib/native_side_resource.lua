@@ -30,9 +30,9 @@ local function pressureRear(decision)
 end
 
 -- Shared, read-only native work observation. Seeing a wave is not a shot.
-function M.NativeWork(J,bot,wave,enemies,tower)
+function M.NativeWork(J,bot,wave,enemies,tower,traceActivePicker)
     local target,approach,holds,urgent,point=J.GetLaningLastHitTarget(bot,wave,tower,
-        J.GetLaningAttackDamage(bot),enemies)
+        J.GetLaningAttackDamage(bot),enemies,nil,nil,traceActivePicker)
     local observation={target=target,approach=approach,holds=holds,urgent=urgent,point=point}
     if holds or target and not approach then
         return true,'last-hit-window',target,approach,point,urgent==true,observation
@@ -193,7 +193,7 @@ local function contactContinuation(J,E,bot,lane,enemies,tower,current,audit)
         or bot:NumQueuedActions()>0 or bot:HasModifier('modifier_teleporting')
         or (J.IsAttacking and J.IsAttacking(bot)) then return end
     local nativeWork,_,_,_,_,_,observation=M.NativeWork(J,bot,
-        bot:GetNearbyLaneCreeps(1200,true),enemies,tower)
+        bot:GetNearbyLaneCreeps(1200,true),enemies,tower,E.traceActivePicker)
     local shot=M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
     if shot then return shot end
     -- Reservations and other ready native resources retain their old owner;
@@ -253,7 +253,7 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
             if continuation then return continuation end
             return {kind='stage', finish='resource-contact'}
         end
-        local nativeWork=M.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,enemyTower)
+        local nativeWork=M.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,enemyTower,E.traceActivePicker)
         if nativeWork then return {kind='stage',finish='native-work-ready'} end
         local point, reason, resourceWork
         if current.purpose == 'ordinary-setup' or current.purpose == 'pressure-rear' then
@@ -274,7 +274,7 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
             local own = current.resourceTower
             if own and not J.IsValidBuilding(own) then return {kind='stage', finish='resource-tower-gone'} end
             local target, approach = J.GetLaningLastHitTarget(bot, {current.target}, enemyTower,
-                J.GetLaningAttackDamage(bot), enemies)
+                J.GetLaningAttackDamage(bot), enemies,nil,nil,E.traceActivePicker)
             local available = target == current.target and approach
             if not available and current.purpose == 'tower-shot' then
                 local _, eligible = J.GetSideTowerResidentShot(bot, own, {current.target}, enemies, enemyTower)
@@ -300,7 +300,7 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
     end
 
     local wave = bot:GetNearbyLaneCreeps(1200, true)
-    local nativeWork,nativeReason,target,approach,point,urgent,observation=M.NativeWork(J,bot,wave,enemies,enemyTower)
+    local nativeWork,nativeReason,target,approach,point,urgent,observation=M.NativeWork(J,bot,wave,enemies,enemyTower,E.traceActivePicker)
     if audit then
         audit.resourceNative=nativeReason
         audit.lastHit=target and (approach and 'approach' or 'shot') or 'no-target'

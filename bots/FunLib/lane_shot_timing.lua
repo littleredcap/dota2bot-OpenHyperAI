@@ -183,7 +183,18 @@ function M.Poll(config, bot)
     end
 end
 
-function M.Order(config, bot, creep, previousAttack, release, fromPicker, order, impact)
+-- Raw public own-state at submission, separate from the forecast's seconds.
+-- The engine contract cannot be inferred from a successful Lua API receipt.
+function M.CaptureTiming(bot,creep)
+    if safeRead(creep,'CanBeSeen')~=true or safeRead(creep,'IsAlive')~=true then return end
+    local point=safeRead(creep,'GetLocation')
+    return string.format('point=%s speed=%s interval=%s cycle=%s activity=%s facing45=%s scope=own-pre-submit',
+        label(safeRead(bot,'GetAttackPoint')),label(safeRead(bot,'GetAttackSpeed')),
+        label(safeRead(bot,'GetSecondsPerAttack')),label(safeRead(bot,'GetAnimCycle')),
+        label(safeRead(bot,'GetAnimActivity')),label(safeRead(bot,'IsFacingLocation',point,45)))
+end
+
+function M.Order(config, bot, creep, previousAttack, release, fromPicker, order, impact,timing)
     local data = bot.ohaSideShotTiming
     if not data or not M.Enabled(config) or not active(bot) then return end
     M.Poll(config, bot)
@@ -197,7 +208,8 @@ function M.Order(config, bot, creep, previousAttack, release, fromPicker, order,
         expires=now + math.max(0.2, math.min(1.5, impact or release or 0.3)) + 0.25,
         hadProjectile=ownAttackInFlight(bot, creep)}
     emit(config, bot, 'order', row, string.format('%.3f', release or 0),
-        'impact=' .. scalar(impact, '%.3f') .. ' ' .. actionSnapshot(bot, data.pending).text)
+        'impact=' .. scalar(impact, '%.3f') .. ' ' .. actionSnapshot(bot, data.pending).text
+            .. ' timing={'..tostring(timing or '-')..'}')
 end
 
 return M

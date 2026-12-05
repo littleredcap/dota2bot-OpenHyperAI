@@ -4,8 +4,9 @@ local Resource = require(GetScriptDirectory() .. '/FunLib/native_side_resource')
 local resourceEngine = {BOT_ACTION_TYPE_IDLE=BOT_ACTION_TYPE_IDLE,DotaTime=DotaTime,
     BOT_MODE_ROAM=BOT_MODE_ROAM,BOT_MODE_LANING=BOT_MODE_LANING,BOT_ACTION_TYPE_MOVE_TO=BOT_ACTION_TYPE_MOVE_TO,
     BOT_ACTION_TYPE_MOVE_TO_DIRECTLY=BOT_ACTION_TYPE_MOVE_TO_DIRECTLY}
-local function resourceEngineFor(evidence)
-    return evidence and setmetatable({nativeMoveEvidence=evidence},{__index=resourceEngine}) or resourceEngine
+local function resourceEngineFor(evidence,observePicker)
+    return (evidence or observePicker) and setmetatable({nativeMoveEvidence=evidence,
+        traceActivePicker=observePicker==true},{__index=resourceEngine}) or resourceEngine
 end
 local M = {}
 
@@ -277,7 +278,7 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
 
     if not current or current.kind == 'rejoin' then
         local nativeWork, reason, _, _, _, _, observation = Resource.NativeWork(J, bot,
-            bot:GetNearbyLaneCreeps(1200, true), enemies, tower)
+            bot:GetNearbyLaneCreeps(1200, true), enemies, tower,engine.traceActivePicker)
         if audit then audit.native=reason end
         if nativeWork then
             if current then return {kind='rejoin', finish='native-work-ready'} end
@@ -397,7 +398,7 @@ function M.CanReserveLastHit(bot, creep)
     return true,'entry-ready'
 end
 
-local function plan(bot, audit, nativeMoveEvidence)
+local function plan(bot, audit, nativeMoveEvidence, observePicker)
     local task, now = bot.ohaNativeSideLaneTask, DotaTime()
     local mode = bot:GetActiveMode()
     if not active(bot) then if audit then audit.stop='outside-native-scope' end;return end
@@ -448,7 +449,7 @@ local function plan(bot, audit, nativeMoveEvidence)
     end
     if idleRecoveryFarm then return end
     local candidate, nativeWork = laneTask(bot, lane, enemies, tower, pressure, task, opening, watching, audit,
-        ordinaryDefense,resourceEngineFor(nativeMoveEvidence))
+        ordinaryDefense,resourceEngineFor(nativeMoveEvidence,observePicker))
     if not task and nativeMoveEvidence and mode==BOT_MODE_ROAM
         and (not candidate or candidate.kind~='yield' and candidate.nativeMoveEvidence~=nativeMoveEvidence) then return end
     if not task then return candidate, nil, nativeWork end
@@ -603,8 +604,13 @@ function M.Think(bot, selectedOffer)
         M.ObserveRoam(bot,'wrong-mode',nil,true,selectedOffer)
         return
     end
+    local cfg=J.Customize
+    local observePicker=cfg and cfg.TraceEngineDispatch and cfg.TraceLaneShotTiming==true
+    if observePicker then
+        require(GetScriptDirectory()..'/FunLib/lane_shot_timing').Poll(cfg,bot)
+    end
     local audit=planAudit(bot,'native-side-think-plan')
-    local action, reason = plan(bot,audit,selectedOffer and selectedOffer.nativeMoveEvidence)
+    local action, reason = plan(bot,audit,selectedOffer and selectedOffer.nativeMoveEvidence,observePicker)
     emitPlan(bot,audit,'native-side-think-plan','roam-think',action,reason,selectedOffer)
     local task = bot.ohaNativeSideLaneTask
     if not action then M.End(bot, reason or 'priority'); return end
