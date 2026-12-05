@@ -37,7 +37,8 @@ local function fixture(core, overridden, startMid, nativeSideTrial)
         GetAttackCombatProficiency = function() return 1 end,
         GetAttackDamage = function() return state.enemyDamage or 50 end,
         GetLastAttackTime = function() return state.enemyLastAttackTime or state.time - 1 end}
-    enemy.IsInvulnerable, enemy.HasModifier = no, no
+    enemy.IsInvulnerable, enemy.HasModifier, enemy.CanBeSeen = no, no, yes
+    enemy.GetItemInSlot = function() return nil end
     enemy.GetHealth = function() return state.enemyHealth or 1000 end
     local tower = {x = 700, GetAttackTarget = function() return state.tower and bot or nil end}
     local openingTower = {x = 1600, IsAlive = yes, GetAttackTarget = no, GetLocation = function(self) return self.x end}

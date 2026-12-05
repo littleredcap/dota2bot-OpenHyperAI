@@ -4471,16 +4471,61 @@ local function HasCoveredSideLaneAngle(bot, core, enemy, enemies, wave)
     return false
 end
 
-local function HasLaneTradeSpace(enemy, enemies, point)
-    for _, other in ipairs(enemies) do
-        if other ~= enemy and J.IsValidHero(other) and not J.IsSuspiciousIllusion(other)
-            and GetUnitToLocationDistance(other, point) <= math.max(600, other:GetAttackRange() + 175) then return false end
+local function IsVisibleLaneTradeHero(unit)
+    return unit~=nil and type(unit.CanBeSeen)=='function' and unit:CanBeSeen()
+        and J.IsValidHero(unit) and not J.IsSuspiciousIllusion(unit)
+end
+
+local function HasVisibleLaneTradeEnemies(enemies)
+    for _, foe in ipairs(enemies) do
+        if foe==nil or type(foe.CanBeSeen)~='function' or not foe:CanBeSeen() then return false end
     end
     return true
 end
 
+local function HasLaneTradeSpace(enemy, enemies, point, stationaryActor, seconds)
+    local crowded=false
+    for _, other in ipairs(enemies) do
+        if other ~= enemy and J.IsValidHero(other) then
+            if type(other.CanBeSeen)~='function' or not other:CanBeSeen() then return false end
+            if not J.IsSuspiciousIllusion(other)
+                and GetUnitToLocationDistance(other, point) <= math.max(600, other:GetAttackRange() + 175) then crowded=true end
+        end
+    end
+    if not crowded then return true end
+    -- Walking and the older melee pressure paths keep the geometric gate.
+    -- Only a shot already in range may price the second visible opponent.
+    if not stationaryActor then return false end
+    for _, foe in ipairs(enemies) do
+        if J.IsValidHero(foe) and not J.IsSuspiciousIllusion(foe)
+            and (type(foe.CanBeSeen)~='function' or not foe:CanBeSeen()) then return false end
+    end
+    local budget=stationaryActor:GetHealth()*.24
+    local function finish(allowed,reason,damage,control,creepHarm)
+        -- Serialize the evaluated point budget only; tracing cannot change it.
+        pcall(function()
+            local cfg=J.Customize
+            if cfg and cfg.TraceEngineDispatch and cfg.TraceSideLaneExit then
+                require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,stationaryActor,
+                    'stationary-ranged-trade-space',0.7,'allow='..tostring(allowed),'reason='..reason,
+                    'target='..enemy:GetUnitName(),'seconds='..tostring(seconds),'heroDamage='..tostring(damage),
+                    'creepDamage='..tostring(creepHarm),'control='..tostring(control),'budget='..tostring(budget))
+            end
+        end)
+        return allowed
+    end
+    local damage,control=J.GetVisibleThreatAt(stationaryActor,enemies,point,seconds,true)
+    local function known(value)
+        return type(value)=='number' and value==value and value>=0 and value<math.huge
+    end
+    if not known(damage) or control~=false then return finish(false,'hero-risk-or-control',damage,control) end
+    local creepHarm=LaneTradeCreepHarm(stationaryActor,seconds,true,point)
+    local allowed=known(creepHarm) and damage+creepHarm<budget
+    return finish(allowed,allowed and 'qualified-current-point' or 'damage-budget',damage,control,creepHarm)
+end
+
 local function LaneTradeAgainst(bot, enemy, enemies, tower, range, step)
-    if not J.IsValidHero(enemy) or J.IsSuspiciousIllusion(enemy) or not J.CanBeAttacked(enemy)
+    if not IsVisibleLaneTradeHero(enemy) or not J.CanBeAttacked(enemy)
         or enemy:IsInvulnerable() then return nil end
     local core = J.GetLanePartner(bot)
     if enemy:GetAttackRange() < 310 or #enemies > 1 then
@@ -4497,13 +4542,12 @@ local function LaneTradeAgainst(bot, enemy, enemies, tower, range, step)
         or GetHeightLevel(point) < GetHeightLevel(target)
         or (J.IsValidBuilding(tower) and (J.IsInRange(enemy, tower, 900) or GetUnitToLocationDistance(tower, point) <= 900))
         or #J.GetLastSeenEnemiesNearLoc(target, 1000) > #enemies then return nil end
-    if not HasLaneTradeSpace(enemy, enemies, point) then return nil end
-
     local busy = J.IsValid(victim) and J.IsAttacking(enemy) and J.IsInRange(victim, enemy, enemy:GetAttackRange() + 50)
         and J.IsInRange(bot, victim, 800)
     local contestedWindow = busy and (IsContestForLaneCreep(bot, enemy, enemies) or victim == core and J.IsCore(core))
         and outsideReach and (not step or enemy:IsFacingLocation(victim:GetLocation(), 60))
         and #bot:GetNearbyLaneCreeps(650, false) > 0
+    if not HasLaneTradeSpace(enemy,enemies,point,not step and bot or nil,contestedWindow and 1.5 or 1.25) then return nil end
     if contestedWindow then
         if #enemies > 1 and J.GetVisibleThreatAt(bot, enemies, point, 1.5) >= bot:GetHealth() * 0.30 then return nil end
     else
@@ -4552,7 +4596,7 @@ function J.GetSideLanePressureTarget(bot, enemies, tower, range)
         or not J.IsInLaningPhase(bot) then return nil end
     local now = DotaTime()
     if now < 30 or now > 10 * 60 or GetGameMode() == GAMEMODE_1V1MID or GetGameMode() == GAMEMODE_MO
-        or J.IsLaningUnderPressure(bot, enemies, tower) then return nil end
+        or not HasVisibleLaneTradeEnemies(enemies) or J.IsLaningUnderPressure(bot, enemies, tower) then return nil end
 
     if not J.IsValidBuilding(tower) then
         local enemyTeam = GetOpposingTeam()
@@ -4571,9 +4615,9 @@ function J.GetSideLanePressureTarget(bot, enemies, tower, range)
     if not J.IsValidHero(ally) or not J.IsCore(ally) or not J.IsInRange(bot, ally, 850) then return nil end
     local best, score = nil, math.huge
     for _, enemy in ipairs(enemies) do
-        local contest = J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy)
+        local contest = IsVisibleLaneTradeHero(enemy)
             and J.IsInRange(bot, enemy, range) and IsContestForLaneCreep(bot, enemy, enemies)
-        if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) and J.CanBeAttacked(enemy)
+        if IsVisibleLaneTradeHero(enemy) and J.CanBeAttacked(enemy)
             and not enemy:IsInvulnerable() and enemy:GetAttackRange() < 310
             and J.IsInRange(bot, enemy, range)
             and HasLaneTradeSpace(enemy, enemies, bot:GetLocation())
@@ -4601,7 +4645,7 @@ function J.GetSideLanePressureStep(bot, enemies, tower)
     if (lane ~= LANE_TOP and lane ~= LANE_BOT) or now < 30 or now > 600
         or #enemies == 0 or #enemies > 2 or J.IsCore(bot) or bot:GetAttackRange() < 400
         or J.GetHP(bot) < 0.72 or bot:WasRecentlyDamagedByAnyHero(2)
-        or J.IsLaningUnderPressure(bot, enemies, tower) then return end
+        or not HasVisibleLaneTradeEnemies(enemies) or J.IsLaningUnderPressure(bot, enemies, tower) then return end
     local wave = bot:GetNearbyLaneCreeps(1150, false)
     if #wave < math.max(2, #bot:GetNearbyLaneCreeps(850, true)) then return end
     if not J.IsValidBuilding(tower) then
@@ -4616,7 +4660,7 @@ function J.GetSideLanePressureStep(bot, enemies, tower)
     if not J.IsValidHero(core) or not J.IsCore(core) or J.GetHP(core) < 0.65
         or J.IsRetreating(core) or not J.IsInRange(bot, core, 700) then return end
     for _, enemy in ipairs(enemies) do
-        if J.IsValidHero(enemy) and J.CanBeAttacked(enemy) and not J.IsSuspiciousIllusion(enemy)
+        if IsVisibleLaneTradeHero(enemy) and J.CanBeAttacked(enemy)
             and not enemy:IsInvulnerable() and enemy:GetAttackRange() < 310
             and not J.IsInRange(bot, enemy, range) and J.IsInRange(bot, enemy, range + 220)
             and (HasCoveredSideLaneAngle(bot, core, enemy, enemies, wave)
@@ -4633,8 +4677,9 @@ function J.GetSideLanePressureStep(bot, enemies, tower)
                         and #J.GetLastSeenEnemiesNearLoc(point, 850) <= #enemies then
                         local safe = true
                         for _, foe in ipairs(enemies) do
-                            if foe ~= enemy and J.IsValidHero(foe) and GetUnitToLocationDistance(foe, point)
-                                <= math.max(500, foe:GetAttackRange() + 160) then safe = false; break end
+                            if foe ~= enemy and J.IsValidHero(foe)
+                                and (not IsVisibleLaneTradeHero(foe) or GetUnitToLocationDistance(foe, point)
+                                    <= math.max(500, foe:GetAttackRange() + 160)) then safe = false; break end
                         end
                         if safe and (not J.CanSideSupportAdvance
                             or J.CanSideSupportAdvance(bot,point,enemies,tower,'side-pressure-step')) then return point end
