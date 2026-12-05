@@ -96,17 +96,29 @@ end
 
 function M.HasCommittedDefense(bot)
     local now = DotaTime()
-    if J.GetDefenseTeleportDuty(bot) then return true end
+    local function finish(held,reason)
+        local cfg=J.Customize
+        if cfg and cfg.TraceEngineDispatch and cfg.TraceNativeSideActions and now>=0 and now<600 then
+            -- Read-only evidence for the already throttled plan record. Never
+            -- emit/format another event from a repeated ownership query.
+            bot.ohaNativeDefenseOwnerObservation={clock=now,held=held,reason=reason}
+        end
+        return held,reason
+    end
+    if J.GetDefenseTeleportDuty(bot) then return finish(true,'defense-tp') end
     local selectedBoundary=J.Customize and J.Customize.TestSideLaneDefenseWalk==true
     local outer=bot._defend
     if (bot.ohaOuterTowerHoldUntil or 0)>now
-        and (not selectedBoundary or selectedDefense(bot,outer and outer.waveClearLane)) then return true end
-    if not selectedBoundary then return false end
+        and (not selectedBoundary or selectedDefense(bot,outer and outer.waveClearLane)) then return finish(true,'outer-hold') end
+    if not selectedBoundary then return finish(false,'outside-selected-boundary') end
     local response, cover = bot.ohaHighGroundResponse, bot.ohaMidCover
-    return response ~= nil and now < response.expires and selectedDefense(bot,response.lane)
-        or cover ~= nil and now < cover.expires and selectedDefense(bot,cover.lane or LANE_MID)
-        or now < (bot.ohaInnerHeroDefenseUntil or 0)
-        or now < (bot._ohaCreepDefenseUntil or 0)
+    if response ~= nil and now < response.expires and selectedDefense(bot,response.lane) then return finish(true,'high-ground') end
+    if cover ~= nil and now < cover.expires and selectedDefense(bot,cover.lane or LANE_MID) then
+        return finish(true,cover.cover and 'selected-cover' or 'selected-clear')
+    end
+    if now < (bot.ohaInnerHeroDefenseUntil or 0) then return finish(true,'base-hero') end
+    if now < (bot._ohaCreepDefenseUntil or 0) then return finish(true,'base-creeps') end
+    return finish(false,'none')
 end
 
 local function ordinaryDefenseScope(bot, lane)
@@ -149,6 +161,7 @@ local function releasedMovementWork(bot,enemies,tower,phase,selected)
     local ordinaryDefense=lane==LANE_TOP and mode==BOT_MODE_DEFEND_TOWER_TOP
         or lane==LANE_BOT and mode==BOT_MODE_DEFEND_TOWER_BOT
     if mode~=BOT_MODE_RETREAT and not ordinaryDefense then return nil,'other-mode' end
+    local ownerReason,ownerLane
     local function finish(allowed,reason,target,decision)
         local intent
         if allowed then
@@ -171,6 +184,7 @@ local function releasedMovementWork(bot,enemies,tower,phase,selected)
             local goal=decision and decision.point
             require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'native-side-lane-reentry-'..phase,interval,
                 'source='..phase,'allow='..tostring(allowed),'reason='..reason,
+                'owner='..tostring(ownerReason or '-'),'ownerLane='..tostring(ownerLane or '-'),
                 'successor='..tostring(intent and intent.kind or '-'),
                 'target='..(target and target:GetUnitName() or '-'),
                 'resource='..tostring(target),
@@ -184,8 +198,18 @@ local function releasedMovementWork(bot,enemies,tower,phase,selected)
     if bot.ohaNativeSideLaneTask or J.CanNotUseAction(bot,false,true) or bot:NumQueuedActions()>0
         or bot:HasModifier('modifier_teleporting') or J.HasPendingLaningLastHit(bot)
         or J.IsAttacking(bot) then return finish(false,'protected-action') end
-    if M.HasCommittedDefense(bot) or J.GetPostFightDuty and J.GetPostFightDuty(bot)
-        or cfg.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then return finish(false,'committed-duty') end
+    local committed,committedReason=M.HasCommittedDefense(bot)
+    if committed then ownerReason=committedReason;return finish(false,'committed-duty') end
+    if J.GetPostFightDuty then
+        local role,proposal=J.GetPostFightDuty(bot)
+        if role then
+            ownerReason,ownerLane='post-fight-'..tostring(role),proposal and proposal.lane
+            return finish(false,'committed-duty')
+        end
+    end
+    if cfg.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
+        ownerReason='recovery-transit';return finish(false,'committed-duty')
+    end
     if ordinaryDefense and not ordinaryDefenseScope(bot,lane) then return finish(false,'defense-not-released') end
     enemies=enemies or J.GetNearbyHeroes(bot,1600,true,BOT_MODE_NONE)
     tower=tower or bot:GetNearbyTowers(1200,true)[1]
@@ -697,6 +721,10 @@ local function emitPlan(bot,audit,event,source,offer,reason,selectedOffer)
             'lastHitStep','lastHitStepModel','nativeMove','nativeMoveDistance','shot','contact','resourceTower','towerShot','towerPrepare','screen','setup','setupAttempts','drag','dragTime','trade'}) do
             details[#details+1] = key .. '=' .. tostring(audit[key] or 'not-evaluated')
         end
+        local owner=bot.ohaNativeDefenseOwnerObservation
+        if not owner or owner.clock~=DotaTime() then owner=nil end
+        details[#details+1]='defenseOwner='..tostring(owner and owner.reason or 'not-observed')
+        details[#details+1]='defenseHeld='..tostring(owner and owner.held)
         require(GetScriptDirectory() .. '/FunLib/engine_probe').Emit(J.Customize, bot, event, 0.7,
             'source=' .. source,
             'offer=' .. tostring(offer and offer.kind or 'none'),

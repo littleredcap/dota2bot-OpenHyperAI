@@ -1902,6 +1902,38 @@ local teleportPeriodicDamage = {
     modifier_dragon_knight_corrosive_breath_dot = 24,
 }
 
+-- Serialize only facts collected by this origin decision. An empty ability
+-- slot and a gate never queried are distinct; no diagnostic enemy API calls.
+local function TraceTeleportOrigin(bot, enabled, allowed, reason, values, enemies, ids, breakdown)
+    if not enabled then return end
+    pcall(function()
+        local details={}
+        for _,enemy in ipairs(enemies) do
+            local row=breakdown and breakdown[enemy]
+            if row then
+                local spells={}
+                for _,spell in ipairs(row.spellAudit and row.spellAudit.spells or {}) do
+                    local facts={}
+                    for _,key in ipairs({'present','null','trained','hidden','passive','manaGate','cost','behavior','unitTarget','aimed','hostile','radius','reach','cast','contact','ready','name','stun','otherControl'}) do
+                        if spell[key]~=nil then facts[#facts+1]=key..':'..tostring(spell[key]) end
+                    end
+                    spells[#spells+1]=tostring(spell.slot)..'['..table.concat(facts,',')..']'
+                end
+                local facts={}
+                for _,key in ipairs({'distance','delay','available','rooted','silence','damage','physical','estimate','control','contacts','notEvaluated'}) do
+                    facts[#facts+1]=key..':'..tostring(row[key])
+                end
+                local spell=row.spellAudit
+                details[#details+1]=tostring(ids[enemy])..'{'..table.concat(facts,',')
+                    ..',mana:'..tostring(spell and spell.mana)..',hasStun:'..tostring(spell and spell.hasStun)
+                    ..',spells:'..table.concat(spells,';')..'}'
+            end
+        end
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'teleport-origin-evaluation',0.7,
+            'allow='..tostring(allowed),'reason='..reason,values,'threats='..table.concat(details,'|'))
+    end)
+end
+
 function J.CanStartTeleportHere(bot)
     -- Include a small margin for the next order to reach the engine, and use
     -- team vision for long-range interrupts rather than the nearby-hero cap.
@@ -1951,9 +1983,15 @@ function J.CanStartTeleportHere(bot)
     local reach = 1150
     if #enemies == 0 and recentlyHit and (hp <= 0.25 or inShrapnel and hp <= 0.40)
         and (hp <= 0.15 and ongoing > 0 or inShrapnel) then reach = 1400 end
-    local visible = {}
+    local cfg=J.Customize
+    local observe=cfg and cfg.TraceEngineDispatch and cfg.TraceNativeSideActions and now>=0 and now<600
+    local visible,enemyIDs = {},{}
     for _, enemy in ipairs(enemies) do
-        if enemy:CanBeSeen() then visible[enemy:GetPlayerID()] = true end
+        if enemy:CanBeSeen() then
+            local id=enemy:GetPlayerID()
+            visible[id] = true
+            if observe then enemyIDs[enemy]=id end
+        end
     end
     -- Keep the existing short negative observation if every current handle
     -- disappears and the public history briefly supplies no identity at all.
@@ -1964,8 +2002,12 @@ function J.CanStartTeleportHere(bot)
     for _, id in ipairs(J.GetLastSeenEnemiesNearLoc(location, reach)) do
         if not visible[id] then lostContact, missingContact = true, id; break end
     end
-    if #enemies == 0 and not lostContact and not projectile and inFlight == 0 and focused == 0 then return true end
-    local damage, interrupt, contacts = J.GetVisibleThreatAt(bot, enemies, location, channel, true, recentlyHit and hp <= 0.70)
+    if #enemies == 0 and not lostContact and not projectile and inFlight == 0 and focused == 0 then
+        TraceTeleportOrigin(bot,observe,true,'no-current-contact','channel='..channel,enemies,enemyIDs)
+        return true
+    end
+    local breakdown=observe and {observeSpells=true} or nil
+    local damage, interrupt, contacts = J.GetVisibleThreatAt(bot, enemies, location, channel, true, recentlyHit and hp <= 0.70,breakdown)
     damage = damage + inFlight + focused
     local health = bot:GetHealth() + channel * bot:GetHealthRegen()
     -- Keep a margin for attack variance and damage already ticking in a contested lane.
@@ -1978,7 +2020,14 @@ function J.CanStartTeleportHere(bot)
     elseif focused > 0 or contacts >= 2 and recentlyHit then
         health = health * 0.90
     end
-    if not projectile and not interrupt and not lostContact and damage < health then return true end
+    local allowed=not projectile and not interrupt and not lostContact and damage < health
+    TraceTeleportOrigin(bot,observe,allowed,allowed and 'qualified' or projectile and 'projectile' or interrupt and 'control'
+        or lostContact and 'last-seen' or 'damage',
+        'channel='..channel..' damage='..tostring(damage)..' healthBudget='..tostring(health)
+            ..' contacts='..tostring(contacts)..' interrupt='..tostring(interrupt)..' projectile='..tostring(projectile)
+            ..' lostContact='..tostring(lostContact)..' missing='..tostring(missingContact)
+            ..' inFlight='..tostring(inFlight)..' focused='..tostring(focused),enemies,enemyIDs,breakdown)
+    if allowed then return true end
     if contacts > 0 and (interrupt or damage >= health) then
         bot.ohaUnsafeChannel = {point=location, expires=now + 1.8}
     end

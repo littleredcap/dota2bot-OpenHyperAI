@@ -78,19 +78,29 @@ function M.ControlCue(J, enemy, victim)
     if reach > 240 and distance - soon >= 65 and soon <= reach + 55 then return 'spacing' end
 end
 
-local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkInterrupt, immune, burstMana)
+local function observed(row, key, value)
+    if row then row[key] = value end
+    return value
+end
+
+local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkInterrupt, immune, burstMana, audit)
     local earliest, physicalSpell, interrupt = math.huge, math.huge, false
     local mana, charge = enemy:GetMana(), nil
     local hasStun = checkInterrupt and (enemy:GetStunDuration(true) > 0 or enemy:IsSilenced())
+    if audit then audit.mana, audit.hasStun, audit.spells = mana, hasStun, {} end
     for slot = 0, 8 do
         local spell = enemy:GetAbilityInSlot(slot)
-        if spell and not spell:IsNull() and spell:IsTrained() and not spell:IsHidden()
-            and not spell:IsPassive() and (burstMana or mana >= spell:GetManaCost()) then
+        local row = audit and {slot=slot, present=spell~=nil} or nil
+        if row then audit.spells[#audit.spells+1] = row end
+        if spell and not observed(row,'null',spell:IsNull()) and observed(row,'trained',spell:IsTrained())
+            and not observed(row,'hidden',spell:IsHidden()) and not observed(row,'passive',spell:IsPassive())
+            and observed(row,'manaGate',burstMana or mana >= observed(row,'cost',spell:GetManaCost())) then
             local behavior = spell:GetBehavior()
             local unitTarget = J.Utils.AbilityBehaviorHasFlag(behavior, ABILITY_BEHAVIOR_UNIT_TARGET)
             local aimed = J.Utils.AbilityBehaviorHasFlag(behavior, ABILITY_BEHAVIOR_POINT)
             local hostile = J.Utils.AbilityBehaviorHasFlag(spell:GetTargetTeam(), ABILITY_TARGET_TEAM_ENEMY or DOTA_UNIT_TARGET_TEAM_ENEMY or 2)
             local radius = spell:GetAOERadius() or 0
+            if row then row.behavior, row.unitTarget, row.aimed, row.hostile, row.radius = behavior, unitTarget, aimed, hostile, radius end
             if hostile or aimed or (not unitTarget and radius > 0) then
                 local reach = math.max(0, spell:GetCastRange()) + (unitTarget and not aimed and 0 or radius)
                 local cast = math.max(0, spell:GetCastPoint())
@@ -98,6 +108,7 @@ local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkIn
                 -- An enemy ability handle cannot report its cooldown. Count a
                 -- reachable control if the visible caster can pay for it.
                 local ready = math.max(silence, contact)
+                if row then row.reach, row.cast, row.contact, row.ready = reach, cast, contact, ready end
                 if ready + cast < seconds then
                     local cost = spell:GetManaCost()
                     if mana >= cost then
@@ -112,6 +123,7 @@ local function spellWindow(J, enemy, distance, seconds, rooted, silence, checkIn
                         local stun = J.IsStunProjectileSpell(name) or hasStun and spell:GetSpecialValueFloat('stun_duration') > 0
                         local otherControl = name == 'shadow_shaman_shackles' or name == 'shadow_shaman_voodoo'
                             or name == 'lion_voodoo' or spell:GetSpecialValueFloat('root_duration') > 0
+                        if row then row.name, row.stun, row.otherControl, row.cost = name, stun, otherControl, cost end
                         if stun or otherControl then
                             if mana >= cost then
                                 interrupt = true
@@ -171,10 +183,11 @@ function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana, 
                 local physicalBase = physical
                 local estimate, stop = 0, false
                 local estimateWindow, physicalEstimateWindow, physicalEstimate
+                local spellAudit = breakdown and breakdown.observeSpells and {} or nil
                 local silence = enemy:IsSilenced() and math.max(0, restrictionTime(enemy, silenceEffects) - delay) or 0
                 if silence < available then
                     local spellTime, physicalSpell
-                    spellTime, physicalSpell, stop = spellWindow(J, enemy, distance, available, rooted, silence, checkInterrupt, bot:IsMagicImmune(), burstMana)
+                    spellTime, physicalSpell, stop = spellWindow(J, enemy, distance, available, rooted, silence, checkInterrupt, bot:IsMagicImmune(), burstMana, spellAudit)
                     if spellTime < available then
                         local window = available - spellTime
                         estimateWindow = window
@@ -192,9 +205,13 @@ function M.Evaluate(J, bot, enemies, point, seconds, checkInterrupt, burstMana, 
                     -- means no API call; a returned zero is not verified zero risk.
                     breakdown[enemy]={damage=physical+estimate,control=stop,contacts=(physical+estimate>0 or stop) and 1 or 0,
                         physical=physical,physicalBase=physicalBase,estimate=estimate,estimateWindow=estimateWindow,
-                        physicalEstimate=physicalEstimate,physicalEstimateWindow=physicalEstimateWindow,available=available}
+                        physicalEstimate=physicalEstimate,physicalEstimateWindow=physicalEstimateWindow,available=available,
+                        distance=distance,delay=delay,rooted=rooted,silence=silence,spellAudit=spellAudit}
                 end
                 damage, interrupt = damage + physical + estimate, interrupt or stop
+            elseif breakdown and breakdown.observeSpells then
+                breakdown[enemy]={distance=distance,delay=delay,available=available,damage=0,control=false,contacts=0,
+                    notEvaluated='hard-control-covers-window'}
             end
         end
     end
