@@ -66,3 +66,14 @@ with tempfile.TemporaryDirectory() as directory:
     except RuntimeError:pass
     else:raise AssertionError('truncation must not silently reuse stale headers')
 print('PASS: immediate speed, startup suffix boundary and four actual unified registrations')
+
+with tempfile.TemporaryDirectory() as directory:
+    directory=Path(directory)
+    previous=directory/'console.111.log'; cold=directory/'console.log'
+    previous.write_bytes(old+stamp.encode());cold.write_bytes(old)
+    rows,sources=module.read_startup_logs(directory,{'console.111.log':len(old),'console.log':len(old)})
+    assert module.inspect_pregame(text+policies,expected,plan,rows)['status']=='ready'
+    assert sources[0]['file']=='console.111.log' and sources[0]['offset']==len(old)
+    rows,_=module.read_startup_logs(directory,{'console.111.log':previous.stat().st_size,'console.log':len(old)})
+    assert rows=='' and module.inspect_pregame(text+policies,expected,plan,rows)['status']=='waiting'
+print('PASS: warm-start prior-match suffix is admitted only after its own saved boundary')

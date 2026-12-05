@@ -61,6 +61,26 @@ def read_new_suffix(path, offset):
         return stream.read().decode('utf-8', errors='replace')
 
 
+def read_startup_logs(directory, sizes):
+    # Cold start writes console.log; a warm new VM may initialize before
+    # rotation in the previous per-match log. Every source needs its own
+    # pre-Start byte boundary. Never search an old file from its beginning.
+    lines, sources = [], []
+    for name, offset in sizes.items():
+        if Path(name).name != name or not name.startswith('console') or not name.endswith('.log'):
+            raise ValueError('Invalid console baseline filename')
+        path = directory/name
+        if not path.exists() or path.stat().st_size == offset:
+            continue
+        suffix = read_new_suffix(path, offset)
+        found = [line for line in suffix.splitlines() if 'config-version ' in line
+                 or 'native-side-audit-config ' in line or '[OHA lane controller]' in line]
+        if found:
+            lines.extend(found)
+            sources.append(dict(file=name, offset=offset, endBytes=path.stat().st_size))
+    return '\n'.join(lines), sources
+
+
 def inspect_speed(text, offset, before):
     tail = text[offset:]
     block = re.search(r'OHA_SIDE_SPEED_CONTROL_BEGIN([\s\S]*?)OHA_SIDE_SPEED_CONTROL_END', tail)
@@ -81,7 +101,7 @@ def main():
     parser.add_argument('--known', type=Path, help='JSON array of console filenames present before Start')
     parser.add_argument('--expected', type=Path, help='previous confirmed entry-ready.json')
     parser.add_argument('--plan', type=Path, help='require this trial stamp and actual imported return revision')
-    parser.add_argument('--startup-baseline', type=Path, help='pre-Start JSON filename-to-byte-size map; only console.log new suffix is read')
+    parser.add_argument('--startup-baseline', type=Path, help='pre-Start console filename-to-byte-size map; only new bounded startup rows are read')
     parser.add_argument('--speed-first', action='store_true', help='set speed immediately after correct roster/scripts and negative clock; missing stamps cannot delay it')
     parser.add_argument('--log', type=Path)
     parser.add_argument('--offset', type=int)
@@ -110,8 +130,9 @@ def main():
                 raise RuntimeError('More than one new match log. Inspect the active client before continuing.')
             if paths:
                 path = paths[0]
-                startup = read_new_suffix(args.directory/'console.log', sizes['console.log']) if sizes is not None else ''
+                startup, sources = read_startup_logs(args.directory, sizes) if sizes is not None else ('', [])
                 result = inspect_pregame(path.read_text(encoding='utf-8', errors='replace'), expected, plan, startup, args.speed_first)
+                result['startupSources'] = sources
                 result.update(log=str(path), matchId=path.name.split('.')[1])
         if result['status'] != 'waiting' or time.monotonic() >= deadline:
             print(json.dumps(result))
