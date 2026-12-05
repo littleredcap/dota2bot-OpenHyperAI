@@ -1,5 +1,11 @@
 # 原生边路的动作与结算复核
 
+## R267候选：实际原地刀被melee-no-screen拒绝
+
+R2659:47.53 WK普通Defend/IDLE、lastHit=shot，但shot=melee-no-screen，尚未进入完整伤害模型就被掩护门否决。按[原地接触契约](BOT_NATIVE_CONTACT_SCREEN_CONTRACT_R267.md)只分离原地必要刀和向前走；其它资格/优先级保留。行为`38d1a9d88fd57713317147fb38dcc2fcc0ee9e48`已单独提交推送并精确冻结，尚未实战。58项生产专项、隔离151 Lua入口/474语法/2JS通过，1009份提交文件与受检树逐字节一致，八份他人WIP未变且不加载，无构建。记录`temp_build/r267-contact-screen-r2-check.json`、`-frozen.json`，预备`temp_build/r267-contact-screen-preflight`。原有750范围兵列表查询结果另保留stationaryShotWithoutScreen，既有shot审计写candidate-no-screen，未增加风险/感知查询或第二个执行器。
+
+另更正完整攻击链遗漏：天地星TeamRoam直接补普通兵，我方中路也保留旧入口；不能仅凭Lane无Think说完整链全部原生。我方边路仍走独立资源任务，未恢复受保护TeamRoam的旁路。
+
 ## R266已实战：全候选解释与双方中边路对照
 
 R266/[9121265621](BOT_MATCH_REGRESSION_9121265621.md)实际代码f906aea、策略仍387f44b，7010，10:01.53 USER结束、客户端保留。12上下路窗、全11停位/零计分死/5TP/16关键刀与22预留目标已核；关键刀16/16真实释放但上下普通源仍至少亏534/906，不能用发令成功或零死亡验收经济改善。

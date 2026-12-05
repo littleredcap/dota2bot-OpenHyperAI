@@ -1,5 +1,7 @@
 # 7.42 对线专项复测
 
+R267待启动：原地接触尾刀不再被前进掩护门提前吞掉，见[BOT_NATIVE_CONTACT_SCREEN_CONTRACT_R267](BOT_NATIVE_CONTACT_SCREEN_CONTRACT_R267.md)。行为`38d1a9d88fd57713317147fb38dcc2fcc0ee9e48`已单独提交推送并精确冻结，尚未实战。58项生产专项、隔离151 Lua入口/474语法/2JS通过，1009份提交文件与受检树逐字节一致，八份他人WIP未变且不加载，无构建。记录`temp_build/r267-contact-screen-r2-check.json`、`-frozen.json`，预备`temp_build/r267-contact-screen-preflight`。原有750范围兵列表查询结果另保留stationaryShotWithoutScreen，既有shot审计写candidate-no-screen，未增加风险/感知查询或第二个执行器。 稳定15分仍0。
+
 **最新有效R266／7010／只读代码`f906aea`、策略仍387f44b：[9121265621](BOT_MATCH_REGRESSION_9121265621.md)，负钟4/true/END/完整SHA/v6/F11确认，实际10:01.53 USER结束、客户端保留。队差−3415／XP−1991；三路经济−997/−555/−1863、正补−18/−11/−24、反补−21/−10/−18，赏金2:3；上下普通源至少亏534/906、两段均亏，稳定15分0。**
 
 R266十二上下路窗、全11停位/零计分死/5TP/16关键刀/22预留目标已核。16/16真实释放，仍未改善；首hold风险/可通性拒绝、末rear超时已区分，不能将最后理由当全部候选。新[双方中边路对照](BOT_MID_SIDE_COMPARISON_R265_R266.md)：R266近兵>10秒无普攻候选，己/敌火枪11%/8%、DK57%/28%、WK54%/22%；WK后五分远兵195/300对34/300。DK2:55 Defend→Farm→2:58.73 Lane，近战已2:58.60被反补，下一职责限定普通接兵连续所有权与旧移动交回，不再加并行入口或抬分数。诊断冻结150入口/473语法/2JS、1006文件精确，八WIP排除、无构建；未验收TP行为或经济改善。
