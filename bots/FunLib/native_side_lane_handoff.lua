@@ -485,6 +485,24 @@ local function taskReceipt(bot,task)
     end
 end
 
+-- A transit leg is not the recovery trip. At its original arrival boundary,
+-- acquire a fresh, fully qualified next leg before releasing reciprocal Farm
+-- ownership. The first accepted return commitment is the absolute trip cap.
+local function nextRecoveryLeg(bot,task,candidate,lane,opening,pressure,audit)
+    local now,limit=DotaTime(),task.returnDeadline
+    if task.kind~='rejoin' or task.recoveryReturn~=true or pressure~=false or J.IsRetreating(bot)
+        or not candidate or candidate.kind~='rejoin' or not candidate.point or candidate.finish
+        or type(limit)~='number' or limit~=limit or limit==math.huge or now>=limit then return end
+    local point,recovered,_,_,reason,seconds,goal=J.GetSideLaneReturnPoint(bot,lane,nil,opening,nil,limit)
+    local ready=point and GetUnitToLocationDistance(bot,point)>arrival
+        and type(seconds)=='number' and seconds==seconds and seconds>0 and seconds<math.huge
+        and now+seconds<=limit
+    if audit then audit.returnLeg=ready and 'qualified-next-leg' or reason or 'no-next-leg-budget' end
+    if not ready then return end
+    return {kind='rejoin',point=point,recovered=recovered,legSeconds=seconds,returnGoal=goal,
+        recoveryReturn=true,nextReturnLeg=true}
+end
+
 local function plan(bot, audit, selectedOffer, observePicker)
     local nativeMoveEvidence=selectedOffer and selectedOffer.nativeMoveEvidence
     local task, now = bot.ohaNativeSideLaneTask, DotaTime()
@@ -596,6 +614,8 @@ local function plan(bot, audit, selectedOffer, observePicker)
         and candidate.target == task.target and not candidate.point then return candidate end
     local close = task.kind == 'stage' and Resource.StageArrival or task.kind == 'trade' and 25 or arrival
     if task.point and GetUnitToLocationDistance(bot, task.point) <= close then
+        local nextLeg=nextRecoveryLeg(bot,task,candidate,lane,opening,pressure,audit)
+        if nextLeg then return nextLeg end
         local qualifiedStage = task.kind == 'stage' and candidate and candidate.kind == 'stage'
             and (candidate.point ~= nil and candidate.resourceWork~=false
                 or candidate.finish == 'resource-contact' or candidate.finish == 'native-work-ready')
@@ -673,7 +693,7 @@ local function emitPlan(bot,audit,event,source,offer,reason,selectedOffer)
         -- Read the decisions already made above. Never rerun a qualifier or
         -- inspect a rejected/hidden unit merely to explain an idle native bid.
         local details = {}
-        for _, key in ipairs({'stop','yield','native','rejoin','rearm','movementRelease','resourceNative','lastHit','lastHitUrgent',
+        for _, key in ipairs({'stop','yield','native','rejoin','returnLeg','rearm','movementRelease','resourceNative','lastHit','lastHitUrgent',
             'lastHitStep','lastHitStepModel','nativeMove','nativeMoveDistance','shot','contact','resourceTower','towerShot','towerPrepare','screen','setup','drag','dragTime','trade'}) do
             details[#details+1] = key .. '=' .. tostring(audit[key] or 'not-evaluated')
         end
@@ -823,7 +843,9 @@ function M.Think(bot, selectedOffer)
         trace(bot,'release',task.kind,'shot-takeover',task.order,task.point,nil,task.target)
     end
     if task and task.dragPending and action.kind ~= 'drag' then M.End(bot, 'safer-task') end
-    if action.recovered or action.recoveryTrip then bot.ohaSideLaneReturnUntil = now + 50 end
+    if (action.recovered or action.recoveryTrip) and not (replan and task.recoveryReturn) then
+        bot.ohaSideLaneReturnUntil = now + 50
+    end
     if action.recoveryTrip and bot.ohaSideRecoveryTransit==action.recoveryTrip then
         bot.ohaSideRecoveryTransit=nil
     end
@@ -832,18 +854,31 @@ function M.Think(bot, selectedOffer)
             GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed()) + 0.8))
     end
     if replan then
-        deadline = task.purpose=='native-reentry' and task.expires or math.min(deadline, task.expires)
+        -- Only arrival plus a newly acquired safe leg creates a new leg lease.
+        -- Ordinary retargeting of an unfinished leg retains its old deadline.
+        deadline = action.nextReturnLeg and math.min(deadline,task.returnDeadline)
+            or task.purpose=='native-reentry' and task.expires or math.min(deadline, task.expires)
+    end
+    local recoveryReturn=action.recoveryReturn or replan and task.recoveryReturn
+        or action.recovered==true and now>=40 and now<600
+    local returnDeadline=replan and task.returnDeadline or recoveryReturn and bot.ohaSideLaneReturnUntil
+    if action.nextReturnLeg then
+        trace(bot,'release','rejoin','next-qualified-leg',task.order,task.point)
     end
     bot.ohaNativeSideLaneTask = {kind=action.kind, lane=bot:GetAssignedLane(), point=point, target=action.target,
         order=order, createdAt=now, expires=deadline, arrivalRadius=action.kind=='rejoin' and arrival or nil,
         attackAt=attackAt, dragPending=dragPending,
         avoidControl=action.avoidControl, returnGoal=action.returnGoal}
-    bot.ohaNativeSideLaneTask.recoveryReturn=action.recoveryReturn or replan and task.recoveryReturn or nil
+    bot.ohaNativeSideLaneTask.recoveryReturn=recoveryReturn or nil
+    bot.ohaNativeSideLaneTask.returnDeadline=recoveryReturn and returnDeadline or nil
     bot.ohaNativeSideLaneTask.purpose, bot.ohaNativeSideLaneTask.resourceTower = action.purpose, action.resourceTower
     local detail=order.method..(action.purpose and ' purpose='..action.purpose or '')
     if action.recoveryTrip then
         detail=detail..' recoveryFrom='..tostring(action.recoveryTrip.started)
             ..' departure='..tostring(action.recoveryTrip.departure)
+    end
+    if action.nextReturnLeg then
+        detail=detail..' nextLeg=true returnDeadline='..tostring(returnDeadline)
     end
     trace(bot, 'order', action.kind, detail, order, point, replan, action.target)
 end

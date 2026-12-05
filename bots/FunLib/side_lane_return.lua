@@ -1,6 +1,6 @@
 -- Planning only. Native navigation and the selected caller own execution.
 local M = {}
-M.Revision = 'selected-defense-legs-v5'
+M.Revision = 'recovery-leg-chain-v6'
 local maxLegSeconds, arrivalMargin = 14, 0.8
 
 -- Recovery completion and return admission must use the same body budget.
@@ -201,18 +201,23 @@ local function stopped(reason, continuing)
     return nil,nil,nil,handoff,reason
 end
 
-function M.Acquire(J, E, bot, lane, opening)
+local function limitLeg(c,deadline)
+    if c.native and type(deadline)=='number' and deadline==deadline and deadline<math.huge then
+        c.window=math.max(0,math.min(maxLegSeconds,deadline-c.now))
+    end
+end
+
+function M.Acquire(J, E, bot, lane, opening, deadline)
     local c, reason = context(J, E, bot, lane, opening)
     if not c then return stopped(reason, false) end
+    limitLeg(c,deadline)
     return acquire(J, E, c, candidates(J, E, c), {})
 end
 
 function M.Continue(J, E, bot, lane, held, opening, goal, deadline)
     local c, reason = context(J, E, bot, lane, opening)
     if not c then return stopped(reason, true) end
-    if c.native and type(deadline) == 'number' and deadline == deadline and deadline < math.huge then
-        c.window = math.max(0, math.min(maxLegSeconds, deadline - c.now))
-    end
+    limitLeg(c,deadline)
     local entries, failures = candidates(J, E, c, held), {}
     -- A bounded leg may end before its qualified tower/return point. Retain
     -- that exact leg while its original goal is still an eligible candidate;

@@ -2821,7 +2821,7 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening, goal, deadli
         UNIT_LIST_ENEMY_CREEPS=UNIT_LIST_ENEMY_CREEPS, UNIT_LIST_ALLIED_CREEPS=UNIT_LIST_ALLIED_CREEPS,
     }
     if currentPoint then return planner.Continue(J, engine, bot, lane, currentPoint, opening, goal, deadline) end
-    return planner.Acquire(J, engine, bot, lane, opening)
+    return planner.Acquire(J, engine, bot, lane, opening, deadline)
 end
 
 -- Yield just enough ground to leave active attack/disable reach. The

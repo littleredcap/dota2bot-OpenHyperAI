@@ -856,13 +856,15 @@ for _,side in ipairs({1,3}) do
             'a progressing partial leg keeps the original endpoint, order, and deadline')
         s.pos,s.now=endpoint,s.now+1
         selectRoam(s)
-        assert(not s.bot.ohaNativeSideLaneTask and #s.commands==1,
-            'arrival releases the completed leg without clearing or issuing the next one')
+        local nextLeg=assert(s.bot.ohaNativeSideLaneTask)
+        assert(#s.commands==2 and nextLeg.order~=task.order and nextLeg.returnDeadline==task.returnDeadline,
+            'arrival transfers the completed recovery leg to its freshly qualified successor without a Farm gap')
+        local nextPoint,nextExpiry=nextLeg.point,nextLeg.expires
         s.now=s.now+2
         selectRoam(s)
-        local nextLeg=assert(s.bot.ohaNativeSideLaneTask)
-        assert((nextLeg.point-endpoint)*direction>0 and nextLeg.returnGoal==s.anchor,
-            'a later fresh selection continues forward rather than restarting the completed leg')
+        assert(s.bot.ohaNativeSideLaneTask==nextLeg and #s.commands==2 and nextLeg.point==nextPoint
+            and nextLeg.expires==nextExpiry and (nextLeg.point-endpoint)*direction>0 and nextLeg.returnGoal==s.anchor,
+            'a later selection retains the same new leg rather than restarting or renewing it')
     end
 end
 print('PASS: a recovered native core returns in finite legs without rolling endpoints or renewing its move')
