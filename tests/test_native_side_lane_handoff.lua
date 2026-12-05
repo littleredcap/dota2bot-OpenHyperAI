@@ -23,7 +23,7 @@ local returnRoute = section(strategy, 'function J.GetSideLaneReturnPoint(', '-- 
 local roam = read('bots/mode_roam_generic.lua')
 local move, attack, lane, roamMode, watcher = 2, 3, 1, 6, 28
 
-local function fixture()
+local function fixture(beforeInstall)
     local s = {now=180, mode=lane, pos=0, anim=0.1, last=179, hp=630, commands={}, safe=true, pressure=false}
     local bot = {ohaNativeSideLaneHandoff=true}
     local enemy = {GetLocation=function() return 500 end, IsCreep=no}
@@ -96,6 +96,7 @@ local function fixture()
         Customize=J.Customize,
     }, {__index=_G})
     local owner = dofile('bots/FunLib/action_owner.lua')
+    if beforeInstall then beforeInstall(s,bot,J,env) end
     owner.Install(bot)
     J.CurrentActionSubmission, J.IssueOwnedAction, J.CancelOwnedAction = owner.Current, owner.Issue, owner.Cancel
     setfenv(assert(loadstring(shared)), env)()

@@ -159,6 +159,7 @@ function J.HasPendingRecoveryTreeItem(bot)
             require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'recovery-tree-queue',changed and 0 or 0.7,
                 'pushId='..tostring(pending.order.id),'pending='..tostring(active),'reason='..reason,
                 'retainsWalk='..tostring(retainsWalk==true),'sameTrip='..tostring(bot.ohaSideRecoveryTransit==pending.trip),
+                'sameReturn='..tostring(bot.ohaNativeSideLaneTask==pending.trip),
                 'lastId='..tostring(current and current.id),'lastSource='..tostring(current and current.source),
                 'lastMethod='..tostring(current and current.method))
         end
@@ -187,12 +188,57 @@ function J.HasPendingRecoveryTreeItem(bot)
     return finish(false,'original-item-missing')
 end
 
+-- One accepted return can contain a necessary item without changing which
+-- MOVE it belongs to. This reads receipts/queue observations, never resumes it.
+function J.GetRecoveryReturnWalk(bot)
+    local cfg,task,now=J.Customize,bot.ohaNativeSideLaneTask,DotaTime()
+    if not cfg or cfg.TestSideRecoveryTransit~=true or cfg.NativeSideLaneTaskHandoff~=true
+        or bot.ohaNativeSideLaneHandoff~=true or not task or task.kind~='rejoin'
+        or task.recoveryReturn~=true or task.lane~=bot:GetAssignedLane()
+        or type(task.createdAt)~='number' or task.createdAt~=task.createdAt
+        or task.createdAt<0 or task.createdAt>=600 or now<task.createdAt
+        or type(task.expires)~='number' or task.expires~=task.expires
+        or task.expires==math.huge or now>=task.expires or task.point==nil
+        or not bot:IsAlive() or bot:IsIllusion() or J.IsDisabled(bot) or bot:IsRooted()
+        or bot:IsChanneling() or bot:HasModifier('modifier_teleporting')
+        or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
+        or bot:HasModifier('modifier_item_helm_of_the_undying_active')
+        or bot:HasModifier('modifier_dazzle_nothl_projection_soul_clone')
+        or bot:GetActiveMode()~=BOT_MODE_ROAM then return nil end
+    local order,current=task.order,J.CurrentActionSubmission(bot)
+    if not order or order.actor~=bot or order.mode~=BOT_MODE_ROAM
+        or order.method~='Action_MoveToLocation' then return nil end
+    local action,n=bot:GetCurrentActionType(),bot:NumQueuedActions()
+    if current==order then
+        if action==BOT_ACTION_TYPE_MOVE_TO and n==0 and not J.CanNotUseAction(bot,false,true) then
+            return task,'walking'
+        end
+        return nil
+    end
+    local item=task.recoveryTreeItem
+    if not item or item.trip~=task or item.walkOrder~=order or item.order~=current
+        or current.actor~=bot or current.mode~=BOT_MODE_ROAM
+        or current.method~='ActionPush_UseAbilityOnTree' or now<item.submittedAt then return nil end
+    if bot.ohaRecoveryTreeItem==item and J.HasPendingRecoveryTreeItem(bot) then return task,'item' end
+    if n~=0 or J.CanNotUseAction(bot,false,true) then return nil end
+    if item.walkObserved~=true then return task,'unproven' end
+    if action==BOT_ACTION_TYPE_MOVE_TO then return task,'walking' end
+    if action==BOT_ACTION_TYPE_IDLE then
+        if type(task.arrivalRadius)=='number' and GetUnitToLocationDistance(bot,task.point)<=task.arrivalRadius then
+            return task,'arrived'
+        end
+        return task,'stopped'
+    end
+end
+
 -- An owned native walk must not first change mode merely to request the same
 -- consumable. The ordinary item callback can push it without taking the mode.
 function J.ShouldYieldRecoveryTreeItemMode(bot)
     if not J.Customize or J.Customize.TestSideRecoveryTransit ~= true then return false end
     if J.HasPendingRecoveryTreeItem(bot) then return true end
-    return J.KeepSideRecoveryTransit(bot) == true
+    if J.KeepSideRecoveryTransit(bot) then return true end
+    local task,phase=J.GetRecoveryReturnWalk(bot)
+    return task~=nil and phase=='walking'
 end
 
 function J.IssueRecoveryTreeItem(bot, source, item, tree)
@@ -203,14 +249,22 @@ function J.IssueRecoveryTreeItem(bot, source, item, tree)
     if scoped and J.HasPendingRecoveryTreeItem(bot) then return end
     if scoped and (J.CanNotUseAction(bot) or bot:HasModifier('modifier_teleporting')) then return end
     local keep=scoped and J.KeepSideRecoveryTransit(bot) or false
-    local trip=keep and bot.ohaSideRecoveryTransit or nil
-    local method=keep and type(bot.ActionPush_UseAbilityOnTree)=='function'
+    local returnTask,phase
+    if scoped and not keep then returnTask,phase=J.GetRecoveryReturnWalk(bot) end
+    if phase~='walking' then returnTask=nil end
+    local trip=keep and bot.ohaSideRecoveryTransit or returnTask
+    local method=trip and type(bot.ActionPush_UseAbilityOnTree)=='function'
         and 'ActionPush_UseAbilityOnTree' or 'Action_UseAbilityOnTree'
     local before=scoped and bot:GetCurrentActionType() or nil
     local order=J.IssueOwnedAction(bot,source,method,item,tree)
     if order and trip
         and method=='ActionPush_UseAbilityOnTree' and order.method==method then
-        bot.ohaRecoveryTreeItem={order=order,submittedAt=DotaTime(),trip=trip}
+        local pending={order=order,submittedAt=DotaTime(),trip=trip,
+            walkOrder=returnTask and returnTask.order or nil}
+        bot.ohaRecoveryTreeItem=pending
+        local active,_,retainsWalk=J.HasPendingRecoveryTreeItem(bot)
+        pending.walkObserved=active and retainsWalk
+        if returnTask then returnTask.recoveryTreeItem=pending end
     end
     if order and scoped and cfg.TraceEngineDispatch and cfg.TraceSideRecoveryHandoff then
         local kinds={}
@@ -220,6 +274,8 @@ function J.IssueRecoveryTreeItem(bot, source, item, tree)
         end
         require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'recovery-tango-order',0,
             'source='..source,'method='..method,'confirmedTrip='..tostring(keep),
+            'walkOwner='..(keep and 'home' or returnTask and 'return' or 'none'),
+            'walkOrder='..tostring(returnTask and returnTask.order.id or '-'),
             'beforeAction='..tostring(before),'queued='..tostring(queued),
             'queueTypes='..table.concat(kinds,','),'tree='..tostring(tree))
     end
@@ -2566,7 +2622,8 @@ function J.ObserveSideRecoveryTransit(bot)
     -- This lifecycle owner retires ended item receipts. Read-only candidates
     -- never erase them merely because the independent walk lease ended.
     if bot.ohaRecoveryTreeItem then
-        local active,reason=J.HasPendingRecoveryTreeItem(bot)
+        local active,reason,retainsWalk=J.HasPendingRecoveryTreeItem(bot)
+        if active then bot.ohaRecoveryTreeItem.walkObserved=retainsWalk end
         if not active and (reason=='new-submission' or reason=='item-clock-reversed'
             or reason=='original-item-missing') then bot.ohaRecoveryTreeItem=nil end
     end

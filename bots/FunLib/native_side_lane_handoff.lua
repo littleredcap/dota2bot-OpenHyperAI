@@ -405,12 +405,33 @@ function M.CanReserveLastHit(bot, creep)
     return true,'entry-ready'
 end
 
+local function taskReceipt(bot,task)
+    local current=J.CurrentActionSubmission(bot)
+    if current==task.order then return current end
+    if J.GetRecoveryReturnWalk then
+        local held,phase=J.GetRecoveryReturnWalk(bot)
+        if held==task and (phase=='walking' or phase=='arrived') then return current end
+    end
+end
+
 local function plan(bot, audit, nativeMoveEvidence, observePicker)
     local task, now = bot.ohaNativeSideLaneTask, DotaTime()
     local mode = bot:GetActiveMode()
     if not active(bot) then if audit then audit.stop='outside-native-scope' end;return end
     if now < 0 then if audit then audit.stop='before-horn' end;return end
     local lane = bot:GetAssignedLane()
+    if task and J.GetRecoveryReturnWalk then
+        local held,phase=J.GetRecoveryReturnWalk(bot)
+        if held==task then
+            if phase=='item' then
+                if audit then audit.stop='accepted-recovery-item' end
+                return {kind='rejoin',keep=true}
+            end
+            if phase=='stopped' or phase=='unproven' then
+                return {kind='rejoin',finish='recovery-walk-'..phase}
+            end
+        end
+    end
     local context,reason=workEntry(bot,task,now,mode,lane)
     if not context then if audit then audit.stop=reason end;return end
     local opening,watching,ordinaryDefense=context.opening,context.watching,context.ordinaryDefense
@@ -436,7 +457,7 @@ local function plan(bot, audit, nativeMoveEvidence, observePicker)
     if M.ProtectsWindup(bot, enemies, tower) then return nil, 'creep-windup', true end
 
     local pressure = J.IsLaningUnderPressure(bot, enemies, tower)
-    if task and (task.lane ~= lane or J.CurrentActionSubmission(bot) ~= task.order) then
+    if task and (task.lane ~= lane or not taskReceipt(bot,task)) then
         return {kind=task.kind, finish='superseded'}
     end
     if bot:NumQueuedActions() > 0 then
@@ -638,7 +659,7 @@ function M.Think(bot, selectedOffer)
             if (task.point and moving(current))
                 or ((task.attackAt or task.dragPending) and current == BOT_ACTION_TYPE_ATTACK
                     and bot:GetAttackTarget() == task.target) then
-                J.CancelOwnedAction(bot, task.order)
+                J.CancelOwnedAction(bot, taskReceipt(bot,task))
             end
         end
         M.End(bot, action.finish)
@@ -693,9 +714,9 @@ function M.Think(bot, selectedOffer)
         deadline = now + release + 0.15
     end
     if not order then
-        if replan and moving(bot:GetCurrentActionType()) then J.CancelOwnedAction(bot, task.order) end
+        if replan and moving(bot:GetCurrentActionType()) then J.CancelOwnedAction(bot, taskReceipt(bot,task)) end
         if action.kind=='shot' and task and (task.kind=='stage' or task.kind=='rejoin')
-            and moving(bot:GetCurrentActionType()) then J.CancelOwnedAction(bot,task.order) end
+            and moving(bot:GetCurrentActionType()) then J.CancelOwnedAction(bot,taskReceipt(bot,task)) end
         M.End(bot, 'order-rejected')
         return
     end
@@ -713,7 +734,8 @@ function M.Think(bot, selectedOffer)
     end
     if replan then deadline = math.min(deadline, task.expires) end
     bot.ohaNativeSideLaneTask = {kind=action.kind, lane=bot:GetAssignedLane(), point=point, target=action.target,
-        order=order, expires=deadline, attackAt=attackAt, dragPending=dragPending,
+        order=order, createdAt=now, expires=deadline, arrivalRadius=action.kind=='rejoin' and arrival or nil,
+        attackAt=attackAt, dragPending=dragPending,
         avoidControl=action.avoidControl, returnGoal=action.returnGoal}
     bot.ohaNativeSideLaneTask.recoveryReturn=action.recoveryReturn or replan and task.recoveryReturn or nil
     bot.ohaNativeSideLaneTask.purpose, bot.ohaNativeSideLaneTask.resourceTower = action.purpose, action.resourceTower

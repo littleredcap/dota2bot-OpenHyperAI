@@ -118,7 +118,12 @@ local function ownsResourceMove(J,E,bot,lane,current,now)
         or (current.kind~='stage' and current.kind~='rejoin') or current.lane~=lane
         or not finite(current.expires) or now>=current.expires then return false end
     local order=current.order
-    if type(order)~='table' or order.actor~=bot or J.CurrentActionSubmission(bot)~=order
+    local owns=J.CurrentActionSubmission(bot)==order
+    if not owns and J.GetRecoveryReturnWalk then
+        local task,phase=J.GetRecoveryReturnWalk(bot)
+        owns=task==current and (phase=='walking' or phase=='arrived')
+    end
+    if type(order)~='table' or order.actor~=bot or not owns
         or E.BOT_MODE_ROAM==nil or order.mode~=E.BOT_MODE_ROAM
         or bot:GetActiveMode()~=E.BOT_MODE_ROAM then return false end
     local action=bot:GetCurrentActionType()

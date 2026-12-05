@@ -98,7 +98,7 @@ end
 local function RecoveryProbeEnabled(config, bot)
     if not config or not config.TraceEngineDispatch or not config.TraceSideRecoveryHandoff then return false end
     local now, lane = DotaTime(), bot:GetAssignedLane()
-    if now < 120 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT) then return false end
+    if now < 40 or now >= 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT) then return false end
     return bot.ohaSideRecoveryTransit ~= nil
         or bot:GetHealth() < bot:GetMaxHealth() * 0.35 and bot:WasRecentlyDamagedByAnyHero(3)
 end
