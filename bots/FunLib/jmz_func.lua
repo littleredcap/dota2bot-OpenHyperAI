@@ -4945,10 +4945,12 @@ end
 
 -- Only explicit main-Lane creep purposes opt into this responsibility. Other
 -- callers retain the old helper, including mid, Farm and local overrides.
-local laneCreepApproachPurposes={['lane-last-hit']=true,['lane-setup']=true,
+local laneCreepApproachPurposes={['lane-last-hit']=true,['lane-setup']=true,['lane-native-reentry']=true,
     ['lane-fallback']=true,['lane-lateral']=true,['lane-reposition']=true,['lane-replan']=true}
 function J.UsesSideLaneCreepApproach(bot,lane,purpose)
     if not J.Customize or J.Customize.TestSideLaneCreepApproach~=true then return false end
+    if purpose=='lane-native-reentry' and (J.Customize.NativeSideLaneTaskHandoff~=true
+        or bot.ohaNativeSideLaneHandoff~=true or not J.IsCore(bot) or DotaTime()<40 or DotaTime()>=600) then return false end
     return laneCreepApproachPurposes[purpose]==true and (lane==LANE_TOP or lane==LANE_BOT)
         and DotaTime()>=0 and J.IsInLaningPhase(bot)==true
 end
@@ -5025,9 +5027,9 @@ function J.GetLaneCreepMoveMethod(bot,lane,target,goal,purpose,decision)
     return J.GetLaneResourcePrecisionMethod(bot,goal)
 end
 
-local function LaneApproachProtected(bot)
+local function LaneApproachProtected(bot,purpose)
     if not bot:IsAlive() or J.IsDisabled(bot) or bot:IsRooted() or bot:IsDisarmed()
-        or J.IsRetreating(bot) then return 'actor-unavailable' end
+        or J.IsRetreating(bot) and purpose~='lane-native-reentry' then return 'actor-unavailable' end
     if bot:IsChanneling() or bot:IsUsingAbility() or bot:IsCastingAbility()
         or bot:HasModifier('modifier_teleporting') then return 'necessary-cast-or-teleport' end
     if J.HasPendingLaningLastHit(bot) then return 'pending-last-hit' end
@@ -5124,7 +5126,7 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     input.clock=DotaTime()
     input.observedAt,input.originObservedAt=input.clock,input.clock
     input.origin=bot:GetLocation()
-    input.protected=LaneApproachProtected(bot)
+    input.protected=LaneApproachProtected(bot,purpose)
     if input.protected then return model.Evaluate(input) end
     if not point then input.decline='missing-point';return model.Evaluate(input) end
     if not model.IsPoint(point) or not model.IsPoint(input.origin) then input.decline='unknown-coordinates';return model.Evaluate(input) end
@@ -5186,7 +5188,7 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     local gap=J.GetLocationToLocationDistance(input.origin,wave)
     local remaining=J.GetLocationToLocationDistance(point,wave)
     input.evaluated.targetPoint,input.evaluated.targetDistance,input.evaluated.remaining=wave,gap,remaining
-    if range<310 and (purpose=='lane-last-hit' or purpose=='lane-setup') then
+    if range<310 and (purpose=='lane-last-hit' or purpose=='lane-setup' or purpose=='lane-native-reentry') then
         if gap>1200 then input.decline='target-too-far';return model.Evaluate(input) end
         if gap>range+550 then
             if hp<0.65 or bot:WasRecentlyDamagedByAnyHero(3) then input.decline='far-melee-pressure';return model.Evaluate(input) end
@@ -5207,6 +5209,9 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     end
     local contactRange=J.GetAttackRangeToTarget(bot,target)
     input.inRange=travel<=1 and gap<=contactRange
+    if purpose=='lane-native-reentry' and not input.inRange then
+        input.decline='reentry-not-in-contact';return model.Evaluate(input)
+    end
     input.stage=remaining>contactRange
     local pressureRear=false
     if not input.inRange and remaining>range and remaining>=gap then

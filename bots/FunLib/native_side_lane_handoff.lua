@@ -110,6 +110,60 @@ local function ordinaryDefenseMode(bot, mode, lane)
         and ordinaryDefenseScope(bot, lane)
 end
 
+-- Re-entry belongs to native Lane, not a new Roam move. Both Lane and the
+-- ordinary defense bidder inspect this same fresh in-contact qualification.
+-- An old mode's Move is not proof its previous duty remains necessary.
+function M.NativeLaneReentry(bot,enemies,tower,phase)
+    local now,lane,mode=DotaTime(),bot:GetAssignedLane(),bot:GetActiveMode()
+    local cfg=J.Customize
+    if not active(bot) or not cfg or cfg.NativeSideLaneTaskHandoff~=true
+        or now<40 or now>=600 or not J.UsesSideLaneCreepApproach
+        or not J.UsesSideLaneCreepApproach(bot,lane,'lane-native-reentry') then return false,'outside-scope' end
+    local ordinaryDefense=lane==LANE_TOP and mode==BOT_MODE_DEFEND_TOWER_TOP
+        or lane==LANE_BOT and mode==BOT_MODE_DEFEND_TOWER_BOT
+    if mode~=BOT_MODE_RETREAT and not ordinaryDefense then return false,'other-mode' end
+    local function finish(allowed,reason,target,decision)
+        if phase and cfg.TraceEngineDispatch then
+            -- Diagnostic identity only; never a permission for a later bid.
+            local key=tostring(allowed)..'/'..reason..'/'..tostring(target)
+            local seen=bot.ohaNativeReentryTrace or {};bot.ohaNativeReentryTrace=seen
+            local interval=seen[phase]==key and 0.7 or 0;seen[phase]=key
+            require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'native-side-lane-reentry-'..phase,interval,
+                'source='..phase,'allow='..tostring(allowed),'reason='..reason,
+                'target='..(target and target:GetUnitName() or '-'),
+                'distance='..tostring(decision and decision.evaluated and decision.evaluated.targetDistance or '-'))
+        end
+        return allowed,reason
+    end
+    local action=bot:GetCurrentActionType()
+    if not moving(action) then return finish(false,'not-previous-movement') end
+    if bot.ohaNativeSideLaneTask or J.CanNotUseAction(bot,false,true) or bot:NumQueuedActions()>0
+        or bot:HasModifier('modifier_teleporting') or J.HasPendingLaningLastHit(bot)
+        or J.IsAttacking(bot) then return finish(false,'protected-action') end
+    if M.HasCommittedDefense(bot) or J.GetPostFightDuty and J.GetPostFightDuty(bot)
+        or cfg.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then return finish(false,'committed-duty') end
+    if ordinaryDefense and not ordinaryDefenseScope(bot,lane) then return finish(false,'defense-not-released') end
+    enemies=enemies or J.GetNearbyHeroes(bot,1600,true,BOT_MODE_NONE)
+    tower=tower or bot:GetNearbyTowers(1200,true)[1]
+    if J.IsLaningUnderPressure(bot,enemies,tower)
+        or J.GetSideLaneYieldPoint(bot,enemies,tower,false) then return finish(false,'still-yielding') end
+    local at=bot:GetLocation()
+    local rejected='no-contact-resource'
+    for _,target in ipairs(bot:GetNearbyLaneCreeps(1200,true)) do
+        if target:CanBeSeen() and J.IsValid(target) and target:IsCreep() and J.CanBeAttacked(target)
+            and target:GetTeam()~=bot:GetTeam()
+            and J.IsInRange(bot,target,J.GetAttackRangeToTarget(bot,target)) then
+            local decision=J.QualifyLaneCreepApproach(bot,lane,target,at,tower,enemies,'lane-native-reentry')
+            if decision and decision.allow==true and decision.kind=='in-range'
+                and decision.target==target and decision.point==at and decision.clock==now then
+                return finish(true,'qualified-native-reentry',target,decision)
+            end
+            rejected=decision and decision.reason or 'qualification-missing'
+        end
+    end
+    return finish(false,rejected)
+end
+
 local function recoveryReturnScope(bot)
     local cfg,now=J.Customize,DotaTime()
     if not cfg or cfg.NativeSideLaneTaskHandoff~=true or now<40 or now>=600
@@ -452,7 +506,9 @@ function M.OrdinaryDefenseWorkReady(bot, lane, phase)
     if not active(bot) or bot:GetAssignedLane() ~= lane or not ordinaryDefenseScope(bot, lane) then return false end
     local mode, action = bot:GetActiveMode(), bot:GetCurrentActionType()
     local ready, detail
-    if mode == BOT_MODE_LANING and action ~= BOT_ACTION_TYPE_IDLE and M.OwnsLaneWork(bot) then
+    if M.NativeLaneReentry(bot,nil,nil,phase and 'defense-'..phase) then
+        ready,detail=true,'qualified-native-reentry'
+    elseif mode == BOT_MODE_LANING and action ~= BOT_ACTION_TYPE_IDLE and M.OwnsLaneWork(bot) then
         ready, detail = true, 'native-action'
     else
         local offer, reason, nativeWork = plan(bot)

@@ -97,7 +97,7 @@ function M.PathClearsTower(origin,destination,center,radius)
     local fraction=math.max(0,math.min(1,-b/a))
     return c+2*b*fraction+a*fraction*fraction>=0
 end
-local purposes={['lane-last-hit']=true,['lane-setup']=true,['lane-fallback']=true,['lane-lateral']=true,['lane-reposition']=true,['lane-replan']=true}
+local purposes={['lane-last-hit']=true,['lane-setup']=true,['lane-fallback']=true,['lane-lateral']=true,['lane-reposition']=true,['lane-replan']=true,['lane-native-reentry']=true}
 local function result(input,kind,reason)
     return {kind=kind,allow=kind=='step' or kind=='stage' or kind=='in-range',reason=reason,
         clock=input.clock,origin=input.origin,point=input.point,target=input.target,purpose=input.purpose,
@@ -120,6 +120,13 @@ function M.Evaluate(input)
     -- navigation certificate: a long creep approach must remain declined.
     if input.requiredSeconds>2.5 then return result(input,'decline','full-action-horizon') end
     if input.ongoingUnknown then return result(input,'decline','ongoing-damage-unknown') end
+    if input.purpose=='lane-native-reentry' and input.inRange~=true then
+        return result(input,'decline','reentry-not-in-contact')
+    end
+    if input.purpose=='lane-native-reentry' and input.evaluated and input.evaluated.effectsCoverage
+        and input.evaluated.effectsCoverage.kind=='ownership-unknown' then
+        return result(input,'decline','reentry-effects-unknown')
+    end
     if input.supportAllowed==false then return result(input,'decline','support-'..tostring(input.supportReason or 'declined')) end
     local path=input.evaluated and input.evaluated.path
     if type(path)~='table' or #path==0 then return result(input,'decline','missing-path-evaluation') end
@@ -142,7 +149,8 @@ function M.Evaluate(input)
         local damage=sample.heroDamage+sample.nonheroDamage+sample.projectileDamage
         -- The original optional tower/replan angle uses the stricter 8% and
         -- no-control gate; final approval must never relax its preview.
-        if (input.purpose=='lane-reposition' or input.purpose=='lane-replan') and (sample.control or damage>input.health*0.08) then
+        if (input.purpose=='lane-reposition' or input.purpose=='lane-replan' or input.purpose=='lane-native-reentry')
+            and (sample.control or damage>input.health*0.08) then
             return result(input,'decline','reposition-budget')
         end
         if damage>=input.health*0.24 then return result(input,'decline','damage-budget') end

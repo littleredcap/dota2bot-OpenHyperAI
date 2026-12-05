@@ -920,6 +920,10 @@ function GetDesire()
 		end
 		if J.IsInLaningPhase(bot) then
 			local owns,reason=handoff.OwnsLaneWork(bot,nInRangeEnemy,tower)
+			if not owns and reason=='other-active-work'
+				and handoff.NativeLaneReentry(bot,nInRangeEnemy,tower,'lane-bid') then
+				owns,reason=true,'qualified-native-reentry'
+			end
 			if not owns and reason ~= 'other-active-work' then
 				if handoff.Desire(bot,nil,'lane-preview') then
 					reason = 'qualified-lua-work'
