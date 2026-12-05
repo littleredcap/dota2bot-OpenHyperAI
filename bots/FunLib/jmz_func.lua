@@ -6728,12 +6728,13 @@ function J.GetAttackProDelayTime(bot, target, currentAttackOnly)
 	local windupLeft = approach == 0 and bot:GetAttackTarget() == target and J.IsAttacking(bot)
 		and (attackPoint - bot:GetAnimCycle()) / speed or 0
 	-- The engine can keep the same attack target/animation after release.
-	-- When our recorded lane order has advanced the release clock and its
-	-- own attack missile is visible, do not forecast that swing a second
-	-- time as a windup. Once recovered, a new windup is eligible again.
+	-- A fresh release clock plus that visible actor's actual attack missile
+	-- proves the same swing has left, including native heroes and lane creeps
+	-- without a Lua order. Once recovered, a new windup is eligible again.
 	if windupLeft > 0 and recovery > 0 and elapsed >= 0 and elapsed <= windup
-		and bot.ohaLaningAttackTarget == target and bot.ohaLaningAttackPreviousShot ~= nil
-		and lastAttack > bot.ohaLaningAttackPreviousShot
+		and (bot.ohaLaningAttackTarget == target and bot.ohaLaningAttackPreviousShot ~= nil
+			and lastAttack > bot.ohaLaningAttackPreviousShot
+			or bot.CanBeSeen and bot:CanBeSeen())
 		and target.CanBeSeen and target:CanBeSeen() and target.GetIncomingTrackingProjectiles then
 		for _, shot in ipairs(target:GetIncomingTrackingProjectiles()) do
 			if shot.is_attack and shot.caster == bot then
