@@ -3,12 +3,17 @@ local M = {}
 M.Revision = 'visible-native-legs-v4'
 local maxLegSeconds, arrivalMargin = 14, 0.8
 
+-- Recovery completion and return admission must use the same body budget.
+function M.BodyReady(J, bot)
+    return J.GetHP(bot) >= (J.IsCore(bot) and 0.58 or 0.65)
+end
+
 local function context(J, E, bot, lane, opening)
     local now = E.DotaTime()
     if (lane ~= E.LANE_TOP and lane ~= E.LANE_BOT) or now < 0 or (now < 40 and not opening)
         or not J.IsInLaningPhase(bot) then return nil, 'inactive-lane' end
     local core = J.IsCore(bot)
-    if J.GetHP(bot) < (core and 0.58 or 0.65) or not core and bot:GetAttackRange() < 310
+    if not M.BodyReady(J, bot) or not core and bot:GetAttackRange() < 310
         or not bot.DistanceFromFountain or bot:WasRecentlyDamagedByAnyHero(2)
         or bot:HasModifier('modifier_teleporting') or J.IsDisabled(bot)
         or (bot.ohaOuterTowerHoldUntil or 0) > now or not E.GetUnitList then return nil, 'body-unready' end

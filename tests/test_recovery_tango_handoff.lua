@@ -68,7 +68,7 @@ for _,kind in ipairs({'no-trip','expired','recovered','local-tower','near-home',
     local s,b,J=scene('items')
     if kind=='no-trip'then b.ohaSideRecoveryTransit=nil
     elseif kind=='expired'then s.now=301
-    elseif kind=='recovered'then s.hp=.5
+    elseif kind=='recovered'then s.hp=.58
     elseif kind=='local-tower'then s.hold=true
     elseif kind=='near-home'then s.home=1100;b.ohaSideRecoveryTransit.distance=1100
     elseif kind=='switch'then J.Customize.TestSideRecoveryTransit=false

@@ -3,21 +3,26 @@ local Transit = {}
 local maxTrip, lease = 30, 2.0
 local minProgress, maxStep = 55, 900
 function Transit.CanArm(now)
-    return now >= 240 and now < 600
+    return now >= 40 and now < 600
+end
+
+function Transit.IsCurrent(state, now)
+    return state ~= nil and Transit.CanArm(state.started)
+        and now >= state.started and now < state.started + maxTrip
 end
 
 function Transit.MayTrack(state, now)
-    return Transit.CanArm(now) or (state ~= nil and Transit.CanArm(state.started)
-        and now >= state.started and now < state.started + maxTrip)
+    return Transit.CanArm(now) or Transit.IsCurrent(state, now)
 end
 
 
-function Transit.Observe(state, now, homeDistance, escaping, criticalHit)
+function Transit.Observe(state, now, homeDistance, escaping, departure)
     if state and (now < state.started or now - state.started > maxTrip) then state = nil end
     if not escaping then return state end
-    if not state and not criticalHit then return nil end
+    if not state and not departure then return nil end
     if not state then
-        return {started=now, at=now, distance=homeDistance, untilTime=now}
+        return {started=now, at=now, distance=homeDistance, untilTime=now,
+            departure=type(departure)=='string' and departure or 'critical-hit'}
     end
     if now - state.at >= 0.35 then
         -- Movement speed or a mode bid alone is not evidence of a trip.
@@ -50,7 +55,7 @@ function Transit.FollowsObservedProgress(state, homeDistance)
 end
 
 function Transit.Keep(state, now, moving, headingHome, recoverableOnLane, distant)
-    return state ~= nil and now >= state.started and now < state.untilTime
+    return Transit.IsCurrent(state,now) and now < state.untilTime
         and moving and headingHome and distant and not recoverableOnLane
 end
 

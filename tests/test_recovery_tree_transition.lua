@@ -110,7 +110,7 @@ for _,kind in ipairs({'disabled','teleport','channel','recovered','local-tower',
  if kind=='disabled'then s.disabled=true
  elseif kind=='teleport'then s.tp=true
  elseif kind=='channel'then s.channel=true
- elseif kind=='recovered'then s.hp=.5
+ elseif kind=='recovered'then s.hp=.58
  elseif kind=='local-tower'then s.hold=true
  elseif kind=='near-home'then s.home=1100;b.ohaSideRecoveryTransit.distance=1100
  elseif kind=='reversal'then s.home=3400 end

@@ -2571,7 +2571,7 @@ function J.ObserveSideRecoveryTransit(bot)
             or reason=='original-item-missing') then bot.ohaRecoveryTreeItem=nil end
     end
     if not p.MayTrack(bot.ohaSideRecoveryTransit, now) or (lane ~= LANE_TOP and lane ~= LANE_BOT)
-        or not bot:IsAlive() or bot:IsIllusion() or J.GetHP(bot) >= 0.50
+        or not bot:IsAlive() or bot:IsIllusion()
         or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
         or bot:HasModifier('modifier_item_helm_of_the_undying_active')
         or bot:HasModifier('modifier_dazzle_nothl_projection_soul_clone')
@@ -2579,11 +2579,37 @@ function J.ObserveSideRecoveryTransit(bot)
         bot.ohaSideRecoveryTransit = nil
         return
     end
+    local returnPlanner=require(GetScriptDirectory()..'/FunLib/side_lane_return')
+    if returnPlanner.BodyReady(J,bot) then
+        -- Preserve a qualified offer until its existing executor accepts it.
+        -- No route means recovery itself is complete, not a new home trip.
+        if not bot.ohaSideRecoveryTransit or not J.GetSideRecoveryReturnPoint(bot) then
+            bot.ohaSideRecoveryTransit=nil
+        end
+        return
+    end
     local escaping = bot:GetActiveMode() == BOT_MODE_RETREAT and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO
-    local criticalHit = p.CanArm(now) and J.GetHP(bot) <= 0.30 and bot:WasRecentlyDamagedByAnyHero(3)
-    if not bot.ohaSideRecoveryTransit and not (escaping and criticalHit) then return end
+    local departure
+    if escaping and bot:WasRecentlyDamagedByAnyHero(3) then
+        if J.GetHP(bot)<=0.30 then departure='critical-hit'
+        elseif J.Customize and J.Customize.TestSideLaneNavigationHandoff==true then
+            -- Match Lane's actual observation radius, including ranged forms.
+            local range=bot:GetAttackRange()
+            local radius=range<310 and 1200 or math.min(1600,math.max(800,range+300))
+            local release,reason=J.ShouldDeferOrdinaryLaneNavigation(bot,lane,
+                bot:GetNearbyLaneCreeps(radius,true),'recovery-observe')
+            if release and reason=='low-state-no-resource' then departure='lane-state-release' end
+        end
+    end
+    if not bot.ohaSideRecoveryTransit and not (escaping and departure) then return end
     local distance = GetUnitToLocationDistance(bot, J.GetTeamFountain())
-    bot.ohaSideRecoveryTransit = p.Observe(bot.ohaSideRecoveryTransit, now, distance, escaping, criticalHit)
+    local before=bot.ohaSideRecoveryTransit
+    bot.ohaSideRecoveryTransit = p.Observe(before, now, distance, escaping, departure)
+    if not before and bot.ohaSideRecoveryTransit and J.Customize and J.Customize.TraceEngineDispatch then
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'side-recovery-departure',0,
+            'reason='..departure,'started='..tostring(now),'distance='..tostring(distance),
+            'hp='..tostring(J.GetHP(bot)))
+    end
 end
 
 function J.KeepSideRecoveryTransit(bot)
@@ -2596,14 +2622,17 @@ function J.KeepSideRecoveryTransit(bot)
         or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
         or bot:HasModifier('modifier_item_helm_of_the_undying_active')
         or bot:HasModifier('modifier_dazzle_nothl_projection_soul_clone') then return false, 'terminal' end
-    if not p.MayTrack(s, now) then return false, 'outside-trip' end
+    if not p.IsCurrent(s, now) then return false, 'outside-trip' end
     if now >= s.untilTime then return false, 'progress-expired' end
-    if J.GetHP(bot) >= 0.50 then return false, 'health-recovered' end
+    if require(GetScriptDirectory()..'/FunLib/side_lane_return').BodyReady(J,bot) then
+        return false,J.GetSideRecoveryReturnPoint(bot) and 'lane-return-ready' or 'health-recovered'
+    end
     if J.IsDisabled(bot) then return false, 'disabled' end
     if bot:HasModifier('modifier_teleporting') then return false, 'teleport' end
     if bot:IsChanneling() then return false, 'channel' end
     local pending, _, retainsWalk = J.HasPendingRecoveryTreeItem(bot)
     local sameTrip=bot.ohaRecoveryTreeItem and bot.ohaRecoveryTreeItem.trip==s
+    if bot:NumQueuedActions()>0 and not (pending and retainsWalk and sameTrip) then return false,'other-queued-work' end
     if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO
         and not (pending and retainsWalk and sameTrip) then return false, 'not-moving' end
     local lane = bot:GetAssignedLane()
@@ -2620,6 +2649,30 @@ function J.KeepSideRecoveryTransit(bot)
     if J.GetLaningHoldTower(bot) then return false, 'local-tower', distance, projectedDistance, true, projected end
     local keep = p.Keep(s, now, true, toward, false, true)
     return keep, keep and (pending and 'recovery-item-pending' or 'homeward-progress') or 'trip-not-ready', distance, projectedDistance, false, projected
+end
+
+-- Read-only transfer from a witnessed recovery walk to the existing return
+-- planner. A health crossing alone neither orders movement nor claims a lane.
+function J.GetSideRecoveryReturnPoint(bot)
+    local trip,now=bot.ohaSideRecoveryTransit,DotaTime()
+    local transit=require(GetScriptDirectory()..'/FunLib/side_recovery_transit')
+    if not trip or not transit.IsCurrent(trip,now) or now>=trip.untilTime
+        or not bot:IsAlive() or bot:IsIllusion()
+        or bot:HasModifier('modifier_teleporting')
+        or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
+        or bot:HasModifier('modifier_item_helm_of_the_undying_active')
+        or bot:HasModifier('modifier_dazzle_nothl_projection_soul_clone') then return nil end
+    local lane=bot:GetAssignedLane()
+    if lane~=LANE_TOP and lane~=LANE_BOT then return nil end
+    local mode=bot:GetActiveMode()
+    if mode~=BOT_MODE_RETREAT and mode~=BOT_MODE_ROAM then return nil end
+    if not require(GetScriptDirectory()..'/FunLib/side_lane_return').BodyReady(J,bot)
+        or J.CanNotUseAction(bot,false,true) or J.IsDisabled(bot) or bot:IsChanneling()
+        or bot:NumQueuedActions()>0 or J.HasPendingLaningLastHit(bot) or J.IsAttacking(bot)
+        or J.HasPendingRecoveryTreeItem(bot) then return nil end
+    local distance=GetUnitToLocationDistance(bot,J.GetTeamFountain())
+    if not transit.FollowsObservedProgress(trip,distance) or J.GetLaningHoldTower(bot) then return nil end
+    return J.GetSideLaneReturnPoint(bot,lane)
 end
 
 -- The same owner predicate serves Lane's deferral and Retreat's bid. An

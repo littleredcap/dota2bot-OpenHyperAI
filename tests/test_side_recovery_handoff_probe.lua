@@ -9,6 +9,11 @@ local function fixture(text)
     local bot={ohaSideRecoveryTransit={started=295,at=300,distance=8000,untilTime=301}}
     local J={Customize={TraceEngineDispatch=true,TraceSideRecoveryHandoff=false}}
     J.GetHP=function() return s.hp end
+    J.IsCore=function() return true end
+    J.CanNotUseAction=function() return false end
+    J.HasPendingLaningLastHit=function() return false end
+    J.IsAttacking=function() return false end
+    J.GetSideLaneReturnPoint=function() return nil end
     J.IsDisabled=function() return s.disabled end
     J.GetTeamFountain=function() return 0 end
     J.GetLocationToLocationDistance=function(a,b)
@@ -41,13 +46,14 @@ local function fixture(text)
     bot.Action_MoveToLocation=function() error('a probe cannot issue orders') end
     bot.Action_ClearActions=function() error('a probe cannot clear orders') end
     local env=setmetatable({J=J,DotaTime=function() return s.now end,
-        LANE_TOP=1,LANE_BOT=3,BOT_MODE_RETREAT=4,BOT_ACTION_TYPE_MOVE_TO=2,
+        LANE_TOP=1,LANE_BOT=3,BOT_MODE_RETREAT=4,BOT_MODE_ROAM=3,BOT_ACTION_TYPE_MOVE_TO=2,
         GetScriptDirectory=function() return 'bots' end,
         GetUnitToLocationDistance=function() return s.home or 8000 end,
         IsLocationPassable=function() return not s.blocked end,
         IsLocationVisible=function() return not s.unseen end,
         require=function(name)
             if name:find('side_recovery_transit',1,true) then return transit end
+            if name:find('side_lane_return',1,true) then return dofile('bots/FunLib/side_lane_return.lua') end
             if name:find('engine_probe',1,true) then return probe end
             error(name)
         end,
@@ -81,7 +87,7 @@ do
     assert(J.KeepSideRecoveryTransit(b),'already observed physical motion does not require a new nav plan')
     s.home=3712.12
     assert(not J.KeepSideRecoveryTransit(b),'actual reversal releases even when a future projection looks homeward')
-    s.home=3539.43;s.hp=.5
+    s.home=3539.43;s.hp=.58
     assert(not J.KeepSideRecoveryTransit(b),'the common recovery completion still releases immediately')
 end
 
@@ -93,7 +99,7 @@ local cases={
     {function(s)s.illusion=true end,false,'terminal'},
     {function(s)s.now=630 end,false,'outside-trip'},
     {function(s)s.now=301 end,false,'progress-expired'},
-    {function(s)s.hp=.5 end,false,'health-recovered'},
+    {function(s)s.hp=.58 end,false,'health-recovered'},
     {function(s)s.disabled=true end,false,'disabled'},
     {function(s)s.tp=true end,false,'teleport'},
     {function(s)s.channel=true end,false,'channel'},

@@ -339,8 +339,15 @@ local function workEntry(bot, task, now, mode, lane)
     local recoveryReturn=not task and not ordinaryDefense and recoveryReturnScope(bot)
         and bot:GetCurrentActionType()==BOT_ACTION_TYPE_IDLE and bot:GetAttackTarget()==nil
     local idleRecoveryFarm=BOT_MODE_FARM~=nil and mode==BOT_MODE_FARM and recoveryReturn
+    local recoverySuccessor
+    if not task and J.Customize.TestSideRecoveryTransit and J.GetSideRecoveryReturnPoint then
+        local point,recovered,_,_,_,seconds,goal=J.GetSideRecoveryReturnPoint(bot)
+        if point then recoverySuccessor={point=point,recovered=recovered,legSeconds=seconds,
+            returnGoal=goal,trip=bot.ohaSideRecoveryTransit} end
+    end
     if (mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_NONE
-            and not (opening and watching) and not ordinaryDefense and not idleRecoveryFarm) then
+            and not (opening and watching) and not ordinaryDefense and not idleRecoveryFarm
+            and not recoverySuccessor) then
         return nil,'other-mode'
     end
     if J.CanNotUseAction(bot, false, true) then return nil,'action-unavailable' end
@@ -349,11 +356,11 @@ local function workEntry(bot, task, now, mode, lane)
     if bot:HasModifier('modifier_teleporting') then return nil,'teleporting' end
     if M.HasCommittedDefense(bot) then return nil,'committed-defense' end
     if opening and now <= 6 and OpeningRune.Target(bot) then return nil,'opening-rune' end
-    if J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
+    if not recoverySuccessor and J.Customize.TestSideRecoveryTransit and J.KeepSideRecoveryTransit(bot) then
         return nil,'recovery-transit'
     end
     return {opening=opening,watching=watching,ordinaryDefense=ordinaryDefense,
-        recoveryReturn=recoveryReturn,idleRecoveryFarm=idleRecoveryFarm}
+        recoveryReturn=recoveryReturn,idleRecoveryFarm=idleRecoveryFarm,recoverySuccessor=recoverySuccessor}
 end
 
 -- Called only for an allied side core under the same public native-handoff
@@ -441,6 +448,16 @@ local function plan(bot, audit, nativeMoveEvidence, observePicker)
     end
     if task and task.dragPending and not pressure then
         return {kind='drag', follow=true, enemies=enemies, tower=tower}
+    end
+    if context.recoverySuccessor then
+        local retreat,avoidControl=J.GetSideLaneYieldPoint(bot,enemies,tower,pressure)
+        if retreat then return {kind='yield',point=retreat,avoidControl=avoidControl} end
+        if pressure then return end
+        local successor=context.recoverySuccessor
+        if audit then audit.rejoin='confirmed-recovery-successor' end
+        return {kind='rejoin',point=successor.point,recovered=successor.recovered,
+            legSeconds=successor.legSeconds,returnGoal=successor.returnGoal,
+            recoveryReturn=true,recoveryTrip=successor.trip}
     end
     if recoveryReturn and not pressure and not J.IsRetreating(bot) then
         local point,recovered,_,_,_,seconds,goal=J.GetSideLaneReturnPoint(bot,lane)
@@ -686,7 +703,10 @@ function M.Think(bot, selectedOffer)
         trace(bot,'release',task.kind,'shot-takeover',task.order,task.point,nil,task.target)
     end
     if task and task.dragPending and action.kind ~= 'drag' then M.End(bot, 'safer-task') end
-    if action.recovered then bot.ohaSideLaneReturnUntil = now + 50 end
+    if action.recovered or action.recoveryTrip then bot.ohaSideLaneReturnUntil = now + 50 end
+    if action.recoveryTrip and bot.ohaSideRecoveryTransit==action.recoveryTrip then
+        bot.ohaSideRecoveryTransit=nil
+    end
     if not deadline then
         deadline = now + (action.legSeconds or math.min(14,
             GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed()) + 0.8))
@@ -697,7 +717,12 @@ function M.Think(bot, selectedOffer)
         avoidControl=action.avoidControl, returnGoal=action.returnGoal}
     bot.ohaNativeSideLaneTask.recoveryReturn=action.recoveryReturn or replan and task.recoveryReturn or nil
     bot.ohaNativeSideLaneTask.purpose, bot.ohaNativeSideLaneTask.resourceTower = action.purpose, action.resourceTower
-    trace(bot, 'order', action.kind, order.method .. (action.purpose and ' purpose=' .. action.purpose or ''), order, point, replan, action.target)
+    local detail=order.method..(action.purpose and ' purpose='..action.purpose or '')
+    if action.recoveryTrip then
+        detail=detail..' recoveryFrom='..tostring(action.recoveryTrip.started)
+            ..' departure='..tostring(action.recoveryTrip.departure)
+    end
+    trace(bot, 'order', action.kind, detail, order, point, replan, action.target)
 end
 
 return M
