@@ -250,6 +250,32 @@ local function lastHitStep(J,E,bot,lane,target,point,tower,enemies)
     return point,nil,'complete'
 end
 
+-- The resource, rather than a stale coordinate, owns this released-move
+-- successor. Only a moved target can replace an invalid contact endpoint;
+-- the same full qualifier and the original action deadline still apply.
+local function reentryPoint(J,E,bot,lane,enemies,tower,current)
+    local purpose='lane-native-reentry'
+    local decision=J.QualifyLaneCreepApproach(bot,lane,current.target,current.point,tower,enemies,purpose)
+    if qualifiedSetup(J,current.point,current.target,decision) then return current.point end
+    local reason=decision and decision.reason or 'qualification-missing'
+    local now=E.DotaTime and E.DotaTime()
+    if reason~='reentry-not-resource-approach' or not finite(now)
+        or not ownsResourceMove(J,E,bot,lane,current,now) or not J.GetLaneCreepApproach then return nil,reason end
+    local point,fresh=J.GetLaneCreepApproach(bot,lane,{current.target},tower,enemies,true,purpose)
+    if not qualifiedSetup(J,point,current.target,fresh) or fresh.clock~=now
+        or fresh.kind~='step' and fresh.kind~='in-range' or pressureRear(fresh)
+        or J.GetLocationToLocationDistance(point,current.target:GetLocation())>J.GetAttackRangeToTarget(bot,current.target) then
+        return nil,fresh and fresh.reason or 'qualification-missing'
+    end
+    -- The qualifier's threat horizon retains its normal 1.6-second floor.
+    -- Actual arrival plus its existing margin must fit the unextended lease.
+    local seconds=fresh.evaluated and fresh.evaluated.arrivalSeconds
+    if not finite(seconds) or seconds<=0 or now+seconds>current.expires then
+        return nil,'native-reentry-original-deadline'
+    end
+    return point
+end
+
 function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly)
     if current then
         if not live(J, current.target) then return {kind='stage', finish='resource-gone'} end
@@ -261,14 +287,18 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
         local nativeWork=M.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,enemyTower,E.traceActivePicker)
         if nativeWork then return {kind='stage',finish='native-work-ready'} end
         local point, reason, resourceWork
-        if current.purpose == 'ordinary-setup' or current.purpose == 'pressure-rear' or current.purpose=='native-reentry' then
+        if current.purpose=='native-reentry' then
+            if not ordinarySetupEnabled(J,bot,lane) then return {kind='stage',finish='resource-setup-disabled'} end
+            point,reason=reentryPoint(J,E,bot,lane,enemies,enemyTower,current)
+            resourceWork=true
+        elseif current.purpose == 'ordinary-setup' or current.purpose == 'pressure-rear' then
             if not ordinarySetupEnabled(J,bot,lane) then
                 return {kind='stage',finish='resource-setup-disabled'}
             end
             -- Recheck the literal submitted point. Generating another setup
             -- here would turn a bounded stage into a rolling destination.
             local decision=J.QualifyLaneCreepApproach(bot,lane,current.target,current.point,
-                enemyTower,enemies,current.purpose=='native-reentry' and 'lane-native-reentry' or 'lane-setup')
+                enemyTower,enemies,'lane-setup')
             if qualifiedSetup(J,current.point,current.target,decision) then point=current.point end
             resourceWork=current.purpose~='pressure-rear' and not pressureRear(decision)
             reason=decision and decision.reason or 'qualification-missing'
@@ -297,7 +327,8 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
             end
         end
         if point then
-            local candidate=offer(current.point,current.target,current.purpose,current.resourceTower)
+            local candidate=offer(current.purpose=='native-reentry' and point or current.point,
+                current.target,current.purpose,current.resourceTower)
             if resourceWork~=nil then candidate.resourceWork=resourceWork end
             return candidate
         end

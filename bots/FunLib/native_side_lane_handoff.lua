@@ -568,6 +568,9 @@ local function plan(bot, audit, selectedOffer, observePicker)
         if candidate.kind=='stage' and candidate.contact==true then
             return {kind='stage',keep=true,resourceWork=true}
         end
+        if task.purpose=='native-reentry' and candidate.kind=='stage'
+            and candidate.purpose==task.purpose and candidate.target==task.target
+            and candidate.point and not samePoint(candidate.point,task.point) then return candidate end
     end
     if task.attackAt then
         if not J.IsValidHero(task.target) or not J.IsInRange(bot, task.target, bot:GetAttackRange()) or pressure then
@@ -725,11 +728,12 @@ function M.Think(bot, selectedOffer)
     if observePicker then
         require(GetScriptDirectory()..'/FunLib/lane_shot_timing').Poll(cfg,bot)
     end
-    local audit=planAudit(bot,'native-side-think-plan')
+    local probe=planAudit(bot,'native-side-think-plan')
+    local audit=probe or {}
     local action, reason = plan(bot,audit,selectedOffer,observePicker)
-    emitPlan(bot,audit,'native-side-think-plan','roam-think',action,reason,selectedOffer)
+    emitPlan(bot,probe,'native-side-think-plan','roam-think',action,reason,selectedOffer)
     local task = bot.ohaNativeSideLaneTask
-    if not action then M.End(bot, reason or 'priority'); return end
+    if not action then M.End(bot, reason or audit.stop or 'priority'); return end
     if action.keep then return end
     if action.finish then
         if action.finish ~= 'arrived' and action.finish ~= 'attack-released' and task then
@@ -745,7 +749,9 @@ function M.Think(bot, selectedOffer)
     end
 
     local now = DotaTime()
-    local replan = task and task.kind == 'rejoin' and action.kind == 'rejoin'
+    local replan = task and (task.kind == 'rejoin' and action.kind == 'rejoin'
+        or task.kind=='stage' and action.kind=='stage' and task.purpose=='native-reentry'
+            and action.purpose==task.purpose and action.target==task.target)
     local order, point, attackAt, deadline, dragPending
     if action.kind == 'drag' then
         local before = J.CurrentActionSubmission(bot)
@@ -811,7 +817,9 @@ function M.Think(bot, selectedOffer)
         deadline = now + (action.legSeconds or math.min(14,
             GetUnitToLocationDistance(bot, point) / math.max(1, bot:GetCurrentMovementSpeed()) + 0.8))
     end
-    if replan then deadline = math.min(deadline, task.expires) end
+    if replan then
+        deadline = task.purpose=='native-reentry' and task.expires or math.min(deadline, task.expires)
+    end
     bot.ohaNativeSideLaneTask = {kind=action.kind, lane=bot:GetAssignedLane(), point=point, target=action.target,
         order=order, createdAt=now, expires=deadline, arrivalRadius=action.kind=='rejoin' and arrival or nil,
         attackAt=attackAt, dragPending=dragPending,

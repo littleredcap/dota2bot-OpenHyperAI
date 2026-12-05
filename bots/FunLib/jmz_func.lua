@@ -5311,7 +5311,8 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     if type(speed)~='number' or speed~=speed or math.abs(speed)==math.huge or speed<=0 then
         input.decline='unknown-movement-speed';return model.Evaluate(input)
     end
-    input.requiredSeconds=math.max(1.6,travel/speed+0.8)
+    input.evaluated.arrivalSeconds=travel/speed+0.8
+    input.requiredSeconds=math.max(1.6,input.evaluated.arrivalSeconds)
     input.ongoingUnknown,input.evaluated.effectOwnershipUnknown,input.evaluated.effectsCoverage,
         input.evaluated.effectsAdmissionAllowed=LaneApproachOngoingUnknown(bot)
     input.evaluated.coverage='visible-model-focused-nonhero-projectiles;ongoing-known-effects-guarded-not-complete'
