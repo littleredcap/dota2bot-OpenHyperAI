@@ -104,7 +104,9 @@ for _,phase in ipairs({'submitted','inflight','arrived'}) do
 end
 
 do
-    release(begin(),observation(479.7,{needed=false}), 'no-longer-needed')
+    local pending=keep(begin(),observation(479.7,{needed=false}), 'submitted')
+    assert(pending.cancelOnLand,'submitted item remains protected until its original acknowledgement bound')
+    release(pending,observation(480.5,{needed=false}), 'channel-not-observed')
     local t=keep(begin(),observation(479.7,{teleporting=true,needed=false}), 'inflight')
     assert(t.cancelOnLand, 'empty defense does not let Lane interrupt a normal active channel')
     t=keep(t,observation(481,{teleporting=true,needed=false}), 'inflight')

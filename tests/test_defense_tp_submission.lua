@@ -41,6 +41,7 @@ local function fixture(kind, role)
         GetOuterTowerThreat=function() return {damageRate=100,waveSize=4,count=2,eta=3} end,
         GetLocationToLocationDistance=function(a,b) return math.abs(a-b) end,
         GetDefenseTeleportActionDelay=function()return state.tpDelay or 4.5 end,
+        CanSubmitDefenseTeleport=function()return true,'ready' end,
         AdjustLocationWithOffsetTowardsFountain=function(point,offset) return point-offset end,
         CanTakePostFightTrip=yes,TraceLaneTeleport=function() end,
         CommitDefenseTeleport=function(who,proposal)
@@ -69,9 +70,14 @@ local function fixture(kind, role)
         'X.ConsiderItemDesire["item_urn_of_shadows"]'))),env)()
     local use=setfenv(assert(loadstring(chunk('local function UseConsideredItem(',
         'local function ItemUsageComplement(')..'return UseConsideredItem')),env)()
-    local function consider() return X.ConsiderItemDesire.item_tpscroll({}) end
+    local function consider()
+        local d,t,c,m,f,e,defense,reset=X.ConsiderItemDesire.item_tpscroll({})
+        state.selectedDefense=defense
+        return d,t,c,m,f,e,defense,reset
+    end
     local function submit(desire,target,cast,motive,followUp)
-        use({name='item_tpscroll',item={},slot=15,target=target,castType=cast,motive=motive,followUp=followUp})
+        use({name='item_tpscroll',item={},slot=15,target=target,castType=cast,motive=motive,followUp=followUp,
+            defenseTP=state.selectedDefense})
     end
     return state,bot,plan,tower,rear,consider,submit,env
 end

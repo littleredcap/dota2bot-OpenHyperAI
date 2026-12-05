@@ -117,7 +117,10 @@ function Handoff.Observe(task, observed)
         return task, 'arrived'
     end
     if task.phase=='inflight' then return release(task, 'channel-ended-away', now) end
-    if not observed.needed then return release(task, 'no-longer-needed', now) end
+    -- The item action already exists, but its modifier may appear next frame.
+    -- A vanished demand cannot hand that unacknowledged action to Lane. Keep
+    -- only the original submit grace, then finish on land or on missing ack.
+    if not observed.needed then task.cancelOnLand=true end
     if now-task.submittedAt>=submitGrace then return release(task, 'channel-not-observed', now) end
     return task, 'submitted'
 end

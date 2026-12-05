@@ -11990,7 +11990,7 @@ local function TraceDefenseTeleportTask(bot, task, reason)
 	local cfg = J.Customize
 	if not cfg or not cfg.TraceEngineDispatch then return end
 	local stamp = table.concat({tostring(task.id), tostring(task.phase), tostring(reason),
-		tostring(bot:GetActiveMode()), tostring(bot:GetCurrentActionType())}, ':')
+		tostring(bot:GetActiveMode()), tostring(bot:GetCurrentActionType()),tostring(task.needReason)}, ':')
 	if bot.ohaDefenseTPTrace == stamp then return end
 	bot.ohaDefenseTPTrace = stamp
 	local target = bot:GetAttackTarget()
@@ -11999,7 +11999,66 @@ local function TraceDefenseTeleportTask(bot, task, reason)
 		task.deadline, task.buildingName or '-', task.arrivalEvidence or '-',
 		task.buildingLocation and math.floor(GetUnitToLocationDistance(bot, task.buildingLocation)) or '-',
 		task.lastClearAt and math.floor(GetUnitToLocationDistance(bot, task.lastClearAt)) or '-',
-		J.IsValid(target) and target:GetUnitName() or '-')
+		J.IsValid(target) and target:GetUnitName() or '-','need='..tostring(task.needReason or '-'))
+end
+
+-- Read the original objective's current demand for both a candidate scroll and
+-- its committed owner. A dynamic nomination alone is not an inbound clearer.
+function J.GetDefenseTeleportDemand(bot, objective, now)
+	if type(objective)~='table' or not J.IsValidHero(bot) or bot:IsIllusion()
+		or objective.lane~=1 and objective.lane~=2 and objective.lane~=3
+		or objective.role~='clear' and objective.role~='cover'
+		or not J.IsValidBuilding(objective.building) then return false, nil, 'invalid-target' end
+	local remaining = type(objective.deadline)=='number' and objective.deadline-now or -1
+	if remaining~=remaining or remaining<=0 or remaining==math.huge then return false,nil,'invalid-deadline' end
+	local sight = J.GetOuterTowerThreat(objective.building, objective.lane)
+	local needed = sight ~= nil and (sight.underAttack or sight.heroAttacking
+		or (sight.waveSize or 0)>0 and (sight.eta or math.huge)<=remaining)
+	if not needed then return false,sight,'no-live-defense-demand' end
+	if objective.role=='cover' then
+		local primary=objective.primary and objective.primary.hero
+		if not J.IsValidHero(primary) or primary:IsIllusion() then return false,sight,'no-protected-clearer' end
+		local trip=primary.ohaDefenseTPTask
+		local inbound=trip and trip.role=='clear' and trip.building==objective.building
+			and trip.lane==objective.lane and now<trip.deadline and trip.phase~='released'
+			and (primary:HasModifier('modifier_teleporting')
+				or trip.phase=='submitted' and now-trip.submittedAt<1)
+		if not inbound and GetUnitToLocationDistance(primary,objective.building:GetLocation())>2000 then
+			return false,sight,'clearer-not-inbound-or-near'
+		end
+		if (sight.count or 0)<=0 then return false,sight,'no-visible-cover-threat' end
+	end
+	return true,sight,'ready'
+end
+
+function J.CanSubmitDefenseTeleport(bot, proposal)
+	if not J.Customize or not J.Customize.TestDefenseTPHandoff then return true,'disabled' end
+	local now=DotaTime()
+	local needed,_,reason=J.GetDefenseTeleportDemand(bot,proposal,now)
+	if not needed then return false,reason end
+	if not bot:IsAlive() or J.GetHP(bot)<0.50 then return false,'unsafe-actor' end
+	if J.IsRetreating(bot) and bot:GetActiveModeDesire()>=0.86
+		or bot.ohaNativeChaseLease~=nil and J.GetNativeChaseScreenLease(bot,now)~=nil then
+		return false,'higher-priority-retreat'
+	end
+	local point=proposal.landing
+	if (type(point)~='table' and type(point)~='userdata') or type(point.x)~='number' or type(point.y)~='number'
+		or point.x~=point.x or point.y~=point.y or math.abs(point.x)==math.huge or math.abs(point.y)==math.huge
+		or not J.GetDefenseTeleportActionDelay then return false,'missing-action-budget' end
+	local reach=math.max(bot:GetAttackRange(),proposal.reach or 0,250)
+	local delay=J.GetDefenseTeleportActionDelay(bot,proposal.landing)
+	if type(delay)~='number' or delay~=delay or delay<0 or delay==math.huge then return false,'missing-action-budget' end
+	local eta=delay+math.max(0,J.GetLocationToLocationDistance(proposal.landing,proposal.building:GetLocation())-reach)
+		/ math.max(bot:GetCurrentMovementSpeed(),250)*1.15
+	local initial=proposal.firstActionEvidence and proposal.firstActionEvidence.eta
+	if type(initial)~='number' or initial~=initial or initial<0 or initial==math.huge then
+		return false,'missing-action-budget'
+	end
+	eta=math.max(eta,initial)
+	if eta~=eta or eta<0 or eta==math.huge or now+eta>=proposal.deadline then
+		return false,'no-timely-first-action'
+	end
+	return true,'ready'
 end
 
 -- Only the actual item's submission callback calls this function. The live
@@ -12043,23 +12102,10 @@ function J.GetDefenseTeleportDuty(bot)
 	end
 	local now = DotaTime()
 	local valid = J.IsValidHero(bot) and not bot:IsIllusion() and J.IsValidBuilding(task.building)
-	local sight = valid and J.GetOuterTowerThreat(task.building, task.lane) or nil
+	local needed,sight,needReason = J.GetDefenseTeleportDemand(bot,task,now)
 	task.lastClearAt = sight and sight.clearAt or nil
+	task.needReason = needReason
 	local remaining = task.deadline - now
-	local needed = sight ~= nil and (sight.underAttack or sight.heroAttacking
-		or (sight.waveSize or 0) > 0 and (sight.eta or math.huge) <= remaining)
-	if task.role == 'cover' and needed then
-		local primary = task.primary and task.primary.hero
-		local primaryValid = J.IsValidHero(primary) and not primary:IsIllusion()
-		local primaryTrip = primaryValid and primary.ohaDefenseTPTask
-		local inbound = primaryTrip and primaryTrip.role == 'clear' and primaryTrip.building == task.building
-			and primaryTrip.lane == task.lane and now < primaryTrip.deadline and primaryTrip.phase ~= 'released'
-			and (primary:HasModifier('modifier_teleporting')
-				or primaryTrip.phase == 'submitted' and now - primaryTrip.submittedAt < 1)
-		needed = primaryValid
-			and (inbound or GetUnitToLocationDistance(primary, task.building:GetLocation()) <= 2000)
-			and (sight.count or 0) > 0
-	end
 	local live, reason = require(GetScriptDirectory() .. '/FunLib/defense_tp_handoff').Observe(task, {
 		now=now, valid=valid, needed=needed == true, alive=bot:IsAlive(),
 		teleporting=bot:HasModifier('modifier_teleporting'),

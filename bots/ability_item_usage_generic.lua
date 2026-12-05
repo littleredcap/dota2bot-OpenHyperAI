@@ -967,7 +967,7 @@ local function ConsiderItemSlot(slot, combat, preserveConcealment, revealed)
 				and X.HoldRedundantOuterDefenseTP(defenseTP.lane,target,defenseTP.tower,defenseTP.rear,defenseTP.source)
 			then return end
 			return {item = item, name = name, slot = slot, desire = desire, target = target,
-				castType = castType, motive = motive, followUp = followUp, pursuitReset = pursuitReset}
+				castType = castType, motive = motive, followUp = followUp, defenseTP = defenseTP, pursuitReset = pursuitReset}
 		end
 	end
 end
@@ -1004,6 +1004,21 @@ local function WalkInsteadOfPursuitReset()
 end
 
 local function UseConsideredItem(choice)
+	if choice.name=='item_tpscroll' and choice.defenseTP
+		and J.Customize and J.Customize.TestDefenseTPHandoff then
+		local proposal=choice.defenseTP.proposal
+		local allowed,reason=false,'missing-submission-owner'
+		if proposal and choice.castType=='ground' and choice.target==proposal.landing then
+			if J.CanSubmitDefenseTeleport then allowed,reason=J.CanSubmitDefenseTeleport(bot,proposal) end
+		elseif proposal then reason='changed-submission-target' end
+		if not allowed then
+			if J.Customize.TraceEngineDispatch then
+				require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'defense-tp-submit-declined',0,
+					tostring(choice.defenseTP.source),tostring(choice.defenseTP.lane),tostring(reason))
+			end
+			return BOT_ACTION_DESIRE_NONE
+		end
+	end
 	if choice.name == 'item_tpscroll' and choice.pursuitReset and WalkInsteadOfPursuitReset() then
 		return choice.slot + 1
 	end
@@ -5305,6 +5320,19 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		if not reason and (type(deadline) ~= 'number' or deadline ~= deadline or deadline == math.huge
 			or type(eta) ~= 'number' or eta ~= eta or eta < 0 or eta == math.huge
 			or deadline <= now + eta) then reason = 'no-timely-first-action' end
+		local proposal
+		if not reason then
+			proposal={lane=lane, building=building, role=role, landing=landing, deadline=deadline,
+				hold=hold or J.AdjustLocationWithOffsetTowardsFountain(building:GetLocation(),550),
+				reach=reach or bot:GetAttackRange(),staging=staging,source=source,primary=primary,
+				firstActionEvidence={eta=eta,evaluatedAt=now,sourceEvaluatedAt=evaluatedAt,
+					channelDelay=channelDelay,channelPrior=channelPrior,kind=actionKind}}
+			if not J.CanSubmitDefenseTeleport then reason='missing-submission-owner'
+			else
+				local allowed,why=J.CanSubmitDefenseTeleport(bot,proposal)
+				if not allowed then reason=why end
+			end
+		end
 		if reason then
 			if J.Customize.TraceEngineDispatch then
 				local key = tostring(source) .. ':' .. tostring(lane) .. ':' .. reason
@@ -5318,11 +5346,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			end
 			return false
 		end
-		return true, {lane=lane, building=building, role=role, landing=landing, deadline=deadline,
-			hold=hold or J.AdjustLocationWithOffsetTowardsFountain(building:GetLocation(), 550),
-			reach=reach or bot:GetAttackRange(), staging=staging, source=source, primary=primary,
-			firstActionEvidence={eta=eta, evaluatedAt=now, sourceEvaluatedAt=evaluatedAt,channelDelay=channelDelay,channelPrior=channelPrior,
-				kind=actionKind}}
+		return true, proposal
 	end
 	local function RememberDefense(lane, landing, source, tower, anchor, proposal)
 		local submitted = false
@@ -5352,7 +5376,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		if allowed then
 			return BOT_ACTION_DESIRE_ABSOLUTE, defense.waveClearTeleport, sCastType,
 				'planned-lane-defense:' .. tostring(defense.waveClearLane), RememberDefense(defense.waveClearLane, defense.waveClearTeleport, 'planned', defense.waveClearTower, building, proposal),
-				nil, {source='planned',lane=defense.waveClearLane,tower=defense.waveClearTower,rear=defense.waveClearRearTower}
+				nil, {source='planned',lane=defense.waveClearLane,tower=defense.waveClearTower,rear=defense.waveClearRearTower,proposal=proposal}
 		end
 	end
 
@@ -5371,7 +5395,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			if allowed then
 				return BOT_ACTION_DESIRE_ABSOLUTE, assignment.teleport, sCastType, 'post-fight-cover',
 					RememberDefense(postFightPlan.lane, assignment.teleport, 'post-fight', postFightPlan.building, assignment.anchor, proposal),
-					nil, {source='post-fight',lane=postFightPlan.lane,tower=postFightPlan.building,rear=assignment.anchor}
+					nil, {source='post-fight',lane=postFightPlan.lane,tower=postFightPlan.building,rear=assignment.anchor,proposal=proposal}
 			end
 		end
 	end
@@ -5558,7 +5582,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			if allowed then
 				return BOT_ACTION_DESIRE_ABSOLUTE, hEffectTarget, sCastType, sCastMotive,
 					RememberDefense(nDefendLane, hEffectTarget, 'routine', tower, tower, proposal),
-					nil, {source='routine',lane=nDefendLane,tower=tower}
+					nil, {source='routine',lane=nDefendLane,tower=tower,proposal=proposal}
 			end
 		end
 	end
