@@ -128,9 +128,12 @@ function M.NativeLaneReentry(bot,enemies,tower,phase)
             local key=tostring(allowed)..'/'..reason..'/'..tostring(target)
             local seen=bot.ohaNativeReentryTrace or {};bot.ohaNativeReentryTrace=seen
             local interval=seen[phase]==key and 0.7 or 0;seen[phase]=key
+            local at=decision and decision.evaluated and decision.evaluated.targetPoint
             require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'native-side-lane-reentry-'..phase,interval,
                 'source='..phase,'allow='..tostring(allowed),'reason='..reason,
                 'target='..(target and target:GetUnitName() or '-'),
+                'resource='..tostring(target),
+                'point='..(at and string.format('%.1f,%.1f',at.x,at.y) or '-'),
                 'distance='..tostring(decision and decision.evaluated and decision.evaluated.targetDistance or '-'))
         end
         return allowed,reason
@@ -148,7 +151,7 @@ function M.NativeLaneReentry(bot,enemies,tower,phase)
     if J.IsLaningUnderPressure(bot,enemies,tower)
         or J.GetSideLaneYieldPoint(bot,enemies,tower,false) then return finish(false,'still-yielding') end
     local at=bot:GetLocation()
-    local rejected='no-contact-resource'
+    local rejected,rejectedTarget,rejectedDecision='no-contact-resource'
     for _,target in ipairs(bot:GetNearbyLaneCreeps(1200,true)) do
         if target:CanBeSeen() and J.IsValid(target) and target:IsCreep() and J.CanBeAttacked(target)
             and target:GetTeam()~=bot:GetTeam()
@@ -159,9 +162,10 @@ function M.NativeLaneReentry(bot,enemies,tower,phase)
                 return finish(true,'qualified-native-reentry',target,decision)
             end
             rejected=decision and decision.reason or 'qualification-missing'
+            rejectedTarget,rejectedDecision=target,decision
         end
     end
-    return finish(false,rejected)
+    return finish(false,rejected,rejectedTarget,rejectedDecision)
 end
 
 local function recoveryReturnScope(bot)

@@ -166,4 +166,16 @@ do
         'ordinary last-hit callers still cannot bypass the Retreat mode guard')
     check(#s.orders==0,'all complete qualification and mode consumers remain read-only')
 end
+do
+    local s=setup();s.j.Customize.TraceEngineDispatch=true
+    check(s.handoff.NativeLaneReentry(s.bot,nil,nil,'lane-bid'),'the real trace observes an allowed opportunity')
+    local text=table.concat(s.rows,'\n')
+    check(text:find('resource='..tostring(s.near),1,true) and text:find('point=100.0,0.0',1,true),
+        'the actual candidate identity and observed point can be associated with its native result')
+    s.control=true
+    check(not s.handoff.NativeLaneReentry(s.bot,nil,nil,'lane-bid'),'a prior allow diagnostic never authorizes new unsafe work')
+    text=table.concat(s.rows,'\n')
+    check(text:find('allow=false',1,true),'changed rejection must remain visible inside the same trace interval')
+    check(#s.orders==0,'diagnostics are not a second action owner')
+end
 print('PASS: '..checks..' native side re-entry and shared Lane/Defend checks')
