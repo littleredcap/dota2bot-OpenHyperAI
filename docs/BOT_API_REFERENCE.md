@@ -494,9 +494,12 @@ local safeFarmLoc = GetLaneFrontLocation(GetTeam(), LANE_MID, -500)
 - `nLane` (int): Lane.
 - `vLoc` (vector): World position.
 
-**Returns:** Two values:
-1. `amount` (float): The closest ratio along the lane path (0.0 - 1.0).
-2. `distance` (float): Perpendicular distance from `vLoc` to the lane path.
+**Returns:** A field-bearing result used by this project as `result.amount` (ratio along the lane path) and `result.distance` (distance to that path), rather than two Lua return values. The [Bot API catalogue](https://docs.moddota.com/lua_bots/) types the result as `variant`; callers must handle missing or invalid fields.
+
+```lua
+local result = GetAmountAlongLane(nLane, vLoc)
+-- Validate result and fields before using result.amount / result.distance.
+```
 
 ---
 

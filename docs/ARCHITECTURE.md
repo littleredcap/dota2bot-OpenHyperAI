@@ -714,3 +714,6 @@ With the explicit unified-lane pilot enabled, local side-core resource execution
 ### Completed ordinary movement (V7)
 
 The unified planner and executor share `lane_plan.MoveArrivalDistance`. A completed movement is no longer an eligible Lua mode owner, and a new move already at its point does not acquire an action receipt. This applies to XP contact, ordinary approaches and pressure alike. A still-required survival movement whose point is complete/unavailable retains native Retreat fallback. This closes the R275/R276 arrived-XP task holding Roam above native Lane; runtime economic and safety validation remains required.
+
+
+The unified side-lane controller V8 shares visible resource-area classification through `side_lane_wave_context.lua`. Ordinary snapshots distinguish assigned, foreign and unknown lane areas; local threat observations remain unfiltered. This tactical area is separate from replay creep-spawn income attribution. `CanReserveLastHit` and `OwnsNativeResources` share public core eligibility and actual native work observations; neither advances a teammate's private task. Supports retain actual/unknown attack commitments and do not reserve an unobserved future hit for a core visibly occupied with another action. See [the controller rewrite contract](BOT_SIDE_LANE_CONTROLLER_REWRITE.md).
