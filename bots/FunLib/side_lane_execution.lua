@@ -12,12 +12,16 @@ function M.Submit(J,E,bot,state,method,target)
         and (method=='Action_MoveToLocation' and samePoint(J,old.point,target)
             or method=='Action_AttackUnit' and old.target==target)
     local now=E.DotaTime()
+    if move then
+        local gap=E.GetUnitToLocationDistance(bot,target)
+        if type(gap)~='number' or gap~=gap or math.abs(gap)==math.huge then return nil,'unknown-move-geometry' end
+        if gap<=Plan.MoveArrivalDistance then return same and old.receipt or nil,'arrived' end
+    end
     if same and method=='Action_MoveToLocation' then
         local gap=E.GetUnitToLocationDistance(bot,target)
         if gap+8<old.lastDistance then
             old.lastProgress,old.lastPoint,old.lastDistance=now,bot:GetLocation(),gap
         end
-        if gap<=30 then return old.receipt,'arrived' end
         local expected=old.method=='Action_MoveDirectly' and E.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY or E.BOT_ACTION_TYPE_MOVE_TO
         if bot:GetCurrentActionType()==expected and now-old.lastProgress<=1.2 then
             return old.receipt,'moving'

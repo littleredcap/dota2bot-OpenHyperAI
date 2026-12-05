@@ -600,4 +600,24 @@ do
     core.bot.IsFacingLocation=function()return true end;s.j.Customize.UnifiedSideLaneController=false
     check(s.j.CanSupportTakeLaneLastHit(s.bot,s.near),'disabled unified ownership does not change the old reservation scope')
 end
+do
+    local s=fixture();s.near.loc=s.env.Vector(1100.4,0)
+    s.supportDecision={allow=true,now=s.now,dispatchPoint=s.env.Vector(.4,0)}
+    check(s:bid(1)==.74 and s:bid(3)==0,
+        'an already reached experience point cannot keep the idle Lua mode above native Lane')
+    s:run();check(#s.orders==0,'an arrived experience move has no new receipt or action ownership')
+    s.supportDecision.dispatchPoint=s.env.Vector(400,0);s.now=180.2;s.supportDecision.now=s.now
+    check(s:bid(3)==.84,'a freshly qualified non-arrived experience move remains available')
+    s:run();check(#s.orders==1,'a real experience approach still submits its move')
+    s.bot.loc=s.env.Vector(399,0);s.near.loc=s.env.Vector(1500,0);s.now=180.5;s.supportDecision.now=s.now
+    check(s:bid(1)==.74 and s:bid(3)==0,'arrival releases the mode even when the closest creep remains beyond1100')
+end
+do
+    local s=fixture();s.harm=900;s.exitPoint=s.env.Vector(1,0)
+    check(s:bid(4)==1,'an already reached short exit keeps a complete native survival fallback')
+    local execute=s.env.require('bots/FunLib/side_lane_execution')
+    local receipt,phase=execute.Submit(s.j,s.env,s.bot,{},'Action_MoveToLocation',s.env.Vector(.4,0))
+    check(receipt==nil and phase=='arrived' and #s.orders==0,
+        'the common executor never creates an accepted movement receipt for an already arrived point')
+end
 print('PASS real unified side-lane pipeline '..n..' checks')

@@ -1,6 +1,7 @@
 -- Pure lane decision and lifecycle. Input contains observations and proposals;
 -- this module never queries a unit, changes a mode, or submits an action.
 local M = {}
+M.MoveArrivalDistance = 30
 
 M.Priority = {nativeLane=0, survival=100, recovery=90, rescue=85, lastHit=80, deny=75,
     defend=70, receive=60, returnLane=55, pressure=40, drag=35, pull=30, wait=10}

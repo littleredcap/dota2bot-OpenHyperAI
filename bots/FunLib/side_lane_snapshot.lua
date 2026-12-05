@@ -24,6 +24,17 @@ local function proposal(s,kind,action,extra)
     local p={actor=s.actor,lane=s.lane,clock=s.clock,eligible=true,kind=kind,action=action,
         priority=Plan.Priority[kind],workKey='lane:'..s.lane,mode=s.scriptMode,bid=0.84}
     for k,v in pairs(extra or {}) do p[k]=v end
+    if action=='move' and p.point then
+        local gap=s.distance(s.origin,p.point)
+        if not finite(gap) or gap<=Plan.MoveArrivalDistance then
+            -- Arrival is completion, not a new qualified job. In particular a
+            -- 1100.4-range XP point can be only centimetres from this actor;
+            -- keeping its Roam bid would evict native Lane forever at rest.
+            p.eligible=false
+            p.arrived=finite(gap)
+            s.resourceRefusal=p.arrived and 'move-already-arrived' or 'move-geometry-unknown'
+        end
+    end
     if action=='move' and s.blocked and s.blocked.point and p.point
         and s.distance(p.point,s.blocked.point)<=30 and s.distance(s.origin,s.blocked.origin)<=40 then
         p.eligible=false
@@ -43,10 +54,10 @@ local function nativeLane(s,reason,optional,priority)
         priority=priority or Plan.Priority.nativeLane,optional=optional,reason=reason})
 end
 
-local function retreatIfBlocked(s,p,E)
+local function retreatIfUnavailable(s,p,E)
     if p.eligible~=true then
         proposal(s,p.kind,'native',{mode=E.BOT_MODE_RETREAT,bid=1.0,
-            priority=p.priority,reason='blocked-'..p.reason})
+            priority=p.priority,reason='unavailable-'..p.reason})
     end
 end
 
@@ -77,7 +88,7 @@ end
 local function returnToLane(s,J,E,bot,state)
     local held=state and state.returnLeg
     if held and (held.receipt~=s.submission or s.mode~=s.scriptMode
-        or s.clock>=held.deadline or E.GetUnitToLocationDistance(bot,held.point)<=30) then held=nil end
+        or s.clock>=held.deadline or E.GetUnitToLocationDistance(bot,held.point)<=Plan.MoveArrivalDistance) then held=nil end
     -- Consume the existing return planner's continuation contract, including
     -- its original goal and deadline. Acquire on every frame would slide a
     -- short transit endpoint forward and replace the real move repeatedly.
@@ -208,7 +219,7 @@ function M.Capture(J,E,bot,state,selected)
     local hazard=J.GetChronosphereAvoidanceLocation(bot) or J.GetShrapnelEscapeLocation(bot)
     if hazard then
         s.mustEscape=true
-        retreatIfBlocked(s,proposal(s,'survival','move',{point=hazard,routeKnown=true,bid=1.0,reason='existing-area-hazard-exit'}),E)
+        retreatIfUnavailable(s,proposal(s,'survival','move',{point=hazard,routeKnown=true,bid=1.0,reason='existing-area-hazard-exit'}),E)
         return s
     end
     if J.ShouldRetreatFromEnemyReinforcements(bot)
@@ -238,7 +249,7 @@ function M.Capture(J,E,bot,state,selected)
     if kind=='yield' or s.mustEscape then
         point=point or J.GetSideLaneYieldPoint(bot,s.enemies,s.enemyTower,true)
         if point then
-            retreatIfBlocked(s,proposal(s,'survival','move',{point=point,routeKnown=true,bid=0.98,reason='qualified-short-exit'}),E)
+            retreatIfUnavailable(s,proposal(s,'survival','move',{point=point,routeKnown=true,bid=0.98,reason='qualified-short-exit'}),E)
         else
             proposal(s,'survival','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason='native-survival-takeover'})
         end
@@ -264,7 +275,7 @@ function M.Capture(J,E,bot,state,selected)
             -- stopping here can leave a hero waiting on natural mana regen.
             local point=Recovery.Route(J,E,bot,s,J.GetTeamFountain(),state,'fountain')
             if point then
-                retreatIfBlocked(s,proposal(s,'recovery','move',{point=point,routeKnown=true,
+                retreatIfUnavailable(s,proposal(s,'recovery','move',{point=point,routeKnown=true,
                     recoveryKey='fountain',recoveryHome=true,reason='qualified-fountain-contact'}),E)
             else
                 proposal(s,'recovery','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason='fountain-contact-unavailable'})
@@ -278,7 +289,7 @@ function M.Capture(J,E,bot,state,selected)
         recovery.priority=recovery.recoveryHome and Plan.Priority.recovery
             or recovery.action=='native' and Plan.Priority.recovery or Plan.Priority.receive
         local offered=proposal(s,'recovery',recovery.action,recovery)
-        if recovery.recoveryHome then retreatIfBlocked(s,offered,E) end
+        if recovery.recoveryHome then retreatIfUnavailable(s,offered,E) end
         if recovery.recoveryHome or recovery.action=='native' then return s end
     end
 
