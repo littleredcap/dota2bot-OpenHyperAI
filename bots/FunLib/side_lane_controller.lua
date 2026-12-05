@@ -1,7 +1,7 @@
 local Snapshot=require(GetScriptDirectory()..'/FunLib/side_lane_snapshot')
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
-local M={Revision='unified-side-lane-v4'}
+local M={Revision='unified-side-lane-v5'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -12,6 +12,14 @@ local function engine()
 end
 
 function M.InScope(J,bot,E) return Snapshot.InScope(J,E or _G,bot) end
+
+local function protectsAction(state,s,d)
+    if d.kind=='protect' and (s.commitment.hard or not s.mustEscape) then return true end
+    -- A fake order and its mandatory return are one accepted micro action.
+    -- The zero-queue gap must not let a spell append behind the fake attack.
+    return d.action=='drag' and state.drag and state.drag.receipt==s.submission
+        and s.clock<=state.drag.deadline and not s.mustEscape or false
+end
 
 local function currentSnapshot(state,J,bot,E)
     local s=state.snapshot
@@ -36,6 +44,8 @@ local function observe(J,bot,E,fresh,selected)
                 observe(J,actor,E,true)
             end
             local d=state.decision
+            if method=='Action_ClearActions' and state.expert
+                and not protectsAction(state,state.snapshot,d) then return true end
             if d and (d.kind=='delegate' or d.proposal and d.proposal.action=='native'
                 and d.proposal.mode==actor:GetActiveMode()) then return true end
             local external=state.external
@@ -68,13 +78,18 @@ function M.Bid(J,bot,mode,E)
     if J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
         require(GetScriptDirectory()..'/FunLib/lane_shot_timing').Poll(J.Customize,bot)
     end
-    local _,s,decision=observe(J,bot,E,false)
+    local state,s,decision=observe(J,bot,E,false)
     if J.Customize.TraceEngineDispatch then
         require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'unified-side-lane-bid',0.7,
             M.Revision,'kind='..tostring(decision.kind),'reason='..tostring(decision.reason),
             'selectedMode='..tostring(s.mode),'action='..tostring(s.action),'lastAttack='..tostring(s.lastAttack),
             'target='..tostring(decision.target),'x='..tostring(s.origin and s.origin.x),
-            'y='..tostring(s.origin and s.origin.y),'resourceRefusal='..tostring(s.resourceRefusal))
+            'y='..tostring(s.origin and s.origin.y),'resourceRefusal='..tostring(s.resourceRefusal),
+            'queue='..tostring(s.queued),'first='..tostring(s.queuedFirst),
+            'method='..tostring(s.submission and s.submission.method),
+            'source='..tostring(s.submission and s.submission.source),
+            'expert='..tostring(s.submission and s.submission.expert),
+            'dragReceipt='..tostring(state and state.drag and state.drag.receipt.id))
     end
     return Plan.ModeBid(decision,mode)
 end
@@ -123,7 +138,9 @@ function M.Think(J,bot,mode,E)
             'x='..tostring(snapshot.origin and snapshot.origin.x),'y='..tostring(snapshot.origin and snapshot.origin.y),
             'goalX='..tostring(decision.point and decision.point.x),'goalY='..tostring(decision.point and decision.point.y),
             'wave='..tostring(snapshot.wave and #snapshot.wave),'resourceRefusal='..tostring(snapshot.resourceRefusal),
-            'rejected='..tostring(bot.ohaActionPolicyRejected and bot.ohaActionPolicyRejected.method))
+            'rejected='..tostring(bot.ohaActionPolicyRejected and bot.ohaActionPolicyRejected.method),
+            'rejectedAt='..tostring(bot.ohaActionPolicyRejected and bot.ohaActionPolicyRejected.clock),
+            'rejectedAgainst='..tostring(bot.ohaActionPolicyRejected and bot.ohaActionPolicyRejected.submission))
     end
     return handled
 end
@@ -133,8 +150,25 @@ end
 function M.ProtectsAction(J,bot,E)
     E=E or engine()
     if not M.InScope(J,bot,E) then return false end
-    local _,s,d=observe(J,bot,E,true)
-    return d.kind=='protect' and (s.commitment.hard or not s.mustEscape)
+    local state,s,d=observe(J,bot,E,true)
+    return protectsAction(state,s,d)
+end
+
+-- The existing expert owns its Clear/PT/skill preparation only inside this
+-- synchronous call. This grants no Move/Attack permission and no timed lease.
+function M.RunExpert(J,bot,fn,E,label)
+    E=E or engine()
+    if not M.InScope(J,bot,E) then return fn() end
+    local state,s,d=observe(J,bot,E,true)
+    if protectsAction(state,s,d) then return false,'protected-action' end
+    local prior,before=state.expert,J.CurrentActionSubmission(bot)
+    state.expert=label or 'ability-item'
+    local ok,value=pcall(fn)
+    state.expert=prior
+    local receipt=J.CurrentActionSubmission(bot)
+    if receipt and receipt~=before then receipt.expert=label or 'ability-item' end
+    if not ok then error(value,0) end
+    return value
 end
 
 return M

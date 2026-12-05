@@ -805,7 +805,7 @@ if unifiedSide then
     engineSideCore = true
     bot.ohaNativeSideLaneHandoff = false
     if J.Customize.TraceLaneDecisions then
-        print('[OHA lane controller]',bot:GetPlayerID(),botName,'unified-side-lane-v4')
+        print('[OHA lane controller]',bot:GetPlayerID(),botName,'unified-side-lane-v5')
     end
 end
 if bot.ohaNativeSideLaneHandoff and J.Customize.TraceNativeSideActions == true then

@@ -8830,7 +8830,12 @@ function ItemUsageThink()
 		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').ProtectsAction(J,bot) then return end
 	if bot.ohaNativeSideLaneHandoff
 		and require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').ProtectsWindup(bot) then return end
-	if not J.IsNoItemIllution(bot) then ItemUsageComplement() end
+	if not J.IsNoItemIllution(bot) then
+		local unified=type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+			and require(GetScriptDirectory()..'/FunLib/side_lane_controller')
+		if unified then unified.RunExpert(J,bot,ItemUsageComplement,nil,'item')
+		else ItemUsageComplement() end
+	end
 end
 
 function X.TraceDefenseMovement(now)
@@ -8970,7 +8975,10 @@ function AbilityUsageThink()
 		and (not bot.ohaMidCover or bot.ohaMidCover.expires <= DotaTime())
 		and J.GetEnemiesAroundAncient(bot, 3200) == 0
 		and J.RunRecoveredMidReturn(bot, LANE_MID) then return end
-	if BotBuild ~= nil and not J.IsNoAbilityIllution(bot) then BotBuild.SkillsComplement() end
+	if BotBuild ~= nil and not J.IsNoAbilityIllution(bot) then
+		if unified then unified.RunExpert(J,bot,BotBuild.SkillsComplement,nil,'hero-ability')
+		else BotBuild.SkillsComplement() end
+	end
 end
 
 function BuybackUsageThink()

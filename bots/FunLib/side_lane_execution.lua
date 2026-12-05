@@ -93,15 +93,19 @@ function M.Run(J,E,bot,state,snapshot,decision)
                 if order then
                     state.drag.receipt=order
                     state.drag.returning=true
-                    bot.ohaCreepDragNext=snapshot.clock+5
                 elseif phase=='blocked' then
                     state.drag=nil
                 end
             end
         else
             local order=M.Submit(J,E,bot,state,'Action_AttackUnit',p.target)
-            if order then state.drag={target=p.target,point=p.point,receipt=order,cancelAt=snapshot.clock+0.35,
-                deadline=snapshot.clock+0.35+E.GetUnitToLocationDistance(bot,p.point)/math.max(1,bot:GetCurrentMovementSpeed())+0.8} end
+            if order then
+                state.drag={target=p.target,point=p.point,receipt=order,cancelAt=snapshot.clock+0.35,
+                    deadline=snapshot.clock+0.35+E.GetUnitToLocationDistance(bot,p.point)/math.max(1,bot:GetCurrentMovementSpeed())+0.8}
+                -- Match the original shared aggro provider: the retry spacing
+                -- starts at acceptance, even when the return later fails.
+                bot.ohaCreepDragNext=snapshot.clock+5
+            end
         end
         return true,'creep-aggro-selected'
     end

@@ -17,6 +17,11 @@ local function fixture()
     b.GetAssignedLane=function()return s.lane end
     b.WasRecentlyDamagedByAnyHero=no
     b.Action_ClearActions=function()s.orders[#s.orders+1]={'clear'};b.action=1;b.target=nil end
+    b.ActionQueue_UseAbilityOnLocation=function(_,ability,point)
+        s.orders[#s.orders+1]={'spell',ability,point};s.queued=(s.queued or 0)+1
+        s.queuedKind=6;if b.action==1 then b.action=6 end
+    end
+    b.GetQueuedActionType=function()return s.queuedKind end
     b.GetItemInSlot=function()end
     b.GetNearbyTrees=function()return {}end
     j.GetTeamFountain=function()return e.Vector(-5000,0)end
@@ -71,6 +76,92 @@ local function fixture()
     function s:run()return C.Think(j,b,b.mode,e)end
     s.controller=C
     return s
+end
+
+local function expertPreparation(s)
+    local src=read('bots/FunLib/jmz_func.lua')
+    local a=assert(src:find('function J.SetQueuePtToINT(',1,true))
+    local b=assert(src:find('-- 动力鞋/假腿状态',a,true))
+    s.j.IsPTReady=function()return true end
+    s.env.ATTRIBUTE_INTELLECT=2
+    setfenv(assert(loadstring(src:sub(a,b-1))),s.env)()
+    return function()
+        s.j.SetQueuePtToINT(s.bot,false)
+        s.bot:ActionQueue_UseAbilityOnLocation({},s.env.Vector(200,0))
+    end
+end
+
+do
+    local s=fixture();s.creeps={};s.bot.mode=1;s.bot.action=2
+    s:bid(1);s.env.require('bots/FunLib/action_owner').Install(s.bot)
+    local cast=expertPreparation(s)
+    if s.controller.RunExpert then s.controller.RunExpert(s.j,s.bot,cast,s.env,'hero-ability')else cast()end
+    check(#s.orders==2 and s.orders[1][1]=='clear' and s.orders[2][1]=='spell' and s.bot.action==6,
+        'shared ability preparation clears the ordinary action before queuing the skill')
+    check(s.j.CurrentActionSubmission(s.bot).expert=='hero-ability','actual expert submission is observable without a new identity')
+end
+
+do
+    local s=fixture();s.creeps={};s.canTrade=true
+    s.dragTarget=s.unit('aggro-enemy',300,0);s.dragPoint=s.env.Vector(-300,0);s:run()
+    check(s.controller.ProtectsAction(s.j,s.bot,s.env),
+        'the accepted fake order is protected from expert preparation during its zero-queue gap')
+    check(s.bot.ohaCreepDragNext==185,'aggro retry spacing starts at the accepted fake order')
+    s.queued=1;s.queuedKind=s.env.BOT_ACTION_TYPE_ATTACK;s.now=180.4;s:run()
+    check(#s.orders==2 and s.orders[2][1]=='move',
+        'the owned single fake-attack queue permits its mandatory return instead of protecting a chase')
+    check(s.bot.ohaCreepDragNext==185,'returning does not roll the aggro retry boundary')
+end
+
+for _,kind in ipairs({'queued-spell','unknown-queue','multiple-queue','cast','teleport','resource-windup'})do
+    local s=fixture();local called=false
+    if kind=='resource-windup' then s:run();s.bot.target=s.near;s.bot.attacking=true;s.now=180.15
+    elseif kind=='cast' then s.bot.casting=true
+    elseif kind=='teleport' then s.bot.mods.modifier_teleporting=true
+    else
+        s.queued=kind=='multiple-queue'and 2 or 1
+        if kind~='unknown-queue' then s.queuedKind=6 end
+    end
+    s.controller.RunExpert(s.j,s.bot,function()called=true end,s.env,'hero-ability')
+    check(not called,'expert preparation preserves '..kind)
+end
+
+do
+    local s=fixture();s.creeps={};s.bot.mode=1;s:bid(1)
+    s.env.require('bots/FunLib/action_owner').Install(s.bot)
+    s.controller.RunExpert(s.j,s.bot,function()
+        s.bot:Action_MoveToLocation(s.env.Vector(200,0))
+        s.bot:Action_AttackUnit(s.near,true)
+        s.bot:Action_ClearActions(false)
+    end,s.env,'hero-ability')
+    check(#s.orders==1 and s.orders[1][1]=='clear','expert scope grants preparation Clear, never old ordinary Move/Attack')
+    local ok=pcall(s.controller.RunExpert,s.j,s.bot,function()error('expert-fixture-error')end,s.env,'item')
+    check(not ok and s.bot.ohaUnifiedSideLane.expert==nil,'expert permission is released even when its callback throws')
+    s.bot:Action_ClearActions(false)
+    check(#s.orders==1,'expert permission does not survive the callback')
+end
+
+-- Run the actual generic callback consumers, not a string-presence assertion.
+for _,kind in ipairs({'item','hero'})do
+    local s=fixture();s.creeps={};s.bot.mode=1;s.bot.action=2;s:bid(1)
+    local j,b,e=s.j,s.bot,s.env
+    e.require('bots/FunLib/action_owner').Install(b)
+    local cast=expertPreparation(s);local src=read('bots/ability_item_usage_generic.lua')
+    e.J=j;e.bot=b;e.botName='npc_dota_hero_dragon_knight';e.unified=s.controller
+    if kind=='item' then
+        local a=assert(src:find('function ItemUsageThink()',1,true))
+        local z=assert(src:find('function X.TraceDefenseMovement(',a,true))
+        e.RefreshBotHandle=no;e.Customize=j.Customize;j.Customize.ThinkLess=0;b.frameProcessTime=0
+        j.IsNoItemIllution=no;e.ItemUsageComplement=cast
+        setfenv(assert(loadstring(src:sub(a,z-1))),e)();e.ItemUsageThink()
+    else
+        local a=assert(src:find('\tif BotBuild ~= nil and not J.IsNoAbilityIllution(bot)',1,true))
+        local z=assert(src:find('\nfunction BuybackUsageThink()',a,true))
+        j.IsNoAbilityIllution=no;e.BotBuild={SkillsComplement=cast}
+        setfenv(assert(loadstring('return function()\n'..src:sub(a,z-1))),e)()()
+    end
+    check(#s.orders==2 and s.orders[1][1]=='clear' and s.orders[2][1]=='spell',
+        'actual '..kind..' callback enters the shared atomic preparation boundary')
 end
 
 -- R270: bounded Lua providers had no point at an opening rune, across lanes,

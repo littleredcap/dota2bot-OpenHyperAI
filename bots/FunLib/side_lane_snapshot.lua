@@ -51,8 +51,15 @@ local function retreatIfBlocked(s,p,E)
 end
 
 local function commitment(s,J,E,bot)
+    s.queued=bot:NumQueuedActions()
+    if s.queued>0 and type(bot.GetQueuedActionType)=='function' then
+        local ok,kind=pcall(bot.GetQueuedActionType,bot,0)
+        if ok then s.queuedFirst=kind end
+    end
+    local ownFake=s.dragCurrent and s.submission and s.submission.method=='Action_AttackUnit'
+        and s.queued==1 and s.queuedFirst==E.BOT_ACTION_TYPE_ATTACK
     local hard=bot:IsUsingAbility() or bot:IsCastingAbility() or bot:IsChanneling()
-        or bot:HasModifier('modifier_teleporting') or bot:NumQueuedActions()>0
+        or bot:HasModifier('modifier_teleporting') or s.queued>0 and not ownFake
         or J.CanNotUseAction(bot,false,true)
     local target=s.attackTarget
     local finishing=not hard and visible(J,target) and target:IsCreep() and J.IsFinishingLaningAttack(bot,target)

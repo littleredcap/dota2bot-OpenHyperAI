@@ -38,7 +38,15 @@ function M.Install(api)
                     if type(policy)=='function' then
                         local ok,allowed=pcall(policy,actor,name)
                         if not ok or allowed~=true then
-                            actor.ohaActionPolicyRejected={method=name,unknown=not ok}
+                            local clock=rawget(_G,'DotaTime')
+                            local now
+                            if type(clock)=='function' then
+                                local timed,value=pcall(clock)
+                                if timed then now=value end
+                            end
+                            actor.ohaActionPolicyRejected={method=name,unknown=not ok,
+                                clock=now,submission=type(actor.ohaActionSubmission)=='table'
+                                    and actor.ohaActionSubmission.id or nil}
                             return
                         end
                     end
