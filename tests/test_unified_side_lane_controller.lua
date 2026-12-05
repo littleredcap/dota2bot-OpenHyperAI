@@ -724,4 +724,20 @@ do
     check(snapshot.ObservedSubmission(s.j,s.env,observed)=='callPoint=10.0,20.0',
         'last submitted movement arguments are distinct from current body and attack target')
 end
+do
+    local s=fixture(true);local reads=0
+    s.bot.GetAnimActivity=function()return 42 end;s.bot.GetAnimCycle=function()return .25 end
+    s.bot.GetAttackPoint=function()return .5 end;s.bot.GetMana=function()reads=reads+1;return 100 end
+    local old=s.env.require
+    s.env.require=function(path)
+        if path=='bots/FunLib/engine_probe' then return {Emit=function(_,bot,event)
+            bot.ohaEngineProbeTimes=bot.ohaEngineProbeTimes or {};bot.ohaEngineProbeTimes[event]=s.now
+        end}end
+        return old(path)
+    end
+    s.j.Customize.TraceEngineDispatch=true;s:bid(1);s:bid(3);s:bid(4)
+    check(reads==1,'multiple mode bids collect actual-body diagnostics only once per logger interval')
+    s.now=s.now+.8;s:bid(1)
+    check(reads==2,'next due trace observes fresh body state without a separate scheduling lease')
+end
 print('PASS real unified side-lane pipeline '..n..' checks')

@@ -141,7 +141,10 @@ function M.Bid(J,bot,mode,E)
         require(GetScriptDirectory()..'/FunLib/lane_shot_timing').Poll(J.Customize,bot)
     end
     local state,s,decision=observe(J,bot,E,false)
-    if J.Customize.TraceEngineDispatch then
+    -- Use the logger's own last emission time before collecting expensive
+    -- diagnostics. Several mode bids may inspect this same actor/frame.
+    local lastTrace=bot.ohaEngineProbeTimes and bot.ohaEngineProbeTimes['unified-side-lane-bid']
+    if J.Customize.TraceEngineDispatch and (not lastTrace or s.clock<lastTrace or s.clock-lastTrace>=0.7) then
         require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'unified-side-lane-bid',0.7,
             M.Revision,'kind='..tostring(decision.kind),'reason='..tostring(decision.reason),
             'selectedMode='..tostring(s.mode),'action='..tostring(s.action),'lastAttack='..tostring(s.lastAttack),
