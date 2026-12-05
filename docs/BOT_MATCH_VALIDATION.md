@@ -1,5 +1,7 @@
 # Dota 2 客户端对局验证
 
+R263验证上述顺序恢复：先保存ready/−89.83/offset88079的entry-ready.before-speed.json，再提交速度，finalize针对该原始起点于−54.8确认新4/true/END及完整SHA/v5/F11；Esc关控制台后同一600秒控制器正常USER结束，实际10:01.47。无需改动Bot或重复已通过离线检查来修复操作顺序；本次客户端恢复与原临时文件还原已记录。
+
 R262[9120923619](BOT_MATCH_REGRESSION_9120923619.md)操作故障：实际负钟4/true/END/F11均已执行，但命令后覆盖entry起点导致finalize看不到此前回执，第一次clockNone报错、第二次越过号角；2:59.87主动中止，不计有效收益。**必须先得到同一游戏ready且gameSeconds<0，保存entry-ready.before-speed.json，再提交速度；finalize用这份命令前快照的offset，不覆盖成命令后起点。** 正确阵容但clockNone的waiting只能继续观察同局，不能当已ready。若必须提前提速，也应先保存当时的读取起点并由实际负钟证明完成，不能再覆盖后强行放行。
 
 R262控制台打开时截停器F11返回disconnect-unconfirmed，虽绑定存在仍无USER；随后原生disconnect才产生USER及SourceTV。下一次成功核验后先Esc关闭控制台再启动600秒控制器，失败时也先关控制台再F11。任何F11无USER即进入即时结束恢复，必要时原生控制台disconnect；不能因按键返回成功继续分析或等到下一截点。两项错误属于操作链，修正后同冻结e820077重测，不改策略碰运气。
