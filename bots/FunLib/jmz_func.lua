@@ -5973,7 +5973,9 @@ function J.CanSupportTakeLaneLastHit(bot, creep, evidence)
                     -- Only an actual old hypothetical reservation reaches this
                     -- gate. Do not count geometry alone as a changed decision.
                     local claim,claimReason
-                    if J.Customize and J.Customize.NativeSideLaneTaskHandoff==true
+                    if J.Customize and J.Customize.UnifiedSideLaneController==true then
+                        claim,claimReason=require(GetScriptDirectory()..'/FunLib/side_lane_controller').CanReserveLastHit(J,ally,creep)
+                    elseif J.Customize and J.Customize.NativeSideLaneTaskHandoff==true
                         and J.GetPosition and ally.GetAssignedLane and ally:GetAssignedLane()==bot:GetAssignedLane() then
                         local position=J.GetPosition(ally)
                         if position==1 or position==3 then

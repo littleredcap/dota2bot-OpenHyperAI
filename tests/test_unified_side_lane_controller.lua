@@ -31,11 +31,14 @@ local function fixture(core)
     j.GetLaneOngoingEffectCoverage=function()return {kind=s.effects or 'none',observedAt=s.now}end
     j.AllowsLaneResourceEffectAdmission=function(c)return c.kind=='none' or c.kind=='friendly-only'end
     j.Customize.UnifiedSideLaneController=true;j.Customize.TraceEngineDispatch=false
+    b.ohaNativeSideLaneHandoff=false
     j.GetHP=function(u)return u:GetHealth()/u:GetMaxHealth()end
+    j.GetPosition=function(u)return u==b and (s.core and 1 or 5) or u.position or (u.core and 1 or 5)end
     j.GetMP=function()return s.mp or 1 end
     j.GetNearbyHeroes=function()return s.enemies end
     j.GetEnemiesAroundAncient=function()return s.baseThreat and 1 or 0 end
     j.Utils=j.Utils or {};j.Utils.IsTeamPushingSecondTierOrHighGround=function()return s.teamMacro==true end
+    j.Utils.BuggyHeroesDueToValveTooLazy={}
     j.GetDefenseTeleportDuty=function()return s.accepted end
     j.GetHumanPing=function()return s.human,s.humanPing end
     j.GetPostFightDuty=function()error('unselected proposal must not be consulted as ownership')end
@@ -63,7 +66,11 @@ local function fixture(core)
     -- The actual picker/ownership/qualifier/Issue remain those from scene().
     j.GetLaningCreepPosition=function()return s.setupPoint end
     e.GetGameMode=function()return 0 end;e.GAMEMODE_MO=23;e.GAMEMODE_1V1MID=21
-    e.BOT_MODE_LANING=1;e.BOT_MODE_RETREAT=4;e.BOT_MODE_ROAM=3;e.BOT_MODE_TEAM_ROAM=9;e.BOT_MODE_FARM=8
+    s.pointLanes={}
+    e.GetAmountAlongLane=function(lane,point)
+        return {distance=lane==(s.pointLanes[point] or s.lane) and 0 or 10000,amount=point.x}
+    end
+    e.BOT_MODE_LANING=1;e.BOT_MODE_ATTACK=2;e.BOT_MODE_RETREAT=4;e.BOT_MODE_ROAM=3;e.BOT_MODE_TEAM_ROAM=9;e.BOT_MODE_FARM=8
     e.BOT_MODE_DEFEND_TOWER_TOP=11;e.BOT_MODE_DEFEND_TOWER_MID=12;e.BOT_MODE_DEFEND_TOWER_BOT=13
     e.BOT_ACTION_TYPE_IDLE=1;e.BOT_ACTION_TYPE_MOVE_TO=2;e.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY=3;e.BOT_ACTION_TYPE_ATTACK=4
     e.TEAM_NEUTRAL=4
@@ -619,5 +626,74 @@ do
     local receipt,phase=execute.Submit(s.j,s.env,s.bot,{},'Action_MoveToLocation',s.env.Vector(.4,0))
     check(receipt==nil and phase=='arrived' and #s.orders==0,
         'the common executor never creates an accepted movement receipt for an already arrived point')
+end
+do
+    local model=dofile('bots/FunLib/side_lane_wave_context.lua');local lanes={1,2,3}
+    check(model.Owner({[1]=100,[2]=2000,[3]=8000},lanes)==1,'nearby top area does not belong to assigned bottom')
+    check(model.Owner({[1]=8000,[2]=2000,[3]=1000},lanes)==3,'a pulled wave is not lost behind a fixed centreline cutoff')
+    check(model.Owner({[1]=0,[2]=0,[3]=1000},lanes)==nil,'shared route geometry has no invented owner')
+    check(model.Owner({[1]=0,[2]=0/0,[3]=1000},lanes)==nil,'unknown route data cannot become permission')
+end
+for _,core in ipairs({false,true})do
+    local s=fixture(core);s.pointLanes[s.near.loc]=s.env.LANE_TOP;s.returnPoint=s.env.Vector(500,0)
+    check(s:bid(3)==.84 and s.bot.ohaUnifiedSideLane.decision.kind=='returnLane',
+        'foreign local creeps cannot hide a qualified assigned-lane return core='..tostring(core))
+    s:run();check(#s.orders==1 and s.orders[1][1]=='move',
+        'a completed cross-lane visit cannot acquire a new ordinary Lua foreign shot')
+    local snapshot=s.bot.ohaUnifiedSideLane.snapshot
+    check(#snapshot.wave==0 and snapshot.foreignWave==1,'observed foreign area is distinct from missing perception')
+end
+do
+    local s=fixture(true);s.creeps={};s.allied={s.near};s.near.team=2
+    s.pointLanes[s.near.loc]=s.env.LANE_TOP;s.returnPoint=s.env.Vector(500,0)
+    check(s:bid(3)==.84,'foreign allied creeps cannot falsely signal arrival at the core home wave')
+    s=fixture();local foreign=s.unit('foreign',20,0);foreign.creep=true;foreign.name=s.near.name;foreign.hp=20
+    foreign.GetIncomingTrackingProjectiles=function()return {}end;foreign.GetHealthRegen=function()return 0 end
+    s.pointLanes[foreign.loc]=s.env.LANE_TOP;s.creeps={foreign,s.near};s:run()
+    check(#s.orders==1 and s.orders[1][2]==s.near,'mixed visible waves retain the actual home-lane resource')
+end
+do
+    local s=fixture();s.near.hidden=true
+    s.near.GetLocation=function()error('hidden creep route must not be queried')end
+    s:run();check(#s.orders==0,'route classification never observes a hidden creep')
+    s=fixture();s.env.GetAmountAlongLane=function()return {distance=0/0}end;s:run()
+    check(#s.orders==0 and s.bot.ohaUnifiedSideLane.snapshot.unknownWave==1,
+        'unknown geometry leaves a complete native fallback without a Lua farm order')
+    s=fixture();s.pointLanes[s.near.loc]=s.env.LANE_TOP;s.accepted={}
+    check(s:bid()==nil,'an actually accepted cross-lane defense keeps its complete macro delegation')
+    s=fixture(true);s.pointLanes[s.near.loc]=s.env.LANE_TOP;s.nonhero=900;s.exitPoint=s.env.Vector(-120,0)
+    s:bid()
+    check(s.bot.ohaUnifiedSideLane.decision.kind=='survival' and s.bot.ohaUnifiedSideLane.snapshot.harm==900,
+        'foreign resource filtering does not remove the damage from local units')
+end
+do
+    local s=fixture();local core=fixture(true);core.bot.core=true;core.bot.range=400
+    core.bot.loc=s.env.Vector(0,0);core.bot.mode=s.env.BOT_MODE_ATTACK;core.bot.action=4
+    s.owners={core.bot}
+    check(s.j.CanSupportTakeLaneLastHit(s.bot,s.near),
+        'a core in hero-combat mode cannot reserve an unobserved hypothetical creep hit')
+    core.bot.attacking=true
+    check(not s.j.CanSupportTakeLaneLastHit(s.bot,s.near),
+        'a real current windup with an unavailable target remains protected as unknown')
+    core.bot.attacking=false
+    core.bot.target=s.near
+    check(not s.j.CanSupportTakeLaneLastHit(s.bot,s.near),
+        'the actually observed same-creep attack is protected even in combat mode')
+    core.bot.target=nil;core.bot.mode=1
+    check(not s.j.CanSupportTakeLaneLastHit(s.bot,s.near),'the native Lane owner keeps its reachable resource reservation')
+    core.bot.using=true
+    check(s.j.CanSupportTakeLaneLastHit(s.bot,s.near),'a core already using an ability cannot promise a simultaneous future creep attack')
+    core.bot.using=false;core.bot.mode=3
+    core.bot.ohaNativeSideLaneTask=setmetatable({},{__index=function()error('private allied task must not be probed')end})
+    local claim,why=s.controller.CanReserveLastHit(s.j,core.bot,s.near,s.env)
+    check(claim==nil and why=='owner-context-unknown' and not s.j.CanSupportTakeLaneLastHit(s.bot,s.near),
+        'private macro or micro uncertainty preserves the old claim without probing its lifecycle')
+    core.bot.GetCurrentActionType=function()error('unsupported allied action interface')end
+    claim,why=s.controller.CanReserveLastHit(s.j,core.bot,s.near,s.env)
+    check(claim==nil and why=='owner-observation-unknown','an unsupported allied getter is not a negative commitment observation')
+    core.bot.mode=1;s.j.Utils.BuggyHeroesDueToValveTooLazy[core.bot:GetUnitName()]=true
+    check(s.controller.CanReserveLastHit(s.j,core.bot,s.near,s.env)==nil
+        and not s.controller.OwnsNativeResources(s.j,core.bot,s.env),
+        'public registration exclusions cannot be inferred away from missing allied private fields')
 end
 print('PASS real unified side-lane pipeline '..n..' checks')

@@ -3,11 +3,37 @@
 -- arbitrator, native stage lease or post-fight proposal owns this controller.
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
+local WaveContext=require(GetScriptDirectory()..'/FunLib/side_lane_wave_context')
 local M={}
 local function finite(v) return type(v)=='number' and v==v and math.abs(v)<math.huge end
 
 local function visible(J,u)
     return u~=nil and u:CanBeSeen() and J.IsValid(u)
+end
+
+local function laneDistance(getAmount,lane,point)
+    return getAmount(lane,point).distance
+end
+
+local function resourceWave(J,E,bot,s,enemy)
+    local home,foreign,unknown={},0,0
+    local lanes={E.LANE_TOP,E.LANE_MID,E.LANE_BOT}
+    for _,unit in ipairs(bot:GetNearbyLaneCreeps(1600,enemy))do
+        if visible(J,unit) and unit:IsCreep() then
+            local distances,point={},unit:GetLocation()
+            for _,lane in ipairs(lanes)do
+                if type(E.GetAmountAlongLane)=='function' then
+                    local ok,distance=pcall(laneDistance,E.GetAmountAlongLane,lane,point)
+                    if ok then distances[lane]=distance end
+                end
+            end
+            local owner=WaveContext.Owner(distances,lanes)
+            if owner==s.lane then home[#home+1]=unit
+            elseif owner then foreign=foreign+1
+            else unknown=unknown+1 end
+        end
+    end
+    return home,foreign,unknown
 end
 
 function M.InScope(J,E,bot)
@@ -195,13 +221,11 @@ function M.Capture(J,E,bot,state,selected)
         if tower:CanBeSeen() and J.IsValidBuilding(tower) then s.enemyTowers[#s.enemyTowers+1]=tower end
     end
     s.enemyTower=s.enemyTowers[1]
-    s.wave,s.alliedWave={},{}
-    for _,u in ipairs(bot:GetNearbyLaneCreeps(1600,true)) do
-        if visible(J,u) and u:IsCreep() then s.wave[#s.wave+1]=u end
-    end
-    for _,u in ipairs(bot:GetNearbyLaneCreeps(1600,false)) do
-        if visible(J,u) and u:IsCreep() then s.alliedWave[#s.alliedWave+1]=u end
-    end
+    -- A completed cross-lane trip does not change the assigned resource job.
+    -- Nearby foreign creeps must not suppress a qualified return or become a
+    -- new ordinary farm target. Danger below still observes all local units.
+    s.wave,s.foreignWave,s.unknownWave=resourceWave(J,E,bot,s,true)
+    s.alliedWave,s.foreignAlliedWave,s.unknownAlliedWave=resourceWave(J,E,bot,s,false)
     s.health,s.maxHealth=bot:GetHealth(),bot:GetMaxHealth()
     s.underPressure=J.IsLaningUnderPressure(bot,s.enemies,s.enemyTower)
     local harm,control=J.GetVisibleThreatAt(bot,s.enemies,s.origin,1.6,true)

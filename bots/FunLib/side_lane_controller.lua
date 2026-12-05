@@ -1,7 +1,7 @@
 local Snapshot=require(GetScriptDirectory()..'/FunLib/side_lane_snapshot')
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
-local M={Revision='unified-side-lane-v7'}
+local M={Revision='unified-side-lane-v8'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -13,11 +13,57 @@ end
 
 function M.InScope(J,bot,E) return Snapshot.InScope(J,E or _G,bot) end
 
+local function publicCoreScope(J,bot,E)
+    if not M.InScope(J,bot,E) or not J.IsCore(bot) then return false end
+    if type(J.GetPosition)~='function' then return nil end
+    local role=J.GetPosition(bot)
+    if role==nil then return nil end
+    if role~=1 and role~=3 then return false end
+    local overrides=J.Utils and J.Utils.BuggyHeroesDueToValveTooLazy
+    if type(overrides)~='table' then return nil end
+    if overrides[bot:GetUnitName()] then return false end
+    return true
+end
+
 -- Read-only allied ownership query. It observes actual Lane selection, never
 -- probes or advances a teammate's private task lifecycle.
 function M.OwnsNativeResources(J,bot,E)
     E=E or _G
-    return M.InScope(J,bot,E) and J.IsCore(bot) and bot:GetActiveMode()==E.BOT_MODE_LANING
+    local observed,scope=pcall(publicCoreScope,J,bot,E)
+    return observed and scope==true and bot:GetActiveMode()==E.BOT_MODE_LANING
+end
+
+-- A teammate's physical ability to hit a creep is not a future order. Native
+-- Lane owns that ordinary job; actual observed creep attacks retain it across
+-- modes. Hero combat/casting cannot reserve a hypothetical later creep hit.
+-- Unknown private macro/micro contexts remain unknown, never probed here.
+local function reserveLastHit(J,bot,creep,E)
+    -- Some allied handles do not expose the complete own-bot interface. A
+    -- failed read is uncertainty, not permission to erase the old claim.
+    local inScope=publicCoreScope(J,bot,E)
+    if inScope==nil then return nil,'owner-scope-unknown' end
+    if not inScope then return nil,'outside-unified-scope' end
+    local target,action=bot:GetAttackTarget(),bot:GetCurrentActionType()
+    if type(action)~='number' or action~=action or action<0 or action==math.huge then return nil,'owner-action-unknown' end
+    if target==creep and action==E.BOT_ACTION_TYPE_ATTACK then
+        return true,'observed-creep-attack'
+    end
+    if target and target:CanBeSeen() and J.IsValidHero(target) and action==E.BOT_ACTION_TYPE_ATTACK then
+        return false,'core-hero-attack'
+    end
+    if J.IsAttacking(bot) then return nil,'current-attack-target-unknown' end
+    if bot:IsUsingAbility() or bot:IsCastingAbility() or bot:IsChanneling()
+        or bot:HasModifier('modifier_teleporting') then return false,'core-other-action' end
+    local mode=bot:GetActiveMode()
+    if mode==E.BOT_MODE_LANING then return true,'native-core-resource-owner' end
+    if mode==E.BOT_MODE_ATTACK then return false,'core-hero-combat' end
+    return nil,'owner-context-unknown'
+end
+
+function M.CanReserveLastHit(J,bot,creep,E)
+    local observed,claim,reason=pcall(reserveLastHit,J,bot,creep,E or _G)
+    if not observed then return nil,'owner-observation-unknown' end
+    return claim,reason
 end
 
 local function protectsAction(state,s,d)
@@ -101,6 +147,10 @@ function M.Bid(J,bot,mode,E)
             'selectedMode='..tostring(s.mode),'action='..tostring(s.action),'lastAttack='..tostring(s.lastAttack),
             'target='..tostring(decision.target),'x='..tostring(s.origin and s.origin.x),
             'y='..tostring(s.origin and s.origin.y),'resourceRefusal='..tostring(s.resourceRefusal),
+            'lane='..tostring(s.lane),'wave='..tostring(s.wave and #s.wave),
+            'foreignWave='..tostring(s.foreignWave),'unknownWave='..tostring(s.unknownWave),
+            'alliedWave='..tostring(s.alliedWave and #s.alliedWave),
+            'foreignAllied='..tostring(s.foreignAlliedWave),'unknownAllied='..tostring(s.unknownAlliedWave),
             'queue='..tostring(s.queued),'first='..tostring(s.queuedFirst),
             'method='..tostring(s.submission and s.submission.method),
             'source='..tostring(s.submission and s.submission.source),
