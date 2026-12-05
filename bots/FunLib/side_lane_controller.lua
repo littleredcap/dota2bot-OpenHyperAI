@@ -13,6 +13,13 @@ end
 
 function M.InScope(J,bot,E) return Snapshot.InScope(J,E or _G,bot) end
 
+-- Read-only allied ownership query. It observes actual Lane selection, never
+-- probes or advances a teammate's private task lifecycle.
+function M.OwnsNativeResources(J,bot,E)
+    E=E or _G
+    return M.InScope(J,bot,E) and J.IsCore(bot) and bot:GetActiveMode()==E.BOT_MODE_LANING
+end
+
 local function protectsAction(state,s,d)
     if d.kind=='protect' and (s.commitment.hard or not s.mustEscape) then return true end
     -- A fake order and its mandatory return are one accepted micro action.

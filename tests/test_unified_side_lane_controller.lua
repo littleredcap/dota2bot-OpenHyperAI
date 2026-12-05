@@ -317,6 +317,8 @@ do
     for _,role in ipairs({1,5,2})do for _,enabled in ipairs({false,true})do
         local s=fixture();local b,j,e=s.bot,s.j,s.env
         j.Customize.NativeSideLaneTaskHandoff=true;j.Customize.UnifiedSideLaneController=enabled
+        j.Customize.TraceLaneDecisions=true
+        e.print=function(...)s.registration=select(4,...)end
         j.GetPosition=function()return role end
         e.J=j;e.bot=b;e.botAttackRange=150;e.botName='npc_dota_hero_skeleton_king'
         e.local_mode_laning_generic=nil;e.LANE_NONE=0
@@ -330,6 +332,9 @@ do
         check(b.ohaNativeSideLaneHandoff==(role==1 and not enabled),
             'retired stage handoff is paired with the old core configuration')
         if enabled then check(b.ohaUnifiedLaneEligible==(role~=2),'role two cannot accidentally enter the side pilot')end
+        if enabled and expected then
+            check(s.registration==s.controller.Revision,'actual registration reports the loaded controller revision')
+        end
     end end
 end
 do
@@ -578,5 +583,21 @@ do
     s=fixture(true);s.canTrade=true;s.trade=s.unit('core-trade-enemy',300,0)
     s:run();check(#s.orders==1 and s.orders[1][2]==s.trade,
         'shared no-resource-cost trade qualification still permits a core hero shot')
+end
+do
+    local s=fixture();local core=fixture(true);core.bot.core=true;core.bot.range=150
+    core.bot.mode=1;core.bot.action=2;core.bot.IsFacingLocation=function()return true end
+    local range=s.j.GetAttackRangeToTarget(core.bot,s.near)
+    core.bot.loc=s.env.Vector(s.near.loc.x-range-50,0);s.owners={core.bot}
+    local evidence={}
+    check(not s.j.CanSupportTakeLaneLastHit(s.bot,s.near,evidence) and evidence.nativeApproach==true,
+        'support reserves the actual unified native core first reachable lethal shot without the retired task flag')
+    core.bot.mode=3
+    check(s.j.CanSupportTakeLaneLastHit(s.bot,s.near),
+        'a non-Lane core has no fictitious native approach reservation')
+    core.bot.mode=1;core.bot.IsFacingLocation=function()return false end
+    check(s.j.CanSupportTakeLaneLastHit(s.bot,s.near),'a core walking away does not reserve the support shot')
+    core.bot.IsFacingLocation=function()return true end;s.j.Customize.UnifiedSideLaneController=false
+    check(s.j.CanSupportTakeLaneLastHit(s.bot,s.near),'disabled unified ownership does not change the old reservation scope')
 end
 print('PASS real unified side-lane pipeline '..n..' checks')

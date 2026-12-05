@@ -5896,7 +5896,12 @@ function J.CanSupportTakeLaneLastHit(bot, creep, evidence)
             local active = not canTake and ally:GetAttackTarget()
             -- Native laning can walk the last few steps before exposing an
             -- attack target. Reserve only its first reachable lethal impact.
-            local nativeApproach = not canTake and active == nil and ally.ohaNativeSideLaneHandoff == true
+            local nativeOwner=ally.ohaNativeSideLaneHandoff==true
+            if not canTake and active==nil and not nativeOwner
+                and J.Customize and J.Customize.UnifiedSideLaneController==true then
+                nativeOwner=require(GetScriptDirectory()..'/FunLib/side_lane_controller').OwnsNativeResources(J,ally)
+            end
+            local nativeApproach = not canTake and active == nil and nativeOwner
                 and ally:GetActiveMode() == BOT_MODE_LANING and ally:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO
                 and ally:GetAssignedLane() == bot:GetAssignedLane() and not ally:IsRooted()
                 and J.IsInRange(ally, creep, range + math.min(100, ally:GetCurrentMovementSpeed() * 0.30))
