@@ -90,7 +90,20 @@ for _,kind in ipairs({'no-enemy','hidden-enemy','disabled-enemy','disarmed-enemy
     elseif kind=='after-ten' then s.now=600
     elseif kind=='before-horn' then s.now=-1 end
     local shot=proposal(s)
-    check(not shot or shot.kind~='shot','the real model/picker must not grant a critical shot for '..kind)
+    local ordinaryIdle=kind=='no-enemy' or kind=='hidden-enemy' or kind=='disabled-enemy'
+        or kind=='disarmed-enemy' or kind=='illusion-enemy' or kind=='rooted-away'
+        or kind=='late-enemy' or kind=='unknown-eta'
+    if ordinaryIdle then
+        -- Contest is no longer the only reason an idle core needs a last-hit
+        -- executor. Hidden/unusable opponents still cannot bypass real safety.
+        local decision=j.QualifyLaneCreepApproach(b,s.lane,s.near,b:GetLocation(),nil,s.enemies,'lane-last-hit')
+        check((shot~=nil)==(decision.allow==true and decision.kind=='in-range'),
+            'ordinary idle work must use the unchanged complete qualification: '..kind)
+        check(not shot or shot.purpose=='native-idle-last-hit' and shot.urgentResource==false,
+            'ordinary collection preserves its own scope and optional rearm: '..kind)
+    else
+        check(not shot or shot.kind~='shot','the real model/picker must not grant a critical shot for '..kind)
+    end
     check(#s.orders==0,'rejected resource observations stay read-only: '..kind)
 end
 do
@@ -181,7 +194,7 @@ do
     check(not s.handoff.HasReadyShot(s.bot),'a native own-last-hit reservation prevents a Lua deny takeover')
 end
 for _,kind in ipairs({'move','attack','native-windup','queue','cast','tp','root','pressure','defense',
-    'recovery-transit','rune','unsafe','hidden-enemy','missing-receipt'})do
+    'recovery-transit','rune','unsafe','unknown-safety','missing-receipt'})do
     local s=dispatchScene();local b,j=s.bot,s.env.J
     if kind=='move' then s.action=2
     elseif kind=='attack' then s.action=3
@@ -196,7 +209,7 @@ for _,kind in ipairs({'move','attack','native-windup','queue','cast','tp','root'
         j.Customize.TestSideRecoveryTransit=true;j.KeepSideRecoveryTransit=yes
     elseif kind=='rune' then s.now=3;s.rune={}
     elseif kind=='unsafe' then s.safe=false
-    elseif kind=='hidden-enemy' then s.hiddenEnemy=true
+    elseif kind=='unknown-safety' then s.hiddenEnemy=true;s.safe=false
     elseif kind=='missing-receipt' then j.IssueOwnedAction=function()end end
     local desire=s.handoff.Desire(b)
     check(#s.commands==0 and not b.ohaNativeSideLaneTask,'bid must not submit or lease: '..kind)

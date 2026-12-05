@@ -169,7 +169,13 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
                 and (not enemy:IsRooted() or contact(J,enemy,target)) then contested=true;break end
         end
     end
-    if not contested and not nativeAway then
+    -- A dying ordinary creep also needs an executor when no enemy hero can
+    -- contest it. Native Lane may still be idle; keep the same selected shot
+    -- owner rather than waiting for it to start moving away first. Existing
+    -- stages and nonurgent/ordinary denies retain their native continuation.
+    local ordinaryIdle=not current and bot:GetCurrentActionType()==E.BOT_ACTION_TYPE_IDLE
+        and target~=observation.deny
+    if not contested and not nativeAway and not ordinaryIdle then
         if audit then audit.shot='no-visible-contest' end
         return
     end
@@ -179,8 +185,9 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
         and decision.target==target and decision.point==at and decision.clock==now
     if audit then audit.shot=qualified and 'candidate' or decision and decision.reason or 'missing-qualification' end
     if qualified then return {kind='shot',target=target,
-        purpose=(nativeAway and 'native-away-' or 'contested-')..(target==observation.deny and 'deny' or 'last-hit'),
-        resourceWork=true,urgentResource=true,nativeMoveEvidence=moveEvidence} end
+        purpose=(nativeAway and 'native-away-' or contested and 'contested-' or 'native-idle-')
+            ..(target==observation.deny and 'deny' or 'last-hit'),
+        resourceWork=true,urgentResource=contested or nativeAway==true,nativeMoveEvidence=moveEvidence} end
 end
 
 -- Contact is not a completed last hit. Keep only this already-owned ordinary
