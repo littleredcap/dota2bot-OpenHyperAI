@@ -44,6 +44,11 @@ local function MidTask(desire)
 end
 
 function GetDesire()
+	if Customize.UnifiedSideLaneController then
+		local J=require(GetScriptDirectory()..'/FunLib/jmz_func')
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').Bid(J,bot,BOT_MODE_DEFEND_TOWER_MID)
+		if bid~=nil then return bid end
+	end
 	local desire = Defend.GetDefendDesire(bot, LANE_MID)
 	if Customize.TraceTeamTaskShadow then
 		require(GetScriptDirectory() .. '/FunLib/team_task_shadow').Capture(Customize, bot, 'mid', MidTask, desire)
@@ -54,6 +59,10 @@ function GetDesire()
 	return desire
 end
 function Think()
+	if Customize.UnifiedSideLaneController then
+		local J=require(GetScriptDirectory()..'/FunLib/jmz_func')
+		if require(GetScriptDirectory()..'/FunLib/side_lane_controller').Think(J,bot,BOT_MODE_DEFEND_TOWER_MID) then return end
+	end
 	if Customize.TraceEngineDispatch and DotaTime() >= 240 and DotaTime() <= 1500 then
 		local guard, outer = bot.ohaMidCover, bot._defend
 		local team = bot:GetTeam()

@@ -7,6 +7,19 @@ if bot:IsInvulnerable() or not bot:IsHero() or not string.find(botName, "hero") 
 	return
 end
 
-function GetDesire() return Defend.GetDefendDesire(bot, LANE_TOP) end
-function Think() Defend.DefendThink(bot, LANE_TOP) end
+function GetDesire()
+    if bot.ohaUnifiedSideLaneEnabled then
+        local J=require(GetScriptDirectory()..'/FunLib/jmz_func')
+        local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').Bid(J,bot,BOT_MODE_DEFEND_TOWER_TOP)
+        if bid~=nil then return bid end
+    end
+    return Defend.GetDefendDesire(bot, LANE_TOP)
+end
+function Think()
+    if bot.ohaUnifiedSideLaneEnabled then
+        local J=require(GetScriptDirectory()..'/FunLib/jmz_func')
+        if require(GetScriptDirectory()..'/FunLib/side_lane_controller').Think(J,bot,BOT_MODE_DEFEND_TOWER_TOP) then return end
+    end
+    Defend.DefendThink(bot, LANE_TOP)
+end
 function OnEnd() Defend.OnEnd(bot, LANE_TOP) end

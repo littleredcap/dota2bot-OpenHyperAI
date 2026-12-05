@@ -959,6 +959,10 @@ local function SideWaveTask(desire, shadow)
 end
 
 function GetDesire()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').Bid(J,bot,BOT_MODE_FARM)
+		if bid~=nil then return bid end
+	end
     local flags = J.Customize
     if type(flags) == 'table' and flags.TraceEngineDispatch and flags.TraceSideLaneExit
         and not bot.ohaFarmTowerRadiusConfigSeen and DotaTime() >= -35 and bot:IsAlive() and not bot:IsIllusion()
@@ -1379,6 +1383,8 @@ function OnStart()
 end
 
 function OnEnd()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').InScope(J,bot) then return end
 	idleCamp = nil
 	sideWaveTask, sideWaveDesire, bot.ohaRallySideWave = nil, nil, nil
 	bot.ohaWaveClaim = nil
@@ -1406,6 +1412,8 @@ local function RefreshSideWaveAction(request, task)
 end
 
 function Think()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').Think(J,bot,BOT_MODE_FARM) then return end
 	if J.CanNotUseAction(bot) or bot:HasModifier('modifier_teleporting') then
         TraceFarmWithdrawal('blocked-action');return
     end

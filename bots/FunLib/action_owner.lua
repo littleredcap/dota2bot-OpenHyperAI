@@ -31,6 +31,17 @@ function M.Install(api)
             local original=api[name]
             if type(original)=='function' then
                 api[name]=function(actor,...)
+                    -- An installed controller may own a bounded action domain.
+                    -- Rejection happens before the real API and therefore gets
+                    -- no submission identity. No policy means original behavior.
+                    local policy=actor.ohaActionPolicy
+                    if type(policy)=='function' then
+                        local ok,allowed=pcall(policy,actor,name)
+                        if not ok or allowed~=true then
+                            actor.ohaActionPolicyRejected={method=name,unknown=not ok}
+                            return
+                        end
+                    end
                     local observer = actor.ohaActionSubmissionObserver
                     local before
                     if type(observer)=='function' then

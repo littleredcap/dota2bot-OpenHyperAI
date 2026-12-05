@@ -57,6 +57,10 @@ local function WatcherTask()
 end
 
 function GetDesire()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').Bid(J,bot,BOT_MODE_ROAM)
+		if bid~=nil then return bid end
+	end
 	-- local cacheKey = 'GetRoamDesire'..tostring(bot:GetPlayerID())
 	-- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.5 * (1 + Customize.ThinkLess))
 	-- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
@@ -211,6 +215,8 @@ function GetDesireHelper()
 end
 
 function Think()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').Think(J,bot,BOT_MODE_ROAM) then return end
 	if bot.ohaNativeSideLaneHandoff and J.Customize and J.Customize.TraceNativeSideActions then
 		local handoff=require(GetScriptDirectory()..'/FunLib/native_side_lane_handoff')
 		if handoff.ObserveRoam then handoff.ObserveRoam(bot,'entry',nil,nativeSideTaskSelected,nativeSideSelectedOffer) end
@@ -1212,6 +1218,8 @@ function OnStart()
 end
 
 function OnEnd()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').InScope(J,bot) then return end
 	if bot.ohaNativeSideLaneTask then
 		require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').End(bot, 'mode-ended')
 	end

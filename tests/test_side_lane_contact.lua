@@ -58,7 +58,10 @@ local function fixture()
     end
     j.HasPendingLaningLastHit=function(u) return u.hasLastHit end
     j.IsFinishingLaningAttack=no
-    j.GetLaningLastHitTarget=function() return s.creep end
+    j.GetLaningLastHitTarget=function()
+        assert(not s.noSecondPicker,'a shared resource observation must not be replaced by another picker scan')
+        return s.creep
+    end
     j.GetLaningAttackDamage=function() return 80 end
     j.GetLanePartner=function(u) return u==bot and ally or bot end
     j.GetVisibleLaneClash=function() return 100 end
@@ -89,13 +92,23 @@ local function fixture()
         ShortDamageProfile=function() return {low=65,typical=100,high=150} end,
     },{__index=_G})
     setfenv(responses,env)()
-    function s.tick(delta, closing, who)
+    function s.tick(delta, closing, who, resource)
         s.time=s.time+delta
         a.extrap=a.loc-(closing and 100 or 0)
         b.extrap=b.loc-(closing and 100 or 0)
-        return j.GetSideLaneContactResponse(who or bot,{a,b},nil,false)
+        return j.GetSideLaneContactResponse(who or bot,{a,b},nil,false,nil,resource)
     end
     return s
+end
+
+do
+    local s=fixture();s.creep={};s.noSecondPicker=true
+    local resource={target=s.creep,approach=false}
+    assert(s.tick(.10,true,nil,resource)=='lane')
+    assert(s.tick(.18,true,nil,resource)=='lane')
+    assert(s.tick(.18,true,nil,resource)=='lane','the actual contact consumer uses the common ready resource')
+    s.shotControl=true
+    assert(s.tick(.02,true,nil,resource)=='yield','a shared ready resource still cannot forbid an imminent control exit')
 end
 
 do

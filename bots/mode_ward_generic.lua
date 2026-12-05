@@ -164,6 +164,10 @@ function OnEnd()
 end
 
 function GetDesire()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalBid(J,bot,BOT_MODE_WARD)
+		if bid~=nil then return bid end
+	end
 	if WardHasRequiredDuty() then return BOT_MODE_DESIRE_NONE end
 	if J.GetPosition(bot) <= 3 then return false end
 	-- local cacheKey = 'GetWardDesire'..tostring(bot:GetPlayerID())
@@ -256,6 +260,8 @@ function GetDesireHelper()
 end
 
 function Think()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalThink(J,bot,BOT_MODE_WARD) then return end
 	if J.CanNotUseAction(bot) then return end
 	if WardPilot() then
 		if bot:GetActiveMode()~=BOT_MODE_WARD then CancelWardWork('mode-changed');return end

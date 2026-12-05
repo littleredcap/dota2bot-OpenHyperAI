@@ -87,6 +87,9 @@ Customize.TestWarlockEarlyMek = false
 Customize.TestNativeSideLaneCores = false
 -- Native creep attacks with scripted short tasks. Set false to restore Lua laning.
 Customize.NativeSideLaneTaskHandoff = true
+-- Paired replacement of ordinary side-lane arbitration and execution.
+-- Experimental until real lane-income validation; false restores old modes.
+Customize.UnifiedSideLaneController = false
 
 -- Set it to true to turn on ALL of the custom settings in this file, or set it to false to turn off the settings.
 Customize.Enable = true

@@ -184,6 +184,10 @@ end
 -- === existing functions, now reusing context ===
 
 function GetDesire()
+    if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+        local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').Bid(J,bot,BOT_MODE_RETREAT)
+        if bid~=nil then return bid end
+    end
     local settings = J.Customize
     -- Match preflight checks the effective mode-local value, not the file on disk.
     if type(settings) == 'table' and settings.TraceEngineDispatch and settings.TraceSideLaneExit

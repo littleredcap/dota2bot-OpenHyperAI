@@ -1,0 +1,118 @@
+local Snapshot=require(GetScriptDirectory()..'/FunLib/side_lane_snapshot')
+local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
+local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
+local M={Revision='unified-side-lane-v1'}
+
+local function engine()
+    return setmetatable({Camp=require(GetScriptDirectory()..'/FunLib/lane_camp')},{__index=_G})
+end
+
+function M.InScope(J,bot,E) return Snapshot.InScope(J,E or _G,bot) end
+
+local function observe(J,bot,E,fresh,selected)
+    local state=bot.ohaUnifiedSideLane or {}
+    bot.ohaUnifiedSideLane=state
+    if not state.policy then
+        state.policy=function(actor,method)
+            if not M.InScope(J,actor,E) then return true end
+            -- Spell/item use remains with its expert. Ordinary move/attack and
+            -- Clear cannot sneak in through an old mode or idle callback.
+            local ordinary=method:find('Move',1,true) or method:find('Attack',1,true)
+                or method:find('ClearActions',1,true)
+            if not ordinary then return true end
+            if state.dispatching then return true end
+            if not state.snapshot or state.snapshot.clock~=E.DotaTime()
+                or state.snapshot.submission~=J.CurrentActionSubmission(actor) then
+                observe(J,actor,E,true)
+            end
+            local d=state.decision
+            if d and (d.kind=='delegate' or d.proposal and d.proposal.action=='native') then return true end
+            local external=state.external
+            return d and d.kind=='wait' and external and external.clock==E.DotaTime()
+                and external.mode==actor:GetActiveMode() or false
+        end
+        bot.ohaActionPolicy=state.policy
+    end
+    if fresh or not state.snapshot or state.snapshot.clock~=E.DotaTime()
+        or state.snapshot.submission~=J.CurrentActionSubmission(bot)
+        or state.snapshot.mode~=bot:GetActiveMode() or state.snapshot.action~=bot:GetCurrentActionType()
+        or state.snapshot.attackTarget~=bot:GetAttackTarget() or state.snapshot.lastAttack~=bot:GetLastAttackTime() then
+        state.snapshot=Snapshot.Capture(J,E,bot,state,selected)
+        state.decision=Plan.Choose(state.snapshot)
+    end
+    return state,state.snapshot,state.decision
+end
+
+function M.Bid(J,bot,mode,E)
+    E=E or engine()
+    if not M.InScope(J,bot,E) then return nil end
+    local _,s,decision=observe(J,bot,E,false)
+    if J.Customize.TraceEngineDispatch then
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'unified-side-lane-bid',0.7,
+            M.Revision,'kind='..tostring(decision.kind),'reason='..tostring(decision.reason),
+            'selectedMode='..tostring(s.mode),'action='..tostring(s.action),'lastAttack='..tostring(s.lastAttack),
+            'target='..tostring(decision.target),'x='..tostring(s.origin and s.origin.x),
+            'y='..tostring(s.origin and s.origin.y),'resourceRefusal='..tostring(s.resourceRefusal))
+    end
+    return Plan.ModeBid(decision,mode)
+end
+
+-- Optional map work keeps its existing expert, but only after the common
+-- arbiter has proved there is no current lane action or timing reservation.
+function M.OptionalBid(J,bot,mode,E)
+    E=E or engine()
+    if not M.InScope(J,bot,E) then return nil end
+    local _,_,decision=observe(J,bot,E,false)
+    if decision.kind=='wait' then return nil end
+    return Plan.ModeBid(decision,mode)
+end
+
+function M.OptionalThink(J,bot,mode,E)
+    E=E or engine()
+    if not M.InScope(J,bot,E) then return false end
+    local state,_,decision=observe(J,bot,E,true)
+    if decision.kind=='wait' and mode==bot:GetActiveMode() then
+        state.external={clock=E.DotaTime(),mode=mode}
+        return false
+    end
+    if decision.kind=='delegate' then return false end
+    return true
+end
+
+function M.Think(J,bot,mode,E)
+    E=E or engine()
+    if not M.InScope(J,bot,E) then return false end
+    if mode~=bot:GetActiveMode() then return true end
+    -- A selected callback must reobserve. A cached bid is never permission to
+    -- replace a newly started attack, cast, teleport or a newer action receipt.
+    local state,snapshot,decision=observe(J,bot,E,true,true)
+    state.dispatching=true
+    local ok,handled,phase=pcall(Execution.Run,J,E,bot,state,snapshot,decision)
+    state.dispatching=false
+    if not ok then error(handled,0) end
+    state.phase=phase
+    if J.Customize.TraceEngineDispatch then
+        local submitted=J.CurrentActionSubmission(bot)
+        require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'unified-side-lane',0.7,
+            M.Revision,'kind='..tostring(decision.kind),'reason='..tostring(decision.reason),
+            'phase='..tostring(phase),'mode='..tostring(mode),'submission='..tostring(submitted and submitted.id),
+            'target='..tostring(decision.target),'workSince='..tostring(state.work and state.work.startedAt),
+            'action='..tostring(snapshot.action),'lastAttack='..tostring(snapshot.lastAttack),
+            'x='..tostring(snapshot.origin and snapshot.origin.x),'y='..tostring(snapshot.origin and snapshot.origin.y),
+            'goalX='..tostring(decision.point and decision.point.x),'goalY='..tostring(decision.point and decision.point.y),
+            'wave='..tostring(snapshot.wave and #snapshot.wave),'resourceRefusal='..tostring(snapshot.resourceRefusal),
+            'rejected='..tostring(bot.ohaActionPolicyRejected and bot.ohaActionPolicyRejected.method))
+    end
+    return handled
+end
+
+-- Hero spell/item callbacks share the observed real commitment. Ordinary idle
+-- recovery movement must be disabled separately while the lane owns decisions.
+function M.ProtectsAction(J,bot,E)
+    E=E or engine()
+    if not M.InScope(J,bot,E) then return false end
+    local _,s,d=observe(J,bot,E,true)
+    return d.kind=='protect' and (s.commitment.hard or not s.mustEscape)
+end
+
+return M

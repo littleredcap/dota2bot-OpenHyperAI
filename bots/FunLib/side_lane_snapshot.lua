@@ -1,0 +1,307 @@
+-- Public observation -> qualified proposals. No mode bids or action APIs.
+-- Tactical calculations remain shared with the rest of OHA, but no old mode
+-- arbitrator, native stage lease or post-fight proposal owns this controller.
+local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
+local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
+local M={}
+local function finite(v) return type(v)=='number' and v==v and math.abs(v)<math.huge end
+
+local function visible(J,u)
+    return u~=nil and u:CanBeSeen() and J.IsValid(u)
+end
+
+function M.InScope(J,E,bot)
+    if type(J.Customize)~='table' or J.Customize.UnifiedSideLaneController~=true then return false end
+    local now=E.DotaTime()
+    if now<0 or now>=900 or not bot:IsHero() or bot:IsIllusion() or bot.ohaUnifiedLaneEligible==false
+        or bot.ohaEngineMid==true then return false end
+    local lane=bot:GetAssignedLane()
+    return (lane==E.LANE_TOP or lane==E.LANE_BOT) and J.IsInLaningPhase(bot)
+        and E.GetGameMode()~=E.GAMEMODE_MO and E.GetGameMode()~=E.GAMEMODE_1V1MID
+end
+
+local function proposal(s,kind,action,extra)
+    local p={actor=s.actor,lane=s.lane,clock=s.clock,eligible=true,kind=kind,action=action,
+        priority=Plan.Priority[kind],workKey='lane:'..s.lane,mode=s.laneMode,bid=0.74}
+    for k,v in pairs(extra or {}) do p[k]=v end
+    if action=='move' and s.blocked and s.blocked.point and p.point
+        and s.distance(p.point,s.blocked.point)<=30 and s.distance(s.origin,s.blocked.origin)<=40 then
+        p.eligible=false
+        s.resourceRefusal='observed-movement-blocked'
+    end
+    if action=='attack' and s.blocked and p.target==s.blocked.target
+        and s.distance(s.origin,s.blocked.origin)<=40 then
+        p.eligible=false
+        s.resourceRefusal='observed-attack-without-release'
+    end
+    s.proposals[#s.proposals+1]=p
+    return p
+end
+
+local function commitment(s,J,E,bot)
+    local hard=bot:IsUsingAbility() or bot:IsCastingAbility() or bot:IsChanneling()
+        or bot:HasModifier('modifier_teleporting') or bot:NumQueuedActions()>0
+        or J.CanNotUseAction(bot,false,true)
+    local target=s.attackTarget
+    local finishing=not hard and visible(J,target) and target:IsCreep() and J.IsFinishingLaningAttack(bot,target)
+    local pending=not hard and J.HasPendingLaningLastHit(bot)
+    local pendingUntil=pending and bot.ohaLaningAttackOrderedAt
+        and s.clock+math.max(0,math.min(.12,bot.ohaLaningAttackOrderedAt+.12-E.GameTime()))
+    local shot=finishing or pendingUntil and pendingUntil>s.clock
+    -- Native engine work has no Lua submission. Actual observed windup and
+    -- the target/last-release identity establish it, never a fabricated order.
+    local attack=not hard and not shot and not s.dragCurrent and visible(J,target) and J.IsAttacking(bot)
+        and s.lastAttack==s.previousRelease and s.previousTarget==target
+        and s.clock<(s.previousAttackUntil or -math.huge)
+    if hard or shot or attack then
+        s.commitment={actor=bot,lane=s.lane,clock=s.clock,current=true,actual=hard or finishing or attack,
+            pending=pending==true,pendingUntil=pendingUntil,
+            receipt=s.submission or target or s.action,mode=hard and s.mode or s.laneMode,bid=0.90,
+            hard=hard,reason=hard and 'cast-queue-or-disabled' or finishing and 'unreleased-resource'
+                or shot and 'resource-submission-grace' or 'unreleased-trade'}
+    end
+end
+
+local function ordinaryDefense(J,E,bot,lane,duty)
+    -- Only a genuinely acquired cross-lane/base duty can take the whole lane.
+    -- A GetPostFightDuty proposal or an expired formation marker cannot.
+    if duty then return true,'accepted-defense-teleport' end
+    if J.GetEnemiesAroundAncient(bot,3200)>0 then return true,'base-defense' end
+    if J.Utils.IsTeamPushingSecondTierOrHighGround(bot) then return true,'team-macro' end
+    local high=bot.ohaHighGroundResponse
+    if high and finite(high.expires) and high.expires>E.DotaTime() then return true,'high-ground-response' end
+    local mode=bot:GetActiveMode()
+    local selected=mode==E.BOT_MODE_DEFEND_TOWER_TOP and E.LANE_TOP
+        or mode==E.BOT_MODE_DEFEND_TOWER_MID and E.LANE_MID
+        or mode==E.BOT_MODE_DEFEND_TOWER_BOT and E.LANE_BOT
+    if selected and selected~=lane then return true,'selected-cross-lane-defense' end
+    local human,ping=J.GetHumanPing()
+    if human and ping and ping.normal_ping and finite(ping.time)
+        and ping.time~=0 and E.GameTime()>=ping.time and E.GameTime()-ping.time<8 and ping.location then
+        local gap=E.GetUnitToLocationDistance(bot,ping.location)
+        if gap>500 and gap<3200 then return true,'accepted-human-assembly' end
+    end
+    return false
+end
+
+function M.Capture(J,E,bot,state,selected)
+    local now=E.DotaTime()
+    local s={actor=bot,lane=bot:GetAssignedLane(),clock=now,observedAt=now,
+        active=M.InScope(J,E,bot),alive=bot:IsAlive(),ownershipKnown=true,proposals={},laneMode=E.BOT_MODE_LANING}
+    if not s.active or not s.alive then return s end
+    s.mode,s.action,s.submission=bot:GetActiveMode(),bot:GetCurrentActionType(),J.CurrentActionSubmission(bot)
+    s.origin,s.lastAttack,s.attackTarget=bot:GetLocation(),bot:GetLastAttackTime(),bot:GetAttackTarget()
+    if state and state.blocked and state.execution then
+        local blocked=state.blocked
+        if blocked.target and s.lastAttack~=state.execution.previousRelease
+            or blocked.point and J.GetLocationToLocationDistance(s.origin,blocked.origin)>8 then
+            state.blocked=nil
+        end
+    end
+    s.blocked=state and state.blocked
+    s.distance=J.GetLocationToLocationDistance
+    s.dragCurrent=state and state.drag and state.drag.receipt==s.submission
+    if state and state.execution then
+        s.previousRelease=state.execution.previousRelease
+        s.previousTarget=state.execution.target
+        s.previousAttackUntil=state.execution.attackUntil
+    end
+    commitment(s,J,E,bot)
+    local acquired,reason=ordinaryDefense(J,E,bot,s.lane,J.GetDefenseTeleportDuty(bot))
+    if acquired then
+        s.macro={actor=bot,lane=s.lane,clock=now,accepted=true,reason=reason}
+    end
+    if s.commitment and s.commitment.hard then return s end
+
+    s.enemies={}
+    for _,u in ipairs(J.GetNearbyHeroes(bot,1600,true,E.BOT_MODE_NONE)) do
+        -- No private getters before visibility, including position and mana.
+        if visible(J,u) and J.IsValidHero(u) and not J.IsSuspiciousIllusion(u) then
+            s.enemies[#s.enemies+1]=u
+        end
+    end
+    s.enemyTowers={}
+    for _,tower in ipairs(bot:GetNearbyTowers(1600,true))do
+        if tower:CanBeSeen() and J.IsValidBuilding(tower) then s.enemyTowers[#s.enemyTowers+1]=tower end
+    end
+    s.enemyTower=s.enemyTowers[1]
+    s.wave,s.alliedWave={},{}
+    for _,u in ipairs(bot:GetNearbyLaneCreeps(1600,true)) do
+        if visible(J,u) and u:IsCreep() then s.wave[#s.wave+1]=u end
+    end
+    for _,u in ipairs(bot:GetNearbyLaneCreeps(1600,false)) do
+        if visible(J,u) and u:IsCreep() then s.alliedWave[#s.alliedWave+1]=u end
+    end
+    s.health,s.maxHealth=bot:GetHealth(),bot:GetMaxHealth()
+    s.underPressure=J.IsLaningUnderPressure(bot,s.enemies,s.enemyTower)
+    local harm,control=J.GetVisibleThreatAt(bot,s.enemies,s.origin,1.6,true)
+    local nonhero=J.GetSideSupportNonHeroDamage(bot,s.origin,1.6)
+    local projectile=J.GetCreepAttackProjectileWillRealDamage(bot,1.6,true)
+    if not finite(harm) or not finite(nonhero) or not finite(projectile) or not finite(s.health) or s.health<=0 then
+        s.observationFailure='body-or-risk-unknown'
+        s.mustEscape=true
+        proposal(s,'survival','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason='current-risk-unavailable'})
+        return s
+    end
+    s.harm,s.control=harm+nonhero+projectile,control
+    local towerFocus=s.enemyTower and s.enemyTower:GetAttackTarget()==bot
+    s.mustEscape=towerFocus==true or s.harm>=s.health*0.80
+    local hazard=J.GetChronosphereAvoidanceLocation(bot) or J.GetShrapnelEscapeLocation(bot)
+    if hazard then
+        s.mustEscape=true
+        proposal(s,'survival','move',{point=hazard,routeKnown=true,bid=1.0,reason='existing-area-hazard-exit'})
+        return s
+    end
+    if J.ShouldRetreatFromEnemyReinforcements(bot)
+        or visible(J,s.attackTarget) and J.IsValidHero(s.attackTarget) and J.IsLethalChaseStep(bot,s.attackTarget) then
+        s.mustEscape=true
+        proposal(s,'survival','native',{mode=E.BOT_MODE_RETREAT,bid=1.15,reason='existing-lethal-commitment-exit'})
+        return s
+    end
+    if acquired and not s.mustEscape then return s end
+    local hit,approach,reserve,urgent,step=J.GetLaningLastHitTarget(bot,s.wave,s.enemyTower,
+        J.GetLaningAttackDamage(bot),s.enemies,nil,nil,selected==true and s.mode==s.laneMode)
+    s.resourceObservation={target=hit,approach=approach,reserve=reserve,urgent=urgent,point=step}
+    local kind,point,target,release,avoid,ability=J.GetSideLaneContactResponse(bot,s.enemies,s.enemyTower,
+        s.underPressure,nil,s.resourceObservation)
+    if kind=='yield' or s.mustEscape then
+        point=point or J.GetSideLaneYieldPoint(bot,s.enemies,s.enemyTower,true)
+        if point then
+            proposal(s,'survival','move',{point=point,routeKnown=true,bid=0.98,reason='qualified-short-exit'})
+        else
+            proposal(s,'survival','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason='native-survival-takeover'})
+        end
+        return s
+    end
+    if kind=='support-handoff' then
+        proposal(s,'survival','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason='no-qualified-support-exit'})
+        return s
+    end
+    if kind=='peel-cast' or kind=='peel-shot' then
+        proposal(s,'rescue',ability and 'cast' or 'attack',{target=target,targetVisible=visible(J,target),
+            ability=ability,reason=kind})
+    end
+
+    -- Recovery is judged from the body, never from a lingering Retreat mode.
+    local fountain=bot:DistanceFromFountain()<1000
+    if fountain and (J.GetHP(bot)<0.90 or J.GetMP(bot)<0.80) then
+        proposal(s,'recovery','wait',{reason='fountain-regeneration'})
+        return s
+    end
+    if s.commitment then return s end
+    local recovery=Recovery.Plan(J,E,bot,s,state)
+    if recovery then
+        recovery.priority=recovery.recoveryHome and Plan.Priority.recovery
+            or recovery.action=='native' and Plan.Priority.recovery or Plan.Priority.receive
+        proposal(s,'recovery',recovery.action,recovery)
+        if recovery.recoveryHome or recovery.action=='native' then return s end
+    end
+
+    -- The fake hero order is only an aggro trigger. Its return is mandatory
+    -- even if the next resource picture changes, and must never become a chase.
+    local drag=state and state.drag
+    if drag and drag.receipt==s.submission then
+        local retreat=J.GetSideLaneYieldPoint(bot,s.enemies,s.enemyTower,true,nil,nil,drag.point)
+        if retreat then
+            proposal(s,'survival','drag',{target=drag.target,targetVisible=visible(J,drag.target),
+                point=retreat,routeKnown=true,bid=0.90,reason='finish-creep-aggro-return'})
+        else
+            proposal(s,'survival','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason='aggro-return-route-unavailable'})
+        end
+        return s
+    end
+
+    local function qualified(creep,at,purpose)
+        if not visible(J,creep) or not at then return false end
+        local d=J.QualifyLaneCreepApproach(bot,s.lane,creep,at,s.enemyTower,s.enemies,purpose)
+        if d and d.allow==true and d.clock==now and d.target==creep and d.point==at then return true end
+        s.resourceRefusal=d and d.reason or 'qualification-unavailable'
+        return false
+    end
+    s.resourceReserved=reserve==true
+    local ready=false
+    if hit and (J.IsCore(bot) or J.CanSupportTakeLaneLastHit(bot,hit)) then
+        if not approach and qualified(hit,s.origin,'lane-last-hit') then
+            local offered=proposal(s,'lastHit','attack',{target=hit,targetVisible=true,reason='qualified-last-hit'})
+            ready=offered.eligible
+        elseif approach and qualified(hit,step,'lane-last-hit') then
+            local offered=proposal(s,'receive','move',{target=hit,point=step,routeKnown=true,priority=Plan.Priority.lastHit-1,
+                reason=urgent and 'urgent-resource-approach' or 'timed-resource-approach'})
+            ready=offered.eligible
+        end
+    end
+    local deny,denyReserve=J.GetLaningDenyTarget(bot,s.alliedWave,s.enemyTower,s.enemies)
+    s.resourceReserved=s.resourceReserved or denyReserve==true
+    if deny and not J.ShouldSaveSideDenySwing(bot,deny,s.wave,s.enemyTower,s.enemies)
+        and qualified(deny,s.origin,'lane-last-hit') then
+        local offered=proposal(s,'deny','attack',{target=deny,targetVisible=true,reason='qualified-deny'})
+        ready=ready or offered.eligible
+    end
+    if ready then return s end
+    if s.resourceReserved then
+        proposal(s,'lastHit','wait',{reason='resource-timing-reservation'})
+        return s
+    end
+
+    -- Receive and attack belong to the same work item. Arrival never starts a
+    -- rearm interval, and neither a harmless native Move nor Defend mode vetoes it.
+    if #s.wave>0 then
+        local setup,setupDecision=J.GetLaningCreepPosition(bot,s.lane,s.wave,s.enemyTower,s.enemies,false,'lane-setup')
+        local closest,distance
+        for _,u in ipairs(s.wave) do
+            local gap=E.GetUnitToUnitDistance(bot,u)
+            if not distance or gap<distance then closest,distance=u,gap end
+        end
+        local setupTarget=type(setupDecision)=='table' and setupDecision.target or closest
+        local setupReady=type(setupDecision)=='table' and setupDecision.allow==true
+            and setupDecision.clock==now and setupDecision.point==setup and visible(J,setupTarget)
+        if setup and (setupReady or qualified(setupTarget,setup,'lane-setup')) then
+            if E.GetUnitToLocationDistance(bot,setup)>30 then
+                proposal(s,'receive','move',{target=setupTarget,point=setup,routeKnown=true,reason='wave-contact-position'})
+            end
+        end
+        if not J.IsCore(bot) and distance and distance>1100 then
+            local xp=J.VectorTowards(closest:GetLocation(),s.origin,1100)
+            local d=J.GetSideSupportAdvanceDecision(bot,xp,s.enemies,s.enemyTower,'lane-return')
+            if d and d.allow==true and d.now==now and d.dispatchPoint then
+                proposal(s,'receive','move',{point=d.dispatchPoint,routeKnown=true,reason='qualified-experience-contact'})
+            end
+        end
+    else
+        -- Existing map/visibility/route qualifier supplies the next leg; no
+        -- separate return lease or endpoint arrival can suspend lane ownership.
+        local returnPoint=J.GetSideLaneReturnPoint(bot,s.lane,nil,now<40,nil,nil,s)
+        if returnPoint then
+            proposal(s,'returnLane','move',{point=returnPoint,routeKnown=true,reason='qualified-return-to-wave'})
+        end
+    end
+    if J.CanSpendLaneTradeTime(bot,s.enemyTower,s.enemies,bot:GetSecondsPerAttack()) then
+        local trade=target
+        if kind~='focus' and kind~='kite' then
+            trade=J.GetSideLanePressureTarget(bot,s.enemies,s.enemyTower,bot:GetAttackRange())
+                or J.GetLaningHarassTarget(bot,s.enemies,s.enemyTower,#s.wave)
+        end
+        if visible(J,trade) and J.IsInRange(bot,trade,J.GetAttackRangeToTarget(bot,trade)) then
+            local impact,cast,wait=J.GetAttackProDelayTime(bot,trade)
+            if finite(cast) and finite(wait) and cast<=.45 and wait<=.10 then
+                proposal(s,'pressure','attack',{target=trade,targetVisible=true,reason='bounded-in-range-trade'})
+            end
+        else
+            local pressurePoint=J.GetSideLanePressureStep(bot,s.enemies,s.enemyTower)
+            if pressurePoint then proposal(s,'pressure','move',{point=pressurePoint,routeKnown=true,reason='qualified-pressure-angle'}) end
+        end
+        local enemy,dragPoint=J.GetSideLaneCreepDrag(bot,s.enemies,s.enemyTower)
+        if visible(J,enemy) and dragPoint then
+            proposal(s,'drag','drag',{target=enemy,targetVisible=true,point=dragPoint,reason='qualified-creep-aggro'})
+        end
+    end
+    if not J.IsCore(bot) and not s.resourceReserved and E.Camp then
+        local camp=E.Camp.Plan(bot,s.lane)
+        if camp then proposal(s,'pull','camp',{camp=camp,workKey='camp:'..tostring(camp),reason='qualified-camp-work'}) end
+    end
+    proposal(s,'wait','wait',{reason=s.resourceReserved and 'resource-timing-reservation'
+        or s.resourceRefusal or 'no-qualified-current-action'})
+    return s
+end
+
+return M

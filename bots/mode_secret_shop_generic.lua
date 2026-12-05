@@ -15,6 +15,10 @@ local DIRE_SECRET_SHOP = GetShopLocation(GetTeam(), SHOP_SECRET2 )
 local hasItemToSell = false;
 
 function GetDesire()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalBid(J,bot,BOT_MODE_SECRET_SHOP)
+		if bid~=nil then return bid end
+	end
 	-- local cacheKey = 'GetSecretShopDesire'..tostring(bot:GetPlayerID())
 	-- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.5 * (1 + Customize.ThinkLess))
 	-- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
@@ -86,6 +90,8 @@ function OnEnd()
 end
 
 function Think()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalThink(J,bot,BOT_MODE_SECRET_SHOP) then return end
 	if J.CanNotUseAction(bot) then return end
 	if bot:IsChanneling() 
 		or bot:NumQueuedActions() > 0

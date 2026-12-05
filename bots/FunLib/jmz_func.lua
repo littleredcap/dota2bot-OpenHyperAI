@@ -1433,7 +1433,8 @@ end
 
 -- SUPPORT-ADVANCE owns qualification, not movement. Observation is not a task.
 function J.UsesSideSupportAdvance(bot)
-    if not J.Customize or J.Customize.TestSideSupportAdvance ~= true then return false end
+    if not J.Customize or J.Customize.TestSideSupportAdvance ~= true
+        and J.Customize.UnifiedSideLaneController~=true then return false end
     local now, lane = DotaTime(), bot:GetAssignedLane()
     local receipt=bot.ohaSupportAdvanceReceipt
     -- Expired evidence is retained only to close/release or hand off; it never
@@ -1500,7 +1501,8 @@ end
 -- One fresh public self-effect observation for the migrated safety certificates.
 -- It neither owns movement nor converts an unquantified effect into damage.
 function J.GetLaneOngoingEffectCoverage(bot)
-    if not J.Customize or J.Customize.TestSideLaneOngoingEffects~=true then return nil end
+    if not J.Customize or J.Customize.TestSideLaneOngoingEffects~=true
+        and J.Customize.UnifiedSideLaneController~=true then return nil end
     local effects=require(GetScriptDirectory()..'/FunLib/lane_effect_coverage').Observe(bot,DotaTime())
     if J.Customize.TraceEngineDispatch and J.Customize.TraceSideLaneExit then
         require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'lane-ongoing-effects',0.7,
@@ -2852,9 +2854,13 @@ end
 
 -- A side laner can recover contact without waiting for the wave to enter the
 -- local last-hit scan. This is a walk to experience range, not a commit.
-function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening, goal, deadline)
+function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening, goal, deadline, controllerSnapshot)
     local planner = require(GetScriptDirectory() .. '/FunLib/side_lane_return')
     local engine = {
+        unifiedOrdinary=type(controllerSnapshot)=='table' and controllerSnapshot.actor==bot
+            and controllerSnapshot.lane==lane and controllerSnapshot.clock==DotaTime()
+            and controllerSnapshot.active==true and controllerSnapshot.ownershipKnown==true
+            and not controllerSnapshot.macro,
         DotaTime=DotaTime, GetUnitList=GetUnitList, GetTower=GetTower, GetOpposingTeam=GetOpposingTeam,
         GetLaneFrontLocation=GetLaneFrontLocation, GetAmountAlongLane=GetAmountAlongLane,
         GetUnitToUnitDistance=GetUnitToUnitDistance, GetUnitToLocationDistance=GetUnitToLocationDistance,
@@ -5195,7 +5201,8 @@ end
 local laneCreepApproachPurposes={['lane-last-hit']=true,['lane-setup']=true,['lane-native-reentry']=true,
     ['lane-fallback']=true,['lane-lateral']=true,['lane-reposition']=true,['lane-replan']=true}
 function J.UsesSideLaneCreepApproach(bot,lane,purpose)
-    if not J.Customize or J.Customize.TestSideLaneCreepApproach~=true then return false end
+    if not J.Customize or J.Customize.TestSideLaneCreepApproach~=true
+        and J.Customize.UnifiedSideLaneController~=true then return false end
     if purpose=='lane-native-reentry' and (J.Customize.NativeSideLaneTaskHandoff~=true
         or bot.ohaNativeSideLaneHandoff~=true or not J.IsCore(bot) or DotaTime()<40 or DotaTime()>=600) then return false end
     return laneCreepApproachPurposes[purpose]==true and (lane==LANE_TOP or lane==LANE_BOT)
@@ -5404,7 +5411,13 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     local hp,range,core=J.GetHP(bot),bot:GetAttackRange(),J.IsCore(bot)
     if type(hp)~='number' or type(range)~='number' or type(core)~='boolean' then input.decline='unknown-actor-state';return model.Evaluate(input) end
     if not core and range<310 then input.decline='role-ineligible';return model.Evaluate(input) end
-    if hp<LaneApproachHealthFloor(range) then input.decline='low-health';return model.Evaluate(input) end
+    -- The unified owner admits only literal in-place resource contacts below
+    -- the approach floor. Full current threat/effect/identity checks still run;
+    -- it cannot borrow that exception for any step or optional hero pressure.
+    local unifiedContact=J.Customize and J.Customize.UnifiedSideLaneController==true
+        and purpose=='lane-last-hit' and point.x==input.origin.x and point.y==input.origin.y
+        and J.IsInRange(bot,target,J.GetAttackRangeToTarget(bot,target))
+    if hp<LaneApproachHealthFloor(range) and not unifiedContact then input.decline='low-health';return model.Evaluate(input) end
     local travel=GetUnitToLocationDistance(bot,point)
     local speed=bot:GetCurrentMovementSpeed()
     if type(speed)~='number' or speed~=speed or math.abs(speed)==math.huge or speed<=0 then
@@ -12554,7 +12567,7 @@ end
 
 -- One decision owner for deliberate 2-on-1 lane contact. Other nearby
 -- enemies, ordinary lane work, and hard survival keep their existing owners.
-function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure, supportDecision)
+function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure, supportDecision, resourceObservation)
     local lane = bot:GetAssignedLane()
     local receipt=bot.ohaSupportAdvanceReceipt
     local continuingExit=supportDecision and supportDecision.now==DotaTime() and supportDecision.kind=='exit'
@@ -12651,10 +12664,14 @@ function J.GetSideLaneContactResponse(bot, enemies, tower, underPressure, suppor
         or J.IsValid(current) and current:IsCreep() and J.IsFinishingLaningAttack(bot, current)
     local urgent = false
     if not emergency and (confirmed or active > 0) and not lastHit and not bot:IsDisarmed() then
-        local creeps = bot:GetNearbyLaneCreeps(bot:GetAttackRange() + 70, true)
-        if #creeps > 0 then
-            local hit, approach = J.GetLaningLastHitTarget(bot, creeps, tower, J.GetLaningAttackDamage(bot), enemies)
-            urgent = hit ~= nil and not approach
+        if resourceObservation then
+            urgent=resourceObservation.target~=nil and not resourceObservation.approach
+        else
+            local creeps = bot:GetNearbyLaneCreeps(bot:GetAttackRange() + 70, true)
+            if #creeps > 0 then
+                local hit, approach = J.GetLaningLastHitTarget(bot, creeps, tower, J.GetLaningAttackDamage(bot), enemies)
+                urgent = hit ~= nil and not approach
+            end
         end
     end
 

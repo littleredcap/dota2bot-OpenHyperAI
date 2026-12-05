@@ -8826,6 +8826,8 @@ function ItemUsageThink()
 	if bot.lastItemFrameProcessTime == nil then bot.lastItemFrameProcessTime = DotaTime() end
 	if DotaTime() > 30 and (DotaTime() - bot.lastItemFrameProcessTime < (bot.frameProcessTime * (1 + Customize.ThinkLess))) then return end
 	bot.lastItemFrameProcessTime = DotaTime()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').ProtectsAction(J,bot) then return end
 	if bot.ohaNativeSideLaneHandoff
 		and require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').ProtectsWindup(bot) then return end
 	if not J.IsNoItemIllution(bot) then ItemUsageComplement() end
@@ -8932,7 +8934,10 @@ function AbilityUsageThink()
 	end
 	if bot.ohaNativeSideLaneHandoff
 		and require(GetScriptDirectory() .. '/FunLib/native_side_lane_handoff').ProtectsWindup(bot) then return end
-	J.CheckBotIdleState()
+	local unified=type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller')
+	if unified and unified.ProtectsAction(J,bot) then return end
+	if not unified or not unified.InScope(J,bot) then J.CheckBotIdleState() end
 	-- Fountain protection must not disable safe movement recovery. Still
 	-- suppress all hero ability decisions until the protection is gone.
 	if invulnerable then return end

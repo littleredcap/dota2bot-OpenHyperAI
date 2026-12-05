@@ -11,6 +11,10 @@ local roshTimeFlag = false
 local Roshan
 
 function GetDesire()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalBid(J,bot,BOT_MODE_ROSHAN)
+		if bid~=nil then return bid end
+	end
 	local res = GetDesireHelper()
 	if res > 0.6 then J.ModeAnnounce(bot, 'say_roshan', 30) end
 	return res

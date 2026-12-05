@@ -1,0 +1,283 @@
+-- Production picker, core ownership, complete risk qualifier and real shared
+-- action identity. Tactical forecast/risk values are explicit offline inputs;
+-- these fixtures do not pretend to reconstruct a complete safe replay frame.
+local function read(path)local f=assert(io.open(path,'rb'));local v=f:read('*a'):gsub('\r\n','\n');f:close();return v end
+local source=read('tests/test_lane_tower_local_last_hit.lua')
+local scene=assert(loadstring(source:sub(1,assert(source:find('\ndo\n',1,true))-1)..'\nreturn scene'))()
+local n=0
+local function check(v,why)n=n+1;assert(v,why)end
+local function no()return false end
+local function fixture()
+    local s=scene();local j,b,e=s.j,s.bot,s.env
+    s.now,s.lane,s.core,s.harm,s.recentIDs,s.enemies=180,3,true,0,{},{}
+    b.range=400;b.mode=1;b.action=1;b.hp=1000;b.maxHp=1000
+    s.creeps={s.near};s.near.hp=71;s.near.loc=e.Vector(100,0)
+    b.IsHero=function()return true end;b.IsIllusion=no;b.IsInvulnerable=no
+    b.GetMaxHealth=function()return 1000 end;b.DistanceFromFountain=function()return s.fountain or 4000 end
+    b.GetAssignedLane=function()return s.lane end
+    b.WasRecentlyDamagedByAnyHero=no
+    b.Action_ClearActions=function()s.orders[#s.orders+1]={'clear'};b.action=1;b.target=nil end
+    b.GetItemInSlot=function()end
+    b.GetNearbyTrees=function()return {}end
+    j.GetTeamFountain=function()return e.Vector(-5000,0)end
+    j.GetLaneOngoingEffectCoverage=function()return {kind=s.effects or 'none',observedAt=s.now}end
+    j.AllowsLaneResourceEffectAdmission=function(c)return c.kind=='none' or c.kind=='friendly-only'end
+    j.Customize.UnifiedSideLaneController=true;j.Customize.TraceEngineDispatch=false
+    j.GetHP=function(u)return u:GetHealth()/u:GetMaxHealth()end
+    j.GetMP=function()return s.mp or 1 end
+    j.GetNearbyHeroes=function()return s.enemies end
+    j.GetEnemiesAroundAncient=function()return s.baseThreat and 1 or 0 end
+    j.Utils=j.Utils or {};j.Utils.IsTeamPushingSecondTierOrHighGround=function()return s.teamMacro==true end
+    j.GetDefenseTeleportDuty=function()return s.accepted end
+    j.GetHumanPing=function()return s.human,s.humanPing end
+    j.GetPostFightDuty=function()error('unselected proposal must not be consulted as ownership')end
+    j.GetSideLaneContactResponse=function()return s.contactKind,s.exitPoint,s.trade end
+    j.GetSideLaneYieldPoint=function()return s.exitPoint end
+    j.GetSideSupportNonHeroDamage=function()return s.nonhero or 0 end
+    j.IsLaningUnderPressure=function()return s.pressure==true end
+    j.GetChronosphereAvoidanceLocation=function()return s.areaExit end
+    j.GetShrapnelEscapeLocation=function()end
+    j.ShouldRetreatFromEnemyReinforcements=function()return s.reinforced==true end
+    j.IsLethalChaseStep=function()return s.lethalChase==true end
+    j.GetSideLaneReturnPoint=function()return s.returnPoint end
+    j.ShouldSaveSideDenySwing=no
+    j.CanSpendLaneTradeTime=function()return s.canTrade==true end
+    j.GetLaningHarassTarget=function()return s.trade end
+    j.GetSideLanePressureStep=function()return s.pressurePoint end
+    j.GetSideLaneCreepDrag=function()return s.dragTarget,s.dragPoint end
+    j.GetSideSupportAdvanceDecision=function()return s.supportDecision end
+    -- The actual picker/ownership/qualifier/Issue remain those from scene().
+    j.GetLaningCreepPosition=function()return s.setupPoint end
+    e.GetGameMode=function()return 0 end;e.GAMEMODE_MO=23;e.GAMEMODE_1V1MID=21
+    e.BOT_MODE_LANING=1;e.BOT_MODE_RETREAT=4;e.BOT_MODE_ROAM=3;e.BOT_MODE_TEAM_ROAM=9;e.BOT_MODE_FARM=8
+    e.BOT_MODE_DEFEND_TOWER_TOP=11;e.BOT_MODE_DEFEND_TOWER_MID=12;e.BOT_MODE_DEFEND_TOWER_BOT=13
+    e.BOT_ACTION_TYPE_IDLE=1;e.BOT_ACTION_TYPE_MOVE_TO=2;e.BOT_ACTION_TYPE_MOVE_TO_DIRECTLY=3;e.BOT_ACTION_TYPE_ATTACK=4
+    e.TEAM_NEUTRAL=4
+    e.Camp={Plan=function()return s.camp end,Think=function(_,p,dispatch)
+        s.campCalls=(s.campCalls or 0)+1;return dispatch('Action_MoveToLocation',p.goal)
+    end,Cancel=function()b.ohaLaneCamp=nil end}
+    local old=e.require;local modules={}
+    e.require=function(path)
+        if path=='bots/FunLib/lane_camp' then return e.Camp end
+        if path:find('bots/FunLib/side_lane_',1,true)==1 or path=='bots/FunLib/lane_plan' then
+            if not modules[path] then modules[path]=setfenv(assert(loadfile(path..'.lua')),e)() end
+            return modules[path]
+        end
+        return old(path)
+    end
+    e._G=e
+    local C=e.require('bots/FunLib/side_lane_controller')
+    function s:bid(mode)return C.Bid(j,b,mode or e.BOT_MODE_LANING,e)end
+    function s:run()return C.Think(j,b,b.mode,e)end
+    s.controller=C
+    return s
+end
+do
+    local s=fixture()
+    check(s:bid()==.74 and #s.orders==0,'real ready picker proposes one Lane owner without issuing')
+    for _,mode in ipairs({3,4,8,9,11,12,13})do check(s:bid(mode)==0,'ordinary competing mode yields: '..mode)end
+    s:run()
+    check(#s.orders==1 and s.orders[1][1]=='attack' and s.orders[1][2]==s.near,'selected Think uses the original real attack receipt')
+    check(s.selectedTarget==s.near,'actual accepted attack publishes the same target to hero skill decisions')
+    local work=s.bot.ohaUnifiedSideLane.work
+    s:run();check(#s.orders==1,'a second callback protects the unreleased real shot')
+    check(s.controller.ProtectsAction(s.j,s.bot,s.env),'hero and item callbacks share that same pending attack')
+    check(work.startedAt==180,'continuous wave responsibility starts at its actual first selection')
+    s.bot:Action_MoveToLocation(s.env.Vector(-200,0))
+    check(#s.orders==1 and s.bot.ohaActionPolicyRejected.method=='Action_MoveToLocation',
+        'an old direct movement cannot cross the API boundary during the new owner')
+    check(s.j.IssueOwnedAction(s.bot,'legacy-roam','Action_AttackUnit',s.near,true)==nil,
+        'a rejected legacy attack cannot acquire a submission identity')
+    check(#s.orders==1,'legacy direct and owned API paths share the same exclusion')
+end
+do
+    local s=fixture()
+    s:run();s.now=180.4;s:run()
+    check(#s.orders==2,'an unconfirmed released shot receives at most one fresh bounded correction')
+    s.now=180.8;s:run()
+    check(#s.orders==2 and s.bot.ohaUnifiedSideLane.phase=='attack-blocked',
+        'repeated API acceptance without a real release is exposed as blocked')
+    s.now=181;s:run()
+    check(s.bot.ohaUnifiedSideLane.decision.kind=='wait','the unchanged blocked attack cannot reacquire the same work in place')
+    s.bot.lastAttack=181;s.now=181.2;s:run()
+    check(s.bot.ohaUnifiedSideLane.blocked==nil,'a subsequently observed real release retires the stale blockage evidence')
+end
+do
+    local old=read('tests/test_native_side_lane_reentry.lua')
+    local prior=assert(loadstring(old:sub(1,assert(old:find('\ndo\n',1,true))-1)..'\nreturn setup'))()()
+    prior.otherDuty={role='clear',lane=prior.lane}
+    check(prior.laneBid()<.74,'the actual retained old lane path reproduces the unselected post-fight reentry veto')
+    local s=fixture();s.bot.mode=13;s.bot.ohaOuterTowerHoldUntil=999
+    check(s:bid()==.74,'the unified owner removes that proposal-only veto at the complete ordinary lane boundary')
+end
+do
+    local src=read('bots/mode_laning_generic.lua')
+    local first=assert(src:find('local assignedLane = bot:GetAssignedLane()',1,true))
+    local last=assert(src:find('if bot.ohaNativeSideLaneHandoff and J.Customize.TraceNativeSideActions',first,true))
+    for _,enabled in ipairs({false,true})do
+        local s=fixture();local b,j,e=s.bot,s.j,s.env
+        j.Customize.NativeSideLaneTaskHandoff=true;j.Customize.UnifiedSideLaneController=enabled
+        j.GetPosition=function()return 1 end
+        e.J=j;e.bot=b;e.botAttackRange=150;e.botName='npc_dota_hero_skeleton_king'
+        e.local_mode_laning_generic=nil;e.LANE_NONE=0
+        b.GetActiveMode=function()error('engine mode queried during initialization')end
+        e.ThinkLane=function()end;e.Think=nil
+        local tail='\nif not engineMid and not engineSideCore then Think=ThinkLane end\nreturn engineSideCore,Think'
+        local native,think=setfenv(assert(loadstring(src:sub(first,last-1)..tail)),e)()
+        check(native~=enabled and (type(think)=='function')==enabled,'paired actual callback registration for flag='..tostring(enabled))
+        check(b.ohaNativeSideLaneHandoff~=enabled,'the new and old native creep executor cannot both own the lane')
+    end
+end
+do
+    local s=fixture();local b,j,e=s.bot,s.j,s.env
+    b.ohaUnifiedSideLaneEnabled=true;b.mode=13
+    b.GetUnitName=function()return 'npc_dota_hero_skeleton_king'end
+    local previous=e.require
+    e.require=function(path)
+        if path=='bots/FunLib/aba_defend' then return {
+            GetDefendDesire=function()error('retired ordinary defense bidder ran')end,
+            DefendThink=function()error('retired ordinary defense executor ran')end,
+            OnEnd=function()end}end
+        if path=='bots/FunLib/jmz_func' then return j end
+        return previous(path)
+    end
+    setfenv(assert(loadfile('bots/mode_defend_tower_bot_generic.lua')),e)()
+    check(e.GetDesire()==0,'the actual own-T1 mode adapter stops the retired ordinary bidder')
+    e.Think();check(#s.orders==0,'the actual Defend callback cannot run its old stand-behind-tower executor')
+end
+do
+    local s=fixture()
+    check(s.controller.Think(s.j,s.bot,3,s.env) and #s.orders==0,'a stale callback is not an alternative execution entrance')
+end
+do
+    local s=fixture();s.bot.hp=450
+    s:run()
+    check(#s.orders==1 and s.orders[1][1]=='attack','low body alone does not ban a fully qualified literal in-place resource')
+    s=fixture();s.bot.hp=450;s.harm=150;s:run()
+    check(#s.orders==0,'the low-body contact still requires the complete current damage budget')
+end
+do
+    local s=fixture();s.creeps={};s.bot.hp=200
+    s:run()
+    check(#s.orders==1 and s.orders[1][1]=='move' and s.bot.ohaUnifiedSideLane.decision.kind=='recovery',
+        'a depleted body has explicit qualified reset work instead of permanent no-resource waiting')
+    s=fixture();s.creeps={};s.bot.hp=200;s.effects='ownership-unknown'
+    check(s:bid(4)==1 and #s.orders==0,'unknown ongoing effects cannot certify the local recovery route')
+end
+do
+    local s=fixture();s.bot.mode=13
+    s.bot._defend={waveClearLane=3};s.bot.ohaOuterTowerHoldUntil=999
+    check(s:bid()==.74,'an old same-lane ordinary formation does not own the new resource chain')
+    s:run();check(#s.orders==0,'stale selected Defend Think cannot submit a Lane action')
+    s.bot.mode=1;s.now=180.1;s:run()
+    check(#s.orders==1,'actual Lane selection can immediately consume the same qualified resource')
+end
+do
+    local s=fixture();s.accepted={id='actual-teleport'}
+    check(s:bid()==nil,'accepted macro duty returns responsibility to its actual expert')
+    check(not s:run() and #s.orders==0,'the common executor never races acquired macro work')
+    s.accepted=nil;s.baseThreat=true
+    check(s:bid()==nil,'same-frame arbitration is a snapshot rather than callback-order dependent')
+    s.now=181;check(s:bid()==nil,'next frame observes new base-defense work')
+end
+do
+    local s=fixture();s.accepted={id='actual-teleport'};s.harm=900
+    check(s:bid(4)==1,'an acquired macro cannot suppress immediate lethal-origin survival')
+    s=fixture();s.human={};s.humanPing={normal_ping=true,time=179,location=s.env.Vector(-1000,0)}
+    check(s:bid()==nil,'a current human assembly command retains its explicit handoff')
+    s.now=190;check(s:bid()==.74,'expired human assembly cannot keep the lane occupied')
+end
+do
+    local s=fixture();s.harm=900;s.exitPoint=s.env.Vector(-120,0)
+    check(s:bid()==.98 and s:bid(4)==0,'a qualified short escape has one selected executor')
+    s:run();check(#s.orders==1 and s.orders[1][1]=='move','lethal visible threat can replace an otherwise ready last hit')
+    s.now=181;s.exitPoint=nil
+    check(s:bid(4)==1 and s:bid()==0,'unknown short exit delegates the whole survival action to native Retreat')
+end
+do
+    local s=fixture();s.areaExit=s.env.Vector(-250,0)
+    s:run();check(#s.orders==1 and s.orders[1][1]=='move','area avoidance formerly owned by Roam remains a real survival action')
+    s=fixture();s.reinforced=true
+    check(s:bid(4)==1.15,'a real reinforcement emergency retains its original native survival priority')
+end
+for _,kind in ipairs({'cast','queue','tp','hidden','unsafe','core-owns'})do
+    local s=fixture()
+    if kind=='cast' then s.bot.casting=true
+    elseif kind=='queue' then s.queued=1
+    elseif kind=='tp' then s.bot.mods.modifier_teleporting=true
+    elseif kind=='hidden' then
+        s.near.hidden=true;s.near.GetHealth=function()error('hidden health')end;s.near.GetLocation=function()error('hidden position')end
+    elseif kind=='unsafe' then s.harm=300
+    else
+        s.core=false
+        local core=s.unit('partner',110,0);core.team=2;core.core=true;core.damage=100
+        s.owners={core}
+    end
+    s:run();check(#s.orders==0,'normal action is rejected/protected for '..kind)
+end
+do
+    local s=fixture();local hidden=s.unit('hidden-enemy',50,0);hidden.hidden=true
+    hidden.GetLocation=function()error('hidden hero geometry')end
+    hidden.GetHealth=function()error('hidden hero health')end
+    hidden.GetMana=function()error('hidden hero mana')end
+    s.enemies={hidden};s:run()
+    check(#s.orders==1,'hidden handles are filtered before any new private query')
+end
+do
+    local s=fixture();s.creeps={};s.returnPoint=s.env.Vector(400,0)
+    s:run();local state=s.bot.ohaUnifiedSideLane
+    check(#s.orders==1 and state.execution.point==s.returnPoint,'return work uses the common execution identity')
+    local started=state.work.startedAt
+    s.now=180.4;s.bot.loc=s.env.Vector(110,0);s:run()
+    check(#s.orders==1,'real progress retains the movement without duplicate API calls')
+    s.now=181;s.bot.loc=s.env.Vector(399,0);s.creeps={s.near};s.near.loc=s.env.Vector(450,0)
+    s:run()
+    check(#s.orders==2 and s.orders[2][1]=='attack','arrival -> ready last hit has no stage expiration/rearm gap')
+    check(state.work.startedAt==started,'return, contact and attack are one continuous responsibility')
+end
+do
+    local s=fixture();s.creeps={};s.returnPoint=s.env.Vector(400,0)
+    s:run();s.now=180.5;s.bot.loc=s.env.Vector(-150,0);s:run()
+    check(s.bot.ohaUnifiedSideLane.execution.lastProgress==180,'movement away from the actual goal is not fulfilled route progress')
+end
+do
+    local s=fixture();s.creeps={};s.returnPoint=s.env.Vector(400,0)
+    s:run();s.now=181.3;s:run()
+    check(#s.orders==2,'a confirmed stationary move gets one fresh same-endpoint correction')
+    s.now=182.6;s:run()
+    check(#s.orders==2 and s.bot.ohaUnifiedSideLane.phase=='blocked','a second stall is exposed instead of renewing fictitious progress')
+    s.now=183;s:run()
+    check(#s.orders<=3 and s.bot.ohaUnifiedSideLane.decision.kind=='wait','the blocked point cannot be reacquired in place')
+end
+do
+    local s=fixture();s.fountain=0;s.bot.hp=500
+    check(s:bid()==.74,'recovery has an explicit owner in the fountain')
+    s:run();check(#s.orders==0 and s.bot.ohaUnifiedSideLane.decision.kind=='recovery','regeneration is not mistaken for ordinary idling')
+    s.now=181;s.bot.hp=1000;s.creeps={};s.returnPoint=s.env.Vector(400,0)
+    s:run();check(#s.orders==1,'fresh body readiness starts return without an old Retreat occupancy gate')
+end
+do
+    local s=fixture();s.core=false;s.creeps={};s.camp={goal=s.env.Vector(-400,0)}
+    s:run();check(s.campCalls==1 and #s.orders==1,'qualified support camp work enters only the shared action funnel')
+    s.now=180.1;s:run();check(#s.orders==1,'subordinate camp movement does not resubmit its order every Think')
+end
+do
+    local s=fixture();s.creeps={};s.bot.mode=7
+    s:bid()
+    check(s.controller.OptionalThink(s.j,s.bot,7,s.env)==false,'an empty lane can explicitly hand a tick to optional map work')
+    s.bot:Action_MoveToLocation(s.env.Vector(-300,0))
+    check(#s.orders==1,'accepted optional work has actual API permission')
+    s.now=181;s.creeps={s.near}
+    s.bot:Action_MoveToLocation(s.env.Vector(-600,0))
+    check(#s.orders==1,'new resource observation revokes stale optional permission before its next raw API call')
+end
+for _,kind in ipairs({'off','mid','late','override','pre-game'})do
+    local s=fixture()
+    if kind=='off' then s.j.Customize.UnifiedSideLaneController=false
+    elseif kind=='mid' then s.lane=2
+    elseif kind=='late' then s.now=900
+    elseif kind=='override' then s.bot.ohaUnifiedLaneEligible=false
+    else s.now=-10 end
+    check(s:bid()==nil and not s:run(),'paired old behavior remains responsible outside new scope: '..kind)
+end
+print('PASS real unified side-lane pipeline '..n..' checks')

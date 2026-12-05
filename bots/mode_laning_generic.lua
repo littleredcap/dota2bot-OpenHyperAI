@@ -785,11 +785,23 @@ if local_mode_laning_generic == nil and J.Customize and (sideHandoff or J.Custom
 	and (assignedLane == LANE_TOP or assignedLane == LANE_BOT or assignedLane == LANE_NONE or assignedLane == nil) then
 	local role = J.GetPosition(bot)
 	engineSideCore = role == 1 or role == 3
-	if engineSideCore and J.Customize.TraceLaneDecisions then
+	if engineSideCore and J.Customize.TraceLaneDecisions and not J.Customize.UnifiedSideLaneController then
 		print('[OHA lane controller]', bot:GetPlayerID(), botName, 'native-side-core')
 	end
 end
 bot.ohaNativeSideLaneHandoff = engineSideCore and sideHandoff and not J.Customize.TestNativeSideLaneCores
+-- Never query engine mode/action during module initialization. Native creep
+-- Think and the unified Lua Think are paired alternatives, not two executors.
+bot.ohaUnifiedLaneEligible = local_mode_laning_generic == nil
+bot.ohaUnifiedSideLaneEnabled = type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController == true
+if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController == true and not engineMid
+    and bot.ohaUnifiedLaneEligible then
+    engineSideCore = false
+    bot.ohaNativeSideLaneHandoff = false
+    if J.Customize.TraceLaneDecisions then
+        print('[OHA lane controller]',bot:GetPlayerID(),botName,'unified-side-lane-v1')
+    end
+end
 if bot.ohaNativeSideLaneHandoff and J.Customize.TraceNativeSideActions == true then
 	require(GetScriptDirectory() .. '/FunLib/native_side_action_probe').Install(bot, J.Customize)
 end
@@ -860,6 +872,10 @@ local function OrdinaryLaneDesire(level, clock)
 end
 
 function GetDesire()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').Bid(J,bot,BOT_MODE_LANING)
+		if bid~=nil then return bid end
+	end
 	campPlan = nil
 	J.ObserveSideLaneCreepDrag(bot)
 	PickOneAnnouncer()
@@ -1276,6 +1292,8 @@ local function TrySideLaneReturn(coveredRecovery, enemyTower)
 end
 
 local function ThinkLane()
+    if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+        and require(GetScriptDirectory()..'/FunLib/side_lane_controller').Think(J,bot,BOT_MODE_LANING) then return end
     if J.Customize and J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
         require(GetScriptDirectory() .. '/FunLib/lane_shot_timing').Poll(J.Customize, bot)
     end
@@ -2034,6 +2052,8 @@ end
 if not engineMid and not engineSideCore then Think = ThinkLane end
 
 function OnEnd()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').InScope(J,bot) then return end
 	bot.ohaLaneCreepApproachLastOrder = nil
 	-- This short-lived wave receipt is not a queued action. Retreat can own
 	-- movement briefly; only a newly screened Laning tick may use the receipt.

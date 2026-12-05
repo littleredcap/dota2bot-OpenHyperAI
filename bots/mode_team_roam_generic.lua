@@ -105,6 +105,10 @@ local function CancelLaneCourierOrder()
 end
 
 function GetDesire()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').Bid(J,bot,BOT_MODE_TEAM_ROAM)
+		if bid~=nil then return bid end
+	end
     -- local cacheKey = 'GetTeamRoamDesire'..tostring(bot:GetPlayerID())
     -- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.2 * (1 + Customize.ThinkLess))
     -- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
@@ -362,6 +366,8 @@ local function CancelFocusOrder()
 end
 
 function OnEnd()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').InScope(J,bot) then return end
     CancelRescueOrder()
     CancelFocusOrder()
     CancelLaneCourierOrder()
@@ -375,6 +381,8 @@ end
 -- Think
 -- ==============================
 function Think()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').Think(J,bot,BOT_MODE_TEAM_ROAM) then return end
     if J.CanNotUseAction(bot) then return end
     if J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot)
         and not HasModifierThatNeedToAvoidEffects() and not bot:HasModifier('modifier_warlock_upheaval') then return end

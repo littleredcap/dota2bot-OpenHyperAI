@@ -13,7 +13,11 @@ local function context(J, E, bot, lane, opening)
     if (lane ~= E.LANE_TOP and lane ~= E.LANE_BOT) or now < 0 or (now < 40 and not opening)
         or not J.IsInLaningPhase(bot) then return nil, 'inactive-lane' end
     local core = J.IsCore(bot)
+    local unified=E.unifiedOrdinary==true
     local outerHeld=(bot.ohaOuterTowerHoldUntil or 0)>now
+    -- The unified arbiter has already delegated genuinely acquired defense.
+    -- An old unselected formation proposal is no longer a return owner.
+    if unified then outerHeld=false end
     if outerHeld and bot.ohaNativeSideLaneHandoff==true and J.Customize
         and J.Customize.TestSideLaneDefenseWalk==true and E.IsDefenseSelected then
         outerHeld=E.IsDefenseSelected(bot,bot._defend and bot._defend.waveClearLane,E)~=false
@@ -35,13 +39,19 @@ local function context(J, E, bot, lane, opening)
     local early = now < (J.IsModeTurbo() and 480 or 600)
     if not early and not J.IsInRange(bot, tower, 2800) then return nil, 'late-too-far' end
     local returning = early and (now < 40 and opening or recovered or (bot.ohaSideLaneReturnUntil or 0) > now)
+    local unifiedBehind=false
+    if unified then
+        local direction=team==E.TEAM_RADIANT and 1 or -1
+        unifiedBehind=(E.GetAmountAlongLane(lane,origin).amount-E.GetAmountAlongLane(lane,tower:GetLocation()).amount)*direction<0
+        if unifiedBehind then returning=true end
+    end
     local partner = J.GetLanePartner(bot, true)
     local partnerReady = J.IsValidHero(partner) and J.GetHP(partner) >= 0.60
         and not J.IsDisabled(partner) and not J.IsRetreating(partner) and not partner:HasModifier('modifier_teleporting')
     if not core and not returning and (not J.IsValidHero(partner) or not J.IsCore(partner)) then return nil, 'partner-missing' end
     local hub, wave, distance = tower:GetLocation(), nil, (core or returning) and 20000 or 4800
-    local behindTower = false
-    if returning then
+    local behindTower = unifiedBehind
+    if returning and not unified then
         local here = E.GetAmountAlongLane(lane, origin).amount
         local shelter = E.GetAmountAlongLane(lane, hub).amount
         local direction = team == E.TEAM_RADIANT and 1 or -1
@@ -85,7 +95,7 @@ local function context(J, E, bot, lane, opening)
         if J.IsValid(creep) and string.find(creep:GetUnitName(), 'npc_dota_creep_', 1, true)
             and E.GetUnitToLocationDistance(creep, point) <= 700 then hasLaneCover = true; break end
     end
-    local native = bot.ohaNativeSideLaneHandoff == true
+    local native = bot.ohaNativeSideLaneHandoff == true or unified
     local speed
     if native then
         local ok

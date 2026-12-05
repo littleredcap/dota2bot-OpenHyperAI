@@ -320,8 +320,10 @@ local function FinishProbe(bot, plan)
     ReleaseCamp(bot, plan)
 end
 
-local function MoveForCamp(bot, plan, point)
-    local order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_MoveToLocation', point)
+local function MoveForCamp(bot, plan, point, dispatch)
+    local order
+    if dispatch then order=dispatch('Action_MoveToLocation',point)
+    else order=J.IssueOwnedAction(bot, 'lane-camp', 'Action_MoveToLocation', point) end
     if not order then
         Camp.Cancel(bot, 'submission-rejected')
         return false
@@ -411,7 +413,7 @@ function Camp.Plan(bot, lane)
     return best
 end
 
-function Camp.Think(bot, plan)
+function Camp.Think(bot, plan, dispatch)
     local now = DotaTime()
     local current = bot.ohaLaneCamp
     if current and current ~= plan then
@@ -433,7 +435,7 @@ function Camp.Think(bot, plan)
         end
         local starting = bot.ohaLaneCamp ~= plan
         bot.ohaLaneCamp = plan
-        if not MoveForCamp(bot, plan, plan.goal) then return false end
+        if not MoveForCamp(bot, plan, plan.goal, dispatch) then return false end
         if starting then TracePull(bot, plan, 'probe-order') end
         return true
     end
@@ -456,7 +458,7 @@ function Camp.Think(bot, plan)
                 point = GetPullAttackStep(bot, target)
                 if not point then Camp.Cancel(bot, 'camp-approach'); return false end
             end
-            return MoveForCamp(bot, plan, point)
+            return MoveForCamp(bot, plan, point, dispatch)
         elseif plan.attackAt == nil or now >= plan.attackAt then
             if plan.kind == 'pull' then
                 local impact, travel = PullIntercept(bot, target, plan.goal)
@@ -490,7 +492,9 @@ function Camp.Think(bot, plan)
             end
             local _, release = J.GetAttackProDelayTime(bot, target)
             local attackTime = bot:GetLastAttackTime()
-            local order = J.IssueOwnedAction(bot, 'lane-camp', 'Action_AttackUnit', target, true)
+            local order
+            if dispatch then order=dispatch('Action_AttackUnit',target)
+            else order=J.IssueOwnedAction(bot, 'lane-camp', 'Action_AttackUnit', target, true) end
             if not order then Camp.Cancel(bot,'submission-rejected'); return false end
             plan.attackTime, plan.drawAt = attackTime, now + math.min(1, (release or 0.3) + 0.25)
             plan.target = target
@@ -562,7 +566,7 @@ function Camp.Think(bot, plan)
             end
         end
     end
-    if GetUnitToLocationDistance(bot, plan.goal) > 120 then return MoveForCamp(bot, plan, plan.goal) end
+    if GetUnitToLocationDistance(bot, plan.goal) > 120 then return MoveForCamp(bot, plan, plan.goal, dispatch) end
     return true
 end
 

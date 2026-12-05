@@ -14,6 +14,10 @@ local IsEnemyTier2Down = false
 local hAbilityCapture = bot:GetAbilityByName('ability_capture')
 
 function GetDesire()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalBid(J,bot,BOT_MODE_OUTPOST)
+		if bid~=nil then return bid end
+	end
 	if (bot.ohaIdleRecoveryUntil or 0) > math.max(0, DotaTime())
 		or (bot.ohaOuterTowerHoldUntil or 0) > math.max(0, DotaTime()) then return BOT_MODE_DESIRE_NONE end
 	-- local cacheKey = 'GetOutpostDesire'..tostring(bot:GetPlayerID())
@@ -103,6 +107,8 @@ function OnEnd()
 end
 
 function Think()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalThink(J,bot,BOT_MODE_OUTPOST) then return end
 	if J.CanNotUseAction(bot) then return end
 	if J.Utils.IsBotThinkingMeaningfulAction(bot, Customize.ThinkLess, "outpost") then return end
 

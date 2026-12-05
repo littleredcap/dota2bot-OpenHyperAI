@@ -25,6 +25,10 @@ local function HasNearbyThreat()
 end
 
 function GetDesire()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalBid(J,bot,BOT_MODE_SIDE_SHOP)
+		if bid~=nil then return bid end
+	end
 	-- local cacheKey = 'GetSideShopDesire'..tostring(bot:GetPlayerID())
 	-- local cachedVar = J.Utils.GetCachedVars(cacheKey, 0.6 * (1 + Customize.ThinkLess))
 	-- if DotaTime() > 30 and cachedVar ~= nil then return cachedVar end
@@ -281,6 +285,8 @@ function OnEnd()
 end
 
 function Think()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalThink(J,bot,BOT_MODE_SIDE_SHOP) then return end
     if J.CanNotUseAction(bot) then return end
     if not canVisitTormentor or HasNearbyThreat()
         or (canDoTormentor and (not X.IsTeamHealthy() or not X.HasEnoughAttackDamage())) then

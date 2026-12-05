@@ -178,6 +178,10 @@ end
 -- GetDesire  (reference structure, with local additions)
 --------------------------------------------------------------------
 function GetDesire()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalBid(J,bot,BOT_MODE_RUNE)
+		if bid~=nil then return bid end
+	end
 	X.InitRune()
 	pursueWisdom = false
 
@@ -362,6 +366,8 @@ end
 -- Think  (reference structure)
 --------------------------------------------------------------------
 function Think()
+	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalThink(J,bot,BOT_MODE_RUNE) then return end
 	local now = DotaTime()
 	if J.CanNotUseAction(bot, now < 0) then return end
 	if now>=0 and HasProtectedLaneShot(bot) then return end
