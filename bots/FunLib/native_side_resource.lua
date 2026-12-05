@@ -212,7 +212,8 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
     local decision=J.QualifyLaneCreepApproach(bot,lane,target,at,tower,enemies,'lane-last-hit')
     local qualified=decision and decision.allow==true and decision.kind=='in-range'
         and decision.target==target and decision.point==at and decision.clock==now
-    if audit then audit.shot=qualified and 'candidate' or decision and decision.reason or 'missing-qualification' end
+    if audit then audit.shot=qualified and (decision.evaluated and decision.evaluated.stationaryShotWithoutScreen
+        and 'candidate-no-screen' or 'candidate') or decision and decision.reason or 'missing-qualification' end
     if qualified then return {kind='shot',target=target,
         purpose=(nativeAway and 'native-away-' or contested and 'contested-'
             or current and 'resource-contact-' or nativeMove and 'native-move-' or 'native-idle-')

@@ -5342,6 +5342,11 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     local gap=J.GetLocationToLocationDistance(input.origin,wave)
     local remaining=J.GetLocationToLocationDistance(point,wave)
     input.evaluated.targetPoint,input.evaluated.targetDistance,input.evaluated.remaining=wave,gap,remaining
+    -- A screen qualifies travel into a wave, not a shot already at contact.
+    -- Keep the same full point/path threat budget below for this stationary
+    -- last hit; setup, native re-entry and every actual step retain the screen.
+    local stationaryShot=range<310 and purpose=='lane-last-hit' and core and travel<=1
+        and gap<=J.GetAttackRangeToTarget(bot,target)
     if range<310 and (purpose=='lane-last-hit' or purpose=='lane-setup' or purpose=='lane-native-reentry') then
         if gap>1200 then input.decline='target-too-far';return model.Evaluate(input) end
         if gap>range+550 then
@@ -5351,7 +5356,11 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
                 if J.IsValid(ally) and J.IsInRange(ally,target,550) then screen=screen+1 end
             end
             if screen<2 then input.decline='far-melee-no-screen';return model.Evaluate(input) end
-        elseif #bot:GetNearbyLaneCreeps(750,false)==0 then input.decline='melee-no-screen';return model.Evaluate(input) end
+        else
+            local screened=#bot:GetNearbyLaneCreeps(750,false)>0
+            input.evaluated.stationaryShotWithoutScreen=stationaryShot and not screened
+            if not stationaryShot and not screened then input.decline='melee-no-screen';return model.Evaluate(input) end
+        end
     elseif purpose=='lane-setup' then
         local partner=J.GetLanePartner(bot)
         if gap>range+250 or bot:WasRecentlyDamagedByAnyHero(2) or bot:WasRecentlyDamagedByCreep(1)
