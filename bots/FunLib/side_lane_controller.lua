@@ -1,7 +1,11 @@
 local Snapshot=require(GetScriptDirectory()..'/FunLib/side_lane_snapshot')
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
-local M={Revision='unified-side-lane-v1'}
+local M={Revision='unified-side-lane-v2'}
+
+local function optional(decision)
+    return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
+end
 
 local function engine()
     return setmetatable({Camp=require(GetScriptDirectory()..'/FunLib/lane_camp')},{__index=_G})
@@ -28,7 +32,7 @@ local function observe(J,bot,E,fresh,selected)
             local d=state.decision
             if d and (d.kind=='delegate' or d.proposal and d.proposal.action=='native') then return true end
             local external=state.external
-            return d and d.kind=='wait' and external and external.clock==E.DotaTime()
+            return optional(d) and external and external.clock==E.DotaTime()
                 and external.mode==actor:GetActiveMode() or false
         end
         bot.ohaActionPolicy=state.policy
@@ -39,6 +43,12 @@ local function observe(J,bot,E,fresh,selected)
         or state.snapshot.attackTarget~=bot:GetAttackTarget() or state.snapshot.lastAttack~=bot:GetLastAttackTime() then
         state.snapshot=Snapshot.Capture(J,E,bot,state,selected)
         state.decision=Plan.Choose(state.snapshot)
+        -- Observation of the engine's actual selected Lane closes the Lua
+        -- subtask. A bid for Lane alone is not a handoff or new ownership.
+        if state.decision.kind=='nativeLane' and state.snapshot.mode==E.BOT_MODE_LANING then
+            state.work,state.transition=Plan.Advance(state.work,state.decision)
+            state.execution,state.drag=nil,nil
+        end
     end
     return state,state.snapshot,state.decision
 end
@@ -46,6 +56,11 @@ end
 function M.Bid(J,bot,mode,E)
     E=E or engine()
     if not M.InScope(J,bot,E) then return nil end
+    -- Lane intentionally has no Lua Think under the native executor. Keep
+    -- submission feedback observable even while that executor is selected.
+    if J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
+        require(GetScriptDirectory()..'/FunLib/lane_shot_timing').Poll(J.Customize,bot)
+    end
     local _,s,decision=observe(J,bot,E,false)
     if J.Customize.TraceEngineDispatch then
         require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(J.Customize,bot,'unified-side-lane-bid',0.7,
@@ -63,7 +78,7 @@ function M.OptionalBid(J,bot,mode,E)
     E=E or engine()
     if not M.InScope(J,bot,E) then return nil end
     local _,_,decision=observe(J,bot,E,false)
-    if decision.kind=='wait' then return nil end
+    if optional(decision) then return nil end
     return Plan.ModeBid(decision,mode)
 end
 
@@ -71,7 +86,7 @@ function M.OptionalThink(J,bot,mode,E)
     E=E or engine()
     if not M.InScope(J,bot,E) then return false end
     local state,_,decision=observe(J,bot,E,true)
-    if decision.kind=='wait' and mode==bot:GetActiveMode() then
+    if optional(decision) and mode==bot:GetActiveMode() then
         state.external={clock=E.DotaTime(),mode=mode}
         return false
     end

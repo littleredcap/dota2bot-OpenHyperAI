@@ -10,7 +10,7 @@ local function no()return false end
 local function fixture()
     local s=scene();local j,b,e=s.j,s.bot,s.env
     s.now,s.lane,s.core,s.harm,s.recentIDs,s.enemies=180,3,true,0,{},{}
-    b.range=400;b.mode=1;b.action=1;b.hp=1000;b.maxHp=1000
+    b.range=400;b.mode=3;b.action=1;b.hp=1000;b.maxHp=1000
     s.creeps={s.near};s.near.hp=71;s.near.loc=e.Vector(100,0)
     b.IsHero=function()return true end;b.IsIllusion=no;b.IsInvulnerable=no
     b.GetMaxHealth=function()return 1000 end;b.DistanceFromFountain=function()return s.fountain or 4000 end
@@ -67,15 +67,75 @@ local function fixture()
     end
     e._G=e
     local C=e.require('bots/FunLib/side_lane_controller')
-    function s:bid(mode)return C.Bid(j,b,mode or e.BOT_MODE_LANING,e)end
+    function s:bid(mode)return C.Bid(j,b,mode or e.BOT_MODE_ROAM,e)end
     function s:run()return C.Think(j,b,b.mode,e)end
     s.controller=C
     return s
 end
+
+-- R270: bounded Lua providers had no point at an opening rune, across lanes,
+-- or with a visible wave beyond their reach. The real arbiter must select a
+-- complete executor rather than win Lane with an inert wait.
+for _,case in ipairs({'empty-opening','visible-far-wave','post-macro-cross-lane'})do
+    local s=fixture();s.bot.mode=1
+    if case=='visible-far-wave' then s.near.loc=s.env.Vector(1500,0)
+    else s.creeps={} end
+    if case=='post-macro-cross-lane' then
+        s.accepted={id='finished-defense'};check(s:bid(1)==nil,'accepted work is still delegated')
+        s.accepted=nil;s.now=181
+    end
+    check(s:bid(1)==.74 and s:bid(3)==0,'complete native Lane fallback for '..case)
+    check(s.bot.ohaUnifiedSideLane.decision.kind=='nativeLane','no no-op Lua wait for '..case)
+    s:run();check(#s.orders==0,'handoff does not manufacture a Lua move/clear for '..case)
+end
+
+do
+    local s=fixture();s.bot.mode=1;s.creeps={}
+    s:bid(1)
+    s.bot:Action_MoveToLocation(s.env.Vector(200,0))
+    check(#s.orders==0,'native fallback does not reopen retired ordinary Lua writers')
+end
+
+do
+    local s=fixture();s:run()
+    s.now=180.15;s.bot.mode=1;s.bot.attacking=true;s.bot.target=s.near
+    check(s:bid(1)==.90 and s:bid(3)==0,'actual native Lane attack keeps its mode during necessary windup')
+    s.bot.mode=3
+    check(s:bid(3)==.90 and s:bid(1)==0,'actual Lua Roam attack keeps its mode during necessary windup')
+end
+
+do
+    local s=fixture();s.creeps={};s.canTrade=true
+    s.dragTarget=s.unit('aggro-enemy',300,0);s.dragPoint=s.env.Vector(-300,0)
+    s:run();check(#s.orders==1 and s.orders[1][1]=='attack','aggro starts with exactly one fake attack')
+    local deadline=s.bot.ohaUnifiedSideLane.drag.deadline
+    s.dragTarget.hidden=true
+    s.dragTarget.GetLocation=function()error('hidden aggro target position')end
+    s.dragTarget.GetHealth=function()error('hidden aggro target health')end
+    s.now=180.4;s:run()
+    check(#s.orders==2 and s.orders[2][1]=='move' and s.bot.ohaUnifiedSideLane.drag.returning,
+        'aggro return remains owned after submitting its movement')
+    s.now=180.7;s.bot.loc=s.env.Vector(-100,0);s:run()
+    check(#s.orders==2 and s.bot.ohaUnifiedSideLane.drag.deadline==deadline,
+        'aggro progress is retained without resubmission or a renewed deadline')
+    s.now=181;s.bot.loc=s.dragPoint;s.canTrade=false;s:run()
+    check(s.bot.ohaUnifiedSideLane.drag==nil and s:bid(1)==.74,
+        'actual aggro return arrival hands back to complete native Lane')
+end
+
+do
+    local s=fixture();s.creeps={};s.bot.hp=200
+    s:run();local first=s.bot.ohaUnifiedSideLane.execution.point
+    s.now=180.4;s.bot.loc=s.env.Vector(-100,0);s:run()
+    check(#s.orders==1 and s.bot.ohaUnifiedSideLane.execution.point==first,
+        'a progressing recovery leg retains the original endpoint after fresh path risk checks')
+    s.now=180.5;s.harm=900
+    check(s:bid(4)==1,'new lethal risk preempts a retained recovery leg')
+end
 do
     local s=fixture()
-    check(s:bid()==.74 and #s.orders==0,'real ready picker proposes one Lane owner without issuing')
-    for _,mode in ipairs({3,4,8,9,11,12,13})do check(s:bid(mode)==0,'ordinary competing mode yields: '..mode)end
+    check(s:bid()==.84 and #s.orders==0,'real ready picker proposes one selected Roam owner without issuing')
+    for _,mode in ipairs({1,4,8,9,11,12,13})do check(s:bid(mode)==0,'ordinary competing mode yields: '..mode)end
     s:run()
     check(#s.orders==1 and s.orders[1][1]=='attack' and s.orders[1][2]==s.near,'selected Think uses the original real attack receipt')
     check(s.selectedTarget==s.near,'actual accepted attack publishes the same target to hero skill decisions')
@@ -98,7 +158,9 @@ do
     check(#s.orders==2 and s.bot.ohaUnifiedSideLane.phase=='attack-blocked',
         'repeated API acceptance without a real release is exposed as blocked')
     s.now=181;s:run()
-    check(s.bot.ohaUnifiedSideLane.decision.kind=='wait','the unchanged blocked attack cannot reacquire the same work in place')
+    check(s.bot.ohaUnifiedSideLane.decision.kind=='nativeLane','the unchanged blocked attack cannot reacquire the same work in place')
+    s.bot.mode=1;s:bid(1)
+    check(s.bot.ohaUnifiedSideLane.execution==nil,'observed native selection retires the old Lua execution')
     s.bot.lastAttack=181;s.now=181.2;s:run()
     check(s.bot.ohaUnifiedSideLane.blocked==nil,'a subsequently observed real release retires the stale blockage evidence')
 end
@@ -108,25 +170,29 @@ do
     prior.otherDuty={role='clear',lane=prior.lane}
     check(prior.laneBid()<.74,'the actual retained old lane path reproduces the unselected post-fight reentry veto')
     local s=fixture();s.bot.mode=13;s.bot.ohaOuterTowerHoldUntil=999
-    check(s:bid()==.74,'the unified owner removes that proposal-only veto at the complete ordinary lane boundary')
+    check(s:bid()==.84,'the unified owner removes that proposal-only veto at the complete ordinary lane boundary')
 end
 do
     local src=read('bots/mode_laning_generic.lua')
     local first=assert(src:find('local assignedLane = bot:GetAssignedLane()',1,true))
     local last=assert(src:find('if bot.ohaNativeSideLaneHandoff and J.Customize.TraceNativeSideActions',first,true))
-    for _,enabled in ipairs({false,true})do
+    for _,role in ipairs({1,5,2})do for _,enabled in ipairs({false,true})do
         local s=fixture();local b,j,e=s.bot,s.j,s.env
         j.Customize.NativeSideLaneTaskHandoff=true;j.Customize.UnifiedSideLaneController=enabled
-        j.GetPosition=function()return 1 end
+        j.GetPosition=function()return role end
         e.J=j;e.bot=b;e.botAttackRange=150;e.botName='npc_dota_hero_skeleton_king'
         e.local_mode_laning_generic=nil;e.LANE_NONE=0
         b.GetActiveMode=function()error('engine mode queried during initialization')end
         e.ThinkLane=function()end;e.Think=nil
         local tail='\nif not engineMid and not engineSideCore then Think=ThinkLane end\nreturn engineSideCore,Think'
         local native,think=setfenv(assert(loadstring(src:sub(first,last-1)..tail)),e)()
-        check(native~=enabled and (type(think)=='function')==enabled,'paired actual callback registration for flag='..tostring(enabled))
-        check(b.ohaNativeSideLaneHandoff~=enabled,'the new and old native creep executor cannot both own the lane')
-    end
+        local expected=role==1 or enabled and role==5
+        check(native==expected and (think==nil)==expected,
+            'actual native/Lua callback registration role='..role..' enabled='..tostring(enabled))
+        check(b.ohaNativeSideLaneHandoff==(role==1 and not enabled),
+            'retired stage handoff is paired with the old core configuration')
+        if enabled then check(b.ohaUnifiedLaneEligible==(role~=2),'role two cannot accidentally enter the side pilot')end
+    end end
 end
 do
     local s=fixture();local b,j,e=s.bot,s.j,s.env
@@ -147,7 +213,7 @@ do
 end
 do
     local s=fixture()
-    check(s.controller.Think(s.j,s.bot,3,s.env) and #s.orders==0,'a stale callback is not an alternative execution entrance')
+    check(s.controller.Think(s.j,s.bot,1,s.env) and #s.orders==0,'a stale callback is not an alternative execution entrance')
 end
 do
     local s=fixture();s.bot.hp=450
@@ -167,10 +233,10 @@ end
 do
     local s=fixture();s.bot.mode=13
     s.bot._defend={waveClearLane=3};s.bot.ohaOuterTowerHoldUntil=999
-    check(s:bid()==.74,'an old same-lane ordinary formation does not own the new resource chain')
-    s:run();check(#s.orders==0,'stale selected Defend Think cannot submit a Lane action')
-    s.bot.mode=1;s.now=180.1;s:run()
-    check(#s.orders==1,'actual Lane selection can immediately consume the same qualified resource')
+    check(s:bid()==.84,'an old same-lane ordinary formation does not own the new resource chain')
+    s:run();check(#s.orders==0,'stale selected Defend Think cannot submit a Roam action')
+    s.bot.mode=3;s.now=180.1;s:run()
+    check(#s.orders==1,'actual Roam selection can immediately consume the same qualified resource')
 end
 do
     local s=fixture();s.accepted={id='actual-teleport'}
@@ -185,7 +251,7 @@ do
     check(s:bid(4)==1,'an acquired macro cannot suppress immediate lethal-origin survival')
     s=fixture();s.human={};s.humanPing={normal_ping=true,time=179,location=s.env.Vector(-1000,0)}
     check(s:bid()==nil,'a current human assembly command retains its explicit handoff')
-    s.now=190;check(s:bid()==.74,'expired human assembly cannot keep the lane occupied')
+    s.now=190;check(s:bid()==.84,'expired human assembly cannot keep the lane occupied')
 end
 do
     local s=fixture();s.harm=900;s.exitPoint=s.env.Vector(-120,0)
@@ -247,11 +313,11 @@ do
     s.now=182.6;s:run()
     check(#s.orders==2 and s.bot.ohaUnifiedSideLane.phase=='blocked','a second stall is exposed instead of renewing fictitious progress')
     s.now=183;s:run()
-    check(#s.orders<=3 and s.bot.ohaUnifiedSideLane.decision.kind=='wait','the blocked point cannot be reacquired in place')
+    check(#s.orders<=3 and s.bot.ohaUnifiedSideLane.decision.kind=='nativeLane','the blocked point cannot be reacquired in place')
 end
 do
     local s=fixture();s.fountain=0;s.bot.hp=500
-    check(s:bid()==.74,'recovery has an explicit owner in the fountain')
+    check(s:bid()==.84,'recovery has an explicit owner in the fountain')
     s:run();check(#s.orders==0 and s.bot.ohaUnifiedSideLane.decision.kind=='recovery','regeneration is not mistaken for ordinary idling')
     s.now=181;s.bot.hp=1000;s.creeps={};s.returnPoint=s.env.Vector(400,0)
     s:run();check(#s.orders==1,'fresh body readiness starts return without an old Retreat occupancy gate')

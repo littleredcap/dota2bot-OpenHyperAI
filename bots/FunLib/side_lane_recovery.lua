@@ -5,11 +5,20 @@ local M={}
 
 local function finite(v)return type(v)=='number' and v==v and math.abs(v)<math.huge end
 
-function M.Route(J,E,bot,s,goal)
+function M.Route(J,E,bot,s,goal,state,key)
     local speed=bot:GetCurrentMovementSpeed()
     if not goal or not finite(speed) or speed<=0 then return end
     local gap=E.GetUnitToLocationDistance(bot,goal)
     local point=gap>speed*1.7 and J.VectorTowards(s.origin,goal,speed*1.7) or goal
+    local old=state and state.execution
+    local prior=state and state.work and state.work.decision.proposal
+    if key and prior and prior.recoveryKey==key and old and old.point
+        and old.receipt==J.CurrentActionSubmission(bot)
+        and E.GetUnitToLocationDistance(bot,old.point)>30 then
+        -- Recheck the original leg below. Moving the endpoint forward each
+        -- frame would replace an actually progressing movement continuously.
+        point=old.point
+    end
     local travel=E.GetUnitToLocationDistance(bot,point)
     if travel<=30 then return end
     local horizon=math.max(1.6,travel/speed+0.8)
@@ -65,8 +74,8 @@ function M.Plan(J,E,bot,s,state)
                         if E.IsLocationVisible(at) then
                             if gap<=range then return {action='tree',item=item,tree=tree,reason='available-lane-healing'} end
                             local contact=J.VectorTowards(s.origin,at,gap-range+25)
-                            local point=M.Route(J,E,bot,s,contact)
-                            if point then return {action='move',point=point,routeKnown=true,reason='qualified-healing-contact'} end
+                            local point=M.Route(J,E,bot,s,contact,state,tree)
+                            if point then return {action='move',point=point,routeKnown=true,recoveryKey=tree,reason='qualified-healing-contact'} end
                         end
                     end
                 end
@@ -77,8 +86,8 @@ function M.Plan(J,E,bot,s,state)
     -- fountain round trip. Preserve the old critical-reset boundary; safe
     -- in-place resources are decided by their actual damage/control budget.
     if not home and hp>=.30 and not (hp<.50 and mp<.25) then return end
-    local point=M.Route(J,E,bot,s,J.GetTeamFountain())
-    if point then return {action='move',point=point,routeKnown=true,recoveryHome=true,reason='qualified-body-reset'} end
+    local point=M.Route(J,E,bot,s,J.GetTeamFountain(),state,'home')
+    if point then return {action='move',point=point,routeKnown=true,recoveryKey='home',recoveryHome=true,reason='qualified-body-reset'} end
     return {action='native',mode=E.BOT_MODE_RETREAT,bid=1.0,reason='body-reset-route-unavailable'}
 end
 

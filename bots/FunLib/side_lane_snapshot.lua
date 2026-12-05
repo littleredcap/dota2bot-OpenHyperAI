@@ -22,7 +22,7 @@ end
 
 local function proposal(s,kind,action,extra)
     local p={actor=s.actor,lane=s.lane,clock=s.clock,eligible=true,kind=kind,action=action,
-        priority=Plan.Priority[kind],workKey='lane:'..s.lane,mode=s.laneMode,bid=0.74}
+        priority=Plan.Priority[kind],workKey='lane:'..s.lane,mode=s.scriptMode,bid=0.84}
     for k,v in pairs(extra or {}) do p[k]=v end
     if action=='move' and s.blocked and s.blocked.point and p.point
         and s.distance(p.point,s.blocked.point)<=30 and s.distance(s.origin,s.blocked.origin)<=40 then
@@ -36,6 +36,11 @@ local function proposal(s,kind,action,extra)
     end
     s.proposals[#s.proposals+1]=p
     return p
+end
+
+local function nativeLane(s,reason,optional,priority)
+    return proposal(s,'nativeLane','nativeLane',{mode=s.laneMode,bid=.74,
+        priority=priority or Plan.Priority.nativeLane,optional=optional,reason=reason})
 end
 
 local function commitment(s,J,E,bot)
@@ -56,7 +61,7 @@ local function commitment(s,J,E,bot)
     if hard or shot or attack then
         s.commitment={actor=bot,lane=s.lane,clock=s.clock,current=true,actual=hard or finishing or attack,
             pending=pending==true,pendingUntil=pendingUntil,
-            receipt=s.submission or target or s.action,mode=hard and s.mode or s.laneMode,bid=0.90,
+            receipt=s.submission or target or s.action,mode=s.mode,bid=0.90,
             hard=hard,reason=hard and 'cast-queue-or-disabled' or finishing and 'unreleased-resource'
                 or shot and 'resource-submission-grace' or 'unreleased-trade'}
     end
@@ -87,13 +92,14 @@ end
 function M.Capture(J,E,bot,state,selected)
     local now=E.DotaTime()
     local s={actor=bot,lane=bot:GetAssignedLane(),clock=now,observedAt=now,
-        active=M.InScope(J,E,bot),alive=bot:IsAlive(),ownershipKnown=true,proposals={},laneMode=E.BOT_MODE_LANING}
+        active=M.InScope(J,E,bot),alive=bot:IsAlive(),ownershipKnown=true,proposals={},
+        laneMode=E.BOT_MODE_LANING,scriptMode=E.BOT_MODE_ROAM}
     if not s.active or not s.alive then return s end
     s.mode,s.action,s.submission=bot:GetActiveMode(),bot:GetCurrentActionType(),J.CurrentActionSubmission(bot)
     s.origin,s.lastAttack,s.attackTarget=bot:GetLocation(),bot:GetLastAttackTime(),bot:GetAttackTarget()
-    if state and state.blocked and state.execution then
+    if state and state.blocked then
         local blocked=state.blocked
-        if blocked.target and s.lastAttack~=state.execution.previousRelease
+        if blocked.target and s.lastAttack~=blocked.release
             or blocked.point and J.GetLocationToLocationDistance(s.origin,blocked.origin)>8 then
             state.blocked=nil
         end
@@ -160,7 +166,7 @@ function M.Capture(J,E,bot,state,selected)
     end
     if acquired and not s.mustEscape then return s end
     local hit,approach,reserve,urgent,step=J.GetLaningLastHitTarget(bot,s.wave,s.enemyTower,
-        J.GetLaningAttackDamage(bot),s.enemies,nil,nil,selected==true and s.mode==s.laneMode)
+        J.GetLaningAttackDamage(bot),s.enemies,nil,nil,selected==true and s.mode==s.scriptMode)
     s.resourceObservation={target=hit,approach=approach,reserve=reserve,urgent=urgent,point=step}
     local kind,point,target,release,avoid,ability=J.GetSideLaneContactResponse(bot,s.enemies,s.enemyTower,
         s.underPressure,nil,s.resourceObservation)
@@ -201,14 +207,18 @@ function M.Capture(J,E,bot,state,selected)
     -- even if the next resource picture changes, and must never become a chase.
     local drag=state and state.drag
     if drag and drag.receipt==s.submission then
-        local retreat=J.GetSideLaneYieldPoint(bot,s.enemies,s.enemyTower,true,nil,nil,drag.point)
+        local arrived=drag.returning and E.GetUnitToLocationDistance(bot,drag.point)<=30
+        local retreat=not arrived and now<=drag.deadline and Recovery.Route(J,E,bot,s,drag.point)
         if retreat then
             proposal(s,'survival','drag',{target=drag.target,targetVisible=visible(J,drag.target),
-                point=retreat,routeKnown=true,bid=0.90,reason='finish-creep-aggro-return'})
-        else
+                point=retreat,routeKnown=true,returning=true,bid=0.90,reason='finish-creep-aggro-return'})
+            return s
+        elseif not arrived then
             proposal(s,'survival','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason='aggro-return-route-unavailable'})
+            return s
+        else
+            state.drag=nil
         end
-        return s
     end
 
     local function qualified(creep,at,purpose)
@@ -239,7 +249,7 @@ function M.Capture(J,E,bot,state,selected)
     end
     if ready then return s end
     if s.resourceReserved then
-        proposal(s,'lastHit','wait',{reason='resource-timing-reservation'})
+        nativeLane(s,'resource-timing-reservation',false,Plan.Priority.lastHit)
         return s
     end
 
@@ -299,8 +309,10 @@ function M.Capture(J,E,bot,state,selected)
         local camp=E.Camp.Plan(bot,s.lane)
         if camp then proposal(s,'pull','camp',{camp=camp,workKey='camp:'..tostring(camp),reason='qualified-camp-work'}) end
     end
-    proposal(s,'wait','wait',{reason=s.resourceReserved and 'resource-timing-reservation'
-        or s.resourceRefusal or 'no-qualified-current-action'})
+    -- Complete default behavior remains with the engine: in particular,
+    -- off-lane openings and a visible-but-distant wave must not become an
+    -- indefinite Lua wait merely because a bounded micro provider has no point.
+    nativeLane(s,s.resourceRefusal or 'native-lane-continuation',true)
     return s
 end
 

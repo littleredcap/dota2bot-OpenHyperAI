@@ -32,7 +32,7 @@ function M.Submit(J,E,bot,state,method,target)
     elseif same and method=='Action_AttackUnit' and bot:GetLastAttackTime()==old.previousRelease then
         if now<old.attackUntil then return old.receipt,'attack-submission-pending' end
         if old.corrected then
-            state.blocked={target=target,origin=bot:GetLocation(),at=now,reason='attack-without-release'}
+            state.blocked={target=target,origin=bot:GetLocation(),at=now,release=old.previousRelease,reason='attack-without-release'}
             return nil,'attack-blocked'
         end
     end
@@ -68,6 +68,7 @@ function M.Run(J,E,bot,state,snapshot,decision)
     if decision.kind=='protect' or decision.kind=='observe' then return true,decision.reason end
     local p=decision.proposal
     if p.mode~=bot:GetActiveMode() then return true,'waiting-for-selected-mode' end
+    if p.action=='nativeLane' then return true,'native-lane-executor' end
     if p.action=='native' then return false,p.reason end
     if p.action=='wait' then
         if bot.ohaLaneCamp and E.Camp then E.Camp.Cancel(bot,'lane-timing-or-wait') end
@@ -88,13 +89,19 @@ function M.Run(J,E,bot,state,snapshot,decision)
     if p.action=='drag' then
         if state.drag and state.drag.target==p.target and state.drag.receipt==J.CurrentActionSubmission(bot) then
             if snapshot.clock>=state.drag.cancelAt then
-                M.Submit(J,E,bot,state,'Action_MoveToLocation',p.point)
-                state.drag=nil
-                bot.ohaCreepDragNext=snapshot.clock+5
+                local order,phase=M.Submit(J,E,bot,state,'Action_MoveToLocation',p.point)
+                if order then
+                    state.drag.receipt=order
+                    state.drag.returning=true
+                    bot.ohaCreepDragNext=snapshot.clock+5
+                elseif phase=='blocked' then
+                    state.drag=nil
+                end
             end
         else
             local order=M.Submit(J,E,bot,state,'Action_AttackUnit',p.target)
-            if order then state.drag={target=p.target,point=p.point,receipt=order,cancelAt=snapshot.clock+0.35} end
+            if order then state.drag={target=p.target,point=p.point,receipt=order,cancelAt=snapshot.clock+0.35,
+                deadline=snapshot.clock+0.35+E.GetUnitToLocationDistance(bot,p.point)/math.max(1,bot:GetCurrentMovementSpeed())+0.8} end
         end
         return true,'creep-aggro-selected'
     end

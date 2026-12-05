@@ -791,15 +791,21 @@ if local_mode_laning_generic == nil and J.Customize and (sideHandoff or J.Custom
 end
 bot.ohaNativeSideLaneHandoff = engineSideCore and sideHandoff and not J.Customize.TestNativeSideLaneCores
 -- Never query engine mode/action during module initialization. Native creep
--- Think and the unified Lua Think are paired alternatives, not two executors.
+-- Think and selected Roam micro are paired through the common mode arbiter.
 bot.ohaUnifiedLaneEligible = local_mode_laning_generic == nil
 bot.ohaUnifiedSideLaneEnabled = type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController == true
-if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController == true and not engineMid
-    and bot.ohaUnifiedLaneEligible then
-    engineSideCore = false
+local unifiedRole = bot.ohaUnifiedSideLaneEnabled and J.GetPosition(bot)
+local unifiedSide = bot.ohaUnifiedSideLaneEnabled and bot.ohaUnifiedLaneEligible and not engineMid
+    and unifiedRole~=2 and (assignedLane==LANE_TOP or assignedLane==LANE_BOT or assignedLane==LANE_NONE or assignedLane==nil)
+if bot.ohaUnifiedSideLaneEnabled then bot.ohaUnifiedLaneEligible=unifiedSide==true end
+if unifiedSide then
+    -- Native Lane supplies complete ordinary navigation and creep timing.
+    -- Only selected Roam executes qualified Lua micro; the old native task
+    -- stage/rearm executor remains disabled. No Lua Lane Think is registered.
+    engineSideCore = true
     bot.ohaNativeSideLaneHandoff = false
     if J.Customize.TraceLaneDecisions then
-        print('[OHA lane controller]',bot:GetPlayerID(),botName,'unified-side-lane-v1')
+        print('[OHA lane controller]',bot:GetPlayerID(),botName,'unified-side-lane-v2')
     end
 end
 if bot.ohaNativeSideLaneHandoff and J.Customize.TraceNativeSideActions == true then

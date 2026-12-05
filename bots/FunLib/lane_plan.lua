@@ -2,7 +2,7 @@
 -- this module never queries a unit, changes a mode, or submits an action.
 local M = {}
 
-M.Priority = {survival=100, recovery=90, rescue=85, lastHit=80, deny=75,
+M.Priority = {nativeLane=0, survival=100, recovery=90, rescue=85, lastHit=80, deny=75,
     defend=70, receive=60, returnLane=55, pressure=40, drag=35, pull=30, wait=10}
 
 local function finite(v)
@@ -27,9 +27,11 @@ local function eligible(snapshot, proposal)
     if type(proposal.workKey)~='string' or not finite(proposal.priority) then return false end
     if proposal.action=='attack' then return proposal.target~=nil and proposal.targetVisible==true end
     if proposal.action=='move' then return proposal.point~=nil and proposal.routeKnown==true end
-    return proposal.action=='wait' or proposal.action=='native' or proposal.action=='camp' and proposal.camp~=nil
+    return proposal.action=='wait' or proposal.action=='native' or proposal.action=='nativeLane'
+        or proposal.action=='camp' and proposal.camp~=nil
         or proposal.action=='tree' and proposal.item~=nil and proposal.tree~=nil
-        or proposal.action=='drag' and proposal.target~=nil and proposal.targetVisible==true and proposal.point~=nil
+        or proposal.action=='drag' and proposal.target~=nil and proposal.point~=nil
+            and (proposal.targetVisible==true or proposal.returning==true and proposal.routeKnown==true)
         or proposal.action=='cast' and proposal.target~=nil and proposal.targetVisible==true and proposal.ability~=nil
 end
 
