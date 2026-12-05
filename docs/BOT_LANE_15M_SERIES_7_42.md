@@ -1,6 +1,8 @@
 # 7.42 对线专项复测
 
-R267待启动：原地接触尾刀不再被前进掩护门提前吞掉，见[BOT_NATIVE_CONTACT_SCREEN_CONTRACT_R267](BOT_NATIVE_CONTACT_SCREEN_CONTRACT_R267.md)。行为`38d1a9d88fd57713317147fb38dcc2fcc0ee9e48`已单独提交推送并精确冻结，尚未实战。58项生产专项、隔离151 Lua入口/474语法/2JS通过，1009份提交文件与受检树逐字节一致，八份他人WIP未变且不加载，无构建。记录`temp_build/r267-contact-screen-r2-check.json`、`-frozen.json`，预备`temp_build/r267-contact-screen-preflight`。原有750范围兵列表查询结果另保留stationaryShotWithoutScreen，既有shot审计写candidate-no-screen，未增加风险/感知查询或第二个执行器。 稳定15分仍0。
+**最新有效R267／7010／38d1a9d：[9121358638](BOT_MATCH_REGRESSION_9121358638.md)，负钟−59.9确认4倍/完整SHA/v6/F11，实际10:01.13 USER结束，客户端保留、本次未重启。队差−434／XP+477；三路经济+218/+473/−1125、正补−4/+2/−13、反补−9/−2/−5，赏金2:3；普通源上[-1111,+1090]未知、下至少亏204，稳定15分0。**
+
+11上下路窗口、全10停位/2敌计分死/8TP/18关键刀/24预留目标已核。17/18释放，WK1:13.53反补未见两秒内释放而apiSeq未变、随后原生换敌兵目标；新无掩护原地刀合格正例0，不能将总队差缩小归因修复。小Y防守TP3:54.90 submitted→inflight→3:58.10实际到场后释放，既有确认窗口得到一个实际样本，支援收益与下路缺位仍须分开。DK5:01–5:14满血停位，首hold穿塔边界、末rear超时，不据最后拒因调门。契约见[BOT_NATIVE_CONTACT_SCREEN_CONTRACT_R267](BOT_NATIVE_CONTACT_SCREEN_CONTRACT_R267.md)；58专项、隔离151入口/474语法/2JS、1009文件精确冻结，八WIP排除、无构建。
 
 **最新有效R266／7010／只读代码`f906aea`、策略仍387f44b：[9121265621](BOT_MATCH_REGRESSION_9121265621.md)，负钟4/true/END/完整SHA/v6/F11确认，实际10:01.53 USER结束、客户端保留。队差−3415／XP−1991；三路经济−997/−555/−1863、正补−18/−11/−24、反补−21/−10/−18，赏金2:3；上下普通源至少亏534/906、两段均亏，稳定15分0。**
 

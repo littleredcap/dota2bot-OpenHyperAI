@@ -1,5 +1,11 @@
 # 原生边路的动作与结算复核
 
+## R267已试跑：新原地门无合格正例，不能归因收入变化
+
+R267/[9121358638](BOT_MATCH_REGRESSION_9121358638.md)实际38d1a9d／7010，负钟4倍、10:01.13 USER结束、客户端保留。11上下路窗、全10停位/2敌计分死/8TP、18关键刀及24预留目标已核。新candidate-no-screen合格观察0，拒绝链没有独立全量无掩护标记；仍不能验收该门实效。原有关键刀17/18释放：WK1:13.53反补回执105后，两秒内无释放，1:15.17在同apiSeq下原生目标已换敌近战，不能归为另一Lua覆盖。
+
+DK5:01–5:14满950、距兵931–961无输出，完整候选解释首hold为tower-segment-crossing，末rear为full-action-horizon，末段首hold再变damage-budget。这是真实原生Lane停攻候选，但没有证明应穿塔收兵。小Y防守TP任务保持到实际到场才释放，不再提交即放弃；仅一个合格任务，仍须看支援净收益/下路缺位。总队差−434，上普通源区间跨零、下至少亏204，稳定15分0。下节“候选尚未实战”为赛前记录，实际状态以本节和单局报告为准。
+
 ## R267候选：实际原地刀被melee-no-screen拒绝
 
 R2659:47.53 WK普通Defend/IDLE、lastHit=shot，但shot=melee-no-screen，尚未进入完整伤害模型就被掩护门否决。按[原地接触契约](BOT_NATIVE_CONTACT_SCREEN_CONTRACT_R267.md)只分离原地必要刀和向前走；其它资格/优先级保留。行为`38d1a9d88fd57713317147fb38dcc2fcc0ee9e48`已单独提交推送并精确冻结，尚未实战。58项生产专项、隔离151 Lua入口/474语法/2JS通过，1009份提交文件与受检树逐字节一致，八份他人WIP未变且不加载，无构建。记录`temp_build/r267-contact-screen-r2-check.json`、`-frozen.json`，预备`temp_build/r267-contact-screen-preflight`。原有750范围兵列表查询结果另保留stationaryShotWithoutScreen，既有shot审计写candidate-no-screen，未增加风险/感知查询或第二个执行器。
