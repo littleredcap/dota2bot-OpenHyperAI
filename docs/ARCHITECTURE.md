@@ -42,6 +42,7 @@ vscripts/
 │   │
 │   ├── FunLib/                        # Core utility libraries
 │   │   ├── jmz_func.lua              # Main aggregator (loads all sub-libraries as J.*)
+│   │   ├── defense_selection.lua     # Read-only engine-selected Defend lane; proposals do not acquire work
 │   │   ├── aba_item.lua              # Item lists, components, sell/buy logic
 │   │   ├── aba_skill.lua             # Ability slot reading, skill build system
 │   │   ├── aba_role.lua              # Role/position assignment (pos 1-5)
@@ -327,6 +328,8 @@ Located in `mode_*_generic.lua` files:
 | `mode_outpost_generic.lua`   | Outpost control                |
 
 These files generally don't need updating for item/ability patches, only for game mechanic changes (e.g., timing changes, map changes).
+
+Native side-lane resource and recovery handoffs share `defense_selection.Matches` with the native return planner. It observes the engine's current Defend mode and matching lane; a bid's temporary cover/clear/outer fields alone do not acquire this work. Accepted defense teleports, urgent base protection and genuinely selected defense keep their original priority; the existing selected mode remains the sole executor. See [the side defense handoff contract](BOT_REWRITE_NATIVE_SIDE_DEFENSE_HANDOFF.md); R259's `selected-defense-legs-v5` is not yet accepted by match results.
 
 ---
 
