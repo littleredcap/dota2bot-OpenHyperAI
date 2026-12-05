@@ -341,10 +341,39 @@ do
 end
 do
     local s=fixture();s.fountain=0;s.bot.hp=500
+    s.bot.mods.modifier_fountain_aura_buff=true
     check(s:bid()==.84,'recovery has an explicit owner in the fountain')
     s:run();check(#s.orders==0 and s.bot.ohaUnifiedSideLane.decision.kind=='recovery','regeneration is not mistaken for ordinary idling')
     s.now=181;s.bot.hp=1000;s.creeps={};s.returnPoint=s.env.Vector(400,0)
     s:run();check(#s.orders==1,'fresh body readiness starts return without an old Retreat occupancy gate')
+end
+
+do
+    local s=fixture();s.fountain=500;s.mp=.30
+    s:run()
+    local state=s.bot.ohaUnifiedSideLane
+    check(#s.orders==1 and s.orders[1][1]=='move' and state.decision.reason=='qualified-fountain-contact',
+        'near fountain with no real aura must approach rather than wait on natural mana regeneration')
+    local point=state.execution.point
+    s.now=180.4;s.bot.loc=s.env.Vector(-100,0);s:run()
+    check(#s.orders==1 and state.execution.point==point,'fountain contact retains its actual progressing leg')
+    s.now=180.6;s.bot.mods.modifier_fountain_aura_buff=true;s:run()
+    check(state.decision.reason=='fountain-regeneration','actual aura permits stationary recovery')
+    s.now=181;s.mp=1;s.creeps={s.near};s.near.loc=s.env.Vector(0,0);s:run()
+    check(state.decision.kind=='lastHit','ready body releases real fountain recovery to current lane work')
+    s=fixture();s.fountain=500;s.mp=.30;s.effects='ownership-unknown'
+    check(s:bid(4)==1 and #s.orders==0,'unknown fountain route delegates to a complete executor rather than waiting in place')
+end
+
+do
+    local s=fixture();s.harm=900;s.exitPoint=s.env.Vector(-120,0)
+    s.bot.ohaUnifiedSideLane={blocked={point=s.exitPoint,origin=s.bot.loc,at=180}}
+    check(s:bid(4)==1,'a blocked qualified short exit must retain a complete native survival successor')
+    s=fixture();s.creeps={};s.bot.hp=200;s:run()
+    local state=s.bot.ohaUnifiedSideLane
+    state.blocked={point=state.execution.point,origin=s.bot.loc,at=180}
+    s.now=180.3
+    check(s:bid(4)==1,'a blocked necessary reset cannot win no mode and silently wait')
 end
 do
     local s=fixture();s.core=false;s.creeps={};s.camp={goal=s.env.Vector(-400,0)}

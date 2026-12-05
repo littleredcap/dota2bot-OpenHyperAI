@@ -43,6 +43,13 @@ local function nativeLane(s,reason,optional,priority)
         priority=priority or Plan.Priority.nativeLane,optional=optional,reason=reason})
 end
 
+local function retreatIfBlocked(s,p,E)
+    if p.eligible~=true then
+        proposal(s,p.kind,'native',{mode=E.BOT_MODE_RETREAT,bid=1.0,
+            priority=p.priority,reason='blocked-'..p.reason})
+    end
+end
+
 local function commitment(s,J,E,bot)
     local hard=bot:IsUsingAbility() or bot:IsCastingAbility() or bot:IsChanneling()
         or bot:HasModifier('modifier_teleporting') or bot:NumQueuedActions()>0
@@ -155,7 +162,7 @@ function M.Capture(J,E,bot,state,selected)
     local hazard=J.GetChronosphereAvoidanceLocation(bot) or J.GetShrapnelEscapeLocation(bot)
     if hazard then
         s.mustEscape=true
-        proposal(s,'survival','move',{point=hazard,routeKnown=true,bid=1.0,reason='existing-area-hazard-exit'})
+        retreatIfBlocked(s,proposal(s,'survival','move',{point=hazard,routeKnown=true,bid=1.0,reason='existing-area-hazard-exit'}),E)
         return s
     end
     if J.ShouldRetreatFromEnemyReinforcements(bot)
@@ -173,7 +180,7 @@ function M.Capture(J,E,bot,state,selected)
     if kind=='yield' or s.mustEscape then
         point=point or J.GetSideLaneYieldPoint(bot,s.enemies,s.enemyTower,true)
         if point then
-            proposal(s,'survival','move',{point=point,routeKnown=true,bid=0.98,reason='qualified-short-exit'})
+            retreatIfBlocked(s,proposal(s,'survival','move',{point=point,routeKnown=true,bid=0.98,reason='qualified-short-exit'}),E)
         else
             proposal(s,'survival','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason='native-survival-takeover'})
         end
@@ -191,7 +198,20 @@ function M.Capture(J,E,bot,state,selected)
     -- Recovery is judged from the body, never from a lingering Retreat mode.
     local fountain=bot:DistanceFromFountain()<1000
     if fountain and (J.GetHP(bot)<0.90 or J.GetMP(bot)<0.80) then
-        proposal(s,'recovery','wait',{reason='fountain-regeneration'})
+        if bot:HasModifier('modifier_fountain_aura_buff') then
+            proposal(s,'recovery','wait',{reason='fountain-regeneration'})
+        else
+            -- Near the engine's fountain distance boundary is not actual
+            -- regeneration. Walk a freshly checked leg into the real aura;
+            -- stopping here can leave a hero waiting on natural mana regen.
+            local point=Recovery.Route(J,E,bot,s,J.GetTeamFountain(),state,'fountain')
+            if point then
+                retreatIfBlocked(s,proposal(s,'recovery','move',{point=point,routeKnown=true,
+                    recoveryKey='fountain',recoveryHome=true,reason='qualified-fountain-contact'}),E)
+            else
+                proposal(s,'recovery','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason='fountain-contact-unavailable'})
+            end
+        end
         return s
     end
     if s.commitment then return s end
@@ -199,7 +219,8 @@ function M.Capture(J,E,bot,state,selected)
     if recovery then
         recovery.priority=recovery.recoveryHome and Plan.Priority.recovery
             or recovery.action=='native' and Plan.Priority.recovery or Plan.Priority.receive
-        proposal(s,'recovery',recovery.action,recovery)
+        local offered=proposal(s,'recovery',recovery.action,recovery)
+        if recovery.recoveryHome then retreatIfBlocked(s,offered,E) end
         if recovery.recoveryHome or recovery.action=='native' then return s end
     end
 
