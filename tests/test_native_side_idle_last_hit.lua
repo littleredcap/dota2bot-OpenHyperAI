@@ -24,7 +24,7 @@ do
     check(shot and shot.kind=='shot' and shot.target==s.near and work,
         'an idle native core must offer its fully qualified uncontested last hit')
     check(shot.purpose=='native-idle-last-hit' and shot.urgentResource==false,
-        'ordinary idle work has an explicit purpose and retains the existing optional rearm')
+        'ordinary idle work has an explicit purpose without inventing an enemy contest')
     check(#s.orders==0 and not s.bot.ohaNativeSideLaneTask,'prediction and qualification cannot dispatch or reserve')
 end
 
@@ -53,8 +53,11 @@ for _,lane in ipairs({1,3})do for _,team in ipairs({2,3})do
         'a repeated callback neither duplicates the attack nor renews its release boundary')
     s.last=s.now;s.windup=false;s.handoff.Think(s.bot);s.action=1
     check(not s.bot.ohaNativeSideLaneTask and #s.commands==1,'actual release ends the original shot without clearing it')
+    -- The next resource is only a future reservation, not another collectible
+    -- shot. Native work keeps it; the setup cooldown cannot own a ready tail.
+    j.GetLaningLastHitTarget=function()return nil,false,true end
     check(s.handoff.OwnsLaneWork(s.bot) and not s.handoff.HasReadyShot(s.bot),
-        'the existing optional rearm gives native collection back its normal interval')
+        'a future native reservation remains native after the real release')
 end end
 
 for _,failure in ipairs({'native-attack','queued','casting','teleport','root','unsafe','pressure','other-duty'})do

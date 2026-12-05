@@ -1,6 +1,6 @@
 -- R237: urgent native moves were refused by a generic speed predicate even
 -- while the body was moving. Exercise real picker + 2D safety, not a fabricated
--- "safe" flag. Direction and the complete resource contract still decide.
+-- "safe" flag. Approaches retain direction; ready shots use full qualification.
 local function read(path)
     local f=assert(io.open(path,'rb'));local s=f:read('*a'):gsub('\r\n','\n');f:close();return s
 end
@@ -41,7 +41,13 @@ for _,kind in ipairs({'stationary','toward','missing-point','missing-interface',
     elseif kind=='unknown-risk' then s.heroMissing=true
     elseif kind=='other-target' then b.GetAttackTarget=function()return s.other end
     elseif kind=='not-lethal' then s.near.hp=260 end
-    check(not offer(s),'slow motion cannot borrow resource permission for '..kind)
+    local result=offer(s)
+    if kind=='stationary' or kind=='toward' then
+        check(result and result.kind=='shot' and result.nativeMoveEvidence,
+            'a fully qualified in-place shot does not need outward motion: '..kind)
+    else
+        check(not result,'slow motion cannot borrow resource permission for '..kind)
+    end
     check(#s.orders==0 and not b.ohaNativeSideLaneTask,'rejected directions never dispatch '..kind)
 end
 print('PASS native side slow-move qualification '..checks..' checks')

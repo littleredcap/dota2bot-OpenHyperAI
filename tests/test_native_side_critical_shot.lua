@@ -100,7 +100,7 @@ for _,kind in ipairs({'no-enemy','hidden-enemy','disabled-enemy','disarmed-enemy
         check((shot~=nil)==(decision.allow==true and decision.kind=='in-range'),
             'ordinary idle work must use the unchanged complete qualification: '..kind)
         check(not shot or shot.purpose=='native-idle-last-hit' and shot.urgentResource==false,
-            'ordinary collection preserves its own scope and optional rearm: '..kind)
+            'ordinary collection preserves its own scope and distinct contest urgency: '..kind)
     else
         check(not shot or shot.kind~='shot','the real model/picker must not grant a critical shot for '..kind)
     end
@@ -180,6 +180,7 @@ for _,side in ipairs({1,3})do for _,team in ipairs({2,3})do
     s.last=s.now;s.windup=false;s.handoff.Think(s.bot)
     check(s.bot.ohaNativeSideLaneTask==nil and #s.commands==1,'actual attack release ends ownership without cancelling the shot')
     s.action=1;s.hiddenEnemy=true
+    s.env.J.GetLaningLastHitTarget=function()return nil,false,true end
     check(s.handoff.OwnsLaneWork(s.bot),'normal native work resumes after the critical shot')
 end end
 do
@@ -295,7 +296,7 @@ do
         'Lane cannot outbid its own selected Lua shot by treating it as a native windup')
     handoff.Think(b)
     check(#st.orders==1 and b.ohaNativeSideLaneTask==task,'actual Lane/shot arbitration preserves the same order')
-    st.previousShot=st.time;st.attacking=false;action=1;st.enemies={}
+    st.previousShot=st.time;st.attacking=false;action=1;st.enemies={};st.creepHP=300
     j.GetNearbyHeroes=function()return {}end
     handoff.Think(b)
     check(b.ohaNativeSideLaneTask==nil and ev.GetDesire()==.74 and #st.orders==1,
@@ -500,7 +501,14 @@ do
         and s.bot.ohaNativeSideLaneTask.target==other and #s.commands==2,
         'a disappeared old resource can hand over only to the new freshly qualified actual target')
 end
-for _,kind in ipairs({'unsafe','reserved','queue','cast','tp','native-windup','deadline','newer-order','no-contest','switch-off'})do
+do
+    local s=contactMoveScene();s.hiddenEnemy=true;s.env.J.GetNearbyHeroes=function()return {}end
+    selectRoam(s)
+    check(s.bot.ohaNativeSideLaneTask and s.bot.ohaNativeSideLaneTask.kind=='shot'
+        and s.bot.ohaNativeSideLaneTask.purpose=='resource-contact-last-hit' and #s.commands==2,
+        'the same owned approach collects a fully qualified ordinary tail without an enemy contest')
+end
+for _,kind in ipairs({'unsafe','reserved','queue','cast','tp','native-windup','deadline','newer-order','switch-off'})do
     local s=contactMoveScene();local j=s.env.J
     if kind=='unsafe' then s.safe=false
     elseif kind=='reserved' then s.hold=true
@@ -510,7 +518,6 @@ for _,kind in ipairs({'unsafe','reserved','queue','cast','tp','native-windup','d
     elseif kind=='native-windup' then s.windup=true;s.target=s.creep;s.action=3
     elseif kind=='deadline' then s.now=s.bot.ohaNativeSideLaneTask.expires+.01
     elseif kind=='newer-order' then j.IssueOwnedAction(s.bot,'new-duty','Action_MoveToLocation',-500)
-    elseif kind=='no-contest' then s.hiddenEnemy=true
     elseif kind=='switch-off' then j.UsesSideLaneCreepApproach=no end
     local before=#s.commands
     s.handoff.Think(s.bot)
@@ -603,11 +610,10 @@ do
     check(shot and shot.kind=='shot' and #s.orders==0,
         'a qualified imminent shot must not disappear merely because native Lane is walking away')
 end
-for _,reason in ipairs({'toward','other-mode','other-task','other-target','windup','queue','channel',
+for _,reason in ipairs({'other-mode','other-task','other-target','windup','queue','channel',
     'unsafe','unknown-risk','hidden-creep','not-lethal','off','expired'})do
     local s=nativeAwayScene();local b,j=s.bot,s.j
-    if reason=='toward' then s.forward=true
-    elseif reason=='other-mode' then b.mode=3
+    if reason=='other-mode' then b.mode=3
     elseif reason=='other-task' then b.ohaNativeSideLaneTask={}
     elseif reason=='other-target' then b.target=s.enemy
     elseif reason=='windup' then b.attacking=true;b.target=s.near
@@ -793,7 +799,7 @@ for _,confirmed in ipairs({false,true}) do
     if not confirmed then s.bot.GetExtrapolatedLocation=function()return s.pos end end
     s.handoff.Desire(s.bot)
     check(s.probeEvent=='native-side-work-plan' and s.probeDetails:find(
-        'nativeMove='..(confirmed and 'candidate' or 'not-moving-away'),1,true),
+        'nativeMove=candidate',1,true),
         'the real emitted plan carries its evaluated native-motion cause')
     check(#s.commands==0,'actual plan logging cannot submit an order')
 end

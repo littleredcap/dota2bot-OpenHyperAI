@@ -54,7 +54,7 @@ local function rejectNativeMove(audit,reason)
     if audit then audit.nativeMove=reason end
     return false
 end
-function M.CanOfferNativeMoveSuccessor(J,E,bot,observation,audit)
+function M.CanOfferNativeMoveSuccessor(J,E,bot,observation,audit,readyShot)
     local now=E.DotaTime and E.DotaTime()
     if not J.Customize or J.Customize.NativeSideLaneTaskHandoff~=true
         or bot.ohaNativeSideLaneHandoff~=true or bot.ohaNativeSideLaneTask
@@ -93,24 +93,28 @@ function M.CanOfferNativeMoveSuccessor(J,E,bot,observation,audit)
     local attacked=bot:GetAttackTarget()
     if attacked~=nil and attacked~=target then return rejectNativeMove(audit,'different-attack-target') end
     local origin,point=bot:GetLocation(),bot:GetExtrapolatedLocation(0.6)
+    local away=entering and proof.away==true or false
     if moving then
         if not point then return rejectNativeMove(audit,'missing-motion-point') end
-        -- The direction below already proves nonzero outward motion. The
-        -- general IsMoving helper additionally demands >75% nominal speed,
-        -- which is not a prerequisite for a fresh, fully qualified shot.
+        -- Approaches need outward motion, not the general IsMoving helper's
+        -- >75% nominal speed. In-place shots use the full resource qualifier.
         local projectedDistance=J.GetLocationToLocationDistance(point,target:GetLocation())
         local currentDistance=J.GetLocationToLocationDistance(origin,target:GetLocation())
         if audit then
             audit.nativeMoveDistance=string.format('%.1f->%.1f',currentDistance,projectedDistance)
         end
-        if projectedDistance<=currentDistance then return rejectNativeMove(audit,'not-moving-away') end
+        away=projectedDistance>currentDistance
+        -- A fully qualified in-place last hit does not need outward motion.
+        -- Any plain native move may hand that ready resource to
+        -- the same selected executor. Approaches still require outward motion.
+        if not readyShot and not away then return rejectNativeMove(audit,'not-moving-away') end
     end
     if not entering then
         proof={actor=bot,mode=mode,action=action,order=J.CurrentActionSubmission(bot),
-            target=target,lane=bot:GetAssignedLane(),observedAt=now}
+            target=target,lane=bot:GetAssignedLane(),observedAt=now,away=away}
     end
     if audit then audit.nativeMove='candidate' end
-    return true,proof
+    return true,proof,away
 end
 
 local function ownsResourceMove(J,E,bot,lane,current,now)
@@ -143,18 +147,19 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
         or not finite(now) or now>=600 or not J.IsCore or not J.IsCore(bot)
         or not J.UsesSideLaneCreepApproach or not J.UsesSideLaneCreepApproach(bot,lane,'lane-last-hit')
         or not observation then return end
-    local nativeAway,moveEvidence
-    if not current then nativeAway,moveEvidence=M.CanOfferNativeMoveSuccessor(J,E,bot,observation,audit) end
+    local nativeMove,moveEvidence,nativeAway
+    if not current then nativeMove,moveEvidence,nativeAway=M.CanOfferNativeMoveSuccessor(J,E,bot,observation,audit,true) end
     if current then
         if not ownsResourceMove(J,E,bot,lane,current,now) then return end
     elseif bot:GetCurrentActionType()~=E.BOT_ACTION_TYPE_IDLE
-        and not nativeAway then return end
+        and not nativeMove then return end
     if J.CanNotUseAction(bot,false,true) or J.IsDisabled(bot) or bot:IsDisarmed() or bot:IsRooted()
         or bot:NumQueuedActions()>0 or bot:HasModifier('modifier_teleporting') then return end
     local target=observation.target and not observation.approach and observation.target
         or not observation.holds and observation.denyUrgent and observation.deny
     if not target or not live(J,target) or not J.CanBeAttacked(target) or not contact(J,bot,target) then return end
-    if current and current.purpose=='native-away-last-hit' and current.target==target then nativeAway=true end
+    nativeAway=nativeMove and nativeAway==true
+        or current and current.purpose=='native-away-last-hit' and current.target==target
     if J.HasPendingLaningLastHit and J.HasPendingLaningLastHit(bot) then return end
     local impact=J.GetAttackProDelayTime(bot,target)
     local cycle=bot:GetSecondsPerAttack()
@@ -169,13 +174,12 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
                 and (not enemy:IsRooted() or contact(J,enemy,target)) then contested=true;break end
         end
     end
-    -- A dying ordinary creep also needs an executor when no enemy hero can
-    -- contest it. Native Lane may still be idle; keep the same selected shot
-    -- owner rather than waiting for it to start moving away first. Existing
-    -- stages and nonurgent/ordinary denies retain their native continuation.
-    local ordinaryIdle=not current and bot:GetCurrentActionType()==E.BOT_ACTION_TYPE_IDLE
-        and target~=observation.deny
-    if not contested and not nativeAway and not ordinaryIdle then
+    -- The resource window, not idle/motion/contest, owns this transition.
+    -- A current owned approach and a plain native move already at contact use
+    -- the same original picker and complete shot qualification as idle Lane.
+    -- Ordinary/nonurgent denies retain their native continuation.
+    local ordinary=target~=observation.deny
+    if not contested and not nativeAway and not ordinary then
         if audit then audit.shot='no-visible-contest' end
         return
     end
@@ -185,7 +189,8 @@ function M.ShotCandidate(J,E,bot,lane,enemies,tower,observation,audit,current)
         and decision.target==target and decision.point==at and decision.clock==now
     if audit then audit.shot=qualified and 'candidate' or decision and decision.reason or 'missing-qualification' end
     if qualified then return {kind='shot',target=target,
-        purpose=(nativeAway and 'native-away-' or contested and 'contested-' or 'native-idle-')
+        purpose=(nativeAway and 'native-away-' or contested and 'contested-'
+            or current and 'resource-contact-' or nativeMove and 'native-move-' or 'native-idle-')
             ..(target==observation.deny and 'deny' or 'last-hit'),
         resourceWork=true,urgentResource=contested or nativeAway==true,nativeMoveEvidence=moveEvidence} end
 end

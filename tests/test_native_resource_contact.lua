@@ -77,8 +77,8 @@ end
 do
  local s=realContact();s.near.hp=30
  local offer=plan(s,{})
- check(offer and offer.finish=='resource-contact'and not offer.contact,
-  'an actual ready uncontested native last hit keeps the original handback')
+ check(offer and offer.kind=='shot'and offer.target==s.near and offer.purpose=='resource-contact-last-hit',
+  'an actual ready uncontested ordinary last hit keeps collection with the existing owner')
  s.j.GetLaningLastHitTarget=function()return nil,false,true end
  offer=plan(s,{})
  check(offer and offer.finish=='resource-contact'and not offer.contact,

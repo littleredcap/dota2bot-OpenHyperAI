@@ -317,7 +317,10 @@ local function laneTask(bot, lane, enemies, tower, pressure, current, opening, w
             -- The old optional-task cooldown is not a reservation on a new
             -- collectible creep. Reuse the same current picker and short route.
             resource,nativeWork=Resource.Plan(J,engine,bot,lane,enemies,tower,nil,audit,not ordinaryResourceScope)
-            if resource and resource.urgentResource==true then
+            -- A fresh fully-qualified shot is necessary resource work. The
+            -- optional positioning/trade cooldown is not ownership of a new
+            -- dying creep; pending attacks and real windup are checked first.
+            if resource and (resource.kind=='shot' or resource.urgentResource==true) then
                 if audit then audit.rearm='necessary-approach' end
                 return resource,nativeWork
             end
