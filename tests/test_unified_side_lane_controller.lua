@@ -696,4 +696,32 @@ do
         and not s.controller.OwnsNativeResources(s.j,core.bot,s.env),
         'public registration exclusions cannot be inferred away from missing allied private fields')
 end
+do
+    local s=fixture(true);local snapshot=s.env.require('bots/FunLib/side_lane_snapshot')
+    local observed={actor=s.bot,attackTarget=s.near}
+    check(snapshot.ObservedAttack(s.j,s.env,observed):find(s.near:GetUnitName(),1,true),
+        'actual native attack target observation is distinct from a nil planning target')
+    s.near.hidden=true;s.near.GetLocation=function()error('hidden location')end
+    check(snapshot.ObservedAttack(s.j,s.env,observed)=='unobserved','hidden actual target getters are never used by diagnostics')
+    s.near.hidden=false
+    check(snapshot.ObservedAttack(s.j,s.env,observed)=='unknown','stale target observation cannot abort the real callback')
+    observed.attackTarget=nil
+    check(snapshot.ObservedAttack(s.j,s.env,observed)=='none','no actual target is explicit rather than inferred from the plan')
+    check(snapshot.ObservedBody(observed)=='bodyObservation=unknown','unsupported diagnostic body getters remain unknown')
+    s.bot.GetAnimActivity=function()return 42 end;s.bot.GetAnimCycle=function()return .25 end
+    s.bot.GetAttackPoint=function()return .5 end;s.bot.GetMana=function()return 100 end
+    check(snapshot.ObservedBody(observed):find('activity=42 cycle=0.25 attackPoint=0.5',1,true),
+        'actual animation is observable independently of intent and old Lua receipts')
+    local ability={GetName=function()return 'diagnostic_skill'end}
+    observed.submission={method='ActionQueue_UseAbilityOnEntity',luaArg1=ability,luaArg2=s.near}
+    s.near.hidden=true
+    check(snapshot.ObservedSubmission(s.j,s.env,observed)=='callAbility=diagnostic_skill callTargetNow=unobserved',
+        'old requested target handles never reveal their current hidden position')
+    observed.submission.luaArg1={GetName=function()error('expired consumed item')end}
+    check(snapshot.ObservedSubmission(s.j,s.env,observed)=='callArguments=unknown',
+        'expired ability argument cannot change behavior or reuse stale diagnostics')
+    observed.submission={method='Action_MoveToLocation',luaArg1={x=10,y=20}}
+    check(snapshot.ObservedSubmission(s.j,s.env,observed)=='callPoint=10.0,20.0',
+        'last submitted movement arguments are distinct from current body and attack target')
+end
 print('PASS real unified side-lane pipeline '..n..' checks')

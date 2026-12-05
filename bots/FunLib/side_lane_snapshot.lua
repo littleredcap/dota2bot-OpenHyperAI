@@ -11,6 +11,56 @@ local function visible(J,u)
     return u~=nil and u:CanBeSeen() and J.IsValid(u)
 end
 
+local function unitSummary(J,E,actor,unit)
+    if unit==nil then return 'none' end
+    if not visible(J,unit) then return 'unobserved' end
+    local point=unit:GetLocation()
+    return string.format('%s:%d:%.1f,%.1f:%.1f:%.1f',unit:GetUnitName(),unit:GetTeam(),
+        point.x,point.y,unit:GetHealth(),E.GetUnitToUnitDistance(actor,unit))
+end
+
+-- Read-only trace, distinct from the plan's proposed target. Diagnostic
+-- failures and hidden/stale handles must not affect the selected behavior.
+function M.ObservedAttack(J,E,s)
+    local ok,text=pcall(function()
+        return unitSummary(J,E,s.actor,s.attackTarget)
+    end)
+    return ok and text or 'unknown'
+end
+
+function M.ObservedSubmission(J,E,s)
+    if not s.submission then return 'callArguments=none' end
+    local ok,text=pcall(function()
+        local r=s.submission;local method=r.method
+        local first,second=r.luaArg1,r.luaArg2
+        if method:find('UseAbility',1,true) then
+            local ability=first and first:GetName() or 'unknown'
+            if method:find('OnEntity',1,true) then
+                return 'callAbility='..ability..' callTargetNow='..unitSummary(J,E,s.actor,second)
+            elseif method:find('OnLocation',1,true) then
+                return string.format('callAbility=%s callPoint=%.1f,%.1f',ability,second.x,second.y)
+            end
+            return 'callAbility='..ability
+        elseif method:find('AttackUnit',1,true) then
+            return 'callTargetNow='..unitSummary(J,E,s.actor,first)
+        elseif method:find('MoveToLocation',1,true) or method:find('MoveDirectly',1,true) then
+            return string.format('callPoint=%.1f,%.1f',first.x,first.y)
+        end
+        return 'callArguments=not-summarized'
+    end)
+    return ok and text or 'callArguments=unknown'
+end
+
+function M.ObservedBody(s)
+    local ok,text=pcall(function()
+        local bot=s.actor
+        return table.concat({'activity='..bot:GetAnimActivity(),'cycle='..bot:GetAnimCycle(),
+            'attackPoint='..bot:GetAttackPoint(),'hp='..bot:GetHealth(),'mana='..bot:GetMana(),
+            'disarmed='..tostring(bot:IsDisarmed()),'rooted='..tostring(bot:IsRooted())},' ')
+    end)
+    return ok and text or 'bodyObservation=unknown'
+end
+
 local function laneDistance(getAmount,lane,point)
     return getAmount(lane,point).distance
 end

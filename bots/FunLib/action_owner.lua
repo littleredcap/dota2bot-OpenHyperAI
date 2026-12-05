@@ -1,9 +1,15 @@
 -- Submission identity only. Observing an API call never certifies execution.
 local M = {}
 
-local function record(actor, method)
+local function record(actor, method, first, second)
     actor.ohaActionSequence = (actor.ohaActionSequence or 0) + 1
-    local receipt = {id=actor.ohaActionSequence, method=method, actor=actor}
+    local receipt = {id=actor.ohaActionSequence, method=method, actor=actor,luaArg1=first,luaArg2=second}
+    -- Time of this returned Lua API call, never evidence of engine execution.
+    local clock=rawget(_G,'DotaTime')
+    if type(clock)=='function' then
+        local ok,now=pcall(clock)
+        if ok and type(now)=='number' and now==now and math.abs(now)<math.huge then receipt.luaCallClock=now end
+    end
     if actor.GetActiveMode then
         local ok, mode=pcall(actor.GetActiveMode,actor)
         if ok then receipt.mode=mode end
@@ -31,6 +37,7 @@ function M.Install(api)
             local original=api[name]
             if type(original)=='function' then
                 api[name]=function(actor,...)
+                    local first,second=...
                     -- An installed controller may own a bounded action domain.
                     -- Rejection happens before the real API and therefore gets
                     -- no submission identity. No policy means original behavior.
@@ -58,7 +65,7 @@ function M.Install(api)
                         else actor.ohaActionObserverErrors=(actor.ohaActionObserverErrors or 0)+1 end
                     end
                     local function after(...)
-                        local receipt=record(actor,name)
+                        local receipt=record(actor,name,first,second)
                         if type(observer)=='function' then
                             local ok=pcall(observer,actor,'after',name,before,receipt)
                             if not ok then actor.ohaActionObserverErrors=(actor.ohaActionObserverErrors or 0)+1 end

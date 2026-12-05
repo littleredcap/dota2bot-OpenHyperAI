@@ -194,4 +194,23 @@ do
     e.Think()
     check(#s.calls==2 and s.calls[2][1]=='Action_MoveToLocation','general handler remains active after the selected individual task ends')
 end
+do
+    local env={DotaTime=function()return 17.5 end};env._G=env;setmetatable(env,{__index=_G})
+    local owner=setfenv(assert(loadfile('bots/FunLib/action_owner.lua')),env)()
+    local calls=0;local bot={Action_MoveToLocation=function()calls=calls+1;return nil,'same',nil end}
+    local point={x=100,y=0}
+    owner.Install(bot);local a,b,c=bot:Action_MoveToLocation(point)
+    check(owner.Current(bot).luaCallClock==17.5 and calls==1 and a==nil and b=='same' and c==nil,
+        'Lua submission time does not alter execution count or API returns')
+    check(owner.Current(bot).luaArg1==point and owner.Current(bot).luaArg2==nil,
+        'diagnostics retain original arguments without substituting or replaying them')
+    local first=owner.Current(bot);env.DotaTime=function()error('clock unavailable')end
+    bot:Action_MoveToLocation({})
+    check(owner.Current(bot)~=first and owner.Current(bot).luaCallClock==nil and calls==2,
+        'unavailable diagnostic time neither retains an old time nor prevents the call')
+    env.DotaTime=function()return 0/0 end;bot:Action_MoveToLocation({})
+    check(owner.Current(bot).luaCallClock==nil and calls==3,'invalid diagnostic time remains unknown')
+    bot.ohaActionPolicy=function()return false end;first=owner.Current(bot);bot:Action_MoveToLocation({})
+    check(owner.Current(bot)==first and calls==3,'rejected calls acquire neither a new receipt nor a submission timestamp')
+end
 print('PASS action execution contract '..checks..' assertions')
