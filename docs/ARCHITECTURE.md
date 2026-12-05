@@ -709,3 +709,8 @@ V5/ddeb005 scopes shared item/hero preparation through side_lane_controller.RunE
 ### Side-lane V6 native core resource boundary
 
 With the explicit unified-lane pilot enabled, local side-core resource execution belongs entirely to native Lane. `side_lane_snapshot.lua` does not offer Lua core last-hit/deny/setup actions; the existing shared trade forecast can only veto optional hero trading. Supports keep their resource/camp expert. `side_lane_controller.OwnsNativeResources` is a read-only actual-selection query used by allied short-approach reservations, without advancing private tasks. Off-lane return consumes the existing producer's Continue(point, goal, original deadline) contract; accepted return receipt and original deadline are retained by the sole Lua executor. Runtime registration uses the loaded controller Revision. V6 supersedes the mixed V2–V5 core resource path; source, native core contribution and safety still require comparable runtime validation.
+
+
+### Completed ordinary movement (V7)
+
+The unified planner and executor share `lane_plan.MoveArrivalDistance`. A completed movement is no longer an eligible Lua mode owner, and a new move already at its point does not acquire an action receipt. This applies to XP contact, ordinary approaches and pressure alike. A still-required survival movement whose point is complete/unavailable retains native Retreat fallback. This closes the R275/R276 arrived-XP task holding Roam above native Lane; runtime economic and safety validation remains required.
