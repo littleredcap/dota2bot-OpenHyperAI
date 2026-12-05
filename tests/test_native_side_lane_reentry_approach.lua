@@ -14,13 +14,16 @@ do
     local s=scene()
     local owns,why=s.handoff.OwnsLaneWork(s.bot)
     check(not owns and why=='other-active-work','the original old movement was not native Lane work')
-    check(s.laneBid()==.74,'safe approach must restore native Lane before entering attack contact')
+    check(s.laneBid()==0,'pre-contact approach must not delegate its point to native Lane')
     local ok,reason=s.handoff.NativeLaneReentry(s.bot)
-    check(ok and reason=='qualified-native-approach','the owner distinguishes approach from an already reachable shot')
+    check(not ok and reason=='qualified-native-approach','the owner distinguishes owned approach from native contact')
+    local score,offer=s.handoff.Desire(s.bot)
+    check(score==.82 and offer.kind=='stage' and offer.purpose=='native-reentry',
+        'the original selected stage executor must hold the safe approach')
     check(#s.orders==0 and s.bot.ohaNativeSideLaneTask==nil,'mode eligibility cannot issue or allocate a second task')
     s.bot.mode=13
-    check(s.laneBid()==.74 and s.defenseYield(s.bot,s.lane,'bid'),
-        'ordinary defense releases the same safe approach that native Lane can acquire')
+    check(s.laneBid()==0 and s.defenseYield(s.bot,s.lane,'bid'),
+        'ordinary defense releases the same safe approach to the selected stage executor')
     check(s.defenseYield(s.bot,s.lane,'think'),'the selected defense consumer also checks the fresh approach')
     s.bot.mode=1
     check(s.laneBid()==.74 and #s.orders==0,'selected native Lane retains ordinary navigation without an extra Lua order')
@@ -29,7 +32,9 @@ for _,team in ipairs({2,3})do
     for _,lane in ipairs({1,3})do
         for _,mode in ipairs({4,lane==1 and 11 or 13})do
             local s=scene(mode);s.bot.team=team;s.lane=lane;s.near.team=team==2 and 3 or 2
-            check(s.laneBid()==.74,'safe pre-contact work is available to either side core and team')
+            local score,offer=s.handoff.Desire(s.bot)
+            check(s.laneBid()==0 and score==.82 and offer.purpose=='native-reentry',
+                'safe pre-contact work has one stage owner for either side core and team')
             check(#s.orders==0,'the same handoff remains read-only on both teams')
         end
     end

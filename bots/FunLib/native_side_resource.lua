@@ -189,7 +189,7 @@ end
 local function contactContinuation(J,E,bot,lane,enemies,tower,current,audit)
     if current.kind~='stage' or not current.point then return end
     if current.purpose~='ordinary-setup' and current.purpose~='last-hit'
-        and current.purpose~='native-away-last-hit' then return end
+        and current.purpose~='native-away-last-hit' and current.purpose~='native-reentry' then return end
     local now=E.DotaTime and E.DotaTime()
     if not J.Customize or J.Customize.NativeSideLaneTaskHandoff~=true
         or not J.IsCore or not J.IsCore(bot) or not ordinarySetupEnabled(J,bot,lane)
@@ -205,7 +205,7 @@ local function contactContinuation(J,E,bot,lane,enemies,tower,current,audit)
     -- contact is permission to use otherwise empty time, not to steal a shot.
     if nativeWork then return end
     local decision=J.QualifyLaneCreepApproach(bot,lane,current.target,current.point,
-        tower,enemies,'lane-setup')
+        tower,enemies,current.purpose=='native-reentry' and 'lane-native-reentry' or 'lane-setup')
     local qualified=qualifiedSetup(J,current.point,current.target,decision)
         and decision.clock==now and not pressureRear(decision)
     if audit then audit.contact=qualified and 'finite-original-stage'
@@ -261,14 +261,14 @@ function M.Plan(J, E, bot, lane, enemies, enemyTower, current, audit, urgentOnly
         local nativeWork=M.NativeWork(J,bot,bot:GetNearbyLaneCreeps(1200,true),enemies,enemyTower,E.traceActivePicker)
         if nativeWork then return {kind='stage',finish='native-work-ready'} end
         local point, reason, resourceWork
-        if current.purpose == 'ordinary-setup' or current.purpose == 'pressure-rear' then
+        if current.purpose == 'ordinary-setup' or current.purpose == 'pressure-rear' or current.purpose=='native-reentry' then
             if not ordinarySetupEnabled(J,bot,lane) then
                 return {kind='stage',finish='resource-setup-disabled'}
             end
             -- Recheck the literal submitted point. Generating another setup
             -- here would turn a bounded stage into a rolling destination.
             local decision=J.QualifyLaneCreepApproach(bot,lane,current.target,current.point,
-                enemyTower,enemies,'lane-setup')
+                enemyTower,enemies,current.purpose=='native-reentry' and 'lane-native-reentry' or 'lane-setup')
             if qualifiedSetup(J,current.point,current.target,decision) then point=current.point end
             resourceWork=current.purpose~='pressure-rear' and not pressureRear(decision)
             reason=decision and decision.reason or 'qualification-missing'

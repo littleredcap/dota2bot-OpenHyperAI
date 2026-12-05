@@ -111,19 +111,46 @@ local function ordinaryDefenseMode(bot, mode, lane)
         and ordinaryDefenseScope(bot, lane)
 end
 
--- Re-entry belongs to native Lane, not a new Roam move. Both Lane and the
--- ordinary defense bidder inspect the same fresh, bounded resource approach.
--- An old mode's Move is not proof its previous duty remains necessary.
-function M.NativeLaneReentry(bot,enemies,tower,phase)
+-- One release decision for Lane, ordinary defense and the selected handoff.
+-- Contact can return directly to native Lane. An approach belongs to the
+-- existing stage executor, rather than assuming native Lane follows its point.
+local function releasedMovementWork(bot,enemies,tower,phase,selected)
     local now,lane,mode=DotaTime(),bot:GetAssignedLane(),bot:GetActiveMode()
     local cfg=J.Customize
     if not active(bot) or not cfg or cfg.NativeSideLaneTaskHandoff~=true
         or now<40 or now>=600 or not J.UsesSideLaneCreepApproach
-        or not J.UsesSideLaneCreepApproach(bot,lane,'lane-native-reentry') then return false,'outside-scope' end
+        or not J.UsesSideLaneCreepApproach(bot,lane,'lane-native-reentry') then return nil,'outside-scope' end
+    local proof=selected and selected.releasedMoveEvidence
+    local entering=mode==BOT_MODE_ROAM
+    local action=bot:GetCurrentActionType()
+    if entering then
+        if type(proof)~='table' or proof.actor~=bot or proof.lane~=lane
+            or selected.kind~='stage' or selected.purpose~='native-reentry'
+            or selected.target~=proof.target or selected.point~=proof.point
+            or not moving(proof.action) or proof.order~=J.CurrentActionSubmission(bot)
+            or type(proof.observedAt)~='number' or type(proof.expires)~='number'
+            or proof.observedAt~=proof.observedAt or proof.expires~=proof.expires
+            or now<proof.observedAt or now>=proof.expires
+            or proof.expires-proof.observedAt<=0 or proof.expires-proof.observedAt>2.5
+            or action~=proof.action and action~=BOT_ACTION_TYPE_IDLE then return nil,'selected-movement-changed' end
+        mode=proof.mode
+    end
     local ordinaryDefense=lane==LANE_TOP and mode==BOT_MODE_DEFEND_TOWER_TOP
         or lane==LANE_BOT and mode==BOT_MODE_DEFEND_TOWER_BOT
-    if mode~=BOT_MODE_RETREAT and not ordinaryDefense then return false,'other-mode' end
+    if mode~=BOT_MODE_RETREAT and not ordinaryDefense then return nil,'other-mode' end
     local function finish(allowed,reason,target,decision)
+        local intent
+        if allowed then
+            intent={kind=not entering and decision.kind=='in-range' and 'native' or 'stage',
+                point=decision.point,target=target,purpose='native-reentry',resourceWork=true}
+            if intent.kind=='stage' then
+                local seconds=0
+                for _,sample in ipairs(decision.evaluated.path) do seconds=math.max(seconds,sample.seconds) end
+                intent.releasedMoveEvidence=proof or {actor=bot,lane=lane,mode=mode,action=action,
+                    order=J.CurrentActionSubmission(bot),observedAt=now,expires=now+seconds,
+                    target=target,point=decision.point}
+            end
+        end
         if phase and cfg.TraceEngineDispatch then
             -- Diagnostic identity only; never a permission for a later bid.
             local key=tostring(allowed)..'/'..reason..'/'..tostring(target)
@@ -133,16 +160,16 @@ function M.NativeLaneReentry(bot,enemies,tower,phase)
             local goal=decision and decision.point
             require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'native-side-lane-reentry-'..phase,interval,
                 'source='..phase,'allow='..tostring(allowed),'reason='..reason,
+                'successor='..tostring(intent and intent.kind or '-'),
                 'target='..(target and target:GetUnitName() or '-'),
                 'resource='..tostring(target),
                 'point='..(at and string.format('%.1f,%.1f',at.x,at.y) or '-'),
                 'goal='..(goal and string.format('%.1f,%.1f',goal.x,goal.y) or '-'),
                 'distance='..tostring(decision and decision.evaluated and decision.evaluated.targetDistance or '-'))
         end
-        return allowed,reason
+        return intent,reason
     end
-    local action=bot:GetCurrentActionType()
-    if not moving(action) then return finish(false,'not-previous-movement') end
+    if not moving(action) and not entering then return finish(false,'not-previous-movement') end
     if bot.ohaNativeSideLaneTask or J.CanNotUseAction(bot,false,true) or bot:NumQueuedActions()>0
         or bot:HasModifier('modifier_teleporting') or J.HasPendingLaningLastHit(bot)
         or J.IsAttacking(bot) then return finish(false,'protected-action') end
@@ -155,12 +182,16 @@ function M.NativeLaneReentry(bot,enemies,tower,phase)
         or J.GetSideLaneYieldPoint(bot,enemies,tower,false) then return finish(false,'still-yielding') end
     local at=bot:GetLocation()
     local rejected,rejectedTarget,rejectedDecision='no-contact-resource'
-    for _,target in ipairs(bot:GetNearbyLaneCreeps(1200,true)) do
+    local approach,approachReason
+    for _,target in ipairs(entering and {proof.target} or bot:GetNearbyLaneCreeps(1200,true)) do
         if target:CanBeSeen() and J.IsValid(target) and target:IsCreep() and J.CanBeAttacked(target)
             and target:GetTeam()~=bot:GetTeam() then
             local point,decision
             local inContact=J.IsInRange(bot,target,J.GetAttackRangeToTarget(bot,target))
-            if inContact then
+            if entering then
+                point=proof.point
+                decision=J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,'lane-native-reentry')
+            elseif inContact then
                 point=at
                 decision=J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,'lane-native-reentry')
             elseif J.GetLaneCreepApproach then
@@ -170,16 +201,29 @@ function M.NativeLaneReentry(bot,enemies,tower,phase)
                 point,decision=J.GetLaneCreepApproach(bot,lane,{target},tower,enemies,true,'lane-native-reentry')
             end
             if point and decision and decision.allow==true
-                and (inContact and decision.kind=='in-range' or not inContact and decision.kind=='step')
+                and (entering and (decision.kind=='in-range' or decision.kind=='step')
+                    or not entering and (inContact and decision.kind=='in-range' or not inContact and decision.kind=='step'))
                 and decision.target==target and decision.point==point and decision.clock==now
                 and J.GetLocationToLocationDistance(point,target:GetLocation())<=J.GetAttackRangeToTarget(bot,target) then
-                return finish(true,inContact and 'qualified-native-reentry' or 'qualified-native-approach',target,decision)
+                if inContact or entering then
+                    return finish(true,inContact and 'qualified-native-reentry' or 'qualified-native-approach',target,decision)
+                end
+                -- Prefer an already reachable native resource over new travel.
+                if not approach then
+                    approach,approachReason={target=target,decision=decision},'qualified-native-approach'
+                end
             end
             rejected=decision and decision.reason or 'qualification-missing'
             rejectedTarget,rejectedDecision=target,decision
         end
     end
+    if approach then return finish(true,approachReason,approach.target,approach.decision) end
     return finish(false,rejected,rejectedTarget,rejectedDecision)
+end
+
+function M.NativeLaneReentry(bot,enemies,tower,phase)
+    local intent,reason=releasedMovementWork(bot,enemies,tower,phase)
+    return intent~=nil and intent.kind=='native',reason,intent
 end
 
 local function recoveryReturnScope(bot)
@@ -344,7 +388,7 @@ end
 
 -- One entry contract for actual core work and a support's hypothetical claim.
 -- A predicted lethal swing is not available while another duty owns the core.
-local function workEntry(bot, task, now, mode, lane)
+local function workEntry(bot, task, now, mode, lane,releasedApproach)
     local gameMode = now < 40 and GetGameMode()
     local opening = now < 40 and gameMode ~= GAMEMODE_MO and gameMode ~= GAMEMODE_1V1MID
     local watching = mode == watcherMode
@@ -360,7 +404,7 @@ local function workEntry(bot, task, now, mode, lane)
     end
     if (mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ROAM and mode ~= BOT_MODE_NONE
             and not (opening and watching) and not ordinaryDefense and not idleRecoveryFarm
-            and not recoverySuccessor) then
+            and not recoverySuccessor and not releasedApproach) then
         return nil,'other-mode'
     end
     if J.CanNotUseAction(bot, false, true) then return nil,'action-unavailable' end
@@ -427,7 +471,8 @@ local function taskReceipt(bot,task)
     end
 end
 
-local function plan(bot, audit, nativeMoveEvidence, observePicker)
+local function plan(bot, audit, selectedOffer, observePicker)
+    local nativeMoveEvidence=selectedOffer and selectedOffer.nativeMoveEvidence
     local task, now = bot.ohaNativeSideLaneTask, DotaTime()
     local mode = bot:GetActiveMode()
     if not active(bot) then if audit then audit.stop='outside-native-scope' end;return end
@@ -445,7 +490,18 @@ local function plan(bot, audit, nativeMoveEvidence, observePicker)
             end
         end
     end
-    local context,reason=workEntry(bot,task,now,mode,lane)
+    local releasedApproach
+    if not task and (mode==BOT_MODE_RETREAT or mode==BOT_MODE_DEFEND_TOWER_TOP
+        or mode==BOT_MODE_DEFEND_TOWER_BOT or selectedOffer and selectedOffer.releasedMoveEvidence) then
+        local intent,why=releasedMovementWork(bot,nil,nil,nil,selectedOffer)
+        if audit then audit.movementRelease=why end
+        if intent and intent.kind=='stage' then releasedApproach=intent end
+        if selectedOffer and selectedOffer.releasedMoveEvidence and not releasedApproach then
+            if audit then audit.stop='released-movement-invalid' end
+            return
+        end
+    end
+    local context,reason=workEntry(bot,task,now,mode,lane,releasedApproach)
     if not context then if audit then audit.stop=reason end;return end
     local opening,watching,ordinaryDefense=context.opening,context.watching,context.ordinaryDefense
     local recoveryReturn,idleRecoveryFarm=context.recoveryReturn,context.idleRecoveryFarm
@@ -483,6 +539,7 @@ local function plan(bot, audit, nativeMoveEvidence, observePicker)
     if task and task.dragPending and not pressure then
         return {kind='drag', follow=true, enemies=enemies, tower=tower}
     end
+    if releasedApproach then return releasedApproach end
     if context.recoverySuccessor then
         local retreat,avoidControl=J.GetSideLaneYieldPoint(bot,enemies,tower,pressure)
         if retreat then return {kind='yield',point=retreat,avoidControl=avoidControl} end
@@ -599,7 +656,7 @@ local function emitPlan(bot,audit,event,source,offer,reason,selectedOffer)
         -- Read the decisions already made above. Never rerun a qualifier or
         -- inspect a rejected/hidden unit merely to explain an idle native bid.
         local details = {}
-        for _, key in ipairs({'stop','yield','native','rejoin','rearm','resourceNative','lastHit','lastHitUrgent',
+        for _, key in ipairs({'stop','yield','native','rejoin','rearm','movementRelease','resourceNative','lastHit','lastHitUrgent',
             'lastHitStep','lastHitStepModel','nativeMove','nativeMoveDistance','shot','contact','resourceTower','towerShot','towerPrepare','screen','setup','drag','dragTime','trade'}) do
             details[#details+1] = key .. '=' .. tostring(audit[key] or 'not-evaluated')
         end
@@ -633,7 +690,7 @@ function M.Desire(bot, selectedOffer, source)
     source=source or 'direct'
     local event=source=='lane-preview' and 'native-side-lane-preview' or 'native-side-work-plan'
     local audit=planAudit(bot,event)
-    local offer, reason = plan(bot, audit,selectedOffer and selectedOffer.nativeMoveEvidence)
+    local offer, reason = plan(bot, audit,selectedOffer)
     emitPlan(bot,audit,event,source,offer,reason,selectedOffer)
     if reason then trace(bot, 'yielded', 'laning', reason) end
     if offer then return bid[offer.kind],offer end
@@ -642,6 +699,14 @@ end
 function M.End(bot, reason)
     local task = bot.ohaNativeSideLaneTask
     if not task then return end
+    -- Releasing an acquired approach must also release its own old movement.
+    -- A newer order, queued/cast action or native windup remains untouched.
+    if task.purpose=='native-reentry' and J.CurrentActionSubmission(bot)==task.order
+        and moving(bot:GetCurrentActionType()) and bot:NumQueuedActions()==0
+        and not J.CanNotUseAction(bot,false,true) and not J.IsAttacking(bot)
+        and not bot:HasModifier('modifier_teleporting') then
+        J.CancelOwnedAction(bot,task.order)
+    end
     bot.ohaNativeSideLaneTask = nil
     if task.dragPending and bot.ohaCreepDragOrder == task.order then
         bot.ohaCreepDrag, bot.ohaCreepDragOrder, bot.ohaCreepDragExpires = nil, nil, nil
@@ -661,7 +726,7 @@ function M.Think(bot, selectedOffer)
         require(GetScriptDirectory()..'/FunLib/lane_shot_timing').Poll(cfg,bot)
     end
     local audit=planAudit(bot,'native-side-think-plan')
-    local action, reason = plan(bot,audit,selectedOffer and selectedOffer.nativeMoveEvidence,observePicker)
+    local action, reason = plan(bot,audit,selectedOffer,observePicker)
     emitPlan(bot,audit,'native-side-think-plan','roam-think',action,reason,selectedOffer)
     local task = bot.ohaNativeSideLaneTask
     if not action then M.End(bot, reason or 'priority'); return end
@@ -710,7 +775,7 @@ function M.Think(bot, selectedOffer)
             if precision then
                 -- A corridor certificate is geometry, not a new work/risk
                 -- permission. Observe the original planner again before issuing.
-                local fresh=plan(bot,nil,action.nativeMoveEvidence)
+                local fresh=plan(bot,nil,action)
                 if J.CurrentActionSubmission(bot)~=before or bot:GetActiveMode()~=BOT_MODE_ROAM
                     or DotaTime()>=600 or not fresh or fresh.finish or fresh.keep
                     or fresh.kind~=action.kind or fresh.target~=action.target
@@ -720,6 +785,7 @@ function M.Think(bot, selectedOffer)
             end
         end
         order = J.IssueOwnedAction(bot, 'native-side-' .. action.kind, method, point)
+        if action.releasedMoveEvidence then deadline=action.releasedMoveEvidence.expires end
     else
         attackAt = bot:GetLastAttackTime()
         local _, release = J.GetAttackProDelayTime(bot, action.target)

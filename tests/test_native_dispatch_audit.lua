@@ -20,7 +20,7 @@ local bot={ohaNativeSideLaneHandoff=true,IsAlive=function()return true end,IsIll
     GetActiveModeDesire=function()return .74 end,GetCurrentActionType=function()return 2 end,
     NumQueuedActions=function()return 0 end}
 local J={Customize={TraceEngineDispatch=true,TraceNativeSideActions=true}}
-local offer={kind='stage',point={},nativeMoveEvidence={}}
+local offer={kind='stage',point={},nativeMoveEvidence={},releasedMoveEvidence={}}
 local env=setmetatable({M={},J=J,bid={stage=.82},BOT_MODE_ROAM=3,DotaTime=function()return now end,
     bot=bot,GetScriptDirectory=function()return'bots'end,trace=function()end,
     print=function(line)lines[#lines+1]=line end},{__index=_G})
@@ -30,9 +30,11 @@ env.require=function(path)
     if path=='bots/FunLib/native_side_lane_handoff'then return env.M end
     error('unexpected dependency '..path)
 end
-env.plan=function(actor,audit,evidence)
+env.plan=function(actor,audit,selected)
     check(actor==bot,'only the original actor reaches the planner');calls=calls+1
-    if mode==3 then check(evidence==offer.nativeMoveEvidence,'Think receives the actual selected provenance')end
+    if mode==3 then check(selected==offer and selected.nativeMoveEvidence==offer.nativeMoveEvidence
+        and selected.releasedMoveEvidence==offer.releasedMoveEvidence,
+        'Think receives the complete actual selected provenance without dropping either release source')end
     if audit then audit.lastHitStep='candidate';audit.lastHitStepModel='complete' end
     return mode==3 and{kind='stage',keep=true}or offer
 end
