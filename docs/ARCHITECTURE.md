@@ -698,3 +698,6 @@ The experimental `UnifiedSideLaneController` (default off, behavior cb58622) rep
 
 
 V2/40dbf9a supersedes the earlier unified-side-lane V1 registration: eligible side roles retain native Lane without Lua Lane Think; only selected Roam executes qualified OHA micro. No qualified micro selects complete native Lane, preventing the R270 inert-wait regression. Real Lane selection closes prior Lua work, and actual windup retains its selected mode. Native C++ orders bypass Lua action policy; support/core allocation and economic effect remain runtime checks. See [the current contract](BOT_SIDE_LANE_CONTROLLER_REWRITE.md).
+
+
+R272 follow-ups: V3/ef7e9d2 observes selection of every native successor (including native Retreat with no Lua Think) and releases the previous Lua subtask without requiring a new Lua receipt. V4/7866379 additionally requires actual fountain_aura_buff before stationary recovery; being near fountain offers a qualified contact leg or native fallback. Required blocked micro actions retain a complete native successor. See the same current contract; neither follow-up has runtime acceptance.
