@@ -132,6 +132,30 @@ do
     s.now=180.5;s.harm=900
     check(s:bid(4)==1,'new lethal risk preempts a retained recovery leg')
 end
+
+do
+    local s=fixture();s.creeps={};s.canTrade=true
+    s.dragTarget=s.unit('aggro-enemy',300,0);s.dragPoint=s.env.Vector(-300,0)
+    s:run();s.now=180.4;s.effects='ownership-unknown'
+    check(s:bid(4)==1,'an unavailable aggro route first delegates to the safe native successor')
+    check(s.bot.ohaUnifiedSideLane.drag~=nil,'a bid alone has not transferred the old task')
+    s.bot:Action_MoveToLocation(s.env.Vector(1000,0))
+    check(#s.orders==1,'a proposal for native Retreat cannot authorize a stale Lua Roam writer')
+    s.bot.mode=4;s:bid(4)
+    check(s.bot.ohaUnifiedSideLane.drag==nil and s.bot.ohaUnifiedSideLane.execution==nil,
+        'actual native Retreat selection retires the Lua subtask without requiring a Lua Think or new receipt')
+    s.now=180.5;s.effects='none';s.canTrade=false;s.creeps={s.near}
+    check(s:bid(3)==.84 and s:bid(4)==0,
+        'cleared danger and a ready resource cannot remain locked in the old aggro retreat')
+end
+
+do
+    local s=fixture();s.creeps={};s.canTrade=true
+    s.dragTarget=s.unit('aggro-enemy',300,0);s.dragPoint=s.env.Vector(-300,0)
+    s:run();s.now=s.bot.ohaUnifiedSideLane.drag.deadline+.01;s.canTrade=false
+    check(s:bid(1)==.74 and s:bid(4)==0 and s.bot.ohaUnifiedSideLane.drag==nil,
+        'expired local aggro work releases to native Lane rather than inventing a new retreat')
+end
 do
     local s=fixture()
     check(s:bid()==.84 and #s.orders==0,'real ready picker proposes one selected Roam owner without issuing')

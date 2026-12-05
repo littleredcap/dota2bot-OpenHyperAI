@@ -1,7 +1,7 @@
 local Snapshot=require(GetScriptDirectory()..'/FunLib/side_lane_snapshot')
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
-local M={Revision='unified-side-lane-v2'}
+local M={Revision='unified-side-lane-v3'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -12,6 +12,13 @@ local function engine()
 end
 
 function M.InScope(J,bot,E) return Snapshot.InScope(J,E or _G,bot) end
+
+local function currentSnapshot(state,J,bot,E)
+    local s=state.snapshot
+    return s and s.clock==E.DotaTime() and s.submission==J.CurrentActionSubmission(bot)
+        and s.mode==bot:GetActiveMode() and s.action==bot:GetCurrentActionType()
+        and s.attackTarget==bot:GetAttackTarget() and s.lastAttack==bot:GetLastAttackTime()
+end
 
 local function observe(J,bot,E,fresh,selected)
     local state=bot.ohaUnifiedSideLane or {}
@@ -25,27 +32,27 @@ local function observe(J,bot,E,fresh,selected)
                 or method:find('ClearActions',1,true)
             if not ordinary then return true end
             if state.dispatching then return true end
-            if not state.snapshot or state.snapshot.clock~=E.DotaTime()
-                or state.snapshot.submission~=J.CurrentActionSubmission(actor) then
+            if not currentSnapshot(state,J,actor,E) then
                 observe(J,actor,E,true)
             end
             local d=state.decision
-            if d and (d.kind=='delegate' or d.proposal and d.proposal.action=='native') then return true end
+            if d and (d.kind=='delegate' or d.proposal and d.proposal.action=='native'
+                and d.proposal.mode==actor:GetActiveMode()) then return true end
             local external=state.external
             return optional(d) and external and external.clock==E.DotaTime()
                 and external.mode==actor:GetActiveMode() or false
         end
         bot.ohaActionPolicy=state.policy
     end
-    if fresh or not state.snapshot or state.snapshot.clock~=E.DotaTime()
-        or state.snapshot.submission~=J.CurrentActionSubmission(bot)
-        or state.snapshot.mode~=bot:GetActiveMode() or state.snapshot.action~=bot:GetCurrentActionType()
-        or state.snapshot.attackTarget~=bot:GetAttackTarget() or state.snapshot.lastAttack~=bot:GetLastAttackTime() then
+    if fresh or not currentSnapshot(state,J,bot,E) then
         state.snapshot=Snapshot.Capture(J,E,bot,state,selected)
         state.decision=Plan.Choose(state.snapshot)
-        -- Observation of the engine's actual selected Lane closes the Lua
-        -- subtask. A bid for Lane alone is not a handoff or new ownership.
-        if state.decision.kind=='nativeLane' and state.snapshot.mode==E.BOT_MODE_LANING then
+        -- Native modes have no Lua Think and do not replace a Lua receipt.
+        -- Observe selection for every native successor, including Retreat;
+        -- otherwise an old Lua subtask can keep forcing that successor forever.
+        local nextAction=state.decision.proposal
+        if nextAction and (nextAction.action=='nativeLane' or nextAction.action=='native')
+            and state.snapshot.mode==nextAction.mode then
             state.work,state.transition=Plan.Advance(state.work,state.decision)
             state.execution,state.drag=nil,nil
         end

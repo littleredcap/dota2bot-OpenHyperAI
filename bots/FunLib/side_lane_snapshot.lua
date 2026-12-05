@@ -206,6 +206,12 @@ function M.Capture(J,E,bot,state,selected)
     -- The fake hero order is only an aggro trigger. Its return is mandatory
     -- even if the next resource picture changes, and must never become a chase.
     local drag=state and state.drag
+    if drag and (drag.receipt~=s.submission or now>drag.deadline) then
+        -- Expiry ends this local task. It is not a fresh tactical reason to
+        -- retreat to fountain while a native action retains the Lua receipt.
+        state.drag=nil
+        drag=nil
+    end
     if drag and drag.receipt==s.submission then
         local arrived=drag.returning and E.GetUnitToLocationDistance(bot,drag.point)<=30
         local retreat=not arrived and now<=drag.deadline and Recovery.Route(J,E,bot,s,drag.point)
