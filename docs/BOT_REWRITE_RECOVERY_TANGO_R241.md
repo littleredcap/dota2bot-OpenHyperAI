@@ -47,3 +47,5 @@ R244/9119645760首次2个confirmedTrip，29个普通调用不计机会。术士2
 R245/9119737102、7008：21条Tango中1个confirmedTrip，WK547.83 Push/q2 USE+MOVE；547.93 Keep在USE6/queue1期间拒not-moving，恢复出价保护落回原值；548.07 Roam1.0另一次普通Tango前已IDLE，随后q1仅USE。548.67–553.67确实向泉走且468→538血，但缺首个清MOVE调用，不能把后继新移动算旧队列续行。接口接收不等于完整交接成功，本职责不关闭。继续冻结阈值补丁，按原三个消费者、恢复所有权及Roam接管边界静态反证；不延长租期，不统一强制回满血。与7007机会不混作同构建验收。
 
 R246/9119827164：17条Tango均confirmedTrip=false，Push/新队列回执0，当前USE交接无合格实测机会；首次模式让行未单独记录，不得宣称整项行为未触发或无代价。版本观察+0.03的非严格诊断，10:00.80截断，10分资产−2510、两路源仍亏。下一轮需要原Tango资格、模式让行、通用物品候选/提交可关联，不能用零Push关闭此职责。
+
+R247/9119962932、9ffc2bf：17条Tango含1个confirmedTrip，小Y329.57原Move2、实际Push6,2/id1252；329.87 USE6/queue1时pending=true、Keep=recovery-item-pending，330.13恢复MOVE2且lastId仍1252，实际继续向泉，未补发旧Move。完整actions确认329.93吃树和modifier_tango_heal。此为USE过渡的实际正例；其后仍有其它物品/危险与回家成本，不把一次续行当整条恢复收益验收。首次模式让行分母未独立记录、两场三机会门槛未过，职责不关闭。见[R247](BOT_MATCH_REGRESSION_9119962932.md)。
