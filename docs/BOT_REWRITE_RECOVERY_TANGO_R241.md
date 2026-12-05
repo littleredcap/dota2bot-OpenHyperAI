@@ -1,5 +1,11 @@
 # RECOVERY-TANGO：恢复物品与已选中回程的交接
 
+## R248新增生命周期断点（未修复）
+
+R248/9120026461、7009、7bcbd24：WK503.27原回程仍有效，HP377/980，started473.4667、until503.4667；503.33实际Push吃树，q2/types6,2。503.60当前USE/q1，Keep因progress-expired停止；503.93转Roam，504.13/504.17/504.27三个普通吃树请求，其中相邻Roam和item-use都发生，不等于三次实际消耗。已有普通返线TP随后518.33成功，不能说本趟全部未返线。
+
+源码`HasPendingRecoveryTreeItem`把物品回执寄存在`ohaSideRecoveryTransit.recoveryTree`；`Transit.Observe`在started+30后可清理父状态，而不是只让Keep返回过期。现有“租期已过仍去重”夹具若仅改now、不运行真实Observe，就保留了实际会消失的table，覆盖不了这条链。下一项必须先连真实Observe→三候选→共享Issue旧红新绿，再收归物品回执的独立寿命；不延长原步行租期、不补发Move、不持有过期安全证书。实际首个状态清理调用/队列变化的全部中间帧仍非完备，不把源码推断冒充录像逐帧输入。[本局24窗口/全停位与阵亡](BOT_MATCH_REGRESSION_9120026461.md)已归档，恢复职责不关闭。
+
 ## 首个断点与边界
 
 R241/e5611cd，436.70 WK仍在mode4/MOVE、已观察回程租期有效，Roam提出吃树；436.77第一次记录Roam Think时已经action6并被动作保护拦下，437.47物品结束后IDLE，437.57进入下路守塔但fallback未发令。主英雄同句柄7651698、同槽2的吃树在436.667→437.667从2变1，与该物品/恢复窗口一致；仍不证明具体发令者。恢复guard只保留真实移动，随后not-moving/progress-expired释放。不能把没有续行解释为已完成回程，也不能证明到底哪一物品入口先发令。
