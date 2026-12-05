@@ -5356,11 +5356,13 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
         end
     end
     local contactRange=J.GetAttackRangeToTarget(bot,target)
+    input.attackContactRange=contactRange
     input.inRange=travel<=1 and gap<=contactRange
-    if purpose=='lane-native-reentry' and not input.inRange then
-        input.decline='reentry-not-in-contact';return model.Evaluate(input)
-    end
     input.stage=remaining>contactRange
+    if purpose=='lane-native-reentry' and not input.inRange
+        and (travel<=1 or input.stage or remaining>=gap) then
+        input.decline='reentry-not-resource-approach';return model.Evaluate(input)
+    end
     local pressureRear=false
     if not input.inRange and remaining>range and remaining>=gap then
         -- Only the original pressure geometry, supported by real visible
@@ -5535,7 +5537,7 @@ function J.GetLaneCreepApproach(bot,lane,creeps,tower,enemies,approachingLastHit
         return nil,{active=true,kind='decline',allow=false,reason=reason,clock=DotaTime(),
             origin=bot:GetLocation(),target=target,point=point,purpose=purpose,evaluated={path={}}}
     end
-    local protected=LaneApproachProtected(bot)
+    local protected=LaneApproachProtected(bot,purpose)
     if protected then
         local _,decision=rejected(protected);decision.kind='protected';return nil,decision
     end

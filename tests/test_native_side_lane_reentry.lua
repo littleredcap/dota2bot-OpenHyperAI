@@ -120,7 +120,7 @@ for _,kind in ipairs({'cast','channel','queue','tp','root','disarm','dead','disa
     elseif kind=='hidden-target' then s.near.hidden=true;s.near.GetLocation=function()error('hidden target geometry read')end
     elseif kind=='dead-target' then s.near.invalid=true
     elseif kind=='other-team-target' then s.near.team=2
-    elseif kind=='too-far' then s.near.loc=e.Vector(400,0)
+    elseif kind=='too-far' then s.near.loc=e.Vector(1100,0)
     elseif kind=='no-resource' then s.creeps={}
     elseif kind=='missing-decision' then j.QualifyLaneCreepApproach=function()end
     elseif kind=='stale-decision' or kind=='different-target' or kind=='different-point' then

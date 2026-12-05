@@ -121,7 +121,16 @@ function M.Evaluate(input)
     if input.requiredSeconds>2.5 then return result(input,'decline','full-action-horizon') end
     if input.ongoingUnknown then return result(input,'decline','ongoing-damage-unknown') end
     if input.purpose=='lane-native-reentry' and input.inRange~=true then
-        return result(input,'decline','reentry-not-in-contact')
+        local wave=input.evaluated and input.evaluated.targetPoint
+        local reach=input.attackContactRange
+        if not point(wave) or not finite(reach) or reach<=0 then
+            return result(input,'decline','reentry-contact-unknown')
+        end
+        local gap,remaining,travel=resourceDistance(input.origin,wave),resourceDistance(input.point,wave),
+            resourceDistance(input.origin,input.point)
+        if not gap or not remaining or not travel or travel<=1 or remaining>=gap or remaining>reach then
+            return result(input,'decline','reentry-not-resource-approach')
+        end
     end
     if input.purpose=='lane-native-reentry' and input.evaluated and input.evaluated.effectsCoverage
         and input.evaluated.effectsCoverage.kind=='ownership-unknown' then

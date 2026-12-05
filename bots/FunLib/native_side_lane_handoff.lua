@@ -112,7 +112,7 @@ local function ordinaryDefenseMode(bot, mode, lane)
 end
 
 -- Re-entry belongs to native Lane, not a new Roam move. Both Lane and the
--- ordinary defense bidder inspect this same fresh in-contact qualification.
+-- ordinary defense bidder inspect the same fresh, bounded resource approach.
 -- An old mode's Move is not proof its previous duty remains necessary.
 function M.NativeLaneReentry(bot,enemies,tower,phase)
     local now,lane,mode=DotaTime(),bot:GetAssignedLane(),bot:GetActiveMode()
@@ -130,11 +130,13 @@ function M.NativeLaneReentry(bot,enemies,tower,phase)
             local seen=bot.ohaNativeReentryTrace or {};bot.ohaNativeReentryTrace=seen
             local interval=seen[phase]==key and 0.7 or 0;seen[phase]=key
             local at=decision and decision.evaluated and decision.evaluated.targetPoint
+            local goal=decision and decision.point
             require(GetScriptDirectory()..'/FunLib/engine_probe').Emit(cfg,bot,'native-side-lane-reentry-'..phase,interval,
                 'source='..phase,'allow='..tostring(allowed),'reason='..reason,
                 'target='..(target and target:GetUnitName() or '-'),
                 'resource='..tostring(target),
                 'point='..(at and string.format('%.1f,%.1f',at.x,at.y) or '-'),
+                'goal='..(goal and string.format('%.1f,%.1f',goal.x,goal.y) or '-'),
                 'distance='..tostring(decision and decision.evaluated and decision.evaluated.targetDistance or '-'))
         end
         return allowed,reason
@@ -155,12 +157,23 @@ function M.NativeLaneReentry(bot,enemies,tower,phase)
     local rejected,rejectedTarget,rejectedDecision='no-contact-resource'
     for _,target in ipairs(bot:GetNearbyLaneCreeps(1200,true)) do
         if target:CanBeSeen() and J.IsValid(target) and target:IsCreep() and J.CanBeAttacked(target)
-            and target:GetTeam()~=bot:GetTeam()
-            and J.IsInRange(bot,target,J.GetAttackRangeToTarget(bot,target)) then
-            local decision=J.QualifyLaneCreepApproach(bot,lane,target,at,tower,enemies,'lane-native-reentry')
-            if decision and decision.allow==true and decision.kind=='in-range'
-                and decision.target==target and decision.point==at and decision.clock==now then
-                return finish(true,'qualified-native-reentry',target,decision)
+            and target:GetTeam()~=bot:GetTeam() then
+            local point,decision
+            local inContact=J.IsInRange(bot,target,J.GetAttackRangeToTarget(bot,target))
+            if inContact then
+                point=at
+                decision=J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,'lane-native-reentry')
+            elseif J.GetLaneCreepApproach then
+                -- An old Move may prevent Lane from ever reaching contact.
+                -- Reuse ordinary geometry and the full strict release budget;
+                -- neither a partial stage nor a pressure-rear hold can release it.
+                point,decision=J.GetLaneCreepApproach(bot,lane,{target},tower,enemies,true,'lane-native-reentry')
+            end
+            if point and decision and decision.allow==true
+                and (inContact and decision.kind=='in-range' or not inContact and decision.kind=='step')
+                and decision.target==target and decision.point==point and decision.clock==now
+                and J.GetLocationToLocationDistance(point,target:GetLocation())<=J.GetAttackRangeToTarget(bot,target) then
+                return finish(true,inContact and 'qualified-native-reentry' or 'qualified-native-approach',target,decision)
             end
             rejected=decision and decision.reason or 'qualification-missing'
             rejectedTarget,rejectedDecision=target,decision
