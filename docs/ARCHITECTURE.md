@@ -701,3 +701,6 @@ V2/40dbf9a supersedes the earlier unified-side-lane V1 registration: eligible si
 
 
 R272 follow-ups: V3/ef7e9d2 observes selection of every native successor (including native Retreat with no Lua Think) and releases the previous Lua subtask without requiring a new Lua receipt. V4/7866379 additionally requires actual fountain_aura_buff before stationary recovery; being near fountain offers a qualified contact leg or native fallback. Required blocked micro actions retain a complete native successor. See the same current contract; neither follow-up has runtime acceptance.
+
+
+V5/ddeb005 scopes shared item/hero preparation through side_lane_controller.RunExpert: only preparation Clear is authorized, never ordinary Move/Attack. An accepted fake-aggro order remains atomic across a zero-queue gap; only its own identified single ATTACK queue can yield to its return. A newly protected action rejecting Clear aborts later queued calls in the same synchronous expert context, including observation failure; permission always ends with the callback. Runtime acceptance remains pending; see the current rewrite contract and R273 report.
