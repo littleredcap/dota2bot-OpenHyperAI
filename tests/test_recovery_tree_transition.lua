@@ -66,18 +66,23 @@ for _,consumer in ipairs({'items','roam','lane'})do
  local s,b,J=push(consumer);local before=#s.calls;s.run()
  check(#s.calls==before,'the shared '..consumer..' issuer cannot replace an in-flight recovery consumption')
 end
-for _,kind in ipairs({'no-queue','other-queue','extra-queue','missing-queue-api','new-order','new-trip','backward-clock','switch','idle'})do
+for _,kind in ipairs({'new-order','backward-clock','switch','idle'})do
+ local s,b,J=push()
+ if kind=='new-order'then b:Action_MoveToLocation({})
+ elseif kind=='backward-clock'then s.now=530
+ elseif kind=='switch'then J.Customize.TestSideRecoveryTransit=false
+ elseif kind=='idle'then s.action=1 end
+ check(not J.HasPendingRecoveryTreeItem(b),'missing/stale/superseded evidence is not a pending recovery item: '..kind)
+end
+for _,kind in ipairs({'no-queue','other-queue','extra-queue','missing-queue-api','queued-not-started'})do
  local s,b,J=push()
  if kind=='no-queue'then s.queue={}
  elseif kind=='other-queue'then s.queue={4,2}
  elseif kind=='extra-queue'then s.queue={6,2,2}
  elseif kind=='missing-queue-api'then b.GetQueuedActionType=nil
- elseif kind=='new-order'then b:Action_MoveToLocation({})
- elseif kind=='new-trip'then b.ohaSideRecoveryTransit={started=547.8,at=547.8,distance=3091,untilTime=549}
- elseif kind=='backward-clock'then s.now=530
- elseif kind=='switch'then J.Customize.TestSideRecoveryTransit=false
- elseif kind=='idle'then s.action=1 end
- check(not J.HasPendingRecoveryTreeItem(b),'missing/stale/superseded evidence is not a pending recovery item: '..kind)
+ else s.action,s.queue=1,{6,2}end
+ check(J.HasPendingRecoveryTreeItem(b),'an observed active/queued item still prevents duplicates: '..kind)
+ check(not J.KeepSideRecoveryTransit(b),'unknown/missing MOVE evidence cannot retain the original walk: '..kind)
 end
 do
  local s,b,J,e=push();local untilTime=b.ohaSideRecoveryTransit.untilTime;s.now=untilTime
@@ -95,7 +100,10 @@ do
   submit(...);b.ohaSideRecoveryTransit={started=547.8,at=547.8,distance=3116,untilTime=549}
  end
  s.run()
- check(not b.ohaSideRecoveryTransit.recoveryTree,'a submission callback cannot attach the old consumption to a replacement trip')
+ check(b.ohaRecoveryTreeItem and b.ohaRecoveryTreeItem.trip~=b.ohaSideRecoveryTransit,
+  'a submission callback keeps item ownership separate from a replacement trip')
+ check(J.HasPendingRecoveryTreeItem(b) and not J.KeepSideRecoveryTransit(b),
+  'the accepted item stays unique but cannot certify the replacement trip movement')
 end
 for _,kind in ipairs({'disabled','teleport','channel','recovered','local-tower','near-home','reversal'})do
  local s,b,J=push()

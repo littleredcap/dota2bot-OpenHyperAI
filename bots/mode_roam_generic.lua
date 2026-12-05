@@ -1279,7 +1279,8 @@ function GetMortimerKissesTarget()
 end
 
 function ConsiderUseTango()
-	if bot.ohaSideRecoveryTransit and J.ShouldYieldRecoveryTreeItemMode(bot) then return BOT_ACTION_DESIRE_NONE, nil end
+	if (bot.ohaSideRecoveryTransit or bot.ohaRecoveryTreeItem)
+		and J.ShouldYieldRecoveryTreeItemMode(bot) then return BOT_ACTION_DESIRE_NONE, nil end
 	if bot:HasModifier('modifier_tango_heal') then return BOT_ACTION_DESIRE_NONE, nil end
 
 	tangoDesire = 0
