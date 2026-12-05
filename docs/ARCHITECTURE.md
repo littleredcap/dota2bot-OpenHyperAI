@@ -704,3 +704,8 @@ R272 follow-ups: V3/ef7e9d2 observes selection of every native successor (includ
 
 
 V5/ddeb005 scopes shared item/hero preparation through side_lane_controller.RunExpert: only preparation Clear is authorized, never ordinary Move/Attack. An accepted fake-aggro order remains atomic across a zero-queue gap; only its own identified single ATTACK queue can yield to its return. A newly protected action rejecting Clear aborts later queued calls in the same synchronous expert context, including observation failure; permission always ends with the callback. Runtime acceptance remains pending; see the current rewrite contract and R273 report.
+
+
+### Side-lane V6 native core resource boundary
+
+With the explicit unified-lane pilot enabled, local side-core resource execution belongs entirely to native Lane. `side_lane_snapshot.lua` does not offer Lua core last-hit/deny/setup actions; the existing shared trade forecast can only veto optional hero trading. Supports keep their resource/camp expert. `side_lane_controller.OwnsNativeResources` is a read-only actual-selection query used by allied short-approach reservations, without advancing private tasks. Off-lane return consumes the existing producer's Continue(point, goal, original deadline) contract; accepted return receipt and original deadline are retained by the sole Lua executor. Runtime registration uses the loaded controller Revision. V6 supersedes the mixed V2–V5 core resource path; source, native core contribution and safety still require comparable runtime validation.
