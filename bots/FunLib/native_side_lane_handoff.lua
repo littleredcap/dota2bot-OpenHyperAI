@@ -87,13 +87,24 @@ function M.OwnsLaneWork(bot,enemies,tower)
     return owns,reason
 end
 
+local function selectedDefense(bot,lane)
+    local E={BOT_MODE_DEFEND_TOWER_TOP=BOT_MODE_DEFEND_TOWER_TOP,
+        BOT_MODE_DEFEND_TOWER_MID=BOT_MODE_DEFEND_TOWER_MID,BOT_MODE_DEFEND_TOWER_BOT=BOT_MODE_DEFEND_TOWER_BOT,
+        LANE_TOP=LANE_TOP,LANE_MID=LANE_MID,LANE_BOT=LANE_BOT}
+    return require(GetScriptDirectory()..'/FunLib/defense_selection').Matches(bot,lane,E)~=false
+end
+
 function M.HasCommittedDefense(bot)
     local now = DotaTime()
-    if J.GetDefenseTeleportDuty(bot) or (bot.ohaOuterTowerHoldUntil or 0) > now then return true end
-    if not J.Customize or J.Customize.TestSideLaneDefenseWalk ~= true then return false end
+    if J.GetDefenseTeleportDuty(bot) then return true end
+    local selectedBoundary=J.Customize and J.Customize.TestSideLaneDefenseWalk==true
+    local outer=bot._defend
+    if (bot.ohaOuterTowerHoldUntil or 0)>now
+        and (not selectedBoundary or selectedDefense(bot,outer and outer.waveClearLane)) then return true end
+    if not selectedBoundary then return false end
     local response, cover = bot.ohaHighGroundResponse, bot.ohaMidCover
-    return response ~= nil and now < response.expires
-        or cover ~= nil and now < cover.expires
+    return response ~= nil and now < response.expires and selectedDefense(bot,response.lane)
+        or cover ~= nil and now < cover.expires and selectedDefense(bot,cover.lane or LANE_MID)
         or now < (bot.ohaInnerHeroDefenseUntil or 0)
         or now < (bot._ohaCreepDefenseUntil or 0)
 end

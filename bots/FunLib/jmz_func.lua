@@ -2810,7 +2810,12 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening, goal, deadli
         GetLaneFrontLocation=GetLaneFrontLocation, GetAmountAlongLane=GetAmountAlongLane,
         GetUnitToUnitDistance=GetUnitToUnitDistance, GetUnitToLocationDistance=GetUnitToLocationDistance,
         IsLocationPassable=IsLocationPassable, IsLocationVisible=IsLocationVisible,
-        TEAM_RADIANT=TEAM_RADIANT, LANE_TOP=LANE_TOP, LANE_BOT=LANE_BOT,
+        TEAM_RADIANT=TEAM_RADIANT, LANE_TOP=LANE_TOP, LANE_MID=LANE_MID, LANE_BOT=LANE_BOT,
+        BOT_MODE_DEFEND_TOWER_TOP=BOT_MODE_DEFEND_TOWER_TOP,BOT_MODE_DEFEND_TOWER_MID=BOT_MODE_DEFEND_TOWER_MID,
+        BOT_MODE_DEFEND_TOWER_BOT=BOT_MODE_DEFEND_TOWER_BOT,
+        IsDefenseSelected=function(actor,assigned,observed)
+            return require(GetScriptDirectory()..'/FunLib/defense_selection').Matches(actor,assigned,observed)
+        end,
         TOWER_TOP_1=TOWER_TOP_1, TOWER_TOP_2=TOWER_TOP_2, TOWER_TOP_3=TOWER_TOP_3,
         TOWER_BOT_1=TOWER_BOT_1, TOWER_BOT_2=TOWER_BOT_2, TOWER_BOT_3=TOWER_BOT_3,
         UNIT_LIST_ENEMY_CREEPS=UNIT_LIST_ENEMY_CREEPS, UNIT_LIST_ALLIED_CREEPS=UNIT_LIST_ALLIED_CREEPS,

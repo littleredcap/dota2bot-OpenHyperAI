@@ -1,6 +1,6 @@
 -- Planning only. Native navigation and the selected caller own execution.
 local M = {}
-M.Revision = 'visible-native-legs-v4'
+M.Revision = 'selected-defense-legs-v5'
 local maxLegSeconds, arrivalMargin = 14, 0.8
 
 -- Recovery completion and return admission must use the same body budget.
@@ -13,10 +13,15 @@ local function context(J, E, bot, lane, opening)
     if (lane ~= E.LANE_TOP and lane ~= E.LANE_BOT) or now < 0 or (now < 40 and not opening)
         or not J.IsInLaningPhase(bot) then return nil, 'inactive-lane' end
     local core = J.IsCore(bot)
+    local outerHeld=(bot.ohaOuterTowerHoldUntil or 0)>now
+    if outerHeld and bot.ohaNativeSideLaneHandoff==true and J.Customize
+        and J.Customize.TestSideLaneDefenseWalk==true and E.IsDefenseSelected then
+        outerHeld=E.IsDefenseSelected(bot,bot._defend and bot._defend.waveClearLane,E)~=false
+    end
     if not M.BodyReady(J, bot) or not core and bot:GetAttackRange() < 310
         or not bot.DistanceFromFountain or bot:WasRecentlyDamagedByAnyHero(2)
         or bot:HasModifier('modifier_teleporting') or J.IsDisabled(bot)
-        or (bot.ohaOuterTowerHoldUntil or 0) > now or not E.GetUnitList then return nil, 'body-unready' end
+        or outerHeld or not E.GetUnitList then return nil, 'body-unready' end
     local fountainDistance = bot:DistanceFromFountain()
     local recovered = fountainDistance < 1300 and J.GetHP(bot) > 0.90 and J.GetMP(bot) > 0.80
     if fountainDistance < 1000 and not recovered then return nil, 'fountain-recovery' end

@@ -104,6 +104,7 @@ local function fixture(beforeInstall)
     env.require = function(path)
         if path == 'bots/FunLib/jmz_func' then return J end
         if path == 'bots/FunLib/side_lane_return' then return dofile('bots/FunLib/side_lane_return.lua') end
+        if path == 'bots/FunLib/defense_selection' then return dofile('bots/FunLib/defense_selection.lua') end
         if path == 'bots/FunLib/native_side_resource' then return dofile('bots/FunLib/native_side_resource.lua') end
         if path == 'bots/FunLib/opening_rune' then return {Target=function() return s.rune end} end
         if path == 'bots/FunLib/engine_probe' then
@@ -1147,13 +1148,16 @@ for _,commitment in ipairs({'tp','outer','high-ground','cover','inner','creeps'}
     local s=ordinaryDefenseFixture(3)
     assert(s.env.GetDesireHelper()>0)
     if commitment=='tp' then s.defense='clear' end
-    if commitment=='outer' then s.bot.ohaOuterTowerHoldUntil=s.now+1 end
-    if commitment=='high-ground' then s.bot.ohaHighGroundResponse={expires=s.now+1} end
-    if commitment=='cover' then s.bot.ohaMidCover={expires=s.now+1} end
+    if commitment=='outer' then s.bot.ohaOuterTowerHoldUntil=s.now+1;s.bot._defend={waveClearLane=3} end
+    if commitment=='high-ground' then s.bot.ohaHighGroundResponse={lane=3,expires=s.now+1} end
+    if commitment=='cover' then s.bot.ohaMidCover={lane=3,expires=s.now+1} end
     if commitment=='inner' then s.bot.ohaInnerHeroDefenseUntil=s.now+1 end
     if commitment=='creeps' then s.bot._ohaCreepDefenseUntil=s.now+1 end
     assert(s.handoff.HasCommittedDefense(s.bot))
-    s.mode=roamMode;s.env.Think()
+    -- A selected defense mode is an acquired duty; a mere bid is tested
+    -- separately and cannot poison a still-selected Roam successor.
+    if commitment=='tp' or commitment=='inner' or commitment=='creeps' then s.mode=roamMode end
+    s.env.Think()
     assert(#s.commands==0 and not s.bot.ohaNativeSideLaneTask,
         'a defense assignment appearing between bidding and Think prevents the resource issue: '..commitment)
     s.now=s.now+2;s.defense=nil;s.action=1

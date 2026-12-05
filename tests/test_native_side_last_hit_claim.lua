@@ -58,6 +58,7 @@ local function setup()
     local old=e.require;local handoff
     e.require=function(path)
         if path=='bots/FunLib/jmz_func' then return j end
+        if path=='bots/FunLib/defense_selection' then return dofile('bots/FunLib/defense_selection.lua')end
         if path=='bots/FunLib/native_side_resource' then return dofile('bots/FunLib/native_side_resource.lua')end
         if path=='bots/FunLib/native_side_lane_handoff' then return handoff end
         if path=='bots/FunLib/opening_rune' then return {Target=function()return s.rune end}end
@@ -127,7 +128,9 @@ for _,kind in ipairs({'queue','root','committed-defense','unavailable','disabled
     local s=setup();s.coreMode=3
     if kind=='queue' then s.coreQueue=1
     elseif kind=='root' then s.owner.rooted=true
-    elseif kind=='committed-defense' then s.owner.ohaOuterTowerHoldUntil=s.now+1
+    elseif kind=='committed-defense' then
+        s.owner.ohaOuterTowerHoldUntil=s.now+1;s.owner._defend={waveClearLane=3}
+        s.coreMode=13;s.ordinaryDefense=true
     elseif kind=='unavailable' then s.owner.using=true
     elseif kind=='disabled' then s.owner.disabled=true
     elseif kind=='pressure' then s.owner.pressure=true end
