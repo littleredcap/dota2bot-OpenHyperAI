@@ -6,7 +6,7 @@ import re
 import time
 
 
-def inspect_pregame(text, expected, plan=None):
+def inspect_pregame(text, expected, plan=None, startup_text='', speed_first=False):
     scripts = {}
     for side in ('radiant', 'dire'):
         match = re.search(rf'CSODOTALobby\.bot_{side}: (\d+)', text)
@@ -26,19 +26,39 @@ def inspect_pregame(text, expected, plan=None):
         elif scripts == {'radiant': 1, 'dire': 1627071163}:
             result['status'] = 'ready'
     if plan is not None:
-        stamps = re.findall(r'\[OHA engine\] config-version ([^\r\n]+)', text)
+        current = text + '\n' + startup_text
+        stamps = re.findall(r'\[OHA engine\] config-version ([^\r\n]+)', current)
         wanted = f"round={plan['round']} code={plan['code']} behavior={plan['behavior']} cutoff={plan['cutoffGameSeconds']}"
-        policy_rows = re.findall(r'native-side-audit-config (npc_dota_hero_\w+) enabled=true until=\d+ returnPolicy=([\w-]+)', text)
+        policy_rows = re.findall(r'native-side-audit-config (npc_dota_hero_\w+) enabled=true until=\d+ returnPolicy=([\w-]+)', current)
         policies = dict(policy_rows)
+        rows = re.findall(r'\[OHA lane controller\]\s+\d+\s+(npc_dota_hero_\w+)\s+(unified-side-lane-v[\w-]+)', current)
+        registered = dict(rows)
+        wanted_heroes = set(plan.get('unifiedSideHeroes', []))
         result['runtimeStamp'] = stamps
         result['returnPolicies'] = policies
+        result['unifiedRegistered'] = registered
         if stamps and any(stamp != wanted for stamp in stamps):
             result['status'] = 'wrong-code'
         elif any(value != plan['returnPolicy'] for _, value in policy_rows):
             result['status'] = 'wrong-policy'
-        elif result['status'] == 'ready' and (not stamps or not set(plan['nativeSideCores']) <= policies.keys()):
+        elif any(hero in wanted_heroes and revision != plan['controllerRevision'] for hero, revision in rows):
+            result['status'] = 'wrong-controller'
+        elif result['status'] == 'ready' and not speed_first and (not stamps
+                or not set(plan['nativeSideCores']) <= policies.keys() or not wanted_heroes <= registered.keys()):
             result['status'] = 'waiting'
+    if speed_first and result['status'] == 'ready':
+        # This authorizes the immediate speed command, not trial acceptance.
+        # Full version/registration verification follows the fresh 4x receipt.
+        result['status'] = 'ready-for-speed'
     return result
+
+
+def read_new_suffix(path, offset):
+    if offset < 0 or path.stat().st_size < offset:
+        raise RuntimeError('Startup log rotated/truncated since the saved baseline; do not read old headers.')
+    with path.open('rb') as stream:
+        stream.seek(offset)
+        return stream.read().decode('utf-8', errors='replace')
 
 
 def inspect_speed(text, offset, before):
@@ -61,12 +81,15 @@ def main():
     parser.add_argument('--known', type=Path, help='JSON array of console filenames present before Start')
     parser.add_argument('--expected', type=Path, help='previous confirmed entry-ready.json')
     parser.add_argument('--plan', type=Path, help='require this trial stamp and actual imported return revision')
+    parser.add_argument('--startup-baseline', type=Path, help='pre-Start JSON filename-to-byte-size map; only console.log new suffix is read')
+    parser.add_argument('--speed-first', action='store_true', help='set speed immediately after correct roster/scripts and negative clock; missing stamps cannot delay it')
     parser.add_argument('--log', type=Path)
     parser.add_argument('--offset', type=int)
     parser.add_argument('--before', type=float)
     parser.add_argument('--wait', type=float, default=45)
     args = parser.parse_args()
     plan = json.loads(args.plan.read_text(encoding='utf-8-sig')) if args.plan else None
+    sizes = json.loads(args.startup_baseline.read_text(encoding='utf-8-sig')) if args.startup_baseline else None
     assert 0 <= args.wait <= 55
     if args.log:
         assert args.offset is not None and args.before is not None
@@ -87,7 +110,8 @@ def main():
                 raise RuntimeError('More than one new match log. Inspect the active client before continuing.')
             if paths:
                 path = paths[0]
-                result = inspect_pregame(path.read_text(encoding='utf-8', errors='replace'), expected, plan)
+                startup = read_new_suffix(args.directory/'console.log', sizes['console.log']) if sizes is not None else ''
+                result = inspect_pregame(path.read_text(encoding='utf-8', errors='replace'), expected, plan, startup, args.speed_first)
                 result.update(log=str(path), matchId=path.name.split('.')[1])
         if result['status'] != 'waiting' or time.monotonic() >= deadline:
             print(json.dumps(result))

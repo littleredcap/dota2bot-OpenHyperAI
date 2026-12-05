@@ -41,3 +41,28 @@ assert module.inspect_speed(text + receipt.replace('= 4 ', '= 1 ') + after, len(
 assert module.inspect_speed(text + receipt + after.replace('-84.900', '0.100'), len(text), -89.9)['status'] == 'waiting'
 assert module.inspect_speed(text + receipt + after, len(text), 0.1)['status'] == 'waiting'
 print('PASS: pregame roster, workshop, horn timing and fresh complete speed receipts')
+
+# Cold restart: version can be emitted before per-match log rotation. Missing
+# telemetry must never postpone speed, while positively wrong data still aborts.
+assert module.inspect_pregame(text, expected, plan, speed_first=True)['status']=='ready-for-speed'
+assert module.inspect_pregame(text, expected, plan, stamp+policies)['status']=='ready'
+assert module.inspect_pregame(text.replace(expected[0], 'npc_dota_hero_spectre'), expected, plan, speed_first=True)['status']=='wrong-roster'
+assert module.inspect_pregame(text, expected, plan, stamp.replace('round=220','round=219'), True)['status']=='wrong-code'
+assert module.inspect_pregame(text.replace('-89.900','1.0'), expected, plan, speed_first=True)['status']=='too-late'
+pilot=dict(plan, nativeSideCores=[], unifiedSideHeroes=[expected[i]for i in (0,2,3,4)], controllerRevision='unified-side-lane-v2')
+registration='\n'.join(f'[OHA lane controller] {i} {hero} unified-side-lane-v2'for i,hero in enumerate(pilot['unifiedSideHeroes']))
+assert module.inspect_pregame(text+registration, expected, pilot, stamp)['status']=='ready'
+assert module.inspect_pregame(text, expected, pilot, stamp)['status']=='waiting'
+assert module.inspect_pregame(text+registration.replace('-v2','-v1'), expected, pilot, stamp, True)['status']=='wrong-controller'
+import tempfile
+with tempfile.TemporaryDirectory() as directory:
+    path=Path(directory)/'console.log'
+    old=stamp.replace('round=220','round=219').encode()
+    path.write_bytes(old+stamp.encode())
+    suffix=module.read_new_suffix(path,len(old))
+    assert module.inspect_pregame(text+policies,expected,plan,suffix)['status']=='ready'
+    assert module.read_new_suffix(path,path.stat().st_size)==''
+    try:module.read_new_suffix(path,path.stat().st_size+1)
+    except RuntimeError:pass
+    else:raise AssertionError('truncation must not silently reuse stale headers')
+print('PASS: immediate speed, startup suffix boundary and four actual unified registrations')
