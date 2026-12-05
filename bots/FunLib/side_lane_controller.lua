@@ -34,18 +34,27 @@ local function observe(J,bot,E,fresh,selected)
     if not state.policy then
         state.policy=function(actor,method)
             if not M.InScope(J,actor,E) then return true end
+            if state.expert and state.expert.failed then return false end
             -- Spell/item use remains with its expert. Ordinary move/attack and
             -- Clear cannot sneak in through an old mode or idle callback.
             local ordinary=method:find('Move',1,true) or method:find('Attack',1,true)
                 or method:find('ClearActions',1,true)
             if not ordinary then return true end
             if state.dispatching then return true end
+            -- Mark preparation incomplete before refreshing: if either the
+            -- fresh guard or an observation fails, later queue calls in this
+            -- callback cannot append behind an action that was not cleared.
+            local preparing=method=='Action_ClearActions' and state.expert
+            if preparing then preparing.failed='preparation-incomplete' end
             if not currentSnapshot(state,J,actor,E) then
                 observe(J,actor,E,true)
             end
             local d=state.decision
             if method=='Action_ClearActions' and state.expert
-                and not protectsAction(state,state.snapshot,d) then return true end
+                and not protectsAction(state,state.snapshot,d) then
+                preparing.failed=nil
+                return true
+            elseif preparing then return false end
             if d and (d.kind=='delegate' or d.proposal and d.proposal.action=='native'
                 and d.proposal.mode==actor:GetActiveMode()) then return true end
             local external=state.external
@@ -162,12 +171,15 @@ function M.RunExpert(J,bot,fn,E,label)
     local state,s,d=observe(J,bot,E,true)
     if protectsAction(state,s,d) then return false,'protected-action' end
     local prior,before=state.expert,J.CurrentActionSubmission(bot)
-    state.expert=label or 'ability-item'
+    local expert={label=label or 'ability-item'}
+    state.expert=expert
     local ok,value=pcall(fn)
     state.expert=prior
+    if expert.failed and prior then prior.failed=expert.failed end
     local receipt=J.CurrentActionSubmission(bot)
     if receipt and receipt~=before then receipt.expert=label or 'ability-item' end
     if not ok then error(value,0) end
+    if expert.failed then return false,'expert-preparation-rejected' end
     return value
 end
 

@@ -142,6 +142,20 @@ do
 end
 
 -- Run the actual generic callback consumers, not a string-presence assertion.
+do
+    local s=fixture();s.creeps={};s.bot.mode=1;s.bot.action=2;s:bid(1)
+    s.env.require('bots/FunLib/action_owner').Install(s.bot)
+    local cast=expertPreparation(s)
+    local result,why=s.controller.RunExpert(s.j,s.bot,function()
+        -- Native creep windup may start after expert planning, before Clear.
+        s.bot.target=s.near;s.bot.attacking=true;s.bot.action=4
+        cast()
+    end,s.env,'hero-ability')
+    check(result==false and why=='expert-preparation-rejected' and #s.orders==0,
+        'a newly protected windup rejects both Clear and the following queued skill atomically')
+    check(s.bot.ohaUnifiedSideLane.expert==nil,'rejected preparation cannot leave its permission active')
+end
+
 for _,kind in ipairs({'item','hero'})do
     local s=fixture();s.creeps={};s.bot.mode=1;s.bot.action=2;s:bid(1)
     local j,b,e=s.j,s.bot,s.env
