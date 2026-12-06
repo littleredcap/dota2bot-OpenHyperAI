@@ -3,7 +3,7 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
-local M={Revision='unified-side-lane-v19'}
+local M={Revision='unified-side-lane-v20'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -173,11 +173,14 @@ local function observe(J,bot,E,fresh,selected)
         bot.ohaActionPolicy=state.policy
     end
     if fresh or not currentSnapshot(state,J,bot,E) then
+        if state.localHold and state.localHold.receipt~=J.CurrentActionSubmission(bot) then state.localHold=nil end
         Recovery.RefreshGoal(J,E,bot,state,M.InScope(J,bot,E))
         state.snapshot=Snapshot.Capture(J,E,bot,state,selected)
         Resources.Refresh(state,state.snapshot)
         state.decision=Plan.Choose(state.snapshot)
-        if state.decision.kind=='delegate' then Recovery.Release(state,state.decision.reason,E.DotaTime()) end
+        if state.decision.kind=='delegate' then
+            Recovery.Release(state,state.decision.reason,E.DotaTime());state.localHold=nil
+        end
         -- Native modes have no Lua Think and do not replace a Lua receipt.
         -- Observe selection for every native successor, including Retreat;
         -- otherwise an old Lua subtask can keep forcing that successor forever.
@@ -187,6 +190,7 @@ local function observe(J,bot,E,fresh,selected)
             state.work,state.transition=Plan.Advance(state.work,state.decision)
             Recovery.Accept(J,E,bot,state,nextAction)
             state.execution,state.drag,state.returnLeg,state.resourceLeg=nil,nil,nil,nil
+            if not nextAction.recoveryLocal then state.localHold=nil end
         elseif state.snapshot.mode==E.BOT_MODE_ATTACK and state.decision.kind=='nativeLane'
             and nextAction.priority<Plan.Priority.deny then
             -- Native Attack remains engine-owned; its actual selection with no
@@ -243,6 +247,9 @@ function M.Bid(J,bot,mode,E)
             'recoveryReleased='..tostring(state.recoveryReleased and state.recoveryReleased.reason),
             'recoveryReleasedAt='..tostring(state.recoveryReleased and state.recoveryReleased.clock),
             'localRecovery='..tostring(s.localRecovery),
+            'localRecoveryReturn='..tostring(s.localRecoveryReturn),'returnRefusal='..tostring(s.returnRefusal),
+            'holdVerified='..tostring(state.localHold and state.localHold.verified),
+            'holdFailed='..tostring(state.localHold and state.localHold.failed),
             'localRecoverySeconds='..tostring(s.localRecoverySeconds),
             'walkRecoverySeconds='..tostring(s.walkRecoverySeconds),
             'resourceContactSince='..tostring(state.resourceLeg and state.resourceLeg.startedAt),

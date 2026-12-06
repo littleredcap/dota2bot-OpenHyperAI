@@ -1,6 +1,6 @@
 -- Planning only. Native navigation and the selected caller own execution.
 local M = {}
-M.Revision = 'recovery-leg-chain-v6'
+M.Revision = 'recovery-leg-chain-v7'
 local maxLegSeconds, arrivalMargin = 14, 0.8
 
 -- Recovery completion and return admission must use the same body budget.
@@ -14,6 +14,9 @@ local function context(J, E, bot, lane, opening)
         or not J.IsInLaningPhase(bot) then return nil, 'inactive-lane' end
     local core = J.IsCore(bot)
     local unified=E.unifiedOrdinary==true
+    -- This only admits geometry for a low-body proposal. Its selected caller
+    -- must separately certify the exact short leg with zero damage/control.
+    local localRecovery=unified and E.localRecoveryReturn==true
     local outerHeld=(bot.ohaOuterTowerHoldUntil or 0)>now
     -- The unified arbiter has already delegated genuinely acquired defense.
     -- An old unselected formation proposal is no longer a return owner.
@@ -22,7 +25,7 @@ local function context(J, E, bot, lane, opening)
         and J.Customize.TestSideLaneDefenseWalk==true and E.IsDefenseSelected then
         outerHeld=E.IsDefenseSelected(bot,bot._defend and bot._defend.waveClearLane,E)~=false
     end
-    if not M.BodyReady(J, bot) or not core and bot:GetAttackRange() < 310
+    if not localRecovery and not M.BodyReady(J, bot) or not core and bot:GetAttackRange() < 310
         or not bot.DistanceFromFountain or bot:WasRecentlyDamagedByAnyHero(2)
         or bot:HasModifier('modifier_teleporting') or J.IsDisabled(bot)
         or outerHeld or not E.GetUnitList then return nil, 'body-unready' end
@@ -85,7 +88,8 @@ local function context(J, E, bot, lane, opening)
     local distanceToTower = J.GetLocationToLocationDistance(point, hub)
     local towerOnly = not wave or not core and (not partnerReady or not covered or distance > 2200)
     if towerOnly then
-        if J.GetHP(bot) < 0.75 or not returning and (distanceToTower > 1750 or not J.IsInRange(partner, tower, 800)) then
+        if not localRecovery and J.GetHP(bot) < 0.75
+            or not returning and (distanceToTower > 1750 or not J.IsInRange(partner, tower, 800)) then
             return nil, 'tower-return-unready'
         end
         if J.IsInRange(bot, tower, 650) then return nil, 'tower-covered' end
@@ -105,7 +109,7 @@ local function context(J, E, bot, lane, opening)
         end
     end
     return {bot=bot, lane=lane, now=now, origin=origin, tower=tower, hub=hub, point=point, distance=distance,
-        native=native, speed=speed, window=maxLegSeconds,
+        native=native, speed=speed, window=localRecovery and 2.5 or maxLegSeconds,localRecovery=localRecovery,
         team=team, returning=returning, behindTower=behindTower, recovered=recovered and early, towerOnly=towerOnly,
         distanceToTower=distanceToTower, sheltered=not towerOnly and (covered or hasLaneCover),
         radius=covered and 775 or 950,
@@ -213,7 +217,7 @@ end
 
 local function limitLeg(c,deadline)
     if c.native and type(deadline)=='number' and deadline==deadline and deadline<math.huge then
-        c.window=math.max(0,math.min(maxLegSeconds,deadline-c.now))
+        c.window=math.max(0,math.min(c.window,deadline-c.now))
     end
 end
 
@@ -243,7 +247,10 @@ function M.Continue(J, E, bot, lane, held, opening, goal, deadline)
     end
     for _, entry in ipairs(entries) do
         if entry.keep then
-            local safe, why = safeStep(J, E, c, entry.point, entry.radius)
+            local safe, why
+            if c.localRecovery and E.GetUnitToLocationDistance(bot,entry.point)>c.speed*math.max(0,c.window-arrivalMargin)+1 then
+                safe,why=false,'local-leg-too-long'
+            else safe,why=safeStep(J,E,c,entry.point,entry.radius) end
             if safe then
                 local seconds = c.native and math.min(c.window,
                     E.GetUnitToLocationDistance(c.bot, held) / c.speed + arrivalMargin) or nil

@@ -481,9 +481,11 @@ do
     local s=fixture();s.fountain=0;s.bot.hp=500
     s.bot.mods.modifier_fountain_aura_buff=true
     check(s:bid()==.84,'recovery has an explicit owner in the fountain')
-    s:run();check(#s.orders==0 and s.bot.ohaUnifiedSideLane.decision.kind=='recovery','regeneration is not mistaken for ordinary idling')
+    s:run();check(#s.orders==1 and s.orders[1][1]=='clear' and s.bot.ohaUnifiedSideLane.decision.kind=='recovery',
+        'selected regeneration explicitly stops old motion instead of inferring physical idle')
+    s.now=180.2;s:run();check(#s.orders==1,'observed stationary regeneration does not repeatedly stop')
     s.now=181;s.bot.hp=1000;s.creeps={};s.returnPoint=s.env.Vector(400,0)
-    s:run();check(#s.orders==1,'fresh body readiness starts return without an old Retreat occupancy gate')
+    s:run();check(#s.orders==2 and s.orders[2][1]=='move','fresh body readiness starts return without an old Retreat occupancy gate')
 end
 
 do

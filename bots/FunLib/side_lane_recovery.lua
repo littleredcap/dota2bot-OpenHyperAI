@@ -108,20 +108,9 @@ local function homeIntent(E,point)
         reason=point and 'qualified-body-reset' or 'body-reset-route-unavailable'}
 end
 
-function M.Route(J,E,bot,s,goal,state,key)
+local function qualifyRoute(J,E,bot,s,point,zeroExposure)
     local speed=bot:GetCurrentMovementSpeed()
-    if not goal or not finite(speed) or speed<=0 then return end
-    local gap=E.GetUnitToLocationDistance(bot,goal)
-    local point=gap>speed*1.7 and J.VectorTowards(s.origin,goal,speed*1.7) or goal
-    local old=state and state.execution
-    local prior=state and state.work and state.work.decision.proposal
-    if key and prior and prior.recoveryKey==key and old and old.point
-        and old.receipt==J.CurrentActionSubmission(bot)
-        and E.GetUnitToLocationDistance(bot,old.point)>30 then
-        -- Recheck the original leg below. Moving the endpoint forward each
-        -- frame would replace an actually progressing movement continuously.
-        point=old.point
-    end
+    if not point or not finite(speed) or speed<=0 then return end
     local travel=E.GetUnitToLocationDistance(bot,point)
     if travel<=30 then return end
     local horizon=math.max(1.6,travel/speed+0.8)
@@ -146,9 +135,33 @@ function M.Route(J,E,bot,s,goal,state,key)
         for _,id in ipairs(J.GetLastSeenEnemiesNearLoc(at,850))do if not ids[id] then return end end
         local damage,control=J.GetVisibleThreatAt(bot,s.enemies,at,horizon,true)
         local nonhero=J.GetSideSupportNonHeroDamage(bot,at,horizon)
-        if not finite(damage) or not finite(nonhero) or control or damage+nonhero+projectile>=s.health*.24 then return end
+        if not finite(damage) or not finite(nonhero) or control~=false
+            or zeroExposure and damage+nonhero+projectile~=0
+            or damage+nonhero+projectile>=s.health*.24 then return end
     end
     return point
+end
+
+function M.Route(J,E,bot,s,goal,state,key)
+    local speed=bot:GetCurrentMovementSpeed()
+    if not goal or not finite(speed) or speed<=0 then return end
+    local gap=E.GetUnitToLocationDistance(bot,goal)
+    local point=gap>speed*1.7 and J.VectorTowards(s.origin,goal,speed*1.7) or goal
+    local old=state and state.execution
+    local prior=state and state.work and state.work.decision.proposal
+    if key and prior and prior.recoveryKey==key and old and old.point
+        and old.receipt==J.CurrentActionSubmission(bot)
+        and E.GetUnitToLocationDistance(bot,old.point)>30 then point=old.point end
+    return qualifyRoute(J,E,bot,s,point,false)
+end
+
+-- Geometry comes from the normal return planner. Low-body permission comes
+-- from this independent, exact-endpoint, zero-exposure qualification only.
+function M.LocalReturn(J,E,bot,s,point)
+    if not s.localRecovery or not M.LocalContact(J,E,bot,'lane-transit') then return end
+    local speed=bot:GetCurrentMovementSpeed()
+    if not finite(speed) or E.GetUnitToLocationDistance(bot,point)>speed*1.7+1 then return end
+    return qualifyRoute(J,E,bot,s,point,true)
 end
 
 function M.Plan(J,E,bot,s,state)
@@ -242,7 +255,12 @@ function M.Local(J,E,bot,s,state)
         p.reason=p.point and 'local-recovery-slower-than-home' or 'local-recovery-home-route-unavailable'
         return p
     end
-    return {action='wait',recoveryLocal=true,reason='qualified-local-body-recovery'}
+    local hold=state and state.localHold
+    if hold and hold.failed and hold.receipt==s.submission then
+        return {action='native',mode=E.BOT_MODE_RETREAT,bid=1.0,recoveryLocal=true,
+            localPositionQualified=true,reason='local-hold-drift-unresolved'}
+    end
+    return {action='wait',recoveryLocal=true,localPositionQualified=true,reason='qualified-local-body-recovery'}
 end
 
 return M

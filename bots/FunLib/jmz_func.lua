@@ -2875,6 +2875,9 @@ function J.GetSideLaneReturnPoint(bot, lane, currentPoint, opening, goal, deadli
         TOWER_BOT_1=TOWER_BOT_1, TOWER_BOT_2=TOWER_BOT_2, TOWER_BOT_3=TOWER_BOT_3,
         UNIT_LIST_ENEMY_CREEPS=UNIT_LIST_ENEMY_CREEPS, UNIT_LIST_ALLIED_CREEPS=UNIT_LIST_ALLIED_CREEPS,
     }
+    engine.localRecoveryReturn=engine.unifiedOrdinary and controllerSnapshot.localRecovery==true
+        and controllerSnapshot.localRecoveryReturn==true
+        and require(GetScriptDirectory()..'/FunLib/side_lane_recovery').LocalContact(J,_G,bot,'lane-transit')
     if currentPoint then return planner.Continue(J, engine, bot, lane, currentPoint, opening, goal, deadline) end
     return planner.Acquire(J, engine, bot, lane, opening, deadline)
 end

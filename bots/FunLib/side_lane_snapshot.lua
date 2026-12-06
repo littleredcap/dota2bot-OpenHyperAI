@@ -195,18 +195,27 @@ local function pressure(s,J,bot,target,kind)
     end
 end
 
-local function returnToLane(s,J,E,bot,state)
+local function returnToLane(s,J,E,bot,state,localRecovery)
     local held=state and state.returnLeg
     if held and (held.receipt~=s.submission or s.mode~=s.scriptMode
         or s.clock>=held.deadline or E.GetUnitToLocationDistance(bot,held.point)<=Plan.MoveArrivalDistance) then held=nil end
     -- Consume the existing return planner's continuation contract, including
     -- its original goal and deadline. Acquire on every frame would slide a
     -- short transit endpoint forward and replace the real move repeatedly.
-    local point,_,_,_,_,seconds,goal=J.GetSideLaneReturnPoint(bot,s.lane,
+    s.localRecoveryReturn=localRecovery==true
+    local point,_,_,_,why,seconds,goal=J.GetSideLaneReturnPoint(bot,s.lane,
         held and held.point,s.clock<40,held and held.goal,held and held.deadline,s)
+    if localRecovery and point and not Recovery.LocalReturn(J,E,bot,s,point) then
+        point=nil;why='local-return-exposure-or-unknown'
+    end
+    s.returnRefusal=why
     if point and finite(seconds) and seconds>0 then
-        proposal(s,'returnLane','move',{point=point,routeKnown=true,reason='qualified-return-to-wave',
-            returnGoal=goal,returnDeadline=held and held.deadline or s.clock+seconds})
+        local deadline=held and held.deadline or s.clock+seconds
+        if localRecovery and held and not held.recoveryLocal then deadline=math.min(deadline,s.clock+seconds) end
+        proposal(s,'returnLane','move',{point=point,routeKnown=true,
+            priority=localRecovery and Plan.Priority.receive or Plan.Priority.returnLane,
+            reason=localRecovery and 'qualified-local-recovery-return' or 'qualified-return-to-wave',
+            recoveryLocal=localRecovery==true,returnGoal=goal,returnDeadline=deadline})
     end
 end
 
@@ -449,6 +458,7 @@ function M.Capture(J,E,bot,state,selected)
         -- strictly zero-exposure resource transit is the sole moving successor;
         -- it cannot borrow the XP-only or generic native-navigation fallback.
         Resources.Receive(J,E,bot,s,offer,state,true)
+        if localRecovery.localPositionQualified then returnToLane(s,J,E,bot,state,true) end
         -- The native reservation/default would let C++ walk back into the
         -- wave, and the complete Attack expert could do the same in Lua.
         -- Only a real qualified resource above may precede this successor.
