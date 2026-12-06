@@ -43,6 +43,32 @@ local function continuation(J,bot,s,state,target,purpose)
     if d then return leg,d end
 end
 
+-- The picker intentionally delegates a core's position to its caller. The
+-- original Lane caller completed this contract with a singleton target list;
+-- the unified owner must not replace that selected job with nearest-wave setup.
+local function selectedApproach(J,bot,s,resource,state)
+    local target=resource.target
+    if not visible(J,target) then s.resourceApproachRefusal='selected-target-unobserved';return end
+    local leg,d=continuation(J,bot,s,state,target,'lane-last-hit')
+    local point=leg and leg.point or resource.point
+    s.resourceApproachSource=leg and 'continued-selected-leg' or point and 'producer-step' or 'selected-target-position'
+    if not point then
+        point,d=J.GetLaningCreepPosition(bot,s.lane,{target},s.enemyTower,s.enemies,true,'lane-last-hit')
+        if d and (d.allow~=true or d.clock~=s.clock or d.target~=target or d.point~=point or d.purpose~='lane-last-hit') then
+            s.resourceApproachRefusal=d.allow==true and 'selected-position-identity-mismatch'
+                or d.reason or 'selected-position-unqualified'
+            return
+        end
+    end
+    d=d or qualified(J,bot,s,target,point,'lane-last-hit')
+    if not point or not d then
+        s.resourceApproachRefusal=s.resourceRefusal or 'selected-resource-position-unavailable'
+        return
+    end
+    s.resourceApproachPoint=point
+    return point,d,leg
+end
+
 function M.Offer(J,bot,s,resource,offer,state)
     local hit=resource.target
     s.resourceReserved=resource.reserve==true
@@ -52,12 +78,11 @@ function M.Offer(J,bot,s,resource,offer,state)
             ready=offer('lastHit','attack',{target=hit,targetVisible=true,reason='qualified-last-hit'}).eligible
         elseif resource.approach then
             local prior=state and state.resourceLeg
-            if prior and prior.target==hit and prior.receipt==s.submission and s.clock>=prior.deadline then
+            if prior and prior.purpose=='lane-last-hit' and prior.target==hit
+                and prior.receipt==s.submission and s.clock>=prior.deadline then
                 s.resourceRefusal='resource-contact-expired'
             else
-                local leg,d=continuation(J,bot,s,state,hit,'lane-last-hit')
-                local point=leg and leg.point or resource.point
-                d=d or qualified(J,bot,s,hit,point,'lane-last-hit')
+                local point,d,leg=selectedApproach(J,bot,s,resource,state)
                 if d then ready=offer('receive','move',{target=hit,point=point,routeKnown=true,
                     resourceStarted=leg and leg.startedAt,resourceDeadline=leg and leg.deadline,
                     resourcePurpose='lane-last-hit',resourceSeconds=d.requiredSeconds,priority=Plan.Priority.lastHit-1,

@@ -69,6 +69,21 @@ function M.ObservedContact(J,E,s)
     return ok and value or 'contactObservation=unknown'
 end
 
+function M.ObservedResource(J,E,s)
+    local r=s.resourceObservation
+    if not r then return 'resourceObservation=none' end
+    local ok,value=pcall(function()
+        local point=s.resourceApproachPoint
+        return table.concat({'resourceTargetNow='..unitSummary(J,E,s.actor,r.target),
+            'resourceApproach='..tostring(r.approach),'resourceUrgent='..tostring(r.urgent),
+            'resourceProducerPoint='..tostring(r.point~=nil),
+            'resourceApproachSource='..tostring(s.resourceApproachSource),
+            'resourceApproachRefusal='..tostring(s.resourceApproachRefusal),
+            'resourceApproachPoint='..(point and string.format('%.1f,%.1f',point.x,point.y)or 'none')},' ')
+    end)
+    return ok and value or 'resourceObservation=unknown'
+end
+
 function M.ObservedBody(s)
     local ok,text=pcall(function()
         local bot=s.actor

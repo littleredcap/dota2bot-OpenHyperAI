@@ -3,7 +3,7 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
-local M={Revision='unified-side-lane-v17'}
+local M={Revision='unified-side-lane-v18'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -224,6 +224,7 @@ function M.Bid(J,bot,mode,E)
             'submittedClock='..tostring(s.submission and s.submission.luaCallClock),
             Snapshot.ObservedSubmission(J,E,s),
             Snapshot.ObservedContact(J,E,s),
+            Snapshot.ObservedResource(J,E,s),
             'lane='..tostring(s.lane),'wave='..tostring(s.wave and #s.wave),
             'foreignWave='..tostring(s.foreignWave),'unknownWave='..tostring(s.unknownWave),
             'alliedWave='..tostring(s.alliedWave and #s.alliedWave),
