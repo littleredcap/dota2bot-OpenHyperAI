@@ -3,7 +3,7 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
-local M={Revision='unified-side-lane-v15'}
+local M={Revision='unified-side-lane-v16'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -223,6 +223,7 @@ function M.Bid(J,bot,mode,E)
             'submission='..tostring(s.submission and s.submission.id),
             'submittedClock='..tostring(s.submission and s.submission.luaCallClock),
             Snapshot.ObservedSubmission(J,E,s),
+            Snapshot.ObservedContact(J,E,s),
             'lane='..tostring(s.lane),'wave='..tostring(s.wave and #s.wave),
             'foreignWave='..tostring(s.foreignWave),'unknownWave='..tostring(s.unknownWave),
             'alliedWave='..tostring(s.alliedWave and #s.alliedWave),
@@ -237,6 +238,7 @@ function M.Bid(J,bot,mode,E)
             'recoveryReleased='..tostring(state.recoveryReleased and state.recoveryReleased.reason),
             'recoveryReleasedAt='..tostring(state.recoveryReleased and state.recoveryReleased.clock),
             'resourceContactSince='..tostring(state.resourceLeg and state.resourceLeg.startedAt),
+            'resourcePurpose='..tostring(state.resourceLeg and state.resourceLeg.purpose),
             'resourceContactUntil='..tostring(state.resourceLeg and state.resourceLeg.deadline),
             'resourceWaitSince='..tostring(state.resourceWait and state.resourceWait.startedAt),
             'resourceWaitUntil='..tostring(state.resourceWait and state.resourceWait.deadline),

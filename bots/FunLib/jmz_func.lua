@@ -5216,10 +5216,12 @@ end
 -- Only explicit main-Lane creep purposes opt into this responsibility. Other
 -- callers retain the old helper, including mid, Farm and local overrides.
 local laneCreepApproachPurposes={['lane-last-hit']=true,['lane-setup']=true,['lane-native-reentry']=true,
-    ['lane-fallback']=true,['lane-lateral']=true,['lane-reposition']=true,['lane-replan']=true}
+    ['lane-fallback']=true,['lane-transit']=true,['lane-lateral']=true,['lane-reposition']=true,['lane-replan']=true}
 function J.UsesSideLaneCreepApproach(bot,lane,purpose)
     if not J.Customize or J.Customize.TestSideLaneCreepApproach~=true
         and J.Customize.UnifiedSideLaneController~=true then return false end
+    if purpose=='lane-transit'and (J.Customize.UnifiedSideLaneController~=true or bot~=GetBot()
+        or bot.ohaUnifiedLaneEligible==false or bot.ohaEngineMid==true or DotaTime()>=900)then return false end
     if purpose=='lane-native-reentry' and (J.Customize.NativeSideLaneTaskHandoff~=true
         or bot.ohaNativeSideLaneHandoff~=true or not J.IsCore(bot) or DotaTime()<40 or DotaTime()>=600) then return false end
     return laneCreepApproachPurposes[purpose]==true and (lane==LANE_TOP or lane==LANE_BOT)
@@ -5561,7 +5563,7 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
             or hp<0.62 or bot:WasRecentlyDamagedByAnyHero(1.5) then
             input.decline='replan-geometry-or-pressure';return model.Evaluate(input)
         end
-    elseif range<310 and gap>1200 then
+    elseif purpose~='lane-transit'and range<310 and gap>1200 then
         input.decline='target-too-far';return model.Evaluate(input)
     end
     if not J.IsCore(bot) and J.GetSideSupportAdvanceDecision then
@@ -5583,7 +5585,8 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     end
     local units,projectileCoverage
     local distance=GetUnitToLocationDistance(bot,point)
-    for _,fraction in ipairs({0.5,1}) do
+    local pathFractions=purpose=='lane-transit'and {0,.25,.5,.75,1}or {0.5,1}
+    for _,fraction in ipairs(pathFractions) do
         local at=point
         if fraction~=1 and distance~=0 then
             -- Movement distance and the path contract are planar. Native
@@ -5671,6 +5674,9 @@ end
 function J.GetLaneCreepApproach(bot,lane,creeps,tower,enemies,approachingLastHit,purpose)
     if not J.UsesSideLaneCreepApproach(bot,lane,purpose) then
         return J.GetLaningCreepPosition(bot,lane,creeps,tower,enemies,approachingLastHit)
+    end
+    if purpose=='lane-setup'and J.UsesSideLaneCreepApproach(bot,lane,'lane-transit')then
+        return require(GetScriptDirectory()..'/FunLib/side_lane_resource_contact').Plan(J,_G,bot,lane,creeps,tower,enemies)
     end
     local function rejected(reason,target,point)
         return nil,{active=true,kind='decline',allow=false,reason=reason,clock=DotaTime(),

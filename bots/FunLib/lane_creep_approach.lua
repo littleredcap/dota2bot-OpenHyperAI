@@ -22,7 +22,7 @@ end
 -- The caller must convert/requalify/dispatch the same actual native point.
 function M.ResourceStage(input)
     if type(input)~='table' or input.purpose~=nil
-        and input.purpose~='lane-fallback' and input.purpose~='lane-setup' then
+        and input.purpose~='lane-fallback' and input.purpose~='lane-setup' and input.purpose~='lane-transit' then
         return nil,'purpose-invalid'
     end
     local origin,goal,target=input.origin,input.goal,input.target
@@ -97,7 +97,7 @@ function M.PathClearsTower(origin,destination,center,radius)
     local fraction=math.max(0,math.min(1,-b/a))
     return c+2*b*fraction+a*fraction*fraction>=0
 end
-local purposes={['lane-last-hit']=true,['lane-setup']=true,['lane-fallback']=true,['lane-lateral']=true,['lane-reposition']=true,['lane-replan']=true,['lane-native-reentry']=true}
+local purposes={['lane-last-hit']=true,['lane-setup']=true,['lane-transit']=true,['lane-fallback']=true,['lane-lateral']=true,['lane-reposition']=true,['lane-replan']=true,['lane-native-reentry']=true}
 local function result(input,kind,reason)
     return {kind=kind,allow=kind=='step' or kind=='stage' or kind=='in-range',reason=reason,
         clock=input.clock,origin=input.origin,point=input.point,target=input.target,purpose=input.purpose,
@@ -121,6 +121,17 @@ function M.Evaluate(input)
     -- navigation certificate: a long creep approach must remain declined.
     if input.requiredSeconds>2.5 then return result(input,'decline','full-action-horizon') end
     if input.ongoingUnknown then return result(input,'decline','ongoing-damage-unknown') end
+    if input.purpose=='lane-transit'then
+        local wave=input.evaluated and input.evaluated.targetPoint
+        local reach=input.attackContactRange
+        if not point(wave)or not finite(reach)or reach<=0 then return result(input,'decline','transit-contact-unknown')end
+        local gap,remaining,travel=resourceDistance(input.origin,wave),resourceDistance(input.point,wave),resourceDistance(input.origin,input.point)
+        if not gap or not remaining or not travel or travel<=30 or remaining>=gap
+            or (input.point.x-input.origin.x)*(wave.x-input.point.x)
+                +(input.point.y-input.origin.y)*(wave.y-input.point.y)<0 then
+            return result(input,'decline','transit-without-resource-progress')
+        end
+    end
     if input.purpose=='lane-native-reentry' and input.inRange~=true then
         local wave=input.evaluated and input.evaluated.targetPoint
         local reach=input.attackContactRange

@@ -135,11 +135,12 @@ function M.Receive(J,E,bot,s,offer,state)
     local ready=type(decision)=='table' and decision.allow==true and decision.clock==s.clock
         and decision.point==setup and visible(J,target)
     if not setup then s.resourceRefusal=type(decision)=='table' and decision.reason or s.resourceRefusal end
+    s.contactDecision=decision
     local d=ready and decision or setup and qualified(J,bot,s,target,setup,'lane-setup')
     if setup and d
         and E.GetUnitToLocationDistance(bot,setup)>Plan.MoveArrivalDistance then
         offer('receive','move',{target=target,point=setup,routeKnown=true,
-            resourcePurpose='lane-setup',resourceSeconds=d.requiredSeconds,reason='wave-contact-position'})
+            resourcePurpose=d.purpose or 'lane-setup',resourceSeconds=d.requiredSeconds,reason='wave-contact-position'})
     end
     -- Experience-only coverage is an auxiliary job, not a core's last-hit
     -- position. Cores use the qualified ordinary contact provider above.

@@ -53,6 +53,22 @@ function M.ObservedSubmission(J,E,s)
     return ok and text or 'callArguments=unknown'
 end
 
+function M.ObservedContact(J,E,s)
+    local d=s.contactDecision
+    if not d then return 'contactObservation=none'end
+    local ok,value=pcall(function()
+        local e=d.evaluated or {};local attempts={}
+        for _,a in ipairs(d.attempts or {})do
+            attempts[#attempts+1]=tostring(a.originDistance)..':'..tostring(a.reason)
+        end
+        return table.concat({'contactPurpose='..tostring(d.purpose),
+            'contactTargetNow='..unitSummary(J,E,s.actor,d.target),
+            'contactDistance='..tostring(e.targetDistance),'contactRemaining='..tostring(e.remaining),
+            'contactSeconds='..tostring(d.requiredSeconds),'contactAttempts='..table.concat(attempts,',')},' ')
+    end)
+    return ok and value or 'contactObservation=unknown'
+end
+
 function M.ObservedBody(s)
     local ok,text=pcall(function()
         local bot=s.actor
