@@ -121,7 +121,10 @@ local function fixture(rescue)
             if kind == 3 then return state.courier and {state.courier} or {} end
             return kind == 1 and members or opponents
         end,
-        require = function(name) return assert(modules[name], name) end,
+        require = function(name)
+            if name=='bots/FunLib/custom_loader' then return {UnifiedSideLaneController=false} end
+            return assert(modules[name], name)
+        end,
         DotaTime = function() return state.time end, GetDroppedItemList = empty,
         GetUnitToUnitDistance = distance, GetUnitToLocationDistance = distance, RemapValClamped = remap,
         UNIT_LIST_ALLIED_HEROES = 1, UNIT_LIST_ENEMY_HEROES = 2, UNIT_LIST_ENEMIES = 3,

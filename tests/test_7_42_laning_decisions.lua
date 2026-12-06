@@ -263,6 +263,21 @@ do
     assert(env.J.GetTotalAttackWillRealDamage(creep, 0.525, true, evidence, impacts) == 120
         and #impacts == 3 and evidence.projectile == 80 and evidence.creep == 40,
         'production collectors retain each projectile and creep-windup time with the existing damage totals')
+    assert(evidence.creepSources=='source-detail-unavailable',
+        'missing optional attacker diagnostics do not change forecast totals')
+    winding.GetLocation=function()return {x=1,y=2}end
+    winding.GetUnitName=function()return 'npc_dota_creep_goodguys_ranged'end
+    winding.GetAnimCycle=function()return .4 end;winding.GetAttackPoint=function()return .5 end
+    winding.GetAttackSpeed=function()return 1 end;winding.GetLastAttackTime=function()return 10 end
+    winding.GetAttackProjectileSpeed=function()return 900 end
+    assert(env.J.GetTotalAttackWillRealDamage(creep,.525,true,evidence)==120
+        and evidence.creepSources:find('eta=0.110,release=0.060',1,true)
+        and evidence.creepSources:find('admit=true',1,true),
+        'visible source details preserve actual predicted arrival without changing damage')
+    winding.CanBeSeen=no;winding.GetLocation=function()error('hidden windup source')end
+    assert(env.J.GetTotalAttackWillRealDamage(creep,.525,true,evidence)==80 and evidence.creepSources==nil,
+        'a hidden attacker is not read or retained as a current visible forecast source')
+    winding.CanBeSeen=yes;winding.GetLocation=nil
     table.sort(impacts, function(a, b) return a.time < b.time end)
     assert(math.abs(impacts[1].time - 0.07) < 0.0001 and math.abs(impacts[2].time - 0.09) < 0.0001
         and math.abs(impacts[3].time - 0.11) < 0.0001, 'the collected times are real impact ETAs')

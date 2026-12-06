@@ -6923,13 +6923,14 @@ end
 
 
 --当前点 * 攻击间隔 / 1.0 = 当前时
-function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime, laneTiming, impacts )
+function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime, laneTiming, impacts, evidence )
 
 	local bot = GetBot()
 	local botLV = bot:GetLevel()
 	local gameTime = GameTime()
 	local nDamage = 0
 	local othersBeEnemy = true
+	if evidence then evidence.creepSources=nil end
 
 	if nUnit:GetTeam() ~= bot:GetTeam() then othersBeEnemy = false end
 
@@ -6939,6 +6940,22 @@ function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime, laneTiming, impac
 		if laneTiming then
             if creep:CanBeSeen() and creep:GetAttackTarget() == nUnit and J.IsAttacking(creep) then
                 local impact, release = J.GetAttackProDelayTime(creep, nUnit, true)
+                if evidence then
+                    -- Diagnostics for admitted picker samples only. Preserve
+                    -- the exact observed attacker and predicted arrival; a
+                    -- total alone cannot distinguish a canceled windup from
+                    -- a wrongly timed one. Missing debug getters do not alter
+                    -- the forecast or grant access to a hidden unit.
+                    local ok,detail=pcall(function()
+                        local at=creep:GetLocation()
+                        return string.format('%s@%.0f,%.0f(eta=%.3f,release=%.3f,cycle=%.3f,point=%.3f,speed=%.3f,last=%.3f,projectile=%.0f,admit=%s)',
+                            creep:GetUnitName(),at.x,at.y,impact,release,creep:GetAnimCycle(),
+                            creep:GetAttackPoint(),creep:GetAttackSpeed(),creep:GetLastAttackTime(),
+                            creep:GetAttackProjectileSpeed(),tostring(release>0 and impact<nTime-.033))
+                    end)
+                    evidence.creepSources=(evidence.creepSources and evidence.creepSources..';' or '')
+                        ..(ok and detail or 'source-detail-unavailable')
+                end
                 if release > 0 and impact < nTime - 0.033 then
                     local hit = LaneAttackDamage(creep, nUnit, creep:GetAttackDamage())
                     nDamage = nDamage + hit
@@ -7026,7 +7043,7 @@ end
 function J.GetTotalAttackWillRealDamage( nUnit, nTime, laneTiming, evidence, impacts )
 
     local projectile = J.GetCreepAttackProjectileWillRealDamage(nUnit, nTime, laneTiming, impacts)
-    local creepWindup = J.GetCreepAttackActivityWillRealDamage(nUnit, nTime, laneTiming, impacts)
+    local creepWindup = J.GetCreepAttackActivityWillRealDamage(nUnit, nTime, laneTiming, impacts, evidence)
     if evidence then
         evidence.projectile, evidence.creep = projectile, creepWindup
     end

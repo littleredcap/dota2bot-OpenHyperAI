@@ -16,9 +16,10 @@ if not arg[1] or arg[1]=='attack' then
         return old(path)
     end
     e.GetDesire=nil;e.Think=nil
+    e.dofile=function()return {GetDesire=function()return .8 end,Think=function()end}end
     setfenv(assert(loadfile('bots/mode_attack_generic.lua')),e)()
-    check(e.GetDesire==nil,'native Attack passthrough requires an absent callback, not a callback returning nil')
-    check(e.Think==nil,'native Attack Think remains absent and engine-owned')
+    check(type(e.GetDesire)=='function','pilot Attack has a concrete Lua desire successor')
+    check(type(e.Think)=='function','pilot Attack has its paired Lua executor')
     check(#s.orders==0,'callback registration cannot submit lane actions')
     check(s:bid(3)==.84,'qualified ordinary resource work retains its own independent bid')
     s.accepted={id='macro-selected'};s.now=182
@@ -82,7 +83,8 @@ if not arg[1] or arg[1]=='boundaries' then
     s=fixture(true);s.bot.ohaEngineMid=true
     check(register(s)==nil,'mid keeps the native callback absent')
     s=fixture(true);s.bot.IsInvulnerable=function()return true end;s.bot.mods.modifier_fountain_invulnerability=true
-    check(register(s)==nil,'fountain registration preserves the original native callback boundary')
+    s.env.dofile=function()return {GetDesire=function()return .8 end,Think=function()end}end
+    check(type(register(s))=='function','fountain pilot installs both callbacks before invulnerability ends')
     s=fixture(true);s.bot.mode=2;s.bot.target=s.unit('native-hero',100,0);s.bot.attacking=true
     local old=s.j.GetAttackProDelayTime
     s.j.GetAttackProDelayTime=function(b,t,only)if only then return .2,.2,0 end;return old(b,t)end

@@ -39,8 +39,10 @@ local function observationReceipt(row, prior, evidence, now)
                 scalar(inputs.projectile, '%.1f'), scalar(inputs.creep, '%.1f'), scalar(inputs.hero, '%.1f'),
                 scalar(inputs.regen, '%.3f'), scalar(inputs.lethalAt, '%.3f'))
             .. ' prior-sources={' .. tostring(inputs.heroSources or '-') .. '}'
+            .. ' prior-creep-sources={' .. tostring(inputs.creepSources or '-') .. '}'
     end
     return text .. ' current-sources={' .. tostring(evidence and evidence.heroSources or '-')
+        .. '} current-creep-sources={' .. tostring(evidence and evidence.creepSources or '-')
         .. '} scope=admitted-picker'
 end
 
@@ -73,7 +75,7 @@ function M.Observe(config, bot, creep, hp, forecast, damage, delay, wait, distan
             wait=wait, distance=distance, samples=row.samples,
             evidence=evidence and {projectile=evidence.projectile, creep=evidence.creep,
                 hero=evidence.hero, regen=evidence.regen, lethalAt=evidence.lethalAt,
-                heroSources=evidence.heroSources}}
+                heroSources=evidence.heroSources,creepSources=evidence.creepSources}}
         return
     end
     local status = forecast <= 0 and 'too-late' or wait > 0.17 and 'cooldown' or 'ready'

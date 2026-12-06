@@ -3,10 +3,17 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
-local M={Revision='unified-side-lane-v12'}
+local M={Revision='unified-side-lane-v13'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
+end
+
+-- The complete Lua Attack successor may compete only with ordinary default
+-- Lane. A resource timing reservation is a real job, not that default.
+local function combatFallback(decision)
+    return decision and decision.kind=='nativeLane' and decision.proposal
+        and decision.proposal.priority==Plan.Priority.nativeLane
 end
 
 local function engine()
@@ -135,6 +142,9 @@ local function observe(J,bot,E,fresh,selected)
             if d and (d.kind=='delegate' or d.proposal and d.proposal.action=='native'
                 and d.proposal.mode==actor:GetActiveMode()) then return true end
             local external=state.external
+            local combat=state.combatDispatch
+            if combat and combat.clock==E.DotaTime() and actor:GetActiveMode()==E.BOT_MODE_ATTACK
+                and combatFallback(d) then return true end
             return optional(d) and external and external.clock==E.DotaTime()
                 and external.mode==actor:GetActiveMode() or false
         end
@@ -235,6 +245,32 @@ function M.OptionalThink(J,bot,mode,E)
     end
     if decision.kind=='delegate' then return false end
     return true
+end
+
+-- Both sides of Attack are Lua-owned for an installed pilot. Returning nil
+-- from a C++ callback was not passthrough on this client; this function never
+-- relies on that contract. The caller provides the full legacy Lua expert.
+function M.CombatBid(J,bot,fallback,E)
+    E=E or engine()
+    local bid=M.Bid(J,bot,E.BOT_MODE_ATTACK,E)
+    local state=bot.ohaUnifiedSideLane
+    if bid==nil or state and combatFallback(state.decision) then return fallback() end
+    return bid
+end
+
+function M.CombatThink(J,bot,fn,E)
+    E=E or engine()
+    if bot:GetActiveMode()~=E.BOT_MODE_ATTACK then return true end
+    if not M.InScope(J,bot,E) then return fn() end
+    local state,_,decision=observe(J,bot,E,true,true)
+    if decision.kind=='delegate' then return fn() end
+    if not combatFallback(decision) then return true end
+    local prior=state.combatDispatch
+    state.combatDispatch={clock=E.DotaTime()}
+    local ok,value=pcall(fn)
+    state.combatDispatch=prior
+    if not ok then error(value,0) end
+    return value
 end
 
 function M.Think(J,bot,mode,E)
