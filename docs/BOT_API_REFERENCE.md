@@ -48,10 +48,10 @@ function Think()       -- Called every frame ONLY while this mode IS the active 
 
 > **Important:** `GetDesire()` is called **every frame for ALL modes simultaneously**. The mode returning the highest desire value wins and becomes the active mode. Only that mode's `Think()` is then called.
 
-> **Returning nil from `GetDesire()`** causes the engine to fall through to Valve's built-in desire calculation for that mode. This lets you selectively override desire only when you want to.
+> **Do not use a callback returning nil as native delegation.** In build7010 R282, all five actors had a registered Attack GetDesire callback and no actual Attack selection; the required native-fallback positive example was absent despite2460 nil samples. The trial was rejected and callback absence restored. Preserve absent callbacks for native control, or provide and validate the complete Lua desire/execution pair. This is a measured boundary for this client, not a claim about every engine version. See [R282](BOT_MATCH_REGRESSION_9122756520.md).
 
 ```lua
--- Example: Override push desire only when we have a numbers advantage
+-- Example: A complete custom desire policy (zero declines this mode).
 function GetDesire()
     local bot = GetBot()
     local nearbyAllies = bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE)
@@ -59,7 +59,7 @@ function GetDesire()
     if #nearbyAllies >= #nearbyEnemies + 2 then
         return BOT_MODE_DESIRE_HIGH
     end
-    return nil  -- fall through to default desire
+    return BOT_MODE_DESIRE_NONE  -- decline; this does not request native desire
 end
 ```
 
