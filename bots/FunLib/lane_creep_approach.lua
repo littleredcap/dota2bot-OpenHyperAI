@@ -168,6 +168,9 @@ function M.Evaluate(input)
         end
         if sample.directCue then return result(input,'decline','visible-control-cue') end
         local damage=sample.heroDamage+sample.nonheroDamage+sample.projectileDamage
+        if input.localRecoveryContact==true and (sample.control or damage>0) then
+            return result(input,'decline','local-recovery-contact-exposure')
+        end
         -- The original optional tower/replan angle uses the stricter 8% and
         -- no-control gate; final approval must never relax its preview.
         if (input.purpose=='lane-reposition' or input.purpose=='lane-replan' or input.purpose=='lane-native-reentry')

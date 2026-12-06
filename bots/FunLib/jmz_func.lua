@@ -5436,7 +5436,20 @@ function J.QualifyLaneCreepApproach(bot,lane,target,point,tower,enemies,purpose,
     local unifiedContact=J.Customize and J.Customize.UnifiedSideLaneController==true
         and purpose=='lane-last-hit' and point.x==input.origin.x and point.y==input.origin.y
         and J.IsInRange(bot,target,J.GetAttackRangeToTarget(bot,target))
-    if hp<LaneApproachHealthFloor(range) and not unifiedContact then input.decline='low-health';return model.Evaluate(input) end
+    input.localRecoveryContact=J.Customize and J.Customize.UnifiedSideLaneController==true
+        and require(GetScriptDirectory()..'/FunLib/side_lane_recovery').LocalContact(J,_G,bot,purpose) or false
+    input.evaluated.localRecoveryContact=input.localRecoveryContact
+    if input.localRecoveryContact then
+        local effects=J.GetLaneOngoingEffectCoverage and J.GetLaneOngoingEffectCoverage(bot)
+        input.evaluated.localRecoveryEffects=effects
+        if not effects or effects.kind=='ownership-unknown' or not J.AllowsLaneResourceEffectAdmission
+            or not J.AllowsLaneResourceEffectAdmission(effects,input.clock) then
+            input.decline='local-recovery-effects-unknown';return model.Evaluate(input)
+        end
+    end
+    if hp<LaneApproachHealthFloor(range) and not unifiedContact and not input.localRecoveryContact then
+        input.decline='low-health';return model.Evaluate(input)
+    end
     local travel=GetUnitToLocationDistance(bot,point)
     local speed=bot:GetCurrentMovementSpeed()
     if type(speed)~='number' or speed~=speed or math.abs(speed)==math.huge or speed<=0 then

@@ -79,10 +79,10 @@ if not arg[1] or arg[1]=='lifecycle' then
     s.now=182;s.j.GetMP=function()return nil end;s:bid(4)
     check(s.bot.ohaUnifiedSideLane.recoveryGoal~=nil,'unknown mana cannot declare body reset complete')
     s.j.GetMP=function()return .4 end;s.bot.mods.modifier_tango_heal=true;s.now=183;s:bid(1)
-    check(s.bot.ohaUnifiedSideLane.recoveryGoal==nil,'actual local healing explicitly releases the old home goal')
+    check(s.bot.ohaUnifiedSideLane.recoveryGoal~=nil,'a local healing modifier cannot complete the accepted HP/MP goal')
     s.bot.mods.modifier_tango_heal=nil;s.env.IsLocationVisible=function()return true end
     s.bot.hp=200;s.bot.mode=3;s.now=184;s:run()
-    check(s.bot.ohaUnifiedSideLane.recoveryGoal~=nil,'a later actual critical reset can acquire a new goal')
+    check(s.bot.ohaUnifiedSideLane.recoveryGoal~=nil,'subsequent recovery retains the unfinished goal after local healing ends')
     s.accepted={id='actual-defense'};s.bot.hp=500;s.now=185;s:bid(3)
     check(s.bot.ohaUnifiedSideLane.recoveryGoal==nil,'an accepted macro takeover explicitly releases recovery')
 end

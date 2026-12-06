@@ -418,6 +418,20 @@ function M.Capture(J,E,bot,state,selected)
     local offer=function(kind,action,extra)return proposal(s,kind,action,extra)end
     if Resources.Offer(J,bot,s,resource,offer,state) then return s end
     if Resources.Reserve(J,bot,s,state,offer) then return s end
+    local localRecovery=Recovery.Local(J,E,bot,s,state)
+    if localRecovery then
+        -- Staying safe must not mean waiting beside a recoverable wave. A
+        -- strictly zero-exposure resource transit is the sole moving successor;
+        -- it cannot borrow the XP-only or generic native-navigation fallback.
+        Resources.Receive(J,E,bot,s,offer,state,true)
+        -- The native reservation/default would let C++ walk back into the
+        -- wave, and the complete Attack expert could do the same in Lua.
+        -- Only a real qualified resource above may precede this successor.
+        localRecovery.priority=Plan.Priority.receive-1
+        local p=proposal(s,'recovery',localRecovery.action,localRecovery)
+        if p.action=='move' then retreatIfUnavailable(s,p,E) end
+        return s
+    end
     if s.resourceReserved then
         nativeLane(s,'resource-timing-reservation',false,Plan.Priority.lastHit)
         return s

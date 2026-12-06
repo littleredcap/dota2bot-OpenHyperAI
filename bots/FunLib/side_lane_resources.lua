@@ -110,7 +110,7 @@ function M.AcceptLeg(J,bot,state,s,p,receipt)
         startedAt=p.resourceStarted or s.clock,deadline=p.resourceDeadline or s.clock+p.resourceSeconds}
 end
 
-function M.Receive(J,E,bot,s,offer,state)
+function M.Receive(J,E,bot,s,offer,state,localOnly)
     if #s.wave==0 then return end
     local leg=state and state.resourceLeg
     if leg and leg.receipt==s.submission and s.clock>=leg.deadline then
@@ -118,7 +118,7 @@ function M.Receive(J,E,bot,s,offer,state)
     end
     local held,d
     if leg then held,d=continuation(J,bot,s,state,leg.target) end
-    if held then
+    if held and (not localOnly or d.evaluated and d.evaluated.localRecoveryContact==true) then
         offer('receive','move',{target=held.target,point=held.point,routeKnown=true,
             resourcePurpose=held.purpose,resourceSeconds=d.requiredSeconds,
             resourceStarted=held.startedAt,resourceDeadline=held.deadline,
@@ -137,14 +137,14 @@ function M.Receive(J,E,bot,s,offer,state)
     if not setup then s.resourceRefusal=type(decision)=='table' and decision.reason or s.resourceRefusal end
     s.contactDecision=decision
     local d=ready and decision or setup and qualified(J,bot,s,target,setup,'lane-setup')
-    if setup and d
+    if setup and d and (not localOnly or d.evaluated and d.evaluated.localRecoveryContact==true)
         and E.GetUnitToLocationDistance(bot,setup)>Plan.MoveArrivalDistance then
         offer('receive','move',{target=target,point=setup,routeKnown=true,
             resourcePurpose=d.purpose or 'lane-setup',resourceSeconds=d.requiredSeconds,reason='wave-contact-position'})
     end
     -- Experience-only coverage is an auxiliary job, not a core's last-hit
     -- position. Cores use the qualified ordinary contact provider above.
-    if not s.core and distance and distance>1100 then
+    if not localOnly and not s.core and distance and distance>1100 then
         local point=J.VectorTowards(closest:GetLocation(),s.origin,1100)
         local d=J.GetSideSupportAdvanceDecision(bot,point,s.enemies,s.enemyTower,'lane-return')
         if d and d.allow==true and d.now==s.clock and d.dispatchPoint then

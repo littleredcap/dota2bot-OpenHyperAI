@@ -10,6 +10,28 @@ local function healing(bot)
         or bot:HasModifier('modifier_bottle_regeneration')
 end
 
+local function floor(range)return range<310 and .52 or .65 end
+local function fragile(bot)
+    return bot:HasModifier('modifier_flask_healing') or bot:HasModifier('modifier_bottle_regeneration')
+end
+
+-- A low body may still walk to an ordinary creep through an actually safe
+-- segment. This is not permission for the default navigator/combat expert:
+-- the full qualifier must prove zero damage/control at every path sample.
+function M.LocalContact(J,E,bot,purpose)
+    if purpose~='lane-transit' and purpose~='lane-last-hit' then return false end
+    if not J.Customize or J.Customize.UnifiedSideLaneController~=true
+        or type(E.GetBot)~='function' or E.GetBot()~=bot then return false end
+    local clock,lane=E.DotaTime(),bot:GetAssignedLane()
+    if clock<0 or clock>=900 or lane~=E.LANE_TOP and lane~=E.LANE_BOT or not J.IsInLaningPhase(bot)
+        or bot.ohaUnifiedSideLane and bot.ohaUnifiedSideLane.recoveryGoal then return false end
+    local hp,mp,range=J.GetHP(bot),J.GetMP(bot),bot:GetAttackRange()
+    if not finite(hp) or not finite(mp) or not finite(range)
+        or hp<.30 or hp<.50 and mp<.25 then return false end
+    local protectHeal=fragile(bot) and not M.BodyReady(hp,mp)
+    return protectHeal or purpose=='lane-transit' and hp<floor(range)
+end
+
 -- One completion predicate for the held reset and an ordinary departure.
 -- Leaving with no accepted reset keeps the legacy return policy unchanged.
 function M.BodyReady(hp,mp)
@@ -62,7 +84,6 @@ function M.RefreshGoal(J,E,bot,state,inScope)
     local reason
     if not inScope or goal.actor~=bot or goal.lane~=bot:GetAssignedLane() then reason='scope-ended'
     elseif not bot:IsAlive() then reason='actor-unavailable'
-    elseif healing(bot) then reason='local-healing-active'
     else
         local hp,mp=J.GetHP(bot),J.GetMP(bot)
         if M.BodyReady(hp,mp) then reason='body-ready' end
@@ -138,9 +159,11 @@ function M.Plan(J,E,bot,s,state)
         return
     end
     if M.BodyReady(hp,mp) then home=false end
-    local floor=bot:GetAttackRange()<310 and .52 or .65
-    if not home and hp>=floor then return end
-    if healing(bot) then return end
+    local contactFloor=floor(bot:GetAttackRange())
+    if not home and hp>=contactFloor then return end
+    -- An item modifier is not completion of the accepted body's HP/MP goal.
+    -- In particular Tango cannot hand a mana-deficient reset back to Lane.
+    if not home and healing(bot) then return end
 
     -- Preserve tree-item functionality formerly hidden inside Roam. The item
     -- is cast only in range; walking to it is an ordinary requalified leg.
@@ -171,6 +194,55 @@ function M.Plan(J,E,bot,s,state)
     if not home and hp>=.30 and not (hp<.50 and mp<.25) then return end
     local point=M.Route(J,E,bot,s,J.GetTeamFountain(),state,'home')
     return homeIntent(E,point)
+end
+
+-- This is the complete ordinary successor while a local body cannot yet
+-- qualify normal contact. It is offered only after actual in-place resources
+-- and short producer reservations, before native Lane/combat/camp fallback.
+-- A local constraint is observed afresh, not an accepted fountain goal.
+function M.Local(J,E,bot,s,state)
+    local hp,mp,range=J.GetHP(bot),J.GetMP(bot),bot:GetAttackRange()
+    if not finite(hp) or not finite(mp) or not finite(range) then
+        s.localRecovery=true
+        return {action='native',mode=E.BOT_MODE_RETREAT,bid=1.0,recoveryLocal=true,reason='local-body-unknown'}
+    end
+    local contactFloor=floor(range)
+    local protectHeal=fragile(bot) and not M.BodyReady(hp,mp)
+    if hp>=contactFloor and not protectHeal then return end
+    s.localRecovery=true
+    local regen=type(bot.GetHealthRegen)=='function' and bot:GetHealthRegen() or nil
+    local need=math.max(0,contactFloor*s.maxHealth-s.health)
+    local localSeconds=finite(regen) and regen>0 and need/regen or need==0 and 0 or math.huge
+    local distance,speed=bot:DistanceFromFountain(),bot:GetCurrentMovementSpeed()
+    local homeSeconds=finite(distance) and distance>=0 and finite(speed) and speed>0 and 2*distance/speed or nil
+    s.localRecoverySeconds,s.walkRecoverySeconds=localSeconds,homeSeconds
+
+    local known=finite(regen) and regen>=0 and finite(s.harm) and s.control==false
+        and s.harm<=regen*1.6 and (not protectHeal or s.harm==0)
+    local effects=J.GetLaneOngoingEffectCoverage and J.GetLaneOngoingEffectCoverage(bot)
+    known=known and effects and effects.kind~='ownership-unknown'
+        and J.AllowsLaneResourceEffectAdmission and J.AllowsLaneResourceEffectAdmission(effects,s.clock)
+    if bot:HasModifier('modifier_warlock_fatal_bonds') or bot:HasModifier('modifier_sniper_shrapnel_slow')
+        or bot:HasModifier('modifier_warlock_shadow_word') and bot:WasRecentlyDamagedByAnyHero(2) then known=false end
+    local ids={}
+    for _,enemy in ipairs(s.enemies)do ids[enemy:GetPlayerID()]=true end
+    for _,id in ipairs(J.GetLastSeenEnemiesNearLoc(s.origin,850))do if not ids[id] then known=false end end
+    if not known then
+        local goal=J.GetSideLaneYieldPoint(bot,s.enemies,s.enemyTower,true)
+        local point=goal and M.Route(J,E,bot,s,goal,state,'local-exit')
+        if point then return {action='move',point=point,routeKnown=true,recoveryKey='local-exit',
+            recoveryLocal=true,reason='qualified-local-recovery-exit'} end
+        return {action='native',mode=E.BOT_MODE_RETREAT,bid=1.0,recoveryLocal=true,reason='local-recovery-position-unavailable'}
+    end
+    -- Compare real recovery rate to even a pure walking round trip. A slow
+    -- passive hold cannot become unlimited waiting; existing usable healing
+    -- contact still wins this fallback, as do qualified immediate resources.
+    if not finite(localSeconds) or homeSeconds and localSeconds>homeSeconds then
+        local p=homeIntent(E,M.Route(J,E,bot,s,J.GetTeamFountain(),state,'home'))
+        p.reason=p.point and 'local-recovery-slower-than-home' or 'local-recovery-home-route-unavailable'
+        return p
+    end
+    return {action='wait',recoveryLocal=true,reason='qualified-local-body-recovery'}
 end
 
 return M

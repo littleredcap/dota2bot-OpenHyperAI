@@ -3,7 +3,7 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
-local M={Revision='unified-side-lane-v16'}
+local M={Revision='unified-side-lane-v17'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -45,7 +45,7 @@ function M.CurrentTaskContext(J,bot,E)
     if not d then return 'unknown' end
     if d.kind=='protect' then d=state.work and state.work.decision end
     if not d then return 'unknown' end
-    if d.kind=='survival' or d.proposal and d.proposal.recoveryHome
+    if d.kind=='survival' or d.proposal and (d.proposal.recoveryHome or d.proposal.recoveryLocal)
         or d.reason=='fountain-regeneration' then return 'retreat' end
     if d.kind=='rescue' then return 'rescue' end
     if d.kind=='observe' then return 'unknown' end
@@ -237,6 +237,9 @@ function M.Bid(J,bot,mode,E)
             'recoveryAccepted='..tostring(state.recoveryGoal and state.recoveryGoal.acceptedBy),
             'recoveryReleased='..tostring(state.recoveryReleased and state.recoveryReleased.reason),
             'recoveryReleasedAt='..tostring(state.recoveryReleased and state.recoveryReleased.clock),
+            'localRecovery='..tostring(s.localRecovery),
+            'localRecoverySeconds='..tostring(s.localRecoverySeconds),
+            'walkRecoverySeconds='..tostring(s.walkRecoverySeconds),
             'resourceContactSince='..tostring(state.resourceLeg and state.resourceLeg.startedAt),
             'resourcePurpose='..tostring(state.resourceLeg and state.resourceLeg.purpose),
             'resourceContactUntil='..tostring(state.resourceLeg and state.resourceLeg.deadline),

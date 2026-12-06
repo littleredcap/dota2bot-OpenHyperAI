@@ -89,6 +89,17 @@ function M.Run(J,E,bot,state,snapshot,decision)
     end
     if p.action=='wait' then
         if bot.ohaLaneCamp and E.Camp then E.Camp.Cancel(bot,'lane-timing-or-wait') end
+        if p.recoveryLocal then
+            -- Canceling a remembered Lua receipt does not stop a native C++
+            -- movement. The selected fresh owner must stop that actual action.
+            -- True windups, casting, queues and TP were protected by the plan.
+            if snapshot.action~=E.BOT_ACTION_TYPE_IDLE then
+                local receipt=J.IssueOwnedAction(bot,'unified-local-recovery','Action_ClearActions',false)
+                if not receipt then return true,'local-recovery-stop-not-submitted' end
+                state.execution,state.drag,state.returnLeg,state.resourceLeg,state.resourceWait=nil,nil,nil,nil,nil
+            end
+            return true,'local-recovery-held'
+        end
         if p.resourceWindow then
             -- Selected, freshly qualified in-place work may stop an old native
             -- movement. Real windups/casts/queues were protected before here.
