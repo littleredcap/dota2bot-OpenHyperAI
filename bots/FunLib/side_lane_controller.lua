@@ -3,7 +3,7 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
-local M={Revision='unified-side-lane-v13'}
+local M={Revision='unified-side-lane-v14'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -21,6 +21,14 @@ local function engine()
 end
 
 function M.InScope(J,bot,E) return Snapshot.InScope(J,E or _G,bot) end
+
+-- An own accepted reset is private task state. Allied planning gets the
+-- original public return predicate, never an invented view of that task.
+function M.AllowsRecoveryDeparture(J,bot,E)
+    E=E or _G
+    if type(E.GetBot)~='function' or bot~=E.GetBot() or not M.InScope(J,bot,E) then return true end
+    return Recovery.AllowsDeparture(J,bot,bot.ohaUnifiedSideLane)
+end
 
 -- Roam is our dispatch channel, not a declaration of hero pursuit. This
 -- adapter reads only this VM's own task and never refreshes bids or actions.
@@ -116,9 +124,16 @@ local function observe(J,bot,E,fresh,selected)
     local state=bot.ohaUnifiedSideLane or {}
     bot.ohaUnifiedSideLane=state
     if not state.policy then
-        state.policy=function(actor,method)
+        state.policy=function(actor,method,first,second)
             if not M.InScope(J,actor,E) then return true end
             if state.expert and state.expert.failed then return false end
+            if state.recoveryGoal and Recovery.IsTravelCast(method,first) then
+                -- Completion is observed before the scroll/skill spends mana.
+                -- Thus an actually recovered actor does not resurrect its old
+                -- reset when the accepted departure consumes that mana.
+                observe(J,actor,E,true)
+                return Recovery.AllowsTravel(J,E,actor,state,method,second)
+            end
             -- Spell/item use remains with its expert. Ordinary move/attack and
             -- Clear cannot sneak in through an old mode or idle callback.
             local ordinary=method:find('Move',1,true) or method:find('Attack',1,true)

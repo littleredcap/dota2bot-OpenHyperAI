@@ -10,6 +10,42 @@ local function healing(bot)
         or bot:HasModifier('modifier_bottle_regeneration')
 end
 
+-- One completion predicate for the held reset and an ordinary departure.
+-- Leaving with no accepted reset keeps the legacy return policy unchanged.
+function M.BodyReady(hp,mp)
+    return finite(hp) and finite(mp) and hp>=.80 and mp>=.70
+end
+
+function M.AllowsDeparture(J,bot,state)
+    local goal=state and state.recoveryGoal
+    if not goal or goal.actor~=bot or goal.lane~=bot:GetAssignedLane() then return true end
+    return M.BodyReady(J.GetHP(bot),J.GetMP(bot))
+end
+
+function M.IsTravelCast(method,ability)
+    if not (method:find('UseAbilityOnLocation',1,true) or method:find('UseAbilityOnEntity',1,true))
+        or not ability or type(ability.GetName)~='function' then return false end
+    local name=ability:GetName()
+    return name=='item_tpscroll' or name=='item_travel_boots' or name=='item_travel_boots_2'
+        or name=='furion_teleportation'
+end
+
+-- Called at the actual own-bot action boundary after a fresh observation.
+-- A trip into the home fountain remains available during unfinished recovery;
+-- a stale ordinary return or hero teleport cannot carry that goal out to lane.
+function M.AllowsTravel(J,E,bot,state,method,target)
+    if M.AllowsDeparture(J,bot,state) then return true end
+    local point=target
+    if method:find('UseAbilityOnEntity',1,true) then
+        if not target or type(target.CanBeSeen)~='function' or not target:CanBeSeen()
+            or type(target.GetLocation)~='function' then return false end
+        point=target:GetLocation()
+    end
+    if not point or not finite(point.x) or not finite(point.y) then return false end
+    local home=J.GetTeamFountain()
+    return home~=nil and J.GetLocationToLocationDistance(point,home)<=1000
+end
+
 function M.Release(state,reason,clock)
     if state.recoveryGoal then
         state.recoveryReleased={reason=reason,clock=clock,startedAt=state.recoveryGoal.startedAt}
@@ -29,7 +65,7 @@ function M.RefreshGoal(J,E,bot,state,inScope)
     elseif healing(bot) then reason='local-healing-active'
     else
         local hp,mp=J.GetHP(bot),J.GetMP(bot)
-        if finite(hp) and finite(mp) and hp>=.80 and mp>=.70 then reason='body-ready' end
+        if M.BodyReady(hp,mp) then reason='body-ready' end
     end
     if reason then M.Release(state,reason,E.DotaTime()) end
 end
@@ -101,7 +137,7 @@ function M.Plan(J,E,bot,s,state)
         if home then return homeIntent(E) end
         return
     end
-    if hp>=.80 and mp>=.70 then home=false end
+    if M.BodyReady(hp,mp) then home=false end
     local floor=bot:GetAttackRange()<310 and .52 or .65
     if not home and hp>=floor then return end
     if healing(bot) then return end

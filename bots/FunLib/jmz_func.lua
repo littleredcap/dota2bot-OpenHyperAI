@@ -10387,9 +10387,12 @@ function J.GetTeleportHomeLane(bot)
 end
 
 function J.CanReturnToLaneByTeleport(bot, location, minimum)
+	if location==nil then return false end
+	local resetReady=not (J.Customize and J.Customize.UnifiedSideLaneController==true)
+		or require(GetScriptDirectory()..'/FunLib/side_lane_controller').AllowsRecoveryDeparture(J,bot)
 	return LaneTeleportPolicy.ReturnToLane({
 		started = DotaTime() >= 0, fromBase = bot:DistanceFromFountain() <= 1400,
-		healthy = J.GetHP(bot) >= 0.80 and J.GetMP(bot) >= 0.35,
+		healthy = resetReady and J.GetHP(bot) >= 0.80 and J.GetMP(bot) >= 0.35,
 		safeAnchor = IsLocationPassable(location) and J.CanCommitToLaneTeleport(bot, location, true, 1100),
 		distance = GetUnitToLocationDistance(bot, location), minimum = minimum,
 	})

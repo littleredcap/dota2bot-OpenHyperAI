@@ -1022,6 +1022,12 @@ local function UseConsideredItem(choice)
 	if choice.name == 'item_tpscroll' and choice.pursuitReset and WalkInsteadOfPursuitReset() then
 		return choice.slot + 1
 	end
+	if choice.name=='item_tpscroll' and choice.motive=='出去发育'
+        and J.Customize and J.Customize.UnifiedSideLaneController==true
+        and require(GetScriptDirectory()..'/FunLib/side_lane_controller').InScope(J,bot)
+        and (choice.castType~='ground' or not J.CanReturnToLaneByTeleport(bot,choice.target,0)) then
+        return BOT_ACTION_DESIRE_NONE
+    end
 	if bDebugMode and choice.motive ~= nil and J.Item.IsSpecifiedItem(choice.name) then
 		J.SetReportMotive(bDebugMode, choice.name .. '→' .. choice.motive)
 	end

@@ -43,7 +43,7 @@ function M.Install(api)
                     -- no submission identity. No policy means original behavior.
                     local policy=actor.ohaActionPolicy
                     if type(policy)=='function' then
-                        local ok,allowed=pcall(policy,actor,name)
+                        local ok,allowed=pcall(policy,actor,name,first,second)
                         if not ok or allowed~=true then
                             local clock=rawget(_G,'DotaTime')
                             local now
