@@ -28,7 +28,8 @@ local forecastHealth=setfenv(assert(loadstring(damage..forecast..'return GetLane
 local function health() return forecastHealth(creep, 0.5, {caster}) end
 assert(health()==-2, 'the owned, visible, timely windup includes Quell on an enemy creep')
 equipped=false; assert(health()==6); equipped=true
-impact=0.48; assert(health()==76); impact=0.30
+impact=0.48; assert(health()==-2, 'a hit before our .50 impact still counts inside the final tick')
+impact=0.52; assert(health()==76, 'a genuinely later hit cannot erase the earlier opportunity'); impact=0.30
 creepTeam=2; assert(health()==6); creepTeam=3
 owned=false; assert(health()==6); owned=true
 active=false; assert(health()==6); active=true

@@ -3261,7 +3261,10 @@ local function GetLaneCreepHealthAt(creep, delay, attackers, exclude, evidence)
         local ordered = attacker.ohaLaningAttackTarget == creep and J.HasPendingLaningLastHit(attacker)
         if attacker ~= exclude and (windingUp or ordered) then
             local impact, release = J.GetAttackProDelayTime(attacker, creep, windingUp)
-            if release > 0 and impact < delay - 0.033 then
+            -- Keep every competing impact through our proposed hit, including
+            -- the preceding server tick. Subtracting a tick from the horizon
+            -- hides an earlier lethal hit and invents a last-hit opportunity.
+            if release > 0 and impact <= delay then
                 local damage = attacker:GetAttackDamage()
                 -- The order alone is not a release. Only take the equipment bonus for a
                 -- visible allied windup on an enemy creep; do not infer enemy or released procs.
@@ -6978,7 +6981,7 @@ function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime, laneTiming, impac
                     evidence.creepSources=(evidence.creepSources and evidence.creepSources..';' or '')
                         ..(ok and detail or 'source-detail-unavailable')
                 end
-                if release > 0 and impact < nTime - 0.033 then
+                if release > 0 and impact <= nTime then
                     local hit = LaneAttackDamage(creep, nUnit, creep:GetAttackDamage())
                     nDamage = nDamage + hit
                     if impacts then impacts[#impacts + 1] = {time = impact, damage = hit} end
@@ -7045,7 +7048,7 @@ function J.GetCreepAttackProjectileWillRealDamage( nUnit, nTime, laneTiming, imp
 			local nProjectSpeed = p.caster:GetAttackProjectileSpeed()
 			local nDistance	 = GetUnitToLocationDistance( nUnit, p.location )
 			if laneTiming then
-				if nProjectSpeed > 0 and nDistance / nProjectSpeed < nTime - 0.033 then
+				if nProjectSpeed > 0 and nDistance / nProjectSpeed <= nTime then
 					local hit = LaneAttackDamage(p.caster, nUnit, p.caster:GetAttackDamage())
 					nDamage = nDamage + hit
 					if impacts then impacts[#impacts + 1] = {time = nDistance / nProjectSpeed, damage = hit} end
