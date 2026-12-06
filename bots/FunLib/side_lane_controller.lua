@@ -3,7 +3,7 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
-local M={Revision='unified-side-lane-v11'}
+local M={Revision='unified-side-lane-v12'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -157,8 +157,8 @@ local function observe(J,bot,E,fresh,selected)
             state.execution,state.drag,state.returnLeg,state.resourceLeg=nil,nil,nil,nil
         elseif state.snapshot.mode==E.BOT_MODE_ATTACK and state.decision.kind=='nativeLane'
             and nextAction.priority<Plan.Priority.deny then
-            -- With no qualified lane work, the Attack adapter explicitly lets
-            -- the native scorer run. Its actual selection is also a successor.
+            -- Native Attack remains engine-owned; its actual selection with no
+            -- qualified lane work also completes the old Lua contact leg.
             state.execution,state.drag,state.returnLeg,state.resourceLeg=nil,nil,nil,nil
         end
     end
@@ -212,11 +212,6 @@ function M.Bid(J,bot,mode,E)
             'resourceWaitUntil='..tostring(state.resourceWait and state.resourceWait.deadline),
             'resourceTarget='..tostring(s.resourceObservation and s.resourceObservation.target))
     end
-    -- Native Attack competes outside the lane plan. Let it keep its original
-    -- desire only when the arbiter has no qualified micro/reservation, or has
-    -- delegated to actual macro work. No extra bid threshold is introduced.
-    if mode==E.BOT_MODE_ATTACK and (decision.kind=='delegate' or decision.kind=='observe'
-        or decision.kind=='nativeLane' and decision.proposal.priority<Plan.Priority.deny) then return nil end
     return Plan.ModeBid(decision,mode)
 end
 

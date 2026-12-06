@@ -17,16 +17,15 @@ if not arg[1] or arg[1]=='attack' then
     end
     e.GetDesire=nil;e.Think=nil
     setfenv(assert(loadfile('bots/mode_attack_generic.lua')),e)()
-    check(type(e.GetDesire)=='function' and e.GetDesire()==0,
-        'actual generic Attack bidder yields to a freshly qualified lane resource')
-    check(e.Think==nil,'arbitration never replaces native Attack Think')
-    check(#s.orders==0,'native Attack desire queries cannot issue lane actions')
-    s.creeps={};s.now=181;b.mode=1
-    check(e.GetDesire()==nil,'no qualified micro keeps native Attack desire fallback')
+    check(e.GetDesire==nil,'native Attack passthrough requires an absent callback, not a callback returning nil')
+    check(e.Think==nil,'native Attack Think remains absent and engine-owned')
+    check(#s.orders==0,'callback registration cannot submit lane actions')
+    check(s:bid(3)==.84,'qualified ordinary resource work retains its own independent bid')
     s.accepted={id='macro-selected'};s.now=182
-    check(e.GetDesire()==nil,'accepted macro keeps its original Attack fallback')
+    check(s:bid(3)==nil,'actual macro handoff remains delegated')
     j.Customize.UnifiedSideLaneController=false;s.now=183
-    check(e.GetDesire()==nil,'outside the pilot keeps native desire fallback')
+    check(s:bid(3)==nil,'feature off leaves original mode behavior alone')
+
 end
 
 if not arg[1] or arg[1]=='approach' then
@@ -81,9 +80,9 @@ if not arg[1] or arg[1]=='boundaries' then
     local s=fixture(true);s.j.Customize.UnifiedSideLaneController=false
     check(register(s)==nil,'default-off registration leaves the original native callback absent')
     s=fixture(true);s.bot.ohaEngineMid=true
-    check(register(s)()==nil,'mid callback requests native fallback rather than a side-lane bid')
+    check(register(s)==nil,'mid keeps the native callback absent')
     s=fixture(true);s.bot.IsInvulnerable=function()return true end;s.bot.mods.modifier_fountain_invulnerability=true
-    check(type(register(s))=='function','pilot callback is registered during real fountain invulnerability')
+    check(register(s)==nil,'fountain registration preserves the original native callback boundary')
     s=fixture(true);s.bot.mode=2;s.bot.target=s.unit('native-hero',100,0);s.bot.attacking=true
     local old=s.j.GetAttackProDelayTime
     s.j.GetAttackProDelayTime=function(b,t,only)if only then return .2,.2,0 end;return old(b,t)end
