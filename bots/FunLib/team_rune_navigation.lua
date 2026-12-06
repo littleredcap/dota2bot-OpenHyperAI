@@ -1,6 +1,6 @@
 -- Navigation is a read-only candidate input, never a movement executor.
 -- The asynchronous engine response must belong to this origin/target/query.
-local M={Revision='team-rune-navigation-v1'}
+local M={Revision='team-rune-navigation-v2'}
 local function finite(v)return type(v)=='number'and v==v and math.abs(v)<math.huge end
 local function point(p)return p~=nil and (type(p)=='table'or type(p)=='userdata')
     and finite(p.x)and finite(p.y)and finite(p.z or 0)end
@@ -22,9 +22,9 @@ local function parse(E,origin,target,length,raw,now)
     local measured=0
     for i=2,#path do measured=measured+distance(path[i-1],path[i])end
     if not finite(measured)or measured>0 and length<=0
-        or math.abs(measured-length)>math.max(150,length*.30)then return nil,'navigation-length-mismatch'end
+        or math.abs(measured-length)>math.max(150,length*.30)then return nil,'navigation-length-mismatch',measured end
     return {path=path,length=measured,terminalGap=terminalGap,
-        origin=copy(E,origin),target=copy(E,target),readyAt=now},'navigation-ready'
+        origin=copy(E,origin),target=copy(E,target),readyAt=now},'navigation-ready',measured
 end
 
 local function rebase(E,ready,origin,target,now)
@@ -88,7 +88,9 @@ local function dispatch(E,state,now)
     local input=entry.want;entry.want=nil;entry.lastAttempt=now
     local request={requestedAt=now,entry=entry,key=cacheKey,origin=input.origin,target=input.target}
     state.pending=request;entry.request=request
-    local ok,err=pcall(E.GeneratePath,request.origin,request.target,{},function(length,path,...)
+    -- R292 actual client ABI: number, number, table. The second engine
+    -- metric is diagnostic only; do not invent risk semantics for it.
+    local ok,err=pcall(E.GeneratePath,request.origin,request.target,{},function(length,engineMetric,path)
         if state.pending~=request or request.expired or state.entries[cacheKey]~=entry
             or entry.request~=request then return end
         state.pending=nil;entry.request=nil
@@ -96,12 +98,14 @@ local function dispatch(E,state,now)
         if not finite(clock)or clock<request.requestedAt or clock-request.requestedAt>1.5 then
             entry.failedAt=finite(clock)and clock or request.requestedAt;entry.reason='navigation-response-stale';return
         end
-        local parsed,ready,why=pcall(parse,E,request.origin,request.target,length,path,clock)
-        if not parsed then ready,why=nil,'navigation-path-malformed'end
+        local parsed,ready,why,measured
+        if finite(engineMetric)and type(path)=='table'then
+            parsed,ready,why,measured=pcall(parse,E,request.origin,request.target,length,path,clock)
+            if not parsed then ready,why=nil,'navigation-path-malformed'end
+        else ready,why=nil,'navigation-callback-shape'end
         state.callbacks=(state.callbacks or 0)+1
-        local third=select(1,...)
         if state.trace then state.trace(why,length,type(path)=='table'and #path or nil,cacheKey,
-            type(length)..'/'..type(path)..'/'..type(third))end
+            type(length)..'/'..type(engineMetric)..'/'..type(path),engineMetric,measured)end
         if ready then entry.ready=ready;entry.failedAt=nil;entry.reason=nil
         else entry.ready=nil;entry.failedAt=clock;entry.reason=why end
     end)

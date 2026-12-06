@@ -65,7 +65,7 @@ local function fixture()
             GetTeamPlayers=function()return {0,1,2,3,4}end,GetTeamMember=function(k)return heroes[k]end,
             GetGameMode=function()return s.turbo and 23 or 0 end,GAMEMODE_TURBO=23,GAMEMODE_MO=99,GAMEMODE_1V1MID=21,
             Vector=vector,
-            GeneratePath=function(a,z,_,callback)callback(math.abs(a.x-z.x),{z})end,
+            GeneratePath=function(a,z,_,callback)callback(math.abs(a.x-z.x),0,{z})end,
             GetAncient=function()return {x=-3000,GetLocation=function()return vector(-3000)end}end,
             GetTower=function()return {x=-500,GetLocation=function()return vector(-500)end}end,TOWER_TOP_1=0,TOWER_MID_1=3,TOWER_BOT_1=6,
             TEAM_RADIANT=2,TEAM_DIRE=3,LANE_TOP=1,LANE_MID=2,LANE_BOT=3,

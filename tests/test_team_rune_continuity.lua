@@ -55,7 +55,7 @@ do
     for _,env in ipairs(e)do
         env.IsLocationPassable=function(p)return not(p.x> -1800 and p.x< -1600 and math.abs(p.y)<100)end
         env.GeneratePath=function(a,z,_,callback)
-            callback(math.abs(a.x-z.x)+1000,{env.Vector(a.x,500),env.Vector(z.x,500),z})
+            callback(math.abs(a.x-z.x)+1000,0,{env.Vector(a.x,500),env.Vector(z.x,500),z})
         end
     end
     local c=plan(s,h,m,j,e,5)
@@ -77,7 +77,7 @@ do
     local delivered=0
     while #pending>0 and delivered<15 do
         local q=table.remove(pending,1);delivered=delivered+1
-        q.callback(math.abs(q.a.x-q.z.x),{q.z});plan(s,h,m,j,e,5)
+        q.callback(math.abs(q.a.x-q.z.x),0,{q.z});plan(s,h,m,j,e,5)
         if delivered<10 then check(not h[5].ohaTeamRunes.active,'partial path callbacks do not privately acquire an action')end
     end
     check(delivered==10 and plan(s,h,m,j,e,5)~=nil,'all two-by-five public paths complete before normal opening selection')

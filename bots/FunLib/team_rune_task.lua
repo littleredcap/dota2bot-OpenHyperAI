@@ -300,9 +300,10 @@ function M.Resolve(J,bot,E,reuse)
     state.waiting=nil
     state.navigation=state.navigation or {}
     if J.Customize.TraceLaneDecisions then
-        state.navigation.trace=function(status,length,count,key,abi)
+        state.navigation.trace=function(status,length,count,key,abi,metric,measured)
             print('[OHA lane team rune navigation]',E.DotaTime(),'self='..bot:GetPlayerID(),status,
-                'length='..tostring(length),'points='..tostring(count),'key='..tostring(key),'abi='..tostring(abi))
+                'length='..tostring(length),'points='..tostring(count),'key='..tostring(key),'abi='..tostring(abi),
+                'engineMetric='..tostring(metric),'measured='..tostring(measured))
         end
     end
     table.sort(members,function(a,b)return a:GetPlayerID()<b:GetPlayerID()end)
