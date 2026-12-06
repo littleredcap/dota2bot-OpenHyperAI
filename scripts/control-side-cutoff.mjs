@@ -1,6 +1,6 @@
 // One match only. Every app input goes through the documented Sky API.
 // Read-only console polling and the final known key stay in this live call.
-import {open,stat,writeFile} from 'node:fs/promises';
+import {open,stat,readFile,writeFile} from 'node:fs/promises';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const rx=/\[OHA side15 clock\]\s+(-?\d+\.\d+)\s+p=\d+\s+lane=\d+/g;
 async function snapshot(path){
@@ -30,20 +30,31 @@ async function suffix(path,start){
     return bytes.subarray(0,r.bytesRead).toString('utf8');
   }finally{await f.close();}
 }
-export async function run({sky,window,log,statusPath,target=600,maxWallMs=330000}){
-  const began=Date.now();let lastClock=null,changed=began,last;
+export async function run({sky,window,log,statusPath,target=600,maxWallMs=330000,
+  maxWatchMs=45000,resume=false,now=Date.now,delay=wait}){
+  if(!Number.isFinite(maxWatchMs)||maxWatchMs<=0||maxWatchMs>55000)throw new Error('Watch segment must be at most55 seconds');
+  const segmentBegan=now();let began=segmentBegan,lastClock=null,changed=began,last;
+  let prior;
+  try{prior=JSON.parse(await readFile(statusPath,'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
+  if(prior){
+    if(!resume||prior.controllerVersion!==2||prior.log!==log||prior.target!==target||prior.maxWallMs!==maxWallMs
+      ||!Number.isFinite(prior.beganAt)||!Number.isFinite(prior.changedAt)
+      ||(!prior.ended&&prior.state!=='checkpointed'))throw new Error('No matching completed watch segment to resume');
+    began=prior.beganAt;changed=prior.changedAt;lastClock=prior.gameSeconds;
+  }
   const publish=async extra=>{
-    const value={target,...last,elapsedWallSeconds:(Date.now()-began)/1000,
-      unchangedSeconds:(Date.now()-changed)/1000,readAt:new Date().toISOString(),...extra};
+    const value={controllerVersion:2,log,target,maxWallMs,beganAt:began,changedAt:changed,...last,
+      elapsedWallSeconds:(now()-began)/1000,unchangedSeconds:(now()-changed)/1000,
+      readAt:new Date(now()).toISOString(),...extra};
     await writeFile(statusPath,JSON.stringify(value,null,2));return value;
   };
   for(;;){
     last=await snapshot(log);
     if(last.ended)return publish({state:'already-ended',ended:true});
-    if(last.gameSeconds!==lastClock){lastClock=last.gameSeconds;changed=Date.now();}
+    if(last.gameSeconds!==lastClock){lastClock=last.gameSeconds;changed=now();}
     const reason=lastClock!==null&&lastClock>=target?'game-cutoff'
-      :Date.now()-began>=maxWallMs?'wall-failsafe'
-      :Date.now()-changed>15000?'clock-failsafe':null;
+      :now()-began>=maxWallMs?'wall-failsafe'
+      :now()-changed>15000?'clock-failsafe':null;
     if(reason){
       const offset=last.size;
       await publish({state:'dispatching-disconnect',reason});
@@ -80,7 +91,7 @@ export async function run({sky,window,log,statusPath,target=600,maxWallMs=330000
       try{await sky.press_key({window,key:'F11'});}catch(error){inputError=String(error);}
       try{await sky.get_window_state({window,include_screenshot:false,include_text:true});}catch(error){refreshError=String(error);}
       for(let i=0;i<12;i++){
-        await wait(250);
+        await delay(250);
         const text=await suffix(log,offset);
         if(text.includes('NETWORK_DISCONNECT_DISCONNECT_BY_USER'))
           return publish({state:'user-disconnected',reason,ended:true,sourceTVComplete:text.includes('Completed SourceTV demo'),inputError,refreshError});
@@ -88,7 +99,8 @@ export async function run({sky,window,log,statusPath,target=600,maxWallMs=330000
       // Do not guess focus, type into an unseen field or close the client.
       return publish({state:'disconnect-unconfirmed',reason,ended:false,inputError,refreshError});
     }
+    if(now()-segmentBegan>=maxWatchMs)return publish({state:'checkpointed',ended:false});
     await publish({state:'watching',ended:false});
-    await wait(250);
+    await delay(250);
   }
 }

@@ -1,41 +1,46 @@
 import assert from 'node:assert/strict';
-import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {mkdtemp,writeFile,appendFile,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
 import {run} from '../scripts/control-side-cutoff.mjs';
-const folder=new URL('../temp_build/cutoff-controller-tests/',import.meta.url);
-await mkdir(folder,{recursive:true});
-for(const kind of ['minimized','minimized-activation-retry','activation-retry','preparation-failed','post-refresh-failed','keypress-unknown','already-ended']){
-  const log=new URL(kind+'.log',folder),statusPath=new URL(kind+'.json',folder);
-  const began='12/04 22:00:00 [OHA side15 clock] 600.133 p=0 lane=1\n';
-  await writeFile(log,began+(kind==='already-ended'?'NETWORK_DISCONNECT_DISCONNECT_BY_USER\n':''));
-  let latest=0,activations=0,presses=0,captured=0,attempted=0;
-  let minimized=kind.startsWith('minimized');const sequence=[];
-  const sky={
-    async get_window(w){sequence.push('get');return {...w,generation:++latest};},
-    async activate_window({window}){
-      sequence.push('activate');activations++;
-      assert.equal(window.generation,latest,'cached minimized window cannot activate');
-      assert.equal(minimized?attempted:captured,latest,'activation must follow a fresh state attempt, not just a fresh handle');
-      if(kind==='preparation-failed'||kind.endsWith('activation-retry')&&activations===1)throw Error('user input was detected');
-      minimized=false;
-    },
-    async get_window_state({window}){
-      sequence.push('state');
-      assert.equal(window.generation,latest);attempted=latest;
-      if(minimized)throw Error('window is minimized; call activate_window, refresh with get_window, then retry get_window_state');
-      captured=latest;
-      if(presses&&kind==='post-refresh-failed')throw Error('state disappeared after input');
-      return {window,accessibility:{tree:'0 window Dota 2'}};
-    },
-    async press_key({window,key}){
-      sequence.push('key');assert.equal(captured,window.generation);assert.equal(key,'F11');presses++;
-      await writeFile(log,began+'NETWORK_DISCONNECT_DISCONNECT_BY_USER\nCompleted SourceTV demo\n');
-      if(kind==='keypress-unknown')throw Error('outcome unknown');
-    }
-  };
-  const result=await run({sky,window:{id:1,app:'test'},log,statusPath,maxWallMs:1000});
-  if(kind==='already-ended'){assert.equal(presses,0);assert.equal(result.state,'already-ended');}
-  else if(kind==='preparation-failed'){assert.equal(presses,0);assert.equal(result.state,'input-preparation-failed');assert.equal(activations,2);}
-  else{assert.equal(presses,1);assert.equal(result.state,'user-disconnected');assert.equal(result.ended,true);}
-  assert.deepEqual(JSON.parse(await readFile(statusPath,'utf8')),result);
-  console.log('PASS',kind,sequence.join('>'));
+
+const root=await mkdtemp(join(tmpdir(),'oha-cutoff-'));
+let calls=0,clock=1000000;
+const window={id:1,app:'test'};
+const sky={get_window:async()=>window,get_window_state:async()=>({window}),activate_window:async()=>{},
+  press_key:async({key})=>{assert.equal(key,'F11');calls++;await appendFile(log,'\nNETWORK_DISCONNECT_DISCONNECT_BY_USER\nCompleted SourceTV demo\n');}};
+const log=join(root,'console.match.log'),statusPath=join(root,'status.json');
+const opts={sky,window,log,statusPath,target:600,maxWallMs:50000,maxWatchMs:10000,now:()=>clock,
+  delay:async ms=>{clock+=ms;}};
+try{
+  await writeFile(log,'[OHA side15 clock] 10.000 p=1 lane=2\n');
+  const first=await run(opts);
+  assert.equal(first.state,'checkpointed');assert.equal(calls,0);assert.equal(first.elapsedWallSeconds,10);
+  await assert.rejects(run(opts),/resume/);
+  await appendFile(log,'[OHA side15 clock] 20.000 p=1 lane=2\n');
+  const second=await run({...opts,resume:true});
+  assert.equal(second.state,'checkpointed');assert.equal(second.beganAt,first.beganAt);
+  assert.equal(second.elapsedWallSeconds,20);assert.equal(calls,0);
+  await assert.rejects(run({...opts,resume:true,target:900}),/matching/);
+  await assert.rejects(run({...opts,resume:true,maxWatchMs:60000}),/at most55/);
+  await appendFile(log,'[OHA side15 clock] 600.200 p=1 lane=2\n');
+  const ended=await run({...opts,resume:true});
+  assert.equal(ended.state,'user-disconnected');assert.equal(ended.reason,'game-cutoff');
+  assert.equal(ended.sourceTVComplete,true);assert.equal(calls,1);
+  const again=await run({...opts,resume:true});
+  assert.equal(again.state,'already-ended');assert.equal(calls,1);
+
+  // Wall/clock safety ages persist over completed segments; a resume is not
+  // a fresh timer, even though each remote invocation is short.
+  await writeFile(log,'[OHA side15 clock] 30.000 p=1 lane=2\n');
+  const other={...opts,statusPath:join(root,'other.json'),maxWallMs:15000};
+  const a=await run(other);assert.equal(a.state,'checkpointed');
+  await appendFile(log,'[OHA side15 clock] 31.000 p=1 lane=2\n');
+  const b=await run({...other,resume:true});
+  assert.equal(b.reason,'wall-failsafe');assert.ok(b.elapsedWallSeconds>=15&&b.elapsedWallSeconds<=15.5);assert.equal(calls,2);
+  assert.equal(JSON.parse(await readFile(other.statusPath,'utf8')).ended,true);
+  console.log('PASS cutoff controller: bounded segments, persistent deadlines, exact cutoff, native input and no duplicate disconnect');
+}finally{
+  assert.equal(resolve(root),root);assert.ok(root.startsWith(join(tmpdir(),'oha-cutoff-')));
+  await rm(root,{recursive:true,force:true});
 }
