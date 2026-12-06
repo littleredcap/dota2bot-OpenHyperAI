@@ -723,3 +723,6 @@ V9 corrects the incomplete native core migration: `side_lane_resources.lua` is t
 
 
 V10 separates tactical task intent from the real engine dispatch channel. The own-actor read-only GetTaskMode adapter maps unified resource Roam to laning and accepted reset/survival to retreat for ability/item decisions; mode arbitration still reads the real GetActiveMode. An accepted recoveryGoal survives native fallback and necessary short survival until body completion or explicit release, independent of the latest work step. Proposal reads never acquire it. See the current controller rewrite contract; runtime economic improvement is pending.
+
+
+V11 extends the unified ordinary resource boundary across accepted contact legs, producer-specified near-future shot windows and the competing native Attack desire. side_lane_resources retains accepted endpoints and original deadlines; no bidder acquires a leg/window. Native Attack keeps its native Think and routes only desire through the arbiter. Absent qualified micro/delegated/out-of-scope work requests native desire fallback, which requires explicit client validation. Actual native hero windup is protected through the existing currentAttackOnly timing query. No threat threshold or parallel old writer is added; see the current rewrite contract and R282 gate.
