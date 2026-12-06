@@ -363,6 +363,11 @@ function M.Capture(J,E,bot,state,selected)
         return s
     end
     if acquired and not s.mustEscape then return s end
+    local runeExit=not s.commitment and TeamRune.EscapeReason and TeamRune.EscapeReason(J,bot,E)
+    if runeExit then
+        proposal(s,'survival','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason=runeExit})
+        return s
+    end
     s.core=J.IsCore(bot)
     local resource=Resources.Observe(J,bot,s,selected)
     s.resourceObservation=resource
@@ -386,9 +391,13 @@ function M.Capture(J,E,bot,state,selected)
             ability=ability,reason=kind})
     end
 
+    -- A freshly safe rune may briefly interrupt generic body recovery. The
+    -- accepted recovery goal is retained and resumes after collection; actual
+    -- fountain regeneration, casts, shots and current survival stay protected.
+    local rune=not s.commitment and TeamRune.Resolve and TeamRune.Resolve(J,bot,E,true)
     -- Recovery is judged from the body, never from a lingering Retreat mode.
     local fountain=bot:DistanceFromFountain()<1000
-    if fountain and (J.GetHP(bot)<0.90 or J.GetMP(bot)<0.80) then
+    if not rune and fountain and (J.GetHP(bot)<0.90 or J.GetMP(bot)<0.80) then
         if bot:HasModifier('modifier_fountain_aura_buff') then
             proposal(s,'recovery','wait',{reason='fountain-regeneration'})
         else
@@ -407,7 +416,7 @@ function M.Capture(J,E,bot,state,selected)
         return s
     end
     if s.commitment then return s end
-    local recovery=Recovery.Plan(J,E,bot,s,state)
+    local recovery=not rune and Recovery.Plan(J,E,bot,s,state)
     if recovery then
         recovery.priority=recovery.recoveryHome and Plan.Priority.recovery
             or recovery.action=='native' and Plan.Priority.recovery or Plan.Priority.receive
@@ -445,7 +454,6 @@ function M.Capture(J,E,bot,state,selected)
     -- accepted reset, rescue and actual creep shots still precede it. The same
     -- resolver is consumed by the selected Rune callback, not optional work
     -- that the Lane fallback can suppress indefinitely.
-    local rune=TeamRune.Resolve and TeamRune.Resolve(J,bot,E,true)
     if rune then
         proposal(s,'rune','native',{priority=65,mode=E.BOT_MODE_RUNE,bid=TeamRune.Bid(rune),
             workKey='team-rune:'..rune.task.key,teamRune=true,reason='qualified-team-rune-task'})

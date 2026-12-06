@@ -27,10 +27,10 @@ end
 do
     local s,h,m,j,e=fixture()
     h[5].mode=4;h[5].desire=.86;h[5].fountain=500
-    check(not plan(s,h,m,j,e,5),'a real public retreat with positive desire away from the fountain still wins')
+    check(plan(s,h,m,j,e,5)~=nil,'a positive generic Retreat bid alone is not current route danger')
     h[5].fountain=0
     check(plan(s,h,m,j,e,5)~=nil,'mode alone at the fountain is not proof of a necessary retreat')
-    h[5].hp=.7
+    h[5].hp=.7;h[5].aura=true
     check(not plan(s,h,m,j,e,5),'incomplete fountain recovery remains a separate body veto')
 end
 do

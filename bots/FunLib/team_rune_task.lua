@@ -4,7 +4,7 @@
 local Pickup=require(GetScriptDirectory()..'/FunLib/bounty_pickup')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Navigation=require(GetScriptDirectory()..'/FunLib/team_rune_navigation')
-local M={Revision='team-rune-task-v3'}
+local M={Revision='team-rune-task-v4'}
 local function finite(v)return type(v)=='number' and v==v and math.abs(v)<math.huge end
 function M.Enabled(J)return J.Customize and J.Customize.UnifiedSideLaneController==true end
 local function data(bot)
@@ -27,16 +27,21 @@ local function hard(member)
         or member:NumQueuedActions()>0 or member:HasModifier('modifier_teleporting')
         or member:IsStunned()
 end
-local function retreating(E,h)
-    local mode=h:GetActiveMode()
-    -- An engine mode can remain selected with a zero bid, notably before the
-    -- horn. Match the public part of J.IsRetreating, without its own-VM task
-    -- adapter: a mode name alone is not an active survival responsibility.
-    return mode==E.BOT_MODE_RETREAT and h:GetActiveModeDesire()>(E.BOT_MODE_DESIRE_MODERATE or .5)
-            and h:DistanceFromFountain()>0
-        or mode==E.BOT_MODE_EVASIVE_MANEUVERS and h:WasRecentlyDamagedByAnyHero(2)
-        or h:HasModifier('modifier_bloodseeker_rupture') and h:WasRecentlyDamagedByAnyHero(2)
-        or mode==E.BOT_MODE_FARM and h:GetActiveModeDesire()>1
+local function effectsSafe(J,E,h)
+    if not J.GetLaneOngoingEffectCoverage or not J.AllowsLaneResourceEffectAdmission then return false end
+    local observed=J.GetLaneOngoingEffectCoverage(h)
+    return observed and observed.kind~='ownership-unknown'
+        and J.AllowsLaneResourceEffectAdmission(observed,E.DotaTime()) or false
+end
+local function covering(J,E,h)
+    if not J.IsValidHero(h) or hard(h) or not effectsSafe(J,E,h) then return false end
+    local point,health=h:GetLocation(),h:GetHealth()
+    local enemies=J.GetEnemiesNearLoc(point,1100)
+    local damage,control=J.GetVisibleThreatAt(h,enemies,point,1.6,true)
+    local nonhero=J.GetSideSupportNonHeroDamage(h,point,1.6)
+    local projectile=J.GetCreepAttackProjectileWillRealDamage(h,1.6,true)
+    return finite(health) and health>0 and finite(damage) and finite(nonhero) and finite(projectile)
+        and control==false and damage+nonhero+projectile<health*.24
 end
 local function fighting(J,E,h)
     local mode=h:GetActiveMode()
@@ -63,8 +68,7 @@ local function coveredWave(J,E,h,creeps)
     if J.IsCore(h) then return false end
     local partner=J.GetLanePartner(h)
     if not J.IsValidHero(partner) or not J.IsCore(partner)
-        or partner:GetAssignedLane()~=h:GetAssignedLane() or J.GetHP(partner)<.78
-        or retreating(E,partner) or hard(partner) or partner:WasRecentlyDamagedByAnyHero(3)
+        or partner:GetAssignedLane()~=h:GetAssignedLane() or not covering(J,E,partner)
         or not J.IsInRange(h,partner,950) then return false end
     for _,c in ipairs(creeps)do
         if J.IsValid(c) and not J.IsInRange(partner,c,partner:GetAttackRange()+125) then return false end
@@ -81,7 +85,7 @@ local function laneCover(J,E,h,members)
     if #J.GetLastSeenEnemiesNearLoc(tower:GetLocation(),1300)>=2 then return false end
     for _,core in ipairs(members)do
         if core~=h and J.IsValidHero(core) and J.IsCore(core) and core:GetAssignedLane()==lane then
-            if J.GetHP(core)<.58 or retreating(E,core) or core:WasRecentlyDamagedByAnyHero(3) then return false end
+            if not covering(J,E,core) then return false end
             if #J.GetEnemiesNearLoc(core:GetLocation(),1100)>0
                 and E.GetUnitToLocationDistance(core,tower:GetLocation())>1050 then return false end
         end
@@ -89,6 +93,7 @@ local function laneCover(J,E,h,members)
     return true
 end
 local function route(J,E,h,point,distance,opening,walk)
+    if not effectsSafe(J,E,h) then return false,'route-effects-uncovered' end
     local eta=Navigation.ArrivalSeconds(walk,h:GetCurrentMovementSpeed())
     for _,fraction in ipairs({0,.25,.5,.75,1})do
         local p=Navigation.Sample(E,walk,fraction)
@@ -107,6 +112,7 @@ local function route(J,E,h,point,distance,opening,walk)
         if not finite(nonhero) or not finite(projectile) or nonhero+projectile>=h:GetHealth()*.18 then
             return false,'route-creep-or-tower-damage'
         end
+        local heroDamage=0
         if #enemies>0 then
             -- A short, visible uncontested pickup may finish before a rival.
             -- Longer trips never borrow that exception.
@@ -118,19 +124,23 @@ local function route(J,E,h,point,distance,opening,walk)
                 /math.max(1,rival:GetCurrentMovementSpeed())
             if eta+.65>=rivalETA then return false,'rival-arrives-first' end
             local damage,control=J.GetVisibleThreatAt(h,enemies,p,eta+.8,true)
-            if not finite(damage) or control~=false or damage>=h:GetHealth()*.18 then return false,'route-damage-or-control' end
+            if not finite(damage) or control~=false then return false,'route-damage-or-control' end
+            heroDamage=damage
         end
+        if heroDamage+nonhero+projectile>=h:GetHealth()*.18 then return false,'route-combined-damage' end
     end
     return true
 end
 local function eligibility(J,E,h,t,now,members,state)
     if not h:IsBot() or not J.IsValidHero(h) then return nil,'not-live-bot' end
+    if not finite(h:GetHealth()) or h:GetHealth()<=0 then return nil,'current-health-unknown' end
     if Recovery.HasTemporaryBody(h) then return nil,'temporary-body-expert' end
     if hard(h) then return nil,'actual-cast-queue-or-disabled' end
     if publicShot(J,h) then return nil,'unreleased-creep-shot' end
-    if J.GetHP(h)<.68 or retreating(E,h) or fighting(J,E,h)
-        or h:WasRecentlyDamagedByAnyHero(3) then return nil,'body-or-current-fight' end
-    if h:DistanceFromFountain()<1300 and (J.GetHP(h)<.90 or J.GetMP(h)<.80) then
+    if fighting(J,E,h) then return nil,'current-fight' end
+    -- Public current risk below decides whether a low body can walk. HP,
+    -- past damage and a generic Retreat bid are not danger by themselves.
+    if h:HasModifier('modifier_fountain_aura_buff') and (J.GetHP(h)<.90 or J.GetMP(h)<.80) then
         return nil,'fountain-recovery-incomplete'
     end
     if J.IsDoingRoshan(h) or J.IsDoingTormentor(h)
@@ -140,6 +150,7 @@ local function eligibility(J,E,h,t,now,members,state)
         return nil,'selected-ward-duty'
     end
     local d=E.GetUnitToLocationDistance(h,t.point)
+    if h:HasModifier('modifier_bloodseeker_rupture') and d>150 then return nil,'movement-damage-modifier' end
     if h:IsRooted() and d>150 then return nil,'rooted-travel' end
     if not finite(d) or d>5200 and not t.opening then return nil,'trip-too-long' end
     local observed=state.progress[h:GetPlayerID()..'/'..t.key]
@@ -421,9 +432,31 @@ local function cancel(J,bot,receipt)
     if not ok then error(result,0)end
     return result
 end
+local function exitRisk(J,E,bot)
+    local origin=bot:GetLocation()
+    if #J.GetEnemiesNearLoc(origin,1000)>0 then return 'visible-rune-threat' end
+    if #J.GetLastSeenEnemiesNearLoc(origin,850)>0 then return 'recent-rune-threat' end
+    if not effectsSafe(J,E,bot) then return 'rune-exit-effects-uncovered' end
+    local nonhero=J.GetSideSupportNonHeroDamage(bot,origin,1.6)
+    local projectile=J.GetCreepAttackProjectileWillRealDamage(bot,1.6,true)
+    if not finite(nonhero) or not finite(projectile) or nonhero+projectile>0 then return 'rune-exit-incoming-damage' end
+end
+function M.EscapeReason(J,bot,E)
+    E=E or _G
+    local s=bot.ohaTeamRunes
+    if not M.Enabled(J) or not s or not (s.active or s.exiting) then return end
+    if hard(bot) or M.Protected(J,bot,E) then return end
+    local reason=exitRisk(J,E,bot)
+    if not reason then s.exiting=nil;return end
+    -- Preserve an explicitly qualified short pickup; otherwise the existing
+    -- selected Retreat expert owns escape. This function never issues moves.
+    if s.active and M.Resolve(J,bot,E) then return end
+    return reason
+end
 function M.Release(J,bot,reason)
     local s=bot.ohaTeamRunes
     if s and s.active then
+        s.exiting=exitRisk(J,_G,bot)~=nil or nil
         if s.active.receipt then cancel(J,bot,s.active.receipt) end
         if J.Customize.TraceLaneDecisions then
             print('[OHA lane team rune release]',DotaTime(),bot:GetPlayerID(),s.active.key,reason or 'mode-end')

@@ -38,7 +38,7 @@ do
         plan(s,h,m,j,e,i)
         check(h[i].ohaTeamRunes.assignments[1].id==4,'slightly different later positions do not evict the observed advancing collector')
     end
-    h[5].hurt=true
+    h[5].hurt=true;h[5].effects='hostile-unquantified'
     check(plan(s,h,m,j,e,4)~=nil,'actual new danger releases the old collector for a qualified successor')
 end
 do

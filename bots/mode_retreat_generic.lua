@@ -185,8 +185,13 @@ end
 
 function GetDesire()
     if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
+        local rune=require(GetScriptDirectory()..'/FunLib/team_rune_task')
+        if rune.EscapeReason(J,bot) then return .98 end
         local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').Bid(J,bot,BOT_MODE_RETREAT)
         if bid~=nil then return bid end
+        -- Mid is outside the side-lane controller. Its generic low-body
+        -- Retreat must not defeat the same freshly safe Rune assignment.
+        if rune.Resolve(J,bot) then return BOT_MODE_DESIRE_NONE end
     end
     local settings = J.Customize
     -- Match preflight checks the effective mode-local value, not the file on disk.

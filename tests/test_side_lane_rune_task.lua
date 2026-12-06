@@ -75,4 +75,24 @@ do
     b.mode=e.BOT_MODE_ROAM;s:run()
     check(s.orders[1] and s.orders[1][1]=='attack','that protected lane opportunity still executes')
 end
+do
+    local s=scene();local b,j,e=s.bot,s.j,s.env
+    b.hp=200;s.mp=.15
+    check(s:bid(e.BOT_MODE_RUNE)==.86,'critical safe body is not hidden behind generic home recovery')
+    local state=b.ohaUnifiedSideLane
+    state.recoveryGoal={actor=b,lane=b:GetAssignedLane(),startedAt=230}
+    s.now=237
+    check(s:bid(e.BOT_MODE_RUNE)==.86,'an accepted body reset may pause for an actually safe nearby rune')
+    check(state.recoveryGoal and state.recoveryGoal.startedAt==230,'a safe diversion does not fabricate completion of the reset')
+    b.mode=e.BOT_MODE_RUNE
+    check(not s.controller.OptionalThink(j,b,e.BOT_MODE_RUNE,e),'selected low-body Rune callback passes the lane owner')
+    s.rune.Think(j,b,e)
+    check(s.orders[1] and s.orders[1][1]=='move','actual low-body Rune Move crosses shared execution policy')
+    s.now=241;s.runeAvailable=true;b.loc=e.Vector(200,0)
+    s.controller.OptionalThink(j,b,e.BOT_MODE_RUNE,e);s.rune.Think(j,b,e)
+    check(s.orders[#s.orders][1]=='rune','low-body collector actually submits pickup')
+    s.now=242;s.runeAvailable=false
+    s.rune.Think(j,b,e)
+    check(s:bid(e.BOT_MODE_RUNE)==0 and state.recoveryGoal~=nil,'unfinished body recovery resumes after rune disappears')
+end
 print('PASS: '..n..' real side-lane/team-rune ownership integration checks')

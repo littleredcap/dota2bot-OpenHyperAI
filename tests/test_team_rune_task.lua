@@ -32,7 +32,9 @@ local function fixture()
         h.IsRooted=function()return h.root end
         h.IsStunned=function()return h.stun end
         h.DistanceFromFountain=function()return h.fountain or 5000 end
-        h.HasModifier=function(_,name)return h.teleport and name=='modifier_teleporting' or false end
+        h.HasModifier=function(_,name)return h.teleport and name=='modifier_teleporting'
+            or h.aura and name=='modifier_fountain_aura_buff'
+            or h.rupture and name=='modifier_bloodseeker_rupture' or false end
         h.WasRecentlyDamagedByAnyHero=function()return h.hurt end
         h.Action_MoveToLocation=function(_,p)h.orders[#h.orders+1]={'move',p};h.action=2 end
         h.Action_PickUpRune=function(_,p)h.orders[#h.orders+1]={'pick',p};h.action=4 end
@@ -54,6 +56,8 @@ local function fixture()
         GetVisibleThreatAt=function()return s.damage or 0,s.control end,
         GetSideSupportNonHeroDamage=function()return s.nonhero or 0 end,
         GetCreepAttackProjectileWillRealDamage=function()return s.projectile or 0 end,
+        GetLaneOngoingEffectCoverage=function(h)return {kind=h.effects or 'none',observedAt=s.now,evaluated=true}end,
+        AllowsLaneResourceEffectAdmission=function(c,t)return c.observedAt==t and (c.kind=='none'or c.kind=='friendly-only')end,
         GetLocationTowardDistanceLocation=function(h,p,d)return vector(h.x+(p.x<h.x and -d or d))end,
         GetDistance=function(a,b)return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2)end,
         IsInRange=function(a,b,r)return math.abs(a.x-b.x)<=r end,
@@ -120,7 +124,7 @@ do
     check(#h[5].orders==2,'pending engine pickup has no unlimited resubmission')
     check(h[5].ohaTeamRunes.active==a,'a continuous task does not renew its deadline')
 end
-for _,field in ipairs({'dead','channel','using','casting','root','stun','retreat','fight','hurt','defense','stay'})do
+for _,field in ipairs({'dead','channel','using','casting','root','stun','fight','defense','stay'})do
     local s,h,m,j,e=fixture();ordinary(s);h[5][field]=true
     if field=='retreat'then h[5].mode=4 end
     if field=='fight'then h[5].mode=2 end
@@ -264,7 +268,11 @@ do
     local s,h,m,j,e=fixture();ordinary(s)
     h[5].partner=h[1];h[5].creeps={{x=-2000}}
     check(plan(s,h,m,j,e,5)~=nil,'a healthy same-lane core in actual creep reach covers the departure')
-    h[1].hp=.5;check(not plan(s,h,m,j,e,5),'an endangered core keeps its support')
+    h[1].hp=.5;check(plan(s,h,m,j,e,5)~=nil,'a safe core at half health can still cover its actual wave')
+    local threat=j.GetVisibleThreatAt
+    j.GetVisibleThreatAt=function(actor)if actor==h[1]then return 200,true end;return 0,false end
+    check(not plan(s,h,m,j,e,5),'a core exposed to actual control and damage keeps its support')
+    j.GetVisibleThreatAt=threat
     h[1].hp=1;h[5].creeps[1].x=0
     check(not plan(s,h,m,j,e,5),'a remote core cannot cover the visible wave')
     h[5].creeps={};h[5].x=-2350;h[5].root=true
@@ -273,7 +281,7 @@ do
     check(plan(s,h,m,j,e,1)~=nil,'a core already at the rune does not summon a remote support for a free pickup')
 end
 do
-    local s,h,m,j,e=fixture();ordinary(s);h[5].hp=.8;h[5].mp=.3;h[5].fountain=500
+    local s,h,m,j,e=fixture();ordinary(s);h[5].hp=.8;h[5].mp=.3;h[5].fountain=500;h[5].aura=true
     check(not plan(s,h,m,j,e,5),'public fountain recovery excludes incomplete reset')
     j.Customize.UnifiedSideLaneController=false
     check(not plan(s,h,m,j,e,4) and not m[4].Think(j,h[4],e[4]),'paired rollback gives the complete old owner back')
