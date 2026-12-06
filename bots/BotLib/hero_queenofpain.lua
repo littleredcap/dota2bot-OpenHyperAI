@@ -434,7 +434,7 @@ function X.ConsiderW()
 	
 
 	if J.IsRetreating( bot ) 
-		or ( bot:GetActiveMode() == BOT_MODE_RETREAT and nHP < 0.2 and bot:DistanceFromFountain() > 1100 )
+		or ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT and nHP < 0.2 and bot:DistanceFromFountain() > 1100 )
 	then
 		if J.ShouldEscape( bot ) 
 			or ( bot:DistanceFromFountain() > 600 and  bot:DistanceFromFountain() < 3800 )
@@ -476,7 +476,7 @@ function X.ConsiderW()
 	
 
 	local nEnemysTowers = bot:GetNearbyTowers( 1600, true )
-	if ( bot:GetActiveMode() == BOT_MODE_LANING or nLV <= 7 )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or nLV <= 7 )
 		and #hEnemyList == 0 and #nEnemysTowers == 0 and DotaTime() < 12 * 60
 	then
 		
@@ -484,7 +484,7 @@ function X.ConsiderW()
 			and bot:DistanceFromFountain() > 60
 			and bot:DistanceFromFountain() < 6000
 			and bot:GetAttackTarget() == nil
-			and bot:GetActiveMode() == BOT_MODE_LANING
+			and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING
 		then
 			local nLane = bot:GetAssignedLane()
 			local nLaneFrontLocation = GetLaneFrontLocation( GetTeam(), nLane, 0 )

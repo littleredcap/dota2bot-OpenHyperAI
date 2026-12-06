@@ -358,8 +358,8 @@ function X.ConsiderW()
 	--对多个敌方英雄使用
 	if #nEnemysHeroesInSkillRange >= 2
 		and ( nCanHurtHeroLocationAoE.cout ~= nil and nCanHurtHeroLocationAoE.cout >= 2 )
-		and bot:GetActiveMode() ~= BOT_MODE_LANING
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or ( bot:GetActiveMode() == BOT_MODE_RETREAT and bot:GetActiveModeDesire() < 0.6 ) )
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_LANING
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT and bot:GetActiveModeDesire() < 0.6 ) )
 	then
 		return BOT_ACTION_DESIRE_HIGH, nCanHurtHeroLocationAoE.targetloc
 	end
@@ -467,7 +467,7 @@ function X.ConsiderW()
 		end
 	end
 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 	then
 		local nAttackTarget = bot:GetAttackTarget()
 		if J.IsValid( nAttackTarget )

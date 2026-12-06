@@ -6294,9 +6294,22 @@ function J.GetItem2(bot, sItemName)
 	return nil
 end
 
+-- Tactical intent for ability/item decisions. Keep GetActiveMode itself intact:
+-- mode arbitration and actual dispatch must always observe the engine value.
+function J.GetTaskMode(bot)
+    local mode=bot:GetActiveMode()
+    if mode~=BOT_MODE_ROAM or not (J.Customize and J.Customize.UnifiedSideLaneController) then return mode end
+    local context=require(GetScriptDirectory()..'/FunLib/side_lane_controller').CurrentTaskContext(J,bot)
+    if context=='laning' then return BOT_MODE_LANING,context end
+    if context=='retreat' then return BOT_MODE_RETREAT,context end
+    if context=='rescue' then return BOT_MODE_DEFEND_ALLY,context end
+    if context=='unknown' then return BOT_MODE_NONE,context end
+    return mode
+end
+
 function J.IsRetreating( bot )
 
-	local mode = bot:GetActiveMode()
+	local mode = J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()
 	local modeDesire = bot:GetActiveModeDesire()
 	local bDamagedByAnyHero = bot:WasRecentlyDamagedByAnyHero( 2.0 )
 
@@ -6342,7 +6355,9 @@ end
 
 function J.IsGoingOnSomeone( bot )
 
-	local mode = bot:GetActiveMode()
+	local mode,context
+	if J.GetTaskMode then mode,context=J.GetTaskMode(bot) else mode=bot:GetActiveMode() end
+	if context and context~='rescue' then return false end
 
 	return mode == BOT_MODE_ROAM
 		or mode == BOT_MODE_TEAM_ROAM
@@ -6459,7 +6474,7 @@ function J.MultipleAlliesArePushing()
 end
 
 function J.IsLaning( bot )
-	local mode = bot:GetActiveMode()
+	local mode = J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()
 
 	return mode == BOT_MODE_LANING
 

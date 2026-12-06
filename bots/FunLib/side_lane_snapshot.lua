@@ -134,7 +134,7 @@ end
 local function retreatIfUnavailable(s,p,E)
     if p.eligible~=true then
         proposal(s,p.kind,'native',{mode=E.BOT_MODE_RETREAT,bid=1.0,
-            priority=p.priority,reason='unavailable-'..p.reason})
+            priority=p.priority,recoveryHome=p.recoveryHome,recoveryKey=p.recoveryKey,reason='unavailable-'..p.reason})
     end
 end
 
@@ -341,7 +341,8 @@ function M.Capture(J,E,bot,state,selected)
                 retreatIfUnavailable(s,proposal(s,'recovery','move',{point=point,routeKnown=true,
                     recoveryKey='fountain',recoveryHome=true,reason='qualified-fountain-contact'}),E)
             else
-                proposal(s,'recovery','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,reason='fountain-contact-unavailable'})
+                proposal(s,'recovery','native',{mode=E.BOT_MODE_RETREAT,bid=1.0,
+                    recoveryHome=true,recoveryKey='fountain',reason='fountain-contact-unavailable'})
             end
         end
         return s

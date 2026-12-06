@@ -292,7 +292,7 @@ function X.ConsiderQ()
 
 
 	--对线期的使用
-	if bot:GetActiveMode() == BOT_MODE_LANING
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING
 	then
 		local hLaneCreepList = bot:GetNearbyLaneCreeps( nCastRange + 50, true )
 		for _, creep in pairs( hLaneCreepList )
@@ -468,7 +468,7 @@ function X.ConsiderW2()
 		end
 	end
 
-	if bot:GetActiveMode() == BOT_MODE_RETREAT
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT
 		and ( bot:WasRecentlyDamagedByAnyHero( 2.0 ) or #nAllies >= 3 )
 	then
 		local nCanHurtHeroLocationAoENearby = bot:FindAoELocation( true, true, bot:GetLocation(), nCastRange -200, nRadius -20, 0.8, 0 )
@@ -479,7 +479,7 @@ function X.ConsiderW2()
 	end
 
 
-	if bot:GetActiveMode() ~= BOT_MODE_RETREAT
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 	then
 		local npcEnemy = J.GetProperTarget( bot )
 		if J.IsValidHero( npcEnemy )
@@ -637,7 +637,7 @@ function X.ConsiderR()
 end
 
 function X.GetRanged( bot, nRadius )
-	local mode = bot:GetActiveMode()
+	local mode = (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode())
 	local enemys = J.GetNearbyHeroes(bot, 1400, true, BOT_MODE_NONE )
 	local allies = J.GetNearbyHeroes(bot, 800, false, BOT_MODE_NONE )
 

@@ -434,8 +434,8 @@ function X.ConsiderQ()
 	if #nEnemysHeroesInSkillRange >= 2
 		and nCanHurtHeroLocationAoE ~= nil and (nCanHurtHeroLocationAoE.count or 0) >= 2
 		and nCanHurtHeroLocationAoE.targetloc ~= nil
-		and bot:GetActiveMode() ~= BOT_MODE_LANING
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or ( bot:GetActiveMode() == BOT_MODE_RETREAT and bot:GetActiveModeDesire() < 0.6 ) )
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_LANING
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT and bot:GetActiveModeDesire() < 0.6 ) )
 		and not X.IsAbiltyQCastedHere( nCanHurtHeroLocationAoE.targetloc, nRadius )
 	then
 		return BOT_ACTION_DESIRE_HIGH, nCanHurtHeroLocationAoE.targetloc
@@ -533,8 +533,8 @@ function X.ConsiderQ()
 
 	if #hEnemyHeroList == 0
 		and nSkillLV >= 3
-		and bot:GetActiveMode() ~= BOT_MODE_ATTACK
-		and bot:GetActiveMode() ~= BOT_MODE_LANING
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ATTACK
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_LANING
 		and bot:GetMana() >= nKeepMana
 		and #nEnemysLaneCreepsInSkillRange >= 2
 		and nCanHurtCreepCount >= 5

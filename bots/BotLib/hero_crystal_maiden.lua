@@ -333,7 +333,7 @@ function X.ConsiderQ()
 	end
 
 	--对线期对两名以上敌人使用
-	if bot:GetActiveMode() == BOT_MODE_LANING
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING
 		and #nTowers <= 0
 		and nHP >= 0.4
 	then
@@ -345,7 +345,7 @@ function X.ConsiderQ()
 	end
 
 	--撤退时保护自己
-	if bot:GetActiveMode() == BOT_MODE_RETREAT
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT
 		and bot:WasRecentlyDamagedByAnyHero( 2.0 )
 	then
 		local nCanHurtHeroLocationAoENearby = bot:FindAoELocation( true, true, bot:GetLocation(), nCastRange - 300, nRadius, 0.8, 0 )
@@ -414,7 +414,7 @@ function X.ConsiderQ()
 		if 	J.IsValid( nEnemysWeakestLaneCreeps2 )
 			and nCanHurtCreepsLocationAoE.count >= 5
 			and #nEnemysHeroesInBonus <= 0
-			and bot:GetActiveMode() ~= BOT_MODE_ATTACK
+			and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ATTACK
 			and nSkillLV >= 3
 		then
 			return BOT_ACTION_DESIRE_HIGH, nCanHurtCreepsLocationAoE.targetloc
@@ -424,7 +424,7 @@ function X.ConsiderQ()
 		if nCanKillCreepsLocationAoE.count >= 3
 			and ( J.IsValid( nEnemysWeakestLaneCreeps1 ) or nLV >= 25 )
 			and #nEnemysHeroesInBonus <= 0
-			and bot:GetActiveMode() ~= BOT_MODE_ATTACK
+			and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ATTACK
 			and nSkillLV >= 3
 		then
 			return BOT_ACTION_DESIRE_HIGH, nCanKillCreepsLocationAoE.targetloc
@@ -432,7 +432,7 @@ function X.ConsiderQ()
 	end
 
 	--非撤退的逻辑
-	if bot:GetActiveMode() ~= BOT_MODE_RETREAT
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 	then
 		if J.IsValid( nWeakestEnemyHeroInBonus )
 		then
@@ -514,7 +514,7 @@ function X.ConsiderQ()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 400
 	then
 		if J.IsRoshan( botTarget )
@@ -693,7 +693,7 @@ function X.ConsiderW()
 	end
 
 	--对线期消耗
-	if bot:GetActiveMode() == BOT_MODE_LANING and #nTowers == 0
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING and #nTowers == 0
 	then
 		if( nMP > 0.5 or bot:GetMana()> nKeepMana )
 		then
@@ -760,9 +760,9 @@ function X.ConsiderW()
 	end
 
 	--无英雄目标时冰冻小兵打钱
-	if bot:GetActiveMode() ~= BOT_MODE_LANING
-		and  bot:GetActiveMode() ~= BOT_MODE_RETREAT
-		and  bot:GetActiveMode() ~= BOT_MODE_ATTACK
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_LANING
+		and  (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
+		and  (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ATTACK
 		and  #nEnemysHeroesInView == 0
 		and  #nAllies < 3
 		and  nLV >= 5
@@ -834,7 +834,7 @@ function X.ConsiderW()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 400
 	then
 		if J.IsRoshan( botTarget )
@@ -879,8 +879,8 @@ function X.ConsiderR()
 			aoeCanHurtCount = aoeCanHurtCount + 1
 		end
 	end
-	if bot:GetActiveMode() ~= BOT_MODE_RETREAT
-		or ( bot:GetActiveMode() == BOT_MODE_RETREAT and bot:GetActiveModeDesire() <= 0.85 )
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
+		or ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT and bot:GetActiveModeDesire() <= 0.85 )
 	then
 		if ( #nEnemysHeroesInRange >= 3 or aoeCanHurtCount >= 2 )
 		then

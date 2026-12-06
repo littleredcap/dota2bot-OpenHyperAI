@@ -317,7 +317,7 @@ function X.ConsiderQ()
 
 
 	--肉山
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 370
 	then
 		if J.IsRoshan( botTarget ) and J.GetHP( botTarget ) > 0.3
@@ -550,7 +550,7 @@ function X.ConsiderW()
 
 
 	--肉山
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 460
 	then
 		if J.IsRoshan( botTarget )

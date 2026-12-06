@@ -560,7 +560,7 @@ function X.ConsiderQ()
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nDelay = abilityQ:GetSpecialValueFloat( "delay" )
 
-	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN )
 	then
 		local npcTarget = bot:GetAttackTarget()
 		if ( J.IsRoshan( npcTarget ) and J.CanCastOnMagicImmune( npcTarget ) and J.IsInRange( npcTarget, bot, 600 ) )
@@ -644,7 +644,7 @@ function X.ConsiderE()
 	for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
 	do
 		if ( npcEnemy:IsChanneling()
-			or ( bot:GetActiveMode() == BOT_MODE_ATTACK
+			or ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ATTACK
 				and #tableNearbyEnemyHeroes == 1
 				and bot:GetLevel() >= 6
 				and bot:IsFacingLocation( npcEnemy:GetLocation(), 30 )

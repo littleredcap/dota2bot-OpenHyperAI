@@ -390,7 +390,7 @@ function X.ConsiderQ()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and nLV > 15 and nMP > 0.4
 	then
 		if J.IsRoshan( botTarget )
@@ -592,7 +592,7 @@ function X.ConsiderE()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 1200
 		and abilityE:GetLevel() >= 3
 	then

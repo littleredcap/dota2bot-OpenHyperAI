@@ -464,7 +464,7 @@ function X.Consider( nAbility, nDistance )
 		if nLV >= 8 and nEnemyHeroes[1] == nil
 		then
 			if ( nCanHurtCount >= 4 and nMP > 0.6 )
-				or ( nCanHurtCount >= 3 and bot:GetActiveMode() ~= BOT_MODE_LANING and nMP > 0.78 )
+				or ( nCanHurtCount >= 3 and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_LANING and nMP > 0.78 )
 				or ( nCanKillCount >= 2 and nCanHurtCount == #tableLaneCreeps )
 				or ( nCanHurtCount >= 2 and nMP > 0.8 and nLV > 10 and #nEnemysCreeps == 2 )
 				or ( nCanHurtCount >= 2 and nLV > 24 and #nEnemysCreeps == 2 and J.IsAllowedToSpam( bot, 180 ) )

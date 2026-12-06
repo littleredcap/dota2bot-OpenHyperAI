@@ -378,7 +378,7 @@ function X.ConsiderW()
 	end
 
 	--对线期补兵
-	if bot:GetActiveMode() == BOT_MODE_LANING and J.IsAllowedToSpam( bot, nManaCost )
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING and J.IsAllowedToSpam( bot, nManaCost )
 	then
 		local locationAoE = bot:FindAoELocation( true, false, bot:GetLocation(), 1000, nRadius/2, nCastPoint, nDamage )
 		if ( locationAoE.count >= 4 )

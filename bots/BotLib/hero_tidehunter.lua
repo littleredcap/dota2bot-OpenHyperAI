@@ -428,7 +428,7 @@ function X.ConsiderQ()
 	
 	
 	--对线期间补刀
-	if bot:GetActiveMode() == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 )
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 )
 	then
 		local laneCreepList = bot:GetNearbyLaneCreeps( nCastRange + 200, true )
 		local keyWord = "ranged"

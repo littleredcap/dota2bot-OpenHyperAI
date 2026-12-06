@@ -370,7 +370,7 @@ function X.ConsiderW()
 	end
 	
 	
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 400
 	then
 		local npcTarget = bot:GetAttackTarget()
@@ -484,7 +484,7 @@ function X.ConsiderR()
 	
 	
 	--打肉 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 	then
 		if J.IsRoshan( botTarget )
 			and J.IsInRange( botTarget, bot, nCastRange )
@@ -508,7 +508,7 @@ function X.ConsiderR()
 	
 	--通用标记敌人
 	if nLV >= 12
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #hAllyList >= 3 )
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #hAllyList >= 3 )
 		and #nInRangeEnemyList >= 1
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )

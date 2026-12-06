@@ -275,7 +275,7 @@ function X.ConsiderQ()
 
 
 	--对线
-	if bot:GetActiveMode() == BOT_MODE_LANING
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING
 		and #hAllyList <= 2
 	then
 		local hLaneCreepList = bot:GetNearbyLaneCreeps( nCastRange + 90, true )
@@ -390,7 +390,7 @@ function X.ConsiderQ()
 
 
 	--肉山
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and nLV > 15 and nMP > 0.4
 	then
 		if J.IsRoshan( botTarget )

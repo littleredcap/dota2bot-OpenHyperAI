@@ -636,7 +636,7 @@ local function CourierUsageComplement()
 	if nCourierReturnTime + protectCourierCD > currentTime then return end
 
 	if bot.SShopUser
-		and ( not bAliveBot or bot:GetActiveMode() == BOT_MODE_SECRET_SHOP or not bot.SecretShop )
+		and ( not bAliveBot or (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_SECRET_SHOP or not bot.SecretShop )
 	then
 		bot.SShopUser = false
 		J.SetReportMotive( bDebugCourier, "让信使返回基地避免被卡住" )
@@ -1074,7 +1074,7 @@ local function ItemUsageComplement()
 	hNearbyEnemyHeroList = J.GetNearbyHeroes(bot, 1000, true, BOT_MODE_NONE )
 	hNearbyEnemyTowerList = bot:GetNearbyTowers( 888, true )
 	botTarget = J.GetProperTarget( bot )
-	nMode = bot:GetActiveMode()
+	nMode = (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode())
 	local itemConcealment = HasItemConcealment(bot)
 	local preserveConcealment = itemConcealment or X.WillBreakInvisible(bot)
 	local revealed = itemConcealment and (J.HasInvisCounterBuff(bot) or #hNearbyEnemyTowerList > 0)
@@ -3016,7 +3016,7 @@ X.ConsiderItemDesire["item_heavens_halberd"] = function( hItem )
 		return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
 	end
 
-	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN )
 	then
 		local botTarget = bot:GetAttackTarget()
 		if J.IsRoshan( botTarget )
@@ -4591,7 +4591,7 @@ X.ConsiderItemDesire["item_essence_distiller"] = function( hItem )
 		end
 	end
 
-	if bot:GetActiveMode() ~= BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ROSHAN
 	then
 		local hAllyList = J.GetNearbyHeroes(bot, nCastRange + 80, false, BOT_MODE_NONE )
 		local hNeedHealAlly = nil
@@ -4802,8 +4802,8 @@ X.ConsiderItemDesire["item_tango_single"] = function( hItem )
 
 			if nLostHealth > nUseTangoLostHealth * 0.38
 				and bot:WasRecentlyDamagedByAnyHero( 2.0 )
-				and ( bot:GetActiveMode() == BOT_MODE_ATTACK
-					 or ( bot:GetActiveMode() == BOT_MODE_RETREAT
+				and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ATTACK
+					 or ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT
 						 and bot:GetActiveModeDesire() > BOT_MODE_DESIRE_HIGH ) )
 			then
 				hEffectTarget = nearbyTrees[1]
@@ -5226,7 +5226,7 @@ if bot.useProphetTP == nil then bot.useProphetTP = false end
 if bot.ProphetTPLocation == nil then bot.ProphetTPLocation = bot:GetLocation() end
 X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 
-	local nMode = bot:GetActiveMode()
+	local nMode = (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode())
 	local laning = J.IsInLaningPhase(bot)
 	if nMode == BOT_MODE_RUNE
 		or ( bot:IsRooted() )
@@ -5508,7 +5508,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 	end
 
 	--Tormentor
-	if not laning and bot:GetActiveMode() == BOT_MODE_SIDE_SHOP
+	if not laning and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_SIDE_SHOP
 	and nEnemyCount == 0
 	and (not J.IsInTeamFight(bot, 1200)
 		or not J.IsGoingOnSomeone(bot)
@@ -6238,7 +6238,7 @@ X.ConsiderItemDesire["item_urn_of_shadows"] = function( hItem )
 		end
 	end
 
-	if bot:GetActiveMode() ~= BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ROSHAN
 	then
 		local hAllyList = J.GetNearbyHeroes(bot, nCastRange + 80, false, BOT_MODE_NONE )
 		local hNeedHealAlly = nil
@@ -6991,7 +6991,7 @@ X.ConsiderItemDesire['item_soul_ring'] = function(item)
 	local sCastType = 'none'
 	local hEffectTarget = bot
 	local sCastMotive = nil
-	local aMode = bot:GetActiveMode()
+	local aMode = (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode())
 
 	local currMana = bot:GetMana() / bot:GetMaxMana()
 	local currHealth = bot:OriginalGetHealth() / bot:OriginalGetMaxHealth()
@@ -7351,7 +7351,7 @@ X.ConsiderItemDesire['item_smoke_of_deceit'] = function(item)
 
 	if not isThereEnemyNearby
 	then
-		local nMode = bot:GetActiveMode()
+		local nMode = (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode())
 		local timeOfDay = J.CheckTimeOfDay()
 		hEffectTarget = bot
 
@@ -7917,7 +7917,7 @@ X.ConsiderItemDesire["item_ninja_gear"] = function(hItem)
 
 	if J.IsDefending(bot)
 	then
-		local nMode = bot:GetActiveMode()
+		local nMode = (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode())
 		local nLane = LANE_MID
 
 		if nMode == BOT_MODE_PUSH_TOWER_TOP then nLane = LANE_TOP end

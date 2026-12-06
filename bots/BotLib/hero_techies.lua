@@ -901,7 +901,7 @@ end
 function IsSuitableToPlaceMine()
 	local nEnemyHeroes = J.GetEnemiesNearLoc(bot:GetLocation(), 2000)
 
-	local nMode = bot:GetActiveMode()
+	local nMode = (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode())
     local nTeamFightLocation = J.GetTeamFightLocation(bot)
 
 	if (nMode == BOT_MODE_RETREAT

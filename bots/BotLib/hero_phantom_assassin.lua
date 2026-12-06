@@ -300,7 +300,7 @@ function X.ConsiderQ()
 
 
 	--对线期间对线上小兵和敌人使用
-	if ( bot:GetActiveMode() == BOT_MODE_LANING or ( nLV <= 14 and not J.IsGoingOnSomeone( bot ) ) )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or ( nLV <= 14 and not J.IsGoingOnSomeone( bot ) ) )
 		and not J.IsValid( botTarget )
 	then
 		local nLaneCreeps = bot:GetNearbyLaneCreeps( nCastRange + 168, true )
@@ -450,7 +450,7 @@ function X.ConsiderQ()
 
 
 	--打肉的时候输出
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 200
 	then
 		local npcTarget = bot:GetAttackTarget()
@@ -473,7 +473,7 @@ function X.ConsiderQ()
 
 	--通用消耗敌人或受到伤害时保护自己
 	if ( #nEnemysHerosInView > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #nAllies >= 2 )
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #nAllies >= 2 )
 		and #nEnemysHerosInRange >= 1
 		and nLV >= 7
 	then
@@ -597,7 +597,7 @@ function X.ConsiderW()
 
 
 	--对线期间对线上小兵使用
-	if bot:GetActiveMode() == BOT_MODE_LANING and #nEnemysHerosInView == 0 and #nEnemysTowers == 0
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING and #nEnemysHerosInView == 0 and #nEnemysTowers == 0
 	then
 		local nLaneCreeps = bot:GetNearbyLaneCreeps( nCastRange + 80, true )
 		local keyWord = "ranged"
@@ -677,7 +677,7 @@ function X.ConsiderW()
 	end
 
 	--打肉的时候输出
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 	then
 		local npcTarget = bot:GetAttackTarget()
 		if J.IsRoshan( npcTarget )

@@ -493,21 +493,21 @@ function X.ConsiderFiendsGate()
         and not J.IsMeepoClone(allyHero)
         then
             if allyHero:GetActiveMode() == BOT_MODE_PUSH_TOWER_TOP
-            and bot:GetActiveMode() == BOT_MODE_PUSH_TOWER_TOP
+            and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_PUSH_TOWER_TOP
             then
                 pushCount[1] = pushCount[1] + 1
                 aveDist[1] = aveDist[1] + GetUnitToLocationDistance(allyHero, GetLaneFrontLocation(GetTeam(), LANE_TOP, 0))
             end
 
             if allyHero:GetActiveMode() == BOT_MODE_PUSH_TOWER_MID
-            and bot:GetActiveMode() == BOT_MODE_PUSH_TOWER_MID
+            and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_PUSH_TOWER_MID
             then
                 pushCount[2] = pushCount[2] + 1
                 aveDist[2] = aveDist[2] + GetUnitToLocationDistance(allyHero, GetLaneFrontLocation(GetTeam(), LANE_MID, 0))
             end
 
             if allyHero:GetActiveMode() == BOT_MODE_PUSH_TOWER_BOT
-            and bot:GetActiveMode() == BOT_MODE_PUSH_TOWER_BOT
+            and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_PUSH_TOWER_BOT
             then
                 pushCount[3] = pushCount[3] + 1
                 aveDist[3] = aveDist[3] + GetUnitToLocationDistance(allyHero, GetLaneFrontLocation(GetTeam(), LANE_BOT, 0))

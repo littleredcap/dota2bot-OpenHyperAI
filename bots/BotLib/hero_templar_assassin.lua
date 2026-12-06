@@ -321,7 +321,7 @@ function X.ConsiderQ()
 	end
 
 	--对线期间的使用
-	if bot:GetActiveMode() == BOT_MODE_LANING or nLV <= 7
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or nLV <= 7
 	then
 		local nLaneCreeps = bot:GetNearbyLaneCreeps( 800, true )
 		if nMP > 0.28 and #nLaneCreeps >= 4
@@ -406,7 +406,7 @@ function X.ConsiderQ()
 	end
 
 
-	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN )
 	then
 		local npcTarget = bot:GetAttackTarget()
 		if ( J.IsRoshan( npcTarget ) and J.GetHP( npcTarget ) > 0.3 and J.IsInRange( npcTarget, bot, nRange ) )
@@ -465,7 +465,7 @@ function X.ConsiderW()
 	local proDmg = J.GetAttackProjectileDamageByRange( bot, 1600 )
 	if proDmg > bot:GetAttackDamage() * ( nLV % 10 + 1 )
 		or proDmg > bot:GetHealth() * 0.38
-		or ( bot:IsDisarmed() and bot:GetActiveMode() ~= BOT_MODE_RETREAT )
+		or ( bot:IsDisarmed() and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT )
 		or bot:IsRooted()
 	then
 		if not bot:IsInvisible()
@@ -486,7 +486,7 @@ function X.ConsiderW()
 	local nEnemyHeroInView = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
 
 
-	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN )
 	then
 		local npcTarget = bot:GetAttackTarget()
 		if ( J.IsRoshan( npcTarget ) and J.IsInRange( npcTarget, bot, nCastRange + 40 ) )
@@ -692,7 +692,7 @@ function X.ConsiderR()
 	if runeLocCheckTime < DotaTime() - 1.0
 		and #tableNearbyEnemyHeroes == 0
 		and not bot:WasRecentlyDamagedByAnyHero( 3.0 )
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 	then
 		for i, loc in pairs( ListRuneLoc )
 		do
@@ -761,7 +761,7 @@ function X.ConsiderR()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN and roshanLoc == nil
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN and roshanLoc == nil
 	then
 		if J.IsRoshan( botTarget )
 		then

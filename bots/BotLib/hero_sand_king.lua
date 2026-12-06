@@ -357,7 +357,7 @@ function X.ConsiderQ()
 
 
 	--Roshan
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 600
 	then
 		if J.IsRoshan( botTarget ) and J.GetHP( botTarget ) > 0.15

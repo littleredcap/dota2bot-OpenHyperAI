@@ -636,7 +636,7 @@ function X.ConsiderW()
 
 
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 ) and nLV >= 10
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 		and #nInRangeEnemyList >= 1
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )
@@ -811,7 +811,7 @@ function X.ConsiderE()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 800
 	then
 		if J.IsRoshan( botTarget )

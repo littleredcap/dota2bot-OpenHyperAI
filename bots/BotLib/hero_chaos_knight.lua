@@ -327,7 +327,7 @@ function X.ConsiderQ()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() > 400
 	then
 		local target =  bot:GetAttackTarget()
@@ -492,7 +492,7 @@ function X.ConsiderR()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_RETREAT
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT
 		and nHP >= 0.5
 		and J.IsValidHero( nNearbyEnemyHeroes[1] )
 		and GetUnitToUnitDistance( bot, nNearbyEnemyHeroes[1] ) <= 700

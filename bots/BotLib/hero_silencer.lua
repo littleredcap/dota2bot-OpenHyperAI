@@ -323,7 +323,7 @@ function X.ConsiderQ()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_LANING
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING
 		and nHP >= 0.4
 	then
 		if nCanHurtHeroLocationAoE.count >= 2
@@ -334,7 +334,7 @@ function X.ConsiderQ()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_RETREAT
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT
 	then
 		local nCanHurtHeroLocationAoENearby = bot:FindAoELocation( true, true, bot:GetLocation(), nCastRange - 300, nRadius, 0.8, 0 )
 		if nCanHurtHeroLocationAoENearby.count >= 1
@@ -397,7 +397,7 @@ function X.ConsiderQ()
 		if nCanHurtCreepsLocationAoE.count >= 5
 			and nEnemysWeakestLaneCreepsInBonus ~= nil
 			and #nEnemysHeroesInBonus <= 0
-			and bot:GetActiveMode() ~= BOT_MODE_ATTACK
+			and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ATTACK
 			and nSkillLV >= 3
 			and DotaTime() >= 10 * 60
 		then
@@ -407,7 +407,7 @@ function X.ConsiderQ()
 		if nCanKillCreepsLocationAoE.count >= 3
 			and ( nEnemysWeakestLaneCreepsInRange ~= nil or nLV == 25 )
 			and #nEnemysHeroesInBonus <= 0
-			and bot:GetActiveMode() ~= BOT_MODE_ATTACK
+			and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ATTACK
 			and nSkillLV >= 3
 			and DotaTime() >= 10 * 60
 		then
@@ -416,7 +416,7 @@ function X.ConsiderQ()
 	end
 
 
-	if bot:GetActiveMode() ~= BOT_MODE_RETREAT
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 	then
 		if J.IsValidHero( nWeakestEnemyHeroInBonus )
 		then
@@ -460,7 +460,7 @@ function X.ConsiderQ()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_FARM
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_FARM
 		and nSkillLV >= 3
 	then
 
@@ -479,12 +479,12 @@ function X.ConsiderQ()
 	end
 
 
-	if ( bot:GetActiveMode() == BOT_MODE_PUSH_TOWER_TOP or
-		 bot:GetActiveMode() == BOT_MODE_PUSH_TOWER_MID or
-		 bot:GetActiveMode() == BOT_MODE_PUSH_TOWER_BOT or
-		 bot:GetActiveMode() == BOT_MODE_DEFEND_TOWER_TOP or
-		 bot:GetActiveMode() == BOT_MODE_DEFEND_TOWER_MID or
-		 bot:GetActiveMode() == BOT_MODE_DEFEND_TOWER_BOT )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_PUSH_TOWER_TOP or
+		 (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_PUSH_TOWER_MID or
+		 (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_PUSH_TOWER_BOT or
+		 (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_DEFEND_TOWER_TOP or
+		 (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_DEFEND_TOWER_MID or
+		 (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_DEFEND_TOWER_BOT )
 		and nSkillLV >= 3
 		and DotaTime() >= 10 * 60
 	then
@@ -503,7 +503,7 @@ function X.ConsiderQ()
 	end
 
 
-	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN )
 		and bot:GetMana() >= 600
 	then
 		local npcTarget = bot:GetAttackTarget()
@@ -516,7 +516,7 @@ function X.ConsiderQ()
 
 	if #nEnemysHeroesInView == 0
 		and DotaTime() > 9 * 60
-		and bot:GetActiveMode() ~= BOT_MODE_ATTACK
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ATTACK
 		and nSkillLV > 2
 	then
 
@@ -562,7 +562,7 @@ function X.ConsiderW()
 
 	local npcTarget = J.GetProperTarget( bot )
 
-	if( bot:GetActiveMode() ~= BOT_MODE_RETREAT or bot:GetActiveModeDesire() < 0.6 )
+	if( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or bot:GetActiveModeDesire() < 0.6 )
 	then
 		if J.IsValidHero( nEnemysWeakestHerosInAttackRange )
 		then
@@ -600,7 +600,7 @@ function X.ConsiderW()
 	end
 
 
-	if ( bot:GetActiveMode() == BOT_MODE_LANING and #nTowers == 0 )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING and #nTowers == 0 )
 	then
 		if J.IsValid( nEnemysWeakestHero )
 		then
@@ -630,16 +630,16 @@ function X.ConsiderW()
 		and GetUnitToUnitDistance( npcTarget, bot ) > nAttackRange + 200
 		and J.IsValidHero( nEnemysHerosInAttackRange[1] )
 		and J.CanBeAttacked( nEnemysHerosInAttackRange[1] )
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 	then
 		return BOT_ACTION_DESIRE_HIGH, nEnemysHerosInAttackRange[1]
 	end
 
 
 	if npcTarget == nil
-		and  bot:GetActiveMode() ~= BOT_MODE_RETREAT
-		and  bot:GetActiveMode() ~= BOT_MODE_ATTACK
-		and  bot:GetActiveMode() ~= BOT_MODE_ASSEMBLE
+		and  (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
+		and  (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ATTACK
+		and  (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_ASSEMBLE
 		and  J.GetTeamFightAlliesCount( bot ) <= 2
 	then
 
@@ -687,7 +687,7 @@ function X.ConsiderW()
 
 
 		local nNeutralCreeps = bot:GetNearbyNeutralCreeps( 1600 )
-		local botMode = bot:GetActiveMode()
+		local botMode = (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode())
 		if botMode ~= BOT_MODE_LANING
 			and botMode ~= BOT_MODE_FARM
 			and botMode ~= BOT_MODE_RUNE
@@ -721,7 +721,7 @@ function X.ConsiderW()
 	end
 
 
-	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN and not abilityW:GetAutoCastState() )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN and not abilityW:GetAutoCastState() )
 	then
 		local npcTarget = bot:GetAttackTarget()
 		if J.IsRoshan( npcTarget )

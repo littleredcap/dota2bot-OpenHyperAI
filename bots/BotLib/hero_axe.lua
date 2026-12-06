@@ -309,7 +309,7 @@ function X.ConsiderQ()
 	end
 
 	--Roshan: taunt Roshan to absorb hits
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and J.GetManaAfter( nManaCost ) > 0.3
 		and nHP > 0.3
 	then

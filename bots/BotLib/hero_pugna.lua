@@ -396,7 +396,7 @@ function X.ConsiderQ()
 
 	--自保
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 ) and nLV >= 6
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 		and #nInRangeEnemyList >= 1
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )
@@ -464,7 +464,7 @@ function X.ConsiderQ()
 	end
 
 	--肉山
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 600
 	then
 		if J.IsRoshan( botTarget ) and J.GetHP( botTarget ) > 0.2

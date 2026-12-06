@@ -325,7 +325,7 @@ function X.ConsiderQ()
 
 	--消耗
 	local nCanHurtEnemyAoE = bot:FindAoELocation( true, true, bot:GetLocation(), nCastRange, nRadius + 50, 0, 0 )
-	if nCanHurtEnemyAoE.count >= 3 and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+	if nCanHurtEnemyAoE.count >= 3 and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 	then
 		nTargetLocation = nCanHurtEnemyAoE.targetloc
 		return BOT_ACTION_DESIRE_HIGH, nTargetLocation, 'Q消耗'
@@ -455,7 +455,7 @@ function X.ConsiderQ()
 
 
 	--打肉的时候输出
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 400
 	then
 		if J.IsRoshan( botTarget ) and J.GetHP( botTarget ) > 0.15
@@ -481,7 +481,7 @@ function X.ConsiderQ()
 
 	--通用消耗敌人或受到伤害时保护自己
 	if ( #hEnemyList > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
 		and #nInRangeEnemyList >= 1
 		and nLV >= 15 and false --there be bug
 	then
@@ -621,7 +621,7 @@ function X.ConsiderW()
 
 	--自保
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 ) and nLV >= 10
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 		and #nInRangeEnemyList >= 1
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )
@@ -689,7 +689,7 @@ function X.ConsiderW()
 	end
 
 	--肉山
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 600
 	then
 		if J.IsRoshan( botTarget ) and J.GetHP( botTarget ) > 0.3

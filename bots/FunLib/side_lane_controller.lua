@@ -1,7 +1,8 @@
 local Snapshot=require(GetScriptDirectory()..'/FunLib/side_lane_snapshot')
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
-local M={Revision='unified-side-lane-v9'}
+local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
+local M={Revision='unified-side-lane-v10'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -12,6 +13,28 @@ local function engine()
 end
 
 function M.InScope(J,bot,E) return Snapshot.InScope(J,E or _G,bot) end
+
+-- Roam is our dispatch channel, not a declaration of hero pursuit. This
+-- adapter reads only this VM's own task and never refreshes bids or actions.
+-- Teammates retain their public engine mode; private Lua state is not shared.
+function M.CurrentTaskContext(J,bot,E)
+    E=E or _G
+    if type(E.GetBot)~='function' or bot~=E.GetBot() then return nil end
+    if not M.InScope(J,bot,E) or bot:GetActiveMode()~=E.BOT_MODE_ROAM then return nil end
+    local state=bot.ohaUnifiedSideLane
+    if not state then return 'unknown' end
+    local d=state.decision
+    if d and d.kind=='delegate' then return nil end
+    if state.recoveryGoal then return 'retreat' end
+    if not d then return 'unknown' end
+    if d.kind=='protect' then d=state.work and state.work.decision end
+    if not d then return 'unknown' end
+    if d.kind=='survival' or d.proposal and d.proposal.recoveryHome
+        or d.reason=='fountain-regeneration' then return 'retreat' end
+    if d.kind=='rescue' then return 'rescue' end
+    if d.kind=='observe' then return 'unknown' end
+    return 'laning'
+end
 
 local function publicCoreScope(J,bot,E)
     if not M.InScope(J,bot,E) or not J.IsCore(bot) then return false end
@@ -117,8 +140,10 @@ local function observe(J,bot,E,fresh,selected)
         bot.ohaActionPolicy=state.policy
     end
     if fresh or not currentSnapshot(state,J,bot,E) then
+        Recovery.RefreshGoal(J,E,bot,state,M.InScope(J,bot,E))
         state.snapshot=Snapshot.Capture(J,E,bot,state,selected)
         state.decision=Plan.Choose(state.snapshot)
+        if state.decision.kind=='delegate' then Recovery.Release(state,state.decision.reason,E.DotaTime()) end
         -- Native modes have no Lua Think and do not replace a Lua receipt.
         -- Observe selection for every native successor, including Retreat;
         -- otherwise an old Lua subtask can keep forcing that successor forever.
@@ -126,6 +151,7 @@ local function observe(J,bot,E,fresh,selected)
         if nextAction and (nextAction.action=='nativeLane' or nextAction.action=='native')
             and state.snapshot.mode==nextAction.mode then
             state.work,state.transition=Plan.Advance(state.work,state.decision)
+            Recovery.Accept(J,E,bot,state,nextAction)
             state.execution,state.drag,state.returnLeg=nil,nil,nil
         end
     end
@@ -134,7 +160,12 @@ end
 
 function M.Bid(J,bot,mode,E)
     E=E or engine()
-    if not M.InScope(J,bot,E) then return nil end
+    if not M.InScope(J,bot,E) then
+        if type(E.GetBot)=='function' and bot==E.GetBot() and bot.ohaUnifiedSideLane then
+            Recovery.RefreshGoal(J,E,bot,bot.ohaUnifiedSideLane,false)
+        end
+        return nil
+    end
     -- Lane intentionally has no Lua Think under the native executor. Keep
     -- submission feedback observable even while that executor is selected.
     if J.Customize.TraceEngineDispatch and J.Customize.TraceLaneShotTiming then
@@ -163,7 +194,11 @@ function M.Bid(J,bot,mode,E)
             'method='..tostring(s.submission and s.submission.method),
             'source='..tostring(s.submission and s.submission.source),
             'expert='..tostring(s.submission and s.submission.expert),
-            'dragReceipt='..tostring(state and state.drag and state.drag.receipt.id))
+            'dragReceipt='..tostring(state and state.drag and state.drag.receipt.id),
+            'recoverySince='..tostring(state.recoveryGoal and state.recoveryGoal.startedAt),
+            'recoveryAccepted='..tostring(state.recoveryGoal and state.recoveryGoal.acceptedBy),
+            'recoveryReleased='..tostring(state.recoveryReleased and state.recoveryReleased.reason),
+            'recoveryReleasedAt='..tostring(state.recoveryReleased and state.recoveryReleased.clock))
     end
     return Plan.ModeBid(decision,mode)
 end

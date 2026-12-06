@@ -1,6 +1,7 @@
 -- One executor for the new lane owner. API acceptance and real progress are
 -- separate; continuing a move never renews a task or reissues it every Think.
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
+local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local M={}
 local function samePoint(J,a,b) return a and b and J.GetLocationToLocationDistance(a,b)<=1 end
 
@@ -66,6 +67,7 @@ function M.Run(J,E,bot,state,snapshot,decision)
         or snapshot.actor~=bot or snapshot.submission~=J.CurrentActionSubmission(bot) then return false,'stale-execution-input' end
     state.work,state.transition=Plan.Advance(state.work,decision)
     if decision.kind=='delegate' then
+        Recovery.Release(state,decision.reason,snapshot.clock)
         if bot.ohaLaneCamp and E.Camp then E.Camp.Cancel(bot,'macro-duty-takeover') end
         state.execution,state.drag,state.returnLeg=nil,nil,nil
         return false,decision.reason
@@ -74,7 +76,7 @@ function M.Run(J,E,bot,state,snapshot,decision)
     local p=decision.proposal
     if p.mode~=bot:GetActiveMode() then return true,'waiting-for-selected-mode' end
     if p.action=='nativeLane' then return true,'native-lane-executor' end
-    if p.action=='native' then return false,p.reason end
+    if p.action=='native' then Recovery.Accept(J,E,bot,state,p);return false,p.reason end
     if p.action=='wait' then
         if bot.ohaLaneCamp and E.Camp then E.Camp.Cancel(bot,'lane-timing-or-wait') end
         local old=state.execution
@@ -124,6 +126,7 @@ function M.Run(J,E,bot,state,snapshot,decision)
         return true,receipt and 'healing-submitted' or 'healing-not-submitted'
     end
     local receipt,phase=M.Submit(J,E,bot,state,p.action=='attack' and 'Action_AttackUnit' or 'Action_MoveToLocation',p.target and p.action=='attack' and p.target or p.point)
+    if receipt then Recovery.Accept(J,E,bot,state,p,receipt) end
     if receipt and decision.kind=='returnLane' then
         state.returnLeg={receipt=receipt,point=p.point,goal=p.returnGoal,deadline=p.returnDeadline}
     end

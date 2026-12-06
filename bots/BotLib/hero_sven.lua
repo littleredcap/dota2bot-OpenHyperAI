@@ -313,7 +313,7 @@ function X.ConsiderQ()
 	end
 
 	--对线期间对敌方英雄使用
-	if bot:GetActiveMode() == BOT_MODE_LANING or nLV <= 5
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or nLV <= 5
 	then
 		for _, npcEnemy in pairs( nEnemysHerosInRange )
 		do
@@ -442,7 +442,7 @@ function X.ConsiderQ()
 
 	--通用受到伤害时保护自己
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 )
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 		and #nEnemysHerosInRange >= 1
 		and nLV >= 7
 	then
@@ -462,7 +462,7 @@ function X.ConsiderQ()
 
 	--通用消耗敌人或保护自己
 	if ( #hEnemyHeroList > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #nAllies >= 2 )
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #nAllies >= 2 )
 		and #nEnemysHerosInRange >= 1
 		and nLV >= 7
 	then
@@ -589,7 +589,7 @@ function X.ConsiderR()
 	end
 
 	--撤退时保护自己
-	if bot:GetActiveMode() == BOT_MODE_RETREAT
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT
 		and bot:DistanceFromFountain() > 800
 		and nHP > 0.5
 		and bot:WasRecentlyDamagedByAnyHero( 3.0 )
@@ -598,7 +598,7 @@ function X.ConsiderR()
 		return BOT_ACTION_DESIRE_HIGH
 	end
 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 	then
 		if J.IsRoshan( botTarget )
 			and J.IsInRange( botTarget, bot, 400 )

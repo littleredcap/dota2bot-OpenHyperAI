@@ -558,7 +558,7 @@ function X.ConsiderQ()
 	end
 
 	--打肉的时候输出
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 600
 	then
 		if J.IsRoshan( botTarget ) and J.GetHP( botTarget ) > 0.2
@@ -580,7 +580,7 @@ function X.ConsiderQ()
 
 	--通用受到伤害时保护自己
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 )
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 		and #nInRangeEnemyList >= 1
 		and nSkillLV >= 4
 	then
@@ -599,7 +599,7 @@ function X.ConsiderQ()
 
 	--通用消耗敌人
 	if ( #hEnemyList > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
 		and #nInRangeEnemyList >= 1
 		and nSkillLV >= 4 and bot:GetMana() > nKeepMana
 	then

@@ -681,7 +681,7 @@ function X.ConsiderE()
 
 
 	--对线期间对敌方英雄使用
-	if bot:GetActiveMode() == BOT_MODE_LANING or nLV <= 5
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or nLV <= 5
 	then
 		for _, npcEnemy in pairs( nEnemysHerosInRange )
 		do
@@ -760,7 +760,7 @@ function X.ConsiderE()
 
 
 	--打肉的时候输出
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 600
 	then
 		local npcTarget = bot:GetAttackTarget()
@@ -785,7 +785,7 @@ function X.ConsiderE()
 
 	--受到伤害时保护自己
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 )
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 		and #nEnemysHerosInRange >= 1
 		and nLV >= 8
 	then

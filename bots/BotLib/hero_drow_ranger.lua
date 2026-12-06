@@ -385,7 +385,7 @@ function X.ConsiderW()
 	end
 
 
-	if bot:GetActiveMode() == BOT_MODE_RETREAT
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT
 	then
 
 		local locationAoE = bot:FindAoELocation( true, true, bot:GetLocation(), nCastRange-100, nRadius, nCastPoint, 0 )
@@ -469,7 +469,7 @@ function X.ConsiderM()
 	
 	if J.IsRunning( bot ) or #hEnemyList > 0 then return BOT_ACTION_DESIRE_NONE end
 
-	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN )
 	then
 		if J.IsRoshan( npcTarget )
 			and J.IsInRange( npcTarget, bot, nCastRange + 99 )
@@ -530,7 +530,7 @@ function X.ConsiderQ()
 	local nAllyLaneCreeps = bot:GetNearbyLaneCreeps( 330, false )
 	local npcTarget = J.GetProperTarget( bot )
 	local nTargetUint = nil
-	local npcMode = bot:GetActiveMode()
+	local npcMode = (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode())
 
 
 	if nLV >= 8

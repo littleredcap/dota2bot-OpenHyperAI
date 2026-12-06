@@ -302,7 +302,7 @@ function X.ConsiderQ()
 	end
 
 	--对线期间补刀
-	if bot:GetActiveMode() == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 )
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 )
 	then
 		local nCanKillMeleeCount = 0
 		local nCanKillRangedCount = 0

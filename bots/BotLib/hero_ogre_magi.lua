@@ -377,7 +377,7 @@ function X.ConsiderQ()
 
 	--受到伤害时保护自己
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 ) and nLV >= 10
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 		and #nInRangeEnemyList >= 1
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )
@@ -396,7 +396,7 @@ function X.ConsiderQ()
 
 
 	--对线期间对线上小兵使用
-	if bot:GetActiveMode() == BOT_MODE_LANING
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING
 		or ( (#hAllyList <= 1 or J.IsCore(bot)) and #hEnemyList == 0 )
 	then
 		local nLaneCreeps = bot:GetNearbyLaneCreeps( nCastRange + 200, true )
@@ -515,7 +515,7 @@ function X.ConsiderQ()
 
 
 	--打肉的时候输出
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 400
 	then
 		if J.IsRoshan( botTarget )
@@ -538,7 +538,7 @@ function X.ConsiderQ()
 
 	--通用消耗敌人或受到伤害时保护自己
 	if ( #hEnemyList > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
 		and #nInRangeEnemyList >= 1
 		and nLV >= 15
 	then
@@ -619,7 +619,7 @@ function X.ConsiderW()
 
 	--受到伤害时保护自己
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 ) and nLV >= 10
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 		and #nInRangeEnemyList >= 1
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )
@@ -715,7 +715,7 @@ function X.ConsiderW()
 
 	--通用消耗敌人或受到伤害时保护自己
 	if ( #hEnemyList > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
 		and #nInRangeEnemyList >= 1
 		and nLV >= 18
 	then
@@ -887,7 +887,7 @@ function X.ConsiderE()
 
 	end
 
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN and bestTarget ~= nil
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN and bestTarget ~= nil
 	then
 		if J.IsRoshan( botTarget )
 			and J.IsInRange( botTarget, bot, 1000 )
@@ -985,7 +985,7 @@ function X.ConsiderD()
 
 	--受伤
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 ) and nLV >= 15
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 		and #nInRangeEnemyList >= 1
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )
@@ -1078,7 +1078,7 @@ function X.ConsiderD()
 
 
 	--打肉
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and nManaCost < 100
 	then
 		if J.IsRoshan( botTarget )
@@ -1093,7 +1093,7 @@ function X.ConsiderD()
 
 	--通用
 	if ( #hEnemyList > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
 		and #nInRangeEnemyList >= 1
 		and nLV >= 15
 	then

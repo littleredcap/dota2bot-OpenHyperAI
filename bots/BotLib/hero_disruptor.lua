@@ -379,7 +379,7 @@ function X.ConsiderGlimpse()
         and J.CanCastOnNonMagicImmune(enemyHero)
         and J.CanCastOnTargetAdvanced(enemyHero)
         and (enemyHero:IsChanneling()
-		or (bot:GetActiveMode() == BOT_MODE_ATTACK
+		or ((J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ATTACK
             and (nAllyHeroes ~= nil and #nAllyHeroes <= 3 and #nEnemyHeroes <= 2)
             and bot:IsFacingLocation(enemyHero:GetLocation(), 30)
             and enemyHero:IsFacingLocation(J.GetEnemyFountain(), 30)))

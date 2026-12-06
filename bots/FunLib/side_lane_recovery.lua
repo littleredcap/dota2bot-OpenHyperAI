@@ -5,6 +5,52 @@ local M={}
 
 local function finite(v)return type(v)=='number' and v==v and math.abs(v)<math.huge end
 
+local function healing(bot)
+    return bot:HasModifier('modifier_tango_heal') or bot:HasModifier('modifier_flask_healing')
+        or bot:HasModifier('modifier_bottle_regeneration')
+end
+
+function M.Release(state,reason,clock)
+    if state.recoveryGoal then
+        state.recoveryReleased={reason=reason,clock=clock,startedAt=state.recoveryGoal.startedAt}
+        state.recoveryGoal=nil
+    end
+end
+
+-- A home reset belongs to the actor, not its latest navigation substep.
+-- Called only from the own-controller observation/selected executor. Unknown
+-- body readings cannot complete it, and proposal evaluation cannot acquire it.
+function M.RefreshGoal(J,E,bot,state,inScope)
+    local goal=state.recoveryGoal
+    if not goal then return end
+    local reason
+    if not inScope or goal.actor~=bot or goal.lane~=bot:GetAssignedLane() then reason='scope-ended'
+    elseif not bot:IsAlive() then reason='actor-unavailable'
+    elseif healing(bot) then reason='local-healing-active'
+    else
+        local hp,mp=J.GetHP(bot),J.GetMP(bot)
+        if finite(hp) and finite(mp) and hp>=.80 and mp>=.70 then reason='body-ready' end
+    end
+    if reason then M.Release(state,reason,E.DotaTime()) end
+end
+
+function M.Accept(J,E,bot,state,proposal,receipt)
+    if not proposal or proposal.recoveryHome~=true then return end
+    local native=proposal.action=='native' and bot:GetActiveMode()==proposal.mode
+    if not native and not receipt then return end
+    if not state.recoveryGoal then
+        state.recoveryGoal={actor=bot,lane=bot:GetAssignedLane(),startedAt=E.DotaTime(),
+            acceptedBy=native and 'native-selection' or 'lua-submission',receipt=receipt}
+    end
+end
+
+local function homeIntent(E,point)
+    return {action=point and 'move' or 'native',point=point,routeKnown=point~=nil,
+        mode=not point and E.BOT_MODE_RETREAT or nil,bid=not point and 1.0 or nil,
+        recoveryKey='home',recoveryHome=true,
+        reason=point and 'qualified-body-reset' or 'body-reset-route-unavailable'}
+end
+
 function M.Route(J,E,bot,s,goal,state,key)
     local speed=bot:GetCurrentMovementSpeed()
     if not goal or not finite(speed) or speed<=0 then return end
@@ -50,14 +96,15 @@ end
 
 function M.Plan(J,E,bot,s,state)
     local hp,mp=J.GetHP(bot),J.GetMP(bot)
-    if not finite(hp) or not finite(mp) then return end
-    local home=state and state.work and state.work.decision.proposal
-        and state.work.decision.proposal.recoveryHome==true
+    local home=state and state.recoveryGoal~=nil
+    if not finite(hp) or not finite(mp) then
+        if home then return homeIntent(E) end
+        return
+    end
     if hp>=.80 and mp>=.70 then home=false end
     local floor=bot:GetAttackRange()<310 and .52 or .65
     if not home and hp>=floor then return end
-    if bot:HasModifier('modifier_tango_heal') or bot:HasModifier('modifier_flask_healing')
-        or bot:HasModifier('modifier_bottle_regeneration') then return end
+    if healing(bot) then return end
 
     -- Preserve tree-item functionality formerly hidden inside Roam. The item
     -- is cast only in range; walking to it is an ordinary requalified leg.
@@ -87,8 +134,7 @@ function M.Plan(J,E,bot,s,state)
     -- in-place resources are decided by their actual damage/control budget.
     if not home and hp>=.30 and not (hp<.50 and mp<.25) then return end
     local point=M.Route(J,E,bot,s,J.GetTeamFountain(),state,'home')
-    if point then return {action='move',point=point,routeKnown=true,recoveryKey='home',recoveryHome=true,reason='qualified-body-reset'} end
-    return {action='native',mode=E.BOT_MODE_RETREAT,bid=1.0,reason='body-reset-route-unavailable'}
+    return homeIntent(E,point)
 end
 
 return M

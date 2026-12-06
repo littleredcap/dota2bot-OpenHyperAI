@@ -466,7 +466,7 @@ function X.ConsiderQ()
 
 
 	--对线期间补刀远程兵
-	if ( bot:GetActiveMode() == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 ) )
+	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 ) )
 		and bot:GetMana() >= 150
 	then
 		local nLaneCreeps = bot:GetNearbyLaneCreeps( nCastRange + 300, true )

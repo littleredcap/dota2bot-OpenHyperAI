@@ -313,7 +313,7 @@ function X.ConsiderQ()
 	end
 
 	-- Preserve the right click and keep enough mana for the next defensive stun.
-	if bot:GetActiveMode() == BOT_MODE_LANING or nLV <= 5
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or nLV <= 5
 	then
 		local laneShot = bot.ohaLaningAttackTarget ~= nil and J.HasPendingLaningLastHit(bot)
 		local peel = J.GetLaningPeelTarget(bot, bot, nEnemysHerosInRange, abilityQ:GetCastRange(), true)
@@ -415,7 +415,7 @@ function X.ConsiderQ()
 	end
 
 	--打肉的时候输出
-	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 600
 	then
 		local npcTarget = bot:GetAttackTarget()
@@ -430,7 +430,7 @@ function X.ConsiderQ()
 
 	--受到伤害时保护自己
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 )
-		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
+		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
 		and not bot:IsInvisible()
 		and #nEnemysHerosInRange >= 1
 		and nLV >= 6
@@ -453,7 +453,7 @@ function X.ConsiderQ()
 
 	--通用消耗敌人或受到伤害时保护自己
 	if ( #nEnemysHerosInView > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #allyList >= 2 )
+		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #allyList >= 2 )
 		and #nEnemysHerosInRange >= 1
 		and nLV >= 7
 	then
