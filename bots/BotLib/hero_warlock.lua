@@ -25,7 +25,7 @@ local tTalentTreeList = {
 
 
 local tAllAbilityBuildList = {
-						{1,2,1,3,2,6,1,1,2,2,3,6,3,3,6},
+						{2,1,2,1,2,6,2,1,1,3,6,3,3,3,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
@@ -35,13 +35,7 @@ local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 local sRoleItemsBuyList = {}
 
 sRoleItemsBuyList['pos_4'] = {
-	"item_tango",
-	"item_tango",
-	"item_double_branches",
-	"item_blood_grenade",
-
-	"item_magic_wand",
-	"item_arcane_boots",
+	"item_priest_outfit",
 	"item_glimmer_cape",--
 	"item_force_staff",--
 	"item_guardian_greaves",--
@@ -474,7 +468,18 @@ function X.ConsiderW()
 			end
 			if not enemyWordLikely then return end
 		end
-		if hp <= 0.65 or (laning and core and underFire and hp <= 0.8) then
+		local urgent = false
+		if laning and core and underFire and hp <= 0.8 then
+			local damage = J.GetVisibleThreatAt and J.GetVisibleThreatAt(ally, hEnemyHeroList or {}, ally:GetLocation(), 1.6, true)
+			local nonhero = J.GetSideSupportNonHeroDamage and J.GetSideSupportNonHeroDamage(ally, ally:GetLocation(), 1.6)
+			local projectile = J.GetCreepAttackProjectileWillRealDamage and J.GetCreepAttackProjectileWillRealDamage(ally, 1.6, true)
+			local function known(v)return type(v)=='number' and v==v and math.abs(v)<math.huge end
+			urgent = not known(damage) or not known(nonhero) or not known(projectile)
+				or damage+nonhero+projectile>=ally:GetHealth()
+		end
+		-- Keep real lethal/unknown danger ahead of pressure. Ordinary chip
+		-- damage above the reference 65% heal point does not consume every Word.
+		if hp <= 0.65 or urgent then
 			local score = 1 - hp + (core and 0.15 or 0) + (underFire and 0.1 or 0)
 			if score > bestScore then healTarget, bestScore = ally, score end
 		end
@@ -491,7 +496,6 @@ function X.ConsiderW()
 			nil, nil, abilityW:GetCastPoint())
 		if pressureTarget and J.CanCastOnNonMagicImmune(pressureTarget) and J.CanCastOnTargetAdvanced(pressureTarget)
 			and not pressureTarget:HasModifier('modifier_warlock_shadow_word')
-			and bot:GetMana() >= 2 * abilityW:GetManaCost()
 			and J.CanSpendLaneTradeTime(bot, tower, hEnemyHeroList, abilityW:GetCastPoint()) then
 			return BOT_ACTION_DESIRE_HIGH, pressureTarget, true
 		end

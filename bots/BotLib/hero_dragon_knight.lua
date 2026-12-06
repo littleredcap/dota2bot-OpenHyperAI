@@ -33,7 +33,7 @@ local tTalentTreeList = {
 
 local tAllAbilityBuildList = {
 	{1,2,1,3,3,6,3,3,1,1,6,2,2,2,6},--pos2
-	{1,2,3,1,1,6,1,3,3,3,6,2,2,2,6},--pos3
+	{2,3,1,1,1,6,1,3,3,3,6,2,2,2,6},--pos3
 }
 
 local nAbilityBuildList
@@ -103,14 +103,15 @@ sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_2']
 
 sRoleItemsBuyList['pos_3'] = {
 	"item_tango",
-	"item_double_branches",
+	"item_flask",
 	"item_quelling_blade",
-	"item_circlet",
+	"item_double_branches",
 	"item_gauntlets",
 
+	"item_magic_stick",
 	"item_magic_wand",
-	"item_bracer",
 	"item_power_treads",
+	"item_soul_ring",
 	"item_blink",
 	"item_black_king_bar",--
 	"item_crimson_guard",--

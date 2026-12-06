@@ -1,4 +1,5 @@
--- Navigation is a read-only candidate input, never a movement executor.
+-- Navigation admits only this VM's nominated actor, never chooses team owners
+-- and never executes movement.
 -- The asynchronous engine response must belong to this origin/target/query.
 local M={Revision='team-rune-navigation-v2'}
 local function finite(v)return type(v)=='number'and v==v and math.abs(v)<math.huge end

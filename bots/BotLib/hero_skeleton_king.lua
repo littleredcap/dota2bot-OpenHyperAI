@@ -28,7 +28,7 @@ local tAllAbilityBuildList = {
 							{2,1,2,3,2,6,2,1,3,3,6,3,1,1,6},--pos1,3
 }
 if sRole == 'pos_1' then
-	tAllAbilityBuildList = {{1,3,2,3,3,6,3,2,2,2,1,6,1,1,6}}
+	tAllAbilityBuildList = {{1,3,1,2,1,6,1,2,2,2,6,3,3,3,6}}
 end
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )

@@ -39,6 +39,8 @@ do
         check(h[i].ohaTeamRunes.assignments[1].id==4,'slightly different later positions do not evict the observed advancing collector')
     end
     h[5].hurt=true;h[5].effects='hostile-unquantified'
+    local modifier=h[5].HasModifier
+    h[5].HasModifier=function(actor,name)return name=='modifier_warlock_shadow_word' or modifier(actor,name)end
     check(plan(s,h,m,j,e,4)~=nil,'actual new danger releases the old collector for a qualified successor')
 end
 do
@@ -73,14 +75,16 @@ end
 do
     local s,h,m,j,e=fixture();local pending={}
     e[5].GeneratePath=function(a,z,_,callback)pending[#pending+1]={a=a,z=z,callback=callback}end
-    check(not plan(s,h,m,j,e,5),'opening waits for complete navigation inputs rather than assigning the first answered core')
+    check(not plan(s,h,m,j,e,5),'the nominated own collector waits for its actual navigation input')
+    local owner=h[5].ohaTeamRunes.assignments[1].id
     local delivered=0
     while #pending>0 and delivered<15 do
         local q=table.remove(pending,1);delivered=delivered+1
         q.callback(math.abs(q.a.x-q.z.x),0,{q.z});plan(s,h,m,j,e,5)
         if delivered<10 then check(not h[5].ohaTeamRunes.active,'partial path callbacks do not privately acquire an action')end
     end
-    check(delivered==10 and plan(s,h,m,j,e,5)~=nil,'all two-by-five public paths complete before normal opening selection')
+    check(delivered==1 and plan(s,h,m,j,e,5)~=nil,'only the nominated own path is queried, rather than two-by-five private paths')
+    check(h[5].ohaTeamRunes.assignments[1].id==owner,'callback arrival changes own admission without changing the public collector')
     check(#h[5].orders==0,'a completed plan still has no separate dispatch authority')
 end
 print('PASS: '..n..' real rune navigation, public continuity and initialization checks')

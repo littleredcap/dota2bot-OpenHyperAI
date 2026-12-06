@@ -599,7 +599,7 @@ print('PASS: Sniper balances last hits, lane pressure and distinct Shrapnel zone
 do
     local orders, laning = {}, true
     local enemyWarlock = {GetUnitName=function()return 'npc_dota_hero_warlock' end}
-    local enemyWarlockPresent, pressLane = false, false
+    local enemyWarlockPresent, pressLane, lethalCorePressure = false, false, true
     local pressureEnemy = {GetTeam = function() return 3 end, HasModifier = no}
     local function ally(hp, core, pressured)
         local unit = {hp = hp, core = core, pressured = pressured, GetTeam = function() return 2 end}
@@ -607,6 +607,8 @@ do
         unit.IsInvulnerable = function(self) return self.invulnerable == true end
         unit.HasModifier = function(self) return self.healing == true end
         unit.WasRecentlyDamagedByAnyHero = function(self) return self.pressured end
+        unit.GetLocation = function()return location end
+        unit.GetHealth = function(self)return self.hp*1000 end
         return unit
     end
     local warlockBot, laneCore = ally(0.9, false, false), ally(0.76, true, true)
@@ -621,6 +623,9 @@ do
         IsInLaningPhase = function() return laning end, IsInTeamFight = no, IsGoingOnSomeone = no, IsDefending = no,
         GetSideLaneSpellTradeTarget = function() return pressLane and pressureEnemy or nil end,
         CanSpendLaneTradeTime = function() return freeToTrade end,
+        GetVisibleThreatAt = function()return lethalCorePressure and 1000 or 0,false end,
+        GetSideSupportNonHeroDamage = function()return 0 end,
+        GetCreepAttackProjectileWillRealDamage = function()return 0 end,
         CanCastOnNonMagicImmune = yes, CanCastOnTargetAdvanced = yes,
         IsValidHero = yes, GetHP = function(unit) return unit.hp end, IsCore = function(unit) return unit.core end,
         GetNearbyHeroes = function(_, _, hostile)
@@ -629,7 +634,8 @@ do
         end,
         IsItemAvailable = no, CanNotUseAbility = no, SetQueuePtToINT = no,
     }, {'warlock_fatal_bonds', 'warlock_shadow_word'})
-    assert(warlock.sSkillList[2] == 2 and warlock.sSkillList[5] == 2)
+    assert(warlock.sSkillList[1] == 2 and warlock.sSkillList[3] == 2 and warlock.sSkillList[5] == 2,
+        'the early Word progression provides both lane healing and sustained pressure')
     warlock.WarlockShouldMove = no
     warlock.ConsiderRFR, warlock.ConsiderR = function() return NONE end, function() return NONE end
     warlock.ConsiderQ = function() return HIGH, enemy end
@@ -662,7 +668,11 @@ do
     assert(warlock.ConsiderW() == NONE, 'protect an upcoming last hit from an optional Shadow Word')
     freeToTrade = true
     warlockBot.GetMana = function() return 150 end
-    assert(warlock.ConsiderW() == NONE, 'reserve a second Shadow Word to heal the core')
+    assert(select(2, warlock.ConsiderW()) == pressureEnemy, 'a fully castable pressure Word does not always reserve a second cast')
+    lethalCorePressure, laneCore.hp = false, 0.76
+    assert(select(2, warlock.ConsiderW()) == pressureEnemy, 'ordinary chip damage above the normal heal point does not suppress pressure')
+    lethalCorePressure = true
+    assert(select(2, warlock.ConsiderW()) == laneCore, 'actual imminent lethal damage keeps priority even above the normal heal point')
     laneCore.hp = 0.5
     assert(select(2, warlock.ConsiderW()) == laneCore, 'a needed heal keeps priority over resource protection')
 end
@@ -1057,7 +1067,8 @@ do
     assert(knight.sSkillList[4] == 1 and knight.sSkillList[7] == 1, 'offlane build ranks Breathe Fire for wave clear')
     assert(table.concat(knight.sBuyList, ' '):find('item_blink item_black_king_bar item_crimson_guard', 1, true))
     local king = loadHero('skeleton_king', {}, {}, {}, nil, 'pos_1')
-    assert(king.sSkillList[2] == 3 and king.sSkillList[7] == 3, 'carry build ranks Mortal Strike for last hits')
+    assert(king.sSkillList[2] == 3 and king.sSkillList[3] == 1 and king.sSkillList[7] == 1,
+        'carry WK keeps the early critical point and ranks the lane stun before more critical points')
     assert(table.concat(king.sBuyList, ' '):find('item_tango item_flask item_quelling_blade item_double_branches item_circlet item_magic_stick item_bracer item_magic_wand item_power_treads item_armlet item_blink item_black_king_bar', 1, true),
         'carry WK prepares lane recovery, early stick and a finished Bracer before Treads and the existing Armlet progression')
 end
@@ -1188,8 +1199,8 @@ do
     }, nil, 'pos_1')
     local env = getfenv(wk.SkillsComplement)
     env.BOT_MODE_LANING = 7
-    assert(wk.sSkillList[1] == 1 and wk.sSkillList[2] == 3 and wk.sSkillList[3] == 2,
-        'start the carry with the stun and still learn the other basic abilities by level three')
+    assert(wk.sSkillList[1] == 1 and wk.sSkillList[2] == 3 and wk.sSkillList[3] == 1 and wk.sSkillList[4] == 2,
+        'start with stun and critical, strengthen the stun at three, and learn sustain at four')
     wk.SkillsComplement()
     assert(target == creep, 'use the real blast damage to secure a ranged creep WK cannot safely hit')
     target, creep.hp = nil, 95
@@ -1317,7 +1328,7 @@ do
     end
     assert(not build('pos_4', false).item_mekansm, 'control build must stay unchanged')
     local trial = build('pos_4', true)
-    assert(trial.item_arcane_boots < trial.item_mekansm and trial.item_mekansm < trial.item_glimmer_cape
+    assert(trial.item_priest_outfit < trial.item_mekansm and trial.item_mekansm < trial.item_glimmer_cape
         and trial.item_glimmer_cape < trial.item_guardian_greaves, 'only advance Mekansm in the trial')
     assert(not build('pos_5', true).item_mekansm, 'do not change other roles')
     print('PASS: Warlock early Mekansm A/B is opt-in and position-specific')

@@ -180,6 +180,7 @@ end
 -- GetDesire  (reference structure, with local additions)
 --------------------------------------------------------------------
 function GetDesire()
+	pursueWisdom = false
 	if TeamRune.Enabled and TeamRune.Enabled(J) then
 		local task=TeamRune.Resolve(J,bot,nil,true)
 		if DotaTime()<0 then return TeamRune.Bid(task) end
@@ -257,6 +258,11 @@ function GetDesire()
 			end
 		end
 	end
+
+	-- All ordinary river/jungle runes belong to the same team resolver in the
+	-- pilot. Wisdom's existing expert above remains separate. No second river
+	-- collector may bypass a missing or deferred team assignment.
+	if TeamRune.Enabled and TeamRune.Enabled(J) and TeamRune.OrdinaryRunes then return BOT_MODE_DESIRE_NONE end
 
 	local midRuneWindow = botPos == 2 and botAssignedLane == LANE_MID and DotaTime() >= 113 and DotaTime() < 6 * 60
 	local midPowerRuneWindow = IsMidPowerRuneWindow()
@@ -381,7 +387,10 @@ end
 function Think()
 	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
 		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalThink(J,bot,BOT_MODE_RUNE) then return end
-	if TeamRune.Enabled and TeamRune.Enabled(J) and TeamRune.Think(J,bot) then return end
+	if TeamRune.Enabled and TeamRune.Enabled(J) then
+		if TeamRune.Think(J,bot) then return end
+		if TeamRune.OrdinaryRunes and not pursueWisdom then return end
+	end
 	local now = DotaTime()
 	if J.CanNotUseAction(bot, now < 0) then return end
 	if now>=0 and HasProtectedLaneShot(bot) then return end
