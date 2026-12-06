@@ -4692,6 +4692,14 @@ X.ConsiderItemDesire["item_tango_single"] = function( hItem )
 	if bot.ohaRecoveryTreeItem
 		and J.HasPendingRecoveryTreeItem(bot) then return 0 end
 	if bot:DistanceFromFountain() < 2300 or bot:HasModifier( "modifier_tango_heal" ) then return 0 end
+	if J.Customize and J.Customize.UnifiedSideLaneController==true
+		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').InScope(J,bot) then
+		-- The trial has one shared stationary policy and one qualified walking
+		-- owner. Do not let ordinary item use initiate an implicit tree chase.
+		local p=require(GetScriptDirectory()..'/FunLib/side_lane_recovery').TreeItem(J,_G,bot,hItem)
+		if p then return BOT_ACTION_DESIRE_HIGH,p.tree,'tree','对线原地吃树' end
+		return 0
+	end
 
 	local nCastRange = 300 + aetherRange
 	local sCastType = 'tree'

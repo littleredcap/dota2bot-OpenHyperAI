@@ -941,7 +941,7 @@ do
         ActionQueue_UseAbilityOnEntity=function(_, spell, target) order={spell,target} end}
     local j = {CanNotUseAbility=no, GetProperTarget=no, GetAlliesNearLoc=empty, IsItemAvailable=no, SetReportMotive=no, SetQueuePtToINT=no,
         IsInLaningPhase=yes, CanCastAbility=yes, GetLanePartner=function()return core end, IsValidHero=yes,
-        IsSuspiciousIllusion=no, IsDisabled=no, IsInRange=yes,
+        IsSuspiciousIllusion=no, IsDisabled=no, IsInRange=yes, IsAttacking=no,
         GetNearbyHeroes=function() return risky and {rival,interrupter} or {rival} end,
         GetLaningPeelTarget=function(_, partner) assert(partner==core); return rival end}
     local shaman = loadHero('shadow_shaman',{shadow_shaman_shackles=shackle,shadow_shaman_ether_shock=shock},caster,j,
@@ -984,7 +984,7 @@ do
         IsValid = yes, GetNearbyHeroes = function() return {enemy} end, CanCastOnNonMagicImmune = no,
         IsDefending = yes, GetAssignedOuterTower = function() return {} end,
         GetInLocLaneCreepCount = function() return 2 end, IsInTeamFight = no, IsGoingOnSomeone = no,
-        IsRetreating = no, IsLaning = no, IsFarming = no, IsPushing = no, IsAllowedToSpam = no,
+        IsRetreating = no, IsLaning = no, IsInLaningPhase = no, IsFarming = no, IsPushing = no, IsAllowedToSpam = no,
         IsDoingRoshan = no, IsDoingTormentor = no,
     }, {'shadow_shaman_ether_shock'})
     local desire, target = shaman.ConsiderQ()
@@ -1058,7 +1058,8 @@ do
     assert(table.concat(knight.sBuyList, ' '):find('item_blink item_black_king_bar item_crimson_guard', 1, true))
     local king = loadHero('skeleton_king', {}, {}, {}, nil, 'pos_1')
     assert(king.sSkillList[2] == 3 and king.sSkillList[7] == 3, 'carry build ranks Mortal Strike for last hits')
-    assert(table.concat(king.sBuyList, ' '):find('item_boots item_helm_of_iron_will item_phase_boots item_armlet item_blink item_black_king_bar', 1, true))
+    assert(table.concat(king.sBuyList, ' '):find('item_tango item_flask item_quelling_blade item_double_branches item_circlet item_magic_stick item_bracer item_magic_wand item_power_treads item_armlet item_blink item_black_king_bar', 1, true),
+        'carry WK prepares lane recovery, early stick and a finished Bracer before Treads and the existing Armlet progression')
 end
 
 do

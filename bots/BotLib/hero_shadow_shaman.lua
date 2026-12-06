@@ -285,6 +285,17 @@ function X.GetLaneShacklesTarget()
 	local partner = J.GetLanePartner(bot)
 	local enemy = J.GetLaningPeelTarget(bot, partner, hEnemyList, abilityE:GetCastRange() + aetherRange, true)
 	if enemy and HasSafeShacklesPosition(enemy) then return enemy end
+	-- A teammate's actual attack is public evidence of a local fight even
+	-- while our dispatch mode is Lane/Roam. Chain at the existing disable
+	-- boundary without requiring this support to start an Attack-mode chase.
+	if J.IsValidHero(partner) and J.IsAttacking(partner) then
+		local target=partner:GetAttackTarget()
+		if target and target:CanBeSeen() and J.IsValidHero(target) and not J.IsSuspiciousIllusion(target)
+			and J.IsInRange(bot,target,abilityE:GetCastRange()+aetherRange)
+			and J.CanCastOnNonMagicImmune(target) and J.CanCastOnTargetAdvanced(target)
+			and HasAttackFollowUp(target) and CanLandDisable(target,abilityE:GetCastPoint())
+			and HasSafeShacklesPosition(target) then return target end
+	end
 end
 
 function X.ConsiderQ()
@@ -393,15 +404,18 @@ function X.ConsiderQ()
 	end
 
 
+	-- Use the laning phase rather than the selected mode. Local recovery
+	-- can present as Retreat; it must not suppress an affordable, stationary
+	-- protective spell or require this support to walk back into combat first.
+	if J.IsInLaningPhase(bot) then
+		local peel = J.GetLaningPeelTarget(bot, J.GetLanePartner(bot), nInRangeEnemyList, nCastRange + aetherRange, true)
+		if peel ~= nil then return BOT_ACTION_DESIRE_HIGH, peel, 'Q-LaneCover' end
+	end
+
 	if J.IsLaning( bot )
 	then
 		local tower = bot:GetNearbyTowers(1500, true)[1]
 		local reserve = abilityE and abilityE:IsTrained() and abilityE:GetManaCost() or nManaCost
-		if nMP > 0.5
-		then
-			local peel = J.GetLaningPeelTarget(bot, J.GetLanePartner(bot), nInRangeEnemyList, nCastRange + aetherRange, true)
-			if peel ~= nil then return BOT_ACTION_DESIRE_HIGH, peel, 'Q-LaneCover' end
-		end
 
 		-- Collect a valuable creep that no core can finish. Do not walk up to cast.
 		local spellReach = math.min(1600, nCastRange + aetherRange)

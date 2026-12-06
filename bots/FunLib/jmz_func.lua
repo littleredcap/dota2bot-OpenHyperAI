@@ -2265,11 +2265,14 @@ function J.GetLaningPeelTarget(bot, ally, enemies, castRange, anticipate)
     local hit = ally:WasRecentlyDamagedByAnyHero(2)
     if not hit and not anticipate then return nil end
     local hp = J.GetHP(ally)
-    if hp >= 0.70 and not J.IsRetreating(ally) then return nil end
     local best, bestScore = nil, -math.huge
     for _, enemy in ipairs(enemies) do
-        if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) and J.IsInRange(bot, enemy, castRange)
+        if enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) and J.IsInRange(bot, enemy, castRange)
             and J.IsInRange(ally, enemy, math.max(425, enemy:GetAttackRange() + 180))
+            -- Actual aggression can be interrupted before a healthy core is
+            -- worn down. A pointer without a real attack is still no cue.
+            and (hp < 0.70 or J.IsRetreating(ally)
+                or anticipate and enemy:GetAttackTarget()==ally and J.IsAttacking(enemy))
             and ((enemy:GetAttackTarget() == ally and (hit or (anticipate and J.IsAttacking(enemy))))
                 or (hit and ally:WasRecentlyDamagedByHero(enemy, 1.4) and J.IsChasingTarget(enemy, ally)))
             and not J.IsDisabled(enemy) and not enemy:IsDisarmed()

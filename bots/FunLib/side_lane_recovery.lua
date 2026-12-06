@@ -177,6 +177,39 @@ function M.LocalReturn(J,E,bot,s,point)
     return qualifyRoute(J,E,bot,s,point,true)
 end
 
+-- Both ordinary item consideration and the selected lane executor use the
+-- same stationary Tango admission. Taking damage does not break Tango; a
+-- reachable tree needs no walking-risk veto or low-body approach threshold.
+-- This function never moves, acquires a reset or releases an accepted one.
+local function treeItemRange(J,bot,item)
+    if not item or item:IsNull() then return end
+    local name=item:GetName()
+    if name~='item_tango' and name~='item_tango_single' then return end
+    if M.HasTemporaryBody(bot) or healing(bot) or bot:HasModifier('modifier_juggernaut_healing_ward_heal')
+        or bot:HasModifier('modifier_teleporting') or bot:IsChanneling() or bot:IsUsingAbility()
+        or bot:IsCastingAbility() or bot:NumQueuedActions()~=0
+        or J.HasPendingLaningLastHit(bot) or J.IsFinishingLaningAttack(bot,bot:GetAttackTarget())
+        or not item:IsFullyCastable() or item:GetCurrentCharges()<=0 then return end
+    local health,maximum,range=bot:GetHealth(),bot:GetMaxHealth(),item:GetCastRange()
+    if not finite(health) or not finite(maximum) or not finite(range) or range<=0
+        or maximum-health<(name=='item_tango' and 200 or 160) then return end
+    return range
+end
+
+function M.TreeItem(J,E,bot,item)
+    local range=treeItemRange(J,bot,item)
+    if not range then return end
+    local nearest,distance=nil,math.huge
+    for _,tree in ipairs(bot:GetNearbyTrees(math.min(range,800)))do
+        local at=E.GetTreeLocation(tree)
+        local gap=E.GetUnitToLocationDistance(bot,at)
+        if E.IsLocationVisible(at) and finite(gap) and gap<=range and gap<distance then
+            nearest,distance=tree,gap
+        end
+    end
+    if nearest then return {action='tree',item=item,tree=nearest,reason='available-lane-healing'} end
+end
+
 function M.Plan(J,E,bot,s,state)
     if M.HasTemporaryBody(bot) then return end
     local hp,mp=J.GetHP(bot),J.GetMP(bot)
@@ -186,6 +219,12 @@ function M.Plan(J,E,bot,s,state)
         return
     end
     if M.BodyReady(hp,mp) then home=false end
+    -- Look for a zero-travel heal before considering a reset or any tree
+    -- approach. A farther tree returned first by the API cannot hide it.
+    for slot=0,5 do
+        local p=M.TreeItem(J,E,bot,bot:GetItemInSlot(slot))
+        if p then return p end
+    end
     local contactFloor=floor(bot:GetAttackRange())
     if not home and hp>=contactFloor then return end
     -- An item modifier is not completion of the accepted body's HP/MP goal.
@@ -197,19 +236,15 @@ function M.Plan(J,E,bot,s,state)
     if not home and not bot:WasRecentlyDamagedByAnyHero(2) then
         for slot=0,5 do
             local item=bot:GetItemInSlot(slot)
-            if item and not item:IsNull() and (item:GetName()=='item_tango' or item:GetName()=='item_tango_single')
-                and item:GetCurrentCharges()>0 and item:IsFullyCastable() then
-                local range=item:GetCastRange()
-                if finite(range) and range>0 then
-                    for _,tree in ipairs(bot:GetNearbyTrees(800))do
-                        local at=E.GetTreeLocation(tree)
-                        local gap=E.GetUnitToLocationDistance(bot,at)
-                        if E.IsLocationVisible(at) then
-                            if gap<=range then return {action='tree',item=item,tree=tree,reason='available-lane-healing'} end
-                            local contact=J.VectorTowards(s.origin,at,gap-range+25)
-                            local point=M.Route(J,E,bot,s,contact,state,tree)
-                            if point then return {action='move',point=point,routeKnown=true,recoveryKey=tree,reason='qualified-healing-contact'} end
-                        end
+            local range=treeItemRange(J,bot,item)
+            if range then
+                for _,tree in ipairs(bot:GetNearbyTrees(800))do
+                    local at=E.GetTreeLocation(tree)
+                    local gap=E.GetUnitToLocationDistance(bot,at)
+                    if E.IsLocationVisible(at) and gap>range then
+                        local contact=J.VectorTowards(s.origin,at,gap-range+25)
+                        local point=M.Route(J,E,bot,s,contact,state,tree)
+                        if point then return {action='move',point=point,routeKnown=true,recoveryKey=tree,reason='qualified-healing-contact'} end
                     end
                 end
             end

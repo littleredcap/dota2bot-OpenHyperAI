@@ -39,14 +39,15 @@ local sRoleItemsBuyList = {}
 
 sRoleItemsBuyList['pos_1'] = {
 	"item_tango",
-	"item_double_branches",
-	"item_double_gauntlets",
+	"item_flask",
 	"item_quelling_blade",
+	"item_double_branches",
+	"item_circlet",
 
+	"item_magic_stick",
+	"item_bracer",
 	"item_magic_wand",
-	"item_boots",
-	"item_helm_of_iron_will",
-	"item_phase_boots",
+	"item_power_treads",
 	"item_armlet",
 	"item_blink",
 	"item_black_king_bar",
