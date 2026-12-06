@@ -47,6 +47,7 @@ function M.Submit(J,E,bot,state,method,target)
     elseif method=='Action_AttackUnit' then receipt=J.IssueOwnedAction(bot,'unified-side-lane',method,target,true)
     else receipt=J.IssueOwnedAction(bot,'unified-side-lane',actualMethod,target) end
     if not receipt then return nil,'not-submitted' end
+    if state.returnLeg and state.returnLeg.receipt~=receipt then state.returnLeg=nil end
     if method=='Action_AttackUnit' then bot:SetTarget(target) end
     local impact,windup
     if method=='Action_AttackUnit' then impact,windup=J.GetAttackProDelayTime(bot,target) end

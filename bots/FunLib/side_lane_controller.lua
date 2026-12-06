@@ -1,7 +1,7 @@
 local Snapshot=require(GetScriptDirectory()..'/FunLib/side_lane_snapshot')
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
-local M={Revision='unified-side-lane-v8'}
+local M={Revision='unified-side-lane-v9'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true

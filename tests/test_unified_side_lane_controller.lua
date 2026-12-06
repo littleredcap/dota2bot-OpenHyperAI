@@ -5,6 +5,14 @@ local function read(path)local f=assert(io.open(path,'rb'));local v=f:read('*a')
 local source=read('tests/test_lane_tower_local_last_hit.lua')
 local scene=assert(loadstring(source:sub(1,assert(source:find('\ndo\n',1,true))-1)..'\nreturn scene'))()
 local sharedSource=read('bots/FunLib/jmz_func.lua')
+local function sharedSection(first,last)
+    local a=assert(sharedSource:find(first,1,true))
+    return sharedSource:sub(a,assert(sharedSource:find(last,a+#first,true))-1)
+end
+local resourceWithDeny=sharedSection('local function LaneAttackDamage(','function J.IsFinishingLaningAttack(')
+    ..sharedSection('local function GetLaneAttackers(','function J.GetWardTravelLastHit(')
+    ..sharedSection('function J.GetLaningDenyTarget(','-- A non-urgent melee deny')
+    ..sharedSection('function J.IsKeyWordUnit(', '\nend')..'\nend\n'
 local tradeFirst=assert(sharedSource:find('function J.CanSpendLaneTradeTime(',1,true))
 local sharedTrade=sharedSource:sub(tradeFirst,assert(sharedSource:find('-- Use visible, usable inventory',tradeFirst,true))-1)
 local n=0
@@ -63,7 +71,9 @@ local function fixture(core)
     j.GetSideLanePressureStep=function()return s.pressurePoint end
     j.GetSideLaneCreepDrag=function()return s.dragTarget,s.dragPoint end
     j.GetSideSupportAdvanceDecision=function()return s.supportDecision end
-    -- The actual picker/ownership/qualifier/Issue remain those from scene().
+    -- Restore the real deny producer as well: the tower-only fixture omits it.
+    setfenv(assert(loadstring(resourceWithDeny)),e)()
+    -- The actual picker/ownership/qualifier/Issue remain production functions.
     j.GetLaningCreepPosition=function()return s.setupPoint end
     e.GetGameMode=function()return 0 end;e.GAMEMODE_MO=23;e.GAMEMODE_1V1MID=21
     s.pointLanes={}
@@ -525,29 +535,42 @@ for _,kind in ipairs({'off','mid','late','override','pre-game'})do
     else s.now=-10 end
     check(s:bid()==nil and not s:run(),'paired old behavior remains responsible outside new scope: '..kind)
 end
--- Native core resource responsibility is complete. A local wave is not a
--- request for a second Lua picker or a continuously moving setup waypoint.
-do
-    local s=fixture(true);s.bot.mode=1
-    s.j.GetLaningLastHitTarget=function()error('core resource dispatch must not select a Lua last hit')end
-    s.j.GetLaningDenyTarget=function()error('core resource dispatch must not select a Lua deny')end
-    s.j.GetLaningCreepPosition=function()error('core Lua setup must not evict native resources')end
-    check(s:bid(1)==.74 and s:bid(3)==0,'ready core resource remains with native Lane')
-    s:run();check(#s.orders==0,'the ready core issues no parallel Lua creep attack')
-    s.now=180.3;s.near.loc=s.env.Vector(300,20);s:run()
-    check(#s.orders==0,'a moving local wave cannot reintroduce a core setup move')
-    check(s.controller.OptionalBid(s.j,s.bot,7,s.env)==0,
-        'optional map work cannot take the core away from a visible resource wave')
-    s.creeps={};s.allied={s.near};s.near.team=2;s.now=180.5;s:run()
-    check(#s.orders==0 and s:bid(1)==.74,'an allied deny wave has the same native resource owner')
+-- Complete resource duties share one producer and one selected consumer.
+for _,role in ipairs({1,3})do
+    local s=fixture(true);s.bot.mode=1;s.j.GetPosition=function()return role end
+    check(s:bid(1)==0 and s:bid(3)==.84,'a ready core resource has a selected consumer role='..role)
+    check(#s.orders==0,'bidding a ready core resource does not issue an action')
+    s.bot.mode=3;s:run()
+    check(#s.orders==1 and s.orders[1][1]=='attack' and s.orders[1][2]==s.near,
+        'the unified consumer actually submits the core resource role='..role)
+    check(s.controller.OptionalBid(s.j,s.bot,7,s.env)==0,'optional map work cannot replace the core resource')
 end
+
+do
+    local s=fixture(true);s.creeps={};s.allied={s.near};s.near.team=2;s.near.hp=40
+    check(s:bid(3)==.84,'a core has a real deny consumer when only allied resources are present')
+    s:run();check(#s.orders==1 and s.orders[1][2]==s.near,'the core deny reaches the real action adapter')
+end
+
 do
     local s=fixture(true);s.bot.mode=1;s.j.CanSpendLaneTradeTime=s.productionTradeBudget
     s.trade=s.unit('tempting-enemy',300,0)
-    check(s:bid(1)==.74 and s:bid(3)==0,
-        'the actual shared creep forecast vetoes optional trading without selecting a Lua resource order')
-    s:run();check(#s.orders==0,'actual shared resource budgeting leaves the native core attack executor intact')
+    check(s:bid(3)==.84,'a concrete core creep opportunity precedes optional hero pressure')
+    s.bot.mode=3;s:run();check(#s.orders==1 and s.orders[1][2]==s.near,
+        'resource opportunity is consumed rather than merely vetoing the hero trade')
 end
+
+do
+    local s=fixture(true);s.bot.range=150;s.near.hp=550;s.near.loc=s.env.Vector(300,0);s.setupPoint=s.env.Vector(140,0)
+    check(s:bid(3)==.84,'a qualified ordinary contact point is available to the core before a creep is dying')
+    s:run();check(#s.orders==1 and s.orders[1][1]=='move','the same core resource duty consumes its contact move')
+    s.now=180.3;s.bot.loc=s.env.Vector(139,0)
+    check(s:bid(3)==0 and s:bid(1)==.74,'an arrived setup with no ripe shot releases the mode without a no-op lease')
+    s.now=180.6;s.near.loc=s.env.Vector(200,0);s.near.hp=71
+    check(s:bid(3)==.84,'the next actual core resource starts without a native rearm interval')
+    s:run();check(#s.orders==2 and s.orders[2][2]==s.near,'arrival hands directly into the core creep shot')
+end
+
 do
     local s=fixture(true);s.bot.mode=3;s.creeps={};s.returnPoint=s.env.Vector(400,0)
     s:run();check(#s.orders==1 and s.orders[1][1]=='move','core still has qualified OHA off-lane return')
@@ -557,10 +580,10 @@ do
         and s.returnCall.deadline==leg.deadline and s.bot.ohaUnifiedSideLane.returnLeg.deadline==leg.deadline,
         'moving-wave return intent retains the actual qualified leg and original deadline')
     s.now=180.4;s.bot.loc=s.env.Vector(399,0);s.creeps={s.near};s.near.loc=s.env.Vector(450,0)
-    check(s:bid(1)==.74 and s:bid(3)==0,'visible-wave arrival hands the whole resource job to native Lane')
-    s.bot.mode=1;s:bid(1)
-    check(#s.orders==1 and s.bot.ohaUnifiedSideLane.execution==nil,
-        'actual native arrival retires the return without a Lua shot or rearm timer')
+    check(s:bid(3)==.84 and #s.orders==1,'visible-wave arrival offers the qualified resource without issuing from a bid')
+    s:run()
+    check(#s.orders==2 and s.orders[2][2]==s.near and s.bot.ohaUnifiedSideLane.returnLeg==nil,
+        'the actual creep successor retires the return leg without a rearm timer')
 end
 do
     local s=fixture(true);s.creeps={};s.returnPoint=s.env.Vector(400,0);s:run()
@@ -574,10 +597,12 @@ do
 end
 do
     local s=fixture(true);s.bot.mode=1;s.bot.target=s.near;s.bot.attacking=true
+    local original=s.j.GetLaningLastHitTarget
     s.j.GetLaningLastHitTarget=function()error('native windup must not query Lua picker')end
     check(s:bid(1)==.90 and s.controller.ProtectsAction(s.j,s.bot,s.env),
         'an actual native core windup keeps both its mode and expert protection')
     s:run();check(#s.orders==0,'native windup cannot be replaced by a setup point')
+    s.j.GetLaningLastHitTarget=original
     s.now=180.2;s.bot.attacking=false;s.harm=900;s.exitPoint=s.env.Vector(-120,0);s.bot.mode=3
     s:run();check(#s.orders==1 and s.orders[1][1]=='move','fresh lethal danger still has OHA short exit')
 end
@@ -587,7 +612,7 @@ do
     s:run();check(#s.orders==1 and s.orders[1][2]==s.dragTarget,
         'native resource ownership retains the distinct hero fake-aggro expert')
     s.now=180.4;s:run();check(#s.orders==2 and s.orders[2][1]=='move','core fake aggro still returns')
-    s=fixture(true);s.canTrade=true;s.trade=s.unit('core-trade-enemy',300,0)
+    s=fixture(true);s.creeps={};s.canTrade=true;s.trade=s.unit('core-trade-enemy',300,0)
     s:run();check(#s.orders==1 and s.orders[1][2]==s.trade,
         'shared no-resource-cost trade qualification still permits a core hero shot')
 end
@@ -739,5 +764,19 @@ do
     check(reads==1,'multiple mode bids collect actual-body diagnostics only once per logger interval')
     s.now=s.now+.8;s:bid(1)
     check(reads==2,'next due trace observes fresh body state without a separate scheduling lease')
+end
+do
+    local s=fixture(true);s.near.hp=550;s.near.loc=s.env.Vector(700,0);s.setupPoint=s.env.Vector(200,0)
+    check(s:bid(3)==0 and s.bot.ohaUnifiedSideLane.snapshot.resourceRefusal=='ranged-staging-eligibility',
+        'resource migration does not loosen the existing ranged staging qualification')
+    check(s.controller.OptionalBid(s.j,s.bot,7,s.env)==0,
+        'a core cannot abandon its visible wave for optional map work when a contact point is declined')
+    s=fixture(true);s.bot.mode=1
+    check(s:bid(3)==.84,'a core resource bid can precede the actual mode handoff')
+    s.bot.mode=3;s.bot.target=s.near;s.bot.attacking=true;s.now=180.03
+    s:run();check(#s.orders==0 and s.bot.target==s.near,
+        'a native attack starting after the resource bid is freshly protected by selected Think')
+    s=fixture(true);s.near.hidden=true;s.near.GetLocation=function()error('hidden core resource')end
+    s:run();check(#s.orders==0,'the core producer cannot turn hidden creep information into a resource order')
 end
 print('PASS real unified side-lane pipeline '..n..' checks')

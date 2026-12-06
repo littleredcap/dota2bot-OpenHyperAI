@@ -799,9 +799,9 @@ local unifiedSide = bot.ohaUnifiedSideLaneEnabled and bot.ohaUnifiedLaneEligible
     and unifiedRole~=2 and (assignedLane==LANE_TOP or assignedLane==LANE_BOT or assignedLane==LANE_NONE or assignedLane==nil)
 if bot.ohaUnifiedSideLaneEnabled then bot.ohaUnifiedLaneEligible=unifiedSide==true end
 if unifiedSide then
-    -- Native Lane supplies complete ordinary navigation and creep timing.
-    -- Only selected Roam executes qualified Lua micro; the old native task
-    -- stage/rearm executor remains disabled. No Lua Lane Think is registered.
+    -- Selected Roam owns qualified ordinary resources and Lua micro. Native
+    -- Lane remains the unqualified-work fallback; the old native task stage/
+    -- rearm executor stays disabled. No Lua Lane Think is registered.
     engineSideCore = true
     bot.ohaNativeSideLaneHandoff = false
     if J.Customize.TraceLaneDecisions then

@@ -4,6 +4,7 @@
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local WaveContext=require(GetScriptDirectory()..'/FunLib/side_lane_wave_context')
+local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
 local M={}
 local function finite(v) return type(v)=='number' and v==v and math.abs(v)<math.huge end
 
@@ -304,20 +305,8 @@ function M.Capture(J,E,bot,state,selected)
     end
     if acquired and not s.mustEscape then return s end
     s.core=J.IsCore(bot)
-    local hit,approach,reserve,urgent,step
-    if s.core then
-        -- Observe only the engine's already selected resource. Do not run the
-        -- Lua resource selector beside the native core. The shared trade-time
-        -- budget may still forecast creeps solely to veto optional hero trades.
-        local current=s.attackTarget
-        if visible(J,current) and current:IsCreep()
-            and J.IsInRange(bot,current,J.GetAttackRangeToTarget(bot,current))
-            and current:GetHealth()<=J.GetLaningCreepAttackDamage(bot,current) then hit=current end
-    else
-        hit,approach,reserve,urgent,step=J.GetLaningLastHitTarget(bot,s.wave,s.enemyTower,
-            J.GetLaningAttackDamage(bot),s.enemies,nil,nil,selected==true and s.mode==s.scriptMode)
-    end
-    s.resourceObservation={target=hit,approach=approach,reserve=reserve,urgent=urgent,point=step}
+    local resource=Resources.Observe(J,bot,s,selected)
+    s.resourceObservation=resource
     local kind,point,target,release,avoid,ability=J.GetSideLaneContactResponse(bot,s.enemies,s.enemyTower,
         s.underPressure,nil,s.resourceObservation)
     if kind=='yield' or s.mustEscape then
@@ -391,88 +380,23 @@ function M.Capture(J,E,bot,state,selected)
         end
     end
 
-    if s.core then
-        -- Native Lane owns the complete local resource job: approach, target
-        -- choice, last hit and deny. A moving setup point must not repeatedly
-        -- evict it between attacks. OHA owns only distinct safe return/trade,
-        -- recovery and survival work, not a second resource executor.
-        local localWave=#s.wave>0 or #s.alliedWave>0
-        if not localWave then returnToLane(s,J,E,bot,state) end
-        pressure(s,J,bot,target,kind)
-        nativeLane(s,'native-core-resource-owner',not localWave)
-        return s
-    end
-
-    local function qualified(creep,at,purpose)
-        if not visible(J,creep) or not at then return false end
-        local d=J.QualifyLaneCreepApproach(bot,s.lane,creep,at,s.enemyTower,s.enemies,purpose)
-        if d and d.allow==true and d.clock==now and d.target==creep and d.point==at then return true end
-        s.resourceRefusal=d and d.reason or 'qualification-unavailable'
-        return false
-    end
-    s.resourceReserved=reserve==true
-    local ready=false
-    if hit and (J.IsCore(bot) or J.CanSupportTakeLaneLastHit(bot,hit)) then
-        if not approach and qualified(hit,s.origin,'lane-last-hit') then
-            local offered=proposal(s,'lastHit','attack',{target=hit,targetVisible=true,reason='qualified-last-hit'})
-            ready=offered.eligible
-        elseif approach and qualified(hit,step,'lane-last-hit') then
-            local offered=proposal(s,'receive','move',{target=hit,point=step,routeKnown=true,priority=Plan.Priority.lastHit-1,
-                reason=urgent and 'urgent-resource-approach' or 'timed-resource-approach'})
-            ready=offered.eligible
-        end
-    end
-    local deny,denyReserve=J.GetLaningDenyTarget(bot,s.alliedWave,s.enemyTower,s.enemies)
-    s.resourceReserved=s.resourceReserved or denyReserve==true
-    if deny and not J.ShouldSaveSideDenySwing(bot,deny,s.wave,s.enemyTower,s.enemies)
-        and qualified(deny,s.origin,'lane-last-hit') then
-        local offered=proposal(s,'deny','attack',{target=deny,targetVisible=true,reason='qualified-deny'})
-        ready=ready or offered.eligible
-    end
-    if ready then return s end
+    local offer=function(kind,action,extra)return proposal(s,kind,action,extra)end
+    if Resources.Offer(J,bot,s,resource,offer) then return s end
     if s.resourceReserved then
         nativeLane(s,'resource-timing-reservation',false,Plan.Priority.lastHit)
         return s
     end
-
-    -- Receive and attack belong to the same work item. Arrival never starts a
-    -- rearm interval, and neither a harmless native Move nor Defend mode vetoes it.
-    if #s.wave>0 then
-        local setup,setupDecision=J.GetLaningCreepPosition(bot,s.lane,s.wave,s.enemyTower,s.enemies,false,'lane-setup')
-        local closest,distance
-        for _,u in ipairs(s.wave) do
-            local gap=E.GetUnitToUnitDistance(bot,u)
-            if not distance or gap<distance then closest,distance=u,gap end
-        end
-        local setupTarget=type(setupDecision)=='table' and setupDecision.target or closest
-        local setupReady=type(setupDecision)=='table' and setupDecision.allow==true
-            and setupDecision.clock==now and setupDecision.point==setup and visible(J,setupTarget)
-        if setup and (setupReady or qualified(setupTarget,setup,'lane-setup')) then
-            if E.GetUnitToLocationDistance(bot,setup)>30 then
-                proposal(s,'receive','move',{target=setupTarget,point=setup,routeKnown=true,reason='wave-contact-position'})
-            end
-        end
-        if not J.IsCore(bot) and distance and distance>1100 then
-            local xp=J.VectorTowards(closest:GetLocation(),s.origin,1100)
-            local d=J.GetSideSupportAdvanceDecision(bot,xp,s.enemies,s.enemyTower,'lane-return')
-            if d and d.allow==true and d.now==now and d.dispatchPoint then
-                proposal(s,'receive','move',{point=d.dispatchPoint,routeKnown=true,reason='qualified-experience-contact'})
-            end
-        end
-    else
-        -- Existing map/visibility/route qualifier supplies the next leg; no
-        -- separate return lease or endpoint arrival can suspend lane ownership.
-        returnToLane(s,J,E,bot,state)
-    end
+    Resources.Receive(J,E,bot,s,offer)
+    if #s.wave==0 and (not s.core or #s.alliedWave==0) then returnToLane(s,J,E,bot,state) end
     pressure(s,J,bot,target,kind)
     if not J.IsCore(bot) and not s.resourceReserved and E.Camp then
         local camp=E.Camp.Plan(bot,s.lane)
         if camp then proposal(s,'pull','camp',{camp=camp,workKey='camp:'..tostring(camp),reason='qualified-camp-work'}) end
     end
-    -- Complete default behavior remains with the engine: in particular,
+    -- The engine remains the fallback when no qualified intention wins:
     -- off-lane openings and a visible-but-distant wave must not become an
     -- indefinite Lua wait merely because a bounded micro provider has no point.
-    nativeLane(s,s.resourceRefusal or 'native-lane-continuation',true)
+    nativeLane(s,s.resourceRefusal or 'native-lane-continuation',not s.core or #s.wave==0 and #s.alliedWave==0)
     return s
 end
 
