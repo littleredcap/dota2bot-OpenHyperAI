@@ -14,6 +14,9 @@ local function Spot(member)
 end
 
 function Opening.Target(bot)
+    -- Paired rollback boundary: the unified team resolver is the sole owner
+    -- for all five heroes, including mid, before and after the horn.
+    if J.Customize and J.Customize.UnifiedSideLaneController then return end
     local now, mode = DotaTime(), GetGameMode()
     if now > 6 or not bot:IsAlive() or (GAMEMODE_1V1MID ~= nil and mode == GAMEMODE_1V1MID)
         or (GAMEMODE_MO ~= nil and mode == GAMEMODE_MO)

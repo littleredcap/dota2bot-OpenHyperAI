@@ -1,6 +1,8 @@
 local X = {}
 local J = require(GetScriptDirectory()..'/FunLib/jmz_func')
 local Opening = require(GetScriptDirectory()..'/FunLib/opening_rune')
+local TeamRune = J.Customize and J.Customize.UnifiedSideLaneController
+    and require(GetScriptDirectory()..'/FunLib/team_rune_task') or {}
 local Customize = require(GetScriptDirectory()..'/Customize/general')
 Customize.ThinkLess = Customize.Enable and Customize.ThinkLess or 1
 
@@ -178,6 +180,16 @@ end
 -- GetDesire  (reference structure, with local additions)
 --------------------------------------------------------------------
 function GetDesire()
+	if TeamRune.Enabled and TeamRune.Enabled(J) then
+		local task=TeamRune.Resolve(J,bot,nil,true)
+		if DotaTime()<0 then return TeamRune.Bid(task) end
+		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalBid(J,bot,BOT_MODE_RUNE)
+		if bid~=nil then return bid end
+		if task then return TeamRune.Bid(task) end
+		-- Both starting river bounties belong to the opening resolver. The
+		-- ordinary power/water fallback must not create a second collector.
+		if DotaTime()<=45 then return BOT_MODE_DESIRE_NONE end
+	end
 	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController then
 		local bid=require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalBid(J,bot,BOT_MODE_RUNE)
 		if bid~=nil then return bid end
@@ -357,6 +369,7 @@ end
 
 function OnEnd()
 	Bottle = nil
+	if TeamRune.Enabled and TeamRune.Enabled(J) then TeamRune.Release(J,bot) end
 	CancelBountyMove(true)
 	CancelRiverMove()
 	CancelWisdomMove()
@@ -368,6 +381,7 @@ end
 function Think()
 	if type(J.Customize)=='table' and J.Customize.UnifiedSideLaneController
 		and require(GetScriptDirectory()..'/FunLib/side_lane_controller').OptionalThink(J,bot,BOT_MODE_RUNE) then return end
+	if TeamRune.Enabled and TeamRune.Enabled(J) and TeamRune.Think(J,bot) then return end
 	local now = DotaTime()
 	if J.CanNotUseAction(bot, now < 0) then return end
 	if now>=0 and HasProtectedLaneShot(bot) then return end
@@ -722,6 +736,7 @@ local function CanAssignBountyTrip(member, creeps, distance, available, quickPic
 end
 
 function X.GetBountyAssignment()
+	if TeamRune.Enabled and TeamRune.Enabled(J) then return end
 	-- Observe disappearance even when the resolver will not select that rune.
 	for spot in pairs(bountyPickupState) do
 		if GetRuneStatus(spot) == RUNE_STATUS_MISSING then

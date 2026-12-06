@@ -6,6 +6,7 @@ local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local WaveContext=require(GetScriptDirectory()..'/FunLib/side_lane_wave_context')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
 local Channel=require(GetScriptDirectory()..'/FunLib/side_lane_channel')
+local TeamRune=require(GetScriptDirectory()..'/FunLib/team_rune_task')
 local M={}
 local function finite(v) return type(v)=='number' and v==v and math.abs(v)<math.huge end
 
@@ -431,6 +432,15 @@ function M.Capture(J,E,bot,state,selected)
     end
 
     local offer=function(kind,action,extra)return proposal(s,kind,action,extra)end
+    -- This is a qualified proposal, not a private mode reservation. Survival,
+    -- accepted reset, rescue and actual creep shots still precede it. The same
+    -- resolver is consumed by the selected Rune callback, not optional work
+    -- that the Lane fallback can suppress indefinitely.
+    local rune=TeamRune.Resolve and TeamRune.Resolve(J,bot,E,true)
+    if rune then
+        proposal(s,'rune','native',{priority=65,mode=E.BOT_MODE_RUNE,bid=TeamRune.Bid(rune),
+            workKey='team-rune:'..rune.task.key,teamRune=true,reason='qualified-team-rune-task'})
+    end
     if Resources.Offer(J,bot,s,resource,offer,state) then return s end
     if Resources.Reserve(J,bot,s,state,offer) then return s end
     local localRecovery=Recovery.Local(J,E,bot,s,state)

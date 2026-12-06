@@ -1,0 +1,386 @@
+-- One team resolver and one selected Rune-mode executor for the unified pilot.
+-- Allied decisions use public observations, never another VM's private leases.
+-- The legacy opening/bounty path is paired off by Enabled(), for rollback only.
+local Pickup=require(GetScriptDirectory()..'/FunLib/bounty_pickup')
+local M={Revision='team-rune-task-v1'}
+local function finite(v)return type(v)=='number' and v==v and math.abs(v)<math.huge end
+function M.Enabled(J)return J.Customize and J.Customize.UnifiedSideLaneController==true end
+local function data(bot)
+    bot.ohaTeamRunes=bot.ohaTeamRunes or {progress={},checked={},pickup={}}
+    return bot.ohaTeamRunes
+end
+local function publicShot(J,member)
+    -- An allied Lua shot marker is not shared between bot VMs. Read its actual
+    -- target/windup instead; private pending submissions belong to this actor.
+    local target=member:GetAttackTarget()
+    return J.IsValid(target) and target:IsCreep() and J.IsAttacking(member)
+        and J.IsInRange(member,target,J.GetAttackRangeToTarget(member,target)) or false
+end
+function M.Protected(J,member,E)
+    E=E or _G
+    return member==E.GetBot() and J.HasPendingLaningLastHit(member) or publicShot(J,member)
+end
+local function hard(member)
+    return member:IsChanneling() or member:IsUsingAbility() or member:IsCastingAbility()
+        or member:NumQueuedActions()>0 or member:HasModifier('modifier_teleporting')
+        or member:IsStunned()
+end
+local function retreating(E,h)
+    local mode=h:GetActiveMode()
+    return mode==E.BOT_MODE_RETREAT or mode==E.BOT_MODE_EVASIVE_MANEUVERS and h:WasRecentlyDamagedByAnyHero(2)
+        or h:HasModifier('modifier_bloodseeker_rupture') and h:WasRecentlyDamagedByAnyHero(2)
+        or mode==E.BOT_MODE_FARM and h:GetActiveModeDesire()>1
+end
+local function fighting(J,E,h)
+    local mode=h:GetActiveMode()
+    -- Unified Roam is a dispatch channel. Its self-only private task context
+    -- must not turn the same public actor into a different allied candidate.
+    if mode==E.BOT_MODE_ATTACK or mode==E.BOT_MODE_TEAM_ROAM or mode==E.BOT_MODE_GANK
+        or mode==E.BOT_MODE_DEFEND_ALLY then return true end
+    local target=h:GetAttackTarget()
+    return J.IsValid(target) and not target:IsCreep() and J.IsValidHero(target) and J.IsAttacking(h) or false
+end
+local function humanClaim(J,E,members,point)
+    for _,h in ipairs(members)do
+        if h:IsAlive() and not h:IsBot() then
+            local p=h:GetMostRecentPing()
+            if E.GetUnitToLocationDistance(h,point)<2000 or p and p.location and finite(p.time)
+                and J.GetDistance(p.location,point)<800 and E.GameTime()>=p.time
+                and E.GameTime()-p.time<(p.normal_ping and 5 or 30) then return true end
+        end
+    end
+    return false
+end
+local function coveredWave(J,E,h,creeps)
+    if #creeps==0 then return true end
+    if J.IsCore(h) then return false end
+    local partner=J.GetLanePartner(h)
+    if not J.IsValidHero(partner) or not J.IsCore(partner)
+        or partner:GetAssignedLane()~=h:GetAssignedLane() or J.GetHP(partner)<.78
+        or retreating(E,partner) or hard(partner) or partner:WasRecentlyDamagedByAnyHero(3)
+        or not J.IsInRange(h,partner,950) then return false end
+    for _,c in ipairs(creeps)do
+        if J.IsValid(c) and not J.IsInRange(partner,c,partner:GetAttackRange()+125) then return false end
+    end
+    return true
+end
+local function laneCover(J,E,h,members)
+    local lane=h:GetAssignedLane()
+    local id=lane==E.LANE_TOP and E.TOWER_TOP_1 or lane==E.LANE_MID and E.TOWER_MID_1
+        or lane==E.LANE_BOT and E.TOWER_BOT_1
+    if id==nil then return false end
+    local tower=E.GetTower(h:GetTeam(),id)
+    if not tower then return false end
+    if #J.GetLastSeenEnemiesNearLoc(tower:GetLocation(),1300)>=2 then return false end
+    for _,core in ipairs(members)do
+        if core~=h and J.IsValidHero(core) and J.IsCore(core) and core:GetAssignedLane()==lane then
+            if J.GetHP(core)<.58 or retreating(E,core) or core:WasRecentlyDamagedByAnyHero(3) then return false end
+            if #J.GetEnemiesNearLoc(core:GetLocation(),1100)>0
+                and E.GetUnitToLocationDistance(core,tower:GetLocation())>1050 then return false end
+        end
+    end
+    return true
+end
+local function route(J,E,h,point,distance,opening)
+    local eta=math.max(0,distance-125)/math.max(1,h:GetCurrentMovementSpeed())
+    for _,fraction in ipairs({0,.25,.5,.75,1})do
+        local p=fraction==0 and h:GetLocation() or fraction==1 and point
+            or J.GetLocationTowardDistanceLocation(h,point,distance*fraction)
+        if not E.IsLocationPassable(p) then return false,'route-impassable' end
+        local enemies=J.GetEnemiesNearLoc(p,1000)
+        local recent=J.GetLastSeenEnemiesNearLoc(p,850)
+        for _,id in ipairs(recent)do
+            if opening or distance>625 or #enemies~=1 or id~=enemies[1]:GetPlayerID() then
+                return false,'route-recent-enemy'
+            end
+        end
+        local nonhero=J.GetSideSupportNonHeroDamage(h,p,math.min(eta+.8,2.5))
+        local projectile=J.GetCreepAttackProjectileWillRealDamage(h,math.min(eta+.8,2.5),true)
+        if not finite(nonhero) or not finite(projectile) or nonhero+projectile>=h:GetHealth()*.18 then
+            return false,'route-creep-or-tower-damage'
+        end
+        if #enemies>0 then
+            -- A short, visible uncontested pickup may finish before a rival.
+            -- Longer trips never borrow that exception.
+            if opening or distance>625 or #enemies~=1 or not E.IsLocationVisible(p) then
+                return false,'route-visible-enemy'
+            end
+            local rival=enemies[1]
+            local rivalETA=math.max(0,E.GetUnitToLocationDistance(rival,point)-125)
+                /math.max(1,rival:GetCurrentMovementSpeed())
+            if eta+.65>=rivalETA then return false,'rival-arrives-first' end
+            local damage,control=J.GetVisibleThreatAt(h,enemies,p,eta+.8,true)
+            if not finite(damage) or control or damage>=h:GetHealth()*.18 then return false,'route-damage-or-control' end
+        end
+    end
+    return true
+end
+local function eligibility(J,E,h,t,now,members)
+    if not h:IsBot() or not J.IsValidHero(h) then return nil,'not-live-bot' end
+    if hard(h) then return nil,'actual-cast-queue-or-disabled' end
+    if publicShot(J,h) then return nil,'unreleased-creep-shot' end
+    if J.GetHP(h)<.68 or retreating(E,h) or fighting(J,E,h)
+        or h:WasRecentlyDamagedByAnyHero(3) then return nil,'body-or-current-fight' end
+    if h:DistanceFromFountain()<1300 and (J.GetHP(h)<.90 or J.GetMP(h)<.80) then
+        return nil,'fountain-recovery-incomplete'
+    end
+    if J.IsDoingRoshan(h) or J.IsDoingTormentor(h)
+        or J.IsDefending(h) and h:GetActiveModeDesire()>=.75 then return nil,'public-macro-duty' end
+    local d=E.GetUnitToLocationDistance(h,t.point)
+    if h:IsRooted() and d>150 then return nil,'rooted-travel' end
+    if not finite(d) or d>5200 and not t.opening then return nil,'trip-too-long' end
+    local eta=math.max(0,d-125)*1.12/math.max(1,h:GetCurrentMovementSpeed())
+    if not t.opening then
+        if t.prepare and (eta>t.spawn-now+1.25 or eta+4.5<t.spawn-now) then return nil,'departure-not-due' end
+        if not t.available and not t.prepare and d>math.min(2300,h:GetCurrentMovementSpeed()*8) then
+            return nil,'scout-too-far'
+        end
+        if J.IsInLaningPhase(h) then
+            if J.IsCore(h) and (not t.available or d>625) then return nil,'core-lane-economy' end
+            if J.IsCore(h) and d>375 and #J.GetEnemiesNearLoc(t.point,1650)~=1 then return nil,'core-remote-trip' end
+            if d>150 then
+                if not J.IsCore(h) and not laneCover(J,E,h,members) then return nil,'lane-needs-support' end
+                if not coveredWave(J,E,h,h:GetNearbyLaneCreeps(850,true)) then return nil,'wave-uncovered' end
+            end
+        end
+        if J.Utils.IsTeamPushingSecondTierOrHighGround(h) then return nil,'team-macro' end
+    end
+    local safe,reason=route(J,E,h,t.point,d,t.opening)
+    if not safe then return nil,reason end
+    return {member=h,id=h:GetPlayerID(),task=t,distance=d,eta=eta,
+        cost=eta+(J.IsCore(h) and d>150 and 6 or 0)},'eligible'
+end
+local function definitions(J,E,bot,now,members,state)
+    local a=E.GetAncient(bot:GetTeam());if not a then return {} end
+    local spots={E.RUNE_BOUNTY_1,E.RUNE_BOUNTY_2}
+    local own=E.GetUnitToLocationDistance(a,E.GetRuneSpawnLocation(spots[1]))
+        <=E.GetUnitToLocationDistance(a,E.GetRuneSpawnLocation(spots[2])) and spots[1] or spots[2]
+    local opening=now<0
+    if opening then
+        -- The offlane river spot plus the home jungle rune are the two normal
+        -- opening jobs. The other heroes retain lane responsibility, no escort
+        -- task fabricated by the ability callback.
+        local lane=bot:GetTeam()==E.TEAM_RADIANT and E.LANE_TOP or E.LANE_BOT
+        local tower=E.GetTower(bot:GetTeam(),lane==E.LANE_TOP and E.TOWER_TOP_1 or E.TOWER_BOT_1)
+        local anchor=tower or a
+        local river=E.GetUnitToLocationDistance(anchor,E.GetRuneSpawnLocation(E.RUNE_POWERUP_1))
+            <=E.GetUnitToLocationDistance(anchor,E.GetRuneSpawnLocation(E.RUNE_POWERUP_2))
+            and E.RUNE_POWERUP_1 or E.RUNE_POWERUP_2
+        spots={own,river}
+        state.openingSpots=spots
+    elseif now<=45 and state.openingSpots then
+        -- Same target survives the horn; a distant actor is allowed to finish
+        -- its walk. No six-second/700-range cutoff can discard that job.
+        spots={E.RUNE_BOUNTY_1,E.RUNE_BOUNTY_2,state.openingSpots[2]}
+    end
+    local interval=E.GetGameMode()==E.GAMEMODE_TURBO and 180 or 240
+    local tasks={}
+    for _,spot in ipairs(spots)do
+        local p=E.GetRuneSpawnLocation(spot)
+        local status=E.GetRuneStatus(spot)
+        local openingJob=opening or now<=45 and state.openingSpots
+            and (spot==state.openingSpots[1] or spot==state.openingSpots[2])
+        local nextSpawn=now<0 and 0 or (math.floor(now/interval)+1)*interval
+        local preparing=not openingJob and status~=E.RUNE_STATUS_AVAILABLE and spot==own and nextSpawn-now<=25
+        local spawn=openingJob and 0 or preparing and nextSpawn or math.floor(now/interval)*interval
+        local available=status==E.RUNE_STATUS_AVAILABLE
+        local scout=spot==own and status==E.RUNE_STATUS_UNKNOWN and now>=spawn and now-spawn<=12
+        local key=tostring(spot)..':'..tostring(spawn)
+        if status==E.RUNE_STATUS_MISSING then state.pickup[key]=nil end
+        if not available and now>=spawn and status==E.RUNE_STATUS_UNKNOWN and E.IsLocationVisible(p) then
+            for _,h in ipairs(members)do
+                if h:IsAlive() and h:GetActiveMode()==E.BOT_MODE_RUNE
+                    and E.GetUnitToLocationDistance(h,p)<=150 then state.checked[key]=now end
+            end
+        end
+        if opening or openingJob and status~=E.RUNE_STATUS_MISSING or available or preparing or scout then
+            if not humanClaim(J,E,members,p) and not (state.checked[key] and not available) then
+                tasks[#tasks+1]={spot=spot,point=p,key=key,spawn=spawn,opening=openingJob,
+                    available=available,prepare=preparing,status=status}
+            end
+        end
+    end
+    return tasks
+end
+local function stalled(state,E,c,now)
+    local k=c.id..'/'..c.task.key
+    local p=state.progress[k]
+    local selected=c.member:GetActiveMode()==E.BOT_MODE_RUNE
+    if p and p.backoff and now<p.backoff then return true end
+    if p and p.backoff then
+        state.progress[k]=nil;p=nil
+        if c.member==E.GetBot() then state.pickup[c.task.key]=nil end
+    end
+    if p and now>p.deadline then p.backoff=now+12;return true end
+    if not selected then return false end
+    if not p or now<p.last or now-p.last>2 or p.distance-c.distance>=100 then
+        state.progress[k]={since=now,last=now,distance=c.distance,
+            started=p and p.started or now,
+            deadline=p and p.deadline or math.max(c.task.spawn+(c.task.opening and 45 or 6),now+c.eta*1.35+6)}
+        return false
+    end
+    p.last=now
+    local limit=c.distance<=150 and 6 or 4.5
+    -- Waiting for an actual future spawn is valid, not a failed pickup.
+    if c.task.prepare and now<c.task.spawn then p.since=now;return false end
+    if c.task.opening and now<0 and c.distance<=110 then p.since=now;return false end
+    if now-p.since>=limit then p.backoff=now+12;return true end
+    return false
+end
+
+function M.Resolve(J,bot,E,reuse)
+    E=E or _G
+    if not M.Enabled(J) or type(E.GetRuneSpawnLocation)~='function' or E.BOT_MODE_RUNE==nil then return nil end
+    local now=E.DotaTime()
+    if E.GetGameMode()==E.GAMEMODE_MO or E.GetGameMode()==E.GAMEMODE_1V1MID then return nil end
+    local state=data(bot)
+    if state.clock and now<state.clock then bot.ohaTeamRunes=nil;state=data(bot) end
+    state.clock=now
+    -- Mode bids share one frame observation. The selected executor always
+    -- bypasses this cache. A new own submission/mode/action/body invalidates it.
+    local receipt=J.CurrentActionSubmission(bot)
+    local cached=state.cache
+    if reuse and cached and cached.clock==now and cached.receipt==receipt
+        and cached.mode==bot:GetActiveMode() and cached.action==bot:GetCurrentActionType()
+        and cached.health==bot:GetHealth() then return cached.mine end
+    local ancient=E.GetAncient(bot:GetTeam())
+    if now>=0 and ancient and #J.GetEnemiesNearLoc(ancient:GetLocation(),3200)>0 then return nil end
+    local members={}
+    for slot=1,#E.GetTeamPlayers(bot:GetTeam())do
+        local h=E.GetTeamMember(slot);if h then members[#members+1]=h end
+    end
+    table.sort(members,function(a,b)return a:GetPlayerID()<b:GetPlayerID()end)
+    local tasks=definitions(J,E,bot,now,members,state)
+    local choices,diagnostics={},{}
+    for i,t in ipairs(tasks)do
+        choices[i]={false}
+        for _,h in ipairs(members)do
+            local c,reason=eligibility(J,E,h,t,now,members)
+            if c and stalled(state,E,c,now) then c,reason=nil,'public-progress-stalled' end
+            diagnostics[#diagnostics+1]={spot=t.spot,id=h:GetPlayerID(),reason=reason}
+            if c then choices[i][#choices[i]+1]=c end
+        end
+    end
+    -- Small exact bipartite assignment. One hero cannot reserve two runes,
+    -- and a flexible collector cannot consume another hero's only choice.
+    local best,used,work={count=-1,confirmed=-1,cost=math.huge},{},{}
+    local function choose(i,count,confirmed,cost)
+        if i>#tasks then
+            if confirmed>best.confirmed or confirmed==best.confirmed and (count>best.count
+                or count==best.count and cost<best.cost) then
+                best={count=count,confirmed=confirmed,cost=cost,assignments={}}
+                for k,v in pairs(work)do best.assignments[k]=v end
+            end
+            return
+        end
+        for _,c in ipairs(choices[i])do
+            if not c or not used[c.id] then
+                work[i]=c
+                if c then used[c.id]=true end
+                choose(i+1,count+(c and 1 or 0),confirmed+(c and c.task.available and 1 or 0),cost+(c and c.cost or 0))
+                if c then used[c.id]=nil end
+                work[i]=nil
+            end
+        end
+    end
+    choose(1,0,0,0)
+    state.diagnostics,state.assignments=diagnostics,best.assignments
+    local mine
+    for _,c in pairs(best.assignments or {})do
+        if c and c.member==bot and not M.Protected(J,bot,E) then
+            local ownDuty=J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot)
+            local ownTrip=not J.CanTakePostFightTrip or J.CanTakePostFightTrip(bot,c.task.point,false,true)
+            if not ownDuty and ownTrip then c.clock=now;mine=c
+            else diagnostics[#diagnostics+1]={spot=c.task.spot,id=c.id,reason='own-macro-admission-denied'} end
+        end
+    end
+    state.cache={clock=now,receipt=receipt,mode=bot:GetActiveMode(),action=bot:GetCurrentActionType(),
+        health=bot:GetHealth(),mine=mine}
+    if J.Customize.TraceLaneDecisions and #tasks>0 and (not state.planTrace or now-state.planTrace>=5) then
+        local why={}
+        for _,r in ipairs(diagnostics)do why[#why+1]=r.spot..':'..r.id..':'..r.reason end
+        print('[OHA team rune plan]',now,'tasks='..#tasks,'proposed='..best.count,
+            'selfAdmitted='..tostring(mine~=nil),table.concat(why,','))
+        state.planTrace=now
+    end
+    return mine
+end
+function M.Bid(task)return task and (task.task.opening and .93 or .86) or 0 end
+function M.Dispatching(bot)return bot.ohaTeamRuneDispatch==true end
+local function issue(J,bot,method,...)
+    bot.ohaTeamRuneDispatch=true
+    local ok,receipt=pcall(J.IssueOwnedAction,bot,'team-rune-task',method,...)
+    bot.ohaTeamRuneDispatch=nil
+    if not ok then error(receipt,0) end
+    return receipt
+end
+local function cancel(J,bot,receipt)
+    bot.ohaTeamRuneDispatch=true
+    local ok,result=pcall(J.CancelOwnedAction,bot,receipt)
+    bot.ohaTeamRuneDispatch=nil
+    if not ok then error(result,0)end
+    return result
+end
+function M.Release(J,bot,reason)
+    local s=bot.ohaTeamRunes
+    if s and s.active then
+        if s.active.receipt then cancel(J,bot,s.active.receipt) end
+        if J.Customize.TraceLaneDecisions then
+            print('[OHA team rune release]',DotaTime(),bot:GetPlayerID(),s.active.key,reason or 'mode-end')
+        end
+        s.active=nil
+    end
+end
+function M.Think(J,bot,E)
+    E=E or _G
+    if not M.Enabled(J) then return false end
+    if bot:GetActiveMode()~=E.BOT_MODE_RUNE then return true end
+    local c=M.Resolve(J,bot,E)
+    if J.CanNotUseAction(bot,E.DotaTime()<0) or M.Protected(J,bot,E) then return true end
+    if not c then
+        local active=bot.ohaTeamRunes and bot.ohaTeamRunes.active~=nil
+        M.Release(J,bot,'not-assigned-or-admitted');return active or E.DotaTime()<=45
+    end
+    local state,now=data(bot),E.DotaTime()
+    local t=c.task
+    if state.active and state.active.key~=t.key then M.Release(J,bot,'target-changed') end
+    local a=state.active
+    if not a then
+        local p=state.progress[bot:GetPlayerID()..'/'..t.key]
+        a={key=t.key,started=p and p.started or now,
+            deadline=p and p.deadline or math.max(t.spawn+(t.opening and 45 or 6),now+c.eta*1.35+6)}
+        state.active=a
+    end
+    if now>a.deadline then
+        local p=state.progress[bot:GetPlayerID()..'/'..t.key]
+        if p then p.backoff=now+12 end
+        M.Release(J,bot,'attempt-expired');return true
+    end
+    if J.Customize.TraceLaneDecisions and (not state.traced or now-state.traced>=2)then
+        print('[OHA team rune]',now,bot:GetPlayerID(),t.spot,t.spawn,t.status,math.floor(c.distance),a.deadline)
+        state.traced=now
+    end
+    if c.distance>150 then
+        if not a.receipt or J.CurrentActionSubmission(bot)~=a.receipt
+            or bot:GetCurrentActionType()==E.BOT_ACTION_TYPE_IDLE then
+            a.receipt=issue(J,bot,'Action_MoveToLocation',t.point)
+        end
+    elseif now<0 or t.prepare then
+        if a.receipt then cancel(J,bot,a.receipt);a.receipt=nil end
+    elseif t.available then
+        local result
+        state.pickup[t.key],result=Pickup.Step(state.pickup[t.key],now,true,
+            bot:GetCurrentActionType()==E.BOT_ACTION_TYPE_PICK_UP_RUNE,true)
+        if result=='submit' or result=='retry' then a.receipt=issue(J,bot,'Action_PickUpRune',t.spot) end
+        if result=='unconfirmed' then
+            local p=state.progress[bot:GetPlayerID()..'/'..t.key]
+            if p then p.backoff=now+12 end
+            M.Release(J,bot,'pickup-unconfirmed')
+        end
+    else
+        state.checked[t.key]=now
+        M.Release(J,bot)
+    end
+    return true
+end
+return M

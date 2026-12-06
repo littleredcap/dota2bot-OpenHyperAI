@@ -115,7 +115,7 @@ local function runeFixture()
         GetHP=function() return 1 end,GetMP=function() return 1 end,GetPosition=function() return 3 end,
         Utils={IsTeamPushingSecondTierOrHighGround=function() return false end}}
     local function cancel() s.canceled=s.canceled+1 end
-    local env={J=J,bot=bot,X={InitRune=function() end},
+    local env={J=J,bot=bot,TeamRune={},X={InitRune=function() end},
         DotaTime=function() return s.now end, GetTeam=function() return 2 end,GetAncient=function() return nil end,
         IsInIdleRecovery=function() return s.idle or false end,
         CancelBountyMove=cancel,CancelRiverMove=cancel,CancelWisdomMove=cancel,

@@ -3,7 +3,7 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
-local M={Revision='unified-side-lane-v18'}
+local M={Revision='unified-side-lane-v19'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -157,6 +157,10 @@ local function observe(J,bot,E,fresh,selected)
                 preparing.failed=nil
                 return true
             elseif preparing then return false end
+            if d and d.proposal and d.proposal.teamRune then
+                return actor:GetActiveMode()==E.BOT_MODE_RUNE
+                    and require(GetScriptDirectory()..'/FunLib/team_rune_task').Dispatching(actor)
+            end
             if d and (d.kind=='delegate' or d.proposal and d.proposal.action=='native'
                 and d.proposal.mode==actor:GetActiveMode()) then return true end
             local external=state.external
@@ -265,6 +269,8 @@ function M.OptionalThink(J,bot,mode,E)
     E=E or engine()
     if not M.InScope(J,bot,E) then return false end
     local state,_,decision=observe(J,bot,E,true)
+    if decision.proposal and decision.proposal.teamRune and mode==E.BOT_MODE_RUNE
+        and mode==bot:GetActiveMode() then return false end
     if optional(decision) and mode==bot:GetActiveMode() then
         state.external={clock=E.DotaTime(),mode=mode}
         return false
