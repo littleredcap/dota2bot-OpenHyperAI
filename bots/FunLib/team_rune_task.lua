@@ -3,11 +3,12 @@
 -- The legacy opening/bounty path is paired off by Enabled(), for rollback only.
 local Pickup=require(GetScriptDirectory()..'/FunLib/bounty_pickup')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
-local M={Revision='team-rune-task-v2'}
+local Navigation=require(GetScriptDirectory()..'/FunLib/team_rune_navigation')
+local M={Revision='team-rune-task-v3'}
 local function finite(v)return type(v)=='number' and v==v and math.abs(v)<math.huge end
 function M.Enabled(J)return J.Customize and J.Customize.UnifiedSideLaneController==true end
 local function data(bot)
-    bot.ohaTeamRunes=bot.ohaTeamRunes or {progress={},checked={},pickup={}}
+    bot.ohaTeamRunes=bot.ohaTeamRunes or {progress={},checked={},pickup={},navigation={}}
     return bot.ohaTeamRunes
 end
 local function publicShot(J,member)
@@ -87,12 +88,13 @@ local function laneCover(J,E,h,members)
     end
     return true
 end
-local function route(J,E,h,point,distance,opening)
-    local eta=math.max(0,distance-125)/math.max(1,h:GetCurrentMovementSpeed())
+local function route(J,E,h,point,distance,opening,walk)
+    local eta=Navigation.ArrivalSeconds(walk,h:GetCurrentMovementSpeed())
     for _,fraction in ipairs({0,.25,.5,.75,1})do
-        local p=fraction==0 and h:GetLocation() or fraction==1 and point
-            or J.GetLocationTowardDistanceLocation(h,point,distance*fraction)
-        if not E.IsLocationPassable(p) then return false,'route-impassable' end
+        local p=Navigation.Sample(E,walk,fraction)
+        -- The actor's observed physical starting position is real even when
+        -- a nav cell at its centre is blocked by the fountain/building hull.
+        if fraction>0 and not E.IsLocationPassable(p) then return false,'route-impassable' end
         local enemies=J.GetEnemiesNearLoc(p,1000)
         local recent=J.GetLastSeenEnemiesNearLoc(p,850)
         for _,id in ipairs(recent)do
@@ -144,9 +146,7 @@ local function eligibility(J,E,h,t,now,members,state)
     if t.opening and now>=0 and d>625 and not (observed and observed.openingDeparted) then
         return nil,'opening-not-departed-before-horn'
     end
-    local eta=math.max(0,d-125)*1.12/math.max(1,h:GetCurrentMovementSpeed())
     if not t.opening then
-        if t.prepare and (eta>t.spawn-now+1.25 or eta+4.5<t.spawn-now) then return nil,'departure-not-due' end
         if not t.available and not t.prepare and d>math.min(2300,h:GetCurrentMovementSpeed()*8) then
             return nil,'scout-too-far'
         end
@@ -160,9 +160,26 @@ local function eligibility(J,E,h,t,now,members,state)
         end
         if J.Utils.IsTeamPushingSecondTierOrHighGround(h) then return nil,'team-macro' end
     end
-    local safe,reason=route(J,E,h,t.point,d,t.opening)
+    local walk,why
+    if d<=150 then
+        -- An in-range pickup needs no walking-path certificate.
+        walk={path={h:GetLocation(),t.point},length=d,inRange=true}
+    else walk,why=Navigation.Query(E,h,t.point,t.key,now,state.navigation)end
+    if not walk then return nil,why end
+    if not t.opening and walk.length>5200 then return nil,'navigation-trip-too-long'end
+    if not t.opening and J.IsInLaningPhase(h)and J.IsCore(h)and walk.length>625 then return nil,'core-path-too-long'end
+    local eta=Navigation.ArrivalSeconds(walk,h:GetCurrentMovementSpeed())
+    if t.prepare and (eta>t.spawn-now+1.25 or eta+4.5<t.spawn-now)then return nil,'departure-not-due'end
+    local safe,reason=route(J,E,h,t.point,d,t.opening,walk)
     if not safe then return nil,reason end
-    return {member=h,id=h:GetPlayerID(),task=t,distance=d,eta=eta,
+    local lane=h:GetAssignedLane()
+    local towerId=lane==E.LANE_TOP and E.TOWER_TOP_1 or lane==E.LANE_MID and E.TOWER_MID_1
+        or lane==E.LANE_BOT and E.TOWER_BOT_1
+    local anchor=towerId~=nil and E.GetTower(h:GetTeam(),towerId)
+    local affinity=anchor and E.GetUnitToLocationDistance(anchor,t.point)or 20000
+    return {member=h,id=h:GetPlayerID(),task=t,distance=d,pathDistance=walk.length,eta=eta,
+        colocated=t.available and d<=150 and 1 or 0,support=not J.IsCore(h)and 1 or 0,
+        affinity=t.opening and affinity or 0,
         cost=eta+(J.IsCore(h) and d>150 and 6 or 0)},'eligible'
 end
 local function definitions(J,E,bot,now,members,state)
@@ -217,10 +234,14 @@ local function definitions(J,E,bot,now,members,state)
     end
     return tasks
 end
-local function stalled(state,E,c,now)
+local function stalled(state,E,c,now,selectedAssignment)
     local k=c.id..'/'..c.task.key
     local p=state.progress[k]
-    local selected=c.member:GetActiveMode()==E.BOT_MODE_RUNE
+    local assigned=selectedAssignment
+    for _,old in pairs(state.assignments or {})do
+        if old and old.id==c.id and old.task.key==c.task.key then assigned=true end
+    end
+    local selected=assigned and c.member:GetActiveMode()==E.BOT_MODE_RUNE
     if p and p.backoff and now<p.backoff then return true end
     if p and p.backoff then
         state.progress[k]=nil;p=nil
@@ -228,11 +249,11 @@ local function stalled(state,E,c,now)
     end
     if p and now>p.deadline then p.backoff=now+12;return true end
     if not selected then return false end
-    if not p or now<p.last or now-p.last>2 or p.distance-c.distance>=100 then
-        local initial=p and p.initialDistance or c.distance
-        state.progress[k]={since=now,last=now,distance=c.distance,
-            initialDistance=initial,openingDeparted=p and p.openingDeparted
-                or c.task.opening and now<0 and initial-c.distance>=100 or false,
+    local progressed=p and p.distance-c.pathDistance>=100 and E.GetUnitToLocationDistance(c.member,p.origin)>=60
+    if not p or now<p.last or now-p.last>2 or progressed then
+        state.progress[k]={since=now,last=now,distance=c.pathDistance,origin=c.member:GetLocation(),
+            confirmed=p and p.confirmed or progressed or false,
+            openingDeparted=p and p.openingDeparted or c.task.opening and now<0 and progressed or false,
             started=p and p.started or now,
             deadline=p and p.deadline or math.max(c.task.spawn+(c.task.opening and 45 or 6),now+c.eta*1.35+6)}
         return false
@@ -264,30 +285,74 @@ function M.Resolve(J,bot,E,reuse)
     local ancient=E.GetAncient(bot:GetTeam())
     if now>=0 and ancient and #J.GetEnemiesNearLoc(ancient:GetLocation(),3200)>0 then return nil end
     local members={}
-    for slot=1,#E.GetTeamPlayers(bot:GetTeam())do
+    local expected=#E.GetTeamPlayers(bot:GetTeam())
+    for slot=1,expected do
         local h=E.GetTeamMember(slot);if h then members[#members+1]=h end
+    end
+    if expected==0 or #members~=expected then
+        state.waiting='allied-roster-incomplete'
+        if J.Customize.TraceLaneDecisions and (not state.waitTrace or now-state.waitTrace>=2)then
+            print('[OHA lane team rune wait]',now,'self='..bot:GetPlayerID(),state.waiting,#members,expected)
+            state.waitTrace=now
+        end
+        return nil
+    end
+    state.waiting=nil
+    state.navigation=state.navigation or {}
+    if J.Customize.TraceLaneDecisions then
+        state.navigation.trace=function(status,length,count,key,abi)
+            print('[OHA lane team rune navigation]',E.DotaTime(),'self='..bot:GetPlayerID(),status,
+                'length='..tostring(length),'points='..tostring(count),'key='..tostring(key),'abi='..tostring(abi))
+        end
     end
     table.sort(members,function(a,b)return a:GetPlayerID()<b:GetPlayerID()end)
     local tasks=definitions(J,E,bot,now,members,state)
+    local taskKeys={};for _,task in ipairs(tasks)do taskKeys[task.key]=true end
+    Navigation.SetTasks(state.navigation,taskKeys)
     local choices,diagnostics={},{}
+    local navigationPending=false
     for i,t in ipairs(tasks)do
         choices[i]={false}
         for _,h in ipairs(members)do
             local c,reason=eligibility(J,E,h,t,now,members,state)
+            if reason=='navigation-pending'then navigationPending=true end
             if c and stalled(state,E,c,now) then c,reason=nil,'public-progress-stalled' end
+            if c then
+                local observed=state.progress[c.id..'/'..t.key]
+                c.carry=observed and observed.confirmed and h:GetActiveMode()==E.BOT_MODE_RUNE and 1 or 0
+            end
             diagnostics[#diagnostics+1]={spot=t.spot,id=h:GetPlayerID(),reason=reason,
                 mode=h:GetActiveMode(),desire=h:GetActiveModeDesire(),distance=E.GetUnitToLocationDistance(h,t.point)}
             if c then choices[i][#choices[i]+1]=c end
         end
     end
+    if now<0 and not state.openingNavigationReady then
+        if navigationPending then
+            state.waiting='opening-navigation-pending';state.diagnostics=diagnostics;state.assignments={}
+            if J.Customize.TraceLaneDecisions and (not state.waitTrace or now-state.waitTrace>=2)then
+                local why={};for _,d in ipairs(diagnostics)do why[#why+1]=d.spot..':'..d.id..':'..d.reason end
+                print('[OHA lane team rune wait]',now,'self='..bot:GetPlayerID(),state.waiting,table.concat(why,','))
+                state.waitTrace=now
+            end
+            return nil
+        end
+        state.openingNavigationReady=true
+    end
     -- Small exact bipartite assignment. One hero cannot reserve two runes,
     -- and a flexible collector cannot consume another hero's only choice.
-    local best,used,work={count=-1,confirmed=-1,cost=math.huge},{},{}
-    local function choose(i,count,confirmed,cost)
+    local best,used,work={count=-1,confirmed=-1,colocated=-1,carry=-1,support=-1,affinity=math.huge,cost=math.huge},{},{}
+    local function better(v)
+        for _,key in ipairs({'colocated','confirmed','count','carry','support'})do
+            if v[key]~=best[key]then return v[key]>best[key]end
+        end
+        if v.affinity~=best.affinity then return v.affinity<best.affinity end
+        return v.cost<best.cost
+    end
+    local function choose(i,count,confirmed,colocated,carry,support,affinity,cost)
         if i>#tasks then
-            if confirmed>best.confirmed or confirmed==best.confirmed and (count>best.count
-                or count==best.count and cost<best.cost) then
-                best={count=count,confirmed=confirmed,cost=cost,assignments={}}
+            local candidate={count=count,confirmed=confirmed,colocated=colocated,carry=carry,support=support,affinity=affinity,cost=cost}
+            if better(candidate)then
+                best=candidate;best.assignments={}
                 for k,v in pairs(work)do best.assignments[k]=v end
             end
             return
@@ -296,14 +361,17 @@ function M.Resolve(J,bot,E,reuse)
             if not c or not used[c.id] then
                 work[i]=c
                 if c then used[c.id]=true end
-                choose(i+1,count+(c and 1 or 0),confirmed+(c and c.task.available and 1 or 0),cost+(c and c.cost or 0))
+                choose(i+1,count+(c and 1 or 0),confirmed+(c and c.task.available and 1 or 0),
+                    colocated+(c and c.colocated or 0),carry+(c and c.carry or 0),
+                    support+(c and c.support or 0),affinity+(c and c.affinity or 0),cost+(c and c.cost or 0))
                 if c then used[c.id]=nil end
                 work[i]=nil
             end
         end
     end
-    choose(1,0,0,0)
+    choose(1,0,0,0,0,0,0,0)
     state.diagnostics,state.assignments=diagnostics,best.assignments
+    for _,c in pairs(best.assignments or {})do if c then stalled(state,E,c,now,true)end end
     local mine
     for _,c in pairs(best.assignments or {})do
         if c and c.member==bot and not M.Protected(J,bot,E) then

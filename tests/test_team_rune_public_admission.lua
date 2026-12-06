@@ -79,7 +79,7 @@ do
 end
 do
     local s,h,m,j,e=fixture();s.now=900;s.status[-1]=1
-    for _,env in ipairs(e)do env.GetAncient=function()return {x=-10000,GetLocation=function()return -10000 end}end end
+    for _,env in ipairs(e)do env.GetAncient=function()return {x=-10000,GetLocation=function()return env.Vector(-10000)end}end end
     for i=1,4 do h[i].dead=true end
     s.enemy={x=-3300,GetPlayerID=function()return 9 end,GetCurrentMovementSpeed=function()return 300 end}
     check(plan(s,h,m,j,e,5)~=nil,'known zero control allows the otherwise safe short visible race')
@@ -100,8 +100,10 @@ do
     local env=e[5];env.Utils={DebugMode=false};env.print=function(line)emitted[#emitted+1]=line end
     setfenv(assert(loadstring(wrapper:sub(first,last-1))),env)()
     plan(s,h,m,j,e,5)
-    check(#emitted==1 and emitted[1]:find('[OHA lane team rune plan]',1,true),'real production print filter retains the causal plan log')
-    check(emitted[1]:find('mode=',1,true) and emitted[1]:find('desire=',1,true),'public mode and desire accompany candidate refusal reasons')
+    local planLine
+    for _,line in ipairs(emitted)do if line:find('[OHA lane team rune plan]',1,true)then planLine=line end end
+    check(planLine~=nil,'real production print filter retains the causal plan log')
+    check(planLine:find('mode=',1,true) and planLine:find('desire=',1,true),'public mode and desire accompany candidate refusal reasons')
     h[5].mode=7;m[5].Think(j,h[5],env)
     check(emitted[#emitted]:find('[OHA lane team rune]',1,true),'selected executor trace survives production filtering')
     m[5].Release(j,h[5],'counterexample-complete')

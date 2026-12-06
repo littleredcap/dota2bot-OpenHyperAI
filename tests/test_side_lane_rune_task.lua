@@ -14,6 +14,7 @@ local function scene()
     e.TOWER_TOP_1=1;e.TOWER_MID_1=2;e.TOWER_BOT_1=3
     e.GetRuneSpawnLocation=function(id)return e.Vector(id==0 and 250 or 7000,0)end
     e.GetRuneStatus=function(id)return id==0 and (s.runeAvailable and 1 or 0) or 0 end
+    e.GeneratePath=function(a,z,_,callback)callback(j.GetLocationToLocationDistance(a,z),{z})end
     local ancient={loc=e.Vector(-6000,0),GetLocation=function()return e.Vector(-6000,0)end}
     e.GetAncient=function()return ancient end
     e.GetTeamPlayers=function()return {0}end;e.GetTeamMember=function()return b end

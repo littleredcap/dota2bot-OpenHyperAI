@@ -4,13 +4,14 @@ local n=0
 local function check(v,why)n=n+1;assert(v,why)end
 local function no()return false end
 local function fixture()
+    local function vector(x,y,z)return {x=x,y=y or 0,z=z or 0}end
     local s={now=-60,control=false,spots={[-1]=-2400,[0]=2400,[1]=-1000,[2]=1000},status={[-1]=0,[0]=0,[1]=0,[2]=0}}
     local heroes={}
     for i,x in ipairs({-1800,-1200,-600,-800,-2200})do
         local h={id=i-1,x=x,role=i,mode=1,action=1,hp=1,mp=1,orders={}}
         heroes[i]=h
         h.GetPlayerID=function()return h.id end
-        h.GetLocation=function()return h.x end
+        h.GetLocation=function()return vector(h.x)end
         h.GetTeam=function()return 2 end
         h.GetAssignedLane=function()return h.role==2 and 2 or (h.role==3 or h.role==4) and 1 or 3 end
         h.IsBot=function()return not h.human end
@@ -48,13 +49,13 @@ local function fixture()
         GetDefenseTeleportDuty=function(h)return h.defense end,
         CanTakePostFightTrip=function()return not s.macro end,
         Utils={IsTeamPushingSecondTierOrHighGround=function()return s.push end},
-        GetEnemiesNearLoc=function(p,r)return s.enemy and math.abs(s.enemy.x-p)<r and {s.enemy} or {} end,
-        GetLastSeenEnemiesNearLoc=function(p)return s.threat==p and {9} or {} end,
+        GetEnemiesNearLoc=function(p,r)return s.enemy and math.abs(s.enemy.x-p.x)<r and {s.enemy} or {} end,
+        GetLastSeenEnemiesNearLoc=function(p)return s.threat==p.x and {9} or {} end,
         GetVisibleThreatAt=function()return s.damage or 0,s.control end,
         GetSideSupportNonHeroDamage=function()return s.nonhero or 0 end,
         GetCreepAttackProjectileWillRealDamage=function()return s.projectile or 0 end,
-        GetLocationTowardDistanceLocation=function(h,p,d)return h.x+(p<h.x and -d or d) end,
-        GetDistance=function(a,b)return math.abs(a-b) end,
+        GetLocationTowardDistanceLocation=function(h,p,d)return vector(h.x+(p.x<h.x and -d or d))end,
+        GetDistance=function(a,b)return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2)end,
         IsInRange=function(a,b,r)return math.abs(a.x-b.x)<=r end,
         CanNotUseAction=function(h)return h.blocked or h.channel or h.queued and h.queued>0 end}
     local modules,envs={},{ }
@@ -63,13 +64,14 @@ local function fixture()
             DotaTime=function()return s.now end,GameTime=function()return s.now+90 end,
             GetTeamPlayers=function()return {0,1,2,3,4}end,GetTeamMember=function(k)return heroes[k]end,
             GetGameMode=function()return s.turbo and 23 or 0 end,GAMEMODE_TURBO=23,GAMEMODE_MO=99,GAMEMODE_1V1MID=21,
-            Vector=function(x)return x end,
-            GetAncient=function()return {x=-3000,GetLocation=function()return -3000 end}end,
-            GetTower=function()return {x=-500,GetLocation=function()return -500 end}end,TOWER_TOP_1=0,TOWER_MID_1=3,TOWER_BOT_1=6,
+            Vector=vector,
+            GeneratePath=function(a,z,_,callback)callback(math.abs(a.x-z.x),{z})end,
+            GetAncient=function()return {x=-3000,GetLocation=function()return vector(-3000)end}end,
+            GetTower=function()return {x=-500,GetLocation=function()return vector(-500)end}end,TOWER_TOP_1=0,TOWER_MID_1=3,TOWER_BOT_1=6,
             TEAM_RADIANT=2,TEAM_DIRE=3,LANE_TOP=1,LANE_MID=2,LANE_BOT=3,
-            GetRuneSpawnLocation=function(k)return assert(s.spots[k])end,
-            GetRuneStatus=function(k)return s.status[k]end,GetUnitToLocationDistance=function(a,p)return math.abs(a.x-p)end,
-            IsLocationVisible=function()return not s.unseen end,IsLocationPassable=function(p)return p~=s.wall end,
+            GetRuneSpawnLocation=function(k)return vector(assert(s.spots[k]))end,
+            GetRuneStatus=function(k)return s.status[k]end,GetUnitToLocationDistance=function(a,p)return math.abs(a.x-p.x)end,
+            IsLocationVisible=function()return not s.unseen end,IsLocationPassable=function(p)return p.x~=s.wall end,
             RUNE_BOUNTY_1=-1,RUNE_BOUNTY_2=0,RUNE_POWERUP_1=1,RUNE_POWERUP_2=2,
             RUNE_STATUS_MISSING=0,RUNE_STATUS_AVAILABLE=1,RUNE_STATUS_UNKNOWN=2,
             BOT_MODE_LANING=1,BOT_MODE_ATTACK=2,BOT_MODE_RETREAT=4,BOT_MODE_RUNE=7,BOT_MODE_WARD=22,
@@ -140,7 +142,7 @@ end
 do
     local s,h,m,j,e=fixture();ordinary(s)
     h[5].human=true;check(not plan(s,h,m,j,e,4),'nearby human reserves the rune for whole team')
-    h[5].x=10000;h[5].ping={location=-2400,time=990,normal_ping=true}
+    h[5].x=10000;h[5].ping={location=e[5].Vector(-2400),time=990,normal_ping=true}
     check(not plan(s,h,m,j,e,4),'human ping respected using GameTime')
     s.now=906;check(plan(s,h,m,j,e,4)~=nil,'expired ping releases human reservation')
 end
@@ -156,7 +158,7 @@ end
 do
     local s,h,m,j,e=fixture();ordinary(s)
     for i=1,5 do if i~=1 then h[i].dead=true end end
-    for _,env in ipairs(e)do env.GetAncient=function()return {x=-10000,GetLocation=function()return -10000 end}end end
+    for _,env in ipairs(e)do env.GetAncient=function()return {x=-10000,GetLocation=function()return env.Vector(-10000)end}end end
     h[1].x=-1965
     s.enemy={x=-3340,GetPlayerID=function()return 9 end,GetCurrentMovementSpeed=function()return 300 end}
     check(plan(s,h,m,j,e,1)~=nil,'publicly safe short local race remains available to a nearby core')
