@@ -267,16 +267,53 @@ function X.SkillsComplement()
 end
 
 local function HasSafeShacklesPosition(enemy)
-	for _, other in ipairs(hEnemyList) do
-		if other ~= enemy and J.IsValidHero(other) and not J.IsSuspiciousIllusion(other) and not J.IsDisabled(other)
-			and J.IsInRange(bot, other, math.max(550, other:GetAttackRange() + 200)) then return false end
+	local function known(v)return type(v)=='number' and v==v and v>=0 and v<math.huge end
+	local cast,channel,effectKind,start,startControl,damage,control,nonhero,projectile,health
+	local function finish(allowed,reason)
+		if J.Customize and J.Customize.TraceLaneDecisions
+			and (not bot.ohaShackleSafetyTrace or DotaTime()-bot.ohaShackleSafetyTrace>=5) then
+			bot.ohaShackleSafetyTrace=DotaTime()
+			print('[OHA lane shackle safety]',DotaTime(),bot:GetPlayerID(),reason,
+				'cast='..tostring(cast),'channel='..tostring(channel),'effects='..tostring(effectKind),
+				'start='..tostring(start),'startControl='..tostring(startControl),'damage='..tostring(damage),
+				'control='..tostring(control),'nonhero='..tostring(nonhero),'projectile='..tostring(projectile),'hp='..tostring(health))
+		end
+		return allowed
 	end
-	return true
+	if not J.GetVisibleThreatAt or not J.GetSideSupportNonHeroDamage
+		or not J.GetCreepAttackProjectileWillRealDamage or not J.GetLaneOngoingEffectCoverage
+		or not J.AllowsLaneResourceEffectAdmission then return finish(false,'risk-api-unknown') end
+	cast,channel=abilityE:GetCastPoint(),abilityE:GetChannelTime()
+	if not known(cast) or not known(channel) or channel<=0 then return finish(false,'cast-or-channel-unknown') end
+	local effects=J.GetLaneOngoingEffectCoverage(bot)
+	effectKind=effects and effects.kind
+	if not effects or effects.kind~='none' and effects.kind~='friendly-only'
+		or not J.AllowsLaneResourceEffectAdmission(effects,DotaTime()) then return finish(false,'ongoing-effects-uncovered') end
+	local others={}
+	for _, other in ipairs(hEnemyList) do
+		if other ~= enemy then
+			if type(other.CanBeSeen)~='function' or not other:CanBeSeen() then return finish(false,'other-hero-unseen') end
+			if J.IsValidHero(other) and not J.IsSuspiciousIllusion(other) then others[#others+1]=other end
+		end
+	end
+	-- The target can act before the cast lands; other visible heroes remain
+	-- threats throughout the channel. The shared profile reads real visible
+	-- mana/cooldowns and their time to reach us, rather than a proximity veto.
+	local origin,horizon=bot:GetLocation(),cast+channel
+	start,startControl=J.GetVisibleThreatAt(bot,{enemy},origin,cast,true)
+	damage,control=J.GetVisibleThreatAt(bot,others,origin,horizon,true)
+	nonhero=J.GetSideSupportNonHeroDamage(bot,origin,horizon)
+	projectile=J.GetCreepAttackProjectileWillRealDamage(bot,horizon,true)
+	health=bot:GetHealth()
+	if not known(start) or not known(damage) or not known(nonhero) or not known(projectile)
+		or not known(health) or health<=0 then return finish(false,'damage-or-body-unknown') end
+	if startControl~=false or control~=false then return finish(false,'reachable-interrupt') end
+	return finish(start+damage+nonhero+projectile<health,
+		start+damage+nonhero+projectile<health and 'qualified-channel' or 'channel-lethal-damage')
 end
 
 function X.GetLaneShacklesTarget()
-	if not J.IsInLaningPhase(bot) or not abilityE or not J.CanCastAbility(abilityE) or nHP < 0.55
-		or bot:WasRecentlyDamagedByAnyHero(1.5) then return nil end
+	if not J.IsInLaningPhase(bot) or not abilityE or not J.CanCastAbility(abilityE) then return nil end
 	local partner = J.GetLanePartner(bot)
 	local enemy = J.GetLaningPeelTarget(bot, partner, hEnemyList, abilityE:GetCastRange() + aetherRange, true)
 	if enemy and HasSafeShacklesPosition(enemy) then return enemy end

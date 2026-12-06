@@ -943,7 +943,7 @@ print('PASS: Shaman plans a safe siege and serpent wards use their own attack ra
 
 do
     local shackle, shock = ability({}), ability({})
-    local core, rival, interrupter = {}, {}, {GetAttackRange=function()return 500 end}
+    local core, rival, interrupter = {}, {}, {CanBeSeen=yes,GetAttackRange=function()return 500 end}
     local risky, order = false, nil
     local caster = {GetLevel=function()return 3 end, GetMana=function()return 280 end, GetMaxMana=function()return 300 end,
         GetHealth=function()return 540 end, GetMaxHealth=function()return 640 end, GetLocation=empty,
@@ -952,6 +952,9 @@ do
     local j = {CanNotUseAbility=no, GetProperTarget=no, GetAlliesNearLoc=empty, IsItemAvailable=no, SetReportMotive=no, SetQueuePtToINT=no,
         IsInLaningPhase=yes, CanCastAbility=yes, GetLanePartner=function()return core end, IsValidHero=yes,
         IsSuspiciousIllusion=no, IsDisabled=no, IsInRange=yes, IsAttacking=no,
+        GetVisibleThreatAt=function(_,targets)return 0,risky and targets[1]==interrupter end,
+        GetSideSupportNonHeroDamage=function()return 0 end,GetCreepAttackProjectileWillRealDamage=function()return 0 end,
+        GetLaneOngoingEffectCoverage=function()return {kind='none'}end,AllowsLaneResourceEffectAdmission=yes,
         GetNearbyHeroes=function() return risky and {rival,interrupter} or {rival} end,
         GetLaningPeelTarget=function(_, partner) assert(partner==core); return rival end}
     local shaman = loadHero('shadow_shaman',{shadow_shaman_shackles=shackle,shadow_shaman_ether_shock=shock},caster,j,

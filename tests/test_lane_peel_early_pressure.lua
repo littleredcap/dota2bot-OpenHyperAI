@@ -76,28 +76,40 @@ do
         IsDisabled=function()return false end,
         CanCastOnNonMagicImmune=function()return true end,CanCastOnTargetAdvanced=function()return true end,
         HasLaneFightFollowUp=function()return true end,GetFightDisableDelay=function()return s.delay end}
-    local b={WasRecentlyDamagedByAnyHero=function()return s.hit==true end}
+    j.GetVisibleThreatAt=function(_,targets)return s.damage or 0,s.other and targets[1]~=target and #targets>0 and not s.noInterrupt or false end
+    j.GetSideSupportNonHeroDamage=function()return s.nonhero or 0 end
+    j.GetCreepAttackProjectileWillRealDamage=function()return s.projectile or 0 end
+    j.GetLaneOngoingEffectCoverage=function()return {kind=s.effects or 'none'}end
+    j.AllowsLaneResourceEffectAdmission=function()return not s.effects end
+    local b={WasRecentlyDamagedByAnyHero=function()return s.hit==true end,
+        GetLocation=function()return {}end,GetHealth=function()return s.hp*1000 end}
     local hero=loadHero('shadow_shaman',{shackles=shackle},b,j,{'shock','hex','shackles','wards'},'pos_5')
     local function observe()
         for i=1,100 do
             local name=debug.getupvalue(hero.SkillsComplement,i)
             if not name then break end
             if name=='nHP'then debug.setupvalue(hero.SkillsComplement,i,s.hp)
-            elseif name=='hEnemyList'then debug.setupvalue(hero.SkillsComplement,i,s.other and {target,{GetAttackRange=function()return 600 end}} or {target})end
+            elseif name=='hEnemyList'then debug.setupvalue(hero.SkillsComplement,i,s.other and {target,{CanBeSeen=function()return true end,GetAttackRange=function()return 600 end}} or {target})end
         end
     end
     observe()
     check(hero.GetLaneShacklesTarget()==target,'a healthy support chains from a teammate actual attack without an Attack-mode requirement')
-    for _,why in ipairs({'no-attack','out-of-range','long-disable','hidden','recent-hit','low-body','second-threat'})do
-        s.attacking,s.inRange,s.delay,s.hidden,s.hit,s.hp,s.other=true,true,0,false,false,.8,false
+    for _,why in ipairs({'no-attack','out-of-range','long-disable','hidden','lethal-body-risk','second-threat','unknown-effects','projectile'})do
+        s.attacking,s.inRange,s.delay,s.hidden,s.hit,s.hp,s.other,s.damage,s.projectile,s.effects=true,true,0,false,false,.8,false,0,0,nil
         if why=='no-attack'then s.attacking=false
         elseif why=='out-of-range'then s.inRange=false
         elseif why=='long-disable'then s.delay=3
         elseif why=='hidden'then s.hidden=true
-        elseif why=='recent-hit'then s.hit=true
+        elseif why=='lethal-body-risk'then s.hp=.4;s.damage=250
         elseif why=='second-threat'then s.other=true
-        else s.hp=.4 end
+        elseif why=='unknown-effects'then s.effects='ownership-unknown'
+        else s.projectile=900 end
         observe();check(hero.GetLaneShacklesTarget()==nil,'stationary follow-up preserves '..why)
     end
+    s.attacking,s.inRange,s.delay,s.hidden,s.hp,s.other,s.damage,s.projectile,s.effects=true,true,0,false,.4,true,0,0,nil
+    s.noInterrupt=true;s.hit=true;observe()
+    check(hero.GetLaneShacklesTarget()==target,'low HP and past damage do not veto a fully qualified channel when the other enemy cannot interrupt')
+    s.noInterrupt=false
+    check(hero.GetLaneShacklesTarget()==nil,'the same nearby enemy with an available interrupt does veto the channel')
 end
 print('PASS: early lane peel ('..n..' checks).')
