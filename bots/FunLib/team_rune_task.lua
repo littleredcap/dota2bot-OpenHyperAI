@@ -2,7 +2,8 @@
 -- Allied decisions use public observations, never another VM's private leases.
 -- The legacy opening/bounty path is paired off by Enabled(), for rollback only.
 local Pickup=require(GetScriptDirectory()..'/FunLib/bounty_pickup')
-local M={Revision='team-rune-task-v1'}
+local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
+local M={Revision='team-rune-task-v2'}
 local function finite(v)return type(v)=='number' and v==v and math.abs(v)<math.huge end
 function M.Enabled(J)return J.Customize and J.Customize.UnifiedSideLaneController==true end
 local function data(bot)
@@ -27,7 +28,12 @@ local function hard(member)
 end
 local function retreating(E,h)
     local mode=h:GetActiveMode()
-    return mode==E.BOT_MODE_RETREAT or mode==E.BOT_MODE_EVASIVE_MANEUVERS and h:WasRecentlyDamagedByAnyHero(2)
+    -- An engine mode can remain selected with a zero bid, notably before the
+    -- horn. Match the public part of J.IsRetreating, without its own-VM task
+    -- adapter: a mode name alone is not an active survival responsibility.
+    return mode==E.BOT_MODE_RETREAT and h:GetActiveModeDesire()>(E.BOT_MODE_DESIRE_MODERATE or .5)
+            and h:DistanceFromFountain()>0
+        or mode==E.BOT_MODE_EVASIVE_MANEUVERS and h:WasRecentlyDamagedByAnyHero(2)
         or h:HasModifier('modifier_bloodseeker_rupture') and h:WasRecentlyDamagedByAnyHero(2)
         or mode==E.BOT_MODE_FARM and h:GetActiveModeDesire()>1
 end
@@ -110,13 +116,14 @@ local function route(J,E,h,point,distance,opening)
                 /math.max(1,rival:GetCurrentMovementSpeed())
             if eta+.65>=rivalETA then return false,'rival-arrives-first' end
             local damage,control=J.GetVisibleThreatAt(h,enemies,p,eta+.8,true)
-            if not finite(damage) or control or damage>=h:GetHealth()*.18 then return false,'route-damage-or-control' end
+            if not finite(damage) or control~=false or damage>=h:GetHealth()*.18 then return false,'route-damage-or-control' end
         end
     end
     return true
 end
-local function eligibility(J,E,h,t,now,members)
+local function eligibility(J,E,h,t,now,members,state)
     if not h:IsBot() or not J.IsValidHero(h) then return nil,'not-live-bot' end
+    if Recovery.HasTemporaryBody(h) then return nil,'temporary-body-expert' end
     if hard(h) then return nil,'actual-cast-queue-or-disabled' end
     if publicShot(J,h) then return nil,'unreleased-creep-shot' end
     if J.GetHP(h)<.68 or retreating(E,h) or fighting(J,E,h)
@@ -126,9 +133,17 @@ local function eligibility(J,E,h,t,now,members)
     end
     if J.IsDoingRoshan(h) or J.IsDoingTormentor(h)
         or J.IsDefending(h) and h:GetActiveModeDesire()>=.75 then return nil,'public-macro-duty' end
+    if E.BOT_MODE_WARD~=nil and h:GetActiveMode()==E.BOT_MODE_WARD
+        and h:GetActiveModeDesire()>=(t.opening and .93 or .86) then
+        return nil,'selected-ward-duty'
+    end
     local d=E.GetUnitToLocationDistance(h,t.point)
     if h:IsRooted() and d>150 then return nil,'rooted-travel' end
     if not finite(d) or d>5200 and not t.opening then return nil,'trip-too-long' end
+    local observed=state.progress[h:GetPlayerID()..'/'..t.key]
+    if t.opening and now>=0 and d>625 and not (observed and observed.openingDeparted) then
+        return nil,'opening-not-departed-before-horn'
+    end
     local eta=math.max(0,d-125)*1.12/math.max(1,h:GetCurrentMovementSpeed())
     if not t.opening then
         if t.prepare and (eta>t.spawn-now+1.25 or eta+4.5<t.spawn-now) then return nil,'departure-not-due' end
@@ -169,8 +184,8 @@ local function definitions(J,E,bot,now,members,state)
         spots={own,river}
         state.openingSpots=spots
     elseif now<=45 and state.openingSpots then
-        -- Same target survives the horn; a distant actor is allowed to finish
-        -- its walk. No six-second/700-range cutoff can discard that job.
+        -- A publicly observed pre-horn departure can finish its original walk.
+        -- Eligibility does not start a new distant opening trip after the horn.
         spots={E.RUNE_BOUNTY_1,E.RUNE_BOUNTY_2,state.openingSpots[2]}
     end
     local interval=E.GetGameMode()==E.GAMEMODE_TURBO and 180 or 240
@@ -214,7 +229,10 @@ local function stalled(state,E,c,now)
     if p and now>p.deadline then p.backoff=now+12;return true end
     if not selected then return false end
     if not p or now<p.last or now-p.last>2 or p.distance-c.distance>=100 then
+        local initial=p and p.initialDistance or c.distance
         state.progress[k]={since=now,last=now,distance=c.distance,
+            initialDistance=initial,openingDeparted=p and p.openingDeparted
+                or c.task.opening and now<0 and initial-c.distance>=100 or false,
             started=p and p.started or now,
             deadline=p and p.deadline or math.max(c.task.spawn+(c.task.opening and 45 or 6),now+c.eta*1.35+6)}
         return false
@@ -255,9 +273,10 @@ function M.Resolve(J,bot,E,reuse)
     for i,t in ipairs(tasks)do
         choices[i]={false}
         for _,h in ipairs(members)do
-            local c,reason=eligibility(J,E,h,t,now,members)
+            local c,reason=eligibility(J,E,h,t,now,members,state)
             if c and stalled(state,E,c,now) then c,reason=nil,'public-progress-stalled' end
-            diagnostics[#diagnostics+1]={spot=t.spot,id=h:GetPlayerID(),reason=reason}
+            diagnostics[#diagnostics+1]={spot=t.spot,id=h:GetPlayerID(),reason=reason,
+                mode=h:GetActiveMode(),desire=h:GetActiveModeDesire(),distance=E.GetUnitToLocationDistance(h,t.point)}
             if c then choices[i][#choices[i]+1]=c end
         end
     end
@@ -288,18 +307,30 @@ function M.Resolve(J,bot,E,reuse)
     local mine
     for _,c in pairs(best.assignments or {})do
         if c and c.member==bot and not M.Protected(J,bot,E) then
-            local ownDuty=J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot)
-            local ownTrip=not J.CanTakePostFightTrip or J.CanTakePostFightTrip(bot,c.task.point,false,true)
+            -- There is no post-fight/tower-trip responsibility before play.
+            -- Public real casts, survival, human claims and route safety above
+            -- still apply. Do not import an unselected macro proposal at -0:60.
+            local ownDuty=now>=0 and J.GetDefenseTeleportDuty and J.GetDefenseTeleportDuty(bot)
+            local admission={}
+            local ownTrip=now<0 or not J.CanTakePostFightTrip
+                or J.CanTakePostFightTrip(bot,c.task.point,false,true,admission)
             if not ownDuty and ownTrip then c.clock=now;mine=c
-            else diagnostics[#diagnostics+1]={spot=c.task.spot,id=c.id,reason='own-macro-admission-denied'} end
+            else diagnostics[#diagnostics+1]={spot=c.task.spot,id=c.id,
+                reason=ownDuty and 'own-defense-duty' or 'own-trip-'..tostring(admission.reason or 'denied')} end
         end
     end
     state.cache={clock=now,receipt=receipt,mode=bot:GetActiveMode(),action=bot:GetCurrentActionType(),
         health=bot:GetHealth(),mine=mine}
     if J.Customize.TraceLaneDecisions and #tasks>0 and (not state.planTrace or now-state.planTrace>=5) then
-        local why={}
-        for _,r in ipairs(diagnostics)do why[#why+1]=r.spot..':'..r.id..':'..r.reason end
-        print('[OHA team rune plan]',now,'tasks='..#tasks,'proposed='..best.count,
+        local why,observedTasks,assigned={},{},{}
+        for _,r in ipairs(diagnostics)do why[#why+1]=r.spot..':'..r.id..':'..r.reason
+            ..':mode='..tostring(r.mode)..':desire='..tostring(r.desire)..':d='..tostring(r.distance) end
+        for _,t in ipairs(tasks)do observedTasks[#observedTasks+1]=t.spot..':'..t.spawn..':'..t.status
+            ..':opening='..tostring(t.opening==true)..':prepare='..tostring(t.prepare==true) end
+        for i,c in pairs(best.assignments or {})do if c then assigned[#assigned+1]=tasks[i].spot..':'..c.id end end
+        table.sort(assigned)
+        print('[OHA lane team rune plan]',now,'self='..bot:GetPlayerID(),'tasks='..#tasks,
+            'observed='..table.concat(observedTasks,','),'assigned='..table.concat(assigned,','),'proposed='..best.count,
             'selfAdmitted='..tostring(mine~=nil),table.concat(why,','))
         state.planTrace=now
     end
@@ -326,7 +357,7 @@ function M.Release(J,bot,reason)
     if s and s.active then
         if s.active.receipt then cancel(J,bot,s.active.receipt) end
         if J.Customize.TraceLaneDecisions then
-            print('[OHA team rune release]',DotaTime(),bot:GetPlayerID(),s.active.key,reason or 'mode-end')
+            print('[OHA lane team rune release]',DotaTime(),bot:GetPlayerID(),s.active.key,reason or 'mode-end')
         end
         s.active=nil
     end
@@ -357,7 +388,7 @@ function M.Think(J,bot,E)
         M.Release(J,bot,'attempt-expired');return true
     end
     if J.Customize.TraceLaneDecisions and (not state.traced or now-state.traced>=2)then
-        print('[OHA team rune]',now,bot:GetPlayerID(),t.spot,t.spawn,t.status,math.floor(c.distance),a.deadline)
+        print('[OHA lane team rune]',now,bot:GetPlayerID(),t.spot,t.spawn,t.status,math.floor(c.distance),a.deadline)
         state.traced=now
     end
     if c.distance>150 then

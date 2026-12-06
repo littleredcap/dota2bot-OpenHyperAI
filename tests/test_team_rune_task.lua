@@ -4,7 +4,7 @@ local n=0
 local function check(v,why)n=n+1;assert(v,why)end
 local function no()return false end
 local function fixture()
-    local s={now=-60,spots={[-1]=-2400,[0]=2400,[1]=-1000,[2]=1000},status={[-1]=0,[0]=0,[1]=0,[2]=0}}
+    local s={now=-60,control=false,spots={[-1]=-2400,[0]=2400,[1]=-1000,[2]=1000},status={[-1]=0,[0]=0,[1]=0,[2]=0}}
     local heroes={}
     for i,x in ipairs({-1800,-1200,-600,-800,-2200})do
         local h={id=i-1,x=x,role=i,mode=1,action=1,hp=1,mp=1,orders={}}
@@ -18,7 +18,7 @@ local function fixture()
         h.GetHealth=function()return h.hp*1000 end
         h.GetCurrentMovementSpeed=function()return h.speed or 300 end
         h.GetActiveMode=function()return h.mode end
-        h.GetActiveModeDesire=function()return .86 end
+        h.GetActiveModeDesire=function()return h.desire or .86 end
         h.GetCurrentActionType=function()return h.action end
         h.GetAttackTarget=function()return h.target end
         h.GetAttackRange=function()return 600 end
@@ -72,7 +72,7 @@ local function fixture()
             IsLocationVisible=function()return not s.unseen end,IsLocationPassable=function(p)return p~=s.wall end,
             RUNE_BOUNTY_1=-1,RUNE_BOUNTY_2=0,RUNE_POWERUP_1=1,RUNE_POWERUP_2=2,
             RUNE_STATUS_MISSING=0,RUNE_STATUS_AVAILABLE=1,RUNE_STATUS_UNKNOWN=2,
-            BOT_MODE_LANING=1,BOT_MODE_ATTACK=2,BOT_MODE_RETREAT=4,BOT_MODE_RUNE=7,
+            BOT_MODE_LANING=1,BOT_MODE_ATTACK=2,BOT_MODE_RETREAT=4,BOT_MODE_RUNE=7,BOT_MODE_WARD=22,
             BOT_MODE_DEFEND_TOWER_TOP=11,BOT_MODE_DESIRE_NONE=0,BOT_ACTION_TYPE_IDLE=1,BOT_ACTION_TYPE_PICK_UP_RUNE=4}, {__index=_G})
         local cache={}
         e._G=e
@@ -93,6 +93,7 @@ local function plan(s,h,m,j,e,i)return m[i].Resolve(j,h[i],e[i])end
 local function ordinary(s)s.now=900;s.status[-1]=1 end
 do
     local s,h,m,j,e=fixture()
+    s.spots[-1]=-6000
     for i=1,5 do
         local c=plan(s,h,m,j,e,i)
         check((i==4 or i==5)==(c~=nil),'same public team plan in five independent VMs')
@@ -100,10 +101,12 @@ do
     end
     h[5].mode=7;m[5].Think(j,h[5],e[5]);check(h[5].orders[1][1]=='move','selected Rune owns opening movement')
     h[4].mode=1;m[4].Think(j,h[4],e[4]);check(#h[4].orders==0,'unselected callbacks cannot dispatch')
-    s.now=7;s.status[-1]=1;h[5].x=-1200
+    s.now=-59;h[5].x=-2550
+    for i=1,5 do plan(s,h,m,j,e,i)end
+    s.now=7;s.status[-1]=1;h[5].x=-4800
     local c=plan(s,h,m,j,e,5)
     check(c and c.task.spot==-1,'same job survives horn plus six seconds and more than 700 range')
-    h[5].x=-2350;m[5].Think(j,h[5],e[5]);check(h[5].orders[#h[5].orders][1]=='pick','arrival produces actual pickup submission')
+    h[5].x=-5950;m[5].Think(j,h[5],e[5]);check(h[5].orders[#h[5].orders][1]=='pick','arrival produces actual pickup submission')
     s.status[-1]=0;m[5].Think(j,h[5],e[5]);check(not h[5].ohaTeamRunes.active,'disappearance releases the work, not a fabricated team receipt')
 end
 do
@@ -228,14 +231,16 @@ do
 end
 do
     local s,h,m,j,e=fixture()
+    s.spots[-1]=-6000
     local f=assert(io.open('bots/mode_rune_generic.lua','rb'));local code=f:read('*a');f:close()
     setfenv(assert(loadstring(code)),e[5])()
     check(e[5].GetDesire()==.93,'actual Rune callback bids for opening ownership')
     h[5].mode=7;e[5].Think()
     check(h[5].orders[1][1]=='move','actual Rune callback executes, with no ability/Lane writer')
-    s.now=7;s.status[-1]=1;h[5].x=-1200
+    s.now=-59;h[5].x=-2550;e[5].GetDesire()
+    s.now=7;s.status[-1]=1;h[5].x=-4800
     check(e[5].GetDesire()==.93,'actual Rune bid survives the previous horn cutoffs')
-    h[5].x=-2350;e[5].Think()
+    h[5].x=-5950;e[5].Think()
     check(h[5].orders[#h[5].orders][1]=='pick','actual Rune callback completes the pickup handoff')
     s.now=8;s.status[-1]=0
     check(e[5].GetDesire()==0,'ordinary power-rune fallback cannot create a second opening owner')

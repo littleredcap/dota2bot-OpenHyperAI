@@ -5,6 +5,15 @@ local M={}
 
 local function finite(v)return type(v)=='number' and v==v and math.abs(v)<math.huge end
 
+-- These actual temporary bodies already have complete special handling in
+-- the original modes. HP/MP regeneration cannot restore their normal life.
+-- Do not confuse them with recoverable Grave/False Promise protection.
+function M.HasTemporaryBody(bot)
+    return bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
+        or bot:HasModifier('modifier_item_helm_of_the_undying_active')
+        or bot:HasModifier('modifier_dazzle_nothl_projection_soul_clone')
+end
+
 local function healing(bot)
     return bot:HasModifier('modifier_tango_heal') or bot:HasModifier('modifier_flask_healing')
         or bot:HasModifier('modifier_bottle_regeneration')
@@ -20,6 +29,7 @@ end
 -- the full qualifier must prove zero damage/control at every path sample.
 function M.LocalContact(J,E,bot,purpose)
     if purpose~='lane-transit' and purpose~='lane-last-hit' then return false end
+    if M.HasTemporaryBody(bot) then return false end
     if not J.Customize or J.Customize.UnifiedSideLaneController~=true
         or type(E.GetBot)~='function' or E.GetBot()~=bot then return false end
     local clock,lane=E.DotaTime(),bot:GetAssignedLane()
@@ -39,6 +49,7 @@ function M.BodyReady(hp,mp)
 end
 
 function M.AllowsDeparture(J,bot,state)
+    if M.HasTemporaryBody(bot) then return true end
     local goal=state and state.recoveryGoal
     if not goal or goal.actor~=bot or goal.lane~=bot:GetAssignedLane() then return true end
     return M.BodyReady(J.GetHP(bot),J.GetMP(bot))
@@ -82,7 +93,8 @@ function M.RefreshGoal(J,E,bot,state,inScope)
     local goal=state.recoveryGoal
     if not goal then return end
     local reason
-    if not inScope or goal.actor~=bot or goal.lane~=bot:GetAssignedLane() then reason='scope-ended'
+    if M.HasTemporaryBody(bot) then reason='temporary-body-expert'
+    elseif not inScope or goal.actor~=bot or goal.lane~=bot:GetAssignedLane() then reason='scope-ended'
     elseif not bot:IsAlive() then reason='actor-unavailable'
     else
         local hp,mp=J.GetHP(bot),J.GetMP(bot)
@@ -92,6 +104,7 @@ function M.RefreshGoal(J,E,bot,state,inScope)
 end
 
 function M.Accept(J,E,bot,state,proposal,receipt)
+    if M.HasTemporaryBody(bot) then return end
     if not proposal or proposal.recoveryHome~=true then return end
     local native=proposal.action=='native' and bot:GetActiveMode()==proposal.mode
     if not native and not receipt then return end
@@ -165,6 +178,7 @@ function M.LocalReturn(J,E,bot,s,point)
 end
 
 function M.Plan(J,E,bot,s,state)
+    if M.HasTemporaryBody(bot) then return end
     local hp,mp=J.GetHP(bot),J.GetMP(bot)
     local home=state and state.recoveryGoal~=nil
     if not finite(hp) or not finite(mp) then
@@ -214,6 +228,7 @@ end
 -- and short producer reservations, before native Lane/combat/camp fallback.
 -- A local constraint is observed afresh, not an accepted fountain goal.
 function M.Local(J,E,bot,s,state)
+    if M.HasTemporaryBody(bot) then return end
     local hp,mp,range=J.GetHP(bot),J.GetMP(bot),bot:GetAttackRange()
     if not finite(hp) or not finite(mp) or not finite(range) then
         s.localRecovery=true

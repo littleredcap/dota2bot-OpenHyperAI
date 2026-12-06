@@ -3,7 +3,7 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
-local M={Revision='unified-side-lane-v20'}
+local M={Revision='unified-side-lane-v21'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -248,6 +248,8 @@ function M.Bid(J,bot,mode,E)
             'recoveryReleasedAt='..tostring(state.recoveryReleased and state.recoveryReleased.clock),
             'localRecovery='..tostring(s.localRecovery),
             'localRecoveryReturn='..tostring(s.localRecoveryReturn),'returnRefusal='..tostring(s.returnRefusal),
+            'returnDeadline='..tostring(state.returnLeg and state.returnLeg.deadline
+                or decision.proposal and decision.proposal.returnDeadline),
             'holdVerified='..tostring(state.localHold and state.localHold.verified),
             'holdFailed='..tostring(state.localHold and state.localHold.failed),
             'localRecoverySeconds='..tostring(s.localRecoverySeconds),

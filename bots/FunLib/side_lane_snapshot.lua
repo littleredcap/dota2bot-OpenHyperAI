@@ -124,7 +124,7 @@ function M.InScope(J,E,bot)
     if type(J.Customize)~='table' or J.Customize.UnifiedSideLaneController~=true then return false end
     local now=E.DotaTime()
     if now<0 or now>=900 or not bot:IsHero() or bot:IsIllusion() or bot.ohaUnifiedLaneEligible==false
-        or bot.ohaEngineMid==true then return false end
+        or bot.ohaEngineMid==true or Recovery.HasTemporaryBody(bot) then return false end
     local lane=bot:GetAssignedLane()
     return (lane==E.LANE_TOP or lane==E.LANE_BOT) and J.IsInLaningPhase(bot)
         and E.GetGameMode()~=E.GAMEMODE_MO and E.GetGameMode()~=E.GAMEMODE_1V1MID
