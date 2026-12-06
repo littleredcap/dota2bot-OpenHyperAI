@@ -80,6 +80,13 @@ function M.Run(J,E,bot,state,snapshot,decision)
     if p.mode~=bot:GetActiveMode() then return true,'waiting-for-selected-mode' end
     if p.action=='nativeLane' then return true,'native-lane-executor' end
     if p.action=='native' then Recovery.Accept(J,E,bot,state,p);return false,p.reason end
+    if p.interruptChannel then
+        if decision.kind~='survival'or p.action~='move'or not snapshot.commitment
+            or snapshot.commitment.channel~=p.interruptChannel then return true,'channel-identity-changed'end
+        local receipt=J.IssueOwnedAction(bot,'unified-channel-survival','Action_ClearActions',true)
+        if not receipt then return true,'channel-stop-not-submitted'end
+        state.execution,state.drag,state.returnLeg,state.resourceLeg,state.resourceWait=nil,nil,nil,nil,nil
+    end
     if p.action=='wait' then
         if bot.ohaLaneCamp and E.Camp then E.Camp.Cancel(bot,'lane-timing-or-wait') end
         if p.resourceWindow then

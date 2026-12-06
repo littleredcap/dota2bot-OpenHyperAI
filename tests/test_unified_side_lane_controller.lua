@@ -90,7 +90,8 @@ local function fixture(core)
     local old=e.require;local modules={}
     e.require=function(path)
         if path=='bots/FunLib/lane_camp' then return e.Camp end
-        if path:find('bots/FunLib/side_lane_',1,true)==1 or path=='bots/FunLib/lane_plan' then
+        if path:find('bots/FunLib/side_lane_',1,true)==1 or path=='bots/FunLib/lane_plan'
+            or path=='bots/FunLib/channel_reposition' then
             if not modules[path] then modules[path]=setfenv(assert(loadfile(path..'.lua')),e)() end
             return modules[path]
         end

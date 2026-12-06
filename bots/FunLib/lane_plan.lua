@@ -61,6 +61,14 @@ function M.Choose(snapshot)
         and commitment.pendingUntil<=snapshot.clock+0.12
     local protected=current(snapshot,commitment) and commitment.current==true
         and (commitment.actual==true or pending) and commitment.receipt~=nil
+    if protected and commitment.channel and snapshot.mustEscape==true and snapshot.ownershipKnown==true then
+        for _,p in ipairs(snapshot.proposals or {})do
+            if eligible(snapshot,p)and p.kind=='survival'and p.action=='move'
+                and p.interruptChannel==commitment.channel then
+                return result(snapshot,p.kind,p.reason,p)
+            end
+        end
+    end
     if protected and (commitment.hard==true or snapshot.mustEscape~=true) then
         return result(snapshot,'protect',commitment.reason or 'actual-commitment',commitment)
     end

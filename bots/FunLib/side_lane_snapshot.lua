@@ -5,6 +5,7 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local WaveContext=require(GetScriptDirectory()..'/FunLib/side_lane_wave_context')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
+local Channel=require(GetScriptDirectory()..'/FunLib/side_lane_channel')
 local M={}
 local function finite(v) return type(v)=='number' and v==v and math.abs(v)<math.huge end
 
@@ -205,10 +206,11 @@ local function commitment(s,J,E,bot)
         nativeTrade=finite(release) and release>0
     end
     if hard or shot or attack or nativeTrade then
+        local channel=hard and Channel.Observe(bot,s.queued)
         s.commitment={actor=bot,lane=s.lane,clock=s.clock,current=true,actual=hard or finishing or attack or nativeTrade,
             pending=pending==true,pendingUntil=pendingUntil,
             receipt=s.submission or target or s.action,mode=s.mode,bid=0.90,
-            hard=hard,reason=hard and 'cast-queue-or-disabled' or finishing and 'unreleased-resource'
+            hard=hard,channel=channel,reason=channel and 'observed-stationary-channel' or hard and 'cast-queue-or-disabled' or finishing and 'unreleased-resource'
                 or shot and 'resource-submission-grace' or nativeTrade and 'unreleased-native-trade' or 'unreleased-trade'}
     end
 end
@@ -263,7 +265,7 @@ function M.Capture(J,E,bot,state,selected)
     if acquired then
         s.macro={actor=bot,lane=s.lane,clock=now,accepted=true,reason=reason}
     end
-    if s.commitment and s.commitment.hard then return s end
+    if s.commitment and s.commitment.hard and not s.commitment.channel then return s end
 
     s.enemies={}
     for _,u in ipairs(J.GetNearbyHeroes(bot,1600,true,E.BOT_MODE_NONE)) do
@@ -297,6 +299,17 @@ function M.Capture(J,E,bot,state,selected)
     local towerFocus=s.enemyTower and s.enemyTower:GetAttackTarget()==bot
     s.mustEscape=towerFocus==true or s.harm>=s.health*0.80
     local hazard=J.GetChronosphereAvoidanceLocation(bot) or J.GetShrapnelEscapeLocation(bot)
+    if s.commitment and s.commitment.channel then
+        -- Only survival can interrupt a channel. Resources, ordinary pressure,
+        -- recovery, macro changes and an expert's preparation cannot acquire it.
+        s.mustEscape=s.mustEscape or hazard~=nil
+        local point=Channel.Exit(J,E,bot,s)
+        if point then
+            proposal(s,'survival','move',{point=point,routeKnown=true,bid=1.0,
+                interruptChannel=s.commitment.channel,reason='qualified-channel-survival-exit'})
+        end
+        return s
+    end
     if hazard then
         s.mustEscape=true
         retreatIfUnavailable(s,proposal(s,'survival','move',{point=hazard,routeKnown=true,bid=1.0,reason='existing-area-hazard-exit'}),E)

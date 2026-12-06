@@ -3,7 +3,7 @@ local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
 local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
-local M={Revision='unified-side-lane-v14'}
+local M={Revision='unified-side-lane-v15'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -106,6 +106,9 @@ function M.CanReserveLastHit(J,bot,creep,E)
 end
 
 local function protectsAction(state,s,d)
+    -- An exit bid does not authorize another expert to replace the channel.
+    -- Its current identity is canceled only by the selected survival consumer.
+    if s.commitment and s.commitment.channel then return true end
     if d.kind=='protect' and (s.commitment.hard or not s.mustEscape) then return true end
     -- A fake order and its mandatory return are one accepted micro action.
     -- The zero-queue gap must not let a spell append behind the fake attack.
@@ -213,6 +216,8 @@ function M.Bid(J,bot,mode,E)
             'selectedMode='..tostring(s.mode),'action='..tostring(s.action),'lastAttack='..tostring(s.lastAttack),
             'target='..tostring(decision.target),'x='..tostring(s.origin and s.origin.x),
             'y='..tostring(s.origin and s.origin.y),'resourceRefusal='..tostring(s.resourceRefusal),
+            'channel='..tostring(s.commitment and s.commitment.channel and s.commitment.channel:GetName()),
+            'channelRisk='..tostring(s.harm),'channelRoute='..tostring(s.channelRoute),
             'actualAttackTarget='..Snapshot.ObservedAttack(J,E,s),
             Snapshot.ObservedBody(s),
             'submission='..tostring(s.submission and s.submission.id),
