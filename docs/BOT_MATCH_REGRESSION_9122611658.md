@@ -84,8 +84,8 @@
 实际装载854c647583bc91086c13f9dbbcfb3fc9e2dd2c24，策略仍c280d705ece59005b3322f4b5ccc151732dc183d，7010/11310915。实际0下WK/1中火枪/2上DK/3上术士/4下小Y。155入口/484语法/2JS、207控制器/98执行契约/32纯规划及Python工具在精确归档通过；不构建。7de157b初版仅离线，未对局。八份保护WIP未变、不加载。
 2747个bid观测均取得身体状态，bodyObservation=unknown为0；实际目标none2505、unobserved54，其余可见英雄/兵。实际目标先可见再读位置/血量；历史Lua目标只记录当前可见值callTargetNow，不当历史坐标。LuaCallClock只是API正常返回时刻，既不证明引擎接受也不证明执行。
 完整actions复核的DK1:22.60–1:41.60无输出，最近兵872，599/820→720/820；实际Lane/Idle/queue0/actualAttackTarget=none、activity1500、无缴械/定身，最近Lua为0:29.90喷火队列，之后未新增。该段不能归为刚发Lua移动未兑现，也不能假设已经在普攻射程；需要完成安全资源接近职责。
-小Y3:19.60–3:31.60满770、兵距552、完整actions无输出，actualLane/Idle/queue0、无目标，上一Lua尾刀3:11.53，之后无新调用。WK同窗最近355、58伤害，不能叫完全挂机；没有观察到新Lua调用或攻击目标，需区分持续/召唤伤害与主身出手。
-DK1:06.60–1:16.60最近135、HP602→521，完整actions伤害161；即使抽样中多次Idle也不能冒称持续完全不动。术士1:00.10–1:17.87抽样Idle组中LastAttack发生变化，同样不能只凭0.7秒抽样断言整段不出手。停位结论以完整actions及释放时刻为准。
+小Y3:19.60–3:31.60满770、兵距552、完整actions无输出，actualLane/Idle/queue0、无目标，上一Lua尾刀3:11.53，之后无新调用。WK同窗最近355、承受58伤害且无确认输出；没有观察到新Lua调用或攻击目标，不能把承伤当召唤物或主身输出。
+DK1:06.60–1:16.60最近135、HP602→521，完整actions确认输出为空、承受161伤害；不能把承伤当输出，实际释放另核。术士1:00.10–1:17.87抽样Idle组中LastAttack发生变化，同样不能只凭0.7秒抽样断言整段不出手。停位结论以完整actions及释放时刻为准。
 发现重构职责遗漏：opponent mode_laning_generic无Think，但mode_team_roam_generic的CarryFindTarget/SupportFindTarget仍主动选普通兵，GetDesire设置targetUnit/SetTarget，Think直接AttackUnit；DK、WK、火枪在其公开核心名单。原生Lane并不是对手完整收兵管线。我方未迁移中路也保留TeamRoam；R267/R268比较已记录此事实。不能将Lane无Think简化成双方全部尾刀都原生。
 V6把边路核心普通Lua选择/贴兵撤掉，Snapshot核心只认可引擎已选current creep，而随后核心提前return(nativeLane)，统一TeamRoam包装又拦旧资源执行。这不是完整迁移：一旦原生实际无目标，就没有核心普通资源候选与消费。该遗漏能解释当前控制器为什么放任部分接近/收刀空档，但不单凭它解释此前全部长期亏损，也不把每个原生等待都判错误。
 按CORE-RESOURCE-INCOMPLETE冻结这项原生完整职责假设。下一步将核心/辅助的普通兵选择、可达落点、等待时点、出手及实际承诺保护收归同一个资源组件和唯一选中执行入口；旧TeamRoam继续关闭，不重新开多条执行路。先用核心可见安全尾刀/反补、提前到位、已经开始的原生尾刀及危险反例建立旧红新绿，再精确全量检查、推送与短局验证。
@@ -117,16 +117,16 @@ V6把边路核心普通Lua选择/贴兵撤掉，Snapshot核心只认可引擎已
 | strict/0:00.60–0:19.60 | 术士 750/750→750/750；5373–10316 | {}；术士开局满血远兵待线，不叫可补而不补。 仲裁采样{'kind=nativeLane reason=native-lane-continuation': 21} |
 | strict/0:05.60–0:19.60 | 龙骑 760/760→760/760；4932–8153 | {}；DK开局满血远兵待线。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 14} |
 | strict/0:13.60–0:25.60 | 骷髅王 800/800→800/800；2185–5677 | {}；WK开局远兵待线。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 13} |
-| strict/1:06.60–1:16.60 | 龙骑 602/760→521/760；135–137 | {}；DK近135有161伤害且失血81，是输出反例。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 11, 'kind=protect reason=unreleased-resource': 1} |
+| strict/1:06.60–1:16.60 | 龙骑 602/760→521/760；135–137 | {}；DK近135无确认输出，承受161伤害且失血81，是停攻受伤候选。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 11, 'kind=protect reason=unreleased-resource': 1} |
 | strict/1:22.60–1:41.60 | 龙骑 599/820→720/820；872–3880 | {}；DK无输出但兵距872需接近，实际Lane无目标、无新Lua调用，详见正文。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 22} |
 | strict/3:19.60–3:31.60 | 小 Y 770/770→770/770；552–1095 | {}；小Y满770、近552无输出，实际Lane无目标/无队列，详见正文。 仲裁采样{'kind=nativeLane reason=native-lane-continuation': 13} |
-| strict/3:19.60–3:31.60 | 骷髅王 902/920→893/920；355–923 | {}；WK近355有58伤害，不能叫完全挂机；主身释放另核。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 13} |
-| strict/7:11.60–7:22.60 | 骷髅王 316/980→863/980；8852–10204 | {}；WK泉区316→863并有40伤害，真实恢复不叫无效停位。 仲裁采样{'kind=recovery reason=fountain-regeneration': 13} |
+| strict/3:19.60–3:31.60 | 骷髅王 902/920→893/920；355–923 | {}；WK近355承受58伤害、无确认输出；主身释放另核。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 13} |
+| strict/7:11.60–7:22.60 | 骷髅王 316/980→863/980；8852–10204 | {}；WK泉区316→863并承受40伤害，真实恢复不叫无效停位。 仲裁采样{'kind=recovery reason=fountain-regeneration': 13} |
 | drift/0:13.60–0:26.60 | 小 Y 690/690→690/690；2429–6219 | {}；小Y开局远兵等待。 仲裁采样{'kind=nativeLane reason=native-lane-continuation': 15} |
 | drift/0:31.60–0:42.60 | 小 Y 690/690→690/690；196–405 | {'伤害': 350}；小Y首波近196有350伤害，判完全挂机错误。 仲裁采样{'kind=nativeLane reason=native-lane-continuation': 10, 'kind=receive reason=wave-contact-position': 3, 'kind=protect reason=cast-queue-or-disabled': 1} |
 | drift/3:29.60–3:41.60 | 龙骑 840/900→900/900；682–1174 | {}；DK近682、840→900、无输出；最早资源接触和尾刀候选缺失继续核。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 14} |
 
-完整actions.tsv为输出存在性来源；全部{'strict': 8, 'drift': 3}共11候选已核，持续伤害/施法/恢复保留正常反例。
+停位原包outputs为确认输出，damage为承受伤害；承伤不计输出。完整actions.tsv为输出存在性来源；全部{'strict': 8, 'drift': 3}共11候选已核，持续伤害/施法/恢复保留正常反例。
 
 | 计分死亡 | 实际来伤与复核 |
 | --- | --- |

@@ -122,14 +122,14 @@ V8的几何输入已实际运行，bid采样中home/foreign/unknown字段可见�
 | strict/9:52.67–10:03.67 | 龙骑 952/1070→1058/1070；633–1953 | {}；DK末段近633、回血，无输出；截到实际末帧，不补造后继。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 13} |
 | drift/0:00.67–0:20.67 | 术士 750/750→750/750；5058–10339 | {}；术士开局远兵待线，不能算可补机会。 仲裁采样{'kind=nativeLane reason=native-lane-continuation': 22} |
 | drift/0:14.67–0:25.67 | 小 Y 690/690→690/690；2728–5937 | {}；小Y首波前远兵待线。 仲裁采样{'kind=nativeLane reason=native-lane-continuation': 12} |
-| drift/2:19.67–2:29.67 | 龙骑 800/800→759/800；1667–2457 | {}；DK兵距1667、HP800→759，有55伤害，不能叫完全无输出。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 10, 'kind=survival reason=native-survival-takeover': 1} |
+| drift/2:19.67–2:29.67 | 龙骑 800/800→759/800；1667–2457 | {}；DK兵距1667、HP800→759，承受55伤害且无确认输出；兵远，不能由承伤反推有出手或可收刀。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 10, 'kind=survival reason=native-survival-takeover': 1} |
 | drift/2:30.67–2:40.67 | 龙骑 765/800→800/800；645–1598 | {}；DK近645、HP765→800，无输出，actualLane。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 11} |
 | drift/5:04.67–5:15.67 | 龙骑 453/900→697/900；521–677 | {'治疗': 190}；DK近521回血453→697，有治疗190，无伤害。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 12} |
 | drift/7:47.67–7:58.67 | 龙骑 1010/1010→1010/1010；258–585 | {}；DK近258满1010，无动作输出，actualLane/Idle反复采样；具体原生目标和上一命令时间缺。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 13} |
 | drift/8:25.67–8:41.67 | 龙骑 1038/1070→1070/1070；164–957 | {'治疗': 15}；DK近164满血微回血，16秒无伤害/技能收益；实际Lane选择后仍无收取。 仲裁采样{'kind=nativeLane reason=native-core-resource-owner': 18} |
 | drift/9:52.67–10:03.67 | 术士 780/940→823/940；369–1739 | {}；术士末段近369无输出，回血780→823，候选延到末局截断。 仲裁采样{'kind=nativeLane reason=native-lane-continuation': 12} |
 
-完整actions.tsv为输出存在性来源；全部{'strict': 5, 'drift': 8}共13候选已核，持续伤害/施法/恢复保留正常反例。
+停位原包outputs为确认输出，damage为承受伤害；承伤不计输出。完整actions.tsv为输出存在性来源；全部{'strict': 5, 'drift': 8}共13候选已核，持续伤害/施法/恢复保留正常反例。
 
 | 计分死亡 | 实际来伤与复核 |
 | --- | --- |
