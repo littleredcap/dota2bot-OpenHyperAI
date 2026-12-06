@@ -3530,6 +3530,15 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
     local holdsAttack, approachStep = false, nil
     local best, bestScore, approach, approachScore, urgentApproach = nil, -math.huge, nil, -math.huge, false
     local bestValue, bestExpires, reserveValue = 0, false, 0
+    local reservation,reservationValue
+    local function reserveShot(creep,seconds,value)
+        if J.Customize and J.Customize.UnifiedSideLaneController==true
+            and type(seconds)=='number' and seconds>0 and seconds<=2.5
+            and (not reservationValue or value>reservationValue) then
+            reservation={target=creep,clock=DotaTime(),seconds=seconds,kind='lastHit'}
+            reservationValue=value
+        end
+    end
     local supportHandoff, blockedPartner = false, nil
     local handoffNow = DotaTime()
     if not core and not coveringLane and occupiedTime == nil and handoffNow >= 150 and handoffNow < 600 then
@@ -3618,6 +3627,7 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                             end
                         elseif wait <= math.max(0.48, occupiedTime or 0) then
                             holdsAttack = true
+                            reserveShot(creep,delay,value)
                         end
                     elseif (inRange or occupiedTime and core) and (not holdsAttack or inRange and valuable and value > reserveValue)
                         and (not occupiedTime or (wait or 0) < math.max(0.65, occupiedTime))
@@ -3625,6 +3635,7 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
                         local soon = delay + math.max(occupiedTime or 0, math.min(0.55, attackInterval * 0.5))
                         if CanReserveLaneCreepShot(creep, damage, delay, soon, attackers) then
                             holdsAttack = true
+                            reserveShot(creep,soon,value)
                             if inRange and valuable and GetLaneCreepHealthAt(creep, delay + attackInterval, attackers) <= 0 then
                                 reserveValue = math.max(reserveValue, value)
                             end
@@ -3689,9 +3700,9 @@ function J.GetLaningLastHitTarget(bot, creeps, tower, attackDamage, enemies, cov
             end
         end
     end
-    if reserveValue > bestValue then return nil, false, true end
+    if reserveValue > bestValue then return nil, false, true,nil,nil,nil,reservation end
     if best ~= nil then return best, false end
-    return approach, approach ~= nil, holdsAttack, urgentApproach, approachStep, supportHandoff
+    return approach, approach ~= nil, holdsAttack, urgentApproach, approachStep, supportHandoff,reservation
 end
 
 -- Spend at most one already-in-range shot before a routine observer trip.
@@ -4190,6 +4201,7 @@ function J.GetLaningDenyTarget(bot, creeps, tower, enemies)
     -- Account for an allied deny windup as well as the existing projectile pass.
     local attackers = GetLaneAttackers(bot, tower, enemies or {}, bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE))
     local best, score, reserve, urgent = nil, -math.huge, false, false
+    local reservation
     for _, creep in ipairs(creeps) do
         if J.IsValid(creep) and J.CanBeAttacked(creep)
             and J.IsInRange(bot,creep,J.GetAttackRangeToTarget(bot,creep)) and J.GetHP(creep) < 0.5 then
@@ -4206,14 +4218,19 @@ function J.GetLaningDenyTarget(bot, creeps, tower, enemies)
                     if candidate > score then best, score, urgent = creep, candidate, dying or priority > 0 end
                 elseif wait <= 0.48 then
                     reserve = true
+                    if J.Customize and J.Customize.UnifiedSideLaneController==true then
+                        reservation={target=creep,clock=DotaTime(),seconds=delay,kind='deny'}
+                    end
                 end
             elseif not reserve and remaining > actual and remaining <= actual * 2 then
                 reserve = CanReserveLaneCreepShot(creep, actual, delay,
                     delay + math.min(0.50, bot:GetSecondsPerAttack() * 0.45), attackers)
+                if reserve and J.Customize and J.Customize.UnifiedSideLaneController==true then reservation={target=creep,clock=DotaTime(),
+                    seconds=delay+math.min(0.50,bot:GetSecondsPerAttack()*.45),kind='deny'} end
             end
         end
     end
-    return best, reserve, urgent
+    return best, reserve, urgent,reservation
 end
 
 -- A non-urgent melee deny should not consume the only safe swing on a

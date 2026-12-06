@@ -105,6 +105,7 @@ local function fixture(rescue)
         ['game/botsinit'] = {CreateGeneric = empty},
         ['bots/Customize/general'] = {}, ['bots/FunLib/localization'] = {},
         ['bots/FunLib/aba_item'] = {}, ['bots/FunLib/aba_role'] = {},
+        ['bots/FunLib/custom_loader'] = {UnifiedSideLaneController=false},
     }
     local env = setmetatable({
         J = j, GetBot = function() return bot end, GetScriptDirectory = function() return 'bots' end,

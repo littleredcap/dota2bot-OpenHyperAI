@@ -3,6 +3,7 @@
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local M={}
 local function visible(J,u)return u~=nil and u:CanBeSeen() and J.IsValid(u)end
+local function finite(v)return type(v)=='number' and v==v and math.abs(v)<math.huge end
 
 function M.Observe(J,bot,s,selected)
     -- A real current swing is already owned. Contact/survival may inspect its
@@ -16,43 +17,114 @@ function M.Observe(J,bot,s,selected)
         end
         return {committed=true}
     end
-    local target,approach,reserve,urgent,point=J.GetLaningLastHitTarget(bot,s.wave,s.enemyTower,
+    local target,approach,reserve,urgent,point,_,reservation=J.GetLaningLastHitTarget(bot,s.wave,s.enemyTower,
         J.GetLaningAttackDamage(bot),s.enemies,nil,nil,selected==true and s.mode==s.scriptMode)
-    return {target=target,approach=approach,reserve=reserve,urgent=urgent,point=point}
+    return {target=target,approach=approach,reserve=reserve,urgent=urgent,point=point,reservation=reservation}
 end
 
 local function qualified(J,bot,s,creep,point,purpose)
     if not visible(J,creep) or not point then return false end
     local d=J.QualifyLaneCreepApproach(bot,s.lane,creep,point,s.enemyTower,s.enemies,purpose)
-    if d and d.allow==true and d.clock==s.clock and d.target==creep and d.point==point then return true end
+    if d and d.allow==true and d.clock==s.clock and d.target==creep and d.point==point then return d end
     s.resourceRefusal=d and d.reason or 'qualification-unavailable'
     return false
 end
 
-function M.Offer(J,bot,s,resource,offer)
+local function continuation(J,bot,s,state,target,purpose)
+    local leg=state and state.resourceLeg
+    if not leg or leg.target~=target or purpose and leg.purpose~=purpose or leg.receipt~=s.submission
+        or s.mode~=s.scriptMode or s.clock>=leg.deadline or not visible(J,target) then return end
+    local assigned=false
+    for _,u in ipairs(s.wave)do if u==target then assigned=true end end
+    if not assigned or J.GetLocationToLocationDistance(s.origin,leg.point)<=Plan.MoveArrivalDistance
+        or J.GetLocationToLocationDistance(leg.point,target:GetLocation())
+            >=J.GetLocationToLocationDistance(s.origin,target:GetLocation()) then return end
+    local d=qualified(J,bot,s,target,leg.point,leg.purpose)
+    if d then return leg,d end
+end
+
+function M.Offer(J,bot,s,resource,offer,state)
     local hit=resource.target
     s.resourceReserved=resource.reserve==true
     local ready=false
     if hit and (s.core or J.CanSupportTakeLaneLastHit(bot,hit)) then
         if not resource.approach and qualified(J,bot,s,hit,s.origin,'lane-last-hit') then
             ready=offer('lastHit','attack',{target=hit,targetVisible=true,reason='qualified-last-hit'}).eligible
-        elseif resource.approach and qualified(J,bot,s,hit,resource.point,'lane-last-hit') then
-            ready=offer('receive','move',{target=hit,point=resource.point,routeKnown=true,priority=Plan.Priority.lastHit-1,
-                reason=resource.urgent and 'urgent-resource-approach' or 'timed-resource-approach'}).eligible
+        elseif resource.approach then
+            local prior=state and state.resourceLeg
+            if prior and prior.target==hit and prior.receipt==s.submission and s.clock>=prior.deadline then
+                s.resourceRefusal='resource-contact-expired'
+            else
+                local leg,d=continuation(J,bot,s,state,hit,'lane-last-hit')
+                local point=leg and leg.point or resource.point
+                d=d or qualified(J,bot,s,hit,point,'lane-last-hit')
+                if d then ready=offer('receive','move',{target=hit,point=point,routeKnown=true,
+                    resourceStarted=leg and leg.startedAt,resourceDeadline=leg and leg.deadline,
+                    resourcePurpose='lane-last-hit',resourceSeconds=d.requiredSeconds,priority=Plan.Priority.lastHit-1,
+                    reason=resource.urgent and 'urgent-resource-approach' or 'timed-resource-approach'}).eligible end
+            end
         end
     end
-    local deny,reserve=J.GetLaningDenyTarget(bot,s.alliedWave,s.enemyTower,s.enemies)
+    local deny,reserve,_,reservation=J.GetLaningDenyTarget(bot,s.alliedWave,s.enemyTower,s.enemies)
     s.resourceReserved=s.resourceReserved or reserve==true
     if deny and not J.ShouldSaveSideDenySwing(bot,deny,s.wave,s.enemyTower,s.enemies)
         and qualified(J,bot,s,deny,s.origin,'lane-last-hit') then
         local proposal=offer('deny','attack',{target=deny,targetVisible=true,reason='qualified-deny'})
         ready=ready or proposal.eligible
     end
+    s.resourcesObserved=true
+    s.resourceReservation=resource.reservation or reservation
     return ready
 end
 
-function M.Receive(J,E,bot,s,offer)
+-- Hold only a real producer's near-future in-range shot. Its first selected
+-- deadline cannot slide while successive forecasts keep saying "soon".
+function M.Reserve(J,bot,s,state,offer)
+    local r=s.resourceReservation
+    if not r or r.clock~=s.clock or not finite(r.seconds) or r.seconds<=0 or r.seconds>2.5
+        or not visible(J,r.target) or not J.IsInRange(bot,r.target,J.GetAttackRangeToTarget(bot,r.target)) then return end
+    if J.IsAttacking(bot) and not visible(J,s.attackTarget) then
+        s.resourceRefusal='current-attack-target-unknown';return
+    end
+    local old=state.resourceWait
+    local deadline=old and old.deadline or s.clock+r.seconds
+    if s.clock>=deadline then s.resourceRefusal='forecast-wait-expired';return end
+    if not qualified(J,bot,s,r.target,s.origin,'lane-last-hit') then return end
+    return offer(r.kind,'wait',{target=r.target,targetVisible=true,resourceDeadline=deadline,
+        resourceWindow=true,reason='qualified-resource-window'})
+end
+
+function M.Refresh(state,s)
+    if s.resourcesObserved and state.resourceWait then
+        local r=s.resourceReservation
+        if not r then state.resourceWait=nil end
+    end
+end
+
+function M.AcceptLeg(J,bot,state,s,p,receipt)
+    if not receipt or not p.resourcePurpose then return end
+    local old=state.resourceLeg
+    if old and old.receipt==receipt then return end
+    if not finite(p.resourceSeconds) or p.resourceSeconds<=0 or p.resourceSeconds>2.5 then return end
+    state.resourceLeg={target=p.target,point=p.point,purpose=p.resourcePurpose,receipt=receipt,
+        startedAt=p.resourceStarted or s.clock,deadline=p.resourceDeadline or s.clock+p.resourceSeconds}
+end
+
+function M.Receive(J,E,bot,s,offer,state)
     if #s.wave==0 then return end
+    local leg=state and state.resourceLeg
+    if leg and leg.receipt==s.submission and s.clock>=leg.deadline then
+        s.resourceRefusal='resource-contact-expired';return
+    end
+    local held,d
+    if leg then held,d=continuation(J,bot,s,state,leg.target) end
+    if held then
+        offer('receive','move',{target=held.target,point=held.point,routeKnown=true,
+            resourcePurpose=held.purpose,resourceSeconds=d.requiredSeconds,
+            resourceStarted=held.startedAt,resourceDeadline=held.deadline,
+            reason='continue-qualified-resource-contact'})
+        return
+    end
     local setup,decision=J.GetLaningCreepPosition(bot,s.lane,s.wave,s.enemyTower,s.enemies,false,'lane-setup')
     local closest,distance
     for _,unit in ipairs(s.wave)do
@@ -62,9 +134,12 @@ function M.Receive(J,E,bot,s,offer)
     local target=type(decision)=='table' and decision.target or closest
     local ready=type(decision)=='table' and decision.allow==true and decision.clock==s.clock
         and decision.point==setup and visible(J,target)
-    if setup and (ready or qualified(J,bot,s,target,setup,'lane-setup'))
+    if not setup then s.resourceRefusal=type(decision)=='table' and decision.reason or s.resourceRefusal end
+    local d=ready and decision or setup and qualified(J,bot,s,target,setup,'lane-setup')
+    if setup and d
         and E.GetUnitToLocationDistance(bot,setup)>Plan.MoveArrivalDistance then
-        offer('receive','move',{target=target,point=setup,routeKnown=true,reason='wave-contact-position'})
+        offer('receive','move',{target=target,point=setup,routeKnown=true,
+            resourcePurpose='lane-setup',resourceSeconds=d.requiredSeconds,reason='wave-contact-position'})
     end
     -- Experience-only coverage is an auxiliary job, not a core's last-hit
     -- position. Cores use the qualified ordinary contact provider above.

@@ -2,6 +2,7 @@
 -- separate; continuing a move never renews a task or reissues it every Think.
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
+local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
 local M={}
 local function samePoint(J,a,b) return a and b and J.GetLocationToLocationDistance(a,b)<=1 end
 
@@ -49,6 +50,8 @@ function M.Submit(J,E,bot,state,method,target)
     else receipt=J.IssueOwnedAction(bot,'unified-side-lane',actualMethod,target) end
     if not receipt then return nil,'not-submitted' end
     if state.returnLeg and state.returnLeg.receipt~=receipt then state.returnLeg=nil end
+    if state.resourceLeg and state.resourceLeg.receipt~=receipt then state.resourceLeg=nil end
+    state.resourceWait=nil
     if method=='Action_AttackUnit' then bot:SetTarget(target) end
     local impact,windup
     if method=='Action_AttackUnit' then impact,windup=J.GetAttackProDelayTime(bot,target) end
@@ -69,7 +72,7 @@ function M.Run(J,E,bot,state,snapshot,decision)
     if decision.kind=='delegate' then
         Recovery.Release(state,decision.reason,snapshot.clock)
         if bot.ohaLaneCamp and E.Camp then E.Camp.Cancel(bot,'macro-duty-takeover') end
-        state.execution,state.drag,state.returnLeg=nil,nil,nil
+        state.execution,state.drag,state.returnLeg,state.resourceLeg,state.resourceWait=nil,nil,nil,nil,nil
         return false,decision.reason
     end
     if decision.kind=='protect' or decision.kind=='observe' then return true,decision.reason end
@@ -79,6 +82,19 @@ function M.Run(J,E,bot,state,snapshot,decision)
     if p.action=='native' then Recovery.Accept(J,E,bot,state,p);return false,p.reason end
     if p.action=='wait' then
         if bot.ohaLaneCamp and E.Camp then E.Camp.Cancel(bot,'lane-timing-or-wait') end
+        if p.resourceWindow then
+            -- Selected, freshly qualified in-place work may stop an old native
+            -- movement. Real windups/casts/queues were protected before here.
+            if snapshot.action~=E.BOT_ACTION_TYPE_IDLE then
+                local receipt=J.IssueOwnedAction(bot,'unified-resource-window','Action_ClearActions',false)
+                if not receipt then return true,'resource-hold-not-submitted' end
+                state.execution,state.resourceLeg=nil,nil
+            end
+            local old=state.resourceWait
+            state.resourceWait={target=p.target,kind=decision.kind,deadline=p.resourceDeadline,
+                startedAt=old and old.startedAt or snapshot.clock}
+            return true,'resource-window-selected'
+        end
         local old=state.execution
         if old and old.receipt==J.CurrentActionSubmission(bot) then
             J.CancelOwnedAction(bot,old.receipt)
@@ -127,6 +143,7 @@ function M.Run(J,E,bot,state,snapshot,decision)
     end
     local receipt,phase=M.Submit(J,E,bot,state,p.action=='attack' and 'Action_AttackUnit' or 'Action_MoveToLocation',p.target and p.action=='attack' and p.target or p.point)
     if receipt then Recovery.Accept(J,E,bot,state,p,receipt) end
+    if receipt then Resources.AcceptLeg(J,bot,state,snapshot,p,receipt) end
     if receipt and decision.kind=='returnLane' then
         state.returnLeg={receipt=receipt,point=p.point,goal=p.returnGoal,deadline=p.returnDeadline}
     end

@@ -2,7 +2,8 @@ local Snapshot=require(GetScriptDirectory()..'/FunLib/side_lane_snapshot')
 local Plan=require(GetScriptDirectory()..'/FunLib/lane_plan')
 local Execution=require(GetScriptDirectory()..'/FunLib/side_lane_execution')
 local Recovery=require(GetScriptDirectory()..'/FunLib/side_lane_recovery')
-local M={Revision='unified-side-lane-v10'}
+local Resources=require(GetScriptDirectory()..'/FunLib/side_lane_resources')
+local M={Revision='unified-side-lane-v11'}
 
 local function optional(decision)
     return decision and decision.kind=='nativeLane' and decision.proposal.optional==true
@@ -142,6 +143,7 @@ local function observe(J,bot,E,fresh,selected)
     if fresh or not currentSnapshot(state,J,bot,E) then
         Recovery.RefreshGoal(J,E,bot,state,M.InScope(J,bot,E))
         state.snapshot=Snapshot.Capture(J,E,bot,state,selected)
+        Resources.Refresh(state,state.snapshot)
         state.decision=Plan.Choose(state.snapshot)
         if state.decision.kind=='delegate' then Recovery.Release(state,state.decision.reason,E.DotaTime()) end
         -- Native modes have no Lua Think and do not replace a Lua receipt.
@@ -152,7 +154,12 @@ local function observe(J,bot,E,fresh,selected)
             and state.snapshot.mode==nextAction.mode then
             state.work,state.transition=Plan.Advance(state.work,state.decision)
             Recovery.Accept(J,E,bot,state,nextAction)
-            state.execution,state.drag,state.returnLeg=nil,nil,nil
+            state.execution,state.drag,state.returnLeg,state.resourceLeg=nil,nil,nil,nil
+        elseif state.snapshot.mode==E.BOT_MODE_ATTACK and state.decision.kind=='nativeLane'
+            and nextAction.priority<Plan.Priority.deny then
+            -- With no qualified lane work, the Attack adapter explicitly lets
+            -- the native scorer run. Its actual selection is also a successor.
+            state.execution,state.drag,state.returnLeg,state.resourceLeg=nil,nil,nil,nil
         end
     end
     return state,state.snapshot,state.decision
@@ -198,8 +205,18 @@ function M.Bid(J,bot,mode,E)
             'recoverySince='..tostring(state.recoveryGoal and state.recoveryGoal.startedAt),
             'recoveryAccepted='..tostring(state.recoveryGoal and state.recoveryGoal.acceptedBy),
             'recoveryReleased='..tostring(state.recoveryReleased and state.recoveryReleased.reason),
-            'recoveryReleasedAt='..tostring(state.recoveryReleased and state.recoveryReleased.clock))
+            'recoveryReleasedAt='..tostring(state.recoveryReleased and state.recoveryReleased.clock),
+            'resourceContactSince='..tostring(state.resourceLeg and state.resourceLeg.startedAt),
+            'resourceContactUntil='..tostring(state.resourceLeg and state.resourceLeg.deadline),
+            'resourceWaitSince='..tostring(state.resourceWait and state.resourceWait.startedAt),
+            'resourceWaitUntil='..tostring(state.resourceWait and state.resourceWait.deadline),
+            'resourceTarget='..tostring(s.resourceObservation and s.resourceObservation.target))
     end
+    -- Native Attack competes outside the lane plan. Let it keep its original
+    -- desire only when the arbiter has no qualified micro/reservation, or has
+    -- delegated to actual macro work. No extra bid threshold is introduced.
+    if mode==E.BOT_MODE_ATTACK and (decision.kind=='delegate' or decision.kind=='observe'
+        or decision.kind=='nativeLane' and decision.proposal.priority<Plan.Priority.deny) then return nil end
     return Plan.ModeBid(decision,mode)
 end
 

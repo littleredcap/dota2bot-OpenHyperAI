@@ -199,12 +199,17 @@ local function commitment(s,J,E,bot)
     local attack=not hard and not shot and not s.dragCurrent and visible(J,target) and J.IsAttacking(bot)
         and s.lastAttack==s.previousRelease and s.previousTarget==target
         and s.clock<(s.previousAttackUntil or -math.huge)
-    if hard or shot or attack then
-        s.commitment={actor=bot,lane=s.lane,clock=s.clock,current=true,actual=hard or finishing or attack,
+    local nativeTrade=false
+    if not hard and s.mode==E.BOT_MODE_ATTACK and visible(J,target) and J.IsValidHero(target) and J.IsAttacking(bot) then
+        local _,release=J.GetAttackProDelayTime(bot,target,true)
+        nativeTrade=finite(release) and release>0
+    end
+    if hard or shot or attack or nativeTrade then
+        s.commitment={actor=bot,lane=s.lane,clock=s.clock,current=true,actual=hard or finishing or attack or nativeTrade,
             pending=pending==true,pendingUntil=pendingUntil,
             receipt=s.submission or target or s.action,mode=s.mode,bid=0.90,
             hard=hard,reason=hard and 'cast-queue-or-disabled' or finishing and 'unreleased-resource'
-                or shot and 'resource-submission-grace' or 'unreleased-trade'}
+                or shot and 'resource-submission-grace' or nativeTrade and 'unreleased-native-trade' or 'unreleased-trade'}
     end
 end
 
@@ -382,12 +387,13 @@ function M.Capture(J,E,bot,state,selected)
     end
 
     local offer=function(kind,action,extra)return proposal(s,kind,action,extra)end
-    if Resources.Offer(J,bot,s,resource,offer) then return s end
+    if Resources.Offer(J,bot,s,resource,offer,state) then return s end
+    if Resources.Reserve(J,bot,s,state,offer) then return s end
     if s.resourceReserved then
         nativeLane(s,'resource-timing-reservation',false,Plan.Priority.lastHit)
         return s
     end
-    Resources.Receive(J,E,bot,s,offer)
+    Resources.Receive(J,E,bot,s,offer,state)
     if #s.wave==0 and (not s.core or #s.alliedWave==0) then returnToLane(s,J,E,bot,state) end
     pressure(s,J,bot,target,kind)
     if not J.IsCore(bot) and not s.resourceReserved and E.Camp then
