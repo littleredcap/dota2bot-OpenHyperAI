@@ -185,3 +185,5 @@ RUNE-OWNER未验收。R290资格错误修正后已出现一次实际PickUp与账
 所有版本/报告分开提交推送，上一局未归档不连开。两路普通源未同时领先，稳定15分0，不启动冻结15分批次。
 
 证据：D:/workspace/OpenHyperAI/temp_build/r291-rune-admission-v21-preflight、temp_build/review-r291-9123512150-analysis。使用现有编译录像工具、无构建。第一阶段未通过，稳定15分0。
+
+补充逐英雄恢复及近兵攻击复核见[BOT_LANE_BODY_CONTACT_R291](BOT_LANE_BODY_CONTACT_R291.md)：己WK步行加两次TP共三趟进泉，敌WK/小Y10分前均未进泉；1:37实际已有攻击提交但兵先死，7:41时点已有too-late预测，不能混称为无发令。龙骑3:40在回泉途中，3:42.93才进入泉水光环。另定位并修复最后一个tick的竞争命中被忽略，实战效果待验。
