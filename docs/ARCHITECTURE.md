@@ -2,6 +2,8 @@
 
 This document is the single source of truth for understanding, maintaining, and updating the dota2bot-OpenHyperAI codebase. It is designed so that a developer (or AI assistant) can quickly make targeted updates without re-scanning the entire repository.
 
+Latest isolated pilot: V26/b12a32e, offline-frozen and not yet played. `team_rune_task` now nominates from public observations/history for all ordinary river/jungle runes; only the nominated own actor queries private navigation. Legacy ordinary Rune bids and Think are paired off, while Wisdom keeps its existing expert. Visible Double Damage/Haste prefer mid; Invisibility/Illusion require a spare mid window. Early hero loadouts/spell ranks and Warlock/Shaman cooperation are aligned in [the R294/R295 comparison](BOT_EARLY_ALIGNMENT_R294_R295.md). Historical pilot entries below retain their original match results.
+
 Last verified against: **Patch 7.41a** (March 2026)
 
 ---
