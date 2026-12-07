@@ -68,3 +68,5 @@ The other five newly listed Shard heroes were changed during the initial policy 
 ## 天地星独立基线追加（2026-12-07）
 
 F07：小Y三个默认构筑移除魔晶购买。当前魔晶提供`shadow_shaman_urnaconda`主动技能，现有脚本无使用入口且原生技能回调关闭；按未适配升级暂缓政策处理。覆盖五个角色构筑别名，不实现新魔晶逻辑。原始导入阶段的暂缓记录保留，新增删除由`compatibility_followups.json`单独重放。
+
+48英雄核验追加：明确暂缓Lina、TA、Tiny、Viper未接入新主动的神杖/祝福，以及BH、CM、Drow、Zeus未接入新主动的魔晶。大多在原版已注释或未列默认购买；本次实际删除的是Zeus三个默认魔晶列表，未凭空修改其它出装。原始导入暂缓处理保持冻结，新增政策由后续增量与五角色构筑回归约束。

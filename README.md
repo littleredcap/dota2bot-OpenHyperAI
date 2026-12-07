@@ -3,12 +3,13 @@
 本分支 `codex/tdx-baseline-7.42` 使用天地星工坊1627071163的76份Lua运行文件，其中53份为英雄脚本。OHA原分支和Git历史保留；不加载OHA的旧对线controller、资源预约或恢复交接。
 
 - 原始逐字节导入：`cfdb7818edfae55e7b6ac185b949a91848788ea3`。
-- 当前Bot代码提交：`0c34b446f9198fc756d3381da793089a2983d483`；后续文档提交不改变Bot版本。
+- 当前Bot代码提交：`c00e5b8a978de4a5fbe04fa8654d8f05fee902d8`；后续文档提交不改变Bot版本。
 - 第三方脚本来源与许可状态：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - 来源和全部原始/活动文件校验和：[reference-source.json](reference-source.json)。原作者文件头署名保留。
 - 在原始兼容处理及默认神杖/魔晶暂缓政策之上，已完成[T01–T15版本兼容修复](docs/BOT_TDX_COMPATIBILITY_FIXES_20261207.md)。
 - 已完成[F01–F07五英雄修复](docs/BOT_TDX_FIVE_HERO_FIXES_20261207.md)，包括术士机会仲裁和跳链起点；小Y未适配魔晶加入默认购买暂缓。
-- 已完成来源、依赖、90份语法、112项行为及265个角色构筑检查；**本分支尚未实战，不代表53份英雄脚本已完整适配7.42**。
+- 已核验[其余48名英雄并修复确认问题](docs/BOT_TDX_ROSTER48_AUDIT_20261207.md)，覆盖75套不同方案的前15级加点。
+- 已完成来源、依赖、91份语法、148项行为及265个角色构筑检查；**本分支尚未实战，不代表53份英雄脚本已完整适配7.42**。
 
 设置 `LUA`、`LUAC` 为Lua5.1解释器与语法检查器后运行 `npm run check:offline`；完整Git历史下可运行 `npm run check:baseline-origin`核对原始提交。此分支为纯Lua，不运行TypeScript构建；旧TypeScript和旧tests仅是OHA祖先资料，不是本分支验证结果。
 
