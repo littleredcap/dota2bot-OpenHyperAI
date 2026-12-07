@@ -1,36 +1,18 @@
 {
   "goal": "same behavior five consecutive valid10min runs, >=4 jointly pass bottom ordinaryCreepGoldDelta>0,bottomNWDelta>0,teamNWDelta>0",
-  "activeCode": "dc9d160e687b4fa647fd3861de21f61e8746f7b2",
+  "activeCode": "dc03db251a8ef998d9a6aa9029e51423de777846",
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [
-    {
-      "matchId": "9126003432",
-      "round": 303,
-      "code": "dc9d160e687b4fa647fd3861de21f61e8746f7b2",
-      "formalClock": "10:00.60",
-      "actualEndSeconds": 603.7333333333333,
-      "complete": true,
-      "metrics": {
-        "bottomOrdinaryCreepGoldDelta": -516,
-        "bottomNetWorthDelta": -1670,
-        "teamNetWorthDelta": -740
-      },
-      "pass": false,
-      "runtimeFailure": true,
-      "knownIssues": "nil linked-target observations; Word attribution unknown;4own deaths",
-      "report": "docs/BOT_MATCH_REGRESSION_9126003432.md"
-    }
-  ],
-  "state": "runtime-input-repair-required",
-  "qualifiedRuns": 1,
+  "matches": [],
+  "state": "candidate-pushed-api-observation-needed",
+  "qualifiedRuns": 0,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
-  "nextCandidateCode": "dc9d160e687b4fa647fd3861de21f61e8746f7b2",
-  "nextCandidateLiveReady": false,
-  "nextCandidateReason": "repair linked-target nil observation and add actual Word API diagnostics before next match",
+  "nextCandidateCode": "dc03db251a8ef998d9a6aa9029e51423de777846",
+  "nextCandidateLiveReady": true,
+  "nextCandidateReason": "nil boundary offline fixed;next10min tests runtime and visible Word input contract before claiming risk efficacy",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -72,6 +54,32 @@
       "passedRuns": 1,
       "state": "risk-rewrite-required-before-next-match",
       "closedReason": "scope repaired after2valid runs; not a completed five-match evaluation"
+    },
+    {
+      "activeCode": "dc9d160e687b4fa647fd3861de21f61e8746f7b2",
+      "matches": [
+        {
+          "matchId": "9126003432",
+          "round": 303,
+          "code": "dc9d160e687b4fa647fd3861de21f61e8746f7b2",
+          "formalClock": "10:00.60",
+          "actualEndSeconds": 603.7333333333333,
+          "complete": true,
+          "metrics": {
+            "bottomOrdinaryCreepGoldDelta": -516,
+            "bottomNetWorthDelta": -1670,
+            "teamNetWorthDelta": -740
+          },
+          "pass": false,
+          "runtimeFailure": true,
+          "knownIssues": "nil linked-target observations; Word attribution unknown;4own deaths",
+          "report": "docs/BOT_MATCH_REGRESSION_9126003432.md"
+        }
+      ],
+      "qualifiedRuns": 1,
+      "passedRuns": 0,
+      "state": "runtime-input-repair-required",
+      "closedReason": "new runtime query fault repaired;1 failed observed run,not a completed5run assessment"
     }
   ]
 }

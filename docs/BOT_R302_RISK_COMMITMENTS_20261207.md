@@ -35,3 +35,5 @@ R303对照R302及较优R297；核对每次TP起点/被取消原因、全部死�
 接口依据：[ModDota Bot API](https://docs.moddota.com/lua_bots/)（可见施法目标、自身modifier剩余时长等）；链接按同类型原始伤害再应用受者抗性的机制参照[Valve说明](https://www.dota2.com/rekindlingsoul/?l=english)与[Warlock资料](https://liquipedia.net/dota2/Warlock)。实际7.42数值取本地build7011 NPC资料与运行API，未用社区旧数值替代。
 
 回滚：反向撤销dc9d160的风险行为/测试/第九来源增量，返回fc02fd9；控符接近修复单独保留。已知旧风险缺口会恢复，不能把回滚当通过。没有改动主D盘开发树或对手原始文件。
+
+后续候选`dc03db251a8ef998d9a6aa9029e51423de777846`已修链接目标空观察入口，并增加实际暗言接口诊断；98语法/15入口388行为通过，不构建，尚未实战。详见[输入边界修复及未闭项](BOT_R303_OBSERVATION_INPUT_20261207.md)。下一局重开新版本窗口，不回填R303，风险职责未验收。
