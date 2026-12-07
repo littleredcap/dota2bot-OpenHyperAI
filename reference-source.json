@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕c839cca:R302 bottomCreepGold+340,bottomNW-689,teamNW+2108;cohort2valid1pass;farRune no-progress and risk recurrence require repair",
+  "runtimeStatus": "星奕:R302 explicit Rune approach candidate pending live; risk rewrite required before next match",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "e664da4e1673ac5d3272109c1b12bb61c88fe131565406f2a1493cd30bb05421",
@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "1e7128a4e6a50fce57fae9d4d9d433b048a84451275b694fd5f89606b4c4b7a6",
+    "mode_rune_generic.lua": "c9ac148531a5f818b33aee07bffd7a717fae1524ed869e97a45ee2aea8e21eae",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "f2cfe60594e05b8262ffa2dfe1d8b2343545405577d7fc4695d5abdc7f7d9e06",
@@ -915,18 +915,25 @@
           "R299-RUNE-PICKUP-ORDER"
         ],
         "patchSha256": "596e98ffc06ddf5a1b7fad5da0c6306e80dedfc5157a1242c7c5deca59dd914e"
+      },
+      {
+        "kind": "r302-rune-approach",
+        "issues": [
+          "R302-RUNE-APPROACH"
+        ],
+        "patchSha256": "f30e0877486e572f1352d629e7b7165ab0e0e317c00d450a84246ce2e025b3e6"
       }
     ]
   },
   "validation": {
     "lua51Syntax": 97,
     "luaTestEntries": 14,
-    "behaviorChecks": 317,
+    "behaviorChecks": 323,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5
+    "liveMatch": false,
+    "liveMatchHeroCount": 0
   },
   "liveMatches": [
     {

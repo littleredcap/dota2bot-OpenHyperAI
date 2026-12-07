@@ -87,7 +87,8 @@ function X.SelectPostHornRune()
     for _,id in ipairs(nRuneList) do
         local loc=GetRuneSpawnLocation(id)
         local distance=GetUnitToLocationDistance(bot,loc)
-        if distance<=maxDistance and not X.IsHumanPlayerNearby(loc)
+        if distance<=maxDistance and (distance<=64 or not bot:IsRooted())
+            and not X.IsHumanPlayerNearby(loc)
             and not X.IsPingedByHumanPlayer(loc) and not X.IsThereMidlaner(loc)
             and not X.IsThereCarry(loc) and X.IsTheClosestOne(loc) then
             local status=GetRuneStatus(id)
@@ -225,7 +226,6 @@ function Think()
     -- make a missing rune or an expired wait into an active command.
     local candidate=X.SelectPostHornRune()
     if candidate==nil then traceRune("released",nil); return end
-    if bot:GetCurrentActionType()==BOT_ACTION_TYPE_PICK_UP_RUNE then return end
     if candidate.available then
         if bottle~=nil and candidate.distance<1200 and bottle:IsFullyCastable()
             and bottle:GetCurrentCharges()>0
@@ -239,10 +239,16 @@ function Think()
             commitRuneAttempt(candidate);traceRune("blink-submitted",candidate);return
         end
         commitRuneAttempt(candidate)
-        -- Let the engine approach and pick up. The old 58-unit movement gate
-        -- could keep replacing approach orders even when pickup was possible.
-        bot:Action_PickUpRune(candidate.id)
-        traceRune("pickup-submitted",candidate)
+        -- R302: far PickUpRune submissions did not produce approach movement.
+        -- Approach belongs to this existing executor, at the exact stable
+        -- spawn point. Only close contact delegates the actual pickup.
+        if candidate.distance>64 then
+            bot:Action_MoveToLocation(candidate.location)
+            traceRune("pickup-approach-submitted",candidate)
+        elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then
+            bot:Action_PickUpRune(candidate.id)
+            traceRune("pickup-submitted",candidate)
+        end
     else
         commitRuneAttempt(candidate)
         bot:Action_MoveToLocation(candidate.location)

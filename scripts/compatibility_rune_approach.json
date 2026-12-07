@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "clientBuild": 7011,
+  "sourceRevision": 11312565,
+  "baselineCommit": "c839ccae742c17ec10e83d2a4541b6288579fe25",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "1e7128a4e6a50fce57fae9d4d9d433b048a84451275b694fd5f89606b4c4b7a6",
+      "resultSha256": "c9ac148531a5f818b33aee07bffd7a717fae1524ed869e97a45ee2aea8e21eae",
+      "issues": [
+        "R302-RUNE-APPROACH"
+      ],
+      "operations": [
+        {
+          "startLine": 89,
+          "before": [
+            "        if distance<=maxDistance and not X.IsHumanPlayerNearby(loc)\r\n"
+          ],
+          "after": [
+            "        if distance<=maxDistance and (distance<=64 or not bot:IsRooted())\r\n",
+            "            and not X.IsHumanPlayerNearby(loc)\r\n"
+          ]
+        },
+        {
+          "startLine": 227,
+          "before": [
+            "    if bot:GetCurrentActionType()==BOT_ACTION_TYPE_PICK_UP_RUNE then return end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 241,
+          "before": [
+            "        -- Let the engine approach and pick up. The old 58-unit movement gate\r\n",
+            "        -- could keep replacing approach orders even when pickup was possible.\r\n",
+            "        bot:Action_PickUpRune(candidate.id)\r\n",
+            "        traceRune(\"pickup-submitted\",candidate)\r\n"
+          ],
+          "after": [
+            "        -- R302: far PickUpRune submissions did not produce approach movement.\r\n",
+            "        -- Approach belongs to this existing executor, at the exact stable\r\n",
+            "        -- spawn point. Only close contact delegates the actual pickup.\r\n",
+            "        if candidate.distance>64 then\r\n",
+            "            bot:Action_MoveToLocation(candidate.location)\r\n",
+            "            traceRune(\"pickup-approach-submitted\",candidate)\r\n",
+            "        elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then\r\n",
+            "            bot:Action_PickUpRune(candidate.id)\r\n",
+            "            traceRune(\"pickup-submitted\",candidate)\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

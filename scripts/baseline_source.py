@@ -42,7 +42,8 @@ def adapt(relative,raw):
                           ('compatibility_sniper_lane.json','oha-mid-sniper-transfer'),
                           ('compatibility_r297_safety.json','r297-public-threat-admission'),
                           ('compatibility_rune_lifecycle.json','r299-rune-lifecycle'),
-                          ('compatibility_lane_poke.json','r300-lane-poke')]:
+                          ('compatibility_lane_poke.json','r300-lane-poke'),
+                          ('compatibility_rune_approach.json','r302-rune-approach')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

@@ -20,6 +20,7 @@ return function()
   function u:GetCurrentActionType()return self.action end;function u:GetAttackTarget()return self.target end
   function u:GetCurrentMovementSpeed()return 300 end;function u:GetAttackRange()return 550 end
   function u:GetPrimaryAttribute()return 2 end
+  function u:IsRooted()return self.rooted==true end
   function u:IsChanneling()return self.channel==true end;function u:IsCastingAbility()return self.cast==true end
   function u:IsUsingAbility()return self.using==true end;function u:NumQueuedActions()return self.queued or 0 end
   function u:FindItemSlot()return -1 end;function u:GetItemSlotType()return -1 end
