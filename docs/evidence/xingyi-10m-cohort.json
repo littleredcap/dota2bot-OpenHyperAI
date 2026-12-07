@@ -20,10 +20,26 @@
       "pass": true,
       "knownIssues": "bounty1:6; prior safety/TP and native wait candidates unresolved; no confirmed new structural poke failure",
       "report": "docs/BOT_MATCH_REGRESSION_9125879171.md"
+    },
+    {
+      "matchId": "9125906427",
+      "round": 302,
+      "code": "c839ccae742c17ec10e83d2a4541b6288579fe25",
+      "formalClock": "10:00.53",
+      "actualEndSeconds": 603.8,
+      "complete": true,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 340,
+        "bottomNetWorthDelta": -689,
+        "teamNetWorthDelta": 2108
+      },
+      "pass": false,
+      "knownIssues": "WK2deaths,TP risk recurrence; confirmed no-progress far Rune pickup; scope repair before next run",
+      "report": "docs/BOT_MATCH_REGRESSION_9125906427.md"
     }
   ],
-  "state": "active1of5",
-  "qualifiedRuns": 1,
+  "state": "reviewing-risk-before-next-run",
+  "qualifiedRuns": 2,
   "passedRuns": 1,
   "requiredRuns": 5,
   "requiredPasses": 4
