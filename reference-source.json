@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕: bounded ordinary side-lane spell-poke candidate;40 focused offline cases, pending live validation",
+  "runtimeStatus": "星奕c839cca:R30110min bottomCreepGold+1545,bottomNW+701,teamNW+3391;3real poke casts;cohort1of5,not stable; bounty/safety unresolved",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "e664da4e1673ac5d3272109c1b12bb61c88fe131565406f2a1493cd30bb05421",
@@ -925,8 +925,8 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0
+    "liveMatch": true,
+    "liveMatchHeroCount": 5
   },
   "liveMatches": [
     {
@@ -973,6 +973,16 @@
       "actualEndSeconds": 603.8666666666667,
       "result": "10min manual cutoff; teamNW+228, mid+1080,bottom-953; not stable acceptance",
       "report": "docs/BOT_MATCH_REGRESSION_9125758867.md"
+    },
+    {
+      "matchId": "9125879171",
+      "code": "c839ccae742c17ec10e83d2a4541b6288579fe25",
+      "clientBuild": 7011,
+      "sourceRevision": 11312565,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 603.6,
+      "result": "manual10min cohort1of5;three numeric metrics pass;not stable acceptance",
+      "report": "docs/BOT_MATCH_REGRESSION_9125879171.md"
     }
   ]
 }

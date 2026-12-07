@@ -10,7 +10,7 @@
 
 旧OHA运行树在此新分支整体退出，不使用外层套壳分派。Lane仍是原始欲望函数、无Lua Think；TeamRoam保存目标并由原始Think发攻击；其它模式、购买、技能物品、英雄和九个通用库均来自同份发布源。原生GetTeamPlayers/GetTeamMember与参考hero_selection一致，不再需要OHA职责槽位桥接。现有game三份Valve初始化文件保留，不包含OHA对线控制。
 
-当前Bot候选为 `598bacfd820c8dc8642cf4766bb9c41da87c1fcf`（R299后控符生命周期重写，R300已验证五名固定英雄）。最近有效10分钟实战R300为598bacf，队伍资产+228、中路+1080、下路−953，未达稳定验收；前轮R299为93cb9ec、队伍−2500，较好可比R297为ec4dc84、+4604。后续文档提交不计为Bot行为版本。来源和许可状态见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
+当前Bot候选为 `c839ccae742c17ec10e83d2a4541b6288579fe25`（普通边路Q短消耗入口）。最近R301十分钟下路线兵金+1545/资产+701、全队+3391，三个经济门槛通过1局，五局窗口1/5；尚未稳定。对照R300为598bacf、全队+228/下路−953。后续文档SHA不当作行为SHA。来源和许可状态见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
 
 ## 已声明的兼容性增量
 
