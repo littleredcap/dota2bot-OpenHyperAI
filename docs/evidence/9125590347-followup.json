@@ -1,0 +1,117 @@
+{
+  "matchId": "9125590347",
+  "playedCode": "ec4dc849ec9aa5c90557466d8f71a02b234c89e3",
+  "fixCode": "93cb9ecd8256aa4058ee4829bea792762564af2e",
+  "branch": "codex/tdx-baseline-7.42",
+  "date": "2026-12-07",
+  "opponentAll76MatchVerbatimImport": true,
+  "playedRuntimeFilesDifferentFromOpponent": 49,
+  "playedKeyFiles": {
+    "mode_laning_generic.lua": {
+      "xingyi": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
+      "opponent": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
+      "same": true
+    },
+    "mode_team_roam_generic.lua": {
+      "xingyi": "645f7713633c1fee24061c6d92c1da9edb5e92f195e94c8e10cef0b81e5557a2",
+      "opponent": "ccfe797a66a52667747191ec1fca02d40f2a34e9a19b8f314c64994c5ec7bbf1",
+      "same": false
+    },
+    "FunLib/jmz_func.lua": {
+      "xingyi": "78a2ff2ca4b5858befcefdf8227a32b5fa86daa64059577286cbca2c3ca9ce72",
+      "opponent": "389af1d165866f8dfd34a08ecb09d605eec9051f7fbe1f6bcd16bf8a38755f79",
+      "same": false
+    },
+    "ability_item_usage_generic.lua": {
+      "xingyi": "67c51a2fdb2ae762857baff929569ef31c92a168dd92087175e55fc11ce1e3d5",
+      "opponent": "2692c509da39346f4e51616402d36a9fe4f11a9738b323f6eabae603cb309fe4",
+      "same": false
+    },
+    "BotLib/hero_dragon_knight.lua": {
+      "xingyi": "3362491bb7e2b6e2332026960628768194357499f6ca444d7ab5d63f87d67690",
+      "opponent": "b4267c7116981e8573dde97023215ec5ec2a1e37d3481a0a6808229e84762645",
+      "same": false
+    },
+    "BotLib/hero_warlock.lua": {
+      "xingyi": "59ce75c34b6eb6d2a356f01f143762ded0dafb4246f7a9342c40b90ab4db24c2",
+      "opponent": "85d05b2503167dc0932fcf5079a8fe0164ded44722762029d0b277e30ee530dd",
+      "same": false
+    },
+    "BotLib/hero_skeleton_king.lua": {
+      "xingyi": "89e79f078aae34244ad983362dd1d15af5fa25808c7db5aed3340605ff899bdb",
+      "opponent": "7bcdcf208b8c3f39048674383b7c55b65b740425cbc771ca9284f58c237ddbbd",
+      "same": false
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "xingyi": "aeea350483c913100e53446586291016b92871596218eb6bf29e8a0d89bd8ba3",
+      "opponent": "8e1bd83a61faddb446414f6d92c9652cd61098cab9bf4a3f900b777c060c6e2a",
+      "same": false
+    }
+  },
+  "heroAdaptationsWereAlreadyInR296": true,
+  "sourceIncomeDelta": {
+    "top": {
+      "creeps": 1344,
+      "heroRewards": 1524,
+      "buildings": 250,
+      "otherIncomeDeathRetention": 116,
+      "netWorth": 3234
+    },
+    "bottom": {
+      "creeps": 1278,
+      "heroRewards": -111,
+      "buildings": 150,
+      "otherIncomeDeathRetention": -57,
+      "netWorth": 1260
+    }
+  },
+  "newRuntimeFiles": {
+    "FunLib/jmz_func.lua": "eebd775db5c413f29e197303be62f81c0ee1ef58f82a09e7c25412b6cfc3bc0b",
+    "ability_item_usage_generic.lua": "e664da4e1673ac5d3272109c1b12bb61c88fe131565406f2a1493cd30bb05421",
+    "mode_team_roam_generic.lua": "f2cfe60594e05b8262ffa2dfe1d8b2343545405577d7fc4695d5abdc7f7d9e06"
+  },
+  "newPatch": "scripts/compatibility_r297_safety.json",
+  "offline": {
+    "baselineSourceReplayed": 76,
+    "heroScripts": 53,
+    "lua51Syntax": 94,
+    "entries": 12,
+    "behaviorChecks": 257,
+    "roleBuilds": 265,
+    "first15LevelPlans": 75,
+    "focusedCases": 46,
+    "frozenOldPass": 15,
+    "frozenOldFail": 31,
+    "newPass": 46,
+    "newFail": 0,
+    "diffCheck": true,
+    "build": false
+  },
+  "reviewRounds": [
+    "public field persistence/recovery and focused-minion counterexamples",
+    "hostile projectiles and actual item dispatch fall-through",
+    "null targets, real tower/non-building validity contract",
+    "stationary uncertainty vs safe tail hits; selected field-exit ownership and release"
+  ],
+  "newBehaviorLiveTested": false,
+  "remainingUnlocated": [
+    "actual winning task/source of Sniper4:19 forward movement",
+    "courier dispatch and path before2:27 death",
+    "exact Q branch/placement leading to3:49 low value",
+    "Warlock5:52-6:06, DK6:20-6:35, WK7:41-7:51 moving-without-output candidates"
+  ],
+  "diagnostics": {
+    "default": false,
+    "enable": "bot.xingyiLaneSafetyTrace=true",
+    "perEventPerHeroHz": 1,
+    "submissionIsNotExecution": true
+  },
+  "fullCheckLogSha256": "3e064fd87ddc2493b2751891dd1e493663b26663c83d4b41830cfbb4a698de5e",
+  "comparisonLogSha256": "ca0e6134662d4d934fefdb03f802441387af58cb8658bd1264ecc130a6b4a28d",
+  "limits": [
+    "One match cannot isolate each change or establish repeatable lane advantage.",
+    "Old31 failures are scenarios including new contract/diagnostic API checks, not31 independent code bugs.",
+    "Known fields limited to the three explicitly declared effects; no full spell-combo or fog-state oracle.",
+    "R297 metrics remain attributed only to ec4dc84."
+  ]
+}

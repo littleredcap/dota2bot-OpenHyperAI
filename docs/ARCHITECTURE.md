@@ -2,6 +2,8 @@
 
 `codex/tdx-baseline-7.42`为独立参考基线：bots目录只含76份参考Lua；旧OHA controller与资源交接不加载。本分支使用原始native Lane + Lua TeamRoam和参考英雄/通用库。先读[当前基线说明](BOT_TDX_BASELINE_7_42.md)。下方为OHA祖先架构，未自动适用于本分支。
 
+当前安全边界见[R297职责重写](BOT_R297_SAFETY_REWRITE_20261207.md)：jmz_func只根据公开/已观测信息给风险，TP/大药和进攻入口共用；只有获选TeamRoam Think发紧急移动。生效场观测不随caster进迷雾消失，退出状态只在实际发令后持有并随己方效果消失释放；未知弹道只阻止站定恢复，不抢正常尾刀。旧TS不生成这些Lua。
+
 ---
 
 # Dota 2 Bot Architecture Guide
