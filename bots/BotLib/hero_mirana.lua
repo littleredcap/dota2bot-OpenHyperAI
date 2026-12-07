@@ -14,87 +14,61 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion')
 local sTalentList = J.Skill.GetTalentList(bot)
 local sAbilityList = J.Skill.GetAbilityList(bot)
-local sRole = J.Item.GetRoleItemsBuyList(bot)
+local sOutfitType = J.Item.GetOutfitType(bot)
 
 local tTalentTreeList = {
-	['t25'] = {10, 0},
-	['t20'] = {10, 0},
-	['t15'] = {10, 0},
-	['t10'] = {10, 0},
+						['t25'] = {10, 0},
+						['t20'] = {10, 0},
+						['t15'] = {10, 0},
+						['t10'] = {10, 0},
 }
 
 local tAllAbilityBuildList = {
-	{1,3,1,2,1,6,1,3,3,3,6,2,2,2,6},
+						{1,3,1,2,1,6,1,3,3,3,6,2,2,2,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild(tAllAbilityBuildList)
 
 local nTalentBuildList = J.Skill.GetTalentBuild(tTalentTreeList)
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
+tOutFitList['outfit_carry'] = {
 
 	"item_ranged_carry_outfit",
 	"item_dragon_lance",
 	"item_rod_of_atos",
 	"item_maelstrom",
 	"item_black_king_bar",
-	"item_mjollnir",
+	"item_gungir",
+--	"item_ultimate_scepter",
+	"item_aghanims_shard",
 	"item_travel_boots",
-	"item_orchid",
 	"item_bloodthorn",
-    "item_force_staff",
-	"item_hurricane_pike",
+	"item_hurricane_pike",	
 	"item_ultimate_scepter",
 	"item_moon_shard",
 	"item_travel_boots_2",
 	"item_ultimate_scepter_2",
 	"item_butterfly",
+	
 }
 
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_4'] = {
-	"item_priest_outfit",
-	"item_mekansm",
-	"item_glimmer_cape",
-	"item_aghanims_shard",
-	"item_guardian_greaves",
-	"item_spirit_vessel",
---	"item_wraith_pact",
-	"item_ultimate_scepter",
-	"item_shivas_guard",
-	"item_moon_shard",
-	"item_ultimate_scepter_2",
-	"item_sheepstick",
-}
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_5'] = {
-    "item_blood_grenade",
-	"item_mage_outfit",
-	"item_ancient_janggo",
-	"item_glimmer_cape",
-	"item_boots_of_bearing",
-	"item_pipe",
-    "item_ultimate_scepter",
-	"item_cyclone",
---	"item_wraith_pact",
-	"item_shivas_guard",
-	"item_sheepstick",
-	"item_moon_shard",
-	"item_ultimate_scepter_2",
-}
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
-
-	"item_black_king_bar",
-	"item_quelling_blade",
-
+		
+	"item_travel_boots",
+	"item_magic_wand",
+	
 }
 
 
@@ -171,7 +145,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana()/bot:GetMaxMana();
 	nHP = bot:GetHealth()/bot:GetMaxHealth();
 	botTarget = J.GetProperTarget(bot);
-	hEnemyList = J.GetNearbyHeroes(bot,1600, true, BOT_MODE_NONE);
+	hEnemyList = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE);
 	hAllyList = J.GetAlliesNearLoc(bot:GetLocation(), 1600);
 	
 	local aether = J.IsItemAvailable("item_aether_lens");
@@ -293,16 +267,8 @@ function X.ConsiderQ()
 	end
 	
 	
-	if J.IsDefending(bot) and J.IsValidBuilding(bot:GetNearbyTowers(500, false)[1])
-		and J.IsAllowedToSpam(bot, nManaCost) then
-		local wave = bot:GetNearbyLaneCreeps(nCastRange - 50, true)
-		if #wave >= 3 and J.IsValid(wave[1]) and not wave[1]:HasModifier('modifier_fountain_glyph') then
-			return BOT_ACTION_DESIRE_HIGH, bot, 'Q-塔下清线'
-		end
-	end
-
 	--对线期间补刀
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 )
+	if bot:GetActiveMode() == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 )
 	then
 		local nCanKillMeleeCount = 0
 		local nCanKillRangedCount = 0
@@ -311,7 +277,6 @@ function X.ConsiderQ()
 		do
 			if J.IsValid( creep )
 				and not creep:HasModifier( "modifier_fountain_glyph" )
-				and J.CanSupportTakeLaneLastHit(bot, creep)
 				and not J.IsOtherAllysTarget( creep )
 			then
 				local lastHitDamage = nDamage
@@ -393,15 +358,6 @@ function X.ConsiderQ()
 	    end
 	end
 
-    if J.IsDoingTormentor(bot)
-	then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange( botTarget, bot, nCastRange )
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
 
 
 	return BOT_ACTION_DESIRE_NONE
@@ -509,15 +465,6 @@ function X.ConsiderW()
 		end
 	end
 
-    if J.IsDoingTormentor(bot)
-	then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange( botTarget, bot, nCastRange )
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
-		end
-	end
 
 	return BOT_ACTION_DESIRE_NONE
 
@@ -556,8 +503,8 @@ function X.ConsiderE()
 			and J.CanCastOnMagicImmune( botTarget )
 			and bot:IsFacingLocation( botTarget:GetLocation(), 6 )
 		then
-			local enemyList = J.GetNearbyHeroes(botTarget,  900, false, BOT_MODE_NONE )
-			local allyList = J.GetNearbyHeroes(botTarget,  1300, true, BOT_MODE_NONE )
+			local enemyList = botTarget:GetNearbyHeroes( 900, false, BOT_MODE_NONE )
+			local allyList = botTarget:GetNearbyHeroes( 1300, true, BOT_MODE_NONE )
 			local aliveEnemyCount = J.GetNumOfAliveHeroes( true )
 			
 			if aliveEnemyCount <= 2
@@ -649,7 +596,7 @@ function X.ConsiderR()
 
 	
 	
-	for i = 1, #GetTeamPlayers( GetTeam() )
+	for i = 1, 5
 	do 
 		local npcAlly = GetTeamMember( i )
 		if npcAlly ~= nil
@@ -679,7 +626,7 @@ function X.ConsiderR()
 			--为撤退的队友隐身
 			if J.IsRetreating( npcAlly )
 			then
-				local enemyList = J.GetNearbyHeroes(npcAlly,  900, true, BOT_MODE_NONE )
+				local enemyList = npcAlly:GetNearbyHeroes( 900, true, BOT_MODE_NONE )
 				for _, npcEnemy in pairs( enemyList )
 				do 
 					if npcAlly:WasRecentlyDamagedByHero( npcEnemy, 3.0 )
@@ -690,7 +637,7 @@ function X.ConsiderR()
 					end
 				end
 			end
-		end
+		end	
 	end
 
 
@@ -701,40 +648,37 @@ end
 
 
 function X.IsEnemyCreepBetweenEnemyHero( hSource, hTarget, nRadius )
+	
 	local vStart = hSource:GetLocation()
 	local vEnd = hTarget:GetLocation()
 	local creeps = hSource:GetNearbyLaneCreeps(1600, true)
 	for i,creep in pairs(creeps) 
 	do
-		if J.IsValid(creep) then
-			local tResult = PointToLineDistance(vStart, vEnd, creep:GetLocation())
-			if tResult ~= nil 
-				and tResult.within 
-				and tResult.distance <= nRadius + 20
-			then
-				return true
-			end
+		local tResult = PointToLineDistance(vStart, vEnd, creep:GetLocation())
+		if tResult ~= nil 
+			and tResult.within 
+			and tResult.distance <= nRadius + 20 
+		then
+			return true
 		end
 	end
-
+	
 	creeps = hTarget:GetNearbyLaneCreeps(1600, false)
-	if creeps then
-		for i,creep in pairs(creeps)
-		do
-			if J.IsValid(creep) then
-				local tResult = PointToLineDistance(vStart, vEnd, creep:GetLocation());
-				if tResult ~= nil
-					and tResult.within
-					and tResult.distance <= nRadius + 20
-				then
-					return true
-				end
-			end
+	for i,creep in pairs(creeps) 
+	do
+		local tResult = PointToLineDistance(vStart, vEnd, creep:GetLocation());
+		if tResult ~= nil 
+			and tResult.within 
+			and tResult.distance <= nRadius + 20 
+		then
+			return true
 		end
 	end
+	
 	return false
+	
 end
 
 return X
-
+-- dota2jmz@163.com QQ:2462331592
 

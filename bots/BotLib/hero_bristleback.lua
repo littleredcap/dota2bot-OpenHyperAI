@@ -1,3 +1,11 @@
+----------------------------------------------------------------------------------------------------
+--- The Creation Come From: BOT EXPERIMENT Credit:FURIOUSPUPPY
+--- BOT EXPERIMENT Author: Arizona Fauzie 2018.11.21
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=837040016
+--- Refactor: 决明子 Email: dota2jmz@163.com 微博@Dota2_决明子
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1573671599
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1627071163
+----------------------------------------------------------------------------------------------------
 local X = {}
 local bDebugMode = ( 1 == 10 )
 local bot = GetBot()
@@ -6,17 +14,18 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
 						['t25'] = {0, 10},
 						['t20'] = {10, 0},
-						['t15'] = {10, 0},
-						['t10'] = {10, 0},
+						['t15'] = {0, 10},
+						['t10'] = {0, 10},
 }
 
 local tAllAbilityBuildList = {
-						{2,3,2,1,2,6,2,3,3,3,6,1,1,1,6},--pos1,3
+						{2,3,1,2,2,6,2,3,3,3,6,1,1,1,6},
+						{2,3,2,3,2,6,2,1,3,3,6,1,1,1,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
@@ -25,118 +34,66 @@ local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
 local sRandomItem_1 = RandomInt( 1, 9 ) > 6 and "item_black_king_bar" or "item_heavens_halberd"
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_quelling_blade",
+tOutFitList['outfit_carry'] = {
 
-	"item_magic_wand",
-	"item_bracer",
-	"item_power_treads",
-	"item_ultimate_scepter",
-	"item_black_king_bar",--
+	"item_bristleback_outfit",
 	"item_aghanims_shard",
-	"item_sange_and_yasha",--
-	"item_basher",
-	"item_satanic",--
-	"item_abyssal_blade",--
-	"item_assault",--
-	"item_ultimate_scepter_2",
-	"item_moon_shard",
-	"item_travel_boots_2",--
-}
-sRoleItemsBuyList['pos_3'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_quelling_blade",
-
-	"item_magic_wand",
-	"item_bracer",
-	"item_arcane_boots",
 	"item_blade_mail",
-	"item_crimson_guard",--
-	"item_black_king_bar",--
-	sRandomItem_1,--
-	"item_aghanims_shard",
-	"item_assault",--
-	"item_ultimate_scepter_2",
-	"item_wind_waker",--
-	"item_moon_shard",
-	"item_travel_boots_2",--
-}
-
-sRoleItemsBuyList['pos_2'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_quelling_blade",
-
-	"item_bottle",
-	"item_magic_wand",
-	"item_bracer",
-	"item_power_treads",
-	"item_ultimate_scepter",
-	"item_black_king_bar",--
-	"item_aghanims_shard",
-	"item_sange_and_yasha",--
-	"item_assault",--
-	"item_satanic",--
-	"item_basher",
-	"item_ultimate_scepter_2",
-	"item_abyssal_blade",--
-	"item_moon_shard",
-	"item_travel_boots_2",--
-}
-
-sRoleItemsBuyList['pos_4'] = {
-	'item_priest_outfit',
-	"item_hand_of_midas",
-	"item_mekansm",
-	"item_glimmer_cape",
-	"item_aghanims_shard",
-	"item_guardian_greaves",
-	"item_spirit_vessel",
+--	"item_voodoo_mask",
+--	"item_ultimate_scepter",
 	"item_lotus_orb",
-	"item_mjollnir",--
-	"item_ultimate_scepter",
-	"item_sheepstick",
-	"item_mystic_staff",
+	"item_eternal_shroud",
+	"item_heart",
+	"item_travel_boots",
+	sRandomItem_1,
+	"item_moon_shard",
+	"item_travel_boots_2",
 	"item_ultimate_scepter_2",
-	"item_shivas_guard",
-    "item_moon_shard",
+	"item_abyssal_blade",
+
+
 }
 
-sRoleItemsBuyList['pos_5'] = {
-	'item_mage_outfit',
-	"item_hand_of_midas",
-	"item_glimmer_cape",
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-    "item_pavise",
-	"item_pipe",--
-    "item_solar_crest",--
-	"item_lotus_orb",--
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_tank'] = {
+
+	"item_tank_outfit",
 	"item_aghanims_shard",
-	"item_spirit_vessel",--
-	"item_ultimate_scepter",
-	"item_shivas_guard",--
-	"item_mystic_staff",
+	"item_crimson_guard",
+	"item_heavens_halberd",
+	"item_lotus_orb",
+	"item_assault",
+	"item_travel_boots", 
+	"item_heart",
+	"item_moon_shard",
+	"item_travel_boots_2",
 	"item_ultimate_scepter_2",
-    "item_moon_shard",
-	"item_sheepstick",--
+
+
 }
 
-
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
-	"item_power_treads", "item_quelling_blade",
 
-	"item_basher", "item_quelling_blade",
-	"item_satanic", "item_magic_wand",
-	"item_assault", "item_bracer",
-	"item_assault", "item_bottle",
-	"item_satanic", "item_bracer",
+	"item_power_treads",
+	"item_quelling_blade",
+
+	"item_assault",
+	"item_magic_wand",
+	
+	"item_travel_boots",
+	"item_magic_wand",
+
+	"item_assault",
+	"item_ancient_janggo",
 }
 
 if J.Role.IsPvNMode() or J.Role.IsAllShadow() then X['sBuyList'], X['sSellList'] = { 'PvN_tank' }, {"item_power_treads", 'item_quelling_blade'} end
@@ -148,7 +105,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -185,448 +142,316 @@ modifier_bristleback_warpath
 modifier_bristleback_warpath_stack
 
 --]]
-local ViscousNasalGoo = bot:GetAbilityByName('bristleback_viscous_nasal_goo')
-local QuillSpray = bot:GetAbilityByName('bristleback_quill_spray')
-local Bristleback = bot:GetAbilityByName('bristleback_bristleback')
-local Hairball = bot:GetAbilityByName('bristleback_hairball')
-local Warpath = bot:GetAbilityByName('bristleback_warpath')
 
-local ViscousNasalGooDesire, ViscousNasalGooTarget
-local QuillSprayDesire
-local HairballDesire, HairballTarget
-local BristlebackDesire, BristlebackLocation
-local WarpathDesire
+local abilityQ = bot:GetAbilityByName( sAbilityList[1] )
+local abilityW = bot:GetAbilityByName( sAbilityList[2] )
+local abilityAS = bot:GetAbilityByName( sAbilityList[4] )
 
-local bAttacking = false
-local botTarget, botHP
-local nAllyHeroes, nEnemyHeroes
+
+local castQDesire, castQTarget
+local castWDesire
+local castASDesire, castASTarget
+
+local nKeepMana, nMP, nHP, nLV, hEnemyList, botTarget
+
 
 function X.SkillsComplement()
-	bot = GetBot()
 
-	if J.CanNotUseAbility(bot) then return end
 
-	bAttacking = J.IsAttacking(bot)
-	botHP = J.GetHP(bot)
-	botTarget = J.GetProperTarget(bot)
-	nAllyHeroes = bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE)
-	nEnemyHeroes = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
+	if J.CanNotUseAbility( bot ) or bot:IsInvisible() then return end
 
-	HairballDesire, HairballTarget = X.ConsiderHairball()
-	if HairballDesire > 0 then
-		J.SetQueuePtToINT(bot, true)
-		bot:ActionQueue_UseAbilityOnLocation(Hairball, HairballTarget)
+
+	nKeepMana = 180
+	nMP = bot:GetMana()/bot:GetMaxMana()
+	nHP = bot:GetHealth()/bot:GetMaxHealth()
+	nLV = bot:GetLevel()
+	botTarget = J.GetProperTarget( bot )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
+
+
+	castASDesire, castASTarget = X.ConsiderAS()
+	if ( castASDesire > 0 )
+	then
+
+		J.SetQueuePtToINT( bot, true )
+	
+		bot:ActionQueue_UseAbilityOnLocation( abilityAS, castASTarget )
+
+		return
+	end
+	
+	
+	castQDesire, castQTarget = X.ConsiderQ()
+	if ( castQDesire > 0 )
+	then
+
+		J.SetQueuePtToINT( bot, true )
+
+		if bot:HasScepter()
+		then
+			bot:ActionQueue_UseAbility( abilityQ )
+		else
+			bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
+		end
 		return
 	end
 
-	BristlebackDesire, BristlebackLocation = X.ConsiderBristleback()
-	if BristlebackDesire > 0 then
-		J.SetQueuePtToINT(bot, false)
-		bot:ActionQueue_UseAbilityOnLocation(Bristleback, BristlebackLocation)
+	castWDesire = X.ConsiderW()
+	if ( castWDesire > 0 )
+	then
+
+		J.SetQueuePtToINT( bot, true )
+
+		bot:ActionQueue_UseAbility( abilityW )
 		return
 	end
 
-	ViscousNasalGooDesire, ViscousNasalGooTarget = X.ConsiderViscousNasalGoo()
-    if ViscousNasalGooDesire > 0 then
-        J.SetQueuePtToINT(bot, false)
-        bot:ActionQueue_UseAbilityOnEntity(ViscousNasalGoo, ViscousNasalGooTarget)
-        return
-    end
 
-	WarpathDesire = X.ConsiderWarpath()
-	if WarpathDesire > 0 then
-		bot:Action_UseAbility(Warpath)
-		return
-	end
-
-	QuillSprayDesire = X.ConsiderQuillSpray()
-	if QuillSprayDesire > 0 then
-		J.SetQueuePtToINT(bot, true)
-		bot:ActionQueue_UseAbility(QuillSpray)
-		return
-	end
 end
 
-function X.ConsiderViscousNasalGoo()
-	if not J.CanCastAbility(ViscousNasalGoo) then
-		return BOT_ACTION_DESIRE_NONE, nil
+
+function X.ConsiderQ()
+
+	if ( not abilityQ:IsFullyCastable() ) then
+		return BOT_ACTION_DESIRE_NONE, 0
 	end
-	for _, enemyHero in pairs(nEnemyHeroes) do
-		if J.IsValidHero(enemyHero)
-		and J.GetHP(bot) < 0.6
-		and J.GetHP(bot) < J.GetHP(enemyHero)
-		and J.IsInRange(bot, enemyHero, 900)
-		and enemyHero:IsFacingLocation(bot:GetLocation(), 40)
+
+	local nRadius = abilityQ:GetSpecialValueInt( 'radius_scepter' )
+	local nCastRange = abilityQ:GetCastRange()
+	local nCastPoint = abilityQ:GetCastPoint()
+	local nManaCost = abilityQ:GetManaCost()
+
+	local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nRadius, true, BOT_MODE_NONE )
+	local nEnemyHeroes = bot:GetNearbyHeroes( 800, true, BOT_MODE_NONE )
+
+	if J.IsRetreating( bot )
+	then
+		local npcEnemy = tableNearbyEnemyHeroes[1]
+		if J.IsValid( npcEnemy )
 		then
-			return BOT_ACTION_DESIRE_NONE, nil
-		end
-	end
-
-	local nCastRange = J.GetProperCastRange(false, bot, ViscousNasalGoo:GetCastRange())
-	local nManaCost = ViscousNasalGoo:GetManaCost()
-	local fManaAfter = J.GetManaAfter(nManaCost)
-	local fManaThreshold1 = J.GetManaThreshold(bot, nManaCost, {Bristleback, Hairball})
-
-	if J.IsInTeamFight(bot, 1200) then
-		if J.IsValidHero(nEnemyHeroes[1])
-		and J.CanBeAttacked(nEnemyHeroes[1])
-        and J.CanCastOnNonMagicImmune(nEnemyHeroes[1])
-		and not nEnemyHeroes[1]:HasModifier('modifier_necrolyte_reapers_scythe')
-		and fManaAfter > fManaThreshold1
-		then
-			return BOT_ACTION_DESIRE_HIGH, nEnemyHeroes[1]
-		end
-	end
-
-	if J.IsGoingOnSomeone(bot) then
-		if J.IsValidHero(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-		and J.CanBeAttacked(botTarget)
-        and J.CanCastOnNonMagicImmune(botTarget)
-		and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
-		and fManaAfter > fManaThreshold1
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
-		end
-	end
-
-	if J.IsRetreating(bot) and not J.IsRealInvisible(bot) then
-		if J.IsValidHero(nEnemyHeroes[1]) and J.IsInRange(bot, nEnemyHeroes[1], nCastRange) then
-			if J.IsInTeamFight(bot, 1200) or not J.IsInLaningPhase() then
-				return BOT_ACTION_DESIRE_HIGH, nEnemyHeroes[1]
-			end
-
-			if  J.CanCastOnNonMagicImmune(nEnemyHeroes[1])
-            and J.CanCastOnTargetAdvanced(nEnemyHeroes[1])
-            and bot:WasRecentlyDamagedByHero(nEnemyHeroes[1], 3.0)
+			if bot:HasScepter()
 			then
-				if J.IsChasingTarget(nEnemyHeroes[1], bot)
-				or (#nEnemyHeroes > #nAllyHeroes and nEnemyHeroes[1]:GetAttackTarget() == bot)
-				then
-					return BOT_ACTION_DESIRE_HIGH, nEnemyHeroes[1]
-				end
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy
 			end
-		end
 
-		for _, allyHero in pairs(nAllyHeroes) do
-			if bot ~= allyHero
-			and J.IsValidHero(allyHero)
-			and J.IsRetreating(allyHero)
-			and allyHero:WasRecentlyDamagedByAnyHero(3.0)
-			and not J.IsSuspiciousIllusion(allyHero)
-			and not J.IsRealInvisible(allyHero)
-			and not J.IsRealInvisible(bot)
+			if J.CanCastOnNonMagicImmune( npcEnemy )
+				and J.CanCastOnTargetAdvanced( npcEnemy )
+				and ( bot:IsFacingLocation( npcEnemy:GetLocation(), 10 ) or #nEnemyHeroes <= 1 )
+				and ( bot:WasRecentlyDamagedByHero( npcEnemy, 2.0 ) or nLV >= 10 )
 			then
-				for _, enemyHero in ipairs(nEnemyHeroes) do
-					if J.IsValidHero(enemyHero)
-					and J.IsInRange(bot, enemyHero, nCastRange)
-					and J.CanCastOnNonMagicImmune(enemyHero)
-					and J.CanCastOnTargetAdvanced(enemyHero)
-					and J.IsChasingTarget(enemyHero, allyHero)
-					and not J.IsDisabled(enemyHero)
-					then
-						return BOT_ACTION_DESIRE_HIGH, enemyHero
-					end
-				end
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy
 			end
 		end
 	end
 
-    if J.IsDoingRoshan(bot) then
-		if J.IsRoshan(botTarget)
-		and J.CanBeAttacked(botTarget)
-        and J.CanCastOnMagicImmune(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-		and fManaAfter > 0.4
-		and fManaAfter > fManaThreshold1
-		and bAttacking
+	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
+	then
+		local npcTarget = bot:GetAttackTarget()
+		if ( J.IsRoshan( npcTarget ) and J.CanCastOnMagicImmune( npcTarget ) and J.IsInRange( npcTarget, bot, nCastRange ) )
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
+			return BOT_ACTION_DESIRE_LOW, npcTarget
 		end
 	end
 
-    if J.IsDoingTormentor(bot) then
-		if J.IsTormentor(botTarget)
-        and J.CanCastOnMagicImmune(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-		and fManaAfter > 0.4
-		and fManaAfter > fManaThreshold1
-		and bAttacking
+	if J.IsInTeamFight( bot, 1400 ) and bot:HasScepter()
+	then
+		if tableNearbyEnemyHeroes ~= nil
+			and #tableNearbyEnemyHeroes >= 1
+			and J.IsValidHero( tableNearbyEnemyHeroes[1] )
+			and J.CanCastOnNonMagicImmune( tableNearbyEnemyHeroes[1] )
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
+			return BOT_ACTION_DESIRE_LOW, tableNearbyEnemyHeroes[1]
 		end
 	end
 
-	return BOT_ACTION_DESIRE_NONE, nil
+	if J.IsGoingOnSomeone( bot )
+	then
+		local npcTarget = J.GetProperTarget( bot )
+		if J.IsValidHero( npcTarget )
+			and J.CanCastOnNonMagicImmune( npcTarget )
+			and J.IsInRange( npcTarget, bot, nRadius )
+			and J.CanCastOnTargetAdvanced( npcTarget )
+		then
+			return BOT_ACTION_DESIRE_HIGH, npcTarget
+		end
+
+		if J.IsValid( npcTarget )
+			and #hEnemyList == 0
+			and J.IsAllowedToSpam( bot, nManaCost )
+			and J.CanCastOnNonMagicImmune( npcTarget )
+			and J.CanCastOnTargetAdvanced( npcTarget )
+			and J.IsInRange( npcTarget, bot, nRadius )
+			and not J.CanKillTarget( npcTarget, bot:GetAttackDamage() * 1.68, DAMAGE_TYPE_PHYSICAL )
+		then
+			local nCreeps = bot:GetNearbyCreeps( 800, true )
+			if #nCreeps >= 1
+			then
+				return BOT_ACTION_DESIRE_HIGH, npcTarget
+			end
+		end
+
+	end
+
+	return BOT_ACTION_DESIRE_NONE, 0
+
 end
 
-function X.ConsiderQuillSpray()
-	if not J.CanCastAbility(QuillSpray) then
+
+function X.ConsiderW()
+
+	if not abilityW:IsFullyCastable() then
 		return BOT_ACTION_DESIRE_NONE
 	end
 
-	if QuillSpray:GetAutoCastState() == true then
-		QuillSpray:ToggleAutoCast()
-	end
+	local nRadius = abilityW:GetSpecialValueInt( "radius" )
+	local nCastPoint = abilityW:GetCastPoint()
+	local nManaCost = abilityW:GetManaCost()
 
-	local nRadius = QuillSpray:GetSpecialValueInt('radius')
-	local fManaAfter = J.GetManaAfter(QuillSpray:GetManaCost())
+	local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nRadius, true, BOT_MODE_NONE )
 
-	if J.IsInTeamFight(bot, 1200) then
-		if J.IsValidHero(nEnemyHeroes[1]) then
-			return BOT_ACTION_DESIRE_HIGH
+	if J.IsRetreating( bot ) and #tableNearbyEnemyHeroes > 0
+	then
+		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
+		do
+			if bot:WasRecentlyDamagedByHero( npcEnemy, 4.0 )
+				or npcEnemy:HasModifier( "modifier_bristleback_quill_spray" )
+			then
+				return BOT_ACTION_DESIRE_MODERATE
+			end
 		end
 	end
 
-	if J.IsGoingOnSomeone(bot) then
-		if J.IsValidHero(botTarget)
-        and J.IsInRange(bot, botTarget, nRadius - 100)
-		and J.CanBeAttacked(botTarget)
-        and J.CanCastOnMagicImmune(botTarget)
-		and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+	if J.IsPushing( bot )
+		or J.IsDefending( bot )
+		or ( J.IsGoingOnSomeone( bot ) and nLV >= 6 )
+	then
+		local tableNearbyEnemyCreeps = bot:GetNearbyLaneCreeps( nRadius, true )
+		if ( tableNearbyEnemyCreeps ~= nil and #tableNearbyEnemyCreeps >= 1 and J.IsAllowedToSpam( bot, nManaCost ) ) then
+			return BOT_ACTION_DESIRE_MODERATE
+		end
+	end
+
+	if J.IsFarming( bot ) and nLV > 5
+		and J.IsAllowedToSpam( bot, nManaCost )
+	then
+		local npcTarget = J.GetProperTarget( bot )
+		if J.IsValid( npcTarget )
+			and npcTarget:GetTeam() == TEAM_NEUTRAL
 		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
+			if npcTarget:GetHealth() > bot:GetAttackDamage() * 2.28
+			then
+				return BOT_ACTION_DESIRE_HIGH
+			end
 
-	if J.IsRetreating(bot) and not J.IsRealInvisible(bot) then
-		for _, enemyHero in pairs(nEnemyHeroes) do
-			if J.IsValidHero(enemyHero)
-			and J.CanBeAttacked(enemyHero)
-            and J.IsInRange(bot, enemyHero, nRadius)
-            and (bot:WasRecentlyDamagedByHero(enemyHero, 4.0) or enemyHero:HasModifier('modifier_bristleback_quill_spray'))
+			local nCreeps = bot:GetNearbyCreeps( nRadius, true )
+			if ( #nCreeps >= 2 )
 			then
 				return BOT_ACTION_DESIRE_HIGH
 			end
 		end
 	end
 
-	local nEnemyCreeps = bot:GetNearbyCreeps(nRadius, true)
-
-	if J.IsPushing(bot )
-    or J.IsDefending(bot)
-    or J.IsGoingOnSomeone(bot)
-    or J.IsFarming(bot)
+	if J.IsInTeamFight( bot, 1200 )
 	then
-		if J.CanBeAttacked(nEnemyCreeps[1]) and fManaAfter > 0.25 then
-			return BOT_ACTION_DESIRE_HIGH
+		if #tableNearbyEnemyHeroes >= 1
+		then
+			return BOT_ACTION_DESIRE_LOW
 		end
 	end
 
-	if J.IsFarming(bot) and fManaAfter > 0.25 then
-		if J.IsValid(botTarget)
-		and J.CanBeAttacked(botTarget)
-		and botTarget:IsCreep()
+	if J.IsGoingOnSomeone( bot )
+	then
+		local npcTarget = J.GetProperTarget( bot )
+		if J.IsValidHero( npcTarget )
+			and J.CanCastOnMagicImmune( npcTarget )
+			and J.IsInRange( npcTarget, bot, nRadius-100 )
 		then
-			if botTarget:GetHealth() > bot:GetAttackDamage() * 3 then
+			return BOT_ACTION_DESIRE_MODERATE
+		end
+
+		if J.IsValidHero( npcTarget )
+			and J.IsAllowedToSpam( bot, nManaCost )
+			and J.CanCastOnNonMagicImmune( npcTarget )
+			and J.IsInRange( npcTarget, bot, nRadius )
+		then
+			local nCreeps = bot:GetNearbyCreeps( 800, true )
+			if #nCreeps >= 1
+			then
 				return BOT_ACTION_DESIRE_HIGH
 			end
-
-			if J.IsValid(nEnemyCreeps[1]) and J.CanBeAttacked(nEnemyCreeps[1]) and #nEnemyCreeps >= 2 then
-				return BOT_ACTION_DESIRE_HIGH
-			end
 		end
 	end
 
-	if J.IsDoingRoshan(bot) and bAttacking then
-		if J.IsRoshan(botTarget)
-		and J.CanBeAttacked(botTarget)
-        and J.CanCastOnMagicImmune(botTarget)
-        and J.IsInRange(bot, botTarget, nRadius)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-    if J.IsDoingTormentor(bot) and bAttacking then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange(bot, botTarget, nRadius)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-	if fManaAfter > 0.9
-	and not J.IsInLaningPhase()
-	and bot:DistanceFromFountain() > 2400
+	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
 	then
-		return BOT_ACTION_DESIRE_HIGH
+		local npcTarget = bot:GetAttackTarget()
+		if ( J.IsRoshan( npcTarget ) and J.CanCastOnMagicImmune( npcTarget ) and J.IsInRange( bot, npcTarget, nRadius ) )
+		then
+			return BOT_ACTION_DESIRE_MODERATE
+		end
+	end
+
+	if nMP > 0.95
+		and nLV >= 6
+		and bot:DistanceFromFountain() > 2400
+		and J.IsAllowedToSpam( bot, nManaCost )
+	then
+		return BOT_ACTION_DESIRE_LOW
 	end
 
 	return BOT_ACTION_DESIRE_NONE
+
 end
 
-function X.ConsiderBristleback()
-	if not J.CanCastAbility(Bristleback)
-	or not bot:HasScepter()
+function X.ConsiderAS()
+
+	if not abilityAS:IsTrained()
+		or not abilityAS:IsFullyCastable() 
 	then
 		return BOT_ACTION_DESIRE_NONE, 0
 	end
 
-	local nRadius = 350
-	local nManaCost = Bristleback:GetManaCost()
-	local fManaAfter = J.GetManaAfter(nManaCost)
-	local fManaThreshold1 = J.GetManaThreshold(bot, nManaCost, {Bristleback, Hairball})
+	local nRadius = 700
+	local nCastRange = abilityAS:GetCastRange()
+	local nCastPoint = abilityAS:GetCastPoint()
+	local nManaCost = abilityAS:GetManaCost()
 
-	if J.IsGoingOnSomeone(bot) then
-		if J.IsValidHero(botTarget)
-        and J.CanBeAttacked(botTarget)
-		and J.IsInRange(bot, botTarget, nRadius)
-		and not J.IsChasingTarget(bot, botTarget)
-        and not botTarget:HasModifier('modifier_abaddon_borrowed_time')
-        and not botTarget:HasModifier('modifier_dazzle_shallow_grave')
-        and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+	if J.IsRetreating( bot )
+	then
+		local enemyHeroList = bot:GetNearbyHeroes( nRadius, true, BOT_MODE_NONE )
+		local targetHero = enemyHeroList[1]
+		if J.IsValidHero( targetHero )
+			and J.CanCastOnNonMagicImmune( targetHero )
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
-		end
+			return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
+		end		
 	end
+	
 
-	if J.IsRetreating(bot) and not J.IsRealInvisible(bot) and bot:WasRecentlyDamagedByAnyHero(3.0) then
-		for _, enemyHero in ipairs(nEnemyHeroes) do
-			if J.IsValidHero(enemyHero)
-			and J.CanBeAttacked(enemyHero)
-			and J.IsInRange(bot, enemyHero, nRadius)
-			and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
-			and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
-			and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
-			and enemyHero:GetAttackTarget() == bot
-			then
-				local nInRangeAlly = J.GetAlliesNearLoc(bot:GetLocation(), 1200)
-				local nInRangeEnemy = J.GetEnemiesNearLoc(bot:GetLocation(), 1200)
-				if not (#nInRangeEnemy >= #nInRangeAlly + 2) then
-					return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation()
-				end
-			end
-		end
-	end
-
-	local nEnemyCreeps = bot:GetNearbyCreeps(800, true)
-
-	if J.IsPushing(bot) and fManaAfter > fManaThreshold1 + 0.1 and bAttacking and #nAllyHeroes <= 1 and #nEnemyHeroes == 0 then
-		for _, creep in pairs(nEnemyCreeps) do
-            if J.IsValid(creep) and J.CanBeAttacked(creep) and not J.IsRunning(creep) then
-                local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius, 0, 0)
-                if (nLocationAoE.count >= 5) then
-                    return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
-                end
-            end
-        end
-	end
-
-	if J.IsFarming(bot) and fManaAfter > fManaThreshold1 and bAttacking then
-		for _, creep in pairs(nEnemyCreeps) do
-            if J.IsValid(creep) and J.CanBeAttacked(creep) and not J.IsRunning(creep) then
-                local nLocationAoE = bot:FindAoELocation(true, false, creep:GetLocation(), 0, nRadius, 0, 0)
-                if (nLocationAoE.count >= 5)
-				or (nLocationAoE.count >= 2 and creep:IsAncientCreep())
-				then
-                    return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
-                end
-            end
-        end
-	end
-
-    if J.IsDoingRoshan(bot) then
-		if J.IsRoshan(botTarget)
-        and J.CanBeAttacked(botTarget)
-        and J.IsInRange(bot, botTarget, nRadius * 2)
-		and fManaAfter > fManaThreshold1
-		and bAttacking
+	if J.IsInTeamFight( bot, 1400 )
+	then
+		local nAoeLoc = J.GetAoeEnemyHeroLocation( bot, nCastRange, nRadius, 2 )
+		if nAoeLoc ~= nil
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
-		end
+			return BOT_ACTION_DESIRE_HIGH, nAoeLoc
+		end		
 	end
+	
 
-    if J.IsDoingTormentor(bot) then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange(bot, botTarget, nRadius * 2)
-		and fManaAfter > fManaThreshold1
-		and bAttacking
+	if J.IsGoingOnSomeone( bot )
+	then
+		local targetHero = J.GetProperTarget( bot )
+		if J.IsValidHero( targetHero )
+			and J.IsInRange( bot, targetHero, nCastRange )
+			and J.CanCastOnNonMagicImmune( targetHero )
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
+			return BOT_ACTION_DESIRE_HIGH, targetHero:GetLocation()
 		end
 	end
 
 	return BOT_ACTION_DESIRE_NONE, 0
-end
 
-function X.ConsiderHairball()
-	if not J.CanCastAbility(Hairball) then
-        return BOT_ACTION_DESIRE_NONE, 0
-    end
-
-    local nCastRange = J.GetProperCastRange(false, bot, Hairball:GetCastRange())
-    local nRadius = Hairball:GetSpecialValueInt('radius')
-	local nManaCost = Hairball:GetManaCost()
-	local fManaAfter = J.GetManaAfter(nManaCost)
-	local fManaThreshold1 = J.GetManaThreshold(bot, nManaCost, {Bristleback})
-
-    if J.IsInTeamFight(bot, 1400) then
-        local vAoELocation = J.GetAoeEnemyHeroLocation(bot, nCastRange, nRadius, 2)
-        if vAoELocation ~= nil and fManaAfter > fManaThreshold1 then
-            return BOT_ACTION_DESIRE_HIGH, vAoELocation
-        end
-    end
-
-    if J.IsGoingOnSomeone(bot) then
-        if J.IsValidHero(botTarget)
-		and J.CanBeAttacked(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-        and J.CanCastOnNonMagicImmune(botTarget)
-		and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
-		and fManaAfter > fManaThreshold1
-        then
-            return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
-        end
-    end
-
-	if J.IsRetreating(bot) and not J.IsRealInvisible(bot) and bot:WasRecentlyDamagedByAnyHero(3.0) then
-		for _, enemyHero in ipairs(nEnemyHeroes) do
-			if J.IsValidHero(enemyHero)
-			and J.CanBeAttacked(enemyHero)
-			and J.CanCastOnNonMagicImmune(enemyHero)
-			and J.IsInRange(bot, enemyHero, nCastRange)
-			and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
-			then
-				if J.IsChasingTarget(enemyHero, bot)
-				or (#nEnemyHeroes > #nAllyHeroes and enemyHero:GetAttackTarget() == bot)
-				then
-					return BOT_ACTION_DESIRE_HIGH, (bot:GetLocation() + enemyHero:GetLocation()) / 2
-				end
-			end
-		end
-	end
-
-    return BOT_ACTION_DESIRE_NONE, 0
-end
-
-function X.ConsiderWarpath()
-	if not J.CanCastAbility(Warpath) then
-		return BOT_ACTION_DESIRE_NONE
-	end
-
-	local nInRangeAlly = J.GetEnemiesNearLoc(bot:GetLocation(), 1200)
-	local nInRangeEnemy = J.GetEnemiesNearLoc(bot:GetLocation(), 800)
-
-	if J.IsInTeamFight(bot, 1200) then
-		if #nInRangeEnemy > #nInRangeAlly or (botHP < 0.5 and bot:WasRecentlyDamagedByAnyHero(4.0)) then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-	if J.IsRetreating(bot) and not J.IsRealInvisible(bot) then
-		for _, enemyHero in pairs(nEnemyHeroes) do
-			if J.IsValidHero(enemyHero) and J.IsInRange(bot, enemyHero, 500) and J.IsChasingTarget(enemyHero, bot) then
-				if (J.GetTotalEstimatedDamageToTarget(nEnemyHeroes, bot, 8.0) > bot:GetHealth() * 1.15)
-				or (#nEnemyHeroes > #nAllyHeroes and botHP < 0.4)
-				then
-					return BOT_ACTION_DESIRE_HIGH
-				end
-			end
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE
 end
 
 return X
+-- dota2jmz@163.com QQ:2462331592..

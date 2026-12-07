@@ -14,7 +14,7 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
 						['t25'] = {0, 10},
@@ -24,81 +24,41 @@ local tTalentTreeList = {
 }
 
 local tAllAbilityBuildList = {
-						{2,3,2,1,2,6,2,3,3,3,6,1,1,1,6},--pos1
+						{2,3,2,1,2,6,2,3,3,3,6,1,1,1,6},
+						--{3,2,1,3,2,6,3,3,2,2,6,1,1,1,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
+X['sBuyList'] = {
+				"item_melee_carry_outfit",
+				"item_yasha",
+				"item_diffusal_blade",
+				"item_aghanims_shard",
+				"item_manta",
+				"item_basher",
+				"item_black_king_bar",
+				"item_travel_boots",
+				"item_abyssal_blade",
+				"item_ultimate_scepter",
+				"item_moon_shard",
+				"item_travel_boots_2", 
+				"item_eagle",
+				"item_ultimate_scepter_2",
+				"item_butterfly", 
 
-sRoleItemsBuyList['pos_1'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_quelling_blade",
-	"item_slippers",
-	"item_circlet",
-
-	"item_magic_wand",
-	"item_wraith_band",
-	"item_power_treads",
-	"item_diffusal_blade",
-	"item_manta",--
-	"item_greater_crit",--
-	"item_aghanims_shard",
-	"item_basher",
-	"item_sphere",--
-	"item_ultimate_scepter",
-	"item_disperser",--
-	"item_abyssal_blade",--
-	"item_ultimate_scepter_2",
-	"item_moon_shard",
-	"item_monkey_king_bar",--
 }
-
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_1']
-
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_1']
-
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_1']
-
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
-
-
-X['sBuyList'] = sRoleItemsBuyList[sRole]
 
 X['sSellList'] = {
 
-	"item_black_king_bar",
-	"item_quelling_blade",
-
-	"item_ultimate_scepter",
-	"item_magic_wand",
-
-	"item_cyclone",
-	"item_magic_wand",
-
-	"item_shivas_guard",
-	'item_magic_wand',
-	
 	"item_power_treads",
 	"item_quelling_blade",
 
-	"item_lotus_orb",
-	"item_quelling_blade",
-
-	"item_assault",
-	"item_magic_wand",
-	
 	"item_travel_boots",
 	"item_magic_wand",
 
-	"item_assault",
-	"item_ancient_janggo",
-	
-	"item_vladmir",
-	"item_magic_wand",
 }
 
 if J.Role.IsPvNMode() then X['sBuyList'], X['sSellList'] = { 'PvN_BH' }, {{"item_power_treads", 'item_quelling_blade'}, 'item_quelling_blade'} end
@@ -110,7 +70,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -178,7 +138,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
 	botTarget = J.GetProperTarget( bot )
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 	nAttackPoint = bot:GetSecondsPerAttack()
 
@@ -317,7 +277,7 @@ function X.ConsiderQ()
 
 
 	--肉山
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 370
 	then
 		if J.IsRoshan( botTarget ) and J.GetHP( botTarget ) > 0.3
@@ -398,7 +358,7 @@ function X.ConsiderW()
 				and J.CanCastOnTargetAdvanced( npcEnemy )
 			then
 				local npcEnemyHealth = npcEnemy:GetHealth()
-				local tableNearbyAllyHeroes = J.GetNearbyHeroes(npcEnemy,  600, true, BOT_MODE_NONE )
+				local tableNearbyAllyHeroes = npcEnemy:GetNearbyHeroes( 600, true, BOT_MODE_NONE )
 				if npcEnemyHealth < npcWeakestEnemyHealth
 					and ( #tableNearbyAllyHeroes >= 1 or aliveEnemyCount <= 2 )
 				then
@@ -430,9 +390,9 @@ function X.ConsiderW()
 			and J.CanCastOnTargetAdvanced( botTarget )
 			and J.IsInRange( botTarget, bot, nCastRange + 50 )
 		then
-			local tableNearbyEnemyHeroes = J.GetNearbyHeroes(botTarget,  800, false, BOT_MODE_NONE )
-			local tableNearbyAllyHeroes = J.GetNearbyHeroes(botTarget,  800, true, BOT_MODE_NONE )
-			local tableAllEnemyHeroes = J.GetNearbyHeroes(botTarget,  1600, false, BOT_MODE_NONE )
+			local tableNearbyEnemyHeroes = botTarget:GetNearbyHeroes( 800, false, BOT_MODE_NONE )
+			local tableNearbyAllyHeroes = botTarget:GetNearbyHeroes( 800, true, BOT_MODE_NONE )
+			local tableAllEnemyHeroes = botTarget:GetNearbyHeroes( 1600, false, BOT_MODE_NONE )
 			if ( J.WillKillTarget( botTarget, nPhysicalDamge * 3, DAMAGE_TYPE_PHYSICAL, 1.0 ) )
 				or ( #tableNearbyEnemyHeroes <= #tableNearbyAllyHeroes )
 				or ( #tableAllEnemyHeroes <= 1 )
@@ -452,10 +412,10 @@ function X.ConsiderW()
 	if J.IsRetreating( bot )
 		and bot:WasRecentlyDamagedByAnyHero( 3.0 )
 	then
-		local nAttackAllys = J.GetNearbyHeroes(bot, 800, false, BOT_MODE_ATTACK )
+		local nAttackAllys = bot:GetNearbyHeroes( 800, false, BOT_MODE_ATTACK )
 		if #nAttackAllys == 0 or nHP < 0.16
 		then
-			local nAllyInCastRange = J.GetNearbyHeroes(bot, nCastRange, false, BOT_MODE_NONE )
+			local nAllyInCastRange = bot:GetNearbyHeroes( nCastRange, false, BOT_MODE_NONE )
 			local nAllyCreeps	 = bot:GetNearbyCreeps( nCastRange, false )
 			local nEnemyCreeps = bot:GetNearbyCreeps( nCastRange, true )
 			local nAllyUnits = J.CombineTwoTable( nAllyInCastRange, nAllyCreeps )
@@ -550,7 +510,7 @@ function X.ConsiderW()
 
 
 	--肉山
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 460
 	then
 		if J.IsRoshan( botTarget )
@@ -661,7 +621,7 @@ function X.ConsiderAS()
 	local nManaCost = abilityAS:GetManaCost()
 
 	
-	local tableNearbyEnemyHeroes = J.GetNearbyHeroes(bot, nCastRange, true, BOT_MODE_NONE )
+	local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 	for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
 	do
 		if J.CanCastOnNonMagicImmune( npcEnemy )
@@ -675,7 +635,7 @@ function X.ConsiderAS()
 	
 	if J.IsRetreating( bot )
 	then
-		local enemyHeroList = J.GetNearbyHeroes(bot, 1200, true, BOT_MODE_NONE )
+		local enemyHeroList = bot:GetNearbyHeroes( 1200, true, BOT_MODE_NONE )
 		local targetHero = enemyHeroList[1]
 		if J.IsValidHero( targetHero )
 			and J.CanCastOnNonMagicImmune( targetHero )
@@ -732,7 +692,7 @@ function X.ConsiderAS()
 				return BOT_ACTION_DESIRE_HIGH, botTarget, "AS-追击"
 			end
 			
-			local enemyHeroList = J.GetNearbyHeroes(bot, nCastRange, true, BOT_ACTION_DESIRE_NONE )
+			local enemyHeroList = bot:GetNearbyHeroes( nCastRange, true, BOT_ACTION_DESIRE_NONE )
 			if #enemyHeroList >= 2
 			then
 				for _, npcEnemy in pairs( enemyHeroList )

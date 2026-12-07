@@ -14,66 +14,62 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-						['t25'] = {0, 10},
-						['t20'] = {0, 10},
+						['t25'] = {10, 0},
+						['t20'] = {10, 0},
 						['t15'] = {10, 0},
-						['t10'] = {10, 0},
+						['t10'] = {0, 10},
 }
 
 local tAllAbilityBuildList = {
-						{1,3,1,2,3,6,3,3,1,1,6,2,2,2,6},--pos1
+						{1,3,1,2,1,6,1,3,3,3,6,2,2,2,6},
+						{1,3,1,2,1,6,1,2,2,2,6,3,3,3,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
-local RandomItem = RandomInt(1, 2) == 1 and "item_black_king_bar" or "item_sphere"
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_slippers",
-	"item_circlet",
-	"item_magic_wand",
+tOutFitList['outfit_carry'] = {
 
-	"item_wraith_band",
-	"item_power_treads",
+	"item_ranged_carry_outfit",
 	"item_dragon_lance",
 	"item_yasha",
-	"item_manta",
+	"item_point_booster",
+--	"item_aghanims_shard",
 	"item_ultimate_scepter",
-    "item_force_staff",
-	"item_hurricane_pike",--
-	RandomItem,--
-	"item_butterfly",--
-	"item_hydras_breath",--
-	"item_aghanims_shard",
-	"item_greater_crit",--
-	"item_moon_shard",
-	"item_satanic",--
-	"item_ultimate_scepter_2",
+--	"item_black_king_bar",
+	"item_manta",
 	"item_travel_boots",
-	"item_travel_boots_2",--
+	"item_butterfly",
+	"item_hurricane_pike", 
+	"item_monkey_king_bar",
+	"item_moon_shard",
+	"item_travel_boots_2",
+	"item_satanic",
+	"item_ultimate_scepter_2",
+
 }
 
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
+
 	"item_satanic",
 	"item_magic_wand",
+
 }
 
 if J.Role.IsPvNMode() or J.Role.IsAllShadow() then X['sBuyList'], X['sSellList'] = { 'PvN_ranged_carry' }, {} end
@@ -85,7 +81,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -127,13 +123,11 @@ modifier_drow_ranger_marksmanship_reduction
 local abilityQ = bot:GetAbilityByName( sAbilityList[1] )
 local abilityW = bot:GetAbilityByName( sAbilityList[2] )
 local abilityE = bot:GetAbilityByName( sAbilityList[3] )
-local Glacier 	= bot:GetAbilityByName( 'drow_ranger_glacier' )
 local abilityM = nil
 
 local castQDesire, castQTarget
 local castWDesire, castWLocation
 local castEDesire, castELocation
-local GlacierDesire
 local castMDesire
 local castWMDesire, castWMLocation
 
@@ -149,18 +143,9 @@ function X.SkillsComplement()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
 	nLV = bot:GetLevel()
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 	abilityM = J.IsItemAvailable( "item_mask_of_madness" )
-
-	GlacierDesire = X.ConsiderGlacier()
-	if GlacierDesire > 0
-	then
-		J.SetQueuePtToINT(bot, true)
-
-		bot:ActionQueue_UseAbility(Glacier)
-		return
-	end
 
 	castEDesire, castELocation = X.ConsiderE()
 	if castEDesire > 0
@@ -230,7 +215,7 @@ function X.ConsiderE()
 	local nManaCost = abilityE:GetManaCost()
 	local nTargetLocation = nil
 
-	local nEnemyHeroes = J.GetNearbyHeroes(bot, nCastRange + 100, true, BOT_MODE_NONE )
+	local nEnemyHeroes = bot:GetNearbyHeroes( nCastRange + 100, true, BOT_MODE_NONE )
 
 
 	if J.IsGoingOnSomeone( bot )
@@ -319,7 +304,7 @@ function X.ConsiderWM()
 	local nRadius = abilityW:GetAOERadius()
 
 	local nEnemysHeroesInView = hEnemyList
-	local nEnemysHeroesNearBy = J.GetNearbyHeroes(bot, 500, true, BOT_MODE_NONE )
+	local nEnemysHeroesNearBy = bot:GetNearbyHeroes( 500, true, BOT_MODE_NONE )
 
 	local npcTarget = J.GetProperTarget( bot )
 
@@ -369,7 +354,7 @@ function X.ConsiderW()
 	local nCastPoint = abilityW:GetCastPoint()
 	local nTargetLocation = nil
 
-	local nEnemyHeroes = J.GetNearbyHeroes(bot, nCastRange + 100, true, BOT_MODE_NONE )
+	local nEnemyHeroes = bot:GetNearbyHeroes( nCastRange + 100, true, BOT_MODE_NONE )
 
 
 	for _, npcEnemy in pairs( nEnemyHeroes )
@@ -385,7 +370,7 @@ function X.ConsiderW()
 	end
 
 
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT
+	if bot:GetActiveMode() == BOT_MODE_RETREAT
 	then
 
 		local locationAoE = bot:FindAoELocation( true, true, bot:GetLocation(), nCastRange-100, nRadius, nCastPoint, 0 )
@@ -469,7 +454,7 @@ function X.ConsiderM()
 	
 	if J.IsRunning( bot ) or #hEnemyList > 0 then return BOT_ACTION_DESIRE_NONE end
 
-	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN )
+	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
 	then
 		if J.IsRoshan( npcTarget )
 			and J.IsInRange( npcTarget, bot, nCastRange + 99 )
@@ -523,14 +508,14 @@ function X.ConsiderQ()
 		nEnemysWeakestLaneCreepsInRangeHealth = nEnemysWeakestLaneCreepsInRange:GetHealth()
 	end
 
-	local nEnemysHeroesInAttackRange = J.GetNearbyHeroes(bot, nAttackRange, true, BOT_MODE_NONE )
+	local nEnemysHeroesInAttackRange = bot:GetNearbyHeroes( nAttackRange, true, BOT_MODE_NONE )
 	local nInAttackRangeWeakestEnemyHero = J.GetAttackableWeakestUnit( bot, nAttackRange, true, true )
 	local nInViewWeakestEnemyHero = J.GetAttackableWeakestUnit( bot, 800, true, true )
 
 	local nAllyLaneCreeps = bot:GetNearbyLaneCreeps( 330, false )
 	local npcTarget = J.GetProperTarget( bot )
 	local nTargetUint = nil
-	local npcMode = (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode())
+	local npcMode = bot:GetActiveMode()
 
 
 	if nLV >= 8
@@ -621,7 +606,7 @@ function X.ConsiderQ()
 					and creep:GetHealth() < nAttackDamage + 180
 					and not J.IsAllysTarget( creep )
 				then
-					local nAttackProDelayTime = J.GetAttackProDelayTime( bot, creep ) * 1.08 + 0.08
+					local nAttackProDelayTime = J.GetAttackProDelayTime( bot, nCreep ) * 1.08 + 0.08
 					local nAD = nAttackDamage * 1.0
 					if J.WillKillTarget( creep, nAD, nDamageType, nAttackProDelayTime )
 					then
@@ -735,56 +720,13 @@ function X.ConsiderQ()
 			and J.IsInRange( bot, botTarget, 1000 )
 			and botTarget:GetHealth() > nAttackDamage
 		then
-			return BOT_ACTION_DESIRE_LOW, botTarget, "Q-打野"
+			return BOT_ACTION_DESIRE_HIGH, botTarget, "Q-打野"
 		end
 	end
 
 	return BOT_ACTION_DESIRE_NONE, nil
 end
 
-function X.ConsiderGlacier()
-	if not Glacier:IsTrained()
-	or not Glacier:IsFullyCastable()
-	then
-		return BOT_ACTION_DESIRE_NONE
-	end
-
-	local nAttackRange = bot:GetAttackRange()
-	local nEnemyHeroes = J.GetNearbyHeroes(bot,nAttackRange, true, BOT_MODE_NONE)
-	local nAllyHeroes = J.GetNearbyHeroes(bot,nAttackRange, true, BOT_MODE_ATTACK)
-	botTarget = J.GetProperTarget(bot)
-
-	local alliesAroundLoc = J.GetAlliesNearLoc(bot:GetLocation(), 500)
-
-	if #alliesAroundLoc > 1
-	then
-		return BOT_ACTION_DESIRE_LOW
-	end
-
-	if J.IsRetreating(bot)
-	and ((#nEnemyHeroes ~= nil and #nEnemyHeroes >= 2) or J.GetHP(bot) < 0.3)
-	then
-		if nAllyHeroes ~= nil
-		and #nAllyHeroes >= 1
-		then
-			return BOT_ACTION_DESIRE_LOW
-		end
-
-		return BOT_ACTION_DESIRE_HIGH
-	end
-
-	if J.IsGoingOnSomeone(bot)
-	then
-		if J.IsValidTarget(botTarget)
-		and (abilityE:IsFullyCastable() and J.CanCastOnNonMagicImmune(botTarget))
-		and J.IsInRange(bot, botTarget, abilityE:GetCastRange() + 200)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE
-end
 
 return X
 -- dota2jmz@163.com QQ:2462331592..

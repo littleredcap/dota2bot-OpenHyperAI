@@ -14,17 +14,17 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
 						['t25'] = {10, 0},
 						['t20'] = {0, 10},
-						['t15'] = {0, 10},
-						['t10'] = {10, 0},
+						['t15'] = {10, 0},
+						['t10'] = {0, 10},
 }
 
 local tAllAbilityBuildList = {
-						{2,3,2,1,2,1,2,6,1,1,3,3,3,6,6},--pos1
+						{2,1,2,1,2,6,2,1,1,3,3,6,3,3,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
@@ -32,64 +32,50 @@ local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
-	'item_tango',
-	'item_double_branches',
-	'item_null_talisman',
-	'item_null_talisman',
-	"item_magic_wand",
+tOutFitList['outfit_carry'] = {
 
-	"item_ring_of_basilius",
-	"item_power_treads",
-	"item_manta",--
-	"item_ultimate_scepter",
-	"item_skadi",--
-    "item_force_staff",
-	"item_hurricane_pike",--
-	"item_butterfly",--
-	"item_hydras_breath",--
-	"item_greater_crit",--
-	"item_travel_boots",
-	"item_aghanims_shard",
-	"item_disperser",--
-	"item_moon_shard",
-	"item_ultimate_scepter_2",
-}
-
-sRoleItemsBuyList['pos_2'] = {
 	"item_medusa_outfit",
 	"item_ultimate_scepter",
 	"item_aghanims_shard",
 	"item_dragon_lance",
-	"item_manta",--
-	"item_mjollnir",--
-    "item_force_staff",
-	"item_hurricane_pike", --
+	"item_manta",
+	"item_mjollnir",
+	"item_hurricane_pike", 
 	"item_travel_boots",
-	"item_skadi",--
+	"item_skadi",
 --	"item_sphere",	
 	"item_ultimate_scepter_2",
+	"item_butterfly",
 	"item_moon_shard",
-	"item_butterfly",--
-	"item_hydras_breath",--
-	"item_travel_boots_2",--
+	"item_travel_boots_2",
+	
+
 
 }
 
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_2']
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_2']
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_2']
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
+
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
 
 	"item_black_king_bar",
-	"item_quelling_blade",
+	"item_urn_of_shadows",
+
+	"item_travel_boots",
+	"item_magic_wand",
+
+--	"item_satanic",
+--	"item_dragon_lance",
+
 }
 
 if J.Role.IsPvNMode() or J.Role.IsAllShadow() then X['sBuyList'], X['sSellList'] = { 'PvN_mid' }, {} end
@@ -103,7 +89,7 @@ X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -144,16 +130,15 @@ modifier_medusa_stone_gaze_stone
 
 local abilityQ = bot:GetAbilityByName( sAbilityList[1] )
 local abilityW = bot:GetAbilityByName( sAbilityList[2] )
-local abilityE = bot:GetAbilityByName( sAbilityList[3] )
+local abilityE = bot:GetAbilityByName( sAbilityList[3] ) --medusa_gorgon_grasp
 local abilityR = bot:GetAbilityByName( sAbilityList[6] )
 local abilityM = nil
-local GorgonGrasp = bot:GetAbilityByName('medusa_gorgon_grasp')
 
 local castQDesire
 local castWDesire, castWTarget
 local castEDesire
 local castRDesire
-local GorgonGraspDesire, GorgonGraspLocation
+
 
 local nKeepMana, nMP, nHP, nLV, hEnemyHeroList
 local lastToggleTime = 0
@@ -170,7 +155,7 @@ function X.SkillsComplement()
 	nLV = bot:GetLevel()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
-	hEnemyHeroList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 
 	castWDesire, castWTarget = X.ConsiderW()
@@ -194,15 +179,14 @@ function X.SkillsComplement()
 		return
 
 	end
-	
-	GorgonGraspDesire, GorgonGraspLocation = X.ConsiderGorgonGrasp()
-	if GorgonGraspDesire > 0
+	castEDesire, castETarget = X.ConsiderE()
+	if castEDesire > 0
 	then
 		J.SetQueuePtToINT(bot, false)
-		bot:ActionQueue_UseAbilityOnLocation(GorgonGrasp, GorgonGraspLocation)
+		bot:ActionQueue_UseAbilityOnLocation(abilityE, castETarget)
 		return
 	end
-
+	
 	castQDesire = X.ConsiderQ()
 	if castQDesire > 0
 	then
@@ -212,21 +196,55 @@ function X.SkillsComplement()
 
 end
 
-function X.ConsiderGorgonGrasp()
-	if not GorgonGrasp:IsFullyCastable()
-	then
-		return BOT_ACTION_DESIRE_NONE, 0
-	end
+function X.ConsiderQ()
 
-	local nCastRange = J.GetProperCastRange(false, bot, GorgonGrasp:GetCastRange())
-	local nCastPoint = GorgonGrasp:GetCastPoint()
-	-- local nRadius = GorgonGrasp:GetSpecialValueInt('radius')
-	-- local nRadiusGrow = GorgonGrasp:GetSpecialValueInt('radius_grow')
-	local nDelay = GorgonGrasp:GetSpecialValueInt('delay')
-	-- local nVolleyInterval = GorgonGrasp:GetSpecialValueInt('volley_interval')
-	local nDamage = GorgonGrasp:GetSpecialValueInt('damage')
-	local nDPS = GorgonGrasp:GetSpecialValueInt('damage_pers')
-	local nDuration = GorgonGrasp:GetSpecialValueInt('duration')
+	if not abilityQ:IsFullyCastable() then return 0 end
+
+	local nCastRange = bot:GetAttackRange() + 150
+	local nSkillLv = abilityQ:GetLevel()
+	
+	local nInRangeEnemyHeroList = bot:GetNearbyHeroes(nCastRange, true, BOT_MODE_NONE)
+	local nInRangeEnemyCreepList = bot:GetNearbyCreeps(nCastRange, true)
+	local nInRangeEnemyLaneCreepList = bot:GetNearbyLaneCreeps(nCastRange, true)
+	local nAllyLaneCreepList = bot:GetNearbyLaneCreeps(800, false)
+	local botTarget = J.GetProperTarget(bot)
+	
+	--关闭分裂的情况
+	if J.IsLaning( bot )
+		or ( #nInRangeEnemyHeroList == 1 )
+		or ( J.IsGoingOnSomeone(bot) and J.IsValidHero(botTarget) and nSkillLv <= 2 and #nInRangeEnemyHeroList == 2 )
+		or ( #nInRangeEnemyHeroList == 0 and #nInRangeEnemyCreepList <= 1 )
+		or ( #nInRangeEnemyHeroList == 0 and #nInRangeEnemyLaneCreepList >= 2 and #nAllyLaneCreepList >= 1 and nSkillLv <= 3 )
+	then
+		if abilityQ:GetToggleState()
+		then
+			return BOT_ACTION_DESIRE_HIGH
+		end
+	else
+		if not abilityQ:GetToggleState()
+		then
+			return BOT_ACTION_DESIRE_HIGH
+		end
+	end
+	
+
+	return BOT_ACTION_DESIRE_NONE
+		
+end
+
+
+function X.ConsiderE()
+	
+	if not abilityE:IsFullyCastable() then return 0 end
+	local nCastRange = J.GetProperCastRange(false, bot, abilityE:GetCastRange())
+	local nCastPoint = abilityE:GetCastPoint()
+	-- local nRadius = abilityE:GetSpecialValueInt('radius')
+	-- local nRadiusGrow = abilityE:GetSpecialValueInt('radius_grow')
+	local nDelay = abilityE:GetSpecialValueInt('delay')
+	-- local nVolleyInterval = abilityE:GetSpecialValueInt('volley_interval')
+	local nDamage = abilityE:GetSpecialValueInt('damage')
+	local nDPS = abilityE:GetSpecialValueInt('damage_pers')
+	local nDuration = abilityE:GetSpecialValueInt('duration')
 	local botTarget = J.GetProperTarget(bot)
 
 	local tAllyHeroes = bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE)
@@ -245,12 +263,12 @@ function X.ConsiderGorgonGrasp()
 				return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation()
 			end
 
-			if J.CanKillTarget(enemyHero, nDamage + nDPS * nDuration, DAMAGE_TYPE_MAGICAL)
-			and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
-			and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
-			and not enemyHero:HasModifier('modifier_enigma_black_hole_pull')
-			and not enemyHero:HasModifier('modifier_faceless_void_chronosphere_freeze')
-			and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
+			if J.CanKillTarget(enemyHero, nDamage + nDPS * nDuration, DAMAGE_TYPE_PHYSICAL)
+			and not enemyHero:HasModifier('modifier_abaddon_borrowed_time') --亚巴顿开大了
+			and not enemyHero:HasModifier('modifier_dazzle_shallow_grave') --戴泽上薄葬了
+			and not enemyHero:HasModifier('modifier_enigma_black_hole_pull') --谜团开大了
+			and not enemyHero:HasModifier('modifier_faceless_void_chronosphere_freeze') --虚空开大
+			and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe') --nec开大
 			then
 				return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(enemyHero, eta)
 			end
@@ -263,9 +281,9 @@ function X.ConsiderGorgonGrasp()
 		and J.CanCastOnNonMagicImmune(botTarget)
 		and J.IsInRange(bot, botTarget, nCastRange)
 		and not J.IsDisabled(botTarget)
-		and not botTarget:HasModifier('modifier_enigma_black_hole_pull')
-		and not botTarget:HasModifier('modifier_faceless_void_chronosphere_freeze')
-		and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+		and not botTarget:HasModifier('modifier_enigma_black_hole_pull') --谜团开大了
+		and not botTarget:HasModifier('modifier_faceless_void_chronosphere_freeze') --虚空开大
+		and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe') --nec开大
 		then
 			return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(botTarget, eta)
 		end
@@ -306,9 +324,9 @@ function X.ConsiderGorgonGrasp()
             and J.IsInRange(bot, nAllyInRangeEnemy[1], nCastRange)
             and J.IsChasingTarget(nAllyInRangeEnemy[1], allyHero)
             and not J.IsDisabled(nAllyInRangeEnemy[1])
-            and not nAllyInRangeEnemy[1]:HasModifier('modifier_enigma_black_hole_pull')
-            and not nAllyInRangeEnemy[1]:HasModifier('modifier_faceless_void_chronosphere_freeze')
-            and not nAllyInRangeEnemy[1]:HasModifier('modifier_necrolyte_reapers_scythe')
+            and not nAllyInRangeEnemy[1]:HasModifier('modifier_enigma_black_hole_pull') --吃了谜团大
+            and not nAllyInRangeEnemy[1]:HasModifier('modifier_faceless_void_chronosphere_freeze') --虚空大
+            and not nAllyInRangeEnemy[1]:HasModifier('modifier_necrolyte_reapers_scythe') --nec斩杀
             then
                 return BOT_ACTION_DESIRE_HIGH, J.GetCorrectLoc(nAllyInRangeEnemy[1], eta)
             end
@@ -316,45 +334,12 @@ function X.ConsiderGorgonGrasp()
     end
 
 	return BOT_ACTION_DESIRE_NONE, 0
-end
-
-function X.ConsiderQ()
-
-	if not abilityQ:IsFullyCastable() then return 0 end
-
-	local nCastRange = bot:GetAttackRange() + 150
-	local nSkillLv = abilityQ:GetLevel()
-	
-	local nInRangeEnemyHeroList = J.GetNearbyHeroes(bot,nCastRange, true, BOT_MODE_NONE)
-	local nInRangeEnemyCreepList = bot:GetNearbyCreeps(nCastRange, true)
-	local nInRangeEnemyLaneCreepList = bot:GetNearbyLaneCreeps(nCastRange, true)
-	local nAllyLaneCreepList = bot:GetNearbyLaneCreeps(800, false)
-	local botTarget = J.GetProperTarget(bot)
-	
-	--关闭分裂的情况
-	if J.IsLaning( bot )
-		or ( #nInRangeEnemyHeroList == 1 )
-		or ( J.IsGoingOnSomeone(bot) and J.IsValidHero(botTarget) and nSkillLv <= 2 and #nInRangeEnemyHeroList == 2 )
-		or ( #nInRangeEnemyHeroList == 0 and #nInRangeEnemyCreepList <= 1 )
-		or ( #nInRangeEnemyHeroList == 0 and #nInRangeEnemyLaneCreepList >= 2 and #nAllyLaneCreepList >= 1 and nSkillLv <= 3 )
-	then
-		if abilityQ:GetToggleState()
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	else
-		if not abilityQ:GetToggleState()
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-	
-
-	return BOT_ACTION_DESIRE_NONE
-		
-end
+end;
 
 
+
+
+--[[
 function X.ConsiderE()
 
 	if not abilityE:IsFullyCastable() then return 0 end
@@ -379,46 +364,19 @@ function X.ConsiderE()
 
 
 end
-
--- Calculate the best target for Mystic Snake
-local function GetBestSnakeTarget(nCastRange, nSnakeJumpRadius, nSnakeJumps)
-	local bestTarget = nil
-	local possibleTargets = 0
-	local nSnakeSearchRange = nSnakeJumpRadius * 1.2
-
-	local tableNearbyEnemyCreeps = bot:GetNearbyCreeps(nCastRange + nSnakeSearchRange, true)
-	if #tableNearbyEnemyCreeps < nSnakeJumps then
-		local creep = tableNearbyEnemyCreeps[1]
-		if J.IsValid(creep) then
-			-- Check if the creep is a valid starting target and maximize hero jumps
-			local nEnemies = #J.GetEnemiesNearLoc(creep:GetLocation(), nSnakeSearchRange)
-			if nEnemies >= 1 then
-				bestTarget = creep
-				possibleTargets = math.min(#tableNearbyEnemyCreeps + nEnemies, nSnakeJumps)
-			end
-		end
-	elseif #tableNearbyEnemyCreeps >= nSnakeJumps then
-		if (J.IsFarming(bot) or J.IsPushing(bot)) and J.IsValid(tableNearbyEnemyCreeps[1]) then
-			return tableNearbyEnemyCreeps[1], #tableNearbyEnemyCreeps
-		end
-	end
-
-	return bestTarget, possibleTargets
-end
+--]]
 
 function X.ConsiderW()
 
 	if not abilityW:IsFullyCastable() then return 0 end
 
 	local nCastRange = abilityW:GetCastRange() + 20
-	local nSnakeJumps = abilityW:GetSpecialValueInt( 'snake_jumps' )
-	local nSnakeDamage = abilityW:GetSpecialValueInt( 'snake_damage' )
-	local nSnakeJumpRadius = abilityW:GetSpecialValueInt( 'radius' )
+	local nDamage = abilityW:GetSpecialValueInt( 'snake_damage' ) * 2
 	local nSkillLv = abilityW:GetLevel()
 
 	if J.IsRetreating( bot )
 	then
-		local tableNearbyEnemyHeroes = J.GetNearbyHeroes(bot, nCastRange - 200, true, BOT_MODE_NONE )
+		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
 		do
 			if J.IsValidHero( npcEnemy )
@@ -437,7 +395,7 @@ function X.ConsiderW()
 		local npcMaxManaEnemy = nil
 		local nEnemyMaxMana = 0
 
-		local tableNearbyEnemyHeroes = J.GetNearbyHeroes(bot, nCastRange + 50, true, BOT_MODE_NONE )
+		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange + 50, true, BOT_MODE_NONE )
 		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
 		do
 			if J.IsValidHero( npcEnemy )
@@ -466,27 +424,14 @@ function X.ConsiderW()
 		if J.IsValidHero( npcTarget )
 			and J.CanCastOnNonMagicImmune( npcTarget )
 			and J.CanCastOnTargetAdvanced( npcTarget )
+			and J.IsInRange( npcTarget, bot, nCastRange + 90 )
 		then
-			local snakeTarget, possibleTargets = GetBestSnakeTarget(nCastRange, nSnakeJumpRadius, nSnakeJumps)
-			if snakeTarget
-			and J.IsInRange( snakeTarget, bot, nCastRange + 50 ) then
-				return BOT_ACTION_DESIRE_HIGH, snakeTarget
-			end
-			if J.IsInRange( npcTarget, bot, nCastRange + 50 ) then
-				return BOT_ACTION_DESIRE_HIGH, snakeTarget
-			end
+			return BOT_ACTION_DESIRE_HIGH, npcTarget
 		end
 	end
 
-	local snakeTarget, possibleTargets = GetBestSnakeTarget(nCastRange, nSnakeJumpRadius, nSnakeJumps)
-	if snakeTarget
-	and J.IsInRange( snakeTarget, bot, nCastRange + 50 ) then
-		return BOT_ACTION_DESIRE_HIGH, snakeTarget
-	end
-
-
 	if nSkillLv >= 3 then
-		local nAoe = bot:FindAoELocation( true, false, bot:GetLocation(), nCastRange * 2, nSnakeJumpRadius * 1.2, 0, 0 )
+		local nAoe = bot:FindAoELocation( true, false, bot:GetLocation(), 900, 500, 0, 0 )
 		local nShouldAoeCount = 5
 		local nCreeps = bot:GetNearbyCreeps( nCastRange, true )
 		local nLaneCreeps = bot:GetNearbyLaneCreeps( 1600, true )
@@ -508,7 +453,7 @@ function X.ConsiderW()
 		if #nCreeps >= 2 and nSkillLv >= 3
 		then
 			local creeps = bot:GetNearbyCreeps( 1400, true )
-			local heroes = J.GetNearbyHeroes(bot, 1000, true, BOT_MODE_NONE )
+			local heroes = bot:GetNearbyHeroes( 1000, true, BOT_MODE_NONE )
 			if J.IsValid( nCreeps[1] )
 				and #creeps + #heroes >= 4
 				and J.CanCastOnNonMagicImmune( nCreeps[1] )
@@ -549,7 +494,7 @@ function X.ConsiderR()
 
 	if J.IsRetreating( bot )
 	then
-		local tableNearbyEnemyHeroes = J.GetNearbyHeroes(bot, 1000, true, BOT_MODE_NONE )
+		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( 1000, true, BOT_MODE_NONE )
 		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
 		do
 			if ( bot:WasRecentlyDamagedByHero( npcEnemy, 2.0 ) and npcEnemy:IsFacingLocation( bot:GetLocation(), 20 ) )
@@ -571,7 +516,7 @@ function X.ConsiderR()
 			end
 		end
 
-		local nEnemysHerosInSkillRange = J.GetNearbyHeroes(bot, 800, true, BOT_MODE_NONE )
+		local nEnemysHerosInSkillRange = bot:GetNearbyHeroes( 800, true, BOT_MODE_NONE )
 		if #nEnemysHerosInSkillRange >= 3
 		then
 			return BOT_ACTION_DESIRE_HIGH
@@ -604,7 +549,7 @@ end
 
 function X.GetHurtCount( nUnit, nCount )
 
-	local nHeroes = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	local nHeroes = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	local nCreeps = bot:GetNearbyCreeps( 1600, true, BOT_MODE_NONE )
 	local nTable = {}
 	table.insert( nTable, nUnit )

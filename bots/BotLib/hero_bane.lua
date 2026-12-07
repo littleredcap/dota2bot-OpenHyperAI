@@ -14,30 +14,31 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-						['t25'] = {10, 0},
+						['t25'] = {0, 10},
 						['t20'] = {0, 10},
 						['t15'] = {10, 0},
-						['t10'] = {10, 0},
+						['t10'] = {0, 10},
 }
 
 local tAllAbilityBuildList = {
-						{2,3,2,3,2,6,2,3,3,1,1,6,1,1,6},
+						{2,3,2,1,2,6,2,3,3,3,6,1,1,1,6},
+						{2,3,2,1,2,6,2,1,1,1,6,3,3,3,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
+tOutFitList['outfit_carry'] = {
 
 	"item_crystal_maiden_outfit",
 	"item_point_booster",
-	"item_aghanims_shard",
+--	"item_aghanims_shard",
 	"item_ultimate_scepter",
 	"item_shadow_amulet",
 	"item_rod_of_atos",
@@ -50,44 +51,13 @@ sRoleItemsBuyList['pos_1'] = {
 	"item_ultimate_scepter_2",
 	"item_sheepstick",
 
-}
-
-sRoleItemsBuyList['pos_2'] = {
-	
-	"item_mage_outfit",
-	"item_ancient_janggo",
-	"item_glimmer_cape",
-	"item_boots_of_bearing",
-	"item_pipe",
-	"item_aghanims_shard",
-	"item_shivas_guard",
-	"item_ultimate_scepter",
-	"item_wind_waker",
-	"item_mystic_staff",
-	"item_ultimate_scepter_2",
-	"item_sheepstick",
 
 }
 
-sRoleItemsBuyList['pos_3'] = {
-	
-	"item_crystal_maiden_outfit",
-	"item_point_booster",
-	"item_aghanims_shard",
-	"item_ultimate_scepter",
-	"item_shadow_amulet",
-	"item_rod_of_atos",
-	"item_invis_sword", 
-	"item_black_king_bar",
-	"item_silver_edge",
-	"item_shivas_guard",
-	"item_gungir",
-	"item_mystic_staff",
-	"item_ultimate_scepter_2",
-	"item_sheepstick",
-}
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_4'] = {
+tOutFitList['outfit_priest'] = {
+
 	"item_priest_outfit",
 	"item_mekansm",
 	"item_shadow_amulet",
@@ -100,30 +70,40 @@ sRoleItemsBuyList['pos_4'] = {
 	"item_mystic_staff",
 	"item_sheepstick",
 	"item_ultimate_scepter_2",
+
 }
 
-sRoleItemsBuyList['pos_5'] = {
-	"item_blood_grenade",
+tOutFitList['outfit_mage'] = {
 
-	'item_mage_outfit',
-	'item_ancient_janggo',
-	'item_glimmer_cape',
-	'item_boots_of_bearing',
-	'item_pipe',
-	"item_shivas_guard",
-	'item_mystic_staff',
-	'item_sheepstick',
-	"item_octarine_core",
-	"item_moon_shard",
+	"item_mage_outfit",
+	"item_ancient_janggo",
+	"item_glimmer_cape",
+	"item_boots_of_bearing",
+	"item_pipe",
+--	"item_aghanims_shard",
+	"item_veil_of_discord",
+	"item_ultimate_scepter",	
+	"item_wind_waker",
+	"item_mystic_staff",
 	"item_ultimate_scepter_2",
+	"item_sheepstick",
+
 }
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
+
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
-	"item_circlet",
-	"item_magic_wand"
+
+	"item_veil_of_discord",
+	"item_magic_wand",
+	
+	"item_vladmir",
+	"item_magic_wand",
+	
 }
+
 
 if J.Role.IsPvNMode() or J.Role.IsAllShadow() then X['sBuyList'], X['sSellList'] = { 'PvN_priest' }, {} end
 
@@ -134,7 +114,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = true
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -191,9 +171,17 @@ local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive
 local aetherRange = 0
 local talent7Damage = 0
 
+local abilityWFirstType = nil
 
 
 function X.SkillsComplement()
+
+	if abilityWFirstType == nil
+		and abilityW:IsTrained()
+	then
+		abilityWFirstType = abilityW:GetTargetType()
+	end
+
 
 	if J.CanNotUseAbility( bot ) or bot:IsInvisible() then return end
 
@@ -203,7 +191,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana() / bot:GetMaxMana()
 	nHP = bot:GetHealth() / bot:GetMaxHealth()
 	botTarget = J.GetProperTarget( bot )
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 
 
@@ -233,11 +221,10 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, true )
 
-		local behavior = abilityW:GetBehavior()
-		if J.Utils.AbilityBehaviorHasFlag(behavior, ABILITY_BEHAVIOR_POINT)
-			and not J.Utils.AbilityBehaviorHasFlag(behavior, ABILITY_BEHAVIOR_UNIT_TARGET)
+		if abilityWFirstType ~= nil
+			and abilityWFirstType ~= abilityW:GetTargetType()
 		then
-			bot:ActionQueue_UseAbilityOnLocation( abilityW, castWTarget:GetLocation() )
+			bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget:GetLocation() )
 		else
 			bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget )
 		end
@@ -398,7 +385,7 @@ function X.ConsiderE()
 				and J.CanCastOnNonMagicImmune( botTarget )
 				and J.CanCastOnTargetAdvanced( botTarget )
 			then
-				local allyList = J.GetNearbyHeroes(botTarget,  500, true, BOT_MODE_NONE )
+				local allyList = botTarget:GetNearbyHeroes( 500, true, BOT_MODE_NONE )
 				if #allyList == 0
 				then
 					hCastTarget = botTarget
@@ -512,7 +499,7 @@ function X.ConsiderW()
 
 	--受到伤害时保护自己
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 ) and nLV >= 10
-		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
+		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
 		and #nInRangeEnemyList >= 1
 		and nLostHealth >= nDamage
 	then
@@ -612,30 +599,20 @@ function X.ConsiderW()
 
 
 	--肉山
-	if J.IsDoingRoshan(bot)
+	if J.IsDoingRoshan( bot )
 	then
-		if J.IsRoshan(botTarget)
-		and not J.IsDisabled(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-        and J.IsAttacking(bot)
+		if J.IsRoshan( botTarget )
+			and J.IsInRange( bot, botTarget, nCastRange - 200 )
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
-		end
-	end
-
-    if J.IsDoingTormentor(bot)
-	then
-		if  J.IsTormentor(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
+			hCastTarget = botTarget
+			sCastMotive = 'W-肉上'
+			return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive
 		end
 	end
 
 	--通用消耗敌人或受到伤害时保护自己
 	if ( #hEnemyList > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
+		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #hAllyList >= 2 )
 		and #nInRangeEnemyList >= 1
 		and nLV >= 12
 		and nLostHealth > nDamage

@@ -14,14 +14,14 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 
 local tTalentTreeList = {
-						['t25'] = {10, 0},
+						['t25'] = {0, 10},
 						['t20'] = {0, 10},
 						['t15'] = {10, 0},
-						['t10'] = {10, 0},
+						['t10'] = {0, 10},
 }
 
 local tAllAbilityBuildList = {
@@ -32,77 +32,74 @@ local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_4'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_faerie_fire",
-	"item_blood_grenade",
+tOutFitList['outfit_carry'] = {
 
-	"item_magic_wand",
-	"item_arcane_boots",
-	"item_glimmer_cape",--
-	"item_force_staff",
-	"item_blink",
-	"item_aghanims_shard",
-	"item_ultimate_scepter",
-	"item_guardian_greaves",--
-	"item_aether_lens",--
-	"item_octarine_core",--
-	"item_black_king_bar",--
-	"item_refresher",--
-	"item_ultimate_scepter_2",
-	"item_moon_shard",
+		"item_crystal_maiden_outfit",
+--		"item_glimmer_cape",
+		"item_aghanims_shard",
+		"item_ultimate_scepter",
+		"item_force_staff",
+		"item_cyclone",
+		"item_sheepstick",
+		"item_wind_waker",
+		"item_moon_shard",
+		"item_ultimate_scepter_2",
+		"item_refresher",
+
 }
 
-sRoleItemsBuyList['pos_5'] = {
-	"item_mage_outfit",
-	"item_headdress",
-	"item_glimmer_cape",--
-	"item_force_staff",
-	"item_blink",
-	"item_aghanims_shard",
-	"item_pipe",--
-	"item_ultimate_scepter",
-	"item_boots_of_bearing",--
-	"item_aether_lens",--
-	"item_octarine_core",--
-	-- "item_black_king_bar",--
-	"item_refresher",--
-	"item_ultimate_scepter_2",
-	"item_moon_shard",
-}
+tOutFitList['outfit_priest'] = {
 
-sRoleItemsBuyList['pos_1'] = {
-	
-	"item_crystal_maiden_outfit",
-	"item_aghanims_shard",
-	"item_ultimate_scepter",
+	"item_priest_outfit",
+	"item_urn_of_shadows",
+	"item_mekansm",
 	"item_glimmer_cape",
-	"item_force_staff",
+	"item_aghanims_shard",
+	"item_guardian_greaves",
+	"item_spirit_vessel",
+--	"item_wraith_pact",
+	"item_ultimate_scepter",
+	"item_shivas_guard",
+	"item_refresher",
+	"item_moon_shard",
+	"item_ultimate_scepter_2",
+
+}
+
+tOutFitList['outfit_mage'] = {
+
+	"item_mage_outfit",
+	"item_ancient_janggo",
+	"item_glimmer_cape",
+	"item_boots_of_bearing",
+	"item_aghanims_shard",
+	"item_pipe",
+	"item_veil_of_discord",
 	"item_cyclone",
 	"item_sheepstick",
 	"item_wind_waker",
 	"item_moon_shard",
 	"item_ultimate_scepter_2",
-	"item_refresher",
+
 }
 
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
+
 	"item_cyclone",
 	"item_magic_wand",
 
 	"item_ultimate_scepter",
 	"item_magic_wand",
-}
 
+}
 
 if J.Role.IsPvNMode() or J.Role.IsAllShadow() then X['sBuyList'], X['sSellList'] = { 'PvN_mage' }, {} end
 
@@ -113,8 +110,18 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = true
 
-function X.MinionThink(hMinionUnit)
-    Minion.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
+
+	if Minion.IsValidUnit( hMinionUnit )
+	then
+		if Minion.IsAttackingWard( hMinionUnit:GetUnitName() )
+		then
+			Minion.AttackingWardThink( hMinionUnit )
+		else
+			Minion.IllusionThink( hMinionUnit )
+		end
+	end
+
 end
 
 --[[
@@ -160,16 +167,6 @@ local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive
 local aetherRange = 0
 local talent7Damage = 0
 
-local function HasAttackFollowUp(target)
-	if not J.IsValidHero(target) then return false end
-	if J.IsInLaningPhase(bot) then return J.HasLaneFightFollowUp(bot, target) end
-	return not J.HasCommittedStunFollowUp or J.HasCommittedStunFollowUp(bot, target, 0)
-end
-
-local function CanLandDisable(target, castPoint)
-	return not J.GetFightDisableDelay or J.GetFightDisableDelay(bot, target) <= castPoint + 0.12
-end
-
 
 
 function X.SkillsComplement()
@@ -182,25 +179,16 @@ function X.SkillsComplement()
 	nLV = bot:GetLevel()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
-	local gank = bot.ohaLaneGank
-	botTarget = gank and gank.ready and gank.target or J.GetProperTarget(bot)
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	botTarget = J.GetProperTarget( bot )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 
 
 	local aether = J.IsItemAvailable( "item_aether_lens" )
-	if aether then aetherRange = aether:GetSpecialValueInt('cast_range_bonus') end
+	if aether ~= nil then aetherRange = 250 end
 --	if talent3:IsTrained() then aetherRange = aetherRange + talent3:GetSpecialValueInt( "value" ) end
-	if talent7 ~= nil and talent7:IsTrained() then talent7Damage = talent7:GetSpecialValueInt( "value" ) end
+	if talent7:IsTrained() then talent7Damage = talent7:GetSpecialValueInt( "value" ) end
 
-
-	local counterfight = J.GetSupportCounterfightPoint and abilityR:IsFullyCastable()
-		and J.GetSupportCounterfightPoint(bot, hEnemyList or {}, abilityR:GetCastRange() + aetherRange, 150, 0.40)
-	if counterfight then
-		bot.ohaSerpentWardSiegeTarget = nil
-		bot:Action_UseAbilityOnLocation(abilityR, counterfight)
-		return
-	end
 
 	castWDesire, castWTarget, sMotive = X.ConsiderW()
 	if ( castWDesire > 0 )
@@ -209,126 +197,50 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, true )
 
-		local disableOrder=J.IssueOwnedAction(bot,'ss-hex','ActionQueue_UseAbilityOnEntity',abilityW,castWTarget)
-		if J.NoteFightDisable then J.NoteFightDisable(bot, castWTarget, abilityW:GetCastPoint(), abilityW, disableOrder) end
+		bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget )
 		return
 	end
 
 
-	local siegeTarget
-	castRDesire, castRLocation, sMotive, siegeTarget = X.ConsiderR()
+	castRDesire, castRLocation, sMotive = X.ConsiderR()
 	if ( castRDesire > 0 )
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
 
 		J.SetQueuePtToINT( bot, true )
 
-		bot.ohaSerpentWardSiegeTarget = siegeTarget
 		bot:ActionQueue_UseAbilityOnLocation( abilityR, castRLocation )
-		if siegeTarget and J.Customize and J.Customize.TraceLaneDecisions then
-			local here = bot:GetLocation()
-			print(string.format('[OHA lane-siege-wards] %.2f player=%d hero=%s order=queued building=%s caster=%.0f,%.0f point=%.0f,%.0f gap=%.0f',
-				DotaTime(), bot:GetPlayerID(), bot:GetUnitName(), siegeTarget:GetUnitName(),
-				here.x, here.y, castRLocation.x, castRLocation.y, GetUnitToLocationDistance(bot, castRLocation)))
-		end
 		return
 
 	end
 
 
-	castETarget = X.GetLaneShacklesTarget()
-	if castETarget ~= nil then
-		castEDesire, sMotive = BOT_ACTION_DESIRE_HIGH, 'E-LaneCover'
-	else
-		local laneStep
-		castQDesire, castQTarget, sMotive, laneStep = X.ConsiderQ()
-		if castQDesire > 0 then
-			J.SetReportMotive(bDebugMode, sMotive)
-			if laneStep then J.SubmitLaneMove(bot, laneStep, 'ability-ss-shock'); return end
-			J.SetQueuePtToINT(bot, true)
-			bot:ActionQueue_UseAbilityOnEntity(abilityQ, castQTarget)
-			return
-		end
-		castEDesire, castETarget, sMotive = X.ConsiderE()
+	castQDesire, castQTarget, sMotive = X.ConsiderQ()
+	if ( castQDesire > 0 )
+	then
+		J.SetReportMotive( bDebugMode, sMotive )
+
+		J.SetQueuePtToINT( bot, true )
+
+		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
+		return
 	end
+
+
+	castEDesire, castETarget, sMotive = X.ConsiderE()
 	if ( castEDesire > 0 )
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
 
 		J.SetQueuePtToINT( bot, true )
 
-		local disableOrder=J.IssueOwnedAction(bot,'ss-shackles','ActionQueue_UseAbilityOnEntity',abilityE,castETarget)
-		if disableOrder then bot.ohaFightControlTarget,bot.ohaFightControlOrder = castETarget,disableOrder end
-		if J.NoteFightDisable then J.NoteFightDisable(bot, castETarget, abilityE:GetCastPoint(), abilityE, disableOrder) end
+		bot:ActionQueue_UseAbilityOnEntity( abilityE, castETarget )
 		return
 	end
 
 
 end
 
-local function HasSafeShacklesPosition(enemy)
-	local function known(v)return type(v)=='number' and v==v and v>=0 and v<math.huge end
-	local cast,channel,effectKind,start,startControl,damage,control,nonhero,projectile,health
-	local function finish(allowed,reason)
-		if J.Customize and J.Customize.TraceLaneDecisions
-			and (not bot.ohaShackleSafetyTrace or DotaTime()-bot.ohaShackleSafetyTrace>=5) then
-			bot.ohaShackleSafetyTrace=DotaTime()
-			print('[OHA lane shackle safety]',DotaTime(),bot:GetPlayerID(),reason,
-				'cast='..tostring(cast),'channel='..tostring(channel),'effects='..tostring(effectKind),
-				'start='..tostring(start),'startControl='..tostring(startControl),'damage='..tostring(damage),
-				'control='..tostring(control),'nonhero='..tostring(nonhero),'projectile='..tostring(projectile),'hp='..tostring(health))
-		end
-		return allowed
-	end
-	if not J.GetVisibleThreatAt or not J.GetSideSupportNonHeroDamage
-		or not J.GetCreepAttackProjectileWillRealDamage or not J.GetLaneOngoingEffectCoverage
-		or not J.AllowsLaneResourceEffectAdmission then return finish(false,'risk-api-unknown') end
-	cast,channel=abilityE:GetCastPoint(),abilityE:GetChannelTime()
-	if not known(cast) or not known(channel) or channel<=0 then return finish(false,'cast-or-channel-unknown') end
-	local effects=J.GetLaneOngoingEffectCoverage(bot)
-	effectKind=effects and effects.kind
-	if not effects or effects.kind~='none' and effects.kind~='friendly-only'
-		or not J.AllowsLaneResourceEffectAdmission(effects,DotaTime()) then return finish(false,'ongoing-effects-uncovered') end
-	local others={}
-	for _, other in ipairs(hEnemyList) do
-		if other ~= enemy then
-			if type(other.CanBeSeen)~='function' or not other:CanBeSeen() then return finish(false,'other-hero-unseen') end
-			if J.IsValidHero(other) and not J.IsSuspiciousIllusion(other) then others[#others+1]=other end
-		end
-	end
-	-- The target can act before the cast lands; other visible heroes remain
-	-- threats throughout the channel. The shared profile reads real visible
-	-- mana/cooldowns and their time to reach us, rather than a proximity veto.
-	local origin,horizon=bot:GetLocation(),cast+channel
-	start,startControl=J.GetVisibleThreatAt(bot,{enemy},origin,cast,true)
-	damage,control=J.GetVisibleThreatAt(bot,others,origin,horizon,true)
-	nonhero=J.GetSideSupportNonHeroDamage(bot,origin,horizon)
-	projectile=J.GetCreepAttackProjectileWillRealDamage(bot,horizon,true)
-	health=bot:GetHealth()
-	if not known(start) or not known(damage) or not known(nonhero) or not known(projectile)
-		or not known(health) or health<=0 then return finish(false,'damage-or-body-unknown') end
-	if startControl~=false or control~=false then return finish(false,'reachable-interrupt') end
-	return finish(start+damage+nonhero+projectile<health,
-		start+damage+nonhero+projectile<health and 'qualified-channel' or 'channel-lethal-damage')
-end
-
-function X.GetLaneShacklesTarget()
-	if not J.IsInLaningPhase(bot) or not abilityE or not J.CanCastAbility(abilityE) then return nil end
-	local partner = J.GetLanePartner(bot)
-	local enemy = J.GetLaningPeelTarget(bot, partner, hEnemyList, abilityE:GetCastRange() + aetherRange, true)
-	if enemy and HasSafeShacklesPosition(enemy) then return enemy end
-	-- A teammate's actual attack is public evidence of a local fight even
-	-- while our dispatch mode is Lane/Roam. Chain at the existing disable
-	-- boundary without requiring this support to start an Attack-mode chase.
-	if J.IsValidHero(partner) and J.IsAttacking(partner) then
-		local target=partner:GetAttackTarget()
-		if target and target:CanBeSeen() and J.IsValidHero(target) and not J.IsSuspiciousIllusion(target)
-			and J.IsInRange(bot,target,abilityE:GetCastRange()+aetherRange)
-			and J.CanCastOnNonMagicImmune(target) and J.CanCastOnTargetAdvanced(target)
-			and HasAttackFollowUp(target) and CanLandDisable(target,abilityE:GetCastPoint())
-			and HasSafeShacklesPosition(target) then return target end
-	end
-end
 
 function X.ConsiderQ()
 
@@ -341,8 +253,8 @@ function X.ConsiderQ()
 	local nManaCost = abilityQ:GetManaCost()
 	local nDamage = abilityQ:GetSpecialValueInt( "damage" ) + talent7Damage
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange, true, BOT_MODE_NONE )
-	local nInBonusEnemyList = J.GetNearbyHeroes(bot, nCastRange + 220, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
+	local nInBonusEnemyList = bot:GetNearbyHeroes( nCastRange + 220, true, BOT_MODE_NONE )
 
 
 	for _, npcEnemy in pairs( nInBonusEnemyList )
@@ -356,25 +268,6 @@ function X.ConsiderQ()
 		end
 	end
 
-
-	local holdTower = J.IsDefending(bot) and J.GetAssignedOuterTower(bot) or nil
-	if holdTower ~= nil then
-		local radius = abilityQ:GetSpecialValueInt('start_radius')
-		for _, creep in ipairs(bot:GetNearbyLaneCreeps(math.min(1600, nCastRange + aetherRange), true)) do
-			if J.IsValid(creep) and not creep:HasModifier('modifier_fountain_glyph')
-				and GetUnitToUnitDistance(holdTower, creep) <= 1050
-				and (J.GetInLocLaneCreepCount(bot, 1600, radius, creep:GetLocation()) >= 2
-					or J.IsKeyWordUnit('_siege', creep) and creep:GetAttackTarget() == holdTower
-						and bot:GetMana() >= 2 * nManaCost) then
-				return BOT_ACTION_DESIRE_HIGH, creep, 'Q-DefendWave'
-			end
-		end
-		local poke = J.GetMidDefensePokeTarget and J.GetMidDefensePokeTarget(bot, nCastRange + aetherRange - 25)
-		if poke and J.CanCastOnNonMagicImmune(poke) and J.CanCastOnTargetAdvanced(poke)
-			and bot:GetMana() >= abilityQ:GetManaCost() * 2 then
-			return BOT_ACTION_DESIRE_HIGH, poke, 'Q-DefendPoke'
-		end
-	end
 
 	if J.IsInTeamFight( bot, 1200 ) and nLV >= 5
 	then
@@ -403,7 +296,7 @@ function X.ConsiderQ()
 	end
 
 
-	if J.IsGoingOnSomeone(bot) and HasAttackFollowUp(botTarget)
+	if J.IsGoingOnSomeone( bot )
 	then
 		if J.IsValidHero( botTarget )
 			and J.IsInRange( bot, botTarget, nCastRange )
@@ -436,60 +329,41 @@ function X.ConsiderQ()
 	end
 
 
-	-- Use the laning phase rather than the selected mode. Local recovery
-	-- can present as Retreat; it must not suppress an affordable, stationary
-	-- protective spell or require this support to walk back into combat first.
-	if J.IsInLaningPhase(bot) then
-		local peel = J.GetLaningPeelTarget(bot, J.GetLanePartner(bot), nInRangeEnemyList, nCastRange + aetherRange, true)
-		if peel ~= nil then return BOT_ACTION_DESIRE_HIGH, peel, 'Q-LaneCover' end
-	end
-
 	if J.IsLaning( bot )
 	then
-		local tower = bot:GetNearbyTowers(1500, true)[1]
-		local reserve = abilityE and abilityE:IsTrained() and abilityE:GetManaCost() or nManaCost
-
-		-- Collect a valuable creep that no core can finish. Do not walk up to cast.
-		local spellReach = math.min(1600, nCastRange + aetherRange)
-		local canSecure = not J.HasPendingLaningLastHit(bot) and not J.IsLaningUnderPressure(bot, nInBonusEnemyList, tower)
-			and bot:GetMana() - nManaCost >= reserve
-		if canSecure then
-			local target, bestValue = nil, 0
-			for _, creep in ipairs(bot:GetNearbyLaneCreeps(spellReach, true)) do
-				if J.IsValid(creep) and J.CanBeAttacked(creep) and not creep:HasModifier('modifier_fountain_glyph')
-					and J.IsInRange(bot, creep, spellReach)
-					and J.GetAttackProDelayTime(bot, creep) > nCastPoint + 0.12 then
-					local value, valuable = J.GetLaneCreepGoldValue(bot, creep)
-					if valuable and value > bestValue
-						and J.CanSecureLaneCreepWithSpell(bot, creep, nDamage, nDamageType, nCastPoint, nInBonusEnemyList) then
-						target, bestValue = creep, value
-					end
+		if nMP > 0.5
+		then
+			for _, npcEnemy in pairs( nInRangeEnemyList )
+			do
+				if J.IsValid( npcEnemy )
+					and J.CanCastOnNonMagicImmune( npcEnemy )
+					and J.CanCastOnTargetAdvanced( npcEnemy )
+					and J.GetAttackEnemysAllyCreepCount( npcEnemy, 1400 ) >= 3
+				then
+					return BOT_ACTION_DESIRE_HIGH, npcEnemy, "Q-Laning:"..J.Chat.GetNormName( npcEnemy )
 				end
 			end
-			if target then return BOT_ACTION_DESIRE_HIGH, target, 'Q-LaneSecure' end
 		end
 
-		if nMP > 0.5 and bot:GetMana() - nManaCost >= reserve then
-			local visibleEnemies = hEnemyList or nInBonusEnemyList
-			local pressure, step = J.GetSideLaneDuoTrade(bot, visibleEnemies, tower, spellReach, nCastPoint, 145)
-			if pressure and J.CanCastOnNonMagicImmune(pressure) and J.CanCastOnTargetAdvanced(pressure) then
-				return BOT_ACTION_DESIRE_HIGH, pressure, 'Q-LaneDuoTrade', step
-			end
-			pressure = J.GetSideLaneSpellTradeTarget(bot, visibleEnemies, tower, spellReach, nil, nil, nCastPoint)
-			if pressure and J.CanCastOnNonMagicImmune(pressure) and J.CanCastOnTargetAdvanced(pressure)
-				and J.CanSpendLaneTradeTime(bot, tower, visibleEnemies, nCastPoint) then
-				return BOT_ACTION_DESIRE_HIGH, pressure, 'Q-LanePressure'
-			end
-		end
+		local nEnemyCreeps = bot:GetNearbyLaneCreeps( 800, true )
+		for _, creep in pairs( nEnemyCreeps )
+		do
+			if J.IsValid( creep )
+				and not creep:HasModifier( 'modifier_fountain_glyph' )
+				and not J.IsAllysTarget( creep )
+			then
+				if J.IsKeyWordUnit( 'ranged', creep )
+					and J.WillKillTarget( creep, nDamage, nDamageType, nCastPoint )
+				then
+					return BOT_ACTION_DESIRE_HIGH, creep, "Q-LaneRanged"
+				end
 
-		if canSecure and #nInRangeEnemyList == 0 then
-			for _, creep in ipairs(bot:GetNearbyLaneCreeps(spellReach, true)) do
-				if J.IsValid(creep) and J.CanBeAttacked(creep) and not creep:HasModifier('modifier_fountain_glyph')
-					and J.IsKeyWordUnit('_melee', creep)
-					and J.IsInRange(bot, creep, spellReach) and J.GetAttackProDelayTime(bot, creep) > nCastPoint + 0.12
-					and J.GetAroundTargetEnemyUnitCount(creep, 280) >= 2
-					and J.CanSecureLaneCreepWithSpell(bot, creep, nDamage, nDamageType, nCastPoint, nInBonusEnemyList) then
-					return BOT_ACTION_DESIRE_HIGH, creep, 'Q-LaneMelee'
+				if #hAllyList <= 1 and bot:GetMana() > 320
+					and J.IsKeyWordUnit( 'melee', creep )
+					and J.WillKillTarget( creep, nDamage, nDamageType, nCastPoint )
+					and not J.WillKillTarget( creep, nDamage * 0.5, nDamageType, nCastPoint )
+				then
+					return BOT_ACTION_DESIRE_HIGH, creep, "Q-LaneMelee"
 				end
 			end
 		end
@@ -545,7 +419,7 @@ function X.ConsiderQ()
 		and not ( J.IsPushing( bot ) or J.IsDefending( bot ) )
 	then
 		local nNeutralCreeps = bot:GetNearbyNeutralCreeps( nCastRange + 200 )
-		if #nNeutralCreeps >= 2 or nMP >= 0.5
+		if #nNeutralCreeps >= 3 or nMP >= 0.8
 		then
 			local targetCreep = nNeutralCreeps[1]
 			if J.IsValid( targetCreep )
@@ -559,25 +433,6 @@ function X.ConsiderQ()
 		end
 	end
 
-	if J.IsDoingRoshan(bot) then
-		if J.IsRoshan( botTarget )
-		and J.IsInRange(bot, botTarget, nCastRange)
-		and J.CanBeAttacked(botTarget)
-		and J.IsAttacking(bot)
-		and not botTarget:HasModifier('modifier_roshan_spell_block')
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget, ''
-		end
-	end
-
-    if J.IsDoingTormentor(bot) then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget, ''
-		end
-	end
 
 	return BOT_ACTION_DESIRE_NONE
 
@@ -595,8 +450,8 @@ function X.ConsiderW()
 	local nManaCost = abilityW:GetManaCost()
 	local nDamage = abilityW:GetAbilityDamage()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange, true, BOT_MODE_NONE )
-	local nInBonusEnemyList = J.GetNearbyHeroes(bot, nCastRange + 240, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
+	local nInBonusEnemyList = bot:GetNearbyHeroes( nCastRange + 240, true, BOT_MODE_NONE )
 
 
 
@@ -619,14 +474,7 @@ function X.ConsiderW()
 		end
 	end
 
-	if J.IsInLaningPhase(bot) then
-		local peel = J.GetLaningPeelTarget(bot, J.GetLanePartner(bot), nInRangeEnemyList, nCastRange, true)
-		if peel ~= nil then return BOT_ACTION_DESIRE_HIGH, peel, 'W-LaneCover' end
-	end
-	local focusPeel = J.GetCoreFocusPeelTarget(bot, hAllyList, hEnemyList, nCastRange)
-	if focusPeel ~= nil then return BOT_ACTION_DESIRE_HIGH, focusPeel, 'W-CoreFocusCover' end
-	local towerPeel = bot._defend and J.GetTowerPeelTarget(bot, nInRangeEnemyList, nCastRange)
-	if towerPeel then return BOT_ACTION_DESIRE_HIGH, towerPeel, 'W-TowerCover' end
+
 
 	if J.IsInTeamFight( bot, 1200 )
 		and ( #nInBonusEnemyList >= 2 or #hAllyList >= 3 )
@@ -653,9 +501,7 @@ function X.ConsiderW()
 		end
 
 		if npcMostDangerousEnemy ~= nil
-			and J.IsInRange( bot, npcMostDangerousEnemy, nCastRange )
-			and HasAttackFollowUp(npcMostDangerousEnemy)
-			and CanLandDisable(npcMostDangerousEnemy, nCastPoint)
+			and J.IsInRange( bot, npcMostDangerousEnemy, nCastRange + 50 )
 		then
 			return BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy, 'W-Battle:'..J.Chat.GetNormName( npcMostDangerousEnemy )
 		end
@@ -664,7 +510,7 @@ function X.ConsiderW()
 
 
 
-	if J.IsGoingOnSomeone(bot) and HasAttackFollowUp(botTarget)
+	if J.IsGoingOnSomeone( bot )
 	then
 		if J.IsValidHero( botTarget )
 			and J.CanCastOnNonMagicImmune( botTarget )
@@ -673,7 +519,6 @@ function X.ConsiderW()
 			and not J.IsDisabled( botTarget )
 			and not J.IsTaunted( botTarget )
 			and not botTarget:IsDisarmed()
-			and CanLandDisable(botTarget, nCastPoint)
 		then
 			return BOT_ACTION_DESIRE_HIGH, botTarget, 'W-Attack:'..J.Chat.GetNormName( botTarget )
 		end
@@ -682,7 +527,7 @@ function X.ConsiderW()
 
 
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 ) and nLV >= 10
-		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
+		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
 		and #nInRangeEnemyList >= 1
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )
@@ -693,8 +538,6 @@ function X.ConsiderW()
 				and not J.IsDisabled( npcEnemy )
 				and not J.IsTaunted( npcEnemy )
 				and not npcEnemy:IsDisarmed()
-				and (bot:WasRecentlyDamagedByHero(npcEnemy, 3) or npcEnemy:GetAttackTarget() == bot)
-				and CanLandDisable(npcEnemy, nCastPoint)
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'W-protect'
 			end
@@ -715,7 +558,6 @@ function X.ConsiderW()
 				and not J.IsDisabled( npcEnemy )
 				and not J.IsTaunted( npcEnemy )
 				and not npcEnemy:IsDisarmed()
-				and CanLandDisable(npcEnemy, nCastPoint)
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy, "W-Retreat:"..J.Chat.GetNormName( npcEnemy )
 			end
@@ -731,15 +573,6 @@ function X.ConsiderW()
 			and not botTarget:IsDisarmed()
 		then
 			return BOT_ACTION_DESIRE_HIGH, botTarget, "W-Roshan"
-		end
-	end
-
-	if J.IsDoingTormentor(bot) then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget, ''
 		end
 	end
 
@@ -759,8 +592,8 @@ function X.ConsiderE()
 	local nManaCost = abilityE:GetManaCost()
 	local nDamage = nSkillLV * 100 - 40 + bot:GetAttackDamage() * 2
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange, true, BOT_MODE_NONE )
-	local nInBonusEnemyList = J.GetNearbyHeroes(bot, nCastRange + 240, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
+	local nInBonusEnemyList = bot:GetNearbyHeroes( nCastRange + 240, true, BOT_MODE_NONE )
 
 
 	for _, npcEnemy in pairs( nInBonusEnemyList )
@@ -807,17 +640,14 @@ function X.ConsiderE()
 		end
 
 		if npcMostDangerousEnemy ~= nil
-			and J.IsInRange( bot, npcMostDangerousEnemy, nCastRange )
-			and HasAttackFollowUp(npcMostDangerousEnemy)
-			and CanLandDisable(npcMostDangerousEnemy, nCastPoint)
-			and HasSafeShacklesPosition(npcMostDangerousEnemy)
+			and J.IsInRange( bot, npcMostDangerousEnemy, nCastRange + 50 )
 		then
 			return BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy, 'E-Battle:'..J.Chat.GetNormName( npcMostDangerousEnemy )
 		end
 	end
 
 
-	if J.IsGoingOnSomeone(bot) and HasAttackFollowUp(botTarget)
+	if J.IsGoingOnSomeone( bot )
 	then
 		if J.IsValidHero( botTarget )
 			and J.IsInRange( bot, botTarget, nCastRange + 30 )
@@ -826,8 +656,6 @@ function X.ConsiderE()
 			and not J.IsDisabled( botTarget )
 			and not J.IsTaunted( botTarget )
 			and not botTarget:IsDisarmed()
-			and CanLandDisable(botTarget, nCastPoint)
-			and HasSafeShacklesPosition(botTarget)
 		then
 			if nSkillLV >= 2 or nMP > 0.68 or J.GetHP( botTarget ) < 0.35 or nHP < 0.28
 			then
@@ -849,7 +677,6 @@ function X.ConsiderE()
 				and not J.IsDisabled( npcEnemy )
 				and not J.IsTaunted( npcEnemy )
 				and not npcEnemy:IsDisarmed()
-				and CanLandDisable(npcEnemy, nCastPoint)
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy, "E-Retreat:"..J.Chat.GetNormName( npcEnemy )
 			end
@@ -857,7 +684,7 @@ function X.ConsiderE()
 	end
 
 
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 800
 	then
 		if J.IsRoshan( botTarget )
@@ -879,23 +706,19 @@ end
 function X.ConsiderR()
 
 
-	if not abilityR:IsFullyCastable() or (nHP or 1) < 0.40 or (J.IsRetreating and J.IsRetreating(bot)) then return 0 end
+	if not abilityR:IsFullyCastable() then return 0 end
 
 	local nSkillLV = abilityR:GetLevel()
-	local nCastRange = abilityR:GetCastRange() + aetherRange
+	local nCastRange = abilityR:GetCastRange() + aetherRange + 100
 	local nRadius	 = 150
 	local nCastPoint = abilityR:GetCastPoint()
 	local nManaCost = abilityR:GetManaCost()
 	local nDamage = abilityR:GetAbilityDamage()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 	local targetLocation = nil
-	local building, location = X.GetSiegeWardTarget(nCastRange, nCastPoint)
-	if building ~= nil then
-		return BOT_ACTION_DESIRE_HIGH, location, 'R-Pushing', building
-	end
 
-	if J.IsGoingOnSomeone(bot) and HasAttackFollowUp(botTarget)
+	if J.IsGoingOnSomeone( bot )
 	then
 		local nAoeLoc = J.GetAoeEnemyHeroLocation( bot, nCastRange + 100, nRadius, 2 )
 		if nAoeLoc ~= nil
@@ -908,8 +731,6 @@ function X.ConsiderR()
 			and J.IsInRange( bot, botTarget, nCastRange )
 			and J.CanCastOnMagicImmune( botTarget )
 			and botTarget:GetHealth() > bot:GetAttackDamage() * 3
-			and J.GetAvailableFightAllies(bot, botTarget:GetLocation(), 900) >= 1
-			and (J.IsDisabled(botTarget) or botTarget:IsRooted())
 		then
 			targetLocation = botTarget:GetExtrapolatedLocation( nCastPoint )
 			return BOT_ACTION_DESIRE_HIGH, targetLocation, "R-Attack:"..J.Chat.GetNormName( botTarget )
@@ -917,73 +738,55 @@ function X.ConsiderR()
 	end
 
 
-	return BOT_ACTION_DESIRE_NONE
-
-
-end
-
-local function IsSiegeWardSpaceClear(allies, point, castPoint)
-	-- The ward formation extends roughly 190 units from its cast point. A
-	-- clearance greater than the 240 tower offset also leaves an outward exit.
-	local clearance = 260
-	for _, ally in ipairs(allies) do
-		local here = ally:GetLocation()
-		local nextPoint = ally:GetExtrapolatedLocation(castPoint)
-		if GetUnitToLocationDistance(ally, point) < clearance
-			or J.GetLocationToLocationDistance(nextPoint, point) < clearance then return false end
-		if J.GetLocationToLocationDistance(here, nextPoint) > 1 then
-			local path = PointToLineDistance(here, nextPoint, point)
-			if path and path.within and path.distance < clearance then return false end
+	if J.IsRetreating( bot )
+	then
+		for _, npcEnemy in pairs( nInRangeEnemyList )
+		do
+			if J.IsValidHero( npcEnemy )
+				and J.CanCastOnMagicImmune( npcEnemy )
+				and bot:WasRecentlyDamagedByHero( npcEnemy, 3.0 )
+			then
+				targetLocation = npcEnemy:GetExtrapolatedLocation( nCastPoint )
+				return BOT_ACTION_DESIRE_HIGH, targetLocation, "R-Retreat:"..J.Chat.GetNormName( npcEnemy )
+			end
 		end
 	end
-	return true
-end
 
-local function GetSiegeWardLocation(building, castRange, castPoint)
-	local distance = GetUnitToUnitDistance(bot, building)
-	if distance < 1 or distance > castRange + 240 then return end
-	local hub = building:GetLocation()
-	local near = J.GetUnitTowardDistanceLocation(building, bot, 240)
-	local dx, dy = near.x - hub.x, near.y - hub.y
-	local allies = J.GetAlliesNearLoc(hub, 1000)
-	for _, point in ipairs({near, Vector(hub.x - dy, hub.y + dx, hub.z),
-		Vector(hub.x + dy, hub.y - dx, hub.z), Vector(hub.x - dx, hub.y - dy, hub.z)}) do
-		if GetUnitToLocationDistance(bot, point) <= castRange and IsLocationPassable(point)
-			and IsSiegeWardSpaceClear(allies, point, castPoint) then return point end
-	end
-end
+	if J.IsPushing( bot )
+	then
+		local nTowerList = bot:GetNearbyTowers( 1100, true )
+		local nBarrackList = bot:GetNearbyBarracks( 1100, true )
+		local nEnemyAcient = GetAncient( GetOpposingTeam() )
+		local hBuildingList = {
+			nTowerList[1],
+			nBarrackList[1],
+			nEnemyAcient, 
+		}
 
-function X.GetSiegeWardTarget(castRange, castPoint)
-	if J.IsRetreating(bot) or bot:WasRecentlyDamagedByAnyHero(2) then return end
-	local attackTarget = bot:GetAttackTarget()
-	local enemyTeam = GetOpposingTeam()
-	local attackingBuilding = J.IsValidBuilding(attackTarget) and attackTarget:GetTeam() == enemyTeam
-	local committed = J.IsPushing(bot) or attackingBuilding
-	local buildings = bot:GetNearbyTowers(1300, true)
-	if attackingBuilding then table.insert(buildings, 1, attackTarget) end
-	for _, barracks in ipairs(bot:GetNearbyBarracks(1300, true)) do buildings[#buildings + 1] = barracks end
-	buildings[#buildings + 1] = GetAncient(enemyTeam)
-	local wave = bot:GetNearbyLaneCreeps(1300, false)
-	for _, building in ipairs(buildings) do
-		if J.IsValidBuilding(building) and building:GetTeam() == enemyTeam and J.CanBeAttacked(building)
-			and not building:HasModifier('modifier_fountain_glyph')
-			and not building:HasModifier('modifier_backdoor_protection_active') then
-			local location = GetSiegeWardLocation(building, castRange, castPoint or 0)
-			if location then
-				local defenders = #J.GetEnemiesNearLoc(building:GetLocation(), 1100)
-				local allies = J.GetAvailableFightAllies(bot, location, 1200)
-				if (committed and (defenders == 0 or allies > defenders)) or (defenders == 0 and allies > 0) then
-					local creeps = 0
-					for _, creep in ipairs(wave) do
-						if J.IsValid(creep) and J.IsInRange(creep, building, 800) then
-							creeps = creeps + 1
-							if creeps >= (committed and 1 or 2) then return building, location end
-						end
-					end
+		for _, nBuilding in pairs( hBuildingList )
+		do
+			if J.IsValidBuilding( nBuilding )
+				and J.IsInRange( bot, nBuilding, nCastRange + 500 )
+				and not nBuilding:HasModifier( 'modifier_fountain_glyph' )
+				and not nBuilding:HasModifier( 'modifier_invulnerable' )
+				and not nBuilding:HasModifier( 'modifier_backdoor_protection' )
+			then
+				targetLocation = J.GetUnitTowardDistanceLocation( nBuilding, bot, 240 )
+				if GetUnitToLocationDistance( bot, targetLocation ) < 180
+				then
+					targetLocation = J.GetUnitTowardDistanceLocation( bot, nBuilding, 240 )
+				end
+				if targetLocation ~= nil
+				then
+					return BOT_ACTION_DESIRE_HIGH, targetLocation, "R-Pushing"
 				end
 			end
 		end
 	end
+
+	return BOT_ACTION_DESIRE_NONE
+
+
 end
 
 

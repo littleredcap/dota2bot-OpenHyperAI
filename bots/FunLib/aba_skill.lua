@@ -1,10 +1,16 @@
-local Utils = require( GetScriptDirectory()..'/FunLib/utils' )
+----------------------------------------------------------------------------------------------------
+--- The Creation Come From: BOT EXPERIMENT Credit:FURIOUSPUPPY
+--- BOT EXPERIMENT Author: Arizona Fauzie
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=837040016
+--- Refactor: 决明子 Email: dota2jmz@163.com 微博@Dota2_决明子
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1573671599
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1627071163
+----------------------------------------------------------------------------------------------------
+
 
 local X = {}
 
-local generic_hidden = 'generic_hidden'
 
-if DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE == nil then DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE = 64 end
 X['sAllyUnitAbilityIndex'] = {
 
 		["bloodseeker_bloodrage"] = true,
@@ -54,7 +60,6 @@ X['sStunProjectileAbilityIndex'] = {
 
 		["chaos_knight_chaos_bolt"] = true,
 		["skeleton_king_hellfire_blast"] = true,
-		["sniper_assassinate"] = true,
 		["sven_storm_bolt"] = true,
 		["vengefulspirit_magic_missile"] = true,
 		["witch_doctor_paralyzing_cask"] = true,
@@ -67,7 +72,7 @@ X['sStunProjectileAbilityIndex'] = {
 function X.GetTalentList( bot )
 
 	local sTalentList = {}
-	for i = 0, 25
+	for i = 0, 23
 	do
 		local hAbility = bot:GetAbilityInSlot( i )
 		if hAbility ~= nil and hAbility:IsTalent()
@@ -80,89 +85,20 @@ function X.GetTalentList( bot )
 
 end
 
+
 function X.GetAbilityList( bot )
-	local sAbilityList = { }
-	local totalUpgradeableAbilities = 10
-	local unitName = bot:GetUnitName()
-	for slot = 0, totalUpgradeableAbilities
+
+	local sAbilityList = {}
+	for slot = 0, 6
 	do
-		local ability = bot:GetAbilityInSlot(slot)
-		if ability then
-			local name = ability:GetName()
-			--print(unitName..' has ability name= '..name..', at slot idx= '..slot)
-			if name == generic_hidden then
-				-- if we dont check slots but just dropping generic_hidden, it can cause some others fail to learn abilities correctly, e.g. chen.
-				if slot ~= 0 then
-					--print('[WARN] The ability '..name..' on slot '..slot..' cannot be accessed for hero: '..unitName)
-					table.insert(sAbilityList, generic_hidden)
-				else
-					print('[WARN] The ability '..name..' on slot '..slot..' does not make sense. Check if there is anything wrong with this hero: '..unitName)
-				end
-			elseif Utils.AbilityBehaviorHasFlag(ability:GetBehavior(), DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE) and ability:IsHidden() then
-				--print('[WARN] The ability '..name..' on slot '..slot..' is not learnable (e.g. innate like) for hero: '..unitName)
-			elseif ability:IsUltimate() and slot >= 4 then
-				-- print('[INFO] The ability '..name..' on slot '..slot..' is the ultimate for hero: '..unitName)
-				if Utils.AbilityBehaviorHasFlag(ability:GetBehavior(), DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE) or ability:IsHidden() then
-					print('[WARN] The ability '..name..' on slot '..slot..' seems to be an ultimate for hero: '..unitName..'. But it is not learnable OR hidden. Check if there is anything wrong with this hero.')
-				else
-					sAbilityList[6] = name
-					--print(unitName..' loaded ultimate ability with name= '..name..', at idx= '..slot)
-				end
-				-- if slot > 5 then
-				-- 	print('[WARN] The ability '..name..' on slot '..slot..' is another ultimate for hero: '..unitName..'. Wrong slot detected. Check if there is anything wrong with this hero.')
-				-- end
-			elseif not ability:IsTalent() then
-				table.insert(sAbilityList, name)
-				--print(unitName..' loaded ability with name= '..name..', at idx= '..slot)
-			else
-				print(unitName..' failed to load ability with name= '..name..', at idx= '..slot)
-			end
-		else
-			print('[WARN] It seems there is no ability on slot '..slot..' for '..unitName)
-		end
+		local hAbility = bot:GetAbilityInSlot( slot )
+		sAbilityList[ slot + 1 ] = hAbility ~= nil and hAbility:GetName() or 'generic_hidden'
 	end
 
 	return sAbilityList
+
 end
 
-
-local kezAlternateAbility = {
-	kez_echo_slash = 'kez_falcon_rush',
-	kez_falcon_rush = 'kez_echo_slash',
-	kez_grappling_claw = 'kez_talon_toss',
-	kez_talon_toss = 'kez_grappling_claw',
-	kez_kazurai_katana = 'kez_shodo_sai',
-	kez_shodo_sai = 'kez_kazurai_katana',
-	kez_raptor_dance = 'kez_ravens_veil',
-	kez_ravens_veil = 'kez_raptor_dance',
-}
-
-local function GetVisibleKezAbility(bot, name)
-	local ability = bot:GetAbilityByName(name)
-	if ability ~= nil and not ability:IsNull() and not ability:IsHidden() then
-		return ability
-	end
-	return nil
-end
-
-function X.GetKezDiscipline(bot)
-	-- Read the Q pair independently of training and cooldown.
-	local katana = GetVisibleKezAbility(bot, 'kez_echo_slash')
-	local sai = GetVisibleKezAbility(bot, 'kez_falcon_rush')
-	if (katana ~= nil) == (sai ~= nil) then return nil end
-	return katana and 'katana' or 'sai'
-end
-
-function X.GetKezLevelUpAbility(bot, name)
-	local alternateName = kezAlternateAbility[name]
-	if alternateName == nil then return bot:GetAbilityByName(name), false end
-
-	local planned = GetVisibleKezAbility(bot, name)
-	local alternate = GetVisibleKezAbility(bot, alternateName)
-	-- Keep the pending skill point when the engine has not exposed exactly one side.
-	if (planned ~= nil) == (alternate ~= nil) then return nil, true end
-	return planned or alternate, true
-end
 
 function X.GetRandomBuild( tBuildList )
 
@@ -190,30 +126,8 @@ end
 
 
 function X.GetSkillList( sAbilityList, nAbilityBuildList, sTalentList, nTalentBuildList )
-	local botName = GetBot():GetUnitName()
-	-- build it to not hard code here anymore as it's annoying patch changes
-	local sSkillList = {}
-	-- Default dynamic mapping for heroes with standard progressions
-	local talent_idx = 1
-	local ability_idx = 1
-	-- Calculate total slots based on available abilities and talents.
-	local totalSlots = #nAbilityBuildList + #nTalentBuildList
-	for i = 1, totalSlots do
-		-- Insert a talent when it's a talent slot or when all abilities have been used.
-		if (i >= 10 and (i % 5 == 0 or ability_idx > #nAbilityBuildList)) then
-			sSkillList[i] = sTalentList[nTalentBuildList[talent_idx]]
-			talent_idx = talent_idx + 1
-		else
-			if ability_idx <= #nAbilityBuildList then
-				sSkillList[i] = sAbilityList[nAbilityBuildList[ability_idx]]
-				ability_idx = ability_idx + 1
-			end
-		end
-	end
 
-	if botName == 'npc_dota_hero_meepo'
-	then
-		sSkillList = {
+	local sSkillList = {
 						[1] = sAbilityList[nAbilityBuildList[1]],
 						[2] = sAbilityList[nAbilityBuildList[2]],
 						[3] = sAbilityList[nAbilityBuildList[3]],
@@ -223,8 +137,8 @@ function X.GetSkillList( sAbilityList, nAbilityBuildList, sTalentList, nTalentBu
 						[7] = sAbilityList[nAbilityBuildList[7]],
 						[8] = sAbilityList[nAbilityBuildList[8]],
 						[9] = sAbilityList[nAbilityBuildList[9]],
-						[10] = sAbilityList[nAbilityBuildList[10]],
-						[11] = sTalentList[nTalentBuildList[1]],
+						[10] = sTalentList[nTalentBuildList[1]],
+						[11] = sAbilityList[nAbilityBuildList[10]],
 						[12] = sAbilityList[nAbilityBuildList[11]],
 						[13] = sAbilityList[nAbilityBuildList[12]],
 						[14] = sAbilityList[nAbilityBuildList[13]],
@@ -237,16 +151,9 @@ function X.GetSkillList( sAbilityList, nAbilityBuildList, sTalentList, nTalentBu
 						[21] = sTalentList[nTalentBuildList[6]],
 						[22] = sTalentList[nTalentBuildList[7]],
 						[23] = sTalentList[nTalentBuildList[8]],
-						[24] = sAbilityList[nAbilityBuildList[16]],
-						[25] = sTalentList[nTalentBuildList[3]],
-						[26] = sTalentList[nTalentBuildList[4]],
-						[27] = sTalentList[nTalentBuildList[5]],
-						[28] = sTalentList[nTalentBuildList[6]],
-						[29] = sTalentList[nTalentBuildList[7]],
-						[30] = sTalentList[nTalentBuildList[8]],
-		}
-	end
-	if botName == 'npc_dota_hero_invoker'
+					}
+
+	if GetBot():GetUnitName() == 'npc_dota_hero_invoker'
 	then
 		sSkillList = {
 						[1] = sAbilityList[nAbilityBuildList[1]],
@@ -280,10 +187,9 @@ function X.GetSkillList( sAbilityList, nAbilityBuildList, sTalentList, nTalentBu
 						[29] = sTalentList[nTalentBuildList[8]],
 					}
 	end
-
-	-- print("Aba list for: "..botName)
-    -- Utils.PrintTable(sSkillList)
+					
 	return sSkillList
+
 end
 
 

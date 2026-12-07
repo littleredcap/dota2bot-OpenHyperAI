@@ -14,60 +14,55 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-						['t25'] = {0, 10},
+						['t25'] = {10, 0},
 						['t20'] = {10, 0},
-						['t15'] = {0, 10},
-						['t10'] = {10, 0},
+						['t15'] = {10, 0},
+						['t10'] = {0, 10},
 }
 
 local tAllAbilityBuildList = {
-						{1,3,2,2,2,6,2,3,3,3,6,1,1,1,6},--pos1
+						{1,3,1,2,2,6,2,2,1,1,6,3,3,3,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_faerie_fire",
-	"item_quelling_blade",
+tOutFitList['outfit_carry'] = {
 
-	"item_magic_wand",
-	"item_power_treads",
-	"item_mask_of_madness",
+	"item_sven_outfit",
 	"item_echo_sabre",
-	"item_blink",
-	"item_black_king_bar",--
-	"item_greater_crit",--
-	"item_harpoon",--
-	"item_satanic",--
-	"item_moon_shard",
-	"item_swift_blink",--
-	"item_orchid",
-	"item_bloodthorn",--
-	"item_ultimate_scepter_2",
+	"item_hand_of_midas",
 	"item_aghanims_shard",
+	"item_blink",
+	"item_black_king_bar",
+	"item_travel_boots",
+	"item_satanic",
+	"item_overwhelming_blink",
+	"item_greater_crit", 
+	"item_abyssal_blade",
+	"item_moon_shard",
+	"item_travel_boots_2",
 
 }
 
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
+
 	"item_echo_sabre",
 	"item_quelling_blade",
 
@@ -90,7 +85,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -136,7 +131,7 @@ local castEDesire
 local castRDesire
 
 local nKeepMana, nMP, nHP, nLV, hEnemyHeroList
-local botTarget
+
 
 function X.SkillsComplement()
 
@@ -147,12 +142,11 @@ function X.SkillsComplement()
 
 	if J.CanNotUseAbility( bot ) or bot:IsInvisible() then return end
 
-	botTarget = J.GetProperTarget( bot )
 	nKeepMana = 400
 	nLV = bot:GetLevel()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
-	hEnemyHeroList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 
 	castRDesire = X.ConsiderR()
@@ -205,7 +199,7 @@ function X.ConsiderQ()
 	local nRadius = 255
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 
-	local nAllies =  J.GetNearbyHeroes(bot, 1200, false, BOT_MODE_NONE )
+	local nAllies =  bot:GetNearbyHeroes( 1200, false, BOT_MODE_NONE )
 
 	if #hEnemyHeroList == 1
 		and J.IsValidHero( hEnemyHeroList[1] )
@@ -217,8 +211,8 @@ function X.ConsiderQ()
 		nCastRange = nCastRange + 260
 	end
 
-	local nEnemysHerosInRange = J.GetNearbyHeroes(bot, nCastRange + 43, true, BOT_MODE_NONE )
-	local nEnemysHerosInBonus = J.GetNearbyHeroes(bot, nCastRange + 350, true, BOT_MODE_NONE )
+	local nEnemysHerosInRange = bot:GetNearbyHeroes( nCastRange + 43, true, BOT_MODE_NONE )
+	local nEnemysHerosInBonus = bot:GetNearbyHeroes( nCastRange + 350, true, BOT_MODE_NONE )
 
 	local nEmemysCreepsInRange = bot:GetNearbyCreeps( nCastRange + 43, true )
 
@@ -313,7 +307,7 @@ function X.ConsiderQ()
 	end
 
 	--对线期间对敌方英雄使用
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or nLV <= 5
+	if bot:GetActiveMode() == BOT_MODE_LANING or nLV <= 5
 	then
 		for _, npcEnemy in pairs( nEnemysHerosInRange )
 		do
@@ -331,16 +325,17 @@ function X.ConsiderQ()
 	--打架时先手
 	if J.IsGoingOnSomeone( bot )
 	then
-		if J.IsValidHero( botTarget )
-			and J.CanCastOnNonMagicImmune( botTarget )
-			and J.CanCastOnTargetAdvanced( botTarget )
-			and J.IsInRange( botTarget, bot, nCastRange + 60 )
-			and not J.IsDisabled( botTarget )
-			and not botTarget:IsDisarmed()
+		local npcTarget = J.GetProperTarget( bot )
+		if J.IsValidHero( npcTarget )
+			and J.CanCastOnNonMagicImmune( npcTarget )
+			and J.CanCastOnTargetAdvanced( npcTarget )
+			and J.IsInRange( npcTarget, bot, nCastRange + 60 )
+			and not J.IsDisabled( npcTarget )
+			and not npcTarget:IsDisarmed()
 		then
-			if nSkillLV >= 3 or nMP > 0.88 or J.GetHP( botTarget ) < 0.38 or nHP < 0.25
+			if nSkillLV >= 3 or nMP > 0.88 or J.GetHP( npcTarget ) < 0.38 or nHP < 0.25
 			then
-				return BOT_ACTION_DESIRE_HIGH, botTarget
+				return BOT_ACTION_DESIRE_HIGH, npcTarget
 			end
 		end
 	end
@@ -365,7 +360,9 @@ function X.ConsiderQ()
 	end
 
 	--发育时对野怪输出
-	if J.IsFarming( bot ) and J.GetManaAfter( nManaCost ) > 0.3
+	if J.IsFarming( bot ) and nSkillLV >= 3
+		and ( bot:GetAttackDamage() < 200 or nMP > 0.88 )
+		and nMP > 0.78
 	then
 		local nNeutralCreeps = bot:GetNearbyNeutralCreeps( 700 )
 		if #nNeutralCreeps >= 3
@@ -373,21 +370,9 @@ function X.ConsiderQ()
 			for _, creep in pairs( nNeutralCreeps )
 			do
 				if J.IsValid( creep )
-					and J.IsInRange( creep, bot, nCastRange )
-					and J.GetAroundTargetEnemyUnitCount( creep, nRadius ) >= 3
-				then
-					return BOT_ACTION_DESIRE_HIGH, creep
-				end
-			end
-		end
-		local nLaneCreeps = bot:GetNearbyLaneCreeps( nCastRange, true )
-		if #nLaneCreeps >= 3
-		then
-			for _, creep in pairs( nLaneCreeps )
-			do
-				if J.IsValid( creep )
-					and not creep:HasModifier( "modifier_fountain_glyph" )
-					and J.IsInRange( creep, bot, nCastRange )
+					and creep:GetHealth() >= 900
+					and creep:GetMagicResist() < 0.3
+					and J.IsInRange( creep, bot, 350 )
 					and J.GetAroundTargetEnemyUnitCount( creep, nRadius ) >= 3
 				then
 					return BOT_ACTION_DESIRE_HIGH, creep
@@ -421,28 +406,22 @@ function X.ConsiderQ()
 	end
 
 	--打肉的时候输出
-	if J.IsDoingRoshan( bot )
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+		and bot:GetMana() >= 600
 	then
-		if J.IsRoshan( botTarget )
-			and J.IsInRange( botTarget, bot, nCastRange )
-			and J.GetManaAfter( nManaCost ) > 0.3
+		local npcTarget = bot:GetAttackTarget()
+		if J.IsRoshan( npcTarget )
+			and not J.IsDisabled( npcTarget )
+			and not npcTarget:IsDisarmed()
+			and J.IsInRange( npcTarget, bot, nCastRange )
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
-		end
-	end
-
-	if J.IsDoingTormentor(bot) then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget, ''
+			return BOT_ACTION_DESIRE_HIGH, npcTarget
 		end
 	end
 
 	--通用受到伤害时保护自己
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 )
-		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
+		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
 		and #nEnemysHerosInRange >= 1
 		and nLV >= 7
 	then
@@ -462,7 +441,7 @@ function X.ConsiderQ()
 
 	--通用消耗敌人或保护自己
 	if ( #hEnemyHeroList > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #nAllies >= 2 )
+		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #nAllies >= 2 )
 		and #nEnemysHerosInRange >= 1
 		and nLV >= 7
 	then
@@ -474,25 +453,6 @@ function X.ConsiderQ()
 				and not J.IsDisabled( npcEnemy )
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy
-			end
-		end
-	end
-
-	--farming: use on neutral creep camps with 3+ creeps
-	if J.IsFarming( bot )
-		and #hEnemyHeroList == 0
-		and J.GetManaAfter( nManaCost ) > 0.3
-	then
-		local nNeutralCreeps = bot:GetNearbyNeutralCreeps( nCastRange )
-		if #nNeutralCreeps >= 3
-		then
-			local nTargetCreep = J.GetMostHpUnit( nNeutralCreeps )
-			if J.IsValid( nTargetCreep )
-				and not J.IsRoshan( nTargetCreep )
-				and J.CanCastOnNonMagicImmune( nTargetCreep )
-				and J.CanCastOnTargetAdvanced( nTargetCreep )
-			then
-				return BOT_ACTION_DESIRE_HIGH, nTargetCreep
 			end
 		end
 	end
@@ -543,11 +503,13 @@ function X.ConsiderE()
 		return BOT_ACTION_DESIRE_HIGH
 	end
 
+
 	if J.IsGoingOnSomeone( bot )
 	then
-		if J.IsValidHero( botTarget )
-			and J.IsInRange( botTarget, bot, 600 )
-			and bot:IsFacingLocation( botTarget:GetLocation(), 15 )
+		local npcTarget = J.GetProperTarget( bot )
+		if J.IsValidHero( npcTarget )
+			and J.IsInRange( npcTarget, bot, 600 )
+			and bot:IsFacingLocation( npcTarget:GetLocation(), 15 )
 		then
 			return BOT_ACTION_DESIRE_HIGH
 		end
@@ -574,22 +536,23 @@ function X.ConsiderR()
 		return 0
 	end
 
-	local nEnemysHerosInBonus = J.GetNearbyHeroes(bot, 1200, true, BOT_MODE_NONE )
+	local nEnemysHerosInBonus = bot:GetNearbyHeroes( 1200, true, BOT_MODE_NONE )
 
 	--打架时先手
 	if J.IsGoingOnSomeone( bot )
 	then
-		if J.IsValidHero( botTarget )
-			and ( J.GetHP( botTarget ) > 0.25 or #nEnemysHerosInBonus >= 2 )
-			and ( J.IsInRange( botTarget, bot, 700 )
-				or J.IsInRange( botTarget, bot, botTarget:GetAttackRange() + 80 ) )
+		local npcTarget = J.GetProperTarget( bot )
+		if J.IsValidHero( npcTarget )
+			and ( J.GetHP( npcTarget ) > 0.25 or #nEnemysHerosInBonus >= 2 )
+			and ( J.IsInRange( npcTarget, bot, 700 )
+				or J.IsInRange( npcTarget, bot, npcTarget:GetAttackRange() + 80 ) )
 		then
 			return BOT_ACTION_DESIRE_HIGH
 		end
 	end
 
 	--撤退时保护自己
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_RETREAT
+	if bot:GetActiveMode() == BOT_MODE_RETREAT
 		and bot:DistanceFromFountain() > 800
 		and nHP > 0.5
 		and bot:WasRecentlyDamagedByAnyHero( 3.0 )
@@ -597,25 +560,6 @@ function X.ConsiderR()
 	then
 		return BOT_ACTION_DESIRE_HIGH
 	end
-
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
-	then
-		if J.IsRoshan( botTarget )
-			and J.IsInRange( botTarget, bot, 400 )
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-	if J.IsDoingTormentor(bot) then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange(bot, botTarget, 400)
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-	
 
 	return 0
 end
@@ -627,16 +571,17 @@ function X.SvenConsiderTarget()
 	if not J.IsRunning( bot )
 	then return end
 
-	if not J.IsValidHero( botTarget ) then return end
+	local npcTarget = bot:GetAttackTarget()
+	if not J.IsValidHero( npcTarget ) then return end
 
 	local nAttackRange = bot:GetAttackRange() + 50
-	local nEnemyHeroInRange = J.GetNearbyHeroes(bot, nAttackRange, true, BOT_MODE_NONE )
+	local nEnemyHeroInRange = bot:GetNearbyHeroes( nAttackRange, true, BOT_MODE_NONE )
 
 	local nInAttackRangeNearestEnemyHero = nEnemyHeroInRange[1]
 
 	if J.IsValidHero( nInAttackRangeWeakestEnemyHero )
 		and J.CanBeAttacked( nInAttackRangeWeakestEnemyHero )
-		and ( GetUnitToUnitDistance( botTarget, bot ) >  350 or J.HasForbiddenModifier( botTarget ) )
+		and ( GetUnitToUnitDistance( npcTarget, bot ) >  350 or U.HasForbiddenModifier( npcTarget ) )
 	then
 		--更改目标为
 		bot:SetTarget( nInAttackRangeWeakestEnemyHero )

@@ -14,74 +14,78 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-						['t25'] = {0, 10},
+						['t25'] = {10, 0},
 						['t20'] = {0, 10},
 						['t15'] = {10, 0},
-						['t10'] = {0, 10},
+						['t10'] = {10, 0},
 }
 
 local tAllAbilityBuildList = {
-	{2,3,1,3,3,6,3,2,2,2,6,1,1,1,6},--pos3
+						{2,1,3,3,3,6,3,2,2,2,6,1,1,1,6},
+						{2,3,2,1,3,6,3,3,2,2,6,1,1,1,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
+tOutFitList['outfit_carry'] = {
+
 	"item_sven_outfit",
-	"item_blade_mail",--
-	"item_blink",
+	"item_blade_mail",
+	"item_black_king_bar",
 	"item_aghanims_shard",
-	"item_black_king_bar",--
+	"item_blink",
 	"item_ultimate_scepter",
 	"item_travel_boots",
-	"item_overwhelming_blink",--
-	"item_abyssal_blade",--
+	"item_overwhelming_blink",	
+	"item_abyssal_blade",
 	"item_ultimate_scepter_2",
+	"item_heart",
 	"item_moon_shard",
-	"item_heart",--
-	"item_travel_boots_2",--
+	"item_travel_boots_2",
+
 }
 
-sRoleItemsBuyList['pos_3'] = {
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_tank'] = {
 
 	"item_tank_outfit",
-	"item_crimson_guard",--
-	"item_blade_mail",--
-	"item_blink",
+	"item_crimson_guard",
 	"item_aghanims_shard",
-	"item_heavens_halberd",--
+	"item_heavens_halberd",
+	"item_lotus_orb",
 	"item_travel_boots",
-	"item_assault",--
+	"item_assault",
 	"item_ultimate_scepter_2",
+	"item_heart",
 	"item_moon_shard",
-	"item_heart",--
-	"item_overwhelming_blink",--
-	"item_travel_boots_2",--
+	"item_travel_boots_2",
 
 }
 
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_1']
-
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_3']
-
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_3']
-
-
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
+
+
 	"item_travel_boots",
 	"item_quelling_blade",
 
 	"item_abyssal_blade",
 	"item_magic_wand",
+
+
 }
 
 
@@ -94,7 +98,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -158,7 +162,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana() / bot:GetMaxMana()
 	nHP = bot:GetHealth() / bot:GetMaxHealth()
 	botTarget = J.GetProperTarget( bot )
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 
 
@@ -272,55 +276,22 @@ function X.ConsiderQ()
 			return BOT_ACTION_DESIRE_HIGH, sCastMotive
 		end
 	end
-
-	if J.IsDoingRoshan(bot)
-	then
-		if  J.IsRoshan(botTarget)
-        and not J.IsDisabled(botTarget)
-        and not botTarget:IsDisarmed()
-        and J.IsInRange(bot, botTarget, nRadius)
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-    if J.IsDoingTormentor(bot)
-	then
-		if  J.IsTormentor(botTarget)
-        and J.IsInRange(bot, botTarget, nRadius)
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-	--farming: taunt 3+ neutral creeps when healthy
-	if J.IsFarming( bot )
-		and #hEnemyList == 0
-		and nHP > 0.5
-		and J.GetManaAfter( nManaCost ) > 0.3
-	then
-		local nNeutralCreeps = bot:GetNearbyNeutralCreeps( nRadius - 50 )
-		if #nNeutralCreeps >= 3
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-	--Roshan: taunt Roshan to absorb hits
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
-		and J.GetManaAfter( nManaCost ) > 0.3
-		and nHP > 0.3
+	
+	
+	--打肉时吸引火力
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN
 	then
 		if J.IsRoshan( botTarget )
 			and not J.IsDisabled( botTarget )
-			and J.IsInRange( bot, botTarget, nRadius )
-			and J.IsAttacking( bot )
+			and not botTarget:IsDisarmed()
+			and J.IsInRange( botTarget, bot, nRadius )
 		then
-			return BOT_ACTION_DESIRE_HIGH
+			hCastTarget = botTarget
+			sCastMotive = 'Q-肉山'
+			return BOT_ACTION_DESIRE_HIGH, sCastMotive
 		end
 	end
+	
 
 	return BOT_ACTION_DESIRE_NONE
 
@@ -454,7 +425,7 @@ function X.ConsiderW()
 	--打野时
 	if J.IsFarming( bot )
 		and nSkillLV >= 2
-		and J.GetManaAfter( nManaCost ) > 0.3
+		and J.IsAllowedToSpam( bot, nManaCost * 0.25 )
 	then
 		local neutralCreepList = bot:GetNearbyNeutralCreeps( nCastRange + 100 )
 
@@ -463,6 +434,8 @@ function X.ConsiderW()
 		if J.IsValid( targetCreep )
 			and not J.IsRoshan( targetCreep )
 			and not targetCreep:HasModifier( 'modifier_axe_battle_hunger_self' )
+			--and ( #neutralCreepList >= 2 or GetUnitToUnitDistance( targetCreep, bot ) <= 400 )
+			and ( targetCreep:GetMagicResist() < 0.3 )
 			and not J.CanKillTarget( targetCreep, bot:GetAttackDamage() * 2.88, DAMAGE_TYPE_PHYSICAL )
 		then
 			hCastTarget = targetCreep
@@ -470,31 +443,22 @@ function X.ConsiderW()
 			return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive
 	    end
 	end
-
-
-	if J.IsDoingRoshan(bot)
+	
+	
+	--打肉 
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN
 	then
-		if  J.IsRoshan(botTarget)
-        and not J.IsDisabled(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-        and J.IsAttacking(bot)
-        and not botTarget:HasModifier('modifier_axe_battle_hunger_self')
+		if J.IsRoshan( botTarget )
+			and not J.IsDisabled( botTarget )
+			and J.IsInRange( botTarget, bot, nCastRange )
+			and not botTarget:HasModifier( 'modifier_axe_battle_hunger_self' )
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
+			hCastTarget = botTarget
+			sCastMotive = 'W-肉山'
+			return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive
 		end
 	end
 
-    if J.IsDoingTormentor(bot)
-	then
-		if  J.IsTormentor(botTarget)
-        and not J.IsDisabled(botTarget)
-        and J.IsInRange(bot, botTarget, nCastRange)
-        and J.IsAttacking(bot)
-        and not botTarget:HasModifier('modifier_axe_battle_hunger_self')
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
-		end
-	end
 
 
 	return BOT_ACTION_DESIRE_NONE

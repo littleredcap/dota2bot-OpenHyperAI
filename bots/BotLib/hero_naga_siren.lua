@@ -14,66 +14,64 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion')
 local sTalentList = J.Skill.GetTalentList(bot)
 local sAbilityList = J.Skill.GetAbilityList(bot)
-local sRole = J.Item.GetRoleItemsBuyList(bot)
+local sOutfitType = J.Item.GetOutfitType(bot)
 
 local tTalentTreeList = {
-						['t25'] = {0, 10},
+						['t25'] = {10, 0},
 						['t20'] = {10, 0},
 						['t15'] = {0, 10},
 						['t10'] = {10, 0},
 }
 
 local tAllAbilityBuildList = {
-						{1,3,2,1,1,3,1,3,3,6,6,2,2,2,6},--pos1
+						{1,2,1,3,1,6,1,3,3,3,6,2,2,2,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild(tAllAbilityBuildList)
 
 local nTalentBuildList = J.Skill.GetTalentBuild(tTalentTreeList)
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_quelling_blade",
-	"item_slippers",
-	"item_circlet",
-	"item_magic_wand",
+tOutFitList['outfit_carry'] = {
 
-	"item_wraith_band",
-	"item_power_treads",
+	"item_melee_carry_outfit",
+	"item_yasha",
 	"item_diffusal_blade",
-	"item_manta",--
-	"item_orchid",
-	"item_heart",--
-	"item_butterfly",--
-	"item_moon_shard",
-	"item_abyssal_blade",--
-	"item_bloodthorn",--
-	"item_aghanims_shard",
+	"item_manta",
+	"item_heart",
 	"item_travel_boots",
-	"item_travel_boots_2",--
-	"item_ultimate_scepter_2",
+	"item_aghanims_shard",
+	"item_abyssal_blade",
+--	"item_ultimate_scepter",
+	"item_butterfly",
+	"item_moon_shard",
+	"item_travel_boots_2",
+--	"item_ogre_axe",
+--	"item_ultimate_scepter_2",
 	
 }
 
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
-
-	"item_black_king_bar",
+	
+	"item_manta",
 	"item_quelling_blade",
-
+	
+	"item_abyssal_blade",
+	"item_magic_wand",
+	
 }
+
 
 if J.Role.IsPvNMode() or J.Role.IsAllShadow() then X['sBuyList'],X['sSellList'] = { 'PvN_PL' }, {"item_manta",'item_quelling_blade'} end
 
@@ -86,10 +84,9 @@ X['bDeafaultItem'] = false
 
 function X.MinionThink(hMinionUnit)
 
-	if Minion.IsValidUnit(hMinionUnit)
+	if Minion.IsValidUnit(hMinionUnit) 
 	then
-		if hMinionUnit:IsIllusion() then hMinionUnit.isIllusion = true end
-		Minion.IllusionThink(hMinionUnit)
+		Minion.IllusionThink(hMinionUnit)	
 	end
 
 end
@@ -131,17 +128,16 @@ local abilityW = bot:GetAbilityByName( sAbilityList[2] )
 local abilityE = bot:GetAbilityByName( sAbilityList[3] )
 local abilityR = bot:GetAbilityByName( sAbilityList[6] )
 local abilitySR = bot:GetAbilityByName( 'naga_siren_song_of_the_siren_cancel' )
-local ReelIn = bot:GetAbilityByName( 'naga_siren_reel_in' )
 
 local castQDesire, castQTarget
 local castWDesire, castWTarget
 local castEDesire, castETarget
 local castRDesire, castRTarget
 local castSRDesire, castSRTarget
-local ReelInDesire
 
 local nKeepMana,nMP,nHP,nLV,hEnemyList,hAllyList,botTarget,sMotive;
 local aetherRange = 0
+
 
 function X.SkillsComplement()
 
@@ -155,7 +151,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana()/bot:GetMaxMana();
 	nHP = bot:GetHealth()/bot:GetMaxHealth();
 	botTarget = J.GetProperTarget(bot);
-	hEnemyList = J.GetNearbyHeroes(bot,1600, true, BOT_MODE_NONE);
+	hEnemyList = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE);
 	hAllyList = J.GetAlliesNearLoc(bot:GetLocation(), 1600);
 	
 	
@@ -182,14 +178,6 @@ function X.SkillsComplement()
 		J.SetQueuePtToINT(bot, true)
 	
 		bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget )
-		return;
-	end
-
-	ReelInDesire = X.ConsiderReelIn()
-	if (ReelInDesire > 0)
-	then
-		J.SetQueuePtToINT(bot, true)
-		bot:Action_UseAbility(ReelIn)
 		return;
 	end
 	
@@ -356,26 +344,6 @@ function X.ConsiderQ()
 		end
 	end
 	
-	if J.IsDoingRoshan(bot)
-	then
-		if J.IsRoshan( botTarget )
-		and J.IsInRange( botTarget, bot, 800 )
-		and J.CanBeAttacked(botTarget)
-		and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-    if J.IsDoingTormentor(bot)
-	then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange( botTarget, bot, 800 )
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
 	
 	return BOT_ACTION_DESIRE_NONE
 	
@@ -403,7 +371,7 @@ function X.ConsiderW()
 	for _,npcEnemy in pairs( nInBonusEnemyList )
 	do
 		if J.IsValid(npcEnemy)
-		   and (J.CanCastOnNonMagicImmune(npcEnemy) or (J.CanCastOnMagicImmune(npcEnemy) and bot:HasScepter()))
+		   and J.CanCastOnNonMagicImmune(npcEnemy)
 		   and npcEnemy:IsChanneling()
 		   and npcEnemy:HasModifier( 'modifier_teleporting' )
 	   then			
@@ -420,7 +388,7 @@ function X.ConsiderW()
 	then
 		if J.IsValidHero( botTarget )
 			and J.IsInRange( botTarget, bot, nCastRange )
-			and (J.CanCastOnNonMagicImmune( botTarget ) or (J.CanCastOnMagicImmune(botTarget) and bot:HasScepter()))
+			and J.CanCastOnNonMagicImmune( botTarget )			
 			and J.CanCastOnTargetAdvanced( botTarget )
 			and not J.IsDisabled( botTarget )
 			and J.IsRunning( botTarget ) 
@@ -441,7 +409,7 @@ function X.ConsiderW()
 					or npcEnemy:HasModifier( 'modifier_invisible' )
 					or npcEnemy:HasModifier( 'modifier_item_shadow_amulet_fade' )
 				then
-					if ((J.CanCastOnNonMagicImmune( npcEnemy )) or (J.CanCastOnMagicImmune(npcEnemy) and bot:HasScepter()))
+					if J.CanCastOnNonMagicImmune( npcEnemy )
 						and J.CanCastOnTargetAdvanced( npcEnemy )
 						and not npcEnemy:HasModifier( 'modifier_item_dustofappearance' )
 						and not npcEnemy:HasModifier( 'modifier_slardar_amplify_damage' )
@@ -468,7 +436,7 @@ function X.ConsiderW()
 		for _, npcEnemy in pairs( nInRangeEnemyList )
 		do
 			if J.IsValid( npcEnemy )				
-				and (J.CanCastOnNonMagicImmune( npcEnemy ) or (J.CanCastOnMagicImmune(npcEnemy) and bot:HasScepter()))
+				and J.CanCastOnNonMagicImmune( npcEnemy )
 				and J.CanCastOnTargetAdvanced( npcEnemy )
 				and not J.IsDisabled( npcEnemy )
 				and not npcEnemy:IsDisarmed()
@@ -515,7 +483,7 @@ function X.ConsiderR()
 			and not botTarget:WasRecentlyDamagedByAnyHero( 3.0 )
 			and bot:IsFacingLocation( botTarget:GetLocation(), 20 )
 		then
-			local allyList = J.GetNearbyHeroes(botTarget,  700, true, BOT_MODE_NONE )
+			local allyList = botTarget:GetNearbyHeroes( 700, true, BOT_MODE_NONE )
 			if #allyList == 0
 			then
 				hCastTarget = botTarget
@@ -566,7 +534,7 @@ function X.ConsiderSR()
 		if J.IsValidHero( botTarget )
 			and J.IsInRange( bot, botTarget, 300 )
 		then
-			local allyList = J.GetNearbyHeroes(botTarget,  300, true, BOT_MODE_NONE )
+			local allyList = botTarget:GetNearbyHeroes( 300, true, BOT_MODE_NONE )
 			if allyList ~= nil
 				and #allyList >= 3
 			then
@@ -580,44 +548,7 @@ function X.ConsiderSR()
 	
 end
 
-function X.ConsiderReelIn()
-	if not bot:HasScepter()
-	or not ReelIn:IsFullyCastable()
-	or J.IsInTeamFight(bot, 1400)
-	then
-		return BOT_ACTION_DESIRE_NONE
-	end
-
-	local nRange = 1400
-	local nInRangeAllyList = J.GetNearbyHeroes(bot,nRange, false, BOT_MODE_NONE)
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot,nRange, true, BOT_MODE_NONE)
-
-	for _, npcEnemy in pairs(nInRangeEnemyList)
-	do
-		if J.IsValidHero(npcEnemy)
-		and J.IsInRange(bot, npcEnemy, nRange)
-		and not J.IsInRange(bot, npcEnemy, bot:GetAttackRange() * 2)
-		and npcEnemy:HasModifier('modifier_naga_siren_ensnare')
-		and #nInRangeAllyList >= #nInRangeEnemyList
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-	if J.IsGoingOnSomeone(bot)
-	then
-		if J.IsValidHero(botTarget)
-		and J.IsInRange(bot, botTarget, nRange)
-		and not J.IsInRange( bot, botTarget, bot:GetAttackRange() * 2)
-		and bot:IsFacingLocation(botTarget:GetLocation(), 30)
-		and botTarget:HasModifier('modifier_naga_siren_ensnare')
-		and #nInRangeAllyList >= #nInRangeEnemyList
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE
-end
 
 return X
+-- dota2jmz@163.com QQ:2462331592
+

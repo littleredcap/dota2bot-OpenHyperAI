@@ -7,145 +7,89 @@
 --- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1627071163
 ----------------------------------------------------------------------------------------------------
 local X = {}
+local bDebugMode = ( 1 == 10 )
 local bot = GetBot()
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-                        {--pos1
-                            ['t25'] = {10, 0},
-                            ['t20'] = {0, 10},
-                            ['t15'] = {0, 10},
-                            ['t10'] = {10, 0},
-                        },
-                        {--pos2
-                            ['t25'] = {10, 0},
-                            ['t20'] = {0, 10},
-                            ['t15'] = {10, 0},
-                            ['t10'] = {0, 10},
-                        },
+						['t25'] = {0, 10},
+						['t20'] = {0, 10},
+						['t15'] = {10, 0},
+						['t10'] = {10, 0},
 }
 
 local tAllAbilityBuildList = {
-						{1,5,1,5,1,5,1,5,6,4,6,4,4,4,6}, -- starting with armor reduction is better, souls aslo give him more damage for better last hit
+						{4,1,4,1,1,4,1,4,5,6,6,5,5,5,6},
+						{4,1,4,1,4,1,4,1,5,6,6,5,5,5,6},
 }
 
-local nAbilityBuildList = tAllAbilityBuildList[1]
-local nTalentBuildList
+local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
-if sRole == "pos_1" or sRole == "pos_3" then
-    nTalentBuildList = J.Skill.GetTalentBuild(tTalentTreeList[1])
-else
-    nTalentBuildList = J.Skill.GetTalentBuild(tTalentTreeList[2])
-end
+local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_faerie_fire",
-	
-	"item_magic_wand",
-	"item_power_treads",
-	"item_lifesteal",
-	"item_dragon_lance",
-	"item_lesser_crit",
-	"item_black_king_bar",--
-	"item_butterfly",--
-	"item_greater_crit",--
-	"item_hurricane_pike",--
+tOutFitList['outfit_carry'] = {
+
+	"item_ranged_carry_outfit",
+	"item_point_booster",
+	"item_black_king_bar",
 	"item_aghanims_shard",
-	"item_satanic",--
-	"item_moon_shard",
-	"item_travel_boots_2",--
-	"item_ultimate_scepter_2",
-}
-
-sRoleItemsBuyList['pos_2'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_faerie_fire",
-	"item_enchanted_mango",
-	"item_enchanted_mango",
-
-	"item_bottle",
-	"item_magic_wand",
-	"item_power_treads",
-	"item_lifesteal",
-	"item_dragon_lance",
-	"item_lesser_crit",
-	"item_black_king_bar",--
+	"item_ultimate_scepter",
 	"item_orchid",
-	"item_bloodthorn",--
-	"item_greater_crit",--
-	"item_hurricane_pike",--
-	"item_aghanims_shard",
-	"item_satanic",--
+	"item_travel_boots",
+	"item_bloodthorn",
+	"item_sheepstick", 
+	"item_butterfly",
 	"item_moon_shard",
-	"item_travel_boots_2",--
+	"item_travel_boots_2",
+	"item_ultimate_orb",
 	"item_ultimate_scepter_2",
+	"item_sphere",
+
 }
 
-sRoleItemsBuyList['pos_4'] = {
-	"item_tango",
-	"item_tango",
-	"item_double_branches",
-	"item_clarity",
+tOutFitList['outfit_mid'] = {
 
-	"item_magic_wand",
-	"item_tranquil_boots",
-	"item_null_talisman",
-	"item_glimmer_cape",--
-	"item_guardian_greaves",--
-	"item_force_staff",
-	"item_cyclone",
-	"item_boots_of_bearing",--
-	"item_octarine_core",--
-	"item_hurricane_pike",--
+	"item_mid_outfit",
+	"item_point_booster",
+	"item_black_king_bar",
 	"item_aghanims_shard",
-	"item_wind_waker",--
-	"item_ultimate_scepter_2",
+	"item_ultimate_scepter",
+	"item_orchid",
+	"item_travel_boots",
+	"item_bloodthorn",
+	"item_sheepstick",
+	"item_butterfly",
 	"item_moon_shard",
+	"item_travel_boots_2",
+	"item_ultimate_orb",
+	"item_ultimate_scepter_2",
+	"item_sphere",
+
+
 }
 
-sRoleItemsBuyList['pos_5'] = {
-	"item_tango",
-	"item_tango",
-	"item_double_branches",
-	"item_clarity",
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
 
-	"item_magic_wand",
-	"item_tranquil_boots",
-	"item_null_talisman",
-	"item_glimmer_cape",--
-	"item_pipe",--
-	"item_force_staff",
-	"item_cyclone",
-	"item_boots_of_bearing",--
-	"item_octarine_core",--
-	"item_hurricane_pike",--
-	"item_aghanims_shard",
-	"item_wind_waker",--
-	"item_ultimate_scepter_2",
-	"item_moon_shard",
-}
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
 
-	"item_kaya",
-	"item_quelling_blade",
+	"item_ultimate_scepter",
+	"item_urn_of_shadows",
 
-	"item_octarine_core",
-	"item_bottle",
+	"item_sheepstick",
+	"item_magic_wand",
 }
 
 if J.Role.IsPvNMode() or J.Role.IsAllShadow() then X['sBuyList'], X['sSellList'] = { 'PvN_mid' }, {} end
@@ -157,7 +101,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -201,7 +145,6 @@ local abilityZ = bot:GetAbilityByName( sAbilityList[1] )
 local abilityX = bot:GetAbilityByName( sAbilityList[2] )
 local abilityC = bot:GetAbilityByName( sAbilityList[3] )
 local abilityN = bot:GetAbilityByName( sAbilityList[4] )
-local FeastOfSouls = bot:GetAbilityByName('nevermore_frenzy')
 local abilityR = bot:GetAbilityByName( sAbilityList[6] )
 local talent4 = bot:GetAbilityByName( sTalentList[4] )
 
@@ -209,50 +152,30 @@ local castZDesire
 local castXDesire
 local castCDesire
 local castNDesire, castNTarget
-local FeastOfSoulsDesire
 local castRDesire
 
-local nKeepMana, nMP, nHP, nLV, nInRangeEnemy, botTarget
+local nKeepMana, nMP, nHP, nLV, hEnemyHeroList
+
+
 
 function X.SkillsComplement()
-	if bot.invisUltCombo then return end
+
 
 	J.ConsiderTarget()
-	if J.CanNotUseAbility( bot ) then return end
+
+
+	if J.CanNotUseAbility( bot ) or bot:IsInvisible() then return end
+
 
 	nKeepMana = 340
 	nLV = bot:GetLevel()
-	nMP = bot:GetMana() / bot:GetMaxMana()
-	nHP = bot:GetHealth() / bot:GetMaxHealth()
-	nInRangeEnemy = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE)
-	botTarget = J.GetProperTarget(bot)
+	nMP = bot:GetMana()/bot:GetMaxMana()
+	nHP = bot:GetHealth()/bot:GetMaxHealth()
+	hEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
-	castRDesire = X.ConsiderR()
-	if castRDesire > 0
-	then
 
-		J.SetQueuePtToINT( bot, false )
+	
 
-		bot:ActionQueue_UseAbility ( abilityR )
-		return
-
-	end
-
-	-- invis ult can be a good combo, dont use other spells yet.
-	if abilityR:IsFullyCastable()
-	and J.Utils.IsTruelyInvisible(bot)
-	then return end
-
-	-- this one is more important
-	castXDesire = X.Consider( abilityX, 450 )
-	if castXDesire > 0
-	then
-
-		J.SetQueuePtToINT( bot, true )
-
-		bot:ActionQueue_UseAbility( abilityX )
-		return
-	end
 
 	castCDesire = X.Consider( abilityC, 700 )
 	if castCDesire > 0
@@ -261,6 +184,16 @@ function X.SkillsComplement()
 		J.SetQueuePtToINT( bot, true )
 
 		bot:ActionQueue_UseAbility( abilityC )
+		return
+	end
+
+	castXDesire = X.Consider( abilityX, 450 )
+	if castXDesire > 0
+	then
+
+		J.SetQueuePtToINT( bot, true )
+
+		bot:ActionQueue_UseAbility( abilityX )
 		return
 	end
 
@@ -274,6 +207,18 @@ function X.SkillsComplement()
 		return
 
 	end
+
+	castRDesire = X.ConsiderR()
+	if castRDesire > 0
+	then
+
+		J.SetQueuePtToINT( bot, false )
+
+		bot:ActionQueue_UseAbility ( abilityR )
+		return
+
+	end
+	
 	
 	castNDesire, castNTarget = X.ConsiderN()
 	if castNDesire > 0
@@ -284,14 +229,9 @@ function X.SkillsComplement()
 
 	end
 	
-	FeastOfSoulsDesire = X.ConsiderFeastOfSouls()
-	if FeastOfSoulsDesire > 0
-	then
-		J.SetQueuePtToINT(bot, false)
-		bot:ActionQueue_UseAbility(FeastOfSouls)
-		return
-	end
+	
 end
+
 
 function X.ConsiderN()
 
@@ -316,34 +256,31 @@ function X.ConsiderN()
 end
 
 function X.ConsiderR()
-	-- the ult can be used for dealing with dmg or retreating like when hp is low.
+
+
 	if not abilityR:IsFullyCastable()
-	then
-		return 0
-	end
+		or ( bot:WasRecentlyDamagedByAnyHero( 1.5 ) and not bot:HasModifier( "modifier_black_king_bar_immune" ) and nHP < 0.62 )
+	then return 0 end
 
-	-- less souls = no fear
-	local nSoulCount = bot:GetModifierStackCount(bot:GetModifierByName('modifier_nevermore_necromastery'))
-	-- if less sours and have sufficient hp, dont use ult yet. may collect more souls or use ult for retreating.
-	if nSoulCount < 10 and nHP > 0.5 then return 0 end
 
-	local nEnemysHerosInLong	 = J.GetEnemyList( bot, 1200 )
-	local nEnemysHerosInSkillRange = J.GetEnemyList( bot, 750 )
-	local nEnemysHerosNearby	 = J.GetEnemyList( bot, 350 )
+	local nRadius = 1000
+
+	local nEnemysHerosInLong	 = J.GetEnemyList( bot, 1400 )
+	local nEnemysHerosInSkillRange = J.GetEnemyList( bot, 850 )
+	local nEnemysHerosNearby	 = J.GetEnemyList( bot, 400 )
 
 	for _, enemy in pairs( nEnemysHerosNearby )
 	do
-		local cycloneTime = J.GetModifierTime( enemy, "modifier_brewmaster_storm_cyclone" )
 		if J.IsValidHero( enemy )
-		and ((cycloneTime > 0 and cycloneTime <= 1.66)
-			or J.Utils.IsTruelyInvisible(bot))
-		and enemy:GetHealth() > 700
+			and enemy:HasModifier( "modifier_brewmaster_storm_cyclone" )
+			and J.GetModifierTime( enemy, "modifier_brewmaster_storm_cyclone" ) < 1.66
+			and enemy:GetHealth() > 800
 		then
 			return BOT_ACTION_DESIRE_HIGH
 		end
 	end
 
-	if J.IsInTeamFight( bot, 1000 ) or J.IsGoingOnSomeone( bot )
+	if J.IsInTeamFight( bot, 1200 ) or J.IsGoingOnSomeone( bot )
 	then
 		if #nEnemysHerosInSkillRange >= 3
 			or ( #nEnemysHerosNearby >= 1 and #nEnemysHerosInSkillRange >= 2 )
@@ -364,7 +301,8 @@ function X.ConsiderR()
 			and J.CanCastOnNonMagicImmune( npcTarget )
 			and not J.IsDisabled( npcTarget )
 			and GetUnitToUnitDistance( npcTarget, bot ) <= 400
-			and npcTarget:GetHealth() > 700
+			and npcTarget:GetHealth() > 800
+			and nHP > 0.38
 		then
 			return BOT_ACTION_DESIRE_HIGH
 		end
@@ -392,29 +330,31 @@ function X.Consider( nAbility, nDistance )
 	
 	local nBonus	 = nAbility:GetSpecialValueInt( 'stack_bonus_damage' )
 	local keyWord	 = "ranged"
-	local nEnemyHeroes = J.GetNearbyHeroes(bot, 1000, true, BOT_MODE_NONE )
+	local nEnemyHeroes = bot:GetNearbyHeroes( 1000, true, BOT_MODE_NONE )
 	local npcTarget = J.GetProperTarget( bot )
+
 
 	if J.IsValidHero( npcTarget )
 		and J.CanCastOnNonMagicImmune( npcTarget )
 		and X.IsUnitNearLoc( npcTarget, nCastLocation, nRadius - 20, nCastPoint )
-		and ( not ( bot:GetMana() <= nKeepMana * ( 1 - nSkillLV/4 ) )
-				or X.IsUnitCanBeKill( npcTarget, nDamage, nBonus, nCastPoint )
-				or npcTarget:HasModifier("modifier_nevermore_requiem_fear") )
+		and not ( bot:GetMana() <= nKeepMana * ( 1 - nSkillLV/4 ) )
 	then
 		return BOT_ACTION_DESIRE_HIGH
 	end
-
-	for _, enemy in pairs( nEnemyHeroes )
-	do
-		if J.IsValidHero( enemy )
-			and J.CanCastOnNonMagicImmune( enemy )
-			and X.IsUnitNearLoc( enemy, nCastLocation, nRadius - 30, nCastPoint )
-			and ( not ( bot:GetMana() <= nKeepMana * ( 1 - nSkillLV/4 ) )
-			or X.IsUnitCanBeKill( enemy, nDamage, nBonus, nCastPoint )
-			or enemy:HasModifier("modifier_nevermore_requiem_fear") )
-		then
-			return BOT_ACTION_DESIRE_HIGH
+	
+	
+	if J.IsValid( npcTarget )
+	then
+		for _, enemy in pairs( nEnemyHeroes )
+		do
+			if J.IsValidHero( enemy )
+				and J.CanCastOnNonMagicImmune( enemy )
+				and X.IsUnitNearLoc( enemy, nCastLocation, nRadius - 30, nCastPoint )
+				and ( not ( bot:GetMana() <= nKeepMana * ( 1 - nSkillLV/4 ) )
+					or X.IsUnitCanBeKill( enemy, nDamage, nBonus, nCastPoint ) )
+			then
+				return BOT_ACTION_DESIRE_HIGH
+			end
 		end
 	end
 
@@ -464,7 +404,7 @@ function X.Consider( nAbility, nDistance )
 		if nLV >= 8 and nEnemyHeroes[1] == nil
 		then
 			if ( nCanHurtCount >= 4 and nMP > 0.6 )
-				or ( nCanHurtCount >= 3 and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_LANING and nMP > 0.78 )
+				or ( nCanHurtCount >= 3 and bot:GetActiveMode() ~= BOT_MODE_LANING and nMP > 0.78 )
 				or ( nCanKillCount >= 2 and nCanHurtCount == #tableLaneCreeps )
 				or ( nCanHurtCount >= 2 and nMP > 0.8 and nLV > 10 and #nEnemysCreeps == 2 )
 				or ( nCanHurtCount >= 2 and nLV > 24 and #nEnemysCreeps == 2 and J.IsAllowedToSpam( bot, 180 ) )
@@ -492,91 +432,6 @@ function X.Consider( nAbility, nDistance )
 	return 0
 end
 
-function X.ConsiderFeastOfSouls()
-	if not FeastOfSouls:IsFullyCastable()
-	then
-		return BOT_ACTION_DESIRE_NONE
-	end
-
-	local nAttackRange = bot:GetAttackRange()
-	local nSoulCount = bot:GetModifierStackCount(bot:GetModifierByName('modifier_nevermore_necromastery'))
-	local nManaAfter = J.GetManaAfter(FeastOfSouls:GetManaCost()) * bot:GetMana()
-
-	if nSoulCount < 25 then return BOT_ACTION_DESIRE_NONE end
-
-	if J.IsGoingOnSomeone(bot)
-	then
-		if J.IsValidTarget(botTarget)
-        and J.IsInRange(bot, botTarget, nAttackRange)
-        and not J.IsChasingTarget(bot, botTarget)
-        and not J.IsSuspiciousIllusion(botTarget)
-        and not botTarget:HasModifier('modifier_abaddon_borrowed_time')
-        and not botTarget:HasModifier('modifier_dazzle_shallow_grave')
-        and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
-		then
-            local nInRangeAlly = J.GetNearbyHeroes(botTarget, 1200, true, BOT_MODE_NONE)
-            local nInRangeEnemy = J.GetNearbyHeroes(botTarget, 1200, false, BOT_MODE_NONE)
-
-            if nInRangeAlly ~= nil and nInRangeEnemy ~= nil
-            and #nInRangeAlly >= #nInRangeEnemy
-            then
-                return BOT_ACTION_DESIRE_HIGH
-            end
-		end
-	end
-
-    if J.IsFarming(bot)
-	and nManaAfter > 0.3
-    then
-        if J.IsAttacking(bot)
-        then
-            local nNeutralCreeps = bot:GetNearbyNeutralCreeps(1000)
-            if nNeutralCreeps ~= nil
-            and (#nNeutralCreeps >= 3
-                or (#nNeutralCreeps >= 2 and nNeutralCreeps[1]:IsAncientCreep()))
-            then
-				return BOT_ACTION_DESIRE_HIGH
-            end
-
-            local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps(1000, true)
-            if nEnemyLaneCreeps ~= nil and #nEnemyLaneCreeps >= 4
-            then
-				return BOT_ACTION_DESIRE_HIGH
-            end
-        end
-    end
-
-    if J.IsPushing(bot) or J.IsDefending(bot)
-    then
-        local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps(1000, true)
-
-        if nEnemyLaneCreeps ~= nil and #nEnemyLaneCreeps >= 4
-		and nInRangeEnemy ~= nil and #nInRangeEnemy == 0
-		and nManaAfter > 0.3
-        then
-			return BOT_ACTION_DESIRE_HIGH
-        end
-
-		if J.IsValidBuilding(botTarget)
-		and J.CanBeAttacked(botTarget)
-		and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-    end
-
-	if J.IsDoingRoshan(bot) or J.IsDoingTormentor(bot)
-	then
-		if (J.IsRoshan(botTarget) or J.IsTormentor(botTarget))
-        and J.IsInRange(bot, botTarget, nAttackRange)
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE
-end
 
 function X.IsUnitNearLoc( nUnit, vLoc, nRange, nDely )
 
@@ -602,10 +457,26 @@ end
 
 
 function X.IsUnitCanBeKill( nUnit, nDamage, nBonus, nCastPoint )
+
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nStack = J.GetModifierCount( nUnit, "modifier_nevermore_shadowraze_debuff" )
+
+	local nStack = 0
+	local nUnitModifier = nUnit:NumModifiers()
+
+	if nUnitModifier >= 1
+	then
+		for i = 0, nUnitModifier
+		do
+			if nUnit:GetModifierName( i ) == "modifier_nevermore_shadowraze_debuff"
+			then
+				nStack = nUnit:GetModifierStackCount( i )
+				break
+			end
+		end
+	end
 
 	local nRealDamage = nDamage + nStack * nBonus
+
 
 	return J.WillKillTarget( nUnit, nRealDamage, nDamageType, nCastPoint )
 

@@ -14,90 +14,84 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-						['t25'] = {10, 0},
-						['t20'] = {0, 10},
+						['t25'] = {0, 10},
+						['t20'] = {10, 0},
 						['t15'] = {10, 0},
 						['t10'] = {10, 0},
 }
 
 local tAllAbilityBuildList = {
-						{1,3,3,2,3,6,3,2,2,2,6,1,1,1,6},
+						{1,3,3,2,3,6,3,1,1,1,6,2,2,2,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
+tOutFitList['outfit_carry'] = {
+
 	"item_crystal_maiden_outfit",
 --	"item_glimmer_cape",
-    "item_kaya",
-    "item_dagon_2",
-	"item_rod_of_atos",
-	"item_glimmer_cape",
-	"item_kaya_and_sange",--
-	"item_force_staff",
-	"item_dagon_5",--
-	"item_hurricane_pike",--
 	"item_aghanims_shard",
-	"item_shivas_guard",--
-	-- "item_sheepstick",--
-	"item_gungir",--
+	"item_rod_of_atos",
+	"item_cyclone",
+	"item_lotus_orb",
+	"item_sheepstick",
+	"item_gungir",
+	"item_wind_waker",
 	"item_moon_shard",
-	"item_ultimate_scepter",
-	"item_ultimate_scepter_2",
-	"item_travel_boots_2",--
+
 }
 
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_4'] = {
-	"item_priest_outfit",
+tOutFitList['outfit_priest'] = {
+
+	'item_priest_outfit',
+	"item_urn_of_shadows",
 	"item_mekansm",
 	"item_glimmer_cape",
 	"item_aghanims_shard",
 	"item_guardian_greaves",
 	"item_spirit_vessel",
 --	"item_wraith_pact",
-	"item_ultimate_scepter",
 	"item_shivas_guard",
-	"item_moon_shard",
-	"item_ultimate_scepter_2",
 	"item_sheepstick",
+	"item_moon_shard",
+
 }
 
-sRoleItemsBuyList['pos_5'] = {
-    "item_blood_grenade",
-	"item_mage_outfit",
+tOutFitList['outfit_mage'] = {
+
+	'item_mage_outfit',
 	"item_ancient_janggo",
 	"item_glimmer_cape",
 	"item_boots_of_bearing",
 	"item_pipe",
-    "item_ultimate_scepter",
+	"item_aghanims_shard",
+	"item_veil_of_discord",
 	"item_cyclone",
---	"item_wraith_pact",
-	"item_shivas_guard",
 	"item_sheepstick",
+	"item_wind_waker",
 	"item_moon_shard",
-	"item_ultimate_scepter_2",
+
 }
 
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
+	"item_shivas_guard",
+	"item_magic_wand",
 
-	"item_black_king_bar",
-	"item_quelling_blade",
-
-	"item_shivas_guard",--
-	"item_glimmer_cape",--
+	"item_cyclone",
+	"item_magic_wand",
 }
 
 if J.Role.IsPvNMode() or J.Role.IsAllShadow() then X['sBuyList'], X['sSellList'] = { 'PvN_mage' }, {} end
@@ -109,7 +103,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = true
 X['bDeafaultItem'] = true
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -173,7 +167,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
 	botTarget = J.GetProperTarget( bot )
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 
 
@@ -293,7 +287,7 @@ function X.ConsiderQ()
 	local nDamage = abilityQ:GetAbilityDamage()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nRadius = 300
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 
 
 	if J.IsGoingOnSomeone( bot )
@@ -322,7 +316,7 @@ function X.ConsiderW()
 	local nManaCost = abilityW:GetManaCost()
 	local nDamage = abilityW:GetAbilityDamage()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 
 	if J.IsInTeamFight( bot, 900 ) and #hEnemyList >= 3
 	then
@@ -386,7 +380,7 @@ function X.ConsiderE()
 	local nManaCost = abilityE:GetManaCost()
 	local nDamage = abilityE:GetSpecialValueInt( 'damage' )
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange + 50, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange + 50, true, BOT_MODE_NONE )
 
 	--击杀
 	for _, npcEnemy in pairs( nInRangeEnemyList )
@@ -409,7 +403,6 @@ function X.ConsiderE()
 			if npcAlly:GetMagicResist() > 0.42
 				and J.GetHP( npcAlly ) < 0.8
 				and ( #hEnemyList == 0 or npcAlly:GetHealth() > 999 )
-				and J.GetUniqueModifierCount( bot, "modifier_oracle_purifying_flames" ) < 3
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcAlly, "E-治疗"..J.Chat.GetNormName( npcAlly )
 			end
@@ -526,7 +519,7 @@ function X.ConsiderR()
 	local nManaCost = abilityR:GetManaCost()
 	local nDamage = abilityR:GetAbilityDamage()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 
 
 	for _, ally in pairs( hAllyList )

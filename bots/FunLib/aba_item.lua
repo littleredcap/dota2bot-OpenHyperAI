@@ -1,5 +1,12 @@
-require( GetScriptDirectory()..'/FunLib/aba_global_overrides' )
-local Role = require( GetScriptDirectory()..'/FunLib/aba_role' )
+----------------------------------------------------------------------------------------------------
+--- The Creation Come From: BOT EXPERIMENT Credit:FURIOUSPUPPY
+--- BOT EXPERIMENT Author: Arizona Fauzie
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=837040016
+--- Refactor: 决明子 Email: dota2jmz@163.com 微博@Dota2_决明子
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1573671599
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1627071163
+----------------------------------------------------------------------------------------------------
+
 
 local Item = {}
 
@@ -76,7 +83,7 @@ local sNeedDebugItemList =
 --	"item_magic_wand",
 	"item_manta",
 --	"item_mask_of_madness",
---	"item_medallion_of_courage", -- removed from game
+	"item_medallion_of_courage",
 	"item_mekansm",
 	"item_meteor_hammer",
 	"item_mjollnir",
@@ -151,14 +158,14 @@ Item['sBasicItems'] = {
 	'item_holy_locket',
 	'item_hyperstone',
 	'item_infused_raindrop',
-    -- 'item_javelin', -- removed from the shop in 7.42
+	'item_javelin',
 	'item_lifesteal',
 	'item_magic_stick',
 	'item_mantle',
 	'item_mithril_hammer',
 	'item_mystic_staff',
 	'item_ogre_axe',
-	'item_orb_of_frost',
+	'item_orb_of_venom',
 	'item_platemail',
 	'item_point_booster',
 	'item_quarterstaff',
@@ -178,7 +185,7 @@ Item['sBasicItems'] = {
 	'item_talisman_of_evasion',
 	'item_tango',
 	'item_tango_single',
-    -- 'item_tome_of_knowledge', -- removed from the game in 7.33
+	'item_tome_of_knowledge',
 	'item_tpscroll',
 	'item_ultimate_orb',
 	'item_vitality_booster',
@@ -189,11 +196,6 @@ Item['sBasicItems'] = {
 	'item_blitz_knuckles', --闪电指套
 	'item_voodoo_mask', --巫毒面具
 	'item_fluffy_hat', --毛毛帽
-	'item_blood_grenade',
-	'item_wizard_hat',
-	'item_chasm_stone',
-	'item_splintmail',
-	'item_shawl',
 }
 
 Item['sSeniorItems'] = {
@@ -208,18 +210,15 @@ Item['sSeniorItems'] = {
 	'item_dragon_lance',
 	'item_force_staff',
 	'item_headdress',
---	'item_hood_of_defiance', -- removed from game
+	'item_hood_of_defiance',
 	'item_invis_sword',
 	'item_kaya',
 	'item_lesser_crit',
 	'item_maelstrom',
---	'item_medallion_of_courage', -- removed from game
+	'item_medallion_of_courage',
 	'item_mekansm',
---	'item_necronomicon', -- removed from game
---	'item_necronomicon_2', -- removed from game
-	'item_essence_distiller',
-	'item_bloodslinger', -- 7.42
-	'item_specialists_array',
+	'item_necronomicon',
+	'item_necronomicon_2',
 	'item_ring_of_basilius',
 	'item_sange',
 	'item_soul_booster',
@@ -244,7 +243,6 @@ Item['sTopItems'] = {
 	'item_faerie_fire',
 	'item_enchanted_mango',
 	'item_infused_raindrop',
-	'item_blood_grenade',
 
 	'item_abyssal_blade',
 	'item_aether_lens',
@@ -283,10 +281,10 @@ Item['sTopItems'] = {
 	'item_monkey_king_bar',
 	'item_moon_shard',
 	'item_meteor_hammer',
---	'item_necronomicon_3', -- removed from game
+	'item_necronomicon_3',
 	'item_null_talisman',
 	'item_nullifier',
-	'item_orb_of_frost',
+	'item_orb_of_venom',
 	'item_phase_boots',
 	'item_pipe',
 	'item_power_treads',
@@ -311,22 +309,12 @@ Item['sTopItems'] = {
 	'item_wraith_band',
 	'item_yasha_and_kaya',
 	
-    -- 'item_revenants_brooch', -- 7.42: Tier 3 neutral artifact, not a shop item
+	'item_revenants_brooch',
 	'item_boots_of_bearing',
---	'item_wraith_pact', -- removed from game
-
-	'item_essence_distiller',
-	'item_specialists_array',
-	'item_hydras_breath',
-	'item_consecrated_wraps',
-	'item_crellas_crozier',
-
-	-- 7.42 shop additions (not added to hero builds)
-	'item_caduceus',
-	'item_ristuls_devotion',
-	'item_berserkers_sabatons',
-	'item_skypiercer',
-	'item_starforge',
+	'item_wraith_pact',
+	
+	
+	
 }
 
 local tTopItemList = {}
@@ -342,7 +330,7 @@ Item['tEarlyItem'] = {
 	 'item_flask',
 	 'item_infused_raindrop',
 	 -- 'item_magic_stick',
-	 -- 'item_orb_of_frost',
+	 -- 'item_orb_of_venom',
 	 'item_bracer',
 	 'item_wraith_band',
 	 'item_null_talisman',
@@ -352,37 +340,6 @@ Item['tEarlyItem'] = {
 	 -- 'item_ancient_janggo',
 	 'item_refresher_shard',
 	 'item_cheese',
-	 'item_blood_grenade',
-	 'item_branches',
-	 'item_gauntlets',
-	 'item_slippers',
-	 'item_circlet',
-	 'item_mantle',
-}
-
-Item['tEarlyConsumableItem'] = {
-	 'item_clarity',
-	 'item_faerie_fire',
-	 'item_tango',
-	 'item_enchanted_mango',
-	 'item_flask',
-	 'item_infused_raindrop',
-	 'item_magic_stick',
-	 'item_quelling_blade', -- for bf.
-	 'item_branches',
-	 -- 'item_magic_wand',
-	 'item_blood_grenade',
-	 'item_gauntlets',
-	 'item_slippers',
-	 'item_circlet',
-	 'item_mantle',
-	 'item_magic_wand',
-	 'item_recipe_magic_wand',
-	 'item_magic_stick',
-	 'item_smoke_of_deceit'
-	--  'item_dust',
-	--  'item_ward_sentry',
-	--  'item_ward_observer',
 }
 
 Item['tEarlyBoots'] = {
@@ -399,75 +356,7 @@ Item['sCanNotSwitchItems'] = {
 		'item_cheese',
 		'item_bloodstone',
 		'item_gem',
-		'item_moon_shard',
-		'item_black_king_bar', -- prevent keep swapping with critical items in other settings
-		-- 'item_ward_sentry', -- prevent keep swapping with critical items in other settings
-		'item_famango',            -- Healing Lotus: ally-castable, higher value than wand
-		'item_great_famango',      -- Great Healing Lotus
-		'item_greater_famango',    -- Greater Healing Lotus: very valuable for supports
 }
-
-Item['sSellList'] = {
-	"item_black_king_bar",
-	"item_quelling_blade",
-
-	"item_ultimate_scepter",
-	"item_magic_wand",
-
-	"item_cyclone",
-	"item_magic_wand",
-
-	"item_shivas_guard",
-	'item_magic_wand',
-
-	"item_lotus_orb",
-	"item_quelling_blade",
-
-	"item_assault",
-	"item_magic_wand",
-
-	"item_assault",
-	"item_quelling_blade",
-
-	"item_assault",
-	"item_orb_of_corrosion",
-
-	"item_travel_boots",
-	"item_magic_wand",
-
-	"item_travel_boots",
-	"item_phase_boots",
-
-	"item_travel_boots_2",
-	"item_phase_boots",
-
-	"item_travel_boots",
-	"item_arcane_boots",
-
-	"item_assault",
-	"item_ancient_janggo",
-
-	"item_vladmir",
-	"item_magic_wand",
-
-	"item_solar_crest",
-	"item_pavise",
-
-	"item_boots_of_bearing",
-	"item_drum_of_endurance",
-
-	"item_spirit_vessel",
-	"item_urn_of_shadows",
-
-	"item_magic_wand",
-	"item_recipe_magic_wand",
-	
-	-- ... existing entries ...
-    'item_splintmail', 'item_chainmail',
-    'item_shawl', 'item_cloak',
-    'item_wizard_hat', 'item_circlet',
-}
-
 local tCanNotSwitchItemList = {}
 for _, sItem in pairs( Item['sCanNotSwitchItems'] )
 do
@@ -483,7 +372,6 @@ local sConsumableList = {
 	'item_faerie_fire',
 	'item_enchanted_mango',
 	'item_infused_raindrop',
-	'item_blood_grenade',
 
 	'item_mango_tree',
 	'item_royal_jelly',
@@ -500,6 +388,7 @@ for _, sItem in pairs( sConsumableList )
 do
 	tConsumableItemList[sItem] = true
 end
+
 
 local sNotSellItemList = {
 	'item_abyssal_blade',
@@ -594,7 +483,7 @@ Item['item_ancient_janggo']	= GetItemComponents( 'item_ancient_janggo' )[1]
 Item['item_aeon_disk']	= GetItemComponents( 'item_aeon_disk' )[1]
 
 Item['item_bfury']	= GetItemComponents( 'item_bfury' )[1]
-	
+
 Item['item_black_king_bar']	= GetItemComponents( 'item_black_king_bar' )[1]
 
 Item['item_blade_mail']	= GetItemComponents( 'item_blade_mail' )[1]
@@ -653,7 +542,7 @@ Item['item_heavens_halberd']	= GetItemComponents( 'item_heavens_halberd' )[1]
 
 Item['item_helm_of_the_dominator']	= GetItemComponents( 'item_helm_of_the_dominator' )[1]
 
--- Item['item_hood_of_defiance'] removed from game
+Item['item_hood_of_defiance']	= GetItemComponents( 'item_hood_of_defiance' )[1]
 
 Item['item_hurricane_pike']		= GetItemComponents( 'item_hurricane_pike' )[1]
 
@@ -677,7 +566,7 @@ Item['item_manta']	= GetItemComponents( 'item_manta' )[1]
 
 Item['item_mask_of_madness']	= GetItemComponents( 'item_mask_of_madness' )[1]
 
--- Item['item_medallion_of_courage'] removed from game
+Item['item_medallion_of_courage']	= GetItemComponents( 'item_medallion_of_courage' )[1]
 
 Item['item_mekansm']	= GetItemComponents( 'item_mekansm' )[1]
 
@@ -707,7 +596,7 @@ Item['item_orchid']	= GetItemComponents( 'item_orchid' )[1]
 
 Item['item_pers']	= GetItemComponents( 'item_pers' )[1]
 
-Item['item_phase_boots']	= { 'item_blades_of_attack', 'item_boots', 'item_chainmail' }
+Item['item_phase_boots']	= { 'item_boots', 'item_blades_of_attack', 'item_chainmail' }
 
 Item['item_pipe']	= GetItemComponents( 'item_pipe' )[1]
 
@@ -778,6 +667,9 @@ Item['item_yasha']	= { 'item_boots_of_elves', 'item_blade_of_alacrity', 'item_re
 Item['item_yasha_and_kaya']	= GetItemComponents( 'item_yasha_and_kaya' )[1]
 
 
+
+
+
 Item['item_falcon_blade']	= GetItemComponents( 'item_falcon_blade' )[1]
 
 Item['item_orb_of_corrosion']	= GetItemComponents( 'item_orb_of_corrosion' )[1]
@@ -788,9 +680,9 @@ Item['item_gungir']	= GetItemComponents( 'item_gungir' )[1]
 
 Item['item_mage_slayer']	= GetItemComponents( 'item_mage_slayer' )[1]
 
--- Item['item_eternal_shroud'] removed from game in 7.41
+Item['item_eternal_shroud']	= GetItemComponents( 'item_eternal_shroud' )[1]
 
--- 7.42: Helm of the Overlord was removed from the game.
+Item['item_helm_of_the_overlord']	= GetItemComponents( 'item_helm_of_the_overlord' )[1]
 
 Item['item_overwhelming_blink']	= GetItemComponents( 'item_overwhelming_blink' )[1]
 
@@ -801,50 +693,48 @@ Item['item_arcane_blink']	= GetItemComponents( 'item_arcane_blink' )[1]
 Item['item_wind_waker']	= GetItemComponents( 'item_wind_waker' )[1]
 
 --7.31
--- 7.42: Revenant's Brooch is now a Tier 3 neutral artifact, not a shop recipe.
+Item['item_revenants_brooch']	= GetItemComponents( 'item_revenants_brooch' )[1]
 
 Item['item_boots_of_bearing']	= GetItemComponents( 'item_boots_of_bearing' )[1]
 
--- Item['item_wraith_pact'] removed from game
-
----------- 7.33 NEW ITEMS ---------------
-Item["item_pavise"] 							= GetItemComponents( 'item_pavise' )[1]
-Item["item_phylactery"] 						= GetItemComponents( 'item_phylactery' )[1]
-Item["item_harpoon"] 							= GetItemComponents( 'item_harpoon' )[1]
-Item["item_disperser"] 							= GetItemComponents( 'item_disperser' )[1]
-Item["item_blood_grenade"] 						= GetItemComponents( 'item_blood_grenade' )[1]
-
----------- 7.35 NEW ITEMS ---------------
--- 7.42: Khanda (internal item_angels_demise) was removed; do not register a recipe.
-Item["item_devastator"] 						= GetItemComponents( 'item_devastator' )[1] --圣斧
-
----------- 7.41 NEW ITEMS ---------------
-Item["item_essence_distiller"]				= GetItemComponents( 'item_essence_distiller' )[1]
-Item["item_specialists_array"]				= GetItemComponents( 'item_specialists_array' )[1]
-Item["item_hydras_breath"]					= GetItemComponents( 'item_hydras_breath' )[1]
-Item["item_consecrated_wraps"]				= GetItemComponents( 'item_consecrated_wraps' )[1]
-Item["item_crellas_crozier"]				= GetItemComponents( 'item_crellas_crozier' )[1]
-
--- 7.42: register current shop recipes; default hero purchasing remains unchanged.
-Item["item_bloodslinger"] = GetItemComponents('item_bloodslinger')[1]
-Item["item_caduceus"] = GetItemComponents('item_caduceus')[1]
-Item["item_ristuls_devotion"] = GetItemComponents('item_ristuls_devotion')[1]
-Item["item_berserkers_sabatons"] = GetItemComponents('item_berserkers_sabatons')[1]
-Item["item_skypiercer"] = GetItemComponents('item_skypiercer')[1]
-Item["item_starforge"] = GetItemComponents('item_starforge')[1]
+Item['item_wraith_pact']	= GetItemComponents( 'item_wraith_pact' )[1]
 
 --新自定义物品
-Item['item_new_1']	= GetItemComponents( 'item_new_1' )[1]
+Item['item_fun_Aghanims_Scepter_AI']	= GetItemComponents( 'item_fun_Aghanims_Scepter_AI' )[1]
 
-Item['item_new_2']	= GetItemComponents( 'item_new_2' )[1]
+Item['item_greater_crit_v2']	= GetItemComponents( 'item_greater_crit_v2' )[1]
 
-Item['item_new_3']	= GetItemComponents( 'item_new_3' )[1]
+Item['item_fun_trident_three_phase_power']	= GetItemComponents( 'item_fun_trident_three_phase_power' )[1]
 
-Item['item_new_4']	= GetItemComponents( 'item_new_4' )[1]
+Item['item_desolator_v2']	= GetItemComponents( 'item_desolator_v2' )[1]
 
-Item['item_new_5']	= GetItemComponents( 'item_new_5' )[1]
+Item['item_bfury_v2']	= GetItemComponents( 'item_bfury_v2' )[1]
 
-Item['item_new_6']	= GetItemComponents( 'item_new_6' )[1]
+Item['item_fun_grandmasters_glaive_int']	= GetItemComponents( 'item_fun_grandmasters_glaive_int' )[1]
+
+Item['item_fun_grandmasters_glaive_str']	= GetItemComponents( 'item_fun_grandmasters_glaive_str' )[1]
+
+Item['item_fun_shivas_guard_v2']	= GetItemComponents( 'item_fun_shivas_guard_v2' )[1]
+
+Item['item_fun_lotus_orb_v2']	= GetItemComponents( 'item_fun_lotus_orb_v2' )[1]
+
+Item['item_angels_demise']	= GetItemComponents( 'item_angels_demise' )[1]
+
+Item['item_devastator']	= GetItemComponents( 'item_devastator' )[1]
+
+Item['item_fun_aeon_disk_v2']	= GetItemComponents( 'item_fun_aeon_disk_v2' )[1]
+
+Item['item_fun_Aghanims_Robe']	= GetItemComponents( 'item_fun_Aghanims_Robe' )[1]
+
+Item['item_fun_monkey_king_bar']	= GetItemComponents( 'item_fun_monkey_king_bar' )[1]
+
+Item['item_phylactery']	= GetItemComponents( 'item_phylactery' )[1]
+
+Item['item_disperser']	= GetItemComponents( 'item_disperser' )[1]
+
+Item['item_fun_pipe_v2']	= GetItemComponents( 'item_fun_pipe_v2' )[1]
+
+Item['item_fun_assault_armor']	= GetItemComponents( 'item_fun_assault_armor' )[1]
 
 end
 
@@ -888,10 +778,13 @@ local tDefineItemRealName = {
 
 
 
+
 ['item_mage_outfit'] = "item_tranquil_boots",
 ['item_crystal_maiden_outfit'] = "item_magic_wand",
-['item_priest_outfit'] = "item_arcane_boots",
+['item_priest_outfit'] = "item_urn_of_shadows",
 
+---
+['item_spectre_outfit'] = "item_power_treads",
 
 }
 
@@ -923,19 +816,15 @@ Item['item_double_bracer']			= { 'item_bracer', 'item_bracer', }
 
 Item['item_double_crown']			= { 'item_crown', 'item_crown', }
 
-Item['item_broken_hurricane_pike']	= { 'item_force_staff', 'item_recipe_hurricane_pike' }
+Item['item_broken_hurricane_pike']	= { 'item_force_staff', 'item_dragon_lance', 'item_recipe_hurricane_pike' }
 
-Item['item_broken_silver_edge']		= { 'item_blitz_knuckles', 'item_broadsword', 'item_recipe_silver_edge'}
+Item['item_broken_silver_edge']		= { 'item_invis_sword', 'item_demon_edge', 'item_recipe_silver_edge' }
 
-Item['item_broken_bfury']			= { 'item_ring_of_health', 'item_void_stone', 'item_broadsword', 'item_claymore' }
+Item['item_broken_bfury']			= { 'item_pers', 'item_broadsword', 'item_broadsword', 'item_quelling_blade', 'item_recipe_bfury' }
 
-Item['item_broken_satanic']			= { 'item_reaver', 'item_claymore' }
+Item['item_broken_satanic']			= { 'item_reaver', 'item_claymore', 'item_lifesteal' }
 
-Item['item_broken_soul_ring']		= { 'item_ring_of_protection', 'item_recipe_soul_ring' }
-
-Item['item_four_branches']		= { 'item_branches', 'item_branches', 'item_branches', 'item_branches' }
-
-Item['item_six_branches']		= { 'item_branches', 'item_branches', 'item_branches', 'item_branches', 'item_branches', 'item_branches'}
+Item['item_broken_soul_ring']		= { 'item_ring_of_protection', 'item_gauntlets', 'item_gauntlets', 'item_recipe_soul_ring' }
 
 ------------------------------------------------------------------------------------------------------
 ------------------------------------------------------------------------------------------------------
@@ -965,7 +854,9 @@ Item['item_sven_outfit']				= { 'item_tango', 'item_flask', 'item_quelling_blade
 
 Item['item_bristleback_outfit']			= { 'item_tango', 'item_flask', 'item_quelling_blade', 'item_double_branches', 'item_circlet', 'item_magic_stick', 'item_gauntlets', 'item_recipe_bracer', 'item_recipe_magic_wand', 'item_power_treads_str' }
 
-
+--
+Item['item_spectre_outfit']			= { 'item_tango', 'item_flask', 'item_quelling_blade', 'item_double_branches', 'item_circlet', 'item_magic_stick', 'item_slippers', 'item_recipe_wraith_band', 'item_recipe_magic_wand', 'item_power_treads', 'item_wraith_band' }
+--
 ----------------------------------------------------------------------
 
 Item['item_tank_outfit']				= { 'item_tango', 'item_flask', 'item_quelling_blade', 'item_double_branches', 'item_circlet', 'item_magic_stick', 'item_gauntlets', 'item_recipe_bracer', 'item_recipe_magic_wand', 'item_power_treads_str' }
@@ -1053,7 +944,7 @@ end
 function Item.GetMinTeamNeutralItemLevel()
 
 	local nMinItemLevel = 999
-	for i = 1, #GetTeamPlayers( GetTeam() )
+	for i = 1, 5
 	do
 		local member = GetTeamMember( i )
 		if	member ~= nil
@@ -1146,22 +1037,11 @@ function Item.HasItem( bot, itemName )
 
 end
 
-function Item.HasItemWithName( bot, iname )
-	for i = 0, 8 do
-		local item = bot:GetItemInSlot( i )
-		if item ~= nil then
-			if string.find(item:GetName(), iname) then return true end
-		end
-	end
-	return false
-end
-
 
 function Item.IsItemInHero( sItemName )
-	return Item.IsItemInTargetHero( sItemName, GetBot() )
-end
 
-function Item.IsItemInTargetHero( sItemName, bot )
+	local bot = GetBot()
+	
 	--7.33
 	if sItemName == 'item_double_flask'
 	then return Item.IsItemInHero( 'item_flask' ) end
@@ -1187,6 +1067,7 @@ function Item.IsItemInTargetHero( sItemName, bot )
 	local nItemSolt = bot:FindItemSlot( sItemName )
 
 	return nItemSolt >= 0 and ( nItemSolt <= 8 or Item.IsTopItem( sItemName ) )
+
 end
 
 --获取物品当前不重复基础构造
@@ -1223,104 +1104,7 @@ function Item.GetBasicItems( sItemList )
 
 end
 
-function Item.IsPurchaseBundle(name)
-	return Item[name] ~= nil and #(GetItemComponents(name) or {}) == 0
-end
 
-function Item.GetPurchaseRecipe(name)
-	return (GetItemComponents(name) or {})[1] or Item[name]
-end
-
--- One owned handle can satisfy only one occurrence in a recipe tree.
-function Item.GetMissingPurchaseComponents(bot, name)
-	local owned, missing = {}, {}
-	local function countSlots(unit, lastSlot)
-		for slot = 0, lastSlot do
-			local item = unit:GetItemInSlot(slot)
-			if item ~= nil and not item:IsNull() then
-				local itemName = item:GetName()
-				owned[itemName] = (owned[itemName] or 0) + 1
-			end
-		end
-	end
-
-	countSlots(bot, 14)
-	local courier = bot.theCourier
-	if courier ~= nil and not courier:IsNull() then countSlots(courier, 8) end
-
-	if (owned[name] or 0) > 0
-	or ((name == 'item_ultimate_scepter' or name == 'item_ultimate_scepter_2' or name == 'item_moon_shard')
-		and Item.IsItemInTargetHero(name, bot)) then
-		return missing, true, true
-	end
-
-	local usedComponent = false
-	local function need(itemName)
-		local slotName = itemName
-		if not string.find(itemName, '^item_double_') then
-			slotName = tDefineItemRealName[itemName] or itemName
-		end
-		local available = owned[slotName] or 0
-		if available > 0 then
-			owned[slotName] = available - 1
-			usedComponent = true
-			return
-		end
-
-		local recipe = Item.GetPurchaseRecipe(itemName)
-		if recipe == nil or #recipe == 0 then
-			missing[#missing + 1] = itemName
-			return
-		end
-		for _, component in ipairs(recipe) do need(component) end
-	end
-	need(name)
-	return missing, usedComponent, false
-end
-
--- Return the component the queue will buy next and the cost to finish that target.
-function Item.GetPendingPurchase(bot)
-	local components = bot.currBuyingBasicItemList
-	local nextItem
-	if components and #components > 0 then
-		nextItem = components[#components]
-	else
-		local queue = bot.purchaseListInReverseOrder
-		local target = bot.currBuyingItemInPurchaseList or (queue and queue[#queue])
-		if target == nil then return nil, 0 end
-		components = Item.GetMissingPurchaseComponents(bot, target)
-		nextItem = components[1]
-	end
-	local remaining = 0
-	for _, component in ipairs(components) do
-		remaining = remaining + GetItemCost(component)
-	end
-	return nextItem, remaining
-end
-
-function Item.CanBuyOptionalConsumable(bot, name, nextItem, remaining)
-	local cost, gold = GetItemCost(name), bot:GetGold()
-	if cost <= 0 or gold < cost or nextItem == name then return false end
-	local function delays(price)
-		return price > 0 and gold + 60 >= price and gold - cost < price
-	end
-	return not (nextItem and delays(GetItemCost(nextItem))) and not delays(remaining or 0)
-end
-
-function Item.GetSentryCharges(item)
-	if item == nil or item:IsNull() then return 0 end
-	local name = item:GetName()
-	if name == 'item_ward_sentry' then return item:GetCurrentCharges() end
-	if name == 'item_ward_dispenser' then
-		if item.GetSecondaryCharges then return item:GetSecondaryCharges() or 0 end
-		if not item:GetToggleState() then return item:GetCurrentCharges() end
-	end
-	return 0
-end
-
--- function Item.ItemBasicItemsNotInHeroSlots(finalItem, bot)
-	
--- end
 
 function Item.GetMainInvLessValItemSlot( bot )
 
@@ -1347,33 +1131,6 @@ function Item.GetMainInvLessValItemSlot( bot )
 	end
 
 	return minSlot
-
-end
-
-function Item.GetBodyInvLessValItemSlot( bot )
-	local minPrice = 10000
-	local minSlot = - 1
-	for i = 0, 8
-	do
-		local item = bot:GetItemInSlot( i )
-		
-		if item == nil
-		then
-			return i, -1
-		end
-		
-		if item ~= nil
-			and not Item.IsCanNotSwitchItem( item:GetName() )
-		then
-			local cost = GetItemCost( item:GetName() )
-			if cost < minPrice then
-				minPrice = cost
-				minSlot = i
-			end
-		end
-	end
-
-	return minSlot, minPrice
 
 end
 
@@ -1434,22 +1191,6 @@ function Item.GetEmptyInventoryAmount( bot )
 
 end
 
-function Item.GetEmptyNonBackpackInventoryAmount( bot )
-
-	local amount = 0
-	for i = 0, 5
-	do
-		local item = bot:GetItemInSlot( i )
-		if item == nil
-		then
-			amount = amount + 1
-		end
-	end
-
-	return amount
-
-end
-
 
 function Item.GetEmptyNeutralBackpackAmount( bot )
 
@@ -1468,16 +1209,6 @@ function Item.GetEmptyNeutralBackpackAmount( bot )
 
 end
 
-function Item.GetEmptyBackpackSlot( bot )
-	for i = 6, 8
-	do
-		if bot:GetItemInSlot( i ) == nil
-		then
-			return i
-		end
-	end
-	return -1
-end
 
 function Item.GetItemCount( unit, itemName )
 
@@ -1566,18 +1297,6 @@ function Item.HasBootsInMainSolt( bot )
 
 end
 
-function Item.GetItemTotalWorthInSlots(unit)
-	local totalValue = 0
-	for i = 0, 16
-	do
-		local item = unit:GetItemInSlot( i )
-		if item ~= nil
-		then
-			totalValue = totalValue + GetItemCost(item:GetName())
-		end
-	end
-	return totalValue
-end
 
 function Item.GetTheItemSolt( bot, nSlotMin, nSlotMax, bMaxCost )
 
@@ -1620,7 +1339,10 @@ function Item.GetTheItemSolt( bot, nSlotMin, nSlotMax, bMaxCost )
 
 end
 
+
 function Item.GetOutfitType( bot )
+
+	
 	local sOutfitTypeList = {
 		[1] = 'outfit_mid',
 		[2] = 'outfit_tank',
@@ -1628,8 +1350,9 @@ function Item.GetOutfitType( bot )
 		[4] = 'outfit_mage',
 		[5] = 'outfit_priest',
 	}
+
 	local nTeamPlayerIDs = GetTeamPlayers( GetTeam() )
-	for i = 1, #GetTeamPlayers( GetTeam() )
+	for i = 1, 5
 	do
 		local memberID = nTeamPlayerIDs[i]
 		if bot:GetPlayerID() == memberID
@@ -1637,102 +1360,10 @@ function Item.GetOutfitType( bot )
 			return sOutfitTypeList[i]
 		end
 	end
+	
 	return 'outfit_carry'
+
 end
-
--- returns pos_1, pos_2, pos_3, depends on the roles...
-function Item.GetRoleItemsBuyList( bot )
-	-- local nTeamPlayerIDs = GetTeamPlayers( GetTeam() )
-	-- for i = 1, #GetTeamPlayers( GetTeam() )
-	-- do
-	-- 	local memberID = nTeamPlayerIDs[i]
-	-- 	if bot:GetPlayerID() == memberID
-	-- 	then
-	-- 		local team = GetTeam() == TEAM_RADIANT and 'TEAM_RADIANT' or 'TEAM_DIRE'
-	-- 		return 'pos_'..tostring(Role.RoleAssignment[team][i])
-	-- 	end
-	-- end
-	return 'pos_'..tostring(Role.GetPosition(bot))
-end
-
-function Item.HasTargetItemCompositByItems(bot, items)
-	local purchased = {}
-	for i = 0, 8
-	do
-		local item = bot:GetItemInSlot( i )
-		if item ~= nil
-		then
-			local basicItems = Item.GetBasicItems( {item:GetName()} )
-			local intersection, built = Item.GetIntersection(items, basicItems)
-			if built then
-				purchased = Item.MergeLists(purchased, intersection)
-			end
-		end
-	end
-	return purchased
-end
-
-function Item.GetReducedPurchaseList(bot, items)
-	local purchasedList = Item.HasTargetItemCompositByItems(bot, items)
-	return Item.RemoveIntersectedItems(items, purchasedList)
-end
-
--- returns: interection of t1 and t2, and whether t2 is in t1
-function Item.GetIntersection(list1, list2)
-    -- Create a lookup table for quick membership testing in list1
-    local set1 = {}
-    for _, value in ipairs(list1) do
-        set1[value] = true
-    end
-
-    local intersection = {}
-    local containsAll = true
-
-    -- Check each element in list2: add to intersection if in list1,
-    -- and determine if list1 contains every element from list2.
-    for _, value in ipairs(list2) do
-        if set1[value] then
-            table.insert(intersection, value)
-        else
-            containsAll = false
-        end
-    end
-
-    return intersection, containsAll
-end
-
-function Item.MergeLists(list1, list2)
-    local merged = {}
-    -- Append elements from the first list
-    for _, value in ipairs(list1) do
-        table.insert(merged, value)
-    end
-    -- Append elements from the second list
-    for _, value in ipairs(list2) do
-        table.insert(merged, value)
-    end
-    return merged
-end
-
--- remove l2 from l1
-function Item.RemoveIntersectedItems(list1, list2)
-    -- Build a lookup table for elements in list2
-    local set2 = {}
-    for _, value in ipairs(list2) do
-        set2[value] = true
-    end
-
-    local result = {}
-    -- Add elements from list1 only if they are not in list2
-    for _, value in ipairs(list1) do
-        if not set2[value] then
-            table.insert(result, value)
-        end
-    end
-
-    return result
-end
-
 
 function Item.GetItemWardSolt()
 

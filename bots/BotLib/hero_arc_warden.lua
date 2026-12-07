@@ -1,149 +1,64 @@
+----------------------------------------------------------------------------------------------------
+--- The Creation Come From: BOT EXPERIMENT Credit:FURIOUSPUPPY
+--- BOT EXPERIMENT Author: Arizona Fauzie 2018.11.21
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=837040016
+--- Refactor: 决明子 Email: dota2jmz@163.com 微博@Dota2_决明子
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1573671599
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1627071163
+----------------------------------------------------------------------------------------------------
 local X = {}
+
+local bDebugMode = ( 1 == 10 )
 local bot = GetBot()
 
 local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
-
-local sTempList = {}
-local flag1 = RandomInt(1, 2) == 1 and 'Physical' or 'Magical'
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-						{--pos1
-							['t25'] = {10, 0},
-							['t20'] = {10, 0},
-							['t15'] = {10, 0},
-							['t10'] = {10, 0},
-						},
-						{--pos2M
-							['t25'] = {10, 0},
-							['t20'] = {0, 10},
-							['t15'] = {0, 10},
-							['t10'] = {0, 10},
-						},
-						{--pos2P
-							['t25'] = {10, 0},
-							['t20'] = {10, 0},
-							['t15'] = {10, 0},
-							['t10'] = {0, 10},
-						}
+						['t25'] = {0, 10},
+						['t20'] = {0, 10},
+						['t15'] = {0, 10},
+						['t10'] = {10, 0},
 }
 
 local tAllAbilityBuildList = {
-						{3,1,3,1,3,6,3,1,1,2,6,2,2,2,6},--pos1
-						{3,1,1,3,1,6,1,3,3,2,6,2,2,2,6},--pos2M
-						{3,1,3,1,3,6,3,1,1,2,6,2,2,2,6},--pos2P
+						{3,1,3,1,3,6,3,2,1,1,6,2,2,2,6},
 }
 
-local nAbilityBuildList = tAllAbilityBuildList[1]
-if sRole == 'pos_1' then nAbilityBuildList = tAllAbilityBuildList[1] end
-if sRole == 'pos_2'
-then
-	if flag1 == 'Magical'  then nAbilityBuildList = tAllAbilityBuildList[2] end
-	if flag1 == 'Physical' then nAbilityBuildList = tAllAbilityBuildList[3] end
-end
+local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
-local nTalentBuildList = J.Skill.GetTalentBuild(tTalentTreeList[1])
-if sRole == 'pos_1' then nTalentBuildList = J.Skill.GetTalentBuild(tTalentTreeList[1]) end
-if sRole == 'pos_2'
-then
-	if flag1 == 'Magical'  then nTalentBuildList = J.Skill.GetTalentBuild(tTalentTreeList[2]) end
-	if flag1 == 'Physical' then nTalentBuildList = J.Skill.GetTalentBuild(tTalentTreeList[3]) end
-end
+local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_faerie_fire",
-	"item_slippers",
-	"item_circlet",
-	"item_magic_wand",
+tOutFitList['outfit_carry'] = {
 
-	"item_wraith_band",
-	"item_boots",
-	"item_hand_of_midas",
+	"item_ranged_carry_outfit",
 	"item_diffusal_blade",
-	"item_maelstrom",
-	"item_mjollnir",--
-	"item_travel_boots",
-	"item_manta",--
-	"item_orchid",
-	"item_black_king_bar",--
-	"item_bloodthorn",--
-	"item_moon_shard",
-	"item_sheepstick",--
-	"item_disperser",--
-	-- "item_skadi",--
-	"item_travel_boots_2",--
+	"item_hand_of_midas",
 	"item_aghanims_shard",
-	"item_ultimate_scepter_2",
+	"item_black_king_bar",
+	"item_manta",
+	"item_travel_boots",
+	"item_sheepstick",
+	"item_bloodthorn",
+	"item_moon_shard",
+	"item_travel_boots_2",
+
 }
 
-if flag1 == 'Magical'
-then
-	sTempList = {
-		"item_tango",
-		"item_double_branches",
-		"item_circlet",
-		"item_faerie_fire",
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-		"item_bottle",
-		"item_magic_wand",
-		"item_spirit_vessel",
-		"item_boots",
-		"item_hand_of_midas",
-		"item_mjollnir",--
-		"item_travel_boots",
-		"item_blink",
-		"item_octarine_core",--
-		"item_ultimate_scepter",
-		"item_orchid",
-		"item_sheepstick",--
-		"item_overwhelming_blink",--
-		"item_bloodthorn",--
-		"item_moon_shard",
-		"item_travel_boots_2",--
-		"item_ultimate_scepter_2",
-		"item_aghanims_shard",
-	}
-else
-	sTempList = {
-		"item_tango",
-		"item_double_branches",
-		"item_faerie_fire",
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
 
-		"item_bottle",
-		"item_spirit_vessel",
-		"item_magic_wand",
-		"item_boots",
-		"item_hand_of_midas",
-		"item_mjollnir",--
-		"item_travel_boots",
-		"item_orchid",
-		"item_manta",--
-		"item_greater_crit",--
-		"item_bloodthorn",--
-		"item_moon_shard",
-		"item_skadi",--
-		"item_travel_boots_2",--
-		"item_aghanims_shard",
-		"item_ultimate_scepter_2",
-	}
-end
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_2'] = sTempList
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
-
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_1']
-
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_1']
-
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
 
@@ -164,720 +79,582 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
-	Minion.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
+
+	if Minion.IsValidUnit( hMinionUnit )
+	then
+		Minion.IllusionThink( hMinionUnit )
+	end
+
 end
 
-local Flux 			= bot:GetAbilityByName('arc_warden_flux')
-local MagneticField = bot:GetAbilityByName('arc_warden_magnetic_field')
-local SparkWraith 	= bot:GetAbilityByName('arc_warden_spark_wraith')
-local TempestDouble = bot:GetAbilityByName('arc_warden_tempest_double')
+--[[
 
-local FluxDesire, FluxTarget
-local MagneticFieldDesire, MagneticFieldTarget
-local SparkWraithDesire, SparkWraithLocation
-local TempestDoubleDesire, TempestDoubleLocation
+npc_dota_hero_arc_warden
 
+"Ability1"		"arc_warden_flux"
+"Ability2"		"arc_warden_magnetic_field"
+"Ability3"		"arc_warden_spark_wraith"
+"Ability4"		"arc_warden_scepter"
+"Ability5"		"generic_hidden"
+"Ability6"		"arc_warden_tempest_double"
+"Ability10"		"special_bonus_cooldown_reduction_8"
+"Ability11"		"special_bonus_attack_speed_35"
+"Ability12"		"special_bonus_hp_300"
+"Ability13"		"special_bonus_unique_arc_warden_5"
+"Ability14"		"special_bonus_unique_arc_warden_3"
+"Ability15"		"special_bonus_attack_range_125"
+"Ability16"		"special_bonus_lifesteal_30"
+"Ability17"		"special_bonus_unique_arc_warden"
+
+modifier_arc_warden_flux
+modifier_arc_warden_magnetic_field_thinker_evasion
+modifier_arc_warden_magnetic_field_thinker_attack_speed
+modifier_arc_warden_magnetic_field_evasion
+modifier_arc_warden_magnetic_field_attack_speed
+modifier_arc_warden_spark_wraith_purge
+modifier_arc_warden_spark_wraith_thinker
+modifier_arc_warden_tempest_double
+
+--]]
+
+local abilityQ = bot:GetAbilityByName( sAbilityList[1] )
+local abilityW = bot:GetAbilityByName( sAbilityList[2] )
+local abilityE = bot:GetAbilityByName( sAbilityList[3] )
+local abilityR = bot:GetAbilityByName( sAbilityList[6] )
+
+
+local castQDesire, castQTarget
+local castWDesire, castWLocation
+local castEDesire, castELocation
+local castRDesire
+
+
+local nKeepMana, nMP, nHP, nLV, hEnemyHeroList, hAllyList
 local npcDouble = nil
 
-local botTarget
 
 function X.SkillsComplement()
-	if J.CanNotUseAbility( bot ) or J.IsRealInvisible(bot) then return end
 
-	botTarget = J.GetProperTarget(bot)
+	if J.CanNotUseAbility( bot ) or bot:IsInvisible() then return end
 
-	TempestDoubleDesire, TempestDoubleLocation = X.ConsiderTempestDouble()
-	if TempestDoubleDesire > 0
+
+	nKeepMana = 300
+	nMP = bot:GetMana()/bot:GetMaxMana()
+	nHP = bot:GetHealth()/bot:GetMaxHealth()
+	nLV = bot:GetLevel()
+	hEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
+
+
+	castQDesire, castQTarget = X.ConsiderQ()
+	if ( castQDesire > 0 )
 	then
-		bot:Action_UseAbilityOnLocation(TempestDouble, TempestDoubleLocation)
+
+		J.SetQueuePtToINT( bot, false )
+
+		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
 		return
 	end
 
-	MagneticFieldDesire, MagneticFieldTarget = X.ConsiderMagneticField()
-	if MagneticFieldDesire > 0
+	castWDesire, castWLocation = X.ConsiderW()
+	if ( castWDesire > 0 )
 	then
-		J.SetQueuePtToINT(bot, false)
-		if J.CheckBitfieldFlag(MagneticField:GetBehavior(), ABILITY_BEHAVIOR_POINT) then
-			bot:Action_UseAbilityOnLocation(MagneticField, MagneticFieldTarget)
-		else
-			bot:ActionQueue_UseAbility(MagneticField)
-		end
+
+		J.SetQueuePtToINT( bot, false )
+
+		bot:ActionQueue_UseAbilityOnLocation( abilityW, castWLocation )
 		return
 	end
 
-	FluxDesire, FluxTarget = X.ConsiderFlux()
-	if FluxDesire > 0
+
+	castEDesire, castELocation = X.ConsiderE()
+	if ( castEDesire > 0 )
 	then
-		J.SetQueuePtToINT(bot, false)
-		bot:ActionQueue_UseAbilityOnEntity(Flux, FluxTarget)
+
+		J.SetQueuePtToINT( bot, false )
+
+		bot:ActionQueue_UseAbilityOnLocation( abilityE, castELocation )
 		return
 	end
 
-	SparkWraithDesire, SparkWraithLocation = X.ConsiderSparkWraith()
-	if SparkWraithDesire > 0
+
+	castRDesire = X.ConsiderR()
+	if ( castRDesire > 0 )
 	then
-		J.SetQueuePtToINT(bot, false)
-		bot:ActionQueue_UseAbilityOnLocation(SparkWraith, SparkWraithLocation)
+
+		bot:ActionQueue_UseAbilityOnLocation( abilityR, bot:GetLocation() )
 		return
+
 	end
+
 end
 
-function X.ConsiderFlux()
-	if not Flux:IsFullyCastable() then return BOT_ACTION_DESIRE_NONE, nil end
 
-	local nCastRange = J.GetProperCastRange(false, bot, Flux:GetCastRange() + 75)
-	local nDot = Flux:GetSpecialValueInt('damage_per_second')
-	local nDuration = Flux:GetSpecialValueInt('duration')
-	local nDamage = nDot * nDuration
+function X.ConsiderE()
 
-	local nEnemyHeroes = J.GetNearbyHeroes(bot,nCastRange, true, BOT_MODE_NONE)
-	for _, enemyHero in pairs(nEnemyHeroes)
-	do
-		if J.IsValidHero(enemyHero)
-		and J.CanCastOnNonMagicImmune(enemyHero)
-		and J.CanCastOnTargetAdvanced(enemyHero)
-		and J.CanKillTarget(enemyHero, nDamage, DAMAGE_TYPE_MAGICAL)
-		and not J.IsSuspiciousIllusion(enemyHero)
-		and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
-        and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
-        and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
-        and not enemyHero:HasModifier('modifier_oracle_false_promise_timer')
-        and not enemyHero:HasModifier('modifier_templar_assassin_refraction_absorb')
+
+	if not abilityE:IsFullyCastable() then	return 0 end
+
+	local nRadius = abilityE:GetSpecialValueInt( "radius" )
+	local nCastRange = abilityE:GetCastRange()
+	local nDamage = abilityE:GetSpecialValueInt( "spark_damage" )
+	local nDelay = abilityE:GetSpecialValueInt( "activation_delay" ) + 0.1
+
+
+	--击杀
+	local npcTarget = J.GetProperTarget( bot )
+	if J.IsValidHero( npcTarget )
+		and J.CanCastOnNonMagicImmune( npcTarget )
+	then
+		if J.CanKillTarget( npcTarget, nDamage, DAMAGE_TYPE_MAGICAL )
+			and J.IsInRange( npcTarget, bot, nCastRange )
 		then
-			return BOT_ACTION_DESIRE_HIGH, enemyHero
+			return BOT_ACTION_DESIRE_MODERATE, npcTarget:GetExtrapolatedLocation( nDelay )
 		end
 	end
 
-	if J.IsInTeamFight(bot, 1200)
-	then
-		local npcMostDangerousEnemy = nil
-		local nMostDangerousDamage = 0
 
-		local nInRangeEnemy = J.GetNearbyHeroes(bot,nCastRange + 150, true, BOT_MODE_NONE)
-		for _, enemyHero in pairs(nInRangeEnemy)
-		do
-			if J.IsValid(enemyHero)
-			and J.CanCastOnNonMagicImmune(enemyHero)
-			and J.CanCastOnTargetAdvanced(enemyHero)
-			and not J.IsSuspiciousIllusion(enemyHero)
-			and not J.IsDisabled(enemyHero)
-			and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
-			and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
+	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
+	then
+		local npcTarget = bot:GetAttackTarget()
+		if J.IsRoshan( npcTarget )
+			and J.IsInRange( npcTarget, bot, nCastRange )
+			and J.GetHP( npcTarget ) > 0.2
+		then
+			return BOT_ACTION_DESIRE_LOW, npcTarget:GetLocation()
+		end
+	end
+
+
+	if J.IsInTeamFight( bot, 1200 )
+	then
+		local locationAoE = bot:FindAoELocation( true, true, bot:GetLocation(), 1000, nRadius, 0, 0 )
+		if locationAoE.count >= 2
+		then
+			return BOT_ACTION_DESIRE_HIGH, locationAoE.targetloc
+		end
+	end
+
+
+	if J.IsGoingOnSomeone( bot )
+	then
+
+		if J.IsValidHero( npcTarget )
+			and J.CanCastOnNonMagicImmune( npcTarget )
+			and J.IsInRange( npcTarget, bot, nCastRange )
+		then
+			return BOT_ACTION_DESIRE_MODERATE, npcTarget:GetExtrapolatedLocation( nDelay )
+		end
+
+		local locationAoE = bot:FindAoELocation( true, true, bot:GetLocation(), 1400, nRadius, 2.0, 0 )
+		if locationAoE.count >= 1
+			and not bot:HasModifier( "modifier_silencer_curse_of_the_silent" )
+		then
+			local nCreep = J.GetVulnerableUnitNearLoc( bot, false, true, 1600, nRadius, locationAoE.targetloc )
+			if nCreep == nil
+				or bot:HasModifier( "modifier_arc_warden_tempest_double" )
 			then
-				local dmg = enemyHero:GetEstimatedDamageToTarget(false, bot, nDuration, DAMAGE_TYPE_ALL)
-				if dmg > nMostDangerousDamage
+				return BOT_ACTION_DESIRE_HIGH, locationAoE.targetloc
+			end
+		end
+
+	end
+
+	if J.IsRetreating( bot )
+		and bot:GetActiveModeDesire() > BOT_ACTION_DESIRE_HIGH
+		and not bot:HasModifier( "modifier_silencer_curse_of_the_silent" )
+	then
+		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( 800, true, BOT_MODE_NONE )
+		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
+		do
+			if ( J.IsValid( npcEnemy ) and bot:WasRecentlyDamagedByHero( npcEnemy, 1.0 ) and J.CanCastOnNonMagicImmune( npcEnemy ) )
+			then
+				return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
+			end
+		end
+	end
+
+	if bot:GetActiveMode() == BOT_MODE_FARM
+		or J.IsPushing( bot )
+		or J.IsDefending( bot )
+	then
+		local locationAoE = bot:FindAoELocation( true, false, bot:GetLocation(), 1400, nRadius, 2.0, 0 )
+		if locationAoE.count > 2
+			and not bot:HasModifier( "modifier_silencer_curse_of_the_silent" )
+		then
+			if bot:HasModifier( "modifier_arc_warden_tempest_double" )
+			then
+				return BOT_ACTION_DESIRE_HIGH, locationAoE.targetloc
+			end
+
+			local nLaneCreeps = bot:GetNearbyLaneCreeps( 1400, true )
+			if #nLaneCreeps >= 2
+			then
+				if J.GetMP( bot ) > 0.62
 				then
-					nMostDangerousDamage = dmg
-					npcMostDangerousEnemy = enemyHero
+					return BOT_ACTION_DESIRE_HIGH, locationAoE.targetloc
+				end
+			else
+				if J.GetMP( bot ) > 0.75
+				then
+					return BOT_ACTION_DESIRE_HIGH, locationAoE.targetloc
 				end
 			end
 		end
 
-		if npcMostDangerousEnemy ~= nil
+	end
+
+
+	if abilityE:GetLevel() >= 3 and bot:GetActiveMode() ~= BOT_MODE_LANING and J.IsAllowedToSpam( bot, 80 )
+	then
+		local locationAoE = bot:FindAoELocation( true, true, bot:GetLocation(), 1400, nRadius, 2.0, 0 )
+		if locationAoE.count >= 2 then
+			return BOT_ACTION_DESIRE_HIGH, locationAoE.targetloc
+		end
+	end
+
+
+	if bot:GetLevel() >= 10
+		and ( J.IsAllowedToSpam( bot, 80 ) or bot:HasModifier( "modifier_arc_warden_tempest_double" ) )
+		and DotaTime() > 8 * 60
+	then
+
+		local nEnemysHerosCanSeen = GetUnitList( UNIT_LIST_ENEMY_HEROES )
+		local nTargetHero = nil
+		local nTargetHeroHealth = 99999
+		for _, enemy in pairs( nEnemysHerosCanSeen )
+		do
+			if J.IsValidHero( enemy )
+				and GetUnitToUnitDistance( bot, enemy ) <= nCastRange
+				and enemy:GetHealth() < nTargetHeroHealth
+			then
+				nTargetHero = enemy
+				nTargetHeroHealth = enemy:GetHealth()
+			end
+		end
+		if nTargetHero ~= nil
+		then
+			for i=0, 350, 50
+			do
+				local castLocation = J.GetLocationTowardDistanceLocation( nTargetHero, J.GetEnemyFountain(), 350 - i )
+				if GetUnitToLocationDistance( bot, castLocation ) <= nCastRange
+				then
+					return BOT_ACTION_DESIRE_MODERATE, castLocation
+				end
+			end
+		end
+
+
+		local nLaneCreeps = bot:GetNearbyLaneCreeps( 1600, true )
+		if #nLaneCreeps >= 3
+		then
+			local targetCreep = nLaneCreeps[#nLaneCreeps]
+			if J.IsValid( targetCreep )
+			then
+				local castLocation = J.GetFaceTowardDistanceLocation( targetCreep, 375 )
+				return BOT_ACTION_DESIRE_MODERATE , castLocation
+			end
+		end
+
+		local nEnemyHeroesInView = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
+		local nEnemyLaneFront = J.GetNearestLaneFrontLocation( bot:GetLocation(), true, nRadius/2 )
+		if #nEnemyHeroesInView == 0 and nEnemyLaneFront ~= nil
+			and GetUnitToLocationDistance( bot, nEnemyLaneFront ) <= nCastRange + nRadius
+			and GetUnitToLocationDistance( bot, nEnemyLaneFront ) >= 800
+		then
+			local castLocation = J.GetLocationTowardDistanceLocation( bot, nEnemyLaneFront, nCastRange )
+			if GetUnitToLocationDistance( bot, nEnemyLaneFront ) < nCastRange
+			then
+				castLocation = nEnemyLaneFront
+			end
+			return BOT_ACTION_DESIRE_MODERATE , castLocation
+		end
+	end
+
+
+	local castLocation = J.GetLocationTowardDistanceLocation( bot, J.GetEnemyFountain(), nCastRange )
+	if bot:HasModifier( "modifier_arc_warden_tempest_double" )
+		or ( J.GetMP( bot ) > 0.92 and bot:GetLevel() > 11 and not IsLocationVisible( castLocation ) )
+		or ( J.GetMP( bot ) > 0.38 and J.GetDistanceFromEnemyFountain( bot ) < 4300 )
+	then
+		if IsLocationPassable( castLocation )
+			and not bot:HasModifier( "modifier_silencer_curse_of_the_silent" )
+		then
+			return BOT_ACTION_DESIRE_MODERATE, castLocation
+		end
+	end
+
+	return BOT_ACTION_DESIRE_NONE, 0
+end
+
+
+function X.ConsiderW()
+
+	if not abilityW:IsFullyCastable()
+		or X.IsDoubleCasting()
+	then
+		return BOT_ACTION_DESIRE_NONE, 0
+	end
+
+	local nRadius = abilityW:GetSpecialValueInt( "radius" )
+	local nCastRange = abilityW:GetCastRange()
+
+	if J.IsRetreating( bot )
+		and not bot:HasModifier( "modifier_arc_warden_magnetic_field" )
+	then
+		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
+		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
+		do
+			if ( J.IsValid( npcEnemy ) and bot:WasRecentlyDamagedByHero( npcEnemy, 2.0 ) )
+			then
+				return BOT_ACTION_DESIRE_MODERATE, bot:GetLocation()
+			end
+		end
+	end
+
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+		and not bot:HasModifier( "modifier_arc_warden_magnetic_field" )
+	then
+		local npcTarget = bot:GetAttackTarget()
+		if ( J.IsRoshan( npcTarget ) and J.CanCastOnMagicImmune( npcTarget ) and J.IsInRange( npcTarget, bot, nCastRange ) )
+		then
+			return BOT_ACTION_DESIRE_LOW, bot:GetLocation()
+		end
+	end
+
+	if bot:GetActiveMode() == BOT_MODE_FARM
+		and not bot:HasModifier( "modifier_arc_warden_magnetic_field" )
+	then
+		local locationAoE = bot:FindAoELocation( true, false, bot:GetLocation(), 600, nRadius, 0, 0 )
+		if ( locationAoE.count >= 3 ) then
+			return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
+		end
+	end
+
+	if J.IsInTeamFight( bot, 1200 )
+	then
+		local locationAoE = bot:FindAoELocation( false, true, bot:GetLocation(), nCastRange, nRadius, 0, 0 )
+		if ( locationAoE.count >= 2 ) then
+			local targetAllies = J.GetAlliesNearLoc( locationAoE.targetloc, nRadius )
+			if J.IsValidHero( targetAllies[1] )
+				and not targetAllies[1]:HasModifier( "modifier_arc_warden_magnetic_field" )
+				and targetAllies[1]:GetAttackTarget() ~= nil
+				and GetUnitToUnitDistance( targetAllies[1], targetAllies[1]:GetAttackTarget() ) <= targetAllies[1]:GetAttackRange() + 50
+			then
+				return BOT_ACTION_DESIRE_HIGH, locationAoE.targetloc
+			end
+		end
+	end
+
+	if J.IsDefending( bot ) or J.IsPushing( bot ) and not bot:HasModifier( "modifier_arc_warden_magnetic_field" )
+	then
+		local tableNearbyEnemyCreeps = bot:GetNearbyLaneCreeps( 800, true )
+		local tableNearbyEnemyTowers = bot:GetNearbyTowers( 800, true )
+		if ( tableNearbyEnemyCreeps ~= nil and #tableNearbyEnemyCreeps >= 3 )
+			or ( tableNearbyEnemyTowers ~= nil and #tableNearbyEnemyTowers >= 1 )
+		then
+			return BOT_ACTION_DESIRE_LOW, bot:GetLocation()
+		end
+	end
+
+
+	if J.IsGoingOnSomeone( bot )
+	then
+		local npcTarget = bot:GetTarget()
+		if J.IsValidHero( npcTarget ) and  J.IsInRange( npcTarget, bot, nCastRange )
+		then
+			local tableNearbyAttackingAlliedHeroes = bot:GetNearbyHeroes( nCastRange, false, BOT_MODE_ATTACK )
+			for _, npcAlly in pairs( tableNearbyAttackingAlliedHeroes )
+			do
+				if J.IsValid( npcAlly )
+					and ( J.IsInRange( npcAlly, bot, nCastRange ) and not npcAlly:HasModifier( "modifier_arc_warden_magnetic_field" ) )
+					and ( J.IsValid( npcAlly:GetAttackTarget() ) and GetUnitToUnitDistance( npcAlly, npcAlly:GetAttackTarget() ) <= npcAlly:GetAttackRange() )
+				then
+					return BOT_ACTION_DESIRE_MODERATE, npcAlly:GetLocation()
+				end
+			end
+		end
+	end
+
+	return BOT_ACTION_DESIRE_NONE, 0
+end
+
+
+function X.ConsiderQ()
+
+	if not abilityQ:IsFullyCastable() then return 0	end
+
+	local nCastRange = abilityQ:GetCastRange() + 60
+	local nDot = abilityQ:GetSpecialValueInt( "damage_per_second" )
+	local nDuration = abilityQ:GetSpecialValueInt( "duration" )
+	local nDamage = nDot * nDuration
+	local npcTarget = J.GetProperTarget( bot )
+
+	if J.IsValidHero( npcTarget )
+		and J.CanCastOnNonMagicImmune( npcTarget )
+		and J.CanCastOnTargetAdvanced( npcTarget )
+		and J.CanKillTarget( npcTarget, nDamage, DAMAGE_TYPE_MAGICAL )
+		and J.IsInRange( npcTarget, bot, nCastRange )
+	then
+		return BOT_ACTION_DESIRE_HIGH, npcTarget
+	end
+
+
+	if J.IsInTeamFight( bot, 1200 )
+	then
+		local npcMostDangerousEnemy = nil
+		local nMostDangerousDamage = 0
+
+		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
+		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
+		do
+			if J.IsValid( npcEnemy )
+				and J.CanCastOnNonMagicImmune( npcEnemy )
+				and J.CanCastOnTargetAdvanced( npcEnemy )
+			then
+				local nDamage = npcEnemy:GetEstimatedDamageToTarget( false, bot, 3.0, DAMAGE_TYPE_ALL )
+				if ( nDamage > nMostDangerousDamage )
+				then
+					nMostDangerousDamage = nDamage
+					npcMostDangerousEnemy = npcEnemy
+				end
+			end
+		end
+
+		if ( npcMostDangerousEnemy ~= nil )
 		then
 			return BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy
 		end
 	end
 
-	if J.IsGoingOnSomeone(bot)
+	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
 	then
-		if J.IsValidHero(botTarget)
-		and J.CanCastOnNonMagicImmune(botTarget)
-		and J.CanCastOnTargetAdvanced(botTarget)
-		and J.IsInRange(bot, botTarget, nCastRange + 75)
-		and not J.IsSuspiciousIllusion(botTarget)
-		and not botTarget:HasModifier('modifier_abaddon_borrowed_time')
-		and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+		if J.IsRoshan( npcTarget )
+			and J.CanCastOnMagicImmune( npcTarget )
+			and J.IsInRange( npcTarget, bot, nCastRange )
 		then
-			local nInRangeAlly = J.GetNearbyHeroes(botTarget, 1600, true, BOT_MODE_NONE)
-			local nInRangeEnemy = J.GetNearbyHeroes(botTarget, 1600, false, BOT_MODE_NONE)
-
-			if nInRangeAlly ~= nil and nInRangeEnemy ~= nil
-			and #nInRangeAlly >= #nInRangeEnemy
-			then
-				return BOT_ACTION_DESIRE_HIGH, botTarget
-			end
+			return BOT_ACTION_DESIRE_LOW, npcTarget
 		end
 	end
 
-	if J.IsRetreating(bot)
-	then
-        local nInRangeEnemy = J.GetNearbyHeroes(bot,nCastRange, true, BOT_MODE_NONE)
-		if J.IsValidHero(nInRangeEnemy[1])
-		and J.CanCastOnNonMagicImmune(nInRangeEnemy[1])
-		and J.CanCastOnTargetAdvanced(nInRangeEnemy[1])
-		and J.IsChasingTarget(nInRangeEnemy[1], bot)
-		and not J.IsSuspiciousIllusion(nInRangeEnemy[1])
-		and not J.IsDisabled(nInRangeEnemy[1])
-		then
-			local nInRangeAlly = J.GetNearbyHeroes(nInRangeEnemy[1], 1200, true, BOT_MODE_NONE)
-			local nTargetInRangeAlly = J.GetNearbyHeroes(nInRangeEnemy[1], 1200, false, BOT_MODE_NONE)
 
-			if nInRangeAlly ~= nil and nTargetInRangeAlly ~= nil
-			and ((#nTargetInRangeAlly > #nInRangeAlly)
-				or bot:WasRecentlyDamagedByAnyHero(2))
-			then
-				return BOT_ACTION_DESIRE_HIGH, nInRangeEnemy[1]
-			end
+	if J.IsGoingOnSomeone( bot )
+	then
+		if J.IsValidHero( npcTarget )
+			and J.CanCastOnNonMagicImmune( npcTarget )
+			and J.CanCastOnTargetAdvanced( npcTarget )
+			and J.IsInRange( npcTarget, bot, nCastRange + 40 )
+		then
+			return BOT_ACTION_DESIRE_HIGH, npcTarget
 		end
 	end
 
-	if J.IsDoingRoshan(bot)
-	then
-		if J.IsRoshan(botTarget)
-		and J.CanCastOnMagicImmune(botTarget)
-		and J.IsInRange(bot, botTarget, nCastRange)
-		and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
-		end
-	end
 
-	if J.IsDoingTormentor(bot)
+	if J.IsRetreating( bot )
 	then
-		if J.IsTormentor(botTarget)
-		and J.IsInRange(bot, botTarget, nCastRange)
-		and J.IsAttacking(bot)
+		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
+		local nEnemyHeroes = bot:GetNearbyHeroes( 800, true, BOT_MODE_NONE )
+		local npcEnemy = tableNearbyEnemyHeroes[1]
+		if J.IsValid( npcEnemy )
+			and ( bot:IsFacingLocation( npcEnemy:GetLocation(), 10 ) or #nEnemyHeroes <= 1 )
+			and bot:WasRecentlyDamagedByHero( npcEnemy, 2.0 )
+			and J.CanCastOnNonMagicImmune( npcEnemy )
+			and J.CanCastOnTargetAdvanced( npcEnemy )
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
+			return BOT_ACTION_DESIRE_HIGH, npcEnemy
 		end
 	end
 
 	return BOT_ACTION_DESIRE_NONE, 0
+
 end
 
-function X.ConsiderMagneticField()
-	if not MagneticField:IsFullyCastable()
-	or X.IsDoubleCasting()
-	then
-		return BOT_ACTION_DESIRE_NONE, 0
-	end
 
-	local nCastRange = J.GetProperCastRange(false, bot, MagneticField:GetCastRange())
-	local nRadius = MagneticField:GetSpecialValueInt('radius')
+function X.ConsiderR()
 
-	if J.IsInTeamFight(bot, 1200)
-	then
-		local nLocationAoE = bot:FindAoELocation(false, true, bot:GetLocation(), nCastRange, nRadius, 0, 0)
-
-		if nLocationAoE.count >= 2
-		and GetUnitToLocationDistance(bot, nLocationAoE.targetloc) <= bot:GetAttackRange()
-		then
-			local nInRangeAlly = J.GetAlliesNearLoc(nLocationAoE.targetloc, nRadius)
-			if J.IsValidHero(nInRangeAlly[1])
-			and nInRangeAlly[1]:GetAttackTarget() ~= nil
-			and GetUnitToUnitDistance(nInRangeAlly[1], nInRangeAlly[1]:GetAttackTarget()) <= nInRangeAlly[1]:GetAttackRange() + 50
-			and not nInRangeAlly[1]:HasModifier('modifier_arc_warden_magnetic_field')
-			then
-				return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-			end
-		end
-	end
-
-	if J.IsGoingOnSomeone(bot)
-	then
-		if J.IsValidTarget(botTarget)
-		and J.IsInRange(bot, botTarget, nCastRange)
-		then
-			local nInRangeAllyAttack = J.GetNearbyHeroes(bot,nCastRange, false, BOT_MODE_ATTACK)
-			for _, allyHero in pairs(nInRangeAllyAttack)
-			do
-				local allyTarget = allyHero:GetAttackTarget()
-				if J.IsValidHero(allyHero)
-				and (J.IsInRange(bot, allyHero, nRadius) and not allyHero:HasModifier('modifier_arc_warden_magnetic_field'))
-				and (J.IsValidTarget(allyTarget) and GetUnitToUnitDistance(allyHero, allyTarget) <= allyHero:GetAttackRange())
-				and not J.IsSuspiciousIllusion(allyHero)
-				and not J.IsSuspiciousIllusion(allyTarget)
-				and not allyTarget:HasModifier('modifier_abaddon_borrowed_time')
-				then
-					local nInRangeAlly = J.GetNearbyHeroes(botTarget, 1600, true, BOT_MODE_NONE)
-					local nInRangeEnemy = J.GetNearbyHeroes(botTarget, 1600, false, BOT_MODE_NONE)
-
-					if nInRangeAlly ~= nil and nInRangeEnemy ~= nil
-					and #nInRangeAlly >= #nInRangeEnemy
-					then
-						return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-					end
-				end
-			end
-		end
-	end
-
-	if (J.IsDefending(bot) or J.IsPushing(bot))
-	and not bot:HasModifier('modifier_arc_warden_magnetic_field')
-	then
-		local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps(888, true)
-		local nEnemyTowers = bot:GetNearbyTowers(888, true)
-		local nEnemyBarracks = bot:GetNearbyBarracks(888, true)
-		local nEnemyFillers = bot:GetNearbyFillers(888, true)
-
-		if J.IsAttacking(bot)
-		then
-			if (nEnemyLaneCreeps ~= nil and #nEnemyLaneCreeps >= 3)
-			or (nEnemyTowers ~= nil and #nEnemyTowers >= 1)
-			or (nEnemyBarracks ~= nil and #nEnemyBarracks >= 1)
-			or (nEnemyFillers ~= nil and #nEnemyFillers >= 1)
-			then
-				return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-			end
-		end
-	end
-
-	if J.IsFarming(bot)
-	and J.GetManaAfter(MagneticField:GetManaCost()) * bot:GetMana() > MagneticField:GetManaCost() * 1.5
-	and not bot:HasModifier('modifier_arc_warden_magnetic_field')
-	then
-		local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps(888, true)
-
-		if J.IsAttacking(bot)
-		then
-			if nEnemyLaneCreeps ~= nil and #nEnemyLaneCreeps >= 3
-			then
-				return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-			end
-
-			local nNeutralCreeps = bot:GetNearbyNeutralCreeps(888)
-			if nNeutralCreeps ~= nil
-			and (#nNeutralCreeps >= 3 or (#nNeutralCreeps >= 2 and nNeutralCreeps[1]:IsAncientCreep()))
-			then
-				return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-			end
-		end
-	end
-
-	if J.IsDoingRoshan(bot)
-	and not bot:HasModifier('modifier_arc_warden_magnetic_field')
-	then
-		if J.IsRoshan(botTarget)
-		and J.IsInRange(bot, botTarget, bot:GetAttackRange())
-		and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-		end
-	end
-
-	if J.IsDoingTormentor(bot)
-	and not bot:HasModifier('modifier_arc_warden_magnetic_field')
-	then
-		if J.IsTormentor(botTarget)
-		and J.IsInRange(bot, botTarget, bot:GetAttackRange())
-		and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE, 0
-end
-
-function X.ConsiderSparkWraith()
-	if not SparkWraith:IsFullyCastable() then return BOT_ACTION_DESIRE_NONE, 0 end
-
-	local nCastRange = J.GetProperCastRange(false, bot, SparkWraith:GetCastRange())
-	local nRadius = SparkWraith:GetSpecialValueInt('radius')
-	local nDamage = SparkWraith:GetSpecialValueInt('spark_damage_base')
-	local nCastPoint = SparkWraith:GetCastPoint()
-	local nDelay = SparkWraith:GetSpecialValueFloat('base_activation_delay') + nCastPoint
-
-	local nEnemyHeroes = J.GetNearbyHeroes(bot,nCastRange, true, BOT_MODE_NONE)
-	for _, enemyHero in pairs(nEnemyHeroes)
-	do
-		if J.IsValidHero(enemyHero)
-		and J.CanCastOnNonMagicImmune(enemyHero)
-		and J.CanKillTarget(enemyHero, nDamage, DAMAGE_TYPE_MAGICAL)
-		and not J.IsSuspiciousIllusion(enemyHero)
-		and not enemyHero:HasModifier('modifier_abaddon_borrowed_time')
-        and not enemyHero:HasModifier('modifier_dazzle_shallow_grave')
-        and not enemyHero:HasModifier('modifier_necrolyte_reapers_scythe')
-        and not enemyHero:HasModifier('modifier_oracle_false_promise_timer')
-        and not enemyHero:HasModifier('modifier_templar_assassin_refraction_absorb')
-		then
-			return BOT_ACTION_DESIRE_HIGH, enemyHero:GetExtrapolatedLocation(nDelay)
-		end
-	end
-
-	if J.IsGoingOnSomeone(bot)
-	then
-		if J.IsValidHero(botTarget)
-		and J.CanCastOnNonMagicImmune(botTarget)
-		and J.IsInRange(bot, botTarget, nCastRange)
-		and not J.IsSuspiciousIllusion(botTarget)
-		and not botTarget:HasModifier('modifier_abaddon_borrowed_time')
-		and not botTarget:HasModifier('modifier_dazzle_shallow_grave')
-		and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
-		and not botTarget:HasModifier('modifier_templar_assassin_refraction_absorb')
-		and not botTarget:HasModifier('modifier_item_aeon_disk_buff')
-		then
-			local nInRangeAlly = J.GetNearbyHeroes(botTarget, 1600, true, BOT_MODE_NONE)
-			local nInRangeEnemy = J.GetNearbyHeroes(botTarget, 1600, false, BOT_MODE_NONE)
-
-			if nInRangeAlly ~= nil and nInRangeEnemy ~= nil
-			then
-				if J.IsRunning(botTarget)
-				then
-					return BOT_ACTION_DESIRE_MODERATE, botTarget:GetExtrapolatedLocation(nDelay)
-				else
-					return BOT_ACTION_DESIRE_MODERATE, botTarget:GetLocation()
-				end
-			end
-		end
-
-		local nLocationAoE = bot:FindAoELocation(true, true, bot:GetLocation(), 1400, nRadius, 2, 0)
-		local nInRangeEnemy = J.GetEnemiesNearLoc(nLocationAoE.targetloc, nRadius)
-
-		if nInRangeEnemy ~= nil and #nInRangeEnemy >= 1
-		and J.GetManaAfter(SparkWraith:GetManaCost()) * bot:GetMana() > Flux:GetManaCost() + MagneticField:GetManaCost() + SparkWraith:GetManaCost()
-		and not bot:HasModifier('modifier_silencer_curse_of_the_silent')
-		then
-			local nCreep = J.GetVulnerableUnitNearLoc( bot, false, true, 1600, nRadius, nLocationAoE.targetloc )
-			if nCreep == nil
-			or bot:HasModifier('modifier_arc_warden_tempest_double')
-			then
-				return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
-			end
-		end
-	end
-
-	if J.IsRetreating(bot)
-	and bot:GetActiveModeDesire() > BOT_ACTION_DESIRE_HIGH
-	and not bot:HasModifier('modifier_silencer_curse_of_the_silent')
-	then
-		local nInRangeEnemy = J.GetNearbyHeroes(bot,800, true, BOT_MODE_NONE)
-		for _, enemyHero in pairs(nInRangeEnemy)
-		do
-			if J.IsValid(enemyHero)
-			and bot:WasRecentlyDamagedByHero(enemyHero, 1)
-			and J.CanCastOnNonMagicImmune(enemyHero)
-			then
-				return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-			end
-		end
-	end
-
-	if J.IsPushing(bot)
-	or J.IsDefending(bot)
-	then
-		local nLocationAoE = bot:FindAoELocation(true, false, bot:GetLocation(), 1400, nRadius, 2, 0)
-		if nLocationAoE.count > 2
-		and not bot:HasModifier('modifier_silencer_curse_of_the_silent')
-		then
-			if bot:HasModifier('modifier_arc_warden_tempest_double')
-			then
-				return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
-			end
-
-			local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps(1400, true)
-			if nEnemyLaneCreeps ~= nil and #nEnemyLaneCreeps >= 2
-			then
-				if J.GetMP(bot) > 0.62
-				then
-					return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
-				end
-			else
-				if J.GetMP(bot) > 0.75
-				then
-					return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
-				end
-			end
-		end
-	end
-
-	if J.IsFarming(bot)
-	then
-		local nLocationAoE = bot:FindAoELocation(true, false, bot:GetLocation(), 1400, nRadius, 2, 0)
-		if nLocationAoE.count >= 1
-		and not bot:HasModifier('modifier_silencer_curse_of_the_silent')
-		then
-			if bot:HasModifier('modifier_arc_warden_tempest_double')
-			then
-				return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
-			end
-
-			local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps(1400, true)
-			if nEnemyLaneCreeps ~= nil and #nEnemyLaneCreeps >= 1
-			then
-				if J.GetMP(bot) > 0.42
-				then
-					return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
-				end
-			else
-				if J.GetMP(bot) > 0.55
-				then
-					return BOT_ACTION_DESIRE_HIGH, nLocationAoE.targetloc
-				end
-			end
-		end
-	end
-
-	if J.IsLaning(bot)
-	and J.IsInLaningPhase()
-    and bot:GetLevel() < 7
-	then
-		local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps(1600, true)
-		for _, creep in pairs(nEnemyLaneCreeps)
-		do
-			if J.IsValid(creep)
-            and J.CanBeAttacked(creep)
-			and J.IsKeyWordUnit('ranged', creep)
-			and creep:GetHealth() <= nDamage
-			and botTarget ~= creep
-			and not J.IsRunning(creep)
-			then
-				return BOT_ACTION_DESIRE_HIGH, creep:GetLocation()
-			end
-		end
-	end
-
-	if SparkWraith:GetLevel() >= 3
-	and J.GetManaAfter(SparkWraith:GetManaCost()) * bot:GetMana() > Flux:GetManaCost() + MagneticField:GetManaCost() + SparkWraith:GetManaCost()
-	and not J.IsLaning(bot)
-	then
-		local nLocationAoE = bot:FindAoELocation( true, true, bot:GetLocation(), 1400, nRadius, 2, 0)
-		local nInRangeEnemy = J.GetEnemiesNearLoc(nLocationAoE.targetloc, nRadius)
-		if nInRangeEnemy ~= nil and #nInRangeEnemy >= 2
-		then
-			return BOT_ACTION_DESIRE_HIGH, J.GetCenterOfUnits(nInRangeEnemy)
-		end
-	end
-
-	if bot:GetLevel() >= 10
-	and ((J.GetManaAfter(SparkWraith:GetManaCost()) * bot:GetMana() > Flux:GetManaCost() + MagneticField:GetManaCost() + SparkWraith:GetManaCost())
-		or bot:HasModifier('modifier_arc_warden_tempest_double'))
-	and DotaTime() > 8 * 60
-	then
-		local nEnemysHerosCanSeen = GetUnitList(UNIT_LIST_ENEMY_HEROES)
-		local nTargetHero = nil
-		local nTargetHeroHealth = 99999
-		for _, enemyHero in pairs( nEnemysHerosCanSeen )
-		do
-			if J.IsValidHero(enemyHero)
-			and GetUnitToUnitDistance(bot, enemyHero) <= nCastRange
-			and enemyHero:GetHealth() < nTargetHeroHealth
-			then
-				nTargetHero = enemyHero
-				nTargetHeroHealth = enemyHero:GetHealth()
-			end
-		end
-
-		if nTargetHero ~= nil
-		then
-			for i = 0, 350, 50
-			do
-				local nCastLocation = J.GetLocationTowardDistanceLocation(nTargetHero, J.GetEnemyFountain(), 350 - i)
-				if GetUnitToLocationDistance(bot, nCastLocation) <= nCastRange
-				then
-					return BOT_ACTION_DESIRE_HIGH, nCastLocation
-				end
-			end
-		end
-
-		local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps(1600, true)
-		if nEnemyLaneCreeps ~= nil and #nEnemyLaneCreeps >= 3
-		then
-			local targetCreep = nEnemyLaneCreeps[#nEnemyLaneCreeps]
-			if J.IsValid(targetCreep)
-			and J.CanBeAttacked(targetCreep)
-			then
-				local nCastLocation = J.GetFaceTowardDistanceLocation(targetCreep, 375)
-				return BOT_ACTION_DESIRE_HIGH, nCastLocation
-			end
-		end
-
-		local nEnemyHeroesInView = J.GetNearbyHeroes(bot,1600, true, BOT_MODE_NONE)
-		local nEnemyLaneFront = J.GetNearestLaneFrontLocation(bot:GetLocation(), true, nRadius / 2)
-
-		if nEnemyHeroesInView ~= nil and #nEnemyHeroesInView == 0 and nEnemyLaneFront ~= nil
-		and GetUnitToLocationDistance(bot, nEnemyLaneFront) <= nCastRange + nRadius
-		and GetUnitToLocationDistance(bot, nEnemyLaneFront) >= 800
-		then
-			local nCastLocation = J.GetLocationTowardDistanceLocation( bot, nEnemyLaneFront, nCastRange )
-			if GetUnitToLocationDistance(bot, nEnemyLaneFront) < nCastRange
-			then
-				nCastLocation = nEnemyLaneFront
-			end
-
-			return BOT_ACTION_DESIRE_HIGH, nCastLocation
-		end
-	end
-
-	local nCastLocation = J.GetLocationTowardDistanceLocation(bot, J.GetEnemyFountain(), nCastRange)
-	if bot:HasModifier('modifier_arc_warden_tempest_double')
-	or (J.GetMP(bot) > 0.92 and bot:GetLevel() > 11 and not IsLocationVisible(nCastLocation))
-	or (J.GetMP(bot) > 0.38 and J.GetDistanceFromEnemyFountain(bot) < 4300)
-	then
-		if IsLocationPassable(nCastLocation)
-		and not bot:HasModifier('modifier_silencer_curse_of_the_silent')
-		then
-			return BOT_ACTION_DESIRE_HIGH, nCastLocation
-		end
-	end
-
-	if J.IsDoingRoshan(bot)
-	then
-		if J.IsRoshan(botTarget)
-		and J.IsInRange(bot, botTarget, nCastRange)
-		and J.GetHP(botTarget) > 0.2
-		and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
-		end
-	end
-
-	if J.IsDoingTormentor(bot)
-	then
-		if J.IsTormentor(botTarget)
-		and J.IsInRange(bot, botTarget, nCastRange)
-		and J.GetHP(botTarget) > 0.2
-		and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE, 0
-end
-
-function X.ConsiderTempestDouble()
 	X.UpdateDoubleStatus()
 
-	if not TempestDouble:IsFullyCastable()
+	if ( not abilityR:IsFullyCastable() )
 	then
-		return BOT_ACTION_DESIRE_NONE, 0
+		return BOT_ACTION_DESIRE_NONE
 	end
 
-	local nCastRange = J.GetProperCastRange(false, bot, TempestDouble:GetCastRange())
-
-	if J.IsDefending(bot) or J.IsPushing(bot) or J.IsFarming(bot)
+	if J.IsDefending( bot ) or J.IsPushing( bot ) or J.IsGoingOnSomeone( bot ) or bot:GetActiveMode() == BOT_MODE_FARM
 	then
-		local nEnemyLaneCreeps = bot:GetNearbyLaneCreeps( 800, true )
-		local nEnemyTowers = bot:GetNearbyTowers( 800, true )
-		local nCreeps = bot:GetNearbyCreeps( 800, true )
-
-		if J.IsAttacking(bot)
+		local tableNearbyEnemyCreeps = bot:GetNearbyLaneCreeps( 800, true )
+		local tableNearbyEnemyTowers = bot:GetNearbyTowers( 800, true )
+		local tableNaturalCreeps = bot:GetNearbyCreeps( 800, true )
+		if ( tableNearbyEnemyCreeps ~= nil and #tableNearbyEnemyCreeps >= 2 )
+			or ( tableNearbyEnemyTowers ~= nil and #tableNearbyEnemyTowers >= 1 )
+			or ( tableNaturalCreeps ~= nil and #tableNaturalCreeps >= 2 )
 		then
-			if (nEnemyLaneCreeps ~= nil and #nEnemyLaneCreeps >= 2)
-			or (nEnemyTowers ~= nil and #nEnemyTowers >= 1)
-			or (nCreeps ~= nil and #nCreeps >= 2)
-			then
-				return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-			end
+			return BOT_ACTION_DESIRE_LOW
 		end
 	end
 
-	if J.IsInTeamFight(bot, 1200)
+
+	if J.IsInTeamFight( bot, 1200 )
 	then
-		local target = nil
-		local hp = 0
-		local nInRangeEnemy = J.GetNearbyHeroes(bot,1200, true, BOT_MODE_NONE)
-		for _, enemyHero in pairs(nInRangeEnemy)
+		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( 1000, true, BOT_MODE_NONE )
+		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
 		do
-			if J.IsValidHero(enemyHero)
-			and J.IsInRange(bot, enemyHero, nCastRange)
-			and not J.IsSuspiciousIllusion(enemyHero)
-			and not enemyHero:HasModifier('modifier_faceless_void_chronosphere_freeze')
+			if J.IsValid( npcEnemy ) and J.IsInRange( npcEnemy, bot, 1000 )
 			then
-				local currHP = enemyHero:GetHealth()
-				if hp < currHP
-				then
-					hp = currHP
-					target = enemyHero
-				end
-			end
-		end
-
-		if target ~= nil
-		then
-			if J.IsRunning(target)
-			then
-				return BOT_ACTION_DESIRE_HIGH, target:GetLocation()
-			else
-				return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
+				return BOT_ACTION_DESIRE_MODERATE
 			end
 		end
 	end
 
-	if J.IsGoingOnSomeone(bot)
+
+	if J.IsRetreating( bot )
 	then
-		if J.IsValidHero(botTarget)
-		and J.IsInRange(bot, botTarget, 1600)
-		and not J.IsSuspiciousIllusion(botTarget)
-		and not botTarget:HasModifier('modifier_abaddon_borrowed_time')
-		and not botTarget:HasModifier('modifier_necrolyte_reapers_scythe')
+		local nEnemyHeroes = bot:GetNearbyHeroes( 800, true, BOT_MODE_NONE )
+		local npcEnemy = nEnemyHeroes[1]
+		if J.IsValid( npcEnemy )
+			and ( J.GetHP( bot ) > 0.35 or #nEnemyHeroes <= 1 )
+			and bot:WasRecentlyDamagedByHero( npcEnemy, 2.0 )
+			and J.GetHP( bot ) > 0.25
+			and #nEnemyHeroes <= 2
 		then
-			local nInRangeAlly = J.GetNearbyHeroes(botTarget, 1600, true, BOT_MODE_NONE)
-			local nInRangeEnemy = J.GetNearbyHeroes(botTarget, 1600, false, BOT_MODE_NONE)
-
-			if nInRangeAlly ~= nil and nInRangeEnemy ~= nil
-			and #nInRangeAlly + 1 >= #nInRangeEnemy
-			then
-				if botTarget:HasModifier('modifier_faceless_void_chronosphere_freeze')
-				then
-					return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-				end
-
-				if J.IsInRange(bot, botTarget, bot:GetAttackRange())
-				then
-					if J.IsRunning(botTarget)
-					then
-						return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
-					else
-						return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-					end
-				end
-
-				if not J.IsInRange(bot, botTarget, bot:GetAttackRange())
-				then
-					return BOT_ACTION_DESIRE_HIGH, J.Site.GetXUnitsTowardsLocation(bot, botTarget:GetLocation(), nCastRange)
-				end
-			end
+			return BOT_ACTION_DESIRE_HIGH, npcEnemy
 		end
 	end
 
-	local Midas = J.GetComboItem(bot, 'item_hand_of_midas')
-	if Midas ~= nil
-	and X.IsDoubleMidasCooldown()
-	and bot:DistanceFromFountain() > 600
+
+	if J.IsGoingOnSomeone( bot )
 	then
-		local nCreeps = bot:GetNearbyCreeps(1600, true)
+		local npcTarget = bot:GetTarget()
+		if J.IsValidHero( npcTarget ) and J.IsInRange( npcTarget, bot, 1000 )
+		then
+			return BOT_ACTION_DESIRE_MODERATE
+		end
+	end
+
+	local midas = J.GetComboItem( bot, "item_hand_of_midas" )
+	if midas ~= nil
+		and X.IsDoubleMidasCooldown()
+		and bot:DistanceFromFountain() > 600
+	then
+		local nCreeps = bot:GetNearbyCreeps( 1600, true )
 		if #nCreeps >= 1
 		then
-			return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
+			return BOT_ACTION_DESIRE_MODERATE
 		end
 	end
 
-	if J.IsDoingRoshan(bot)
-	then
-		if J.IsRoshan(botTarget)
-		and J.IsInRange(bot, botTarget, bot:GetAttackRange())
-		and J.GetHP(botTarget) > 0.5
-		and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-		end
-	end
-
-	if J.IsDoingTormentor(bot)
-	then
-		if J.IsTormentor(botTarget)
-		and J.IsInRange(bot, botTarget, bot:GetAttackRange())
-		and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, bot:GetLocation()
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE, 0
+	return BOT_ACTION_DESIRE_NONE
 end
 
+
 function X.IsDoubleMidasCooldown()
+
 	if npcDouble == nil then X.UpdateDoubleStatus() end
 
 	if npcDouble ~= nil
 	then
-		local Midas = J.GetComboItem(npcDouble, 'item_hand_of_midas')
-		if Midas ~= nil
-		and (Midas:IsFullyCastable() or Midas:GetCooldownTimeRemaining() <= 3)
+		local midas = J.GetComboItem( npcDouble, "item_hand_of_midas" )
+		if midas ~= nil
+			and ( midas:IsFullyCastable() or midas:GetCooldownTimeRemaining() <= 3.0 )
 		then
 			return true
 		end
@@ -886,34 +663,38 @@ function X.IsDoubleMidasCooldown()
 	return false
 end
 
+
 function X.UpdateDoubleStatus()
 	if npcDouble == nil
-	and bot:GetLevel() >= 6
+		and bot:GetLevel() >= 6
 	then
-		for _, allyHero in pairs(GetUnitList(UNIT_LIST_ALLIED_HEROES))
+		local nHeroes = bot:GetNearbyHeroes( 1600, false, BOT_MODE_NONE )
+		for _, hero in pairs( nHeroes )
 		do
-			if allyHero ~= nil
-			and allyHero:IsAlive()
-			and allyHero:HasModifier('modifier_arc_warden_tempest_double')
+			if hero ~= nil and hero:IsAlive()
+				and hero:HasModifier( "modifier_arc_warden_tempest_double" )
 			then
-				npcDouble = allyHero
+				npcDouble = hero
 			end
 		end
 	end
 end
 
+
 function X.IsDoubleCasting()
-	if npcDouble == nil or not npcDouble:IsAlive()
+	if npcDouble == nil
+		or not npcDouble:IsAlive()
 	then
 		return false
 	end
 
-	for _, allyHero in pairs(GetUnitList(UNIT_LIST_ALLIED_HEROES))
+	local nAlly = bot:GetNearbyHeroes( 1200, false, BOT_MODE_NONE )
+	for _, ally in pairs( nAlly )
 	do
-		if J.IsValid(allyHero)
-		and allyHero ~= bot
-		and allyHero:GetUnitName() == "npc_dota_hero_arc_warden"
-		and (allyHero:IsCastingAbility() or allyHero:IsUsingAbility())
+		if J.IsValid( ally )
+			and ally ~= bot
+			and ally:GetUnitName() == "npc_dota_hero_arc_warden"
+			and ( ally:IsCastingAbility() or ally:IsUsingAbility() )
 		then
 			return true
 		end
@@ -922,4 +703,6 @@ function X.IsDoubleCasting()
 	return false
 end
 
+
 return X
+-- dota2jmz@163.com QQ:2462331592..

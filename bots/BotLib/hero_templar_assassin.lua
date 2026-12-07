@@ -14,65 +14,71 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-							['t25'] = {10, 0},
-							['t20'] = {0, 10},
-							['t15'] = {10, 0},
-							['t10'] = {10, 0},
+						['t25'] = {10, 0},
+						['t20'] = {10, 0},
+						['t15'] = {0, 10},
+						['t10'] = {0, 10},
 }
 
 local tAllAbilityBuildList = {
-							{2,3,1,1,1,6,1,2,2,2,3,6,3,3,6},--pos1,2
+						{1,3,1,3,1,6,1,2,2,2,6,2,3,3,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRandomItem_1 = RandomInt( 1, 9 ) > 6 and "item_sphere" or "item_black_king_bar"
+local sRandomItem_1 = RandomInt( 1, 9 ) > 6 and "item_satanic" or "item_butterfly"
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
+tOutFitList['outfit_carry'] = {
 
-	"item_tango",
-	"item_double_branches",
-	"item_circlet",
-	"item_circlet",
-	"item_quelling_blade",
-
-	"item_magic_wand",
-	"item_power_treads",
+	"item_ranged_carry_outfit",
 	"item_dragon_lance",
-	"item_desolator",--
-	"item_blink",
-	"item_aghanims_shard",
-	"item_black_king_bar",--
-	"item_greater_crit",--
-    "item_force_staff",
-	"item_hurricane_pike",--
-	"item_swift_blink",--
-	"item_sheepstick",--
+	"item_desolator",
+	"item_black_king_bar",
+	"item_hurricane_pike",
+	"item_travel_boots",
+	"item_greater_crit",
+	sRandomItem_1,
 	"item_moon_shard",
-	"item_ultimate_scepter_2",
+	"item_travel_boots_2",
+
 }
 
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mid'] = {
 
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_1']
-
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_1']
-
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
-
-X['sBuyList'] = sRoleItemsBuyList[sRole]
-X['sSellList'] = {
-
+	"item_templar_assassin_outfit",
+	"item_dragon_lance",
+	"item_desolator",
 	"item_black_king_bar",
-	"item_quelling_blade",
+	"item_hurricane_pike",
+	"item_greater_crit",
+	"item_travel_boots",
+	sRandomItem_1,
+	"item_moon_shard",
+	"item_travel_boots_2",
 
+}
+
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
+
+X['sBuyList'] = tOutFitList[sOutfitType]
+
+X['sSellList'] = {
+	"item_black_king_bar",
+	"item_urn_of_shadows",
+
+	'item_greater_crit',
+	'item_magic_wand',
 }
 
 if J.Role.IsPvNMode() or J.Role.IsAllShadow() then X['sBuyList'], X['sSellList'] = { 'PvN_TA' }, {} end
@@ -84,7 +90,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -229,7 +235,7 @@ local ListRuneLoc = {}
 local ListCampLoc = {}
 
 local nKeepMana, nMP, nHP, nLV, hEnemyHeroList
-local botTarget
+
 
 function X.SkillsComplement()
 
@@ -237,17 +243,16 @@ function X.SkillsComplement()
 
 	if J.CanNotUseAbility( bot ) or bot:HasModifier( 'modifier_templar_assassin_meld' ) then return end
 
-	botTarget = J.GetProperTarget(bot)
 	nKeepMana = 300
 	nLV = bot:GetLevel()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
-	hEnemyHeroList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	if midLoc == nil
 	then
 		local opMidTower1 = GetTower( GetOpposingTeam(), TOWER_MID_1 )
 		local myMidTower1 = GetTower( GetTeam(), TOWER_MID_1 )
-		midLoc = J.GetUnitTowardDistanceLocation( bot, myMidTower1, 928 )
+		midLoc = J.GetUnitTowardDistanceLocation( opMidTower1, myMidTower1, 928 )
 		topLoc = GetTower( GetTeam(), TOWER_TOP_1 ):GetLocation()
 		botLoc = GetTower( GetTeam(), TOWER_BOT_1 ):GetLocation()
 	end
@@ -300,7 +305,7 @@ function X.ConsiderQ()
 	local nSkillLV = abilityQ:GetLevel()
 	local nManaCost = abilityQ:GetManaCost()
 
-	local tableNearbyEnemyHeroes = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	if nHP < 0.8
 	then
 		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
@@ -321,7 +326,7 @@ function X.ConsiderQ()
 	end
 
 	--对线期间的使用
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or nLV <= 7
+	if bot:GetActiveMode() == BOT_MODE_LANING or nLV <= 7
 	then
 		local nLaneCreeps = bot:GetNearbyLaneCreeps( 800, true )
 		if nMP > 0.28 and #nLaneCreeps >= 4
@@ -397,31 +402,22 @@ function X.ConsiderQ()
 
 	if J.IsGoingOnSomeone( bot ) and nSkillLV >= 2
 	then
-		if J.IsValidHero( botTarget )
-			and J.CanBeAttacked( botTarget )
-			and J.IsInRange( botTarget, bot, 2000 )
+		local npcTarget = J.GetProperTarget( bot )
+		if J.IsValidHero( npcTarget )
+			and J.CanBeAttacked( npcTarget )
+			and J.IsInRange( npcTarget, bot, 2000 )
 		then
 			return BOT_ACTION_DESIRE_HIGH
 		end
 	end
 
 
-	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN )
+	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
 	then
 		local npcTarget = bot:GetAttackTarget()
 		if ( J.IsRoshan( npcTarget ) and J.GetHP( npcTarget ) > 0.3 and J.IsInRange( npcTarget, bot, nRange ) )
 		then
 			return BOT_ACTION_DESIRE_LOW
-		end
-	end
-
-	if J.IsDoingTormentor(bot)
-	then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange( botTarget, bot, 800 )
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH
 		end
 	end
 
@@ -434,7 +430,7 @@ function X.ConsiderQ()
 	--通用的
 	if nLV >= 12 and bot:GetMana() > 325
 	then
-		local tableNearbyEnemyHeroes = J.GetNearbyHeroes(bot, 800, true, BOT_MODE_NONE )
+		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( 800, true, BOT_MODE_NONE )
 		local tableNearbyEnemyCreeps = bot:GetNearbyLaneCreeps( 1600, true )
 		local tableNearbyEnemyTowers = bot:GetNearbyTowers( 1600, true )
 		if #tableNearbyEnemyHeroes > 0
@@ -465,7 +461,7 @@ function X.ConsiderW()
 	local proDmg = J.GetAttackProjectileDamageByRange( bot, 1600 )
 	if proDmg > bot:GetAttackDamage() * ( nLV % 10 + 1 )
 		or proDmg > bot:GetHealth() * 0.38
-		or ( bot:IsDisarmed() and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT )
+		or ( bot:IsDisarmed() and bot:GetActiveMode() ~= BOT_MODE_RETREAT )
 		or bot:IsRooted()
 	then
 		if not bot:IsInvisible()
@@ -483,10 +479,10 @@ function X.ConsiderW()
 	local nDamage = abilityW:GetSpecialValueInt( "bonus_damage" )
 	local nDamageType = DAMAGE_TYPE_PHYSICAL
 	local nTotalDamage = nAttackDamage + nDamage
-	local nEnemyHeroInView = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	local nEnemyHeroInView = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 
-	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN )
+	if ( bot:GetActiveMode() == BOT_MODE_ROSHAN )
 	then
 		local npcTarget = bot:GetAttackTarget()
 		if ( J.IsRoshan( npcTarget ) and J.IsInRange( npcTarget, bot, nCastRange + 40 ) )
@@ -495,15 +491,6 @@ function X.ConsiderW()
 		end
 	end
 
-	if J.IsDoingTormentor(bot)
-	then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange( botTarget, bot, nCastRange )
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
 
 	if J.IsGoingOnSomeone( bot )
 	then
@@ -628,12 +615,12 @@ function X.ConsiderR()
 	local nSkillLV = abilityR:GetLevel()
 
 	local creeps = bot:GetNearbyCreeps( 1000, true )
-	local enemyHeroes = J.GetNearbyHeroes(bot, 600, true, BOT_MODE_NONE )
+	local enemyHeroes = bot:GetNearbyHeroes( 600, true, BOT_MODE_NONE )
 
 
 	if J.IsRetreating( bot )
 	then
-		local tableNearbyEnemyHeroes = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
 		do
 			if J.IsMoving( npcEnemy )
@@ -688,11 +675,11 @@ function X.ConsiderR()
 	end
 
 	--对特殊地点使用
-	local tableNearbyEnemyHeroes = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	if runeLocCheckTime < DotaTime() - 1.0
 		and #tableNearbyEnemyHeroes == 0
 		and not bot:WasRecentlyDamagedByAnyHero( 3.0 )
-		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
+		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
 	then
 		for i, loc in pairs( ListRuneLoc )
 		do
@@ -761,11 +748,12 @@ function X.ConsiderR()
 	end
 
 
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN and roshanLoc == nil
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN and roshanLoc == nil
 	then
-		if J.IsRoshan( botTarget )
+		local npcTarget = J.GetProperTarget( bot )
+		if J.IsRoshan( npcTarget )
 		then
-			roshanLoc = botTarget:GetLocation()
+			roshanLoc = npcTarget:GetLocation()
 		end
 	end
 
@@ -786,7 +774,7 @@ function X.TAConsiderTarget()
 
 	local nAttackRange = bot:GetAttackRange() + 40
 	if nAttackRange > 1600 then nAttackRange = 1600 end
-	local nEnemyHeroInRange = J.GetNearbyHeroes(bot, nAttackRange, true, BOT_MODE_NONE )
+	local nEnemyHeroInRange = bot:GetNearbyHeroes( nAttackRange, true, BOT_MODE_NONE )
 
 	local nInAttackRangeNearestEnemyHero = nEnemyHeroInRange[1]
 

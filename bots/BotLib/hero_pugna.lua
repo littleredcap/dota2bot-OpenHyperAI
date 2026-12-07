@@ -14,146 +14,83 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
 						['t25'] = {0, 10},
-						['t20'] = {0, 10},
-						['t15'] = {10, 0},
+						['t20'] = {10, 0},
+						['t15'] = {0, 10},
 						['t10'] = {10, 0},
 }
 
 local tAllAbilityBuildList = {
-						{1,3,1,2,1,6,1,2,2,2,3,6,3,3,6},
+						{1,2,1,3,1,6,1,2,2,2,6,3,3,3,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
--- 7.42: temporarily defer default Aghanim's Scepter and Blessing purchases.
--- Reason: Oblivion Savant Scepter now grants recast charges.
--- Restore only after community build guidance and ability/targeting verification.
--- Blessing uses Scepter as a component, so item_ultimate_scepter_2 is also deferred.
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_4'] = {
-	"item_tango",
-	"item_tango",
-	"item_double_branches",
-	"item_enchanted_mango",
-	"item_blood_grenade",
+tOutFitList['outfit_carry'] = {
 
-	"item_magic_wand",
-	"item_boots",
-	"item_arcane_boots",
-	"item_essence_distiller",--
-	"item_glimmer_cape",--
-	"item_aether_lens",--
-	"item_aghanims_shard",
-	"item_force_staff",--
-	"item_guardian_greaves",--
+	"item_crystal_maiden_outfit",
+--	"item_glimmer_cape",
+--	"item_aghanims_shard",
+	"item_force_staff",
 	"item_cyclone",
-	"item_moon_shard",
 	"item_sheepstick",
-	"item_wind_waker",--
+	"item_wind_waker",
+	"item_bloodthorn",
+	"item_moon_shard",
+
 }
 
-sRoleItemsBuyList['pos_5'] = {
-	"item_tango",
-	"item_tango",
-	"item_double_branches",
-	"item_enchanted_mango",
-	"item_blood_grenade",
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-	"item_magic_wand",
-	"item_boots",
-	"item_tranquil_boots",
-	"item_glimmer_cape",--
-	"item_pipe",--
-	"item_aether_lens",--
+tOutFitList['outfit_priest'] = {
+
+	"item_priest_outfit",
+	"item_urn_of_shadows",
+	"item_mekansm",
+	"item_glimmer_cape",
+--	"item_aghanims_shard",
+	"item_guardian_greaves",
+	"item_spirit_vessel",
+--	"item_wraith_pact",
+	"item_shivas_guard",
+	"item_sheepstick",
+	"item_moon_shard",
+
+}
+
+tOutFitList['outfit_mage'] = {
+
+	"item_mage_outfit",
+	"item_ancient_janggo",
+	"item_glimmer_cape",
+	"item_boots_of_bearing",
+	"item_pipe",
 	"item_aghanims_shard",
-	"item_force_staff",--
-	"item_boots_of_bearing",--
-	"item_cyclone",
-    -- "item_lotus_orb",--
-	"item_moon_shard",
-	"item_sheepstick",--
-}
-
-sRoleItemsBuyList['pos_1'] = {
-    "item_tango",
-    "item_double_branches",
-    "item_faerie_fire",
-
-    "item_boots",
-    "item_magic_wand",
-    "item_kaya",
-    "item_dagon_2",
-    "item_travel_boots",
-    "item_aghanims_shard",
-    "item_cyclone",
-    "item_octarine_core",--
-    "item_dagon_5",--
-    "item_kaya_and_sange",--
-    "item_crellas_crozier",--
-    "item_shivas_guard",
-    "item_moon_shard",
-    "item_travel_boots_2",--
-    "item_wind_waker",--
-}
-
-sRoleItemsBuyList['pos_2'] = {
-    "item_tango",
-    "item_double_branches",
-    "item_faerie_fire",
-
-    "item_bottle",
-    "item_boots",
-    "item_magic_wand",
-    "item_kaya",
-    "item_dagon_2",
-    "item_travel_boots",
-    "item_aghanims_shard",
-    "item_cyclone",
-    "item_octarine_core",--
-    "item_dagon_5",--
-    "item_crellas_crozier",--
-    "item_kaya_and_sange",--
-    "item_shivas_guard",
-    "item_moon_shard",
-    "item_travel_boots_2",--
-    "item_wind_waker",--
-}
-
-sRoleItemsBuyList['pos_3'] = {
-    "item_tango",
-    "item_double_branches",
-    "item_magic_stick",
-    "item_ring_of_protection",
-
-    "item_magic_wand",
-    "item_boots",
-    "item_phase_boots",
-    "item_lotus_orb",--
-    "item_veil_of_discord",
-    "item_crellas_crozier",--
-	"item_gungir",--
-    "item_bloodstone",--
-    "item_shivas_guard",--
+	"item_veil_of_discord",
+	"item_wind_waker",
 	"item_sheepstick",
-    "item_travel_boots",
-    "item_moon_shard",
-    "item_travel_boots_2",--
-    "item_aghanims_shard",
+	"item_moon_shard",
+
 }
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
+
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
 
-	"item_black_king_bar",
-	"item_quelling_blade",
+	"item_shivas_guard",
+	"item_magic_wand",
+
+	"item_cyclone",
+	"item_magic_wand",
 
 }
 
@@ -166,7 +103,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = true
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -237,7 +174,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
 	botTarget = J.GetProperTarget( bot )
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 
 
@@ -306,7 +243,7 @@ function X.ConsiderQ()
 	local nManaCost = abilityQ:GetManaCost()
 	local nDamage = abilityQ:GetSpecialValueInt( "blast_damage" ) + talent7Damage
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange + nRadius * 0.8, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange + nRadius * 0.8, true, BOT_MODE_NONE )
 
 	local nTargetLocation = nil
 
@@ -396,7 +333,7 @@ function X.ConsiderQ()
 
 	--自保
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 ) and nLV >= 6
-		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
+		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
 		and #nInRangeEnemyList >= 1
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )
@@ -464,7 +401,7 @@ function X.ConsiderQ()
 	end
 
 	--肉山
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 600
 	then
 		if J.IsRoshan( botTarget ) and J.GetHP( botTarget ) > 0.2
@@ -472,16 +409,6 @@ function X.ConsiderQ()
 		then
 			nTargetLocation = botTarget:GetLocation()
 			return BOT_ACTION_DESIRE_HIGH, nTargetLocation, 'Q肉山'
-		end
-	end
-
-	if J.IsDoingTormentor(bot)
-	then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange( botTarget, bot, nCastRange )
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget:GetLocation()
 		end
 	end
 
@@ -541,7 +468,7 @@ function X.ConsiderW()
 	local nManaCost = abilityW:GetManaCost()
 	local nDamage = abilityW:GetAbilityDamage()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange + 50, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange + 50, true, BOT_MODE_NONE )
 
 
 	if J.IsValid( hNetherWard )
@@ -652,7 +579,7 @@ function X.ConsiderE()
 	local nManaCost = abilityE:GetManaCost()
 	local nDamage = abilityE:GetAbilityDamage()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	local nInRangeEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 	local vCastLocation = J.GetLocationTowardDistanceLocation( bot, J.GetTeamFountain(), nCastRange * 0.8 )
 
@@ -711,26 +638,7 @@ function X.ConsiderR()
 	local nManaCost = abilityR:GetManaCost()
 	local nDamage = abilityR:GetAbilityDamage()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nInRangeEnemyList = J.GetNearbyHeroes(bot, nCastRange, true, BOT_MODE_NONE )
-	local nInWardRangeEnemyList = J.GetNearbyHeroes(bot, 1400, true, BOT_MODE_NONE )
-
-	if J.IsInTeamFight( bot, 1400 )
-	and J.HasAghanimsShard(bot)
-	then
-		if #nInWardRangeEnemyList >= 2
-		then
-			local nAllyUnits = GetUnitList(UNIT_LIST_ALLIES)
-
-			for _, a in pairs(nAllyUnits)
-			do
-				if (string.find(a:GetUnitName(), "nether_ward"))
-				and J.IsInRange(bot, a, nCastRange)
-				then
-					return BOT_ACTION_DESIRE_HIGH, a, "Nether Ward"..J.Chat.GetNormName( botTarget )
-				end
-			end
-		end
-	end
+	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 
 	if J.IsGoingOnSomeone( bot )
 	then
@@ -745,8 +653,8 @@ function X.ConsiderR()
 
 	if J.IsRetreating( bot )
 	then
-		local nAttackAllyList = J.GetNearbyHeroes(bot, 1400, false, BOT_MODE_ATTACK )
-		local nDefendAllyList = J.GetNearbyHeroes(bot, 1600, false, BOT_MODE_DEFEND_ALLY )
+		local nAttackAllyList = bot:GetNearbyHeroes( 1400, false, BOT_MODE_ATTACK )
+		local nDefendAllyList = bot:GetNearbyHeroes( 1600, false, BOT_MODE_DEFEND_ALLY )
 		if #nAttackAllyList >= 1
 			or #nDefendAllyList >= 1
 			or #hEnemyList <= 1

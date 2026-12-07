@@ -14,86 +14,66 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-						['t25'] = {0, 10}, -- 7.41a: Essence Shift agi/stack swapped from L20 to L25
-						['t20'] = {10, 0}, -- 7.41a: Essence Shift duration swapped from L25 to L20
+						['t25'] = {0, 10},
+						['t20'] = {0, 10},
 						['t15'] = {0, 10},
 						['t10'] = {0, 10},
 }
 
 local tAllAbilityBuildList = {
-						{3,2,1,1,1,6,1,2,2,2,6,3,3,3,6},--pos1
+						{3,2,1,1,1,6,1,2,2,2,6,3,3,3,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
-	
+tOutFitList['outfit_carry'] = {
+
 	"item_melee_carry_outfit",
 --	"item_wraith_band",
-	"item_diffusal_blade",
 	"item_yasha",
-	"item_broadsword",
+	"item_diffusal_blade",
+	"item_broadsword", 
 	"item_blitz_knuckles",
 	"item_invis_sword",
-	"item_sange_and_yasha",--
+	"item_sange_and_yasha",
 	"item_aghanims_shard",
-	"item_black_king_bar",--
+	"item_black_king_bar",
 	"item_travel_boots",
-	"item_abyssal_blade",--
-	"item_silver_edge",--
-    "item_disperser",--
-	"item_ultimate_scepter",
+	"item_abyssal_blade",
+	"item_silver_edge",
+	"item_butterfly",
 	"item_moon_shard",
-	"item_ultimate_scepter_2",
-	"item_butterfly",--
-	"item_travel_boots_2",--
+	"item_travel_boots_2",
+
 }
 
-sRoleItemsBuyList['pos_2'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_quelling_blade",
-	"item_slippers",
-	"item_circlet",
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-	"item_magic_wand",
-	"item_wraith_band",
-	"item_power_treads",
-	"item_diffusal_blade",
-	"item_echo_sabre",
-	"item_ultimate_scepter",
-	"item_aghanims_shard",
-	"item_black_king_bar",--
-	"item_skadi",--
-	"item_basher",
-	"item_disperser",--
-	"item_abyssal_blade",--
-	"item_moon_shard",
-	"item_ultimate_scepter_2",
-	"item_orchid",
-	"item_bloodthorn",--
-	"item_nullifier",--
-}
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_3'] = sRoleItemsBuyList['pos_1']
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_2']
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_2']
-
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
 
-	"item_black_king_bar",
+	"item_invis_sword",
 	"item_quelling_blade",
+
+	"item_abyssal_blade",
+	"item_magic_wand",
+	
+	"item_silver_edge",
+	"item_diffusal_blade",
 
 }
 
@@ -107,7 +87,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -163,14 +143,12 @@ local abilityR = bot:GetAbilityByName( sAbilityList[6] )
 local abilityAS = bot:GetAbilityByName( sAbilityList[4] )
 local talent2 = bot:GetAbilityByName( sTalentList[2] )
 local talent6 = bot:GetAbilityByName( sTalentList[6] )
-local SaltwaterShiv = bot:GetAbilityByName('slark_saltwater_shiv')
 
 local castQDesire, castQTarget
 local castWDesire, castWTarget
 local castEDesire, castETarget
 local castRDesire, castRTarget
 local castASDesire, castASTarget
-local SaltwaterShivDesire, SaltwaterShivTarget
 
 local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive
 local aetherRange = 0
@@ -186,7 +164,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana() / bot:GetMaxMana()
 	nHP = bot:GetHealth() / bot:GetMaxHealth()
 	botTarget = J.GetProperTarget( bot )
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 
 
@@ -210,12 +188,6 @@ function X.SkillsComplement()
 		J.SetQueuePtToINT( bot, true )
 
 		bot:ActionQueue_UseAbility( abilityW )
-		return
-	end
-
-	SaltwaterShivDesire, SaltwaterShivTarget = X.ConsiderSaltwaterShiv()
-	if SaltwaterShivDesire > 0 then
-		bot:Action_UseAbilityOnEntity(SaltwaterShiv, SaltwaterShivTarget)
 		return
 	end
 
@@ -243,23 +215,6 @@ function X.SkillsComplement()
 
 end
 
-function X.ConsiderSaltwaterShiv()
-	if not J.CanCastAbility(SaltwaterShiv) then
-		return BOT_ACTION_DESIRE_NONE, nil
-	end
-
-	if J.IsGoingOnSomeone(bot) then
-		if  J.IsValidHero(botTarget)
-		and J.CanBeAttacked(botTarget)
-		and J.IsInRange(bot, botTarget, bot:GetAttackRange() + 200)
-		and not J.IsSuspiciousIllusion(botTarget)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE, nil
-end
 
 function X.ConsiderQ()
 
@@ -509,7 +464,7 @@ function X.ConsiderAS()
 			if J.IsValid( npcEnemy )
 				and J.CanCastOnMagicImmune( npcEnemy )
 				and npcEnemy:GetAttackTarget() == bot
-				and bot:WasRecentlyDamagedByHero( npcEnemy, 1.0 )
+				and bot:WasRecentlyDamagedByHero( npcEnemy )
 			then
 				hCastTarget = J.GetFaceTowardDistanceLocation( bot, 300 )
 				sCastMotive = 'AS-隐藏'
@@ -607,7 +562,7 @@ local sIgnoreAbilityIndex = {
 
 function X.IsEnemyCastAbility()
 
-	local enemyList = J.GetNearbyHeroes(bot, 1200, true, BOT_MODE_NONE )
+	local enemyList = bot:GetNearbyHeroes( 1200, true, BOT_MODE_NONE )
 
 	for _, npcEnemy in pairs( enemyList )
 	do

@@ -14,150 +14,71 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-						['t25'] = {0, 10},
-						['t20'] = {10, 0},
+						['t25'] = {10, 0},
+						['t20'] = {0, 10},
 						['t15'] = {0, 10},
 						['t10'] = {0, 10},
 }
 
 local tAllAbilityBuildList = {
-						{3,1,2,3,3,6,3,2,2,2,6,1,1,1,6},--pos3
+						{3,1,3,2,3,6,3,1,1,1,6,2,2,2,6},
+						{3,1,3,2,3,6,3,2,2,2,6,1,1,1,6},
+						{1,3,1,2,1,6,1,3,3,3,6,2,2,2,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sLotusHalberd = RandomInt( 1, 2 ) == 1 and "item_lotus_orb" or "item_heavens_halberd"
+local tOutFitList = {}
 
-local sRoleItemsBuyList = {}
--- 7.42 audit: item_great_scepter is not a valid shop or custom item; Aghanim's Scepter is listed separately.
+tOutFitList['outfit_carry'] = {
 
-sRoleItemsBuyList['pos_3'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_quelling_blade",
-	"item_gauntlets",
-
-	"item_magic_wand",
-	"item_boots",
-	"item_soul_ring",
-	"item_phase_boots",
-	"item_vladmir",--
-	"item_consecrated_wraps",--
+	"item_bristleback_outfit",
+	"item_bracer",
+	"item_point_booster",
 	"item_blink",
-	"item_aghanims_shard",
-	"item_shivas_guard",--
-	sLotusHalberd,--
 	"item_ultimate_scepter",
-	"item_refresher",--
-	"item_overwhelming_blink",--
+--	"item_aghanims_shard",
+	"item_black_king_bar",	
+	"item_travel_boots",
+	"item_skadi",
+	"item_satanic",
+	"item_overwhelming_blink",	
 	"item_ultimate_scepter_2",
+	"item_greater_crit",
 	"item_moon_shard",
-	"item_travel_boots_2",--
+	"item_travel_boots_2",
+
 }
 
-sRoleItemsBuyList['pos_1'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_quelling_blade",
-	"item_gauntlets",
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-	"item_magic_wand",
-	"item_boots",
-	"item_soul_ring",
-	"item_phase_boots",
-	"item_echo_sabre",
-	"item_vladmir",--
-	"item_harpoon",--
-	"item_aghanims_shard",
-	"item_assault",--
-	"item_ultimate_scepter",
-	"item_overwhelming_blink",--
-	"item_ultimate_scepter_2",
-	"item_moon_shard",
-	"item_satanic",--
-	"item_travel_boots_2",--
-}
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_2'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_quelling_blade",
-	"item_gauntlets",
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
 
-	"item_magic_wand",
-	"item_boots",
-	"item_soul_ring",
-	"item_phase_boots",
-	"item_echo_sabre",
-	"item_vladmir",--
-	"item_harpoon",--
-	"item_aghanims_shard",
-	"item_ultimate_scepter",
-	"item_assault",--
-	"item_monkey_king_bar",--
-	"item_overwhelming_blink",--
-	"item_ultimate_scepter_2",
-	"item_moon_shard",
-	"item_satanic",--
-	"item_travel_boots_2",--
-}
+tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_4'] = {
-    "item_double_tango",
-    "item_faerie_fire",
-    "item_wind_lace",
-
-    "item_magic_wand",
-    "item_arcane_boots",
-    "item_guardian_greaves",--
-    "item_blink",
-    "item_ultimate_scepter",
-    "item_aghanims_shard",
-    "item_black_king_bar",--
-    "item_lotus_orb",--
-	"item_gungir",--
-    "item_wind_waker",--
-    "item_overwhelming_blink",--
-    "item_ultimate_scepter_2",
-    "item_moon_shard",
-	"item_travel_boots_2",--
-}
-
-sRoleItemsBuyList['pos_5'] = {
-    "item_double_tango",
-    "item_faerie_fire",
-    "item_wind_lace",
-
-    "item_magic_wand",
-    "item_arcane_boots",
-    "item_pipe",--
-    "item_blink",
-    "item_ultimate_scepter",
-    "item_aghanims_shard",
-    "item_black_king_bar",--
-    "item_lotus_orb",--
-	"item_gungir",--
-    "item_wind_waker",--
-    "item_overwhelming_blink",--
-    "item_ultimate_scepter_2",
-    "item_moon_shard",
-	"item_travel_boots_2",--
-}
-
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
 
-	"item_black_king_bar",
+	"item_echo_sabre",
 	"item_quelling_blade",
 
-	"item_satanic",
-	"item_vladmir",
+	"item_black_king_bar",
+	"item_magic_wand",
+
+	"item_greater_crit",
+	"item_hand_of_midas",
+
+	"item_abyssal_blade",
+	"item_blight_stone",
+
 }
 
 
@@ -170,7 +91,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -209,10 +130,9 @@ modifier_tidehunter_ravage
 
 local abilityQ = bot:GetAbilityByName( sAbilityList[1] )
 local abilityW = bot:GetAbilityByName( sAbilityList[2] )
-abilityW = bot:GetAbilityByName('tidehunter_kraken_shell')
 local abilityE = bot:GetAbilityByName( sAbilityList[3] )
+local abilityD = bot:GetAbilityByName( sAbilityList[4] )
 local abilityR = bot:GetAbilityByName( sAbilityList[6] )
-local DeadInTheWater = bot:GetAbilityByName( 'tidehunter_dead_in_the_water' )
 local talent3 = bot:GetAbilityByName( sTalentList[3] )
 
 
@@ -220,7 +140,6 @@ local castQDesire, castQTarget
 local castWDesire, castWTarget
 local castEDesire, castETarget
 local castRDesire, castRTarget
-local DeadInTheWaterDesire, AnchorTarget
 
 local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive
 local aetherRange = 0
@@ -236,7 +155,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana() / bot:GetMaxMana()
 	nHP = bot:GetHealth() / bot:GetMaxHealth()
 	botTarget = J.GetProperTarget( bot )
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 
 
@@ -265,7 +184,6 @@ function X.SkillsComplement()
 		J.SetQueuePtToINT( bot, true )
 		
 		if bot:HasScepter()
-		and castQTarget ~= nil
 		then
 			bot:ActionQueue_UseAbilityOnLocation( abilityQ, castQTarget:GetLocation() )
 		else
@@ -273,6 +191,20 @@ function X.SkillsComplement()
 		end
 		return
 	end
+
+
+	castEDesire, castQTarget,sMotive = X.ConsiderD()
+	if castEDesire > 0
+	then
+		J.SetReportMotive( bDebugMode, sMotive )
+
+		J.SetQueuePtToINT( bot, true )
+		bot:ActionQueue_UseAbilityOnEntity( abilityD, castQTarget )
+
+		return
+	end
+
+
 
 
 	castEDesire, sMotive = X.ConsiderE()
@@ -286,72 +218,9 @@ function X.SkillsComplement()
 		return
 	end
 
-	DeadInTheWaterDesire, AnchorTarget = X.ConsiderDeadInTheWater()
-	if DeadInTheWaterDesire > 0
-	then
-		J.SetReportMotive( bDebugMode, sMotive )
-		J.SetQueuePtToINT( bot, true )
-		bot:ActionQueue_UseAbilityOnEntity(DeadInTheWater, AnchorTarget)
-		return
-	end
-
-	castWDesire = X.ConsiderW()
-	if castWDesire > 0 then
-		bot:Action_UseAbility(abilityW)
-		return
-	end
-
 end
 
-function X.ConsiderW()
-	if not J.CanCastAbility(abilityW) then
-		return BOT_ACTION_DESIRE_NONE
-	end
 
-	local nAllyHeroes = bot:GetNearbyHeroes(1200, false, BOT_MODE_NONE)
-	local nEnemyHeroes = bot:GetNearbyHeroes(800, true, BOT_MODE_NONE)
-
-	if J.IsRetreating( bot ) and not J.IsRealInvisible(bot) and (J.GetHP(bot) < 0.4 or #nEnemyHeroes > #nAllyHeroes + 2)
-	then
-		for _, npcEnemy in pairs( nEnemyHeroes )
-		do
-			if J.IsValidHero( npcEnemy )
-				and bot:WasRecentlyDamagedByHero( npcEnemy, 5.0 )
-				and J.CanCastOnNonMagicImmune( npcEnemy )
-				and not J.IsDisabled( npcEnemy )
-				and not npcEnemy:IsDisarmed()
-				and J.IsChasingTarget(npcEnemy, bot)
-			then
-
-				return BOT_ACTION_DESIRE_HIGH
-			end
-		end
-	end
-
-	if J.IsDoingRoshan(bot)
-	then
-		if J.IsRoshan( botTarget )
-		and J.IsInRange( botTarget, bot, 600)
-		and J.IsAttacking(bot)
-		and J.GetHP(bot) < 0.25
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-    if J.IsDoingTormentor(bot)
-	then
-		if J.IsTormentor(botTarget)
-        and J.IsInRange( botTarget, bot, 600 )
-        and J.IsAttacking(bot)
-		and J.GetHP(bot) < 0.25
-		then
-			return BOT_ACTION_DESIRE_HIGH
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE
-end
 
 function X.ConsiderQ()
 
@@ -428,7 +297,7 @@ function X.ConsiderQ()
 	
 	
 	--对线期间补刀
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 )
+	if bot:GetActiveMode() == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 )
 	then
 		local laneCreepList = bot:GetNearbyLaneCreeps( nCastRange + 200, true )
 		local keyWord = "ranged"
@@ -813,65 +682,104 @@ function X.ConsiderR()
 
 end
 
-function X.ConsiderDeadInTheWater()
-	if not DeadInTheWater:IsTrained()
-	or not DeadInTheWater:IsFullyCastable()
-	then
-		return BOT_ACTION_DESIRE_NONE, nil
+
+
+
+
+function X.ConsiderD()
+
+	if not abilityD:IsFullyCastable() then return 0 end
+
+	local nSkillLV = abilityD:GetLevel()
+	local nCastRange = abilityD:GetCastRange() + aetherRange
+	
+--	if bot:HasScepter() then nCastRange = 1400 end
+	
+	local nRadius = 600
+	local nCastPoint = abilityD:GetCastPoint()
+	local nManaCost = abilityD:GetManaCost()
+	
+	local nDamage = abilityD:GetAbilityDamage()
+	--if talent3:IsTrained() then nDamage = nDamage + talent3:GetSpecialValueInt( 'value' ) end
+	
+	local nDamageType = DAMAGE_TYPE_MAGICAL 
+	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )
+	local nInBonusEnemyList = J.GetAroundEnemyHeroList( nCastRange + 200 )
+	local hCastTarget = nil
+	local sCastMotive = nil
+
+	--击杀敌人
+	for _, npcEnemy in pairs( nInBonusEnemyList )
+	do 
+		if J.IsValid( npcEnemy )
+			and J.CanCastOnNonMagicImmune( npcEnemy )
+			and J.CanCastOnTargetAdvanced( npcEnemy )
+			and J.WillMagicKillTarget( bot, npcEnemy, nDamage , nCastPoint )
+		then
+			hCastTarget = npcEnemy
+			sCastMotive = 'Q-击杀'..J.Chat.GetNormName( hCastTarget )
+			return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive
+		end
+	
 	end
-
-	local nCastRange = DeadInTheWater:GetCastRange()
-	local nInRangeEnmyList = J.GetNearbyHeroes(bot,nCastRange, true, BOT_MODE_NONE)
-
-	if J.IsRetreating(bot)
+	
+	
+	--打架先手
+	if J.IsGoingOnSomeone( bot )
 	then
-		for _, npcEnemy in pairs(nInRangeEnmyList)
+		if J.IsValidHero( botTarget )
+			and J.IsInRange( botTarget, bot, nCastRange )
+			and J.CanCastOnNonMagicImmune( botTarget )			
+			and J.CanCastOnTargetAdvanced( botTarget )
+		then			
+			hCastTarget = botTarget
+			sCastMotive = 'Q-先手'..J.Chat.GetNormName( hCastTarget )
+			return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive
+		end
+	end
+	
+	
+	--撤退时保护自己
+	if J.IsRetreating( bot )
+		and bot:WasRecentlyDamagedByAnyHero( 5.0 )
+	then
+		for _, npcEnemy in pairs( nInRangeEnemyList )
 		do
-			if J.IsValid(npcEnemy)
-			and J.IsMoving(npcEnemy)
-			and J.IsInRange(npcEnemy, bot, nCastRange)
-			and bot:WasRecentlyDamagedByHero(npcEnemy, 4.0)
-			and J.CanCastOnNonMagicImmune(npcEnemy)
-			and IsWithoutSpellShield(npcEnemy)
-			and not J.IsDisabled(npcEnemy)
+			if J.IsValid( npcEnemy )
+				and J.CanCastOnNonMagicImmune( npcEnemy )
+				and J.CanCastOnTargetAdvanced( npcEnemy )
+				and not J.IsDisabled( npcEnemy )
+				and not npcEnemy:IsDisarmed()
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy
+				hCastTarget = npcEnemy
+				sCastMotive = 'Q-撤退'..J.Chat.GetNormName( hCastTarget )
+				return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive
 			end
 		end
 	end
 
-	if J.IsGoingOnSomeone(bot)
-	then
-		if J.IsValidHero(botTarget)
-		and J.IsMoving(botTarget)
-		and J.IsInRange(botTarget, bot, nCastRange)
-		and J.CanCastOnNonMagicImmune(botTarget)
-		and IsWithoutSpellShield(botTarget)
-		and not J.IsDisabled(botTarget)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
-		end
-	end
 
-	local npcEnemy = nInRangeEnmyList[1]
-	if J.IsValidHero(npcEnemy)
-	and J.IsMoving(npcEnemy)
-	and J.IsInRange(bot, npcEnemy, nCastRange - 100)
-	and J.CanCastOnNonMagicImmune(npcEnemy)
-	and IsWithoutSpellShield(npcEnemy)
-	and not J.IsDisabled(npcEnemy)
-	and J.IsRunning(npcEnemy)
-	then
-		return BOT_ACTION_DESIRE_HIGH, npcEnemy
-	end
 
-	return BOT_ACTION_DESIRE_NONE, nil
+
+	return BOT_ACTION_DESIRE_NONE
+
+
 end
 
-function IsWithoutSpellShield(npcEnemy)
-	return not npcEnemy:HasModifier("modifier_item_sphere_target")
-			and not npcEnemy:HasModifier("modifier_antimage_spell_shield")
-			and not npcEnemy:HasModifier("modifier_item_lotus_orb_active")
-end
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 return X
+-- dota2jmz@163.com QQ:2462331592..
+

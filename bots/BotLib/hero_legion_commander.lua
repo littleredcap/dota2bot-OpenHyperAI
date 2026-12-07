@@ -1,3 +1,11 @@
+----------------------------------------------------------------------------------------------------
+--- The Creation Come From: BOT EXPERIMENT Credit:FURIOUSPUPPY
+--- BOT EXPERIMENT Author: Arizona Fauzie 2018.11.21
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=837040016
+--- Refactor: 决明子 Email: dota2jmz@163.com 微博@Dota2_决明子
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1573671599
+--- Link:http://steamcommunity.com/sharedfiles/filedetails/?id=1627071163
+----------------------------------------------------------------------------------------------------
 local X = {}
 local bDebugMode = ( 1 == 10 )
 local bot = GetBot()
@@ -6,63 +14,82 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
 						['t25'] = {10, 0},
 						['t20'] = {10, 0},
-						['t15'] = {10, 0},
+						['t15'] = {0, 10},
 						['t10'] = {0, 10},
 }
 
 local tAllAbilityBuildList = {
-						{1,3,1,2,1,6,1,3,3,3,6,2,2,2,6},--pos3
+						{1,3,2,1,2,6,1,1,2,2,6,3,3,3,6},
+						{1,3,1,2,1,6,1,2,2,2,6,3,3,3,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local utilityItems = {"item_crimson_guard", "item_pipe", "item_heavens_halberd"}
-local sCrimsonPipeHalberd = utilityItems[RandomInt(1, #utilityItems)]
+local tOutFitList = {}
 
-local sRoleItemsBuyList = {}
+tOutFitList['outfit_carry'] = {
 
-sRoleItemsBuyList['pos_3'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_quelling_blade",
-
-	"item_magic_wand",
-	"item_bracer",
-	"item_phase_boots",
+	"item_sven_outfit",
+	--"item_bracer",
 	"item_blade_mail",
-	"item_blink",
-	"item_black_king_bar",--
-	sCrimsonPipeHalberd,--
-	"item_assault",--
-	"item_greater_crit",--
-	"item_overwhelming_blink",--
-	"item_travel_boots_2",--
-	"item_moon_shard",
+	"item_echo_sabre",
 	"item_aghanims_shard",
-	"item_ultimate_scepter_2",
+	"item_black_king_bar",
+	"item_travel_boots",
+	"item_greater_crit",
+	"item_abyssal_blade",
+--	"item_heart",
+	"item_moon_shard",
+	"item_travel_boots_2",
+--	"item_ultimate_scepter_2",
+
 }
 
-sRoleItemsBuyList['pos_1'] = sRoleItemsBuyList['pos_3']
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_3']
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_3']
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
 
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_3']
+tOutFitList['outfit_tank'] = {
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+	"item_tank_outfit",
+	"item_crimson_guard",
+	"item_aghanims_shard",
+	"item_heavens_halberd",
+--	"item_lotus_orb",
+	"item_assault",
+	"item_travel_boots",
+	"item_greater_crit",
+	"item_heart",
+	"item_moon_shard",
+	"item_travel_boots_2",
+--	"item_ultimate_scepter_2",
+
+}
+
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
 
-	"item_black_king_bar",
+	"item_travel_boots",
 	"item_quelling_blade",
+
+	"item_black_king_bar",
+	"item_magic_wand",
+	
+	"item_travel_boots",
+	"item_magic_wand",
+	
+	"item_assault",
+	"item_ancient_janggo",
 
 }
 
@@ -76,7 +103,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -140,7 +167,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana() / bot:GetMaxMana()
 	nHP = bot:GetHealth() / bot:GetMaxHealth()
 	botTarget = J.GetProperTarget( bot )
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 
 
@@ -155,39 +182,30 @@ function X.SkillsComplement()
 		J.SetReportMotive( bDebugMode, sMotive )
 
 		--J.SetQueuePtToINT( bot, true )
-		local queuedPreparation = false
-        local preparationMana = bot:GetMana() - abilityR:GetManaCost()
 		
-		--释放强攻给自己 (7.41: abilities can now be used during Duel)
-		if abilityW:IsTrained()
+		--释放强攻给自己
+		if abilityW:IsTrained() and false
 			and abilityW:IsFullyCastable()
-			and preparationMana > abilityW:GetManaCost()
+			and bot:GetMana() > abilityW:GetManaCost() + abilityR:GetManaCost()
 		then
 			if talent5:IsTrained()
 			then
 				bot:ActionQueue_UseAbilityOnLocation( abilityW, bot:GetLocation() )
 			else
 				bot:ActionQueue_UseAbilityOnEntity( abilityW, bot )
-			end
-			queuedPreparation = true
-            preparationMana = preparationMana - abilityW:GetManaCost()
+			end		
 		end
 			
 		--释放刃甲
 		local abilityBM = J.IsItemAvailable( "item_blade_mail" )
 		if abilityBM ~= nil 
 			and abilityBM:IsFullyCastable()
-			and preparationMana > abilityBM:GetManaCost()
+			and bot:GetMana() > abilityBM:GetManaCost() + abilityR:GetManaCost()
 		then
 			bot:ActionQueue_UseAbility( abilityBM )
-			queuedPreparation = true
 		end
 
-		if queuedPreparation then
-			bot:ActionQueue_UseAbilityOnEntity( abilityR, castRTarget )
-		else
-			bot:Action_UseAbilityOnEntity( abilityR, castRTarget )
-		end
+		bot:Action_UseAbilityOnEntity( abilityR, castRTarget )
 		return
 	end
 	
@@ -283,7 +301,7 @@ function X.ConsiderQ()
 		if nAoeLoc ~= nil
 		then
 			hCastTarget = nAoeLoc
-			return BOT_ACTION_DESIRE_ABSOLUTE, hCastTarget, 'Q-团战'
+			return BOT_ACTION_DESIRE_HIGH, hCastTarget, 'Q-团战'
 		end
 	end
 
@@ -526,7 +544,7 @@ function X.ConsiderR()
 		then
 			hCastTarget = npcEnemy
 			sCastMotive = 'R-打断'..J.Chat.GetNormName( hCastTarget )
-			return BOT_ACTION_DESIRE_ABSOLUTE, hCastTarget, sCastMotive		
+			return BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive		
 		end
 		
 		--保守的决斗
@@ -576,7 +594,7 @@ function X.GetAllyToTargetDamage( npcEnemy, nDuration )
 	local nTotalDamage = 0
 	local nDamageType = DAMAGE_TYPE_PHYSICAL
 
-	for i = 1, #GetTeamPlayers( GetTeam() )
+	for i = 1, 5
 	do
 		local ally = GetTeamMember( i )
 		if ally ~= nil

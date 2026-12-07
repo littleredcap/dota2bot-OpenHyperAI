@@ -14,157 +14,78 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-						{--pos2
-							['t25'] = {10, 0},
-							['t20'] = {10, 0},
-							['t15'] = {0, 10},
-							['t10'] = {10, 0},
-						},
-						{--po3
-							['t25'] = {10, 0},
-							['t20'] = {10, 0},
-							['t15'] = {10, 0},
-							['t10'] = {10, 0},
-						}
+						['t25'] = {10, 0},
+						['t20'] = {10, 0},
+						['t15'] = {10, 0},
+						['t10'] = {10, 0},
 }
 
 local tAllAbilityBuildList = {
-						{2,3,2,1,2,6,2,1,1,1,6,3,3,3,6},--pos2
-						{2,3,2,1,2,6,2,3,3,3,6,1,1,1,6},--pos3
+						{1,2,3,1,1,6,1,2,2,2,6,3,3,3,6},
+						{1,2,1,3,1,6,1,2,2,2,6,3,3,3,6},
+						{2,1,1,3,1,6,1,2,2,2,6,3,3,3,6},
 }
 
-local nAbilityBuildList
-local nTalentBuildList
+local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
-if sRole == "pos_2"
-then
-    nAbilityBuildList   = tAllAbilityBuildList[1]
-    nTalentBuildList    = J.Skill.GetTalentBuild(tTalentTreeList[1])
-else
-    nAbilityBuildList   = tAllAbilityBuildList[2]
-    nTalentBuildList    = J.Skill.GetTalentBuild(tTalentTreeList[2])
-end
+local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sUtilityItem = RandomInt( 1, 2 ) == 1 and "item_crimson_guard" or "item_heavens_halberd"
+local tOutFitList = {}
 
-local sRoleItemsBuyList = {}
--- 7.42: Khanda (item_angels_demise) removed from the shop; no speculative replacement.
+tOutFitList['outfit_carry'] = {
 
-sRoleItemsBuyList['pos_1'] = {
-	"item_double_branches",
-	"item_quelling_blade",
-	"item_tango",
-	"item_faerie_fire",
-	"item_magic_wand",
-
-	"item_phase_boots",
-	"item_phylactery",
+	'item_melee_carry_outfit',
+--	'item_medallion_of_courage',
+	'item_vanguard',
+--	"item_aghanims_shard",
+	"item_solar_crest",
+	"item_black_king_bar",
 	"item_ultimate_scepter",
-	"item_octarine_core",--
-	"item_black_king_bar",--
-	"item_assault",--
 	"item_travel_boots",
-	"item_monkey_king_bar",--
-	"item_ultimate_scepter_2",
-	"item_travel_boots_2",--
+	"item_abyssal_blade",
+	"item_butterfly",
 	"item_moon_shard",
-	"item_aghanims_shard",
+	"item_travel_boots_2",
+	"item_reaver",
+	"item_ultimate_scepter_2",
+	"item_heart",
+
+
 }
 
-sRoleItemsBuyList['pos_2'] = {
-	"item_double_branches",
-	"item_quelling_blade",
-	"item_tango",
-	"item_faerie_fire",
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-	"item_bottle",
-	"item_phase_boots",
-	"item_magic_wand",
-	"item_phylactery",
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_tank'] = {
+
+	"item_dragon_knight_outfit",
+	"item_crimson_guard",
+	"item_heavens_halberd",
 	"item_ultimate_scepter",
-	"item_octarine_core",--
-	"item_black_king_bar",--
-	"item_assault",--
 	"item_travel_boots",
+	"item_black_king_bar",
+	"item_assault",
 	"item_moon_shard",
-	"item_monkey_king_bar",--
+	"item_travel_boots_2",
+	"item_reaver",
 	"item_ultimate_scepter_2",
-	"item_travel_boots_2",--
-	"item_aghanims_shard",
-}
+	"item_heart",
 
-sRoleItemsBuyList['pos_3'] = {
-	"item_double_branches",
-	"item_quelling_blade",
-	"item_tango",
-	"item_faerie_fire",
-	"item_magic_wand",
 
-	"item_boots",
-	"item_phase_boots",
-	"item_phylactery",
-	"item_pipe",
-	"item_black_king_bar",--
-	sUtilityItem,--
-	"item_assault",--
-	"item_travel_boots",
-	"item_monkey_king_bar",--
-	"item_ultimate_scepter_2",
-	"item_travel_boots_2",--
-	"item_moon_shard",
-	"item_aghanims_shard",
-}
-
-sRoleItemsBuyList['pos_4'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_blood_grenade",
-	"item_orb_of_frost",
-	"item_magic_wand",
-
-	"item_boots",
-	"item_tranquil_boots",
-	"item_ancient_janggo",
-	"item_guardian_greaves",--
-	"item_solar_crest",--
-	"item_heavens_halberd",--
-	"item_sheepstick",--
-	"item_lotus_orb",--
-	"item_moon_shard",
-	"item_assault",--
-	"item_aghanims_shard",
-	"item_ultimate_scepter_2",
-}
-
-sRoleItemsBuyList['pos_5'] = {
-	"item_tango",
-	"item_double_branches",
-	"item_blood_grenade",
-	"item_orb_of_frost",
-	"item_magic_wand",
-
-	"item_boots",
-	"item_arcane_boots",
-	"item_ancient_janggo",
-	"item_pipe",--
-	"item_solar_crest",--
-	"item_boots_of_bearing",--
-	-- "item_force_staff",--
-	"item_heavens_halberd",--
-	"item_sheepstick",--
-	"item_moon_shard",
-	"item_lotus_orb",--
-	"item_aghanims_shard",
-	"item_ultimate_scepter_2",
 }
 
 
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
+
 
 X['sSellList'] = {
+
 	"item_power_treads",
 	"item_quelling_blade",
 
@@ -176,6 +97,7 @@ X['sSellList'] = {
 
 	"item_assault",
 	"item_ancient_janggo",
+
 }
 
 if J.Role.IsPvNMode() then X['sBuyList'], X['sSellList'] = { 'PvN_BH' }, {"item_power_treads", 'item_quelling_blade'} end
@@ -187,7 +109,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 	then
@@ -225,13 +147,11 @@ modifier_bounty_hunter_track
 local abilityQ = bot:GetAbilityByName( sAbilityList[1] )
 local abilityW = bot:GetAbilityByName( sAbilityList[2] )
 local abilityE = bot:GetAbilityByName( sAbilityList[3] )
-local FriendlyShadow = bot:GetAbilityByName( 'bounty_hunter_wind_walk_ally' )
 local abilityR = bot:GetAbilityByName( sAbilityList[6] )
 local talent3 = bot:GetAbilityByName( sTalentList[3] )
 
 local castQDesire, castQTarget
 local castEDesire
-local FriendlyShadowDesire, FriendlyShadowTarget
 local castRDesire, castRTarget
 
 local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive
@@ -248,7 +168,7 @@ function X.SkillsComplement()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
 	botTarget = J.GetProperTarget( bot )
-	hEnemyList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 
 	local aether = J.IsItemAvailable( "item_aether_lens" )
@@ -265,14 +185,6 @@ function X.SkillsComplement()
 		J.SetQueuePtToINT( bot, false )
 
 		bot:ActionQueue_UseAbility( abilityE )
-		return
-	end
-
-	FriendlyShadowDesire, FriendlyShadowTarget = X.ConsiderFriendlyShadow()
-	if (FriendlyShadowDesire > 0)
-	then
-		J.SetQueuePtToINT(bot, false)
-		bot:ActionQueue_UseAbilityOnEntity(FriendlyShadow, FriendlyShadowTarget)
 		return
 	end
 
@@ -444,7 +356,7 @@ function X.ConsiderQ()
 			then
 				for _, nUnit in pairs( nEnemyUnitList )
 				do
-					if J.IsInRange( nUnit, botTarget, nRadius - 100 )
+					if J.IsInRange( nUnit, npcEnemy, nRadius - 100 )
 						and not nUnit:IsMagicImmune()
 						and J.CanCastOnTargetAdvanced( nUnit )
 						and not nUnit:HasModifier( "modifier_bounty_hunter_track" )
@@ -466,7 +378,7 @@ function X.ConsiderQ()
 
 
 	--对线期间补刀远程兵
-	if ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 ) )
+	if ( bot:GetActiveMode() == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 ) )
 		and bot:GetMana() >= 150
 	then
 		local nLaneCreeps = bot:GetNearbyLaneCreeps( nCastRange + 300, true )
@@ -532,24 +444,16 @@ function X.ConsiderQ()
 		end
 	end
 
-	if J.IsDoingRoshan(bot)
+	--肉山
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN
+		and bot:GetMana() >= 460
 	then
 		if J.IsRoshan( botTarget )
-        and J.GetHP( botTarget ) > 0.2
-        and J.IsInRange( botTarget, bot, nCastRange )
-        and J.IsAttacking(bot)
+			and J.GetHP( botTarget ) > 0.2
+			and J.IsInRange( botTarget, bot, nCastRange )
 		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
-		end
-	end
-
-    if J.IsDoingTormentor(bot)
-	then
-		if J.IsTormentor( botTarget )
-        and J.IsInRange( botTarget, bot, nCastRange )
-        and J.IsAttacking(bot)
-		then
-			return BOT_ACTION_DESIRE_HIGH, botTarget
+			nCastTarget = botTarget
+			return BOT_ACTION_DESIRE_HIGH, nCastTarget, 'Q-肉山'
 		end
 	end
 
@@ -597,7 +501,7 @@ function X.ConsiderE()
 	--潜行
 	if J.IsInEnemyArea( bot ) and nLV >= 7 and nMP >= 280
 	then
-		local nEnemies = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+		local nEnemies = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 		local nEnemyTowers = bot:GetNearbyTowers( 1600, true )
 		if #nEnemies == 0 and nEnemyTowers == 0
 		then
@@ -611,16 +515,19 @@ function X.ConsiderE()
 
 end
 
+
 function X.ConsiderR()
+
+
 	if not abilityR:IsFullyCastable() then return 0 end
 
-	-- local nSkillLV = abilityR:GetLevel()
-	-- local nCastPoint = abilityR:GetCastPoint()
-	-- local nManaCost = abilityR:GetManaCost()
-	-- local nDamage = abilityR:GetAbilityDamage()
-	-- local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nCastRange = abilityR:GetCastRange()
-	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )
+	local nSkillLV = abilityR:GetLevel()
+	local nCastRange = abilityR:GetCastRange() + aetherRange
+	local nCastPoint = abilityR:GetCastPoint()
+	local nManaCost = abilityR:GetManaCost()
+	local nDamage = abilityR:GetAbilityDamage()
+	local nDamageType = DAMAGE_TYPE_MAGICAL
+	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange + 100 )
 	local nCastTarget = nil
 
 	--见人就标血最少那个
@@ -636,8 +543,6 @@ function X.ConsiderR()
 		then
 			nCastTarget = npcEnemy
 			nMinHealth = npcEnemy:GetHealth()
-		elseif npcEnemy:HasModifier( "modifier_bounty_hunter_track" ) then
-			nMinHealth = 999999
 		end
 	end
 	if nCastTarget ~= nil
@@ -646,55 +551,11 @@ function X.ConsiderR()
 	end
 
 	return BOT_ACTION_DESIRE_NONE
+
+
 end
 
-function X.ConsiderFriendlyShadow()
-	if not FriendlyShadow:IsTrained()
-	or not FriendlyShadow:IsFullyCastable()
-	then
-		return BOT_ACTION_DESIRE_NONE, nil
-	end
 
-	local nCastRange = FriendlyShadow:GetCastRange()
-	local nAllyHeroes = J.GetNearbyHeroes(bot,nCastRange, false, BOT_MODE_NONE)
-
-	for _, ally in pairs(nAllyHeroes) do
-		if J.IsGoingOnSomeone(ally)
-		and J.IsInRange(bot, ally, nCastRange)
-		and J.IsNotSelf(bot, ally)
-		and not J.IsRealInvisible(ally)
-		then
-			return BOT_ACTION_DESIRE_HIGH, ally
-		end
-
-		if J.IsRetreating(ally)
-		and ally:WasRecentlyDamagedByAnyHero(3.0)
-		and ally:DistanceFromFountain() > 800
-		and J.IsInRange(bot, ally, nCastRange)
-		and J.IsNotSelf(bot, ally)
-		and not J.IsRealInvisible(ally)
-		and #hEnemyList >= 1
-		then
-			return BOT_ACTION_DESIRE_HIGH, ally
-		end
-
-		if J.IsInEnemyArea(bot)
-		then
-			local nEnemies = J.GetNearbyHeroes(bot,1600, true, BOT_MODE_NONE)
-			local nEnemyTowers = bot:GetNearbyTowers(1600, true)
-
-			if nEnemies ~= nil and nEnemyTowers ~= nil
-			and #nEnemies == 0 and #nEnemyTowers == 0
-			and J.IsInRange(bot, ally, nCastRange)
-			and J.IsNotSelf(bot, ally)
-			and not J.IsRealInvisible(ally)
-			then
-				return BOT_ACTION_DESIRE_HIGH, ally
-			end
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE, nil
-end
 
 return X
+-- dota2jmz@163.com QQ:2462331592..

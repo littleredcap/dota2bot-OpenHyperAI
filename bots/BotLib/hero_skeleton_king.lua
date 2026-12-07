@@ -14,90 +14,87 @@ local J = require( GetScriptDirectory()..'/FunLib/jmz_func' )
 local Minion = dofile( GetScriptDirectory()..'/FunLib/aba_minion' )
 local sTalentList = J.Skill.GetTalentList( bot )
 local sAbilityList = J.Skill.GetAbilityList( bot )
-local sRole = J.Item.GetRoleItemsBuyList( bot )
+local sOutfitType = J.Item.GetOutfitType( bot )
 
 local tTalentTreeList = {
-							['t25'] = {0, 10},
-							['t20'] = {10, 0},
-							['t15'] = {10, 0},
-							['t10'] = {10, 0},
+						['t25'] = {0, 10},
+						['t20'] = {10, 0},
+						['t15'] = {0, 10},
+						['t10'] = {0, 10},
 }
 
 
 local tAllAbilityBuildList = {
-							{2,1,2,3,2,6,2,1,3,3,6,3,1,1,6},--pos1,3
+						{1,3,1,2,1,6,1,2,2,2,6,3,3,3,6},
+						{1,3,1,2,1,6,1,3,2,2,6,2,3,3,6},
+						{1,3,1,2,1,6,1,3,3,3,6,2,2,2,6},
 }
-if sRole == 'pos_1' then
-	tAllAbilityBuildList = {{1,3,1,2,1,6,1,2,2,2,6,3,3,3,6}}
-end
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
 
-local sRoleItemsBuyList = {}
+local tOutFitList = {}
 
-sRoleItemsBuyList['pos_1'] = {
-	"item_tango",
-	"item_flask",
-	"item_quelling_blade",
-	"item_double_branches",
-	"item_circlet",
+tOutFitList['outfit_carry'] = {
 
-	"item_magic_stick",
-	"item_bracer",
-	"item_magic_wand",
-	"item_power_treads",
+	"item_bristleback_outfit",
+	"item_aghanims_shard",
+	"item_blink",
 	"item_armlet",
-	"item_blink",
+	"item_blade_mail",
 	"item_black_king_bar",
-	"item_aghanims_shard",
-	"item_assault",--
-	"item_ultimate_scepter",
-	"item_overwhelming_blink",--
-	"item_ultimate_scepter_2",
-	"item_abyssal_blade",--
 	"item_travel_boots",
+	"item_overwhelming_blink",	
+	"item_abyssal_blade",
 	"item_moon_shard",
-	"item_refresher",--
-	"item_travel_boots_2",--
+	"item_travel_boots_2",
+
 }
 
-sRoleItemsBuyList['pos_3'] = {
-	"item_tango",
-	"item_quelling_blade",
-	"item_gauntlets",
-	"item_magic_stick",
-	"item_branches",
+tOutFitList['outfit_mid'] = tOutFitList['outfit_carry']
 
-	"item_magic_wand",
-	"item_bracer",
-	"item_phase_boots",
-	"item_radiance",--
-	"item_blink",
-	"item_ultimate_scepter",
-	"item_assault",--
+tOutFitList['outfit_priest'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_mage'] = tOutFitList['outfit_carry']
+
+tOutFitList['outfit_tank'] = {
+
+	"item_tank_outfit",
 	"item_aghanims_shard",
-	"item_overwhelming_blink",--
-	"item_refresher",--
-	"item_ultimate_scepter_2",
-	"item_nullifier",--
-	"item_travel_boots_2",--
+	"item_crimson_guard",
+	"item_armlet",
+	"item_heavens_halberd",
+	"item_assault",
+	"item_travel_boots",
+	"item_satanic",
+	"item_heart",
 	"item_moon_shard",
+	"item_travel_boots_2",
+
 }
 
-sRoleItemsBuyList['pos_2'] = sRoleItemsBuyList['pos_3']
-
-sRoleItemsBuyList['pos_4'] = sRoleItemsBuyList['pos_3']
-
-sRoleItemsBuyList['pos_5'] = sRoleItemsBuyList['pos_3']
-
-X['sBuyList'] = sRoleItemsBuyList[sRole]
+X['sBuyList'] = tOutFitList[sOutfitType]
 
 X['sSellList'] = {
 
-	"item_black_king_bar",
+	"item_power_treads",
 	"item_quelling_blade",
+
+	"item_assault",
+	"item_magic_wand",
+
+	"item_heart",
+	"item_armlet",
+	
+	"item_travel_boots",
+	"item_magic_wand",
+	
+	"item_travel_boots",
+	"item_armlet",
+	
+	"item_assault",
+	"item_ancient_janggo",
 
 }
 
@@ -111,7 +108,7 @@ X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalent
 X['bDeafaultAbility'] = true
 X['bDeafaultItem'] = false
 
-function X.MinionThink(hMinionUnit)
+function X.MinionThink( hMinionUnit )
 
 	if Minion.IsValidUnit( hMinionUnit )
 		and hMinionUnit:GetUnitName() ~= "npc_dota_wraith_king_skeleton_warrior"
@@ -153,10 +150,10 @@ modifier_skeleton_king_reincarnation_scepter_active
 
 --]]
 
-local abilityQ = bot:GetAbilityByName('skeleton_king_hellfire_blast')
-local abilityW = bot:GetAbilityByName('skeleton_king_spectral_blade')
-local abilityE = bot:GetAbilityByName('skeleton_king_mortal_strike')
-local abilityR = bot:GetAbilityByName('skeleton_king_reincarnation')
+local abilityQ = bot:GetAbilityByName( sAbilityList[1] )
+local abilityW = bot:GetAbilityByName( sAbilityList[2] )
+local abilityE = bot:GetAbilityByName( sAbilityList[3] )
+local abilityR = bot:GetAbilityByName( sAbilityList[6] )
 local talent5 = bot:GetAbilityByName( sTalentList[5] )
 local talent6 = bot:GetAbilityByName( sTalentList[6] )
 
@@ -170,28 +167,22 @@ function X.SkillsComplement()
 
 
 	if J.CanNotUseAbility( bot ) or bot:IsInvisible() then return end
-    if not abilityW or abilityW:IsHidden() then abilityW = bot:GetAbilityByName('skeleton_king_bone_guard') end
+
 
 	nKeepMana = 160
 	nLV = bot:GetLevel()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
-	hEnemyHeroList = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	hEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 
-	local laneStep
-	castQDesire, castQTarget, laneStep = X.ConsiderQ()
+	castQDesire, castQTarget = X.ConsiderQ()
 	if ( castQDesire > 0 )
 	then
-		if laneStep then J.SubmitLaneMove(bot, laneStep, 'ability-wk-blast'); return end
 
 		J.SetQueuePtToINT( bot, false )
 
-		local disableOrder=J.IssueOwnedAction(bot,'wk-blast','ActionQueue_UseAbilityOnEntity',abilityQ,castQTarget)
-		if J.IsValidHero(castQTarget) and J.NoteFightDisable then
-			J.NoteFightDisable(bot, castQTarget, abilityQ:GetCastPoint()
-				+ GetUnitToUnitDistance(bot, castQTarget) / math.max(1, abilityQ:GetSpecialValueInt('blast_speed')), abilityQ, disableOrder)
-		end
+		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
 		return
 	end
 
@@ -220,13 +211,12 @@ function X.ConsiderQ()
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nManaCost = abilityQ:GetManaCost()
 	local nSkillLV = abilityQ:GetLevel()
-	local nDamage = abilityQ:GetSpecialValueInt('damage')
-	local blastSpeed = math.max(1, abilityQ:GetSpecialValueInt('blast_speed'))
+	local nDamage = 40 * ( nSkillLV - 1 ) + 100
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 
-	local allyList =  J.GetNearbyHeroes(bot, 1200, false, BOT_MODE_NONE )
+	local allyList =  bot:GetNearbyHeroes( 1200, false, BOT_MODE_NONE )
 
-	local nEnemysHerosInView = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	local nEnemysHerosInView = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 	if #nEnemysHerosInView == 1
 		and J.IsValidHero( nEnemysHerosInView[1] )
@@ -238,20 +228,8 @@ function X.ConsiderQ()
 		nCastRange = nCastRange + 260
 	end
 
-	local nEnemysHerosInRange = J.GetNearbyHeroes(bot, nCastRange + 43, true, BOT_MODE_NONE )
-	local nEnemysHerosInBonus = J.GetNearbyHeroes(bot, nCastRange + 330, true, BOT_MODE_NONE )
-
-	local function canLandStun(enemy)
-		local impact = nCastPoint + GetUnitToUnitDistance(bot, enemy) / blastSpeed
-		return not J.GetFightDisableDelay or J.GetFightDisableDelay(bot, enemy) <= impact + 0.15
-	end
-	local function canOpenOn(enemy)
-		-- Preserve defensive use during a real engagement; do not mistake
-		-- one backline right-click for a team that can follow a ranged stun.
-		return canLandStun(enemy) and (bot:WasRecentlyDamagedByHero(enemy, 2) and J.IsInRange(bot, enemy, bot:GetAttackRange() + 150)
-			or J.IsInLaningPhase() and J.HasLaneFightFollowUp(bot, enemy)
-			or J.HasCommittedStunFollowUp(bot, enemy, enemy:GetActualIncomingDamage(nDamage, DAMAGE_TYPE_MAGICAL)))
-	end
+	local nEnemysHerosInRange = bot:GetNearbyHeroes( nCastRange + 43, true, BOT_MODE_NONE )
+	local nEnemysHerosInBonus = bot:GetNearbyHeroes( nCastRange + 330, true, BOT_MODE_NONE )
 
 	--打断和击杀
 	for _, npcEnemy in pairs( nEnemysHerosInBonus )
@@ -265,23 +243,13 @@ function X.ConsiderQ()
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy
 			end
 
-			if J.IsInRange(bot, npcEnemy, abilityQ:GetCastRange())
-				and J.WillKillTarget(npcEnemy, nDamage, nDamageType,
-					nCastPoint + GetUnitToUnitDistance(bot, npcEnemy) / blastSpeed)
+			if GetUnitToUnitDistance( bot, npcEnemy ) <= nCastRange + 80
+				and J.CanKillTarget( npcEnemy, nDamage * 1.68, nDamageType )
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy
 			end
 
 		end
-	end
-
-	-- A siege attacker can be interrupted while the tower still covers us.
-	-- Check the real cast range so this order cannot turn into a chase.
-	if J.IsDefending(bot) then
-		local poke = J.GetMidDefensePokeTarget(bot, abilityQ:GetCastRange() - 20)
-		if poke and not J.IsDisabled(poke) and canLandStun(poke)
-			and J.CanCastOnNonMagicImmune(poke) and J.CanCastOnTargetAdvanced(poke)
-			and bot:GetMana() >= 2 * nManaCost then return BOT_ACTION_DESIRE_HIGH, poke end
 	end
 
 	--团战中对战力最高的敌人使用
@@ -299,7 +267,7 @@ function X.ConsiderQ()
 				and not npcEnemy:IsDisarmed()
 			then
 				local npcEnemyDamage = npcEnemy:GetEstimatedDamageToTarget( false, bot, 3.0, DAMAGE_TYPE_PHYSICAL )
-				if npcEnemyDamage > nMostDangerousDamage and canOpenOn(npcEnemy)
+				if ( npcEnemyDamage > nMostDangerousDamage )
 				then
 					nMostDangerousDamage = npcEnemyDamage
 					npcMostDangerousEnemy = npcEnemy
@@ -307,49 +275,24 @@ function X.ConsiderQ()
 			end
 		end
 
-		if npcMostDangerousEnemy ~= nil
+		if ( npcMostDangerousEnemy ~= nil )
 		then
 			return BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy
 		end
 	end
 
-	-- Preserve the right click and keep enough mana for the next defensive stun.
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_LANING or nLV <= 5
+	--对线期间对敌方英雄使用
+	if bot:GetActiveMode() == BOT_MODE_LANING or nLV <= 5
 	then
-		local laneShot = bot.ohaLaningAttackTarget ~= nil and J.HasPendingLaningLastHit(bot)
-		local peel = J.GetLaningPeelTarget(bot, bot, nEnemysHerosInRange, abilityQ:GetCastRange(), true)
-		if peel ~= nil then return BOT_ACTION_DESIRE_HIGH, peel end
-		local canSpareStun = bot:GetMana() >= nManaCost * 2
-			or (#nEnemysHerosInView == 0 and nMP >= 0.65)
-		if not laneShot and not J.IsRetreating(bot) and canSpareStun then
-			local target, bestValue = nil, 0
-			for _, creep in ipairs(bot:GetNearbyLaneCreeps(abilityQ:GetCastRange(), true)) do
-				if J.IsValid(creep) and J.CanBeAttacked(creep)
-					and J.IsInRange(bot, creep, abilityQ:GetCastRange())
-					and not J.IsInRange(bot, creep, bot:GetAttackRange()) then
-					local value, valuable = J.GetLaneCreepGoldValue(bot, creep)
-					local eta = nCastPoint + GetUnitToUnitDistance(bot, creep) / blastSpeed
-					if valuable and value > bestValue
-						and J.CanSecureLaneCreepWithSpell(bot, creep, nDamage, nDamageType, eta, nEnemysHerosInRange) then
-						target, bestValue = creep, value
-					end
-				end
-			end
-			if target then return BOT_ACTION_DESIRE_HIGH, target end
-		end
-		if laneShot and not J.IsRetreating(bot) then return BOT_ACTION_DESIRE_NONE end
-		if canSpareStun and #nEnemysHerosInView > 0 and not J.IsRetreating(bot) then
-			local tower = bot:GetNearbyTowers(1500, true)[1]
-			local range = abilityQ:GetCastRange()
-			local target = J.GetSideLaneSpellTradeTarget(bot, nEnemysHerosInRange, tower, range, nCastPoint, blastSpeed)
-			if target and canLandStun(target) and J.CanCastOnNonMagicImmune(target) and J.CanCastOnTargetAdvanced(target)
-				and J.CanSpendLaneTradeTime(bot, tower, nEnemysHerosInRange, nCastPoint) then
-				return BOT_ACTION_DESIRE_HIGH, target
-			end
-			local duo, step = J.GetSideLaneDuoTrade(bot, nEnemysHerosInView, tower, range, nCastPoint, 145)
-			if duo and canLandStun(duo) and not J.IsDisabled(duo)
-				and J.CanCastOnNonMagicImmune(duo) and J.CanCastOnTargetAdvanced(duo) then
-				return BOT_ACTION_DESIRE_HIGH, duo, step
+		for _, npcEnemy in pairs( nEnemysHerosInBonus )
+		do
+			if J.IsValid( npcEnemy )
+				and J.CanCastOnNonMagicImmune( npcEnemy )
+				and J.CanCastOnTargetAdvanced( npcEnemy )
+				and not J.IsDisabled( npcEnemy )
+				and J.GetAttackEnemysAllyCreepCount( npcEnemy, 1400 ) >= 4
+			then
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy
 			end
 		end
 	end
@@ -366,8 +309,8 @@ function X.ConsiderQ()
 			and not J.IsDisabled( npcTarget )
 			and not npcTarget:IsDisarmed()
 		then
-			if (nSkillLV >= 3 or nMP > 0.68 or J.GetHP(npcTarget) < 0.38 or nHP < 0.25)
-				and canOpenOn(npcTarget) then
+			if nSkillLV >= 3 or nMP > 0.68 or J.GetHP( npcTarget ) < 0.38 or nHP < 0.25
+			then
 				return BOT_ACTION_DESIRE_HIGH, npcTarget
 			end
 		end
@@ -380,9 +323,8 @@ function X.ConsiderQ()
 		do
 			if J.IsValid( npcEnemy )
 				and ( bot:WasRecentlyDamagedByHero( npcEnemy, 5.0 )
-						or npcEnemy:GetAttackTarget() == bot
+						or nMP > 0.8
 						or GetUnitToUnitDistance( bot, npcEnemy ) <= 400 )
-				and canLandStun(npcEnemy)
 				and J.CanCastOnNonMagicImmune( npcEnemy )
 				and J.CanCastOnTargetAdvanced( npcEnemy )
 				and not J.IsDisabled( npcEnemy )
@@ -416,7 +358,7 @@ function X.ConsiderQ()
 	end
 
 	--打肉的时候输出
-	if (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) == BOT_MODE_ROSHAN
+	if bot:GetActiveMode() == BOT_MODE_ROSHAN
 		and bot:GetMana() >= 600
 	then
 		local npcTarget = bot:GetAttackTarget()
@@ -431,7 +373,7 @@ function X.ConsiderQ()
 
 	--受到伤害时保护自己
 	if bot:WasRecentlyDamagedByAnyHero( 3.0 )
-		and (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT
+		and bot:GetActiveMode() ~= BOT_MODE_RETREAT
 		and not bot:IsInvisible()
 		and #nEnemysHerosInRange >= 1
 		and nLV >= 6
@@ -444,8 +386,6 @@ function X.ConsiderQ()
 				and not J.IsDisabled( npcEnemy )
 				and not npcEnemy:IsDisarmed()
 				and bot:IsFacingLocation( npcEnemy:GetLocation(), 45 )
-				and (bot:WasRecentlyDamagedByHero(npcEnemy, 3) or npcEnemy:GetAttackTarget() == bot)
-				and canLandStun(npcEnemy)
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy
 			end
@@ -454,7 +394,7 @@ function X.ConsiderQ()
 
 	--通用消耗敌人或受到伤害时保护自己
 	if ( #nEnemysHerosInView > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
-		and ( (J.GetTaskMode and J.GetTaskMode(bot) or bot:GetActiveMode()) ~= BOT_MODE_RETREAT or #allyList >= 2 )
+		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #allyList >= 2 )
 		and #nEnemysHerosInRange >= 1
 		and nLV >= 7
 	then
@@ -464,7 +404,6 @@ function X.ConsiderQ()
 				and J.CanCastOnNonMagicImmune( npcEnemy )
 				and J.CanCastOnTargetAdvanced( npcEnemy )
 				and not J.IsDisabled( npcEnemy )
-				and canOpenOn(npcEnemy)
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy
 			end
@@ -478,38 +417,35 @@ function X.ConsiderQ()
 end
 
 function X.ConsiderW()
-	if abilityW == nil or not abilityW:IsFullyCastable()
-		or not bot:HasModifier( "modifier_skeleton_king_bone_guard" )
+
+	if not abilityW:IsFullyCastable()
+		or not bot:HasModifier( "modifier_skeleton_king_vampiric_aura" )
 		or X.ShouldSaveMana( abilityW )
-		or abilityW:GetName() ~= "skeleton_king_bone_guard"
 	then return 0 end
 
 	local nStack = 0
-	local modIdx = bot:GetModifierByName( "modifier_skeleton_king_bone_guard" )
+	local modIdx = bot:GetModifierByName( "modifier_skeleton_king_vampiric_aura" )
 	if modIdx > -1 then
 		nStack = bot:GetModifierStackCount( modIdx )
 	end
 	local maxStack = abilityW:GetSpecialValueInt( "max_skeleton_charges" )
-	if nStack <= 0 or maxStack <= 0 then return BOT_ACTION_DESIRE_NONE end
-	local fastRecharge = talent6 ~= nil and talent6:IsTrained()
 
-	local nEnemysHerosInView = J.GetNearbyHeroes(bot, 1600, true, BOT_MODE_NONE )
+	local nEnemysHerosInView = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 	local npcTarget = J.GetProperTarget( bot )
 
 	--辅助进攻
 	if J.IsValidHero( npcTarget )
 		and #nEnemysHerosInView == 1
 		and J.IsInRange( npcTarget, bot, 650 )
-		and ( nStack / maxStack >= 0.6 or fastRecharge )
+		and ( nStack / maxStack >= 0.6 or talent6:IsTrained() )
 	then
 		return BOT_ACTION_DESIRE_HIGH
 	end
 
 	--buff叠满了靠近兵线的时候
-	local farmingCamp = J.IsFarming(bot) and #bot:GetNearbyNeutralCreeps(550) >= 2
-	if nLV >= 4 and #nEnemysHerosInView == 0
-		and (nStack >= maxStack or fastRecharge or (nStack >= 2 and (J.IsPushing(bot) or farmingCamp)))
-		and (J.IsPushing(bot) or J.IsFarming(bot) or X.IsNearLaneFront(bot))
+	if ( nStack == maxStack or talent6:IsTrained() )
+		and nLV >= 4
+		and ( X.IsNearLaneFront( bot ) or J.IsFarming( bot ) )
 	then
 		return BOT_ACTION_DESIRE_HIGH
 	end
@@ -536,10 +472,8 @@ function X.ShouldSaveMana( nAbility )
 --	if talent5:IsTrained() then return false end
 
 	if nLV >= 6
-	and nAbility ~= nil
-	and abilityR ~= nil
-	and abilityR:GetCooldownTimeRemaining() <= 3.0
-	and ( bot:GetMana() - nAbility:GetManaCost() < abilityR:GetManaCost() )
+		and abilityR:GetCooldownTimeRemaining() <= 3.0
+		and ( bot:GetMana() - nAbility:GetManaCost() < abilityR:GetManaCost() )
 	then
 		return true
 	end
