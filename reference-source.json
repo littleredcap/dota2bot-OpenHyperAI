@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕: R299 exposed excessive rune ownership; bounded rune lifecycle candidate offline, not played",
+  "runtimeStatus": "星奕598bacf: R30010min five-hero live check; teamNW+228, mid+1080, bottom-953; no long rune dwelling, rune collection and lane safety still incomplete",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "e664da4e1673ac5d3272109c1b12bb61c88fe131565406f2a1493cd30bb05421",
@@ -901,8 +901,8 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0
+    "liveMatch": true,
+    "liveMatchHeroCount": 5
   },
   "liveMatches": [
     {
@@ -939,6 +939,16 @@
       "actualEndSeconds": 605.1333333333333,
       "result": "10min manual cutoff; teamNW-2500, mid-3076; candidate failed acceptance",
       "report": "docs/BOT_MATCH_REGRESSION_9125696658.md"
+    },
+    {
+      "matchId": "9125758867",
+      "code": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
+      "clientBuild": 7011,
+      "sourceRevision": 11312565,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 603.8666666666667,
+      "result": "10min manual cutoff; teamNW+228, mid+1080,bottom-953; not stable acceptance",
+      "report": "docs/BOT_MATCH_REGRESSION_9125758867.md"
     }
   ]
 }
