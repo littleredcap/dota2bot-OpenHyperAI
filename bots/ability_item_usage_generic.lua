@@ -1866,15 +1866,14 @@ X.ConsiderItemDesire["item_faerie_fire"] = function( hItem )
 	local nInRangeEnmyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 
 
-	if nMode == BOT_MODE_RETREAT
-		 and bot:GetActiveModeDesire() >= BOT_MODE_DESIRE_HIGH
-		 and bot:WasRecentlyDamagedByAnyHero( 3.0 )
-		 and bot:GetHealth() < 90
-	then
-		hEffectTarget = bot
-		sCastMotive = "撤退"
-		return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
-	end
+    local heal = hItem:GetSpecialValueInt("hp_restore")
+    local missing = bot:GetMaxHealth()-bot:GetHealth()
+    if heal > 0 and missing >= heal and (bot:WasRecentlyDamagedByAnyHero(3.0)
+        or bot:HasModifier("modifier_sniper_assassinate"))
+        and (bot:GetHealth() <= math.max(heal*2,bot:GetMaxHealth()*0.35)
+            or J.GetVisibleThreatBudget(bot,3.0).lethal) then
+        return BOT_ACTION_DESIRE_HIGH,bot,sCastType,"立即恢复，避免可见致死窗口"
+    end
 
 	--攻击
 	if J.IsGoingOnSomeone( bot )
@@ -4406,6 +4405,12 @@ end
 
 --TP
 X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
+    -- Cover every TP motive, including the mode-independent recovery fallback.
+    -- Do not use enemy cooldowns or a terrain juke as proof of channel survival.
+    local channel = hItem:GetChannelTime()
+    if channel <= 0 then channel = 3.0 end
+    if J.GetVisibleThreatBudget(bot,channel).lethal then return BOT_ACTION_DESIRE_NONE end
+
 
 	if nMode == BOT_MODE_RUNE
 		or ( bot:IsRooted() )

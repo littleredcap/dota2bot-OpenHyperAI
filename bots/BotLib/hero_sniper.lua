@@ -279,6 +279,8 @@ function X.ConsiderTarget()
 end
 
 function X.ConsiderQ()
+    if J.ShouldDisengageLane(bot) then return BOT_ACTION_DESIRE_NONE end
+
 
 	if not abilityQ:IsFullyCastable()
 		or lastAbilityQTime > DotaTime() - 0.5
@@ -456,6 +458,8 @@ function X.ConsiderQ()
 end
 
 function X.ConsiderE()
+    if J.ShouldDisengageLane(bot) then return BOT_ACTION_DESIRE_NONE end
+
 
 	if not abilityE:IsFullyCastable()
 		or bot:IsDisarmed()
@@ -489,6 +493,8 @@ function X.ConsiderE()
 end
 
 function X.ConsiderR()
+    if J.ShouldDisengageLane(bot) then return BOT_ACTION_DESIRE_NONE end
+
 
 	if not abilityR:IsFullyCastable() then return 0 end
 

@@ -21,6 +21,7 @@ local botName = bot:GetUnitName();
 local cAbility = nil;
 
 local targetUnit = nil;
+local emergencyRetreat = false;
 
 local towerCreepMode = false;
 local towerCreep = nil;
@@ -43,6 +44,12 @@ local pickedItem = nil;
 
 --可优化补充捡物品的逻辑在这里,移动换物品的逻辑到物品购买里
 function GetDesire()
+    emergencyRetreat = false
+    if bot:IsAlive() and J.ShouldDisengageLane(bot) then
+        emergencyRetreat = true
+        return BOT_MODE_DESIRE_ABSOLUTE * 1.25
+    end
+
 
 	if not beInitDone 
 	then
@@ -192,6 +199,7 @@ function OnStart()
 end
 
 function OnEnd()
+    emergencyRetreat = false
 
 	pickedItem = nil;
 	towerTime = 0;
@@ -202,6 +210,20 @@ end
 
 
 function Think()
+    -- Recheck before executing: a retained creep never bypasses current danger.
+    if emergencyRetreat or (bot:IsAlive() and J.ShouldDisengageLane(bot)) then
+        emergencyRetreat = false
+        if not bot:IsAlive() or not J.ShouldDisengageLane(bot) then return end
+        if bot:HasModifier("modifier_teleporting") then
+            bot:Action_ClearActions(true)
+        end
+        if J.CanNotUseAction(bot) or bot:IsRooted() then return end
+        targetUnit = nil
+        bot:SetTarget(nil)
+        bot:Action_MoveToLocation(J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600))
+        return
+    end
+
 
 	if ( GetGameMode() == GAMEMODE_1V1MID and bot:GetAssignedLane() ~= LANE_MID )
 		or beTechies 

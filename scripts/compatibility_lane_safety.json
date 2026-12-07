@@ -1,0 +1,267 @@
+{
+  "format": 1,
+  "clientBuild": 7011,
+  "sourceRevision": 11312565,
+  "baselineCommit": "c00e5b8a978de4a5fbe04fa8654d8f05fee902d8",
+  "files": {
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "0f4befb452252ba5374a48ca8deaf2d50b8c10426e5fe19964d2008840214cac",
+      "resultSha256": "67c51a2fdb2ae762857baff929569ef31c92a168dd92087175e55fc11ce1e3d5",
+      "issues": [
+        "R296-TP-HEAL"
+      ],
+      "operations": [
+        {
+          "startLine": 1868,
+          "before": [
+            "\tif nMode == BOT_MODE_RETREAT\r\n",
+            "\t\t and bot:GetActiveModeDesire() >= BOT_MODE_DESIRE_HIGH\r\n",
+            "\t\t and bot:WasRecentlyDamagedByAnyHero( 3.0 )\r\n",
+            "\t\t and bot:GetHealth() < 90\r\n",
+            "\tthen\r\n",
+            "\t\thEffectTarget = bot\r\n",
+            "\t\tsCastMotive = \"撤退\"\r\n",
+            "\t\treturn BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive\r\n",
+            "\tend\r\n"
+          ],
+          "after": [
+            "    local heal = hItem:GetSpecialValueInt(\"hp_restore\")\r\n",
+            "    local missing = bot:GetMaxHealth()-bot:GetHealth()\r\n",
+            "    if heal > 0 and missing >= heal and (bot:WasRecentlyDamagedByAnyHero(3.0)\r\n",
+            "        or bot:HasModifier(\"modifier_sniper_assassinate\"))\r\n",
+            "        and (bot:GetHealth() <= math.max(heal*2,bot:GetMaxHealth()*0.35)\r\n",
+            "            or J.GetVisibleThreatBudget(bot,3.0).lethal) then\r\n",
+            "        return BOT_ACTION_DESIRE_HIGH,bot,sCastType,\"立即恢复，避免可见致死窗口\"\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 4408,
+          "before": [],
+          "after": [
+            "    -- Cover every TP motive, including the mode-independent recovery fallback.\r\n",
+            "    -- Do not use enemy cooldowns or a terrain juke as proof of channel survival.\r\n",
+            "    local channel = hItem:GetChannelTime()\r\n",
+            "    if channel <= 0 then channel = 3.0 end\r\n",
+            "    if J.GetVisibleThreatBudget(bot,channel).lethal then return BOT_ACTION_DESIRE_NONE end\r\n",
+            "\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "ccfe797a66a52667747191ec1fca02d40f2a34e9a19b8f314c64994c5ec7bbf1",
+      "resultSha256": "645f7713633c1fee24061c6d92c1da9edb5e92f195e94c8e10cef0b81e5557a2",
+      "issues": [
+        "R296-ATTACK-OWNERSHIP"
+      ],
+      "operations": [
+        {
+          "startLine": 23,
+          "before": [],
+          "after": [
+            "local emergencyRetreat = false;\r\n"
+          ]
+        },
+        {
+          "startLine": 45,
+          "before": [],
+          "after": [
+            "    emergencyRetreat = false\r\n",
+            "    if bot:IsAlive() and J.ShouldDisengageLane(bot) then\r\n",
+            "        emergencyRetreat = true\r\n",
+            "        return BOT_MODE_DESIRE_ABSOLUTE * 1.25\r\n",
+            "    end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 194,
+          "before": [],
+          "after": [
+            "    emergencyRetreat = false\r\n"
+          ]
+        },
+        {
+          "startLine": 204,
+          "before": [],
+          "after": [
+            "    -- Recheck before executing: a retained creep never bypasses current danger.\r\n",
+            "    if emergencyRetreat or (bot:IsAlive() and J.ShouldDisengageLane(bot)) then\r\n",
+            "        emergencyRetreat = false\r\n",
+            "        if not bot:IsAlive() or not J.ShouldDisengageLane(bot) then return end\r\n",
+            "        if bot:HasModifier(\"modifier_teleporting\") then\r\n",
+            "            bot:Action_ClearActions(true)\r\n",
+            "        end\r\n",
+            "        if J.CanNotUseAction(bot) or bot:IsRooted() then return end\r\n",
+            "        targetUnit = nil\r\n",
+            "        bot:SetTarget(nil)\r\n",
+            "        bot:Action_MoveToLocation(J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600))\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_sniper.lua": {
+      "baseSha256": "eae2c3c7f637f20fb3be44919f2508f5e5e84bdf323a90ff2b432156a35706b0",
+      "resultSha256": "dbef1164aaaec4a022505264396b58ca92e4a2f22a3a66c52a1df79b3c957e80",
+      "issues": [
+        "R296-CAST-ADMISSION"
+      ],
+      "operations": [
+        {
+          "startLine": 281,
+          "before": [],
+          "after": [
+            "    if J.ShouldDisengageLane(bot) then return BOT_ACTION_DESIRE_NONE end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 458,
+          "before": [],
+          "after": [
+            "    if J.ShouldDisengageLane(bot) then return BOT_ACTION_DESIRE_NONE end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 491,
+          "before": [],
+          "after": [
+            "    if J.ShouldDisengageLane(bot) then return BOT_ACTION_DESIRE_NONE end\r\n",
+            "\r\n"
+          ]
+        }
+      ]
+    },
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "8cadb7c4e9e029cb8dce45ac34d13027b8dd380d28cf9914d8ec183bad73c5dc",
+      "resultSha256": "78a2ff2ca4b5858befcefdf8227a32b5fa86daa64059577286cbca2c3ca9ce72",
+      "issues": [
+        "R296-SURVIVAL-BUDGET"
+      ],
+      "operations": [
+        {
+          "startLine": 147,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- A public, stationary-action damage budget. Enemy cooldowns are not inspected:\r\n",
+            "-- visible mana must pay for a possible spell, and its windup/travel replaces attacks.\r\n",
+            "-- This is an admission check, not a promise that every possible combo is modelled.\r\n",
+            "local groundDamage = {\r\n",
+            "    {\"modifier_sniper_shrapnel_slow\", \"sniper_shrapnel\", \"shrapnel_damage\"},\r\n",
+            "    {\"modifier_viper_nethertoxin\", \"viper_nethertoxin\", \"max_damage\"},\r\n",
+            "    {\"modifier_jakiro_macropyre_burn\", \"jakiro_macropyre\", \"damage\"},\r\n",
+            "}\r\n",
+            "function J.GetVisibleThreatBudget(bot, horizon)\r\n",
+            "    horizon = math.max(0, horizon or 3.0)\r\n",
+            "    local result = {damage=0, spellDamage=0, fieldDamage=0, towerDamage=0, projectileDamage=0, lethal=false}\r\n",
+            "    local fields = {}\r\n",
+            "    if not bot:IsAlive() or bot:IsInvulnerable() then return result end\r\n",
+            "    local function attackDamage(source, window)\r\n",
+            "        if source:IsDisarmed() then return 0 end\r\n",
+            "        local distance = GetUnitToUnitDistance(bot, source)\r\n",
+            "        local reach = math.max(0, distance-source:GetAttackRange()-32)\r\n",
+            "        local speed = math.max(1, source:GetCurrentMovementSpeed())\r\n",
+            "        local travel = reach/speed + source:GetAttackPoint()\r\n",
+            "        local interval = math.max(0.2, source:GetSecondsPerAttack())\r\n",
+            "        if window < travel then return 0 end\r\n",
+            "        local hits = 1 + math.floor((window-travel)/interval)\r\n",
+            "        return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)\r\n",
+            "    end\r\n",
+            "    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do\r\n",
+            "        if enemy ~= nil and enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then\r\n",
+            "            local budget = attackDamage(enemy,horizon)\r\n",
+            "            local bestSpell = 0\r\n",
+            "            local distance = GetUnitToUnitDistance(bot,enemy)\r\n",
+            "            for slot=0,5 do\r\n",
+            "                local a = enemy:GetAbilityInSlot(slot)\r\n",
+            "                if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()\r\n",
+            "                    and enemy:GetMana() >= a:GetManaCost() and a:GetTargetTeam() ~= 1 then\r\n",
+            "                    local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat(\"damage\"))\r\n",
+            "                    if raw > 0 then\r\n",
+            "                        local range = a:GetCastRange()\r\n",
+            "                        if range <= 0 then range = a:GetAOERadius() end\r\n",
+            "                        local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())\r\n",
+            "                        local projectile = a:GetSpecialValueFloat(\"projectile_speed\")\r\n",
+            "                        local delay = walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)\r\n",
+            "                        if delay <= horizon then\r\n",
+            "                            local kind = a:GetDamageType()\r\n",
+            "                            if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end\r\n",
+            "                            local damage = bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)\r\n",
+            "                            local combo = damage+attackDamage(enemy,horizon-delay)\r\n",
+            "                            if combo > budget then budget,bestSpell = combo,damage end\r\n",
+            "                        end\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "            result.damage = result.damage+budget\r\n",
+            "            result.spellDamage = result.spellDamage+bestSpell\r\n",
+            "            -- A running field is already paid for; low current mana does not remove it.\r\n",
+            "            if bot:WasRecentlyDamagedByAnyHero(1.1) then\r\n",
+            "                for _,field in ipairs(groundDamage) do\r\n",
+            "                    if bot:HasModifier(field[1]) then\r\n",
+            "                        local a = enemy:GetAbilityByName(field[2])\r\n",
+            "                        if a ~= nil and a:IsTrained() then\r\n",
+            "                            local damage = bot:GetActualIncomingDamage(a:GetSpecialValueFloat(field[3])*horizon,DAMAGE_TYPE_MAGICAL)\r\n",
+            "                            fields[field[1]] = math.max(fields[field[1]] or 0,damage)\r\n",
+            "                        end\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    for _,damage in pairs(fields) do result.fieldDamage = result.fieldDamage+damage end\r\n",
+            "    result.damage = result.damage+result.fieldDamage\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(900,true)) do\r\n",
+            "        if tower ~= nil and tower:CanBeSeen() and J.IsValid(tower) and tower:GetAttackTarget() == bot then\r\n",
+            "            local damage = attackDamage(tower,horizon)\r\n",
+            "            result.towerDamage = result.towerDamage+damage\r\n",
+            "            result.damage = result.damage+damage\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    for _,p in pairs(bot:GetIncomingTrackingProjectiles()) do\r\n",
+            "        local source = p.caster\r\n",
+            "        if source ~= nil and source:CanBeSeen() and source:GetTeam() ~= bot:GetTeam() then\r\n",
+            "            local raw,kind = 0,DAMAGE_TYPE_PHYSICAL\r\n",
+            "            if p.is_attack then raw = source:GetAttackDamage()\r\n",
+            "            elseif p.ability ~= nil then\r\n",
+            "                raw = math.max(p.ability:GetAbilityDamage(),p.ability:GetSpecialValueFloat(\"damage\"))\r\n",
+            "                kind = p.ability:GetDamageType()\r\n",
+            "                if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end\r\n",
+            "            end\r\n",
+            "            if raw > 0 then result.projectileDamage = result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    -- Flights already launched form a lower bound; do not count them twice as\r\n",
+            "    -- both an in-flight hit and the source's next possible attack/spell.\r\n",
+            "    result.damage = math.max(result.damage,result.projectileDamage)\r\n",
+            "    result.lethal = result.damage >= bot:GetHealth()+math.max(0,bot:GetHealthRegen())*horizon\r\n",
+            "    return result\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- One boundary for lane attack ownership. The selected TeamRoam Think is the\r\n",
+            "-- only movement writer; selectors and item/hero checks only reject unsafe work.\r\n",
+            "function J.ShouldDisengageLane(bot)\r\n",
+            "    if DotaTime() < 0 or DotaTime() > 12*60 then return false end\r\n",
+            "    -- Think, desire and skill selectors share one observation in an engine tick.\r\n",
+            "    -- Healing/movement invalidate it; no observation survives into another tick.\r\n",
+            "    local at,hp,loc = DotaTime(),bot:GetHealth(),bot:GetLocation()\r\n",
+            "    local old = bot.publicLaneThreat\r\n",
+            "    if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y then\r\n",
+            "        return old.risk.lethal,old.risk\r\n",
+            "    end\r\n",
+            "    local risk = J.GetVisibleThreatBudget(bot,3.0)\r\n",
+            "    bot.publicLaneThreat = {at=at,hp=hp,x=loc.x,y=loc.y,risk=risk}\r\n",
+            "    return risk.lethal, risk\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

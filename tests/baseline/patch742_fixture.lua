@@ -22,6 +22,16 @@ return function(hero, choice, outfit)
             return n
         end
         function a:GetTargetType()return 3 end
+        function a:GetTargetTeam()
+            local team=d.AbilityUnitTargetTeam or ''
+            if team:find('FRIENDLY',1,true)then return 1 end
+            if team:find('ENEMY',1,true)then return 2 end
+            return 0
+        end
+        function a:GetDamageType()
+            local kind=d.AbilityUnitDamageType or ''
+            return kind:find('PHYSICAL',1,true)and 1 or(kind:find('PURE',1,true)and 4 or 2)
+        end
         function a:IsPassive()return (d.AbilityBehavior or ''):find('PASSIVE',1,true)~=nil end
         function a:IsTalent()return name:find('special_bonus_',1,true)==1 end
         function a:IsHidden()return self.hidden==true end
@@ -85,6 +95,7 @@ return function(hero, choice, outfit)
         function u:GetSpellAmp()return 0 end
         function u:GetAttackRange()return self.range or 150 end
         function u:GetCurrentMovementSpeed()return 300 end
+        function u:GetAttackPoint()return 0.3 end
         function u:GetSecondsPerAttack()return 1.5 end
         function u:GetMovementDirectionStability()return 1 end
         function u:GetAnimActivity()return 0 end
@@ -114,12 +125,22 @@ return function(hero, choice, outfit)
         function u:GetNearbyTowers()return {}end
         function u:GetNearbyNeutralCreeps()return {}end
         function u:GetNearbyTrees()return {}end
+        function u:GetIncomingTrackingProjectiles()return self.projectiles or {}end
         function u:GetRespawnTime()return 0 end
         function u:GetActualIncomingDamage(n,kind)s.incoming={damage=n,kind=kind};return n end
         function u:GetExtrapolatedLocation(delay)s.extrapolation=delay;return self:GetLocation()end
         function u:FindAoELocation(_,_,_,_,radius,delay)s.aoe={radius=radius,delay=delay};return {count=2,targetloc=vec(500)}end
-        function u:GetAbilityInSlot(index)local name=data.heroes[hero][index+1];return name and s.abilities[name]or nil end
-        function u:GetAbilityByName(name)return s.abilities[name]end
+        function u:GetAbilityInSlot(index)
+            if self~=s.bot then return self.abilities and self.abilities[index]or nil end
+            local name=data.heroes[hero][index+1];return name and s.abilities[name]or nil
+        end
+        function u:GetAbilityByName(name)
+            if self~=s.bot then
+                for _,a in pairs(self.abilities or {})do if a:GetName()==name then return a end end
+                return nil
+            end
+            return s.abilities[name]
+        end
         function u:ActionImmediate_LevelAbility(name)s.actions[#s.actions+1]={'level',name}end
         function u:Action_ClearActions()s.cleared=true end
         local function action(kind,a,target)

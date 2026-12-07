@@ -37,7 +37,8 @@ def adapt(relative,raw):
                 if count:changes.append(dict(kind='deferred-default-purchase',item=item,count=count))
             raw=(text[:start]+body+text[end:]).encode('utf8')
     for filename,kind in [('compatibility_742a.json','7.42a-compatibility'),
-                          ('compatibility_followups.json','hero-followup-compatibility')]:
+                          ('compatibility_followups.json','hero-followup-compatibility'),
+                          ('compatibility_lane_safety.json','r296-lane-survival')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

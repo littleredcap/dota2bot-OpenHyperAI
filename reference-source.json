@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "Offline contract fixes verified; R296 fixed-five 10-minute diagnostic played; remaining 48 heroes not played",
+  "runtimeStatus": "R296 visible survival/admission fixes offline verified; new behavior not played",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "0f4befb452252ba5374a48ca8deaf2d50b8c10426e5fe19964d2008840214cac",
+    "ability_item_usage_generic.lua": "67c51a2fdb2ae762857baff929569ef31c92a168dd92087175e55fc11ce1e3d5",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "61169c3dd512c13d24b37103d9652b48d453a74175a44f993d019339d5faf788",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "efb44bac247af3d09874c1c0a77a2b747b7c4102e6370a4a52001e13f140830a",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "ccfe797a66a52667747191ec1fca02d40f2a34e9a19b8f314c64994c5ec7bbf1",
+    "mode_team_roam_generic.lua": "645f7713633c1fee24061c6d92c1da9edb5e92f195e94c8e10cef0b81e5557a2",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -151,7 +151,7 @@
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
     "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
     "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
-    "BotLib/hero_sniper.lua": "eae2c3c7f637f20fb3be44919f2508f5e5e84bdf323a90ff2b432156a35706b0",
+    "BotLib/hero_sniper.lua": "dbef1164aaaec4a022505264396b58ca92e4a2f22a3a66c52a1df79b3c957e80",
     "BotLib/hero_spectre.lua": "79b41f5f7388abf3c521422fbfe169d4875e8a21399bb1e413124a258b6ba712",
     "BotLib/hero_sven.lua": "acec98ef3e8dc22bfe377d3468cf960411eef1e5e59d8bba6bc087b7ada16023",
     "BotLib/hero_templar_assassin.lua": "8da1d37befb37874af2a06d88c13f56d70845d25ff72a132df6cf453d92c63ee",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "8cadb7c4e9e029cb8dce45ac34d13027b8dd380d28cf9914d8ec183bad73c5dc"
+    "FunLib/jmz_func.lua": "78a2ff2ca4b5858befcefdf8227a32b5fa86daa64059577286cbca2c3ca9ce72"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -266,6 +266,13 @@
     "FunLib/jmz_func.lua": [
       {
         "kind": "remove-nonexecuting-nested-api-comment"
+      },
+      {
+        "kind": "r296-lane-survival",
+        "issues": [
+          "R296-SURVIVAL-BUDGET"
+        ],
+        "patchSha256": "964bb801e509f85b93738d0b134ae04d08f13679b51fcb5b44e7ecd4e4fd2185"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -276,6 +283,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "r296-lane-survival",
+        "issues": [
+          "R296-TP-HEAL"
+        ],
+        "patchSha256": "964bb801e509f85b93738d0b134ae04d08f13679b51fcb5b44e7ecd4e4fd2185"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -793,6 +807,13 @@
           "F02"
         ],
         "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
+      },
+      {
+        "kind": "r296-lane-survival",
+        "issues": [
+          "R296-CAST-ADMISSION"
+        ],
+        "patchSha256": "964bb801e509f85b93738d0b134ae04d08f13679b51fcb5b44e7ecd4e4fd2185"
       }
     ],
     "BotLib/hero_kunkka.lua": [
@@ -812,17 +833,26 @@
         ],
         "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
+    ],
+    "mode_team_roam_generic.lua": [
+      {
+        "kind": "r296-lane-survival",
+        "issues": [
+          "R296-ATTACK-OWNERSHIP"
+        ],
+        "patchSha256": "964bb801e509f85b93738d0b134ae04d08f13679b51fcb5b44e7ecd4e4fd2185"
+      }
     ]
   },
   "validation": {
-    "lua51Syntax": 91,
-    "luaTestEntries": 9,
-    "behaviorChecks": 148,
+    "lua51Syntax": 92,
+    "luaTestEntries": 10,
+    "behaviorChecks": 176,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5
+    "liveMatch": false,
+    "liveMatchHeroCount": 0
   },
   "liveMatches": [
     {

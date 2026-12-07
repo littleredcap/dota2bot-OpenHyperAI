@@ -147,6 +147,117 @@ function J.CanNotUseAction( bot )
 
 end
 
+-- A public, stationary-action damage budget. Enemy cooldowns are not inspected:
+-- visible mana must pay for a possible spell, and its windup/travel replaces attacks.
+-- This is an admission check, not a promise that every possible combo is modelled.
+local groundDamage = {
+    {"modifier_sniper_shrapnel_slow", "sniper_shrapnel", "shrapnel_damage"},
+    {"modifier_viper_nethertoxin", "viper_nethertoxin", "max_damage"},
+    {"modifier_jakiro_macropyre_burn", "jakiro_macropyre", "damage"},
+}
+function J.GetVisibleThreatBudget(bot, horizon)
+    horizon = math.max(0, horizon or 3.0)
+    local result = {damage=0, spellDamage=0, fieldDamage=0, towerDamage=0, projectileDamage=0, lethal=false}
+    local fields = {}
+    if not bot:IsAlive() or bot:IsInvulnerable() then return result end
+    local function attackDamage(source, window)
+        if source:IsDisarmed() then return 0 end
+        local distance = GetUnitToUnitDistance(bot, source)
+        local reach = math.max(0, distance-source:GetAttackRange()-32)
+        local speed = math.max(1, source:GetCurrentMovementSpeed())
+        local travel = reach/speed + source:GetAttackPoint()
+        local interval = math.max(0.2, source:GetSecondsPerAttack())
+        if window < travel then return 0 end
+        local hits = 1 + math.floor((window-travel)/interval)
+        return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
+    end
+    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do
+        if enemy ~= nil and enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+            local budget = attackDamage(enemy,horizon)
+            local bestSpell = 0
+            local distance = GetUnitToUnitDistance(bot,enemy)
+            for slot=0,5 do
+                local a = enemy:GetAbilityInSlot(slot)
+                if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()
+                    and enemy:GetMana() >= a:GetManaCost() and a:GetTargetTeam() ~= 1 then
+                    local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))
+                    if raw > 0 then
+                        local range = a:GetCastRange()
+                        if range <= 0 then range = a:GetAOERadius() end
+                        local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())
+                        local projectile = a:GetSpecialValueFloat("projectile_speed")
+                        local delay = walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)
+                        if delay <= horizon then
+                            local kind = a:GetDamageType()
+                            if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
+                            local damage = bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)
+                            local combo = damage+attackDamage(enemy,horizon-delay)
+                            if combo > budget then budget,bestSpell = combo,damage end
+                        end
+                    end
+                end
+            end
+            result.damage = result.damage+budget
+            result.spellDamage = result.spellDamage+bestSpell
+            -- A running field is already paid for; low current mana does not remove it.
+            if bot:WasRecentlyDamagedByAnyHero(1.1) then
+                for _,field in ipairs(groundDamage) do
+                    if bot:HasModifier(field[1]) then
+                        local a = enemy:GetAbilityByName(field[2])
+                        if a ~= nil and a:IsTrained() then
+                            local damage = bot:GetActualIncomingDamage(a:GetSpecialValueFloat(field[3])*horizon,DAMAGE_TYPE_MAGICAL)
+                            fields[field[1]] = math.max(fields[field[1]] or 0,damage)
+                        end
+                    end
+                end
+            end
+        end
+    end
+    for _,damage in pairs(fields) do result.fieldDamage = result.fieldDamage+damage end
+    result.damage = result.damage+result.fieldDamage
+    for _,tower in pairs(bot:GetNearbyTowers(900,true)) do
+        if tower ~= nil and tower:CanBeSeen() and J.IsValid(tower) and tower:GetAttackTarget() == bot then
+            local damage = attackDamage(tower,horizon)
+            result.towerDamage = result.towerDamage+damage
+            result.damage = result.damage+damage
+        end
+    end
+    for _,p in pairs(bot:GetIncomingTrackingProjectiles()) do
+        local source = p.caster
+        if source ~= nil and source:CanBeSeen() and source:GetTeam() ~= bot:GetTeam() then
+            local raw,kind = 0,DAMAGE_TYPE_PHYSICAL
+            if p.is_attack then raw = source:GetAttackDamage()
+            elseif p.ability ~= nil then
+                raw = math.max(p.ability:GetAbilityDamage(),p.ability:GetSpecialValueFloat("damage"))
+                kind = p.ability:GetDamageType()
+                if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
+            end
+            if raw > 0 then result.projectileDamage = result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end
+        end
+    end
+    -- Flights already launched form a lower bound; do not count them twice as
+    -- both an in-flight hit and the source's next possible attack/spell.
+    result.damage = math.max(result.damage,result.projectileDamage)
+    result.lethal = result.damage >= bot:GetHealth()+math.max(0,bot:GetHealthRegen())*horizon
+    return result
+end
+
+-- One boundary for lane attack ownership. The selected TeamRoam Think is the
+-- only movement writer; selectors and item/hero checks only reject unsafe work.
+function J.ShouldDisengageLane(bot)
+    if DotaTime() < 0 or DotaTime() > 12*60 then return false end
+    -- Think, desire and skill selectors share one observation in an engine tick.
+    -- Healing/movement invalidate it; no observation survives into another tick.
+    local at,hp,loc = DotaTime(),bot:GetHealth(),bot:GetLocation()
+    local old = bot.publicLaneThreat
+    if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y then
+        return old.risk.lethal,old.risk
+    end
+    local risk = J.GetVisibleThreatBudget(bot,3.0)
+    bot.publicLaneThreat = {at=at,hp=hp,x=loc.x,y=loc.y,risk=risk}
+    return risk.lethal, risk
+end
+
 function J.CanNotUseAbility( bot )
 
 	return not bot:IsAlive()

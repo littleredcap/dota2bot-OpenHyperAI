@@ -53,6 +53,10 @@ return function()
             return enemy and s.nearby or s.friendly or {}
         end
         function u:GetNearbyHeroes(_,enemy)return enemy and s.enemies or s.allies end
+        function u:GetNearbyTowers()return s.towers or {}end
+        function u:GetAbilityInSlot()return nil end
+        function u:GetSpellAmp()return 0 end
+        function u:Action_MoveToLocation(loc)s.actions[#s.actions+1]={'move',loc}end
         function u:WasRecentlyDamagedByAnyHero()return v.recentDamage==true end
         function u:FindItemSlot(name)return v.items and v.items[name]or -1 end
         function u:GetItemSlotType(slot)return slot>=0 and 0 or -1 end
@@ -63,7 +67,8 @@ return function()
     local e=setmetatable({GetBot=function()return s.bot end,GetScriptDirectory=function()return 'bots'end,
         GetTeam=function()return 2 end,GetOpposingTeam=function()return 3 end,GetTeamPlayers=function()return {}end,
         DotaTime=function()return s.clock end,GameTime=function()return s.game end,
-        GetGameMode=function()return 1 end,GetUnitList=function()return {}end,Vector=function(x,y,z)return {x=x,y=y,z=z}end,
+        GetGameMode=function()return 1 end,GetUnitList=function(k)return k==2 and s.enemies or {}end,Vector=function(x,y,z)return {x=x,y=y,z=z}end,
+        IsHeroAlive=function()return true end,GetHeroLevel=function()return 3 end,UNIT_LIST_ENEMY_HEROES=2,
         GetUnitToUnitDistance=dist,GetUnitToLocationDistance=function(a,b)local x=a:GetLocation();return math.sqrt((x.x-b.x)^2+(x.y-b.y)^2)end,
         DAMAGE_TYPE_PHYSICAL=1,ATTRIBUTE_INTELLECT=2,ITEM_SLOT_TYPE_MAIN=0,
         BOT_MODE_NONE=0,BOT_MODE_LANING=1,BOT_MODE_RETREAT=2,BOT_MODE_ATTACK=3,
