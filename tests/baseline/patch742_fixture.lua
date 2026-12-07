@@ -37,6 +37,7 @@ return function(hero, choice, outfit)
         function a:IsHidden()return self.hidden==true end
         function a:IsTrained()return self.trained or self.level>0 end
         function a:IsFullyCastable()return self.castable end
+        function a:IsInAbilityPhase()return self.phase==true end
         function a:CanAbilityBeUpgraded()return self.upgrade==true end
         function a:GetSpecialValueFloat(k)
             local raw=(d.AbilityValues or {})[k] or d[k]
@@ -96,6 +97,11 @@ return function(hero, choice, outfit)
         function u:GetAttackRange()return self.range or 150 end
         function u:GetCurrentMovementSpeed()return 300 end
         function u:GetAttackPoint()return 0.3 end
+        function u:GetAttackSpeed()return 1 end
+        function u:GetAttackProjectileSpeed()return 3000 end
+        function u:GetLastAttackTime()return 0 end
+        function u:GetAnimCycle()return 0 end
+        function u:GetAssignedLane()return 0 end
         function u:GetSecondsPerAttack()return 1.5 end
         function u:GetMovementDirectionStability()return 1 end
         function u:GetAnimActivity()return 0 end
@@ -103,6 +109,7 @@ return function(hero, choice, outfit)
         function u:GetActiveMode()return 1 end
         function u:GetNetWorth()return 6000 end
         function u:IsHero()return self.hero end
+        function u:IsTower()return false end
         function u:IsAlive()return not self.dead end
         function u:IsNull()return false end
         function u:CanBeSeen()return self.visible end

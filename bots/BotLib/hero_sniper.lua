@@ -35,6 +35,13 @@ local tAllAbilityBuildList = {
 						{2,3,2,1,2,6,2,3,3,3,6,1,1,1,6},
 }
 
+-- OHA R178/R187 mid policy: Headshot first, then Shrapnel instead of
+-- randomly postponing the lane pressure skill. Keep the legal baseline tail.
+if sOutfitType == 'outfit_mid' then
+    tAllAbilityBuildList = {tAllAbilityBuildList[1]}
+    tTalentTreeList['t10'] = {10, 0} -- Headshot damage, as in the OHA mid build.
+end
+
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
 
 local nTalentBuildList = J.Skill.GetTalentBuild( tTalentTreeList )
@@ -91,7 +98,7 @@ tOutFitList['outfit_tank'] = tOutFitList['outfit_carry']
 
 X['sBuyList'] = tOutFitList[sOutfitType]
 
-if RandomInt( 1, 99 ) >= 88
+if sOutfitType ~= 'outfit_mid' and RandomInt( 1, 99 ) >= 88
 then
 	X['sBuyList'] = {
 					"item_ranged_carry_outfit",
@@ -190,10 +197,57 @@ local castASDesire, castASTarget
 
 
 local nKeepMana, nMP, nHP, nLV, hEnemyHeroList
-local lastAbilityQTime = 0
-local lastAbilityQLocation = Vector( 0, 0 )
+local lastAbilityQTime = -90
+local shrapnelZones = {}
+local pendingShrapnel
+local shrapnelSpent = 0
+local nextShrapnelCharge
+
+local function GetShrapnelCharges()
+	-- The bot API exposes item charges, but does not expose Shrapnel's charge count.
+	local maximum = abilityQ:GetSpecialValueInt('AbilityCharges')
+	return (maximum > 0 and maximum or 3) - shrapnelSpent
+end
+
+
+local function UpdateShrapnel(now)
+	if nextShrapnelCharge == nil and pendingShrapnel == nil then return end
+	local recharge = abilityQ:GetSpecialValueFloat('AbilityChargeRestoreTime')
+	if recharge <= 0 then recharge = 35 end
+	while nextShrapnelCharge ~= nil and now >= nextShrapnelCharge do
+		shrapnelSpent = math.max(0, shrapnelSpent - 1)
+		nextShrapnelCharge = shrapnelSpent > 0 and nextShrapnelCharge + recharge or nil
+	end
+	if pendingShrapnel == nil then return end
+	local active = bot:GetCurrentActiveAbility()
+	if not bot:IsAlive() or (active ~= nil and active ~= abilityQ) then
+		pendingShrapnel = nil
+		return
+	end
+	local manaCost = abilityQ:GetManaCost()
+	local expectedMana = pendingShrapnel.mana * bot:GetMaxMana() / pendingShrapnel.maxMana
+	if abilityQ:IsInAbilityPhase() then
+		pendingShrapnel.phaseSeen = true
+	elseif expectedMana - bot:GetMana() >= manaCost - 5 then
+		shrapnelSpent = shrapnelSpent + 1
+		nextShrapnelCharge = nextShrapnelCharge or now + recharge
+		if pendingShrapnel.phaseSeen or active == abilityQ then
+			shrapnelZones[#shrapnelZones + 1] = {
+				location = pendingShrapnel.location,
+				radius = pendingShrapnel.radius,
+				expires = now + abilityQ:GetSpecialValueFloat('damage_delay') + abilityQ:GetSpecialValueFloat('duration'),
+			}
+		end
+		pendingShrapnel = nil
+	elseif now - lastAbilityQTime >= 1.5 then
+		pendingShrapnel = nil
+	end
+end
 
 function X.SkillsComplement()
+
+    UpdateShrapnel(DotaTime())
+    if pendingShrapnel ~= nil then return end
 
 
 	X.ConsiderTarget()
@@ -230,14 +284,15 @@ function X.SkillsComplement()
 	end
 
 	castQDesire, castQLocation = X.ConsiderQ()
-	if ( castQDesire > 0 )
+	if castQDesire > 0 and GetUnitToLocationDistance(bot, castQLocation) <= abilityQ:GetCastRange()
 	then
 
 		J.SetQueuePtToINT( bot, false )
 
+        lastAbilityQTime = DotaTime()
+        pendingShrapnel = {location=castQLocation, mana=bot:GetMana(), maxMana=bot:GetMaxMana(),
+            radius=math.max(abilityQ:GetAOERadius(),abilityQ:GetSpecialValueInt('radius'))}
 		bot:ActionQueue_UseAbilityOnLocation( abilityQ, castQLocation )
-		lastAbilityQTime = DotaTime()
-		lastAbilityQLocation = castQLocation
 		return
 	end
 	
@@ -278,33 +333,109 @@ function X.ConsiderTarget()
 
 end
 
+-- Read-only OHA lane ideas, adapted to the reference predictor. This does
+-- not replace native Lane or issue movement/attack orders from a selector.
+local function IsMidLaning()
+    return DotaTime() >= 0 and DotaTime() <= 12*60 and bot:GetAssignedLane() == LANE_MID
+        and (J.IsLaning(bot) or J.IsGoingOnSomeone(bot) or J.IsRetreating(bot))
+end
+
+function X.HasLaningCreepShot(occupied)
+    if J.IsAttacking(bot) then return true end
+    local range = math.min(1600,bot:GetAttackRange()+50)
+    for _,enemy in ipairs({true,false}) do
+        for _,creep in ipairs(bot:GetNearbyLaneCreeps(range,enemy)) do
+            if creep:CanBeSeen() and J.IsValid(creep) and not creep:IsAttackImmune()
+                and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)
+                and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then
+                local delay = J.GetAttackProDelayTime(bot,creep)
+                if J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay)
+                    or J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1) then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- A target already in range, with creep cover and either a reach advantage
+-- or an enemy shot committed to a creep. Take Aim must not start a chase.
+local function CanAimInLane(target)
+    if J.IsRetreating(bot) or J.IsAttacking(bot) or target == nil or not target:CanBeSeen()
+        or not J.IsValidHero(target) or J.IsSuspiciousIllusion(target) or nHP < 0.6
+        or not J.IsInRange(bot,target,bot:GetAttackRange()-75) or X.HasLaningCreepShot(0.1) then return false end
+    local enemyCreeps = #bot:GetNearbyLaneCreeps(600,true)
+    local cover = #bot:GetNearbyLaneCreeps(600,false) >= math.max(2,enemyCreeps-1)
+    if GetHeightLevel(bot:GetLocation()) < GetHeightLevel(target:GetLocation()) then return false end
+    local victim = target:GetAttackTarget()
+    local onCreep = victim ~= nil and victim:CanBeSeen() and J.IsValid(victim)
+        and string.find(victim:GetUnitName(),'creep_',1,true) ~= nil
+    local since = GameTime()-target:GetLastAttackTime()
+    local committed = onCreep and (J.IsAttacking(target) or since >= 0 and since < 0.35)
+    local reach = GetUnitToUnitDistance(bot,target) > target:GetAttackRange()+65
+    return (cover and enemyCreeps <= 4 and (committed or reach)) or enemyCreeps <= 1 and nHP >= 0.7
+end
+
+function X.ConsiderMidLaningQ(creeps,enemies,radius,delay)
+    if not IsMidLaning() then return nil end
+    if not J.IsRetreating(bot) and X.HasLaningCreepShot(abilityQ:GetCastPoint()) then return BOT_ACTION_DESIRE_NONE end
+    local reserve = abilityR:IsTrained() and abilityR:GetManaCost() or abilityQ:GetManaCost()
+    if GetShrapnelCharges() < 2 or bot:GetMana()-abilityQ:GetManaCost() < reserve then return BOT_ACTION_DESIRE_NONE end
+    for _,enemy in ipairs(enemies) do
+        if enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy)
+            and J.CanCastOnNonMagicImmune(enemy) and not enemy:HasModifier('modifier_sniper_shrapnel_slow')
+            and (not J.IsRetreating(bot) or J.IsInRange(bot,enemy,bot:GetAttackRange()+150)) then
+            local enemyLoc = J.GetCorrectLoc(enemy,delay)
+            for _,creep in ipairs(creeps) do
+                if creep:CanBeSeen() and J.IsValid(creep) then
+                    local creepLoc = J.GetCorrectLoc(creep,delay)
+                    local gap = J.GetLocationToLocationDistance(enemyLoc,creepLoc)
+                    -- Aim at the hero when possible; otherwise bridge to a
+                    -- nearby creep without leaving either at the field's rim.
+                    local point = enemyLoc
+                    if gap > radius-25 then point = (enemyLoc+creepLoc)/2 end
+                    if gap <= (radius-25)*1.6 and GetUnitToLocationDistance(bot,point) <= abilityQ:GetCastRange()
+                        and not X.IsAbiltyQCastedHere(point,radius) then return BOT_ACTION_DESIRE_HIGH,point end
+                end
+            end
+        end
+    end
+    -- Retreat may still use the original defensive slow; ordinary lane work
+    -- may not fall through into target-chasing or blind wave shoving.
+    if not J.IsRetreating(bot) then return BOT_ACTION_DESIRE_NONE end
+    return nil
+end
+
 function X.ConsiderQ()
     if J.ShouldDisengageLane(bot) then return BOT_ACTION_DESIRE_NONE end
 
 
 	if not abilityQ:IsFullyCastable()
-		or lastAbilityQTime > DotaTime() - 0.5
+		or pendingShrapnel ~= nil or DotaTime()-lastAbilityQTime < 1.5
 	then return 0 end
 
-	local nCastRange = 1600	--abilityQ:GetCastRange()
+	local nCastRange = abilityQ:GetCastRange()
 	local nSkillLV = abilityQ:GetLevel()
-	local nDamage = ( 15 + 20 * ( nSkillLV -1 ) ) * 11
-	local nRadius = abilityQ:GetAOERadius()
+	local impactDelay = abilityQ:GetCastPoint()+abilityQ:GetSpecialValueFloat("damage_delay")
+	local nRadius = math.max(abilityQ:GetAOERadius(),abilityQ:GetSpecialValueInt("radius"))
 	local nCastPoint = abilityQ:GetCastPoint()
 	local botLocation = bot:GetLocation()
 
 	local nEnemysLaneCreepsInSkillRange = bot:GetNearbyLaneCreeps( 1600, true )
 	local nEnemysHeroesInSkillRange = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
-	local nCanHurtCreepsLocationAoE = bot:FindAoELocation( true, false, botLocation, nCastRange, nRadius, 0.8, 0 )
+	local nCanHurtCreepsLocationAoE = bot:FindAoELocation( true, false, botLocation, nCastRange, nRadius, impactDelay, 0 )
 	local nCanHurtCreepCount = nCanHurtCreepsLocationAoE ~= nil and nCanHurtCreepsLocationAoE.count or 0
 	if nCanHurtCreepsLocationAoE == nil
 		or J.GetInLocLaneCreepCount( bot, 1600, nRadius, nCanHurtCreepsLocationAoE.targetloc ) <= 2	--检查半径内是否真的有小兵
 	then
 		 nCanHurtCreepCount = 0
 	end
-	local nCanHurtHeroLocationAoE = bot:FindAoELocation( true, true, botLocation, nCastRange, nRadius-30, 0.8, 0 )
+	local nCanHurtHeroLocationAoE = bot:FindAoELocation( true, true, botLocation, nCastRange, nRadius-30, impactDelay, 0 )
 
+    local laneDesire,laneLocation = X.ConsiderMidLaningQ(nEnemysLaneCreepsInSkillRange,nEnemysHeroesInSkillRange,nRadius,impactDelay)
+    if laneDesire ~= nil then return laneDesire,laneLocation end
 	local npcTarget = J.GetProperTarget( bot )
 
 	--对多个敌方英雄使用
@@ -321,7 +452,7 @@ function X.ConsiderQ()
 	if J.IsValidHero( npcTarget )
 		and not npcTarget:HasModifier( "modifier_sniper_shrapnel_slow" )
 		and J.CanCastOnNonMagicImmune( npcTarget )
-		and J.IsInRange( npcTarget, bot, nCastRange + 300 )
+		and J.IsInRange( npcTarget, bot, nCastRange )
 		and ( nSkillLV >= 3 or bot:GetMana() >= nKeepMana )
 		and not X.IsAbiltyQCastedHere( npcTarget:GetLocation(), nRadius )
 	then
@@ -342,7 +473,7 @@ function X.ConsiderQ()
 		end
 
 		--对当前目标使用技能
-		local npcTargetLocInFuture = J.GetCorrectLoc( npcTarget, nCastPoint + 1.8 )
+		local npcTargetLocInFuture = J.GetCorrectLoc( npcTarget, impactDelay )
 		if J.GetLocationToLocationDistance( npcTarget:GetLocation(), npcTargetLocInFuture ) > 300
 			and npcTarget:GetMovementDirectionStability() > 0.4
 		then
@@ -367,7 +498,7 @@ function X.ConsiderQ()
 			then
 				castDistance = castDistance + 400
 			else
-				castDistance = nCastRange + 300
+				castDistance = nCastRange
 			end
 			return BOT_ACTION_DESIRE_HIGH, J.GetUnitTowardDistanceLocation( bot, npcTarget, castDistance )
 		end
@@ -470,6 +601,10 @@ function X.ConsiderE()
 	local nDamage = bot:GetAttackDamage()
 
 	local npcTarget = bot:GetAttackTarget()
+    if IsMidLaning() then
+        if CanAimInLane(npcTarget) then return BOT_ACTION_DESIRE_HIGH end
+        return BOT_ACTION_DESIRE_NONE
+    end
 	
 	if J.IsValidHero( npcTarget )
 		and not npcTarget:IsAttackImmune()
@@ -596,14 +731,16 @@ function X.GetCastPoint( bot, unit )
 end
 
 function X.IsAbiltyQCastedHere( nLoc, nRadius )
-
-	if lastAbilityQTime < DotaTime() -10
-		or J.GetLocationToLocationDistance( lastAbilityQLocation, nLoc ) > nRadius * 1.14
-	then
-		return false
+	local covered = false
+	for i = #shrapnelZones, 1, -1 do
+		local zone = shrapnelZones[i]
+		if DotaTime() >= zone.expires then
+			table.remove(shrapnelZones, i)
+		elseif J.GetLocationToLocationDistance(zone.location, nLoc) <= (zone.radius or nRadius) * 1.14 then
+			covered = true
+		end
 	end
-
-	return true
+	return covered
 end
 
 --判定是否在不能击杀目标的情况下对目标使用大招

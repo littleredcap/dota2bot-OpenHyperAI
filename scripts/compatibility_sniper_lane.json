@@ -1,0 +1,338 @@
+{
+  "format": 1,
+  "clientBuild": 7011,
+  "sourceRevision": 11312565,
+  "baseBehaviorCommit": "c74141f6c9d892c000cc675d3eaf79a649fcdf3c",
+  "legacySourceCommit": "0988797312c48a502867ae5455b30bd5f8a8994e",
+  "legacyHeroBlob": "12958b3fda6395f901b80a8e93b6e14accfcc196",
+  "legacyHeroSha256": "d7d1c8b396e4d935225a8b34492b61cba1184bce42658e31de15d345be525fa1",
+  "files": {
+    "BotLib/hero_sniper.lua": {
+      "baseSha256": "dbef1164aaaec4a022505264396b58ca92e4a2f22a3a66c52a1df79b3c957e80",
+      "resultSha256": "9a2ffdf2e992961387f673513c62ad228ff7fb70143cd892dbdf307164d2aab8",
+      "issues": [
+        "XY-SNIPER-MID-BUILD",
+        "XY-SNIPER-LANE-Q",
+        "XY-SNIPER-SHOT-PRIORITY",
+        "XY-SNIPER-AIM-WINDOW",
+        "XY-SNIPER-FIELD-LIFECYCLE"
+      ],
+      "operations": [
+        {
+          "startLine": 36,
+          "before": [],
+          "after": [
+            "\r\n",
+            "-- OHA R178/R187 mid policy: Headshot first, then Shrapnel instead of\r\n",
+            "-- randomly postponing the lane pressure skill. Keep the legal baseline tail.\r\n",
+            "if sOutfitType == 'outfit_mid' then\r\n",
+            "    tAllAbilityBuildList = {tAllAbilityBuildList[1]}\r\n",
+            "    tTalentTreeList['t10'] = {10, 0} -- Headshot damage, as in the OHA mid build.\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 93,
+          "before": [
+            "if RandomInt( 1, 99 ) >= 88\r\n"
+          ],
+          "after": [
+            "if sOutfitType ~= 'outfit_mid' and RandomInt( 1, 99 ) >= 88\r\n"
+          ]
+        },
+        {
+          "startLine": 192,
+          "before": [
+            "local lastAbilityQTime = 0\r\n",
+            "local lastAbilityQLocation = Vector( 0, 0 )\r\n"
+          ],
+          "after": [
+            "local lastAbilityQTime = -90\r\n",
+            "local shrapnelZones = {}\r\n",
+            "local pendingShrapnel\r\n",
+            "local shrapnelSpent = 0\r\n",
+            "local nextShrapnelCharge\r\n",
+            "\r\n",
+            "local function GetShrapnelCharges()\r\n",
+            "\t-- The bot API exposes item charges, but does not expose Shrapnel's charge count.\r\n",
+            "\tlocal maximum = abilityQ:GetSpecialValueInt('AbilityCharges')\r\n",
+            "\treturn (maximum > 0 and maximum or 3) - shrapnelSpent\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "local function UpdateShrapnel(now)\r\n",
+            "\tif nextShrapnelCharge == nil and pendingShrapnel == nil then return end\r\n",
+            "\tlocal recharge = abilityQ:GetSpecialValueFloat('AbilityChargeRestoreTime')\r\n",
+            "\tif recharge <= 0 then recharge = 35 end\r\n",
+            "\twhile nextShrapnelCharge ~= nil and now >= nextShrapnelCharge do\r\n",
+            "\t\tshrapnelSpent = math.max(0, shrapnelSpent - 1)\r\n",
+            "\t\tnextShrapnelCharge = shrapnelSpent > 0 and nextShrapnelCharge + recharge or nil\r\n",
+            "\tend\r\n",
+            "\tif pendingShrapnel == nil then return end\r\n",
+            "\tlocal active = bot:GetCurrentActiveAbility()\r\n",
+            "\tif not bot:IsAlive() or (active ~= nil and active ~= abilityQ) then\r\n",
+            "\t\tpendingShrapnel = nil\r\n",
+            "\t\treturn\r\n",
+            "\tend\r\n",
+            "\tlocal manaCost = abilityQ:GetManaCost()\r\n",
+            "\tlocal expectedMana = pendingShrapnel.mana * bot:GetMaxMana() / pendingShrapnel.maxMana\r\n",
+            "\tif abilityQ:IsInAbilityPhase() then\r\n",
+            "\t\tpendingShrapnel.phaseSeen = true\r\n",
+            "\telseif expectedMana - bot:GetMana() >= manaCost - 5 then\r\n",
+            "\t\tshrapnelSpent = shrapnelSpent + 1\r\n",
+            "\t\tnextShrapnelCharge = nextShrapnelCharge or now + recharge\r\n",
+            "\t\tif pendingShrapnel.phaseSeen or active == abilityQ then\r\n",
+            "\t\t\tshrapnelZones[#shrapnelZones + 1] = {\r\n",
+            "\t\t\t\tlocation = pendingShrapnel.location,\r\n",
+            "\t\t\t\tradius = pendingShrapnel.radius,\r\n",
+            "\t\t\t\texpires = now + abilityQ:GetSpecialValueFloat('damage_delay') + abilityQ:GetSpecialValueFloat('duration'),\r\n",
+            "\t\t\t}\r\n",
+            "\t\tend\r\n",
+            "\t\tpendingShrapnel = nil\r\n",
+            "\telseif now - lastAbilityQTime >= 1.5 then\r\n",
+            "\t\tpendingShrapnel = nil\r\n",
+            "\tend\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 196,
+          "before": [],
+          "after": [
+            "\r\n",
+            "    UpdateShrapnel(DotaTime())\r\n",
+            "    if pendingShrapnel ~= nil then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 232,
+          "before": [
+            "\tif ( castQDesire > 0 )\r\n"
+          ],
+          "after": [
+            "\tif castQDesire > 0 and GetUnitToLocationDistance(bot, castQLocation) <= abilityQ:GetCastRange()\r\n"
+          ]
+        },
+        {
+          "startLine": 237,
+          "before": [],
+          "after": [
+            "        lastAbilityQTime = DotaTime()\r\n",
+            "        pendingShrapnel = {location=castQLocation, mana=bot:GetMana(), maxMana=bot:GetMaxMana(),\r\n",
+            "            radius=math.max(abilityQ:GetAOERadius(),abilityQ:GetSpecialValueInt('radius'))}\r\n"
+          ]
+        },
+        {
+          "startLine": 238,
+          "before": [
+            "\t\tlastAbilityQTime = DotaTime()\r\n",
+            "\t\tlastAbilityQLocation = castQLocation\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 280,
+          "before": [],
+          "after": [
+            "-- Read-only OHA lane ideas, adapted to the reference predictor. This does\r\n",
+            "-- not replace native Lane or issue movement/attack orders from a selector.\r\n",
+            "local function IsMidLaning()\r\n",
+            "    return DotaTime() >= 0 and DotaTime() <= 12*60 and bot:GetAssignedLane() == LANE_MID\r\n",
+            "        and (J.IsLaning(bot) or J.IsGoingOnSomeone(bot) or J.IsRetreating(bot))\r\n",
+            "end\r\n",
+            "\r\n",
+            "function X.HasLaningCreepShot(occupied)\r\n",
+            "    if J.IsAttacking(bot) then return true end\r\n",
+            "    local range = math.min(1600,bot:GetAttackRange()+50)\r\n",
+            "    for _,enemy in ipairs({true,false}) do\r\n",
+            "        for _,creep in ipairs(bot:GetNearbyLaneCreeps(range,enemy)) do\r\n",
+            "            if creep:CanBeSeen() and J.IsValid(creep) and not creep:IsAttackImmune()\r\n",
+            "                and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)\r\n",
+            "                and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then\r\n",
+            "                local delay = J.GetAttackProDelayTime(bot,creep)\r\n",
+            "                if J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay)\r\n",
+            "                    or J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1) then\r\n",
+            "                    return true\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- A target already in range, with creep cover and either a reach advantage\r\n",
+            "-- or an enemy shot committed to a creep. Take Aim must not start a chase.\r\n",
+            "local function CanAimInLane(target)\r\n",
+            "    if J.IsRetreating(bot) or J.IsAttacking(bot) or target == nil or not target:CanBeSeen()\r\n",
+            "        or not J.IsValidHero(target) or J.IsSuspiciousIllusion(target) or nHP < 0.6\r\n",
+            "        or not J.IsInRange(bot,target,bot:GetAttackRange()-75) or X.HasLaningCreepShot(0.1) then return false end\r\n",
+            "    local enemyCreeps = #bot:GetNearbyLaneCreeps(600,true)\r\n",
+            "    local cover = #bot:GetNearbyLaneCreeps(600,false) >= math.max(2,enemyCreeps-1)\r\n",
+            "    if GetHeightLevel(bot:GetLocation()) < GetHeightLevel(target:GetLocation()) then return false end\r\n",
+            "    local victim = target:GetAttackTarget()\r\n",
+            "    local onCreep = victim ~= nil and victim:CanBeSeen() and J.IsValid(victim)\r\n",
+            "        and string.find(victim:GetUnitName(),'creep_',1,true) ~= nil\r\n",
+            "    local since = GameTime()-target:GetLastAttackTime()\r\n",
+            "    local committed = onCreep and (J.IsAttacking(target) or since >= 0 and since < 0.35)\r\n",
+            "    local reach = GetUnitToUnitDistance(bot,target) > target:GetAttackRange()+65\r\n",
+            "    return (cover and enemyCreeps <= 4 and (committed or reach)) or enemyCreeps <= 1 and nHP >= 0.7\r\n",
+            "end\r\n",
+            "\r\n",
+            "function X.ConsiderMidLaningQ(creeps,enemies,radius,delay)\r\n",
+            "    if not IsMidLaning() then return nil end\r\n",
+            "    if not J.IsRetreating(bot) and X.HasLaningCreepShot(abilityQ:GetCastPoint()) then return BOT_ACTION_DESIRE_NONE end\r\n",
+            "    local reserve = abilityR:IsTrained() and abilityR:GetManaCost() or abilityQ:GetManaCost()\r\n",
+            "    if GetShrapnelCharges() < 2 or bot:GetMana()-abilityQ:GetManaCost() < reserve then return BOT_ACTION_DESIRE_NONE end\r\n",
+            "    for _,enemy in ipairs(enemies) do\r\n",
+            "        if enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy)\r\n",
+            "            and J.CanCastOnNonMagicImmune(enemy) and not enemy:HasModifier('modifier_sniper_shrapnel_slow')\r\n",
+            "            and (not J.IsRetreating(bot) or J.IsInRange(bot,enemy,bot:GetAttackRange()+150)) then\r\n",
+            "            local enemyLoc = J.GetCorrectLoc(enemy,delay)\r\n",
+            "            for _,creep in ipairs(creeps) do\r\n",
+            "                if creep:CanBeSeen() and J.IsValid(creep) then\r\n",
+            "                    local creepLoc = J.GetCorrectLoc(creep,delay)\r\n",
+            "                    local gap = J.GetLocationToLocationDistance(enemyLoc,creepLoc)\r\n",
+            "                    -- Aim at the hero when possible; otherwise bridge to a\r\n",
+            "                    -- nearby creep without leaving either at the field's rim.\r\n",
+            "                    local point = enemyLoc\r\n",
+            "                    if gap > radius-25 then point = (enemyLoc+creepLoc)/2 end\r\n",
+            "                    if gap <= (radius-25)*1.6 and GetUnitToLocationDistance(bot,point) <= abilityQ:GetCastRange()\r\n",
+            "                        and not X.IsAbiltyQCastedHere(point,radius) then return BOT_ACTION_DESIRE_HIGH,point end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    -- Retreat may still use the original defensive slow; ordinary lane work\r\n",
+            "    -- may not fall through into target-chasing or blind wave shoving.\r\n",
+            "    if not J.IsRetreating(bot) then return BOT_ACTION_DESIRE_NONE end\r\n",
+            "    return nil\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 285,
+          "before": [
+            "\t\tor lastAbilityQTime > DotaTime() - 0.5\r\n"
+          ],
+          "after": [
+            "\t\tor pendingShrapnel ~= nil or DotaTime()-lastAbilityQTime < 1.5\r\n"
+          ]
+        },
+        {
+          "startLine": 288,
+          "before": [
+            "\tlocal nCastRange = 1600\t--abilityQ:GetCastRange()\r\n"
+          ],
+          "after": [
+            "\tlocal nCastRange = abilityQ:GetCastRange()\r\n"
+          ]
+        },
+        {
+          "startLine": 290,
+          "before": [
+            "\tlocal nDamage = ( 15 + 20 * ( nSkillLV -1 ) ) * 11\r\n",
+            "\tlocal nRadius = abilityQ:GetAOERadius()\r\n"
+          ],
+          "after": [
+            "\tlocal impactDelay = abilityQ:GetCastPoint()+abilityQ:GetSpecialValueFloat(\"damage_delay\")\r\n",
+            "\tlocal nRadius = math.max(abilityQ:GetAOERadius(),abilityQ:GetSpecialValueInt(\"radius\"))\r\n"
+          ]
+        },
+        {
+          "startLine": 298,
+          "before": [
+            "\tlocal nCanHurtCreepsLocationAoE = bot:FindAoELocation( true, false, botLocation, nCastRange, nRadius, 0.8, 0 )\r\n"
+          ],
+          "after": [
+            "\tlocal nCanHurtCreepsLocationAoE = bot:FindAoELocation( true, false, botLocation, nCastRange, nRadius, impactDelay, 0 )\r\n"
+          ]
+        },
+        {
+          "startLine": 305,
+          "before": [
+            "\tlocal nCanHurtHeroLocationAoE = bot:FindAoELocation( true, true, botLocation, nCastRange, nRadius-30, 0.8, 0 )\r\n"
+          ],
+          "after": [
+            "\tlocal nCanHurtHeroLocationAoE = bot:FindAoELocation( true, true, botLocation, nCastRange, nRadius-30, impactDelay, 0 )\r\n"
+          ]
+        },
+        {
+          "startLine": 307,
+          "before": [],
+          "after": [
+            "    local laneDesire,laneLocation = X.ConsiderMidLaningQ(nEnemysLaneCreepsInSkillRange,nEnemysHeroesInSkillRange,nRadius,impactDelay)\r\n",
+            "    if laneDesire ~= nil then return laneDesire,laneLocation end\r\n"
+          ]
+        },
+        {
+          "startLine": 323,
+          "before": [
+            "\t\tand J.IsInRange( npcTarget, bot, nCastRange + 300 )\r\n"
+          ],
+          "after": [
+            "\t\tand J.IsInRange( npcTarget, bot, nCastRange )\r\n"
+          ]
+        },
+        {
+          "startLine": 344,
+          "before": [
+            "\t\tlocal npcTargetLocInFuture = J.GetCorrectLoc( npcTarget, nCastPoint + 1.8 )\r\n"
+          ],
+          "after": [
+            "\t\tlocal npcTargetLocInFuture = J.GetCorrectLoc( npcTarget, impactDelay )\r\n"
+          ]
+        },
+        {
+          "startLine": 369,
+          "before": [
+            "\t\t\t\tcastDistance = nCastRange + 300\r\n"
+          ],
+          "after": [
+            "\t\t\t\tcastDistance = nCastRange\r\n"
+          ]
+        },
+        {
+          "startLine": 472,
+          "before": [],
+          "after": [
+            "    if IsMidLaning() then\r\n",
+            "        if CanAimInLane(npcTarget) then return BOT_ACTION_DESIRE_HIGH end\r\n",
+            "        return BOT_ACTION_DESIRE_NONE\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 598,
+          "before": [
+            "\r\n",
+            "\tif lastAbilityQTime < DotaTime() -10\r\n",
+            "\t\tor J.GetLocationToLocationDistance( lastAbilityQLocation, nLoc ) > nRadius * 1.14\r\n",
+            "\tthen\r\n",
+            "\t\treturn false\r\n"
+          ],
+          "after": [
+            "\tlocal covered = false\r\n",
+            "\tfor i = #shrapnelZones, 1, -1 do\r\n",
+            "\t\tlocal zone = shrapnelZones[i]\r\n",
+            "\t\tif DotaTime() >= zone.expires then\r\n",
+            "\t\t\ttable.remove(shrapnelZones, i)\r\n",
+            "\t\telseif J.GetLocationToLocationDistance(zone.location, nLoc) <= (zone.radius or nRadius) * 1.14 then\r\n",
+            "\t\t\tcovered = true\r\n",
+            "\t\tend\r\n"
+          ]
+        },
+        {
+          "startLine": 604,
+          "before": [
+            "\r\n",
+            "\treturn true\r\n"
+          ],
+          "after": [
+            "\treturn covered\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
