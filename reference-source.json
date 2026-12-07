@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕: OHA mid Sniper lane policy transfer offline verified; new behavior not played",
+  "runtimeStatus": "星奕: ec4dc84 combined survival/Sniper candidate played R297 fixed five heroes for10min; +4604 team NW, mid+110 with one death; not stable or full-roster acceptance",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "67c51a2fdb2ae762857baff929569ef31c92a168dd92087175e55fc11ce1e3d5",
@@ -862,8 +862,8 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0
+    "liveMatch": true,
+    "liveMatchHeroCount": 5
   },
   "liveMatches": [
     {
@@ -873,6 +873,16 @@
       "cutoffSeconds": 600,
       "result": "aborted diagnostic; not a win or loss",
       "report": "docs/BOT_MATCH_REGRESSION_9125440052.md"
+    },
+    {
+      "matchId": "9125590347",
+      "code": "ec4dc849ec9aa5c90557466d8f71a02b234c89e3",
+      "clientBuild": 7011,
+      "sourceRevision": 11312565,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 604.4666666666667,
+      "result": "manually disconnected 10min diagnostic; no win/loss; teamNW+4604",
+      "report": "docs/BOT_MATCH_REGRESSION_9125590347.md"
     }
   ]
 }
