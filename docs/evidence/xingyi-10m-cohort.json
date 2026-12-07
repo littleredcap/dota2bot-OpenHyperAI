@@ -1,49 +1,59 @@
 {
   "goal": "same behavior five consecutive valid10min runs, >=4 jointly pass bottom ordinaryCreepGoldDelta>0,bottomNWDelta>0,teamNWDelta>0",
-  "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
+  "activeCode": "dc9d160e687b4fa647fd3861de21f61e8746f7b2",
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [
-    {
-      "matchId": "9125879171",
-      "round": 301,
-      "code": "c839ccae742c17ec10e83d2a4541b6288579fe25",
-      "formalClock": "10:00.93",
-      "actualEndSeconds": 603.6,
-      "complete": true,
-      "metrics": {
-        "bottomOrdinaryCreepGoldDelta": 1545,
-        "bottomNetWorthDelta": 701,
-        "teamNetWorthDelta": 3391
-      },
-      "pass": true,
-      "knownIssues": "bounty1:6; prior safety/TP and native wait candidates unresolved; no confirmed new structural poke failure",
-      "report": "docs/BOT_MATCH_REGRESSION_9125879171.md"
-    },
-    {
-      "matchId": "9125906427",
-      "round": 302,
-      "code": "c839ccae742c17ec10e83d2a4541b6288579fe25",
-      "formalClock": "10:00.53",
-      "actualEndSeconds": 603.8,
-      "complete": true,
-      "metrics": {
-        "bottomOrdinaryCreepGoldDelta": 340,
-        "bottomNetWorthDelta": -689,
-        "teamNetWorthDelta": 2108
-      },
-      "pass": false,
-      "knownIssues": "WK2deaths,TP risk recurrence; confirmed no-progress far Rune pickup; scope repair before next run",
-      "report": "docs/BOT_MATCH_REGRESSION_9125906427.md"
-    }
-  ],
-  "state": "risk-rewrite-required-before-next-match",
-  "qualifiedRuns": 2,
-  "passedRuns": 1,
+  "matches": [],
+  "state": "candidate-pushed-awaiting-first-live",
+  "qualifiedRuns": 0,
+  "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
-  "nextCandidateCode": "fc02fd968f8b06631dbd74c8261a945f4eccad40",
-  "nextCandidateLiveReady": false,
-  "nextCandidateReason": "Rune approach offline fixed; repeated risk/TP contract still requires scoped rewrite; existing2matches belong only to c839cca"
+  "nextCandidateCode": "dc9d160e687b4fa647fd3861de21f61e8746f7b2",
+  "nextCandidateLiveReady": true,
+  "nextCandidateReason": "Rune approach plus scoped risk commitment rewrite offline verified; new version five-match cohort starts empty",
+  "history": [
+    {
+      "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
+      "matches": [
+        {
+          "matchId": "9125879171",
+          "round": 301,
+          "code": "c839ccae742c17ec10e83d2a4541b6288579fe25",
+          "formalClock": "10:00.93",
+          "actualEndSeconds": 603.6,
+          "complete": true,
+          "metrics": {
+            "bottomOrdinaryCreepGoldDelta": 1545,
+            "bottomNetWorthDelta": 701,
+            "teamNetWorthDelta": 3391
+          },
+          "pass": true,
+          "knownIssues": "bounty1:6; prior safety/TP and native wait candidates unresolved; no confirmed new structural poke failure",
+          "report": "docs/BOT_MATCH_REGRESSION_9125879171.md"
+        },
+        {
+          "matchId": "9125906427",
+          "round": 302,
+          "code": "c839ccae742c17ec10e83d2a4541b6288579fe25",
+          "formalClock": "10:00.53",
+          "actualEndSeconds": 603.8,
+          "complete": true,
+          "metrics": {
+            "bottomOrdinaryCreepGoldDelta": 340,
+            "bottomNetWorthDelta": -689,
+            "teamNetWorthDelta": 2108
+          },
+          "pass": false,
+          "knownIssues": "WK2deaths,TP risk recurrence; confirmed no-progress far Rune pickup; scope repair before next run",
+          "report": "docs/BOT_MATCH_REGRESSION_9125906427.md"
+        }
+      ],
+      "qualifiedRuns": 2,
+      "passedRuns": 1,
+      "state": "risk-rewrite-required-before-next-match",
+      "closedReason": "scope repaired after2valid runs; not a completed five-match evaluation"
+    }
+  ]
 }
