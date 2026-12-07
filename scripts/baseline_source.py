@@ -40,7 +40,8 @@ def adapt(relative,raw):
                           ('compatibility_followups.json','hero-followup-compatibility'),
                           ('compatibility_lane_safety.json','r296-lane-survival'),
                           ('compatibility_sniper_lane.json','oha-mid-sniper-transfer'),
-                          ('compatibility_r297_safety.json','r297-public-threat-admission')]:
+                          ('compatibility_r297_safety.json','r297-public-threat-admission'),
+                          ('compatibility_rune_lifecycle.json','r299-rune-lifecycle')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

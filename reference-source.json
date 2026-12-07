@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕: R297 public threat/recovery admission rewritten after repeated survival failure; offline candidate, not played",
+  "runtimeStatus": "星奕: R299 exposed excessive rune ownership; bounded rune lifecycle candidate offline, not played",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "e664da4e1673ac5d3272109c1b12bb61c88fe131565406f2a1493cd30bb05421",
@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "efb44bac247af3d09874c1c0a77a2b747b7c4102e6370a4a52001e13f140830a",
+    "mode_rune_generic.lua": "1e7128a4e6a50fce57fae9d4d9d433b048a84451275b694fd5f89606b4c4b7a6",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "f2cfe60594e05b8262ffa2dfe1d8b2343545405577d7fc4695d5abdc7f7d9e06",
@@ -881,12 +881,23 @@
         ],
         "patchSha256": "14ae1a8db067407365b1f6f3609eb9135b319037565d4b32164ba7b7939e5b1c"
       }
+    ],
+    "mode_rune_generic.lua": [
+      {
+        "kind": "r299-rune-lifecycle",
+        "issues": [
+          "R299-RUNE-LIFECYCLE",
+          "R299-RUNE-AVAILABLE-FIRST",
+          "R299-RUNE-PICKUP-ORDER"
+        ],
+        "patchSha256": "596e98ffc06ddf5a1b7fad5da0c6306e80dedfc5157a1242c7c5deca59dd914e"
+      }
     ]
   },
   "validation": {
-    "lua51Syntax": 94,
-    "luaTestEntries": 12,
-    "behaviorChecks": 257,
+    "lua51Syntax": 96,
+    "luaTestEntries": 13,
+    "behaviorChecks": 277,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
@@ -911,6 +922,15 @@
       "actualEndSeconds": 604.4666666666667,
       "result": "manually disconnected 10min diagnostic; no win/loss; teamNW+4604",
       "report": "docs/BOT_MATCH_REGRESSION_9125590347.md"
+    },
+    {
+      "matchId": "9125696658",
+      "code": "93cb9ecd8256aa4058ee4829bea792762564af2e",
+      "clientBuild": 7011,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 605.1333333333333,
+      "result": "10min manual cutoff; teamNW-2500, mid-3076; candidate failed acceptance",
+      "report": "docs/BOT_MATCH_REGRESSION_9125696658.md"
     }
   ]
 }

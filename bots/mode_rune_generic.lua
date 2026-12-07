@@ -14,13 +14,10 @@ end
 
 
 local X = {}
+local J = require( GetScriptDirectory()..'/FunLib/jmz_func')
 local Role = require( GetScriptDirectory()..'/FunLib/aba_role')
 local Chat = require( GetScriptDirectory()..'/FunLib/aba_chat' )
 local bot = GetBot()
-local minute = 0
-local sec = 0
-local closestRune  = -1
-local runeStatus = -1
 local ProxDist = 1600
 local teamPlayers = nil
 local pingTimeGap = 20
@@ -38,10 +35,7 @@ end
 
 
 
-local runeLocation = nil
-local nStopWaitTime = Role.GetRuneActionTime()
 
-local bMidHumanHere = false
 
 
 local nRuneList = {
@@ -62,179 +56,95 @@ end
 
 
 
-local vWaitRuneLocList = {
-
-	[1] = Vector(-4450, 1952, 0), --天辉中
-	[2] = Vector(-6285, 4911, 0), --夜魇上
-	[3] = Vector(4606, -1803, 0), --夜魇中
-	[4] = Vector(6503, -4506, 0), --天辉下
-	
-}
-
-
-local lastCheckDropTime = 0
-local hasTaunt = false
+-- One post-horn rune episode: read-only bids, one selected executor, and a
+-- fixed completion deadline. An unseen rune is a short spawn check, not a job.
+local runeAttempts = {}
+local runeTraceTimes = {}
+local function traceRune(event,candidate)
+    if bot.xingyiLaneSafetyTrace ~= true then return end
+    local at=DotaTime()
+    if runeTraceTimes[event] ~= nil and at-runeTraceTimes[event]<1 then return end
+    runeTraceTimes[event]=at
+    print(string.format("[XY rune] t=%.3f event=%s hero=%s mode=%s rune=%d status=%d distance=%.1f deadline=%.3f",
+        at,event,bot:GetUnitName(),tostring(bot:GetActiveMode()),candidate and candidate.id or -1,
+        candidate and candidate.status or -1,candidate and candidate.distance or -1,
+        candidate and candidate.deadline or -1))
+end
+local function protectingAttack()
+    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK then return false end
+    local target=bot:GetAttackTarget()
+    return target ~= nil and not target:IsNull() and target:CanBeSeen() and target:IsAlive()
+end
+function X.SelectPostHornRune()
+    if bFWQ and DotaTime()>10 then return nil end
+    if not bot:IsAlive() or J.ShouldDisengageLane(bot) or protectingAttack()
+        or not X.IsSuitableToPickRune() then return nil end
+    if teamPlayers==nil then teamPlayers=GetTeamPlayers(GetTeam()) end
+    local at=DotaTime()
+    local maxDistance=ProxDist
+    if at>26*60 and X.IsUnitAroundLocation(GetAncient(GetTeam()):GetLocation(),2800) then maxDistance=900 end
+    local best=nil
+    for _,id in ipairs(nRuneList) do
+        local loc=GetRuneSpawnLocation(id)
+        local distance=GetUnitToLocationDistance(bot,loc)
+        if distance<=maxDistance and not X.IsHumanPlayerNearby(loc)
+            and not X.IsPingedByHumanPlayer(loc) and not X.IsThereMidlaner(loc)
+            and not X.IsThereCarry(loc) and X.IsTheClosestOne(loc) then
+            local status=GetRuneStatus(id)
+            local bounty=id==RUNE_BOUNTY_1 or id==RUNE_BOUNTY_2
+            local period=bounty and 180 or 120
+            local spawn=math.floor(at/period)*period
+            local cycle=math.floor(at/period)
+            local available=status==RUNE_STATUS_AVAILABLE
+            local eligible=available
+            if not available then
+                local nextSpawn=spawn+period
+                if nextSpawn-at<=7 then spawn=nextSpawn;cycle=cycle+1;eligible=true
+                elseif spawn>0 and at-spawn<=3 then eligible=true end
+            end
+            local attempt=runeAttempts[id]
+            if attempt~=nil and attempt.cycle==cycle
+                and (at>attempt.deadline or (attempt.sawAvailable and not available)) then eligible=false end
+            if eligible then
+                local deadline=attempt~=nil and attempt.cycle==cycle and attempt.deadline
+                    or (available and at+distance/math.max(1,bot:GetCurrentMovementSpeed())+3 or spawn+3)
+                local candidate={id=id,status=status,distance=distance,location=loc,
+                    cycle=cycle,deadline=deadline,available=available,bounty=bounty,maxDistance=maxDistance}
+                -- An available bounty must not be hidden by a closer unknown
+                -- river slot. Distance breaks ties only within the same phase.
+                if best==nil or (available and not best.available)
+                    or (available==best.available and distance<best.distance) then best=candidate end
+            end
+        end
+    end
+    return best
+end
+local function commitRuneAttempt(candidate)
+    local attempt=runeAttempts[candidate.id]
+    if attempt==nil or attempt.cycle~=candidate.cycle then
+        attempt={cycle=candidate.cycle,deadline=candidate.deadline,sawAvailable=false}
+        runeAttempts[candidate.id]=attempt
+    end
+    if candidate.available then attempt.sawAvailable=true end
+end
 
 function GetDesire()
-
-	if not hasTaunt
-		and bot == GetTeamMember( 1 )
-		and lastCheckDropTime + 0.4 < DotaTime()
-	then
-		lastCheckDropTime = DotaTime()
-		
-		local  dropItemList = GetDroppedItemList()
-		for _, tDropItem in pairs( dropItemList )
-		do
-			if tDropItem.item ~= nil
-			then
-				local sDropName = tDropItem.item:GetName()
-				local nDropOwner = tDropItem.owner
-				if nDropOwner ~= nil
-					and not nDropOwner:IsBot()
-					and sDropName == 'item_flask'
-				then
-					
-					hasTaunt = true
-					local sDropHero = Chat.GetNormName( nDropOwner )
-					
-					if bFWQ 
-					then 
-						bot:ActionImmediate_Chat(sDropHero.."呀, 自信点, 别老是靠大药钓鱼啊(-_-) ", true)
-					else
-						bot:ActionImmediate_Chat(sDropHero.."呀, 想赢直接 -gold 9999 吧, 别大药钓鱼了 ", true)
-					end
-					
-				end
-			end
-		end
-	end
-
-
-
-	if bot:IsInvulnerable() 
-		and bot:GetHealth() / bot:GetMaxHealth() > 0.96
-		and bot:DistanceFromFountain() < 100
-	then
-		return 1.0
-	end
-
-	
-	if GetGameMode() == GAMEMODE_1V1MID 
-		or ( GetGameMode() == GAMEMODE_MO and DotaTime() <= 0 )
-		or ( bot:HasModifier("modifier_arc_warden_tempest_double") )
-		or ( DotaTime() > - 10 and bot:GetCurrentActionType() == BOT_ACTION_TYPE_IDLE ) 
-	then
-		return BOT_MODE_DESIRE_NONE
-	end
-	
-	if teamPlayers == nil then teamPlayers = GetTeamPlayers(GetTeam()) end
-	
-	minute = math.floor(DotaTime() / 60)
-	sec = DotaTime() % 60
-
-	
-	if not X.IsSuitableToPickRune() then
-		return BOT_MODE_DESIRE_NONE
-	end	
-	
-	
-	if DotaTime() < 0 
-		and not bot:WasRecentlyDamagedByAnyHero( 12.0 )
-	then
-		local enemyHeroList = bot:GetNearbyHeroes(1400, true, BOT_MODE_NONE)
-		if #enemyHeroList <= 1 
-		then
-			return BOT_MODE_DESIRE_MODERATE
-		end
-	end	
-	
-	
-	if DotaTime() < 5 * 60 and DotaTime() > 30
-		and not bMidHumanHere
-		and bot:GetAssignedLane() == LANE_MID
-	then
-		local enemyHeroList = bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)
-		for i = 1, #enemyHeroList
-		do 
-			if enemyHeroList[i] ~= nil
-			   and not enemyHeroList[i]:IsBot()
-			then
-				bMidHumanHere = true
-			end		
-		end
-	end
-	
-	
-	if DotaTime() > 26 * 60 
-		and X.IsUnitAroundLocation(GetAncient(GetTeam()):GetLocation(), 2800) 
-	then
-		ProxDist = 900
-	else 
-		ProxDist = 1600
-	end
-	
-	closestRune, closestDist = X.GetBotClosestRune()
-	
-	if closestRune ~= -1 and closestDist < 6000 
-	then
-		if closestRune == RUNE_BOUNTY_1 
-		   or closestRune == RUNE_BOUNTY_2 
-		then
-			
-			runeStatus = GetRuneStatus( closestRune )
-			
-			if runeStatus == RUNE_STATUS_AVAILABLE 
-				and ( X.IsTeamMustSaveRune(closestRune) or DotaTime() > 585 )
-			then
-				if X.IsEnemyPickRune(bot,closestRune) then return BOT_MODE_DESIRE_NONE end				
-				return X.CountDesire(BOT_MODE_DESIRE_HIGH, closestDist, 3500)
-			elseif runeStatus == RUNE_STATUS_UNKNOWN 
-			       and closestDist <= ProxDist * 1.5
-				   and DotaTime() > 2 * 60 + 50
-				   and ( ( minute % 3 == 0 ) or ( minute % 3 == 2 and sec > 45 ) )
-			    then
-					return X.CountDesire(BOT_MODE_DESIRE_MODERATE, closestDist, ProxDist)
-			elseif runeStatus == RUNE_STATUS_MISSING 
-					and DotaTime() > 2 * 60 
-					and ( minute % 3 == 2 and sec > 52 ) 
-					and closestDist <= ProxDist * 2 
-				then
-					return X.CountDesire(BOT_MODE_DESIRE_MODERATE, closestDist, ProxDist * 2)
-			elseif X.IsTeamMustSaveRune(closestRune) 
-			       and runeStatus == RUNE_STATUS_UNKNOWN 
-				   and DotaTime() > 173
-				   and ( ( minute % 3 == 0 ) or ( minute % 3 == 2 and sec > 45 ) )
-				then
-					return X.CountDesire(BOT_MODE_DESIRE_MODERATE, closestDist, 5000)
-			end
-		else
-			
-			if bMidHumanHere 
-				and bot:GetAssignedLane() == LANE_MID
-				and DotaTime() < 7 * 60
-			then
-				return BOT_MODE_DESIRE_NONE
-			end
-			
-			
-			runeStatus = GetRuneStatus( closestRune )
-			
-			if runeStatus == RUNE_STATUS_AVAILABLE then
-				if X.IsEnemyPickRune(bot,closestRune) then return BOT_MODE_DESIRE_NONE end
-				return X.CountDesire(BOT_MODE_DESIRE_MODERATE, closestDist, ProxDist *2.5)
-			elseif runeStatus == RUNE_STATUS_UNKNOWN and closestDist <= ProxDist and DotaTime() > 113 then				
-				return X.CountDesire(BOT_MODE_DESIRE_MODERATE, closestDist, ProxDist)
-			elseif runeStatus == RUNE_STATUS_MISSING and DotaTime() > 60 and ( minute % 2 == 1 and sec > 53 ) and closestDist <= ProxDist then				
-				return X.CountDesire(BOT_MODE_DESIRE_MODERATE, closestDist, ProxDist)
-			elseif X.IsTeamMustSaveRune(closestRune) and runeStatus == RUNE_STATUS_UNKNOWN and DotaTime() > 113 and closestDist <= ProxDist *2 then
-				return X.CountDesire(BOT_MODE_DESIRE_MODERATE, closestDist, ProxDist *2)
-			end
-	
-		end	
-	end
-	
-	return BOT_MODE_DESIRE_NONE
+    if not bot:IsAlive() or GetGameMode()==GAMEMODE_1V1MID
+        or (GetGameMode()==GAMEMODE_MO and DotaTime()<=0)
+        or bot:HasModifier("modifier_arc_warden_tempest_double") then return BOT_MODE_DESIRE_NONE end
+    if bot:IsInvulnerable() and bot:GetHealth()/bot:GetMaxHealth()>0.96
+        and bot:DistanceFromFountain()<100 then return 1.0 end
+    if DotaTime()<0 then
+        if not bot:WasRecentlyDamagedByAnyHero(12.0) and #bot:GetNearbyHeroes(1400,true,BOT_MODE_NONE)<=1 then
+            return BOT_MODE_DESIRE_MODERATE
+        end
+        return BOT_MODE_DESIRE_NONE
+    end
+    local candidate=X.SelectPostHornRune()
+    traceRune(candidate~=nil and "bid" or "no-task",candidate)
+    if candidate==nil then return BOT_MODE_DESIRE_NONE end
+    return X.CountDesire(candidate.available and (candidate.bounty and BOT_MODE_DESIRE_HIGH or BOT_MODE_DESIRE_MODERATE)
+        or BOT_MODE_DESIRE_MODERATE,candidate.distance,candidate.maxDistance)
 end
 
 function OnStart()
@@ -262,7 +172,6 @@ function Think()
 		or bot:NumQueuedActions() > 0
 		or bot:IsCastingAbility()
 		or bot:IsUsingAbility()
-		or bot:GetCurrentActionType() == BOT_ACTION_TYPE_PICK_UP_RUNE
 		or ( GetGameState() ~= GAME_STATE_PRE_GAME and GetGameState() ~= GAME_STATE_GAME_IN_PROGRESS ) 
 	then 
 		return
@@ -312,87 +221,33 @@ function Think()
 	
 	
 	
-	if runeStatus == RUNE_STATUS_AVAILABLE 
-	then
-		
-		if bottle ~= nil and closestDist < 1200 
-		then 
-			local bottle_charge = bottle:GetCurrentCharges() 
-			if bottle:IsFullyCastable() 
-				and bottle_charge > 0 
-				and ( bot:GetHealth() < bot:GetMaxHealth() or bot:GetMana() < bot:GetMaxMana() ) 
-			then
-				bot:Action_UseAbility( bottle )
-				return
-			end
-		end
-		
-		if closestDist > 58 then  -- 128 to pick rune
-		   
-		    local nAttactRange = bot:GetAttackRange() +90
-			if nAttactRange > 1400 then nAttactRange = 1400 end
-			local nEnemys = bot:GetNearbyHeroes(nAttactRange,true,BOT_MODE_NONE)
-			if nEnemys[1] ~= nil and nEnemys[1]:IsAlive() and nEnemys[1]:CanBeSeen()
-				and 1.5 * bot:GetEstimatedDamageToTarget(true, bot, 4.0, DAMAGE_TYPE_ALL) > nEnemys[1]:GetEstimatedDamageToTarget(true, bot, 4.0, DAMAGE_TYPE_ALL)
-				and bot:GetHealth() > 500
-			then
-				bot:Action_AttackUnit(nEnemys[1], true)
-				return
-			end
-			
-			if bot:GetLevel() >= 10 
-				and bot:GetUnitName() ~= "npc_dota_hero_antimage"
-				and bot:GetPrimaryAttribute() == ATTRIBUTE_AGILITY
-			then
-				local nCreeps = bot:GetNearbyCreeps(nAttactRange +90,true)
-				if nCreeps[1] ~= nil 
-					and nCreeps[1]:IsAlive()
-					and nCreeps[1]:GetHealth() < 1400
-				then
-					bot:Action_AttackUnit(nCreeps[1], true)
-					return
-				end
-			end
-			
-			if X.CouldBlink(bot,GetRuneSpawnLocation(closestRune)) then return end
-			
-			bot:Action_MoveToLocation(GetRuneSpawnLocation(closestRune) + RandomVector(20))
-			return
-		else
-			bot:Action_PickUpRune(closestRune)
-			return
-		end
-	else
-		
-		local nAttactRange = bot:GetAttackRange() + 80
-		if nAttactRange > 1400 then nAttactRange = 1400 end
-		local nEnemys = bot:GetNearbyHeroes(nAttactRange,true,BOT_MODE_NONE)
-		if nEnemys[1] ~= nil 
-		   and nEnemys[1]:IsAlive() 
-		   and nEnemys[1]:CanBeSeen()
-		   and 1.6 * bot:GetEstimatedDamageToTarget(true, bot, 4.0, DAMAGE_TYPE_ALL) > nEnemys[1]:GetEstimatedDamageToTarget(true, bot, 4.0, DAMAGE_TYPE_ALL)
-		   and bot:GetHealth() > 500
-		then
-			bot:Action_AttackUnit(nEnemys[1], true)
-			return
-		end
-		
-		if bot:GetLevel() >= 10 
-			and bot:GetUnitName() ~= "npc_dota_hero_antimage"
-			and bot:GetPrimaryAttribute() ~= ATTRIBUTE_INTELLECT
-		then
-			local nCreeps = bot:GetNearbyCreeps(nAttactRange +90,true)
-			if nCreeps[1] ~= nil and nCreeps[1]:IsAlive()
-			then
-				bot:Action_AttackUnit(nCreeps[1], true)
-				return
-			end
-		end
-			
-		bot:Action_MoveToLocation(GetRuneSpawnLocation(closestRune))
-		return
-	end
-	
+    -- Recompute the actual opportunity after selection; cached proposals never
+    -- make a missing rune or an expired wait into an active command.
+    local candidate=X.SelectPostHornRune()
+    if candidate==nil then traceRune("released",nil); return end
+    if bot:GetCurrentActionType()==BOT_ACTION_TYPE_PICK_UP_RUNE then return end
+    if candidate.available then
+        if bottle~=nil and candidate.distance<1200 and bottle:IsFullyCastable()
+            and bottle:GetCurrentCharges()>0
+            and (bot:GetHealth()<bot:GetMaxHealth() or bot:GetMana()<bot:GetMaxMana()) then
+            commitRuneAttempt(candidate)
+            bot:Action_UseAbility(bottle)
+            traceRune("bottle-submitted",candidate)
+            return
+        end
+        if X.CouldBlink(bot,candidate.location) then
+            commitRuneAttempt(candidate);traceRune("blink-submitted",candidate);return
+        end
+        commitRuneAttempt(candidate)
+        -- Let the engine approach and pick up. The old 58-unit movement gate
+        -- could keep replacing approach orders even when pickup was possible.
+        bot:Action_PickUpRune(candidate.id)
+        traceRune("pickup-submitted",candidate)
+    else
+        commitRuneAttempt(candidate)
+        bot:Action_MoveToLocation(candidate.location)
+        traceRune("spawn-check-move-submitted",candidate)
+    end
 end
 
 function X.GetDistance(s, t)
@@ -407,91 +262,6 @@ end
 function X.CountDesire(base_desire, dist, maxDist)
 	 return base_desire + math.floor((RemapValClamped( dist, maxDist, 0, 0, 1 - base_desire))*40)/40
 end	
-
-function X.GetBotClosestRune()
-	
-	local cDist = 100000	
-	local cRune = -1	
-	
-	if bFWQ and DotaTime() > 10 then return -1 end
-	
-	for _,r in pairs(nRuneList)
-	do
-		local rLoc = GetRuneSpawnLocation(r)
-		if not X.IsHumanPlayerNearby(rLoc) 
-			and not X.IsPingedByHumanPlayer(rLoc) 
-			and not X.IsThereMidlaner(rLoc) 
-			and not X.IsThereCarry(rLoc) 
-		    and not X.IsMissing(r)
-			--and not X.IsKnown(r)
-		    and X.IsTheClosestOne(rLoc)
-		then
-			local dist = GetUnitToLocationDistance(bot, rLoc)
-			if dist < cDist 
-			then
-				cDist = dist
-				cRune = r
-			end	
-		end
-	end
-	return cRune, cDist
-end
-
-function X.IsMissing(r)
-
-	local sec = DotaTime() % 60
-	local runeStatus = GetRuneStatus( r )
-	
-	if sec < 52 -- here has a bug
-		and runeStatus ==  RUNE_STATUS_MISSING
-	then
-		return true
-	end
-	
-    return false
-end
-
-
-
-function X.IsKnown(r) --存在问题
-	
-	if DotaTime() < 6 * 60
-		or DotaTime() > 39 * 60 + 50 then return false end  
-	
-	if r == RUNE_POWERUP_1 
-		or r == RUNE_POWERUP_2
-	then
-		local runeStatus = GetRuneStatus( r )
-		
-		if ( minute % 2 == 0 or sec < 52 )
-			and runeStatus == RUNE_STATUS_UNKNOWN
---			and Role.IsPowerRuneKnown()
-		then
-			return true
-		end
-	
-	end
-
-	return false
-end
-
-
-function X.IsTeamMustSaveRune(rune)
-
-	if GetTeam() == TEAM_DIRE 
-	then
-		return rune == RUNE_BOUNTY_1 
-			or rune == RUNE_POWERUP_2 
-			or ( DotaTime() > 1 * 60 + 45 and rune == RUNE_POWERUP_1 )
-			or ( DotaTime() > 10 * 60 + 45 and rune == RUNE_BOUNTY_2 )
-	else
-		return rune == RUNE_BOUNTY_2 
-			or rune == RUNE_POWERUP_1 
-			or ( DotaTime() > 1 * 60 + 45 and rune == RUNE_POWERUP_2 )
-			or ( DotaTime() > 10 * 60 + 45 and rune == RUNE_BOUNTY_1 )
-	end
-	
-end
 
 function X.IsHumanPlayerNearby(runeLoc)
 	
@@ -707,47 +477,6 @@ function X.IsUnitAroundLocation(vLoc, nRadius)
 		end
 	end
 	return false
-end
-
-function X.IsEnemyPickRune(bot,nRune)
-	
-	local nEnemys = bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)
-	local runeLocation = GetRuneSpawnLocation( nRune )
-	if GetUnitToLocationDistance(bot,runeLocation) < 500 then return false end
-	
-	for _,enemy in pairs(nEnemys)
-	do
-		if  enemy ~= nil and enemy:IsAlive()
-			and ( enemy:IsFacingLocation(runeLocation,30) or enemy:IsFacingLocation(bot:GetLocation(),30) or GetUnitToLocationDistance(enemy,runeLocation) < 500 )
-			and GetUnitToLocationDistance(enemy,runeLocation) < GetUnitToLocationDistance(bot,runeLocation) + 300
-		then
-			return true
-		end
-	end
-	
-	return false
-end
-
-function X.GetWaitRuneLocation(nRune)
-
-	local vLocation = GetRuneSpawnLocation(nRune)
-
-	if DotaTime() > -nStopWaitTime or true then return vLocation end
-	
-	local vNearestLoc = nil
-	local nDist = 99999
-	for _,loc in pairs(vWaitRuneLocList)
-	do
-		local nLocDist = X.GetDistance(loc,vLocation)
-		if nLocDist < nDist
-		then
-			vNearestLoc = loc
-			nDist = nLocDist
-		end
-	end
-	
-	return vNearestLoc
-
 end
 
 function X.GetGoOutLocation()
