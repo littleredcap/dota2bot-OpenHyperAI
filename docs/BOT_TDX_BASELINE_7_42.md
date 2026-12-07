@@ -10,21 +10,23 @@
 
 旧OHA运行树在此新分支整体退出，不使用外层套壳分派。Lane仍是原始欲望函数、无Lua Think；TeamRoam保存目标并由原始Think发攻击；其它模式、购买、技能物品、英雄和九个通用库均来自同份发布源。原生GetTeamPlayers/GetTeamMember与参考hero_selection一致，不再需要OHA职责槽位桥接。现有game三份Valve初始化文件保留，不包含OHA对线控制。
 
-当前Bot代码提交为 `748467fc1ea9da1f8daecb71d1a978e79725050f`，后续文档提交不计为Bot行为版本。来源和许可状态见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
+当前Bot代码提交为 `b036a484f00b9dbba810c0f0139d39bd55df9688`，后续文档提交不计为Bot行为版本。来源和许可状态见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
 
 ## 已声明的兼容性增量
 
 1. `FunLib/jmz_func.lua`与`BotLib/hero_tiny.lua`只去掉模块顶层return后的非执行说明附录。附录嵌套[[被标准Lua5.1拒绝；执行代码前缀保持原样。
 2. 延续[默认神杖/魔晶暂缓清单](AGHANIMS_DEFERRED_7_42.md)。这份53脚本源中实际移除了Dazzle三条魔晶、Death Prophet三条神杖/三条祝福/三条魔晶、Juggernaut一条神杖/一条祝福。其余适用英雄或不在53脚本中、或原版已注释，不凭空新增装备。未启用尸王Bite；尸王专用脚本不在此发布版中。
-3. 未改变当前五个镜像英雄的出装、加点或施法策略；公共库改动只是return之后的注释。没有带入OHA旧的技能/补刀/恢复补丁。
+3. 未改变当前五个镜像英雄的出装、加点或施法策略；公共库改动只是return之后的注释。没有带入OHA旧的技能/补刀/恢复补丁。随后已完成[T01–T15兼容修复](BOT_TDX_COMPATIBILITY_FIXES_20261207.md)，当前五英雄也可能受到通用升级/物品射程修正影响，不再以“公共库仅改注释”描述修复后的整体版本。
 
 全部增量由 `scripts/baseline_source.py`重放，原始SHA、活动SHA与逐文件变换记在根manifest。`--strict-origin`读取原始导入Git对象再重放验证，不只相信活动文件的摘要。
 
-## 三轮复核与当前结果
+## 原始基线复核与后续结果
 
 1. 来源轮：76/76原始文件、工作树、暂存区字节一致；保留原作者头部和原始Git提交。没有把文档提交当Bot版本。
 2. 边界轮：检查全部强制相对依赖、实际运行文件集合、53份英雄脚本覆盖及旧OHA模式退出；game三份初始化文件仅为Valve通用胶水。两处嵌套注释故障修正后重新检查完整集合。
 3. 反例轮：85份Lua5.1语法检查（76运行+3game+6测试/fixture），五个测试入口合计57项通过：预测20、让刀12、攻击生命周期12、原生接近4、Lane优先级/无Lua执行器9。测试实际调用公共库、Carry picker、GetDesire/Think/OnEnd；离线发令不能证明客户端兑现了位移或尾刀。
+
+2026-12-07后续完整检查：89份语法、90项行为、265个角色构筑通过；42份既有运行文件的T01–T15增量可从原始提交重放，53份英雄/76份运行文件集合不变。
 
 未构建、未启动新对局。旧OHA tests和TypeScript保留作迁移资料，不能作为新基线的已通过项；package只提供基线离线检查，没有生成Lua的build命令。旧架构与旧报告保留其历史含义。
 

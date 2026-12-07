@@ -3,11 +3,11 @@
 本分支 `codex/tdx-baseline-7.42` 使用天地星工坊1627071163的76份Lua运行文件，其中53份为英雄脚本。OHA原分支和Git历史保留；不加载OHA的旧对线controller、资源预约或恢复交接。
 
 - 原始逐字节导入：`cfdb7818edfae55e7b6ac185b949a91848788ea3`。
-- 当前Bot代码提交：`748467fc1ea9da1f8daecb71d1a978e79725050f`；后续文档提交不改变Bot版本。
+- 当前Bot代码提交：`b036a484f00b9dbba810c0f0139d39bd55df9688`；后续文档提交不改变Bot版本。
 - 第三方脚本来源与许可状态：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - 来源和全部原始/活动文件校验和：[reference-source.json](reference-source.json)。原作者文件头署名保留。
-- 当前只处理两处不执行注释的Lua5.1兼容，以及延续既有默认神杖/魔晶暂缓购买政策。
-- 已完成离线来源、依赖、语法和57项资源行为检查；**本分支尚未实战，不代表53份英雄脚本已完整适配7.42**。
+- 在原始兼容处理及默认神杖/魔晶暂缓政策之上，已完成[T01–T15版本兼容修复](docs/BOT_TDX_COMPATIBILITY_FIXES_20261207.md)。
+- 已完成来源、依赖、89份语法、90项行为及265个角色构筑检查；**本分支尚未实战，不代表53份英雄脚本已完整适配7.42**。
 
 设置 `LUA`、`LUAC` 为Lua5.1解释器与语法检查器后运行 `npm run check:offline`；完整Git历史下可运行 `npm run check:baseline-origin`核对原始提交。此分支为纯Lua，不运行TypeScript构建；旧TypeScript和旧tests仅是OHA祖先资料，不是本分支验证结果。
 
