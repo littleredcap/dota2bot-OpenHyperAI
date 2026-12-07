@@ -2,5 +2,5 @@
 * text=auto
 
 # Preserve the byte-identical workshop baseline in Git.
-bots/**/*.lua -text
-bots/*.lua -text
+bots/**/*.lua -text whitespace=cr-at-eol
+bots/*.lua -text whitespace=cr-at-eol

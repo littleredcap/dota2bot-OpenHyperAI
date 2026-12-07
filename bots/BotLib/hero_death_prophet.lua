@@ -37,15 +37,12 @@ tOutFitList['outfit_carry'] = {
 
 	"item_crystal_maiden_outfit",
 --	"item_glimmer_cape",
-	"item_aghanims_shard",
-	"item_ultimate_scepter",
 	"item_rod_of_atos",
 	"item_cyclone",
 	"item_lotus_orb",
 	"item_gungir",
 	"item_wind_waker",
 	"item_moon_shard",
-	"item_ultimate_scepter_2",
 	"item_sheepstick",
 
 }
@@ -58,15 +55,12 @@ tOutFitList['outfit_priest'] = {
 	"item_urn_of_shadows",
 	"item_mekansm",
 	"item_glimmer_cape",
-	"item_aghanims_shard",
 	"item_guardian_greaves",
 	"item_spirit_vessel",
 --	"item_wraith_pact",
-	"item_ultimate_scepter",
 	"item_shivas_guard",
 	"item_moon_shard",
 	"item_sheepstick",
-	"item_ultimate_scepter_2",
 
 }
 
@@ -77,12 +71,9 @@ tOutFitList['outfit_mage'] = {
 	"item_glimmer_cape",
 	"item_boots_of_bearing",
 	"item_pipe",
-	"item_aghanims_shard",
-	"item_ultimate_scepter",
 	"item_veil_of_discord",
 	"item_wind_waker",
 	"item_moon_shard",
-	"item_ultimate_scepter_2",
 	"item_sheepstick",
 
 }
