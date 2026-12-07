@@ -1,4 +1,4 @@
-# 天地星新基线：来源、兼容与验证边界
+# 星奕：天地星衍生基线的来源、兼容与验证边界
 
 2026-12-07。用户明确选择“另建天地星基线分支”，替代在OHA里逐项移植。新工作树为 `C:/Users/41028/.codex/worktrees/tdx-baseline-7.42/OpenHyperAI`；不覆盖D盘主工作区、开发分支或旧移植草稿。旧移植配置仍关闭，未混入本分支。
 
@@ -10,7 +10,7 @@
 
 旧OHA运行树在此新分支整体退出，不使用外层套壳分派。Lane仍是原始欲望函数、无Lua Think；TeamRoam保存目标并由原始Think发攻击；其它模式、购买、技能物品、英雄和九个通用库均来自同份发布源。原生GetTeamPlayers/GetTeamMember与参考hero_selection一致，不再需要OHA职责槽位桥接。现有game三份Valve初始化文件保留，不包含OHA对线控制。
 
-当前Bot候选提交为 `c74141f6c9d892c000cc675d3eaf79a649fcdf3c`（R296后安全修复，未实战）；最近实际对局使用 `c00e5b8a978de4a5fbe04fa8654d8f05fee902d8`，后续文档提交不计为Bot行为版本。来源和许可状态见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
+当前Bot候选提交为 `ec4dc849ec9aa5c90557466d8f71a02b234c89e3`（R296后安全修复及旧OHA火枪专项移植，未实战）；最近实际对局使用 `c00e5b8a978de4a5fbe04fa8654d8f05fee902d8`，后续文档提交不计为Bot行为版本。来源和许可状态见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
 
 ## 已声明的兼容性增量
 
@@ -47,3 +47,5 @@
 后续实战：R296/TDX-B01固定五英雄已完成，build7011且标准NPC定义未变，见[首局报告](BOT_MATCH_REGRESSION_9125440052.md)。上文“未实战”描述均为相应离线阶段当时状态；其余48名仍未实战。
 
 2026-12-07 R296后续：完成[经济账和安全边界复核](BOT_R296_ECONOMY_AND_SAFETY_20261207.md)。追加第三阶段兼容重放`compatibility_lane_safety.json`；76份运行/53英雄不变，92语法、176行为、265角色构筑和75套前15级方案通过。新候选未实战；没有重开对局。
+
+2026-12-07用户将衍生Bot称为“星奕”。[火枪中路专项移植](BOT_XINGYI_SNIPER_MID_TRANSFER_20261207.md)取旧OHA R178/R187的固定中路构筑、兵与英雄共同压制、补刀优先、资源保留和瞄准时机；仅修改既有火枪脚本，第四阶段来源重放声明完整。新增35项、总211项行为、93语法通过，新行为未实战，未开局。
