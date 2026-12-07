@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕:R303 linked-observation input repair pending live;Word attribution still needs engine evidence",
+  "runtimeStatus": "星奕:R304 dc03db2 numeric regression;enemy Word target nil confirmed;rollback required",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "bbaa6a7fe9f52089e4dc86b8ac6368aabe9ee7a1f6a0bef383df8b521680d347",
@@ -953,8 +953,8 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false
   },
   "liveMatches": [
@@ -1032,6 +1032,16 @@
       "actualEndSeconds": 603.7333333333333,
       "result": "manual10min;team-740,bottom-1670,ordinaryGold-516;nil observation runtime fault;not accepted",
       "report": "docs/BOT_MATCH_REGRESSION_9126003432.md"
+    },
+    {
+      "matchId": "9126051216",
+      "code": "dc03db251a8ef998d9a6aa9029e51423de777846",
+      "clientBuild": 7011,
+      "sourceRevision": 11312565,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 603.7333333333333,
+      "result": "manual10min;bottomGold+448,bottomNW-1444,team-2264;no Lua errors;enemy Word target nil49active observations;rollback pending",
+      "report": "docs/BOT_MATCH_REGRESSION_9126051216.md"
     }
   ],
   "matches": []
