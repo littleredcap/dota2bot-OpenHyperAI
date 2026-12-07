@@ -9,7 +9,7 @@
 - 在原始兼容处理及默认神杖/魔晶暂缓政策之上，已完成[T01–T15版本兼容修复](docs/BOT_TDX_COMPATIBILITY_FIXES_20261207.md)。
 - 已完成[F01–F07五英雄修复](docs/BOT_TDX_FIVE_HERO_FIXES_20261207.md)，包括术士机会仲裁和跳链起点；小Y未适配魔晶加入默认购买暂缓。
 - 已核验[其余48名英雄并修复确认问题](docs/BOT_TDX_ROSTER48_AUDIT_20261207.md)，覆盖75套不同方案的前15级加点。
-- 已完成来源、依赖、91份语法、148项行为及265个角色构筑检查；**本分支尚未实战，不代表53份英雄脚本已完整适配7.42**。
+- 已完成来源、依赖、91份语法、148项行为及265个角色构筑检查；已完成[固定五英雄首局10分钟验证](docs/BOT_MATCH_REGRESSION_9125440052.md)，全队资产差−1,203；其余48名尚未实战，不代表53份英雄脚本已完整适配7.42。
 
 设置 `LUA`、`LUAC` 为Lua5.1解释器与语法检查器后运行 `npm run check:offline`；完整Git历史下可运行 `npm run check:baseline-origin`核对原始提交。此分支为纯Lua，不运行TypeScript构建；旧TypeScript和旧tests仅是OHA祖先资料，不是本分支验证结果。
 

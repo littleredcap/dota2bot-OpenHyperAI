@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "T01-T15, F01-F07 and remaining-roster confirmed contract fixes; offline verified; not played",
+  "runtimeStatus": "Offline contract fixes verified; R296 fixed-five 10-minute diagnostic played; remaining 48 heroes not played",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "0f4befb452252ba5374a48ca8deaf2d50b8c10426e5fe19964d2008840214cac",
@@ -821,6 +821,17 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false
-  }
+    "liveMatch": true,
+    "liveMatchHeroCount": 5
+  },
+  "liveMatches": [
+    {
+      "matchId": "9125440052",
+      "code": "c00e5b8a978de4a5fbe04fa8654d8f05fee902d8",
+      "clientBuild": 7011,
+      "cutoffSeconds": 600,
+      "result": "aborted diagnostic; not a win or loss",
+      "report": "docs/BOT_MATCH_REGRESSION_9125440052.md"
+    }
+  ]
 }
