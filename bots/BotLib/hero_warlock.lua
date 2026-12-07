@@ -181,11 +181,10 @@ function X.SkillsComplement()
 
 
 
-	if X.ConsiderStop() == true
-	then
-		bot:Action_ClearActions( true )
-		return
-	end
+    if bot:IsChanneling() then
+        if X.ConsiderStop() then bot:Action_ClearActions( true ) end
+        return
+    end
 
 
 	if J.CanNotUseAbility( bot ) or bot:IsInvisible() then return end
@@ -206,7 +205,15 @@ function X.SkillsComplement()
 	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 
 
-	castRFRDesire, castRFRLocation = X.ConsiderRFR()
+    -- Evaluate real opportunities once. Readiness alone never blocks another spell.
+    castQDesire, castQTarget = X.ConsiderQ()
+    local urgent
+    castRDesire, castRLocation, urgent = X.ConsiderR()
+    castRFRDesire, castRFRLocation = X.ConsiderRFR()
+    if urgent then castRFRDesire = 0 end
+    if castQDesire > 0 and nHP > 0.5 and not urgent then
+        castRDesire, castRFRDesire = 0, 0
+    end
 	if ( castRFRDesire > 0 )
 	then
 
@@ -221,7 +228,6 @@ function X.SkillsComplement()
 	end
 
 
-	castRDesire, castRLocation = X.ConsiderR()
 	if ( castRDesire > 0 )
 	then
 
@@ -233,7 +239,6 @@ function X.SkillsComplement()
 	end
 
 
-	castQDesire, castQTarget = X.ConsiderQ()
 	if ( castQDesire > 0 )
 	then
 
@@ -269,56 +274,44 @@ function X.SkillsComplement()
 end
 
 function X.ConsiderStop()
-
-	if bot:IsChanneling()
-		and not bot:HasModifier( "modifier_teleporting" )
-		and bot:GetActiveMode() ~= BOT_MODE_SIDE_SHOP
-		and abilityE:IsTrained() and not abilityE:IsFullyCastable()
-	then
-		local tableEnemyHeroes = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
-		local tableAllyHeroes = bot:GetNearbyHeroes( 1600, false, BOT_MODE_NONE )
-		if abilityR:IsFullyCastable()
-			or abilityQ:IsFullyCastable()
-			or abilityW:IsFullyCastable()
-			or #tableEnemyHeroes == 0
-			or #tableAllyHeroes == 1
-		then
-			return true
-		end
-	end
-
-
-	return false
+    if not bot:IsChanneling() or bot:HasModifier("modifier_teleporting") then return false end
+    local active = bot:GetCurrentActiveAbility()
+    if active == nil or active:GetName() ~= "warlock_upheaval" then return false end
+    if #bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE) == 0 then return true end
+    -- Only an actual emergency candidate may interrupt a useful channel.
+    local desire, _, urgent = X.ConsiderR()
+    return desire > 0 and urgent == true
 end
 
 function X.ConsiderR()
 
 	if not abilityR:IsFullyCastable() then return BOT_ACTION_DESIRE_NONE, nil	end
 
-	if abilityQ:IsFullyCastable()
-		and bot:GetMana() >= ( abilityQ:GetManaCost() + abilityR:GetManaCost() )
-		and nHP > 0.5
-	then
-		return BOT_ACTION_DESIRE_NONE, nil
-	end
 
 	local nCastRange = abilityR:GetCastRange() + aetherRange
 	local nCastPoint = abilityR:GetCastPoint()
 	local manaCost = abilityR:GetManaCost()
 	local nRadius = abilityR:GetSpecialValueInt( "aoe" )
 	local hTrueHeroList = J.GetEnemyList( bot, 1400 )
+    for _, enemy in pairs(hTrueHeroList) do
+        if J.IsValidHero(enemy) and enemy:CanBeSeen() and enemy:IsChanneling()
+            and J.CanCastOnMagicImmune(enemy) and J.IsInRange(bot, enemy, nCastRange) then
+            return BOT_ACTION_DESIRE_HIGH, enemy:GetLocation(), true
+        end
+    end
 
 
 	local locationAoE = bot:FindAoELocation( true, true, bot:GetLocation(), nCastRange, nRadius, 0, 0 )
-	if ( locationAoE.count >= 2 and #hTrueHeroList >= 2 )
-		or locationAoE.count >= 3
+    if locationAoE ~= nil and locationAoE.count >= 1 and J.GetHP(bot) < 0.38
+        and bot:WasRecentlyDamagedByAnyHero(3.0) and #hTrueHeroList >= 1 then
+        return BOT_ACTION_DESIRE_HIGH, locationAoE.targetloc, true
+    end
+	if locationAoE ~= nil and ( ( locationAoE.count >= 2 and #hTrueHeroList >= 2 )
+		or locationAoE.count >= 3 )
 	then
 		return BOT_ACTION_DESIRE_LOW, locationAoE.targetloc
 	end
-	if locationAoE.count >= 1 and J.GetHP( bot ) < 0.38 and #hTrueHeroList >= 1
-	then
-		return BOT_ACTION_DESIRE_LOW, locationAoE.targetloc
-	end
+
 
 
 	--进攻时
@@ -345,12 +338,6 @@ function X.ConsiderRFR()
 		or not abilityRef:IsFullyCastable()
 	then return BOT_ACTION_DESIRE_NONE, nil end
 
-	if abilityQ:IsFullyCastable()
-		and bot:GetMana() >= ( abilityQ:GetManaCost() + abilityR:GetManaCost() )
-		and nHP > 0.5
-	then
-		return BOT_ACTION_DESIRE_NONE, nil
-	end
 
 	if bot:GetMana() < abilityR:GetManaCost() * 2 + abilityRef:GetManaCost()
 	then
@@ -384,12 +371,6 @@ function X.ConsiderE()
 
 	if not abilityE:IsFullyCastable() then return BOT_ACTION_DESIRE_NONE, nil end
 
-	if abilityR:IsFullyCastable()
-		or abilityQ:IsFullyCastable()
-		or abilityW:IsFullyCastable()
-	then
-		return BOT_ACTION_DESIRE_NONE, nil
-	end
 
 	local nCastRange = abilityE:GetCastRange() + 30 + aetherRange
 	local nCastPoint = abilityE:GetCastPoint()
@@ -512,55 +493,64 @@ function X.ConsiderW()
 	return BOT_ACTION_DESIRE_NONE, nil
 end
 
+-- Model only visible units. Fatal Bonds jumps to a nearest new target first;
+-- a hidden unit may join in the engine but is never queried or assumed here.
 function X.ConsiderQ()
-
-	if not abilityQ:IsFullyCastable() then return BOT_ACTION_DESIRE_NONE, nil end
-
-	local nCastRange = abilityQ:GetCastRange() + 50 + aetherRange
-	local nCastPoint = abilityQ:GetCastPoint()
-	local manaCost = abilityQ:GetManaCost()
-	local nRadius = abilityQ:GetSpecialValueInt( "search_aoe" )
-	local nCount = abilityQ:GetSpecialValueInt( "count" )
-
-
-	if J.IsInTeamFight( bot, 1000 )
-	then
-		local locationAoE = bot:FindAoELocation( true, true, bot:GetLocation(), nCastRange, nRadius, 0, 0 )
-		if ( locationAoE.count >= 2 )
-		then
-			local nEnemyHeroes = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
-			if J.IsValidHero( nEnemyHeroes[1] )
-				and J.CanCastOnNonMagicImmune( nEnemyHeroes[1] )
-				and J.CanCastOnTargetAdvanced( nEnemyHeroes[1] )
-			then
-				return  BOT_ACTION_DESIRE_HIGH, nEnemyHeroes[1]
-			end
-		end
-	end
-
-	if J.IsRetreating( bot )
-	then
-		local target = J.GetVulnerableWeakestUnit( bot, true, true, nCastRange - 100 )
-		if target ~= nil and J.GetUnitAllyCountAroundEnemyTarget( target, nRadius ) >= 3 then
-			return BOT_ACTION_DESIRE_HIGH, target
-		end
-	end
-
-	if J.IsGoingOnSomeone( bot )
-	then
-		local target = J.GetProperTarget( bot )
-		if J.IsValidHero( target )
-			and J.CanCastOnNonMagicImmune( target )
-			and J.CanCastOnTargetAdvanced( target )
-			and J.IsInRange( target, bot, nCastRange )
-		then
-			if J.GetAroundTargetEnemyUnitCount( target, nRadius ) >= 3 then
-				return BOT_ACTION_DESIRE_HIGH, target
-			end
-		end
-	end
-
-	return BOT_ACTION_DESIRE_NONE, nil
+    if not abilityQ:IsFullyCastable() then return BOT_ACTION_DESIRE_NONE, nil end
+    local fight = J.IsInTeamFight(bot, 1000)
+    if not fight and not J.IsGoingOnSomeone(bot) and not J.IsRetreating(bot) then
+        return BOT_ACTION_DESIRE_NONE, nil
+    end
+    local castRange = abilityQ:GetCastRange() + aetherRange
+    local radius = abilityQ:GetSpecialValueFloat("search_aoe")
+    local count = abilityQ:GetSpecialValueInt("count")
+    if count < 1 or radius <= 0 then return BOT_ACTION_DESIRE_NONE, nil end
+    local units, present = {}, {}
+    local function add(list)
+        for _, u in pairs(list) do
+            if not present[u] and J.IsValid(u) and u:CanBeSeen()
+                and u:GetUnitName() ~= "npc_dota_roshan"
+                and J.CanCastOnNonMagicImmune(u) then
+                present[u] = true
+                units[#units + 1] = u
+            end
+        end
+    end
+    add(bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE))
+    add(bot:GetNearbyCreeps(1600, true))
+    local best, bestScore = nil, -1
+    for _, start in ipairs(units) do
+        if J.IsInRange(bot, start, castRange) and J.CanCastOnTargetAdvanced(start) then
+            local chain, used, last = {start}, {[start]=true}, start
+            while #chain < count do
+                local nearest, nearestDistance, nearestOld = nil, math.huge, true
+                for _, u in ipairs(units) do
+                    if not used[u] then
+                        local d = GetUnitToUnitDistance(last, u)
+                        local old = u:HasModifier("modifier_warlock_fatal_bonds")
+                        if d <= radius and (nearest == nil or (nearestOld and not old)
+                            or nearestOld == old and d < nearestDistance) then
+                            nearest, nearestDistance, nearestOld = u, d, old
+                        end
+                    end
+                end
+                if nearest == nil then break end
+                chain[#chain + 1], used[nearest], last = nearest, true, nearest
+            end
+            local heroes, fresh = 0, 0
+            for _, u in ipairs(chain) do
+                if u:IsHero() and not J.IsSuspiciousIllusion(u) then
+                    heroes = heroes + 1
+                    if not u:HasModifier("modifier_warlock_fatal_bonds") then fresh = fresh + 1 end
+                end
+            end
+            local valuable = fresh > 0 and ((fight and heroes >= 2) or #chain >= math.min(3, count))
+            local score = fresh * (count + 1) * (count + 1) + heroes * (count + 1) + #chain
+            if valuable and score > bestScore then best, bestScore = start, score end
+        end
+    end
+    if best ~= nil then return BOT_ACTION_DESIRE_HIGH, best end
+    return BOT_ACTION_DESIRE_NONE, nil
 end
 
 return X

@@ -2,7 +2,7 @@ local fixture=dofile('tests/baseline/patch742_fixture.lua')
 local data=dofile('tests/baseline/patch742_data.lua')
 local scep={abaddon=true,abyssal_underlord=true,beastmaster=true,death_prophet=true,juggernaut=true,
     life_stealer=true,lone_druid=true,leshrac=true,meepo=true,morphling=true,pugna=true,sand_king=true,weaver=true}
-local shard={abaddon=true,dazzle=true,death_prophet=true,disruptor=true,meepo=true,monkey_king=true,undying=true}
+local shard={abaddon=true,dazzle=true,death_prophet=true,disruptor=true,meepo=true,monkey_king=true,undying=true,shadow_shaman=true}
 local count,builds=0,0
 for hero in pairs(data.heroes)do
     count=count+1

@@ -38,8 +38,7 @@ tOutFitList['outfit_carry'] = {
 
 		"item_crystal_maiden_outfit",
 --		"item_glimmer_cape",
-		"item_aghanims_shard",
-		"item_ultimate_scepter",
+			"item_ultimate_scepter",
 		"item_force_staff",
 		"item_cyclone",
 		"item_sheepstick",
@@ -56,7 +55,6 @@ tOutFitList['outfit_priest'] = {
 	"item_urn_of_shadows",
 	"item_mekansm",
 	"item_glimmer_cape",
-	"item_aghanims_shard",
 	"item_guardian_greaves",
 	"item_spirit_vessel",
 --	"item_wraith_pact",
@@ -74,7 +72,6 @@ tOutFitList['outfit_mage'] = {
 	"item_ancient_janggo",
 	"item_glimmer_cape",
 	"item_boots_of_bearing",
-	"item_aghanims_shard",
 	"item_pipe",
 	"item_veil_of_discord",
 	"item_cyclone",
@@ -165,7 +162,6 @@ local castRDesire, castRLocation
 
 local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive
 local aetherRange = 0
-local talent7Damage = 0
 
 
 
@@ -175,7 +171,6 @@ function X.SkillsComplement()
 
 	nKeepMana = 400
 	aetherRange = 0
-	talent7Damage = 0
 	nLV = bot:GetLevel()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
@@ -187,7 +182,6 @@ function X.SkillsComplement()
 	local aether = J.IsItemAvailable( "item_aether_lens" )
 	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 --	if talent3:IsTrained() then aetherRange = aetherRange + talent3:GetSpecialValueInt( "value" ) end
-	if talent7:IsTrained() then talent7Damage = talent7:GetSpecialValueInt( "value" ) end
 
 
 	castWDesire, castWTarget, sMotive = X.ConsiderW()
@@ -251,7 +245,7 @@ function X.ConsiderQ()
 	local nCastRange = abilityQ:GetCastRange()
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nManaCost = abilityQ:GetManaCost()
-	local nDamage = abilityQ:GetSpecialValueInt( "damage" ) + talent7Damage
+	local nDamage = abilityQ:GetSpecialValueInt( "damage" )
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 	local nInBonusEnemyList = bot:GetNearbyHeroes( nCastRange + 220, true, BOT_MODE_NONE )

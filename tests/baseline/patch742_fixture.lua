@@ -48,6 +48,7 @@ return function(hero, choice, outfit)
         function a:GetManaCost()return self:GetSpecialValueFloat('AbilityManaCost')end
         function a:GetCooldown()return self:GetSpecialValueFloat('AbilityCooldown')end
         function a:GetChannelTime()return self:GetSpecialValueFloat('AbilityChannelTime')end
+        function a:GetAOERadius()return self:GetSpecialValueInt('radius')end
         function a:GetAbilityDamage()return self:GetSpecialValueFloat('AbilityDamage')end
         function a:GetAutoCastState()return false end
         return a
@@ -90,6 +91,7 @@ return function(hero, choice, outfit)
         function u:IsDisarmed()return false end
         function u:IsSilenced()return false end
         function u:IsChanneling()return false end
+        function u:GetCurrentActiveAbility()return s.activeAbility end
         function u:WasRecentlyDamagedByAnyHero()return self.recent==true end
         function u:WasRecentlyDamagedByHero()return self.recent==true end
         function u:HasModifier(k)return self.modifiers and self.modifiers[k]or false end

@@ -1,0 +1,453 @@
+{
+  "format": 1,
+  "clientBuild": 7010,
+  "sourceRevision": 11310915,
+  "patch": "7.42a",
+  "baselineCommit": "b036a484f00b9dbba810c0f0139d39bd55df9688",
+  "files": {
+    "BotLib/hero_dragon_knight.lua": {
+      "baseSha256": "b4267c7116981e8573dde97023215ec5ec2a1e37d3481a0a6808229e84762645",
+      "resultSha256": "3362491bb7e2b6e2332026960628768194357499f6ca444d7ab5d63f87d67690",
+      "issues": [
+        "F01"
+      ],
+      "operations": [
+        {
+          "startLine": 325,
+          "before": [
+            "\t\t\t\tand J.IsInRange( npcTarget, bot, nCastRange )\r\n"
+          ],
+          "after": [
+            "\t\t\t\tand J.IsInRange( npcEnemy, bot, nCastRange )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "4590c85e918c4e11f3473f5a6b3342c58dfc91be5124fc17b8065a9ffc8c3483",
+      "resultSha256": "aeea350483c913100e53446586291016b92871596218eb6bf29e8a0d89bd8ba3",
+      "issues": [
+        "F06",
+        "F07"
+      ],
+      "operations": [
+        {
+          "startLine": 40,
+          "before": [
+            "\t\t\"item_aghanims_shard\",\r\n",
+            "\t\t\"item_ultimate_scepter\",\r\n"
+          ],
+          "after": [
+            "\t\t\t\"item_ultimate_scepter\",\r\n"
+          ]
+        },
+        {
+          "startLine": 58,
+          "before": [
+            "\t\"item_aghanims_shard\",\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 76,
+          "before": [
+            "\t\"item_aghanims_shard\",\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 167,
+          "before": [
+            "local talent7Damage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 177,
+          "before": [
+            "\ttalent7Damage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 189,
+          "before": [
+            "\tif talent7:IsTrained() then talent7Damage = talent7:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 253,
+          "before": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( \"damage\" ) + talent7Damage\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( \"damage\" )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "7bcdcf208b8c3f39048674383b7c55b65b740425cbc771ca9284f58c237ddbbd",
+      "resultSha256": "89e79f078aae34244ad983362dd1d15af5fa25808c7db5aed3340605ff899bdb",
+      "issues": [
+        "F05"
+      ],
+      "operations": [
+        {
+          "startLine": 213,
+          "before": [
+            "\tlocal nDamage = 40 * ( nSkillLV - 1 ) + 100\r\n"
+          ],
+          "after": [
+            "\tlocal nImpactDamage = abilityQ:GetSpecialValueInt( \"damage\" )\r\n",
+            "    local nDotDuration = abilityQ:GetSpecialValueFloat( \"blast_dot_duration\" )\r\n",
+            "    local nDamage = nImpactDamage + abilityQ:GetSpecialValueFloat( \"blast_dot_damage\" ) * nDotDuration\r\n",
+            "    local nProjectileSpeed = abilityQ:GetSpecialValueFloat( \"blast_speed\" )\r\n"
+          ]
+        },
+        {
+          "startLine": 246,
+          "before": [
+            "\t\t\t\tand J.CanKillTarget( npcEnemy, nDamage * 1.68, nDamageType )\r\n"
+          ],
+          "after": [
+            "\t\t\t\tand ( J.WillMagicKillTarget( bot, npcEnemy, nImpactDamage,\r\n",
+            "                    nCastPoint + ( nProjectileSpeed > 0 and GetUnitToUnitDistance(bot, npcEnemy) / nProjectileSpeed or 0 ) )\r\n",
+            "                    or J.WillMagicKillTarget( bot, npcEnemy, nDamage,\r\n",
+            "                    nCastPoint + ( nProjectileSpeed > 0 and GetUnitToUnitDistance(bot, npcEnemy) / nProjectileSpeed or 0 ) + nDotDuration ) )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_sniper.lua": {
+      "baseSha256": "626670c861c8d1cad57a0c2e3e64e046ca6693b951c347c7ddbf6f3304a02497",
+      "resultSha256": "eae2c3c7f637f20fb3be44919f2508f5e5e84bdf323a90ff2b432156a35706b0",
+      "issues": [
+        "F02"
+      ],
+      "operations": [
+        {
+          "startLine": 297,
+          "before": [
+            "\tlocal nCanHurtCreepCount = nCanHurtCreepsLocationAoE.count\r\n"
+          ],
+          "after": [
+            "\tlocal nCanHurtCreepCount = nCanHurtCreepsLocationAoE ~= nil and nCanHurtCreepsLocationAoE.count or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 309,
+          "before": [
+            "\t\tand ( nCanHurtHeroLocationAoE.cout ~= nil and nCanHurtHeroLocationAoE.cout >= 2 )\r\n"
+          ],
+          "after": [
+            "\t\tand ( nCanHurtHeroLocationAoE ~= nil and nCanHurtHeroLocationAoE.count >= 2 )\r\n"
+          ]
+        },
+        {
+          "startLine": 382,
+          "before": [
+            "\t\tif nCanHurtHeroLocationAoENearby.count >= 2\r\n"
+          ],
+          "after": [
+            "\t\tif nCanHurtHeroLocationAoENearby ~= nil and nCanHurtHeroLocationAoENearby.count >= 2\r\n"
+          ]
+        },
+        {
+          "startLine": 430,
+          "before": [
+            "\t\t\tif nAoE.count >= 5\r\n"
+          ],
+          "after": [
+            "\t\t\tif nAoE ~= nil and nAoE.count >= 5\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_warlock.lua": {
+      "baseSha256": "a0e8cf962bedd44a88cb4cebae594877073ca15fc72244a8bfde009a188c2d52",
+      "resultSha256": "59ce75c34b6eb6d2a356f01f143762ded0dafb4246f7a9342c40b90ab4db24c2",
+      "issues": [
+        "F03",
+        "F04"
+      ],
+      "operations": [
+        {
+          "startLine": 183,
+          "before": [
+            "\tif X.ConsiderStop() == true\r\n",
+            "\tthen\r\n",
+            "\t\tbot:Action_ClearActions( true )\r\n",
+            "\t\treturn\r\n",
+            "\tend\r\n"
+          ],
+          "after": [
+            "    if bot:IsChanneling() then\r\n",
+            "        if X.ConsiderStop() then bot:Action_ClearActions( true ) end\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 208,
+          "before": [
+            "\tcastRFRDesire, castRFRLocation = X.ConsiderRFR()\r\n"
+          ],
+          "after": [
+            "    -- Evaluate real opportunities once. Readiness alone never blocks another spell.\r\n",
+            "    castQDesire, castQTarget = X.ConsiderQ()\r\n",
+            "    local urgent\r\n",
+            "    castRDesire, castRLocation, urgent = X.ConsiderR()\r\n",
+            "    castRFRDesire, castRFRLocation = X.ConsiderRFR()\r\n",
+            "    if urgent then castRFRDesire = 0 end\r\n",
+            "    if castQDesire > 0 and nHP > 0.5 and not urgent then\r\n",
+            "        castRDesire, castRFRDesire = 0, 0\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 223,
+          "before": [
+            "\tcastRDesire, castRLocation = X.ConsiderR()\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 235,
+          "before": [
+            "\tcastQDesire, castQTarget = X.ConsiderQ()\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 271,
+          "before": [
+            "\r\n",
+            "\tif bot:IsChanneling()\r\n",
+            "\t\tand not bot:HasModifier( \"modifier_teleporting\" )\r\n",
+            "\t\tand bot:GetActiveMode() ~= BOT_MODE_SIDE_SHOP\r\n",
+            "\t\tand abilityE:IsTrained() and not abilityE:IsFullyCastable()\r\n",
+            "\tthen\r\n",
+            "\t\tlocal tableEnemyHeroes = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )\r\n",
+            "\t\tlocal tableAllyHeroes = bot:GetNearbyHeroes( 1600, false, BOT_MODE_NONE )\r\n",
+            "\t\tif abilityR:IsFullyCastable()\r\n",
+            "\t\t\tor abilityQ:IsFullyCastable()\r\n",
+            "\t\t\tor abilityW:IsFullyCastable()\r\n",
+            "\t\t\tor #tableEnemyHeroes == 0\r\n",
+            "\t\t\tor #tableAllyHeroes == 1\r\n",
+            "\t\tthen\r\n",
+            "\t\t\treturn true\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\r\n",
+            "\treturn false\r\n"
+          ],
+          "after": [
+            "    if not bot:IsChanneling() or bot:HasModifier(\"modifier_teleporting\") then return false end\r\n",
+            "    local active = bot:GetCurrentActiveAbility()\r\n",
+            "    if active == nil or active:GetName() ~= \"warlock_upheaval\" then return false end\r\n",
+            "    if #bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE) == 0 then return true end\r\n",
+            "    -- Only an actual emergency candidate may interrupt a useful channel.\r\n",
+            "    local desire, _, urgent = X.ConsiderR()\r\n",
+            "    return desire > 0 and urgent == true\r\n"
+          ]
+        },
+        {
+          "startLine": 297,
+          "before": [
+            "\tif abilityQ:IsFullyCastable()\r\n",
+            "\t\tand bot:GetMana() >= ( abilityQ:GetManaCost() + abilityR:GetManaCost() )\r\n",
+            "\t\tand nHP > 0.5\r\n",
+            "\tthen\r\n",
+            "\t\treturn BOT_ACTION_DESIRE_NONE, nil\r\n",
+            "\tend\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 309,
+          "before": [],
+          "after": [
+            "    for _, enemy in pairs(hTrueHeroList) do\r\n",
+            "        if J.IsValidHero(enemy) and enemy:CanBeSeen() and enemy:IsChanneling()\r\n",
+            "            and J.CanCastOnMagicImmune(enemy) and J.IsInRange(bot, enemy, nCastRange) then\r\n",
+            "            return BOT_ACTION_DESIRE_HIGH, enemy:GetLocation(), true\r\n",
+            "        end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 312,
+          "before": [
+            "\tif ( locationAoE.count >= 2 and #hTrueHeroList >= 2 )\r\n",
+            "\t\tor locationAoE.count >= 3\r\n"
+          ],
+          "after": [
+            "    if locationAoE ~= nil and locationAoE.count >= 1 and J.GetHP(bot) < 0.38\r\n",
+            "        and bot:WasRecentlyDamagedByAnyHero(3.0) and #hTrueHeroList >= 1 then\r\n",
+            "        return BOT_ACTION_DESIRE_HIGH, locationAoE.targetloc, true\r\n",
+            "    end\r\n",
+            "\tif locationAoE ~= nil and ( ( locationAoE.count >= 2 and #hTrueHeroList >= 2 )\r\n",
+            "\t\tor locationAoE.count >= 3 )\r\n"
+          ]
+        },
+        {
+          "startLine": 317,
+          "before": [
+            "\tif locationAoE.count >= 1 and J.GetHP( bot ) < 0.38 and #hTrueHeroList >= 1\r\n",
+            "\tthen\r\n",
+            "\t\treturn BOT_ACTION_DESIRE_LOW, locationAoE.targetloc\r\n",
+            "\tend\r\n"
+          ],
+          "after": [
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 347,
+          "before": [
+            "\tif abilityQ:IsFullyCastable()\r\n",
+            "\t\tand bot:GetMana() >= ( abilityQ:GetManaCost() + abilityR:GetManaCost() )\r\n",
+            "\t\tand nHP > 0.5\r\n",
+            "\tthen\r\n",
+            "\t\treturn BOT_ACTION_DESIRE_NONE, nil\r\n",
+            "\tend\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 386,
+          "before": [
+            "\tif abilityR:IsFullyCastable()\r\n",
+            "\t\tor abilityQ:IsFullyCastable()\r\n",
+            "\t\tor abilityW:IsFullyCastable()\r\n",
+            "\tthen\r\n",
+            "\t\treturn BOT_ACTION_DESIRE_NONE, nil\r\n",
+            "\tend\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 514,
+          "before": [],
+          "after": [
+            "-- Model only visible units. Fatal Bonds jumps to a nearest new target first;\r\n",
+            "-- a hidden unit may join in the engine but is never queried or assumed here.\r\n"
+          ]
+        },
+        {
+          "startLine": 515,
+          "before": [
+            "\r\n",
+            "\tif not abilityQ:IsFullyCastable() then return BOT_ACTION_DESIRE_NONE, nil end\r\n",
+            "\r\n",
+            "\tlocal nCastRange = abilityQ:GetCastRange() + 50 + aetherRange\r\n",
+            "\tlocal nCastPoint = abilityQ:GetCastPoint()\r\n",
+            "\tlocal manaCost = abilityQ:GetManaCost()\r\n",
+            "\tlocal nRadius = abilityQ:GetSpecialValueInt( \"search_aoe\" )\r\n",
+            "\tlocal nCount = abilityQ:GetSpecialValueInt( \"count\" )\r\n",
+            "\r\n",
+            "\r\n",
+            "\tif J.IsInTeamFight( bot, 1000 )\r\n",
+            "\tthen\r\n",
+            "\t\tlocal locationAoE = bot:FindAoELocation( true, true, bot:GetLocation(), nCastRange, nRadius, 0, 0 )\r\n",
+            "\t\tif ( locationAoE.count >= 2 )\r\n",
+            "\t\tthen\r\n",
+            "\t\t\tlocal nEnemyHeroes = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )\r\n",
+            "\t\t\tif J.IsValidHero( nEnemyHeroes[1] )\r\n",
+            "\t\t\t\tand J.CanCastOnNonMagicImmune( nEnemyHeroes[1] )\r\n",
+            "\t\t\t\tand J.CanCastOnTargetAdvanced( nEnemyHeroes[1] )\r\n",
+            "\t\t\tthen\r\n",
+            "\t\t\t\treturn  BOT_ACTION_DESIRE_HIGH, nEnemyHeroes[1]\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\tif J.IsRetreating( bot )\r\n",
+            "\tthen\r\n",
+            "\t\tlocal target = J.GetVulnerableWeakestUnit( bot, true, true, nCastRange - 100 )\r\n",
+            "\t\tif target ~= nil and J.GetUnitAllyCountAroundEnemyTarget( target, nRadius ) >= 3 then\r\n",
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, target\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\tif J.IsGoingOnSomeone( bot )\r\n",
+            "\tthen\r\n",
+            "\t\tlocal target = J.GetProperTarget( bot )\r\n",
+            "\t\tif J.IsValidHero( target )\r\n",
+            "\t\t\tand J.CanCastOnNonMagicImmune( target )\r\n",
+            "\t\t\tand J.CanCastOnTargetAdvanced( target )\r\n",
+            "\t\t\tand J.IsInRange( target, bot, nCastRange )\r\n",
+            "\t\tthen\r\n",
+            "\t\t\tif J.GetAroundTargetEnemyUnitCount( target, nRadius ) >= 3 then\r\n",
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, target\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\treturn BOT_ACTION_DESIRE_NONE, nil\r\n"
+          ],
+          "after": [
+            "    if not abilityQ:IsFullyCastable() then return BOT_ACTION_DESIRE_NONE, nil end\r\n",
+            "    local fight = J.IsInTeamFight(bot, 1000)\r\n",
+            "    if not fight and not J.IsGoingOnSomeone(bot) and not J.IsRetreating(bot) then\r\n",
+            "        return BOT_ACTION_DESIRE_NONE, nil\r\n",
+            "    end\r\n",
+            "    local castRange = abilityQ:GetCastRange() + aetherRange\r\n",
+            "    local radius = abilityQ:GetSpecialValueFloat(\"search_aoe\")\r\n",
+            "    local count = abilityQ:GetSpecialValueInt(\"count\")\r\n",
+            "    if count < 1 or radius <= 0 then return BOT_ACTION_DESIRE_NONE, nil end\r\n",
+            "    local units, present = {}, {}\r\n",
+            "    local function add(list)\r\n",
+            "        for _, u in pairs(list) do\r\n",
+            "            if not present[u] and J.IsValid(u) and u:CanBeSeen()\r\n",
+            "                and u:GetUnitName() ~= \"npc_dota_roshan\"\r\n",
+            "                and J.CanCastOnNonMagicImmune(u) then\r\n",
+            "                present[u] = true\r\n",
+            "                units[#units + 1] = u\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    add(bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE))\r\n",
+            "    add(bot:GetNearbyCreeps(1600, true))\r\n",
+            "    local best, bestScore = nil, -1\r\n",
+            "    for _, start in ipairs(units) do\r\n",
+            "        if J.IsInRange(bot, start, castRange) and J.CanCastOnTargetAdvanced(start) then\r\n",
+            "            local chain, used, last = {start}, {[start]=true}, start\r\n",
+            "            while #chain < count do\r\n",
+            "                local nearest, nearestDistance, nearestOld = nil, math.huge, true\r\n",
+            "                for _, u in ipairs(units) do\r\n",
+            "                    if not used[u] then\r\n",
+            "                        local d = GetUnitToUnitDistance(last, u)\r\n",
+            "                        local old = u:HasModifier(\"modifier_warlock_fatal_bonds\")\r\n",
+            "                        if d <= radius and (nearest == nil or (nearestOld and not old)\r\n",
+            "                            or nearestOld == old and d < nearestDistance) then\r\n",
+            "                            nearest, nearestDistance, nearestOld = u, d, old\r\n",
+            "                        end\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "                if nearest == nil then break end\r\n",
+            "                chain[#chain + 1], used[nearest], last = nearest, true, nearest\r\n",
+            "            end\r\n",
+            "            local heroes, fresh = 0, 0\r\n",
+            "            for _, u in ipairs(chain) do\r\n",
+            "                if u:IsHero() and not J.IsSuspiciousIllusion(u) then\r\n",
+            "                    heroes = heroes + 1\r\n",
+            "                    if not u:HasModifier(\"modifier_warlock_fatal_bonds\") then fresh = fresh + 1 end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "            local valuable = fresh > 0 and ((fight and heroes >= 2) or #chain >= math.min(3, count))\r\n",
+            "            local score = fresh * (count + 1) * (count + 1) + heroes * (count + 1) + #chain\r\n",
+            "            if valuable and score > bestScore then best, bestScore = start, score end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if best ~= nil then return BOT_ACTION_DESIRE_HIGH, best end\r\n",
+            "    return BOT_ACTION_DESIRE_NONE, nil\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

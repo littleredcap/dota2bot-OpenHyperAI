@@ -295,7 +295,7 @@ function X.ConsiderQ()
 	local nEnemysHeroesInSkillRange = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 	local nCanHurtCreepsLocationAoE = bot:FindAoELocation( true, false, botLocation, nCastRange, nRadius, 0.8, 0 )
-	local nCanHurtCreepCount = nCanHurtCreepsLocationAoE.count
+	local nCanHurtCreepCount = nCanHurtCreepsLocationAoE ~= nil and nCanHurtCreepsLocationAoE.count or 0
 	if nCanHurtCreepsLocationAoE == nil
 		or J.GetInLocLaneCreepCount( bot, 1600, nRadius, nCanHurtCreepsLocationAoE.targetloc ) <= 2	--检查半径内是否真的有小兵
 	then
@@ -307,7 +307,7 @@ function X.ConsiderQ()
 
 	--对多个敌方英雄使用
 	if #nEnemysHeroesInSkillRange >= 2
-		and ( nCanHurtHeroLocationAoE.cout ~= nil and nCanHurtHeroLocationAoE.cout >= 2 )
+		and ( nCanHurtHeroLocationAoE ~= nil and nCanHurtHeroLocationAoE.count >= 2 )
 		and bot:GetActiveMode() ~= BOT_MODE_LANING
 		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or ( bot:GetActiveMode() == BOT_MODE_RETREAT and bot:GetActiveModeDesire() < 0.6 ) )
 		and not X.IsAbiltyQCastedHere( nCanHurtHeroLocationAoE.targetloc, nRadius )
@@ -380,7 +380,7 @@ function X.ConsiderQ()
 		and not bot:IsInvisible()
 	then
 		local nCanHurtHeroLocationAoENearby = bot:FindAoELocation( true, true, botLocation, nCastRange - 400, nRadius, 1.5, 0 )
-		if nCanHurtHeroLocationAoENearby.count >= 2
+		if nCanHurtHeroLocationAoENearby ~= nil and nCanHurtHeroLocationAoENearby.count >= 2
 			and not X.IsAbiltyQCastedHere( nCanHurtHeroLocationAoENearby.targetloc, nRadius )
 		then
 			return BOT_ACTION_DESIRE_HIGH, nCanHurtHeroLocationAoENearby.targetloc
@@ -428,7 +428,7 @@ function X.ConsiderQ()
 			and not J.CanKillTarget( npcTarget, bot:GetAttackDamage() * 3.88 , DAMAGE_TYPE_PHYSICAL )
 		then
 			local nAoE = bot:FindAoELocation( true, false, botLocation, nCastRange, nRadius, 0.8, 0 )
-			if nAoE.count >= 5
+			if nAoE ~= nil and nAoE.count >= 5
 			then
 				return BOT_ACTION_DESIRE_HIGH, nAoE.targetloc
 			end

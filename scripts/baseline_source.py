@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 DEFERRED_SCEPTERS={'abaddon','abyssal_underlord','beastmaster','death_prophet','juggernaut',
  'life_stealer','lone_druid','leshrac','meepo','morphling','pugna','sand_king','weaver'}
-DEFERRED_SHARDS={'abaddon','dazzle','death_prophet','disruptor','meepo','monkey_king','undying'}
+IMPORT_DEFERRED_SHARDS={'abaddon','dazzle','death_prophet','disruptor','meepo','monkey_king','undying'}
+DEFERRED_SHARDS=IMPORT_DEFERRED_SHARDS|{'shadow_shaman'}
 
 def adapt(relative,raw):
     changes=[]
@@ -24,7 +25,7 @@ def adapt(relative,raw):
         hero=relative.removeprefix('BotLib/hero_').removesuffix('.lua')
         blocked=[]
         if hero in DEFERRED_SCEPTERS:blocked+=['item_ultimate_scepter','item_ultimate_scepter_2']
-        if hero in DEFERRED_SHARDS:blocked+=['item_aghanims_shard']
+        if hero in IMPORT_DEFERRED_SHARDS:blocked+=['item_aghanims_shard']
         if blocked:
             text=raw.decode('utf-8-sig');start=text.index('local tOutFitList')
             end=text.index("X['sBuyList']")
@@ -34,20 +35,22 @@ def adapt(relative,raw):
                 body,count=re.subn(pattern,'',body)
                 if count:changes.append(dict(kind='deferred-default-purchase',item=item,count=count))
             raw=(text[:start]+body+text[end:]).encode('utf8')
-    patch_file=Path(__file__).with_name('compatibility_742a.json')
-    payload=json.loads(patch_file.read_text(encoding='utf8'))
-    assert payload['format']==1
-    patch=payload['files'].get(relative)
-    if patch:
-        assert hashlib.sha256(raw).hexdigest()==patch['baseSha256'],('compatibility preimage',relative)
-        lines=raw.decode('utf8').splitlines(keepends=True)
-        previous=len(lines)+1
-        for op in reversed(patch['operations']):
-            start=op['startLine'];end=start+len(op['before'])
-            assert 0<=start<=end<=len(lines) and end<=previous,('overlapping compatibility delta',relative)
-            assert lines[start:end]==op['before'],('compatibility context',relative)
-            lines[start:end]=op['after'];previous=start
-        raw=''.join(lines).encode('utf8')
-        assert hashlib.sha256(raw).hexdigest()==patch['resultSha256'],('compatibility result',relative)
-        changes.append(dict(kind='7.42a-compatibility',issues=patch['issues'],patchSha256=hashlib.sha256(patch_file.read_bytes()).hexdigest()))
+    for filename,kind in [('compatibility_742a.json','7.42a-compatibility'),
+                          ('compatibility_followups.json','hero-followup-compatibility')]:
+        patch_file=Path(__file__).with_name(filename)
+        payload=json.loads(patch_file.read_text(encoding='utf8'))
+        assert payload['format']==1
+        patch=payload['files'].get(relative)
+        if patch:
+            assert hashlib.sha256(raw).hexdigest()==patch['baseSha256'],('compatibility preimage',relative)
+            lines=raw.decode('utf8').splitlines(keepends=True)
+            previous=len(lines)+1
+            for op in reversed(patch['operations']):
+                start=op['startLine'];end=start+len(op['before'])
+                assert 0<=start<=end<=len(lines) and end<=previous,('overlapping compatibility delta',relative)
+                assert lines[start:end]==op['before'],('compatibility context',relative)
+                lines[start:end]=op['after'];previous=start
+            raw=''.join(lines).encode('utf8')
+            assert hashlib.sha256(raw).hexdigest()==patch['resultSha256'],('compatibility result',relative)
+            changes.append(dict(kind=kind,issues=patch['issues'],patchSha256=hashlib.sha256(patch_file.read_bytes()).hexdigest()))
     return raw,changes
