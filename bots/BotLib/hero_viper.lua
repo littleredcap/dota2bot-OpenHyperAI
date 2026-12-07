@@ -338,12 +338,13 @@ function X.ConsiderW()
 	local nCastPoint = abilityW:GetCastPoint()
 	local nSkillLV = abilityW:GetLevel()
 	local nManaCost = abilityW:GetManaCost()
-	local nDamage = abilityW:GetSpecialValueInt( "duration" ) * abilityW:GetSpecialValueInt( "damage" )
+	-- Nethertoxin damage ramps with time; no single-hit damage budget is assumed.
 
 	local nEnemysLaneCreepsInSkillRange = bot:GetNearbyLaneCreeps( nCastRange + nRadius, true )
 	local nEnemysHeroesInSkillRange = bot:GetNearbyHeroes( nCastRange + nRadius + 30, true, BOT_MODE_NONE )
 
 	local nCanHurtCreepsLocationAoE = bot:FindAoELocation( true, false, bot:GetLocation(), nCastRange, nRadius, 0.8, 0 )
+    if nCanHurtCreepsLocationAoE == nil then return BOT_ACTION_DESIRE_NONE end
 	if nCanHurtCreepsLocationAoE == nil
 		or  J.GetInLocLaneCreepCount( bot, 1600, nRadius, nCanHurtCreepsLocationAoE.targetloc ) <= 1
 	then
@@ -355,8 +356,8 @@ function X.ConsiderW()
 
 
 	if #nEnemysHeroesInSkillRange >= 2
-		and nCanHurtHeroLocationAoE.cout ~= nil
-		and nCanHurtHeroLocationAoE.cout >= 2
+		and nCanHurtHeroLocationAoE ~= nil
+		and nCanHurtHeroLocationAoE.count >= 2
 		and bot:GetActiveMode() ~= BOT_MODE_LANING
 		and ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or bot:GetActiveModeDesire() < 0.7 )
 	then
@@ -406,7 +407,7 @@ function X.ConsiderW()
 	if ( bot:GetActiveMode() == BOT_MODE_RETREAT and not bot:IsMagicImmune() )
 	then
 		local nCanHurtHeroLocationAoENearby = bot:FindAoELocation( true, true, bot:GetLocation(), nCastRange - 200, nRadius, 0.8, 0 )
-		if nCanHurtHeroLocationAoENearby.count >= 1
+		if nCanHurtHeroLocationAoENearby ~= nil and nCanHurtHeroLocationAoENearby.count >= 1
 			and bot:IsFacingLocation( nCanHurtHeroLocationAoENearby.targetloc, 60 )
 		then
 			return BOT_ACTION_DESIRE_HIGH, nCanHurtHeroLocationAoENearby.targetloc

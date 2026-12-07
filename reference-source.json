@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "T01-T15 and F01-F07 fixes; offline verified; not played",
+  "runtimeStatus": "T01-T15, F01-F07 and remaining-roster confirmed contract fixes; offline verified; not played",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "0f4befb452252ba5374a48ca8deaf2d50b8c10426e5fe19964d2008840214cac",
@@ -110,40 +110,40 @@
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
-    "BotLib/hero_axe.lua": "e179fdcceffc3f597cc663a78d5fdab58f6bdd06687c5149075c075ff391fe51",
-    "BotLib/hero_bane.lua": "b7ab6da6728fb74f0d7dd887239006aefe80184c3206de55af002baf39246490",
-    "BotLib/hero_bloodseeker.lua": "a3f96e144b4d999c6d4995fa41704677ae6dc6d8022b3ae8040a20c2bba24728",
-    "BotLib/hero_bounty_hunter.lua": "71d1d02b8d4781f6579199590d343565f25065611fa9b344f38ac039ffe00df3",
+    "BotLib/hero_axe.lua": "865d28897b40de5e89413ce36368eafaca066dfc4a84f460cf6b2d3a751ca194",
+    "BotLib/hero_bane.lua": "d080b94f223ce2229f91fccaa2a71c2dae0b8250f61e81e9bcc1bf8adaf412a0",
+    "BotLib/hero_bloodseeker.lua": "7760bf727d95a4a916bd705a32d1ab682332349f863047fbe45eea26163157b9",
+    "BotLib/hero_bounty_hunter.lua": "30aac41cf13942e3d6257a97369c00a378de36ad2fc621ffa7a2f405c2ca9b52",
     "BotLib/hero_bristleback.lua": "f9d83d1599cdf9130f3f7cf62f3672a1eefbe8e2b3a1459dc8ad5146819c6781",
     "BotLib/hero_chaos_knight.lua": "a04b49b28b5917625b8ff532616ff48aae9a47bdfb1b4016a8bf2b5fb1ce5034",
-    "BotLib/hero_crystal_maiden.lua": "be7e5280d73e62b0a9b58a58f009b87675475a879e1da032039911f2817b4a9d",
-    "BotLib/hero_dazzle.lua": "e5999569021b72d9c74af32382c9dd02b4e8bffa5f871b56474d82e4299f0a7c",
+    "BotLib/hero_crystal_maiden.lua": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
+    "BotLib/hero_dazzle.lua": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
     "BotLib/hero_death_prophet.lua": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
     "BotLib/hero_dragon_knight.lua": "3362491bb7e2b6e2332026960628768194357499f6ca444d7ab5d63f87d67690",
     "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
     "BotLib/hero_huskar.lua": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
     "BotLib/hero_jakiro.lua": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
-    "BotLib/hero_juggernaut.lua": "af0fcb3fdb774289decd0de770b83080972e3aba388728dfdfe9d82743db7be2",
-    "BotLib/hero_kunkka.lua": "a1ae3925708c01bc6dcba491165a2c641dfae0277c365bec6e5a7db3135ede8b",
+    "BotLib/hero_juggernaut.lua": "3f70a824779f7836a2ff3999e7e5c27e8d65cc79ce34f268a8876e9c86c18e91",
+    "BotLib/hero_kunkka.lua": "d0a0788e59b550fe488596501b1b59185054145ba1623368eae07e172fec6734",
     "BotLib/hero_legion_commander.lua": "57e034939beec0aeb17afaf73f2e4acac00fa18303cc74c540c40c16c1cb80fa",
-    "BotLib/hero_lich.lua": "68a86e001a75ae62f3e3b2f804a7d60aa5d985f4539e100801afc6f689023dba",
-    "BotLib/hero_lina.lua": "d67a5ee327b8b95421d81b7503437c788b7d5899a3b7966119d1e42bcbed7b14",
-    "BotLib/hero_lion.lua": "3904229c1aa2cf3bda2641901afa486ae1c99d0c2fc0de82f42350e3dff2c7f3",
-    "BotLib/hero_luna.lua": "18d602c52169d843ba1a7d16ab76b5836a44f130ae1279a5954113d5a069062e",
+    "BotLib/hero_lich.lua": "0f6a6542782efbae5403a7c7b72cd6bb333637f3fb8a0975cfc26c8ffa7a3a11",
+    "BotLib/hero_lina.lua": "c8bcd0f30a8f2992d5c4833ac841bf7e532e1ab8a0cce44f98d119aa04df895c",
+    "BotLib/hero_lion.lua": "77d28078370d0b750abb182929c0797a8dd3ff5d7aeae3bfd74732d2832357af",
+    "BotLib/hero_luna.lua": "72fc289d3bdae1e080fd090766b189d7c208393245d05fd92df3f684ca3d7451",
     "BotLib/hero_medusa.lua": "ea4d97bc38180450536242d46f604ed159c2932c24220ff649d49243e938b17d",
     "BotLib/hero_mirana.lua": "16235003c016c4d6d7453709f82652b43787c1eb0711a3713c7673e46f665944",
     "BotLib/hero_naga_siren.lua": "0c4ddb2421c0d5ace52406cf673a2aac5e7aef643652e47b070bcea69072dd08",
     "BotLib/hero_necrolyte.lua": "aa762a566cff11a9f4b45d0d6d31c0d8a17fd291e42cf19517f7928ece61e2a3",
-    "BotLib/hero_nevermore.lua": "ff5a40dc64ab9e0c7aa91eb2e2368bffed5751cab7e7d8d8be3b924d618fc685",
-    "BotLib/hero_ogre_magi.lua": "00199e79ae7c7a505d1564522769fceec89b6dc278638e9de2f930824f0a614d",
-    "BotLib/hero_omniknight.lua": "c286b5cb88d69b9f36a25671df0d7e02af273bca7eb6129c0275427fd6717ae4",
+    "BotLib/hero_nevermore.lua": "0b94776d84d51f5a39639ff3a16f41420e9782a8b926ae7dcfdeb91e11dd5847",
+    "BotLib/hero_ogre_magi.lua": "02e2e72c5a0cfad3228ebb1de086735c286147a269f1f73ead7b03e650977cf9",
+    "BotLib/hero_omniknight.lua": "15dbbe0c17c3c8e5517de3fec4e26582b2100ee01a63718bb4c5750e3abc6ab3",
     "BotLib/hero_oracle.lua": "510113f13530797ae62496add3e79a73d845fdd41cfaa7bb5e5712462493befd",
     "BotLib/hero_phantom_assassin.lua": "a8f14b3dda71d0b23a67096d65957f0628ce0701c809d57d12732da8321cf88a",
-    "BotLib/hero_phantom_lancer.lua": "027cd473196306c71976b9565c1ecc2fa267fd0495fc740a99747a526dec6921",
-    "BotLib/hero_pugna.lua": "e9779610bcdf71250a3fde19ae53bc6478ee42968fdbe0035e2312c44116dc38",
-    "BotLib/hero_queenofpain.lua": "85c9592fe8d8eb3e1f5f51eda1fd264384c71e1f038468134c0d0afb9ae7436d",
+    "BotLib/hero_phantom_lancer.lua": "bf57d9f813f7be28d9e7edbb50c5687fdd90c95bbb9c0e97b5be1f4c7cad4a42",
+    "BotLib/hero_pugna.lua": "28653ed9eda8f8dc437e4ac2f688bd0c7d6f34e576c4830e2cdcc39f4c4de041",
+    "BotLib/hero_queenofpain.lua": "3f194d2725683e135d6b50ba68c8ac9891afc1b842b5180fb21915a0074c619a",
     "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
-    "BotLib/hero_riki.lua": "ccf0d5bd1fc0b3f87c84c267eb7dd33136271910e8666120e7081e7fcf2aaa17",
+    "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
     "BotLib/hero_shadow_shaman.lua": "aeea350483c913100e53446586291016b92871596218eb6bf29e8a0d89bd8ba3",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
@@ -155,12 +155,12 @@
     "BotLib/hero_spectre.lua": "79b41f5f7388abf3c521422fbfe169d4875e8a21399bb1e413124a258b6ba712",
     "BotLib/hero_sven.lua": "acec98ef3e8dc22bfe377d3468cf960411eef1e5e59d8bba6bc087b7ada16023",
     "BotLib/hero_templar_assassin.lua": "8da1d37befb37874af2a06d88c13f56d70845d25ff72a132df6cf453d92c63ee",
-    "BotLib/hero_tidehunter.lua": "cafd4d797c95fb04bd31cabe758a0865915a93a89846f47ac8f9d99b9081faaf",
-    "BotLib/hero_tiny.lua": "0199b9438cce995f014b53071783b5dfdf1cf44bc5160fb26af4e161bedb423e",
-    "BotLib/hero_viper.lua": "e5fee621b3839ab8d2ecc7b5cb0d1c38e08e68213c8199b47f61c2d38443ee7c",
+    "BotLib/hero_tidehunter.lua": "183f69b1beeccee35ef6645245d75b7f1c21c740bd20a62548c0bebbe74252b0",
+    "BotLib/hero_tiny.lua": "981f016aa8ae4c59f2e8fbe3e3db7db1dd0ed91bab0d556d34f56b64fe14cc00",
+    "BotLib/hero_viper.lua": "d92390fc390db4e1c5dde0dc52fb8353bfc7a154a77d3fd59f176df87571625a",
     "BotLib/hero_warlock.lua": "59ce75c34b6eb6d2a356f01f143762ded0dafb4246f7a9342c40b90ab4db24c2",
-    "BotLib/hero_witch_doctor.lua": "7e98360903a03764a3a59f0fde088e4fe96208a8d1b63d069d0d668b990530cc",
-    "BotLib/hero_zuus.lua": "b49313351f0fcb02642091b02cd162cdb5a66b77f0a1863952ae5dad9ee26e0b",
+    "BotLib/hero_witch_doctor.lua": "142ea19a0665ace9c9f40c9bb6f9a5d8d0628e46567dfae48ff75e300f5e5355",
+    "BotLib/hero_zuus.lua": "09e8113fa3500628c37c7e567e9b6a42ed9fb40edd2e09b5e2b2e81a21f065eb",
     "FunLib/aba_buff.lua": "49c68ab56c0d008c7256c649d0e2f85986cde19572eaab6421fc391bec3d7a06",
     "FunLib/aba_chat.lua": "1ebdbc22895d29eae72d29c52392078b0e8ca8b65ff30db60b70395b160f5e7e",
     "FunLib/aba_chat_table.lua": "91932542207f16f0c2adb05eb143037a11d2384e8b047b4008d918130c979ab6",
@@ -185,6 +185,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R13"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_death_prophet.lua": [
@@ -228,6 +235,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R15"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_tiny.lua": [
@@ -240,6 +254,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R01"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "FunLib/jmz_func.lua": [
@@ -273,6 +294,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R16"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_bane.lua": [
@@ -282,6 +310,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R16"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_bloodseeker.lua": [
@@ -291,6 +326,13 @@
           "T03"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R15"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_bounty_hunter.lua": [
@@ -300,6 +342,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R16"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_bristleback.lua": [
@@ -319,6 +368,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R03"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_huskar.lua": [
@@ -356,6 +412,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R16"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_lina.lua": [
@@ -365,6 +428,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R04"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_lion.lua": [
@@ -374,6 +444,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R06"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_luna.lua": [
@@ -383,6 +460,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R10"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_medusa.lua": [
@@ -419,6 +503,13 @@
           "T13"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R12"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_ogre_magi.lua": [
@@ -429,6 +520,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R16"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_omniknight.lua": [
@@ -439,6 +537,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R08"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_oracle.lua": [
@@ -466,6 +571,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R16"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_pugna.lua": [
@@ -475,6 +587,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R16"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_queenofpain.lua": [
@@ -484,6 +603,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R05"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_razor.lua": [
@@ -502,6 +628,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R09"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_sand_king.lua": [
@@ -528,7 +661,7 @@
           "F06",
           "F07"
         ],
-        "patchSha256": "386669deacc11a58ebc9eb2d5a8aaa12f94ecc5bf091a225f9a2a56fad07a9b7"
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_silencer.lua": [
@@ -567,6 +700,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R11"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_warlock.lua": [
@@ -583,7 +723,7 @@
           "F03",
           "F04"
         ],
-        "patchSha256": "386669deacc11a58ebc9eb2d5a8aaa12f94ecc5bf091a225f9a2a56fad07a9b7"
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_witch_doctor.lua": [
@@ -593,6 +733,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R07"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_zuus.lua": [
@@ -603,6 +750,13 @@
           "T14"
         ],
         "patchSha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a"
+      },
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R14"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "FunLib/aba_skill.lua": [
@@ -620,7 +774,7 @@
         "issues": [
           "F01"
         ],
-        "patchSha256": "386669deacc11a58ebc9eb2d5a8aaa12f94ecc5bf091a225f9a2a56fad07a9b7"
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_skeleton_king.lua": [
@@ -629,7 +783,7 @@
         "issues": [
           "F05"
         ],
-        "patchSha256": "386669deacc11a58ebc9eb2d5a8aaa12f94ecc5bf091a225f9a2a56fad07a9b7"
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ],
     "BotLib/hero_sniper.lua": [
@@ -638,15 +792,34 @@
         "issues": [
           "F02"
         ],
-        "patchSha256": "386669deacc11a58ebc9eb2d5a8aaa12f94ecc5bf091a225f9a2a56fad07a9b7"
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
+      }
+    ],
+    "BotLib/hero_kunkka.lua": [
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R15"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
+      }
+    ],
+    "BotLib/hero_viper.lua": [
+      {
+        "kind": "hero-followup-compatibility",
+        "issues": [
+          "R02"
+        ],
+        "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
       }
     ]
   },
   "validation": {
-    "lua51Syntax": 90,
-    "luaTestEntries": 8,
-    "behaviorChecks": 112,
+    "lua51Syntax": 91,
+    "luaTestEntries": 9,
+    "behaviorChecks": 148,
     "roleBuildConfigurations": 265,
+    "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false
   }

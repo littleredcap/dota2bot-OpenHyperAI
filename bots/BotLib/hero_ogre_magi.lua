@@ -161,8 +161,6 @@ local castASDesire, castASTarget
 
 local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive
 local aetherRange = 0
-local talent8Damage = 0
-
 
 function X.SkillsComplement()
 
@@ -172,7 +170,6 @@ function X.SkillsComplement()
 
 	nKeepMana = 300
 	aetherRange = 0
-	talent8Damage = 0
 	nLV = bot:GetLevel()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
@@ -184,7 +181,6 @@ function X.SkillsComplement()
 	local aether = J.IsItemAvailable( "item_aether_lens" )
 	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 --	if talent2:IsTrained() then aetherRange = aetherRange + talent2:GetSpecialValueInt( "value" ) end
-	if talent8:IsTrained() then talent8Damage = talent8Damage + talent8:GetSpecialValueInt( "value" ) end
 
 
 	castQDesire, castQTarget, sMotive = X.ConsiderQ()
@@ -259,7 +255,7 @@ function X.ConsiderQ()
 
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nManaCost = abilityQ:GetManaCost()
-	local nDamage = abilityQ:GetSpecialValueInt( "fireblast_damage" ) + talent8Damage
+	local nDamage = abilityQ:GetSpecialValueInt( "fireblast_damage" )
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 
 	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange + 50, true, BOT_MODE_NONE )
@@ -278,7 +274,7 @@ function X.ConsiderQ()
 			end
 
 			if J.IsInRange( bot, npcEnemy, nCastRange + 80 )
-				and J.WillMagicKillTarget( bot, npcEnemy, nDamage * 2.38, nCastPoint )
+				and J.WillMagicKillTarget( bot, npcEnemy, nDamage, nCastPoint )
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'Q击杀'..J.Chat.GetNormName( npcEnemy )
 			end
@@ -869,7 +865,7 @@ function X.ConsiderD()
 			end
 
 			if J.IsInRange( bot, npcEnemy, nCastRange + 80 )
-				and J.WillMagicKillTarget( bot, npcEnemy, nDamage * 2.38, nCastPoint )
+				and J.WillMagicKillTarget( bot, npcEnemy, nDamage, nCastPoint )
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'D击杀'..J.Chat.GetNormName( npcEnemy )
 			end

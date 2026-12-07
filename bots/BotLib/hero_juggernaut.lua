@@ -510,7 +510,7 @@ function X.ConsiderD()
 
 
 	if	not bot:HasScepter()
-		or not abilityD:IsFullyCastable() 
+		or abilityD == nil or abilityD:IsHidden() or abilityD:IsPassive() or not abilityD:IsFullyCastable()
 		or bot:HasModifier('modifier_juggernaut_blade_fury')
 		or bot:HasModifier('modifier_juggernaut_omnislash')
 	then return 0 end

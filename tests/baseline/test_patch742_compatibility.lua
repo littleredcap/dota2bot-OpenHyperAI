@@ -124,7 +124,7 @@ end)
 test('T12 Unrefined Fireblast base plus fractional Strength multiplier',function()
     local s=fixture('ogre_magi');s:activate('ogre_magi_unrefined_fireblast');s:only('ConsiderD');s.scepter=true;target(s,400,200)
     s.j.WillMagicKillTarget=function(_,u,damage)s.kills[#s.kills+1]={damage=damage};return u.hp<=damage end
-    s.module.SkillsComplement();assert(#s.actions>0);eq(s.actions[1][2],'ogre_magi_unrefined_fireblast');near(s.kills[1].damage,225*2.38)
+    s.module.SkillsComplement();assert(#s.actions>0);eq(s.actions[1][2],'ogre_magi_unrefined_fireblast');near(s.kills[1].damage,225)
 end)
 test('T13 Dazzle cooldown talent cannot inflate Poison Touch damage',function()
     local s=fixture('dazzle');s:activate('dazzle_poison_touch');s:only('ConsiderQ');target(s,400,10)

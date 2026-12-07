@@ -466,7 +466,7 @@ end
 
 function X.ConsiderD()
 
-	if not abilityD:IsFullyCastable()
+	if abilityD == nil or abilityD:IsHidden() or abilityD:IsPassive() or not abilityD:IsFullyCastable()
 		or not bot:HasScepter()
 	then
 		return BOT_ACTION_DESIRE_NONE
@@ -488,7 +488,7 @@ function X.ConsiderD()
 		local nEnemyHeroList = J.GetEnemyList( bot, 1100 )
 		if #nEnemyHeroList >= 3
 			or ( #nEnemyHeroList >= 2 and nHP <= 0.5 )
-			or ( #nEnemyHeroList >= 1 and nHP <= 0.4 and bot:WasRecentlyDamagedByHero( 3.0 ) )
+			or ( #nEnemyHeroList >= 1 and nHP <= 0.4 and bot:WasRecentlyDamagedByAnyHero( 3.0 ) )
 		then
 			return BOT_ACTION_DESIRE_HIGH
 		end

@@ -281,9 +281,8 @@ function X.ConsiderQ()
 
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nManaCost = abilityQ:GetManaCost()
-	local nMainDamage = nSkillLV * 50
+	local nMainDamage = abilityQ:GetSpecialValueInt( 'damage' )
 	local nAoeDamage = abilityQ:GetSpecialValueInt( "aoe_damage" )
-	if talent2:IsTrained() then nAoeDamage = nAoeDamage + talent2:GetSpecialValueInt( 'value' ) end
 	local nDamage = nMainDamage + nAoeDamage
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nRadius = abilityQ:GetSpecialValueInt( "radius" )
@@ -896,7 +895,6 @@ function X.ConsiderR()
 	local nCastPoint = abilityR:GetCastPoint()
 	local nManaCost = abilityR:GetManaCost()
 	local nDamage = abilityR:GetSpecialValueInt( 'damage' )
-	if talent5:IsTrained() then nDamage = nDamage + talent5:GetSpecialValueInt( 'value' ) end
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange + 50, true, BOT_MODE_NONE )
 

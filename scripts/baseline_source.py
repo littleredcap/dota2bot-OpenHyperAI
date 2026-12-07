@@ -3,10 +3,11 @@ import re
 import hashlib
 import json
 from pathlib import Path
-DEFERRED_SCEPTERS={'abaddon','abyssal_underlord','beastmaster','death_prophet','juggernaut',
+IMPORT_DEFERRED_SCEPTERS={'abaddon','abyssal_underlord','beastmaster','death_prophet','juggernaut',
  'life_stealer','lone_druid','leshrac','meepo','morphling','pugna','sand_king','weaver'}
 IMPORT_DEFERRED_SHARDS={'abaddon','dazzle','death_prophet','disruptor','meepo','monkey_king','undying'}
-DEFERRED_SHARDS=IMPORT_DEFERRED_SHARDS|{'shadow_shaman'}
+DEFERRED_SCEPTERS=IMPORT_DEFERRED_SCEPTERS|{'lina','templar_assassin','tiny','viper'}
+DEFERRED_SHARDS=IMPORT_DEFERRED_SHARDS|{'bounty_hunter','crystal_maiden','drow_ranger','zuus'}|{'shadow_shaman'}
 
 def adapt(relative,raw):
     changes=[]
@@ -24,7 +25,7 @@ def adapt(relative,raw):
     if relative.startswith('BotLib/hero_'):
         hero=relative.removeprefix('BotLib/hero_').removesuffix('.lua')
         blocked=[]
-        if hero in DEFERRED_SCEPTERS:blocked+=['item_ultimate_scepter','item_ultimate_scepter_2']
+        if hero in IMPORT_DEFERRED_SCEPTERS:blocked+=['item_ultimate_scepter','item_ultimate_scepter_2']
         if hero in IMPORT_DEFERRED_SHARDS:blocked+=['item_aghanims_shard']
         if blocked:
             text=raw.decode('utf-8-sig');start=text.index('local tOutFitList')

@@ -197,7 +197,7 @@ end
 function X.ConsiderD()
 
 	if not bot:HasScepter()	
-		or not abilityD:IsFullyCastable() 
+		or abilityD == nil or abilityD:IsHidden() or abilityD:IsPassive() or not abilityD:IsFullyCastable()
 	then return 0 end
 
 	local nCastRange = 400

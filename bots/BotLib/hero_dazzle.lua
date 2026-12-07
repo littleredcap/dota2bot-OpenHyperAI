@@ -146,7 +146,9 @@ local abilityQ = bot:GetAbilityByName( sAbilityList[1] )
 local abilityW = bot:GetAbilityByName( sAbilityList[2] )
 local abilityE = bot:GetAbilityByName( sAbilityList[3] )
 local abilityF = bot:GetAbilityByName( sAbilityList[5] )
-local abilityR = bot:GetAbilityByName( sAbilityList[6] )
+local abilityR = bot:GetAbilityByName( "dazzle_nothl_projection" )
+local abilityEnd = bot:GetAbilityByName( "dazzle_nothl_projection_end" )
+local projectionBodyLocation = nil
 local talent3 = bot:GetAbilityByName( sTalentList[3] )
 local talent4 = bot:GetAbilityByName( sTalentList[4] )
 local talent6 = bot:GetAbilityByName( sTalentList[6] )
@@ -181,6 +183,11 @@ function X.SkillsComplement()
 	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 
 
+    if X.ConsiderEnd() > 0 then
+        bot:ActionQueue_UseAbility(abilityEnd)
+        return
+    end
+
 	castWDesire, castWTarget, sMotive = X.ConsiderW()
 	if ( castWDesire > 0 )
 	then
@@ -192,6 +199,14 @@ function X.SkillsComplement()
 		return
 	end
 
+
+    local projectionDesire,projectionLocation = X.ConsiderR()
+    if projectionDesire > 0 then
+        projectionBodyLocation = bot:GetLocation()
+        J.SetQueuePtToINT(bot,true)
+        bot:ActionQueue_UseAbilityOnLocation(abilityR,projectionLocation)
+        return
+    end
 
 	castQDesire, castQTarget, sMotive = X.ConsiderQ()
 	if ( castQDesire > 0 )
@@ -234,26 +249,43 @@ end
 
 
 
+-- Projection leaves a vulnerable body. It is not an escape or an old cooldown reset.
 function X.ConsiderR()
-
-	if not abilityR:IsFullyCastable() then return 0 end	
-	
-	if not abilityQ:IsFullyCastable()
-		and not abilityW:IsFullyCastable()
-		and not abilityE:IsFullyCastable()
-	then
-		local enemyList = bot:GetNearbyHeroes( 900, true, BOT_MODE_NONE )
-		if #enemyList >= 1
-		then
-			return BOT_ACTION_DESIRE_HIGH, 'none', "R-refresh"
-		end	
-	end
-
-
-	return BOT_ACTION_DESIRE_NONE
-	
+    if abilityR == nil or not abilityR:IsFullyCastable() or abilityR:IsHidden()
+        or J.IsRetreating(bot) or bot:WasRecentlyDamagedByAnyHero(3.0)
+        or not J.IsGoingOnSomeone(bot) or J.GetHP(bot) < 0.6 then return 0 end
+    if not abilityQ:IsFullyCastable() or bot:GetMana() < abilityR:GetManaCost()+abilityQ:GetManaCost() then return 0 end
+    if abilityEnd ~= nil and not abilityEnd:IsHidden() and abilityEnd:IsFullyCastable() then return 0 end
+    local target = J.GetProperTarget(bot)
+    if not J.IsValidHero(target) or not target:CanBeSeen() then return 0 end
+    local range = abilityR:GetCastRange()
+    if not J.IsInRange(bot,target,range+abilityQ:GetCastRange()) then return 0 end
+    local visibleEnemies = bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)
+    for _,u in pairs(visibleEnemies) do
+        if J.IsValidHero(u) and u:CanBeSeen() and J.IsInRange(bot,u,600) then return 0 end
+    end
+    local allies = J.GetAlliesNearLoc(bot:GetLocation(),900)
+    if #allies < 2 then return 0 end
+    for _,ally in pairs(allies) do if J.GetHP(ally) < 0.5 then return 0 end end
+    local loc = J.GetCastLocation(bot,target,range,0)
+    if loc == nil then loc = J.GetUnitTowardDistanceLocation(bot,target,range) end
+    return BOT_ACTION_DESIRE_HIGH,loc
 end
 
+function X.ConsiderEnd()
+    if abilityEnd == nil or abilityEnd:IsHidden() or not abilityEnd:IsFullyCastable() then return 0 end
+    local visible = bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)
+    if J.IsRetreating(bot) or #visible == 0 then return BOT_ACTION_DESIRE_HIGH end
+    if projectionBodyLocation ~= nil then
+        for _,u in pairs(visible) do
+            if J.IsValidHero(u) and u:CanBeSeen()
+                and GetUnitToLocationDistance(u,projectionBodyLocation) < 600 then
+                return BOT_ACTION_DESIRE_HIGH
+            end
+        end
+    end
+    return 0
+end
 
 function X.ConsiderQ()
 

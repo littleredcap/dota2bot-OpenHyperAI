@@ -679,7 +679,6 @@ function X.ConsiderR()
 	
 	local nRadius = abilityR:GetSpecialValueInt( 'final_aoe' ) * 0.88
 	
-	if bot:HasScepter() then nDamage = abilityR:GetSpecialValueInt( 'damage_scepter' ) end
 	
 	local nDamageType = DAMAGE_TYPE_PURE
 	
@@ -709,7 +708,7 @@ function X.ConsiderR()
 			and J.CanCastOnMagicImmune( botTarget )
 		then
 			local nearbyEnemyList = botTarget:GetNearbyHeroes( nRadius, false, BOT_MODE_NONE )
-			if J.CanKillTarget( botTarget, nDamage * 1.3, nDamageType )
+			if J.CanKillTarget( botTarget, nDamage, nDamageType )
 				or #nearbyEnemyList >= 2
 			then
 				local nTargetLocation = J.GetCastLocation( bot, botTarget, nCastRange, nRadius )

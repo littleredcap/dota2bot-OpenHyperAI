@@ -164,9 +164,6 @@ local castRDesire, castRTarget
 
 local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive
 local aetherRange = 0
-local talent4Damage = 0
-
-
 
 function X.SkillsComplement()
 
@@ -176,7 +173,6 @@ function X.SkillsComplement()
 
 	nKeepMana = 400
 	aetherRange = 0
-	talent4Damage = 0
 	nLV = bot:GetLevel()
 	nMP = bot:GetMana()/bot:GetMaxMana()
 	nHP = bot:GetHealth()/bot:GetMaxHealth()
@@ -189,7 +185,6 @@ function X.SkillsComplement()
 	local aether = J.IsItemAvailable( "item_aether_lens" )
 	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 --	if talent2:IsTrained() then aetherRange = aetherRange + talent2:GetSpecialValueInt( "value" ) end
-	if talent4:IsTrained() then talent4Damage = talent4Damage + talent4:GetSpecialValueInt( "value" ) end
 
 
 
@@ -241,7 +236,7 @@ function X.ConsiderQ()
 	local nCastRange = abilityQ:GetCastRange() + aetherRange
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nManaCost = abilityQ:GetManaCost()
-	local nDamage = abilityQ:GetSpecialValueInt( "AbilityDamage" )
+	local nDamage = abilityQ:GetSpecialValueInt( "dragon_slave_damage" )
 	local nRadius = abilityQ:GetSpecialValueInt( "dragon_slave_width_end" )
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 
@@ -440,7 +435,7 @@ function X.ConsiderW()
 	local nCastRange = abilityW:GetCastRange() + aetherRange
 	local nCastPoint = abilityW:GetCastPoint() + 0.5
 	local nManaCost = abilityW:GetManaCost()
-	local nDamage = abilityW:GetSpecialValueInt( 'light_strike_array_damage' ) + talent4Damage
+	local nDamage = abilityW:GetSpecialValueInt( 'light_strike_array_damage' )
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nRadius 	 = abilityW:GetSpecialValueInt( "light_strike_array_aoe" )
 

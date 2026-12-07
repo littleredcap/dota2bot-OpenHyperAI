@@ -448,6 +448,1497 @@
           ]
         }
       ]
+    },
+    "BotLib/hero_axe.lua": {
+      "baseSha256": "e179fdcceffc3f597cc663a78d5fdab58f6bdd06687c5149075c075ff391fe51",
+      "resultSha256": "865d28897b40de5e89413ce36368eafaca066dfc4a84f460cf6b2d3a751ca194",
+      "issues": [
+        "R16"
+      ],
+      "operations": [
+        {
+          "startLine": 219,
+          "before": [
+            "\tif talent7:IsTrained() then nRadius = nRadius + talent7:GetSpecialValueInt( 'value' ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 480,
+          "before": [
+            "\tlocal nKillDamage = 150 + 100 * nSkillLV\r\n",
+            "\tif talent5:IsTrained() then nKillDamage = nKillDamage + talent5:GetSpecialValueInt( 'value' ) end\r\n"
+          ],
+          "after": [
+            "\tlocal nKillDamage = abilityR:GetSpecialValueInt( 'damage' )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_bane.lua": {
+      "baseSha256": "b7ab6da6728fb74f0d7dd887239006aefe80184c3206de55af002baf39246490",
+      "resultSha256": "d080b94f223ce2229f91fccaa2a71c2dae0b8250f61e81e9bcc1bf8adaf412a0",
+      "issues": [
+        "R16"
+      ],
+      "operations": [
+        {
+          "startLine": 171,
+          "before": [
+            "local talent7Damage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 200,
+          "before": [
+            "\tif talent7:IsTrained() then talent7Damage = talent7:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 415,
+          "before": [
+            "\tlocal nDamage = abilityW:GetSpecialValueInt( 'brain_sap_damage' ) + talent7Damage\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityW:GetSpecialValueInt( 'brain_sap_damage' )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_bloodseeker.lua": {
+      "baseSha256": "a3f96e144b4d999c6d4995fa41704677ae6dc6d8022b3ae8040a20c2bba24728",
+      "resultSha256": "7760bf727d95a4a916bd705a32d1ab682332349f863047fbe45eea26163157b9",
+      "issues": [
+        "R15"
+      ],
+      "operations": [
+        {
+          "startLine": 199,
+          "before": [
+            "\t\tor not abilityD:IsFullyCastable() \r\n"
+          ],
+          "after": [
+            "\t\tor abilityD == nil or abilityD:IsHidden() or abilityD:IsPassive() or not abilityD:IsFullyCastable()\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_bounty_hunter.lua": {
+      "baseSha256": "71d1d02b8d4781f6579199590d343565f25065611fa9b344f38ac039ffe00df3",
+      "resultSha256": "30aac41cf13942e3d6257a97369c00a378de36ad2fc621ffa7a2f405c2ca9b52",
+      "issues": [
+        "R16"
+      ],
+      "operations": [
+        {
+          "startLine": 158,
+          "before": [
+            "local talent3Damage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 175,
+          "before": [
+            "\tif talent3:IsTrained() then talent3Damage = talent3:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 226,
+          "before": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( 'bonus_damage' ) + talent3Damage\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( 'bonus_damage' )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_crystal_maiden.lua": {
+      "baseSha256": "be7e5280d73e62b0a9b58a58f009b87675475a879e1da032039911f2817b4a9d",
+      "resultSha256": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
+      "issues": [
+        "R03"
+      ],
+      "operations": [
+        {
+          "startLine": 280,
+          "before": [],
+          "after": [
+            "\r\n",
+            "    if nCanKillHeroLocationAoE == nil or nCanHurtHeroLocationAoE == nil\r\n",
+            "        or nCanKillCreepsLocationAoE == nil or nCanHurtCreepsLocationAoE == nil then\r\n",
+            "        return BOT_ACTION_DESIRE_NONE\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_dazzle.lua": {
+      "baseSha256": "e5999569021b72d9c74af32382c9dd02b4e8bffa5f871b56474d82e4299f0a7c",
+      "resultSha256": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
+      "issues": [
+        "R13"
+      ],
+      "operations": [
+        {
+          "startLine": 148,
+          "before": [
+            "local abilityR = bot:GetAbilityByName( sAbilityList[6] )\r\n"
+          ],
+          "after": [
+            "local abilityR = bot:GetAbilityByName( \"dazzle_nothl_projection\" )\r\n",
+            "local abilityEnd = bot:GetAbilityByName( \"dazzle_nothl_projection_end\" )\r\n",
+            "local projectionBodyLocation = nil\r\n"
+          ]
+        },
+        {
+          "startLine": 183,
+          "before": [],
+          "after": [
+            "    if X.ConsiderEnd() > 0 then\r\n",
+            "        bot:ActionQueue_UseAbility(abilityEnd)\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 194,
+          "before": [],
+          "after": [
+            "\r\n",
+            "    local projectionDesire,projectionLocation = X.ConsiderR()\r\n",
+            "    if projectionDesire > 0 then\r\n",
+            "        projectionBodyLocation = bot:GetLocation()\r\n",
+            "        J.SetQueuePtToINT(bot,true)\r\n",
+            "        bot:ActionQueue_UseAbilityOnLocation(abilityR,projectionLocation)\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 236,
+          "before": [],
+          "after": [
+            "-- Projection leaves a vulnerable body. It is not an escape or an old cooldown reset.\r\n"
+          ]
+        },
+        {
+          "startLine": 237,
+          "before": [
+            "\r\n",
+            "\tif not abilityR:IsFullyCastable() then return 0 end\t\r\n",
+            "\t\r\n",
+            "\tif not abilityQ:IsFullyCastable()\r\n",
+            "\t\tand not abilityW:IsFullyCastable()\r\n",
+            "\t\tand not abilityE:IsFullyCastable()\r\n",
+            "\tthen\r\n",
+            "\t\tlocal enemyList = bot:GetNearbyHeroes( 900, true, BOT_MODE_NONE )\r\n",
+            "\t\tif #enemyList >= 1\r\n",
+            "\t\tthen\r\n",
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, 'none', \"R-refresh\"\r\n",
+            "\t\tend\t\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\r\n",
+            "\treturn BOT_ACTION_DESIRE_NONE\r\n",
+            "\t\r\n"
+          ],
+          "after": [
+            "    if abilityR == nil or not abilityR:IsFullyCastable() or abilityR:IsHidden()\r\n",
+            "        or J.IsRetreating(bot) or bot:WasRecentlyDamagedByAnyHero(3.0)\r\n",
+            "        or not J.IsGoingOnSomeone(bot) or J.GetHP(bot) < 0.6 then return 0 end\r\n",
+            "    if not abilityQ:IsFullyCastable() or bot:GetMana() < abilityR:GetManaCost()+abilityQ:GetManaCost() then return 0 end\r\n",
+            "    if abilityEnd ~= nil and not abilityEnd:IsHidden() and abilityEnd:IsFullyCastable() then return 0 end\r\n",
+            "    local target = J.GetProperTarget(bot)\r\n",
+            "    if not J.IsValidHero(target) or not target:CanBeSeen() then return 0 end\r\n",
+            "    local range = abilityR:GetCastRange()\r\n",
+            "    if not J.IsInRange(bot,target,range+abilityQ:GetCastRange()) then return 0 end\r\n",
+            "    local visibleEnemies = bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)\r\n",
+            "    for _,u in pairs(visibleEnemies) do\r\n",
+            "        if J.IsValidHero(u) and u:CanBeSeen() and J.IsInRange(bot,u,600) then return 0 end\r\n",
+            "    end\r\n",
+            "    local allies = J.GetAlliesNearLoc(bot:GetLocation(),900)\r\n",
+            "    if #allies < 2 then return 0 end\r\n",
+            "    for _,ally in pairs(allies) do if J.GetHP(ally) < 0.5 then return 0 end end\r\n",
+            "    local loc = J.GetCastLocation(bot,target,range,0)\r\n",
+            "    if loc == nil then loc = J.GetUnitTowardDistanceLocation(bot,target,range) end\r\n",
+            "    return BOT_ACTION_DESIRE_HIGH,loc\r\n"
+          ]
+        },
+        {
+          "startLine": 256,
+          "before": [],
+          "after": [
+            "function X.ConsiderEnd()\r\n",
+            "    if abilityEnd == nil or abilityEnd:IsHidden() or not abilityEnd:IsFullyCastable() then return 0 end\r\n",
+            "    local visible = bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)\r\n",
+            "    if J.IsRetreating(bot) or #visible == 0 then return BOT_ACTION_DESIRE_HIGH end\r\n",
+            "    if projectionBodyLocation ~= nil then\r\n",
+            "        for _,u in pairs(visible) do\r\n",
+            "            if J.IsValidHero(u) and u:CanBeSeen()\r\n",
+            "                and GetUnitToLocationDistance(u,projectionBodyLocation) < 600 then\r\n",
+            "                return BOT_ACTION_DESIRE_HIGH\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return 0\r\n",
+            "end\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_juggernaut.lua": {
+      "baseSha256": "af0fcb3fdb774289decd0de770b83080972e3aba388728dfdfe9d82743db7be2",
+      "resultSha256": "3f70a824779f7836a2ff3999e7e5c27e8d65cc79ce34f268a8876e9c86c18e91",
+      "issues": [
+        "R15"
+      ],
+      "operations": [
+        {
+          "startLine": 512,
+          "before": [
+            "\t\tor not abilityD:IsFullyCastable() \r\n"
+          ],
+          "after": [
+            "\t\tor abilityD == nil or abilityD:IsHidden() or abilityD:IsPassive() or not abilityD:IsFullyCastable()\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_kunkka.lua": {
+      "baseSha256": "a1ae3925708c01bc6dcba491165a2c641dfae0277c365bec6e5a7db3135ede8b",
+      "resultSha256": "d0a0788e59b550fe488596501b1b59185054145ba1623368eae07e172fec6734",
+      "issues": [
+        "R15"
+      ],
+      "operations": [
+        {
+          "startLine": 468,
+          "before": [
+            "\tif not abilityD:IsFullyCastable()\r\n"
+          ],
+          "after": [
+            "\tif abilityD == nil or abilityD:IsHidden() or abilityD:IsPassive() or not abilityD:IsFullyCastable()\r\n"
+          ]
+        },
+        {
+          "startLine": 490,
+          "before": [
+            "\t\t\tor ( #nEnemyHeroList >= 1 and nHP <= 0.4 and bot:WasRecentlyDamagedByHero( 3.0 ) )\r\n"
+          ],
+          "after": [
+            "\t\t\tor ( #nEnemyHeroList >= 1 and nHP <= 0.4 and bot:WasRecentlyDamagedByAnyHero( 3.0 ) )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_lich.lua": {
+      "baseSha256": "68a86e001a75ae62f3e3b2f804a7d60aa5d985f4539e100801afc6f689023dba",
+      "resultSha256": "0f6a6542782efbae5403a7c7b72cd6bb333637f3fb8a0975cfc26c8ffa7a3a11",
+      "issues": [
+        "R16"
+      ],
+      "operations": [
+        {
+          "startLine": 283,
+          "before": [
+            "\tlocal nMainDamage = nSkillLV * 50\r\n"
+          ],
+          "after": [
+            "\tlocal nMainDamage = abilityQ:GetSpecialValueInt( 'damage' )\r\n"
+          ]
+        },
+        {
+          "startLine": 285,
+          "before": [
+            "\tif talent2:IsTrained() then nAoeDamage = nAoeDamage + talent2:GetSpecialValueInt( 'value' ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 898,
+          "before": [
+            "\tif talent5:IsTrained() then nDamage = nDamage + talent5:GetSpecialValueInt( 'value' ) end\r\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    "BotLib/hero_lina.lua": {
+      "baseSha256": "d67a5ee327b8b95421d81b7503437c788b7d5899a3b7966119d1e42bcbed7b14",
+      "resultSha256": "c8bcd0f30a8f2992d5c4833ac841bf7e532e1ab8a0cce44f98d119aa04df895c",
+      "issues": [
+        "R04"
+      ],
+      "operations": [
+        {
+          "startLine": 166,
+          "before": [
+            "local talent4Damage = 0\r\n",
+            "\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 178,
+          "before": [
+            "\ttalent4Damage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 191,
+          "before": [
+            "\tif talent4:IsTrained() then talent4Damage = talent4Damage + talent4:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 243,
+          "before": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( \"AbilityDamage\" )\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( \"dragon_slave_damage\" )\r\n"
+          ]
+        },
+        {
+          "startLine": 442,
+          "before": [
+            "\tlocal nDamage = abilityW:GetSpecialValueInt( 'light_strike_array_damage' ) + talent4Damage\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityW:GetSpecialValueInt( 'light_strike_array_damage' )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_lion.lua": {
+      "baseSha256": "3904229c1aa2cf3bda2641901afa486ae1c99d0c2fc0de82f42350e3dff2c7f3",
+      "resultSha256": "77d28078370d0b750abb182929c0797a8dd3ff5d7aeae3bfd74732d2832357af",
+      "issues": [
+        "R06"
+      ],
+      "operations": [
+        {
+          "startLine": 772,
+          "before": [
+            "\tlocal nRawDamage = 475 + 125 * nSkillLV\r\n"
+          ],
+          "after": [
+            "\tlocal nRawDamage = abilityR:GetSpecialValueInt( 'damage' )\r\n"
+          ]
+        },
+        {
+          "startLine": 775,
+          "before": [
+            "\t\tnRadius = abilityR:GetSpecialValueInt( 'splash_radius_scepter' )\r\n",
+            "\t\tnRawDamage = 575 + 125 * nSkillLV\r\n"
+          ],
+          "after": [
+            "\t\tnRadius = abilityR:GetSpecialValueInt( 'splash_radius' )\r\n"
+          ]
+        },
+        {
+          "startLine": 949,
+          "before": [
+            "\tlocal nTalantDamage = talent5:IsTrained() and talent5:GetSpecialValueInt( 'value' ) or 0\r\n",
+            "\tlocal nDamageBonus = abilityR:GetSpecialValueInt( 'damage_per_kill' ) + nTalantDamage\r\n"
+          ],
+          "after": [
+            "\tlocal nDamageBonus = abilityR:GetSpecialValueInt( 'damage_per_kill' )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_luna.lua": {
+      "baseSha256": "18d602c52169d843ba1a7d16ab76b5836a44f130ae1279a5954113d5a069062e",
+      "resultSha256": "72fc289d3bdae1e080fd090766b189d7c208393245d05fd92df3f684ca3d7451",
+      "issues": [
+        "R10"
+      ],
+      "operations": [
+        {
+          "startLine": 136,
+          "before": [],
+          "after": [
+            "local abilityW = bot:GetAbilityByName( \"luna_lunar_orbit\" )\r\n"
+          ]
+        },
+        {
+          "startLine": 145,
+          "before": [
+            "local talent6BonusDamage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 163,
+          "before": [
+            "\tif talent6:IsTrained() then talent6BonusDamage = talent6:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 183,
+          "before": [],
+          "after": [
+            "    if X.ConsiderW() > 0 then\r\n",
+            "        bot:ActionQueue_UseAbility(abilityW)\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 193,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "function X.ConsiderW()\r\n",
+            "    if abilityW == nil or not abilityW:IsFullyCastable() then return 0 end\r\n",
+            "    local radius = abilityW:GetSpecialValueInt(\"rotating_glaives_movement_radius\")\r\n",
+            "        + abilityW:GetSpecialValueInt(\"rotating_glaives_hit_radius\")\r\n",
+            "    local target = bot:GetAttackTarget()\r\n",
+            "    if J.IsValid(target) and target:CanBeSeen() and target:GetTeam() ~= bot:GetTeam()\r\n",
+            "        and J.IsInRange(bot, target, radius) and not target:IsAttackImmune()\r\n",
+            "        and (target:IsHero() or J.IsFarming(bot) or J.IsPushing(bot) or J.IsDefending(bot)) then\r\n",
+            "        return BOT_ACTION_DESIRE_HIGH\r\n",
+            "    end\r\n",
+            "    return 0\r\n"
+          ]
+        },
+        {
+          "startLine": 208,
+          "before": [
+            "\tlocal nDamage = 75 * nSkillLV + talent6BonusDamage\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( 'beam_damage' )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_nevermore.lua": {
+      "baseSha256": "ff5a40dc64ab9e0c7aa91eb2e2368bffed5751cab7e7d8d8be3b924d618fc685",
+      "resultSha256": "0b94776d84d51f5a39639ff3a16f41420e9782a8b926ae7dcfdeb91e11dd5847",
+      "issues": [
+        "R12"
+      ],
+      "operations": [
+        {
+          "startLine": 226,
+          "before": [
+            "\t\tbot:ActionQueue_UseAbilityOnEntity ( abilityN, castNTarget )\r\n"
+          ],
+          "after": [
+            "\t\tbot:ActionQueue_UseAbility( abilityN )\r\n"
+          ]
+        },
+        {
+          "startLine": 236,
+          "before": [
+            "\r\n",
+            "\tif not abilityN:IsTrained()\r\n",
+            "\t\tor abilityN:IsPassive()\r\n",
+            "\t\tor not abilityN:IsFullyCastable()\r\n",
+            "\t\tor bot:IsDisarmed()\r\n",
+            "\t\tor abilityN:GetAutoCastState()\r\n",
+            "\tthen\r\n",
+            "\t\treturn 0\r\n",
+            "\tend\r\n",
+            "\t\r\n",
+            "\t\r\n",
+            "\tif not abilityN:GetAutoCastState()\r\n",
+            "\tthen\r\n",
+            "\t\tabilityN:ToggleAutoCast()\r\n",
+            "\tend\r\n",
+            "\t\t\r\n",
+            "\t\t\r\n",
+            "\treturn BOT_ACTION_DESIRE_NONE\r\n",
+            "\r\n"
+          ],
+          "after": [
+            "    if abilityN == nil or not abilityN:IsFullyCastable() or bot:IsDisarmed() then return 0 end\r\n",
+            "    local target = bot:GetAttackTarget()\r\n",
+            "    if J.IsValid(target) and target:CanBeSeen() and target:GetTeam() ~= bot:GetTeam()\r\n",
+            "        and J.IsInRange(bot, target, bot:GetAttackRange() + 100)\r\n",
+            "        and not target:IsAttackImmune() and (target:IsHero() or J.IsFarming(bot)) then\r\n",
+            "        return BOT_ACTION_DESIRE_HIGH\r\n",
+            "    end\r\n",
+            "    return 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_ogre_magi.lua": {
+      "baseSha256": "00199e79ae7c7a505d1564522769fceec89b6dc278638e9de2f930824f0a614d",
+      "resultSha256": "02e2e72c5a0cfad3228ebb1de086735c286147a269f1f73ead7b03e650977cf9",
+      "issues": [
+        "R16"
+      ],
+      "operations": [
+        {
+          "startLine": 163,
+          "before": [
+            "local talent8Damage = 0\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 174,
+          "before": [
+            "\ttalent8Damage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 186,
+          "before": [
+            "\tif talent8:IsTrained() then talent8Damage = talent8Damage + talent8:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 261,
+          "before": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( \"fireblast_damage\" ) + talent8Damage\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( \"fireblast_damage\" )\r\n"
+          ]
+        },
+        {
+          "startLine": 280,
+          "before": [
+            "\t\t\t\tand J.WillMagicKillTarget( bot, npcEnemy, nDamage * 2.38, nCastPoint )\r\n"
+          ],
+          "after": [
+            "\t\t\t\tand J.WillMagicKillTarget( bot, npcEnemy, nDamage, nCastPoint )\r\n"
+          ]
+        },
+        {
+          "startLine": 871,
+          "before": [
+            "\t\t\t\tand J.WillMagicKillTarget( bot, npcEnemy, nDamage * 2.38, nCastPoint )\r\n"
+          ],
+          "after": [
+            "\t\t\t\tand J.WillMagicKillTarget( bot, npcEnemy, nDamage, nCastPoint )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_omniknight.lua": {
+      "baseSha256": "c286b5cb88d69b9f36a25671df0d7e02af273bca7eb6129c0275427fd6717ae4",
+      "resultSha256": "15dbbe0c17c3c8e5517de3fec4e26582b2100ee01a63718bb4c5750e3abc6ab3",
+      "issues": [
+        "R08"
+      ],
+      "operations": [
+        {
+          "startLine": 243,
+          "before": [
+            "\tif talent7:IsTrained() then nDamage = nDamage + talent7:GetSpecialValueInt( 'value' ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 497,
+          "before": [
+            "\tlocal nDuration = abilityW:GetSpecialValueInt( \"duration\" )\r\n",
+            "\tlocal nHealHealth = abilityW:GetSpecialValueInt( \"hp_regen\" ) * nDuration\r\n"
+          ],
+          "after": [
+            "\tlocal nDuration = abilityW:GetSpecialValueFloat( \"duration\" )\r\n",
+            "\tlocal nHealHealth = abilityW:GetSpecialValueFloat( \"base_hpregen\" ) * nDuration\r\n"
+          ]
+        },
+        {
+          "startLine": 591,
+          "before": [
+            "\tlocal nDamage = 25 * nSkillLV + 25 + bot:GetAttackDamage() * ( 0.5 + nSkillLV * 0.1 )\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityE:GetSpecialValueInt( 'bonus_damage' ) + bot:GetAttackDamage() * abilityE:GetSpecialValueFloat( 'base_damage' ) / 100\r\n"
+          ]
+        },
+        {
+          "startLine": 611,
+          "before": [
+            "\t\t\t\tand J.CanKillTarget( npcEnemy, nDamage * 1.18, nDamageType )\r\n"
+          ],
+          "after": [
+            "\t\t\t\tand J.CanKillTarget( npcEnemy, nDamage, nDamageType )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_phantom_lancer.lua": {
+      "baseSha256": "027cd473196306c71976b9565c1ecc2fa267fd0495fc740a99747a526dec6921",
+      "resultSha256": "bf57d9f813f7be28d9e7edbb50c5687fdd90c95bbb9c0e97b5be1f4c7cad4a42",
+      "issues": [
+        "R16"
+      ],
+      "operations": [
+        {
+          "startLine": 166,
+          "before": [
+            "\tif abilityE:IsTrained() then boostRange = abilityE:GetSpecialValueInt( \"max_distance\" ) end\r\n"
+          ],
+          "after": [
+            "\tboostRange = abilityE:IsTrained() and abilityE:GetSpecialValueInt( \"max_distance\" ) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 168,
+          "before": [
+            "\tif talent5:IsTrained() then boostRange = boostRange + talent5:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    "BotLib/hero_pugna.lua": {
+      "baseSha256": "e9779610bcdf71250a3fde19ae53bc6478ee42968fdbe0035e2312c44116dc38",
+      "resultSha256": "28653ed9eda8f8dc437e4ac2f688bd0c7d6f34e576c4830e2cdcc39f4c4de041",
+      "issues": [
+        "R16"
+      ],
+      "operations": [
+        {
+          "startLine": 161,
+          "before": [
+            "local talent7Damage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 171,
+          "before": [
+            "\ttalent7Damage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 182,
+          "before": [
+            "\tif talent7:IsTrained() then talent7Damage = talent7:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 243,
+          "before": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( \"blast_damage\" ) + talent7Damage\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( \"blast_damage\" )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_queenofpain.lua": {
+      "baseSha256": "85c9592fe8d8eb3e1f5f51eda1fd264384c71e1f038468134c0d0afb9ae7436d",
+      "resultSha256": "3f194d2725683e135d6b50ba68c8ac9891afc1b842b5180fb21915a0074c619a",
+      "issues": [
+        "R05"
+      ],
+      "operations": [
+        {
+          "startLine": 681,
+          "before": [
+            "\tif bot:HasScepter() then nDamage = abilityR:GetSpecialValueInt( 'damage_scepter' ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 711,
+          "before": [
+            "\t\t\tif J.CanKillTarget( botTarget, nDamage * 1.3, nDamageType )\r\n"
+          ],
+          "after": [
+            "\t\t\tif J.CanKillTarget( botTarget, nDamage, nDamageType )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_riki.lua": {
+      "baseSha256": "ccf0d5bd1fc0b3f87c84c267eb7dd33136271910e8666120e7081e7fcf2aaa17",
+      "resultSha256": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
+      "issues": [
+        "R09"
+      ],
+      "operations": [
+        {
+          "startLine": 202,
+          "before": [
+            "\tif talent8:IsTrained() then nRadius = nRadius + talent8:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 306,
+          "before": [
+            "\tif talent6:IsTrained() then nCastRange = nCastRange + talent6:GetSpecialValueInt( \"value\" )\tend\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 312,
+          "before": [
+            "\tif abilityR:IsTrained()\r\n",
+            "\tthen\r\n",
+            "\t\tlocal nBonusRate = abilityR:GetSpecialValueFloat( \"damage_multiplier\" )\r\n",
+            "\t\tif talent5:IsTrained() then nBonusRate = nBonusRate + talent5:GetSpecialValueFloat( \"value\" ) end\r\n",
+            "\t\tnPhysicalDamge = nPhysicalDamge + bot:GetAttributeValue( ATTRIBUTE_AGILITY ) * nBonusRate\r\n",
+            "\tend\r\n"
+          ],
+          "after": [
+            "    local backstab = bot:GetAbilityByName(\"riki_innate_backstab\")\r\n",
+            "    if backstab ~= nil and backstab:IsTrained() then\r\n",
+            "        nPhysicalDamge = nPhysicalDamge + bot:GetAttributeValue(ATTRIBUTE_AGILITY)\r\n",
+            "            * backstab:GetSpecialValueFloat(\"damage_multiplier\")\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 544,
+          "before": [
+            "\tlocal nRadius = abilityE:GetSpecialValueInt( \"range\" )\r\n"
+          ],
+          "after": [
+            "\tlocal nRadius = abilityE:GetSpecialValueInt( \"radius\" )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_tidehunter.lua": {
+      "baseSha256": "cafd4d797c95fb04bd31cabe758a0865915a93a89846f47ac8f9d99b9081faaf",
+      "resultSha256": "183f69b1beeccee35ef6645245d75b7f1c21c740bd20a62548c0bebbe74252b0",
+      "issues": [
+        "R11"
+      ],
+      "operations": [
+        {
+          "startLine": 178,
+          "before": [],
+          "after": [
+            "    if X.ConsiderW() > 0 then\r\n",
+            "        bot:ActionQueue_UseAbility(abilityW)\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 224,
+          "before": [],
+          "after": [
+            "-- Kraken Shell's active slows Tidehunter: use while trading in place, not escaping.\r\n",
+            "function X.ConsiderW()\r\n",
+            "    if abilityW == nil or not abilityW:IsFullyCastable() or J.IsRetreating(bot) then return 0 end\r\n",
+            "    if not bot:WasRecentlyDamagedByAnyHero(2.0) then return 0 end\r\n",
+            "    for _, enemy in pairs(bot:GetNearbyHeroes(600, true, BOT_MODE_NONE)) do\r\n",
+            "        if J.IsValidHero(enemy) and enemy:CanBeSeen() and enemy:GetAttackTarget() == bot\r\n",
+            "            and not enemy:IsDisarmed() and not enemy:IsAttackImmune() then\r\n",
+            "            return BOT_ACTION_DESIRE_HIGH\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return 0\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 239,
+          "before": [
+            "\tif talent3:IsTrained() then nDamage = nDamage + talent3:GetSpecialValueInt( 'value' ) end\r\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    "BotLib/hero_tiny.lua": {
+      "baseSha256": "0199b9438cce995f014b53071783b5dfdf1cf44bc5160fb26af4e161bedb423e",
+      "resultSha256": "981f016aa8ae4c59f2e8fbe3e3db7db1dd0ed91bab0d556d34f56b64fe14cc00",
+      "issues": [
+        "R01"
+      ],
+      "operations": [
+        {
+          "startLine": 98,
+          "before": [
+            "local abilityQ = bot:GetAbilityByName( sAbilityList[1] )\r\n",
+            "local abilityW = bot:GetAbilityByName( sAbilityList[2] )\r\n",
+            "local abilityE = bot:GetAbilityByName( sAbilityList[3] )\r\n",
+            "local abilityR = bot:GetAbilityByName( sAbilityList[6] )\r\n",
+            "local talent2 = bot:GetAbilityByName( sTalentList[2] )\r\n",
+            "local talent6 = bot:GetAbilityByName( sTalentList[6] )\r\n"
+          ],
+          "after": [
+            "local abilityQ = bot:GetAbilityByName(\"tiny_avalanche\")\r\n",
+            "local abilityW = bot:GetAbilityByName(\"tiny_toss\")\r\n",
+            "local abilityE = bot:GetAbilityByName(\"tiny_tree_grab\")\r\n",
+            "local abilityR = bot:GetAbilityByName(\"tiny_grow\")\r\n"
+          ]
+        },
+        {
+          "startLine": 105,
+          "before": [
+            "local castQDesire, castQTarget\r\n",
+            "local castWDesire, castWTarget\r\n",
+            "local castEDesire, castETarget\r\n",
+            "local castRDesire, castRTarget\r\n",
+            "\r\n",
+            "local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive\r\n",
+            "local aetherRange = 0\r\n",
+            "\r\n"
+          ],
+          "after": [
+            "local function enemy(u)\r\n",
+            "    return J.IsValid(u) and u:CanBeSeen() and u:GetTeam() ~= bot:GetTeam()\r\n",
+            "        and u:GetUnitName() ~= \"npc_dota_roshan\" and J.CanCastOnNonMagicImmune(u)\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 115,
+          "before": [
+            "\r\n",
+            "\tif J.CanNotUseAbility( bot ) or bot:IsInvisible() then return end\r\n",
+            "\r\n",
+            "\tnKeepMana = 400\r\n",
+            "\taetherRange = 0\r\n",
+            "\tnLV = bot:GetLevel()\r\n",
+            "\tnMP = bot:GetMana() / bot:GetMaxMana()\r\n",
+            "\tnHP = bot:GetHealth() / bot:GetMaxHealth()\r\n",
+            "\tbotTarget = J.GetProperTarget( bot )\r\n",
+            "\thEnemyList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )\r\n",
+            "\thAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )\r\n",
+            "\r\n",
+            "\r\n",
+            "\t--计算天赋可能带来的通用变化\r\n",
+            "\tlocal aether = J.IsItemAvailable( \"item_aether_lens\" )\r\n",
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n",
+            "\tif talent2:IsTrained() then aetherRange = aetherRange + talent2:GetSpecialValueInt( \"value\" ) end\r\n",
+            "\r\n",
+            "\r\n",
+            "\tcastQDesire, castQTarget, sMotive = X.ConsiderQ()\r\n",
+            "\tif castQDesire > 0\r\n",
+            "\tthen\r\n",
+            "\t\tJ.SetReportMotive( bDebugMode, sMotive )\r\n",
+            "\r\n",
+            "\t\tJ.SetQueuePtToINT( bot, true )\r\n",
+            "\r\n",
+            "\t\tbot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )\r\n",
+            "\t\treturn\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\tcastWDesire, castWTarget, sMotive = X.ConsiderW()\r\n",
+            "\tif castWDesire > 0\r\n",
+            "\tthen\r\n",
+            "\t\tJ.SetReportMotive( bDebugMode, sMotive )\r\n",
+            "\r\n",
+            "\t\tJ.SetQueuePtToINT( bot, true )\r\n",
+            "\r\n",
+            "\t\tbot:ActionQueue_UseAbilityOnLocation( abilityW, castWTarget )\r\n",
+            "\t\treturn\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\tcastEDesire, castETarget, sMotive = X.ConsiderE()\r\n",
+            "\tif castEDesire > 0\r\n",
+            "\tthen\r\n",
+            "\t\tJ.SetReportMotive( bDebugMode, sMotive )\r\n",
+            "\r\n",
+            "\t\tJ.SetQueuePtToINT( bot, true )\r\n",
+            "\r\n",
+            "\t\tbot:ActionQueue_UseAbilityOnLocation( abilityE, castETarget )\r\n",
+            "\t\treturn\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\tcastRDesire, sMotive = X.ConsiderR()\r\n",
+            "\tif castRDesire > 0\r\n",
+            "\tthen\r\n",
+            "\t\tJ.SetReportMotive( bDebugMode, sMotive )\r\n",
+            "\r\n",
+            "\t\tJ.SetQueuePtToINT( bot, true )\r\n",
+            "\r\n",
+            "\t\tbot:ActionQueue_UseAbility( abilityR )\r\n",
+            "\t\treturn\r\n",
+            "\tend\r\n",
+            "\r\n"
+          ],
+          "after": [
+            "    if J.CanNotUseAbility(bot) or bot:IsInvisible() then return end\r\n",
+            "    local q,loc = X.ConsiderQ()\r\n",
+            "    if q > 0 then\r\n",
+            "        J.SetQueuePtToINT(bot,true)\r\n",
+            "        bot:ActionQueue_UseAbilityOnLocation(abilityQ,loc)\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    local w,target = X.ConsiderW()\r\n",
+            "    if w > 0 then\r\n",
+            "        J.SetQueuePtToINT(bot,true)\r\n",
+            "        bot:ActionQueue_UseAbilityOnEntity(abilityW,target)\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    local e,tree = X.ConsiderE()\r\n",
+            "    if e > 0 then\r\n",
+            "        bot:ActionQueue_UseAbilityOnTree(abilityE,tree)\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 180,
+          "before": [
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 182,
+          "before": [
+            "\r\n",
+            "\r\n",
+            "\tif not abilityQ:IsFullyCastable() then return 0 end\r\n",
+            "\r\n",
+            "\tlocal nSkillLV = abilityQ:GetLevel()\r\n",
+            "\tlocal nCastRange = abilityQ:GetCastRange()\r\n",
+            "\tlocal nRadius = abilityQ:GetSpecialValueInt( 'radius' )\r\n",
+            "\tlocal nCastPoint = abilityQ:GetCastPoint()\r\n",
+            "\tlocal nManaCost = abilityQ:GetManaCost()\r\n",
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( 'dam' )\r\n",
+            "\tlocal nDamageType = DAMAGE_TYPE_MAGICAL\r\n",
+            "\tlocal nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )\r\n",
+            "\tlocal nInBonusEnemyList = J.GetAroundEnemyHeroList( nCastRange + nRadius / 2 )\r\n",
+            "\tlocal hCastTarget = nil\r\n",
+            "\tlocal sCastMotive = nil\r\n",
+            "\r\n",
+            "--打断和击杀\r\n",
+            "for _, npcEnemy in pairs( nInBonusEnemyList )\r\n",
+            "do\r\n",
+            "\tif J.IsValid( npcEnemy )\r\n",
+            "\t\tand J.CanCastOnNonMagicImmune( npcEnemy )\r\n",
+            "\tthen\r\n",
+            "\t\tif npcEnemy:IsChanneling()\r\n",
+            "\t\tthen\r\n",
+            "\t\t\thCastTarget = npcEnemy\r\n",
+            "\t\t\tsCastMotive = 'Q-打断'..J.Chat.GetNormName( hCastTarget )\r\n",
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\t\tend\r\n",
+            "\r\n",
+            "\t\tif J.IsInRange( bot, npcEnemy, nCastRange + nRadius / 2 )\r\n",
+            "\t\t\tand J.WillMagicKillTarget( bot, npcEnemy, nDamage, nCastPoint )\r\n",
+            "\t\tthen\r\n",
+            "\t\t\thCastTarget = npcEnemy\r\n",
+            "\t\t\tsCastMotive = 'Q-击杀'..J.Chat.GetNormName( hCastTarget )\r\n",
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\t\tend\r\n",
+            "\r\n",
+            "\tend\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "--团战中对血量最低的敌人使用\r\n",
+            "if J.IsInTeamFight( bot, 1200 )\r\n",
+            "then\r\n",
+            "\tlocal npcWeakestEnemy = nil\r\n",
+            "\tlocal npcWeakestEnemyHealth = 10000\r\n",
+            "\r\n",
+            "\tfor _, npcEnemy in pairs( nInRangeEnemyList )\r\n",
+            "\tdo\r\n",
+            "\t\tif J.IsValid( npcEnemy )\r\n",
+            "\t\t\tand J.CanCastOnNonMagicImmune( npcEnemy )\r\n",
+            "\t\t\tand not J.IsDisabled( npcEnemy )\r\n",
+            "\t\tthen\r\n",
+            "\t\t\tlocal npcEnemyHealth = npcEnemy:GetHealth()\r\n",
+            "\t\t\tif ( npcEnemyHealth < npcWeakestEnemyHealth )\r\n",
+            "\t\t\tthen\r\n",
+            "\t\t\t\tnpcWeakestEnemyHealth = npcEnemyHealth\r\n",
+            "\t\t\t\tnpcWeakestEnemy = npcEnemy\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\tif npcWeakestEnemy ~= nil\r\n",
+            "\tthen\r\n",
+            "\t\thCastTarget = npcWeakestEnemy\r\n",
+            "\t\tsCastMotive = 'Q-团战'..J.Chat.GetNormName( hCastTarget )\r\n",
+            "\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\tend\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "--受到伤害时保护自己\r\n",
+            "if bot:WasRecentlyDamagedByAnyHero( 3.0 ) and nLV >= 10\r\n",
+            "\tand bot:GetActiveMode() ~= BOT_MODE_RETREAT\r\n",
+            "\tand #nInRangeEnemyList >= 1\r\n",
+            "then\r\n",
+            "\tfor _, npcEnemy in pairs( nInRangeEnemyList )\r\n",
+            "\tdo\r\n",
+            "\t\tif J.IsValid( npcEnemy )\r\n",
+            "\t\t\t and J.CanCastOnNonMagicImmune( npcEnemy )\r\n",
+            "\t\t\t and not J.IsDisabled( npcEnemy )\r\n",
+            "\t\t\t and not npcEnemy:IsDisarmed()\r\n",
+            "\t\t\t and bot:IsFacingLocation( npcEnemy:GetLocation(), 45 )\r\n",
+            "\t\tthen\r\n",
+            "\t\t\thCastTarget = npcEnemy\r\n",
+            "\t\t\tsCastMotive = 'Q-自保'..J.Chat.GetNormName( hCastTarget )\r\n",
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "--对线期间对线上小兵使用\r\n",
+            "if bot:GetActiveMode() == BOT_MODE_LANING or ( nLV <= 7 and #hAllyList <= 2 )\r\n",
+            "then\r\n",
+            "\tlocal laneCreepList = bot:GetNearbyLaneCreeps( nCastRange + 200, true )\r\n",
+            "\tlocal keyWord = \"ranged\"\r\n",
+            "\tfor _, creep in pairs( laneCreepList )\r\n",
+            "\tdo\r\n",
+            "\t\tif J.IsValid( creep )\r\n",
+            "\t\t\tand not creep:HasModifier( \"modifier_fountain_glyph\" )\r\n",
+            "\t\t\tand J.IsKeyWordUnit( keyWord, creep )\r\n",
+            "\t\t\tand J.WillKillTarget( creep, nDamage, nDamageType, nCastPoint )\r\n",
+            "\t\t\tand GetUnitToUnitDistance( creep, bot ) > 280\r\n",
+            "\t\tthen\r\n",
+            "\t\t\thCastTarget = creep\r\n",
+            "\t\t\tsCastMotive = 'Q-补远'\r\n",
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\tif nSkillLV >= 2\r\n",
+            "\t\tand ( bot:GetMana() > nKeepMana or nMP > 0.9 )\r\n",
+            "\tthen\r\n",
+            "\t\tlocal keyWord = \"melee\"\r\n",
+            "\t\tfor _, creep in pairs( laneCreepList )\r\n",
+            "\t\tdo\r\n",
+            "\t\t\tif J.IsValid( creep )\r\n",
+            "\t\t\t\tand not creep:HasModifier( \"modifier_fountain_glyph\" )\r\n",
+            "\t\t\t\tand J.IsKeyWordUnit( keyWord, creep )\r\n",
+            "\t\t\t\tand J.WillKillTarget( creep, nDamage, nDamageType, nCastPoint )\r\n",
+            "\t\t\t\tand GetUnitToUnitDistance( creep, bot ) > 350\r\n",
+            "\t\t\tthen\r\n",
+            "\t\t\t\thCastTarget = creep\r\n",
+            "\t\t\t\tsCastMotive = 'Q-补近'\r\n",
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "--打架时先手\r\n",
+            "if J.IsGoingOnSomeone( bot )\r\n",
+            "then\r\n",
+            "\tif J.IsValidHero( botTarget )\r\n",
+            "\t\tand J.CanCastOnNonMagicImmune( botTarget )\r\n",
+            "\t\tand J.IsInRange( botTarget, bot, nCastRange +50 )\r\n",
+            "\t\tand not J.IsDisabled( botTarget )\r\n",
+            "\t\tand not botTarget:IsDisarmed()\r\n",
+            "\tthen\r\n",
+            "\t\tif nSkillLV >= 2 or nMP > 0.68 or J.GetHP( botTarget ) < 0.38\r\n",
+            "\t\tthen\r\n",
+            "\t\t\thCastTarget = botTarget\r\n",
+            "\t\t\tsCastMotive = 'Q-先手'..J.Chat.GetNormName( hCastTarget )\r\n",
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "--撤退时保护自己\r\n",
+            "if J.IsRetreating( bot )\r\n",
+            "then\r\n",
+            "\tfor _, npcEnemy in pairs( nInRangeEnemyList )\r\n",
+            "\tdo\r\n",
+            "\t\tif J.IsValid( npcEnemy )\r\n",
+            "\t\t\tand bot:WasRecentlyDamagedByHero( npcEnemy, 5.0 )\r\n",
+            "\t\t\tand J.CanCastOnNonMagicImmune( npcEnemy )\r\n",
+            "\t\t\tand not J.IsDisabled( npcEnemy )\r\n",
+            "\t\t\tand not npcEnemy:IsDisarmed()\r\n",
+            "\t\t\tand ( #nInBonusEnemyList <= 2 or bot:IsFacingLocation( npcEnemy:GetLocation(), 30 ) )\r\n",
+            "\t\tthen\r\n",
+            "\t\t\thCastTarget = npcEnemy\r\n",
+            "\t\t\tsCastMotive = 'Q-撤退'..J.Chat.GetNormName( hCastTarget )\r\n",
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "--发育时对野怪输出\r\n",
+            "if J.IsFarming( bot )\r\n",
+            "\tand nSkillLV >= 3\r\n",
+            "\tand J.IsAllowedToSpam( bot, nManaCost * 0.25 )\r\n",
+            "then\r\n",
+            "\tlocal neutralCreepList = bot:GetNearbyNeutralCreeps( nCastRange + 100 )\r\n",
+            "\r\n",
+            "\tlocal targetCreep = J.GetMostHpUnit( neutralCreepList )\r\n",
+            "\r\n",
+            "\tif J.IsValid( targetCreep )\r\n",
+            "\t\tand not J.IsRoshan( targetCreep )\r\n",
+            "\t\tand ( #neutralCreepList >= 2 or GetUnitToUnitDistance( targetCreep, bot ) <= 400 )\r\n",
+            "\t\tand bot:IsFacingLocation( targetCreep:GetLocation(), 40 )\r\n",
+            "\t\tand ( targetCreep:GetMagicResist() < 0.3 or nMP > 0.9 )\r\n",
+            "\t\tand not J.CanKillTarget( targetCreep, bot:GetAttackDamage() * 1.88, DAMAGE_TYPE_PHYSICAL )\r\n",
+            "\t\tand not J.CanKillTarget( targetCreep, nDamage - 10, nDamageType )\r\n",
+            "\tthen\r\n",
+            "\t\thCastTarget = targetCreep\r\n",
+            "\t\tsCastMotive = 'Q-打野'\r\n",
+            "\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\tend\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "--推进时对小兵用\r\n",
+            "if ( J.IsPushing( bot ) or J.IsDefending( bot ) or J.IsFarming( bot ) )\r\n",
+            "\tand J.IsAllowedToSpam( bot, nManaCost * 0.32 )\r\n",
+            "\tand ( bot:GetAttackDamage() < 200 or nMP > 0.8 )\r\n",
+            "\tand nSkillLV >= 2 and DotaTime() > 6 * 60\r\n",
+            "\tand #hAllyList <= 2 and #hEnemyList == 0\r\n",
+            "then\r\n",
+            "\tlocal laneCreepList = bot:GetNearbyLaneCreeps( nCastRange + 50, true )\r\n",
+            "\tlocal keyWord = \"ranged\"\r\n",
+            "\tfor _, creep in pairs( laneCreepList )\r\n",
+            "\tdo\r\n",
+            "\t\tif J.IsValid( creep )\r\n",
+            "\t\t\tand ( J.IsKeyWordUnit( keyWord, creep ) or nMP > 0.6 )\r\n",
+            "\t\t\tand not creep:HasModifier( \"modifier_fountain_glyph\" )\r\n",
+            "\t\t\tand J.WillKillTarget( creep, nDamage, nDamageType, nCastPoint )\r\n",
+            "\t\t\tand not J.CanKillTarget( creep, bot:GetAttackDamage() * 1.38, DAMAGE_TYPE_PHYSICAL )\r\n",
+            "\t\tthen\r\n",
+            "\t\t\thCastTarget = creep\r\n",
+            "\t\t\tsCastMotive = 'Q-带线'\r\n",
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "--打肉的时候输出\r\n",
+            "if bot:GetActiveMode() == BOT_MODE_ROSHAN\r\n",
+            "\tand bot:GetMana() >= 400\r\n",
+            "then\r\n",
+            "\tif J.IsRoshan( botTarget )\r\n",
+            "\t\tand not J.IsDisabled( botTarget )\r\n",
+            "\t\tand not botTarget:IsDisarmed()\r\n",
+            "\t\tand J.IsInRange( botTarget, bot, nCastRange )\r\n",
+            "\tthen\r\n",
+            "\t\thCastTarget = botTarget\r\n",
+            "\t\tsCastMotive = 'Q-肉山'\r\n",
+            "\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\tend\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "--通用消耗敌人或受到伤害时保护自己\r\n",
+            "if ( #hEnemyList > 0 or bot:WasRecentlyDamagedByAnyHero( 3.0 ) )\r\n",
+            "\tand ( bot:GetActiveMode() ~= BOT_MODE_RETREAT or #hAllyList >= 2 )\r\n",
+            "\tand #nInRangeEnemyList >= 1\r\n",
+            "\tand nLV >= 15\r\n",
+            "then\r\n",
+            "\tfor _, npcEnemy in pairs( nInRangeEnemyList )\r\n",
+            "\tdo\r\n",
+            "\t\tif  J.IsValid( npcEnemy )\r\n",
+            "\t\t\tand J.CanCastOnNonMagicImmune( npcEnemy )\r\n",
+            "\t\t\tand not J.IsDisabled( npcEnemy )\r\n",
+            "\t\tthen\r\n",
+            "\t\t\thCastTarget = npcEnemy\r\n",
+            "\t\t\tsCastMotive = 'Q-通用'\r\n",
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, hCastTarget, sCastMotive\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "end\r\n",
+            "\r\n",
+            "\treturn BOT_ACTION_DESIRE_NONE\r\n",
+            "\r\n",
+            "\r\n"
+          ],
+          "after": [
+            "    if not abilityQ:IsFullyCastable() then return 0 end\r\n",
+            "    local range = abilityQ:GetCastRange()\r\n",
+            "    local lens = J.IsItemAvailable(\"item_aether_lens\")\r\n",
+            "    if lens ~= nil then range = range + lens:GetSpecialValueInt(\"cast_range_bonus\") end\r\n",
+            "    local radius = abilityQ:GetSpecialValueInt(\"radius\")\r\n",
+            "    local damage = abilityQ:GetSpecialValueInt(\"avalanche_damage\")\r\n",
+            "    local delay = abilityQ:GetCastPoint() + abilityQ:GetSpecialValueFloat(\"total_duration\")\r\n",
+            "    local target = J.GetProperTarget(bot)\r\n",
+            "    for _,u in pairs(bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do\r\n",
+            "        if enemy(u) then\r\n",
+            "            local loc = J.GetCastLocation(bot,u,range,radius)\r\n",
+            "            if loc ~= nil and (u:IsChanneling() or J.WillMagicKillTarget(bot,u,damage,delay)\r\n",
+            "                or J.IsGoingOnSomeone(bot) and u == target\r\n",
+            "                or J.IsRetreating(bot) and bot:WasRecentlyDamagedByHero(u,3.0)) then\r\n",
+            "                return BOT_ACTION_DESIRE_HIGH,loc\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if J.IsInTeamFight(bot,1200) then\r\n",
+            "        local aoe = bot:FindAoELocation(true,true,bot:GetLocation(),range,radius,abilityQ:GetCastPoint(),0)\r\n",
+            "        if aoe ~= nil and aoe.count >= 2 then return BOT_ACTION_DESIRE_HIGH,aoe.targetloc end\r\n",
+            "    end\r\n",
+            "    if (J.IsFarming(bot) or J.IsPushing(bot) or J.IsDefending(bot))\r\n",
+            "        and bot:GetMana()/bot:GetMaxMana() > 0.65 then\r\n",
+            "        local aoe = bot:FindAoELocation(true,false,bot:GetLocation(),range,radius,abilityQ:GetCastPoint(),damage)\r\n",
+            "        if aoe ~= nil and aoe.count >= 3 then return BOT_ACTION_DESIRE_HIGH,aoe.targetloc end\r\n",
+            "    end\r\n",
+            "    return 0\r\n"
+          ]
+        },
+        {
+          "startLine": 443,
+          "before": [
+            "\r\n",
+            "\r\n",
+            "\tif not abilityW:IsFullyCastable() then return 0 end\r\n",
+            "\r\n",
+            "\tlocal nSkillLV = abilityW:GetLevel()\r\n",
+            "\tlocal nCastRange = abilityW:GetCastRange()\r\n",
+            "\tlocal nRadius = 600\r\n",
+            "\tlocal nCastPoint = abilityW:GetCastPoint()\r\n",
+            "\tlocal nManaCost = abilityW:GetManaCost()\r\n",
+            "\tlocal nDamage = abilityW:GetSpecialValueInt( 'dam' )\r\n",
+            "\tlocal nDamageType = DAMAGE_TYPE_MAGICAL\r\n",
+            "\tlocal nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )\r\n",
+            "\tlocal nInBonusEnemyList = J.GetAroundEnemyHeroList( nCastRange + 200 )\r\n",
+            "\tlocal hCastTarget = nil\r\n",
+            "\tlocal sCastMotive = nil\r\n",
+            "\r\n",
+            "\r\n",
+            "\r\n",
+            "\treturn BOT_ACTION_DESIRE_NONE\r\n",
+            "\r\n",
+            "\r\n"
+          ],
+          "after": [
+            "    if not abilityW:IsFullyCastable() then return 0 end\r\n",
+            "    local grab = abilityW:GetSpecialValueInt(\"grab_radius\")\r\n",
+            "    local closest,distance = nil,math.huge\r\n",
+            "    local function inspect(list)\r\n",
+            "        for _,u in pairs(list) do\r\n",
+            "            if u ~= bot and J.IsValid(u) and u:CanBeSeen() and not u:IsInvulnerable() then\r\n",
+            "                local d = GetUnitToUnitDistance(bot,u)\r\n",
+            "                if d <= grab and (d < distance or d == distance and u:GetTeam() == bot:GetTeam()) then closest,distance = u,d end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    inspect(bot:GetNearbyHeroes(grab,true,BOT_MODE_NONE))\r\n",
+            "    inspect(bot:GetNearbyHeroes(grab,false,BOT_MODE_NONE))\r\n",
+            "    inspect(bot:GetNearbyCreeps(grab,true))\r\n",
+            "    inspect(bot:GetNearbyCreeps(grab,false))\r\n",
+            "    inspect(bot:GetNearbyNeutralCreeps(grab))\r\n",
+            "    -- Do not accidentally throw the carry or an allied creep. Throw an enemy\r\n",
+            "    -- vertically onto itself; more ambitious relocation needs separate evidence.\r\n",
+            "    if not enemy(closest) or not J.CanCastOnTargetAdvanced(closest)\r\n",
+            "        or not J.IsInRange(bot,closest,abilityW:GetCastRange()) then return 0 end\r\n",
+            "    local damage = abilityW:GetSpecialValueInt(\"toss_damage\")\r\n",
+            "    if abilityR:IsTrained() then damage = damage + abilityR:GetSpecialValueInt(\"toss_bonus_damage\") end\r\n",
+            "    if closest:IsHero() and (J.IsGoingOnSomeone(bot) or J.IsInTeamFight(bot,1000)\r\n",
+            "        or J.IsRetreating(bot) and bot:WasRecentlyDamagedByHero(closest,3.0)\r\n",
+            "        or J.WillMagicKillTarget(bot,closest,damage,abilityW:GetCastPoint()+abilityW:GetSpecialValueFloat(\"duration\"))) then\r\n",
+            "        return BOT_ACTION_DESIRE_HIGH,closest\r\n",
+            "    end\r\n",
+            "    return 0\r\n"
+          ]
+        },
+        {
+          "startLine": 467,
+          "before": [
+            "\r\n",
+            "\r\n",
+            "\tif not abilityE:IsFullyCastable() then return 0 end\r\n",
+            "\r\n",
+            "\tlocal nSkillLV = abilityE:GetLevel()\r\n",
+            "\tlocal nCastRange = abilityE:GetCastRange()\r\n",
+            "\tlocal nRadius = 600\r\n",
+            "\tlocal nCastPoint = abilityE:GetCastPoint()\r\n",
+            "\tlocal nManaCost = abilityE:GetManaCost()\r\n",
+            "\tlocal nDamage = abilityE:GetSpecialValueInt( 'dam' )\r\n",
+            "\tlocal nDamageType = DAMAGE_TYPE_MAGICAL\r\n",
+            "\tlocal nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )\r\n",
+            "\tlocal nInBonusEnemyList = J.GetAroundEnemyHeroList( nCastRange + 200 )\r\n",
+            "\tlocal hCastTarget = nil\r\n",
+            "\tlocal sCastMotive = nil\r\n",
+            "\r\n",
+            "\r\n",
+            "\r\n",
+            "\treturn BOT_ACTION_DESIRE_NONE\r\n",
+            "\r\n",
+            "\r\n"
+          ],
+          "after": [
+            "    if not abilityE:IsFullyCastable() or bot:HasModifier(\"modifier_tiny_tree_grab\")\r\n",
+            "        or J.IsRetreating(bot) then return 0 end\r\n",
+            "    local target = bot:GetAttackTarget()\r\n",
+            "    if not enemy(target) or not J.IsInRange(bot,target,abilityE:GetSpecialValueInt(\"attack_range\")) then return 0 end\r\n",
+            "    local range = abilityE:GetCastRange()\r\n",
+            "    for _,tree in pairs(bot:GetNearbyTrees(range)) do\r\n",
+            "        if GetUnitToLocationDistance(bot,GetTreeLocation(tree)) <= range then\r\n",
+            "            return BOT_ACTION_DESIRE_HIGH,tree\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return 0\r\n"
+          ]
+        },
+        {
+          "startLine": 490,
+          "before": [
+            "function X.ConsiderR()\r\n",
+            "\r\n",
+            "\r\n",
+            "\tif not abilityR:IsFullyCastable() then return 0 end\r\n",
+            "\r\n",
+            "\tlocal nSkillLV = abilityR:GetLevel()\r\n",
+            "\tlocal nCastRange = abilityR:GetCastRange()\r\n",
+            "\tlocal nRadius = 600\r\n",
+            "\tlocal nCastPoint = abilityR:GetCastPoint()\r\n",
+            "\tlocal nManaCost = abilityR:GetManaCost()\r\n",
+            "\tlocal nDamage = abilityR:GetSpecialValueInt( 'dam' )\r\n",
+            "\tlocal nDamageType = DAMAGE_TYPE_MAGICAL\r\n",
+            "\tlocal nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )\r\n",
+            "\tlocal nInBonusEnemyList = J.GetAroundEnemyHeroList( nCastRange + 200 )\r\n",
+            "\tlocal hCastTarget = nil\r\n",
+            "\tlocal sCastMotive = nil\r\n",
+            "\r\n",
+            "\r\n",
+            "\r\n",
+            "\treturn BOT_ACTION_DESIRE_NONE\r\n",
+            "\r\n",
+            "\r\n",
+            "end\r\n",
+            "\r\n"
+          ],
+          "after": [
+            "-- Grow is passive; it never owns an action.\r\n",
+            "function X.ConsiderR() return 0 end\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_viper.lua": {
+      "baseSha256": "e5fee621b3839ab8d2ecc7b5cb0d1c38e08e68213c8199b47f61c2d38443ee7c",
+      "resultSha256": "d92390fc390db4e1c5dde0dc52fb8353bfc7a154a77d3fd59f176df87571625a",
+      "issues": [
+        "R02"
+      ],
+      "operations": [
+        {
+          "startLine": 340,
+          "before": [
+            "\tlocal nDamage = abilityW:GetSpecialValueInt( \"duration\" ) * abilityW:GetSpecialValueInt( \"damage\" )\r\n"
+          ],
+          "after": [
+            "\t-- Nethertoxin damage ramps with time; no single-hit damage budget is assumed.\r\n"
+          ]
+        },
+        {
+          "startLine": 346,
+          "before": [],
+          "after": [
+            "    if nCanHurtCreepsLocationAoE == nil then return BOT_ACTION_DESIRE_NONE end\r\n"
+          ]
+        },
+        {
+          "startLine": 357,
+          "before": [
+            "\t\tand nCanHurtHeroLocationAoE.cout ~= nil\r\n",
+            "\t\tand nCanHurtHeroLocationAoE.cout >= 2\r\n"
+          ],
+          "after": [
+            "\t\tand nCanHurtHeroLocationAoE ~= nil\r\n",
+            "\t\tand nCanHurtHeroLocationAoE.count >= 2\r\n"
+          ]
+        },
+        {
+          "startLine": 408,
+          "before": [
+            "\t\tif nCanHurtHeroLocationAoENearby.count >= 1\r\n"
+          ],
+          "after": [
+            "\t\tif nCanHurtHeroLocationAoENearby ~= nil and nCanHurtHeroLocationAoENearby.count >= 1\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_witch_doctor.lua": {
+      "baseSha256": "7e98360903a03764a3a59f0fde088e4fe96208a8d1b63d069d0d668b990530cc",
+      "resultSha256": "142ea19a0665ace9c9f40c9bb6f9a5d8d0628e46567dfae48ff75e300f5e5355",
+      "issues": [
+        "R07"
+      ],
+      "operations": [
+        {
+          "startLine": 305,
+          "before": [
+            "\tlocal nDamage = 50 + nSkillLV * 25\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityQ:GetSpecialValueInt( 'base_damage' )\r\n"
+          ]
+        },
+        {
+          "startLine": 309,
+          "before": [
+            "\tlocal nRadius = abilityR:GetSpecialValueInt( 'bounce_range' )/2\r\n"
+          ],
+          "after": [
+            "\tlocal nRadius = abilityQ:GetSpecialValueInt( 'bounce_range' )/2\r\n"
+          ]
+        },
+        {
+          "startLine": 318,
+          "before": [
+            "\t\t\tlocal nDelayTime = nCastPoint + GetUnitToUnitDistance( bot, npcEnemy )/1000\r\n",
+            "\t\t\tif J.WillMagicKillTarget( bot, npcEnemy, nDamage * 1.6, nDelayTime )\r\n"
+          ],
+          "after": [
+            "\t\t\tlocal nDelayTime = nCastPoint + GetUnitToUnitDistance( bot, npcEnemy ) / abilityQ:GetSpecialValueInt( 'speed' )\r\n",
+            "\t\t\tif J.WillMagicKillTarget( bot, npcEnemy, nDamage, nDelayTime )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_zuus.lua": {
+      "baseSha256": "b49313351f0fcb02642091b02cd162cdb5a66b77f0a1863952ae5dad9ee26e0b",
+      "resultSha256": "09e8113fa3500628c37c7e567e9b6a42ed9fb40edd2e09b5e2b2e81a21f065eb",
+      "issues": [
+        "R14"
+      ],
+      "operations": [
+        {
+          "startLine": 40,
+          "before": [
+            "\t\"item_aghanims_shard\",\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 60,
+          "before": [
+            "\t\"item_aghanims_shard\",\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 80,
+          "before": [
+            "\t\"item_aghanims_shard\",\r\n"
+          ],
+          "after": []
+        }
+      ]
     }
   }
 }

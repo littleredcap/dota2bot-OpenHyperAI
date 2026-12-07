@@ -21,6 +21,7 @@ return function(hero, choice, outfit)
             local n=0;for k,bit in pairs(flags)do if (d.AbilityBehavior or ''):find('DOTA_ABILITY_BEHAVIOR_'..k,1,true)then n=n+bit end end
             return n
         end
+        function a:GetTargetType()return 3 end
         function a:IsPassive()return (d.AbilityBehavior or ''):find('PASSIVE',1,true)~=nil end
         function a:IsTalent()return name:find('special_bonus_',1,true)==1 end
         function a:IsHidden()return self.hidden==true end
@@ -47,10 +48,13 @@ return function(hero, choice, outfit)
         function a:GetCastPoint()return self:GetSpecialValueFloat('AbilityCastPoint')end
         function a:GetManaCost()return self:GetSpecialValueFloat('AbilityManaCost')end
         function a:GetCooldown()return self:GetSpecialValueFloat('AbilityCooldown')end
+        function a:GetCooldownTimeRemaining()return 999 end
         function a:GetChannelTime()return self:GetSpecialValueFloat('AbilityChannelTime')end
         function a:GetAOERadius()return self:GetSpecialValueInt('radius')end
         function a:GetAbilityDamage()return self:GetSpecialValueFloat('AbilityDamage')end
         function a:GetAutoCastState()return false end
+        function a:ToggleAutoCast()assert((d.AbilityBehavior or ''):find('AUTOCAST',1,true),name..' is not autocast')end
+        function a:GetToggleState()return false end
         return a
     end
     s.ability=ability;s.abilities={}
@@ -69,11 +73,19 @@ return function(hero, choice, outfit)
         function u:GetPlayerID()return 0 end
         function u:GetPrimaryAttribute()return 0 end
         function u:GetAttributeValue()return self.strength or 50 end
+        function u:GetHealthRegen()return self.regen or 0 end
+        function u:GetManaRegen()return 1 end
+        function u:IsBot()return true end
+        function u:IsRooted()return false end
+        function u:IsFacingLocation()return true end
+        function u:GetActiveModeDesire()return 0 end
+        function u:SetTarget(t)self.target=t end
         function u:GetTeam()return self.team end
         function u:GetAttackDamage()return self.damage end
         function u:GetSpellAmp()return 0 end
         function u:GetAttackRange()return self.range or 150 end
         function u:GetCurrentMovementSpeed()return 300 end
+        function u:GetSecondsPerAttack()return 1.5 end
         function u:GetMovementDirectionStability()return 1 end
         function u:GetAnimActivity()return 0 end
         function u:GetAttackTarget()return self.target end
@@ -100,6 +112,8 @@ return function(hero, choice, outfit)
         function u:GetNearbyCreeps()return {}end
         function u:GetNearbyLaneCreeps()return {}end
         function u:GetNearbyTowers()return {}end
+        function u:GetNearbyNeutralCreeps()return {}end
+        function u:GetNearbyTrees()return {}end
         function u:GetRespawnTime()return 0 end
         function u:GetActualIncomingDamage(n,kind)s.incoming={damage=n,kind=kind};return n end
         function u:GetExtrapolatedLocation(delay)s.extrapolation=delay;return self:GetLocation()end
@@ -119,6 +133,7 @@ return function(hero, choice, outfit)
         function u:ActionQueue_UseAbilityOnEntity(a,t)action('entity',a,t)end
         function u:Action_UseAbilityOnEntity(a,t)action('entity',a,t)end
         function u:ActionQueue_UseAbilityOnLocation(a,t)action('point',a,t)end
+        function u:ActionQueue_UseAbilityOnTree(a,t)assert(a.d.AbilityUnitTargetType:find('TREE',1,true));s.actions[#s.actions+1]={'tree',a.name,t}end
         function u:Action_UseAbilityOnLocation(a,t)action('point',a,t)end
         return u
     end
@@ -173,6 +188,8 @@ return function(hero, choice, outfit)
     j.IsOtherAllyCanKillTarget=function()return false end
     j.WillMagicKillTarget=function(_,target,damage)s.kills[#s.kills+1]={damage=damage,kind=2};return false end
     j.GetInvUnitCount=function()return 0 end
+    j.IsHaveAegis=function()return false end
+    j.ConsiderForMkbDisassembleMask=function()end
     j.Chat.GetNormName=function()return 'hero'end
     e.require=function(path)assert(path==root..'/FunLib/jmz_func',path);return j end
     e.dofile=function(path)

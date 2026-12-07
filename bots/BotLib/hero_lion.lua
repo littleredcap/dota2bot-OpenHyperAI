@@ -770,11 +770,10 @@ function X.ConsiderR()
 	local nCastPoint = abilityR:GetCastPoint()
 	local nManaCost = abilityR:GetManaCost()
 	local nDamageBonus = X.GetAbilityRDamageBonus()
-	local nRawDamage = 475 + 125 * nSkillLV
+	local nRawDamage = abilityR:GetSpecialValueInt( 'damage' )
 	if bot:HasScepter()
 	then
-		nRadius = abilityR:GetSpecialValueInt( 'splash_radius_scepter' )
-		nRawDamage = 575 + 125 * nSkillLV
+		nRadius = abilityR:GetSpecialValueInt( 'splash_radius' )
 	end
 
 	local nDamage = nRawDamage + nDamageBonus
@@ -947,8 +946,7 @@ end
 
 function X.GetAbilityRDamageBonus()
 
-	local nTalantDamage = talent5:IsTrained() and talent5:GetSpecialValueInt( 'value' ) or 0
-	local nDamageBonus = abilityR:GetSpecialValueInt( 'damage_per_kill' ) + nTalantDamage
+	local nDamageBonus = abilityR:GetSpecialValueInt( 'damage_per_kill' )
 	local sModifierName = "modifier_lion_finger_of_death_kill_counter"
 	local nModifierCount = J.GetModifierCount( bot, sModifierName )
 	

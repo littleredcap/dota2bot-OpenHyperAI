@@ -134,6 +134,7 @@ modifier_luna_eclipse
 --]]
 
 local abilityQ = bot:GetAbilityByName( sAbilityList[1] )
+local abilityW = bot:GetAbilityByName( "luna_lunar_orbit" )
 local abilityR = bot:GetAbilityByName( sAbilityList[6] )
 local talent2 = bot:GetAbilityByName( sTalentList[2] )
 local talent6 = bot:GetAbilityByName( sTalentList[6] )
@@ -143,7 +144,6 @@ local castRDesire = 0
 
 local nKeepMana, nMP, nHP, nLV
 local aetherRange = 0
-local talent6BonusDamage = 0
 
 function X.SkillsComplement()
 
@@ -161,7 +161,6 @@ function X.SkillsComplement()
 	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 
 --	if talent2:IsTrained() then aetherRange = aetherRange + talent2:GetSpecialValueInt( "value" ) end
-	if talent6:IsTrained() then talent6BonusDamage = talent6:GetSpecialValueInt( "value" ) end
 
 
 	castRDesire = X.ConsiderR()
@@ -181,6 +180,11 @@ function X.SkillsComplement()
 
 	end
 
+    if X.ConsiderW() > 0 then
+        bot:ActionQueue_UseAbility(abilityW)
+        return
+    end
+
 	castQDesire, castQTarget = X.ConsiderQ()
 	if ( castQDesire > 0 )
 	then
@@ -191,6 +195,19 @@ function X.SkillsComplement()
 		return
 	end
 
+end
+
+function X.ConsiderW()
+    if abilityW == nil or not abilityW:IsFullyCastable() then return 0 end
+    local radius = abilityW:GetSpecialValueInt("rotating_glaives_movement_radius")
+        + abilityW:GetSpecialValueInt("rotating_glaives_hit_radius")
+    local target = bot:GetAttackTarget()
+    if J.IsValid(target) and target:CanBeSeen() and target:GetTeam() ~= bot:GetTeam()
+        and J.IsInRange(bot, target, radius) and not target:IsAttackImmune()
+        and (target:IsHero() or J.IsFarming(bot) or J.IsPushing(bot) or J.IsDefending(bot)) then
+        return BOT_ACTION_DESIRE_HIGH
+    end
+    return 0
 end
 
 function X.ConsiderQ()
@@ -206,7 +223,7 @@ function X.ConsiderQ()
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nManaCost = abilityQ:GetManaCost()
 	local nSkillLV = abilityQ:GetLevel()
-	local nDamage = 75 * nSkillLV + talent6BonusDamage
+	local nDamage = abilityQ:GetSpecialValueInt( 'beam_damage' )
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 
 	local nAllies =  bot:GetNearbyHeroes( 1200, false, BOT_MODE_NONE )

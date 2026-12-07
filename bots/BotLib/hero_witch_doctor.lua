@@ -303,11 +303,11 @@ function X.ConsiderQ()
 	local nCastRange = abilityQ:GetCastRange() + aetherRange
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nManaCost = abilityQ:GetManaCost()
-	local nDamage = 50 + nSkillLV * 25
+	local nDamage = abilityQ:GetSpecialValueInt( 'base_damage' )
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange + 50, true, BOT_MODE_NONE )
 
-	local nRadius = abilityR:GetSpecialValueInt( 'bounce_range' )/2
+	local nRadius = abilityQ:GetSpecialValueInt( 'bounce_range' )/2
 
 	--击杀
 	for _, npcEnemy in pairs( nInRangeEnemyList )
@@ -316,8 +316,8 @@ function X.ConsiderQ()
 			and J.CanCastOnNonMagicImmune( npcEnemy )
 			and J.CanCastOnTargetAdvanced( npcEnemy )
 		then
-			local nDelayTime = nCastPoint + GetUnitToUnitDistance( bot, npcEnemy )/1000
-			if J.WillMagicKillTarget( bot, npcEnemy, nDamage * 1.6, nDelayTime )
+			local nDelayTime = nCastPoint + GetUnitToUnitDistance( bot, npcEnemy ) / abilityQ:GetSpecialValueInt( 'speed' )
+			if J.WillMagicKillTarget( bot, npcEnemy, nDamage, nDelayTime )
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'Q-Kill:'..J.Chat.GetNormName( npcEnemy )
 			end

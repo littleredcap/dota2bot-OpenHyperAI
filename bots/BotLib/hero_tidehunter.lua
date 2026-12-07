@@ -176,6 +176,11 @@ function X.SkillsComplement()
 	end
 	
 
+    if X.ConsiderW() > 0 then
+        bot:ActionQueue_UseAbility(abilityW)
+        return
+    end
+
 	castQDesire, castQTarget, sMotive = X.ConsiderQ()
 	if castQDesire > 0
 	then
@@ -222,6 +227,19 @@ end
 
 
 
+-- Kraken Shell's active slows Tidehunter: use while trading in place, not escaping.
+function X.ConsiderW()
+    if abilityW == nil or not abilityW:IsFullyCastable() or J.IsRetreating(bot) then return 0 end
+    if not bot:WasRecentlyDamagedByAnyHero(2.0) then return 0 end
+    for _, enemy in pairs(bot:GetNearbyHeroes(600, true, BOT_MODE_NONE)) do
+        if J.IsValidHero(enemy) and enemy:CanBeSeen() and enemy:GetAttackTarget() == bot
+            and not enemy:IsDisarmed() and not enemy:IsAttackImmune() then
+            return BOT_ACTION_DESIRE_HIGH
+        end
+    end
+    return 0
+end
+
 function X.ConsiderQ()
 
 
@@ -237,7 +255,6 @@ function X.ConsiderQ()
 	local nManaCost = abilityQ:GetManaCost()
 	
 	local nDamage = abilityQ:GetSpecialValueInt( 'gush_damage' )
-	if talent3:IsTrained() then nDamage = nDamage + talent3:GetSpecialValueInt( 'value' ) end
 	
 	local nDamageType = DAMAGE_TYPE_MAGICAL 
 	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )

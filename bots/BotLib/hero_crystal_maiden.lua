@@ -279,6 +279,11 @@ function X.ConsiderQ()
 	local nCanKillCreepsLocationAoE = bot:FindAoELocation( true, false, bot:GetLocation(), nCastRange + nRadius, nRadius, 0.5, nDamage )
 	local nCanHurtCreepsLocationAoE = bot:FindAoELocation( true, false, bot:GetLocation(), nCastRange + nRadius, nRadius, 0.5, 0 )
 
+    if nCanKillHeroLocationAoE == nil or nCanHurtHeroLocationAoE == nil
+        or nCanKillCreepsLocationAoE == nil or nCanHurtCreepsLocationAoE == nil then
+        return BOT_ACTION_DESIRE_NONE
+    end
+
 	if nCanHurtCreepsLocationAoE == nil
 		or nCanHurtCreepsLocationAoE.targetloc == nil
 		or J.GetInLocLaneCreepCount( bot, 1600, nRadius, nCanHurtCreepsLocationAoE.targetloc ) <= 2

@@ -224,7 +224,7 @@ function X.SkillsComplement()
 	if castNDesire > 0
 	then
 
-		bot:ActionQueue_UseAbilityOnEntity ( abilityN, castNTarget )
+		bot:ActionQueue_UseAbility( abilityN )
 		return
 
 	end
@@ -234,25 +234,14 @@ end
 
 
 function X.ConsiderN()
-
-	if not abilityN:IsTrained()
-		or abilityN:IsPassive()
-		or not abilityN:IsFullyCastable()
-		or bot:IsDisarmed()
-		or abilityN:GetAutoCastState()
-	then
-		return 0
-	end
-	
-	
-	if not abilityN:GetAutoCastState()
-	then
-		abilityN:ToggleAutoCast()
-	end
-		
-		
-	return BOT_ACTION_DESIRE_NONE
-
+    if abilityN == nil or not abilityN:IsFullyCastable() or bot:IsDisarmed() then return 0 end
+    local target = bot:GetAttackTarget()
+    if J.IsValid(target) and target:CanBeSeen() and target:GetTeam() ~= bot:GetTeam()
+        and J.IsInRange(bot, target, bot:GetAttackRange() + 100)
+        and not target:IsAttackImmune() and (target:IsHero() or J.IsFarming(bot)) then
+        return BOT_ACTION_DESIRE_HIGH
+    end
+    return 0
 end
 
 function X.ConsiderR()

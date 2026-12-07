@@ -156,7 +156,6 @@ local castRDesire, castRTarget
 
 local nKeepMana, nMP, nHP, nLV, hEnemyList, hAllyList, botTarget, sMotive
 local aetherRange = 0
-local talent3Damage = 0
 
 function X.SkillsComplement()
 
@@ -173,7 +172,6 @@ function X.SkillsComplement()
 
 	local aether = J.IsItemAvailable( "item_aether_lens" )
 	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
-	if talent3:IsTrained() then talent3Damage = talent3:GetSpecialValueInt( "value" ) end
 
 
 
@@ -224,7 +222,7 @@ function X.ConsiderQ()
 	local nCastRange = abilityQ:GetCastRange() + aetherRange
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nManaCost = abilityQ:GetManaCost()
-	local nDamage = abilityQ:GetSpecialValueInt( 'bonus_damage' ) + talent3Damage
+	local nDamage = abilityQ:GetSpecialValueInt( 'bonus_damage' )
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )
 	local nCastTarget = nil

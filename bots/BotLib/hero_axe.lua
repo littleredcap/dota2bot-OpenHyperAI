@@ -217,7 +217,6 @@ function X.ConsiderQ()
 	local nSkillLV = abilityQ:GetLevel()
 	
 	local nRadius = abilityQ:GetSpecialValueInt( 'radius' )
-	if talent7:IsTrained() then nRadius = nRadius + talent7:GetSpecialValueInt( 'value' ) end
 	
 	local nCastRange = nRadius
 	
@@ -478,8 +477,7 @@ function X.ConsiderR()
 	local nCastPoint = abilityR:GetCastPoint()
 	local nManaCost = abilityR:GetManaCost()
 	
-	local nKillDamage = 150 + 100 * nSkillLV
-	if talent5:IsTrained() then nKillDamage = nKillDamage + talent5:GetSpecialValueInt( 'value' ) end
+	local nKillDamage = abilityR:GetSpecialValueInt( 'damage' )
 	
 	local nDamageType = DAMAGE_TYPE_PURE
 	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )

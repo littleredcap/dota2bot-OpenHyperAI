@@ -200,7 +200,6 @@ function X.ConsiderQ()
 	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )
 
 	local nRadius = abilityQ:GetSpecialValueInt( "radius" )
-	if talent8:IsTrained() then nRadius = nRadius + talent8:GetSpecialValueInt( "value" ) end
 	local nCastTarget = nil
 
 	--打断
@@ -304,18 +303,16 @@ function X.ConsiderW()
 	local nSkillLV = abilityW:GetLevel()
 	local nCastRange = abilityW:GetCastRange() + aetherRange
 
-	if talent6:IsTrained() then nCastRange = nCastRange + talent6:GetSpecialValueInt( "value" )	end
 
 	local nCastPoint = abilityW:GetCastPoint()
 	local nManaCost = abilityW:GetManaCost()
 
 	local nPhysicalDamge = bot:GetAttackDamage()
-	if abilityR:IsTrained()
-	then
-		local nBonusRate = abilityR:GetSpecialValueFloat( "damage_multiplier" )
-		if talent5:IsTrained() then nBonusRate = nBonusRate + talent5:GetSpecialValueFloat( "value" ) end
-		nPhysicalDamge = nPhysicalDamge + bot:GetAttributeValue( ATTRIBUTE_AGILITY ) * nBonusRate
-	end
+    local backstab = bot:GetAbilityByName("riki_innate_backstab")
+    if backstab ~= nil and backstab:IsTrained() then
+        nPhysicalDamge = nPhysicalDamge + bot:GetAttributeValue(ATTRIBUTE_AGILITY)
+            * backstab:GetSpecialValueFloat("damage_multiplier")
+    end
 
 	local nDamage = abilityW:GetSpecialValueInt( "bonus_damage" )
 	local nDamageType = DAMAGE_TYPE_MAGICAL
@@ -542,7 +539,7 @@ function X.ConsiderE()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )
 
-	local nRadius = abilityE:GetSpecialValueInt( "range" )
+	local nRadius = abilityE:GetSpecialValueInt( "radius" )
 	local vEscapeLoc = J.GetLocationTowardDistanceLocation( bot, J.GetTeamFountain(), nCastRange )
 	local nCastTarget = nil
 

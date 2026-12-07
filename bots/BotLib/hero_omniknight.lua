@@ -241,7 +241,6 @@ function X.ConsiderQ()
 	local nManaCost = abilityQ:GetManaCost()
 	local nDamage = abilityQ:GetSpecialValueInt( 'heal' )
 	
-	if talent7:IsTrained() then nDamage = nDamage + talent7:GetSpecialValueInt( 'value' ) end
 	
 	local nDamageType = DAMAGE_TYPE_PURE
 	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange + nRadius )
@@ -495,8 +494,8 @@ function X.ConsiderW()
 	local nManaCost = abilityW:GetManaCost()
 	local nDamage = 0
 	local nDamageType = DAMAGE_TYPE_MAGICAL
-	local nDuration = abilityW:GetSpecialValueInt( "duration" )
-	local nHealHealth = abilityW:GetSpecialValueInt( "hp_regen" ) * nDuration
+	local nDuration = abilityW:GetSpecialValueFloat( "duration" )
+	local nHealHealth = abilityW:GetSpecialValueFloat( "base_hpregen" ) * nDuration
 --	local nInRangeEnemyList = J.GetAroundEnemyHeroList( nCastRange )
 --	local nInBonusEnemyList = J.GetAroundEnemyHeroList( nCastRange + 200 )
 	local hCastTarget = nil
@@ -589,7 +588,7 @@ function X.ConsiderE()
 	local nCastPoint = abilityE:GetCastPoint()
 	local nManaCost = abilityE:GetManaCost()
 	local nSkillLV = abilityE:GetLevel()
-	local nDamage = 25 * nSkillLV + 25 + bot:GetAttackDamage() * ( 0.5 + nSkillLV * 0.1 )
+	local nDamage = abilityE:GetSpecialValueInt( 'bonus_damage' ) + bot:GetAttackDamage() * abilityE:GetSpecialValueFloat( 'base_damage' ) / 100
 	local nDamageType = DAMAGE_TYPE_PURE
 
 	local allyList =  bot:GetNearbyHeroes( 1200, false, BOT_MODE_NONE )
@@ -609,7 +608,7 @@ function X.ConsiderE()
 		then
 		
 			if GetUnitToUnitDistance( bot, npcEnemy ) <= nCastRange + 80
-				and J.CanKillTarget( npcEnemy, nDamage * 1.18, nDamageType )
+				and J.CanKillTarget( npcEnemy, nDamage, nDamageType )
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy
 			end
