@@ -147,398 +147,139 @@ function J.CanNotUseAction( bot, ignoreQueuedActions )
 
 end
 
--- One public-observation model; consumers select the commitment they make.
--- Skill semantics are shared by every opponent, never by Workshop identity.
+-- Public observations for one stationary-action admission boundary. Active
+-- fields survive caster fog only through values already observed while visible.
 local groundDamage = {
     {"modifier_sniper_shrapnel_slow", "sniper_shrapnel", "shrapnel_damage"},
     {"modifier_viper_nethertoxin", "viper_nethertoxin", "max_damage"},
     {"modifier_jakiro_macropyre_burn", "jakiro_macropyre", "damage"},
 }
-local wordModifier = "modifier_warlock_shadow_word"
-local bondsModifier = "modifier_warlock_fatal_bonds"
-local followingDamage = {
-    {"modifier_skeleton_king_hellfire_blast","skeleton_king_hellfire_blast","blast_dot_damage","blast_dot_duration"},
-}
-
-local function remainingEffect(unit,name,fallback)
-    local index=unit:GetModifierByName(name)
-    if index~=nil and index>=0 then
-        local duration=unit:GetModifierRemainingDuration(index)
-        if duration>=0 then return duration end
+function J.GetVisibleThreatBudget(bot, horizon)
+    horizon = math.max(0, horizon or 3.0)
+    local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
+        minionDamage=0, towerDamage=0, projectileDamage=0,
+        fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false}
+    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; return result end
+    if bot:IsInvulnerable() then return result end
+    local observed = bot.publicGroundThreat or {}
+    bot.publicGroundThreat = observed
+    for _,field in ipairs(groundDamage) do
+        if not bot:HasModifier(field[1]) then observed[field[1]]=nil end
     end
-    return fallback
-end
-
-local function attackThreat(source,target,window,distance)
-    if source:IsDisarmed() or target:IsAttackImmune() then return 0,0,0,0 end
-    distance=distance or GetUnitToUnitDistance(target,source)
-    local travel=math.max(0,distance-source:GetAttackRange()-32)/math.max(1,source:GetCurrentMovementSpeed())
-        +source:GetAttackPoint()
-    if window<travel then return 0,0,0,0 end
-    local hits=1+math.floor((window-travel)/math.max(0.2,source:GetSecondsPerAttack()))
-    local raw=source:GetAttackDamage()
-    return target:GetActualIncomingDamage(hits*raw,DAMAGE_TYPE_PHYSICAL),hits*raw,hits,raw
-end
-
-local function magicThreat(target,raw,kind,amp)
-    if kind~=DAMAGE_TYPE_PHYSICAL and kind~=DAMAGE_TYPE_PURE then kind=DAMAGE_TYPE_MAGICAL end
-    if kind==DAMAGE_TYPE_MAGICAL and target:IsMagicImmune() then return 0 end
-    return target:GetActualIncomingDamage(math.max(0,raw)*(1+(amp or 0)),kind)
-end
-
--- A cast list is only a set of publicly possible actions, not a cooldown read
--- or a claim that the enemy will choose the maximum-damage sequence.
-local function spellOptions(enemy,bot)
-    local options={}
-    for slot=0,5 do
-        local a=enemy:GetAbilityInSlot(slot)
-        if a~=nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden() and a:GetTargetTeam()~=1 then
-            local name=a:GetName()
-            local burst=math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))
-            local dps,duration,control,channel,delay,speed=0,0,0,0,0,a:GetSpecialValueFloat("projectile_speed")
-            local range=a:GetCastRange()
-            if range<=0 then range=a:GetAOERadius() end
-            if name=="warlock_shadow_word" then
-                burst=0;dps=a:GetSpecialValueFloat("damage");duration=a:GetSpecialValueFloat("duration")
-                -- A continuing application is accounted in the effect ledger.
-                for _,o in pairs(bot.publicWordCasts or {}) do
-                    if o.confirmed and o.hostile then dps=0 end
-                end
-            elseif name=="warlock_fatal_bonds" then
-                burst=0 -- Transfer is damage to another linked unit, not a nuke.
-            elseif name=="skeleton_king_hellfire_blast" then
-                dps=a:GetSpecialValueFloat("blast_dot_damage");duration=a:GetSpecialValueFloat("blast_dot_duration")
-                if bot:HasModifier("modifier_skeleton_king_hellfire_blast") then dps=0 end
-                control=a:GetSpecialValueFloat("blast_stun_duration");speed=a:GetSpecialValueFloat("blast_speed")
-            elseif name=="shadow_shaman_shackles" then
-                channel=a:GetChannelTime();duration=channel
-                dps=a:GetSpecialValueFloat("total_damage")/math.max(0.1,channel);burst=0;control=channel
-            elseif name=="shadow_shaman_voodoo" then
-                control=a:GetSpecialValueFloat("duration")
-            elseif name=="sniper_shrapnel" then
-                burst=0;dps=a:GetSpecialValueFloat("shrapnel_damage");duration=a:GetSpecialValueFloat("duration")
-                delay=a:GetSpecialValueFloat("damage_delay")
-                if bot:HasModifier("modifier_sniper_shrapnel_slow") then dps=0 end
-            else
-                control=a:GetSpecialValueFloat("stun_duration")
-            end
-            if not bot:IsMagicImmune() and (burst>0 or dps>0 or control>0) then
-                options[#options+1]={ability=a,name=name,cost=a:GetManaCost(),range=math.max(0,range),
-                    point=a:GetCastPoint(),burst=burst,dps=dps,duration=duration,
-                    control=control,channel=channel,delay=delay,speed=speed,kind=a:GetDamageType()}
-            elseif a:GetDamageType()==DAMAGE_TYPE_PHYSICAL or a:GetDamageType()==DAMAGE_TYPE_PURE then
-                if burst>0 then options[#options+1]={ability=a,name=name,cost=a:GetManaCost(),range=math.max(0,range),
-                    point=a:GetCastPoint(),burst=burst,dps=0,duration=0,control=0,channel=0,delay=delay,speed=speed,kind=a:GetDamageType()} end
-            end
-        end
+    local function attackDamage(source, window)
+        if source:IsDisarmed() then return 0 end
+        local distance = GetUnitToUnitDistance(bot, source)
+        local reach = math.max(0, distance-source:GetAttackRange()-32)
+        local speed = math.max(1, source:GetCurrentMovementSpeed())
+        local travel = reach/speed + source:GetAttackPoint()
+        local interval = math.max(0.2, source:GetSecondsPerAttack())
+        if window < travel then return 0 end
+        local hits = 1 + math.floor((window-travel)/interval)
+        return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
     end
-    return options
-end
-
-local function heroThreat(enemy,bot,horizon)
-    local distance=GetUnitToUnitDistance(bot,enemy)
-    local mana,move,amp=enemy:GetMana(),math.max(1,enemy:GetCurrentMovementSpeed()),enemy:GetSpellAmp()
-    local options=spellOptions(enemy,bot)
-    local best,bestSpell,maxControl,interrupt=attackThreat(enemy,bot,horizon,distance),0,0,false
-    local used={}
-    local function visit(elapsed,left,blue,damage,control)
-        local physical=attackThreat(enemy,bot,math.max(0,horizon-elapsed),left)
-        if damage+physical>best then best,bestSpell=damage+physical,damage end
-        maxControl=math.max(maxControl,control)
-        for index,o in ipairs(options) do
-            if not used[index] and o.cost<=blue then
-                local walk=math.max(0,left-o.range)/move
-                local castAt=elapsed+walk+o.point
-                local castDistance=math.min(left,o.range)
-                local arrival=castAt+o.delay+(o.speed>0 and castDistance/o.speed or 0)
-                if arrival<=horizon then
-                    local available=horizon-arrival
-                    local raw=o.burst+o.dps*math.min(o.duration,available)
-                    local extra=magicThreat(bot,raw,o.kind,amp)
-                    if o.control>0 then interrupt=true end
-                    used[index]=true
-                    visit(castAt+math.min(o.channel,math.max(0,horizon-castAt)),castDistance,blue-o.cost,
-                        damage+extra,control+math.min(o.control,available))
-                    used[index]=nil
-                end
-            end
-        end
-    end
-    visit(0,distance,mana,0,0)
-    return best,bestSpell,maxControl,interrupt
-end
-
-local function observeEffects(bot,enemies,at,allies)
-    local observed=bot.publicGroundThreat or {};bot.publicGroundThreat=observed
-    for _,field in ipairs(groundDamage) do if not bot:HasModifier(field[1]) then observed[field[1]]=nil end end
-    local following=bot.publicFollowingThreat or {};bot.publicFollowingThreat=following
-    for _,effect in ipairs(followingDamage) do if not bot:HasModifier(effect[1]) then following[effect[1]]=nil end end
-    if not bot:HasModifier(bondsModifier) then bot.publicBondsShare=nil end
-    -- Both teams' visible casts are required: Shadow Word shares one modifier
-    -- for healing and harm. A modifier alone never proves the caster or damage.
-    local word=bot.publicWordCasts or {};bot.publicWordCasts=word
-    local casters,seen={},{}
-    for _,list in ipairs({enemies,allies}) do
-        for _,u in pairs(list or {}) do
-            if u~=nil and not seen[u] and not u:IsNull() and u:CanBeSeen() and u:IsAlive() and not u:IsIllusion() then
-                seen[u]=true;casters[#casters+1]=u
-            end
-        end
-    end
-    for _,u in ipairs(casters) do
-        local active=u:GetCurrentActiveAbility()
-        if bot.xingyiLaneSafetyTrace==true and (bot:HasModifier(wordModifier) or (active~=nil and active:GetName()=="warlock_shadow_word")) then
-            local ability=u:GetAbilityByName("warlock_shadow_word")
-            if ability~=nil and ability:IsTrained() then
-                local times=bot.publicWordTraceTimes or {};bot.publicWordTraceTimes=times
-                if times[u]==nil or at-times[u]>=1 then
-                    times[u]=at
-                    local target=u:GetAbilityTarget();local targetName="nil"
-                    if target~=nil and not target:IsNull() then
-                        targetName=(target:GetTeam()==bot:GetTeam() or target:CanBeSeen()) and target:GetUnitName() or "unseen"
+    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do
+        -- Never query an unseen caster's mana, abilities, position or amp.
+        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+            local budget = attackDamage(enemy,horizon)
+            local bestSpell = 0
+            local distance = GetUnitToUnitDistance(bot,enemy)
+            for slot=0,5 do
+                local a = enemy:GetAbilityInSlot(slot)
+                if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()
+                    and enemy:GetMana() >= a:GetManaCost() and a:GetTargetTeam() ~= 1 then
+                    local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))
+                    if raw > 0 then
+                        local range = a:GetCastRange()
+                        if range <= 0 then range = a:GetAOERadius() end
+                        local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())
+                        local projectile = a:GetSpecialValueFloat("projectile_speed")
+                        local delay = walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)
+                        if delay <= horizon then
+                            local kind = a:GetDamageType()
+                            if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
+                            local damage = bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)
+                            local combo = damage+attackDamage(enemy,horizon-delay)
+                            if combo > budget then budget,bestSpell = combo,damage end
+                        end
                     end
-                    print(string.format("[XY effect-input] t=%.3f hero=%s caster=%s team=%d active=%s using=%s casting=%s phase=%s target=%s targetSelf=%s ownWord=%s",
-                        at,bot:GetUnitName(),u:GetUnitName(),u:GetTeam(),active~=nil and active:GetName() or "nil",
-                        tostring(u:IsUsingAbility()),tostring(u:IsCastingAbility()),tostring(ability:IsInAbilityPhase()),
-                        targetName,tostring(target==bot),tostring(bot:HasModifier(wordModifier))))
+                end
+            end
+            result.heroDamage = result.heroDamage+budget
+            result.spellDamage = result.spellDamage+bestSpell
+            for _,field in ipairs(groundDamage) do
+                if bot:HasModifier(field[1]) then
+                    local a = enemy:GetAbilityByName(field[2])
+                    if a ~= nil and a:IsTrained() then
+                        local dps = a:GetSpecialValueFloat(field[3])*(1+enemy:GetSpellAmp())
+                        if dps > 0 then observed[field[1]]=math.max(observed[field[1]] or 0,dps) end
+                    end
                 end
             end
         end
-        if active~=nil and active:GetName()=="warlock_shadow_word" and u:GetAbilityTarget()==bot
-            and (u:IsUsingAbility() or u:IsCastingAbility()) then
-            local old=word[u]
-            if old==nil or old.expires<=at then
-                local phase=active:IsInAbilityPhase()
-                word[u]={ready=at+(phase and active:GetCastPoint() or 0),expires=at+active:GetCastPoint()+1,
-                    dps=active:GetSpecialValueFloat("damage")*(1+u:GetSpellAmp()),
-                    duration=active:GetSpecialValueFloat("duration"),hostile=u:GetTeam()~=bot:GetTeam(),
-                    castWitness=not phase,manaBefore=u:GetMana(),cost=active:GetManaCost()}
-            end
-        end
-    end
-    for source,o in pairs(word) do
-        if not o.confirmed and not o.castWitness and not source:IsNull() and source:CanBeSeen()
-            and source:GetMana()<=o.manaBefore-o.cost then o.castWitness=true end
-        if bot:HasModifier(wordModifier) and at>=o.ready and o.castWitness and not o.confirmed then
-            o.confirmed=true;o.expires=at+math.min(o.duration,remainingEffect(bot,wordModifier,o.duration))
-        end
-        if at>=o.expires or (o.confirmed and not bot:HasModifier(wordModifier)) then word[source]=nil end
-    end
-    for _,enemy in ipairs(enemies) do
-        for _,effect in ipairs(followingDamage) do
-            if bot:HasModifier(effect[1]) then
-                local a=enemy:GetAbilityByName(effect[2])
-                if a~=nil and a:IsTrained() then
-                    local dps=a:GetSpecialValueFloat(effect[3])*(1+enemy:GetSpellAmp())
-                    local old=following[effect[1]]
-                    if old==nil or dps>old.dps then following[effect[1]]={dps=dps,duration=a:GetSpecialValueFloat(effect[4])} end
-                end
-            end
-        end
-        for _,field in ipairs(groundDamage) do
-            if bot:HasModifier(field[1]) then
-                local a=enemy:GetAbilityByName(field[2])
-                if a~=nil and a:IsTrained() then
-                    local dps=a:GetSpecialValueFloat(field[3])*(1+enemy:GetSpellAmp())
-                    if dps>0 then observed[field[1]]=math.max(observed[field[1]] or 0,dps) end
-                end
-            end
-        end
-        if bot:HasModifier(bondsModifier) then
-            local a=enemy:GetAbilityByName("warlock_fatal_bonds")
-            if a~=nil and a:IsTrained() then
-                bot.publicBondsShare=math.max(bot.publicBondsShare or 0,a:GetSpecialValueFloat("damage_share_percentage")/100)
-            end
-        end
-    end
-end
-
-function J.GetVisibleThreatBudget(bot,horizon,commitment)
-    horizon=math.max(0,horizon or 3);commitment=commitment or "lane"
-    local r={damage=0,heroDamage=0,spellDamage=0,fieldDamage=0,dotDamage=0,bondDamage=0,
-        minionDamage=0,towerDamage=0,projectileDamage=0,controlDuration=0,interrupt=false,
-        fieldPresent=false,unknownField=false,unknownProjectile=false,unknownEffect=false,
-        hostileWord=false,friendlyWord=false,lethal=false,unsafe=false,disengage=false,
-        commitment=commitment,horizon=horizon,reason="clear"}
-    if not bot:IsAlive() then
-        bot.publicGroundThreat=nil;bot.publicFollowingThreat=nil;bot.publicLaneFieldExit=nil;bot.publicWordCasts=nil;bot.publicBondsShare=nil;bot.publicWordTraceTimes=nil
-        return r
-    end
-    if bot:IsInvulnerable() then r.protected=true;return r end
-    local enemies,seen={},{}
-    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}) do
-        if enemy~=nil and not seen[enemy] and not enemy:IsNull() and enemy:CanBeSeen()
-            and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
-            seen[enemy]=true;enemies[#enemies+1]=enemy
-        end
-    end
-    -- Only the controlled hero owns spatial queries. Linked creeps are public
-    -- targets, not alternate observers with the hero's query API contract.
-    local allies=bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE) or {}
-    local creeps=bot:GetNearbyCreeps(1600,true) or {}
-    local neutrals=bot:GetNearbyNeutralCreeps(1600) or {}
-    local towers=bot:GetNearbyTowers(1600,true) or {}
-    local at=DotaTime();observeEffects(bot,enemies,at,allies)
-    local bySource={}
-    for _,enemy in ipairs(enemies) do
-        local damage,spell,control,interrupt=heroThreat(enemy,bot,horizon)
-        bySource[enemy]=damage;r.heroDamage=r.heroDamage+damage;r.spellDamage=r.spellDamage+spell
-        r.controlDuration=r.controlDuration+control;r.interrupt=r.interrupt or interrupt
     end
     for _,field in ipairs(groundDamage) do
         if bot:HasModifier(field[1]) then
-            r.fieldPresent=true;local dps=bot.publicGroundThreat[field[1]]
-            if dps==nil then r.unknownField=true
-            else r.fieldDamage=r.fieldDamage+magicThreat(bot,dps*horizon,DAMAGE_TYPE_MAGICAL) end
+            result.fieldPresent = true
+            local dps = observed[field[1]]
+            if dps == nil then result.unknownField=true
+            else result.fieldDamage=result.fieldDamage+bot:GetActualIncomingDamage(dps*horizon,DAMAGE_TYPE_MAGICAL) end
         end
     end
-    if bot:HasModifier(wordModifier) then
-        for _,o in pairs(bot.publicWordCasts) do
-            if o.confirmed then
-                if o.hostile then
-                    r.hostileWord=true;r.dotDamage=math.max(r.dotDamage,
-                        magicThreat(bot,o.dps*math.min(horizon,math.max(0,o.expires-at),remainingEffect(bot,wordModifier,o.duration)),DAMAGE_TYPE_MAGICAL))
-                else r.friendlyWord=true end
-            end
-        end
-        r.unknownEffect=not r.hostileWord and not r.friendlyWord
-    end
-    for _,effect in ipairs(followingDamage) do
-        if bot:HasModifier(effect[1]) then
-            local o=bot.publicFollowingThreat[effect[1]]
-            if o==nil then r.unknownEffect=true
-            else r.dotDamage=r.dotDamage+magicThreat(bot,o.dps*math.min(horizon,remainingEffect(bot,effect[1],o.duration)),DAMAGE_TYPE_MAGICAL) end
-        end
-    end
-    local function focused(list,target,transfer,tower)
-        for _,u in pairs(list or {}) do
-            if u~=nil and not u:IsNull() and u:CanBeSeen() and u:IsAlive() and u:GetAttackTarget()==target then
-                if transfer or not u:IsHero() then
-                    local damage,raw,hits,hit=attackThreat(u,target,horizon)
-                    if transfer and hits>0 then
-                        -- Bonds shares pre-reduction damage, then OUR armor
-                        -- applies. Stop after the lethal hit, including its
-                        -- full raw value rather than inventing later attacks.
-                        local actual=damage/hits
-                        if actual>0 then raw=math.min(hits,math.ceil(target:GetHealth()/actual))*hit end
-                        damage=bot:GetActualIncomingDamage(raw*transfer,DAMAGE_TYPE_PHYSICAL)
-                    end
-                    -- One source cannot attack us and a linked ally at once.
-                    if damage>(bySource[u] or 0) then
-                        local extra=damage-(bySource[u] or 0);bySource[u]=damage
-                        if transfer then r.bondDamage=r.bondDamage+extra
-                        elseif tower then r.towerDamage=r.towerDamage+extra
-                        else r.minionDamage=r.minionDamage+extra end
-                    end
-                end
+    local counted = {}
+    local function addFocusedMinions(list)
+        for _,unit in pairs(list) do
+            if unit ~= nil and not counted[unit] and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)
+                and not unit:IsHero() and unit:GetAttackTarget() == bot then
+                counted[unit]=true
+                result.minionDamage=result.minionDamage+attackDamage(unit,horizon)
             end
         end
     end
-    focused(creeps,bot)
-    focused(neutrals,bot)
-    focused(towers,bot,nil,true)
-    if bot:HasModifier(bondsModifier) then
-        local share=bot.publicBondsShare
-        if share==nil then r.unknownEffect=true
-        else
-            local linkedSeen={[bot]=true}
-            for _,list in ipairs({allies,bot:GetNearbyCreeps(1600,false) or {}}) do
-                for _,ally in pairs(list) do
-                    if ally~=nil and not linkedSeen[ally] and not ally:IsNull() and ally:CanBeSeen() and ally:IsAlive()
-                        and ally:GetTeam()==bot:GetTeam() and ally:HasModifier(bondsModifier) then
-                        linkedSeen[ally]=true
-                        focused(enemies,ally,share)
-                        focused(creeps,ally,share)
-                        focused(neutrals,ally,share)
-                        focused(towers,ally,share)
-                        local incoming=ally:GetIncomingTrackingProjectiles()
-                        if incoming==nil then r.unknownEffect=true end
-                        local flights={}
-                        for _,p in pairs(incoming or {}) do
-                            local source=p.caster
-                            if source==nil or source:IsNull() then r.unknownEffect=true
-                            elseif source:GetTeam()~=bot:GetTeam() then
-                                if not source:CanBeSeen() then r.unknownEffect=true
-                                else
-                                    local damage=0
-                                    if p.is_attack then
-                                        damage=bot:GetActualIncomingDamage(source:GetAttackDamage()*share,DAMAGE_TYPE_PHYSICAL)
-                                    elseif p.ability~=nil then
-                                        damage=magicThreat(bot,math.max(p.ability:GetAbilityDamage(),p.ability:GetSpecialValueFloat("damage"))*share,
-                                            p.ability:GetDamageType(),source:GetSpellAmp())
-                                    end
-                                    flights[source]=(flights[source] or 0)+damage
-                                end
-                            end
-                        end
-                        for source,damage in pairs(flights) do
-                            if damage>(bySource[source] or 0) then
-                                r.bondDamage=r.bondDamage+damage-(bySource[source] or 0);bySource[source]=damage
-                            end
-                        end
-                        observeEffects(ally,enemies,at,allies)
-                        if ally:HasModifier(wordModifier) then
-                            local attributed=false
-                            for _,o in pairs(ally.publicWordCasts) do
-                                if o.confirmed then
-                                    attributed=true
-                                    if o.hostile then
-                                        r.bondDamage=r.bondDamage+magicThreat(bot,o.dps*share*
-                                            math.min(horizon,math.max(0,o.expires-at),remainingEffect(ally,wordModifier,o.duration)),DAMAGE_TYPE_MAGICAL)
-                                    end
-                                end
-                            end
-                            if not attributed then r.unknownEffect=true end
-                        end
-                    end
-                end
-            end
+    addFocusedMinions(bot:GetNearbyCreeps(1200,true))
+    addFocusedMinions(bot:GetNearbyNeutralCreeps(1200))
+    result.damage = result.heroDamage+result.fieldDamage+result.minionDamage
+    for _,tower in pairs(bot:GetNearbyTowers(900,true)) do
+        if tower ~= nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() and tower:GetAttackTarget() == bot then
+            local damage = attackDamage(tower,horizon)
+            result.towerDamage = result.towerDamage+damage
+            result.damage = result.damage+damage
         end
     end
-    r.damage=r.heroDamage+r.fieldDamage+r.dotDamage+r.bondDamage+r.minionDamage+r.towerDamage
-    local projectiles={}
-    for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do
-        local source=p.caster
-        if source==nil or source:IsNull() then r.unknownProjectile=true
-        elseif source:GetTeam()~=bot:GetTeam() then
-            if not source:CanBeSeen() then r.unknownProjectile=true
+    for _,p in pairs(bot:GetIncomingTrackingProjectiles()) do
+        local source = p.caster
+        if source == nil or source:IsNull() then
+            result.unknownProjectile=true
+        elseif source:GetTeam() ~= bot:GetTeam() then
+            if not source:CanBeSeen() then
+                -- The incoming hostile projectile is public; the caster's
+                -- current attack/spell stats in fog are not. Preserve uncertainty.
+                result.unknownProjectile=true
             else
-                local damage=0
-                if p.is_attack then damage=bot:GetActualIncomingDamage(source:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
-                elseif p.ability~=nil then
-                    damage=magicThreat(bot,math.max(p.ability:GetAbilityDamage(),p.ability:GetSpecialValueFloat("damage")),p.ability:GetDamageType(),source:GetSpellAmp())
-                    local name=p.ability:GetName()
-                    if name=="skeleton_king_hellfire_blast" or name=="dragon_knight_dragon_tail" then r.interrupt=true end
+                local raw,kind = 0,DAMAGE_TYPE_PHYSICAL
+                if p.is_attack then raw = source:GetAttackDamage()
+                elseif p.ability ~= nil then
+                    raw = math.max(p.ability:GetAbilityDamage(),p.ability:GetSpecialValueFloat("damage"))
+                    kind = p.ability:GetDamageType()
+                    if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
                 end
-                r.projectileDamage=r.projectileDamage+damage;projectiles[source]=(projectiles[source] or 0)+damage
+                if raw > 0 then result.projectileDamage=result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end
             end
         end
     end
-    for source,damage in pairs(projectiles) do
-        -- Preserve an independent flight from another source, while avoiding
-        -- counting a focused attack twice in the same source's window.
-        r.damage=r.damage+math.max(0,damage-(bySource[source] or 0))
-    end
-    r.lethal=r.damage>=bot:GetHealth()+math.max(0,bot:GetHealthRegen())*horizon
-    r.disengage=r.lethal or r.unknownField
-    r.unsafe=r.disengage or r.unknownProjectile
-    if commitment=="tp" then r.unsafe=r.unsafe or r.interrupt or r.unknownEffect
-    elseif commitment=="recovery" then r.unsafe=r.unsafe or r.fieldPresent or r.unknownEffect or r.damage>0 end
-    if r.lethal then r.reason="lethal-window"
-    elseif r.unknownField then r.reason="unvalued-field"
-    elseif commitment=="tp" and r.interrupt then r.reason="channel-interrupt"
-    elseif r.unknownProjectile then r.reason="unvalued-flight"
-    elseif r.unknownEffect then r.reason="unattributed-effect"
-    elseif r.damage>0 then r.reason="incoming-damage" end
-    return r
+    result.damage = math.max(result.damage,result.projectileDamage)
+    result.lethal = result.damage >= bot:GetHealth()+math.max(0,bot:GetHealthRegen())*horizon
+    -- Unknown is not fabricated lethal damage: it denies stationary commitments
+    -- until the public effect clears or a visible source supplies its value.
+    result.disengage = result.lethal or result.unknownField
+    result.unsafe = result.disengage or result.unknownProjectile
+    return result
 end
 
 function J.CanSustainRecovery(unit)
-    if unit==nil or unit:IsNull() or not unit:IsAlive() then return false,nil end
-    local risk=J.GetVisibleThreatBudget(unit,3.2,"recovery")
-    return not risk.unsafe,risk
+    if unit == nil or unit:IsNull() or not unit:IsAlive() then return false,nil end
+    local risk = J.GetVisibleThreatBudget(unit,3.2)
+    return not risk.fieldPresent and not risk.unknownProjectile and risk.damage == 0, risk
 end
-
 
 -- Opt-in, bounded observation. A submission is never labelled execution.
 function J.TraceLaneSafety(bot,event,risk,destination)
@@ -555,23 +296,7 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     if target ~= nil and not target:IsNull() and (target:GetTeam()==bot:GetTeam() or target:CanBeSeen()) then
         targetText=target:GetUnitName()..":"..math.floor(GetUnitToUnitDistance(bot,target))
     end
-    local attack=bot:GetAttackTarget()
-    local attackText="none"
-    if attack~=nil and not attack:IsNull() and (attack:GetTeam()==bot:GetTeam() or attack:CanBeSeen()) then
-        attackText=attack:GetUnitName()..":"..math.floor(GetUnitToUnitDistance(bot,attack))
-    end
-    local modifiers={}
-    for index=0,math.min(16,bot:NumModifiers())-1 do
-        local name=bot:GetModifierName(index)
-        if #modifiers<16 then modifiers[#modifiers+1]=name end
-    end
-    table.sort(modifiers)
-    local suffix=string.format(" action=%s attack=%s invulnerable=%s modifiers=%s commitment=%s horizon=%.2f reason=%s dot=%.1f bond=%.1f control=%.1f interrupt=%s unknownEffect=%s",
-        tostring(bot:GetCurrentActionType()),attackText,tostring(bot:IsInvulnerable()),table.concat(modifiers,","),
-        risk.commitment or "none",risk.horizon or 0,
-        risk.reason or "none",risk.dotDamage or 0,risk.bondDamage or 0,risk.controlDuration or 0,
-        tostring(risk.interrupt==true),tostring(risk.unknownEffect==true))
-    if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
+    local suffix = destination ~= nil and string.format(" dest=%.0f,%.0f",destination.x,destination.y) or ""
     print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",
         at,event,bot:GetUnitName(),tostring(bot:GetActiveMode()),pos.x,pos.y,targetText,bot:NumQueuedActions(),bot:GetHealth(),risk.damage or 0,
         risk.fieldDamage or 0,risk.minionDamage or 0,risk.projectileDamage or 0,
@@ -586,20 +311,9 @@ function J.ShouldDisengageLane(bot)
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y then
         return old.risk.disengage,old.risk
     end
-    local risk
-    if bot:HasModifier("modifier_teleporting") then
-        -- Judge the remaining channel, not a longer stationary escape window.
-        risk=J.GetVisibleThreatBudget(bot,remainingEffect(bot,"modifier_teleporting",3.0),"tp")
-        risk.disengage=risk.unsafe
-    else
-        local horizon=math.max(3.0,math.min(4.5,600/math.max(1,bot:GetCurrentMovementSpeed())+0.35))
-        risk=J.GetVisibleThreatBudget(bot,horizon,"escape")
-        if risk.controlDuration>0 then
-            risk=J.GetVisibleThreatBudget(bot,math.min(5,horizon+math.min(1.5,risk.controlDuration)),"escape")
-        end
-    end
+    local risk = J.GetVisibleThreatBudget(bot,3.0)
     if not risk.fieldPresent then bot.publicLaneFieldExit=nil end
-    risk.disengage = risk.disengage or (risk.commitment~="tp" and bot.publicLaneFieldExit == true and risk.fieldPresent)
+    risk.disengage = risk.disengage or (bot.publicLaneFieldExit == true and risk.fieldPresent)
     bot.publicLaneThreat = {at=at,hp=hp,x=loc.x,y=loc.y,risk=risk}
     J.TraceLaneSafety(bot,"risk-observation",risk)
     if old == nil or old.risk.disengage ~= risk.disengage then
@@ -711,10 +425,14 @@ function J.SelectLanePoke(bot,ability,spillDamage)
     if bot:GetHealth()<bot:GetMaxHealth()*0.65 or bot:HasModifier("modifier_flask_healing") then
         return done(nil,"recovering")
     end
+    -- These effects are deliberately not invented as zero future damage.
+    -- Their complete threat model is a separate responsibility under review.
+    for _,name in ipairs({"modifier_warlock_shadow_word","modifier_warlock_fatal_bonds"}) do
+        if bot:HasModifier(name) then return done(nil,"active-dot") end
+    end
     local cost=ability:GetManaCost()
     if bot:GetMana()-cost<math.max(cost,bot:GetMaxMana()*0.2) then return done(nil,"mana-reserve") end
     local risk=J.GetVisibleThreatBudget(bot,math.max(3,ability:GetCastPoint()+bot:GetSecondsPerAttack()+1))
-    if risk.hostileWord or risk.dotDamage>0 or risk.unknownEffect or bot:HasModifier(bondsModifier) then return done(nil,"active-dot") end
     if risk.unsafe or risk.fieldPresent or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*0.3 then
         return done(nil,"trade-risk",risk.damage)
     end

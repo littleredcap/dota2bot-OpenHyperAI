@@ -43,9 +43,7 @@ def adapt(relative,raw):
                           ('compatibility_r297_safety.json','r297-public-threat-admission'),
                           ('compatibility_rune_lifecycle.json','r299-rune-lifecycle'),
                           ('compatibility_lane_poke.json','r300-lane-poke'),
-                          ('compatibility_rune_approach.json','r302-rune-approach'),
-                          ('compatibility_r302_risk.json','r302-risk-commitment'),
-                          ('compatibility_r303_inputs.json','r303-linked-observation-input')]:
+                          ('compatibility_rune_approach.json','r302-rune-approach')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

@@ -712,7 +712,7 @@ function X.SetUseItem( hItem, hItemTarget, sCastType )
     elseif itemName == "item_tpscroll" then
         local channel = hItem:GetChannelTime()
         if channel <= 0 then channel=3.0 end
-        risk = J.GetVisibleThreatBudget(bot,channel,"tp")
+        risk = J.GetVisibleThreatBudget(bot,channel)
         if risk.unsafe then J.TraceLaneSafety(bot,"tp-rejected-at-submit",risk); return false end
     end
     if risk ~= nil then J.TraceLaneSafety(bot,itemName.."-submitted",risk) end
@@ -4425,7 +4425,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
     -- Do not use enemy cooldowns or a terrain juke as proof of channel survival.
     local channel = hItem:GetChannelTime()
     if channel <= 0 then channel = 3.0 end
-    if J.GetVisibleThreatBudget(bot,channel,"tp").unsafe then return BOT_ACTION_DESIRE_NONE end
+    if J.GetVisibleThreatBudget(bot,channel).unsafe then return BOT_ACTION_DESIRE_NONE end
 
 
 	if nMode == BOT_MODE_RUNE
