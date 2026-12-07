@@ -240,11 +240,15 @@ function X.ConsiderE()
 	local nCastPoint = abilityE:GetCastPoint()
 	-- local nRadius = abilityE:GetSpecialValueInt('radius')
 	-- local nRadiusGrow = abilityE:GetSpecialValueInt('radius_grow')
-	local nDelay = abilityE:GetSpecialValueInt('delay')
+	local nDelay = abilityE:GetSpecialValueFloat('delay')
 	-- local nVolleyInterval = abilityE:GetSpecialValueInt('volley_interval')
 	local nDamage = abilityE:GetSpecialValueInt('damage')
-	local nDPS = abilityE:GetSpecialValueInt('damage_pers')
-	local nDuration = abilityE:GetSpecialValueInt('duration')
+	local nTickDamage = abilityE:GetSpecialValueInt('damage_pers')
+    local nDuration = abilityE:GetSpecialValueFloat('duration')
+    local nInterval = abilityE:GetSpecialValueFloat('damage_interval')
+    -- Count one confirmed volley; do not assume all three volleys connect.
+    local nTicks = nInterval > 0 and math.floor(nDuration / nInterval + 0.000001) or 0
+    nDamage = nDamage + nTickDamage * nTicks
 	local botTarget = J.GetProperTarget(bot)
 
 	local tAllyHeroes = bot:GetNearbyHeroes(1600, false, BOT_MODE_NONE)
@@ -263,7 +267,7 @@ function X.ConsiderE()
 				return BOT_ACTION_DESIRE_HIGH, enemyHero:GetLocation()
 			end
 
-			if J.CanKillTarget(enemyHero, nDamage + nDPS * nDuration, DAMAGE_TYPE_PHYSICAL)
+			if J.CanKillTarget(enemyHero, nDamage, DAMAGE_TYPE_MAGICAL)
 			and not enemyHero:HasModifier('modifier_abaddon_borrowed_time') --亚巴顿开大了
 			and not enemyHero:HasModifier('modifier_dazzle_shallow_grave') --戴泽上薄葬了
 			and not enemyHero:HasModifier('modifier_enigma_black_hole_pull') --谜团开大了

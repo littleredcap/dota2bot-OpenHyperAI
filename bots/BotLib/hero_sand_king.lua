@@ -168,7 +168,7 @@ function X.SkillsComplement()
 	hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 1600 )
 
 	local aether = J.IsItemAvailable( "item_aether_lens" )
-	if aether ~= nil then aetherRange = 250 end
+	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 
 	castQDesire, castQTarget, sMotive = X.ConsiderQ()
 	if ( castQDesire > 0 )
@@ -472,9 +472,9 @@ function X.ConsiderR()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 
-	local nRadius = abilityR:GetSpecialValueInt( "epicenter_radius" )
+	local nRadius = abilityR:GetSpecialValueInt( "epicenter_radius_base" )
 	local nPulses = abilityR:GetSpecialValueInt( "epicenter_pulses" )
-	local nMaxRadius = nRadius + nPulses * 50
+	local nMaxRadius = nRadius + math.max(0, nPulses - 1) * abilityR:GetSpecialValueInt( "epicenter_radius_increment" )
 
 	--两机会或两个控后Aoe
 	if J.IsInTeamFight( bot, 1600 )

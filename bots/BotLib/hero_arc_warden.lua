@@ -197,8 +197,8 @@ function X.ConsiderE()
 
 	local nRadius = abilityE:GetSpecialValueInt( "radius" )
 	local nCastRange = abilityE:GetCastRange()
-	local nDamage = abilityE:GetSpecialValueInt( "spark_damage" )
-	local nDelay = abilityE:GetSpecialValueInt( "activation_delay" ) + 0.1
+	local nDamage = abilityE:GetSpecialValueInt( "spark_damage_base" )
+	local nDelay = abilityE:GetSpecialValueFloat( "base_activation_delay" ) + 0.1
 
 
 	--击杀

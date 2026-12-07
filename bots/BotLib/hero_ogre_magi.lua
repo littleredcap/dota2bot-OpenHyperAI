@@ -182,7 +182,7 @@ function X.SkillsComplement()
 
 
 	local aether = J.IsItemAvailable( "item_aether_lens" )
-	if aether ~= nil then aetherRange = 250 end
+	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 --	if talent2:IsTrained() then aetherRange = aetherRange + talent2:GetSpecialValueInt( "value" ) end
 	if talent8:IsTrained() then talent8Damage = talent8Damage + talent8:GetSpecialValueInt( "value" ) end
 
@@ -847,7 +847,7 @@ function X.ConsiderD()
 
 	local nCastPoint = abilityD:GetCastPoint()
 	local nManaCost = abilityD:GetManaCost()
-	local nDamage = abilityD:GetSpecialValueInt( "fireblast_damage" )
+	local nDamage = abilityD:GetSpecialValueInt( "base_damage" ) + bot:GetAttributeValue( ATTRIBUTE_STRENGTH ) * abilityD:GetSpecialValueFloat( "str_multiplier" )
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nInRangeEnemyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 

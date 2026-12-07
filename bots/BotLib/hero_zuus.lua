@@ -155,7 +155,6 @@ local castEDesire, castETarget
 
 local nKeepMana, nMP, nHP, nLV, hEnemyHeroList
 local aetherRange = 0
-local talentDamage = 0
 
 
 local abilityASBonus = 0
@@ -168,7 +167,6 @@ function X.SkillsComplement()
 
 	nKeepMana = 400
 	aetherRange = 0
-	talentDamage = 0
 	abilityASBonus = 0
 	nLV = bot:GetLevel()
 	nMP = bot:GetMana()/bot:GetMaxMana()
@@ -178,9 +176,8 @@ function X.SkillsComplement()
 	hEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 	local aether = J.IsItemAvailable( "item_aether_lens" )
-	if aether ~= nil then aetherRange = 250 end
+	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 	if abilityAS:IsTrained() then abilityASBonus = 0.09 end
-	if talent8:IsTrained() then talentDamage = talentDamage + talent8:GetSpecialValueInt( "value" ) end
 
 	castRDesire = X.ConsiderR()
 	if ( castRDesire > 0 )
@@ -534,7 +531,6 @@ function X.ConsiderR()
 	local manaCost = abilityR:GetManaCost()
 	local nDamage = abilityR:GetSpecialValueInt( 'damage' )
 	
-	if talent5:IsTrained() then nDamage = nDamage + talent5:GetSpecialValueInt('value') end
 	
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 

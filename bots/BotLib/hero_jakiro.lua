@@ -186,7 +186,7 @@ function X.SkillsComplement()
 
 
 	local aether = J.IsItemAvailable( "item_aether_lens" )
-	if aether ~= nil then aetherRange = 250 end
+	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 
 
 	castWDesire, castWLocation = X.ConsiderW()
@@ -613,7 +613,7 @@ function X.ConsiderR()
 	if castRange > 1500 then castRange = 1500 end
 	local castPoint = abilityR:GetCastPoint()
 	local manaCost = abilityR:GetManaCost()
-	local nRadius = abilityR:GetSpecialValueInt( "path_radius" )
+	local nRadius = abilityR:GetSpecialValueFloat( "path_width" ) * 0.5
 	local nDamage = abilityR:GetSpecialValueInt( 'damage' )
 
 	local target = J.GetProperTarget( bot )

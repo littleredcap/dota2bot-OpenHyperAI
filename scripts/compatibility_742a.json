@@ -1,0 +1,1255 @@
+{
+  "format": 1,
+  "clientBuild": 7010,
+  "sourceRevision": 11310915,
+  "patch": "7.42a",
+  "baselineCommit": "748467fc1ea9da1f8daecb71d1a978e79725050f",
+  "files": {
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "2692c509da39346f4e51616402d36a9fe4f11a9738b323f6eabae603cb309fe4",
+      "resultSha256": "0f4befb452252ba5374a48ca8deaf2d50b8c10426e5fe19964d2008840214cac",
+      "issues": [
+        "T01",
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 73,
+          "before": [
+            "\t\tlocal abilityToLevelup = bot:GetAbilityByName( sAbilityLevelUpList[1] )\r\n",
+            "\t\tif abilityToLevelup ~= nil\r\n",
+            "\t\t\tand not abilityToLevelup:IsHidden() --fix kunkka bug\r\n",
+            "\t\t\tand abilityToLevelup:CanAbilityBeUpgraded()\r\n",
+            "\t\t\tand abilityToLevelup:GetLevel() < abilityToLevelup:GetMaxLevel()\r\n",
+            "\t\tthen\r\n",
+            "\t\t\tbot:ActionImmediate_LevelAbility( sAbilityLevelUpList[1] )\r\n",
+            "\t\t\ttable.remove( sAbilityLevelUpList, 1 )\r\n",
+            "\t\t\treturn\r\n",
+            "\t\tend\r\n"
+          ],
+          "after": [
+            "        if J.Skill.TryLevelUp( bot, sAbilityLevelUpList ) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 673,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 else aetherRange = 0 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_arc_warden.lua": {
+      "baseSha256": "bb579051818d3bee77a09f36f95e78377a3f1923ac8a41a7d9876ceb33745ff9",
+      "resultSha256": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
+      "issues": [
+        "T08"
+      ],
+      "operations": [
+        {
+          "startLine": 199,
+          "before": [
+            "\tlocal nDamage = abilityE:GetSpecialValueInt( \"spark_damage\" )\r\n",
+            "\tlocal nDelay = abilityE:GetSpecialValueInt( \"activation_delay\" ) + 0.1\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityE:GetSpecialValueInt( \"spark_damage_base\" )\r\n",
+            "\tlocal nDelay = abilityE:GetSpecialValueFloat( \"base_activation_delay\" ) + 0.1\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_axe.lua": {
+      "baseSha256": "b38784720a257f66b3489a8121b7fa13d29d49af84d0375c70ee4deb18da2273",
+      "resultSha256": "e179fdcceffc3f597cc663a78d5fdab58f6bdd06687c5149075c075ff391fe51",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 170,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 225 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_bane.lua": {
+      "baseSha256": "8989175ced063e9c887e9bb3b1a77d5d002d030d6133ea0ed99a195c4f3e221c",
+      "resultSha256": "b7ab6da6728fb74f0d7dd887239006aefe80184c3206de55af002baf39246490",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 198,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_bloodseeker.lua": {
+      "baseSha256": "ffa91ea9fbb8ebec5038d48a5f60dd05fa4edb6233266854dd90e9918816f9ff",
+      "resultSha256": "a3f96e144b4d999c6d4995fa41704677ae6dc6d8022b3ae8040a20c2bba24728",
+      "issues": [
+        "T03"
+      ],
+      "operations": [
+        {
+          "startLine": 178,
+          "before": [
+            "\t\tbot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )\r\n"
+          ],
+          "after": [
+            "\t\tbot:ActionQueue_UseAbility( abilityQ )\r\n"
+          ]
+        },
+        {
+          "startLine": 258,
+          "before": [
+            "\t--团战时辅助\r\n",
+            "\tif J.IsInTeamFight( bot, 1200 ) or J.IsPushing( bot ) or J.IsDefending( bot )\r\n",
+            "\tthen\r\n",
+            "\t\tlocal tableNearbyEnemyHeroes = bot:GetNearbyHeroes( 1200, true, BOT_MODE_NONE )\r\n",
+            "\r\n",
+            "\t\tif #tableNearbyEnemyHeroes >= 1 then\r\n",
+            "\t\t\tlocal tableNearbyAllyHeroes = bot:GetNearbyHeroes( nCastRange + 200, false, BOT_MODE_NONE )\r\n",
+            "\t\t\tlocal highesAD = 0\r\n",
+            "\t\t\tlocal highesADUnit = nil\r\n",
+            "\r\n",
+            "\t\t\tfor _, npcAlly in pairs( tableNearbyAllyHeroes )\r\n",
+            "\t\t\tdo\r\n",
+            "\t\t\t\tlocal AllyAD = npcAlly:GetAttackDamage()\r\n",
+            "\t\t\t\tif ( J.IsValid( npcAlly )\r\n",
+            "\t\t\t\t\tand npcAlly:GetAttackTarget() ~= nil\r\n",
+            "\t\t\t\t\tand J.CanCastOnNonMagicImmune( npcAlly )\r\n",
+            "\t\t\t\t\tand ( J.GetHP( npcAlly ) > 0.18 or J.GetHP( npcAlly:GetAttackTarget() ) < 0.18 )\r\n",
+            "\t\t\t\t\tand not npcAlly:HasModifier( 'modifier_bloodseeker_bloodrage' )\r\n",
+            "\t\t\t\t\tand AllyAD > highesAD )\r\n",
+            "\t\t\t\tthen\r\n",
+            "\t\t\t\t\thighesAD = AllyAD\r\n",
+            "\t\t\t\t\thighesADUnit = npcAlly\r\n",
+            "\t\t\t\tend\r\n",
+            "\t\t\tend\r\n",
+            "\r\n",
+            "\t\t\tif highesADUnit ~= nil then\r\n",
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, highesADUnit\r\n",
+            "\t\t\tend\r\n",
+            "\r\n",
+            "\t\tend\r\n",
+            "\r\n",
+            "\tend\r\n"
+          ],
+          "after": [
+            "    -- Bloodrage is self-only. An idle ally is not an opportunity for this buff.\r\n",
+            "    if not bot:HasModifier('modifier_bloodseeker_bloodrage')\r\n",
+            "        and (J.IsInTeamFight(bot, 1200) or J.IsPushing(bot) or J.IsDefending(bot)) then\r\n",
+            "        local target = bot:GetAttackTarget()\r\n",
+            "        if J.IsValid(target) and J.IsInRange(bot, target, bot:GetAttackRange() + 100) then\r\n",
+            "            return BOT_ACTION_DESIRE_HIGH\r\n",
+            "        end\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_bounty_hunter.lua": {
+      "baseSha256": "2df432129644138507c9bd4bd108351d4a9ea734ef29ae9f3f11a457ea07857c",
+      "resultSha256": "71d1d02b8d4781f6579199590d343565f25065611fa9b344f38ac039ffe00df3",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 174,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_bristleback.lua": {
+      "baseSha256": "32ebb50adfbece8e7927c42b3b93c10fca7560ef4c098bf390214aa6c601a729",
+      "resultSha256": "f9d83d1599cdf9130f3f7cf62f3672a1eefbe8e2b3a1459dc8ad5146819c6781",
+      "issues": [
+        "T06",
+        "T15"
+      ],
+      "operations": [
+        {
+          "startLine": 46,
+          "before": [
+            "\t\"item_eternal_shroud\",\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 189,
+          "before": [
+            "\t\tif bot:HasScepter()\r\n",
+            "\t\tthen\r\n",
+            "\t\t\tbot:ActionQueue_UseAbility( abilityQ )\r\n",
+            "\t\telse\r\n",
+            "\t\t\tbot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )\r\n",
+            "\t\tend\r\n"
+          ],
+          "after": [
+            "\t\tbot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )\r\n"
+          ]
+        },
+        {
+          "startLine": 218,
+          "before": [
+            "\tlocal nRadius = abilityQ:GetSpecialValueInt( 'radius_scepter' )\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 223,
+          "before": [
+            "\tlocal tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nRadius, true, BOT_MODE_NONE )\r\n"
+          ],
+          "after": [
+            "\tlocal tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )\r\n"
+          ]
+        },
+        {
+          "startLine": 231,
+          "before": [
+            "\t\t\tif bot:HasScepter()\r\n",
+            "\t\t\tthen\r\n",
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy\r\n",
+            "\t\t\tend\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 255,
+          "before": [
+            "\tif J.IsInTeamFight( bot, 1400 ) and bot:HasScepter()\r\n"
+          ],
+          "after": [
+            "\tif J.IsInTeamFight( bot, 1400 )\r\n"
+          ]
+        },
+        {
+          "startLine": 271,
+          "before": [
+            "\t\t\tand J.IsInRange( npcTarget, bot, nRadius )\r\n"
+          ],
+          "after": [
+            "\t\t\tand J.IsInRange( npcTarget, bot, nCastRange )\r\n"
+          ]
+        },
+        {
+          "startLine": 282,
+          "before": [
+            "\t\t\tand J.IsInRange( npcTarget, bot, nRadius )\r\n"
+          ],
+          "after": [
+            "\t\t\tand J.IsInRange( npcTarget, bot, nCastRange )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_crystal_maiden.lua": {
+      "baseSha256": "8f64868e059d471d7b5354ce654e669c2774fa2ed5de6dc8abeed8af896c92c1",
+      "resultSha256": "be7e5280d73e62b0a9b58a58f009b87675475a879e1da032039911f2817b4a9d",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 169,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_dazzle.lua": {
+      "baseSha256": "571e39eb1341ad314254c4f77fbc2fe37beea443c5ddba47c9754236bdaa6bdb",
+      "resultSha256": "e5999569021b72d9c74af32382c9dd02b4e8bffa5f871b56474d82e4299f0a7c",
+      "issues": [
+        "T13",
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 180,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 225 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 269,
+          "before": [
+            "\tif talent6:IsTrained() then nPerDamage = nPerDamage + talent6:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    "BotLib/hero_death_prophet.lua": {
+      "baseSha256": "b4c1d2feadb623a6d135704c31a96e97ce31c0efef8356125b064c1386101f25",
+      "resultSha256": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 181,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_huskar.lua": {
+      "baseSha256": "b20c3b08e637ef3d4ce23d3dd50adf4e0fe3b9b8123be522339e66da3a8dd402",
+      "resultSha256": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 165,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_jakiro.lua": {
+      "baseSha256": "308426f7777c07d13d1d649ab74f903203e847d1ba62290cba79b567d2aa3b97",
+      "resultSha256": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
+      "issues": [
+        "T09",
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 188,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 615,
+          "before": [
+            "\tlocal nRadius = abilityR:GetSpecialValueInt( \"path_radius\" )\r\n"
+          ],
+          "after": [
+            "\tlocal nRadius = abilityR:GetSpecialValueFloat( \"path_width\" ) * 0.5\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_juggernaut.lua": {
+      "baseSha256": "267135662e0c2ee50f9f8fbb3ded82c1b67a989d5402b8bf1ca4a057bb3cbb01",
+      "resultSha256": "af0fcb3fdb774289decd0de770b83080972e3aba388728dfdfe9d82743db7be2",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 161,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_legion_commander.lua": {
+      "baseSha256": "a1992bc6b4c49773fe78953a6510b28e59d23129cfc55d5e618547f681cfe538",
+      "resultSha256": "57e034939beec0aeb17afaf73f2e4acac00fa18303cc74c540c40c16c1cb80fa",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 175,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_lich.lua": {
+      "baseSha256": "7321288130730884e29f0303b593f2ed4c9f114f0202fd2979b24409488b6919",
+      "resultSha256": "68a86e001a75ae62f3e3b2f804a7d60aa5d985f4539e100801afc6f689023dba",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 199,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_lina.lua": {
+      "baseSha256": "b8bf11c91f16b0b23122d0322ca1a70d649bff96d8e2bb1138a8a83373c32099",
+      "resultSha256": "d67a5ee327b8b95421d81b7503437c788b7d5899a3b7966119d1e42bcbed7b14",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 189,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_lion.lua": {
+      "baseSha256": "4f6969a9687dca127b66c603ac380142d9864b093a0f9461f619c34b4cf661a5",
+      "resultSha256": "3904229c1aa2cf3bda2641901afa486ae1c99d0c2fc0de82f42350e3dff2c7f3",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 188,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_luna.lua": {
+      "baseSha256": "e75ab3d811a731c788f9e9d45d872ef72c2ef60088f1bb37f8ae062cfe1212ad",
+      "resultSha256": "18d602c52169d843ba1a7d16ab76b5836a44f130ae1279a5954113d5a069062e",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 160,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_medusa.lua": {
+      "baseSha256": "7f66b7fb3b0d726c35c9548cb4c0bf795d52083ea787939d216e423c8d7ae12d",
+      "resultSha256": "ea4d97bc38180450536242d46f604ed159c2932c24220ff649d49243e938b17d",
+      "issues": [
+        "T07"
+      ],
+      "operations": [
+        {
+          "startLine": 242,
+          "before": [
+            "\tlocal nDelay = abilityE:GetSpecialValueInt('delay')\r\n"
+          ],
+          "after": [
+            "\tlocal nDelay = abilityE:GetSpecialValueFloat('delay')\r\n"
+          ]
+        },
+        {
+          "startLine": 245,
+          "before": [
+            "\tlocal nDPS = abilityE:GetSpecialValueInt('damage_pers')\r\n",
+            "\tlocal nDuration = abilityE:GetSpecialValueInt('duration')\r\n"
+          ],
+          "after": [
+            "\tlocal nTickDamage = abilityE:GetSpecialValueInt('damage_pers')\r\n",
+            "    local nDuration = abilityE:GetSpecialValueFloat('duration')\r\n",
+            "    local nInterval = abilityE:GetSpecialValueFloat('damage_interval')\r\n",
+            "    -- Count one confirmed volley; do not assume all three volleys connect.\r\n",
+            "    local nTicks = nInterval > 0 and math.floor(nDuration / nInterval + 0.000001) or 0\r\n",
+            "    nDamage = nDamage + nTickDamage * nTicks\r\n"
+          ]
+        },
+        {
+          "startLine": 265,
+          "before": [
+            "\t\t\tif J.CanKillTarget(enemyHero, nDamage + nDPS * nDuration, DAMAGE_TYPE_PHYSICAL)\r\n"
+          ],
+          "after": [
+            "\t\t\tif J.CanKillTarget(enemyHero, nDamage, DAMAGE_TYPE_MAGICAL)\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_mirana.lua": {
+      "baseSha256": "8ea6b3eda8443b3ea72a6771280fffb81f8862ed34f052294ad2161fa002790c",
+      "resultSha256": "16235003c016c4d6d7453709f82652b43787c1eb0711a3713c7673e46f665944",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 151,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\t\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_naga_siren.lua": {
+      "baseSha256": "65c8b8f1bbb4d787d897857e80e59949ab950b2c02ceb0f612224e343239cabb",
+      "resultSha256": "0c4ddb2421c0d5ace52406cf673a2aac5e7aef643652e47b070bcea69072dd08",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 158,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\t\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_nevermore.lua": {
+      "baseSha256": "e8c7af7695d252861e73b19654d33b1358ca762ea7b48a72e6e0f430f50435e8",
+      "resultSha256": "ff5a40dc64ab9e0c7aa91eb2e2368bffed5751cab7e7d8d8be3b924d618fc685",
+      "issues": [
+        "T13"
+      ],
+      "operations": [
+        {
+          "startLine": 326,
+          "before": [
+            "\tlocal nDamage\t = 20 + 70 * nSkillLV\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage\t = nAbility:GetSpecialValueInt( \"shadowraze_damage\" )\r\n"
+          ]
+        },
+        {
+          "startLine": 328,
+          "before": [
+            "\tif talent4:IsTrained() then nDamage = nDamage + talent4:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    "BotLib/hero_ogre_magi.lua": {
+      "baseSha256": "40df3888029272e2a1b6cd80761763200d0cf6f3f8b06db0af8946a1ccef074b",
+      "resultSha256": "00199e79ae7c7a505d1564522769fceec89b6dc278638e9de2f930824f0a614d",
+      "issues": [
+        "T12",
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 184,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 849,
+          "before": [
+            "\tlocal nDamage = abilityD:GetSpecialValueInt( \"fireblast_damage\" )\r\n"
+          ],
+          "after": [
+            "\tlocal nDamage = abilityD:GetSpecialValueInt( \"base_damage\" ) + bot:GetAttributeValue( ATTRIBUTE_STRENGTH ) * abilityD:GetSpecialValueFloat( \"str_multiplier\" )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_omniknight.lua": {
+      "baseSha256": "a6dbc749b89ae2ef43cac1c57ced979d58c35849fa79641bb5ff1f3fb40d6838",
+      "resultSha256": "c286b5cb88d69b9f36a25671df0d7e02af273bca7eb6129c0275427fd6717ae4",
+      "issues": [
+        "T04",
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 180,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 190,
+          "before": [
+            "\t\tbot:ActionQueue_UseAbilityOnLocation( abilityR, castRTarget )\r\n"
+          ],
+          "after": [
+            "\t\tbot:ActionQueue_UseAbility( abilityR )\r\n"
+          ]
+        },
+        {
+          "startLine": 737,
+          "before": [
+            "\tif bot:HasScepter() then nCastRange = 1600 end\r\n"
+          ],
+          "after": [
+            "\tlocal bGlobal = abilityR:GetSpecialValueInt( \"is_global\" ) > 0\r\n"
+          ]
+        },
+        {
+          "startLine": 773,
+          "before": [
+            "\t\t\tand ( bot:HasScepter() or J.IsInRange( bot, npcAlly, 700 ) )\r\n"
+          ],
+          "after": [
+            "\t\t\tand ( bGlobal or J.IsInRange( bot, npcAlly, nRadius ) )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_oracle.lua": {
+      "baseSha256": "2c74e24a039f48e28611127f82335471f87b357c937f19887de943c70ca23fd5",
+      "resultSha256": "510113f13530797ae62496add3e79a73d845fdd41cfaa7bb5e5712462493befd",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 174,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_phantom_assassin.lua": {
+      "baseSha256": "6db70850481a416514b9d1aa8070985fa3d6b0ae7a396d449781c6af0902b8a4",
+      "resultSha256": "a8f14b3dda71d0b23a67096d65957f0628ce0701c809d57d12732da8321cf88a",
+      "issues": [
+        "T01"
+      ],
+      "operations": [
+        {
+          "startLine": 26,
+          "before": [
+            "\t\t\t\t\t\t{1,2,1,3,1,6,1,3,3,3,6,2,2,2,6},\r\n",
+            "\t\t\t\t\t\t{1,2,1,3,1,6,1,2,2,2,6,3,3,3,6},\r\n",
+            "\t\t\t\t\t\t{1,3,1,2,1,6,1,3,3,3,6,2,2,2,6},\r\n"
+          ],
+          "after": [
+            "\t\t\t\t\t\t{1,2,1,5,1,6,1,5,5,5,6,2,2,2,6},\r\n",
+            "\t\t\t\t\t\t{1,2,1,5,1,6,1,2,2,2,6,5,5,5,6},\r\n",
+            "\t\t\t\t\t\t{1,5,1,2,1,6,1,5,5,5,6,2,2,2,6},\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_phantom_lancer.lua": {
+      "baseSha256": "fee92eec5d30f438e9c90cad9c984736df2bf230dc0d9e779b81392c92527987",
+      "resultSha256": "027cd473196306c71976b9565c1ecc2fa267fd0495fc740a99747a526dec6921",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 170,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_pugna.lua": {
+      "baseSha256": "5f9be55d867c927022a237254a05ac5cf9f204a921077a68b41f8826912aeb28",
+      "resultSha256": "e9779610bcdf71250a3fde19ae53bc6478ee42968fdbe0035e2312c44116dc38",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 181,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_queenofpain.lua": {
+      "baseSha256": "4437cf9e8dcf79cd364cd6b6182f718b0a609dd30340553006901c3c17ff7f1e",
+      "resultSha256": "85c9592fe8d8eb3e1f5f51eda1fd264384c71e1f038468134c0d0afb9ae7436d",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 175,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\t\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_razor.lua": {
+      "baseSha256": "9bc70b124b82b8436e322570320d7e9392ff76675a6f7c71b6b826b930af8ef9",
+      "resultSha256": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 175,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_riki.lua": {
+      "baseSha256": "6b9e4509fca50cebb43bbf922213fbe47c8ef45d843cc07b4e83f19794103f37",
+      "resultSha256": "ccf0d5bd1fc0b3f87c84c267eb7dd33136271910e8666120e7081e7fcf2aaa17",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 146,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_sand_king.lua": {
+      "baseSha256": "d465f695c4279d0b3234ffd9aed3530bedebba1111b11ba8b6b0801995f0274a",
+      "resultSha256": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
+      "issues": [
+        "T11",
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 170,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 474,
+          "before": [
+            "\tlocal nRadius = abilityR:GetSpecialValueInt( \"epicenter_radius\" )\r\n"
+          ],
+          "after": [
+            "\tlocal nRadius = abilityR:GetSpecialValueInt( \"epicenter_radius_base\" )\r\n"
+          ]
+        },
+        {
+          "startLine": 476,
+          "before": [
+            "\tlocal nMaxRadius = nRadius + nPulses * 50\r\n"
+          ],
+          "after": [
+            "\tlocal nMaxRadius = nRadius + math.max(0, nPulses - 1) * abilityR:GetSpecialValueInt( \"epicenter_radius_increment\" )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "8e1bd83a61faddb446414f6d92c9652cd61098cab9bf4a3f900b777c060c6e2a",
+      "resultSha256": "4590c85e918c4e11f3473f5a6b3342c58dfc91be5124fc17b8065a9ffc8c3483",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 187,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_silencer.lua": {
+      "baseSha256": "46a6c48a02cb5cd49e67d0ed4312bc100bda914559cef0094b74f46a0f487976",
+      "resultSha256": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
+      "issues": [
+        "T05",
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 172,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 202,
+          "before": [
+            "\t\t-- bot:ActionQueue_UseAbilityOnEntity( abilityE, castETarget )\r\n",
+            "\t\tif bot:HasScepter()\r\n",
+            "\t\tthen\r\n",
+            "\t\t\tbot:ActionQueue_UseAbilityOnLocation( abilityE, castETarget:GetLocation() )\r\n",
+            "\t\telse\r\n",
+            "\t\t\tbot:ActionQueue_UseAbilityOnEntity( abilityE, castETarget )\r\n",
+            "\t\tend\r\n"
+          ],
+          "after": [
+            "\t\tbot:ActionQueue_UseAbilityOnEntity( abilityE, castETarget )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_skywrath_mage.lua": {
+      "baseSha256": "59b533899a52fd9adcd5aa33aef1ca40ec4614eb58139605d403db57686d670b",
+      "resultSha256": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 182,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_spectre.lua": {
+      "baseSha256": "94357f0a27ecfa395b257e1fbae537b2c79680aa3774d6d84bcc0ab9e3176a9a",
+      "resultSha256": "79b41f5f7388abf3c521422fbfe169d4875e8a21399bb1e413124a258b6ba712",
+      "issues": [
+        "T02"
+      ],
+      "operations": [
+        {
+          "startLine": 26,
+          "before": [
+            "    {1,3,2,3,1,6,3,3,1,1,6,1,2,2,6},\r\n"
+          ],
+          "after": [
+            "    {1,3,2,3,1,6,3,3,1,1,6,2,2,2,6},\r\n"
+          ]
+        },
+        {
+          "startLine": 150,
+          "before": [
+            "local abilityQ = bot:GetAbilityByName( sAbilityList[1] ) --spectre_spectral_dagger 幽鬼之刃\r\n",
+            "local abilityW = bot:GetAbilityByName( sAbilityList[2] ) --spectre_desolate 荒芜\r\n",
+            "local abilityE = bot:GetAbilityByName( sAbilityList[3] ) --spectre_dispersion 折射\r\n",
+            "local abilityR = bot:GetAbilityByName( sAbilityList[6] ) --spectre_haunt_single 如影随形\r\n",
+            "local abilityF = bot:GetAbilityByName( sAbilityList[5] ) --spectre_haunt 鬼影重重\r\n",
+            "local abilityD = bot:GetAbilityByName( sAbilityList[4] ) --spectre_reality   空降\r\n"
+          ],
+          "after": [
+            "local abilityQ = bot:GetAbilityByName( 'spectre_spectral_dagger' )\r\n",
+            "local abilityE = bot:GetAbilityByName( 'spectre_dispersion' )\r\n",
+            "local abilityR = bot:GetAbilityByName( 'spectre_shadow_step' )\r\n",
+            "local abilityF = bot:GetAbilityByName( 'spectre_haunt' )\r\n",
+            "local abilityD = bot:GetAbilityByName( 'spectre_reality' )\r\n"
+          ]
+        },
+        {
+          "startLine": 559,
+          "before": [
+            "        and J.IsValid(ShadowStepEnemyTarget) then\r\n"
+          ],
+          "after": [
+            "        and J.IsValid(ShadowStepEnemyTarget) and ShadowStepEnemyTarget:CanBeSeen() then\r\n"
+          ]
+        },
+        {
+          "startLine": 614,
+          "before": [
+            "                and J.IsValid(allyTarget)\r\n"
+          ],
+          "after": [
+            "                and J.IsValid(allyTarget) and allyTarget:CanBeSeen()\r\n"
+          ]
+        },
+        {
+          "startLine": 666,
+          "before": [
+            "     -- 定义函数，用于AI考虑是否使用技能\r\n",
+            " \r\n",
+            "     if not abilityR:IsFullyCastable() then\r\n",
+            "         -- 检查技能是否不可释放\r\n",
+            "         return BOT_ACTION_DESIRE_NONE, nil\r\n",
+            "         -- 若满足任一条件，返回无欲望执行动作\r\n",
+            "     end\r\n",
+            "  \r\n",
+            "     ShadowStepDuration = abilityR:GetSpecialValueFloat('duration')\r\n",
+            "     -- 获取技能的持续时间\r\n",
+            "     local nTeamFightLocation = J.GetTeamFightLocation(bot)\r\n",
+            "     -- 获取当前团队战斗位置\r\n",
+            "  \r\n",
+            "     if J.IsGoingOnSomeone(bot) then\r\n",
+            "         -- 检查AI是否在追击目标\r\n",
+            "         local weakestTarget = J.GetVulnerableWeakestUnit(bot, true, true, 1600)\r\n",
+            "         -- 获取1600码内最脆弱且可被攻击的单位\r\n",
+            "  \r\n",
+            "         if J.IsValid(weakestTarget) \r\n",
+            "         and GetUnitToUnitDistance(bot, weakestTarget) > 600\r\n",
+            "         and not J.IsSuspiciousIllusion(weakestTarget)\r\n",
+            "         and not J.IsLocationInChrono(weakestTarget:GetLocation())\r\n",
+            "         and not J.IsLocationInBlackHole(weakestTarget:GetLocation()) then\r\n",
+            "             -- 检查目标有效性：非幻象、不在虚空大招/黑洞区域\r\n",
+            "             local nInRangeAlly = J.GetNearbyHeroes(weakestTarget, 1200, true, BOT_MODE_NONE)\r\n",
+            "             local nTargetInRangeAlly = J.GetNearbyHeroes(weakestTarget, 1200, false, BOT_MODE_NONE)\r\n",
+            "             -- 获取目标周围1200码内的友军和敌军数量\r\n",
+            "  \r\n",
+            "             if nInRangeAlly ~= nil and nTargetInRangeAlly ~= nil \r\n",
+            "             and #nInRangeAlly >= #nTargetInRangeAlly\r\n",
+            "             and not (#nInRangeAlly >= 2 and #nTargetInRangeAlly <= 1) then\r\n",
+            "                 -- 若友军数量 >= 敌军数量，且不满足特定劣势组合\r\n",
+            "                 ShadowStepEnemyTarget = weakestTarget\r\n",
+            "                 -- 记录敌方目标\r\n",
+            "                 return BOT_ACTION_DESIRE_HIGH, weakestTarget\r\n",
+            "                 -- 返回高欲望动作：传送到最脆弱目标位置\r\n",
+            "             end\r\n",
+            "         end\r\n",
+            "     end\r\n",
+            "  \r\n",
+            "     if nTeamFightLocation ~= nil \r\n",
+            "     and GetUnitToLocationDistance(bot, nTeamFightLocation) > 1600\r\n",
+            "     and bot:GetLevel() >= 6\r\n",
+            "     and bot:GetNetWorth() > 5000\r\n",
+            "     and not J.IsRetreating(bot)\r\n",
+            "     and not J.IsGoingOnSomeone(bot) then\r\n",
+            "         -- 检查团队战斗存在、AI距离战斗位置>1600码、等级>=6、经济>5000、未在撤退/追击\r\n",
+            "         local nHealth = 99999\r\n",
+            "         local weakestTarget = J.GetVulnerableWeakestUnit(bot, true, true, 1600)\r\n",
+            "         local nEnemyHeroes = J.GetNearbyHeroes(weakestTarget, 1200, true, BOT_MODE_NONE)\r\n",
+            "         -- 获取战斗位置附近1200码内的敌方英雄\r\n",
+            "  \r\n",
+            "         for _, enemyHero in pairs(nEnemyHeroes) do\r\n",
+            "             if J.IsValidHero(enemyHero)\r\n",
+            "             and not J.IsSuspiciousIllusion(enemyHero)\r\n",
+            "             and not J.IsLocationInChrono(enemyHero:GetLocation())\r\n",
+            "             and not J.IsLocationInBlackHole(enemyHero:GetLocation()) then\r\n",
+            "                 -- 检查有效敌方英雄（非幻象、不在关键技能区域）\r\n",
+            "                 local nInRangeAlly = J.GetNearbyHeroes(enemyHero, 1200, true, BOT_MODE_NONE)\r\n",
+            "                 local nInRangeEnemy = J.GetNearbyHeroes(enemyHero, 1200, false, BOT_MODE_NONE)\r\n",
+            "                 -- 获取敌方英雄周围的友军和敌军数量\r\n",
+            "  \r\n",
+            "                 if nHealth > enemyHero:GetHealth()\r\n",
+            "                 and nInRangeAlly ~= nil and nInRangeEnemy ~= nil\r\n",
+            "                 and #nInRangeAlly >= #nInRangeEnemy then\r\n",
+            "                     -- 若当前敌方英雄血量更低，且友军数量 >= 敌军数量\r\n",
+            "                     nHealth = enemyHero:GetHealth()\r\n",
+            "                     weakestTarget = enemyHero\r\n",
+            "                     -- 更新最脆弱目标\r\n",
+            "                 end\r\n",
+            "             end\r\n",
+            "         end\r\n",
+            "  \r\n",
+            "         if weakestTarget ~= nil then\r\n",
+            "             ShadowStepEnemyTarget = weakestTarget\r\n",
+            "             return BOT_ACTION_DESIRE_HIGH, weakestTarget\r\n",
+            "             -- 传送到最脆弱敌方英雄位置\r\n",
+            "         end\r\n",
+            "     end\r\n",
+            "  \r\n",
+            "     return BOT_ACTION_DESIRE_NONE, nil\r\n",
+            "     -- 默认返回无欲望执行动作\r\n",
+            " end\r\n"
+          ],
+          "after": [
+            "    if not abilityR:IsFullyCastable() or J.IsRetreating(bot) then\r\n",
+            "        return BOT_ACTION_DESIRE_NONE, nil\r\n",
+            "    end\r\n",
+            "    local target = J.GetProperTarget(bot)\r\n",
+            "    local castRange = abilityR:GetCastRange()\r\n",
+            "    if J.IsGoingOnSomeone(bot) and J.IsValidHero(target)\r\n",
+            "        and target:CanBeSeen() and not J.IsSuspiciousIllusion(target)\r\n",
+            "        and J.CanCastOnMagicImmune(target) and J.CanCastOnTargetAdvanced(target)\r\n",
+            "        and GetUnitToUnitDistance(bot, target) > 600\r\n",
+            "        and J.IsInRange(bot, target, castRange)\r\n",
+            "        and not J.IsLocationInChrono(target:GetLocation())\r\n",
+            "        and not J.IsLocationInBlackHole(target:GetLocation()) then\r\n",
+            "        local allies = J.GetAlliesNearLoc(target:GetLocation(), 1200)\r\n",
+            "        local enemies = 0\r\n",
+            "        for _, enemy in pairs(bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)) do\r\n",
+            "            if J.IsValidHero(enemy) and enemy:CanBeSeen()\r\n",
+            "                and GetUnitToUnitDistance(enemy, target) <= 1200 then\r\n",
+            "                enemies = enemies + 1\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        if #allies >= enemies then\r\n",
+            "            ShadowStepEnemyTarget = target\r\n",
+            "            return BOT_ACTION_DESIRE_HIGH, target\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return BOT_ACTION_DESIRE_NONE, nil\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 756,
+          "before": [
+            "    or ShadowStep:IsFullyCastable() then\r\n"
+          ],
+          "after": [
+            "    then\r\n"
+          ]
+        },
+        {
+          "startLine": 778,
+          "before": [
+            "            and J.IsValid(allyTarget)\r\n"
+          ],
+          "after": [
+            "            and J.IsValid(allyTarget) and allyTarget:CanBeSeen()\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_tidehunter.lua": {
+      "baseSha256": "c513e72ced5d608d338b932b5c238d8b2278141ccd489d01228654b77c61ca20",
+      "resultSha256": "cafd4d797c95fb04bd31cabe758a0865915a93a89846f47ac8f9d99b9081faaf",
+      "issues": [
+        "T10",
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 163,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 408,
+          "before": [
+            "\tlocal nRadius = abilityE:GetSpecialValueInt( 'radius' )\r\n"
+          ],
+          "after": [
+            "\tlocal nRadius = bot:GetAttackRange() + abilityE:GetSpecialValueInt( 'additional_range' )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_tiny.lua": {
+      "baseSha256": "14b2dac91d80faa92c8c8b6258bd1c64337878a4dcca742b5ecfa1397e9233e3",
+      "resultSha256": "0199b9438cce995f014b53071783b5dfdf1cf44bc5160fb26af4e161bedb423e",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 130,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_warlock.lua": {
+      "baseSha256": "85d05b2503167dc0932fcf5079a8fe0164ded44722762029d0b277e30ee530dd",
+      "resultSha256": "a0e8cf962bedd44a88cb4cebae594877073ca15fc72244a8bfde009a188c2d52",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 205,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_witch_doctor.lua": {
+      "baseSha256": "f1fefc1f909acfc407397ca967f34f32a52fef7b81385ae4a6eaab3cc7e9c49d",
+      "resultSha256": "7e98360903a03764a3a59f0fde088e4fe96208a8d1b63d069d0d668b990530cc",
+      "issues": [
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 188,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_zuus.lua": {
+      "baseSha256": "0af747915ec6332605fd2440479ff07adae53c39c20ee3f031a2f298c70b4bcc",
+      "resultSha256": "b49313351f0fcb02642091b02cd162cdb5a66b77f0a1863952ae5dad9ee26e0b",
+      "issues": [
+        "T13",
+        "T14"
+      ],
+      "operations": [
+        {
+          "startLine": 157,
+          "before": [
+            "local talentDamage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 170,
+          "before": [
+            "\ttalentDamage = 0\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 180,
+          "before": [
+            "\tif aether ~= nil then aetherRange = 250 end\r\n"
+          ],
+          "after": [
+            "\taetherRange = aether ~= nil and aether:GetSpecialValueInt( \"cast_range_bonus\" ) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 182,
+          "before": [
+            "\tif talent8:IsTrained() then talentDamage = talentDamage + talent8:GetSpecialValueInt( \"value\" ) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 536,
+          "before": [
+            "\tif talent5:IsTrained() then nDamage = nDamage + talent5:GetSpecialValueInt('value') end\r\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    "FunLib/aba_skill.lua": {
+      "baseSha256": "b9f930d470a3fc29138e7eba497336f7bd98d386bdf4e786daf85da02f5793dc",
+      "resultSha256": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
+      "issues": [
+        "T01"
+      ],
+      "operations": [
+        {
+          "startLine": 217,
+          "before": [],
+          "after": [
+            "-- Skip only permanently unusable entries; a level-gated or hidden skill waits.\r\n",
+            "function X.TryLevelUp( bot, list )\r\n",
+            "    while #list > 0 do\r\n",
+            "        local ability = bot:GetAbilityByName( list[1] )\r\n",
+            "        if ability == nil then return false end\r\n",
+            "        local maximum = ability:GetMaxLevel()\r\n",
+            "        local behavior = ability:GetBehavior()\r\n",
+            "        local flag = ABILITY_BEHAVIOR_NOT_LEARNABLE or 64\r\n",
+            "        local unlearnable = math.floor(behavior / flag) % 2 == 1\r\n",
+            "        if unlearnable or ( maximum > 0 and ability:GetLevel() >= maximum ) then\r\n",
+            "            table.remove( list, 1 )\r\n",
+            "        elseif not ability:IsHidden() and ability:CanAbilityBeUpgraded() then\r\n",
+            "            bot:ActionImmediate_LevelAbility( list[1] )\r\n",
+            "            table.remove( list, 1 )\r\n",
+            "            return true\r\n",
+            "        else\r\n",
+            "            return false\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

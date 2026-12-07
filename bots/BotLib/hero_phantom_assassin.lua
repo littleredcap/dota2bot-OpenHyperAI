@@ -24,9 +24,9 @@ local tTalentTreeList = {
 }
 
 local tAllAbilityBuildList = {
-						{1,2,1,3,1,6,1,3,3,3,6,2,2,2,6},
-						{1,2,1,3,1,6,1,2,2,2,6,3,3,3,6},
-						{1,3,1,2,1,6,1,3,3,3,6,2,2,2,6},
+						{1,2,1,5,1,6,1,5,5,5,6,2,2,2,6},
+						{1,2,1,5,1,6,1,2,2,2,6,5,5,5,6},
+						{1,5,1,2,1,6,1,5,5,5,6,2,2,2,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )

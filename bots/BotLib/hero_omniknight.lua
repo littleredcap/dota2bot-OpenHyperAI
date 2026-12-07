@@ -178,7 +178,7 @@ function X.SkillsComplement()
 
 	--计算天赋可能带来的通用变化
 	local aether = J.IsItemAvailable( "item_aether_lens" )
-	if aether ~= nil then aetherRange = 250 end
+	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 
 	
 	castRDesire, castRTarget, sMotive = X.ConsiderR()
@@ -188,7 +188,7 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, true )
 
-		bot:ActionQueue_UseAbilityOnLocation( abilityR, castRTarget )
+		bot:ActionQueue_UseAbility( abilityR )
 		return
 	end
 	
@@ -735,7 +735,7 @@ function X.ConsiderR()
 	local nRadius = abilityR:GetSpecialValueInt( 'radius' )	
 	local nCastRange = nRadius
 	
-	if bot:HasScepter() then nCastRange = 1600 end
+	local bGlobal = abilityR:GetSpecialValueInt( "is_global" ) > 0
 	
 	local nCastPoint = abilityR:GetCastPoint()
 	local nManaCost = abilityR:GetManaCost()
@@ -771,7 +771,7 @@ function X.ConsiderR()
 		local npcAlly = GetTeamMember( i )
 		if npcAlly ~= nil
 			and npcAlly:IsAlive()
-			and ( bot:HasScepter() or J.IsInRange( bot, npcAlly, 700 ) )
+			and ( bGlobal or J.IsInRange( bot, npcAlly, nRadius ) )
 		then
 		
 			--团战时辅助进攻

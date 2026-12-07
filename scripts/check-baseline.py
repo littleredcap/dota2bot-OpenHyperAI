@@ -32,6 +32,8 @@ def run():
         assert p.returncode==0 and re.search(r'Lua 5\.1(?:\.\d+)?',p.stdout+p.stderr),'Lua 5.1 is required'
     tests=sorted((ROOT/'tests/baseline').rglob('*.lua'))
     syntax=sorted((ROOT/'bots').rglob('*.lua'))+sorted((ROOT/'game').rglob('*.lua'))+tests
+    assert len(syntax)==m['validation']['lua51Syntax'],'syntax coverage metadata differs from actual files'
+    assert len([f for f in tests if f.name.startswith('test_')])==m['validation']['luaTestEntries'],'test entry coverage metadata differs'
     failures=[]
     for f in syntax:
         p=subprocess.run([luac,'-p',str(f)],capture_output=True,text=True)

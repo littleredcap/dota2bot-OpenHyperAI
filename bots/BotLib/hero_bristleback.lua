@@ -44,7 +44,6 @@ tOutFitList['outfit_carry'] = {
 --	"item_voodoo_mask",
 --	"item_ultimate_scepter",
 	"item_lotus_orb",
-	"item_eternal_shroud",
 	"item_heart",
 	"item_travel_boots",
 	sRandomItem_1,
@@ -187,12 +186,7 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, true )
 
-		if bot:HasScepter()
-		then
-			bot:ActionQueue_UseAbility( abilityQ )
-		else
-			bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
-		end
+		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
 		return
 	end
 
@@ -216,12 +210,11 @@ function X.ConsiderQ()
 		return BOT_ACTION_DESIRE_NONE, 0
 	end
 
-	local nRadius = abilityQ:GetSpecialValueInt( 'radius_scepter' )
 	local nCastRange = abilityQ:GetCastRange()
 	local nCastPoint = abilityQ:GetCastPoint()
 	local nManaCost = abilityQ:GetManaCost()
 
-	local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nRadius, true, BOT_MODE_NONE )
+	local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 	local nEnemyHeroes = bot:GetNearbyHeroes( 800, true, BOT_MODE_NONE )
 
 	if J.IsRetreating( bot )
@@ -229,11 +222,6 @@ function X.ConsiderQ()
 		local npcEnemy = tableNearbyEnemyHeroes[1]
 		if J.IsValid( npcEnemy )
 		then
-			if bot:HasScepter()
-			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy
-			end
-
 			if J.CanCastOnNonMagicImmune( npcEnemy )
 				and J.CanCastOnTargetAdvanced( npcEnemy )
 				and ( bot:IsFacingLocation( npcEnemy:GetLocation(), 10 ) or #nEnemyHeroes <= 1 )
@@ -253,7 +241,7 @@ function X.ConsiderQ()
 		end
 	end
 
-	if J.IsInTeamFight( bot, 1400 ) and bot:HasScepter()
+	if J.IsInTeamFight( bot, 1400 )
 	then
 		if tableNearbyEnemyHeroes ~= nil
 			and #tableNearbyEnemyHeroes >= 1
@@ -269,7 +257,7 @@ function X.ConsiderQ()
 		local npcTarget = J.GetProperTarget( bot )
 		if J.IsValidHero( npcTarget )
 			and J.CanCastOnNonMagicImmune( npcTarget )
-			and J.IsInRange( npcTarget, bot, nRadius )
+			and J.IsInRange( npcTarget, bot, nCastRange )
 			and J.CanCastOnTargetAdvanced( npcTarget )
 		then
 			return BOT_ACTION_DESIRE_HIGH, npcTarget
@@ -280,7 +268,7 @@ function X.ConsiderQ()
 			and J.IsAllowedToSpam( bot, nManaCost )
 			and J.CanCastOnNonMagicImmune( npcTarget )
 			and J.CanCastOnTargetAdvanced( npcTarget )
-			and J.IsInRange( npcTarget, bot, nRadius )
+			and J.IsInRange( npcTarget, bot, nCastRange )
 			and not J.CanKillTarget( npcTarget, bot:GetAttackDamage() * 1.68, DAMAGE_TYPE_PHYSICAL )
 		then
 			local nCreeps = bot:GetNearbyCreeps( 800, true )

@@ -170,7 +170,7 @@ function X.SkillsComplement()
 
 	--计算天赋可能带来的变化
 	local aether = J.IsItemAvailable( "item_aether_lens" )
-	if aether ~= nil then aetherRange = 250 end
+	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 
 
 	castRDesire			 = X.ConsiderR()
@@ -200,13 +200,7 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, false )
 
-		-- bot:ActionQueue_UseAbilityOnEntity( abilityE, castETarget )
-		if bot:HasScepter()
-		then
-			bot:ActionQueue_UseAbilityOnLocation( abilityE, castETarget:GetLocation() )
-		else
-			bot:ActionQueue_UseAbilityOnEntity( abilityE, castETarget )
-		end
+		bot:ActionQueue_UseAbilityOnEntity( abilityE, castETarget )
 
 		return
 	end

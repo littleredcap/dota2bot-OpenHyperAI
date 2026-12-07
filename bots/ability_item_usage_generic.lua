@@ -71,16 +71,7 @@ local function AbilityLevelUpComplement()
 	if bot:GetAbilityPoints() > 0
 		and #sAbilityLevelUpList >= 1
 	then
-		local abilityToLevelup = bot:GetAbilityByName( sAbilityLevelUpList[1] )
-		if abilityToLevelup ~= nil
-			and not abilityToLevelup:IsHidden() --fix kunkka bug
-			and abilityToLevelup:CanAbilityBeUpgraded()
-			and abilityToLevelup:GetLevel() < abilityToLevelup:GetMaxLevel()
-		then
-			bot:ActionImmediate_LevelAbility( sAbilityLevelUpList[1] )
-			table.remove( sAbilityLevelUpList, 1 )
-			return
-		end
+        if J.Skill.TryLevelUp( bot, sAbilityLevelUpList ) then return end
 	end
 
 end
@@ -671,7 +662,7 @@ local function ItemUsageComplement()
 	nMode = bot:GetActiveMode()
 
 	local aether = J.IsItemAvailable( "item_aether_lens" )
-	if aether ~= nil then aetherRange = 250 else aetherRange = 0 end
+	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 
 	local nItemSlot = { 5, 4, 3, 2, 1, 0, 15, 16 }
 

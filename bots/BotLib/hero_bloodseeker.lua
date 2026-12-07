@@ -176,7 +176,7 @@ function X.SkillsComplement()
 
 		bot:Action_ClearActions( false )
 
-		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
+		bot:ActionQueue_UseAbility( abilityQ )
 		return
 
 	end
@@ -256,38 +256,14 @@ function X.ConsiderQ()
 
 
 	
-	--团战时辅助
-	if J.IsInTeamFight( bot, 1200 ) or J.IsPushing( bot ) or J.IsDefending( bot )
-	then
-		local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( 1200, true, BOT_MODE_NONE )
-
-		if #tableNearbyEnemyHeroes >= 1 then
-			local tableNearbyAllyHeroes = bot:GetNearbyHeroes( nCastRange + 200, false, BOT_MODE_NONE )
-			local highesAD = 0
-			local highesADUnit = nil
-
-			for _, npcAlly in pairs( tableNearbyAllyHeroes )
-			do
-				local AllyAD = npcAlly:GetAttackDamage()
-				if ( J.IsValid( npcAlly )
-					and npcAlly:GetAttackTarget() ~= nil
-					and J.CanCastOnNonMagicImmune( npcAlly )
-					and ( J.GetHP( npcAlly ) > 0.18 or J.GetHP( npcAlly:GetAttackTarget() ) < 0.18 )
-					and not npcAlly:HasModifier( 'modifier_bloodseeker_bloodrage' )
-					and AllyAD > highesAD )
-				then
-					highesAD = AllyAD
-					highesADUnit = npcAlly
-				end
-			end
-
-			if highesADUnit ~= nil then
-				return BOT_ACTION_DESIRE_HIGH, highesADUnit
-			end
-
-		end
-
-	end
+    -- Bloodrage is self-only. An idle ally is not an opportunity for this buff.
+    if not bot:HasModifier('modifier_bloodseeker_bloodrage')
+        and (J.IsInTeamFight(bot, 1200) or J.IsPushing(bot) or J.IsDefending(bot)) then
+        local target = bot:GetAttackTarget()
+        if J.IsValid(target) and J.IsInRange(bot, target, bot:GetAttackRange() + 100) then
+            return BOT_ACTION_DESIRE_HIGH
+        end
+    end
 
 	if J.IsGoingOnSomeone( bot )
 	then

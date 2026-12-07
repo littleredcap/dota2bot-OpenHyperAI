@@ -24,7 +24,7 @@ local tTalentTreeList = {
 }
 
 local tAllAbilityBuildList = {
-    {1,3,2,3,1,6,3,3,1,1,6,1,2,2,6},
+    {1,3,2,3,1,6,3,3,1,1,6,2,2,2,6},
 }
 
 local nAbilityBuildList = J.Skill.GetRandomBuild( tAllAbilityBuildList )
@@ -148,12 +148,11 @@ modifier_spectre_arcana_kill_effect
 --]]
 
 
-local abilityQ = bot:GetAbilityByName( sAbilityList[1] ) --spectre_spectral_dagger 幽鬼之刃
-local abilityW = bot:GetAbilityByName( sAbilityList[2] ) --spectre_desolate 荒芜
-local abilityE = bot:GetAbilityByName( sAbilityList[3] ) --spectre_dispersion 折射
-local abilityR = bot:GetAbilityByName( sAbilityList[6] ) --spectre_haunt_single 如影随形
-local abilityF = bot:GetAbilityByName( sAbilityList[5] ) --spectre_haunt 鬼影重重
-local abilityD = bot:GetAbilityByName( sAbilityList[4] ) --spectre_reality   空降
+local abilityQ = bot:GetAbilityByName( 'spectre_spectral_dagger' )
+local abilityE = bot:GetAbilityByName( 'spectre_dispersion' )
+local abilityR = bot:GetAbilityByName( 'spectre_shadow_step' )
+local abilityF = bot:GetAbilityByName( 'spectre_haunt' )
+local abilityD = bot:GetAbilityByName( 'spectre_reality' )
 
 local talent2 = bot:GetAbilityByName( sTalentList[2] )
 local talent6 = bot:GetAbilityByName( sTalentList[6] )
@@ -557,7 +556,7 @@ function X.ConsiderD()
     if DotaTime() < ShadowStepCastTime + ShadowStepDuration then
         -- 检查是否处于ShadowStep（影步）的持续时间内
         if ShadowStepEnemyTarget ~= nil 
-        and J.IsValid(ShadowStepEnemyTarget) then
+        and J.IsValid(ShadowStepEnemyTarget) and ShadowStepEnemyTarget:CanBeSeen() then
             -- 若存在有效的敌方目标
             return BOT_ACTION_DESIRE_HIGH, ShadowStepEnemyTarget:GetLocation()
             -- 返回高欲望动作：传送到敌方目标位置
@@ -612,7 +611,7 @@ function X.ConsiderD()
                 and not J.IsInRange(bot, allyHero, 1300)
                 and not J.IsRetreating(bot)
                 and not J.IsGoingOnSomeone(bot)
-                and J.IsValid(allyTarget)
+                and J.IsValid(allyTarget) and allyTarget:CanBeSeen()
                 and not J.IsSuspiciousIllusion(allyTarget)
                 and not J.IsLocationInChrono(allyTarget:GetLocation())
                 and not J.IsLocationInBlackHole(allyTarget:GetLocation())
@@ -664,89 +663,33 @@ end
 
 
 function X.ConsiderR()
-     -- 定义函数，用于AI考虑是否使用技能
- 
-     if not abilityR:IsFullyCastable() then
-         -- 检查技能是否不可释放
-         return BOT_ACTION_DESIRE_NONE, nil
-         -- 若满足任一条件，返回无欲望执行动作
-     end
-  
-     ShadowStepDuration = abilityR:GetSpecialValueFloat('duration')
-     -- 获取技能的持续时间
-     local nTeamFightLocation = J.GetTeamFightLocation(bot)
-     -- 获取当前团队战斗位置
-  
-     if J.IsGoingOnSomeone(bot) then
-         -- 检查AI是否在追击目标
-         local weakestTarget = J.GetVulnerableWeakestUnit(bot, true, true, 1600)
-         -- 获取1600码内最脆弱且可被攻击的单位
-  
-         if J.IsValid(weakestTarget) 
-         and GetUnitToUnitDistance(bot, weakestTarget) > 600
-         and not J.IsSuspiciousIllusion(weakestTarget)
-         and not J.IsLocationInChrono(weakestTarget:GetLocation())
-         and not J.IsLocationInBlackHole(weakestTarget:GetLocation()) then
-             -- 检查目标有效性：非幻象、不在虚空大招/黑洞区域
-             local nInRangeAlly = J.GetNearbyHeroes(weakestTarget, 1200, true, BOT_MODE_NONE)
-             local nTargetInRangeAlly = J.GetNearbyHeroes(weakestTarget, 1200, false, BOT_MODE_NONE)
-             -- 获取目标周围1200码内的友军和敌军数量
-  
-             if nInRangeAlly ~= nil and nTargetInRangeAlly ~= nil 
-             and #nInRangeAlly >= #nTargetInRangeAlly
-             and not (#nInRangeAlly >= 2 and #nTargetInRangeAlly <= 1) then
-                 -- 若友军数量 >= 敌军数量，且不满足特定劣势组合
-                 ShadowStepEnemyTarget = weakestTarget
-                 -- 记录敌方目标
-                 return BOT_ACTION_DESIRE_HIGH, weakestTarget
-                 -- 返回高欲望动作：传送到最脆弱目标位置
-             end
-         end
-     end
-  
-     if nTeamFightLocation ~= nil 
-     and GetUnitToLocationDistance(bot, nTeamFightLocation) > 1600
-     and bot:GetLevel() >= 6
-     and bot:GetNetWorth() > 5000
-     and not J.IsRetreating(bot)
-     and not J.IsGoingOnSomeone(bot) then
-         -- 检查团队战斗存在、AI距离战斗位置>1600码、等级>=6、经济>5000、未在撤退/追击
-         local nHealth = 99999
-         local weakestTarget = J.GetVulnerableWeakestUnit(bot, true, true, 1600)
-         local nEnemyHeroes = J.GetNearbyHeroes(weakestTarget, 1200, true, BOT_MODE_NONE)
-         -- 获取战斗位置附近1200码内的敌方英雄
-  
-         for _, enemyHero in pairs(nEnemyHeroes) do
-             if J.IsValidHero(enemyHero)
-             and not J.IsSuspiciousIllusion(enemyHero)
-             and not J.IsLocationInChrono(enemyHero:GetLocation())
-             and not J.IsLocationInBlackHole(enemyHero:GetLocation()) then
-                 -- 检查有效敌方英雄（非幻象、不在关键技能区域）
-                 local nInRangeAlly = J.GetNearbyHeroes(enemyHero, 1200, true, BOT_MODE_NONE)
-                 local nInRangeEnemy = J.GetNearbyHeroes(enemyHero, 1200, false, BOT_MODE_NONE)
-                 -- 获取敌方英雄周围的友军和敌军数量
-  
-                 if nHealth > enemyHero:GetHealth()
-                 and nInRangeAlly ~= nil and nInRangeEnemy ~= nil
-                 and #nInRangeAlly >= #nInRangeEnemy then
-                     -- 若当前敌方英雄血量更低，且友军数量 >= 敌军数量
-                     nHealth = enemyHero:GetHealth()
-                     weakestTarget = enemyHero
-                     -- 更新最脆弱目标
-                 end
-             end
-         end
-  
-         if weakestTarget ~= nil then
-             ShadowStepEnemyTarget = weakestTarget
-             return BOT_ACTION_DESIRE_HIGH, weakestTarget
-             -- 传送到最脆弱敌方英雄位置
-         end
-     end
-  
-     return BOT_ACTION_DESIRE_NONE, nil
-     -- 默认返回无欲望执行动作
- end
+    if not abilityR:IsFullyCastable() or J.IsRetreating(bot) then
+        return BOT_ACTION_DESIRE_NONE, nil
+    end
+    local target = J.GetProperTarget(bot)
+    local castRange = abilityR:GetCastRange()
+    if J.IsGoingOnSomeone(bot) and J.IsValidHero(target)
+        and target:CanBeSeen() and not J.IsSuspiciousIllusion(target)
+        and J.CanCastOnMagicImmune(target) and J.CanCastOnTargetAdvanced(target)
+        and GetUnitToUnitDistance(bot, target) > 600
+        and J.IsInRange(bot, target, castRange)
+        and not J.IsLocationInChrono(target:GetLocation())
+        and not J.IsLocationInBlackHole(target:GetLocation()) then
+        local allies = J.GetAlliesNearLoc(target:GetLocation(), 1200)
+        local enemies = 0
+        for _, enemy in pairs(bot:GetNearbyHeroes(1600, true, BOT_MODE_NONE)) do
+            if J.IsValidHero(enemy) and enemy:CanBeSeen()
+                and GetUnitToUnitDistance(enemy, target) <= 1200 then
+                enemies = enemies + 1
+            end
+        end
+        if #allies >= enemies then
+            ShadowStepEnemyTarget = target
+            return BOT_ACTION_DESIRE_HIGH, target
+        end
+    end
+    return BOT_ACTION_DESIRE_NONE, nil
+end
 
 function X.ConsiderF()
     -- 定义函数，用于AI考虑是否使用鬼影重重（Haunt）技能（恐怖利刃的大招）
@@ -754,7 +697,7 @@ function X.ConsiderF()
     if not abilityF:IsTrained() 
     or not abilityF:IsFullyCastable()
     or abilityF:IsHidden()
-    or ShadowStep:IsFullyCastable() then
+    then
         -- 检查技能是否未学习、不可释放、隐藏状态、影步可用
         return BOT_ACTION_DESIRE_NONE
         -- 若满足任一条件，返回无欲望执行动作
@@ -776,7 +719,7 @@ function X.ConsiderF()
             and not J.IsInRange(bot, allyHero, 1300)
             and not J.IsRetreating(bot)
             and not J.IsGoingOnSomeone(bot)
-            and J.IsValid(allyTarget)
+            and J.IsValid(allyTarget) and allyTarget:CanBeSeen()
             and not J.IsSuspiciousIllusion(allyTarget)
             and not J.IsLocationInChrono(allyTarget:GetLocation())
             and not J.IsLocationInBlackHole(allyTarget:GetLocation()) then

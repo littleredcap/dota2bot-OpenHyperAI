@@ -178,7 +178,7 @@ function X.SkillsComplement()
 
 
 	local aether = J.IsItemAvailable( "item_aether_lens" )
-	if aether ~= nil then aetherRange = 225 end
+	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
 
 
 	castWDesire, castWTarget, sMotive = X.ConsiderW()
@@ -267,7 +267,6 @@ function X.ConsiderQ()
 	local nManaCost = abilityQ:GetManaCost()
 	local nPerDamage = abilityQ:GetSpecialValueInt( "damage" )
 
-	if talent6:IsTrained() then nPerDamage = nPerDamage + talent6:GetSpecialValueInt( "value" ) end
 
 	local nDuration = abilityQ:GetSpecialValueInt( "duration" )
 

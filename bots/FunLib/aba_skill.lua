@@ -215,5 +215,27 @@ function X.GetOutfitName( bot )
 end
 
 
+-- Skip only permanently unusable entries; a level-gated or hidden skill waits.
+function X.TryLevelUp( bot, list )
+    while #list > 0 do
+        local ability = bot:GetAbilityByName( list[1] )
+        if ability == nil then return false end
+        local maximum = ability:GetMaxLevel()
+        local behavior = ability:GetBehavior()
+        local flag = ABILITY_BEHAVIOR_NOT_LEARNABLE or 64
+        local unlearnable = math.floor(behavior / flag) % 2 == 1
+        if unlearnable or ( maximum > 0 and ability:GetLevel() >= maximum ) then
+            table.remove( list, 1 )
+        elseif not ability:IsHidden() and ability:CanAbilityBeUpgraded() then
+            bot:ActionImmediate_LevelAbility( list[1] )
+            table.remove( list, 1 )
+            return true
+        else
+            return false
+        end
+    end
+    return false
+end
+
 return X
 -- dota2jmz@163.com QQ:2462331592..

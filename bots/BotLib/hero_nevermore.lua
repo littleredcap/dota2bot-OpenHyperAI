@@ -324,9 +324,8 @@ function X.Consider( nAbility, nDistance )
 	local nCastPoint = nAbility:GetCastPoint()
 	local nDamageType = DAMAGE_TYPE_MAGICAL
 	local nSkillLV	 = nAbility:GetLevel()
-	local nDamage	 = 20 + 70 * nSkillLV
+	local nDamage	 = nAbility:GetSpecialValueInt( "shadowraze_damage" )
 	
-	if talent4:IsTrained() then nDamage = nDamage + talent4:GetSpecialValueInt( "value" ) end
 	
 	local nBonus	 = nAbility:GetSpecialValueInt( 'stack_bonus_damage' )
 	local keyWord	 = "ranged"
