@@ -64,3 +64,7 @@ The other five newly listed Shard heroes were changed during the initial policy 
 - Previous item audit: [ITEM_COMPATIBILITY_7_42.md](ITEM_COMPATIBILITY_7_42.md)
 
 **Not a runtime certification:** GitHub readback confirms the selected purchase entries are removed. Bot gameplay and economic outcomes were not tested in this policy pass.
+
+## 天地星独立基线追加（2026-12-07）
+
+F07：小Y三个默认构筑移除魔晶购买。当前魔晶提供`shadow_shaman_urnaconda`主动技能，现有脚本无使用入口且原生技能回调关闭；按未适配升级暂缓政策处理。覆盖五个角色构筑别名，不实现新魔晶逻辑。原始导入阶段的暂缓记录保留，新增删除由`compatibility_followups.json`单独重放。
