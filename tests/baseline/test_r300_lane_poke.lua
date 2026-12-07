@@ -1,0 +1,134 @@
+local fixture=dofile('tests/baseline/patch742_fixture.lua')
+local passed,errors=0,{}
+local function test(name,fn)local ok,err=pcall(fn);if ok then passed=passed+1 else errors[#errors+1]=name..': '..tostring(err)end end
+local function setup(hero)
+    local s=fixture(hero or 'skeleton_king');s.clock=100;s.bot.level=4;s.bot.maxhp=1000;s.bot.hp=1000;s.bot.mana=1000
+    s.env.BOT_MODE_LANING=1;s.env.LANE_MID=2;s.env.ACTIVITY_ATTACK=1503;s.env.ACTIVITY_ATTACK2=1504
+    s.env.GameTime=function()return s.clock+1000 end
+    s.bot.GetAssignedLane=function()return s.lane or 3 end
+    s.bot.NumQueuedActions=function()return s.queued or 0 end
+    for _,method in ipairs({'IsCastingAbility','IsUsingAbility','IsStunned','IsHexed','IsNightmared'})do
+        s.bot[method]=function()return s.blocked==method end
+    end
+    s.bot.IsChanneling=function()return s.channel==true end
+    s.j.CanNotUseAbility=s.actualCanNotUseAbility
+    s.bot.GetTarget=function()return s.target end
+    s.bot.GetAnimActivity=function()return s.activity or 0 end
+    s.bot.GetAnimCycle=function()return s.cycle or 0 end
+    s.creep=s.unit(100);s.creep.hero=false;s.creep.hp=1000;s.creep.team=3
+    s.wave={s.creep};s.friendly={}
+    s.bot.GetNearbyLaneCreeps=function(_,_,enemy)return enemy and s.wave or s.friendly end
+    -- External attacks are replay inputs; the actual shared last-hit predictor
+    -- and attack-delay function remain loaded from the runtime module.
+    s.j.GetTotalAttackWillRealDamage=function(c,delay)return (c.incomingDps or 0)*delay end
+    s.enemy=s.unit(450);s.enemy.level=4;s.enemy.hp=1000;s.nearby={s.enemy}
+    s.ally=s.unit(0);s.ally.team=2;s.ally.range=150;s.allies={s.bot,s.ally}
+    s.j.IsLaning=function()return not s.outside end
+    s.q=s:activate((hero=='shadow_shaman')and'shadow_shaman_ether_shock'or'skeleton_king_hellfire_blast',2)
+    s.j.GetAttackEnemysAllyCreepCount=function()return 0 end
+    s.j.IsAllysTarget=function()return false end
+    function s:warm()
+        local old={};for k,v in pairs(self.module)do if k:match('^Consider')then old[k]=v;self.module[k]=function()return 0 end end end
+        self.module.SkillsComplement();for k,v in pairs(old)do self.module[k]=v end
+    end
+    s:warm()
+    return s
+end
+local function pick(s,spill)return s.j.SelectLanePoke(s.bot,s.q,spill or 0)end
+local function denied(s,reason,spill)local t,r=pick(s,spill);assert(t==nil and r==reason,tostring(r))end
+
+test('WK normal lane can poke without creep aggro or native attack mode',function()
+    local s=setup();assert(pick(s)==s.enemy);assert(s.module.ConsiderQ()>0)
+end)
+test('SS actual Q lane branch can poke without three friendly creeps focusing hero',function()
+    local s=setup('shadow_shaman');local d,t=s.module.ConsiderQ();assert(d>0 and t==s.enemy)
+end)
+test('real WK coordinator queues exactly one spell and no movement',function()
+    local s=setup();s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='skeleton_king_hellfire_blast'and s.actions[1][3]==s.enemy)
+end)
+test('real SS coordinator queues exactly one spell on the accepted hero',function()
+    local s=setup('shadow_shaman');s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock'and s.actions[1][3]==s.enemy)
+end)
+test('planner emits no action or target assignment',function()
+    local s=setup();local n=#s.actions;pick(s);assert(#s.actions==n and s.target==nil)
+end)
+test('the middle lane remains outside this responsibility',function()local s=setup();s.lane=2;denied(s,'outside-lane')end)
+test('prehorn and post10minute work stay outside',function()local s=setup();s.clock=-1;denied(s,'outside-lane');s.clock=601;denied(s,'outside-lane')end)
+test('selected retreat or another mode cannot acquire a lane poke',function()local s=setup();s.outside=true;denied(s,'outside-lane')end)
+test('a target just beyond cast range is never approached',function()local s=setup();s.enemy.x=s.q:GetCastRange()+1;denied(s,'no-in-range-target')end)
+test('a target at cast range remains valid',function()local s=setup();s.enemy.x=s.q:GetCastRange();assert(pick(s)==s.enemy)end)
+test('an unrelated remote wave cannot justify roaming to a hero',function()local s=setup();s.creep.x=-800;denied(s,'no-in-range-target')end)
+test('no living lane wave means no lane poke',function()local s=setup();s.creep.dead=true;denied(s,'no-wave')end)
+test('an unseen candidate is discarded before health or location reads',function()
+    local s=setup();s.enemy.visible=false;s.enemy.GetLocation=function()error('fog location')end;s.enemy.GetHealth=function()error('fog health')end
+    denied(s,'no-in-range-target')
+end)
+test('a visible illusion cannot become the poke target',function()local s=setup();s.enemy.illusion=true;denied(s,'no-in-range-target')end)
+test('outnumbered lane does not start a fresh poke',function()local s=setup();s.allies={s.bot};s.nearby={s.enemy,s.unit(500)};denied(s,'outnumbered')end)
+test('a hidden second enemy is not read or counted as current visible force',function()
+    local s=setup();s.allies={s.bot};local hidden=s.unit(500);hidden.visible=false;hidden.GetLocation=function()error('fog position')end;s.nearby={s.enemy,hidden};assert(pick(s)==s.enemy)
+end)
+test('ordinary aggression does not consume the final spell reserve',function()local s=setup();s.bot.mana=s.q:GetManaCost()+10;denied(s,'mana-reserve')end)
+test('low health and ongoing flask recovery release normal lane work',function()
+    local s=setup();s.bot.hp=640;denied(s,'recovering');s.bot.hp=1000;s.bot.modifiers={modifier_flask_healing=true};denied(s,'recovering')
+end)
+test('existing Word or Bonds do not become an invented zero-damage poke window',function()
+    for _,m in ipairs({'modifier_warlock_shadow_word','modifier_warlock_fatal_bonds'})do local s=setup();s.bot.modifiers={[m]=true};denied(s,'active-dot')end
+end)
+test('a visible lethal opponent blocks new aggression',function()local s=setup();s.enemy.damage=500;denied(s,'trade-risk')end)
+test('a nonlethal trade still preserves a health reserve',function()local s=setup();s.enemy.damage=360;denied(s,'trade-risk')end)
+test('current dangerous ground effects block the poke even at full health',function()
+    local s=setup();s.bot.modifiers={modifier_sniper_shrapnel_slow=true};denied(s,'trade-risk')
+end)
+test('an enemy tower precludes a lane poke target under its area',function()
+    local s=setup();local tower=s.unit(850);tower.hero=false;s.bot.GetNearbyTowers=function()return{tower}end;denied(s,'enemy-tower')
+end)
+test('actual attack windup is preserved',function()local s=setup();s.activity=1503;s.cycle=.1;denied(s,'committed-action')end)
+test('completed attack backswing does not reserve the whole attack indefinitely',function()local s=setup();s.activity=1503;s.cycle=.8;assert(pick(s)==s.enemy)end)
+test('a real queued action and channel both retain ownership',function()
+    local s=setup();s.queued=1;denied(s,'committed-action');s.queued=0;s.channel=true;denied(s,'committed-action')
+end)
+test('an imminent own last hit takes priority over the hero spell',function()local s=setup();s.creep.hp=40;denied(s,'last-hit-window')end)
+test('an imminent deny also takes priority',function()
+    local s=setup();local c=s.unit(100);c.team=2;c.hero=false;c.hp=40;s.friendly={c};denied(s,'last-hit-window')
+end)
+test('a nearby ally last-hit window is protected',function()
+    local s=setup();s.creep.x=400;s.creep.hp=40;s.ally.x=400;denied(s,'last-hit-window')
+end)
+test('projected creep damage inside cast delay closes the last-hit window',function()
+    local s=setup();s.creep.hp=140;s.creep.incomingDps=100;denied(s,'last-hit-window')
+end)
+test('a remote low creep does not block a genuinely local poke',function()
+    local s=setup();local c=s.unit(-950);c.hero=false;c.hp=10;s.wave={s.creep,c};assert(pick(s)==s.enemy)
+end)
+test('SS spill cannot preempt the nearby ally core on a low creep',function()
+    local s=setup('shadow_shaman');s.creep.hp=100;denied(s,'ally-spill-last-hit',s.q:GetSpecialValueInt('damage'))
+end)
+test('single-target WK stun does not invent spell spill onto the wave',function()
+    local s=setup();s.creep.hp=100;assert(pick(s,0)==s.enemy)
+end)
+test('safe spare-mana lane poke remains possible beside full-health creeps',function()local s=setup();s.bot.mana=600;assert(pick(s)==s.enemy)end)
+test('a nearby ally focus beats an unrelated lower-health candidate',function()
+    local s=setup();local b=s.unit(400);b.hp=500;s.nearby={s.enemy,b};s.ally.focus=s.enemy
+    s.j.GetProperTarget=function(u)return u.focus end;assert(pick(s)==s.enemy)
+end)
+
+test('a cooldown or unavailable spell cannot acquire the opportunity',function()
+    local s=setup();s.q.castable=false;denied(s,'spell-not-ready')
+end)
+test('a low-health partner is not counted as combat support',function()
+    local s=setup();s.ally.hp=100;s.nearby={s.enemy,s.unit(500)};denied(s,'outnumbered')
+end)
+test('a channeling partner is not counted as combat support',function()
+    local s=setup();s.ally.IsChanneling=function()return true end;s.nearby={s.enemy,s.unit(500)};denied(s,'outnumbered')
+end)
+test('a retreating partner is not counted as combat support',function()
+    local s=setup();s.j.IsRetreating=function(u)return u==s.ally end;s.nearby={s.enemy,s.unit(500)};denied(s,'outnumbered')
+end)
+test('duplicate allied observations cannot manufacture a numerical advantage',function()
+    local s=setup();s.allies={s.bot,s.ally,s.ally};s.nearby={s.enemy,s.unit(400),s.unit(500)};denied(s,'outnumbered')
+end)
+
+for _,err in ipairs(errors)do io.stderr:write(err,'\n')end
+assert(#errors==0,tostring(#errors)..' lane-poke failures')
+print('PASS R300 lane-poke admission: '..passed..' behavior checks')

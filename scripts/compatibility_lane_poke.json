@@ -1,0 +1,187 @@
+{
+  "format": 1,
+  "clientBuild": 7011,
+  "sourceRevision": 11312565,
+  "baselineCommit": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "eebd775db5c413f29e197303be62f81c0ee1ef58f82a09e7c25412b6cfc3bc0b",
+      "resultSha256": "4995c1f0143ab8419622d59449e40e9fe7c0a8a46f8162453d53168d1bfd068e",
+      "issues": [
+        "R300-LANE-POKE-ADMISSION",
+        "R300-LANE-POKE-LAST-HIT-PROTECTION"
+      ],
+      "operations": [
+        {
+          "startLine": 403,
+          "before": [],
+          "after": [
+            "\r\n",
+            "-- Ordinary lane pokes share one read-only admission decision. The existing\r\n",
+            "-- hero coordinator owns the single spell action; this planner never moves.\r\n",
+            "function J.SelectLanePoke(bot,ability,spillDamage)\r\n",
+            "    local function done(target,reason,risk)\r\n",
+            "        if bot.xingyiLaneSafetyTrace==true then\r\n",
+            "            local at=DotaTime()\r\n",
+            "            if bot.publicLanePokeTraceAt==nil or at-bot.publicLanePokeTraceAt>=1 then\r\n",
+            "                bot.publicLanePokeTraceAt=at\r\n",
+            "                local name,distance=\"none\",-1\r\n",
+            "                if target~=nil then name=target:GetUnitName();distance=GetUnitToUnitDistance(bot,target) end\r\n",
+            "                print(string.format(\"[XY poke] t=%.3f hero=%s mode=%d result=%s target=%s distance=%.1f hp=%d mana=%d risk=%.1f\",\r\n",
+            "                    at,bot:GetUnitName(),bot:GetActiveMode(),reason,name,distance,bot:GetHealth(),bot:GetMana(),risk or -1))\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        return target,reason\r\n",
+            "    end\r\n",
+            "    if DotaTime()<0 or DotaTime()>600 or bot:GetAssignedLane()==LANE_MID\r\n",
+            "        or not J.IsLaning(bot) then return done(nil,\"outside-lane\") end\r\n",
+            "    if ability==nil or not ability:IsFullyCastable() then return done(nil,\"spell-not-ready\") end\r\n",
+            "    if J.CanNotUseAbility(bot) or J.IsAttacking(bot) then return done(nil,\"committed-action\") end\r\n",
+            "    if bot:GetHealth()<bot:GetMaxHealth()*0.65 or bot:HasModifier(\"modifier_flask_healing\") then\r\n",
+            "        return done(nil,\"recovering\")\r\n",
+            "    end\r\n",
+            "    -- These effects are deliberately not invented as zero future damage.\r\n",
+            "    -- Their complete threat model is a separate responsibility under review.\r\n",
+            "    for _,name in ipairs({\"modifier_warlock_shadow_word\",\"modifier_warlock_fatal_bonds\"}) do\r\n",
+            "        if bot:HasModifier(name) then return done(nil,\"active-dot\") end\r\n",
+            "    end\r\n",
+            "    local cost=ability:GetManaCost()\r\n",
+            "    if bot:GetMana()-cost<math.max(cost,bot:GetMaxMana()*0.2) then return done(nil,\"mana-reserve\") end\r\n",
+            "    local risk=J.GetVisibleThreatBudget(bot,math.max(3,ability:GetCastPoint()+bot:GetSecondsPerAttack()+1))\r\n",
+            "    if risk.unsafe or risk.fieldPresent or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*0.3 then\r\n",
+            "        return done(nil,\"trade-risk\",risk.damage)\r\n",
+            "    end\r\n",
+            "    -- A poke cannot acquire a target under a nearby enemy tower and then\r\n",
+            "    -- quietly grow into a dive. No approach distance is added to cast range.\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(1000,true)) do\r\n",
+            "        if tower~=nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() then\r\n",
+            "            return done(nil,\"enemy-tower\",risk.damage)\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local allies={bot};local seen={[bot]=true}\r\n",
+            "    for _,ally in pairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do\r\n",
+            "        if ally~=nil and not ally:IsNull() and ally:IsAlive() and not ally:IsIllusion()\r\n",
+            "            and not seen[ally] and GetUnitToUnitDistance(bot,ally)<=900\r\n",
+            "            and J.GetHP(ally)>=0.35 and not ally:IsChanneling()\r\n",
+            "            and not ally:HasModifier(\"modifier_teleporting\") and not J.IsRetreating(ally) then\r\n",
+            "            seen[ally]=true;allies[#allies+1]=ally\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local enemies={}\r\n",
+            "    for _,enemy in pairs(bot:GetNearbyHeroes(1000,true,BOT_MODE_NONE)) do\r\n",
+            "        if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy)\r\n",
+            "            and not J.IsSuspiciousIllusion(enemy) and GetUnitToUnitDistance(bot,enemy)<=1000 then\r\n",
+            "            enemies[#enemies+1]=enemy\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if #enemies>#allies then return done(nil,\"outnumbered\",risk.damage) end\r\n",
+            "    local waves={};local waveSeen={}\r\n",
+            "    for _,enemySide in ipairs({true,false}) do\r\n",
+            "        for _,creep in pairs(bot:GetNearbyLaneCreeps(1000,enemySide)) do\r\n",
+            "            if creep~=nil and not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive()\r\n",
+            "                and not waveSeen[creep] then\r\n",
+            "                waveSeen[creep]=true;waves[#waves+1]=creep\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if #waves==0 then return done(nil,\"no-wave\",risk.damage) end\r\n",
+            "    for _,creep in ipairs(waves) do\r\n",
+            "        local enemy=creep:GetTeam()~=bot:GetTeam()\r\n",
+            "        if enemy or creep:GetHealth()<creep:GetMaxHealth()*0.5 then\r\n",
+            "            for _,ally in ipairs(allies) do\r\n",
+            "                if GetUnitToUnitDistance(ally,creep)<=ally:GetAttackRange()+150 then\r\n",
+            "                    local delay=J.GetAttackProDelayTime(ally,creep)\r\n",
+            "                    if J.WillKillTarget(creep,ally:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+ability:GetCastPoint()+0.6) then\r\n",
+            "                        return done(nil,\"last-hit-window\",risk.damage)\r\n",
+            "                    end\r\n",
+            "                    -- Ether Shock can hit a secondary creep. Do not steal a\r\n",
+            "                    -- nearby ally's possible last hit through the primary hero.\r\n",
+            "                    if enemy and ally~=bot and (spillDamage or 0)>0\r\n",
+            "                        and J.CanKillTarget(creep,spillDamage,DAMAGE_TYPE_MAGICAL) then\r\n",
+            "                        return done(nil,\"ally-spill-last-hit\",risk.damage)\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local best,bestScore=nil,-math.huge\r\n",
+            "    for _,enemy in ipairs(enemies) do\r\n",
+            "        local distance=GetUnitToUnitDistance(bot,enemy)\r\n",
+            "        if distance<=ability:GetCastRange() and J.CanCastOnNonMagicImmune(enemy)\r\n",
+            "            and J.CanCastOnTargetAdvanced(enemy) and not J.IsDisabled(enemy) then\r\n",
+            "            local nearWave=false\r\n",
+            "            for _,creep in ipairs(waves) do\r\n",
+            "                if GetUnitToUnitDistance(bot,creep)<=900 and GetUnitToUnitDistance(enemy,creep)<=650 then nearWave=true;break end\r\n",
+            "            end\r\n",
+            "            if nearWave then\r\n",
+            "                local score=(1-J.GetHP(enemy))*1000-distance*0.1\r\n",
+            "                for _,ally in ipairs(allies) do\r\n",
+            "                    if ally~=bot and J.GetProperTarget(ally)==enemy then score=score+1000 end\r\n",
+            "                end\r\n",
+            "                if score>bestScore then best,bestScore=enemy,score end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return done(best,best~=nil and \"ready\" or \"no-in-range-target\",risk.damage)\r\n",
+            "end\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "89e79f078aae34244ad983362dd1d15af5fa25808c7db5aed3340605ff899bdb",
+      "resultSha256": "af1f46bd67db7c7098e37dbf06bd2e5471b5de364ad3d8b3606fb6208e42b43a",
+      "issues": [
+        "R300-LANE-POKE-ADMISSION",
+        "R300-LANE-POKE-LAST-HIT-PROTECTION"
+      ],
+      "operations": [
+        {
+          "startLine": 290,
+          "before": [
+            "\tif bot:GetActiveMode() == BOT_MODE_LANING or nLV <= 5\r\n",
+            "\tthen\r\n"
+          ],
+          "after": [
+            "\tif J.IsLaning(bot) then\r\n",
+            "\t\tlocal target=J.SelectLanePoke(bot,abilityQ,0)\r\n",
+            "\t\tif target~=nil then return BOT_ACTION_DESIRE_HIGH,target end\r\n",
+            "\telseif nLV<=5 then\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "aeea350483c913100e53446586291016b92871596218eb6bf29e8a0d89bd8ba3",
+      "resultSha256": "1b996437b2b5aa12cfc716779c55610f123abe9479021c13cea90175236f531a",
+      "issues": [
+        "R300-LANE-POKE-ADMISSION",
+        "R300-LANE-POKE-LAST-HIT-PROTECTION"
+      ],
+      "operations": [
+        {
+          "startLine": 327,
+          "before": [
+            "\t\tif nMP > 0.5\r\n",
+            "\t\tthen\r\n",
+            "\t\t\tfor _, npcEnemy in pairs( nInRangeEnemyList )\r\n",
+            "\t\t\tdo\r\n",
+            "\t\t\t\tif J.IsValid( npcEnemy )\r\n",
+            "\t\t\t\t\tand J.CanCastOnNonMagicImmune( npcEnemy )\r\n",
+            "\t\t\t\t\tand J.CanCastOnTargetAdvanced( npcEnemy )\r\n",
+            "\t\t\t\t\tand J.GetAttackEnemysAllyCreepCount( npcEnemy, 1400 ) >= 3\r\n",
+            "\t\t\t\tthen\r\n",
+            "\t\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy, \"Q-Laning:\"..J.Chat.GetNormName( npcEnemy )\r\n",
+            "\t\t\t\tend\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n"
+          ],
+          "after": [
+            "\t\tlocal target=J.SelectLanePoke(bot,abilityQ,nDamage)\r\n",
+            "\t\tif target~=nil then return BOT_ACTION_DESIRE_HIGH,target,\"Q-LanePoke\" end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

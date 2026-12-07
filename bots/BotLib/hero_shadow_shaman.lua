@@ -325,19 +325,8 @@ function X.ConsiderQ()
 
 	if J.IsLaning( bot )
 	then
-		if nMP > 0.5
-		then
-			for _, npcEnemy in pairs( nInRangeEnemyList )
-			do
-				if J.IsValid( npcEnemy )
-					and J.CanCastOnNonMagicImmune( npcEnemy )
-					and J.CanCastOnTargetAdvanced( npcEnemy )
-					and J.GetAttackEnemysAllyCreepCount( npcEnemy, 1400 ) >= 3
-				then
-					return BOT_ACTION_DESIRE_HIGH, npcEnemy, "Q-Laning:"..J.Chat.GetNormName( npcEnemy )
-				end
-			end
-		end
+		local target=J.SelectLanePoke(bot,abilityQ,nDamage)
+		if target~=nil then return BOT_ACTION_DESIRE_HIGH,target,"Q-LanePoke" end
 
 		local nEnemyCreeps = bot:GetNearbyLaneCreeps( 800, true )
 		for _, creep in pairs( nEnemyCreeps )

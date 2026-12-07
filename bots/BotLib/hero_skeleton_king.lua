@@ -288,8 +288,10 @@ function X.ConsiderQ()
 	end
 
 	--对线期间对敌方英雄使用
-	if bot:GetActiveMode() == BOT_MODE_LANING or nLV <= 5
-	then
+	if J.IsLaning(bot) then
+		local target=J.SelectLanePoke(bot,abilityQ,0)
+		if target~=nil then return BOT_ACTION_DESIRE_HIGH,target end
+	elseif nLV<=5 then
 		for _, npcEnemy in pairs( nEnemysHerosInBonus )
 		do
 			if J.IsValid( npcEnemy )

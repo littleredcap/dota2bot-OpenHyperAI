@@ -402,6 +402,114 @@ function J.GetNearbyAroundLocationUnitCount( bEnemy, bHero, nRadius, vLoc )
 end
 
 
+-- Ordinary lane pokes share one read-only admission decision. The existing
+-- hero coordinator owns the single spell action; this planner never moves.
+function J.SelectLanePoke(bot,ability,spillDamage)
+    local function done(target,reason,risk)
+        if bot.xingyiLaneSafetyTrace==true then
+            local at=DotaTime()
+            if bot.publicLanePokeTraceAt==nil or at-bot.publicLanePokeTraceAt>=1 then
+                bot.publicLanePokeTraceAt=at
+                local name,distance="none",-1
+                if target~=nil then name=target:GetUnitName();distance=GetUnitToUnitDistance(bot,target) end
+                print(string.format("[XY poke] t=%.3f hero=%s mode=%d result=%s target=%s distance=%.1f hp=%d mana=%d risk=%.1f",
+                    at,bot:GetUnitName(),bot:GetActiveMode(),reason,name,distance,bot:GetHealth(),bot:GetMana(),risk or -1))
+            end
+        end
+        return target,reason
+    end
+    if DotaTime()<0 or DotaTime()>600 or bot:GetAssignedLane()==LANE_MID
+        or not J.IsLaning(bot) then return done(nil,"outside-lane") end
+    if ability==nil or not ability:IsFullyCastable() then return done(nil,"spell-not-ready") end
+    if J.CanNotUseAbility(bot) or J.IsAttacking(bot) then return done(nil,"committed-action") end
+    if bot:GetHealth()<bot:GetMaxHealth()*0.65 or bot:HasModifier("modifier_flask_healing") then
+        return done(nil,"recovering")
+    end
+    -- These effects are deliberately not invented as zero future damage.
+    -- Their complete threat model is a separate responsibility under review.
+    for _,name in ipairs({"modifier_warlock_shadow_word","modifier_warlock_fatal_bonds"}) do
+        if bot:HasModifier(name) then return done(nil,"active-dot") end
+    end
+    local cost=ability:GetManaCost()
+    if bot:GetMana()-cost<math.max(cost,bot:GetMaxMana()*0.2) then return done(nil,"mana-reserve") end
+    local risk=J.GetVisibleThreatBudget(bot,math.max(3,ability:GetCastPoint()+bot:GetSecondsPerAttack()+1))
+    if risk.unsafe or risk.fieldPresent or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*0.3 then
+        return done(nil,"trade-risk",risk.damage)
+    end
+    -- A poke cannot acquire a target under a nearby enemy tower and then
+    -- quietly grow into a dive. No approach distance is added to cast range.
+    for _,tower in pairs(bot:GetNearbyTowers(1000,true)) do
+        if tower~=nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() then
+            return done(nil,"enemy-tower",risk.damage)
+        end
+    end
+    local allies={bot};local seen={[bot]=true}
+    for _,ally in pairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do
+        if ally~=nil and not ally:IsNull() and ally:IsAlive() and not ally:IsIllusion()
+            and not seen[ally] and GetUnitToUnitDistance(bot,ally)<=900
+            and J.GetHP(ally)>=0.35 and not ally:IsChanneling()
+            and not ally:HasModifier("modifier_teleporting") and not J.IsRetreating(ally) then
+            seen[ally]=true;allies[#allies+1]=ally
+        end
+    end
+    local enemies={}
+    for _,enemy in pairs(bot:GetNearbyHeroes(1000,true,BOT_MODE_NONE)) do
+        if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy)
+            and not J.IsSuspiciousIllusion(enemy) and GetUnitToUnitDistance(bot,enemy)<=1000 then
+            enemies[#enemies+1]=enemy
+        end
+    end
+    if #enemies>#allies then return done(nil,"outnumbered",risk.damage) end
+    local waves={};local waveSeen={}
+    for _,enemySide in ipairs({true,false}) do
+        for _,creep in pairs(bot:GetNearbyLaneCreeps(1000,enemySide)) do
+            if creep~=nil and not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive()
+                and not waveSeen[creep] then
+                waveSeen[creep]=true;waves[#waves+1]=creep
+            end
+        end
+    end
+    if #waves==0 then return done(nil,"no-wave",risk.damage) end
+    for _,creep in ipairs(waves) do
+        local enemy=creep:GetTeam()~=bot:GetTeam()
+        if enemy or creep:GetHealth()<creep:GetMaxHealth()*0.5 then
+            for _,ally in ipairs(allies) do
+                if GetUnitToUnitDistance(ally,creep)<=ally:GetAttackRange()+150 then
+                    local delay=J.GetAttackProDelayTime(ally,creep)
+                    if J.WillKillTarget(creep,ally:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+ability:GetCastPoint()+0.6) then
+                        return done(nil,"last-hit-window",risk.damage)
+                    end
+                    -- Ether Shock can hit a secondary creep. Do not steal a
+                    -- nearby ally's possible last hit through the primary hero.
+                    if enemy and ally~=bot and (spillDamage or 0)>0
+                        and J.CanKillTarget(creep,spillDamage,DAMAGE_TYPE_MAGICAL) then
+                        return done(nil,"ally-spill-last-hit",risk.damage)
+                    end
+                end
+            end
+        end
+    end
+    local best,bestScore=nil,-math.huge
+    for _,enemy in ipairs(enemies) do
+        local distance=GetUnitToUnitDistance(bot,enemy)
+        if distance<=ability:GetCastRange() and J.CanCastOnNonMagicImmune(enemy)
+            and J.CanCastOnTargetAdvanced(enemy) and not J.IsDisabled(enemy) then
+            local nearWave=false
+            for _,creep in ipairs(waves) do
+                if GetUnitToUnitDistance(bot,creep)<=900 and GetUnitToUnitDistance(enemy,creep)<=650 then nearWave=true;break end
+            end
+            if nearWave then
+                local score=(1-J.GetHP(enemy))*1000-distance*0.1
+                for _,ally in ipairs(allies) do
+                    if ally~=bot and J.GetProperTarget(ally)==enemy then score=score+1000 end
+                end
+                if score>bestScore then best,bestScore=enemy,score end
+            end
+        end
+    end
+    return done(best,best~=nil and "ready" or "no-in-range-target",risk.damage)
+end
+
 function J.GetAttackEnemysAllyCreepCount( target, nRadius )
 
 	local bot = GetBot()
