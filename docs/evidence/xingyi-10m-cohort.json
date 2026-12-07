@@ -1,36 +1,18 @@
 {
   "goal": "same behavior five consecutive valid10min runs, >=4 jointly pass bottom ordinaryCreepGoldDelta>0,bottomNWDelta>0,teamNWDelta>0",
-  "activeCode": "dc03db251a8ef998d9a6aa9029e51423de777846",
+  "activeCode": "3794304216e53be7720b9121885d59ec3c5ccd5d",
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [
-    {
-      "matchId": "9126051216",
-      "round": 304,
-      "code": "dc03db251a8ef998d9a6aa9029e51423de777846",
-      "formalClock": "10:00.33",
-      "actualEndSeconds": 603.7333333333333,
-      "complete": true,
-      "metrics": {
-        "bottomOrdinaryCreepGoldDelta": 448,
-        "bottomNetWorthDelta": -1444,
-        "teamNetWorthDelta": -2264
-      },
-      "pass": false,
-      "runtimeFailure": false,
-      "knownIssues": "7own deaths;enemy Word active input target nil;top/mid deterioration",
-      "report": "docs/BOT_MATCH_REGRESSION_9126051216.md"
-    }
-  ],
-  "state": "risk-rollout-rejected-rollback-required",
-  "qualifiedRuns": 1,
+  "matches": [],
+  "state": "temporary-rollback-one-comparison-only",
+  "qualifiedRuns": 0,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
-  "nextCandidateCode": "dc03db251a8ef998d9a6aa9029e51423de777846",
-  "nextCandidateLiveReady": false,
-  "nextCandidateReason": "rollback safety regression;repair missing enemy target contract before further acceptance",
+  "nextCandidateCode": "3794304216e53be7720b9121885d59ec3c5ccd5d",
+  "nextCandidateLiveReady": true,
+  "nextCandidateReason": "one bounded rollback comparison;then missing-target observed-effect contract repair required;not stable acceptance candidate",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -98,6 +80,34 @@
       "passedRuns": 0,
       "state": "runtime-input-repair-required",
       "closedReason": "new runtime query fault repaired;1 failed observed run,not a completed5run assessment"
+    },
+    {
+      "activeCode": "dc03db251a8ef998d9a6aa9029e51423de777846",
+      "matches": [
+        {
+          "matchId": "9126051216",
+          "round": 304,
+          "code": "dc03db251a8ef998d9a6aa9029e51423de777846",
+          "formalClock": "10:00.33",
+          "actualEndSeconds": 603.7333333333333,
+          "complete": true,
+          "metrics": {
+            "bottomOrdinaryCreepGoldDelta": 448,
+            "bottomNetWorthDelta": -1444,
+            "teamNetWorthDelta": -2264
+          },
+          "pass": false,
+          "runtimeFailure": false,
+          "knownIssues": "7own deaths;enemy Word active input target nil;top/mid deterioration",
+          "report": "docs/BOT_MATCH_REGRESSION_9126051216.md"
+        }
+      ],
+      "qualifiedRuns": 1,
+      "passedRuns": 0,
+      "state": "risk-rollout-rejected-rollback-required",
+      "closedReason": "runtime error removed but numeric regression and unobservable enemy target;withdrawn rollout"
     }
-  ]
+  ],
+  "acceptanceSuspended": true,
+  "comparisonRunsRemaining": 1
 }
