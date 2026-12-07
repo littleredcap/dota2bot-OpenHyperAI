@@ -192,6 +192,7 @@ return function(hero, choice, outfit)
     j.GetAlliesNearLoc=function(loc,radius)
         local out={};for _,u in pairs(s.allies)do if e.GetUnitToLocationDistance(u,loc)<=radius then out[#out+1]=u end end;return out
     end
+    s.actualIsValid=j.IsValid;s.actualIsValidHero=j.IsValidHero
     j.IsValid=function(u)return u~=nil and not u.dead end
     j.IsValidHero=function(u)return u~=nil and u.hero and not u.dead end
     j.CanCastOnMagicImmune=function()return true end;j.CanCastOnNonMagicImmune=function()return true end

@@ -132,10 +132,10 @@ function J.HasQueuedAction( bot )
 	
 end
 
-function J.CanNotUseAction( bot )
+function J.CanNotUseAction( bot, ignoreQueuedActions )
 
 	return not bot:IsAlive()
-			or J.HasQueuedAction( bot )
+			or ( not ignoreQueuedActions and J.HasQueuedAction( bot ) )
 			or bot:IsInvulnerable()
 			or bot:IsCastingAbility()
 			or bot:IsUsingAbility()
@@ -147,9 +147,8 @@ function J.CanNotUseAction( bot )
 
 end
 
--- A public, stationary-action damage budget. Enemy cooldowns are not inspected:
--- visible mana must pay for a possible spell, and its windup/travel replaces attacks.
--- This is an admission check, not a promise that every possible combo is modelled.
+-- Public observations for one stationary-action admission boundary. Active
+-- fields survive caster fog only through values already observed while visible.
 local groundDamage = {
     {"modifier_sniper_shrapnel_slow", "sniper_shrapnel", "shrapnel_damage"},
     {"modifier_viper_nethertoxin", "viper_nethertoxin", "max_damage"},
@@ -157,9 +156,16 @@ local groundDamage = {
 }
 function J.GetVisibleThreatBudget(bot, horizon)
     horizon = math.max(0, horizon or 3.0)
-    local result = {damage=0, spellDamage=0, fieldDamage=0, towerDamage=0, projectileDamage=0, lethal=false}
-    local fields = {}
-    if not bot:IsAlive() or bot:IsInvulnerable() then return result end
+    local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
+        minionDamage=0, towerDamage=0, projectileDamage=0,
+        fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false}
+    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; return result end
+    if bot:IsInvulnerable() then return result end
+    local observed = bot.publicGroundThreat or {}
+    bot.publicGroundThreat = observed
+    for _,field in ipairs(groundDamage) do
+        if not bot:HasModifier(field[1]) then observed[field[1]]=nil end
+    end
     local function attackDamage(source, window)
         if source:IsDisarmed() then return 0 end
         local distance = GetUnitToUnitDistance(bot, source)
@@ -172,7 +178,8 @@ function J.GetVisibleThreatBudget(bot, horizon)
         return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
     end
     for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do
-        if enemy ~= nil and enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+        -- Never query an unseen caster's mana, abilities, position or amp.
+        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
             local budget = attackDamage(enemy,horizon)
             local bestSpell = 0
             local distance = GetUnitToUnitDistance(bot,enemy)
@@ -197,26 +204,42 @@ function J.GetVisibleThreatBudget(bot, horizon)
                     end
                 end
             end
-            result.damage = result.damage+budget
+            result.heroDamage = result.heroDamage+budget
             result.spellDamage = result.spellDamage+bestSpell
-            -- A running field is already paid for; low current mana does not remove it.
-            if bot:WasRecentlyDamagedByAnyHero(1.1) then
-                for _,field in ipairs(groundDamage) do
-                    if bot:HasModifier(field[1]) then
-                        local a = enemy:GetAbilityByName(field[2])
-                        if a ~= nil and a:IsTrained() then
-                            local damage = bot:GetActualIncomingDamage(a:GetSpecialValueFloat(field[3])*horizon,DAMAGE_TYPE_MAGICAL)
-                            fields[field[1]] = math.max(fields[field[1]] or 0,damage)
-                        end
+            for _,field in ipairs(groundDamage) do
+                if bot:HasModifier(field[1]) then
+                    local a = enemy:GetAbilityByName(field[2])
+                    if a ~= nil and a:IsTrained() then
+                        local dps = a:GetSpecialValueFloat(field[3])*(1+enemy:GetSpellAmp())
+                        if dps > 0 then observed[field[1]]=math.max(observed[field[1]] or 0,dps) end
                     end
                 end
             end
         end
     end
-    for _,damage in pairs(fields) do result.fieldDamage = result.fieldDamage+damage end
-    result.damage = result.damage+result.fieldDamage
+    for _,field in ipairs(groundDamage) do
+        if bot:HasModifier(field[1]) then
+            result.fieldPresent = true
+            local dps = observed[field[1]]
+            if dps == nil then result.unknownField=true
+            else result.fieldDamage=result.fieldDamage+bot:GetActualIncomingDamage(dps*horizon,DAMAGE_TYPE_MAGICAL) end
+        end
+    end
+    local counted = {}
+    local function addFocusedMinions(list)
+        for _,unit in pairs(list) do
+            if unit ~= nil and not counted[unit] and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)
+                and not unit:IsHero() and unit:GetAttackTarget() == bot then
+                counted[unit]=true
+                result.minionDamage=result.minionDamage+attackDamage(unit,horizon)
+            end
+        end
+    end
+    addFocusedMinions(bot:GetNearbyCreeps(1200,true))
+    addFocusedMinions(bot:GetNearbyNeutralCreeps(1200))
+    result.damage = result.heroDamage+result.fieldDamage+result.minionDamage
     for _,tower in pairs(bot:GetNearbyTowers(900,true)) do
-        if tower ~= nil and tower:CanBeSeen() and J.IsValid(tower) and tower:GetAttackTarget() == bot then
+        if tower ~= nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() and tower:GetAttackTarget() == bot then
             local damage = attackDamage(tower,horizon)
             result.towerDamage = result.towerDamage+damage
             result.damage = result.damage+damage
@@ -224,39 +247,81 @@ function J.GetVisibleThreatBudget(bot, horizon)
     end
     for _,p in pairs(bot:GetIncomingTrackingProjectiles()) do
         local source = p.caster
-        if source ~= nil and source:CanBeSeen() and source:GetTeam() ~= bot:GetTeam() then
-            local raw,kind = 0,DAMAGE_TYPE_PHYSICAL
-            if p.is_attack then raw = source:GetAttackDamage()
-            elseif p.ability ~= nil then
-                raw = math.max(p.ability:GetAbilityDamage(),p.ability:GetSpecialValueFloat("damage"))
-                kind = p.ability:GetDamageType()
-                if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
+        if source == nil or source:IsNull() then
+            result.unknownProjectile=true
+        elseif source:GetTeam() ~= bot:GetTeam() then
+            if not source:CanBeSeen() then
+                -- The incoming hostile projectile is public; the caster's
+                -- current attack/spell stats in fog are not. Preserve uncertainty.
+                result.unknownProjectile=true
+            else
+                local raw,kind = 0,DAMAGE_TYPE_PHYSICAL
+                if p.is_attack then raw = source:GetAttackDamage()
+                elseif p.ability ~= nil then
+                    raw = math.max(p.ability:GetAbilityDamage(),p.ability:GetSpecialValueFloat("damage"))
+                    kind = p.ability:GetDamageType()
+                    if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
+                end
+                if raw > 0 then result.projectileDamage=result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end
             end
-            if raw > 0 then result.projectileDamage = result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end
         end
     end
-    -- Flights already launched form a lower bound; do not count them twice as
-    -- both an in-flight hit and the source's next possible attack/spell.
     result.damage = math.max(result.damage,result.projectileDamage)
     result.lethal = result.damage >= bot:GetHealth()+math.max(0,bot:GetHealthRegen())*horizon
+    -- Unknown is not fabricated lethal damage: it denies stationary commitments
+    -- until the public effect clears or a visible source supplies its value.
+    result.disengage = result.lethal or result.unknownField
+    result.unsafe = result.disengage or result.unknownProjectile
     return result
 end
 
--- One boundary for lane attack ownership. The selected TeamRoam Think is the
--- only movement writer; selectors and item/hero checks only reject unsafe work.
+function J.CanSustainRecovery(unit)
+    if unit == nil or unit:IsNull() or not unit:IsAlive() then return false,nil end
+    local risk = J.GetVisibleThreatBudget(unit,3.2)
+    return not risk.fieldPresent and not risk.unknownProjectile and risk.damage == 0, risk
+end
+
+-- Opt-in, bounded observation. A submission is never labelled execution.
+function J.TraceLaneSafety(bot,event,risk,destination)
+    if bot.xingyiLaneSafetyTrace ~= true then return end
+    local at = DotaTime()
+    local times = bot.publicLaneTraceTimes or {}
+    bot.publicLaneTraceTimes = times
+    if times[event] ~= nil and at-times[event] < 1.0 then return end
+    times[event] = at
+    risk = risk or {}
+    local pos = bot:GetLocation()
+    local target = bot:GetTarget()
+    local targetText = "none"
+    if target ~= nil and not target:IsNull() and (target:GetTeam()==bot:GetTeam() or target:CanBeSeen()) then
+        targetText=target:GetUnitName()..":"..math.floor(GetUnitToUnitDistance(bot,target))
+    end
+    local suffix = destination ~= nil and string.format(" dest=%.0f,%.0f",destination.x,destination.y) or ""
+    print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",
+        at,event,bot:GetUnitName(),tostring(bot:GetActiveMode()),pos.x,pos.y,targetText,bot:NumQueuedActions(),bot:GetHealth(),risk.damage or 0,
+        risk.fieldDamage or 0,risk.minionDamage or 0,risk.projectileDamage or 0,
+        tostring(risk.unknownField==true),tostring(risk.unknownProjectile==true),suffix))
+end
+
+-- Only the selected TeamRoam Think writes the emergency movement command.
 function J.ShouldDisengageLane(bot)
     if DotaTime() < 0 or DotaTime() > 12*60 then return false end
-    -- Think, desire and skill selectors share one observation in an engine tick.
-    -- Healing/movement invalidate it; no observation survives into another tick.
     local at,hp,loc = DotaTime(),bot:GetHealth(),bot:GetLocation()
     local old = bot.publicLaneThreat
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y then
-        return old.risk.lethal,old.risk
+        return old.risk.disengage,old.risk
     end
     local risk = J.GetVisibleThreatBudget(bot,3.0)
+    if not risk.fieldPresent then bot.publicLaneFieldExit=nil end
+    risk.disengage = risk.disengage or (bot.publicLaneFieldExit == true and risk.fieldPresent)
     bot.publicLaneThreat = {at=at,hp=hp,x=loc.x,y=loc.y,risk=risk}
-    return risk.lethal, risk
+    J.TraceLaneSafety(bot,"risk-observation",risk)
+    if old == nil or old.risk.disengage ~= risk.disengage then
+        J.TraceLaneSafety(bot,risk.disengage and "admission-unsafe" or "admission-safe",risk)
+    end
+    return risk.disengage,risk
 end
+
 
 function J.CanNotUseAbility( bot )
 

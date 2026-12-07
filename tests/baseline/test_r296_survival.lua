@@ -71,9 +71,9 @@ test('already paid Shrapnel persists with an empty caster mana pool',function()
     s.bot.modifiers={modifier_sniper_shrapnel_slow=true};s.bot.hp=50
     local r=s.j.GetVisibleThreatBudget(s.bot,3);assert(r.fieldDamage==90 and r.lethal)
 end)
-test('Shrapnel linger without fresh damage is not an active field',function()
+test('a present Shrapnel modifier remains hazardous without the recent-damage flag',function()
     local s=setup();s.enemy.mana=0;s.enemy.damage=0;s.enemy.abilities[0]=s.ability('sniper_shrapnel');s.bot.modifiers={modifier_sniper_shrapnel_slow=true};s.bot.recent=false
-    assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==0)
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==90)
 end)
 test('R296 exposed tower focus enters the same budget',function()
     local s=setup();s.nearby={};local tower=s.unit(400);tower.damage=150;tower.target=s.bot;tower.hero=false;tower.range=700

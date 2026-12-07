@@ -1,0 +1,389 @@
+{
+  "format": 1,
+  "clientBuild": 7011,
+  "sourceRevision": 11312565,
+  "baselineCommit": "ec4dc849ec9aa5c90557466d8f71a02b234c89e3",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "78a2ff2ca4b5858befcefdf8227a32b5fa86daa64059577286cbca2c3ca9ce72",
+      "resultSha256": "eebd775db5c413f29e197303be62f81c0ee1ef58f82a09e7c25412b6cfc3bc0b",
+      "issues": [
+        "R296-LANE-SURVIVAL",
+        "R297-FIELD-OBSERVATION",
+        "R297-FOCUSED-MINIONS",
+        "R297-INFLIGHT-OBSERVATION",
+        "R297-TOWER-VALIDITY",
+        "R297-FIELD-EXIT-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 134,
+          "before": [
+            "function J.CanNotUseAction( bot )\r\n"
+          ],
+          "after": [
+            "function J.CanNotUseAction( bot, ignoreQueuedActions )\r\n"
+          ]
+        },
+        {
+          "startLine": 137,
+          "before": [
+            "\t\t\tor J.HasQueuedAction( bot )\r\n"
+          ],
+          "after": [
+            "\t\t\tor ( not ignoreQueuedActions and J.HasQueuedAction( bot ) )\r\n"
+          ]
+        },
+        {
+          "startLine": 149,
+          "before": [
+            "-- A public, stationary-action damage budget. Enemy cooldowns are not inspected:\r\n",
+            "-- visible mana must pay for a possible spell, and its windup/travel replaces attacks.\r\n",
+            "-- This is an admission check, not a promise that every possible combo is modelled.\r\n"
+          ],
+          "after": [
+            "-- Public observations for one stationary-action admission boundary. Active\r\n",
+            "-- fields survive caster fog only through values already observed while visible.\r\n"
+          ]
+        },
+        {
+          "startLine": 159,
+          "before": [
+            "    local result = {damage=0, spellDamage=0, fieldDamage=0, towerDamage=0, projectileDamage=0, lethal=false}\r\n",
+            "    local fields = {}\r\n",
+            "    if not bot:IsAlive() or bot:IsInvulnerable() then return result end\r\n"
+          ],
+          "after": [
+            "    local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,\r\n",
+            "        minionDamage=0, towerDamage=0, projectileDamage=0,\r\n",
+            "        fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false}\r\n",
+            "    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; return result end\r\n",
+            "    if bot:IsInvulnerable() then return result end\r\n",
+            "    local observed = bot.publicGroundThreat or {}\r\n",
+            "    bot.publicGroundThreat = observed\r\n",
+            "    for _,field in ipairs(groundDamage) do\r\n",
+            "        if not bot:HasModifier(field[1]) then observed[field[1]]=nil end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 174,
+          "before": [
+            "        if enemy ~= nil and enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then\r\n"
+          ],
+          "after": [
+            "        -- Never query an unseen caster's mana, abilities, position or amp.\r\n",
+            "        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then\r\n"
+          ]
+        },
+        {
+          "startLine": 199,
+          "before": [
+            "            result.damage = result.damage+budget\r\n"
+          ],
+          "after": [
+            "            result.heroDamage = result.heroDamage+budget\r\n"
+          ]
+        },
+        {
+          "startLine": 201,
+          "before": [
+            "            -- A running field is already paid for; low current mana does not remove it.\r\n",
+            "            if bot:WasRecentlyDamagedByAnyHero(1.1) then\r\n",
+            "                for _,field in ipairs(groundDamage) do\r\n",
+            "                    if bot:HasModifier(field[1]) then\r\n",
+            "                        local a = enemy:GetAbilityByName(field[2])\r\n",
+            "                        if a ~= nil and a:IsTrained() then\r\n",
+            "                            local damage = bot:GetActualIncomingDamage(a:GetSpecialValueFloat(field[3])*horizon,DAMAGE_TYPE_MAGICAL)\r\n",
+            "                            fields[field[1]] = math.max(fields[field[1]] or 0,damage)\r\n",
+            "                        end\r\n"
+          ],
+          "after": [
+            "            for _,field in ipairs(groundDamage) do\r\n",
+            "                if bot:HasModifier(field[1]) then\r\n",
+            "                    local a = enemy:GetAbilityByName(field[2])\r\n",
+            "                    if a ~= nil and a:IsTrained() then\r\n",
+            "                        local dps = a:GetSpecialValueFloat(field[3])*(1+enemy:GetSpellAmp())\r\n",
+            "                        if dps > 0 then observed[field[1]]=math.max(observed[field[1]] or 0,dps) end\r\n"
+          ]
+        },
+        {
+          "startLine": 215,
+          "before": [
+            "    for _,damage in pairs(fields) do result.fieldDamage = result.fieldDamage+damage end\r\n",
+            "    result.damage = result.damage+result.fieldDamage\r\n"
+          ],
+          "after": [
+            "    for _,field in ipairs(groundDamage) do\r\n",
+            "        if bot:HasModifier(field[1]) then\r\n",
+            "            result.fieldPresent = true\r\n",
+            "            local dps = observed[field[1]]\r\n",
+            "            if dps == nil then result.unknownField=true\r\n",
+            "            else result.fieldDamage=result.fieldDamage+bot:GetActualIncomingDamage(dps*horizon,DAMAGE_TYPE_MAGICAL) end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local counted = {}\r\n",
+            "    local function addFocusedMinions(list)\r\n",
+            "        for _,unit in pairs(list) do\r\n",
+            "            if unit ~= nil and not counted[unit] and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)\r\n",
+            "                and not unit:IsHero() and unit:GetAttackTarget() == bot then\r\n",
+            "                counted[unit]=true\r\n",
+            "                result.minionDamage=result.minionDamage+attackDamage(unit,horizon)\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    addFocusedMinions(bot:GetNearbyCreeps(1200,true))\r\n",
+            "    addFocusedMinions(bot:GetNearbyNeutralCreeps(1200))\r\n",
+            "    result.damage = result.heroDamage+result.fieldDamage+result.minionDamage\r\n"
+          ]
+        },
+        {
+          "startLine": 218,
+          "before": [
+            "        if tower ~= nil and tower:CanBeSeen() and J.IsValid(tower) and tower:GetAttackTarget() == bot then\r\n"
+          ],
+          "after": [
+            "        if tower ~= nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() and tower:GetAttackTarget() == bot then\r\n"
+          ]
+        },
+        {
+          "startLine": 226,
+          "before": [
+            "        if source ~= nil and source:CanBeSeen() and source:GetTeam() ~= bot:GetTeam() then\r\n",
+            "            local raw,kind = 0,DAMAGE_TYPE_PHYSICAL\r\n",
+            "            if p.is_attack then raw = source:GetAttackDamage()\r\n",
+            "            elseif p.ability ~= nil then\r\n",
+            "                raw = math.max(p.ability:GetAbilityDamage(),p.ability:GetSpecialValueFloat(\"damage\"))\r\n",
+            "                kind = p.ability:GetDamageType()\r\n",
+            "                if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end\r\n"
+          ],
+          "after": [
+            "        if source == nil or source:IsNull() then\r\n",
+            "            result.unknownProjectile=true\r\n",
+            "        elseif source:GetTeam() ~= bot:GetTeam() then\r\n",
+            "            if not source:CanBeSeen() then\r\n",
+            "                -- The incoming hostile projectile is public; the caster's\r\n",
+            "                -- current attack/spell stats in fog are not. Preserve uncertainty.\r\n",
+            "                result.unknownProjectile=true\r\n",
+            "            else\r\n",
+            "                local raw,kind = 0,DAMAGE_TYPE_PHYSICAL\r\n",
+            "                if p.is_attack then raw = source:GetAttackDamage()\r\n",
+            "                elseif p.ability ~= nil then\r\n",
+            "                    raw = math.max(p.ability:GetAbilityDamage(),p.ability:GetSpecialValueFloat(\"damage\"))\r\n",
+            "                    kind = p.ability:GetDamageType()\r\n",
+            "                    if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end\r\n",
+            "                end\r\n",
+            "                if raw > 0 then result.projectileDamage=result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end\r\n"
+          ]
+        },
+        {
+          "startLine": 234,
+          "before": [
+            "            if raw > 0 then result.projectileDamage = result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 237,
+          "before": [
+            "    -- Flights already launched form a lower bound; do not count them twice as\r\n",
+            "    -- both an in-flight hit and the source's next possible attack/spell.\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 241,
+          "before": [],
+          "after": [
+            "    -- Unknown is not fabricated lethal damage: it denies stationary commitments\r\n",
+            "    -- until the public effect clears or a visible source supplies its value.\r\n",
+            "    result.disengage = result.lethal or result.unknownField\r\n",
+            "    result.unsafe = result.disengage or result.unknownProjectile\r\n"
+          ]
+        },
+        {
+          "startLine": 244,
+          "before": [
+            "-- One boundary for lane attack ownership. The selected TeamRoam Think is the\r\n",
+            "-- only movement writer; selectors and item/hero checks only reject unsafe work.\r\n"
+          ],
+          "after": [
+            "function J.CanSustainRecovery(unit)\r\n",
+            "    if unit == nil or unit:IsNull() or not unit:IsAlive() then return false,nil end\r\n",
+            "    local risk = J.GetVisibleThreatBudget(unit,3.2)\r\n",
+            "    return not risk.fieldPresent and not risk.unknownProjectile and risk.damage == 0, risk\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Opt-in, bounded observation. A submission is never labelled execution.\r\n",
+            "function J.TraceLaneSafety(bot,event,risk,destination)\r\n",
+            "    if bot.xingyiLaneSafetyTrace ~= true then return end\r\n",
+            "    local at = DotaTime()\r\n",
+            "    local times = bot.publicLaneTraceTimes or {}\r\n",
+            "    bot.publicLaneTraceTimes = times\r\n",
+            "    if times[event] ~= nil and at-times[event] < 1.0 then return end\r\n",
+            "    times[event] = at\r\n",
+            "    risk = risk or {}\r\n",
+            "    local pos = bot:GetLocation()\r\n",
+            "    local target = bot:GetTarget()\r\n",
+            "    local targetText = \"none\"\r\n",
+            "    if target ~= nil and not target:IsNull() and (target:GetTeam()==bot:GetTeam() or target:CanBeSeen()) then\r\n",
+            "        targetText=target:GetUnitName()..\":\"..math.floor(GetUnitToUnitDistance(bot,target))\r\n",
+            "    end\r\n",
+            "    local suffix = destination ~= nil and string.format(\" dest=%.0f,%.0f\",destination.x,destination.y) or \"\"\r\n",
+            "    print(string.format(\"[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s\",\r\n",
+            "        at,event,bot:GetUnitName(),tostring(bot:GetActiveMode()),pos.x,pos.y,targetText,bot:NumQueuedActions(),bot:GetHealth(),risk.damage or 0,\r\n",
+            "        risk.fieldDamage or 0,risk.minionDamage or 0,risk.projectileDamage or 0,\r\n",
+            "        tostring(risk.unknownField==true),tostring(risk.unknownProjectile==true),suffix))\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Only the selected TeamRoam Think writes the emergency movement command.\r\n"
+          ]
+        },
+        {
+          "startLine": 248,
+          "before": [
+            "    -- Think, desire and skill selectors share one observation in an engine tick.\r\n",
+            "    -- Healing/movement invalidate it; no observation survives into another tick.\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 253,
+          "before": [
+            "        return old.risk.lethal,old.risk\r\n"
+          ],
+          "after": [
+            "        return old.risk.disengage,old.risk\r\n"
+          ]
+        },
+        {
+          "startLine": 256,
+          "before": [],
+          "after": [
+            "    if not risk.fieldPresent then bot.publicLaneFieldExit=nil end\r\n",
+            "    risk.disengage = risk.disengage or (bot.publicLaneFieldExit == true and risk.fieldPresent)\r\n"
+          ]
+        },
+        {
+          "startLine": 257,
+          "before": [
+            "    return risk.lethal, risk\r\n"
+          ],
+          "after": [
+            "    J.TraceLaneSafety(bot,\"risk-observation\",risk)\r\n",
+            "    if old == nil or old.risk.disengage ~= risk.disengage then\r\n",
+            "        J.TraceLaneSafety(bot,risk.disengage and \"admission-unsafe\" or \"admission-safe\",risk)\r\n",
+            "    end\r\n",
+            "    return risk.disengage,risk\r\n"
+          ]
+        },
+        {
+          "startLine": 259,
+          "before": [],
+          "after": [
+            "\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "645f7713633c1fee24061c6d92c1da9edb5e92f195e94c8e10cef0b81e5557a2",
+      "resultSha256": "f2cfe60594e05b8262ffa2dfe1d8b2343545405577d7fc4695d5abdc7f7d9e06",
+      "issues": [
+        "R296-LANE-SURVIVAL",
+        "R297-QUEUED-RETREAT"
+      ],
+      "operations": [
+        {
+          "startLine": 219,
+          "before": [
+            "        if J.CanNotUseAction(bot) or bot:IsRooted() then return end\r\n"
+          ],
+          "after": [
+            "        if J.CanNotUseAction(bot,true) or bot:IsRooted() then return end\r\n",
+            "        if bot:NumQueuedActions() > 0 then bot:Action_ClearActions(true) end\r\n"
+          ]
+        },
+        {
+          "startLine": 222,
+          "before": [
+            "        bot:Action_MoveToLocation(J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600))\r\n"
+          ],
+          "after": [
+            "        local destination = J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)\r\n",
+            "        local _,risk = J.ShouldDisengageLane(bot)\r\n",
+            "        bot.publicLaneFieldExit = risk.fieldPresent and true or nil\r\n",
+            "        bot:Action_MoveToLocation(destination)\r\n",
+            "        J.TraceLaneSafety(bot,\"retreat-move-submitted\",risk,destination)\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "67c51a2fdb2ae762857baff929569ef31c92a168dd92087175e55fc11ce1e3d5",
+      "resultSha256": "e664da4e1673ac5d3272109c1b12bb61c88fe131565406f2a1493cd30bb05421",
+      "issues": [
+        "R296-LANE-SURVIVAL",
+        "R297-RECOVERY-ADMISSION"
+      ],
+      "operations": [
+        {
+          "startLine": 691,
+          "before": [
+            "\t\t\t\t\tX.SetUseItem( hItem, hItemTarget, sCastType )\r\n",
+            "\r\n",
+            "\t\t\t\t\treturn nSlot + 1\r\n"
+          ],
+          "after": [
+            "\t\t\t\t\tif X.SetUseItem( hItem, hItemTarget, sCastType ) ~= false then\r\n",
+            "\t\t\t\t\t\treturn nSlot + 1\r\n",
+            "\t\t\t\t\tend\r\n"
+          ]
+        },
+        {
+          "startLine": 704,
+          "before": [],
+          "after": [
+            "\r\n",
+            "    local itemName = hItem:GetName()\r\n",
+            "    local risk = nil\r\n",
+            "    if itemName == \"item_flask\" then\r\n",
+            "        local allowed\r\n",
+            "        allowed,risk = J.CanSustainRecovery(hItemTarget)\r\n",
+            "        if not allowed then J.TraceLaneSafety(bot,\"flask-rejected-at-submit\",risk); return false end\r\n",
+            "    elseif itemName == \"item_tpscroll\" then\r\n",
+            "        local channel = hItem:GetChannelTime()\r\n",
+            "        if channel <= 0 then channel=3.0 end\r\n",
+            "        risk = J.GetVisibleThreatBudget(bot,channel)\r\n",
+            "        if risk.unsafe then J.TraceLaneSafety(bot,\"tp-rejected-at-submit\",risk); return false end\r\n",
+            "    end\r\n",
+            "    if risk ~= nil then J.TraceLaneSafety(bot,itemName..\"-submitted\",risk) end\r\n"
+          ]
+        },
+        {
+          "startLine": 1922,
+          "before": [],
+          "after": [
+            "        and J.CanSustainRecovery(bot)\r\n"
+          ]
+        },
+        {
+          "startLine": 1941,
+          "before": [],
+          "after": [
+            "            and J.CanSustainRecovery(npcAlly)\r\n"
+          ]
+        },
+        {
+          "startLine": 4411,
+          "before": [
+            "    if J.GetVisibleThreatBudget(bot,channel).lethal then return BOT_ACTION_DESIRE_NONE end\r\n"
+          ],
+          "after": [
+            "    if J.GetVisibleThreatBudget(bot,channel).unsafe then return BOT_ACTION_DESIRE_NONE end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

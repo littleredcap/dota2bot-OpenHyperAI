@@ -689,9 +689,9 @@ local function ItemUsageComplement()
 						J.SetReportMotive( bDebugMode, sReportItemName..'→'..sMotive )
 					end
 
-					X.SetUseItem( hItem, hItemTarget, sCastType )
-
-					return nSlot + 1
+					if X.SetUseItem( hItem, hItemTarget, sCastType ) ~= false then
+						return nSlot + 1
+					end
 				end
 			end
 		end
@@ -702,6 +702,20 @@ local function ItemUsageComplement()
 end
 
 function X.SetUseItem( hItem, hItemTarget, sCastType )
+
+    local itemName = hItem:GetName()
+    local risk = nil
+    if itemName == "item_flask" then
+        local allowed
+        allowed,risk = J.CanSustainRecovery(hItemTarget)
+        if not allowed then J.TraceLaneSafety(bot,"flask-rejected-at-submit",risk); return false end
+    elseif itemName == "item_tpscroll" then
+        local channel = hItem:GetChannelTime()
+        if channel <= 0 then channel=3.0 end
+        risk = J.GetVisibleThreatBudget(bot,channel)
+        if risk.unsafe then J.TraceLaneSafety(bot,"tp-rejected-at-submit",risk); return false end
+    end
+    if risk ~= nil then J.TraceLaneSafety(bot,itemName.."-submitted",risk) end
 
 	if sCastType == 'none'
 	then
@@ -1920,6 +1934,7 @@ X.ConsiderItemDesire["item_flask"] = function( hItem )
 		and not bot:HasModifier( "modifier_elixer_healing" )
 		and not bot:HasModifier( "modifier_flask_healing" )
 		and not bot:HasModifier( "modifier_juggernaut_healing_ward_heal" )
+        and J.CanSustainRecovery(bot)
 	then
 		hEffectTarget = bot
 		sCastMotive = '自己吃'
@@ -1939,6 +1954,7 @@ X.ConsiderItemDesire["item_flask"] = function( hItem )
 			and not npcAlly:WasRecentlyDamagedByAnyHero( 4.0 )
 			and not npcAlly:IsIllusion()
 			and not npcAlly:IsChanneling()
+            and J.CanSustainRecovery(npcAlly)
 			and npcAlly:GetMaxHealth() - npcAlly:GetHealth() > 550 
 		then
 			if( npcAlly:GetHealth() < nNeedHealAllyHealth )
@@ -4409,7 +4425,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
     -- Do not use enemy cooldowns or a terrain juke as proof of channel survival.
     local channel = hItem:GetChannelTime()
     if channel <= 0 then channel = 3.0 end
-    if J.GetVisibleThreatBudget(bot,channel).lethal then return BOT_ACTION_DESIRE_NONE end
+    if J.GetVisibleThreatBudget(bot,channel).unsafe then return BOT_ACTION_DESIRE_NONE end
 
 
 	if nMode == BOT_MODE_RUNE

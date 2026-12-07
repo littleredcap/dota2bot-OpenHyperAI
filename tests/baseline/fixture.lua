@@ -1,6 +1,7 @@
 -- Strict engine observations for the actual imported common/Roam code.
 -- Missing methods fail instead of silently turning unknown inputs into zero.
 return function()
+    local root=os.getenv("COMPAT_BOTS") or "bots"
     local s={clock=100,game=300,nearby={},allies={},projectiles={},radiusReads={}}
     s.actions={}
     local function unit(v)
@@ -54,6 +55,8 @@ return function()
         end
         function u:GetNearbyHeroes(_,enemy)return enemy and s.enemies or s.allies end
         function u:GetNearbyTowers()return s.towers or {}end
+        function u:GetNearbyCreeps()return s.attackers or {}end
+        function u:GetNearbyNeutralCreeps()return s.neutrals or {}end
         function u:GetAbilityInSlot()return nil end
         function u:GetSpellAmp()return 0 end
         function u:Action_MoveToLocation(loc)s.actions[#s.actions+1]={'move',loc}end
@@ -64,7 +67,7 @@ return function()
     end
     s.unit=unit;s.bot=unit{hero=true,name='npc_dota_hero_skeleton_king',pid=0}
     local function dist(a,b)local x,y=a:GetLocation(),b:GetLocation();return math.sqrt((x.x-y.x)^2+(x.y-y.y)^2)end
-    local e=setmetatable({GetBot=function()return s.bot end,GetScriptDirectory=function()return 'bots'end,
+    local e=setmetatable({GetBot=function()return s.bot end,GetScriptDirectory=function()return root end,
         GetTeam=function()return 2 end,GetOpposingTeam=function()return 3 end,GetTeamPlayers=function()return {}end,
         DotaTime=function()return s.clock end,GameTime=function()return s.game end,
         GetGameMode=function()return 1 end,GetUnitList=function(k)return k==2 and s.enemies or {}end,Vector=function(x,y,z)return {x=x,y=y,z=z}end,
@@ -77,12 +80,12 @@ return function()
     e._G=e
     e.require=function()return {}end
     s.enemies={}
-    s.j=setfenv(assert(loadfile('bots/FunLib/jmz_func.lua')),e)()
+    s.j=setfenv(assert(loadfile(root..'/FunLib/jmz_func.lua')),e)()
     s.j.Role.IsPvNMode=function()return false end
     e.require=function(path)
-        assert(path=='bots/FunLib/jmz_func',path);return s.j
+        assert(path==root..'/FunLib/jmz_func',path);return s.j
     end
-    setfenv(assert(loadfile('bots/mode_team_roam_generic.lua')),e)()
+    setfenv(assert(loadfile(root..'/mode_team_roam_generic.lua')),e)()
     s.roam={GetDesire=e.GetDesire,Think=e.Think,OnStart=e.OnStart,OnEnd=e.OnEnd}
     for i=1,100 do
         local name,value=debug.getupvalue(s.roam.GetDesire,i)

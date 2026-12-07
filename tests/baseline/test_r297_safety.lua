@@ -1,0 +1,265 @@
+local fixture=dofile('tests/baseline/patch742_fixture.lua')
+local scene=dofile('tests/baseline/fixture.lua')
+local passed,errors=0,{}
+local function test(name,fn)local ok,err=pcall(fn);if ok then passed=passed+1 else errors[#errors+1]=name..': '..tostring(err)end end
+local function up(fn,key)
+    for i=1,80 do local k,v=debug.getupvalue(fn,i);if not k then break end;if k==key then return v end end
+    error('missing real upvalue '..key)
+end
+local function setup()
+    local s=fixture('sniper');s.clock=264.4;s.bot.hp=200;s.bot.maxhp=800;s.bot.level=6
+    s.bot.DistanceFromFountain=function()return 6500 end
+    s.j.GetMP=function()return 1 end;s.j.GetAllyCount=function()return 1 end
+    s.env.BOT_MODE_LANING=1;s.env.BOT_MODE_RETREAT=2;s.env.BOT_MODE_DESIRE_MODERATE=.5;s.env.BOT_MODE_DESIRE_HIGH=.75
+    s.bot.GetItemInSlot=function()return nil end
+    function s:loadItemHandlers()
+        self:loadGeneric();local x=up(up(self.env.BuybackUsageThink,'ItemUsageComplement'),'X')
+        x.CanJuke=function()return true end;x.GetNumHeroWithinRange=function()return #self.nearby end
+        x.IsFarmingAlways=function()return false end;self.j.Role.ShouldTpToFarm=function()return false end
+        return x.ConsiderItemDesire,x
+    end
+    return s
+end
+local function field(s)
+    local e=s.unit(800);e.mana=0;e.damage=0;e.abilities={[0]=s.ability('sniper_shrapnel')}
+    s.nearby={e};s.bot.modifiers={modifier_sniper_shrapnel_slow=true};return e
+end
+local function minion(s)
+    local u=s.unit(100);u.hero=false;u.damage=60;u.range=150;u.target=s.bot;return u
+end
+local function retreat(s)
+    s.bot.v.hp=10;s.enemies={s.unit{hero=true,team=3,x=100,range=600,damage=100}}
+    s.j.GetTeamFountain=function()return{x=-6000,y=-6000}end
+    s.j.GetLocationTowardDistanceLocation=function()return{x=-600,y=-600}end
+end
+
+test('observed field persists after caster visibility is lost without private reads',function()
+    local s=setup();local e=field(s);s.bot.recent=true;assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==90)
+    e.visible=false;e.GetMana=function()error('fog mana')end;e.GetLocation=function()error('fog location')end
+    e.GetAbilityInSlot=function()error('fog abilities')end;e.GetAbilityByName=function()error('fog field')end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==90)
+end)
+test('field history still applies when the caster leaves the current unit list',function()
+    local s=setup();field(s);s.bot.recent=true;s.j.GetVisibleThreatBudget(s.bot,3);s.nearby={}
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==90)
+end)
+test('cached public amp is retained without reading a hidden source again',function()
+    local s=setup();local e=field(s);s.bot.recent=true;e.GetSpellAmp=function()return .5 end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==135)
+    e.visible=false;e.GetSpellAmp=function()error('private amp')end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==135)
+end)
+test('own modifier does not disappear from risk when recent-damage flag is false',function()
+    local s=setup();field(s);s.bot.recent=false
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==90)
+end)
+test('unknown active field is unsafe without fabricated lethal damage',function()
+    local s=setup();s.bot.modifiers={modifier_sniper_shrapnel_slow=true}
+    local r=s.j.GetVisibleThreatBudget(s.bot,3);assert(r.unknownField and r.unsafe and not r.lethal and r.damage==0)
+end)
+test('a missing modifier clears cached field values before a separate application',function()
+    local s=setup();field(s);s.bot.recent=true;s.j.GetVisibleThreatBudget(s.bot,3)
+    s.bot.modifiers={};s.nearby={};assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==0)
+    s.bot.modifiers={modifier_sniper_shrapnel_slow=true};assert(s.j.GetVisibleThreatBudget(s.bot,3).unknownField)
+end)
+test('death clears retained public effect observations',function()
+    local s=setup();field(s);s.bot.recent=true;s.j.GetVisibleThreatBudget(s.bot,3)
+    s.bot.IsAlive=function()return false end;s.j.GetVisibleThreatBudget(s.bot,3)
+    assert(s.bot.publicGroundThreat==nil)
+end)
+test('active fields add, while two copies of one field are counted once',function()
+    local s=setup();local e=field(s);local v=s.unit(900);v.mana=0;v.damage=0;v.abilities={[0]=s.ability('viper_nethertoxin')}
+    s.nearby={e,e,v};s.bot.recent=true;s.bot.modifiers.modifier_viper_nethertoxin=true
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==195)
+end)
+test('past hero damage alone does not create an imaginary ground field',function()
+    local s=setup();s.bot.recent=true;assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==0)
+end)
+test('visible lane creeps actually focusing the hero enter the lethal budget',function()
+    local s=setup();local c=minion(s);s.bot.GetNearbyCreeps=function()return{c}end;s.bot.hp=100
+    local r=s.j.GetVisibleThreatBudget(s.bot,3);assert(r.minionDamage==120 and r.lethal)
+end)
+test('visible neutral focus closes the R297 low-health TP omission',function()
+    local s=setup();local c=minion(s);s.bot.GetNearbyNeutralCreeps=function()return{c}end;s.bot.hp=21
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).lethal)
+end)
+test('nearby creeps fighting someone else do not fabricate incoming damage',function()
+    local s=setup();local c=minion(s);c.target=s.unit(0);s.bot.GetNearbyCreeps=function()return{c}end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('one neutral returned in both queries is counted only once',function()
+    local s=setup();local c=minion(s);s.bot.GetNearbyCreeps=function()return{c}end;s.bot.GetNearbyNeutralCreeps=function()return{c}end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).minionDamage==120)
+end)
+test('hidden minion is discarded before target, damage or position reads',function()
+    local s=setup();local c=minion(s);c.visible=false;c.GetLocation=function()error('fog creep')end;c.GetAttackTarget=function()error('fog focus')end
+    s.bot.GetNearbyCreeps=function()return{c}end;assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('current resistance and regeneration apply to focused minion damage',function()
+    local s=setup();local c=minion(s);s.bot.GetNearbyCreeps=function()return{c}end;s.bot.hp=40;s.bot.regen=10
+    s.bot.GetActualIncomingDamage=function(_,d)return d*.5 end
+    local r=s.j.GetVisibleThreatBudget(s.bot,3);assert(r.minionDamage==60 and not r.lethal)
+end)
+test('a flask is denied while a known modifier remains even without recent-hero flag',function()
+    local s=setup();s.bot.modifiers={modifier_sniper_shrapnel_slow=true};s.bot.recent=false
+    local items=s:loadItemHandlers();assert(items.item_flask({})==0)
+end)
+test('an uncontested low-health flask remains available',function()
+    local s=setup();s.bot.recent=false;local items=s:loadItemHandlers();local d,target=items.item_flask({})
+    assert(d>0 and target==s.bot)
+end)
+test('a damaging projectile prevents starting interruptible recovery',function()
+    local s=setup();local c=minion(s);s.bot.projectiles={{caster=c,is_attack=true}}
+    assert(not s.j.CanSustainRecovery(s.bot));local items=s:loadItemHandlers();assert(items.item_flask({})==0)
+end)
+test('support cannot waste a flask on an ally standing in the damage field',function()
+    local s=setup();s.bot.hp=800;local ally=s.unit(100);ally.team=2;ally.hp=100;ally.maxhp=800
+    ally.modifiers={modifier_sniper_shrapnel_slow=true};s.allies={s.bot,ally};local items=s:loadItemHandlers()
+    assert(items.item_flask({})==0)
+end)
+test('safe low-health ally still receives support recovery',function()
+    local s=setup();s.bot.hp=800;local ally=s.unit(100);ally.team=2;ally.hp=100;ally.maxhp=800;s.allies={s.bot,ally}
+    local items=s:loadItemHandlers();local d,target=items.item_flask({});assert(d>0 and target==ally)
+end)
+test('flask submission rechecks a target whose situation changed after selection',function()
+    local s=setup();local items,x=s:loadItemHandlers();assert(items.item_flask({})>0)
+    s.bot.modifiers={modifier_sniper_shrapnel_slow=true};local calls=0;s.bot.Action_UseAbilityOnEntity=function()calls=calls+1 end
+    x.SetUseItem({GetName=function()return'item_flask'end},s.bot,'unit');assert(calls==0)
+end)
+test('safe flask submission emits one action',function()
+    local s=setup();local _,x=s:loadItemHandlers();local calls=0;s.bot.Action_UseAbilityOnEntity=function()calls=calls+1 end
+    x.SetUseItem({GetName=function()return'item_flask'end},s.bot,'unit');assert(calls==1)
+end)
+test('a known-hazard unknown-value field cannot start a TP via recovery fallback',function()
+    local s=setup();s.bot.hp=100;s.bot.recent=true;s.bot.GetActiveMode=function()return 2 end;s.bot.GetActiveModeDesire=function()return .8 end
+    s.bot.modifiers={modifier_sniper_shrapnel_slow=true};local items=s:loadItemHandlers()
+    assert(items.item_tpscroll(s.ability('item_tpscroll'))==0)
+end)
+test('focused neutral damage cannot start the low-health TP',function()
+    local s=setup();local c=minion(s);s.bot.GetNearbyNeutralCreeps=function()return{c}end;s.bot.hp=21
+    s.bot.GetActiveMode=function()return 2 end;s.bot.GetActiveModeDesire=function()return .8 end
+    local items=s:loadItemHandlers();assert(items.item_tpscroll(s.ability('item_tpscroll'))==0)
+end)
+test('lethal retreat clears queued stale work and submits the sole movement',function()
+    local s=scene();retreat(s);s.bot.v.queued=1;s.roam.GetDesire();s.roam.Think()
+    local clear,move=0,0;for _,a in ipairs(s.actions)do if a[1]=='clear'then clear=clear+1 elseif a[1]=='move'then move=move+1 end end
+    assert(clear==1 and move==1)
+end)
+test('ignore-queue is explicit; the ordinary action constraint remains unchanged',function()
+    local s=scene();s.bot.v.queued=1;assert(s.j.CanNotUseAction(s.bot));assert(not s.j.CanNotUseAction(s.bot,true))
+end)
+test('unrelated active channel is protected from queued-work clearing',function()
+    local s=scene();retreat(s);s.bot.v.queued=1;s.bot.v.channel=true;s.roam.GetDesire();s.roam.Think()
+    for _,a in ipairs(s.actions)do assert(a[1]~='clear' and a[1]~='move')end
+end)
+test('safe started last hit retains its action and is not replaced by retreat',function()
+    local s=scene();s.bot.v.hp=700;s.nearby={s.unit{hp=20,team=3,x=100}};s.roam.GetDesire();s.roam.Think()
+    assert(s.actions[#s.actions][1]=='attack');for _,a in ipairs(s.actions)do assert(a[1]~='clear')end
+end)
+test('disabled trace cannot add logging or mode queries to a risk check',function()
+    local s=setup();s.env.print=function()error('trace should be opt-in')end;s.bot.GetActiveMode=function()error('trace mode read')end
+    s.j.GetVisibleThreatBudget(s.bot,3)
+end)
+test('selected retreat diagnostic calls the command submitted, with no execution claim',function()
+    local s=scene();retreat(s);s.bot.xingyiLaneSafetyTrace=true;local lines={};s.env.print=function(x)lines[#lines+1]=x end
+    s.roam.GetDesire();s.roam.Think();local found=false
+    for _,line in ipairs(lines)do if line:find('event=retreat-move-submitted',1,true)then found=true;assert(line:find('dest=',1,true))end end
+    assert(found)
+end)
+test('TP submission rechecks a newly unsafe field before writing the action',function()
+    local s=setup();local _,x=s:loadItemHandlers();s.bot.modifiers={modifier_sniper_shrapnel_slow=true}
+    local calls=0;s.bot.Action_UseAbilityOnLocation=function()calls=calls+1 end
+    x.SetUseItem(s.ability('item_tpscroll'),{x=-6000,y=-6000},'ground');assert(calls==0)
+end)
+test('safe TP submission still writes exactly one action',function()
+    local s=setup();local _,x=s:loadItemHandlers();local calls=0;s.bot.Action_UseAbilityOnLocation=function()calls=calls+1 end
+    x.SetUseItem(s.ability('item_tpscroll'),{x=-6000,y=-6000},'ground');assert(calls==1)
+end)
+test('a hostile projectile remains unsafe after its source becomes hidden',function()
+    local s=setup();local e=minion(s);e.visible=false;e.GetLocation=function()error('fog position')end;e.GetAttackDamage=function()error('fog attack')end
+    s.bot.projectiles={{caster=e,is_attack=true}};local r=s.j.GetVisibleThreatBudget(s.bot,3)
+    assert(r.unknownProjectile and r.unsafe and not r.lethal and r.damage==0)
+end)
+test('unknown hostile projectile blocks interruptible recovery',function()
+    local s=setup();local e=minion(s);e.visible=false;s.bot.projectiles={{caster=e,is_attack=true}}
+    local items=s:loadItemHandlers();assert(items.item_flask({})==0)
+end)
+test('an allied tracking projectile is not invented as enemy damage',function()
+    local s=setup();local e=minion(s);e.team=2;e.visible=false;s.bot.projectiles={{caster=e,is_attack=true}}
+    local r=s.j.GetVisibleThreatBudget(s.bot,3);assert(r.damage==0 and not r.unknownProjectile)
+end)
+test('focused minion attacks and their already-launched projectile are not double counted',function()
+    local s=setup();local c=minion(s);s.bot.GetNearbyCreeps=function()return{c}end;s.bot.projectiles={{caster=c,is_attack=true}}
+    local r=s.j.GetVisibleThreatBudget(s.bot,3);assert(r.minionDamage==120 and r.projectileDamage==60 and r.damage==120)
+end)
+test('unknown hostile projectile blocks TP at the submission boundary',function()
+    local s=setup();local _,x=s:loadItemHandlers();local e=minion(s);e.visible=false;s.bot.projectiles={{caster=e,is_attack=true}}
+    local calls=0;s.bot.Action_UseAbilityOnLocation=function()calls=calls+1 end
+    x.SetUseItem(s.ability('item_tpscroll'),{x=-6000,y=-6000},'ground');assert(calls==0)
+end)
+test('denied flask does not claim an item action and hide the next usable item',function()
+    local s=setup();local _,x=s:loadItemHandlers();local itemLoop=up(s.env.BuybackUsageThink,'ItemUsageComplement')
+    s.bot.modifiers={modifier_sniper_shrapnel_slow=true};for _,method in ipairs({'IsMuted','IsHexed','IsStunned','IsUsingAbility','IsCastingAbility'})do s.bot[method]=function()return false end end
+    s.bot.NumQueuedActions=function()return 0 end
+    x.SetStashItemTimeUpdate=function()end;x.WillBreakInvisible=function()return false end;x.IsItemInStash=function()return false end
+    local flask={GetName=function()return'item_flask'end,IsFullyCastable=function()return true end}
+    local wand={GetName=function()return'item_magic_wand'end,IsFullyCastable=function()return true end}
+    s.bot.GetItemInSlot=function(_,slot)return slot==5 and flask or(slot==4 and wand or nil)end
+    x.ConsiderItemDesire.item_flask=function()return .8,s.bot,'unit'end
+    x.ConsiderItemDesire.item_magic_wand=function()return .8,s.bot,'none'end
+    local commands={};s.bot.Action_UseAbility=function(_,item)commands[#commands+1]=item:GetName()end
+    s.bot.Action_UseAbilityOnEntity=function(_,item)commands[#commands+1]=item:GetName()end
+    assert(itemLoop()==5 and #commands==1 and commands[1]=='item_magic_wand')
+end)
+test('an invalid incoming caster is uncertain without querying its private state',function()
+    local s=setup();local e=minion(s);e.IsNull=function()return true end;e.GetTeam=function()error('invalid caster')end
+    s.bot.projectiles={{caster=e,is_attack=true}};assert(s.j.GetVisibleThreatBudget(s.bot,3).unknownProjectile)
+end)
+test('enabled trace ignores a stale target and emits at most one event per second',function()
+    local s=scene();s.bot.xingyiLaneSafetyTrace=true;local target=s.unit();target.IsNull=function()return true end
+    target.GetTeam=function()error('stale target')end;s.bot.v.target=target;local lines={};s.env.print=function(x)lines[#lines+1]=x end
+    s.j.TraceLaneSafety(s.bot,'probe',{});s.j.TraceLaneSafety(s.bot,'probe',{});assert(#lines==1)
+    s.clock=s.clock+1;s.j.TraceLaneSafety(s.bot,'probe',{});assert(#lines==2)
+end)
+test('a flask cannot be submitted to a dead or missing target',function()
+    local s=setup();local _,x=s:loadItemHandlers();local calls=0;s.bot.Action_UseAbilityOnEntity=function()calls=calls+1 end
+    local flask={GetName=function()return'item_flask'end};s.bot.dead=true
+    x.SetUseItem(flask,s.bot,'unit');x.SetUseItem(flask,nil,'unit');assert(calls==0)
+end)
+test('actual non-building validity guard must not exclude tower focus',function()
+    local s=setup();s.j.IsValid=s.actualIsValid;s.j.IsValidHero=s.actualIsValidHero
+    local tower=minion(s);tower.range=700;tower.damage=100;tower.IsBuilding=function()return true end
+    s.bot.GetNearbyTowers=function()return{tower}end;s.bot.hp=150
+    local r=s.j.GetVisibleThreatBudget(s.bot,3);assert(r.towerDamage==200 and r.lethal)
+end)
+test('actual tower firing elsewhere remains a safe counterexample',function()
+    local s=setup();s.j.IsValid=s.actualIsValid;s.j.IsValidHero=s.actualIsValidHero
+    local tower=minion(s);tower.range=700;tower.damage=100;tower.IsBuilding=function()return true end;tower.target=s.unit(0)
+    s.bot.GetNearbyTowers=function()return{tower}end;assert(s.j.GetVisibleThreatBudget(s.bot,3).towerDamage==0)
+end)
+test('unknown flight blocks stationary recovery without replacing a safe last hit',function()
+    local s=scene();s.bot.v.hp=700;s.nearby={s.unit{hp=20,team=3,x=100}}
+    local source=s.unit{hero=true,team=3,hidden=true};s.bot.v.projectiles={{caster=source,is_attack=true}}
+    s.roam.GetDesire();s.roam.Think();assert(s.actions[#s.actions][1]=='attack')
+    local withdraw,risk=s.j.ShouldDisengageLane(s.bot);assert(not withdraw and risk.unknownProjectile and risk.unsafe)
+end)
+test('selected field exit stays selected after risk drops, until the public effect clears',function()
+    local s=scene();retreat(s);s.bot.v.modifiers={modifier_sniper_shrapnel_slow=true};s.enemies={}
+    s.roam.GetDesire();s.roam.Think();assert(s.bot.publicLaneFieldExit==true)
+    local e=s.unit{hero=true,team=3,x=100,damage=0};e.GetAbilityByName=function(_,name)
+        if name=='sniper_shrapnel'then return{IsTrained=function()return true end,GetSpecialValueFloat=function()return 30 end}end
+    end
+    s.enemies={e};s.bot.v.hp=700;s.clock=s.clock+.1;assert(s.j.ShouldDisengageLane(s.bot))
+    s.bot.v.modifiers={};s.clock=s.clock+.1;assert(not s.j.ShouldDisengageLane(s.bot));assert(s.bot.publicLaneFieldExit==nil)
+end)
+test('a safety proposal that was never executed does not acquire field-exit ownership',function()
+    local s=scene();retreat(s);s.bot.v.modifiers={modifier_sniper_shrapnel_slow=true};s.enemies={};s.roam.GetDesire()
+    assert(s.bot.publicLaneFieldExit==nil)
+    local e=s.unit{hero=true,team=3,x=100,damage=0};e.GetAbilityByName=function(_,name)
+        if name=='sniper_shrapnel'then return{IsTrained=function()return true end,GetSpecialValueFloat=function()return 30 end}end
+    end
+    s.enemies={e};s.bot.v.hp=700;s.clock=s.clock+.1;assert(not s.j.ShouldDisengageLane(s.bot))
+end)
+for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
+print('R297 safety: '..passed..' passed, '..#errors..' failed')
+assert(#errors==0,'R297 safety regression')

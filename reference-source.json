@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕: ec4dc84 combined survival/Sniper candidate played R297 fixed five heroes for10min; +4604 team NW, mid+110 with one death; not stable or full-roster acceptance",
+  "runtimeStatus": "星奕: R297 public threat/recovery admission rewritten after repeated survival failure; offline candidate, not played",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "67c51a2fdb2ae762857baff929569ef31c92a168dd92087175e55fc11ce1e3d5",
+    "ability_item_usage_generic.lua": "e664da4e1673ac5d3272109c1b12bb61c88fe131565406f2a1493cd30bb05421",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "61169c3dd512c13d24b37103d9652b48d453a74175a44f993d019339d5faf788",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "efb44bac247af3d09874c1c0a77a2b747b7c4102e6370a4a52001e13f140830a",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "645f7713633c1fee24061c6d92c1da9edb5e92f195e94c8e10cef0b81e5557a2",
+    "mode_team_roam_generic.lua": "f2cfe60594e05b8262ffa2dfe1d8b2343545405577d7fc4695d5abdc7f7d9e06",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "78a2ff2ca4b5858befcefdf8227a32b5fa86daa64059577286cbca2c3ca9ce72"
+    "FunLib/jmz_func.lua": "eebd775db5c413f29e197303be62f81c0ee1ef58f82a09e7c25412b6cfc3bc0b"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -273,6 +273,18 @@
           "R296-SURVIVAL-BUDGET"
         ],
         "patchSha256": "964bb801e509f85b93738d0b134ae04d08f13679b51fcb5b44e7ecd4e4fd2185"
+      },
+      {
+        "kind": "r297-public-threat-admission",
+        "issues": [
+          "R296-LANE-SURVIVAL",
+          "R297-FIELD-OBSERVATION",
+          "R297-FOCUSED-MINIONS",
+          "R297-INFLIGHT-OBSERVATION",
+          "R297-TOWER-VALIDITY",
+          "R297-FIELD-EXIT-HANDOFF"
+        ],
+        "patchSha256": "14ae1a8db067407365b1f6f3609eb9135b319037565d4b32164ba7b7939e5b1c"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -290,6 +302,14 @@
           "R296-TP-HEAL"
         ],
         "patchSha256": "964bb801e509f85b93738d0b134ae04d08f13679b51fcb5b44e7ecd4e4fd2185"
+      },
+      {
+        "kind": "r297-public-threat-admission",
+        "issues": [
+          "R296-LANE-SURVIVAL",
+          "R297-RECOVERY-ADMISSION"
+        ],
+        "patchSha256": "14ae1a8db067407365b1f6f3609eb9135b319037565d4b32164ba7b7939e5b1c"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -852,18 +872,26 @@
           "R296-ATTACK-OWNERSHIP"
         ],
         "patchSha256": "964bb801e509f85b93738d0b134ae04d08f13679b51fcb5b44e7ecd4e4fd2185"
+      },
+      {
+        "kind": "r297-public-threat-admission",
+        "issues": [
+          "R296-LANE-SURVIVAL",
+          "R297-QUEUED-RETREAT"
+        ],
+        "patchSha256": "14ae1a8db067407365b1f6f3609eb9135b319037565d4b32164ba7b7939e5b1c"
       }
     ]
   },
   "validation": {
-    "lua51Syntax": 93,
-    "luaTestEntries": 11,
-    "behaviorChecks": 211,
+    "lua51Syntax": 94,
+    "luaTestEntries": 12,
+    "behaviorChecks": 257,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5
+    "liveMatch": false,
+    "liveMatchHeroCount": 0
   },
   "liveMatches": [
     {

@@ -217,10 +217,15 @@ function Think()
         if bot:HasModifier("modifier_teleporting") then
             bot:Action_ClearActions(true)
         end
-        if J.CanNotUseAction(bot) or bot:IsRooted() then return end
+        if J.CanNotUseAction(bot,true) or bot:IsRooted() then return end
+        if bot:NumQueuedActions() > 0 then bot:Action_ClearActions(true) end
         targetUnit = nil
         bot:SetTarget(nil)
-        bot:Action_MoveToLocation(J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600))
+        local destination = J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)
+        local _,risk = J.ShouldDisengageLane(bot)
+        bot.publicLaneFieldExit = risk.fieldPresent and true or nil
+        bot:Action_MoveToLocation(destination)
+        J.TraceLaneSafety(bot,"retreat-move-submitted",risk,destination)
         return
     end
 
