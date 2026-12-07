@@ -363,7 +363,8 @@ end
 -- or an enemy shot committed to a creep. Take Aim must not start a chase.
 local function CanAimInLane(target)
     if J.IsRetreating(bot) or J.IsAttacking(bot) or target == nil or not target:CanBeSeen()
-        or not J.IsValidHero(target) or J.IsSuspiciousIllusion(target) or nHP < 0.6
+        or not J.IsValidHero(target) or target:IsAttackImmune() or target:IsInvulnerable()
+        or J.IsSuspiciousIllusion(target) or nHP < 0.6
         or not J.IsInRange(bot,target,bot:GetAttackRange()-75) or X.HasLaningCreepShot(0.1) then return false end
     local enemyCreeps = #bot:GetNearbyLaneCreeps(600,true)
     local cover = #bot:GetNearbyLaneCreeps(600,false) >= math.max(2,enemyCreeps-1)

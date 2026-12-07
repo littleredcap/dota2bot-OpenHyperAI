@@ -9,7 +9,7 @@
   "files": {
     "BotLib/hero_sniper.lua": {
       "baseSha256": "dbef1164aaaec4a022505264396b58ca92e4a2f22a3a66c52a1df79b3c957e80",
-      "resultSha256": "9a2ffdf2e992961387f673513c62ad228ff7fb70143cd892dbdf307164d2aab8",
+      "resultSha256": "b38b8eec16ede6d780eb475075ee252cd536cc779de1101ba74cead311271c5a",
       "issues": [
         "XY-SNIPER-MID-BUILD",
         "XY-SNIPER-LANE-Q",
@@ -164,7 +164,8 @@
             "-- or an enemy shot committed to a creep. Take Aim must not start a chase.\r\n",
             "local function CanAimInLane(target)\r\n",
             "    if J.IsRetreating(bot) or J.IsAttacking(bot) or target == nil or not target:CanBeSeen()\r\n",
-            "        or not J.IsValidHero(target) or J.IsSuspiciousIllusion(target) or nHP < 0.6\r\n",
+            "        or not J.IsValidHero(target) or target:IsAttackImmune() or target:IsInvulnerable()\r\n",
+            "        or J.IsSuspiciousIllusion(target) or nHP < 0.6\r\n",
             "        or not J.IsInRange(bot,target,bot:GetAttackRange()-75) or X.HasLaningCreepShot(0.1) then return false end\r\n",
             "    local enemyCreeps = #bot:GetNearbyLaneCreeps(600,true)\r\n",
             "    local cover = #bot:GetNearbyLaneCreeps(600,false) >= math.max(2,enemyCreeps-1)\r\n",

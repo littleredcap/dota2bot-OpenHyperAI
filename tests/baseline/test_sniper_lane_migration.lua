@@ -199,6 +199,16 @@ test('the deterministic mid plan can spend all fifteen legal level points',funct
     for level=1,15 do s.bot.level=level;points=points+1;while points>0 do if not s.j.Skill.TryLevelUp(s.bot,s.module.sSkillList)then break end end end
     assert(spent==15 and points==0)
 end)
+test('Aim rejects unseen, attack-immune and invulnerable targets',function()
+    for _,key in ipairs({'hidden','immune','invulnerable'})do
+        local s=setup();s:wave(450);s.creeps={s:creep(400),s:creep(420)}
+        s.allyCreeps={s:creep(300,500,false),s:creep(350,500,false)};s:activate('sniper_take_aim')
+        if key=='hidden'then s.enemy.visible=false
+        elseif key=='immune'then s.enemy.IsAttackImmune=function()return true end
+        else s.enemy.IsInvulnerable=function()return true end end
+        s:warm();assert(s.module.ConsiderE()==0,key)
+    end
+end)
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('Sniper OHA lane migration: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0)
