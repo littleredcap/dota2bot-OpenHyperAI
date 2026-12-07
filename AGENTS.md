@@ -1,3 +1,7 @@
+# Reference baseline branch
+
+On this branch, start with docs/BOT_TDX_BASELINE_7_42.md and reference-source.json. Do not build or generate Lua from the retained legacy TypeScript. Run npm run check:offline for the baseline suite; the historical OHA tests are not the active suite. Keep the upstream import, compatibility fixes and reports in separate commits. Original author headers and declared adaptation hashes must remain auditable. Match recording and fair-information rules below still apply.
+
 # OpenHyperAI agent instructions
 
 - For architecture, generated sources and patch changes, start with [CLAUDE.md](CLAUDE.md) and [the architecture guide](docs/ARCHITECTURE.md).

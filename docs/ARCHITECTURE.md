@@ -1,3 +1,9 @@
+# 当前分支架构说明
+
+`codex/tdx-baseline-7.42`为独立参考基线：bots目录只含76份参考Lua；旧OHA controller与资源交接不加载。本分支使用原始native Lane + Lua TeamRoam和参考英雄/通用库。先读[当前基线说明](BOT_TDX_BASELINE_7_42.md)。下方为OHA祖先架构，未自动适用于本分支。
+
+---
+
 # Dota 2 Bot Architecture Guide
 
 This document is the single source of truth for understanding, maintaining, and updating the dota2bot-OpenHyperAI codebase. It is designed so that a developer (or AI assistant) can quickly make targeted updates without re-scanning the entire repository.

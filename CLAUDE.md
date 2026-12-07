@@ -1,3 +1,9 @@
+# 本分支：天地星参考基线
+
+本分支已改为76份原始参考Lua的独立基线。先读[当前基线说明](docs/BOT_TDX_BASELINE_7_42.md)及[核验矩阵](docs/BOT_TDX_HERO_REVIEW_7_42.md)。不构建、不从旧TypeScript生成Lua；旧OHA架构与下方指南仅作历史迁移资料。默认使用package中的基线离线检查。
+
+---
+
 # Dota 2 Bot Scripts - Claude Code Guide
 
 ## Project Overview
