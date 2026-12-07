@@ -38,9 +38,12 @@
       "report": "docs/BOT_MATCH_REGRESSION_9125906427.md"
     }
   ],
-  "state": "reviewing-risk-before-next-run",
+  "state": "risk-rewrite-required-before-next-match",
   "qualifiedRuns": 2,
   "passedRuns": 1,
   "requiredRuns": 5,
-  "requiredPasses": 4
+  "requiredPasses": 4,
+  "nextCandidateCode": "fc02fd968f8b06631dbd74c8261a945f4eccad40",
+  "nextCandidateLiveReady": false,
+  "nextCandidateReason": "Rune approach offline fixed; repeated risk/TP contract still requires scoped rewrite; existing2matches belong only to c839cca"
 }

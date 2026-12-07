@@ -6,7 +6,7 @@
 
 当前安全边界见[R297职责重写](BOT_R297_SAFETY_REWRITE_20261207.md)：jmz_func只根据公开/已观测信息给风险，TP/大药和进攻入口共用；只有获选TeamRoam Think发紧急移动。生效场观测不随caster进迷雾消失，退出状态只在实际发令后持有并随己方效果消失释放；未知弹道只阻止站定恢复，不抢正常尾刀。旧TS不生成这些Lua。
 
-[R299控符生命周期](BOT_MATCH_REGRESSION_9125696658.md)仍由原Rune模式唯一执行：GetDesire只选机会，Think重新确认；未知符仅短刷窗检查，可用符先于未知点，已提交任务固定截止不续租。AVAILABLE使用原生PickUpRune，过期/消失让出正常对线，保护已有攻击/施法队列。新增默认关闭的Rune候选/状态/截止与提交日志。
+[R299控符生命周期](BOT_MATCH_REGRESSION_9125696658.md)仍由原Rune模式唯一执行：GetDesire只选机会，Think重新确认；未知符仅短刷窗检查，可用符先于未知点，已提交任务固定截止不续租。AVAILABLE由同一Think先显式接近真实符点、近距才PickUpRune（R302已证实远距pickup未兑现位移），过期/消失让出正常对线，保护已有攻击/施法队列。新增默认关闭的Rune候选/状态/截止与提交日志。
 
 ---
 
