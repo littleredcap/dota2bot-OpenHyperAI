@@ -247,6 +247,56 @@ test('clearing the following burn releases its effect ledger immediately',functi
     local s=setup();equip(s,{'skeleton_king_hellfire_blast'},0);s.bot.modifiers={modifier_skeleton_king_hellfire_blast=true};risk(s)
     s.bot.modifiers={};s.nearby={};near(risk(s).dotDamage,0);assert(next(s.bot.publicFollowingThreat)==nil)
 end)
+test('R303 linked creep never becomes a hero spatial observer',function()
+    local s=setup();local ally=bonds(s)
+    for _,method in ipairs({'GetNearbyHeroes','GetNearbyCreeps','GetNearbyNeutralCreeps','GetNearbyTowers'})do
+        ally[method]=function()error('linked creep cannot own '..method)end
+    end
+    near(risk(s).bondDamage,18)
+end)
+test('linked target nil flights remain uncertainty rather than crashing',function()
+    local s=setup();local ally=bonds(s);ally.GetIncomingTrackingProjectiles=function()return nil end
+    local r=risk(s,3,'tp');near(r.bondDamage,18);assert(r.unknownEffect and r.unsafe)
+end)
+test('nil linked flights do not become permanent forced retreat',function()
+    local s=setup();local ally=bonds(s);ally.GetIncomingTrackingProjectiles=function()return nil end
+    local r=risk(s);assert(r.unknownEffect and not r.disengage)
+end)
+test('nil nearby allied heroes does not truncate the creep-link observation list',function()
+    local s=setup();bonds(s);s.bot.GetNearbyHeroes=function()return nil end;near(risk(s).bondDamage,18)
+end)
+test('nil controlled-hero nearby creep list is an empty observation, not a Lua exception',function()
+    local s=setup();s.bot.GetNearbyCreeps=function()return nil end;near(risk(s).damage,0)
+end)
+test('nil controlled-hero nearby neutral and tower lists are safe API boundaries',function()
+    local s=setup();s.bot.GetNearbyNeutralCreeps=function()return nil end;s.bot.GetNearbyTowers=function()return nil end
+    near(risk(s).damage,0)
+end)
+test('nil own tracking-projectile result does not throw away the risk function',function()
+    local s=setup();s.bot.GetIncomingTrackingProjectiles=function()return nil end;near(risk(s).damage,0)
+end)
+test('nil visible-enemy list permits normal risk evaluation without invented foes',function()
+    local s=setup();s.env.GetUnitList=function()return nil end;near(risk(s).damage,0)
+end)
+test('shared snapshot keeps other visible threats when a linked target has no queries',function()
+    local s=setup();local ally,c=bonds(s);ally.GetNearbyCreeps=function()return nil end
+    local direct=creep(s,s.bot);s.bot.GetNearbyCreeps=function(_,_,enemy)return enemy and {c,direct} or {ally}end
+    local r=risk(s);near(r.minionDamage,120);near(r.bondDamage,18);near(r.damage,138)
+end)
+test('Word diagnostic records missing target input without guessing hostile attribution',function()
+    local s=setup();equip(s,{'warlock_shadow_word'},0);s.bot.xingyiLaneSafetyTrace=true
+    s.bot.modifiers={modifier_warlock_shadow_word=true};local lines={};s.env.print=function(x)lines[#lines+1]=x end
+    local r=risk(s);assert(r.unknownEffect and not r.hostileWord)
+    assert(#lines==1 and lines[1]:find('active=nil',1,true) and lines[1]:find('target=nil',1,true))
+    risk(s);assert(#lines==1);s.clock=s.clock+1;risk(s);assert(#lines==2)
+end)
+test('Word diagnostics cannot read a hidden caster input',function()
+    local s=setup();equip(s,{'warlock_shadow_word'},0);s.bot.xingyiLaneSafetyTrace=true;s.enemy.visible=false
+    s.enemy.GetAbilityTarget=function()error('private target')end;s.enemy.GetCurrentActiveAbility=function()error('private active')end
+    s.bot.modifiers={modifier_warlock_shadow_word=true};s.env.print=function()error('no visible Word caster')end
+    assert(risk(s).unknownEffect)
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R303 risk commitments: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R303 risk commitment regression')

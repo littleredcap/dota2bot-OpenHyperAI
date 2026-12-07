@@ -268,7 +268,7 @@ local function heroThreat(enemy,bot,horizon)
     return best,bestSpell,maxControl,interrupt
 end
 
-local function observeEffects(bot,enemies,at)
+local function observeEffects(bot,enemies,at,allies)
     local observed=bot.publicGroundThreat or {};bot.publicGroundThreat=observed
     for _,field in ipairs(groundDamage) do if not bot:HasModifier(field[1]) then observed[field[1]]=nil end end
     local following=bot.publicFollowingThreat or {};bot.publicFollowingThreat=following
@@ -278,8 +278,8 @@ local function observeEffects(bot,enemies,at)
     -- for healing and harm. A modifier alone never proves the caster or damage.
     local word=bot.publicWordCasts or {};bot.publicWordCasts=word
     local casters,seen={},{}
-    for _,list in ipairs({enemies,bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)}) do
-        for _,u in pairs(list) do
+    for _,list in ipairs({enemies,allies}) do
+        for _,u in pairs(list or {}) do
             if u~=nil and not seen[u] and not u:IsNull() and u:CanBeSeen() and u:IsAlive() and not u:IsIllusion() then
                 seen[u]=true;casters[#casters+1]=u
             end
@@ -287,6 +287,23 @@ local function observeEffects(bot,enemies,at)
     end
     for _,u in ipairs(casters) do
         local active=u:GetCurrentActiveAbility()
+        if bot.xingyiLaneSafetyTrace==true and (bot:HasModifier(wordModifier) or (active~=nil and active:GetName()=="warlock_shadow_word")) then
+            local ability=u:GetAbilityByName("warlock_shadow_word")
+            if ability~=nil and ability:IsTrained() then
+                local times=bot.publicWordTraceTimes or {};bot.publicWordTraceTimes=times
+                if times[u]==nil or at-times[u]>=1 then
+                    times[u]=at
+                    local target=u:GetAbilityTarget();local targetName="nil"
+                    if target~=nil and not target:IsNull() then
+                        targetName=(target:GetTeam()==bot:GetTeam() or target:CanBeSeen()) and target:GetUnitName() or "unseen"
+                    end
+                    print(string.format("[XY effect-input] t=%.3f hero=%s caster=%s team=%d active=%s using=%s casting=%s phase=%s target=%s targetSelf=%s ownWord=%s",
+                        at,bot:GetUnitName(),u:GetUnitName(),u:GetTeam(),active~=nil and active:GetName() or "nil",
+                        tostring(u:IsUsingAbility()),tostring(u:IsCastingAbility()),tostring(ability:IsInAbilityPhase()),
+                        targetName,tostring(target==bot),tostring(bot:HasModifier(wordModifier))))
+                end
+            end
+        end
         if active~=nil and active:GetName()=="warlock_shadow_word" and u:GetAbilityTarget()==bot
             and (u:IsUsingAbility() or u:IsCastingAbility()) then
             local old=word[u]
@@ -344,18 +361,24 @@ function J.GetVisibleThreatBudget(bot,horizon,commitment)
         hostileWord=false,friendlyWord=false,lethal=false,unsafe=false,disengage=false,
         commitment=commitment,horizon=horizon,reason="clear"}
     if not bot:IsAlive() then
-        bot.publicGroundThreat=nil;bot.publicFollowingThreat=nil;bot.publicLaneFieldExit=nil;bot.publicWordCasts=nil;bot.publicBondsShare=nil
+        bot.publicGroundThreat=nil;bot.publicFollowingThreat=nil;bot.publicLaneFieldExit=nil;bot.publicWordCasts=nil;bot.publicBondsShare=nil;bot.publicWordTraceTimes=nil
         return r
     end
     if bot:IsInvulnerable() then r.protected=true;return r end
     local enemies,seen={},{}
-    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do
+    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}) do
         if enemy~=nil and not seen[enemy] and not enemy:IsNull() and enemy:CanBeSeen()
             and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
             seen[enemy]=true;enemies[#enemies+1]=enemy
         end
     end
-    local at=DotaTime();observeEffects(bot,enemies,at)
+    -- Only the controlled hero owns spatial queries. Linked creeps are public
+    -- targets, not alternate observers with the hero's query API contract.
+    local allies=bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE) or {}
+    local creeps=bot:GetNearbyCreeps(1600,true) or {}
+    local neutrals=bot:GetNearbyNeutralCreeps(1600) or {}
+    local towers=bot:GetNearbyTowers(1600,true) or {}
+    local at=DotaTime();observeEffects(bot,enemies,at,allies)
     local bySource={}
     for _,enemy in ipairs(enemies) do
         local damage,spell,control,interrupt=heroThreat(enemy,bot,horizon)
@@ -388,7 +411,7 @@ function J.GetVisibleThreatBudget(bot,horizon,commitment)
         end
     end
     local function focused(list,target,transfer,tower)
-        for _,u in pairs(list) do
+        for _,u in pairs(list or {}) do
             if u~=nil and not u:IsNull() and u:CanBeSeen() and u:IsAlive() and u:GetAttackTarget()==target then
                 if transfer or not u:IsHero() then
                     local damage,raw,hits,hit=attackThreat(u,target,horizon)
@@ -411,25 +434,27 @@ function J.GetVisibleThreatBudget(bot,horizon,commitment)
             end
         end
     end
-    focused(bot:GetNearbyCreeps(1200,true),bot)
-    focused(bot:GetNearbyNeutralCreeps(1200),bot)
-    focused(bot:GetNearbyTowers(900,true),bot,nil,true)
+    focused(creeps,bot)
+    focused(neutrals,bot)
+    focused(towers,bot,nil,true)
     if bot:HasModifier(bondsModifier) then
         local share=bot.publicBondsShare
         if share==nil then r.unknownEffect=true
         else
             local linkedSeen={[bot]=true}
-            for _,list in ipairs({bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE),bot:GetNearbyCreeps(1600,false)}) do
+            for _,list in ipairs({allies,bot:GetNearbyCreeps(1600,false) or {}}) do
                 for _,ally in pairs(list) do
                     if ally~=nil and not linkedSeen[ally] and not ally:IsNull() and ally:CanBeSeen() and ally:IsAlive()
                         and ally:GetTeam()==bot:GetTeam() and ally:HasModifier(bondsModifier) then
                         linkedSeen[ally]=true
                         focused(enemies,ally,share)
-                        focused(ally:GetNearbyCreeps(1200,true),ally,share)
-                        focused(ally:GetNearbyNeutralCreeps(1200),ally,share)
-                        focused(ally:GetNearbyTowers(900,true),ally,share)
+                        focused(creeps,ally,share)
+                        focused(neutrals,ally,share)
+                        focused(towers,ally,share)
+                        local incoming=ally:GetIncomingTrackingProjectiles()
+                        if incoming==nil then r.unknownEffect=true end
                         local flights={}
-                        for _,p in pairs(ally:GetIncomingTrackingProjectiles()) do
+                        for _,p in pairs(incoming or {}) do
                             local source=p.caster
                             if source==nil or source:IsNull() then r.unknownEffect=true
                             elseif source:GetTeam()~=bot:GetTeam() then
@@ -451,7 +476,7 @@ function J.GetVisibleThreatBudget(bot,horizon,commitment)
                                 r.bondDamage=r.bondDamage+damage-(bySource[source] or 0);bySource[source]=damage
                             end
                         end
-                        observeEffects(ally,enemies,at)
+                        observeEffects(ally,enemies,at,allies)
                         if ally:HasModifier(wordModifier) then
                             local attributed=false
                             for _,o in pairs(ally.publicWordCasts) do
@@ -472,7 +497,7 @@ function J.GetVisibleThreatBudget(bot,horizon,commitment)
     end
     r.damage=r.heroDamage+r.fieldDamage+r.dotDamage+r.bondDamage+r.minionDamage+r.towerDamage
     local projectiles={}
-    for _,p in pairs(bot:GetIncomingTrackingProjectiles()) do
+    for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do
         local source=p.caster
         if source==nil or source:IsNull() then r.unknownProjectile=true
         elseif source:GetTeam()~=bot:GetTeam() then

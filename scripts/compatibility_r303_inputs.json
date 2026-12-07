@@ -1,0 +1,166 @@
+{
+  "format": 1,
+  "clientBuild": 7011,
+  "sourceRevision": 11312565,
+  "baselineCommit": "dc9d160e687b4fa647fd3861de21f61e8746f7b2",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "be63b713b2c6e62af80fb4e2a8413f86d3610b95d7ff31e7faf5e857edc25b05",
+      "resultSha256": "20d1ec90574f537e62acfb1a908a90bb65a42dc462f3c4b1261edd0212cc2a6d",
+      "issues": [
+        "R303-LINKED-OBSERVATION-INPUT"
+      ],
+      "operations": [
+        {
+          "startLine": 270,
+          "before": [
+            "local function observeEffects(bot,enemies,at)\r\n"
+          ],
+          "after": [
+            "local function observeEffects(bot,enemies,at,allies)\r\n"
+          ]
+        },
+        {
+          "startLine": 280,
+          "before": [
+            "    for _,list in ipairs({enemies,bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)}) do\r\n",
+            "        for _,u in pairs(list) do\r\n"
+          ],
+          "after": [
+            "    for _,list in ipairs({enemies,allies}) do\r\n",
+            "        for _,u in pairs(list or {}) do\r\n"
+          ]
+        },
+        {
+          "startLine": 289,
+          "before": [],
+          "after": [
+            "        if bot.xingyiLaneSafetyTrace==true and (bot:HasModifier(wordModifier) or (active~=nil and active:GetName()==\"warlock_shadow_word\")) then\r\n",
+            "            local ability=u:GetAbilityByName(\"warlock_shadow_word\")\r\n",
+            "            if ability~=nil and ability:IsTrained() then\r\n",
+            "                local times=bot.publicWordTraceTimes or {};bot.publicWordTraceTimes=times\r\n",
+            "                if times[u]==nil or at-times[u]>=1 then\r\n",
+            "                    times[u]=at\r\n",
+            "                    local target=u:GetAbilityTarget();local targetName=\"nil\"\r\n",
+            "                    if target~=nil and not target:IsNull() then\r\n",
+            "                        targetName=(target:GetTeam()==bot:GetTeam() or target:CanBeSeen()) and target:GetUnitName() or \"unseen\"\r\n",
+            "                    end\r\n",
+            "                    print(string.format(\"[XY effect-input] t=%.3f hero=%s caster=%s team=%d active=%s using=%s casting=%s phase=%s target=%s targetSelf=%s ownWord=%s\",\r\n",
+            "                        at,bot:GetUnitName(),u:GetUnitName(),u:GetTeam(),active~=nil and active:GetName() or \"nil\",\r\n",
+            "                        tostring(u:IsUsingAbility()),tostring(u:IsCastingAbility()),tostring(ability:IsInAbilityPhase()),\r\n",
+            "                        targetName,tostring(target==bot),tostring(bot:HasModifier(wordModifier))))\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 346,
+          "before": [
+            "        bot.publicGroundThreat=nil;bot.publicFollowingThreat=nil;bot.publicLaneFieldExit=nil;bot.publicWordCasts=nil;bot.publicBondsShare=nil\r\n"
+          ],
+          "after": [
+            "        bot.publicGroundThreat=nil;bot.publicFollowingThreat=nil;bot.publicLaneFieldExit=nil;bot.publicWordCasts=nil;bot.publicBondsShare=nil;bot.publicWordTraceTimes=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 351,
+          "before": [
+            "    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do\r\n"
+          ],
+          "after": [
+            "    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}) do\r\n"
+          ]
+        },
+        {
+          "startLine": 357,
+          "before": [
+            "    local at=DotaTime();observeEffects(bot,enemies,at)\r\n"
+          ],
+          "after": [
+            "    -- Only the controlled hero owns spatial queries. Linked creeps are public\r\n",
+            "    -- targets, not alternate observers with the hero's query API contract.\r\n",
+            "    local allies=bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE) or {}\r\n",
+            "    local creeps=bot:GetNearbyCreeps(1600,true) or {}\r\n",
+            "    local neutrals=bot:GetNearbyNeutralCreeps(1600) or {}\r\n",
+            "    local towers=bot:GetNearbyTowers(1600,true) or {}\r\n",
+            "    local at=DotaTime();observeEffects(bot,enemies,at,allies)\r\n"
+          ]
+        },
+        {
+          "startLine": 390,
+          "before": [
+            "        for _,u in pairs(list) do\r\n"
+          ],
+          "after": [
+            "        for _,u in pairs(list or {}) do\r\n"
+          ]
+        },
+        {
+          "startLine": 413,
+          "before": [
+            "    focused(bot:GetNearbyCreeps(1200,true),bot)\r\n",
+            "    focused(bot:GetNearbyNeutralCreeps(1200),bot)\r\n",
+            "    focused(bot:GetNearbyTowers(900,true),bot,nil,true)\r\n"
+          ],
+          "after": [
+            "    focused(creeps,bot)\r\n",
+            "    focused(neutrals,bot)\r\n",
+            "    focused(towers,bot,nil,true)\r\n"
+          ]
+        },
+        {
+          "startLine": 421,
+          "before": [
+            "            for _,list in ipairs({bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE),bot:GetNearbyCreeps(1600,false)}) do\r\n"
+          ],
+          "after": [
+            "            for _,list in ipairs({allies,bot:GetNearbyCreeps(1600,false) or {}}) do\r\n"
+          ]
+        },
+        {
+          "startLine": 427,
+          "before": [
+            "                        focused(ally:GetNearbyCreeps(1200,true),ally,share)\r\n",
+            "                        focused(ally:GetNearbyNeutralCreeps(1200),ally,share)\r\n",
+            "                        focused(ally:GetNearbyTowers(900,true),ally,share)\r\n"
+          ],
+          "after": [
+            "                        focused(creeps,ally,share)\r\n",
+            "                        focused(neutrals,ally,share)\r\n",
+            "                        focused(towers,ally,share)\r\n",
+            "                        local incoming=ally:GetIncomingTrackingProjectiles()\r\n",
+            "                        if incoming==nil then r.unknownEffect=true end\r\n"
+          ]
+        },
+        {
+          "startLine": 431,
+          "before": [
+            "                        for _,p in pairs(ally:GetIncomingTrackingProjectiles()) do\r\n"
+          ],
+          "after": [
+            "                        for _,p in pairs(incoming or {}) do\r\n"
+          ]
+        },
+        {
+          "startLine": 453,
+          "before": [
+            "                        observeEffects(ally,enemies,at)\r\n"
+          ],
+          "after": [
+            "                        observeEffects(ally,enemies,at,allies)\r\n"
+          ]
+        },
+        {
+          "startLine": 474,
+          "before": [
+            "    for _,p in pairs(bot:GetIncomingTrackingProjectiles()) do\r\n"
+          ],
+          "after": [
+            "    for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

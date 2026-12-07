@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕:dc9d160 R303 live failed numeric gate and linked-target nil query; repair required",
+  "runtimeStatus": "星奕:R303 linked-observation input repair pending live;Word attribution still needs engine evidence",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "bbaa6a7fe9f52089e4dc86b8ac6368aabe9ee7a1f6a0bef383df8b521680d347",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "be63b713b2c6e62af80fb4e2a8413f86d3610b95d7ff31e7faf5e857edc25b05"
+    "FunLib/jmz_func.lua": "20d1ec90574f537e62acfb1a908a90bb65a42dc462f3c4b1261edd0212cc2a6d"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -300,6 +300,13 @@
           "R302-RISK-COMMITMENT-REWRITE"
         ],
         "patchSha256": "769d0ba38a8c0a856bd21a76ea313a6e741353d6a925c98f1751e29a3cca4073"
+      },
+      {
+        "kind": "r303-linked-observation-input",
+        "issues": [
+          "R303-LINKED-OBSERVATION-INPUT"
+        ],
+        "patchSha256": "5f3798dcd41e7306ddf22c388f1ad4cfc5dca372dc13e34a91acd561c48b6745"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -942,12 +949,12 @@
   "validation": {
     "lua51Syntax": 98,
     "luaTestEntries": 15,
-    "behaviorChecks": 377,
+    "behaviorChecks": 388,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false
   },
   "liveMatches": [
