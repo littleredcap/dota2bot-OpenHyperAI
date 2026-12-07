@@ -58,6 +58,18 @@ return function()
         function u:GetNearbyCreeps()return s.attackers or {}end
         function u:GetNearbyNeutralCreeps()return s.neutrals or {}end
         function u:GetAbilityInSlot()return nil end
+        function u:GetCurrentActiveAbility()return nil end
+        function u:GetAbilityTarget()return nil end
+        function u:GetModifierByName(name)v.modifierIndexName=name;return self:HasModifier(name) and 1 or -1 end
+        function u:GetModifierRemainingDuration()return (v.modifierDurations or {})[v.modifierIndexName] or -1 end
+        function u:GetModifierList()
+            v.modifierNames={};for name in pairs(v.modifiers or {})do v.modifierNames[#v.modifierNames+1]=name end
+            table.sort(v.modifierNames);local indices={};for i=1,#v.modifierNames do indices[#indices+1]=i-1 end;return indices
+        end
+        function u:NumModifiers()return #self:GetModifierList()end
+        function u:GetModifierName(i)return v.modifierNames[i+1]end
+        function u:GetMana()return v.mana or 0 end
+        function u:IsMagicImmune()return v.magicImmune==true end
         function u:GetSpellAmp()return 0 end
         function u:Action_MoveToLocation(loc)s.actions[#s.actions+1]={'move',loc}end
         function u:WasRecentlyDamagedByAnyHero()return v.recentDamage==true end

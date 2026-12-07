@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕:R302 explicit Rune approach candidate pending live; risk rewrite required before next match",
+  "runtimeStatus": "星奕:R302 risk commitment rewrite pending live",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "e664da4e1673ac5d3272109c1b12bb61c88fe131565406f2a1493cd30bb05421",
+    "ability_item_usage_generic.lua": "bbaa6a7fe9f52089e4dc86b8ac6368aabe9ee7a1f6a0bef383df8b521680d347",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "61169c3dd512c13d24b37103d9652b48d453a74175a44f993d019339d5faf788",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "4995c1f0143ab8419622d59449e40e9fe7c0a8a46f8162453d53168d1bfd068e"
+    "FunLib/jmz_func.lua": "be63b713b2c6e62af80fb4e2a8413f86d3610b95d7ff31e7faf5e857edc25b05"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -293,6 +293,13 @@
           "R300-LANE-POKE-LAST-HIT-PROTECTION"
         ],
         "patchSha256": "83906cb1e04002f921841479f553633723b998b6e50a18bea14ef7c2b1cbff0d"
+      },
+      {
+        "kind": "r302-risk-commitment",
+        "issues": [
+          "R302-RISK-COMMITMENT-REWRITE"
+        ],
+        "patchSha256": "769d0ba38a8c0a856bd21a76ea313a6e741353d6a925c98f1751e29a3cca4073"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -318,6 +325,13 @@
           "R297-RECOVERY-ADMISSION"
         ],
         "patchSha256": "14ae1a8db067407365b1f6f3609eb9135b319037565d4b32164ba7b7939e5b1c"
+      },
+      {
+        "kind": "r302-risk-commitment",
+        "issues": [
+          "R302-RISK-COMMITMENT-REWRITE"
+        ],
+        "patchSha256": "769d0ba38a8c0a856bd21a76ea313a6e741353d6a925c98f1751e29a3cca4073"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -926,9 +940,9 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 97,
-    "luaTestEntries": 14,
-    "behaviorChecks": 323,
+    "lua51Syntax": 98,
+    "luaTestEntries": 15,
+    "behaviorChecks": 377,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,

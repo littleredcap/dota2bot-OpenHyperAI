@@ -24,6 +24,7 @@ return function(hero, choice, outfit)
         function a:GetTargetType()return 3 end
         function a:GetTargetTeam()
             local team=d.AbilityUnitTargetTeam or ''
+            if team:find('BOTH',1,true)then return 3 end
             if team:find('FRIENDLY',1,true)then return 1 end
             if team:find('ENEMY',1,true)then return 2 end
             return 0
@@ -121,7 +122,18 @@ return function(hero, choice, outfit)
         function u:IsDisarmed()return false end
         function u:IsSilenced()return false end
         function u:IsChanneling()return false end
-        function u:GetCurrentActiveAbility()return s.activeAbility end
+        function u:GetCurrentActiveAbility()return self.activeAbility or (self==s.bot and s.activeAbility) or nil end
+        function u:GetAbilityTarget()return self.abilityTarget end
+        function u:IsCastingAbility()return self.casting==true end
+        function u:IsUsingAbility()return self.using==true end
+        function u:GetModifierByName(name)self.modifierIndexName=name;return self:HasModifier(name) and 1 or -1 end
+        function u:GetModifierRemainingDuration()return (self.modifierDurations or {})[self.modifierIndexName] or -1 end
+        function u:GetModifierList()
+            self.modifierNames={};for name in pairs(self.modifiers or {})do self.modifierNames[#self.modifierNames+1]=name end
+            table.sort(self.modifierNames);local indices={};for i=1,#self.modifierNames do indices[#indices+1]=i-1 end;return indices
+        end
+        function u:NumModifiers()return #self:GetModifierList()end
+        function u:GetModifierName(i)return self.modifierNames[i+1]end
         function u:WasRecentlyDamagedByAnyHero()return self.recent==true end
         function u:WasRecentlyDamagedByHero()return self.recent==true end
         function u:HasModifier(k)return self.modifiers and self.modifiers[k]or false end

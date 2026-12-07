@@ -129,6 +129,12 @@ test('duplicate allied observations cannot manufacture a numerical advantage',fu
     local s=setup();s.allies={s.bot,s.ally,s.ally};s.nearby={s.enemy,s.unit(400),s.unit(500)};denied(s,'outnumbered')
 end)
 
+test('observed friendly Word preserves an otherwise safe lane poke',function()
+    local s=setup();local a=s.ability('warlock_shadow_word');s.ally.activeAbility=a;s.ally.abilityTarget=s.bot;s.ally.using=true
+    s.j.GetVisibleThreatBudget(s.bot,3);s.clock=s.clock+.3;s.ally.activeAbility=nil;s.ally.using=false
+    s.bot.modifiers={modifier_warlock_shadow_word=true};assert(pick(s)==s.enemy)
+end)
+
 for _,err in ipairs(errors)do io.stderr:write(err,'\n')end
 assert(#errors==0,tostring(#errors)..' lane-poke failures')
 print('PASS R300 lane-poke admission: '..passed..' behavior checks')
