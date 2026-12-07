@@ -1,0 +1,4191 @@
+{
+  "matchId": "9125696658",
+  "playedCode": "93cb9ecd8256aa4058ee4829bea792762564af2e",
+  "newFixCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
+  "docHeadAtStart": "e17ae87dd2867dfd84387d195bc175ad54bded08",
+  "client": {
+    "build": 7011,
+    "sourceRevision": 11312565
+  },
+  "archive": {
+    "matchId": "9125696658",
+    "replaySource": "game/dota/replays/auto-20261207-1714-start-<local-account>.dem; exact local path only in archive.json",
+    "replay": "D:\\workspace\\OpenHyperAI\\temp_build\\r299-xingyi-safety\\9125696658.dem",
+    "replayBytes": 16640344,
+    "replaySha256": "68816630a4b74ba536a530dca80bfd5a41efc86de4873cb7b2c7e704d44eb4d7",
+    "consoleSha256": "871ef043283a8c2a79842848c958e91bd211bda8293916840f627d0f5e5efebc",
+    "cutoff": {
+      "controllerVersion": 2,
+      "log": "D:/steam/steam/steamapps/common/dota 2 beta/game/dota/console.9125696658.log",
+      "target": 602,
+      "maxWallMs": 360000,
+      "beganAt": 1796635030432,
+      "changedAt": 1796635232095,
+      "size": 1064353,
+      "gameSeconds": 602.2,
+      "ended": true,
+      "sourceTVComplete": true,
+      "elapsedWallSeconds": 205.954,
+      "unchangedSeconds": 4.291,
+      "readAt": "2026-12-07T09:20:36.386Z",
+      "state": "user-disconnected",
+      "reason": "game-cutoff",
+      "inputError": null,
+      "refreshError": null
+    },
+    "speedBeforeHorn": true,
+    "beforeCommandClock": -41.8,
+    "firstClockAfterSpeed": -39.933,
+    "speedReceipt": "OHA_SIDE_SPEED_CONTROL_BEGIN\n12/07 17:16:31 [Console] host_timescale = 4 (default 1) [cheat replicated] - Prescale the clock by this amount.\n12/07 17:16:31 [Console] sv_cheats = true (default false) [notify replicated] - Allow cheats on server\n12/07 17:16:31 [Console] OHA_SIDE_SPEED_CONTROL_END",
+    "loaded": [
+      [
+        "93cb9ecd8256aa4058ee4829bea792762564af2e",
+        "2",
+        "0",
+        "npc_dota_hero_sniper"
+      ],
+      [
+        "93cb9ecd8256aa4058ee4829bea792762564af2e",
+        "2",
+        "1",
+        "npc_dota_hero_dragon_knight"
+      ],
+      [
+        "93cb9ecd8256aa4058ee4829bea792762564af2e",
+        "2",
+        "2",
+        "npc_dota_hero_skeleton_king"
+      ],
+      [
+        "93cb9ecd8256aa4058ee4829bea792762564af2e",
+        "2",
+        "3",
+        "npc_dota_hero_shadow_shaman"
+      ],
+      [
+        "93cb9ecd8256aa4058ee4829bea792762564af2e",
+        "2",
+        "4",
+        "npc_dota_hero_warlock"
+      ]
+    ],
+    "noScriptErrors": true,
+    "clientBuild": [
+      "7011",
+      "7011"
+    ],
+    "archivedUtc": "2026-12-07T09:21:03.843269+00:00"
+  },
+  "actualEndSeconds": 605.1333333333333,
+  "result": "manual10min diagnostic; no win/loss",
+  "laneMap": {
+    "7": "top",
+    "8": "top",
+    "9": "bottom",
+    "0": "mid",
+    "1": "top",
+    "2": "bottom",
+    "3": "bottom",
+    "4": "top",
+    "5": "mid",
+    "6": "bottom"
+  },
+  "laneVotes": {
+    "7": {
+      "top": 70
+    },
+    "8": {
+      "top": 70
+    },
+    "9": {
+      "bottom": 60
+    },
+    "0": {
+      "mid": 70
+    },
+    "1": {
+      "top": 70
+    },
+    "2": {
+      "bottom": 70
+    },
+    "3": {
+      "bottom": 70
+    },
+    "4": {
+      "top": 70
+    },
+    "5": {
+      "mid": 70
+    },
+    "6": {
+      "bottom": 70
+    }
+  },
+  "identity": "PR selected handle -> main hero raw ID -> same raw team-ledger ID",
+  "vectorFields": [
+    "NW",
+    "earnedXP",
+    "LH",
+    "deny"
+  ],
+  "cutoffs": [
+    {
+      "minute": 5,
+      "clock": "5:00.73",
+      "tick": 13500,
+      "lanes": {
+        "top": {
+          "2": [
+            3090,
+            2440,
+            17,
+            10
+          ],
+          "3": [
+            2536,
+            2023,
+            13,
+            7
+          ],
+          "delta": [
+            554,
+            417,
+            4,
+            3
+          ]
+        },
+        "mid": {
+          "2": [
+            1277,
+            486,
+            4,
+            0
+          ],
+          "3": [
+            2226,
+            2472,
+            24,
+            20
+          ],
+          "delta": [
+            -949,
+            -1986,
+            -20,
+            -20
+          ]
+        },
+        "bottom": {
+          "2": [
+            3290,
+            2518,
+            24,
+            10
+          ],
+          "3": [
+            2905,
+            2269,
+            15,
+            6
+          ],
+          "delta": [
+            385,
+            249,
+            9,
+            4
+          ]
+        }
+      },
+      "bounty": {
+        "status": "confirmed",
+        "counts": {
+          "2": [
+            2,
+            2
+          ],
+          "3": [
+            3,
+            3
+          ]
+        },
+        "baseline_tick": 4470,
+        "cutoff_tick": 13500
+      }
+    },
+    {
+      "minute": 10,
+      "clock": "10:00.73",
+      "tick": 22500,
+      "lanes": {
+        "top": {
+          "2": [
+            5100,
+            5573,
+            35,
+            14
+          ],
+          "3": [
+            4203,
+            4176,
+            28,
+            13
+          ],
+          "delta": [
+            897,
+            1397,
+            7,
+            1
+          ]
+        },
+        "mid": {
+          "2": [
+            1281,
+            1030,
+            6,
+            0
+          ],
+          "3": [
+            4357,
+            5282,
+            54,
+            31
+          ],
+          "delta": [
+            -3076,
+            -4252,
+            -48,
+            -31
+          ]
+        },
+        "bottom": {
+          "2": [
+            5207,
+            5066,
+            48,
+            17
+          ],
+          "3": [
+            5528,
+            5510,
+            42,
+            15
+          ],
+          "delta": [
+            -321,
+            -444,
+            6,
+            2
+          ]
+        }
+      },
+      "bounty": {
+        "status": "confirmed",
+        "counts": {
+          "2": [
+            3,
+            3
+          ],
+          "3": [
+            5,
+            5
+          ]
+        },
+        "baseline_tick": 4470,
+        "cutoff_tick": 22500
+      }
+    }
+  ],
+  "hero10": {
+    "0": {
+      "hero": "Sniper",
+      "side": "2",
+      "raw_id": 0,
+      "hero_handle": "5702828",
+      "ledger_slot": 0,
+      "values": [
+        1281,
+        1030,
+        6,
+        0
+      ]
+    },
+    "1": {
+      "hero": "DragonKnight",
+      "side": "2",
+      "raw_id": 2,
+      "hero_handle": "6374616",
+      "ledger_slot": 1,
+      "values": [
+        2715,
+        2831,
+        20,
+        6
+      ]
+    },
+    "2": {
+      "hero": "SkeletonKing",
+      "side": "2",
+      "raw_id": 4,
+      "hero_handle": "1901820",
+      "ledger_slot": 2,
+      "values": [
+        1902,
+        1789,
+        12,
+        4
+      ]
+    },
+    "3": {
+      "hero": "ShadowShaman",
+      "side": "2",
+      "raw_id": 6,
+      "hero_handle": "7865632",
+      "ledger_slot": 3,
+      "values": [
+        3305,
+        3277,
+        36,
+        13
+      ]
+    },
+    "4": {
+      "hero": "Warlock",
+      "side": "2",
+      "raw_id": 8,
+      "hero_handle": "984448",
+      "ledger_slot": 4,
+      "values": [
+        2385,
+        2742,
+        15,
+        8
+      ]
+    },
+    "5": {
+      "hero": "Sniper",
+      "side": "3",
+      "raw_id": 10,
+      "hero_handle": "542125",
+      "ledger_slot": 0,
+      "values": [
+        4357,
+        5282,
+        54,
+        31
+      ]
+    },
+    "6": {
+      "hero": "DragonKnight",
+      "side": "3",
+      "raw_id": 12,
+      "hero_handle": "3147223",
+      "ledger_slot": 1,
+      "values": [
+        3009,
+        2771,
+        24,
+        11
+      ]
+    },
+    "7": {
+      "hero": "SkeletonKing",
+      "side": "3",
+      "raw_id": 14,
+      "hero_handle": "8798358",
+      "ledger_slot": 2,
+      "values": [
+        1960,
+        1893,
+        10,
+        3
+      ]
+    },
+    "8": {
+      "hero": "ShadowShaman",
+      "side": "3",
+      "raw_id": 16,
+      "hero_handle": "8601794",
+      "ledger_slot": 3,
+      "values": [
+        2243,
+        2283,
+        18,
+        10
+      ]
+    },
+    "9": {
+      "hero": "Warlock",
+      "side": "3",
+      "raw_id": 18,
+      "hero_handle": "5308652",
+      "ledger_slot": 4,
+      "values": [
+        2519,
+        2739,
+        18,
+        4
+      ]
+    }
+  },
+  "harass": {
+    "status": "confirmed",
+    "definition": "enemy combat damage to real nonillusion heroes; opening opponents grouped, cross-group separate; rostered hero or explicit hero-owned damage source only",
+    "periods": [
+      {
+        "period": "0-5",
+        "damage": {
+          "top": {
+            "2": 2926,
+            "3": 2315
+          },
+          "mid": {
+            "2": 0,
+            "3": 44
+          },
+          "bottom": {
+            "2": 2362,
+            "3": 3086
+          },
+          "cross-group": {
+            "2": 0,
+            "3": 0
+          }
+        },
+        "team_totals": {
+          "2": 5288,
+          "3": 5445
+        },
+        "by_hero": [
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 396,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 1335,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 1027,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 2530,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 964,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 1557,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 758,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 44,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 2122,
+            "owned_unit_damage": 0
+          }
+        ],
+        "environment_received": {
+          "2": 1501,
+          "3": 1587
+        },
+        "unresolved_damage": {}
+      },
+      {
+        "period": "5-10",
+        "damage": {
+          "top": {
+            "2": 4277,
+            "3": 2590
+          },
+          "mid": {
+            "2": 175,
+            "3": 723
+          },
+          "bottom": {
+            "2": 1018,
+            "3": 3143
+          },
+          "cross-group": {
+            "2": 477,
+            "3": 3918
+          }
+        },
+        "team_totals": {
+          "2": 5947,
+          "3": 10374
+        },
+        "by_hero": [
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 1747,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 763,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 344,
+            "owned_unit_damage": 26
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 210,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 2883,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 1582,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 1584,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 1006,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 4123,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 2079,
+            "owned_unit_damage": 0
+          }
+        ],
+        "environment_received": {
+          "2": 2105,
+          "3": 3539
+        },
+        "unresolved_damage": {}
+      }
+    ],
+    "match_id": "9125696658",
+    "inputs_sha256": {
+      "temp_build\\r299-xingyi-safety\\entry-ready.json": "a610ded333602b665795afa39e212a21e396e8e1f7799a90706e457a71615b7e",
+      "temp_build\\r299-xingyi-safety\\lane-map.json": "ed8067941d5d42cc5ed6e90536c426916e2e730ce24a1b14ea10ba2a9bc55b76",
+      "temp_build\\r299-xingyi-safety\\lane-summary.json": "c50858f2c90e4714a98838f8f65ee80af190522d5daa2b8c13e6ac09c0651ad9",
+      "temp_build\\review-r299-9125696658-analysis\\events.tsv": "4e9aaf2a5f2b4fb457f9ee4f38ade6a8a4b76b749327e2bebd2e88c049e52b51"
+    }
+  },
+  "incomeBridges": {
+    "top": {
+      "m_iCreepKillGold": 315,
+      "m_iSummonKillGold": 8,
+      "m_iNeutralKillGold": 0,
+      "m_iHeroKillGold": 512,
+      "m_iCourierGold": 0,
+      "m_iBountyGold": -160,
+      "m_iBuildingGold": 0,
+      "m_iIncomeGold": 0,
+      "m_iTotalEarnedGold": 911,
+      "m_iNetWorth": 897,
+      "m_iGoldLostToDeath": 14,
+      "retentionAdjustment": 0
+    },
+    "mid": {
+      "m_iCreepKillGold": -2301,
+      "m_iSummonKillGold": -12,
+      "m_iNeutralKillGold": 0,
+      "m_iHeroKillGold": -276,
+      "m_iCourierGold": 0,
+      "m_iBountyGold": -80,
+      "m_iBuildingGold": 0,
+      "m_iIncomeGold": 0,
+      "m_iTotalEarnedGold": -2669,
+      "m_iNetWorth": -3076,
+      "m_iGoldLostToDeath": 0,
+      "retentionAdjustment": -407
+    },
+    "bottom": {
+      "m_iCreepKillGold": 148,
+      "m_iSummonKillGold": -5,
+      "m_iNeutralKillGold": 0,
+      "m_iHeroKillGold": 99,
+      "m_iCourierGold": 0,
+      "m_iBountyGold": -160,
+      "m_iBuildingGold": 0,
+      "m_iIncomeGold": 0,
+      "m_iTotalEarnedGold": 318,
+      "m_iNetWorth": -321,
+      "m_iGoldLostToDeath": 29,
+      "retentionAdjustment": -610
+    },
+    "team": {
+      "m_iCreepKillGold": -1838,
+      "m_iSummonKillGold": -9,
+      "m_iNeutralKillGold": 0,
+      "m_iHeroKillGold": 335,
+      "m_iCourierGold": 0,
+      "m_iBountyGold": -400,
+      "m_iBuildingGold": 0,
+      "m_iIncomeGold": 0,
+      "m_iTotalEarnedGold": -1440,
+      "m_iNetWorth": -2500,
+      "m_iGoldLostToDeath": 43,
+      "retentionAdjustment": -1017
+    }
+  },
+  "incomeCategoryResidual": {
+    "top": 236,
+    "mid": 0,
+    "bottom": 236,
+    "team": 472,
+    "status": "unclassified; do not invent a source or claim exclusive categories reconcile"
+  },
+  "deaths": [
+    {
+      "seconds": 95.33333333333333,
+      "attackerTeam": "2",
+      "targetTeam": "3",
+      "attacker": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_warlock",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 230
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "dota_unknown",
+          "amount": 227
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 88
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 90
+        }
+      ]
+    },
+    {
+      "seconds": 157.13333333333333,
+      "attackerTeam": "2",
+      "targetTeam": "3",
+      "attacker": "npc_dota_hero_dragon_knight",
+      "target": "npc_dota_hero_shadow_shaman",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 5
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 32
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 160
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 181
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 23
+        },
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "seconds": 384.3333333333333,
+      "attackerTeam": "2",
+      "targetTeam": "3",
+      "attacker": "npc_dota_hero_warlock",
+      "target": "npc_dota_hero_shadow_shaman",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 29
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 8
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 57
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 46
+        }
+      ]
+    },
+    {
+      "seconds": 491.46666666666664,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_sniper",
+      "target": "npc_dota_hero_dragon_knight",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 373
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 24
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 143
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 44
+        }
+      ]
+    },
+    {
+      "seconds": 524.0,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_dragon_knight",
+      "target": "npc_dota_hero_sniper",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 170
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 657
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 66
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 24
+        }
+      ]
+    },
+    {
+      "seconds": 562.7333333333333,
+      "attackerTeam": "4",
+      "targetTeam": "2",
+      "attacker": "npc_dota_neutral_eimermole_foreman",
+      "target": "npc_dota_hero_skeleton_king",
+      "inflictor": "skeleton_king_vampiric_spirit",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 197
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 204
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 173
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 145
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 24
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 168
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 102
+        },
+        {
+          "source": "npc_dota_neutral_eimermole_foreman",
+          "ability": "dota_unknown",
+          "amount": 12
+        },
+        {
+          "source": "npc_dota_neutral_eimermole_foreman",
+          "ability": "skeleton_king_vampiric_spirit",
+          "amount": 12
+        }
+      ]
+    }
+  ],
+  "score": {
+    "kills": [
+      3,
+      2
+    ],
+    "realHeroDeaths": [
+      3,
+      3
+    ],
+    "neutralFinish": 1,
+    "towersDestroyed": [
+      0,
+      0
+    ]
+  },
+  "idle": {
+    "strict": [
+      {
+        "hero": "骷髅王",
+        "a": 293.73333333333335,
+        "b": 306.73333333333335,
+        "loc": [
+          -7175,
+          -6670
+        ],
+        "zone": "泉区",
+        "hp": "159/950→839/950",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 9921,
+        "camp": 4848,
+        "foe": 9922,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 5
+        },
+        "damage": 0,
+        "category": "泉区（治疗／复活待命）",
+        "moving": false
+      },
+      {
+        "hero": "骷髅王",
+        "a": 447.73333333333335,
+        "b": 460.73333333333335,
+        "loc": [
+          -7175,
+          -6670
+        ],
+        "zone": "泉区",
+        "hp": "161/1010→883/1010",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 9167,
+        "camp": 4848,
+        "foe": 9608,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 61
+        },
+        "damage": 0,
+        "category": "泉区（治疗／复活待命）",
+        "moving": false
+      }
+    ],
+    "short": [],
+    "drift": [
+      {
+        "hero": "小 Y",
+        "a": 35.733333333333334,
+        "b": 51.733333333333334,
+        "loc": [
+          5904,
+          -5708
+        ],
+        "zone": "己下一塔前1241",
+        "hp": "680/680→680/680",
+        "maxGap": 90,
+        "travel": 104,
+        "building": {},
+        "wave": 404,
+        "camp": 1981,
+        "foe": 842,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "伤害": 39
+        },
+        "damage": 0,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "骷髅王",
+        "a": 37.733333333333334,
+        "b": 47.733333333333334,
+        "loc": [
+          5592,
+          -5481
+        ],
+        "zone": "己下一塔前1159",
+        "hp": "623/720→654/720",
+        "maxGap": 153,
+        "travel": 196,
+        "building": {},
+        "wave": 203,
+        "camp": 1626,
+        "foe": 722,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "火枪",
+        "a": 61.733333333333334,
+        "b": 136.73333333333332,
+        "loc": [
+          -1551,
+          1012
+        ],
+        "zone": "地图野区／河道",
+        "hp": "675/700→700/700",
+        "maxGap": 170,
+        "travel": 7472,
+        "building": {},
+        "wave": 1613,
+        "camp": 2301,
+        "foe": 1381,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 52
+        },
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "小 Y",
+        "a": 121.73333333333333,
+        "b": 132.73333333333332,
+        "loc": [
+          6302,
+          -5031
+        ],
+        "zone": "地图野区／河道",
+        "hp": "554/720→661/720",
+        "maxGap": 143,
+        "travel": 369,
+        "building": {},
+        "wave": 818,
+        "camp": 2037,
+        "foe": 1010,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 172
+        },
+        "damage": 0,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "火枪",
+        "a": 154.73333333333332,
+        "b": 253.73333333333332,
+        "loc": [
+          -1596,
+          1077
+        ],
+        "zone": "地图野区／河道",
+        "hp": "700/700→680/680",
+        "maxGap": 178,
+        "travel": 10612,
+        "building": {},
+        "wave": 1583,
+        "camp": 2269,
+        "foe": 1480,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "火枪",
+        "a": 277.73333333333335,
+        "b": 290.73333333333335,
+        "loc": [
+          -1629,
+          1095
+        ],
+        "zone": "地图野区／河道",
+        "hp": "680/680→720/720",
+        "maxGap": 161,
+        "travel": 1355,
+        "building": {},
+        "wave": 1977,
+        "camp": 2272,
+        "foe": 1864,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "火枪",
+        "a": 305.73333333333335,
+        "b": 321.73333333333335,
+        "loc": [
+          -1627,
+          1085
+        ],
+        "zone": "地图野区／河道",
+        "hp": "720/720→720/720",
+        "maxGap": 176,
+        "travel": 1584,
+        "building": {},
+        "wave": 1840,
+        "camp": 2300,
+        "foe": 1882,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 334.73333333333335,
+        "b": 346.73333333333335,
+        "loc": [
+          -6388,
+          2398
+        ],
+        "zone": "己上一塔前544",
+        "hp": "283/980→875/980",
+        "maxGap": 160,
+        "travel": 295,
+        "building": {},
+        "wave": 855,
+        "camp": 2009,
+        "foe": 1167,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 506
+        },
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "火枪",
+        "a": 341.73333333333335,
+        "b": 373.73333333333335,
+        "loc": [
+          -1676,
+          1018
+        ],
+        "zone": "地图野区／河道",
+        "hp": "720/720→720/720",
+        "maxGap": 153,
+        "travel": 2772,
+        "building": {},
+        "wave": 1560,
+        "camp": 2242,
+        "foe": 1522,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "火枪",
+        "a": 383.73333333333335,
+        "b": 404.73333333333335,
+        "loc": [
+          -1657,
+          1099
+        ],
+        "zone": "地图野区／河道",
+        "hp": "720/720→720/720",
+        "maxGap": 167,
+        "travel": 1426,
+        "building": {},
+        "wave": 1696,
+        "camp": 2268,
+        "foe": 1650,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "火枪",
+        "a": 406.73333333333335,
+        "b": 425.73333333333335,
+        "loc": [
+          -1653,
+          1097
+        ],
+        "zone": "地图野区／河道",
+        "hp": "720/720→720/720",
+        "maxGap": 180,
+        "travel": 1248,
+        "building": {},
+        "wave": 1860,
+        "camp": 2310,
+        "foe": 1981,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "骷髅王",
+        "a": 420.73333333333335,
+        "b": 430.73333333333335,
+        "loc": [
+          6021,
+          -4868
+        ],
+        "zone": "地图野区／河道",
+        "hp": "812/1010→848/1010",
+        "maxGap": 164,
+        "travel": 526,
+        "building": {},
+        "wave": 151,
+        "camp": 1669,
+        "foe": 431,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 14,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "火枪",
+        "a": 430.73333333333335,
+        "b": 440.73333333333335,
+        "loc": [
+          -1700,
+          1006
+        ],
+        "zone": "地图野区／河道",
+        "hp": "720/720→720/720",
+        "maxGap": 132,
+        "travel": 751,
+        "building": {},
+        "wave": 1942,
+        "camp": 2302,
+        "foe": 1248,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 432.73333333333335,
+        "b": 445.73333333333335,
+        "loc": [
+          -6039,
+          5574
+        ],
+        "zone": "敌上一塔前893",
+        "hp": "946/1100→1122/1160",
+        "maxGap": 155,
+        "travel": 1011,
+        "building": {},
+        "wave": 537,
+        "camp": 1871,
+        "foe": 708,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 347
+        },
+        "damage": 0,
+        "category": "近敌，未普攻",
+        "moving": true
+      }
+    ],
+    "simultaneous": [],
+    "provenance": {
+      "resourceFilter": "positive-health resources only",
+      "foeFilter": "positive-health heroes only",
+      "actions": "full actions.tsv; events.tsv supplies details only",
+      "missingDetailRows": 0
+    }
+  },
+  "teleports": [
+    {
+      "slot": "9",
+      "side": "3",
+      "hero": "npc_dota_hero_warlock",
+      "a": 109.767,
+      "b": 112.767,
+      "duration": 3.0,
+      "before": {
+        "t": 109.73333333333333,
+        "x": 6356,
+        "y": 5496,
+        "hp": 680
+      },
+      "after": {
+        "t": 113.73333333333333,
+        "x": 6439,
+        "y": -2210,
+        "hp": 680
+      },
+      "observedDisplacement": 7706.4,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 149.7,
+      "b": 151.433,
+      "duration": 1.733,
+      "before": {
+        "t": 148.73333333333332,
+        "x": -4836,
+        "y": 4235,
+        "hp": 95
+      },
+      "after": {
+        "t": 152.73333333333332,
+        "x": -4219,
+        "y": 4244,
+        "hp": 14
+      },
+      "observedDisplacement": 617.1,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "2",
+      "side": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 290.533,
+      "b": 293.533,
+      "duration": 3.0,
+      "before": {
+        "t": 289.73333333333335,
+        "x": 5818,
+        "y": -4922,
+        "hp": 200
+      },
+      "after": {
+        "t": 294.73333333333335,
+        "x": -7175,
+        "y": -6670,
+        "hp": 211
+      },
+      "observedDisplacement": 13110.1,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 313.633,
+      "b": 316.633,
+      "duration": 3.0,
+      "before": {
+        "t": 312.73333333333335,
+        "x": -3894,
+        "y": 4371,
+        "hp": 123
+      },
+      "after": {
+        "t": 317.73333333333335,
+        "x": 6743,
+        "y": 6245,
+        "hp": 88
+      },
+      "observedDisplacement": 10800.8,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 408.033,
+      "b": 411.033,
+      "duration": 3.0,
+      "before": {
+        "t": 407.73333333333335,
+        "x": 5781,
+        "y": 5864,
+        "hp": 800
+      },
+      "after": {
+        "t": 411.73333333333335,
+        "x": -5127,
+        "y": 5945,
+        "hp": 800
+      },
+      "observedDisplacement": 10908.3,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 423.567,
+      "b": 426.567,
+      "duration": 3.0,
+      "before": {
+        "t": 422.73333333333335,
+        "x": -5207,
+        "y": 5738,
+        "hp": 178
+      },
+      "after": {
+        "t": 427.73333333333335,
+        "x": 6743,
+        "y": 6245,
+        "hp": 196
+      },
+      "observedDisplacement": 11960.8,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "2",
+      "side": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 444.133,
+      "b": 447.133,
+      "duration": 3.0,
+      "before": {
+        "t": 443.73333333333335,
+        "x": 4693,
+        "y": -6332,
+        "hp": 159
+      },
+      "after": {
+        "t": 447.73333333333335,
+        "x": -7175,
+        "y": -6670,
+        "hp": 161
+      },
+      "observedDisplacement": 11872.8,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 464.5,
+      "b": 467.5,
+      "duration": 3.0,
+      "before": {
+        "t": 463.73333333333335,
+        "x": -400,
+        "y": -453,
+        "hp": 920
+      },
+      "after": {
+        "t": 468.73333333333335,
+        "x": -4536,
+        "y": 5530,
+        "hp": 920
+      },
+      "observedDisplacement": 7273.4,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "6",
+      "side": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 464.633,
+      "b": 469.633,
+      "duration": 5.0,
+      "before": {
+        "t": 463.73333333333335,
+        "x": 6300,
+        "y": -5414,
+        "hp": 1094
+      },
+      "after": {
+        "t": 470.73333333333335,
+        "x": -4619,
+        "y": 5598,
+        "hp": 1100
+      },
+      "observedDisplacement": 15507.7,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "4",
+      "side": "2",
+      "hero": "npc_dota_hero_warlock",
+      "a": 541.467,
+      "b": 544.467,
+      "duration": 3.0,
+      "before": {
+        "t": 540.7333333333333,
+        "x": -5721,
+        "y": 585,
+        "hp": 880
+      },
+      "after": {
+        "t": 545.7333333333333,
+        "x": -1704,
+        "y": -1439,
+        "hp": 880
+      },
+      "observedDisplacement": 4498.1,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "3",
+      "side": "2",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 542.167,
+      "b": 547.167,
+      "duration": 5.0,
+      "before": {
+        "t": 541.7333333333333,
+        "x": 5649,
+        "y": -3294,
+        "hp": 1040
+      },
+      "after": {
+        "t": 547.7333333333333,
+        "x": -959,
+        "y": -1294,
+        "hp": 1040
+      },
+      "observedDisplacement": 6904.0,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "0",
+      "side": "2",
+      "hero": "npc_dota_hero_sniper",
+      "a": 545.467,
+      "b": 550.967,
+      "duration": 5.5,
+      "before": {
+        "t": 544.7333333333333,
+        "x": -6650,
+        "y": -5663,
+        "hp": 760
+      },
+      "after": {
+        "t": 551.7333333333333,
+        "x": -1854,
+        "y": -1682,
+        "hp": 760
+      },
+      "observedDisplacement": 6233.0,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "2",
+      "side": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 561.033,
+      "b": 562.733,
+      "duration": 1.7,
+      "before": {
+        "t": 560.7333333333333,
+        "x": 3923,
+        "y": -4086,
+        "hp": 2
+      },
+      "after": {
+        "t": 563.7333333333333,
+        "x": 3813,
+        "y": -4112,
+        "hp": 0
+      },
+      "observedDisplacement": 113.0,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "9",
+      "side": "3",
+      "hero": "npc_dota_hero_warlock",
+      "a": 599.733,
+      "b": 602.733,
+      "duration": 3.0,
+      "before": {
+        "t": 599.7333333333333,
+        "x": 5816,
+        "y": -5718,
+        "hp": 876
+      },
+      "after": {
+        "t": 603.7333333333333,
+        "x": -5155,
+        "y": 5462,
+        "hp": 880
+      },
+      "observedDisplacement": 15663.8,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "6",
+      "side": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 603.467,
+      "b": 605.133,
+      "duration": 1.667,
+      "before": {
+        "t": 602.7333333333333,
+        "x": 5806,
+        "y": -5538,
+        "hp": 1033
+      },
+      "after": {
+        "t": 604.7333333333333,
+        "x": 5892,
+        "y": -5725,
+        "hp": 1053
+      },
+      "observedDisplacement": 205.8,
+      "censored": true,
+      "channelEnded": false
+    }
+  ],
+  "teleportBoundary": {
+    "actualEndSeconds": 605.1333333333333,
+    "unmatchedEnds": [],
+    "duplicateStarts": [],
+    "boundary": "Full actions.tsv and actual replay endpoint. Channel end is not automatically a successful TP. Missing REMOVE at EOF is censored, not canceled/failed. Positions are sampled evidence; no synthetic arrival."
+  },
+  "selectedSafetyTraces": [
+    {
+      "t": 0.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1705.0,
+      "y": 1083.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 660,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 30.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 1,
+      "x": -565.0,
+      "y": -544.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 660,
+      "total": 77.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 60.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1221.0,
+      "y": 644.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 670,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 90.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1660.0,
+      "y": 1109.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 700,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 120.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1622.0,
+      "y": 1104.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 700,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 150.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 1,
+      "x": -1627.0,
+      "y": 1127.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 700,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 180.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1599.0,
+      "y": 1065.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 700,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 210.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1700.0,
+      "y": 1021.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 700,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 240.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1720.0,
+      "y": 989.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 680,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 270.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1516.0,
+      "y": 969.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 680,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 300.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 1,
+      "x": -1621.0,
+      "y": 1073.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 720,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 330.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 1,
+      "x": -1497.0,
+      "y": 947.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 720,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 360.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 1,
+      "x": -1674.0,
+      "y": 964.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 720,
+      "total": 216.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 390.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1694.0,
+      "y": 1011.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 720,
+      "total": 216.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 420.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1695.0,
+      "y": 1102.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 720,
+      "total": 216.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 450.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1589.0,
+      "y": 1032.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 720,
+      "total": 216.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 480.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1662.0,
+      "y": 1038.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 720,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 510.0,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1712.0,
+      "y": 1075.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 760,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 542.167,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 4,
+      "x": -7104.0,
+      "y": -6088.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 760,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 569.967,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 1,
+      "x": -278.0,
+      "y": 101.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 760,
+      "total": 215.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 599.967,
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 1,
+      "x": -67.0,
+      "y": 168.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 760,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 0.0,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 7,
+      "x": -1705.0,
+      "y": 1083.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 660,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 0.067,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 7,
+      "x": 584.0,
+      "y": -4652.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 720,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 0.067,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 7,
+      "x": 588.0,
+      "y": -4707.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 680,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 0.133,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 7,
+      "x": -1628.0,
+      "y": 1146.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 720,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 0.267,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 7,
+      "x": -1571.0,
+      "y": 1016.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 680,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 219.467,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 1,
+      "x": 6456.0,
+      "y": -3530.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 225,
+      "total": 300.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 219.5,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 6456.0,
+      "y": -3530.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 225,
+      "total": 300.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        5871.0,
+        -3665.0
+      ]
+    },
+    {
+      "t": 220.533,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 6173.0,
+      "y": -3589.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 235,
+      "total": 300.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 53.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        5589.0,
+        -3724.0
+      ]
+    },
+    {
+      "t": 221.567,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 5866.0,
+      "y": -3498.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 181,
+      "total": 300.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        5283.0,
+        -3640.0
+      ]
+    },
+    {
+      "t": 222.733,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 5527.0,
+      "y": -3556.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 186,
+      "total": 282.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 53.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        4944.0,
+        -3699.0
+      ]
+    },
+    {
+      "t": 223.733,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 5247.0,
+      "y": -3690.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 144,
+      "total": 229.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        4664.0,
+        -3830.0
+      ]
+    },
+    {
+      "t": 224.767,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 4969.0,
+      "y": -3764.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 151,
+      "total": 247.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        4386.0,
+        -3904.0
+      ]
+    },
+    {
+      "t": 225.8,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 4668.0,
+      "y": -3872.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 160,
+      "total": 314.0,
+      "field": 0.0,
+      "minion": 85.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        4084.0,
+        -4010.0
+      ]
+    },
+    {
+      "t": 226.7,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 4404.0,
+      "y": -3955.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 103,
+      "total": 85.0,
+      "field": 0.0,
+      "minion": 67.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 226.9,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 4344.0,
+      "y": -3969.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 105,
+      "total": 261.0,
+      "field": 0.0,
+      "minion": 67.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 226.9,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 4344.0,
+      "y": -3969.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 105,
+      "total": 261.0,
+      "field": 0.0,
+      "minion": 67.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        3760.0,
+        -4106.0
+      ]
+    },
+    {
+      "t": 227.9,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 4040.0,
+      "y": -4025.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 114,
+      "total": 194.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        3456.0,
+        -4163.0
+      ]
+    },
+    {
+      "t": 228.967,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 3766.0,
+      "y": -4210.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 125,
+      "total": 194.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        3180.0,
+        -4341.0
+      ]
+    },
+    {
+      "t": 230.167,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 3545.0,
+      "y": -4443.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 188,
+      "total": 193.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 230.867,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 4,
+      "x": 3523.0,
+      "y": -4465.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 196,
+      "total": 227.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 230.933,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 3523.0,
+      "y": -4465.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 196,
+      "total": 227.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        2935.0,
+        -4586.0
+      ]
+    },
+    {
+      "t": 231.3,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 3465.0,
+      "y": -4523.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 200,
+      "total": 227.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 236.1,
+      "event": "item_flask-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 4,
+      "x": 2225.0,
+      "y": -4768.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 195,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 240.8,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 4,
+      "x": 1811.0,
+      "y": -4768.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 143,
+      "total": 161.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 240.9,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 1780.0,
+      "y": -4768.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 143,
+      "total": 161.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        1193.0,
+        -4893.0
+      ]
+    },
+    {
+      "t": 241.733,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 1528.0,
+      "y": -4822.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 147,
+      "total": 161.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 290.433,
+      "event": "item_tpscroll-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 4,
+      "x": 5611.0,
+      "y": -4856.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 175,
+      "total": 50.0,
+      "field": 0.0,
+      "minion": 50.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 316.833,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 2,
+      "x": -4914.0,
+      "y": 4180.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 372,
+      "total": 413.0,
+      "field": 0.0,
+      "minion": 170.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 316.933,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -4892.0,
+      "y": 4190.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 373,
+      "total": 413.0,
+      "field": 0.0,
+      "minion": 170.0,
+      "projectile": 45.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -5016.0,
+        3603.0
+      ]
+    },
+    {
+      "t": 317.433,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -5029.0,
+      "y": 4120.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 275,
+      "total": 294.0,
+      "field": 0.0,
+      "minion": 187.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 319.933,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -5082.0,
+      "y": 4093.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 160,
+      "total": 277.0,
+      "field": 0.0,
+      "minion": 170.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -5196.0,
+        3504.0
+      ]
+    },
+    {
+      "t": 320.267,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -5187.0,
+      "y": 4039.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 163,
+      "total": 107.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 325.667,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 1,
+      "x": -6230.0,
+      "y": 2967.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 188,
+      "total": 235.0,
+      "field": 0.0,
+      "minion": 46.0,
+      "projectile": 15.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 325.667,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -6230.0,
+      "y": 2967.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 188,
+      "total": 235.0,
+      "field": 0.0,
+      "minion": 46.0,
+      "projectile": 15.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6289.0,
+        2370.0
+      ]
+    },
+    {
+      "t": 325.8,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -6235.0,
+      "y": 2920.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 189,
+      "total": 189.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 15.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 327.233,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 1,
+      "x": -6515.0,
+      "y": 2859.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 193,
+      "total": 243.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 327.333,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -6513.0,
+      "y": 2871.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 194,
+      "total": 243.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6555.0,
+        2272.0
+      ]
+    },
+    {
+      "t": 328.367,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -6537.0,
+      "y": 2529.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 203,
+      "total": 183.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 333.633,
+      "event": "item_flask-submitted",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 1,
+      "x": -6570.0,
+      "y": 2242.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 215,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 440.767,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 1,
+      "x": 5150.0,
+      "y": -6071.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 185,
+      "total": 208.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 440.9,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 5121.0,
+      "y": -6083.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 186,
+      "total": 151.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 442.267,
+      "event": "item_flask-submitted",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 1,
+      "x": 4929.0,
+      "y": -6043.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 592,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 443.967,
+      "event": "item_tpscroll-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 4,
+      "x": 4726.0,
+      "y": -6268.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 152,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 469.733,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 1,
+      "x": -5668.0,
+      "y": 5217.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 943,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": true,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 469.867,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -5668.0,
+      "y": 5217.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 944,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": true,
+      "unknownProjectile": false,
+      "dest": [
+        -5744.0,
+        4621.0
+      ]
+    },
+    {
+      "t": 470.867,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -5725.0,
+      "y": 4975.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 932,
+      "total": 278.0,
+      "field": 64.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -5799.0,
+        4379.0
+      ]
+    },
+    {
+      "t": 471.067,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -5726.0,
+      "y": 4906.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 934,
+      "total": 214.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 472.0,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 1,
+      "x": -5877.0,
+      "y": 5488.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 374,
+      "total": 403.0,
+      "field": 62.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 472.133,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -5913.0,
+      "y": 5465.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 374,
+      "total": 403.0,
+      "field": 62.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -5975.0,
+        4868.0
+      ]
+    },
+    {
+      "t": 473.133,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -5945.0,
+      "y": 5152.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 314,
+      "total": 470.0,
+      "field": 62.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6007.0,
+        4555.0
+      ]
+    },
+    {
+      "t": 474.033,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -5975.0,
+      "y": 4864.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 332,
+      "total": 342.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 476.0,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 1,
+      "x": -6064.0,
+      "y": 4729.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 28,
+      "total": 275.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 476.067,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6064.0,
+      "y": 4736.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 73,
+      "total": 275.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6122.0,
+        4139.0
+      ]
+    },
+    {
+      "t": 477.2,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6099.0,
+      "y": 4376.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 130,
+      "total": 275.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6157.0,
+        3779.0
+      ]
+    },
+    {
+      "t": 479.167,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6477.0,
+      "y": 4152.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 191,
+      "total": 209.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 488.0,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 1,
+      "x": -6453.0,
+      "y": 2826.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 323,
+      "total": 380.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 488.0,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6453.0,
+      "y": 2826.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 323,
+      "total": 380.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6499.0,
+        2228.0
+      ]
+    },
+    {
+      "t": 489.0,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6474.0,
+      "y": 2512.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 335,
+      "total": 387.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6519.0,
+        1914.0
+      ]
+    },
+    {
+      "t": 489.933,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 4,
+      "x": -6363.0,
+      "y": 2356.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 211,
+      "total": 426.0,
+      "field": 64.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 489.933,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -6363.0,
+      "y": 2356.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 211,
+      "total": 426.0,
+      "field": 64.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6416.0,
+        1758.0
+      ]
+    },
+    {
+      "t": 490.067,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6501.0,
+      "y": 2151.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 327,
+      "total": 449.0,
+      "field": 62.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6547.0,
+        1553.0
+      ]
+    },
+    {
+      "t": 490.567,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6513.0,
+      "y": 1994.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 333,
+      "total": 329.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 491.0,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 16,
+      "x": -6428.0,
+      "y": 2172.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 27,
+      "total": 426.0,
+      "field": 64.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6478.0,
+        1574.0
+      ]
+    },
+    {
+      "t": 491.167,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 1,
+      "x": -6515.0,
+      "y": 2091.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 319,
+      "total": 391.0,
+      "field": 62.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 491.5,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6515.0,
+      "y": 2102.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 337,
+      "total": 391.0,
+      "field": 62.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6560.0,
+        1503.0
+      ]
+    },
+    {
+      "t": 491.933,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6523.0,
+      "y": 1997.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 322,
+      "total": 329.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 493.733,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 1,
+      "x": -6572.0,
+      "y": 1871.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 268,
+      "total": 380.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 493.733,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6572.0,
+      "y": 1871.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 268,
+      "total": 380.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6614.0,
+        1272.0
+      ]
+    },
+    {
+      "t": 494.333,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6579.0,
+      "y": 1771.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 293,
+      "total": 327.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 494.9,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 4,
+      "x": -6589.0,
+      "y": 1636.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 169,
+      "total": 269.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 495.0,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6589.0,
+      "y": 1626.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 188,
+      "total": 269.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6631.0,
+        1028.0
+      ]
+    },
+    {
+      "t": 496.2,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6830.0,
+      "y": 1421.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 163,
+      "total": 209.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -6856.0,
+        822.0
+      ]
+    },
+    {
+      "t": 496.6,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 16,
+      "x": -6828.0,
+      "y": 1281.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 185,
+      "total": 209.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 515.6,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_dragon_knight",
+      "mode": 4,
+      "x": -6920.0,
+      "y": -6152.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 1360,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 521.767,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 4,
+      "x": -1730.0,
+      "y": 1061.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 260,
+      "total": 364.0,
+      "field": 64.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 521.833,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 4,
+      "x": -1722.0,
+      "y": 1055.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 406,
+      "total": 364.0,
+      "field": 64.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 522.5,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 16,
+      "x": -1734.0,
+      "y": 965.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 346,
+      "total": 390.0,
+      "field": 64.0,
+      "minion": 0.0,
+      "projectile": 53.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -2082.0,
+        476.0
+      ]
+    },
+    {
+      "t": 523.533,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 16,
+      "x": -1820.0,
+      "y": 827.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 59,
+      "total": 326.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -2168.0,
+        339.0
+      ]
+    },
+    {
+      "t": 542.167,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 4,
+      "x": -7104.0,
+      "y": -6088.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 760,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 545.4,
+      "event": "item_tpscroll-submitted",
+      "hero": "npc_dota_hero_sniper",
+      "mode": 12,
+      "x": -6525.0,
+      "y": -5521.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 760,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 552.633,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 4,
+      "x": 6198.0,
+      "y": -3185.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 303,
+      "total": 333.0,
+      "field": 0.0,
+      "minion": 59.0,
+      "projectile": 19.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 553.333,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 6198.0,
+      "y": -3185.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 236,
+      "total": 333.0,
+      "field": 0.0,
+      "minion": 59.0,
+      "projectile": 57.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        5617.0,
+        -3336.0
+      ]
+    },
+    {
+      "t": 554.333,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 5854.0,
+      "y": -3274.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 163,
+      "total": 249.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 19.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        5274.0,
+        -3426.0
+      ]
+    },
+    {
+      "t": 555.333,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 5518.0,
+      "y": -3378.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 77,
+      "total": 249.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        4937.0,
+        -3529.0
+      ]
+    },
+    {
+      "t": 556.333,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 5262.0,
+      "y": -3625.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 56,
+      "total": 249.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        4680.0,
+        -3768.0
+      ]
+    },
+    {
+      "t": 557.5,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 4906.0,
+      "y": -3805.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 35,
+      "total": 139.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        4322.0,
+        -3944.0
+      ]
+    },
+    {
+      "t": 558.167,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 4680.0,
+      "y": -3876.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 12,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 558.567,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 4,
+      "x": 4601.0,
+      "y": -3929.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 2,
+      "total": 222.0,
+      "field": 0.0,
+      "minion": 87.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 559.0,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 4601.0,
+      "y": -3929.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 3,
+      "total": 135.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        4017.0,
+        -4065.0
+      ]
+    },
+    {
+      "t": 560.133,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 4172.0,
+      "y": -4028.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 1,
+      "total": 149.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        3588.0,
+        -4164.0
+      ]
+    },
+    {
+      "t": 560.767,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 16,
+      "x": 3910.0,
+      "y": -4090.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 2,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 560.967,
+      "event": "item_tpscroll-submitted",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 4,
+      "x": 3827.0,
+      "y": -4109.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 3,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 562.667,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 4,
+      "x": 3813.0,
+      "y": -4112.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 12,
+      "total": 139.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 563.5,
+      "event": "item_flask-submitted",
+      "hero": "npc_dota_hero_warlock",
+      "mode": 1,
+      "x": -819.0,
+      "y": 604.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 376,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 567.1,
+      "event": "admission-unsafe",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 4,
+      "x": 415.0,
+      "y": -15.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 214,
+      "total": 272.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 567.133,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 16,
+      "x": 405.0,
+      "y": -10.0,
+      "target": "none",
+      "queued": 1,
+      "hp": 214,
+      "total": 272.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -45.0,
+        -406.0
+      ]
+    },
+    {
+      "t": 568.133,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 16,
+      "x": 444.0,
+      "y": 146.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 147,
+      "total": 265.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -3.0,
+        -254.0
+      ]
+    },
+    {
+      "t": 569.133,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 16,
+      "x": 309.0,
+      "y": 77.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 11,
+      "total": 272.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 63.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -136.0,
+        -325.0
+      ]
+    },
+    {
+      "t": 570.233,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 16,
+      "x": -5.0,
+      "y": -192.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 10,
+      "total": 207.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -450.0,
+        -595.0
+      ]
+    },
+    {
+      "t": 571.233,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 16,
+      "x": -272.0,
+      "y": -434.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 19,
+      "total": 207.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -717.0,
+        -837.0
+      ]
+    },
+    {
+      "t": 572.333,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 16,
+      "x": -567.0,
+      "y": -700.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 30,
+      "total": 207.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -1012.0,
+        -1103.0
+      ]
+    },
+    {
+      "t": 573.4,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 16,
+      "x": -809.0,
+      "y": -953.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 42,
+      "total": 207.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -1255.0,
+        -1354.0
+      ]
+    },
+    {
+      "t": 574.5,
+      "event": "retreat-move-submitted",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 16,
+      "x": -1023.0,
+      "y": -1239.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 54,
+      "total": 207.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": [
+        -1473.0,
+        -1636.0
+      ]
+    },
+    {
+      "t": 574.867,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": 16,
+      "x": -1096.0,
+      "y": -1334.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 57,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    },
+    {
+      "t": 589.0,
+      "event": "admission-safe",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": 4,
+      "x": -6793.0,
+      "y": -6289.0,
+      "target": "none",
+      "queued": 0,
+      "hp": 1010,
+      "total": 0.0,
+      "field": 0.0,
+      "minion": 0.0,
+      "projectile": 0.0,
+      "unknownField": false,
+      "unknownProjectile": false,
+      "dest": null
+    }
+  ],
+  "sniperModeSamples": {
+    "aliveObservationRows": 582,
+    "runeMode7": 334,
+    "samplingNotExactDuration": true,
+    "firstNewUnsafeAdmission": 521.767,
+    "firstRetreatCommand": 522.5,
+    "runePickupCounterSteps": [
+      120.733,
+      242.733,
+      361.733,
+      480.733
+    ],
+    "finalRunes": {
+      "water": 2,
+      "power": 2,
+      "bounty": 0
+    }
+  },
+  "runeCodeBeforeWasVerbatim": "efb44bac247af3d09874c1c0a77a2b747b7c4102e6370a4a52001e13f140830a",
+  "causalityLimits": [
+    "The raw Rune file was identical in opponent, R297 and R299; this does not alone exclude indirect whole-bot interactions.",
+    "No safety withdrawal before8:41 admission/8:42 command, while long rune dwelling already began near1min.",
+    "Rune status/candidate ID was not logged in R299, so UNKNOWN vs AVAILABLE branch per tick is not proven.",
+    "Four rune pickups disprove a blanket claim that Sniper never successfully picked up runes."
+  ],
+  "sources": {
+    "modeEnum": "https://github.com/SteamTracking/GameTracking-Dota2/blob/master/Protobufs/dota_shared_enums.proto",
+    "pickupApi": "https://docs.moddota.com/lua_bots/"
+  },
+  "newFixOffline": {
+    "focused": 20,
+    "oldPass": 4,
+    "oldFail": 16,
+    "newPass": 20,
+    "syntax": 96,
+    "behavior": 277,
+    "entries": 13,
+    "roleBuilds": 265,
+    "first15LevelPlans": 75,
+    "build": false,
+    "liveTested": false
+  },
+  "retention": {
+    "keepMatches": [
+      "9125590347",
+      "9125688073",
+      "9125696658"
+    ],
+    "deletedFiles": 44,
+    "freedBytesMeasured": 1710399488,
+    "protectedReplayCopiesVerified": 6
+  }
+}
