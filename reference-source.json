@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "TP candidate played R307;native support item boundary incomplete;bottom stage failed",
+  "runtimeStatus": "Support item ownership candidate;native item hook suppressed forWK/SS/DK/WL/Sniper;pending actual engine proof",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "3fcbbb67fc499a44b3cd97d0b59d0b1d26445b22098eb976a697106f3a347e81",
@@ -145,7 +145,7 @@
     "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
     "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
-    "BotLib/hero_shadow_shaman.lua": "1b996437b2b5aa12cfc716779c55610f123abe9479021c13cea90175236f531a",
+    "BotLib/hero_shadow_shaman.lua": "ff99f72d3be1fffef734710c648f622520140ece5edfbb63fecb5516965ddc00",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
     "BotLib/hero_skeleton_king.lua": "af1f46bd67db7c7098e37dbf06bd2e5471b5de364ad3d8b3606fb6208e42b43a",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
@@ -158,7 +158,7 @@
     "BotLib/hero_tidehunter.lua": "183f69b1beeccee35ef6645245d75b7f1c21c740bd20a62548c0bebbe74252b0",
     "BotLib/hero_tiny.lua": "981f016aa8ae4c59f2e8fbe3e3db7db1dd0ed91bab0d556d34f56b64fe14cc00",
     "BotLib/hero_viper.lua": "d92390fc390db4e1c5dde0dc52fb8353bfc7a154a77d3fd59f176df87571625a",
-    "BotLib/hero_warlock.lua": "59ce75c34b6eb6d2a356f01f143762ded0dafb4246f7a9342c40b90ab4db24c2",
+    "BotLib/hero_warlock.lua": "d9d517331f3cac6fe50ffc6e66478c346718696c7200ef490cb1cd314ae9820b",
     "BotLib/hero_witch_doctor.lua": "142ea19a0665ace9c9f40c9bb6f9a5d8d0628e46567dfae48ff75e300f5e5355",
     "BotLib/hero_zuus.lua": "09e8113fa3500628c37c7e567e9b6a42ed9fb40edd2e09b5e2b2e81a21f065eb",
     "FunLib/aba_buff.lua": "49c68ab56c0d008c7256c649d0e2f85986cde19572eaab6421fc391bec3d7a06",
@@ -733,6 +733,13 @@
           "R300-LANE-POKE-LAST-HIT-PROTECTION"
         ],
         "patchSha256": "83906cb1e04002f921841479f553633723b998b6e50a18bea14ef7c2b1cbff0d"
+      },
+      {
+        "kind": "r307-support-item-owner",
+        "issues": [
+          "ITEM-OWNER"
+        ],
+        "patchSha256": "3695c63ee5116493589e1fa971f7d0ccc60a7243c85012288edae0ce54dcf3d4"
       }
     ],
     "BotLib/hero_silencer.lua": [
@@ -795,6 +802,13 @@
           "F04"
         ],
         "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
+      },
+      {
+        "kind": "r307-support-item-owner",
+        "issues": [
+          "ITEM-OWNER"
+        ],
+        "patchSha256": "3695c63ee5116493589e1fa971f7d0ccc60a7243c85012288edae0ce54dcf3d4"
       }
     ],
     "BotLib/hero_witch_doctor.lua": [
@@ -954,14 +968,14 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 99,
-    "luaTestEntries": 16,
-    "behaviorChecks": 404,
+    "lua51Syntax": 100,
+    "luaTestEntries": 17,
+    "behaviorChecks": 418,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false
   },
   "liveMatches": [

@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "clientBuild": 7014,
+  "sourceRevision": 11316987,
+  "baselineCommit": "61649cd175eecab83816b6823da5f0c818c810d5",
+  "files": {
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "1b996437b2b5aa12cfc716779c55610f123abe9479021c13cea90175236f531a",
+      "resultSha256": "ff99f72d3be1fffef734710c648f622520140ece5edfbb63fecb5516965ddc00",
+      "issues": [
+        "ITEM-OWNER"
+      ],
+      "operations": [
+        {
+          "startLine": 107,
+          "before": [
+            "X['bDeafaultItem'] = true\r\n"
+          ],
+          "after": [
+            "X['bDeafaultItem'] = false\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_warlock.lua": {
+      "baseSha256": "59ce75c34b6eb6d2a356f01f143762ded0dafb4246f7a9342c40b90ab4db24c2",
+      "resultSha256": "d9d517331f3cac6fe50ffc6e66478c346718696c7200ef490cb1cd314ae9820b",
+      "issues": [
+        "ITEM-OWNER"
+      ],
+      "operations": [
+        {
+          "startLine": 110,
+          "before": [
+            "X['bDeafaultItem'] = true\r\n"
+          ],
+          "after": [
+            "X['bDeafaultItem'] = false\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
