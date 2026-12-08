@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕:bounded observed Word effects candidate;no global risk rollout;pending live",
+  "runtimeStatus": "Observed Word cfc7311 played R306/7014;bottomNW fails;TP lifecycle rewrite required before next run",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "e664da4e1673ac5d3272109c1b12bb61c88fe131565406f2a1493cd30bb05421",
@@ -946,8 +946,8 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false
   },
   "liveMatches": [
@@ -1045,6 +1045,16 @@
       "actualEndSeconds": 603.6666666666666,
       "result": "one rollback comparison;team+961,bottom-1023,ordinaryGold-170;3own deaths;not acceptance",
       "report": "docs/BOT_MATCH_REGRESSION_9126108112.md"
+    },
+    {
+      "matchId": "9128521089",
+      "code": "cfc731129d577b0aa120481faf553c42fd641d3a",
+      "clientBuild": 7014,
+      "sourceRevision": 11316987,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 603.2666666666667,
+      "result": "team+2642,bottom-935,ordinaryGold+309;Word5enemyassociated/2unknown,5friendly0harm;TP lifecycle unresolved",
+      "report": "docs/BOT_MATCH_REGRESSION_9128521089.md"
     }
   ],
   "matches": [],
