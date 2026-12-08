@@ -4,15 +4,34 @@
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [],
-  "state": "tp-lifecycle-candidate-pushed-awaiting-live",
-  "qualifiedRuns": 0,
+  "matches": [
+    {
+      "matchId": "9128607387",
+      "round": 307,
+      "code": "61649cd175eecab83816b6823da5f0c818c810d5",
+      "clientBuild": 7014,
+      "sourceRevision": 11316987,
+      "formalClock": "10:00.40",
+      "actualEndSeconds": 603.6666666666666,
+      "complete": true,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -145,
+        "bottomNetWorthDelta": -1504,
+        "teamNetWorthDelta": 726
+      },
+      "pass": false,
+      "knownIssues": "native support item path bypasses common admission;bottom4deaths,pressure/reentry deficits",
+      "report": "docs/BOT_MATCH_REGRESSION_9128607387.md"
+    }
+  ],
+  "state": "native-item-owner-repair-required",
+  "qualifiedRuns": 1,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
   "nextCandidateCode": "61649cd175eecab83816b6823da5f0c818c810d5",
-  "nextCandidateLiveReady": true,
-  "nextCandidateReason": "42TP contract cases and strict Lua5.1 offline passed;new behavior starts new7014 cohort",
+  "nextCandidateLiveReady": false,
+  "nextCandidateReason": "R307 gate failed;complete native/Lua support item boundary before next match;retreat/reentry remains open",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",

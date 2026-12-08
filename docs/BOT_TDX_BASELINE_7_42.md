@@ -69,3 +69,6 @@ R306实战：[9128521089](BOT_MATCH_REGRESSION_9128521089.md)，行为cfc7311/bu
 
 
 [R307 TP生命周期](BOT_R307_TP_LIFECYCLE_20261209.md)：61649cd已推送、尚未实战；选择与真实提交共用J.GetTeleportDecision，已有TP按实际剩余时间交接，唯一TeamRoam安全取消；42反例/完整Lua5.1通过，新7014五局窗口0/5。
+
+
+R307实战更正：[9128607387](BOT_MATCH_REGRESSION_9128607387.md)，61649cd/7014，队+726/下−1504、下路线兵−145，1/5通过0；TP剩余判断起效但支持原生道具旁路未被Lua准入覆盖，Buyback同时跑Lua物品补充。先修ITEM-OWNER，再实测，普通交战退出后回进仍待查。

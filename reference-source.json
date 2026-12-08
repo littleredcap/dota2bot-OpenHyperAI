@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "TP lifecycle scoped candidate;observed Word retained;pending live",
+  "runtimeStatus": "TP candidate played R307;native support item boundary incomplete;bottom stage failed",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "3fcbbb67fc499a44b3cd97d0b59d0b1d26445b22098eb976a697106f3a347e81",
@@ -960,8 +960,8 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false
   },
   "liveMatches": [
@@ -1069,6 +1069,16 @@
       "actualEndSeconds": 603.2666666666667,
       "result": "team+2642,bottom-935,ordinaryGold+309;Word5enemyassociated/2unknown,5friendly0harm;TP lifecycle unresolved",
       "report": "docs/BOT_MATCH_REGRESSION_9128521089.md"
+    },
+    {
+      "matchId": "9128607387",
+      "code": "61649cd175eecab83816b6823da5f0c818c810d5",
+      "clientBuild": 7014,
+      "sourceRevision": 11316987,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 603.6666666666666,
+      "result": "team+726,bottom-1504,ordinaryGold-145;TP5/6landed/no own clears;native item bypass remains",
+      "report": "docs/BOT_MATCH_REGRESSION_9128607387.md"
     }
   ],
   "matches": [],
