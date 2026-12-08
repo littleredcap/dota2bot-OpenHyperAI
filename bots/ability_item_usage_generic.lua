@@ -710,10 +710,9 @@ function X.SetUseItem( hItem, hItemTarget, sCastType )
         allowed,risk = J.CanSustainRecovery(hItemTarget)
         if not allowed then J.TraceLaneSafety(bot,"flask-rejected-at-submit",risk); return false end
     elseif itemName == "item_tpscroll" then
-        local channel = hItem:GetChannelTime()
-        if channel <= 0 then channel=3.0 end
-        risk = J.GetVisibleThreatBudget(bot,channel)
-        if risk.unsafe then J.TraceLaneSafety(bot,"tp-rejected-at-submit",risk); return false end
+        local decision=J.GetTeleportDecision(bot,hItem)
+        risk=decision.risk
+        if not decision.canStart then J.TraceLaneSafety(bot,"tp-rejected-at-submit",risk); return false end
     end
     if risk ~= nil then J.TraceLaneSafety(bot,itemName.."-submitted",risk) end
 
@@ -4423,9 +4422,11 @@ end
 X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
     -- Cover every TP motive, including the mode-independent recovery fallback.
     -- Do not use enemy cooldowns or a terrain juke as proof of channel survival.
-    local channel = hItem:GetChannelTime()
-    if channel <= 0 then channel = 3.0 end
-    if J.GetVisibleThreatBudget(bot,channel).unsafe then return BOT_ACTION_DESIRE_NONE end
+    local decision=J.GetTeleportDecision(bot,hItem)
+    if not decision.canStart then
+        J.TraceLaneSafety(bot,"tp-rejected-at-selection",decision.risk)
+        return BOT_ACTION_DESIRE_NONE
+    end
 
 
 	if nMode == BOT_MODE_RUNE

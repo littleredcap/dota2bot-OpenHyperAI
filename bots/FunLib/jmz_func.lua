@@ -284,7 +284,7 @@ local function wordEffectBudget(bot,horizon)
 end
 
 
-function J.GetVisibleThreatBudget(bot, horizon)
+function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
         minionDamage=0, towerDamage=0, projectileDamage=0,
@@ -400,7 +400,13 @@ function J.GetVisibleThreatBudget(bot, horizon)
                     kind = p.ability:GetDamageType()
                     if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
                 end
-                if raw > 0 then result.projectileDamage=result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end
+                local arrives=true
+                if landingDeadline and p.location~=nil then
+                    local speed=p.is_attack and source:GetAttackProjectileSpeed()
+                        or (p.ability~=nil and p.ability:GetSpecialValueFloat("projectile_speed") or 0)
+                    if speed>0 and GetUnitToLocationDistance(bot,p.location)/speed>horizon then arrives=false end
+                end
+                if arrives and raw > 0 then result.projectileDamage=result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end
             end
         end
     end
@@ -412,6 +418,124 @@ function J.GetVisibleThreatBudget(bot, horizon)
     result.unsafe = result.disengage or result.unknownProjectile or result.unknownDot
     return result
 end
+
+-- TP-LIFECYCLE: one read-only decision for admission and the live channel.
+-- Metadata identifies mechanics, never an opponent or a team strategy.
+local channelInterruptNames = {
+    shadow_shaman_voodoo=true,lion_voodoo=true,shadow_shaman_shackles=true,
+    bane_fiends_grip=true,pudge_dismember=true,batrider_flaming_lasso=true,
+    axe_berserkers_call=true,legion_commander_duel=true,winter_wyvern_winters_curse=true,
+    disruptor_glimpse=true,vengefulspirit_nether_swap=true,pudge_meat_hook=true,
+    item_sheepstick=true,item_cyclone=true,item_wind_waker=true,
+    item_rod_of_atos=true,item_gungir=true,item_abyssal_blade=true,
+}
+local channelPiercesImmunity = {
+    bane_fiends_grip=true,pudge_dismember=true,batrider_flaming_lasso=true,
+    axe_berserkers_call=true,legion_commander_duel=true,winter_wyvern_winters_curse=true,
+    enigma_black_hole=true,beastmaster_primal_roar=true,warlock_rain_of_chaos=true,
+    vengefulspirit_nether_swap=true,pudge_meat_hook=true,item_abyssal_blade=true,
+}
+local channelInterruptDurations = {
+    "stun_duration","ministun_duration","mini_stun_duration","min_stun_duration",
+    "max_stun_duration","stun_min","stun_max","bash_duration","root_duration",
+    "ensnare_duration","fear_duration","hex_duration","knockback_duration",
+    "lift_duration","taunt_duration",
+}
+local function interruptsChannel(ability)
+    if ability==nil or not ability:IsTrained() or ability:IsPassive() or ability:IsHidden() then return false end
+    if channelInterruptNames[ability:GetName()]
+        or (J.Skill.sStunProjectileAbilityIndex or {})[ability:GetName()] then return true end
+    for _,key in ipairs(channelInterruptDurations) do
+        if ability:GetSpecialValueFloat(key)>0 then return true end
+    end
+    return false
+end
+local function ownModifierRemaining(bot,name)
+    for i=0,bot:NumModifiers()-1 do
+        if bot:GetModifierName(i)==name then
+            local seconds=bot:GetModifierRemainingDuration(i)
+            if type(seconds)=="number" and seconds==seconds and seconds>=0 then return seconds end
+        end
+    end
+    return nil
+end
+local function visibleChannelControl(bot,seconds)
+    local function arrival(enemy,ability,inFlight)
+        if not interruptsChannel(ability) then return nil end
+        if bot:IsMagicImmune() and not channelPiercesImmunity[ability:GetName()] then return nil end
+        if inFlight then return 0 end -- Unknown flight time is not proof it arrives after landing.
+        if ability:GetTargetTeam()==1 or enemy:GetMana()<ability:GetManaCost() then return nil end
+        local distance=GetUnitToUnitDistance(bot,enemy)
+        local range=math.max(ability:GetCastRange(),ability:GetAOERadius())
+        local walk=math.max(0,distance-range-32)/math.max(1,enemy:GetCurrentMovementSpeed())
+        local speed=ability:GetSpecialValueFloat("projectile_speed")
+        local flight=speed>0 and math.min(distance,range+32)/speed or 0
+        local delay=walk+ability:GetCastPoint()+flight
+        return delay<=seconds and delay or nil
+    end
+    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}) do
+        if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen()
+            and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+            for slot=0,5 do
+                local ability=enemy:GetAbilityInSlot(slot)
+                local delay=ability~=nil and arrival(enemy,ability,false) or nil
+                if delay~=nil then return ability:GetName(),delay end
+            end
+            if type(enemy.GetItemInSlot)=="function" then
+                for slot=0,5 do
+                    local item=enemy:GetItemInSlot(slot)
+                    local delay=item~=nil and arrival(enemy,item,false) or nil
+                    if delay~=nil then return item:GetName(),delay end
+                end
+            end
+        end
+    end
+    for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do
+        local source=p.caster
+        if not p.is_attack and source~=nil and not source:IsNull() and source:CanBeSeen()
+            and source:GetTeam()~=bot:GetTeam() and arrival(source,p.ability,true)~=nil then
+            return p.ability:GetName(),0
+        end
+    end
+    return nil
+end
+
+function J.GetTeleportDecision(bot,item)
+    if bot==nil or bot:IsNull() or not bot:IsAlive() then
+        return {state="deny",reason="invalid-actor",canStart=false,cancel=false,risk={}}
+    end
+    local ongoing=bot:HasModifier("modifier_teleporting")
+    local seconds=ongoing and ownModifierRemaining(bot,"modifier_teleporting") or nil
+    local unknown=ongoing and seconds==nil
+    if not ongoing then
+        seconds=item~=nil and item:GetChannelTime() or 3
+        if seconds<=0 then seconds=3 end
+        if item~=nil then seconds=seconds+math.max(0,item:GetCastPoint()) end
+    end
+    -- With missing own timing, wait for a fresh observation rather than
+    -- fabricating a new full-length channel and canceling a possibly safe TP.
+    local risk=J.GetVisibleThreatBudget(bot,seconds or 0,true)
+    local reason=nil
+    if bot:HasModifier("modifier_skeleton_king_reincarnation_scepter_active") then
+        local life=ownModifierRemaining(bot,"modifier_skeleton_king_reincarnation_scepter_active")
+        risk.tpLife=life or -1
+        if life==nil or (seconds~=nil and life<=seconds) then reason="life-before-landing" end
+    end
+    if not ongoing and bot:IsRooted() then reason=reason or "rooted" end
+    if not ongoing then
+        local control,delay=visibleChannelControl(bot,seconds)
+        risk.tpControl=control;risk.tpControlArrival=delay
+        if control~=nil then reason=reason or "visible-control" end
+        if risk.unsafe then reason=reason or "unsafe-start" end
+    elseif not unknown and risk.disengage then
+        reason=reason or "unsafe-before-landing"
+    end
+    local state=ongoing and (reason~=nil and "cancel" or (unknown and "hold-unknown-time" or "hold"))
+        or (reason~=nil and "deny" or "start")
+    risk.tpState=state;risk.tpSeconds=seconds or -1;risk.tpReason=reason or "none"
+    return {state=state,reason=risk.tpReason,canStart=state=="start",cancel=state=="cancel",risk=risk}
+end
+
 
 function J.CanSustainRecovery(unit)
     if unit == nil or unit:IsNull() or not unit:IsAlive() then return false,nil end
@@ -436,6 +560,10 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     end
     local suffix=string.format(" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d",risk.dotDamage or 0,
         risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0)
+    if risk.tpState~=nil then
+        suffix=suffix..string.format(" tpState=%s tpSeconds=%.3f tpReason=%s tpControl=%s tpLife=%.3f",
+            risk.tpState,risk.tpSeconds,risk.tpReason,tostring(risk.tpControl or "none"),risk.tpLife or -1)
+    end
     if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
     print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",
         at,event,bot:GetUnitName(),tostring(bot:GetActiveMode()),pos.x,pos.y,targetText,bot:NumQueuedActions(),bot:GetHealth(),risk.damage or 0,
@@ -447,19 +575,22 @@ end
 function J.ShouldDisengageLane(bot)
     if DotaTime() < 0 or DotaTime() > 12*60 then return false end
     local at,hp,loc = DotaTime(),bot:GetHealth(),bot:GetLocation()
+    local teleporting=bot:HasModifier("modifier_teleporting")
     local old = bot.publicLaneThreat
-    if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y then
+    if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
+        and old.teleporting==teleporting then
         return old.risk.disengage,old.risk
     end
-    local horizon=3.0
-    if bot:HasModifier(wordModifier) and bot:HasModifier("modifier_teleporting") then
-        local remaining=J.GetModifierTime(bot,"modifier_teleporting")
-        if remaining>0 then horizon=math.min(horizon,remaining) end
+    local risk
+    if teleporting then
+        local decision=J.GetTeleportDecision(bot)
+        risk=decision.risk;risk.disengage=decision.cancel
+    else
+        risk=J.GetVisibleThreatBudget(bot,3.0)
+        risk.disengage=risk.disengage or (bot.publicLaneFieldExit==true and risk.fieldPresent)
     end
-    local risk = J.GetVisibleThreatBudget(bot,horizon)
     if not risk.fieldPresent then bot.publicLaneFieldExit=nil end
-    risk.disengage = risk.disengage or (bot.publicLaneFieldExit == true and risk.fieldPresent)
-    bot.publicLaneThreat = {at=at,hp=hp,x=loc.x,y=loc.y,risk=risk}
+    bot.publicLaneThreat = {at=at,hp=hp,x=loc.x,y=loc.y,teleporting=teleporting,risk=risk}
     J.TraceLaneSafety(bot,"risk-observation",risk)
     if old == nil or old.risk.disengage ~= risk.disengage then
         J.TraceLaneSafety(bot,risk.disengage and "admission-unsafe" or "admission-safe",risk)
