@@ -1,37 +1,18 @@
 {
   "goal": "same behavior five consecutive valid10min runs, >=4 jointly pass bottom ordinaryCreepGoldDelta>0,bottomNWDelta>0,teamNWDelta>0",
-  "activeCode": "61649cd175eecab83816b6823da5f0c818c810d5",
+  "activeCode": "8df3659a260c6acba2ece26f012d2611cf5a6841",
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [
-    {
-      "matchId": "9128607387",
-      "round": 307,
-      "code": "61649cd175eecab83816b6823da5f0c818c810d5",
-      "clientBuild": 7014,
-      "sourceRevision": 11316987,
-      "formalClock": "10:00.40",
-      "actualEndSeconds": 603.6666666666666,
-      "complete": true,
-      "metrics": {
-        "bottomOrdinaryCreepGoldDelta": -145,
-        "bottomNetWorthDelta": -1504,
-        "teamNetWorthDelta": 726
-      },
-      "pass": false,
-      "knownIssues": "native support item path bypasses common admission;bottom4deaths,pressure/reentry deficits",
-      "report": "docs/BOT_MATCH_REGRESSION_9128607387.md"
-    }
-  ],
-  "state": "native-item-owner-repair-required",
-  "qualifiedRuns": 1,
+  "matches": [],
+  "state": "support-item-owner-candidate-awaiting-live",
+  "qualifiedRuns": 0,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
-  "nextCandidateCode": "61649cd175eecab83816b6823da5f0c818c810d5",
-  "nextCandidateLiveReady": false,
-  "nextCandidateReason": "R307 gate failed;complete native/Lua support item boundary before next match;retreat/reentry remains open",
+  "nextCandidateCode": "8df3659a260c6acba2ece26f012d2611cf5a6841",
+  "nextCandidateLiveReady": true,
+  "nextCandidateReason": "14 top-level item cases and strict Lua5.1 offline passed;native engine suppression requires live owner/TP receipt check",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -178,6 +159,33 @@
       "passedRuns": 0,
       "state": "tp-lifecycle-rewrite-required",
       "closedReason": "TP lifecycle scope rewritten after3 self-cancels/finite-life/control failures;not a completed five-run assessment"
+    },
+    {
+      "activeCode": "61649cd175eecab83816b6823da5f0c818c810d5",
+      "matches": [
+        {
+          "matchId": "9128607387",
+          "round": 307,
+          "code": "61649cd175eecab83816b6823da5f0c818c810d5",
+          "clientBuild": 7014,
+          "sourceRevision": 11316987,
+          "formalClock": "10:00.40",
+          "actualEndSeconds": 603.6666666666666,
+          "complete": true,
+          "metrics": {
+            "bottomOrdinaryCreepGoldDelta": -145,
+            "bottomNetWorthDelta": -1504,
+            "teamNetWorthDelta": 726
+          },
+          "pass": false,
+          "knownIssues": "native support item path bypasses common admission;bottom4deaths,pressure/reentry deficits",
+          "report": "docs/BOT_MATCH_REGRESSION_9128607387.md"
+        }
+      ],
+      "qualifiedRuns": 1,
+      "passedRuns": 0,
+      "state": "native-item-owner-repair-required",
+      "closedReason": "Support native/Lua item ownership migration replaces incomplete TP admission scope;not a completed five-run assessment"
     }
   ],
   "acceptanceSuspended": false,
