@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "Support item ownership candidate;native item hook suppressed forWK/SS/DK/WL/Sniper;pending actual engine proof",
+  "runtimeStatus": "Support item owner8df3659 played R308;all5TP receipts;stage failed;forced-death recovery eligibility remains",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "3fcbbb67fc499a44b3cd97d0b59d0b1d26445b22098eb976a697106f3a347e81",
@@ -974,8 +974,8 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false
   },
   "liveMatches": [
@@ -1093,6 +1093,16 @@
       "actualEndSeconds": 603.6666666666666,
       "result": "team+726,bottom-1504,ordinaryGold-145;TP5/6landed/no own clears;native item bypass remains",
       "report": "docs/BOT_MATCH_REGRESSION_9128607387.md"
+    },
+    {
+      "matchId": "9128668601",
+      "code": "8df3659a260c6acba2ece26f012d2611cf5a6841",
+      "clientBuild": 7014,
+      "sourceRevision": 11316987,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 604.0,
+      "result": "team-253,bottom-721,ordinaryGold-1;all5TP Lua receipts/4landed;terminal flask waste remains",
+      "report": "docs/BOT_MATCH_REGRESSION_9128668601.md"
     }
   ],
   "matches": [],

@@ -4,15 +4,34 @@
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [],
-  "state": "support-item-owner-candidate-awaiting-live",
-  "qualifiedRuns": 0,
+  "matches": [
+    {
+      "matchId": "9128668601",
+      "round": 308,
+      "code": "8df3659a260c6acba2ece26f012d2611cf5a6841",
+      "clientBuild": 7014,
+      "sourceRevision": 11316987,
+      "formalClock": "10:00.33",
+      "actualEndSeconds": 604.0,
+      "complete": true,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -1,
+        "bottomNetWorthDelta": -721,
+        "teamNetWorthDelta": -253
+      },
+      "pass": false,
+      "knownIssues": "terminal-state flask waste;core absence/ordinary lane return TP readiness unmeasured;top/mid gains not maintained",
+      "report": "docs/BOT_MATCH_REGRESSION_9128668601.md"
+    }
+  ],
+  "state": "recovery-life-repair-required",
+  "qualifiedRuns": 1,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
   "nextCandidateCode": "8df3659a260c6acba2ece26f012d2611cf5a6841",
-  "nextCandidateLiveReady": true,
-  "nextCandidateReason": "14 top-level item cases and strict Lua5.1 offline passed;native engine suppression requires live owner/TP receipt check",
+  "nextCandidateLiveReady": false,
+  "nextCandidateReason": "All5TP receipts/owner hooks shown;repair forced-death pure recovery eligibility and observe actual own TP readiness before lane-return policy",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
