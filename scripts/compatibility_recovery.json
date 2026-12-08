@@ -1,0 +1,213 @@
+{
+  "format": 1,
+  "clientBuild": 7014,
+  "sourceRevision": 11316987,
+  "baselineCommit": "8df3659a260c6acba2ece26f012d2611cf5a6841",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "2ff38bfbe23635f8cfb8c1e138c3b8a59dab02fdeba4c339844c47a52abbd5c8",
+      "resultSha256": "13511c14ab3bb9c331e68f15cbfa52b3750fa921a803ea94e6c79e53c464ab62",
+      "issues": [
+        "RECOVERY-LIFE",
+        "RECOVERY-HEAL-VALUE",
+        "RECOVERY-BREAK-SOURCE"
+      ],
+      "operations": [
+        {
+          "startLine": 286,
+          "before": [],
+          "after": [
+            "-- Only unowned ordinary lane creeps are a known non-breaking Salve source.\r\n",
+            "-- Summons, controlled creeps, Roshan and unknown owners stay conservative.\r\n",
+            "local function isUnownedLaneCreep(unit)\r\n",
+            "    local name=unit:GetUnitName()\r\n",
+            "    return (string.find(name,\"npc_dota_creep_goodguys_\",1,true)==1\r\n",
+            "            or string.find(name,\"npc_dota_creep_badguys_\",1,true)==1)\r\n",
+            "        and not unit:IsHero() and unit:GetPlayerID()==-1\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 291,
+          "before": [],
+          "after": [
+            "        recoveryBreakDamage=0,recoveryChipDamage=0,\r\n"
+          ]
+        },
+        {
+          "startLine": 371,
+          "before": [
+            "                result.minionDamage=result.minionDamage+attackDamage(unit,horizon)\r\n"
+          ],
+          "after": [
+            "                local damage=attackDamage(unit,horizon)\r\n",
+            "                result.minionDamage=result.minionDamage+damage\r\n",
+            "                if isUnownedLaneCreep(unit) then result.recoveryChipDamage=result.recoveryChipDamage+damage end\r\n"
+          ]
+        },
+        {
+          "startLine": 385,
+          "before": [],
+          "after": [
+            "    local recoveryProjectileChipDamage=0\r\n"
+          ]
+        },
+        {
+          "startLine": 408,
+          "before": [
+            "                if arrives and raw > 0 then result.projectileDamage=result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end\r\n"
+          ],
+          "after": [
+            "                if arrives and raw > 0 then\r\n",
+            "                    local damage=bot:GetActualIncomingDamage(raw,kind)\r\n",
+            "                    result.projectileDamage=result.projectileDamage+damage\r\n",
+            "                    if p.is_attack and isUnownedLaneCreep(source) then\r\n",
+            "                        recoveryProjectileChipDamage=recoveryProjectileChipDamage+damage\r\n",
+            "                    end\r\n",
+            "                end\r\n"
+          ]
+        },
+        {
+          "startLine": 412,
+          "before": [],
+          "after": [
+            "    -- Keep the ordinary survival/TP budget unchanged. Recovery separately\r\n",
+            "    -- distinguishes interruption from chip damage which its regen can beat.\r\n",
+            "    result.recoveryBreakDamage=math.max(result.damage-result.recoveryChipDamage,\r\n",
+            "        result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage\r\n",
+            "    result.recoveryChipDamage=math.max(result.recoveryChipDamage,recoveryProjectileChipDamage)\r\n"
+          ]
+        },
+        {
+          "startLine": 539,
+          "before": [
+            "function J.CanSustainRecovery(unit)\r\n"
+          ],
+          "after": [
+            "function J.GetFlaskHealing(item,unit)\r\n",
+            "    if item==nil or item.GetSpecialValueFloat==nil then return unit==GetBot() and 500 or 550,0 end\r\n",
+            "    local rate=item:GetSpecialValueFloat(\"health_regen\")\r\n",
+            "    local duration=item:GetSpecialValueFloat(\"buff_duration\")\r\n",
+            "    if rate<=0 or duration<=0 then return unit==GetBot() and 500 or 550,0 end\r\n",
+            "    -- Current Salve keeps its duration on allies and halves the regen rate.\r\n",
+            "    if unit~=GetBot() then rate=rate*0.5 end\r\n",
+            "    return rate*duration,rate\r\n",
+            "end\r\n",
+            "\r\n",
+            "function J.CanSustainRecovery(unit,item)\r\n"
+          ]
+        },
+        {
+          "startLine": 541,
+          "before": [
+            "    local risk = J.GetVisibleThreatBudget(unit,3.2)\r\n",
+            "    return not risk.fieldPresent and not risk.unknownProjectile and not risk.unknownDot and risk.damage == 0, risk\r\n"
+          ],
+          "after": [
+            "    local horizon=3.2\r\n",
+            "    local risk=J.GetVisibleThreatBudget(unit,horizon)\r\n",
+            "    local reason=nil\r\n",
+            "    if unit:HasModifier(\"modifier_skeleton_king_reincarnation_scepter_active\") then reason=\"finite-life\"\r\n",
+            "    elseif risk.fieldPresent or risk.unknownProjectile or risk.unknownDot then reason=\"active-or-unknown-damage\"\r\n",
+            "    elseif risk.recoveryBreakDamage>0 then reason=\"breaking-damage\"\r\n",
+            "    elseif risk.recoveryChipDamage>0 then\r\n",
+            "        local _,rate=J.GetFlaskHealing(item,unit)\r\n",
+            "        if risk.lethal or rate+math.max(0,unit:GetHealthRegen())<=risk.recoveryChipDamage/horizon then\r\n",
+            "            reason=\"chip-exceeds-recovery\"\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    risk.recoveryReason=reason or \"ready\"\r\n",
+            "    return reason==nil,risk\r\n"
+          ]
+        },
+        {
+          "startLine": 565,
+          "before": [],
+          "after": [
+            "    end\r\n",
+            "    if risk.recoveryReason~=nil then\r\n",
+            "        suffix=suffix..string.format(\" recovery=%s breakDamage=%.1f chipDamage=%.1f\",risk.recoveryReason,\r\n",
+            "            risk.recoveryBreakDamage or 0,risk.recoveryChipDamage or 0)\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "3fcbbb67fc499a44b3cd97d0b59d0b1d26445b22098eb976a697106f3a347e81",
+      "resultSha256": "8354d21e07fa0e0f286878ad95f8581dd7b07ab6c90a38c0da88d41e50c0e592",
+      "issues": [
+        "RECOVERY-LIFE",
+        "RECOVERY-HEAL-VALUE",
+        "RECOVERY-BREAK-SOURCE"
+      ],
+      "operations": [
+        {
+          "startLine": 708,
+          "before": [],
+          "after": [
+            "        if J.IsAttacking(bot) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 709,
+          "before": [
+            "        allowed,risk = J.CanSustainRecovery(hItemTarget)\r\n"
+          ],
+          "after": [
+            "        allowed,risk = J.CanSustainRecovery(hItemTarget,hItem)\r\n"
+          ]
+        },
+        {
+          "startLine": 1919,
+          "before": [
+            "\tif bot:DistanceFromFountain() < 3000 then return BOT_ACTION_DESIRE_NONE end\r\n"
+          ],
+          "after": [
+            "\tif bot:DistanceFromFountain() < 3000 or J.IsAttacking(bot) then return BOT_ACTION_DESIRE_NONE end\r\n"
+          ]
+        },
+        {
+          "startLine": 1928,
+          "before": [
+            "\tif bot:GetMaxHealth() - bot:GetHealth() > 500\r\n"
+          ],
+          "after": [
+            "\tif bot:GetMaxHealth() - bot:GetHealth() >= J.GetFlaskHealing(hItem,bot)\r\n"
+          ]
+        },
+        {
+          "startLine": 1935,
+          "before": [
+            "        and J.CanSustainRecovery(bot)\r\n"
+          ],
+          "after": [
+            "        and J.CanSustainRecovery(bot,hItem)\r\n"
+          ]
+        },
+        {
+          "startLine": 1942,
+          "before": [
+            "\tlocal hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 700 )\r\n"
+          ],
+          "after": [
+            "\tlocal healRange=hItem.GetCastRange~=nil and hItem:GetCastRange() or 250\r\n",
+            "\tlocal hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), healRange )\r\n"
+          ]
+        },
+        {
+          "startLine": 1955,
+          "before": [
+            "            and J.CanSustainRecovery(npcAlly)\r\n",
+            "\t\t\tand npcAlly:GetMaxHealth() - npcAlly:GetHealth() > 550 \r\n"
+          ],
+          "after": [
+            "            and J.IsInRange(bot,npcAlly,healRange)\r\n",
+            "            and J.CanSustainRecovery(npcAlly,hItem)\r\n",
+            "\t\t\tand npcAlly:GetMaxHealth() - npcAlly:GetHealth() >= J.GetFlaskHealing(hItem,npcAlly)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

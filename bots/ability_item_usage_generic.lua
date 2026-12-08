@@ -706,8 +706,9 @@ function X.SetUseItem( hItem, hItemTarget, sCastType )
     local itemName = hItem:GetName()
     local risk = nil
     if itemName == "item_flask" then
+        if J.IsAttacking(bot) then return false end
         local allowed
-        allowed,risk = J.CanSustainRecovery(hItemTarget)
+        allowed,risk = J.CanSustainRecovery(hItemTarget,hItem)
         if not allowed then J.TraceLaneSafety(bot,"flask-rejected-at-submit",risk); return false end
     elseif itemName == "item_tpscroll" then
         local decision=J.GetTeleportDecision(bot,hItem)
@@ -1917,7 +1918,7 @@ end
 --大药
 X.ConsiderItemDesire["item_flask"] = function( hItem )
 
-	if bot:DistanceFromFountain() < 3000 then return BOT_ACTION_DESIRE_NONE end
+	if bot:DistanceFromFountain() < 3000 or J.IsAttacking(bot) then return BOT_ACTION_DESIRE_NONE end
 
 	local nCastRange = 900
 	local sCastType = 'unit'
@@ -1926,21 +1927,22 @@ X.ConsiderItemDesire["item_flask"] = function( hItem )
 	local nInRangeEnmyList = bot:GetNearbyHeroes( nCastRange, true, BOT_MODE_NONE )
 
 
-	if bot:GetMaxHealth() - bot:GetHealth() > 500
+	if bot:GetMaxHealth() - bot:GetHealth() >= J.GetFlaskHealing(hItem,bot)
 		and #nInRangeEnmyList == 0
 		and not bot:WasRecentlyDamagedByAnyHero( 3.2 )
 		and not bot:HasModifier( "modifier_filler_heal" )
 		and not bot:HasModifier( "modifier_elixer_healing" )
 		and not bot:HasModifier( "modifier_flask_healing" )
 		and not bot:HasModifier( "modifier_juggernaut_healing_ward_heal" )
-        and J.CanSustainRecovery(bot)
+        and J.CanSustainRecovery(bot,hItem)
 	then
 		hEffectTarget = bot
 		sCastMotive = '自己吃'
 		return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
 	end
 
-	local hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), 700 )
+	local healRange=hItem.GetCastRange~=nil and hItem:GetCastRange() or 250
+	local hAllyList = J.GetAlliesNearLoc( bot:GetLocation(), healRange )
 	local hNeedHealAlly = nil
 	local nNeedHealAllyHealth = 99999
 	for _, npcAlly in pairs( hAllyList )
@@ -1953,8 +1955,9 @@ X.ConsiderItemDesire["item_flask"] = function( hItem )
 			and not npcAlly:WasRecentlyDamagedByAnyHero( 4.0 )
 			and not npcAlly:IsIllusion()
 			and not npcAlly:IsChanneling()
-            and J.CanSustainRecovery(npcAlly)
-			and npcAlly:GetMaxHealth() - npcAlly:GetHealth() > 550 
+            and J.IsInRange(bot,npcAlly,healRange)
+            and J.CanSustainRecovery(npcAlly,hItem)
+			and npcAlly:GetMaxHealth() - npcAlly:GetHealth() >= J.GetFlaskHealing(hItem,npcAlly)
 		then
 			if( npcAlly:GetHealth() < nNeedHealAllyHealth )
 			then

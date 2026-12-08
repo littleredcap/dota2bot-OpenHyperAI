@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "Support item owner8df3659 played R308;all5TP receipts;stage failed;forced-death recovery eligibility remains",
+  "runtimeStatus": "R309 recovery eligibility candidate;actual heal value and nonbreaking lane-chip;unplayed",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "3fcbbb67fc499a44b3cd97d0b59d0b1d26445b22098eb976a697106f3a347e81",
+    "ability_item_usage_generic.lua": "8354d21e07fa0e0f286878ad95f8581dd7b07ab6c90a38c0da88d41e50c0e592",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "61169c3dd512c13d24b37103d9652b48d453a74175a44f993d019339d5faf788",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "2ff38bfbe23635f8cfb8c1e138c3b8a59dab02fdeba4c339844c47a52abbd5c8"
+    "FunLib/jmz_func.lua": "13511c14ab3bb9c331e68f15cbfa52b3750fa921a803ea94e6c79e53c464ab62"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -307,6 +307,15 @@
           "TP-LIFECYCLE"
         ],
         "patchSha256": "1835b504686fc5b3ad0e2a65d1d016731a12dd1bd2a698cb961c14fb9ce65485"
+      },
+      {
+        "kind": "r308-recovery-eligibility",
+        "issues": [
+          "RECOVERY-LIFE",
+          "RECOVERY-HEAL-VALUE",
+          "RECOVERY-BREAK-SOURCE"
+        ],
+        "patchSha256": "288019eda451ceab9f6b39e685c125cca4afbc3cf2235fb8e6af35a8a994e785"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -339,6 +348,15 @@
           "TP-LIFECYCLE"
         ],
         "patchSha256": "1835b504686fc5b3ad0e2a65d1d016731a12dd1bd2a698cb961c14fb9ce65485"
+      },
+      {
+        "kind": "r308-recovery-eligibility",
+        "issues": [
+          "RECOVERY-LIFE",
+          "RECOVERY-HEAL-VALUE",
+          "RECOVERY-BREAK-SOURCE"
+        ],
+        "patchSha256": "288019eda451ceab9f6b39e685c125cca4afbc3cf2235fb8e6af35a8a994e785"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -968,14 +986,14 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 100,
-    "luaTestEntries": 17,
-    "behaviorChecks": 418,
+    "lua51Syntax": 101,
+    "luaTestEntries": 18,
+    "behaviorChecks": 449,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false
   },
   "liveMatches": [

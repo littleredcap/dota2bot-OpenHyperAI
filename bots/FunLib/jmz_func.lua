@@ -284,11 +284,21 @@ local function wordEffectBudget(bot,horizon)
 end
 
 
+-- Only unowned ordinary lane creeps are a known non-breaking Salve source.
+-- Summons, controlled creeps, Roshan and unknown owners stay conservative.
+local function isUnownedLaneCreep(unit)
+    local name=unit:GetUnitName()
+    return (string.find(name,"npc_dota_creep_goodguys_",1,true)==1
+            or string.find(name,"npc_dota_creep_badguys_",1,true)==1)
+        and not unit:IsHero() and unit:GetPlayerID()==-1
+end
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
         minionDamage=0, towerDamage=0, projectileDamage=0,
         dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,
+        recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false}
     if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; return result end
     if bot:IsInvulnerable() then return result end
@@ -369,7 +379,9 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
             if unit ~= nil and not counted[unit] and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)
                 and not unit:IsHero() and unit:GetAttackTarget() == bot then
                 counted[unit]=true
-                result.minionDamage=result.minionDamage+attackDamage(unit,horizon)
+                local damage=attackDamage(unit,horizon)
+                result.minionDamage=result.minionDamage+damage
+                if isUnownedLaneCreep(unit) then result.recoveryChipDamage=result.recoveryChipDamage+damage end
             end
         end
     end
@@ -383,6 +395,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
             result.damage = result.damage+damage
         end
     end
+    local recoveryProjectileChipDamage=0
     for _,p in pairs(bot:GetIncomingTrackingProjectiles()) do
         local source = p.caster
         if source == nil or source:IsNull() then
@@ -406,10 +419,21 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                         or (p.ability~=nil and p.ability:GetSpecialValueFloat("projectile_speed") or 0)
                     if speed>0 and GetUnitToLocationDistance(bot,p.location)/speed>horizon then arrives=false end
                 end
-                if arrives and raw > 0 then result.projectileDamage=result.projectileDamage+bot:GetActualIncomingDamage(raw,kind) end
+                if arrives and raw > 0 then
+                    local damage=bot:GetActualIncomingDamage(raw,kind)
+                    result.projectileDamage=result.projectileDamage+damage
+                    if p.is_attack and isUnownedLaneCreep(source) then
+                        recoveryProjectileChipDamage=recoveryProjectileChipDamage+damage
+                    end
+                end
             end
         end
     end
+    -- Keep the ordinary survival/TP budget unchanged. Recovery separately
+    -- distinguishes interruption from chip damage which its regen can beat.
+    result.recoveryBreakDamage=math.max(result.damage-result.recoveryChipDamage,
+        result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage
+    result.recoveryChipDamage=math.max(result.recoveryChipDamage,recoveryProjectileChipDamage)
     result.damage = math.max(result.damage,result.projectileDamage)+result.dotDamage+result.possibleDotDamage
     result.lethal = result.damage >= bot:GetHealth()+math.max(0,bot:GetHealthRegen())*horizon
     -- Unknown is not fabricated lethal damage: it denies stationary commitments
@@ -537,10 +561,32 @@ function J.GetTeleportDecision(bot,item)
 end
 
 
-function J.CanSustainRecovery(unit)
+function J.GetFlaskHealing(item,unit)
+    if item==nil or item.GetSpecialValueFloat==nil then return unit==GetBot() and 500 or 550,0 end
+    local rate=item:GetSpecialValueFloat("health_regen")
+    local duration=item:GetSpecialValueFloat("buff_duration")
+    if rate<=0 or duration<=0 then return unit==GetBot() and 500 or 550,0 end
+    -- Current Salve keeps its duration on allies and halves the regen rate.
+    if unit~=GetBot() then rate=rate*0.5 end
+    return rate*duration,rate
+end
+
+function J.CanSustainRecovery(unit,item)
     if unit == nil or unit:IsNull() or not unit:IsAlive() then return false,nil end
-    local risk = J.GetVisibleThreatBudget(unit,3.2)
-    return not risk.fieldPresent and not risk.unknownProjectile and not risk.unknownDot and risk.damage == 0, risk
+    local horizon=3.2
+    local risk=J.GetVisibleThreatBudget(unit,horizon)
+    local reason=nil
+    if unit:HasModifier("modifier_skeleton_king_reincarnation_scepter_active") then reason="finite-life"
+    elseif risk.fieldPresent or risk.unknownProjectile or risk.unknownDot then reason="active-or-unknown-damage"
+    elseif risk.recoveryBreakDamage>0 then reason="breaking-damage"
+    elseif risk.recoveryChipDamage>0 then
+        local _,rate=J.GetFlaskHealing(item,unit)
+        if risk.lethal or rate+math.max(0,unit:GetHealthRegen())<=risk.recoveryChipDamage/horizon then
+            reason="chip-exceeds-recovery"
+        end
+    end
+    risk.recoveryReason=reason or "ready"
+    return reason==nil,risk
 end
 
 -- Opt-in, bounded observation. A submission is never labelled execution.
@@ -563,6 +609,10 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     if risk.tpState~=nil then
         suffix=suffix..string.format(" tpState=%s tpSeconds=%.3f tpReason=%s tpControl=%s tpLife=%.3f",
             risk.tpState,risk.tpSeconds,risk.tpReason,tostring(risk.tpControl or "none"),risk.tpLife or -1)
+    end
+    if risk.recoveryReason~=nil then
+        suffix=suffix..string.format(" recovery=%s breakDamage=%.1f chipDamage=%.1f",risk.recoveryReason,
+            risk.recoveryBreakDamage or 0,risk.recoveryChipDamage or 0)
     end
     if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
     print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",
