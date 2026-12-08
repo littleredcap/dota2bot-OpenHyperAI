@@ -4,15 +4,33 @@
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [],
-  "state": "temporary-rollback-one-comparison-only",
+  "matches": [
+    {
+      "matchId": "9126108112",
+      "round": 305,
+      "code": "3794304216e53be7720b9121885d59ec3c5ccd5d",
+      "formalClock": "10:00.73",
+      "actualEndSeconds": 603.6666666666666,
+      "complete": true,
+      "diagnosticOnly": true,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -170,
+        "bottomNetWorthDelta": -1023,
+        "teamNetWorthDelta": 961
+      },
+      "pass": false,
+      "knownIssues": "bottom still loses;old sustained damage/late retreat/rune contact gaps remain",
+      "report": "docs/BOT_MATCH_REGRESSION_9126108112.md"
+    }
+  ],
+  "state": "rollback-comparison-expired-effect-repair-required",
   "qualifiedRuns": 0,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
   "nextCandidateCode": "3794304216e53be7720b9121885d59ec3c5ccd5d",
-  "nextCandidateLiveReady": true,
-  "nextCandidateReason": "one bounded rollback comparison;then missing-target observed-effect contract repair required;not stable acceptance candidate",
+  "nextCandidateLiveReady": false,
+  "nextCandidateReason": "single rollback comparison consumed;observed cast/new effect contract must be repaired before another match",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -109,5 +127,5 @@
     }
   ],
   "acceptanceSuspended": true,
-  "comparisonRunsRemaining": 1
+  "comparisonRunsRemaining": 0
 }
