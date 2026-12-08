@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "星奕:R305 one rollback comparison completed;team+961,bottom-1023;effect-input repair required before next match",
+  "runtimeStatus": "星奕:bounded observed Word effects candidate;no global risk rollout;pending live",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "e664da4e1673ac5d3272109c1b12bb61c88fe131565406f2a1493cd30bb05421",
@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "c9ac148531a5f818b33aee07bffd7a717fae1524ed869e97a45ee2aea8e21eae",
+    "mode_rune_generic.lua": "d38d6e5df440c8ec881059bc4f9be6f0d51d23b070fe4a96450a385457d80517",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "f2cfe60594e05b8262ffa2dfe1d8b2343545405577d7fc4695d5abdc7f7d9e06",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "4995c1f0143ab8419622d59449e40e9fe7c0a8a46f8162453d53168d1bfd068e"
+    "FunLib/jmz_func.lua": "dc396605894390f84be01086b42a969046f979aa0765438d8c794833813816c3"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -293,6 +293,13 @@
           "R300-LANE-POKE-LAST-HIT-PROTECTION"
         ],
         "patchSha256": "83906cb1e04002f921841479f553633723b998b6e50a18bea14ef7c2b1cbff0d"
+      },
+      {
+        "kind": "r304-observed-word-effects",
+        "issues": [
+          "R304-WORD-MISSING-TARGET"
+        ],
+        "patchSha256": "dc77b329ac5b48cd6bccd6639614ea36b9345133c798e84f9ea48be2fe715e35"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -922,18 +929,25 @@
           "R302-RUNE-APPROACH"
         ],
         "patchSha256": "f30e0877486e572f1352d629e7b7165ab0e0e317c00d450a84246ce2e025b3e6"
+      },
+      {
+        "kind": "r304-observed-word-effects",
+        "issues": [
+          "R305-RUNE-CONTACT-OBSERVATION"
+        ],
+        "patchSha256": "dc77b329ac5b48cd6bccd6639614ea36b9345133c798e84f9ea48be2fe715e35"
       }
     ]
   },
   "validation": {
-    "lua51Syntax": 97,
-    "luaTestEntries": 14,
-    "behaviorChecks": 323,
+    "lua51Syntax": 98,
+    "luaTestEntries": 15,
+    "behaviorChecks": 362,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false
   },
   "liveMatches": [

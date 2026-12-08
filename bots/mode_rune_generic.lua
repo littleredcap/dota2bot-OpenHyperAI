@@ -65,10 +65,11 @@ local function traceRune(event,candidate)
     local at=DotaTime()
     if runeTraceTimes[event] ~= nil and at-runeTraceTimes[event]<1 then return end
     runeTraceTimes[event]=at
-    print(string.format("[XY rune] t=%.3f event=%s hero=%s mode=%s rune=%d status=%d distance=%.1f deadline=%.3f",
+    local position=bot:GetLocation()
+    print(string.format("[XY rune] t=%.3f event=%s hero=%s mode=%s rune=%d status=%d distance=%.1f deadline=%.3f action=%s queued=%d pos=%.0f,%.0f",
         at,event,bot:GetUnitName(),tostring(bot:GetActiveMode()),candidate and candidate.id or -1,
         candidate and candidate.status or -1,candidate and candidate.distance or -1,
-        candidate and candidate.deadline or -1))
+        candidate and candidate.deadline or -1,tostring(bot:GetCurrentActionType()),bot:NumQueuedActions(),position.x,position.y))
 end
 local function protectingAttack()
     if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK then return false end

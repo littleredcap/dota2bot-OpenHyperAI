@@ -154,13 +154,147 @@ local groundDamage = {
     {"modifier_viper_nethertoxin", "viper_nethertoxin", "max_damage"},
     {"modifier_jakiro_macropyre_burn", "jakiro_macropyre", "damage"},
 }
+-- Shadow Word shares a modifier for healing and harm. R304 proved that a
+-- visible enemy cast can expose its ability while GetAbilityTarget is nil.
+-- This observer owns no actions: known effects and possible effects remain
+-- separate, bounded by visible cast evidence and our own modifier lifetime.
+local wordModifier = "modifier_warlock_shadow_word"
+local function readWordModifiers(unit)
+    local count,remaining=0,nil
+    for index=0,unit:NumModifiers()-1 do
+        if unit:GetModifierName(index)==wordModifier then
+            count=count+1
+            local duration=unit:GetModifierRemainingDuration(index)
+            if duration>=0 then remaining=math.max(remaining or 0,duration) end
+        end
+    end
+    if unit:HasModifier(wordModifier) and count==0 then count=1 end
+    return count,remaining
+end
+
+local function wordEffectBudget(bot,horizon)
+    local at=DotaTime()
+    local count,remaining=readWordModifiers(bot)
+    local state=bot.publicWordEffects or {effects={},pending={},casts={}}
+    bot.publicWordEffects=state
+    local previous=state.observation
+    for source,effect in pairs(state.effects) do
+        effect.budgeted=false;effect.budgetedDamage=0
+        if count==0 or at>=effect.expires then state.effects[source]=nil
+        elseif previous~=nil and count<previous.count then
+            -- The public name does not identify which caster was dispelled.
+            -- Do not let a lost healing instance certify the remaining one.
+            if effect.hostile then effect.possible=true else state.effects[source]=nil end
+        end
+    end
+    local seen={}
+    for _,list in ipairs({GetUnitList(UNIT_LIST_ENEMY_HEROES) or {},GetUnitList(UNIT_LIST_ALLIED_HEROES) or {}}) do
+        for _,source in pairs(list) do
+            if source~=nil and not seen[source] and not source:IsNull() and source:CanBeSeen()
+                and source:IsAlive() and source:IsHero() and not source:IsIllusion() then
+                seen[source]=true
+                local ability=source:GetCurrentActiveAbility()
+                local casting=ability~=nil and ability:GetName()=="warlock_shadow_word" and ability:IsTrained()
+                    and (source:IsUsingAbility() or source:IsCastingAbility())
+                local last=state.casts[source]
+                if casting then
+                    local target=source:GetAbilityTarget()
+                    local hostile=source:GetTeam()~=bot:GetTeam()
+                    local possible=target==nil and hostile
+                        and GetUnitToUnitDistance(source,bot)<=ability:GetCastRange()+ability:GetAOERadius()+32
+                    if target==bot or possible then
+                        local phase=ability:IsInAbilityPhase()
+                        if last==nil or not last.active or at-last.at>0.75 then
+                            local fresh=previous~=nil and at-previous.at<=0.75
+                            state.pending[source]={at=at,ready=at+(phase and ability:GetCastPoint() or 0),
+                                deadline=at+ability:GetCastPoint()+0.75,hostile=hostile,possible=possible,
+                                finished=not phase,
+                                dps=ability:GetSpecialValueFloat("damage")*(1+source:GetSpellAmp()),
+                                duration=ability:GetSpecialValueFloat("duration"),name=source:GetUnitName(),
+                                baseCount=fresh and previous.count or count,
+                                baseExpiry=fresh and previous.expiry or (remaining~=nil and at+remaining or nil)}
+                        elseif state.pending[source]~=nil and not phase then state.pending[source].finished=true end
+                        local effect=state.effects[source]
+                        if effect~=nil and target==bot and not phase and at-effect.castAt<=1 then effect.possible=false end
+                    end
+                end
+                state.casts[source]={active=casting,at=at}
+            end
+        end
+    end
+    for source,pending in pairs(state.pending) do
+        if at>pending.deadline then state.pending[source]=nil
+        else
+            local refreshed=remaining~=nil and pending.baseExpiry~=nil and at+remaining>pending.baseExpiry+0.2
+            local newEffect=count>pending.baseCount or refreshed
+            local knownPostCast=not pending.possible and pending.finished
+            if count>0 and at>=pending.ready and (newEffect or knownPostCast) then
+                local duration=math.min(pending.duration,remaining or pending.duration)
+                local effect={hostile=pending.hostile,possible=pending.possible or not pending.finished,
+                    dps=pending.dps,expires=at+duration,name=pending.name,budgeted=false,castAt=pending.at}
+                state.effects[source]=effect
+                state.pending[source]=nil
+                if bot.xingyiLaneSafetyTrace==true then
+                    local times=state.traceTimes or {};state.traceTimes=times
+                    if times[source]==nil or at-times[source]>=1 then
+                        times[source]=at
+                        print(string.format("[XY dot] t=%.3f hero=%s caster=%s result=%s dps=%.1f remaining=%.2f count=%d",
+                            at,bot:GetUnitName(),pending.name,effect.possible and (pending.hostile and "possible-hostile" or "possible-friendly")
+                                or (pending.hostile and "known-hostile" or "known-friendly"),pending.dps,duration,count))
+                    end
+                end
+            end
+        end
+    end
+    for source,cast in pairs(state.casts) do if at-cast.at>20 then state.casts[source]=nil end end
+    state.observation={at=at,count=count,expiry=remaining~=nil and at+remaining or nil}
+    local result={known=0,possible=0,unknown=false,count=count,friendly=false}
+    local knownCount,candidates,records,hasHostile=0,{},{},false
+    for _,effect in pairs(state.effects) do
+        local duration=math.min(horizon,math.max(0,effect.expires-at),remaining or horizon)
+        local damage=bot:GetActualIncomingDamage(effect.dps*duration,DAMAGE_TYPE_MAGICAL)
+        records[#records+1]={effect=effect,damage=effect.hostile and damage or 0}
+        hasHostile=hasHostile or effect.hostile
+        if effect.possible then
+            if effect.hostile then candidates[#candidates+1]={effect=effect,damage=damage} end
+        else
+            knownCount=knownCount+1
+            if effect.hostile then result.known=result.known+damage;effect.budgeted=true;effect.budgetedDamage=damage
+            else result.friendly=true end
+        end
+    end
+    local slots=math.max(0,count-knownCount)
+    if #records>count and count>0 and hasHostile then
+        -- Multiple compatible applications cannot certify which instance
+        -- remains. In particular, a healing record must not hide plausible
+        -- harm after a same-name refresh. Bound the number of active effects.
+        result.known=0;knownCount=0;slots=count;candidates={}
+        for _,record in ipairs(records) do
+            record.effect.budgeted=false;record.effect.budgetedDamage=0
+            if record.effect.hostile then candidates[#candidates+1]=record end
+        end
+    end
+    table.sort(candidates,function(a,b)return a.damage>b.damage end)
+    for index=1,math.min(slots,#candidates) do
+        local candidate=candidates[index]
+        result.possible=result.possible+candidate.damage;candidate.effect.budgeted=true;candidate.effect.budgetedDamage=candidate.damage
+    end
+    result.unknown=slots>0
+    return result
+end
+
+
 function J.GetVisibleThreatBudget(bot, horizon)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
         minionDamage=0, towerDamage=0, projectileDamage=0,
+        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false}
-    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; return result end
+    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; return result end
     if bot:IsInvulnerable() then return result end
+    local word=wordEffectBudget(bot,horizon)
+    result.dotDamage=word.known;result.possibleDotDamage=word.possible
+    result.unknownDot=word.unknown;result.wordCount=word.count
     local observed = bot.publicGroundThreat or {}
     bot.publicGroundThreat = observed
     for _,field in ipairs(groundDamage) do
@@ -198,6 +332,10 @@ function J.GetVisibleThreatBudget(bot, horizon)
                             local kind = a:GetDamageType()
                             if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
                             local damage = bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)
+                            if a:GetName()=="warlock_shadow_word" then
+                                local effect=bot.publicWordEffects.effects[enemy]
+                                if effect~=nil then damage=math.max(0,damage-(effect.budgetedDamage or 0)) end
+                            end
                             local combo = damage+attackDamage(enemy,horizon-delay)
                             if combo > budget then budget,bestSpell = combo,damage end
                         end
@@ -266,19 +404,19 @@ function J.GetVisibleThreatBudget(bot, horizon)
             end
         end
     end
-    result.damage = math.max(result.damage,result.projectileDamage)
+    result.damage = math.max(result.damage,result.projectileDamage)+result.dotDamage+result.possibleDotDamage
     result.lethal = result.damage >= bot:GetHealth()+math.max(0,bot:GetHealthRegen())*horizon
     -- Unknown is not fabricated lethal damage: it denies stationary commitments
     -- until the public effect clears or a visible source supplies its value.
     result.disengage = result.lethal or result.unknownField
-    result.unsafe = result.disengage or result.unknownProjectile
+    result.unsafe = result.disengage or result.unknownProjectile or result.unknownDot
     return result
 end
 
 function J.CanSustainRecovery(unit)
     if unit == nil or unit:IsNull() or not unit:IsAlive() then return false,nil end
     local risk = J.GetVisibleThreatBudget(unit,3.2)
-    return not risk.fieldPresent and not risk.unknownProjectile and risk.damage == 0, risk
+    return not risk.fieldPresent and not risk.unknownProjectile and not risk.unknownDot and risk.damage == 0, risk
 end
 
 -- Opt-in, bounded observation. A submission is never labelled execution.
@@ -296,7 +434,9 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     if target ~= nil and not target:IsNull() and (target:GetTeam()==bot:GetTeam() or target:CanBeSeen()) then
         targetText=target:GetUnitName()..":"..math.floor(GetUnitToUnitDistance(bot,target))
     end
-    local suffix = destination ~= nil and string.format(" dest=%.0f,%.0f",destination.x,destination.y) or ""
+    local suffix=string.format(" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d",risk.dotDamage or 0,
+        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0)
+    if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
     print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",
         at,event,bot:GetUnitName(),tostring(bot:GetActiveMode()),pos.x,pos.y,targetText,bot:NumQueuedActions(),bot:GetHealth(),risk.damage or 0,
         risk.fieldDamage or 0,risk.minionDamage or 0,risk.projectileDamage or 0,
@@ -311,7 +451,12 @@ function J.ShouldDisengageLane(bot)
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y then
         return old.risk.disengage,old.risk
     end
-    local risk = J.GetVisibleThreatBudget(bot,3.0)
+    local horizon=3.0
+    if bot:HasModifier(wordModifier) and bot:HasModifier("modifier_teleporting") then
+        local remaining=J.GetModifierTime(bot,"modifier_teleporting")
+        if remaining>0 then horizon=math.min(horizon,remaining) end
+    end
+    local risk = J.GetVisibleThreatBudget(bot,horizon)
     if not risk.fieldPresent then bot.publicLaneFieldExit=nil end
     risk.disengage = risk.disengage or (bot.publicLaneFieldExit == true and risk.fieldPresent)
     bot.publicLaneThreat = {at=at,hp=hp,x=loc.x,y=loc.y,risk=risk}
@@ -425,14 +570,13 @@ function J.SelectLanePoke(bot,ability,spillDamage)
     if bot:GetHealth()<bot:GetMaxHealth()*0.65 or bot:HasModifier("modifier_flask_healing") then
         return done(nil,"recovering")
     end
-    -- These effects are deliberately not invented as zero future damage.
-    -- Their complete threat model is a separate responsibility under review.
-    for _,name in ipairs({"modifier_warlock_shadow_word","modifier_warlock_fatal_bonds"}) do
-        if bot:HasModifier(name) then return done(nil,"active-dot") end
-    end
+    -- Bonds remains outside this effect observer. Word healing and harmful
+    -- or uncertain applications are distinguished by the shared risk input.
+    if bot:HasModifier("modifier_warlock_fatal_bonds") then return done(nil,"active-dot") end
     local cost=ability:GetManaCost()
     if bot:GetMana()-cost<math.max(cost,bot:GetMaxMana()*0.2) then return done(nil,"mana-reserve") end
     local risk=J.GetVisibleThreatBudget(bot,math.max(3,ability:GetCastPoint()+bot:GetSecondsPerAttack()+1))
+    if risk.unknownDot or risk.dotDamage>0 or risk.possibleDotDamage>0 then return done(nil,"active-dot") end
     if risk.unsafe or risk.fieldPresent or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*0.3 then
         return done(nil,"trade-risk",risk.damage)
     end

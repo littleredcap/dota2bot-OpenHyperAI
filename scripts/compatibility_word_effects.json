@@ -1,0 +1,290 @@
+{
+  "format": 1,
+  "clientBuild": 7011,
+  "sourceRevision": 11312565,
+  "baselineCommit": "3794304216e53be7720b9121885d59ec3c5ccd5d",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "4995c1f0143ab8419622d59449e40e9fe7c0a8a46f8162453d53168d1bfd068e",
+      "resultSha256": "dc396605894390f84be01086b42a969046f979aa0765438d8c794833813816c3",
+      "issues": [
+        "R304-WORD-MISSING-TARGET"
+      ],
+      "operations": [
+        {
+          "startLine": 156,
+          "before": [],
+          "after": [
+            "-- Shadow Word shares a modifier for healing and harm. R304 proved that a\r\n",
+            "-- visible enemy cast can expose its ability while GetAbilityTarget is nil.\r\n",
+            "-- This observer owns no actions: known effects and possible effects remain\r\n",
+            "-- separate, bounded by visible cast evidence and our own modifier lifetime.\r\n",
+            "local wordModifier = \"modifier_warlock_shadow_word\"\r\n",
+            "local function readWordModifiers(unit)\r\n",
+            "    local count,remaining=0,nil\r\n",
+            "    for index=0,unit:NumModifiers()-1 do\r\n",
+            "        if unit:GetModifierName(index)==wordModifier then\r\n",
+            "            count=count+1\r\n",
+            "            local duration=unit:GetModifierRemainingDuration(index)\r\n",
+            "            if duration>=0 then remaining=math.max(remaining or 0,duration) end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if unit:HasModifier(wordModifier) and count==0 then count=1 end\r\n",
+            "    return count,remaining\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function wordEffectBudget(bot,horizon)\r\n",
+            "    local at=DotaTime()\r\n",
+            "    local count,remaining=readWordModifiers(bot)\r\n",
+            "    local state=bot.publicWordEffects or {effects={},pending={},casts={}}\r\n",
+            "    bot.publicWordEffects=state\r\n",
+            "    local previous=state.observation\r\n",
+            "    for source,effect in pairs(state.effects) do\r\n",
+            "        effect.budgeted=false;effect.budgetedDamage=0\r\n",
+            "        if count==0 or at>=effect.expires then state.effects[source]=nil\r\n",
+            "        elseif previous~=nil and count<previous.count then\r\n",
+            "            -- The public name does not identify which caster was dispelled.\r\n",
+            "            -- Do not let a lost healing instance certify the remaining one.\r\n",
+            "            if effect.hostile then effect.possible=true else state.effects[source]=nil end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local seen={}\r\n",
+            "    for _,list in ipairs({GetUnitList(UNIT_LIST_ENEMY_HEROES) or {},GetUnitList(UNIT_LIST_ALLIED_HEROES) or {}}) do\r\n",
+            "        for _,source in pairs(list) do\r\n",
+            "            if source~=nil and not seen[source] and not source:IsNull() and source:CanBeSeen()\r\n",
+            "                and source:IsAlive() and source:IsHero() and not source:IsIllusion() then\r\n",
+            "                seen[source]=true\r\n",
+            "                local ability=source:GetCurrentActiveAbility()\r\n",
+            "                local casting=ability~=nil and ability:GetName()==\"warlock_shadow_word\" and ability:IsTrained()\r\n",
+            "                    and (source:IsUsingAbility() or source:IsCastingAbility())\r\n",
+            "                local last=state.casts[source]\r\n",
+            "                if casting then\r\n",
+            "                    local target=source:GetAbilityTarget()\r\n",
+            "                    local hostile=source:GetTeam()~=bot:GetTeam()\r\n",
+            "                    local possible=target==nil and hostile\r\n",
+            "                        and GetUnitToUnitDistance(source,bot)<=ability:GetCastRange()+ability:GetAOERadius()+32\r\n",
+            "                    if target==bot or possible then\r\n",
+            "                        local phase=ability:IsInAbilityPhase()\r\n",
+            "                        if last==nil or not last.active or at-last.at>0.75 then\r\n",
+            "                            local fresh=previous~=nil and at-previous.at<=0.75\r\n",
+            "                            state.pending[source]={at=at,ready=at+(phase and ability:GetCastPoint() or 0),\r\n",
+            "                                deadline=at+ability:GetCastPoint()+0.75,hostile=hostile,possible=possible,\r\n",
+            "                                finished=not phase,\r\n",
+            "                                dps=ability:GetSpecialValueFloat(\"damage\")*(1+source:GetSpellAmp()),\r\n",
+            "                                duration=ability:GetSpecialValueFloat(\"duration\"),name=source:GetUnitName(),\r\n",
+            "                                baseCount=fresh and previous.count or count,\r\n",
+            "                                baseExpiry=fresh and previous.expiry or (remaining~=nil and at+remaining or nil)}\r\n",
+            "                        elseif state.pending[source]~=nil and not phase then state.pending[source].finished=true end\r\n",
+            "                        local effect=state.effects[source]\r\n",
+            "                        if effect~=nil and target==bot and not phase and at-effect.castAt<=1 then effect.possible=false end\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "                state.casts[source]={active=casting,at=at}\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    for source,pending in pairs(state.pending) do\r\n",
+            "        if at>pending.deadline then state.pending[source]=nil\r\n",
+            "        else\r\n",
+            "            local refreshed=remaining~=nil and pending.baseExpiry~=nil and at+remaining>pending.baseExpiry+0.2\r\n",
+            "            local newEffect=count>pending.baseCount or refreshed\r\n",
+            "            local knownPostCast=not pending.possible and pending.finished\r\n",
+            "            if count>0 and at>=pending.ready and (newEffect or knownPostCast) then\r\n",
+            "                local duration=math.min(pending.duration,remaining or pending.duration)\r\n",
+            "                local effect={hostile=pending.hostile,possible=pending.possible or not pending.finished,\r\n",
+            "                    dps=pending.dps,expires=at+duration,name=pending.name,budgeted=false,castAt=pending.at}\r\n",
+            "                state.effects[source]=effect\r\n",
+            "                state.pending[source]=nil\r\n",
+            "                if bot.xingyiLaneSafetyTrace==true then\r\n",
+            "                    local times=state.traceTimes or {};state.traceTimes=times\r\n",
+            "                    if times[source]==nil or at-times[source]>=1 then\r\n",
+            "                        times[source]=at\r\n",
+            "                        print(string.format(\"[XY dot] t=%.3f hero=%s caster=%s result=%s dps=%.1f remaining=%.2f count=%d\",\r\n",
+            "                            at,bot:GetUnitName(),pending.name,effect.possible and (pending.hostile and \"possible-hostile\" or \"possible-friendly\")\r\n",
+            "                                or (pending.hostile and \"known-hostile\" or \"known-friendly\"),pending.dps,duration,count))\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    for source,cast in pairs(state.casts) do if at-cast.at>20 then state.casts[source]=nil end end\r\n",
+            "    state.observation={at=at,count=count,expiry=remaining~=nil and at+remaining or nil}\r\n",
+            "    local result={known=0,possible=0,unknown=false,count=count,friendly=false}\r\n",
+            "    local knownCount,candidates,records,hasHostile=0,{},{},false\r\n",
+            "    for _,effect in pairs(state.effects) do\r\n",
+            "        local duration=math.min(horizon,math.max(0,effect.expires-at),remaining or horizon)\r\n",
+            "        local damage=bot:GetActualIncomingDamage(effect.dps*duration,DAMAGE_TYPE_MAGICAL)\r\n",
+            "        records[#records+1]={effect=effect,damage=effect.hostile and damage or 0}\r\n",
+            "        hasHostile=hasHostile or effect.hostile\r\n",
+            "        if effect.possible then\r\n",
+            "            if effect.hostile then candidates[#candidates+1]={effect=effect,damage=damage} end\r\n",
+            "        else\r\n",
+            "            knownCount=knownCount+1\r\n",
+            "            if effect.hostile then result.known=result.known+damage;effect.budgeted=true;effect.budgetedDamage=damage\r\n",
+            "            else result.friendly=true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local slots=math.max(0,count-knownCount)\r\n",
+            "    if #records>count and count>0 and hasHostile then\r\n",
+            "        -- Multiple compatible applications cannot certify which instance\r\n",
+            "        -- remains. In particular, a healing record must not hide plausible\r\n",
+            "        -- harm after a same-name refresh. Bound the number of active effects.\r\n",
+            "        result.known=0;knownCount=0;slots=count;candidates={}\r\n",
+            "        for _,record in ipairs(records) do\r\n",
+            "            record.effect.budgeted=false;record.effect.budgetedDamage=0\r\n",
+            "            if record.effect.hostile then candidates[#candidates+1]=record end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    table.sort(candidates,function(a,b)return a.damage>b.damage end)\r\n",
+            "    for index=1,math.min(slots,#candidates) do\r\n",
+            "        local candidate=candidates[index]\r\n",
+            "        result.possible=result.possible+candidate.damage;candidate.effect.budgeted=true;candidate.effect.budgetedDamage=candidate.damage\r\n",
+            "    end\r\n",
+            "    result.unknown=slots>0\r\n",
+            "    return result\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 160,
+          "before": [],
+          "after": [
+            "        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,\r\n"
+          ]
+        },
+        {
+          "startLine": 161,
+          "before": [
+            "    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; return result end\r\n"
+          ],
+          "after": [
+            "    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; return result end\r\n"
+          ]
+        },
+        {
+          "startLine": 163,
+          "before": [],
+          "after": [
+            "    local word=wordEffectBudget(bot,horizon)\r\n",
+            "    result.dotDamage=word.known;result.possibleDotDamage=word.possible\r\n",
+            "    result.unknownDot=word.unknown;result.wordCount=word.count\r\n"
+          ]
+        },
+        {
+          "startLine": 200,
+          "before": [],
+          "after": [
+            "                            if a:GetName()==\"warlock_shadow_word\" then\r\n",
+            "                                local effect=bot.publicWordEffects.effects[enemy]\r\n",
+            "                                if effect~=nil then damage=math.max(0,damage-(effect.budgetedDamage or 0)) end\r\n",
+            "                            end\r\n"
+          ]
+        },
+        {
+          "startLine": 268,
+          "before": [
+            "    result.damage = math.max(result.damage,result.projectileDamage)\r\n"
+          ],
+          "after": [
+            "    result.damage = math.max(result.damage,result.projectileDamage)+result.dotDamage+result.possibleDotDamage\r\n"
+          ]
+        },
+        {
+          "startLine": 273,
+          "before": [
+            "    result.unsafe = result.disengage or result.unknownProjectile\r\n"
+          ],
+          "after": [
+            "    result.unsafe = result.disengage or result.unknownProjectile or result.unknownDot\r\n"
+          ]
+        },
+        {
+          "startLine": 280,
+          "before": [
+            "    return not risk.fieldPresent and not risk.unknownProjectile and risk.damage == 0, risk\r\n"
+          ],
+          "after": [
+            "    return not risk.fieldPresent and not risk.unknownProjectile and not risk.unknownDot and risk.damage == 0, risk\r\n"
+          ]
+        },
+        {
+          "startLine": 298,
+          "before": [
+            "    local suffix = destination ~= nil and string.format(\" dest=%.0f,%.0f\",destination.x,destination.y) or \"\"\r\n"
+          ],
+          "after": [
+            "    local suffix=string.format(\" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d\",risk.dotDamage or 0,\r\n",
+            "        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0)\r\n",
+            "    if destination~=nil then suffix=suffix..string.format(\" dest=%.0f,%.0f\",destination.x,destination.y) end\r\n"
+          ]
+        },
+        {
+          "startLine": 313,
+          "before": [
+            "    local risk = J.GetVisibleThreatBudget(bot,3.0)\r\n"
+          ],
+          "after": [
+            "    local horizon=3.0\r\n",
+            "    if bot:HasModifier(wordModifier) and bot:HasModifier(\"modifier_teleporting\") then\r\n",
+            "        local remaining=J.GetModifierTime(bot,\"modifier_teleporting\")\r\n",
+            "        if remaining>0 then horizon=math.min(horizon,remaining) end\r\n",
+            "    end\r\n",
+            "    local risk = J.GetVisibleThreatBudget(bot,horizon)\r\n"
+          ]
+        },
+        {
+          "startLine": 427,
+          "before": [
+            "    -- These effects are deliberately not invented as zero future damage.\r\n",
+            "    -- Their complete threat model is a separate responsibility under review.\r\n",
+            "    for _,name in ipairs({\"modifier_warlock_shadow_word\",\"modifier_warlock_fatal_bonds\"}) do\r\n",
+            "        if bot:HasModifier(name) then return done(nil,\"active-dot\") end\r\n",
+            "    end\r\n"
+          ],
+          "after": [
+            "    -- Bonds remains outside this effect observer. Word healing and harmful\r\n",
+            "    -- or uncertain applications are distinguished by the shared risk input.\r\n",
+            "    if bot:HasModifier(\"modifier_warlock_fatal_bonds\") then return done(nil,\"active-dot\") end\r\n"
+          ]
+        },
+        {
+          "startLine": 435,
+          "before": [],
+          "after": [
+            "    if risk.unknownDot or risk.dotDamage>0 or risk.possibleDotDamage>0 then return done(nil,\"active-dot\") end\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_rune_generic.lua": {
+      "baseSha256": "c9ac148531a5f818b33aee07bffd7a717fae1524ed869e97a45ee2aea8e21eae",
+      "resultSha256": "d38d6e5df440c8ec881059bc4f9be6f0d51d23b070fe4a96450a385457d80517",
+      "issues": [
+        "R305-RUNE-CONTACT-OBSERVATION"
+      ],
+      "operations": [
+        {
+          "startLine": 67,
+          "before": [
+            "    print(string.format(\"[XY rune] t=%.3f event=%s hero=%s mode=%s rune=%d status=%d distance=%.1f deadline=%.3f\",\r\n"
+          ],
+          "after": [
+            "    local position=bot:GetLocation()\r\n",
+            "    print(string.format(\"[XY rune] t=%.3f event=%s hero=%s mode=%s rune=%d status=%d distance=%.1f deadline=%.3f action=%s queued=%d pos=%.0f,%.0f\",\r\n"
+          ]
+        },
+        {
+          "startLine": 70,
+          "before": [
+            "        candidate and candidate.deadline or -1))\r\n"
+          ],
+          "after": [
+            "        candidate and candidate.deadline or -1,tostring(bot:GetCurrentActionType()),bot:NumQueuedActions(),position.x,position.y))\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

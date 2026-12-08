@@ -58,6 +58,13 @@ return function()
         function u:GetNearbyCreeps()return s.attackers or {}end
         function u:GetNearbyNeutralCreeps()return s.neutrals or {}end
         function u:GetAbilityInSlot()return nil end
+        function u:GetCurrentActiveAbility()return nil end
+        function u:NumModifiers()
+            v.modifierNames={};for name in pairs(v.modifiers or {})do v.modifierNames[#v.modifierNames+1]=name end
+            table.sort(v.modifierNames);return #v.modifierNames
+        end
+        function u:GetModifierName(i)return v.modifierNames[i+1]end
+        function u:GetModifierRemainingDuration(i)return (v.modifierDurations or {})[self:GetModifierName(i)] or -1 end
         function u:GetSpellAmp()return 0 end
         function u:Action_MoveToLocation(loc)s.actions[#s.actions+1]={'move',loc}end
         function u:WasRecentlyDamagedByAnyHero()return v.recentDamage==true end
@@ -70,8 +77,8 @@ return function()
     local e=setmetatable({GetBot=function()return s.bot end,GetScriptDirectory=function()return root end,
         GetTeam=function()return 2 end,GetOpposingTeam=function()return 3 end,GetTeamPlayers=function()return {}end,
         DotaTime=function()return s.clock end,GameTime=function()return s.game end,
-        GetGameMode=function()return 1 end,GetUnitList=function(k)return k==2 and s.enemies or {}end,Vector=function(x,y,z)return {x=x,y=y,z=z}end,
-        IsHeroAlive=function()return true end,GetHeroLevel=function()return 3 end,UNIT_LIST_ENEMY_HEROES=2,
+        GetGameMode=function()return 1 end,GetUnitList=function(k)return k==2 and s.enemies or(k==1 and s.allies or {})end,Vector=function(x,y,z)return {x=x,y=y,z=z}end,
+        IsHeroAlive=function()return true end,GetHeroLevel=function()return 3 end,UNIT_LIST_ENEMY_HEROES=2,UNIT_LIST_ALLIED_HEROES=1,
         GetUnitToUnitDistance=dist,GetUnitToLocationDistance=function(a,b)local x=a:GetLocation();return math.sqrt((x.x-b.x)^2+(x.y-b.y)^2)end,
         DAMAGE_TYPE_PHYSICAL=1,ATTRIBUTE_INTELLECT=2,ITEM_SLOT_TYPE_MAIN=0,
         BOT_MODE_NONE=0,BOT_MODE_LANING=1,BOT_MODE_RETREAT=2,BOT_MODE_ATTACK=3,
