@@ -1,37 +1,18 @@
 {
   "goal": "same behavior five consecutive valid10min runs, >=4 jointly pass bottom ordinaryCreepGoldDelta>0,bottomNWDelta>0,teamNWDelta>0",
-  "activeCode": "8df3659a260c6acba2ece26f012d2611cf5a6841",
+  "activeCode": "c96a253217529072af8bfd88df19e11dbde15aca",
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [
-    {
-      "matchId": "9128668601",
-      "round": 308,
-      "code": "8df3659a260c6acba2ece26f012d2611cf5a6841",
-      "clientBuild": 7014,
-      "sourceRevision": 11316987,
-      "formalClock": "10:00.33",
-      "actualEndSeconds": 604.0,
-      "complete": true,
-      "metrics": {
-        "bottomOrdinaryCreepGoldDelta": -1,
-        "bottomNetWorthDelta": -721,
-        "teamNetWorthDelta": -253
-      },
-      "pass": false,
-      "knownIssues": "terminal-state flask waste;core absence/ordinary lane return TP readiness unmeasured;top/mid gains not maintained",
-      "report": "docs/BOT_MATCH_REGRESSION_9128668601.md"
-    }
-  ],
-  "state": "recovery-life-repair-required",
-  "qualifiedRuns": 1,
+  "matches": [],
+  "state": "recovery-candidate-awaiting-live",
+  "qualifiedRuns": 0,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
-  "nextCandidateCode": "8df3659a260c6acba2ece26f012d2611cf5a6841",
-  "nextCandidateLiveReady": false,
-  "nextCandidateReason": "All5TP receipts/owner hooks shown;repair forced-death pure recovery eligibility and observe actual own TP readiness before lane-return policy",
+  "nextCandidateCode": "c96a253217529072af8bfd88df19e11dbde15aca",
+  "nextCandidateLiveReady": true,
+  "nextCandidateReason": "31 recovery groups and strict Lua5.1 passed;actual lane-creep owner/Salve effects and economics require live validation",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -205,6 +186,33 @@
       "passedRuns": 0,
       "state": "native-item-owner-repair-required",
       "closedReason": "Support native/Lua item ownership migration replaces incomplete TP admission scope;not a completed five-run assessment"
+    },
+    {
+      "activeCode": "8df3659a260c6acba2ece26f012d2611cf5a6841",
+      "matches": [
+        {
+          "matchId": "9128668601",
+          "round": 308,
+          "code": "8df3659a260c6acba2ece26f012d2611cf5a6841",
+          "clientBuild": 7014,
+          "sourceRevision": 11316987,
+          "formalClock": "10:00.33",
+          "actualEndSeconds": 604.0,
+          "complete": true,
+          "metrics": {
+            "bottomOrdinaryCreepGoldDelta": -1,
+            "bottomNetWorthDelta": -721,
+            "teamNetWorthDelta": -253
+          },
+          "pass": false,
+          "knownIssues": "terminal-state flask waste;core absence/ordinary lane return TP readiness unmeasured;top/mid gains not maintained",
+          "report": "docs/BOT_MATCH_REGRESSION_9128668601.md"
+        }
+      ],
+      "qualifiedRuns": 1,
+      "passedRuns": 0,
+      "state": "recovery-life-repair-required",
+      "closedReason": "Recovery qualification corrected after R308;one valid failure retained,not a completed five-run assessment"
     }
   ],
   "acceptanceSuspended": false,
