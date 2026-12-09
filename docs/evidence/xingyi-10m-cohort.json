@@ -1,38 +1,18 @@
 {
   "goal": "same behavior five consecutive valid10min runs, >=4 jointly pass bottom ordinaryCreepGoldDelta>0,bottomNWDelta>0,teamNWDelta>0",
-  "activeCode": "c96a253217529072af8bfd88df19e11dbde15aca",
+  "activeCode": "af2e4fea546f84d5e05c662a155de267d6209136",
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [
-    {
-      "matchId": "9129931639",
-      "round": 309,
-      "code": "c96a253217529072af8bfd88df19e11dbde15aca",
-      "clientBuild": 7016,
-      "sourceRevision": 11322021,
-      "formalClock": "10:00.80",
-      "actualEndSeconds": 603.7333333333333,
-      "complete": true,
-      "metrics": {
-        "bottomOrdinaryCreepGoldDelta": 322,
-        "bottomNetWorthDelta": 86,
-        "teamNetWorthDelta": 2056
-      },
-      "pass": true,
-      "stagePass": false,
-      "knownIssues": "new allied Salve into ongoing Golem aura;qualified readyLANING return gap;native Lane idle cause incomplete",
-      "report": "docs/BOT_MATCH_REGRESSION_9129931639.md"
-    }
-  ],
-  "state": "recovery-aura-followup-required",
-  "qualifiedRuns": 1,
-  "passedRuns": 1,
+  "matches": [],
+  "state": "recovery-return-awaiting-live",
+  "qualifiedRuns": 0,
+  "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
-  "nextCandidateCode": "c96a253217529072af8bfd88df19e11dbde15aca",
-  "nextCandidateLiveReady": false,
-  "nextCandidateReason": "Numeric pass but Golem aura breaks new allied Salve;repair before next run;own TP readiness now proven for LANING return",
+  "nextCandidateCode": "af2e4fea546f84d5e05c662a155de267d6209136",
+  "nextCandidateLiveReady": true,
+  "nextCandidateReason": "32 followup groups and strict Lua5.1 passed;actual recovery effects and safe return TP/lane income require live validation",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -233,6 +213,34 @@
       "passedRuns": 0,
       "state": "recovery-life-repair-required",
       "closedReason": "Recovery qualification corrected after R308;one valid failure retained,not a completed five-run assessment"
+    },
+    {
+      "activeCode": "c96a253217529072af8bfd88df19e11dbde15aca",
+      "matches": [
+        {
+          "matchId": "9129931639",
+          "round": 309,
+          "code": "c96a253217529072af8bfd88df19e11dbde15aca",
+          "clientBuild": 7016,
+          "sourceRevision": 11322021,
+          "formalClock": "10:00.80",
+          "actualEndSeconds": 603.7333333333333,
+          "complete": true,
+          "metrics": {
+            "bottomOrdinaryCreepGoldDelta": 322,
+            "bottomNetWorthDelta": 86,
+            "teamNetWorthDelta": 2056
+          },
+          "pass": true,
+          "stagePass": false,
+          "knownIssues": "new allied Salve into ongoing Golem aura;qualified readyLANING return gap;native Lane idle cause incomplete",
+          "report": "docs/BOT_MATCH_REGRESSION_9129931639.md"
+        }
+      ],
+      "qualifiedRuns": 1,
+      "passedRuns": 1,
+      "state": "recovery-aura-followup-required",
+      "closedReason": "R309 numeric pass but actual allied Salve aura regression;followup behavior resets cohort"
     }
   ],
   "acceptanceSuspended": false,
