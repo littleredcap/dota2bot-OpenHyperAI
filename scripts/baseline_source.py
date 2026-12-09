@@ -47,7 +47,8 @@ def adapt(relative,raw):
                           ('compatibility_word_effects.json','r304-observed-word-effects'),
                           ('compatibility_tp_lifecycle.json','r306-tp-lifecycle'),
                           ('compatibility_support_items.json','r307-support-item-owner'),
-                          ('compatibility_recovery.json','r308-recovery-eligibility')]:
+                          ('compatibility_recovery.json','r308-recovery-eligibility'),
+                          ('compatibility_lane_return.json','r309-recovery-and-lane-return')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

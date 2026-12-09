@@ -571,6 +571,13 @@ function J.GetFlaskHealing(item,unit)
     return rate*duration,rate
 end
 
+-- These own-target effects proved periodic hostile damage in R307-R309.
+-- Do not infer source stats in fog or treat conditional Bonds / slows as ticks.
+local recoveryDamageModifiers={
+    "modifier_warlock_golem_permanent_immolation_debuff",
+    "modifier_skeleton_king_hellfire_blast",
+    "modifier_shadow_shaman_shackles",
+}
 function J.CanSustainRecovery(unit,item)
     if unit == nil or unit:IsNull() or not unit:IsAlive() then return false,nil end
     local horizon=3.2
@@ -585,9 +592,77 @@ function J.CanSustainRecovery(unit,item)
             reason="chip-exceeds-recovery"
         end
     end
+    if reason==nil then
+        for _,modifier in ipairs(recoveryDamageModifiers) do
+            if unit:HasModifier(modifier) then reason="active-damage:"..modifier;break end
+        end
+    end
     risk.recoveryReason=reason or "ready"
     return reason==nil,risk
 end
+
+-- Read-only return intent. The existing item dispatcher remains the sole writer.
+-- A healthy side-laner near home may TP behind its own tower to an actual
+-- allied wave; no neutral task, fog unit or unassigned lane can nominate it.
+function J.GetLaneReturnTeleport(bot,item)
+    if DotaTime()<0 or DotaTime()>600 or bot:GetActiveMode()~=BOT_MODE_LANING
+        or not bot:IsAlive() or bot:IsInvulnerable() or bot:IsRooted()
+        or bot:IsCastingAbility() or bot:IsUsingAbility() or bot:IsChanneling()
+        or J.HasQueuedAction(bot) or J.IsAttacking(bot)
+        or bot:DistanceFromFountain()>1600 or J.GetHP(bot)<0.9 or J.GetMP(bot)<0.8
+        or item==nil or not item:IsFullyCastable() then return nil,"not-ready" end
+    local lane=bot:GetAssignedLane()
+    if lane~=LANE_TOP and lane~=LANE_BOT then return nil,"not-side-lane" end
+    local indices=lane==LANE_TOP and {TOWER_TOP_1,TOWER_TOP_2} or {TOWER_BOT_1,TOWER_BOT_2}
+    local fountain=J.GetTeamFountain()
+    local function distance(a,b)
+        return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2)
+    end
+    local waves={}
+    for _,creep in pairs(GetUnitList(UNIT_LIST_ALLIED_CREEPS)) do
+        if creep~=nil and not creep:IsNull() and creep:IsAlive() and isUnownedLaneCreep(creep) then
+            local loc=creep:GetLocation()
+            local along=GetAmountAlongLane(lane,loc)
+            if type(along)=="table" and type(along.distance)=="number" and along.distance<=600 then
+                waves[#waves+1]=loc
+            end
+        end
+    end
+    local best,bestSaving=nil,15
+    for _,index in ipairs(indices) do
+        local tower=GetTower(bot:GetTeam(),index)
+        if tower~=nil and not tower:IsNull() and tower:IsAlive()
+            and tower:GetHealth()>=tower:GetMaxHealth()*0.5
+            and not tower:WasRecentlyDamagedByAnyHero(3) then
+            local loc=tower:GetLocation()
+            local homeDistance=distance(loc,fountain)
+            if homeDistance>0 then
+                -- TP targeting is within the friendly tower's radius, on its home side.
+                local landing=Vector(loc.x+(fountain.x-loc.x)*250/homeDistance,
+                    loc.y+(fountain.y-loc.y)*250/homeDistance,loc.z)
+                local safe=IsLocationPassable(landing) and not J.IsEnemyHeroAroundLocation(landing,1600)
+                for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do
+                    if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive()
+                        and distance(enemy:GetLocation(),landing)<=1600 then safe=false end
+                end
+                if safe and GetUnitToLocationDistance(bot,landing)>=5500 then
+                    for _,wave in ipairs(waves) do
+                        if distance(wave,loc)<=2400 then
+                            local count=0
+                            for _,other in ipairs(waves) do if distance(wave,other)<=800 then count=count+1 end end
+                            local seconds=math.max(3,item:GetChannelTime())+math.max(0,item:GetCastPoint())
+                            local saving=(GetUnitToLocationDistance(bot,wave)-distance(landing,wave))
+                                /math.max(1,bot:GetCurrentMovementSpeed())-seconds
+                            if count>=2 and saving>bestSaving then best,bestSaving=landing,saving end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return best,best and "lane-return" or "no-safe-benefit",bestSaving
+end
+
 
 -- Opt-in, bounded observation. A submission is never labelled execution.
 function J.TraceLaneSafety(bot,event,risk,destination)

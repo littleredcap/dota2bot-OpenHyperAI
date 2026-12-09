@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "c96a253 played R309/build7016;numeric3of3positive;recovery aura omission requires repair",
+  "runtimeStatus": "R310 candidate;own persistent hostile effect recovery veto and sole-item-dispatch assigned side-lane safe tower return;unplayed",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "8354d21e07fa0e0f286878ad95f8581dd7b07ab6c90a38c0da88d41e50c0e592",
+    "ability_item_usage_generic.lua": "928b186da524b16730d8faee0889bd68f8976bddd026bd99da93181c2e867656",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "61169c3dd512c13d24b37103d9652b48d453a74175a44f993d019339d5faf788",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "13511c14ab3bb9c331e68f15cbfa52b3750fa921a803ea94e6c79e53c464ab62"
+    "FunLib/jmz_func.lua": "bd32d511677a889aaeb4c403960465c75496ab07f0cd53a9419d7521446ed47a"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -316,6 +316,14 @@
           "RECOVERY-BREAK-SOURCE"
         ],
         "patchSha256": "288019eda451ceab9f6b39e685c125cca4afbc3cf2235fb8e6af35a8a994e785"
+      },
+      {
+        "kind": "r309-recovery-and-lane-return",
+        "issues": [
+          "RECOVERY-ACTIVE-DAMAGE",
+          "LANING-RETURN-TP"
+        ],
+        "patchSha256": "682a6b5472ba8d14a22653365710e955ed9eb65efd3deab05e715a03f140cabb"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -357,6 +365,14 @@
           "RECOVERY-BREAK-SOURCE"
         ],
         "patchSha256": "288019eda451ceab9f6b39e685c125cca4afbc3cf2235fb8e6af35a8a994e785"
+      },
+      {
+        "kind": "r309-recovery-and-lane-return",
+        "issues": [
+          "RECOVERY-ACTIVE-DAMAGE",
+          "LANING-RETURN-TP"
+        ],
+        "patchSha256": "682a6b5472ba8d14a22653365710e955ed9eb65efd3deab05e715a03f140cabb"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -986,14 +1002,14 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 101,
-    "luaTestEntries": 18,
-    "behaviorChecks": 449,
+    "lua51Syntax": 102,
+    "luaTestEntries": 19,
+    "behaviorChecks": 481,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false
   },
   "liveMatches": [

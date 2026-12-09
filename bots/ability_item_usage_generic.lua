@@ -689,7 +689,7 @@ local function ItemUsageComplement()
 						J.SetReportMotive( bDebugMode, sReportItemName..'→'..sMotive )
 					end
 
-					if X.SetUseItem( hItem, hItemTarget, sCastType ) ~= false then
+					if X.SetUseItem( hItem, hItemTarget, sCastType, sMotive ) ~= false then
 						return nSlot + 1
 					end
 				end
@@ -701,7 +701,7 @@ local function ItemUsageComplement()
 
 end
 
-function X.SetUseItem( hItem, hItemTarget, sCastType )
+function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
 
     local itemName = hItem:GetName()
     local risk = nil
@@ -711,9 +711,15 @@ function X.SetUseItem( hItem, hItemTarget, sCastType )
         allowed,risk = J.CanSustainRecovery(hItemTarget,hItem)
         if not allowed then J.TraceLaneSafety(bot,"flask-rejected-at-submit",risk); return false end
     elseif itemName == "item_tpscroll" then
+        if sMotive=="LANE-RETURN" then
+            local fresh=J.GetLaneReturnTeleport(bot,hItem)
+            if fresh==nil or hItemTarget==nil
+                or J.GetLocationToLocationDistance(fresh,hItemTarget)>32 then return false end
+        end
         local decision=J.GetTeleportDecision(bot,hItem)
         risk=decision.risk
         if not decision.canStart then J.TraceLaneSafety(bot,"tp-rejected-at-submit",risk); return false end
+        if sMotive=="LANE-RETURN" then J.TraceLaneSafety(bot,"lane-return-submitted",risk,hItemTarget) end
     end
     if risk ~= nil then J.TraceLaneSafety(bot,itemName.."-submitted",risk) end
 
@@ -4472,6 +4478,9 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 
 	if bot:GetLevel() > 12 and bot:DistanceFromFountain() < 600 then nMinTPDistance = nMinTPDistance + 600 end
 
+
+    local laneReturn=J.GetLaneReturnTeleport(bot,hItem)
+    if laneReturn~=nil then return BOT_ACTION_DESIRE_HIGH,laneReturn,'ground','LANE-RETURN' end
 
 	--守塔
 	if J.IsDefending( bot )

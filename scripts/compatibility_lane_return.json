@@ -1,0 +1,166 @@
+{
+  "format": 1,
+  "clientBuild": 7016,
+  "sourceRevision": 11322021,
+  "baselineCommit": "97475b9fe233d6047158ce9c02f1abb89b9b4cf7",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "13511c14ab3bb9c331e68f15cbfa52b3750fa921a803ea94e6c79e53c464ab62",
+      "resultSha256": "bd32d511677a889aaeb4c403960465c75496ab07f0cd53a9419d7521446ed47a",
+      "issues": [
+        "RECOVERY-ACTIVE-DAMAGE",
+        "LANING-RETURN-TP"
+      ],
+      "operations": [
+        {
+          "startLine": 573,
+          "before": [],
+          "after": [
+            "-- These own-target effects proved periodic hostile damage in R307-R309.\r\n",
+            "-- Do not infer source stats in fog or treat conditional Bonds / slows as ticks.\r\n",
+            "local recoveryDamageModifiers={\r\n",
+            "    \"modifier_warlock_golem_permanent_immolation_debuff\",\r\n",
+            "    \"modifier_skeleton_king_hellfire_blast\",\r\n",
+            "    \"modifier_shadow_shaman_shackles\",\r\n",
+            "}\r\n"
+          ]
+        },
+        {
+          "startLine": 587,
+          "before": [],
+          "after": [
+            "    if reason==nil then\r\n",
+            "        for _,modifier in ipairs(recoveryDamageModifiers) do\r\n",
+            "            if unit:HasModifier(modifier) then reason=\"active-damage:\"..modifier;break end\r\n",
+            "        end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 590,
+          "before": [],
+          "after": [
+            "\r\n",
+            "-- Read-only return intent. The existing item dispatcher remains the sole writer.\r\n",
+            "-- A healthy side-laner near home may TP behind its own tower to an actual\r\n",
+            "-- allied wave; no neutral task, fog unit or unassigned lane can nominate it.\r\n",
+            "function J.GetLaneReturnTeleport(bot,item)\r\n",
+            "    if DotaTime()<0 or DotaTime()>600 or bot:GetActiveMode()~=BOT_MODE_LANING\r\n",
+            "        or not bot:IsAlive() or bot:IsInvulnerable() or bot:IsRooted()\r\n",
+            "        or bot:IsCastingAbility() or bot:IsUsingAbility() or bot:IsChanneling()\r\n",
+            "        or J.HasQueuedAction(bot) or J.IsAttacking(bot)\r\n",
+            "        or bot:DistanceFromFountain()>1600 or J.GetHP(bot)<0.9 or J.GetMP(bot)<0.8\r\n",
+            "        or item==nil or not item:IsFullyCastable() then return nil,\"not-ready\" end\r\n",
+            "    local lane=bot:GetAssignedLane()\r\n",
+            "    if lane~=LANE_TOP and lane~=LANE_BOT then return nil,\"not-side-lane\" end\r\n",
+            "    local indices=lane==LANE_TOP and {TOWER_TOP_1,TOWER_TOP_2} or {TOWER_BOT_1,TOWER_BOT_2}\r\n",
+            "    local fountain=J.GetTeamFountain()\r\n",
+            "    local function distance(a,b)\r\n",
+            "        return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2)\r\n",
+            "    end\r\n",
+            "    local waves={}\r\n",
+            "    for _,creep in pairs(GetUnitList(UNIT_LIST_ALLIED_CREEPS)) do\r\n",
+            "        if creep~=nil and not creep:IsNull() and creep:IsAlive() and isUnownedLaneCreep(creep) then\r\n",
+            "            local loc=creep:GetLocation()\r\n",
+            "            local along=GetAmountAlongLane(lane,loc)\r\n",
+            "            if type(along)==\"table\" and type(along.distance)==\"number\" and along.distance<=600 then\r\n",
+            "                waves[#waves+1]=loc\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local best,bestSaving=nil,15\r\n",
+            "    for _,index in ipairs(indices) do\r\n",
+            "        local tower=GetTower(bot:GetTeam(),index)\r\n",
+            "        if tower~=nil and not tower:IsNull() and tower:IsAlive()\r\n",
+            "            and tower:GetHealth()>=tower:GetMaxHealth()*0.5\r\n",
+            "            and not tower:WasRecentlyDamagedByAnyHero(3) then\r\n",
+            "            local loc=tower:GetLocation()\r\n",
+            "            local homeDistance=distance(loc,fountain)\r\n",
+            "            if homeDistance>0 then\r\n",
+            "                -- TP targeting is within the friendly tower's radius, on its home side.\r\n",
+            "                local landing=Vector(loc.x+(fountain.x-loc.x)*250/homeDistance,\r\n",
+            "                    loc.y+(fountain.y-loc.y)*250/homeDistance,loc.z)\r\n",
+            "                local safe=IsLocationPassable(landing) and not J.IsEnemyHeroAroundLocation(landing,1600)\r\n",
+            "                for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do\r\n",
+            "                    if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive()\r\n",
+            "                        and distance(enemy:GetLocation(),landing)<=1600 then safe=false end\r\n",
+            "                end\r\n",
+            "                if safe and GetUnitToLocationDistance(bot,landing)>=5500 then\r\n",
+            "                    for _,wave in ipairs(waves) do\r\n",
+            "                        if distance(wave,loc)<=2400 then\r\n",
+            "                            local count=0\r\n",
+            "                            for _,other in ipairs(waves) do if distance(wave,other)<=800 then count=count+1 end end\r\n",
+            "                            local seconds=math.max(3,item:GetChannelTime())+math.max(0,item:GetCastPoint())\r\n",
+            "                            local saving=(GetUnitToLocationDistance(bot,wave)-distance(landing,wave))\r\n",
+            "                                /math.max(1,bot:GetCurrentMovementSpeed())-seconds\r\n",
+            "                            if count>=2 and saving>bestSaving then best,bestSaving=landing,saving end\r\n",
+            "                        end\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return best,best and \"lane-return\" or \"no-safe-benefit\",bestSaving\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "8354d21e07fa0e0f286878ad95f8581dd7b07ab6c90a38c0da88d41e50c0e592",
+      "resultSha256": "928b186da524b16730d8faee0889bd68f8976bddd026bd99da93181c2e867656",
+      "issues": [
+        "RECOVERY-ACTIVE-DAMAGE",
+        "LANING-RETURN-TP"
+      ],
+      "operations": [
+        {
+          "startLine": 691,
+          "before": [
+            "\t\t\t\t\tif X.SetUseItem( hItem, hItemTarget, sCastType ) ~= false then\r\n"
+          ],
+          "after": [
+            "\t\t\t\t\tif X.SetUseItem( hItem, hItemTarget, sCastType, sMotive ) ~= false then\r\n"
+          ]
+        },
+        {
+          "startLine": 703,
+          "before": [
+            "function X.SetUseItem( hItem, hItemTarget, sCastType )\r\n"
+          ],
+          "after": [
+            "function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )\r\n"
+          ]
+        },
+        {
+          "startLine": 713,
+          "before": [],
+          "after": [
+            "        if sMotive==\"LANE-RETURN\" then\r\n",
+            "            local fresh=J.GetLaneReturnTeleport(bot,hItem)\r\n",
+            "            if fresh==nil or hItemTarget==nil\r\n",
+            "                or J.GetLocationToLocationDistance(fresh,hItemTarget)>32 then return false end\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 716,
+          "before": [],
+          "after": [
+            "        if sMotive==\"LANE-RETURN\" then J.TraceLaneSafety(bot,\"lane-return-submitted\",risk,hItemTarget) end\r\n"
+          ]
+        },
+        {
+          "startLine": 4475,
+          "before": [],
+          "after": [
+            "    local laneReturn=J.GetLaneReturnTeleport(bot,hItem)\r\n",
+            "    if laneReturn~=nil then return BOT_ACTION_DESIRE_HIGH,laneReturn,'ground','LANE-RETURN' end\r\n",
+            "\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
