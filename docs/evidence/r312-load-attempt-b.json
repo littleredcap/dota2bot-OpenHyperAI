@@ -1,0 +1,32 @@
+{
+  "nativeErrorEvidence": {
+    "clickedUtc": "2026-12-09T13:08:42.023Z",
+    "source": "native host node:fs console.log;exec client log view differed",
+    "lines": [
+      "12/09 21:07:12 [GCClient] Logged on to Steam, set GC connection state to NO_SESSION",
+      "12/09 21:08:42 [Server] SteamGameServer_Init()",
+      "12/09 21:08:42 [Server] SteamGameServer_Init() OK, logging on to Steam",
+      "12/09 21:08:42 [SteamNetSockets] AuthStatus (invalid):  Waiting  (Waiting for Steam login)",
+      "12/09 21:08:48 [GCClient] Trying to send message type 7450 (Unknown MsgType - Not Found) before GC connection established.  This is guaranteed to fail.",
+      "12/09 21:08:52 Could not establish connection to Steam servers.",
+      "12/09 21:08:52 [SteamNetSockets] Cert request for invalid failed with reason code 5005.  Failed to connect to Steam",
+      "12/09 21:08:52 [SteamNetSockets] AuthStatus (invalid):  Dependency unavailable  (Failed to connect to Steam)",
+      "12/09 21:09:22 [SteamNetSockets] Cert request for invalid failed with reason code 5005.  We're not logged into Steam",
+      "12/09 21:09:52 [SteamNetSockets] Cert request for invalid failed with reason code 5005.  We're not logged into Steam",
+      "12/09 21:10:22 [SteamNetSockets] Cert request for invalid failed with reason code 5005.  We're not logged into Steam",
+      "12/09 21:10:52 [SteamNetSockets] Cert request for invalid failed with reason code 5005.  We're not logged into Steam",
+      "12/09 21:11:22 [SteamNetSockets] Cert request for invalid failed with reason code 5005.  We're not logged into Steam"
+    ]
+  },
+  "nativeRecoveryPreflight": {
+    "readAt": "2026-12-09T13:15:43.358Z",
+    "steamInf": [
+      "ClientVersion=7016",
+      "SourceRevision=11322021"
+    ],
+    "opponentFiles": 76,
+    "mismatches": [],
+    "botLink": "D:\\workspace\\OpenHyperAI\\bots",
+    "gcResponses": 46
+  }
+}
