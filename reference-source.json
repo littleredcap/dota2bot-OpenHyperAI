@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R309 recovery eligibility candidate;actual heal value and nonbreaking lane-chip;unplayed",
+  "runtimeStatus": "c96a253 played R309/build7016;numeric3of3positive;recovery aura omission requires repair",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "8354d21e07fa0e0f286878ad95f8581dd7b07ab6c90a38c0da88d41e50c0e592",
@@ -992,8 +992,8 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false
   },
   "liveMatches": [
@@ -1121,6 +1121,16 @@
       "actualEndSeconds": 604.0,
       "result": "team-253,bottom-721,ordinaryGold-1;all5TP Lua receipts/4landed;terminal flask waste remains",
       "report": "docs/BOT_MATCH_REGRESSION_9128668601.md"
+    },
+    {
+      "matchId": "9129931639",
+      "code": "c96a253217529072af8bfd88df19e11dbde15aca",
+      "clientBuild": 7016,
+      "sourceRevision": 11322021,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 603.7333333333333,
+      "result": "numericPass:team+2056,bottom+86,ordinaryGold+322;stageBlocked:Golem aura Salve waste",
+      "report": "docs/BOT_MATCH_REGRESSION_9129931639.md"
     }
   ],
   "matches": [],
