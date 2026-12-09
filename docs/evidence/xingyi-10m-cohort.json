@@ -1,38 +1,18 @@
 {
   "goal": "same behavior five consecutive valid10min runs, >=4 jointly pass bottom ordinaryCreepGoldDelta>0,bottomNWDelta>0,teamNWDelta>0",
-  "activeCode": "348215a8998d916ccb11462428b1070ec72c6ee8",
+  "activeCode": "1a49d809d1dd3b9643bba231cc609b0932da5472",
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [
-    {
-      "matchId": "9130043584",
-      "round": 311,
-      "code": "348215a8998d916ccb11462428b1070ec72c6ee8",
-      "clientBuild": 7016,
-      "sourceRevision": 11322021,
-      "formalClock": "10:00.00",
-      "actualEndSeconds": 603.8,
-      "complete": true,
-      "metrics": {
-        "bottomOrdinaryCreepGoldDelta": 272,
-        "bottomNetWorthDelta": -999,
-        "teamNetWorthDelta": 984
-      },
-      "pass": false,
-      "stagePass": false,
-      "knownIssues": "4bottomdeaths/heroIncome-1062;Golemunknownfallback triggered butDPSvalue notobserved;shortSalves/returnrejection/nativeidle remain to qualify",
-      "report": "docs/BOT_MATCH_REGRESSION_9130043584.md"
-    }
-  ],
-  "state": "public-input-followup-required",
-  "qualifiedRuns": 1,
+  "matches": [],
+  "state": "spell-owner-followup-awaiting-live",
+  "qualifiedRuns": 0,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
-  "nextCandidateCode": "348215a8998d916ccb11462428b1070ec72c6ee8",
-  "nextCandidateLiveReady": false,
-  "nextCandidateReason": "Before next match complete scoped source-value/return gate/cast-combo evidence setup;do not call unknown fallback a verified numeric observation",
+  "nextCandidateCode": "1a49d809d1dd3b9643bba231cc609b0932da5472",
+  "nextCandidateLiveReady": true,
+  "nextCandidateReason": "Current W coverage and real hooks verified in25groups/fullstrictLua5.1;observe all actual casts/source inputs and economics before acceptance",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -289,6 +269,34 @@
       "passedRuns": 0,
       "state": "survival-review-before-next",
       "closedReason": "R310 numeric failure with7bottomdeaths;repair confirmed active summoned-field source omission,retain unresolved combo/commit evidence gap"
+    },
+    {
+      "activeCode": "348215a8998d916ccb11462428b1070ec72c6ee8",
+      "matches": [
+        {
+          "matchId": "9130043584",
+          "round": 311,
+          "code": "348215a8998d916ccb11462428b1070ec72c6ee8",
+          "clientBuild": 7016,
+          "sourceRevision": 11322021,
+          "formalClock": "10:00.00",
+          "actualEndSeconds": 603.8,
+          "complete": true,
+          "metrics": {
+            "bottomOrdinaryCreepGoldDelta": 272,
+            "bottomNetWorthDelta": -999,
+            "teamNetWorthDelta": 984
+          },
+          "pass": false,
+          "stagePass": false,
+          "knownIssues": "4bottomdeaths/heroIncome-1062;Golemunknownfallback triggered butDPSvalue notobserved;shortSalves/returnrejection/nativeidle remain to qualify",
+          "report": "docs/BOT_MATCH_REGRESSION_9130043584.md"
+        }
+      ],
+      "qualifiedRuns": 1,
+      "passedRuns": 0,
+      "state": "public-input-followup-required",
+      "closedReason": "R311numericfail;unify proven WK dual spell ownership with current BoneGuard,correct pure damage target filter;source-value/return gate observations remain"
     }
   ],
   "acceptanceSuspended": false,
