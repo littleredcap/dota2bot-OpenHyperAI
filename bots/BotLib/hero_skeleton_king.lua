@@ -105,7 +105,7 @@ nAbilityBuildList, nTalentBuildList, X['sBuyList'], X['sSellList'] = J.SetUserHe
 X['sSkillList'] = J.Skill.GetSkillList( sAbilityList, nAbilityBuildList, sTalentList, nTalentBuildList )
 
 
-X['bDeafaultAbility'] = true
+X['bDeafaultAbility'] = false
 X['bDeafaultItem'] = false
 
 function X.MinionThink( hMinionUnit )
@@ -182,6 +182,9 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, false )
 
+        if bot.xingyiLaneSafetyTrace==true then
+            print(string.format("[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions()))
+        end
 		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
 		return
 	end
@@ -192,6 +195,9 @@ function X.SkillsComplement()
 
 		J.SetQueuePtToINT( bot, false )
 
+        if bot.xingyiLaneSafetyTrace==true then
+            print(string.format("[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d",DotaTime(),abilityW:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions()))
+        end
 		bot:ActionQueue_UseAbility( abilityW )
 		return
 
@@ -424,41 +430,27 @@ function X.ConsiderQ()
 
 end
 
+-- The same Lua coordinator owns Q and the current Bone Guard active.
+-- Passive Mortal Strike/Vampiric Spirit/Reincarnation remain engine effects;
+-- no ordinary-lane self-kill cast is delegated to a second native AI writer.
 function X.ConsiderW()
-
-	if not abilityW:IsFullyCastable()
-		or not bot:HasModifier( "modifier_skeleton_king_vampiric_aura" )
-		or X.ShouldSaveMana( abilityW )
-	then return 0 end
-
-	local nStack = 0
-	local modIdx = bot:GetModifierByName( "modifier_skeleton_king_vampiric_aura" )
-	if modIdx > -1 then
-		nStack = bot:GetModifierStackCount( modIdx )
-	end
-	local maxStack = abilityW:GetSpecialValueInt( "max_skeleton_charges" )
-
-	local nEnemysHerosInView = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
-	local npcTarget = J.GetProperTarget( bot )
-
-	--辅助进攻
-	if J.IsValidHero( npcTarget )
-		and #nEnemysHerosInView == 1
-		and J.IsInRange( npcTarget, bot, 650 )
-		and ( nStack / maxStack >= 0.6 or talent6:IsTrained() )
-	then
-		return BOT_ACTION_DESIRE_HIGH
-	end
-
-	--buff叠满了靠近兵线的时候
-	if ( nStack == maxStack or talent6:IsTrained() )
-		and nLV >= 4
-		and ( X.IsNearLaneFront( bot ) or J.IsFarming( bot ) )
-	then
-		return BOT_ACTION_DESIRE_HIGH
-	end
-
-	return 0
+    if not abilityW:IsFullyCastable() or abilityW:IsHidden() or abilityW:IsPassive()
+        or X.ShouldSaveMana(abilityW) or J.IsRetreating(bot) or J.IsAttacking(bot)
+        or bot:HasModifier("modifier_flask_healing")
+        or bot:HasModifier("modifier_skeleton_king_reincarnation_scepter_active")
+        or J.ShouldDisengageLane(bot) then return 0 end
+    local index=bot:GetModifierByName("modifier_skeleton_king_bone_guard")
+    local stacks=index>=0 and math.max(0,bot:GetModifierStackCount(index)) or 0
+    local maximum=abilityW:GetSpecialValueInt("max_skeleton_charges")
+    local minimum=abilityW:GetSpecialValueInt("min_skeleton_spawn")
+    if maximum<=0 or (stacks<=0 and minimum<=0) then return 0 end
+    local target=J.GetProperTarget(bot)
+    local enemies=bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)
+    if J.IsValidHero(target) and #enemies==1 and J.IsInRange(target,bot,650)
+        and (stacks>=math.ceil(maximum*0.6) or minimum>0) then return BOT_ACTION_DESIRE_HIGH end
+    if (stacks>=maximum or minimum>0) and nLV>=4
+        and (X.IsNearLaneFront(bot) or J.IsFarming(bot)) then return BOT_ACTION_DESIRE_HIGH end
+    return 0
 end
 
 function X.IsNearLaneFront( bot )

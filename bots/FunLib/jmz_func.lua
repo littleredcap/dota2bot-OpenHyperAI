@@ -916,7 +916,9 @@ function J.SelectLanePoke(bot,ability,spillDamage)
     for _,enemy in ipairs(enemies) do
         local distance=GetUnitToUnitDistance(bot,enemy)
         if distance<=ability:GetCastRange() and J.CanCastOnNonMagicImmune(enemy)
-            and J.CanCastOnTargetAdvanced(enemy) and not J.IsDisabled(enemy) then
+            and J.CanCastOnTargetAdvanced(enemy)
+            and (not J.IsDisabled(enemy)
+                or not (J.Skill.sStunProjectileAbilityIndex or {})[ability:GetName()]) then
             local nearWave=false
             for _,creep in ipairs(waves) do
                 if GetUnitToUnitDistance(bot,creep)<=900 and GetUnitToUnitDistance(enemy,creep)<=650 then nearWave=true;break end

@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "348215a R3117016 numericfail;4returnlandings;Golem unknownfallback triggered,DPSvisibility/API chain pending",
+  "runtimeStatus": "R312 candidate;one Lua WraithKing spell owner with current BoneGuard;pure damage lane followup on controlled targets;unplayed",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "928b186da524b16730d8faee0889bd68f8976bddd026bd99da93181c2e867656",
@@ -147,7 +147,7 @@
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
     "BotLib/hero_shadow_shaman.lua": "ff99f72d3be1fffef734710c648f622520140ece5edfbb63fecb5516965ddc00",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
-    "BotLib/hero_skeleton_king.lua": "af1f46bd67db7c7098e37dbf06bd2e5471b5de364ad3d8b3606fb6208e42b43a",
+    "BotLib/hero_skeleton_king.lua": "76da05e80d4fba341f3948af26a708c2c1dba145ba3cbf73ea1ebc1d8d9c487c",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
     "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
     "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "5eed04227ba90a23a5905dec1aec0ead065dcd08f0afaf81a3e18c8fa55fbfe9"
+    "FunLib/jmz_func.lua": "fb56727f81fadea925fbdf7aa3fed0482e11dc775472e585c31fbd1a115a4c64"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -331,6 +331,15 @@
           "PUBLIC-ACTIVE-SUMMON-FIELD"
         ],
         "patchSha256": "c849907202ffc7c50192ae9d1c7bcb4fe5c37aae40714b69a1c2f2c00277705d"
+      },
+      {
+        "kind": "r311-single-spell-owner-and-followup",
+        "issues": [
+          "WK-SPELL-OWNER",
+          "WK-BONE-GUARD-CURRENT",
+          "LANE-DAMAGE-FOLLOWUP"
+        ],
+        "patchSha256": "adad03c07e5182ec1f2833eec88b4c19104d68b0d17ba63ca5a9b57f0c53eea3"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -918,6 +927,15 @@
           "R300-LANE-POKE-LAST-HIT-PROTECTION"
         ],
         "patchSha256": "83906cb1e04002f921841479f553633723b998b6e50a18bea14ef7c2b1cbff0d"
+      },
+      {
+        "kind": "r311-single-spell-owner-and-followup",
+        "issues": [
+          "WK-SPELL-OWNER",
+          "WK-BONE-GUARD-CURRENT",
+          "LANE-DAMAGE-FOLLOWUP"
+        ],
+        "patchSha256": "adad03c07e5182ec1f2833eec88b4c19104d68b0d17ba63ca5a9b57f0c53eea3"
       }
     ],
     "BotLib/hero_sniper.lua": [
@@ -1009,14 +1027,14 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 103,
-    "luaTestEntries": 20,
-    "behaviorChecks": 501,
+    "lua51Syntax": 104,
+    "luaTestEntries": 21,
+    "behaviorChecks": 526,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false
   },
   "liveMatches": [

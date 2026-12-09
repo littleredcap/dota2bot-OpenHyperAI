@@ -1,0 +1,135 @@
+{
+  "format": 1,
+  "clientBuild": 7016,
+  "sourceRevision": 11322021,
+  "baselineCommit": "9c3ee804b592104f6407b77a1e6a928e1eba0246",
+  "files": {
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "af1f46bd67db7c7098e37dbf06bd2e5471b5de364ad3d8b3606fb6208e42b43a",
+      "resultSha256": "76da05e80d4fba341f3948af26a708c2c1dba145ba3cbf73ea1ebc1d8d9c487c",
+      "issues": [
+        "WK-SPELL-OWNER",
+        "WK-BONE-GUARD-CURRENT",
+        "LANE-DAMAGE-FOLLOWUP"
+      ],
+      "operations": [
+        {
+          "startLine": 107,
+          "before": [
+            "X['bDeafaultAbility'] = true\r\n"
+          ],
+          "after": [
+            "X['bDeafaultAbility'] = false\r\n"
+          ]
+        },
+        {
+          "startLine": 184,
+          "before": [],
+          "after": [
+            "        if bot.xingyiLaneSafetyTrace==true then\r\n",
+            "            print(string.format(\"[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d\",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions()))\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 194,
+          "before": [],
+          "after": [
+            "        if bot.xingyiLaneSafetyTrace==true then\r\n",
+            "            print(string.format(\"[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d\",DotaTime(),abilityW:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions()))\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 426,
+          "before": [],
+          "after": [
+            "-- The same Lua coordinator owns Q and the current Bone Guard active.\r\n",
+            "-- Passive Mortal Strike/Vampiric Spirit/Reincarnation remain engine effects;\r\n",
+            "-- no ordinary-lane self-kill cast is delegated to a second native AI writer.\r\n"
+          ]
+        },
+        {
+          "startLine": 427,
+          "before": [
+            "\r\n",
+            "\tif not abilityW:IsFullyCastable()\r\n",
+            "\t\tor not bot:HasModifier( \"modifier_skeleton_king_vampiric_aura\" )\r\n",
+            "\t\tor X.ShouldSaveMana( abilityW )\r\n",
+            "\tthen return 0 end\r\n",
+            "\r\n",
+            "\tlocal nStack = 0\r\n",
+            "\tlocal modIdx = bot:GetModifierByName( \"modifier_skeleton_king_vampiric_aura\" )\r\n",
+            "\tif modIdx > -1 then\r\n",
+            "\t\tnStack = bot:GetModifierStackCount( modIdx )\r\n",
+            "\tend\r\n",
+            "\tlocal maxStack = abilityW:GetSpecialValueInt( \"max_skeleton_charges\" )\r\n",
+            "\r\n",
+            "\tlocal nEnemysHerosInView = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )\r\n",
+            "\tlocal npcTarget = J.GetProperTarget( bot )\r\n",
+            "\r\n",
+            "\t--辅助进攻\r\n",
+            "\tif J.IsValidHero( npcTarget )\r\n",
+            "\t\tand #nEnemysHerosInView == 1\r\n",
+            "\t\tand J.IsInRange( npcTarget, bot, 650 )\r\n",
+            "\t\tand ( nStack / maxStack >= 0.6 or talent6:IsTrained() )\r\n",
+            "\tthen\r\n",
+            "\t\treturn BOT_ACTION_DESIRE_HIGH\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\t--buff叠满了靠近兵线的时候\r\n",
+            "\tif ( nStack == maxStack or talent6:IsTrained() )\r\n",
+            "\t\tand nLV >= 4\r\n",
+            "\t\tand ( X.IsNearLaneFront( bot ) or J.IsFarming( bot ) )\r\n",
+            "\tthen\r\n",
+            "\t\treturn BOT_ACTION_DESIRE_HIGH\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\treturn 0\r\n"
+          ],
+          "after": [
+            "    if not abilityW:IsFullyCastable() or abilityW:IsHidden() or abilityW:IsPassive()\r\n",
+            "        or X.ShouldSaveMana(abilityW) or J.IsRetreating(bot) or J.IsAttacking(bot)\r\n",
+            "        or bot:HasModifier(\"modifier_flask_healing\")\r\n",
+            "        or bot:HasModifier(\"modifier_skeleton_king_reincarnation_scepter_active\")\r\n",
+            "        or J.ShouldDisengageLane(bot) then return 0 end\r\n",
+            "    local index=bot:GetModifierByName(\"modifier_skeleton_king_bone_guard\")\r\n",
+            "    local stacks=index>=0 and math.max(0,bot:GetModifierStackCount(index)) or 0\r\n",
+            "    local maximum=abilityW:GetSpecialValueInt(\"max_skeleton_charges\")\r\n",
+            "    local minimum=abilityW:GetSpecialValueInt(\"min_skeleton_spawn\")\r\n",
+            "    if maximum<=0 or (stacks<=0 and minimum<=0) then return 0 end\r\n",
+            "    local target=J.GetProperTarget(bot)\r\n",
+            "    local enemies=bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)\r\n",
+            "    if J.IsValidHero(target) and #enemies==1 and J.IsInRange(target,bot,650)\r\n",
+            "        and (stacks>=math.ceil(maximum*0.6) or minimum>0) then return BOT_ACTION_DESIRE_HIGH end\r\n",
+            "    if (stacks>=maximum or minimum>0) and nLV>=4\r\n",
+            "        and (X.IsNearLaneFront(bot) or J.IsFarming(bot)) then return BOT_ACTION_DESIRE_HIGH end\r\n",
+            "    return 0\r\n"
+          ]
+        }
+      ]
+    },
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "5eed04227ba90a23a5905dec1aec0ead065dcd08f0afaf81a3e18c8fa55fbfe9",
+      "resultSha256": "fb56727f81fadea925fbdf7aa3fed0482e11dc775472e585c31fbd1a115a4c64",
+      "issues": [
+        "WK-SPELL-OWNER",
+        "WK-BONE-GUARD-CURRENT",
+        "LANE-DAMAGE-FOLLOWUP"
+      ],
+      "operations": [
+        {
+          "startLine": 918,
+          "before": [
+            "            and J.CanCastOnTargetAdvanced(enemy) and not J.IsDisabled(enemy) then\r\n"
+          ],
+          "after": [
+            "            and J.CanCastOnTargetAdvanced(enemy)\r\n",
+            "            and (not J.IsDisabled(enemy)\r\n",
+            "                or not (J.Skill.sStunProjectileAbilityIndex or {})[ability:GetName()]) then\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
