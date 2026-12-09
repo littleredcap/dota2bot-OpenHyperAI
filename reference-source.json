@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "af2e4fe R310/build7016:4returnTPlanded/5fullSalves;bottom survival failed;review before next",
+  "runtimeStatus": "R311 candidate;shared public field observer sees visible summoned casters even when unfocused;unplayed",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "928b186da524b16730d8faee0889bd68f8976bddd026bd99da93181c2e867656",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "bd32d511677a889aaeb4c403960465c75496ab07f0cd53a9419d7521446ed47a"
+    "FunLib/jmz_func.lua": "5eed04227ba90a23a5905dec1aec0ead065dcd08f0afaf81a3e18c8fa55fbfe9"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -324,6 +324,13 @@
           "LANING-RETURN-TP"
         ],
         "patchSha256": "682a6b5472ba8d14a22653365710e955ed9eb65efd3deab05e715a03f140cabb"
+      },
+      {
+        "kind": "r310-public-summoned-field",
+        "issues": [
+          "PUBLIC-ACTIVE-SUMMON-FIELD"
+        ],
+        "patchSha256": "c849907202ffc7c50192ae9d1c7bcb4fe5c37aae40714b69a1c2f2c00277705d"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1002,14 +1009,14 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 102,
-    "luaTestEntries": 19,
-    "behaviorChecks": 481,
+    "lua51Syntax": 103,
+    "luaTestEntries": 20,
+    "behaviorChecks": 501,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false
   },
   "liveMatches": [

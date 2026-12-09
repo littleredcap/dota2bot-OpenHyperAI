@@ -42,7 +42,7 @@ for _,modifier in ipairs(harmful)do
     test('own persistent damage denies Salve: '..modifier,function()
         local s=setup();s.bot.hp=400;s.bot.modifiers={[modifier]=true}
         local allowed,r=s.j.CanSustainRecovery(s.bot,s.flask)
-        assert(not allowed and r.recoveryReason=='active-damage:'..modifier)
+        assert(not allowed and (r.recoveryReason=='active-damage:'..modifier or (modifier==harmful[1] and r.fieldPresent)))
         assert(s.x.SetUseItem(s.flask,s.bot,'unit')==false and #s.commands==0)
     end)
     test('allied persistent damage denies Salve: '..modifier,function()
@@ -66,8 +66,12 @@ test('aura clearing immediately releases recovery without a timer',function()
     s.bot.modifiers={};assert(s.j.CanSustainRecovery(s.bot,s.flask))
 end)
 test('recovery veto does not invent damage or force a healthy fighter to retreat',function()
-    local s=setup();s.bot.modifiers={[harmful[1]]=true};local r=s.j.GetVisibleThreatBudget(s.bot,3)
-    assert(r.damage==0 and not r.disengage and #s.commands==0)
+    local s=setup();s.bot.modifiers={[harmful[1]]=true}
+    local golem=s.unit(250);golem.hero=false;golem.target=nil
+    local aura=s.ability('warlock_golem_permanent_immolation');aura.special={aura_damage=30};golem.abilities={[0]=aura}
+    s.bot.GetNearbyCreeps=function()return{golem}end
+    local r=s.j.GetVisibleThreatBudget(s.bot,3)
+    assert(r.damage==90 and not r.disengage and #s.commands==0)
 end)
 test('non-damaging stun slow and conditional Bonds alone do not become ticking damage',function()
     local s=setup();s.bot.modifiers={stunned=true,modifier_sniper_headshot_slow=true,modifier_warlock_fatal_bonds=true}

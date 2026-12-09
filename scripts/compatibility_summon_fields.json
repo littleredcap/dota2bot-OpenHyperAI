@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "clientBuild": 7016,
+  "sourceRevision": 11322021,
+  "baselineCommit": "b7d30c78d614d1e0ec3d855c5d27a07555cf1d83",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "bd32d511677a889aaeb4c403960465c75496ab07f0cd53a9419d7521446ed47a",
+      "resultSha256": "5eed04227ba90a23a5905dec1aec0ead065dcd08f0afaf81a3e18c8fa55fbfe9",
+      "issues": [
+        "PUBLIC-ACTIVE-SUMMON-FIELD"
+      ],
+      "operations": [
+        {
+          "startLine": 155,
+          "before": [],
+          "after": [
+            "    {\"modifier_warlock_golem_permanent_immolation_debuff\", \"warlock_golem_permanent_immolation\", \"aura_damage\"},\r\n"
+          ]
+        },
+        {
+          "startLine": 312,
+          "before": [],
+          "after": [
+            "    local function observeFieldSource(source)\r\n",
+            "        for _,field in ipairs(groundDamage) do\r\n",
+            "            if bot:HasModifier(field[1]) then\r\n",
+            "                local ability=source:GetAbilityByName(field[2])\r\n",
+            "                if ability~=nil and ability:IsTrained() then\r\n",
+            "                    local dps=ability:GetSpecialValueFloat(field[3])*(1+source:GetSpellAmp())\r\n",
+            "                    if dps>0 then observed[field[1]]=math.max(observed[field[1]] or 0,dps) end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 356,
+          "before": [
+            "            for _,field in ipairs(groundDamage) do\r\n",
+            "                if bot:HasModifier(field[1]) then\r\n",
+            "                    local a = enemy:GetAbilityByName(field[2])\r\n",
+            "                    if a ~= nil and a:IsTrained() then\r\n",
+            "                        local dps = a:GetSpecialValueFloat(field[3])*(1+enemy:GetSpellAmp())\r\n",
+            "                        if dps > 0 then observed[field[1]]=math.max(observed[field[1]] or 0,dps) end\r\n",
+            "                    end\r\n"
+          ],
+          "after": [
+            "            observeFieldSource(enemy)\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local counted = {}\r\n",
+            "    local function addFocusedMinions(list)\r\n",
+            "        for _,unit in pairs(list) do\r\n",
+            "            if unit ~= nil and not counted[unit] and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)\r\n",
+            "                and not unit:IsHero() then\r\n",
+            "                counted[unit]=true\r\n",
+            "                -- An active aura can hurt us while its visible source attacks\r\n",
+            "                -- somebody else. Observe it before the physical-focus filter.\r\n",
+            "                observeFieldSource(unit)\r\n",
+            "                if unit:GetAttackTarget()==bot then\r\n",
+            "                    local damage=attackDamage(unit,horizon)\r\n",
+            "                    result.minionDamage=result.minionDamage+damage\r\n",
+            "                    if isUnownedLaneCreep(unit) then result.recoveryChipDamage=result.recoveryChipDamage+damage end\r\n"
+          ]
+        },
+        {
+          "startLine": 364,
+          "before": [],
+          "after": [
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    addFocusedMinions(bot:GetNearbyCreeps(1200,true))\r\n",
+            "    addFocusedMinions(bot:GetNearbyNeutralCreeps(1200))\r\n",
+            "    -- Some summoned-unit categories need the all-enemies catalogue. Only\r\n",
+            "    -- seek an unvalued effect already on us, never prospective fog threats.\r\n",
+            "    local missingFieldSource=false\r\n",
+            "    for _,field in ipairs(groundDamage) do\r\n",
+            "        if bot:HasModifier(field[1]) and observed[field[1]]==nil then missingFieldSource=true end\r\n",
+            "    end\r\n",
+            "    if missingFieldSource then\r\n",
+            "        for _,unit in pairs(GetUnitList(UNIT_LIST_ENEMIES) or {}) do\r\n",
+            "            if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)\r\n",
+            "                and not unit:IsHero() and GetUnitToUnitDistance(bot,unit)<=1200 then\r\n",
+            "                observeFieldSource(unit)\r\n"
+          ]
+        },
+        {
+          "startLine": 375,
+          "before": [
+            "    local counted = {}\r\n",
+            "    local function addFocusedMinions(list)\r\n",
+            "        for _,unit in pairs(list) do\r\n",
+            "            if unit ~= nil and not counted[unit] and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)\r\n",
+            "                and not unit:IsHero() and unit:GetAttackTarget() == bot then\r\n",
+            "                counted[unit]=true\r\n",
+            "                local damage=attackDamage(unit,horizon)\r\n",
+            "                result.minionDamage=result.minionDamage+damage\r\n",
+            "                if isUnownedLaneCreep(unit) then result.recoveryChipDamage=result.recoveryChipDamage+damage end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    addFocusedMinions(bot:GetNearbyCreeps(1200,true))\r\n",
+            "    addFocusedMinions(bot:GetNearbyNeutralCreeps(1200))\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}

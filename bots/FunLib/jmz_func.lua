@@ -153,6 +153,7 @@ local groundDamage = {
     {"modifier_sniper_shrapnel_slow", "sniper_shrapnel", "shrapnel_damage"},
     {"modifier_viper_nethertoxin", "viper_nethertoxin", "max_damage"},
     {"modifier_jakiro_macropyre_burn", "jakiro_macropyre", "damage"},
+    {"modifier_warlock_golem_permanent_immolation_debuff", "warlock_golem_permanent_immolation", "aura_damage"},
 }
 -- Shadow Word shares a modifier for healing and harm. R304 proved that a
 -- visible enemy cast can expose its ability while GetAbilityTarget is nil.
@@ -310,6 +311,17 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     for _,field in ipairs(groundDamage) do
         if not bot:HasModifier(field[1]) then observed[field[1]]=nil end
     end
+    local function observeFieldSource(source)
+        for _,field in ipairs(groundDamage) do
+            if bot:HasModifier(field[1]) then
+                local ability=source:GetAbilityByName(field[2])
+                if ability~=nil and ability:IsTrained() then
+                    local dps=ability:GetSpecialValueFloat(field[3])*(1+source:GetSpellAmp())
+                    if dps>0 then observed[field[1]]=math.max(observed[field[1]] or 0,dps) end
+                end
+            end
+        end
+    end
     local function attackDamage(source, window)
         if source:IsDisarmed() then return 0 end
         local distance = GetUnitToUnitDistance(bot, source)
@@ -354,14 +366,39 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
             end
             result.heroDamage = result.heroDamage+budget
             result.spellDamage = result.spellDamage+bestSpell
-            for _,field in ipairs(groundDamage) do
-                if bot:HasModifier(field[1]) then
-                    local a = enemy:GetAbilityByName(field[2])
-                    if a ~= nil and a:IsTrained() then
-                        local dps = a:GetSpecialValueFloat(field[3])*(1+enemy:GetSpellAmp())
-                        if dps > 0 then observed[field[1]]=math.max(observed[field[1]] or 0,dps) end
-                    end
+            observeFieldSource(enemy)
+        end
+    end
+    local counted = {}
+    local function addFocusedMinions(list)
+        for _,unit in pairs(list) do
+            if unit ~= nil and not counted[unit] and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)
+                and not unit:IsHero() then
+                counted[unit]=true
+                -- An active aura can hurt us while its visible source attacks
+                -- somebody else. Observe it before the physical-focus filter.
+                observeFieldSource(unit)
+                if unit:GetAttackTarget()==bot then
+                    local damage=attackDamage(unit,horizon)
+                    result.minionDamage=result.minionDamage+damage
+                    if isUnownedLaneCreep(unit) then result.recoveryChipDamage=result.recoveryChipDamage+damage end
                 end
+            end
+        end
+    end
+    addFocusedMinions(bot:GetNearbyCreeps(1200,true))
+    addFocusedMinions(bot:GetNearbyNeutralCreeps(1200))
+    -- Some summoned-unit categories need the all-enemies catalogue. Only
+    -- seek an unvalued effect already on us, never prospective fog threats.
+    local missingFieldSource=false
+    for _,field in ipairs(groundDamage) do
+        if bot:HasModifier(field[1]) and observed[field[1]]==nil then missingFieldSource=true end
+    end
+    if missingFieldSource then
+        for _,unit in pairs(GetUnitList(UNIT_LIST_ENEMIES) or {}) do
+            if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)
+                and not unit:IsHero() and GetUnitToUnitDistance(bot,unit)<=1200 then
+                observeFieldSource(unit)
             end
         end
     end
@@ -373,20 +410,6 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
             else result.fieldDamage=result.fieldDamage+bot:GetActualIncomingDamage(dps*horizon,DAMAGE_TYPE_MAGICAL) end
         end
     end
-    local counted = {}
-    local function addFocusedMinions(list)
-        for _,unit in pairs(list) do
-            if unit ~= nil and not counted[unit] and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)
-                and not unit:IsHero() and unit:GetAttackTarget() == bot then
-                counted[unit]=true
-                local damage=attackDamage(unit,horizon)
-                result.minionDamage=result.minionDamage+damage
-                if isUnownedLaneCreep(unit) then result.recoveryChipDamage=result.recoveryChipDamage+damage end
-            end
-        end
-    end
-    addFocusedMinions(bot:GetNearbyCreeps(1200,true))
-    addFocusedMinions(bot:GetNearbyNeutralCreeps(1200))
     result.damage = result.heroDamage+result.fieldDamage+result.minionDamage
     for _,tower in pairs(bot:GetNearbyTowers(900,true)) do
         if tower ~= nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() and tower:GetAttackTarget() == bot then
