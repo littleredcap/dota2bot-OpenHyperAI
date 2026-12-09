@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R310 candidate;own persistent hostile effect recovery veto and sole-item-dispatch assigned side-lane safe tower return;unplayed",
+  "runtimeStatus": "af2e4fe R310/build7016:4returnTPlanded/5fullSalves;bottom survival failed;review before next",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "928b186da524b16730d8faee0889bd68f8976bddd026bd99da93181c2e867656",
@@ -1008,8 +1008,8 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false
   },
   "liveMatches": [
@@ -1147,6 +1147,16 @@
       "actualEndSeconds": 603.7333333333333,
       "result": "numericPass:team+2056,bottom+86,ordinaryGold+322;stageBlocked:Golem aura Salve waste",
       "report": "docs/BOT_MATCH_REGRESSION_9129931639.md"
+    },
+    {
+      "matchId": "9130005601",
+      "code": "af2e4fea546f84d5e05c662a155de267d6209136",
+      "clientBuild": 7016,
+      "sourceRevision": 11322021,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 604.2,
+      "result": "team+1909,bottom-2612,ordinaryGold-285;4returnTPlanded;7bottomdeaths;numericFail",
+      "report": "docs/BOT_MATCH_REGRESSION_9130005601.md"
     }
   ],
   "matches": [],
