@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R311 candidate;shared public field observer sees visible summoned casters even when unfocused;unplayed",
+  "runtimeStatus": "348215a R3117016 numericfail;4returnlandings;Golem unknownfallback triggered,DPSvisibility/API chain pending",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "928b186da524b16730d8faee0889bd68f8976bddd026bd99da93181c2e867656",
@@ -1015,8 +1015,8 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false
   },
   "liveMatches": [
@@ -1164,6 +1164,16 @@
       "actualEndSeconds": 604.2,
       "result": "team+1909,bottom-2612,ordinaryGold-285;4returnTPlanded;7bottomdeaths;numericFail",
       "report": "docs/BOT_MATCH_REGRESSION_9130005601.md"
+    },
+    {
+      "matchId": "9130043584",
+      "code": "348215a8998d916ccb11462428b1070ec72c6ee8",
+      "clientBuild": 7016,
+      "sourceRevision": 11322021,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 603.8,
+      "result": "team+984,bottom-999,ordinaryGold+272;4returnlandings;Golemunknownfallback/noobservedDPS;numericFail",
+      "report": "docs/BOT_MATCH_REGRESSION_9130043584.md"
     }
   ],
   "matches": [],
