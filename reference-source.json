@@ -91,13 +91,13 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "Same TP policy as1bbe7f1;opt-in attack rejection actor/mode attribution added;85current focused checks pass,prior82c5395 has340focused;full652 pending thermal constraint;0live/no client",
+  "runtimeStatus": "Purchase result commits fixed:one attempted normal/Turbo purchase,Clarity/explicit Shard success-only latches,bounded failed retries with ordinary-queue fallthrough;101 focused pass/full668 pending thermal constraint;TP policy unchanged;0live/no client",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "4a3dd3028c77267e3fe63c84157d071814523375f9a5b564552c22a82e42af1d",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
-    "item_purchase_generic.lua": "61169c3dd512c13d24b37103d9652b48d453a74175a44f993d019339d5faf788",
+    "item_purchase_generic.lua": "71efecb5fe8c319b5708cb8c7db75725b594425b775479ddde464ed46785139a",
     "mode_farm_generic.lua": "c855afb0de6980588432e05c4990af803fe48de908688439908fcc5bb72029c4",
     "mode_item_generic.lua": "cf63dd3781401ee12349fc64f0c8e0b7cb1b851016cd84dfc1f8a5ffbc52ce79",
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
@@ -1087,11 +1087,20 @@
         ],
         "patchSha256": "dc77b329ac5b48cd6bccd6639614ea36b9345133c798e84f9ea48be2fe715e35"
       }
+    ],
+    "item_purchase_generic.lua": [
+      {
+        "kind": "purchase-result-commit",
+        "issues": [
+          "PURCHASE-RESULT-COMMIT"
+        ],
+        "patchSha256": "07b6858d28fa693c1d10d663e925dd4a7eb0840636d030035d13e821ced7fc6a"
+      }
     ]
   },
   "validation": {
-    "lua51Syntax": 109,
-    "luaTestEntries": 26,
+    "lua51Syntax": 110,
+    "luaTestEntries": 27,
     "behaviorChecks": null,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
@@ -1099,22 +1108,22 @@
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "85-targeted-checks-pass;complete-suite-pending",
-    "expectedBehaviorChecks": 652,
+    "status": "101-targeted-checks-pass;complete-suite-pending",
+    "expectedBehaviorChecks": 668,
     "lastCompleteVerification": {
       "behaviorCode": "57e2ee618357700f10e74841e03dac81d31bb215",
       "lua51Syntax": 107,
       "luaTestEntries": 24,
       "behaviorChecks": 600
     },
-    "targetedBehaviorChecks": 85,
-    "targetedLuaTestEntries": 3,
+    "targetedBehaviorChecks": 101,
+    "targetedLuaTestEntries": 4,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
-      "code": "82c5395600fffed38e5856bd7dd2c613fb9583e8",
-      "targetedBehaviorChecks": 340,
-      "luaTestEntries": 11,
-      "modifiedLuaSyntaxChecks": 4,
+      "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
+      "targetedBehaviorChecks": 85,
+      "luaTestEntries": 3,
+      "modifiedLuaSyntaxChecks": 2,
       "completeSuitePassed": false
     }
   },

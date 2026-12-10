@@ -215,14 +215,15 @@ local function GeneralPurchase()
 		then
 			bot.SecretShop = true
 		else
-			if bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy ) == PURCHASE_ITEM_SUCCESS
+			local purchaseResult = bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy )
+			if purchaseResult == PURCHASE_ITEM_SUCCESS
 			then
 				bot.currentComponentToBuy = nil
 				bot.currListItemToBuy[#bot.currListItemToBuy] = nil
 				bot.SecretShop = false
 				return
 			else
-				print( bot:GetUnitName().." 未能购买物品 "..bot.currentComponentToBuy.." : "..tostring( bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy ) ) )
+				print( bot:GetUnitName().." 未能购买物品 "..bot.currentComponentToBuy.." : "..tostring( purchaseResult ) )
 			end
 		end
 	else
@@ -290,13 +291,14 @@ local function TurboModeGeneralPurchase()
 	if bot:GetGold() >= cost
 		and bot:GetItemInSlot( 14 ) == nil
 	then
-		if bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy ) == PURCHASE_ITEM_SUCCESS
+		local purchaseResult = bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy )
+		if purchaseResult == PURCHASE_ITEM_SUCCESS
 		then
 			bot.currentComponentToBuy = nil
 			bot.currListItemToBuy[#bot.currListItemToBuy] = nil
 			return
 		else
-			print( bot:GetUnitName().." 未能购买物品 "..bot.currentComponentToBuy.." : "..tostring( bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy ) ) )
+			print( bot:GetUnitName().." 未能购买物品 "..bot.currentComponentToBuy.." : "..tostring( purchaseResult ) )
 		end
 	end
 end
@@ -315,6 +317,8 @@ local buyWardTime = -999
 local buyTPtime = 0
 local buyBookTime = 0
 local hasBuyClarity = false
+local nextClarityAttempt = -90
+local nextShardAttempt = -90
 
 
 
@@ -358,13 +362,16 @@ function ItemPurchaseThink()
 	--辅助定位英雄购买辅助物品
 	if bot.theRole == 'support'
 	then
-		if currentTime > 30 and not hasBuyClarity
+		if currentTime > 30 and not hasBuyClarity and currentTime >= nextClarityAttempt
 			and botGold >= GetItemCost( "item_clarity" )
 			and not Role.IsPvNMode()
 		then
-			hasBuyClarity = true
-			bot:ActionImmediate_PurchaseItem( "item_clarity" )
-			return
+            nextClarityAttempt = currentTime + 1.0
+            if bot:ActionImmediate_PurchaseItem( "item_clarity" ) == PURCHASE_ITEM_SUCCESS then
+                hasBuyClarity = true
+                return
+            end
+            -- A failed optional purchase must not block the ordinary queue.
 		elseif botLevel >= 5
 			and Role['invisEnemyExist'] == true
 			and buyBootsStatus == true
@@ -380,15 +387,15 @@ function ItemPurchaseThink()
 		
 	
 	--为自己购买魔晶
-	if not hasBuyShard
+	if not hasBuyShard and currentTime >= nextShardAttempt
 		and GetItemStockCount( "item_aghanims_shard" ) > 0
 		and botGold >= 1400
 	then
-		hasBuyShard = true
-		
-		bot:ActionImmediate_PurchaseItem( "item_aghanims_shard" )
-				
-		return
+        nextShardAttempt = currentTime + 1.0
+        if bot:ActionImmediate_PurchaseItem( "item_aghanims_shard" ) == PURCHASE_ITEM_SUCCESS then
+            hasBuyShard = true
+            return
+        end
 	end
 
 

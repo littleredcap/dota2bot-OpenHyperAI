@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "clientBuildReference": 7022,
+  "sourceRevisionReference": 11327836,
+  "baselineCommit": "8e8a9a86f6131e801fda8cc8490d3529613dfefe",
+  "files": {
+    "item_purchase_generic.lua": {
+      "baseSha256": "61169c3dd512c13d24b37103d9652b48d453a74175a44f993d019339d5faf788",
+      "resultSha256": "71efecb5fe8c319b5708cb8c7db75725b594425b775479ddde464ed46785139a",
+      "issues": [
+        "PURCHASE-RESULT-COMMIT"
+      ],
+      "operations": [
+        {
+          "startLine": 217,
+          "before": [
+            "\t\t\tif bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy ) == PURCHASE_ITEM_SUCCESS\r\n"
+          ],
+          "after": [
+            "\t\t\tlocal purchaseResult = bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy )\r\n",
+            "\t\t\tif purchaseResult == PURCHASE_ITEM_SUCCESS\r\n"
+          ]
+        },
+        {
+          "startLine": 224,
+          "before": [
+            "\t\t\t\tprint( bot:GetUnitName()..\" 未能购买物品 \"..bot.currentComponentToBuy..\" : \"..tostring( bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy ) ) )\r\n"
+          ],
+          "after": [
+            "\t\t\t\tprint( bot:GetUnitName()..\" 未能购买物品 \"..bot.currentComponentToBuy..\" : \"..tostring( purchaseResult ) )\r\n"
+          ]
+        },
+        {
+          "startLine": 292,
+          "before": [
+            "\t\tif bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy ) == PURCHASE_ITEM_SUCCESS\r\n"
+          ],
+          "after": [
+            "\t\tlocal purchaseResult = bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy )\r\n",
+            "\t\tif purchaseResult == PURCHASE_ITEM_SUCCESS\r\n"
+          ]
+        },
+        {
+          "startLine": 298,
+          "before": [
+            "\t\t\tprint( bot:GetUnitName()..\" 未能购买物品 \"..bot.currentComponentToBuy..\" : \"..tostring( bot:ActionImmediate_PurchaseItem( bot.currentComponentToBuy ) ) )\r\n"
+          ],
+          "after": [
+            "\t\t\tprint( bot:GetUnitName()..\" 未能购买物品 \"..bot.currentComponentToBuy..\" : \"..tostring( purchaseResult ) )\r\n"
+          ]
+        },
+        {
+          "startLine": 317,
+          "before": [],
+          "after": [
+            "local nextClarityAttempt = -90\r\n",
+            "local nextShardAttempt = -90\r\n"
+          ]
+        },
+        {
+          "startLine": 360,
+          "before": [
+            "\t\tif currentTime > 30 and not hasBuyClarity\r\n"
+          ],
+          "after": [
+            "\t\tif currentTime > 30 and not hasBuyClarity and currentTime >= nextClarityAttempt\r\n"
+          ]
+        },
+        {
+          "startLine": 364,
+          "before": [
+            "\t\t\thasBuyClarity = true\r\n",
+            "\t\t\tbot:ActionImmediate_PurchaseItem( \"item_clarity\" )\r\n",
+            "\t\t\treturn\r\n"
+          ],
+          "after": [
+            "            nextClarityAttempt = currentTime + 1.0\r\n",
+            "            if bot:ActionImmediate_PurchaseItem( \"item_clarity\" ) == PURCHASE_ITEM_SUCCESS then\r\n",
+            "                hasBuyClarity = true\r\n",
+            "                return\r\n",
+            "            end\r\n",
+            "            -- A failed optional purchase must not block the ordinary queue.\r\n"
+          ]
+        },
+        {
+          "startLine": 382,
+          "before": [
+            "\tif not hasBuyShard\r\n"
+          ],
+          "after": [
+            "\tif not hasBuyShard and currentTime >= nextShardAttempt\r\n"
+          ]
+        },
+        {
+          "startLine": 386,
+          "before": [
+            "\t\thasBuyShard = true\r\n",
+            "\t\t\r\n",
+            "\t\tbot:ActionImmediate_PurchaseItem( \"item_aghanims_shard\" )\r\n",
+            "\t\t\t\t\r\n",
+            "\t\treturn\r\n"
+          ],
+          "after": [
+            "        nextShardAttempt = currentTime + 1.0\r\n",
+            "        if bot:ActionImmediate_PurchaseItem( \"item_aghanims_shard\" ) == PURCHASE_ITEM_SUCCESS then\r\n",
+            "            hasBuyShard = true\r\n",
+            "            return\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -55,7 +55,8 @@ def adapt(relative,raw):
                           ('compatibility_attack_commit.json','r314-selected-attack-commit'),
                           ('compatibility_tango_trees.json','r315-edible-tree-selection'),
                           ('compatibility_tp_observation_continuity.json','r313-tp-admission-observation-continuity'),
-                          ('compatibility_lane_poke_observation.json','r313-lane-acceptance-and-cast-observation')]:
+                          ('compatibility_lane_poke_observation.json','r313-lane-acceptance-and-cast-observation'),
+                          ('compatibility_purchase_receipts.json','purchase-result-commit')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
