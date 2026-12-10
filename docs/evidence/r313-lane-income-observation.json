@@ -1,0 +1,1243 @@
+{
+  "matchId": "9131559543",
+  "round": 313,
+  "playedCode": "57e2ee618357700f10e74841e03dac81d31bb215",
+  "candidateCode": "82c5395600fffed38e5856bd7dd2c613fb9583e8",
+  "policyEquivalentTo": "1bbe7f18f5f3fc4ffcff847e41fcd47b263e43d2",
+  "client": {
+    "patch": "7.42",
+    "build": 7022,
+    "sourceRevision": 11327836
+  },
+  "actualCutoffs": {
+    "300": {
+      "2": 300.46666666666664,
+      "3": 300.46666666666664
+    },
+    "600": {
+      "2": 600.4666666666667,
+      "3": 600.4666666666667
+    }
+  },
+  "fiveToTenBottomIncome": {
+    "byHero": {
+      "2": {
+        "hero": "own WK",
+        "at5": {
+          "m_iCreepKillGold": 317,
+          "m_iLastHitCount": 6
+        },
+        "at10": {
+          "m_iCreepKillGold": 427,
+          "m_iLastHitCount": 9
+        },
+        "gain": {
+          "m_iCreepKillGold": 110,
+          "m_iLastHitCount": 3
+        }
+      },
+      "3": {
+        "hero": "own SS",
+        "at5": {
+          "m_iCreepKillGold": 513,
+          "m_iLastHitCount": 11
+        },
+        "at10": {
+          "m_iCreepKillGold": 960,
+          "m_iLastHitCount": 21
+        },
+        "gain": {
+          "m_iCreepKillGold": 447,
+          "m_iLastHitCount": 10
+        }
+      },
+      "6": {
+        "hero": "enemy DK",
+        "at5": {
+          "m_iCreepKillGold": 316,
+          "m_iLastHitCount": 7
+        },
+        "at10": {
+          "m_iCreepKillGold": 1214,
+          "m_iLastHitCount": 27
+        },
+        "gain": {
+          "m_iCreepKillGold": 898,
+          "m_iLastHitCount": 20
+        }
+      },
+      "9": {
+        "hero": "enemy WL",
+        "at5": {
+          "m_iCreepKillGold": 355,
+          "m_iLastHitCount": 8
+        },
+        "at10": {
+          "m_iCreepKillGold": 681,
+          "m_iLastHitCount": 16
+        },
+        "gain": {
+          "m_iCreepKillGold": 326,
+          "m_iLastHitCount": 8
+        }
+      }
+    },
+    "ordinaryGoldDeltaAt5": 159,
+    "ordinaryGoldDeltaAt10": -508,
+    "deltaChange": -667,
+    "coreRelativeChange": -788,
+    "supportRelativeChange": 121
+  },
+  "wkIncomeGap": {
+    "slot": "2",
+    "lastBefore5": {
+      "t": 287.93333333333334,
+      "slot": "2",
+      "amount": 47,
+      "reason": "13",
+      "x": 6079.9053,
+      "y": -4281.1836,
+      "positionResidual": 100.37129109984608
+    },
+    "firstAfter5": {
+      "t": 495.1333333333333,
+      "slot": "2",
+      "amount": 37,
+      "reason": "13",
+      "x": 4569.035,
+      "y": -6017.6255,
+      "positionResidual": 62.15966115777964
+    },
+    "noOrdinaryGoldSeconds": 207.2,
+    "meaning": "open interval between actual reason13 receipts,not a count of missed last hits"
+  },
+  "wkTrajectory": [
+    {
+      "t": 347.46666666666664,
+      "x": -610,
+      "y": -6271,
+      "hp": 950,
+      "maxhp": 950,
+      "lastAttack": 459.56668,
+      "range": 150,
+      "mana": 345.00034,
+      "lastAttackAgo": 51.27,
+      "nearestEnemyWave": {
+        "handle": "13699038",
+        "team": "3",
+        "x": 4901,
+        "y": -6177,
+        "hp": 500,
+        "distance": 5511.8
+      },
+      "wavesInAttackRange": [],
+      "mode": 4.0,
+      "action": 1.0,
+      "actorProbeAt": 346.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 0.0,
+      "riskProbeAt": 346.733
+    },
+    {
+      "t": 360.46666666666664,
+      "x": 3318,
+      "y": -6366,
+      "hp": 950,
+      "maxhp": 950,
+      "lastAttack": 459.56668,
+      "range": 150,
+      "mana": 351.00034,
+      "lastAttackAgo": 64.27,
+      "nearestEnemyWave": {
+        "handle": "13911603",
+        "team": "3",
+        "x": 5855,
+        "y": -5137,
+        "hp": 550,
+        "distance": 2819.0
+      },
+      "wavesInAttackRange": [],
+      "mode": 1.0,
+      "action": 2.0,
+      "actorProbeAt": 360.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 0.0,
+      "riskProbeAt": 360.2
+    },
+    {
+      "t": 368.46666666666664,
+      "x": 5635,
+      "y": -5631,
+      "hp": 1010,
+      "maxhp": 1010,
+      "lastAttack": 459.56668,
+      "range": 150,
+      "mana": 375.00037,
+      "lastAttackAgo": 72.27,
+      "nearestEnemyWave": {
+        "handle": "13911603",
+        "team": "3",
+        "x": 5855,
+        "y": -5137,
+        "hp": 57,
+        "distance": 540.8
+      },
+      "wavesInAttackRange": [],
+      "mode": 1.0,
+      "action": 2.0,
+      "actorProbeAt": 368.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 99.0,
+      "riskProbeAt": 367.767
+    },
+    {
+      "t": 369.46666666666664,
+      "x": 5690,
+      "y": -5489,
+      "hp": 898,
+      "maxhp": 1010,
+      "lastAttack": 459.56668,
+      "range": 150,
+      "mana": 265.00024,
+      "lastAttackAgo": 73.27,
+      "nearestEnemyWave": {
+        "handle": "1574907",
+        "team": "3",
+        "x": 6079,
+        "y": -5159,
+        "hp": 354,
+        "distance": 510.1
+      },
+      "wavesInAttackRange": [],
+      "mode": 1.0,
+      "action": 2.0,
+      "actorProbeAt": 368.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 175.0,
+      "riskProbeAt": 368.767
+    },
+    {
+      "t": 372.46666666666664,
+      "x": 5951,
+      "y": -4979,
+      "hp": 873,
+      "maxhp": 1010,
+      "lastAttack": 534.2,
+      "range": 150,
+      "mana": 269.00024,
+      "lastAttackAgo": 1.63,
+      "nearestEnemyWave": {
+        "handle": "13469253",
+        "team": "3",
+        "x": 6186,
+        "y": -4759,
+        "hp": 300,
+        "distance": 321.9
+      },
+      "wavesInAttackRange": [],
+      "mode": 2.0,
+      "action": 4.0,
+      "actorProbeAt": 372.033,
+      "rawTarget": "npc_dota_hero_dragon_knight",
+      "attackTarget": "none",
+      "riskTotal": 229.0,
+      "riskProbeAt": 371.867
+    },
+    {
+      "t": 374.46666666666664,
+      "x": 6014,
+      "y": -4758,
+      "hp": 901,
+      "maxhp": 1010,
+      "lastAttack": 537.8334,
+      "range": 150,
+      "mana": 271.00024,
+      "lastAttackAgo": -0.0,
+      "nearestEnemyWave": {
+        "handle": "13469253",
+        "team": "3",
+        "x": 6186,
+        "y": -4759,
+        "hp": 300,
+        "distance": 172.0
+      },
+      "wavesInAttackRange": [],
+      "mode": 2.0,
+      "action": 4.0,
+      "actorProbeAt": 374.033,
+      "rawTarget": "npc_dota_hero_dragon_knight",
+      "attackTarget": "npc_dota_hero_dragon_knight",
+      "riskTotal": 108.0,
+      "riskProbeAt": 373.867
+    },
+    {
+      "t": 380.46666666666664,
+      "x": 6196,
+      "y": -3627,
+      "hp": 909,
+      "maxhp": 1010,
+      "lastAttack": 543.13336,
+      "range": 150,
+      "mana": 279.00027,
+      "lastAttackAgo": 0.7,
+      "nearestEnemyWave": {
+        "handle": "9487936",
+        "team": "3",
+        "x": 6469,
+        "y": -2565,
+        "hp": 550,
+        "distance": 1096.5
+      },
+      "wavesInAttackRange": [],
+      "mode": 2.0,
+      "action": 4.0,
+      "actorProbeAt": 380.033,
+      "rawTarget": "npc_dota_hero_dragon_knight",
+      "attackTarget": "npc_dota_hero_dragon_knight",
+      "riskTotal": 229.0,
+      "riskProbeAt": 379.867
+    },
+    {
+      "t": 384.46666666666664,
+      "x": 6563,
+      "y": -3040,
+      "hp": 896,
+      "maxhp": 1010,
+      "lastAttack": 546.7667,
+      "range": 150,
+      "mana": 174.00017,
+      "lastAttackAgo": 1.07,
+      "nearestEnemyWave": {
+        "handle": "2213251",
+        "team": "3",
+        "x": 6504,
+        "y": -3093,
+        "hp": 550,
+        "distance": 79.3
+      },
+      "wavesInAttackRange": [
+        {
+          "handle": "2213251",
+          "team": "3",
+          "x": 6504,
+          "y": -3093,
+          "hp": 550,
+          "distance": 79.3
+        },
+        {
+          "handle": "983318",
+          "team": "3",
+          "x": 6433,
+          "y": -3109,
+          "hp": 550,
+          "distance": 147.2
+        }
+      ],
+      "mode": 2.0,
+      "action": 4.0,
+      "actorProbeAt": 384.033,
+      "rawTarget": "npc_dota_hero_warlock",
+      "attackTarget": "none",
+      "riskTotal": 389.0,
+      "riskProbeAt": 383.867
+    },
+    {
+      "t": 386.46666666666664,
+      "x": 6556,
+      "y": -3534,
+      "hp": 804,
+      "maxhp": 1010,
+      "lastAttack": 546.7667,
+      "range": 150,
+      "mana": 176.00017,
+      "lastAttackAgo": 3.07,
+      "nearestEnemyWave": {
+        "handle": "9487936",
+        "team": "3",
+        "x": 6388,
+        "y": -3182,
+        "hp": 276,
+        "distance": 390.0
+      },
+      "wavesInAttackRange": [],
+      "mode": 1.0,
+      "action": 1.0,
+      "actorProbeAt": 386.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 366.0,
+      "riskProbeAt": 386.0
+    },
+    {
+      "t": 394.46666666666664,
+      "x": 6516,
+      "y": -4150,
+      "hp": 580,
+      "maxhp": 1010,
+      "lastAttack": 554.13336,
+      "range": 150,
+      "mana": 186.00018,
+      "lastAttackAgo": 3.7,
+      "nearestEnemyWave": {
+        "handle": "2213251",
+        "team": "3",
+        "x": 6203,
+        "y": -3564,
+        "hp": 532,
+        "distance": 664.4
+      },
+      "wavesInAttackRange": [],
+      "mode": 1.0,
+      "action": 1.0,
+      "actorProbeAt": 394.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 168.0,
+      "riskProbeAt": 394.0
+    },
+    {
+      "t": 402.46666666666664,
+      "x": 6077,
+      "y": -5338,
+      "hp": 371,
+      "maxhp": 1010,
+      "lastAttack": 554.13336,
+      "range": 150,
+      "mana": 242.00023,
+      "lastAttackAgo": 11.7,
+      "nearestEnemyWave": {
+        "handle": "983318",
+        "team": "3",
+        "x": 6111,
+        "y": -4050,
+        "hp": 302,
+        "distance": 1288.4
+      },
+      "wavesInAttackRange": [],
+      "mode": 1.0,
+      "action": 2.0,
+      "actorProbeAt": 402.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 229.0,
+      "riskProbeAt": 402.0
+    },
+    {
+      "t": 405.46666666666664,
+      "x": 5661,
+      "y": -5640,
+      "hp": 223,
+      "maxhp": 1010,
+      "lastAttack": 554.13336,
+      "range": 150,
+      "mana": 135.00012,
+      "lastAttackAgo": 14.7,
+      "nearestEnemyWave": {
+        "handle": "983318",
+        "team": "3",
+        "x": 6111,
+        "y": -4050,
+        "hp": 134,
+        "distance": 1652.5
+      },
+      "wavesInAttackRange": [],
+      "mode": 4.0,
+      "action": 6.0,
+      "actorProbeAt": 404.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 108.0,
+      "riskProbeAt": 405.4
+    },
+    {
+      "t": 425.46666666666664,
+      "x": 999,
+      "y": -5355,
+      "hp": 51,
+      "maxhp": 1010,
+      "lastAttack": 554.13336,
+      "range": 150,
+      "mana": 85.000084,
+      "lastAttackAgo": 34.7,
+      "nearestEnemyWave": {
+        "handle": "6242747",
+        "team": "3",
+        "x": -529,
+        "y": -440,
+        "hp": 164,
+        "distance": 5147.0
+      },
+      "wavesInAttackRange": [],
+      "mode": 7.0,
+      "action": 2.0,
+      "actorProbeAt": 424.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 0.0,
+      "riskProbeAt": 424.367
+    },
+    {
+      "t": 428.46666666666664,
+      "x": -7175,
+      "y": -6670,
+      "hp": 86,
+      "maxhp": 1010,
+      "lastAttack": 554.13336,
+      "range": 150,
+      "mana": 98.00009,
+      "lastAttackAgo": 37.7,
+      "nearestEnemyWave": {
+        "handle": "4604346",
+        "team": "3",
+        "x": -5729,
+        "y": 5248,
+        "hp": 194,
+        "distance": 12005.4
+      },
+      "wavesInAttackRange": [],
+      "mode": 4.0,
+      "action": 1.0,
+      "actorProbeAt": 428.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 0.0,
+      "riskProbeAt": 427.867
+    },
+    {
+      "t": 443.46666666666664,
+      "x": -7175,
+      "y": -6670,
+      "hp": 920,
+      "maxhp": 1010,
+      "lastAttack": 554.13336,
+      "range": 150,
+      "mana": 375.00037,
+      "lastAttackAgo": 52.7,
+      "nearestEnemyWave": {
+        "handle": "2785526",
+        "team": "3",
+        "x": -249,
+        "y": -86,
+        "hp": 544,
+        "distance": 9556.1
+      },
+      "wavesInAttackRange": [],
+      "mode": 4.0,
+      "action": 1.0,
+      "actorProbeAt": 442.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 0.0,
+      "riskProbeAt": 442.867
+    },
+    {
+      "t": 445.46666666666664,
+      "x": -6637,
+      "y": -6407,
+      "hp": 1010,
+      "maxhp": 1010,
+      "lastAttack": 554.13336,
+      "range": 150,
+      "mana": 375.00037,
+      "lastAttackAgo": 54.7,
+      "nearestEnemyWave": {
+        "handle": "2785526",
+        "team": "3",
+        "x": -249,
+        "y": -86,
+        "hp": 550,
+        "distance": 8986.7
+      },
+      "wavesInAttackRange": [],
+      "mode": 1.0,
+      "action": 2.0,
+      "actorProbeAt": 444.033,
+      "rawTarget": "none",
+      "attackTarget": "none",
+      "riskTotal": 0.0,
+      "riskProbeAt": 444.867
+    },
+    {
+      "t": 495.46666666666664,
+      "x": 4530,
+      "y": -6066,
+      "hp": 986,
+      "maxhp": 1010,
+      "lastAttack": 658.5343,
+      "range": 150,
+      "mana": 375.00037,
+      "lastAttackAgo": 0.3,
+      "nearestEnemyWave": {
+        "handle": "6162054",
+        "team": "3",
+        "x": 4620,
+        "y": -6143,
+        "hp": 425,
+        "distance": 118.4
+      },
+      "wavesInAttackRange": [
+        {
+          "handle": "6162054",
+          "team": "3",
+          "x": 4620,
+          "y": -6143,
+          "hp": 425,
+          "distance": 118.4
+        },
+        {
+          "handle": "7128507",
+          "team": "3",
+          "x": 4674,
+          "y": -6095,
+          "hp": 550,
+          "distance": 146.9
+        }
+      ],
+      "mode": 13.0,
+      "action": 4.0,
+      "actorProbeAt": 494.033,
+      "rawTarget": "none",
+      "attackTarget": "npc_dota_creep_badguys_melee",
+      "riskTotal": 129.0,
+      "riskProbeAt": 495.067
+    }
+  ],
+  "wkDamagePeriods": [
+    {
+      "start": 287.9,
+      "end": 305,
+      "incoming": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 116
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 16
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 32
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 208
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 102
+        },
+        {
+          "source": "npc_dota_creep_badguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 11
+        }
+      ],
+      "outgoing": [],
+      "healing": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "item_magic_wand",
+          "amount": 60
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 133
+        }
+      ]
+    },
+    {
+      "start": 368,
+      "end": 386,
+      "incoming": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 115
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 119
+        },
+        {
+          "source": "npc_dota_creep_badguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 38
+        },
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 54
+        },
+        {
+          "source": "npc_dota_creep_badguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 26
+        }
+      ],
+      "outgoing": [
+        {
+          "target": "npc_dota_hero_dragon_knight",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 159
+        },
+        {
+          "target": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 202
+        },
+        {
+          "target": "npc_dota_hero_warlock",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 158
+        },
+        {
+          "target": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 58
+        }
+      ],
+      "healing": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 3
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_vampiric_spirit",
+          "amount": 56
+        }
+      ]
+    },
+    {
+      "start": 386,
+      "end": 405,
+      "incoming": [
+        {
+          "source": "npc_dota_badguys_tower1_bot",
+          "ability": "dota_unknown",
+          "amount": 59
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 285
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 115
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 32
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 231
+        }
+      ],
+      "outgoing": [
+        {
+          "target": "npc_dota_hero_dragon_knight",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 72
+        }
+      ],
+      "healing": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "item_magic_wand",
+          "amount": 45
+        }
+      ]
+    },
+    {
+      "start": 368,
+      "end": 405,
+      "incoming": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 230
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 404
+        },
+        {
+          "source": "npc_dota_creep_badguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 38
+        },
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 54
+        },
+        {
+          "source": "npc_dota_creep_badguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 26
+        },
+        {
+          "source": "npc_dota_badguys_tower1_bot",
+          "ability": "dota_unknown",
+          "amount": 59
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 32
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 231
+        }
+      ],
+      "outgoing": [
+        {
+          "target": "npc_dota_hero_dragon_knight",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 231
+        },
+        {
+          "target": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 202
+        },
+        {
+          "target": "npc_dota_hero_warlock",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 158
+        },
+        {
+          "target": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 58
+        }
+      ],
+      "healing": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 3
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_vampiric_spirit",
+          "amount": 56
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "item_magic_wand",
+          "amount": 45
+        }
+      ]
+    }
+  ],
+  "wkDisableEvents295to425": [
+    {
+      "t": 298.3333333333333,
+      "kind": "MODIFIER_ADD",
+      "source": "npc_dota_hero_dragon_knight",
+      "name": "modifier_stunned"
+    },
+    {
+      "t": 300.1333333333333,
+      "kind": "MODIFIER_REMOVE",
+      "source": "npc_dota_hero_dragon_knight",
+      "name": "modifier_stunned"
+    }
+  ],
+  "flagbearerExample": {
+    "t": 362.73333333333335,
+    "creepDeaths": [
+      {
+        "t": 362.73333333333335,
+        "source": "npc_dota_hero_dragon_knight",
+        "sourceTeam": "3",
+        "target": "npc_dota_creep_goodguys_flagbearer",
+        "targetTeam": "2"
+      }
+    ],
+    "goldReceipts": [
+      {
+        "t": 362.73333333333335,
+        "slot": "6",
+        "amount": 37,
+        "reason": "13",
+        "x": 6110.2505,
+        "y": -4982.239,
+        "positionResidual": 0.34622427702263936
+      },
+      {
+        "t": 362.73333333333335,
+        "slot": "9",
+        "amount": 44,
+        "reason": "13",
+        "x": 6368.0,
+        "y": -4617.0,
+        "positionResidual": 0.0
+      },
+      {
+        "t": 362.73333333333335,
+        "slot": "6",
+        "amount": 44,
+        "reason": "13",
+        "x": 6110.2505,
+        "y": -4982.239,
+        "positionResidual": 0.34622427702263936
+      }
+    ]
+  },
+  "recentThreeObservations": [
+    {
+      "round": 311,
+      "matchId": "9130043584",
+      "code": "348215a8998d916ccb11462428b1070ec72c6ee8",
+      "client": {
+        "patch": "7.42",
+        "build": 7016,
+        "sourceRevision": 11322021
+      },
+      "ownWK": {
+        "300": {
+          "m_iCreepKillGold": 277,
+          "m_iLastHitCount": 6,
+          "m_iDenyCount": 2,
+          "m_iNetWorth": 1204
+        },
+        "600": {
+          "m_iCreepKillGold": 851,
+          "m_iLastHitCount": 17,
+          "m_iDenyCount": 5,
+          "m_iNetWorth": 2196
+        }
+      },
+      "enemyWK": {
+        "300": {
+          "m_iCreepKillGold": 304,
+          "m_iLastHitCount": 7,
+          "m_iDenyCount": 4,
+          "m_iNetWorth": 1349
+        },
+        "600": {
+          "m_iCreepKillGold": 389,
+          "m_iLastHitCount": 8,
+          "m_iDenyCount": 8,
+          "m_iNetWorth": 1725
+        }
+      },
+      "longestObservedGoldPlateaus": [
+        {
+          "start": 191.0,
+          "end": 327.0,
+          "seconds": 136.0,
+          "startGold": 277,
+          "endGold": 315
+        },
+        {
+          "start": 327.0,
+          "end": 410.0,
+          "seconds": 83.0,
+          "startGold": 315,
+          "endGold": 400
+        },
+        {
+          "start": 434.0,
+          "end": 515.0,
+          "seconds": 81.0,
+          "startGold": 495,
+          "endGold": 540
+        }
+      ],
+      "cohortMetrics": {
+        "bottomOrdinaryCreepGoldDelta": 272,
+        "bottomNetWorthDelta": -999,
+        "teamNetWorthDelta": 984
+      }
+    },
+    {
+      "round": 312,
+      "matchId": "9131440503",
+      "code": "1a49d809d1dd3b9643bba231cc609b0932da5472",
+      "client": {
+        "patch": "7.42",
+        "build": 7022,
+        "sourceRevision": 11327836
+      },
+      "ownWK": {
+        "300": {
+          "m_iCreepKillGold": 494,
+          "m_iLastHitCount": 10,
+          "m_iDenyCount": 2,
+          "m_iNetWorth": 1421
+        },
+        "600": {
+          "m_iCreepKillGold": 806,
+          "m_iLastHitCount": 17,
+          "m_iDenyCount": 4,
+          "m_iNetWorth": 2118
+        }
+      },
+      "enemyWK": {
+        "300": {
+          "m_iCreepKillGold": 154,
+          "m_iLastHitCount": 4,
+          "m_iDenyCount": 1,
+          "m_iNetWorth": 1127
+        },
+        "600": {
+          "m_iCreepKillGold": 522,
+          "m_iLastHitCount": 11,
+          "m_iDenyCount": 5,
+          "m_iNetWorth": 1912
+        }
+      },
+      "longestObservedGoldPlateaus": [
+        {
+          "start": 414.0,
+          "end": 556.0,
+          "seconds": 142.0,
+          "startGold": 648,
+          "endGold": 727
+        },
+        {
+          "start": 283.0,
+          "end": 385.0,
+          "seconds": 102.0,
+          "startGold": 494,
+          "endGold": 529
+        },
+        {
+          "start": 131.0,
+          "end": 226.0,
+          "seconds": 95.0,
+          "startGold": 181,
+          "endGold": 220
+        }
+      ],
+      "cohortMetrics": {
+        "bottomOrdinaryCreepGoldDelta": -55,
+        "bottomNetWorthDelta": -727,
+        "teamNetWorthDelta": 1894
+      }
+    },
+    {
+      "round": 313,
+      "matchId": "9131559543",
+      "code": "57e2ee618357700f10e74841e03dac81d31bb215",
+      "client": {
+        "patch": "7.42",
+        "build": 7022,
+        "sourceRevision": 11327836
+      },
+      "ownWK": {
+        "300": {
+          "m_iCreepKillGold": 317,
+          "m_iLastHitCount": 6,
+          "m_iDenyCount": 4,
+          "m_iNetWorth": 1345
+        },
+        "600": {
+          "m_iCreepKillGold": 427,
+          "m_iLastHitCount": 9,
+          "m_iDenyCount": 5,
+          "m_iNetWorth": 1760
+        }
+      },
+      "enemyWK": {
+        "300": {
+          "m_iCreepKillGold": 255,
+          "m_iLastHitCount": 5,
+          "m_iDenyCount": 2,
+          "m_iNetWorth": 1226
+        },
+        "600": {
+          "m_iCreepKillGold": 426,
+          "m_iLastHitCount": 7,
+          "m_iDenyCount": 3,
+          "m_iNetWorth": 1948
+        }
+      },
+      "longestObservedGoldPlateaus": [
+        {
+          "start": 288.46666666666664,
+          "end": 495.46666666666664,
+          "seconds": 207.0,
+          "startGold": 317,
+          "endGold": 354
+        },
+        {
+          "start": 195.46666666666667,
+          "end": 283.46666666666664,
+          "seconds": 87.99999999999997,
+          "startGold": 233,
+          "endGold": 270
+        },
+        {
+          "start": 513.4666666666667,
+          "end": 600,
+          "seconds": 86.5333333333333,
+          "startGold": 427,
+          "endGold": 427,
+          "rightCensored": true
+        }
+      ],
+      "cohortMetrics": {
+        "bottomOrdinaryCreepGoldDelta": -508,
+        "bottomNetWorthDelta": -1308,
+        "teamNetWorthDelta": 792
+      }
+    }
+  ],
+  "observationFix": {
+    "issue": "OBS-LANE-ACCEPTANCE-MOTIVES",
+    "before": "one shared 1Hz throttle for refusals and ready selections",
+    "counterexample": "a refusal at368.467 can suppress accepted selection at368.934",
+    "after": "independent ready edges plus opt-in WK/SS Q motive and own pre-queue-preparation attack context",
+    "decisionRulesChanged": false,
+    "actionCallSequenceChanged": false,
+    "policyLiveGames": 0
+  },
+  "verification": {
+    "at": "2026-12-10T06:00:31.572252+00:00",
+    "testEntries": [
+      {
+        "entry": "test_lane_poke_observation.lua",
+        "checks": 15,
+        "summary": "Lane poke observation: 15 passed, 0 failed"
+      },
+      {
+        "entry": "test_tp_observation_continuity.lua",
+        "checks": 34,
+        "summary": "TP observation continuity: 34 passed, 0 failed"
+      },
+      {
+        "entry": "test_r307_tp.lua",
+        "checks": 42,
+        "summary": "R307 TP lifecycle: 42 passed, 0 failed"
+      },
+      {
+        "entry": "test_r306_word.lua",
+        "checks": 38,
+        "summary": "R306 Word effects: 38 passed, 0 failed"
+      },
+      {
+        "entry": "test_r297_safety.lua",
+        "checks": 46,
+        "summary": "R297 safety: 46 passed, 0 failed"
+      },
+      {
+        "entry": "test_r311_fields.lua",
+        "checks": 20,
+        "summary": "R311 summoned fields: 20 passed, 0 failed"
+      },
+      {
+        "entry": "test_r309_recovery.lua",
+        "checks": 31,
+        "summary": "R309 recovery eligibility: 31 passed, 0 failed"
+      },
+      {
+        "entry": "test_r310_followups.lua",
+        "checks": 32,
+        "summary": "R310 recovery/return: 32 passed, 0 failed"
+      },
+      {
+        "entry": "test_r300_lane_poke.lua",
+        "checks": 41,
+        "summary": "PASS R300 lane-poke admission: 41 behavior checks"
+      },
+      {
+        "entry": "test_r312_combat.lua",
+        "checks": 25,
+        "summary": "R312 sole spell owner and followup: 25 passed, 0 failed"
+      },
+      {
+        "entry": "test_r313_interrupt.lua",
+        "checks": 16,
+        "summary": "R313 teleport interrupt deadlines: 16 passed, 0 failed"
+      }
+    ],
+    "targetedChecks": 340,
+    "syntaxChecks": 4,
+    "fullRegression": "deferred-thermal-constraint",
+    "build": false,
+    "clientStarted": false,
+    "sourceFiles": {
+      "bots/FunLib/jmz_func.lua": "66ae73dce5e00d1dfe19bee82e98964406f0b90041ff3dec54c925bebe6f7d9e",
+      "bots/BotLib/hero_skeleton_king.lua": "6e994af984180d0fe2098569b78b7c7b88e62ecad63ce34f7995500f23ec6568",
+      "bots/BotLib/hero_shadow_shaman.lua": "9cbe09c60f3fa56be9c8157411f2e04661a57cd35390e8fc3a6922775e510467",
+      "tests/baseline/test_lane_poke_observation.lua": "64efddf1f1fea165de1fa7379e0f04d4c815b60936712e894814a57af6f9d05d"
+    },
+    "decisionEquivalence": {
+      "FunLib/jmz_func.lua": {
+        "decisionTailUnchanged": true,
+        "actionCallSequenceUnchanged": true
+      },
+      "BotLib/hero_skeleton_king.lua": {
+        "firstTwoDecisionReturnsUnchanged": true,
+        "decisionBodySha256": "51717113da07b9256bff579be324350c4aa2803e151cf98b514c7972fa5e538e",
+        "motiveLabels": [
+          "interrupt",
+          "finish",
+          "teamfight",
+          "lane-poke",
+          "early-pressure",
+          "pursuit",
+          "retreat",
+          "neutral-farm",
+          "roshan",
+          "self-cover",
+          "pressure"
+        ],
+        "actionCallSequenceUnchanged": true
+      },
+      "BotLib/hero_shadow_shaman.lua": {
+        "considerFunctionsUnchanged": true,
+        "onlyInsertedOptInTrace": true,
+        "actionCallSequenceUnchanged": true
+      }
+    }
+  },
+  "sourceInputs": {
+    "lane-context-review.json": "d1aea683562ba51a1e1dc2ec0dbbf68796301f370147dede642f3814b2c8ccb1",
+    "wave-income-review.json": "d3e0f8baf2350f80cf64338c85dff34edd65cea8c746813468b8017ad75a1e7d",
+    "lane-failure-evidence.json": "5e5293227dd520072bea8e9a2ef03ffc35e8cc01423edd2399288c7b96e8e6c6",
+    "recent3-core-income.json": "0b8224147e9175e7bc026485b475cb4c503930759b41e418523e2eaa92422340"
+  },
+  "boundaries": [
+    "Old poke ready counts are logged lower bounds,not complete acceptance totals;missing ready cannot prove branch did not trigger",
+    "Q submission before Attack/chase is temporal order,not proof of which Q branch or who caused the native mode transition",
+    "Trajectory uses actual 1-second position samples and most recent probe timestamps,not exact per-call inputs",
+    "Enemy positions and wave proximity are offline forensic views,not proof of public safe or executable last-hit opportunities",
+    "At384.467 a fresh live wave is again near WK;do not label the entire trade as away from all creeps",
+    "Unknown/commands-issued/miss counters have unverified semantics and are not evidence of rejected Lua orders",
+    "Only bottom reason13 sums cross-check exactly to the four bottom heroes team-ledger ordinary gold;do not generalize all10 without resolving own WL top residual",
+    "Flagbearer example records actual same-tick receipts,not extra last hits or a quantified recoverable loss",
+    "R311/R312/R313 have different behavior codes and include different client builds;not single-variable A/B",
+    "No new tactical chase/exit policy;full649 regression and live tests pending thermal constraint;no client started"
+  ]
+}

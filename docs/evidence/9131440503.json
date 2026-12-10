@@ -28628,7 +28628,7 @@
     {
       "clock": "1:04.47–1:04.87",
       "observation": "WK第二次LuaQ有真实伤害",
-      "conclusion": "保留普通交战出手；本场普通poke选择没有WK ready，不把所有Q归因新poke"
+      "conclusion": "保留普通交战出手；记录未见WK ready，但旧共享节流可漏接受，不据此判断普通poke未触发，也不把所有Q归因新poke"
     },
     {
       "clock": "1:47–2:03",
@@ -28652,8 +28652,8 @@
     },
     {
       "clock": "3:07.23–3:07.67",
-      "observation": "小Y唯一普通poke ready，576.9距离DK，电击实际137伤害",
-      "conclusion": "controlled=false；新受控目标跟伤资格本场未触发验收"
+      "observation": "小Y唯一已记录普通poke ready，576.9距离DK，电击实际137伤害",
+      "conclusion": "该已记录目标controlled=false；旧采样可漏其他接受，未取得受控跟伤验收证据，不能断言全局未触发"
     },
     {
       "clock": "3:31.53",
@@ -28995,7 +28995,7 @@
         "effect": "modifier_skeleton_king_bone_guard_summon"
       }
     ],
-    "followup": "Only ordinary SS ready targets an uncontrolled DK;controlled-target pure-damage followup remains untriggered",
+    "followup": "Only logged ordinary SS ready targets an uncontrolled DK;old shared throttle can omit accepted selections,so controlled-target followup is not verified and cannot be declared untriggered",
     "abilityTeamLimit": "CombatLog ABILITY attacker/target team fields are absent/default0;do not assign mirrored casts by those fields. Own receipts plus team-attributed damage/modifiers establish the stated effects"
   },
   "recoveryReview": {
@@ -30860,5 +30860,12 @@
     ],
     "protectedReplayCopies": 6,
     "state": "completed"
+  },
+  "pokeObservationCoverage": {
+    "identifiedAt": "2026-12-10",
+    "issue": "OBS-LANE-ACCEPTANCE-MOTIVES",
+    "coverage": "Old shared 1Hz refusal/ready throttle can hide acceptance. Retain raw counts as observed lower bounds,not complete opportunity totals or proof of no trigger.",
+    "correctionCode": "82c5395600fffed38e5856bd7dd2c613fb9583e8",
+    "review": "docs/BOT_R313_LANE_INCOME_AUDIT_20261210.md"
   }
 }

@@ -38281,5 +38281,12 @@
     ],
     "protectedReplayCopies": 6,
     "error": null
+  },
+  "pokeObservationCoverage": {
+    "identifiedAt": "2026-12-10",
+    "issue": "OBS-LANE-ACCEPTANCE-MOTIVES",
+    "coverage": "Old shared 1Hz refusal/ready throttle can hide acceptance. Retain raw counts as observed lower bounds,not complete opportunity totals or proof of no trigger.",
+    "correctionCode": "82c5395600fffed38e5856bd7dd2c613fb9583e8",
+    "review": "docs/BOT_R313_LANE_INCOME_AUDIT_20261210.md"
   }
 }

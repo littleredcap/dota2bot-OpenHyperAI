@@ -1,6 +1,6 @@
 {
   "goal": "same behavior five consecutive valid10min runs, >=4 jointly pass bottom ordinaryCreepGoldDelta>0,bottomNWDelta>0,teamNWDelta>0",
-  "activeCode": "1bbe7f18f5f3fc4ffcff847e41fcd47b263e43d2",
+  "activeCode": "82c5395600fffed38e5856bd7dd2c613fb9583e8",
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
@@ -10,9 +10,9 @@
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
-  "nextCandidateCode": "1bbe7f18f5f3fc4ffcff847e41fcd47b263e43d2",
+  "nextCandidateCode": "82c5395600fffed38e5856bd7dd2c613fb9583e8",
   "nextCandidateLiveReady": false,
-  "nextCandidateReason": "243 focused checks pass;complete suite pending;latest user prohibits client due heat",
+  "nextCandidateReason": "340 focused checks pass;full649 pending thermal constraint;opt-in diagnostic fix only since1bbe7f1",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -368,8 +368,22 @@
       "code": "b8c28a0ebbbb26d2b58ffdd17a419df3478df807",
       "matches": 0,
       "reason": "continued offline supply/tree-candidate review before client authorization"
+    },
+    {
+      "code": "1bbe7f18f5f3fc4ffcff847e41fcd47b263e43d2",
+      "matches": 0,
+      "reason": "same TP policy retained;only opt-in diagnostic correction added before any new client run"
     }
   ],
   "nextGameRound": 314,
-  "latestClientRestriction": "2026-12-10 computer very hot;do not start client;offline only"
+  "latestClientRestriction": "2026-12-10 computer very hot;do not start client;offline only",
+  "policyEquivalentTo": "1bbe7f18f5f3fc4ffcff847e41fcd47b263e43d2",
+  "currentOfflineVerification": {
+    "targetedChecks": 340,
+    "testEntries": 11,
+    "modifiedLuaSyntaxChecks": 4,
+    "completeSuitePassed": false,
+    "expectedFullChecks": 649
+  },
+  "latestAudit": "docs/BOT_R313_LANE_INCOME_AUDIT_20261210.md"
 }
