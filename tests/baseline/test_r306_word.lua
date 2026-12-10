@@ -186,6 +186,21 @@ test('readable friendly target upgrades after actual observed cast completion',f
     s.clock=s.clock+.05;u.activeAbility=a;u.using=true;a.phase=false
     r=risk(s);assert(not r.unknownDot);near(r.damage,0)
 end)
+test('only an observed active enemy effect contributes a carried damage radius',function()
+    for _,team in ipairs({3,2}) do
+        local s=setup();local u,a=caster(s,team,team==2)
+        local get=a.GetSpecialValueFloat
+        a.GetSpecialValueFloat=function(self,key)
+            if key=='spell_aoe' then return 250 end
+            return get(self,key)
+        end
+        risk(s);finish(s,u)
+        assert(risk(s).carriedDamageRadius==(team==3 and 250 or 0))
+        s.bot.modifiers={};s.bot.modifierCounts={}
+        assert(risk(s).carriedDamageRadius==0)
+    end
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R306 Word effects: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'Word input/lifecycle regression')

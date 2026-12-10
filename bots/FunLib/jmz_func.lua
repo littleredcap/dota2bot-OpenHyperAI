@@ -212,6 +212,7 @@ local function wordEffectBudget(bot,horizon)
                                 finished=not phase,
                                 dps=ability:GetSpecialValueFloat("damage")*(1+source:GetSpellAmp()),
                                 duration=ability:GetSpecialValueFloat("duration"),name=source:GetUnitName(),
+                                radius=math.max(0,ability:GetSpecialValueFloat("spell_aoe")),
                                 baseCount=fresh and previous.count or count,
                                 baseExpiry=fresh and previous.expiry or (remaining~=nil and at+remaining or nil)}
                         elseif state.pending[source]~=nil and not phase then state.pending[source].finished=true end
@@ -232,7 +233,7 @@ local function wordEffectBudget(bot,horizon)
             if count>0 and at>=pending.ready and (newEffect or knownPostCast) then
                 local duration=math.min(pending.duration,remaining or pending.duration)
                 local effect={hostile=pending.hostile,possible=pending.possible or not pending.finished,
-                    dps=pending.dps,expires=at+duration,name=pending.name,budgeted=false,castAt=pending.at}
+                    dps=pending.dps,expires=at+duration,name=pending.name,budgeted=false,castAt=pending.at,radius=pending.radius}
                 state.effects[source]=effect
                 state.pending[source]=nil
                 if bot.xingyiLaneSafetyTrace==true then
@@ -249,7 +250,7 @@ local function wordEffectBudget(bot,horizon)
     end
     for source,cast in pairs(state.casts) do if at-cast.at>20 then state.casts[source]=nil end end
     state.observation={at=at,count=count,expiry=remaining~=nil and at+remaining or nil}
-    local result={known=0,possible=0,unknown=false,count=count,friendly=false}
+    local result={known=0,possible=0,unknown=false,count=count,friendly=false,radius=0}
     local knownCount,candidates,records,hasHostile=0,{},{},false
     for _,effect in pairs(state.effects) do
         local duration=math.min(horizon,math.max(0,effect.expires-at),remaining or horizon)
@@ -260,7 +261,9 @@ local function wordEffectBudget(bot,horizon)
             if effect.hostile then candidates[#candidates+1]={effect=effect,damage=damage} end
         else
             knownCount=knownCount+1
-            if effect.hostile then result.known=result.known+damage;effect.budgeted=true;effect.budgetedDamage=damage
+            if effect.hostile then
+                result.known=result.known+damage;effect.budgeted=true;effect.budgetedDamage=damage
+                if duration>0 then result.radius=math.max(result.radius,effect.radius or 0) end
             else result.friendly=true end
         end
     end
@@ -269,7 +272,7 @@ local function wordEffectBudget(bot,horizon)
         -- Multiple compatible applications cannot certify which instance
         -- remains. In particular, a healing record must not hide plausible
         -- harm after a same-name refresh. Bound the number of active effects.
-        result.known=0;knownCount=0;slots=count;candidates={}
+        result.known=0;result.radius=0;knownCount=0;slots=count;candidates={}
         for _,record in ipairs(records) do
             record.effect.budgeted=false;record.effect.budgetedDamage=0
             if record.effect.hostile then candidates[#candidates+1]=record end
@@ -279,6 +282,7 @@ local function wordEffectBudget(bot,horizon)
     for index=1,math.min(slots,#candidates) do
         local candidate=candidates[index]
         result.possible=result.possible+candidate.damage;candidate.effect.budgeted=true;candidate.effect.budgetedDamage=candidate.damage
+        if candidate.damage>0 then result.radius=math.max(result.radius,candidate.effect.radius or 0) end
     end
     result.unknown=slots>0
     return result
@@ -350,7 +354,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
         minionDamage=0, towerDamage=0, projectileDamage=0,
-        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,
+        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
         visibleHeroSources={},heroThreatSources={},lethalMinionSources={},clearedMinionSources={}}
@@ -358,7 +362,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     if bot:IsInvulnerable() then return result end
     local word=wordEffectBudget(bot,horizon)
     result.dotDamage=word.known;result.possibleDotDamage=word.possible
-    result.unknownDot=word.unknown;result.wordCount=word.count
+    result.unknownDot=word.unknown;result.wordCount=word.count;result.carriedDamageRadius=word.radius
     local observed = bot.publicGroundThreat or {}
     bot.publicGroundThreat = observed
     for _,field in ipairs(groundDamage) do
@@ -933,7 +937,22 @@ function J.CanStartOffensiveLaneChannel(bot, ability, target)
     return false
 end
 
-local function selectLaneRetreatWaypoint(bot, previous)
+local function keepsClearOfCamp(origin, destination, camp)
+    local dx, dy = destination.x-origin.x, destination.y-origin.y
+    local lengthSquared = dx*dx+dy*dy
+    if lengthSquared==0 then return false end
+    for _, hazard in ipairs(camp) do
+        local x, y = hazard.location.x-origin.x, hazard.location.y-origin.y
+        local along = (x*dx+y*dy)/lengthSquared
+        -- If already within reach and moving away, favor a step that exits it.
+        along = along<=0 and 1 or math.min(1,along)
+        local nearX, nearY = x-along*dx, y-along*dy
+        if nearX*nearX+nearY*nearY <= hazard.reach*hazard.reach then return false end
+    end
+    return true
+end
+
+local function selectLaneRetreatWaypoint(bot, previous, risk)
     local origin, fountain = bot:GetLocation(), J.GetTeamFountain()
     local near = J.GetLocationTowardDistanceLocation(bot, fountain, laneTradeStep / 2)
     local sideX, sideY = (origin.y - near.y) / 2, (near.x - origin.x) / 2
@@ -944,12 +963,52 @@ local function selectLaneRetreatWaypoint(bot, previous)
         Vector(near.x + sideX, near.y + sideY, near.z),
         Vector(near.x - sideX, near.y - sideY, near.z),
     }
+    local function available(destination)
+        return (not previous or J.GetLocationToLocationDistance(destination, previous.destination) > laneRetreatArrivalDistance)
+            and IsLocationPassable(destination)
+    end
+    local fallback
     for _, destination in ipairs(candidates) do
-        if (not previous or J.GetLocationToLocationDistance(destination, previous.destination) > laneRetreatArrivalDistance)
-            and IsLocationPassable(destination) then
-            return destination
+        if available(destination) then fallback = destination; break end
+    end
+    local radius = risk.carriedDamageRadius or 0
+    if not fallback or radius<=0 then return fallback end
+
+    -- A carried hostile area can wake neutral creeps even while we are fleeing.
+    local camp = {}
+    for _, unit in pairs(bot:GetNearbyNeutralCreeps(1200)) do
+        if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive() and unit:GetTeam()==TEAM_NEUTRAL then
+            camp[#camp+1] = {location=unit:GetLocation(),reach=math.max(radius,unit:GetAttackRange())+32}
         end
     end
+    if keepsClearOfCamp(origin,fallback,camp) then return fallback end
+
+    local home = GetTower(bot:GetTeam(),bot:GetAssignedLane()==LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
+    if home~=nil and not home:IsNull() and home:IsAlive() then
+        local point = home:GetLocation()
+        local distance = GetUnitToLocationDistance(bot,point)
+        if distance>laneRetreatArrivalDistance then
+            local towardTower = J.GetLocationTowardDistanceLocation(bot,point,math.min(distance,laneTradeStep))
+            -- A tower-side step can continue our escape around a corner even
+            -- when its straight-line distance to the fountain increases.
+            local forward = (fallback.x-origin.x)*(towardTower.x-origin.x)
+                +(fallback.y-origin.y)*(towardTower.y-origin.y)
+            if forward>0 then table.insert(candidates,1,towardTower) end
+        end
+    end
+    for _, destination in ipairs(candidates) do
+        if available(destination) and keepsClearOfCamp(origin,destination,camp) then
+            local safe = true
+            for enemy in pairs(risk.heroThreatSources or {}) do
+                if enemy:CanBeSeen() and GetUnitToLocationDistance(enemy,destination)+32 < GetUnitToUnitDistance(enemy,bot) then
+                    safe = false
+                    break
+                end
+            end
+            if safe then return destination, true end
+        end
+    end
+    return fallback
 end
 
 local function canStartLaneTradeExit(bot, risk, health, reserve)
@@ -1022,12 +1081,12 @@ local function laneTradeExit(bot, risk, at)
         end
         reason = "lane-reentry-unsafe"
     end
-    local destination = selectLaneRetreatWaypoint(bot, previous)
+    local destination, avoidedCamp = selectLaneRetreatWaypoint(bot, previous, risk)
     if previous then
         risk.reentryOutcome = destination and "new-waypoint" or "no-waypoint"
     end
     if destination then
-        return {destination = destination, reason = reason}
+        return {destination = destination, reason = avoidedCamp and "avoid-camp-while-retreating" or reason}
     end
     return nil
 end

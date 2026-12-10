@@ -1,0 +1,194 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "79d580f8f3bc223b056f7a08fdd23891f6376731",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "95b8db7dddf54f1d07c3447290dc073aae67f531ebfa267912218351e4ebb672",
+      "resultSha256": "9051160e7805db104066a4dbc40634fa5f416555678bf4f54dbc2dd5c8fd7753",
+      "issues": [
+        "LANE-RETREAT-CARRIED-AREA-CAMP"
+      ],
+      "operations": [
+        {
+          "startLine": 214,
+          "before": [],
+          "after": [
+            "                                radius=math.max(0,ability:GetSpecialValueFloat(\"spell_aoe\")),\r\n"
+          ]
+        },
+        {
+          "startLine": 234,
+          "before": [
+            "                    dps=pending.dps,expires=at+duration,name=pending.name,budgeted=false,castAt=pending.at}\r\n"
+          ],
+          "after": [
+            "                    dps=pending.dps,expires=at+duration,name=pending.name,budgeted=false,castAt=pending.at,radius=pending.radius}\r\n"
+          ]
+        },
+        {
+          "startLine": 251,
+          "before": [
+            "    local result={known=0,possible=0,unknown=false,count=count,friendly=false}\r\n"
+          ],
+          "after": [
+            "    local result={known=0,possible=0,unknown=false,count=count,friendly=false,radius=0}\r\n"
+          ]
+        },
+        {
+          "startLine": 262,
+          "before": [
+            "            if effect.hostile then result.known=result.known+damage;effect.budgeted=true;effect.budgetedDamage=damage\r\n"
+          ],
+          "after": [
+            "            if effect.hostile then\r\n",
+            "                result.known=result.known+damage;effect.budgeted=true;effect.budgetedDamage=damage\r\n",
+            "                if duration>0 then result.radius=math.max(result.radius,effect.radius or 0) end\r\n"
+          ]
+        },
+        {
+          "startLine": 271,
+          "before": [
+            "        result.known=0;knownCount=0;slots=count;candidates={}\r\n"
+          ],
+          "after": [
+            "        result.known=0;result.radius=0;knownCount=0;slots=count;candidates={}\r\n"
+          ]
+        },
+        {
+          "startLine": 281,
+          "before": [],
+          "after": [
+            "        if candidate.damage>0 then result.radius=math.max(result.radius,candidate.effect.radius or 0) end\r\n"
+          ]
+        },
+        {
+          "startLine": 352,
+          "before": [
+            "        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,\r\n"
+          ],
+          "after": [
+            "        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,\r\n"
+          ]
+        },
+        {
+          "startLine": 360,
+          "before": [
+            "    result.unknownDot=word.unknown;result.wordCount=word.count\r\n"
+          ],
+          "after": [
+            "    result.unknownDot=word.unknown;result.wordCount=word.count;result.carriedDamageRadius=word.radius\r\n"
+          ]
+        },
+        {
+          "startLine": 935,
+          "before": [
+            "local function selectLaneRetreatWaypoint(bot, previous)\r\n"
+          ],
+          "after": [
+            "local function keepsClearOfCamp(origin, destination, camp)\r\n",
+            "    local dx, dy = destination.x-origin.x, destination.y-origin.y\r\n",
+            "    local lengthSquared = dx*dx+dy*dy\r\n",
+            "    if lengthSquared==0 then return false end\r\n",
+            "    for _, hazard in ipairs(camp) do\r\n",
+            "        local x, y = hazard.location.x-origin.x, hazard.location.y-origin.y\r\n",
+            "        local along = (x*dx+y*dy)/lengthSquared\r\n",
+            "        -- If already within reach and moving away, favor a step that exits it.\r\n",
+            "        along = along<=0 and 1 or math.min(1,along)\r\n",
+            "        local nearX, nearY = x-along*dx, y-along*dy\r\n",
+            "        if nearX*nearX+nearY*nearY <= hazard.reach*hazard.reach then return false end\r\n",
+            "    end\r\n",
+            "    return true\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function selectLaneRetreatWaypoint(bot, previous, risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 946,
+          "before": [],
+          "after": [
+            "    local function available(destination)\r\n",
+            "        return (not previous or J.GetLocationToLocationDistance(destination, previous.destination) > laneRetreatArrivalDistance)\r\n",
+            "            and IsLocationPassable(destination)\r\n",
+            "    end\r\n",
+            "    local fallback\r\n"
+          ]
+        },
+        {
+          "startLine": 947,
+          "before": [
+            "        if (not previous or J.GetLocationToLocationDistance(destination, previous.destination) > laneRetreatArrivalDistance)\r\n",
+            "            and IsLocationPassable(destination) then\r\n",
+            "            return destination\r\n"
+          ],
+          "after": [
+            "        if available(destination) then fallback = destination; break end\r\n",
+            "    end\r\n",
+            "    local radius = risk.carriedDamageRadius or 0\r\n",
+            "    if not fallback or radius<=0 then return fallback end\r\n",
+            "\r\n",
+            "    -- A carried hostile area can wake neutral creeps even while we are fleeing.\r\n",
+            "    local camp = {}\r\n",
+            "    for _, unit in pairs(bot:GetNearbyNeutralCreeps(1200)) do\r\n",
+            "        if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive() and unit:GetTeam()==TEAM_NEUTRAL then\r\n",
+            "            camp[#camp+1] = {location=unit:GetLocation(),reach=math.max(radius,unit:GetAttackRange())+32}\r\n"
+          ]
+        },
+        {
+          "startLine": 952,
+          "before": [],
+          "after": [
+            "    if keepsClearOfCamp(origin,fallback,camp) then return fallback end\r\n",
+            "\r\n",
+            "    local home = GetTower(bot:GetTeam(),bot:GetAssignedLane()==LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)\r\n",
+            "    if home~=nil and not home:IsNull() and home:IsAlive() then\r\n",
+            "        local point = home:GetLocation()\r\n",
+            "        local distance = GetUnitToLocationDistance(bot,point)\r\n",
+            "        if distance>laneRetreatArrivalDistance then\r\n",
+            "            local towardTower = J.GetLocationTowardDistanceLocation(bot,point,math.min(distance,laneTradeStep))\r\n",
+            "            -- A tower-side step can continue our escape around a corner even\r\n",
+            "            -- when its straight-line distance to the fountain increases.\r\n",
+            "            local forward = (fallback.x-origin.x)*(towardTower.x-origin.x)\r\n",
+            "                +(fallback.y-origin.y)*(towardTower.y-origin.y)\r\n",
+            "            if forward>0 then table.insert(candidates,1,towardTower) end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    for _, destination in ipairs(candidates) do\r\n",
+            "        if available(destination) and keepsClearOfCamp(origin,destination,camp) then\r\n",
+            "            local safe = true\r\n",
+            "            for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "                if enemy:CanBeSeen() and GetUnitToLocationDistance(enemy,destination)+32 < GetUnitToUnitDistance(enemy,bot) then\r\n",
+            "                    safe = false\r\n",
+            "                    break\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "            if safe then return destination, true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return fallback\r\n"
+          ]
+        },
+        {
+          "startLine": 1024,
+          "before": [
+            "    local destination = selectLaneRetreatWaypoint(bot, previous)\r\n"
+          ],
+          "after": [
+            "    local destination, avoidedCamp = selectLaneRetreatWaypoint(bot, previous, risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 1029,
+          "before": [
+            "        return {destination = destination, reason = reason}\r\n"
+          ],
+          "after": [
+            "        return {destination = destination, reason = avoidedCamp and \"avoid-camp-while-retreating\" or reason}\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -519,6 +519,88 @@ test('a direct cast to interrupt a channel keeps its existing authorization', fu
     assert(#s.actions == 1 and s.actions[1][3] == s.target)
 end)
 
+local function retreatBesideCamp(match)
+    local s = opening()
+    local from, along, neutral
+    if match==329 then
+        from, along, neutral = {5305,-3564}, {-288.5,-68.5}, {4663,-3698,128}
+    else
+        from, along, neutral = {4576,-4757}, {-296,-48}, {4050,-5049,450}
+    end
+    s.bot.v.name, s.bot.v.x, s.bot.v.y = 'npc_dota_hero_shadow_shaman', from[1], from[2]
+    s.bot.v.hp, s.bot.v.maxhp = 150, 760
+    local fountain = {x=-7200,y=-6600}
+    local tower = s.unit{tower=true, x=4860, y=-6379}
+    s.env.TOWER_BOT_1, s.env.TEAM_NEUTRAL = 7,4
+    s.env.GetTower = function(_, slot) if slot==7 then return tower end end
+    s.j.GetTeamFountain = function() return fountain end
+    s.j.GetLocationTowardDistanceLocation = function(_, location, distance)
+        if location==fountain then return {x=from[1]+along[1]*distance/300,y=from[2]+along[2]*distance/300} end
+        local x, y = location.x-from[1], location.y-from[2]
+        local scale = distance/math.sqrt(x*x+y*y)
+        return {x=from[1]+x*scale,y=from[2]+y*scale}
+    end
+    if match==330 then
+        s.env.IsLocationPassable = function(p)
+            return (p.x~=3984 or p.y~=-4853) and (p.x~=4280 or p.y~=-4805)
+        end
+    end
+    s.camp = s.unit{team=4,x=neutral[1],y=neutral[2],range=neutral[3]}
+    s.enemy = s.unit{team=3,hero=true,x=from[1]+484,y=from[2]+47}
+    s.neutrals, s.radius = {s.camp}, 250
+    s.j.GetVisibleThreatBudget = function()
+        return {damage=149,heroDamage=100,disengage=false,fieldPresent=false,dotDamage=0,possibleDotDamage=49,
+            carriedDamageRadius=s.radius,heroThreatSources={[s.enemy]=true}}
+    end
+    return s
+end
+
+test('R329 does not carry hostile splash through the visible Wildkin camp', function()
+    local s = retreatBesideCamp(329)
+    assert(s.roam.GetDesire()==1.10)
+    s.roam.Think()
+    local target=s.movements()[1]
+    assert(target.x>5150 and target.y< -4100, 'the retreat still points through the camp')
+end)
+
+test('R330 uses the friendly tower direction when the old route enters neutral attack range', function()
+    local s = retreatBesideCamp(330)
+    assert(s.roam.GetDesire()==1.10)
+    s.roam.Think()
+    local target=s.movements()[1]
+    assert(target.x>4650 and target.y< -5320, 'the side step enters the neutral attack envelope')
+end)
+
+test('neutral creeps in fog cannot change the retreat route', function()
+    local s = retreatBesideCamp(329)
+    s.camp.v.hidden=true
+    s.camp.GetLocation=function()error('queried a fog creep')end
+    s.roam.GetDesire();s.roam.Think()
+    local target=s.movements()[1]
+    assert(target.x==4728 and target.y==-3701)
+end)
+
+test('an ordinary short trade uses the old route without a witnessed damaging area', function()
+    local s = retreatBesideCamp(329);s.radius=0
+    s.roam.GetDesire();s.roam.Think()
+    local target=s.movements()[1]
+    assert(target.x==4728 and target.y==-3701)
+end)
+
+test('a camp detour cannot move toward a currently reachable enemy', function()
+    local s = retreatBesideCamp(329)
+    s.enemy.v.x,s.enemy.v.y=5480,-4230
+    s.roam.GetDesire();s.roam.Think()
+    assert(s.movements()[1].y>=-3820, 'the camp detour moved toward the visible threat')
+end)
+
+test('blocked detours keep the available retreat instead of stopping', function()
+    local s = retreatBesideCamp(329)
+    s.env.IsLocationPassable=function(p)return p.x==4728 and p.y==-3701 end
+    s.roam.GetDesire();s.roam.Think()
+    assert(#s.movements()==1 and s.movements()[1].x==4728)
+end)
+
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)
