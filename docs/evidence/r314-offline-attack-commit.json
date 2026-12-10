@@ -1,0 +1,399 @@
+{
+  "issue": "RESOURCE-ATTACK-COMMIT",
+  "behaviorCode": "b8c28a0ebbbb26d2b58ffdd17a419df3478df807",
+  "played": false,
+  "clientOperations": false,
+  "buildRun": false,
+  "sourceScope": "existing TeamRoam selected-target and tower-creep Think attacks plus their OnEnd release;no native Lane executor or strategy thresholds changed",
+  "baselineBehavior": "3794e8de75e638a4d3c84699e7ec0af9924e34ea",
+  "before": {
+    "beforeCode": "51341f13f708245d1183698ecf52ac9e9f212700",
+    "runtimeHashes": {
+      "FunLib/jmz_func.lua": "db3368638388bc576ac275de0db05ce1a8ee92dcac0bc24cf7b809d4eb19c1ad",
+      "mode_team_roam_generic.lua": "f2cfe60594e05b8262ffa2dfe1d8b2343545405577d7fc4695d5abdc7f7d9e06"
+    },
+    "passed": 7,
+    "failed": 26,
+    "logSha256": "1e041fc2090cf2baccb444d11cd3677b27957a85604a223deb1af5b2c8a53e09"
+  },
+  "after": {
+    "targetedPassed": 33,
+    "targetedFailed": 0,
+    "allBehaviorChecks": 575,
+    "syntaxChecks": 106,
+    "luaTestEntries": 23,
+    "roleBuilds": 265,
+    "distinctFirst15Plans": 75,
+    "strictOriginReplay": "passed",
+    "diffCheck": "passed",
+    "fullLogSha256": "74b2fbf92e2ddad40b1eed872dd4567f687087902d65b9a74f4a72757e812a41"
+  },
+  "reviewPasses": [
+    {
+      "passNo": 1,
+      "result": "two Think attack paths shared a final guard and release;29 targeted tests passed"
+    },
+    {
+      "passNo": 2,
+      "result": "continuous release->OnEnd uncovered two newer-target deletions in30cases;owner-matched OnEnd fixed"
+    },
+    {
+      "passNo": 3,
+      "result": "33cases uncovered delay and invisibility bypass;reused existing no-break policy and current delay check"
+    },
+    {
+      "passNo": 4,
+      "result": "reviewed every Action_AttackUnit/SetTarget(nil)/OnEnd in module;one normal attack writer;fullstrict suite passed"
+    }
+  ],
+  "replayContext": {
+    "matchId": "9131440503",
+    "playedBehavior": "1a49d809d1dd3b9643bba231cc609b0932da5472",
+    "clock": [
+      107,
+      123
+    ],
+    "samples": [
+      {
+        "seconds": 107.0,
+        "wkPosition": [
+          6079,
+          -3278
+        ],
+        "wkHP": 633,
+        "wkMana": 22.562521,
+        "enemyTower": {
+          "handle": "11764679",
+          "position": [
+            6269,
+            -2240
+          ],
+          "distanceToWK": 1055,
+          "attackRange": 700
+        },
+        "enemyWaves": []
+      },
+      {
+        "seconds": 110.0,
+        "wkPosition": [
+          6079,
+          -3278
+        ],
+        "wkHP": 643,
+        "wkMana": 25.562525,
+        "enemyTower": {
+          "handle": "11764679",
+          "position": [
+            6269,
+            -2240
+          ],
+          "distanceToWK": 1055,
+          "attackRange": 700
+        },
+        "enemyWaves": [
+          {
+            "handle": "8898493",
+            "team": "3",
+            "hp": 300,
+            "position": [
+              6595,
+              -1785
+            ],
+            "distanceToWK": 1580,
+            "distanceToEnemyTower": 560
+          },
+          {
+            "handle": "165835",
+            "team": "3",
+            "hp": 550,
+            "position": [
+              6680,
+              -2191
+            ],
+            "distanceToWK": 1242,
+            "distanceToEnemyTower": 414
+          },
+          {
+            "handle": "7030741",
+            "team": "3",
+            "hp": 531,
+            "position": [
+              6608,
+              -2183
+            ],
+            "distanceToWK": 1216,
+            "distanceToEnemyTower": 344
+          },
+          {
+            "handle": "11831263",
+            "team": "3",
+            "hp": 550,
+            "position": [
+              6649,
+              -2023
+            ],
+            "distanceToWK": 1378,
+            "distanceToEnemyTower": 438
+          }
+        ]
+      },
+      {
+        "seconds": 114.0,
+        "wkPosition": [
+          6079,
+          -3278
+        ],
+        "wkHP": 656,
+        "wkMana": 29.562529,
+        "enemyTower": {
+          "handle": "11764679",
+          "position": [
+            6269,
+            -2240
+          ],
+          "distanceToWK": 1055,
+          "attackRange": 700
+        },
+        "enemyWaves": [
+          {
+            "handle": "8898493",
+            "team": "3",
+            "hp": 300,
+            "position": [
+              6595,
+              -1785
+            ],
+            "distanceToWK": 1580,
+            "distanceToEnemyTower": 560
+          },
+          {
+            "handle": "165835",
+            "team": "3",
+            "hp": 457,
+            "position": [
+              6680,
+              -2191
+            ],
+            "distanceToWK": 1242,
+            "distanceToEnemyTower": 414
+          },
+          {
+            "handle": "7030741",
+            "team": "3",
+            "hp": 121,
+            "position": [
+              6608,
+              -2183
+            ],
+            "distanceToWK": 1216,
+            "distanceToEnemyTower": 344
+          },
+          {
+            "handle": "11831263",
+            "team": "3",
+            "hp": 550,
+            "position": [
+              6741,
+              -2229
+            ],
+            "distanceToWK": 1240,
+            "distanceToEnemyTower": 472
+          }
+        ]
+      },
+      {
+        "seconds": 118.0,
+        "wkPosition": [
+          6079,
+          -3278
+        ],
+        "wkHP": 669,
+        "wkMana": 33.56253,
+        "enemyTower": {
+          "handle": "11764679",
+          "position": [
+            6269,
+            -2240
+          ],
+          "distanceToWK": 1055,
+          "attackRange": 700
+        },
+        "enemyWaves": [
+          {
+            "handle": "8898493",
+            "team": "3",
+            "hp": 300,
+            "position": [
+              6599,
+              -1828
+            ],
+            "distanceToWK": 1540,
+            "distanceToEnemyTower": 528
+          },
+          {
+            "handle": "165835",
+            "team": "3",
+            "hp": 284,
+            "position": [
+              6661,
+              -2227
+            ],
+            "distanceToWK": 1201,
+            "distanceToEnemyTower": 392
+          },
+          {
+            "handle": "11831263",
+            "team": "3",
+            "hp": 391,
+            "position": [
+              6730,
+              -2247
+            ],
+            "distanceToWK": 1219,
+            "distanceToEnemyTower": 461
+          }
+        ]
+      },
+      {
+        "seconds": 123.0,
+        "wkPosition": [
+          6079,
+          -3278
+        ],
+        "wkHP": 686,
+        "wkMana": 38.56254,
+        "enemyTower": {
+          "handle": "11764679",
+          "position": [
+            6269,
+            -2240
+          ],
+          "distanceToWK": 1055,
+          "attackRange": 700
+        },
+        "enemyWaves": [
+          {
+            "handle": "8898493",
+            "team": "3",
+            "hp": 300,
+            "position": [
+              6548,
+              -2261
+            ],
+            "distanceToWK": 1120,
+            "distanceToEnemyTower": 280
+          },
+          {
+            "handle": "165835",
+            "team": "3",
+            "hp": 150,
+            "position": [
+              6553,
+              -2635
+            ],
+            "distanceToWK": 799,
+            "distanceToEnemyTower": 486
+          },
+          {
+            "handle": "11831263",
+            "team": "3",
+            "hp": 262,
+            "position": [
+              6648,
+              -2625
+            ],
+            "distanceToWK": 866,
+            "distanceToEnemyTower": 540
+          }
+        ]
+      }
+    ],
+    "ledgers": {
+      "107": {
+        "2": {
+          "WK": {
+            "m_iTotalEarnedXP": 423,
+            "m_iCreepKillGold": 110,
+            "m_iLastHitCount": 3,
+            "m_iDenyCount": 0,
+            "m_iNearbyCreepDeathCount": 12
+          },
+          "SS": {
+            "m_iTotalEarnedXP": 423,
+            "m_iCreepKillGold": 144,
+            "m_iLastHitCount": 4,
+            "m_iDenyCount": 1,
+            "m_iNearbyCreepDeathCount": 12
+          }
+        },
+        "3": {
+          "DK": {
+            "m_iTotalEarnedXP": 240,
+            "m_iCreepKillGold": 104,
+            "m_iLastHitCount": 3,
+            "m_iDenyCount": 0,
+            "m_iNearbyCreepDeathCount": 6
+          },
+          "WL": {
+            "m_iTotalEarnedXP": 240,
+            "m_iCreepKillGold": 69,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 1,
+            "m_iNearbyCreepDeathCount": 6
+          }
+        }
+      },
+      "123": {
+        "2": {
+          "WK": {
+            "m_iTotalEarnedXP": 451,
+            "m_iCreepKillGold": 110,
+            "m_iLastHitCount": 3,
+            "m_iDenyCount": 0,
+            "m_iNearbyCreepDeathCount": 13
+          },
+          "SS": {
+            "m_iTotalEarnedXP": 451,
+            "m_iCreepKillGold": 144,
+            "m_iLastHitCount": 4,
+            "m_iDenyCount": 1,
+            "m_iNearbyCreepDeathCount": 13
+          }
+        },
+        "3": {
+          "DK": {
+            "m_iTotalEarnedXP": 440,
+            "m_iCreepKillGold": 141,
+            "m_iLastHitCount": 4,
+            "m_iDenyCount": 0,
+            "m_iNearbyCreepDeathCount": 12
+          },
+          "WL": {
+            "m_iTotalEarnedXP": 440,
+            "m_iCreepKillGold": 114,
+            "m_iLastHitCount": 3,
+            "m_iDenyCount": 2,
+            "m_iNearbyCreepDeathCount": 12
+          }
+        }
+      }
+    },
+    "swingWindow": {
+      "hornTick": 4380,
+      "lastTick": 8221,
+      "begin": 100.0,
+      "end": 128.0,
+      "rows": 842,
+      "completeWindow": true,
+      "fullReplay": false
+    },
+    "schemaSha256": "35f7c20af0ebd08403ee5e45ab466cae6b82fa56a6b9d2f9d0ded19dd87bccdf",
+    "observedBoundary": "networked entity export has animation and last-attack time,not native move target/current action/attack target;console modeLane/targetnone cannot prove an issued move",
+    "attribution": "No replay evidence proves invalid target/OnEnd race occurred in the16second stop;repairs are static sequential reproductions,not a claimed full economy cause"
+  },
+  "limitations": [
+    "unplayed;no improvement credit",
+    "16second stop remains native decision cause unknown;wave/tower context defeats a simple nearby-safe-last-hit claim",
+    "support claim cardinality and whether a single-core list occurs live remain separate;no unconditional yield policy added"
+  ]
+}
