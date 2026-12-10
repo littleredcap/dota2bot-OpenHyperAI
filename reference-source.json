@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "c6ddda040104b7b5229a4d5d8ee711de602f90876a72e3576aeb08b8073eb14c"
+    "FunLib/jmz_func.lua": "8a444ca0b9a8694b8a78ff07e5baffef035d33edc5aee5dc5b065cef44ed25c1"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -424,6 +424,13 @@
           "LANE-SHACKLES-ADMISSION"
         ],
         "patchSha256": "a7902f977cbd5a0bec32c7755cf34f6cb9c0981a719cf0817e116d6178823c4f"
+      },
+      {
+        "kind": "tp-summon-admission-continuity",
+        "issues": [
+          "TP-SUMMON-ADMISSION-CONTINUITY"
+        ],
+        "patchSha256": "72e98d0237ee201d3265d6aba61596c66dca7fdd583056ae163cc84e58449d45"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1199,15 +1206,15 @@
   "validation": {
     "lua51Syntax": 112,
     "luaTestEntries": 29,
-    "behaviorChecks": 714,
+    "behaviorChecks": 719,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "offline-passed;first-qualified-lane-sample-numeric-miss;no-independent-control-denial",
-    "expectedBehaviorChecks": 714,
+    "status": "candidate-offline-passed;no-live-sample",
+    "expectedBehaviorChecks": 719,
     "lastCompleteVerification": {
       "behaviorCode": "cc88842a09910c5e7588dd1e2babc8e11aa98f29",
       "lua51Syntax": 112,

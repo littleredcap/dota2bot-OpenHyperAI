@@ -1,0 +1,137 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "d7ce43cdf0322dba809d2d0c4bea85bd3b745214",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "c6ddda040104b7b5229a4d5d8ee711de602f90876a72e3576aeb08b8073eb14c",
+      "resultSha256": "8a444ca0b9a8694b8a78ff07e5baffef035d33edc5aee5dc5b065cef44ed25c1",
+      "issues": [
+        "TP-SUMMON-ADMISSION-CONTINUITY"
+      ],
+      "operations": [
+        {
+          "startLine": 298,
+          "before": [
+            "local function rememberTeleportHeroHazards(bot,sources)\r\n"
+          ],
+          "after": [
+            "local function rememberTeleportHazards(bot,sources)\r\n"
+          ]
+        },
+        {
+          "startLine": 355,
+          "before": [
+            "        visibleHeroSources={},heroThreatSources={}}\r\n"
+          ],
+          "after": [
+            "        visibleHeroSources={},heroThreatSources={},lethalMinionSources={},clearedMinionSources={}}\r\n"
+          ]
+        },
+        {
+          "startLine": 448,
+          "before": [],
+          "after": [
+            "    local survival = bot:GetHealth() + math.max(0, bot:GetHealthRegen()) * horizon\r\n",
+            "    local admission = bot.publicTeleportAdmission\r\n",
+            "    local opposingTeam = GetOpposingTeam()\r\n"
+          ]
+        },
+        {
+          "startLine": 457,
+          "before": [
+            "                if unit:GetAttackTarget()==bot then\r\n",
+            "                    local damage=attackDamage(unit,horizon)\r\n",
+            "                    result.minionDamage=result.minionDamage+damage\r\n",
+            "                    if isUnownedLaneCreep(unit) then result.recoveryChipDamage=result.recoveryChipDamage+damage end\r\n"
+          ],
+          "after": [
+            "                local focused = unit:GetAttackTarget() == bot\r\n",
+            "                local previouslyObserved = admission and admission[unit] ~= nil\r\n",
+            "                if focused or previouslyObserved then\r\n",
+            "                    local damage = attackDamage(unit,horizon)\r\n",
+            "                    local ordinaryCreep = isUnownedLaneCreep(unit)\r\n",
+            "                    if not ordinaryCreep and unit:GetTeam() == opposingTeam then\r\n",
+            "                        if focused and damage >= survival then\r\n",
+            "                            result.lethalMinionSources[unit] = true\r\n",
+            "                        elseif previouslyObserved and damage < survival then\r\n",
+            "                            result.clearedMinionSources[unit] = true\r\n",
+            "                        end\r\n",
+            "                    end\r\n",
+            "                    if focused then\r\n",
+            "                        result.minionDamage=result.minionDamage+damage\r\n",
+            "                        if ordinaryCreep then result.recoveryChipDamage=result.recoveryChipDamage+damage end\r\n",
+            "                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 549,
+          "before": [
+            "    local survival = bot:GetHealth() + math.max(0, bot:GetHealthRegen()) * horizon\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 563,
+          "before": [
+            "    if result.unsafe and (result.heroDamage>0 or aimAdditionalDamage>0) and not bot:HasModifier(\"modifier_teleporting\") then\r\n",
+            "        rememberTeleportHeroHazards(bot,result.heroThreatSources)\r\n"
+          ],
+          "after": [
+            "    if result.unsafe and not bot:HasModifier(\"modifier_teleporting\") then\r\n",
+            "        if result.heroDamage>0 or aimAdditionalDamage>0 then\r\n",
+            "            rememberTeleportHazards(bot,result.heroThreatSources)\r\n",
+            "        end\r\n",
+            "        if next(result.lethalMinionSources) then\r\n",
+            "            rememberTeleportHazards(bot,result.lethalMinionSources)\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 687,
+          "before": [
+            "        -- TP-ADMISSION-CONTINUITY: retain only actual recent public hero\r\n",
+            "        -- hazards. A source missing from sight is not positive clearance.\r\n"
+          ],
+          "after": [
+            "        -- TP-ADMISSION-CONTINUITY: retain actual recent public hero hazards\r\n",
+            "        -- and independently lethal focused enemy units. A missing source\r\n",
+            "        -- or a momentary loss of an attack target does not confirm clearance.\r\n"
+          ]
+        },
+        {
+          "startLine": 691,
+          "before": [
+            "        if controller~=nil then rememberTeleportHeroHazards(bot,{[controller]=true}) end\r\n"
+          ],
+          "after": [
+            "        if controller~=nil then rememberTeleportHazards(bot,{[controller]=true}) end\r\n"
+          ]
+        },
+        {
+          "startLine": 698,
+          "before": [
+            "                if observedAt>at or at>=observedAt+seconds or risk.visibleHeroSources[source] then\r\n"
+          ],
+          "after": [
+            "                if observedAt>at or at>=observedAt+seconds\r\n",
+            "                    or risk.visibleHeroSources[source] or risk.clearedMinionSources[source] then\r\n"
+          ]
+        },
+        {
+          "startLine": 711,
+          "before": [
+            "        -- Deferred calls never renew the observation. Root/finite-life or\r\n",
+            "        -- minion/field denial alone creates no hero history. Already-running\r\n",
+            "        -- TP keeps its actual remaining-time decision, without this hold.\r\n"
+          ],
+          "after": [
+            "        -- Deferred calls never renew the observation. Only a fresh public\r\n",
+            "        -- threat does. Already-running TP keeps its actual remaining-time decision.\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

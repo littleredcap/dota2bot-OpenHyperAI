@@ -136,8 +136,9 @@ test('separately observed sources expire at their own times',function()
  s.clock=562;assert(not s:decide().canStart)
  s.clock=563;assert(s:decide().canStart)
 end)
-test('nonhero danger ending does not manufacture a hero clearance delay',function()
+test('ordinary lane creep danger ending does not add a clearance delay',function()
  local s=setup();s.nearby={};local c=s.unit(100);c.hero=false;c.damage=83;c.range=150;c.target=s.bot
+ c.name='npc_dota_creep_badguys_melee';c.GetPlayerID=function()return -1 end
  s.bot.GetNearbyCreeps=function()return{c}end;observe(s)
  s.bot.GetNearbyCreeps=function()return{}end;s.clock=559.1;assert(s:decide().canStart)
 end)
@@ -166,6 +167,54 @@ test('the same item writer admits a safe TP after the finite interval',function(
  s.bot.Action_UseAbilityOnLocation=function()calls=calls+1 end
  assert(x.SetUseItem(s.item,{x=-6000,y=-6000},'ground')~=false and calls==1)
 end)
+local function summonPursuit()
+ local s=setup();s.clock=571.867;s.bot.hp=175;s.nearby={}
+ local summon=s.unit(140)
+ summon.hero=false;summon.name='npc_dota_warlock_golem';summon.damage=72;summon.range=150
+ summon.GetSecondsPerAttack=function()return 1 end
+ summon.target=s.bot
+ s.summon=summon
+ s.bot.GetNearbyCreeps=function()return{summon}end
+ return s
+end
+
+test('R328 dropping focus briefly does not admit a TP beside the same previously lethal summon',function()
+ local s=summonPursuit();local first=s:decide()
+ assert(not first.canStart and first.risk.minionDamage==216)
+ s.summon.target=nil;s.bot.hp=61;s.clock=572.733
+ local d=s:decide()
+ assert(d.risk.minionDamage==0 and not d.canStart and d.reason=='recent-threat-not-cleared')
+ local x=writer(s);local calls=0
+ s.bot.Action_UseAbilityOnLocation=function()calls=calls+1 end
+ assert(x.SetUseItem(s.item,{x=-6000,y=-6000},'ground')==false and calls==0)
+end)
+
+test('unseen or removed summon uses only its recorded expiry and never a hidden getter',function()
+ local s=summonPursuit();observe(s);s.summon.target=nil;s.summon.visible=false
+ s.summon.GetAttackDamage=function()error('queried an unseen summon')end
+ s.clock=572.733;assert(not s:decide().canStart)
+ s.bot.GetNearbyCreeps=function()return{}end;s.clock=574.8;assert(not s:decide().canStart)
+ s.clock=574.867;assert(s:decide().canStart)
+end)
+
+test('current sight of the same summon out of damaging reach clears the old hold',function()
+ local s=summonPursuit();observe(s)
+ s.summon.x=1180;s.summon.target=nil;s.bot.hp=61;s.clock=572.733
+ assert(s:decide().canStart and not s.bot.publicTeleportAdmission)
+end)
+
+test('a summon with survivable focused damage does not add a clearance delay',function()
+ local s=summonPursuit();s.bot.hp=500;assert(s:decide().canStart)
+ s.summon.target=nil;s.bot.hp=61;s.clock=572.733
+ assert(s:decide().canStart)
+end)
+
+test('summon admission history does not cancel an ongoing TP in a currently clear window',function()
+ local s=summonPursuit();observe(s);s.summon.target=nil;s.bot.hp=61;s.clock=572.733
+ channel(s,.6);local d=s:decide()
+ assert(d.state=='hold' and not d.cancel)
+end)
+
 for _,e in ipairs(errors)do io.stderr:write(e..'\n')end
 print('TP observation continuity: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0)

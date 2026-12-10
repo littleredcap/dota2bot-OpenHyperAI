@@ -296,7 +296,7 @@ end
 
 -- One observation time per actual public source. Updating another source
 -- must neither forget an unseen hazard nor renew its qualification deadline.
-local function rememberTeleportHeroHazards(bot,sources)
+local function rememberTeleportHazards(bot,sources)
     local at=DotaTime()
     local observations=bot.publicTeleportAdmission or {}
     for source,observedAt in pairs(observations) do
@@ -353,7 +353,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
-        visibleHeroSources={},heroThreatSources={}}
+        visibleHeroSources={},heroThreatSources={},lethalMinionSources={},clearedMinionSources={}}
     if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; return result end
     if bot:IsInvulnerable() then return result end
     local word=wordEffectBudget(bot,horizon)
@@ -446,6 +446,9 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
             end
         end
     end
+    local survival = bot:GetHealth() + math.max(0, bot:GetHealthRegen()) * horizon
+    local admission = bot.publicTeleportAdmission
+    local opposingTeam = GetOpposingTeam()
     local counted = {}
     local function addFocusedMinions(list)
         for _,unit in pairs(list) do
@@ -455,10 +458,22 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                 -- An active aura can hurt us while its visible source attacks
                 -- somebody else. Observe it before the physical-focus filter.
                 observeFieldSource(unit)
-                if unit:GetAttackTarget()==bot then
-                    local damage=attackDamage(unit,horizon)
-                    result.minionDamage=result.minionDamage+damage
-                    if isUnownedLaneCreep(unit) then result.recoveryChipDamage=result.recoveryChipDamage+damage end
+                local focused = unit:GetAttackTarget() == bot
+                local previouslyObserved = admission and admission[unit] ~= nil
+                if focused or previouslyObserved then
+                    local damage = attackDamage(unit,horizon)
+                    local ordinaryCreep = isUnownedLaneCreep(unit)
+                    if not ordinaryCreep and unit:GetTeam() == opposingTeam then
+                        if focused and damage >= survival then
+                            result.lethalMinionSources[unit] = true
+                        elseif previouslyObserved and damage < survival then
+                            result.clearedMinionSources[unit] = true
+                        end
+                    end
+                    if focused then
+                        result.minionDamage=result.minionDamage+damage
+                        if ordinaryCreep then result.recoveryChipDamage=result.recoveryChipDamage+damage end
+                    end
                 end
             end
         end
@@ -547,7 +562,6 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     result.recoveryChipDamage=math.max(result.recoveryChipDamage,recoveryProjectileChipDamage)
     local dots = result.dotDamage + result.possibleDotDamage
     local withoutAimedDamage = math.max(result.damage, result.projectileDamage - aimedProjectileDamage) + dots
-    local survival = bot:GetHealth() + math.max(0, bot:GetHealthRegen()) * horizon
     result.damage = math.max(result.damage + aimAdditionalDamage, result.projectileDamage) + dots
     result.lethal = result.damage >= survival
     -- Ordinary walking does not disjoint a confirmed tracking shot. Keep
@@ -561,8 +575,13 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     -- Record where the public input is actually observed, including during
     -- retreat/stun frames in which the item selector cannot run. Retain only
     -- identities and observation time, never live private reads of fog units.
-    if result.unsafe and (result.heroDamage>0 or aimAdditionalDamage>0) and not bot:HasModifier("modifier_teleporting") then
-        rememberTeleportHeroHazards(bot,result.heroThreatSources)
+    if result.unsafe and not bot:HasModifier("modifier_teleporting") then
+        if result.heroDamage>0 or aimAdditionalDamage>0 then
+            rememberTeleportHazards(bot,result.heroThreatSources)
+        end
+        if next(result.lethalMinionSources) then
+            rememberTeleportHazards(bot,result.lethalMinionSources)
+        end
     end
     return result
 end
@@ -685,18 +704,20 @@ function J.GetTeleportDecision(bot,item)
         if risk.unsafe then
             reason = reason or (risk.aimedDamageOnlyLethal and "aimed-impact-before-landing" or "unsafe-start")
         end
-        -- TP-ADMISSION-CONTINUITY: retain only actual recent public hero
-        -- hazards. A source missing from sight is not positive clearance.
+        -- TP-ADMISSION-CONTINUITY: retain actual recent public hero hazards
+        -- and independently lethal focused enemy units. A missing source
+        -- or a momentary loss of an attack target does not confirm clearance.
         -- The same decision governs selection and the sole item writer.
         local at=DotaTime()
-        if controller~=nil then rememberTeleportHeroHazards(bot,{[controller]=true}) end
+        if controller~=nil then rememberTeleportHazards(bot,{[controller]=true}) end
         local observations=bot.publicTeleportAdmission
         if reason==nil and observations~=nil then
             local latest=nil
             for source,observedAt in pairs(observations) do
                 -- Positive current evidence may clear this source. A different
                 -- visible source cannot clear or extend an unseen source.
-                if observedAt>at or at>=observedAt+seconds or risk.visibleHeroSources[source] then
+                if observedAt>at or at>=observedAt+seconds
+                    or risk.visibleHeroSources[source] or risk.clearedMinionSources[source] then
                     observations[source]=nil
                 else
                     latest=math.max(latest or observedAt,observedAt)
@@ -709,9 +730,8 @@ function J.GetTeleportDecision(bot,item)
                 risk.tpClearDeadline=latest+seconds
             end
         end
-        -- Deferred calls never renew the observation. Root/finite-life or
-        -- minion/field denial alone creates no hero history. Already-running
-        -- TP keeps its actual remaining-time decision, without this hold.
+        -- Deferred calls never renew the observation. Only a fresh public
+        -- threat does. Already-running TP keeps its actual remaining-time decision.
     elseif not unknown and risk.disengage and (risk.unknownField or not risk.aimedDamageOnlyLethal) then
         reason=reason or "unsafe-before-landing"
     end

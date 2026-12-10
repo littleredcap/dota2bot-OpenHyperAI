@@ -66,7 +66,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_exit_reentry.json','lane-exit-reentry'),
                           ('compatibility_lane_retreat_route.json','lane-retreat-route'),
                           ('compatibility_lane_retreat_admission.json','lane-retreat-admission'),
-                          ('compatibility_lane_channel.json','lane-shackles-admission')]:
+                          ('compatibility_lane_channel.json','lane-shackles-admission'),
+                          ('compatibility_tp_summon_continuity.json','tp-summon-admission-continuity')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
