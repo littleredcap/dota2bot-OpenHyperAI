@@ -1168,10 +1168,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "offline-passed;candidate-awaiting-first-match",
+    "status": "offline-passed;first-qualified-numeric-miss;cohort-incomplete",
     "expectedBehaviorChecks": 701,
     "lastCompleteVerification": {
       "behaviorCode": "00def7d2ea6c6e5b2c217ffccac0dfa5ccea8743",
@@ -1464,6 +1464,33 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9132178283.md"
+    },
+    {
+      "round": 320,
+      "matchId": "9132221693",
+      "code": "00def7d2ea6c6e5b2c217ffccac0dfa5ccea8743",
+      "clientBuild": 7023,
+      "sourceRevision": 11328685,
+      "complete": true,
+      "qualified": true,
+      "speedCVar": 4,
+      "measuredEffectiveSpeed": 2.83,
+      "lowloadGraphics": {
+        "renderScale": 0.4004329,
+        "fpsMax": 30,
+        "fpsMaxUi": 15,
+        "manualEffects": "off;texture/effects low;shadow off"
+      },
+      "formalClock": "10:00.73",
+      "actualEndSeconds": 603.5333333333333,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 348,
+        "bottomNetWorthDelta": -854,
+        "teamNetWorthDelta": 4348
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9132221693.md"
     }
   ],
   "temporaryRollbacks": [
