@@ -668,7 +668,13 @@ function J.GetTeleportDecision(bot,item)
     if bot:HasModifier("modifier_skeleton_king_reincarnation_scepter_active") then
         local life=ownModifierRemaining(bot,"modifier_skeleton_king_reincarnation_scepter_active")
         risk.tpLife=life or -1
-        if life==nil or (seconds~=nil and life<=seconds) then reason="life-before-landing" end
+        if life==nil or (seconds~=nil and life<=seconds) then
+            reason="life-before-landing"
+        elseif not ongoing then
+            -- The usual scroll goals need the bot to survive at its destination.
+            -- Landing before forced death does not make a new TP useful.
+            reason="finite-life"
+        end
     end
     if not ongoing and bot:IsRooted() then reason=reason or "rooted" end
     if not ongoing then

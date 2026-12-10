@@ -75,10 +75,10 @@ test('R3061health finite-life actor cannot begin a channel past its expiry',func
     s.bot.modifierDurations={modifier_skeleton_king_reincarnation_scepter_active=2.8}
     local d=decide(s);assert(not d.canStart and d.reason=='life-before-landing')
 end)
-test('finite-life timing is rechecked at the actual item submission boundary',function()
+test('a recovery TP stops at the item writer if terminal life began after bidding',function()
     local s=setup();local x=items(s);local calls=0;s.bot.Action_UseAbilityOnLocation=function()calls=calls+1 end
     assert(decide(s).canStart);s.bot.modifiers={modifier_skeleton_king_reincarnation_scepter_active=true}
-    s.bot.modifierDurations={modifier_skeleton_king_reincarnation_scepter_active=2.8}
+    s.bot.modifierDurations={modifier_skeleton_king_reincarnation_scepter_active=3.25}
     assert(x.SetUseItem(s.item,{x=-6000,y=-6000},'ground')==false and calls==0)
 end)
 test('an already-running TP cannot outlive its remaining finite-life state',function()
@@ -86,9 +86,25 @@ test('an already-running TP cannot outlive its remaining finite-life state',func
     s.bot.modifierDurations.modifier_skeleton_king_reincarnation_scepter_active=1
     assert(decide(s).cancel)
 end)
-test('ample finite life does not prohibit a channel that actually finishes first',function()
-    local s=setup();s.bot.modifiers={modifier_skeleton_king_reincarnation_scepter_active=true}
-    s.bot.modifierDurations={modifier_skeleton_king_reincarnation_scepter_active=8};assert(decide(s).canStart)
+test('R316 landing just before terminal expiry cannot justify a new recovery TP',function()
+    local s=setup();s.bot.hp=1
+    s.bot.modifiers={modifier_skeleton_king_reincarnation_scepter_active=true}
+    s.bot.modifierDurations={modifier_skeleton_king_reincarnation_scepter_active=3.25}
+    local d=decide(s)
+    assert(d.state=='deny' and d.reason=='finite-life' and d.risk.tpLife==3.25 and d.risk.tpSeconds==3)
+end)
+test('ample terminal life still does not restore a durable reason to start',function()
+    local s=setup()
+    s.bot.modifiers={modifier_skeleton_king_reincarnation_scepter_active=true}
+    s.bot.modifierDurations={modifier_skeleton_king_reincarnation_scepter_active=8}
+    assert(not decide(s).canStart)
+    s.bot.modifiers={};assert(decide(s).canStart)
+end)
+test('an existing TP with time to land retains its previous channel protection',function()
+    local s=setup();channel(s,1)
+    s.bot.modifiers.modifier_skeleton_king_reincarnation_scepter_active=true
+    s.bot.modifierDurations.modifier_skeleton_king_reincarnation_scepter_active=3.25
+    assert(decide(s).state=='hold')
 end)
 test('unknown own finite life is not certified as enough time to teleport',function()
     local s=setup();s.bot.modifiers={modifier_skeleton_king_reincarnation_scepter_active=true}

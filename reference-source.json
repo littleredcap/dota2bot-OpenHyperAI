@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "9c991bcfe6f487abd90ac6d35cde002be145607b784086285a34431e8aa08f52"
+    "FunLib/jmz_func.lua": "79f4191e147ae2f9720fc33d5d2e4689431af7996aaf468450f99024dec087c0"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -382,6 +382,13 @@
           "LANE-POKE-EXPIRING-LAST-HIT"
         ],
         "patchSha256": "0f8184109bdebfe5c311fa64501f8e269662dc6f91c3c1e8c82cd7a0a7ae4f0b"
+      },
+      {
+        "kind": "tp-terminal-state-start",
+        "issues": [
+          "TP-LIFECYCLE"
+        ],
+        "patchSha256": "16a9418d579b786450fe6f5558f63b1bfa9be56a92c00215fd9dc7089475f8e6"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1143,15 +1150,15 @@
   "validation": {
     "lua51Syntax": 112,
     "luaTestEntries": 29,
-    "behaviorChecks": 695,
+    "behaviorChecks": 697,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "offline-passed;candidate-awaiting-first-match",
-    "expectedBehaviorChecks": 695,
+    "status": "candidate-pending-offline-and-live",
+    "expectedBehaviorChecks": 697,
     "lastCompleteVerification": {
       "behaviorCode": "a31b5c02d71f7e65fea33109a4f75c5746ff7513",
       "lua51Syntax": 112,

@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "c78b33ca98a0b646d315bf60bc363746077449ce",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "9c991bcfe6f487abd90ac6d35cde002be145607b784086285a34431e8aa08f52",
+      "resultSha256": "79f4191e147ae2f9720fc33d5d2e4689431af7996aaf468450f99024dec087c0",
+      "issues": [
+        "TP-LIFECYCLE"
+      ],
+      "operations": [
+        {
+          "startLine": 670,
+          "before": [
+            "        if life==nil or (seconds~=nil and life<=seconds) then reason=\"life-before-landing\" end\r\n"
+          ],
+          "after": [
+            "        if life==nil or (seconds~=nil and life<=seconds) then\r\n",
+            "            reason=\"life-before-landing\"\r\n",
+            "        elseif not ongoing then\r\n",
+            "            -- The usual scroll goals need the bot to survive at its destination.\r\n",
+            "            -- Landing before forced death does not make a new TP useful.\r\n",
+            "            reason=\"finite-life\"\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
