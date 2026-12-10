@@ -2,6 +2,7 @@
 // Read-only console polling and the final known key stay in this live call.
 import {open,stat,readFile,writeFile} from 'node:fs/promises';
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const stoppedByUser=error=>String(error).includes('Computer Use was stopped by the user');
 const rx=/\[OHA side15 clock\]\s+(-?\d+\.\d+)\s+p=\d+\s+lane=\d+/g;
 async function snapshot(path){
   const size=(await stat(path)).size;
@@ -39,7 +40,7 @@ export async function run({sky,window,log,statusPath,target=600,maxWallMs=330000
   if(prior){
     if(!resume||prior.controllerVersion!==2||prior.log!==log||prior.target!==target||prior.maxWallMs!==maxWallMs
       ||!Number.isFinite(prior.beganAt)||!Number.isFinite(prior.changedAt)
-      ||(!prior.ended&&prior.state!=='checkpointed'))throw new Error('No matching completed watch segment to resume');
+      ||prior.state==='user-stopped'||(!prior.ended&&prior.state!=='checkpointed'))throw new Error('No matching completed watch segment to resume');
     began=prior.beganAt;changed=prior.changedAt;lastClock=prior.gameSeconds;
   }
   const publish=async extra=>{
@@ -59,6 +60,12 @@ export async function run({sky,window,log,statusPath,target=600,maxWallMs=330000
       const offset=last.size;
       await publish({state:'dispatching-disconnect',reason});
       let preparationError=null,inputError=null,refreshError=null;
+      // A physical stop ends every UI input and capture immediately. The log
+      // can still confirm an already-delivered disconnect without more input.
+      const reportStop=async error=>{
+        last=await snapshot(log);
+        return publish({state:'user-stopped',reason,error:String(error)});
+      };
       for(let attempt=0;attempt<2;attempt++){
         try{
           // get_window alone does not acknowledge input since the last view.
@@ -85,11 +92,20 @@ export async function run({sky,window,log,statusPath,target=600,maxWallMs=330000
             window=current.window;
           }
           preparationError=null;break;
-        }catch(error){preparationError=String(error);}
+        }catch(error){
+          if(stoppedByUser(error))return reportStop(error);
+          preparationError=String(error);
+        }
       }
       if(preparationError)return publish({state:'input-preparation-failed',reason,ended:false,error:preparationError});
-      try{await sky.press_key({window,key:'F11'});}catch(error){inputError=String(error);}
-      try{await sky.get_window_state({window,include_screenshot:false,include_text:true});}catch(error){refreshError=String(error);}
+      try{await sky.press_key({window,key:'F11'});}catch(error){
+        if(stoppedByUser(error))return reportStop(error);
+        inputError=String(error);
+      }
+      try{await sky.get_window_state({window,include_screenshot:false,include_text:true});}catch(error){
+        if(stoppedByUser(error))return reportStop(error);
+        refreshError=String(error);
+      }
       for(let i=0;i<12;i++){
         await delay(250);
         const text=await suffix(log,offset);
