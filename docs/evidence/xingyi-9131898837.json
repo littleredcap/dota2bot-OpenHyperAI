@@ -1,0 +1,51 @@
+{
+  "round": 314,
+  "matchId": "9131898837",
+  "code": "032302406cd94ae0912d6ca2e2e900f833761b5d",
+  "documentationHead": "a47f3301823f962a5d4d3909240fb1a442fcb1d0",
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "complete": false,
+  "state": "manual-cutoff-blocked-user-stopped-computer-use",
+  "observation": {
+    "checkedAtUtc": "2026-12-10T09:23:02.563934+00:00",
+    "matchId": "9131898837",
+    "latestClock": [
+      "670.200"
+    ],
+    "userDisconnected": false,
+    "sourceTVComplete": false,
+    "cutoff": {
+      "controllerVersion": 2,
+      "log": "D:/steam/steam/steamapps/common/dota 2 beta/game/dota/console.9131898837.log",
+      "target": 602,
+      "maxWallMs": 450000,
+      "beganAt": 1796894370429,
+      "changedAt": 1796894558482,
+      "size": 3037672,
+      "gameSeconds": 602.2,
+      "ended": false,
+      "sourceTVComplete": false,
+      "elapsedWallSeconds": 188.067,
+      "unchangedSeconds": 0.014,
+      "readAt": "2026-12-10T09:22:38.496Z",
+      "state": "input-preparation-failed",
+      "reason": "game-cutoff",
+      "error": "Error: Computer Use was stopped by the user with the physical Escape key. Stop your work, do not call further Computer Use tools in this turn, and send a final message noting that the user stopped Computer Use."
+    }
+  },
+  "roster": {
+    "0": "npc_dota_hero_sniper",
+    "5": "npc_dota_hero_sniper",
+    "1": "npc_dota_hero_dragon_knight",
+    "6": "npc_dota_hero_dragon_knight",
+    "2": "npc_dota_hero_skeleton_king",
+    "7": "npc_dota_hero_skeleton_king",
+    "3": "npc_dota_hero_shadow_shaman",
+    "4": "npc_dota_hero_warlock",
+    "8": "npc_dota_hero_shadow_shaman",
+    "9": "npc_dota_hero_warlock"
+  },
+  "speedReceipt": "12/10 17:19:02 [Console] OHA_SIDE_SPEED_CONTROL_BEGIN\n12/10 17:19:02 [Console] host_timescale = 4 (default 1) [cheat replicated] - Prescale the clock by this amount.\n12/10 17:19:02 [Console] sv_cheats = true (default false) [notify replicated] - Allow cheats on server\n12/10 17:19:02 [Console] OHA_SIDE_SPEED_CONTROL_END\n",
+  "report": "docs/BOT_MATCH_REGRESSION_9131898837.md"
+}
