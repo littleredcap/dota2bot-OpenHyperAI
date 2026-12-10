@@ -881,14 +881,41 @@ function J.GetNearbyAroundLocationUnitCount( bEnemy, bHero, nRadius, vLoc )
 end
 
 
+-- Opt-in evidence before the existing queue preparer can clear a native
+-- attack. This observes only own/public inputs and never plans or commands.
+function J.TraceLaneSpellIntent(bot,ability,target,motive)
+    if bot.xingyiLaneSafetyTrace~=true then return end
+    local function describe(unit)
+        if unit==nil then return "none",-1,-1 end
+        if unit:IsNull() then return "null",-1,-1 end
+        if not unit:CanBeSeen() then return "fog",-1,-1 end
+        return unit:GetUnitName(),unit:GetHealth(),GetUnitToUnitDistance(bot,unit)
+    end
+    local attackName,attackHP,attackDistance=describe(bot:GetAttackTarget())
+    local name=describe(target)
+    local label=tostring(motive or "unknown"):gsub("%s","_")
+    print(string.format("[XY spell-intent] t=%.3f hero=%s ability=%s motive=%s phase=before-prepare action=%d activity=%d cycle=%.3f point=%.3f interval=%.3f lastAttack=%.3f attackTarget=%s attackHP=%d attackDistance=%.1f target=%s",
+        DotaTime(),bot:GetUnitName(),ability:GetName(),label,bot:GetCurrentActionType(),bot:GetAnimActivity(),bot:GetAnimCycle(),
+        bot:GetAttackPoint(),bot:GetSecondsPerAttack(),bot:GetLastAttackTime(),attackName,attackHP,attackDistance,name))
+end
+
 -- Ordinary lane pokes share one read-only admission decision. The existing
 -- hero coordinator owns the single spell action; this planner never moves.
 function J.SelectLanePoke(bot,ability,spillDamage)
     local function done(target,reason,risk)
         if bot.xingyiLaneSafetyTrace==true then
             local at=DotaTime()
-            if bot.publicLanePokeTraceAt==nil or at-bot.publicLanePokeTraceAt>=1 then
-                bot.publicLanePokeTraceAt=at
+            -- Acceptance edges have their own receipt. Rejected polling
+            -- cannot hide a success, while an unchanged ready candidate is
+            -- sampled at most once per second until its actual dispatch.
+            local previous=bot.publicLanePokeReadyTrace
+            local ready=target~=nil
+            local emitReady=ready and (previous==nil or previous.target~=target
+                or previous.ability~=ability or at-previous.at>=1)
+            if not ready then bot.publicLanePokeReadyTrace=nil end
+            if emitReady or (not ready and (bot.publicLanePokeTraceAt==nil or at-bot.publicLanePokeTraceAt>=1)) then
+                if ready then bot.publicLanePokeReadyTrace={at=at,target=target,ability=ability}
+                else bot.publicLanePokeTraceAt=at end
                 local name,distance="none",-1
                 if target~=nil then name=target:GetUnitName();distance=GetUnitToUnitDistance(bot,target) end
                 print(string.format("[XY poke] t=%.3f hero=%s mode=%d result=%s target=%s distance=%.1f hp=%d mana=%d risk=%.1f",

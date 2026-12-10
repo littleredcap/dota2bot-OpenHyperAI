@@ -1,0 +1,232 @@
+{
+  "format": 1,
+  "clientBuild": 7022,
+  "sourceRevision": 11327836,
+  "baselineCommit": "8c43c6e5c4e54d11eb5833fc810c6565551ea7df",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "788822dadb7cd2d02323c1773d75479f127255095b054083ebf46a1fb041945c",
+      "resultSha256": "66ae73dce5e00d1dfe19bee82e98964406f0b90041ff3dec54c925bebe6f7d9e",
+      "issues": [
+        "OBS-LANE-ACCEPTANCE-MOTIVES"
+      ],
+      "operations": [
+        {
+          "startLine": 883,
+          "before": [],
+          "after": [
+            "-- Opt-in evidence before the existing queue preparer can clear a native\r\n",
+            "-- attack. This observes only own/public inputs and never plans or commands.\r\n",
+            "function J.TraceLaneSpellIntent(bot,ability,target,motive)\r\n",
+            "    if bot.xingyiLaneSafetyTrace~=true then return end\r\n",
+            "    local function describe(unit)\r\n",
+            "        if unit==nil then return \"none\",-1,-1 end\r\n",
+            "        if unit:IsNull() then return \"null\",-1,-1 end\r\n",
+            "        if not unit:CanBeSeen() then return \"fog\",-1,-1 end\r\n",
+            "        return unit:GetUnitName(),unit:GetHealth(),GetUnitToUnitDistance(bot,unit)\r\n",
+            "    end\r\n",
+            "    local attackName,attackHP,attackDistance=describe(bot:GetAttackTarget())\r\n",
+            "    local name=describe(target)\r\n",
+            "    local label=tostring(motive or \"unknown\"):gsub(\"%s\",\"_\")\r\n",
+            "    print(string.format(\"[XY spell-intent] t=%.3f hero=%s ability=%s motive=%s phase=before-prepare action=%d activity=%d cycle=%.3f point=%.3f interval=%.3f lastAttack=%.3f attackTarget=%s attackHP=%d attackDistance=%.1f target=%s\",\r\n",
+            "        DotaTime(),bot:GetUnitName(),ability:GetName(),label,bot:GetCurrentActionType(),bot:GetAnimActivity(),bot:GetAnimCycle(),\r\n",
+            "        bot:GetAttackPoint(),bot:GetSecondsPerAttack(),bot:GetLastAttackTime(),attackName,attackHP,attackDistance,name))\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 889,
+          "before": [
+            "            if bot.publicLanePokeTraceAt==nil or at-bot.publicLanePokeTraceAt>=1 then\r\n",
+            "                bot.publicLanePokeTraceAt=at\r\n"
+          ],
+          "after": [
+            "            -- Acceptance edges have their own receipt. Rejected polling\r\n",
+            "            -- cannot hide a success, while an unchanged ready candidate is\r\n",
+            "            -- sampled at most once per second until its actual dispatch.\r\n",
+            "            local previous=bot.publicLanePokeReadyTrace\r\n",
+            "            local ready=target~=nil\r\n",
+            "            local emitReady=ready and (previous==nil or previous.target~=target\r\n",
+            "                or previous.ability~=ability or at-previous.at>=1)\r\n",
+            "            if not ready then bot.publicLanePokeReadyTrace=nil end\r\n",
+            "            if emitReady or (not ready and (bot.publicLanePokeTraceAt==nil or at-bot.publicLanePokeTraceAt>=1)) then\r\n",
+            "                if ready then bot.publicLanePokeReadyTrace={at=at,target=target,ability=ability}\r\n",
+            "                else bot.publicLanePokeTraceAt=at end\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "b5336f940ad6540c268eda9faf8481d89be57326f0df7c4e695235d4b1d79c09",
+      "resultSha256": "6e994af984180d0fe2098569b78b7c7b88e62ecad63ce34f7995500f23ec6568",
+      "issues": [
+        "OBS-LANE-ACCEPTANCE-MOTIVES"
+      ],
+      "operations": [
+        {
+          "startLine": 159,
+          "before": [
+            "local castQDesire, castQTarget\r\n"
+          ],
+          "after": [
+            "local castQDesire, castQTarget, castQMotive\r\n"
+          ]
+        },
+        {
+          "startLine": 178,
+          "before": [
+            "\tcastQDesire, castQTarget = X.ConsiderQ()\r\n"
+          ],
+          "after": [
+            "\tcastQDesire, castQTarget, castQMotive = X.ConsiderQ()\r\n"
+          ]
+        },
+        {
+          "startLine": 183,
+          "before": [],
+          "after": [
+            "\t\tJ.TraceLaneSpellIntent(bot,abilityQ,castQTarget,castQMotive)\r\n"
+          ]
+        },
+        {
+          "startLine": 186,
+          "before": [
+            "            print(string.format(\"[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d target=%s distance=%.1f castRange=%.1f tpRemaining=%.3f\",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions(),castQTarget:GetUnitName(),GetUnitToUnitDistance(bot,castQTarget),abilityQ:GetCastRange(),J.GetModifierTime(castQTarget,\"modifier_teleporting\")))\r\n"
+          ],
+          "after": [
+            "            print(string.format(\"[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d target=%s distance=%.1f castRange=%.1f tpRemaining=%.3f motive=%s\",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions(),castQTarget:GetUnitName(),GetUnitToUnitDistance(bot,castQTarget),abilityQ:GetCastRange(),J.GetModifierTime(castQTarget,\"modifier_teleporting\"),tostring(castQMotive or \"unknown\")))\r\n"
+          ]
+        },
+        {
+          "startLine": 253,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"interrupt\"\r\n"
+          ]
+        },
+        {
+          "startLine": 262,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"finish\"\r\n"
+          ]
+        },
+        {
+          "startLine": 293,
+          "before": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy\r\n"
+          ],
+          "after": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy,\"teamfight\"\r\n"
+          ]
+        },
+        {
+          "startLine": 300,
+          "before": [
+            "\t\tif target~=nil then return BOT_ACTION_DESIRE_HIGH,target end\r\n"
+          ],
+          "after": [
+            "\t\tif target~=nil then return BOT_ACTION_DESIRE_HIGH,target,\"lane-poke\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 310,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"early-pressure\"\r\n"
+          ]
+        },
+        {
+          "startLine": 329,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcTarget\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcTarget,\"pursuit\"\r\n"
+          ]
+        },
+        {
+          "startLine": 348,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"retreat\"\r\n"
+          ]
+        },
+        {
+          "startLine": 371,
+          "before": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, targetCreep\r\n"
+          ],
+          "after": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, targetCreep,\"neutral-farm\"\r\n"
+          ]
+        },
+        {
+          "startLine": 385,
+          "before": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcTarget\r\n"
+          ],
+          "after": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcTarget,\"roshan\"\r\n"
+          ]
+        },
+        {
+          "startLine": 405,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"self-cover\"\r\n"
+          ]
+        },
+        {
+          "startLine": 423,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"pressure\"\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "ff99f72d3be1fffef734710c648f622520140ece5edfbb63fecb5516965ddc00",
+      "resultSha256": "9cbe09c60f3fa56be9c8157411f2e04661a57cd35390e8fc3a6922775e510467",
+      "issues": [
+        "OBS-LANE-ACCEPTANCE-MOTIVES"
+      ],
+      "operations": [
+        {
+          "startLine": 216,
+          "before": [],
+          "after": [
+            "\t\tJ.TraceLaneSpellIntent(bot,abilityQ,castQTarget,sMotive)\r\n"
+          ]
+        },
+        {
+          "startLine": 218,
+          "before": [],
+          "after": [
+            "        if bot.xingyiLaneSafetyTrace==true then\r\n",
+            "            local name=\"unavailable\"\r\n",
+            "            if castQTarget~=nil and not castQTarget:IsNull() and castQTarget:CanBeSeen() then name=castQTarget:GetUnitName() end\r\n",
+            "            local motive=tostring(sMotive or \"unknown\"):gsub(\"%s\",\"_\")\r\n",
+            "            print(string.format(\"[XY SS-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d target=%s motive=%s\",\r\n",
+            "                DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions(),name,motive))\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

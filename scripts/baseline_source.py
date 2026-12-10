@@ -54,7 +54,8 @@ def adapt(relative,raw):
                           ('compatibility_interrupt_deadline.json','r313-teleport-interrupt-deadline'),
                           ('compatibility_attack_commit.json','r314-selected-attack-commit'),
                           ('compatibility_tango_trees.json','r315-edible-tree-selection'),
-                          ('compatibility_tp_observation_continuity.json','r313-tp-admission-observation-continuity')]:
+                          ('compatibility_tp_observation_continuity.json','r313-tp-admission-observation-continuity'),
+                          ('compatibility_lane_poke_observation.json','r313-lane-acceptance-and-cast-observation')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

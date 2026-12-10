@@ -214,8 +214,16 @@ function X.SkillsComplement()
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
 
+		J.TraceLaneSpellIntent(bot,abilityQ,castQTarget,sMotive)
 		J.SetQueuePtToINT( bot, true )
 
+        if bot.xingyiLaneSafetyTrace==true then
+            local name="unavailable"
+            if castQTarget~=nil and not castQTarget:IsNull() and castQTarget:CanBeSeen() then name=castQTarget:GetUnitName() end
+            local motive=tostring(sMotive or "unknown"):gsub("%s","_")
+            print(string.format("[XY SS-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d target=%s motive=%s",
+                DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions(),name,motive))
+        end
 		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
 		return
 	end

@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R313 TP public-observation candidate: per-source history,actual-duration expiry,positive visible clearance;243 focused checks passed;complete regression deferred for thermal constraint;client prohibited by latest instruction;0live",
+  "runtimeStatus": "Same TP policy as1bbe7f1;opt-in acceptance/motive/preparation-boundary trace fixed;340focused checks passed;full649 pending thermal constraint;no client/0live",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "4a3dd3028c77267e3fe63c84157d071814523375f9a5b564552c22a82e42af1d",
@@ -145,9 +145,9 @@
     "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
     "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
-    "BotLib/hero_shadow_shaman.lua": "ff99f72d3be1fffef734710c648f622520140ece5edfbb63fecb5516965ddc00",
+    "BotLib/hero_shadow_shaman.lua": "9cbe09c60f3fa56be9c8157411f2e04661a57cd35390e8fc3a6922775e510467",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
-    "BotLib/hero_skeleton_king.lua": "b5336f940ad6540c268eda9faf8481d89be57326f0df7c4e695235d4b1d79c09",
+    "BotLib/hero_skeleton_king.lua": "6e994af984180d0fe2098569b78b7c7b88e62ecad63ce34f7995500f23ec6568",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
     "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
     "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "788822dadb7cd2d02323c1773d75479f127255095b054083ebf46a1fb041945c"
+    "FunLib/jmz_func.lua": "66ae73dce5e00d1dfe19bee82e98964406f0b90041ff3dec54c925bebe6f7d9e"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -354,6 +354,13 @@
           "TP-ADMISSION-OBSERVATION-CONTINUITY"
         ],
         "patchSha256": "784c8b4aa7ea1ef67197533a7ada531b9a6a1cf56cfa8214950f149452573489"
+      },
+      {
+        "kind": "r313-lane-acceptance-and-cast-observation",
+        "issues": [
+          "OBS-LANE-ACCEPTANCE-MOTIVES"
+        ],
+        "patchSha256": "1bf8f38aa32d4c195c5cfec9793688982f3b4af78caf6d2bedd2a9b99e1230f1"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -811,6 +818,13 @@
           "ITEM-OWNER"
         ],
         "patchSha256": "3695c63ee5116493589e1fa971f7d0ccc60a7243c85012288edae0ce54dcf3d4"
+      },
+      {
+        "kind": "r313-lane-acceptance-and-cast-observation",
+        "issues": [
+          "OBS-LANE-ACCEPTANCE-MOTIVES"
+        ],
+        "patchSha256": "1bf8f38aa32d4c195c5cfec9793688982f3b4af78caf6d2bedd2a9b99e1230f1"
       }
     ],
     "BotLib/hero_silencer.lua": [
@@ -964,6 +978,13 @@
           "WK-TP-INTERRUPT-DEADLINE"
         ],
         "patchSha256": "9625a586d1bb7c9b6163e692778ef45e241140492e13a56bd5427afbf5d002bd"
+      },
+      {
+        "kind": "r313-lane-acceptance-and-cast-observation",
+        "issues": [
+          "OBS-LANE-ACCEPTANCE-MOTIVES"
+        ],
+        "patchSha256": "1bf8f38aa32d4c195c5cfec9793688982f3b4af78caf6d2bedd2a9b99e1230f1"
       }
     ],
     "BotLib/hero_sniper.lua": [
@@ -1062,8 +1083,8 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 108,
-    "luaTestEntries": 25,
+    "lua51Syntax": 109,
+    "luaTestEntries": 26,
     "behaviorChecks": null,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
@@ -1071,17 +1092,17 @@
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "targeted-only;complete-suite-required-before-live",
-    "expectedBehaviorChecks": 634,
+    "status": "340-targeted-checks-pass;complete-suite-pending",
+    "expectedBehaviorChecks": 649,
     "lastCompleteVerification": {
       "behaviorCode": "57e2ee618357700f10e74841e03dac81d31bb215",
       "lua51Syntax": 107,
       "luaTestEntries": 24,
       "behaviorChecks": 600
     },
-    "targetedBehaviorChecks": 243,
-    "targetedLuaTestEntries": 7,
-    "modifiedLuaSyntaxChecks": 2
+    "targetedBehaviorChecks": 340,
+    "targetedLuaTestEntries": 11,
+    "modifiedLuaSyntaxChecks": 4
   },
   "liveMatches": [
     {

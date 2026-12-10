@@ -157,7 +157,7 @@ local abilityR = bot:GetAbilityByName( sAbilityList[6] )
 local talent5 = bot:GetAbilityByName( sTalentList[5] )
 local talent6 = bot:GetAbilityByName( sTalentList[6] )
 
-local castQDesire, castQTarget
+local castQDesire, castQTarget, castQMotive
 local castWDesire
 local castEDesire
 
@@ -176,15 +176,16 @@ function X.SkillsComplement()
 	hEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 
-	castQDesire, castQTarget = X.ConsiderQ()
+	castQDesire, castQTarget, castQMotive = X.ConsiderQ()
 	if castQDesire > 0 and J.CanBreakTeleport(bot,castQTarget,
         abilityQ:GetCastPoint(),abilityQ:GetSpecialValueFloat("blast_speed"),abilityQ:GetCastRange())
 	then
 
+		J.TraceLaneSpellIntent(bot,abilityQ,castQTarget,castQMotive)
 		J.SetQueuePtToINT( bot, false )
 
         if bot.xingyiLaneSafetyTrace==true then
-            print(string.format("[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d target=%s distance=%.1f castRange=%.1f tpRemaining=%.3f",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions(),castQTarget:GetUnitName(),GetUnitToUnitDistance(bot,castQTarget),abilityQ:GetCastRange(),J.GetModifierTime(castQTarget,"modifier_teleporting")))
+            print(string.format("[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d target=%s distance=%.1f castRange=%.1f tpRemaining=%.3f motive=%s",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions(),castQTarget:GetUnitName(),GetUnitToUnitDistance(bot,castQTarget),abilityQ:GetCastRange(),J.GetModifierTime(castQTarget,"modifier_teleporting"),tostring(castQMotive or "unknown")))
         end
 		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
 		return
@@ -251,7 +252,7 @@ function X.ConsiderQ()
 		then
 			if npcEnemy:IsChanneling()
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"interrupt"
 			end
 
 			if GetUnitToUnitDistance( bot, npcEnemy ) <= nCastRange + 80
@@ -260,7 +261,7 @@ function X.ConsiderQ()
                     or J.WillMagicKillTarget( bot, npcEnemy, nDamage,
                     nCastPoint + ( nProjectileSpeed > 0 and GetUnitToUnitDistance(bot, npcEnemy) / nProjectileSpeed or 0 ) + nDotDuration ) )
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"finish"
 			end
 
 		end
@@ -291,14 +292,14 @@ function X.ConsiderQ()
 
 		if ( npcMostDangerousEnemy ~= nil )
 		then
-			return BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy
+			return BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy,"teamfight"
 		end
 	end
 
 	--对线期间对敌方英雄使用
 	if J.IsLaning(bot) then
 		local target=J.SelectLanePoke(bot,abilityQ,0)
-		if target~=nil then return BOT_ACTION_DESIRE_HIGH,target end
+		if target~=nil then return BOT_ACTION_DESIRE_HIGH,target,"lane-poke" end
 	elseif nLV<=5 then
 		for _, npcEnemy in pairs( nEnemysHerosInBonus )
 		do
@@ -308,7 +309,7 @@ function X.ConsiderQ()
 				and not J.IsDisabled( npcEnemy )
 				and J.GetAttackEnemysAllyCreepCount( npcEnemy, 1400 ) >= 4
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"early-pressure"
 			end
 		end
 	end
@@ -327,7 +328,7 @@ function X.ConsiderQ()
 		then
 			if nSkillLV >= 3 or nMP > 0.68 or J.GetHP( npcTarget ) < 0.38 or nHP < 0.25
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcTarget
+				return BOT_ACTION_DESIRE_HIGH, npcTarget,"pursuit"
 			end
 		end
 	end
@@ -346,7 +347,7 @@ function X.ConsiderQ()
 				and not J.IsDisabled( npcEnemy )
 				and not npcEnemy:IsDisarmed()
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"retreat"
 			end
 		end
 	end
@@ -369,7 +370,7 @@ function X.ConsiderQ()
 			and not J.CanKillTarget( targetCreep, bot:GetAttackDamage() * 1.68, DAMAGE_TYPE_PHYSICAL )
 			and not J.CanKillTarget( targetCreep, nDamage, nDamageType )
 		then
-			return BOT_ACTION_DESIRE_HIGH, targetCreep
+			return BOT_ACTION_DESIRE_HIGH, targetCreep,"neutral-farm"
 		end
 	end
 
@@ -383,7 +384,7 @@ function X.ConsiderQ()
 			and not npcTarget:IsDisarmed()
 			and J.IsInRange( npcTarget, bot, nCastRange )
 		then
-			return BOT_ACTION_DESIRE_HIGH, npcTarget
+			return BOT_ACTION_DESIRE_HIGH, npcTarget,"roshan"
 		end
 	end
 
@@ -403,7 +404,7 @@ function X.ConsiderQ()
 				and not npcEnemy:IsDisarmed()
 				and bot:IsFacingLocation( npcEnemy:GetLocation(), 45 )
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"self-cover"
 			end
 		end
 	end
@@ -421,7 +422,7 @@ function X.ConsiderQ()
 				and J.CanCastOnTargetAdvanced( npcEnemy )
 				and not J.IsDisabled( npcEnemy )
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"pressure"
 			end
 		end
 	end
