@@ -220,6 +220,132 @@ test('the real selected TeamRoam still owns a genuinely necessary cancellation',
     assert(clears==1 and moves==1)
 end)
 
+local function observeTailRelease(s,e,a,showTarget)
+    e.abilityTarget=showTarget and s.bot or nil
+    e.activeAbility=a
+    a.phase=true
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    s.clock=s.clock+.15
+    a.phase=false
+    e.activeAbility=nil
+    s.bot.modifiers={modifier_stunned=true}
+    s.bot.WasRecentlyDamagedByHero=function(_,source,window)return source==e and window>=.05 end
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    s.bot.modifiers={}
+end
+
+test('R333 a separately witnessed Dragon Tail cannot be spent again during a short new TP',function()
+    local s=setup();s.bot.hp=800
+    local e,a=control(s,'dragon_knight_dragon_tail',175)
+    a.GetCooldownTimeRemaining=function()error('private cooldown queried')end
+    observeTailRelease(s,e,a,false)
+    s.clock=s.clock+1.8
+    assert(decide(s).canStart,'a witnessed completed cast immediately reappeared as a possible disable')
+end)
+
+test('the same visible Dragon Tail still blocks when no release was observed',function()
+    local s=setup();s.bot.hp=800
+    control(s,'dragon_knight_dragon_tail',175)
+    assert(not decide(s).canStart)
+end)
+
+test('a canceled windup leaves its control available',function()
+    local s=setup();s.bot.hp=800
+    local e,a=control(s,'dragon_knight_dragon_tail',175)
+    e.activeAbility=a;a.phase=true;decide(s)
+    e.activeAbility=nil;a.phase=false;s.clock=s.clock+.15
+    assert(not decide(s).canStart)
+end)
+
+test('a missed phase or an already present stun is not an observed release',function()
+    local s=setup();s.bot.hp=800
+    local e,a=control(s,'dragon_knight_dragon_tail',175)
+    s.bot.modifiers={modifier_stunned=true}
+    s.bot.WasRecentlyDamagedByHero=function()return true end
+    e.activeAbility=a;a.phase=true;decide(s)
+    e.activeAbility=nil;a.phase=false;s.clock=s.clock+.15
+    assert(not decide(s).canStart)
+end)
+
+test('a new visible windup overrides the old cooldown estimate',function()
+    local s=setup();s.bot.hp=800
+    local e,a=control(s,'dragon_knight_dragon_tail',175)
+    observeTailRelease(s,e,a,true)
+    assert(decide(s).canStart)
+    e.activeAbility=a;a.phase=true;s.clock=s.clock+1
+    assert(not decide(s).canStart)
+end)
+
+test('a visible refresher cannot be ignored because the skill was previously spent',function()
+    local s=setup();s.bot.hp=800
+    local e,a=control(s,'dragon_knight_dragon_tail',175)
+    observeTailRelease(s,e,a,true)
+    assert(decide(s).canStart)
+    e.FindItemSlot=function(_,name)return name=='item_refresher_shard' and 0 or -1 end
+    assert(not decide(s).canStart)
+    e.FindItemSlot=function()return -1 end
+    s.clock=s.clock+.1
+    assert(not decide(s).canStart,'consuming a visible reset revived a stale estimate')
+end)
+
+test('a lost enemy observation invalidates its cast estimate before it reappears',function()
+    local s=setup();s.bot.hp=800
+    local e,a=control(s,'dragon_knight_dragon_tail',175)
+    observeTailRelease(s,e,a,true)
+    assert(decide(s).canStart)
+    e.visible=false;s.clock=s.clock+.05
+    e.GetCurrentActiveAbility=function()error('cast observation tried the fog')end
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    e.visible=true;e.GetCurrentActiveAbility=function()return nil end
+    assert(not decide(s).canStart)
+end)
+
+test('cooldown can finish in time during a longer channel',function()
+    local s=setup();s.bot.hp=800
+    local e,a=control(s,'dragon_knight_dragon_tail',175)
+    observeTailRelease(s,e,a,true)
+    s.item.GetChannelTime=function()return a:GetCooldown()*.5+1 end
+    assert(not decide(s).canStart)
+end)
+
+test('an observed cooldown does not erase another hero control',function()
+    local s=setup();s.bot.hp=800
+    local e,a=control(s,'dragon_knight_dragon_tail',175)
+    observeTailRelease(s,e,a,true)
+    assert(decide(s).canStart)
+    local second=s.unit(120);second.mana=1000;second.damage=0;second.abilities={[0]=s.ability('lion_voodoo')}
+    s.nearby={e,second}
+    assert(not decide(s).canStart)
+end)
+
+test('the same spent control spell is removed from the fresh TP damage budget',function()
+    local s=setup();s.bot.hp=50
+    local e,a=control(s,'dragon_knight_dragon_tail',175)
+    a.GetAbilityDamage=function()return 100 end
+    observeTailRelease(s,e,a,true)
+    local d=decide(s)
+    assert(d.canStart and d.risk.damage==0,'TP damage forecast spent the same disable twice')
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).lethal,'ordinary lane danger unexpectedly changed')
+end)
+
+test('the controller can regenerate missing mana while approaching',function()
+    local s=setup();s.bot.hp=800
+    local e,a=control(s,'dragon_knight_dragon_tail',450)
+    e.mana=a:GetManaCost()-2;e.GetManaRegen=function()return 2 end
+    assert(not decide(s).canStart,'a control that regains mana in time was treated as unavailable')
+    e.GetManaRegen=function()return .25 end
+    assert(decide(s).canStart)
+end)
+
+test('a traveling disable is independent of mana, and its earliest arrival is still bounded',function()
+    local s=setup();s.bot.hp=800;s.item.GetChannelTime=function()return .5 end
+    local e,a=control(s,'skeleton_king_hellfire_blast',2000);e.mana=0
+    s.bot.projectiles={{caster=e,ability=a,is_attack=false,location={x=900,y=0}}}
+    assert(decide(s).canStart,'a known in-flight stun would land after the short TP')
+    s.bot.projectiles[1].location={x=60,y=0}
+    assert(not decide(s).canStart,'short in-flight stun was ignored after mana was spent')
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R307 TP lifecycle: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R307 TP lifecycle regression')

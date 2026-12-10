@@ -482,13 +482,23 @@ test('R325 an offensive Shackles fails admission under independent reachable con
     assert(#s.actions == 0, 'offensive Shackles started despite a second visible controller')
 end)
 
-test('the same offensive Shackles can start with healthy reserve, insufficient enemy mana, or a late cooldown', function()
+test('the same offensive Shackles can start with reserve, an unaffordable control or a publicly spent control', function()
     for _, adjust in ipairs({
         function(s) s.bot.hp = 620 end,
-        function(s) s.second.mana = s.stun:GetManaCost() - 1 end,
-        function(s) s.second.cooldown = 8 end,
+        function(s) s.second.mana = s.stun:GetManaCost() - 8 end,
+        function(s)
+            s.stun.phase = true
+            s.second.activeAbility = s.stun
+            s.j.CanStartOffensiveLaneChannel(s.bot,s.ability('shadow_shaman_shackles'),s.target)
+            s.clock = s.clock + .15
+            s.stun.phase = false
+            s.second.using = true
+            s.j.CanStartOffensiveLaneChannel(s.bot,s.ability('shadow_shaman_shackles'),s.target)
+        end,
     }) do
         local s = openingShackles()
+        s.second.cooldown = 99
+        s.stun.GetCooldownTimeRemaining = function()error('private cooldown queried')end
         adjust(s)
         s.module.SkillsComplement()
         assert(#s.actions == 1 and s.actions[1][2] == 'shadow_shaman_shackles')

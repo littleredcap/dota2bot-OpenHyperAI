@@ -4370,7 +4370,7 @@ end
 --TP
 X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
     -- Cover every TP motive, including the mode-independent recovery fallback.
-    -- Do not use enemy cooldowns or a terrain juke as proof of channel survival.
+    -- The shared guard accounts for publicly observed control and independent damage.
     local decision=J.GetTeleportDecision(bot,hItem)
     if not decision.canStart then
         J.TraceLaneSafety(bot,"tp-rejected-at-selection",decision.risk)

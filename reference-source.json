@@ -94,7 +94,7 @@
   "runtimeStatus": "48b64e2 played in R315/7023 with every required script and correct manual cutoff. Bottom ordinary gold -675, bottom NW -2176, team NW -1783. Earlier last-hit and reentry review pending.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "4a3dd3028c77267e3fe63c84157d071814523375f9a5b564552c22a82e42af1d",
+    "ability_item_usage_generic.lua": "67a889c2edcd81249d940c0e2a4f0a0bd12b7fa1a65d01a4f92a96894a5f1eff",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "71efecb5fe8c319b5708cb8c7db75725b594425b775479ddde464ed46785139a",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "94e6cd79eb0f3dbddae7a911680b9c200860f0355b31612befe7bc5991e43111"
+    "FunLib/jmz_func.lua": "8eefc2212cbf55a7f015901c4ce537afd5b0c96e79f025725a75ff5ca8d6ad2b"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -452,6 +452,13 @@
           "LANE-POKE-ATTACK-ADMISSION"
         ],
         "patchSha256": "bf7a497e27fc4784d48368ffdfdeaf4572a4f00b6fed381a966a82eb4a87b83a"
+      },
+      {
+        "kind": "public-control-hit-deadline",
+        "issues": [
+          "TP-CONTROL-HIT-DEADLINE"
+        ],
+        "patchSha256": "8571c12e0af0bdc8c94184e8bd182822096d4cf2a0313d06681fdb5a32969dd2"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -508,6 +515,13 @@
           "RECOVERY-TANGO-TREE-SELECTION"
         ],
         "patchSha256": "30b4314490b50c8d9e3c068a8786797b86a55fa0027e5871d7be07053be3b1f3"
+      },
+      {
+        "kind": "public-control-hit-deadline",
+        "issues": [
+          "TP-CONTROL-HIT-DEADLINE"
+        ],
+        "patchSha256": "8571c12e0af0bdc8c94184e8bd182822096d4cf2a0313d06681fdb5a32969dd2"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1234,15 +1248,15 @@
   "validation": {
     "lua51Syntax": 112,
     "luaTestEntries": 29,
-    "behaviorChecks": 734,
+    "behaviorChecks": 746,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "offline-passed;first-qualified-standard-lane-sample-numeric-miss",
-    "expectedBehaviorChecks": 734,
+    "status": "candidate-offline-passed;no-live-sample",
+    "expectedBehaviorChecks": 746,
     "lastCompleteVerification": {
       "behaviorCode": "26f61b1de817cd68e71c54882faf48f89072654f",
       "lua51Syntax": 112,

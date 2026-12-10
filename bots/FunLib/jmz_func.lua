@@ -350,6 +350,124 @@ local function observeAssassinateAim(bot, enemies)
     return found
 end
 
+-- These direct controls have a single ordinary charge in the validated data.
+-- A witnessed release supports a conservative estimate of the next cast.
+local observedInterruptSkills = {
+    dragon_knight_dragon_tail = "stun", skeleton_king_hellfire_blast = "stun",
+    shadow_shaman_voodoo = "hex", lion_voodoo = "hex",
+}
+local controlRefreshItems = {"item_refresher", "item_refresher_shard", "item_ex_machina"}
+
+local function rememberInterruptRelease(bot, history, ability, at)
+    local cooldown = ability:GetCooldown()
+    if not (type(cooldown) == "number" and cooldown > 0 and cooldown < math.huge) then return end
+    local name = ability:GetName()
+    -- Credit only the early part of the listed cooldown. Reduction or a
+    -- reset can bring a second cast forward; a visible recast supersedes this.
+    local ready = at + cooldown * 0.5
+    history.untilReady[name] = {at=ready, level=ability:GetLevel()}
+    if bot.xingyiLaneSafetyTrace then
+        print(string.format("[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f",
+            at, bot:GetUnitName(), name, ready))
+    end
+end
+
+local function hasVisibleControlRefresh(enemy)
+    if type(enemy.FindItemSlot) ~= "function" then return false end
+    for _, name in ipairs(controlRefreshItems) do
+        local slot = enemy:FindItemSlot(name)
+        if type(slot) == "number" and slot >= 0 then return true end
+    end
+    return false
+end
+
+local function observeInterruptCasts(bot, enemies)
+    local at, stunned = DotaTime(), bot:HasModifier("modifier_stunned")
+    local state = bot.publicInterruptCasts
+    if not state or at < state.sampledAt then state = {sources={}} end
+    local justStunned = stunned and state.stunned == false and at - state.sampledAt <= 0.3
+    local seen, stunSource, ambiguous = {}, nil, false
+    for _, enemy in pairs(enemies) do
+        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen()
+            and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+            seen[enemy] = true
+            local history = state.sources[enemy]
+            local ability = enemy:GetCurrentActiveAbility()
+            local name = ability and ability:GetName()
+            if (history or observedInterruptSkills[name]) and hasVisibleControlRefresh(enemy) then
+                state.sources[enemy] = nil
+            elseif observedInterruptSkills[name] and ability:IsInAbilityPhase() then
+                history = history or {untilReady={}}
+                state.sources[enemy] = history
+                local target = enemy:GetAbilityTarget()
+                history.pending = {
+                    ability=ability, seenAt=at,
+                    couldStunBot=observedInterruptSkills[name] == "stun" and (target == bot
+                        or (target == nil and GetUnitToUnitDistance(bot, enemy) <= ability:GetCastRange() + 32)),
+                }
+                history.untilReady[name] = nil
+            elseif history and history.pending then
+                local pending = history.pending
+                history.pending = nil
+                if at - pending.seenAt <= 0.3 then
+                    if ability == pending.ability and enemy:IsUsingAbility() then
+                        rememberInterruptRelease(bot, history, ability, at)
+                    elseif justStunned and pending.couldStunBot
+                        and bot:WasRecentlyDamagedByHero(enemy, 0.15) then
+                        ambiguous = stunSource ~= nil
+                        stunSource = {history=history, ability=pending.ability}
+                    end
+                end
+            end
+        end
+    end
+    if stunSource and not ambiguous then
+        rememberInterruptRelease(bot, stunSource.history, stunSource.ability, at)
+    end
+    for enemy, history in pairs(state.sources) do
+        for name, estimate in pairs(history.untilReady) do
+            if estimate.at <= at then history.untilReady[name] = nil end
+        end
+        if not seen[enemy] or (not history.pending and next(history.untilReady) == nil) then
+            state.sources[enemy] = nil
+        end
+    end
+    state.sampledAt, state.stunned = at, stunned
+    bot.publicInterruptCasts = state
+end
+
+local function observedInterruptWait(bot, enemy, ability)
+    local state = bot.publicInterruptCasts
+    local history = state and state.sources[enemy]
+    local estimate = history and history.untilReady[ability:GetName()]
+    if not estimate or estimate.level ~= ability:GetLevel() then return 0 end
+    return math.max(0, estimate.at - DotaTime())
+end
+
+local function controlProjectileSpeed(ability)
+    local speed = ability:GetSpecialValueFloat("projectile_speed")
+    if speed <= 0 and ability:GetName() == "skeleton_king_hellfire_blast" then
+        speed = ability:GetSpecialValueFloat("blast_speed")
+    end
+    return speed
+end
+
+local function visibleControlHitTime(bot, enemy, ability)
+    local manaWait = 0
+    local deficit = ability:GetManaCost() - enemy:GetMana()
+    if deficit > 0 then
+        local regen = type(enemy.GetManaRegen) == "function" and enemy:GetManaRegen() or 0
+        if regen <= 0 then return math.huge end
+        manaWait = deficit / regen
+    end
+    local distance = GetUnitToUnitDistance(bot, enemy)
+    local range = math.max(ability:GetCastRange(), ability:GetAOERadius())
+    local walk = math.max(0, distance - range - 32) / math.max(1, enemy:GetCurrentMovementSpeed())
+    local speed = controlProjectileSpeed(ability)
+    local flight = speed > 0 and math.min(distance, range + 32) / speed or 0
+    return math.max(walk, manaWait, observedInterruptWait(bot, enemy, ability)) + ability:GetCastPoint() + flight
+end
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
@@ -358,7 +476,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
         visibleHeroSources={},heroThreatSources={},lethalMinionSources={},clearedMinionSources={}}
-    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; return result end
+    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
     if bot:IsInvulnerable() then return result end
     local word=wordEffectBudget(bot,horizon)
     result.dotDamage=word.known;result.possibleDotDamage=word.possible
@@ -391,6 +509,8 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
     end
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
+    observeInterruptCasts(bot, enemies)
+    local estimateFreshControl = landingDeadline and not bot:HasModifier("modifier_teleporting")
     local aim = landingDeadline and observeAssassinateAim(bot, enemies) or nil
     local aimAdditionalDamage = 0
     for _,enemy in pairs(enemies) do
@@ -403,16 +523,18 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                 local distance = GetUnitToUnitDistance(bot,enemy)
                 for slot=0,5 do
                     local a = enemy:GetAbilityInSlot(slot)
+                    local forecastControl = a and estimateFreshControl and observedInterruptSkills[a:GetName()]
                     if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()
                         and not (aim and aim.source == enemy and a == aim.ability)
-                        and enemy:GetMana() >= a:GetManaCost() and a:GetTargetTeam() ~= 1 then
+                        and (forecastControl or enemy:GetMana() >= a:GetManaCost()) and a:GetTargetTeam() ~= 1 then
                         local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))
                         if raw > 0 then
                             local range = a:GetCastRange()
                             if range <= 0 then range = a:GetAOERadius() end
                             local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())
                             local projectile = a:GetSpecialValueFloat("projectile_speed")
-                            local delay = walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)
+                            local delay = forecastControl and visibleControlHitTime(bot, enemy, a)
+                                or walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)
                             if delay <= horizon then
                                 local kind = a:GetDamageType()
                                 if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
@@ -536,7 +658,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                 local eta
                 if landingDeadline and p.location~=nil then
                     local speed=p.is_attack and source:GetAttackProjectileSpeed()
-                        or (p.ability~=nil and p.ability:GetSpecialValueFloat("projectile_speed") or 0)
+                        or (p.ability~=nil and controlProjectileSpeed(p.ability) or 0)
                     if speed>0 then eta=GetUnitToLocationDistance(bot,p.location)/speed end
                 end
                 local aimedProjectile = landingDeadline and not p.is_attack and p.ability ~= nil
@@ -631,50 +753,56 @@ local function ownModifierRemaining(bot,name)
     return nil
 end
 local function visibleChannelControl(bot, seconds, boundTarget)
-    local function arrival(enemy,ability,inFlight)
-        if not interruptsChannel(ability) then return nil end
-        if bot:IsMagicImmune() and not channelPiercesImmunity[ability:GetName()] then return nil end
-        if inFlight then return 0 end -- Unknown flight time is not proof it arrives after landing.
-        if enemy == boundTarget or ability:GetTargetTeam()==1 or enemy:GetMana()<ability:GetManaCost() then return nil end
-        local readyIn = boundTarget and ability:GetCooldownTimeRemaining() or 0
-        local distance=GetUnitToUnitDistance(bot,enemy)
-        local range=math.max(ability:GetCastRange(),ability:GetAOERadius())
-        local walk=math.max(0,distance-range-32)/math.max(1,enemy:GetCurrentMovementSpeed())
-        local speed=ability:GetSpecialValueFloat("projectile_speed")
-        local flight=speed>0 and math.min(distance,range+32)/speed or 0
-        local delay=math.max(walk, readyIn)+ability:GetCastPoint()+flight
-        return delay<=seconds and delay or nil
+    local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
+    if boundTarget then observeInterruptCasts(bot, enemies) end
+
+    local function blocks(ability)
+        return interruptsChannel(ability)
+            and (not bot:IsMagicImmune() or channelPiercesImmunity[ability:GetName()])
     end
-    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}) do
-        if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen()
-            and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
-            for slot=0,5 do
-                local ability=enemy:GetAbilityInSlot(slot)
-                local delay=ability~=nil and arrival(enemy,ability,false) or nil
-                if delay~=nil then return ability:GetName(),delay,enemy end
-            end
-            if type(enemy.GetItemInSlot)=="function" then
-                for slot=0,5 do
-                    local item=enemy:GetItemInSlot(slot)
-                    local delay=item~=nil and arrival(enemy,item,false) or nil
-                    if delay~=nil then return item:GetName(),delay,enemy end
-                end
-            end
+    -- A launched disable uses its remaining flight, even if the caster has
+    -- already spent all mana. Unknown speed/location still poses a threat.
+    for _, projectile in pairs(bot:GetIncomingTrackingProjectiles() or {}) do
+        local caster, ability = projectile.caster, projectile.ability
+        if not projectile.is_attack and caster ~= nil and not caster:IsNull() and caster:CanBeSeen()
+            and caster:GetTeam() ~= bot:GetTeam() and blocks(ability) then
+            local speed = controlProjectileSpeed(ability)
+            local eta = projectile.location and speed > 0
+                and GetUnitToLocationDistance(bot, projectile.location) / speed or 0
+            if eta <= seconds then return ability:GetName(), eta, caster end
         end
     end
-    for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do
-        local source=p.caster
-        if not p.is_attack and source~=nil and not source:IsNull() and source:CanBeSeen()
-            and source:GetTeam()~=bot:GetTeam() and arrival(source,p.ability,true)~=nil then
-            return p.ability:GetName(),0,source
+    local function arrival(enemy, ability)
+        if not blocks(ability) or ability:GetTargetTeam() == 1 then return nil end
+        local eta = visibleControlHitTime(bot, enemy, ability)
+        return eta <= seconds and eta or nil
+    end
+    for _, enemy in pairs(enemies) do
+        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() and enemy ~= boundTarget
+            and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+            for slot=0,5 do
+                local ability = enemy:GetAbilityInSlot(slot)
+                local eta = arrival(enemy, ability)
+                if eta ~= nil then return ability:GetName(), eta, enemy end
+            end
+            if type(enemy.GetItemInSlot) == "function" then
+                for slot=0,5 do
+                    local item = enemy:GetItemInSlot(slot)
+                    local eta = arrival(enemy, item)
+                    if eta ~= nil then return item:GetName(), eta, enemy end
+                end
+            end
         end
     end
     return nil
 end
 
+
 function J.GetTeleportDecision(bot,item)
     if bot==nil or bot:IsNull() or not bot:IsAlive() then
-        if bot~=nil and not bot:IsNull() then bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil end
+        if bot~=nil and not bot:IsNull() then
+            bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil
+        end
         return {state="deny",reason="invalid-actor",canStart=false,cancel=false,risk={}}
     end
     local ongoing=bot:HasModifier("modifier_teleporting")
@@ -867,8 +995,9 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     local suffix=string.format(" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d",risk.dotDamage or 0,
         risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0)
     if risk.tpState~=nil then
-        suffix=suffix..string.format(" tpState=%s tpSeconds=%.3f tpReason=%s tpControl=%s tpLife=%.3f",
-            risk.tpState,risk.tpSeconds,risk.tpReason,tostring(risk.tpControl or "none"),risk.tpLife or -1)
+        suffix=suffix..string.format(" tpState=%s tpSeconds=%.3f tpReason=%s tpControl=%s tpControlArrival=%.3f tpLife=%.3f",
+            risk.tpState,risk.tpSeconds,risk.tpReason,tostring(risk.tpControl or "none"),
+            risk.tpControlArrival or -1,risk.tpLife or -1)
     end
     if risk.tpRecentThreatAge~=nil then
         suffix=suffix..string.format(" tpRecentThreatAge=%.3f tpClearDeadline=%.3f",
