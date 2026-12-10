@@ -9732,5 +9732,28 @@
       "ability_item_usage_generic.lua:read-only2sec own resources/raw action+target/held sharedTango ready+slot+tree counts,hook-call receipt,current BoneGuard/visible active Golem catalogue;through615sec;no planner/risk/action calls",
       "FunLib/jmz_func.lua: append read-only retreat state to existing opt-in, rate-limited trace; no changed planner or order calls"
     ]
+  },
+  "followUp": {
+    "behaviorCode": "26f61b1de817cd68e71c54882faf48f89072654f",
+    "issue": "LANE-POKE-ATTACK-ADMISSION",
+    "replayInput": {
+      "at": 205.333,
+      "allyWaveDistance": 1381,
+      "enemyWaveDistance": 1443,
+      "dragonKnightDistance": 612,
+      "wraithKingDistance": 823
+    },
+    "verification": {
+      "preFixPassed": 50,
+      "preFixFailed": 4,
+      "postFixPassed": 54,
+      "postFixFailed": 0,
+      "behavior": 734,
+      "entries": 29,
+      "syntax": 112,
+      "strictOrigin": true,
+      "build": false,
+      "liveVerified": false
+    }
   }
 }
