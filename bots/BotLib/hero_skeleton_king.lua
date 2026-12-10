@@ -176,7 +176,8 @@ function X.SkillsComplement()
 	hEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 
-	local leaving = J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot)
+	local leaving = bot:GetActiveMode() == BOT_MODE_RETREAT
+		or (J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot))
 	if leaving and J.IsAttacking(bot) then return end
 	castQDesire, castQTarget, castQMotive = X.ConsiderQ(leaving)
 	if castQDesire > 0 and J.CanBreakTeleport(bot,castQTarget,
@@ -304,18 +305,6 @@ function X.ConsiderQ(leaving)
 	if not leaving and J.IsLaning(bot) then
 		local target=J.SelectLanePoke(bot,abilityQ,0)
 		if target~=nil then return BOT_ACTION_DESIRE_HIGH,target,"lane-poke" end
-	elseif not leaving and nLV<=5 then
-		for _, npcEnemy in pairs( nEnemysHerosInBonus )
-		do
-			if J.IsValid( npcEnemy )
-				and J.CanCastOnNonMagicImmune( npcEnemy )
-				and J.CanCastOnTargetAdvanced( npcEnemy )
-				and not J.IsDisabled( npcEnemy )
-				and J.GetAttackEnemysAllyCreepCount( npcEnemy, 1400 ) >= 4
-			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"early-pressure"
-			end
-		end
 	end
 
 

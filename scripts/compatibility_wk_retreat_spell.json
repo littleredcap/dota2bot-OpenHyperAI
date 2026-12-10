@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "7c230ed874bd00ed945d6600836c683efd132c2a",
+  "files": {
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "77a84c896a2a76143d04accee610f96e22f9f23da9dd4a6a3eb175a13f89993c",
+      "resultSha256": "62147393c2036a7dd3baa9270198d9d442547b8b8ffef78a6ddb00779970b0df",
+      "issues": [
+        "WK-LANE-RETREAT-SPELL"
+      ],
+      "operations": [
+        {
+          "startLine": 178,
+          "before": [
+            "\tlocal leaving = J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot)\r\n"
+          ],
+          "after": [
+            "\tlocal leaving = bot:GetActiveMode() == BOT_MODE_RETREAT\r\n",
+            "\t\tor (J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot))\r\n"
+          ]
+        },
+        {
+          "startLine": 306,
+          "before": [
+            "\telseif not leaving and nLV<=5 then\r\n",
+            "\t\tfor _, npcEnemy in pairs( nEnemysHerosInBonus )\r\n",
+            "\t\tdo\r\n",
+            "\t\t\tif J.IsValid( npcEnemy )\r\n",
+            "\t\t\t\tand J.CanCastOnNonMagicImmune( npcEnemy )\r\n",
+            "\t\t\t\tand J.CanCastOnTargetAdvanced( npcEnemy )\r\n",
+            "\t\t\t\tand not J.IsDisabled( npcEnemy )\r\n",
+            "\t\t\t\tand J.GetAttackEnemysAllyCreepCount( npcEnemy, 1400 ) >= 4\r\n",
+            "\t\t\tthen\r\n",
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"early-pressure\"\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}

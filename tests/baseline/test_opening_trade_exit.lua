@@ -240,6 +240,39 @@ test('R317 overshooting a reached retreat point does not send the bot backwards'
     assert(#s.movements()==1,'a completed leg must not move back to its target')
 end)
 
+local function earlyPressureDuringExit(mode, distance, hp, mana)
+    local s = attackHero('skeleton_king')
+    local ability = s:activate('skeleton_king_hellfire_blast', 1)
+    assert(ability:GetCastRange() == 525)
+    s.env.BOT_MODE_RETREAT = 4
+    s.bot.GetActiveMode = function() return mode end
+    s.bot.hp, s.bot.maxhp, s.bot.mana = hp, 950, mana
+    s.j.IsInTeamFight = function() return false end
+    s.j.IsGoingOnSomeone = function() return false end
+    s.j.GetAttackEnemysAllyCreepCount = function() return 4 end
+    s.target.x, s.target.range = distance, 600
+    s.target.IsFacingLocation = function() return true end
+    s.module.ConsiderW = function() return 0 end
+    return s
+end
+
+test('R319 native retreat does not approach an out-of-range target to hammer', function()
+    local s = earlyPressureDuringExit(4, 806.8, 166, 192)
+    local motive
+    s.j.TraceLaneSpellIntent = function(_, _, _, value) motive = value end
+    s.module.SkillsComplement()
+    assert(#s.actions == 0, 'retreat was replaced by an out-of-range hammer')
+    s.target.x = 390
+    s.module.SkillsComplement()
+    assert(#s.actions == 1 and motive == 'retreat', 'in-range escape cover is still available')
+end)
+
+test('R317 early team roam cannot bypass ordinary lane-poke admission', function()
+    local s = earlyPressureDuringExit(16, 646, 184, 120)
+    s.module.SkillsComplement()
+    assert(#s.actions == 0, 'legacy early pressure bypassed the real cast range and lane-poke admission')
+end)
+
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)
