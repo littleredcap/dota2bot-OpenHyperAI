@@ -12688,5 +12688,36 @@
       325
     ],
     "finishedUtc": "2026-12-10T14:51:40.149684+00:00"
+  },
+  "offensiveShacklesFollowup": {
+    "oldBehavior": "8711eece09f1dc545936faa78e14e8512518e3a2",
+    "candidate": "cc88842a09910c5e7588dd1e2babc8e11aa98f29",
+    "firstDecision": {
+      "shockOrder": 244.267,
+      "shockHit": 244.667,
+      "shockDamage": {
+        "DragonKnight": 137,
+        "Warlock": 135
+      },
+      "shacklesStart": 245.467,
+      "riskSampleTime": 245.633,
+      "hp": 341,
+      "maxHp": 760,
+      "estimatedDamage": 276,
+      "interruption": 247.6,
+      "interrupter": "dragon_knight_dragon_tail",
+      "unsafeHp": 209,
+      "withdrawalOrder": 249.533
+    },
+    "verification": {
+      "oldPass": 27,
+      "oldFail": 1,
+      "candidatePass": 28,
+      "candidateFail": 0,
+      "behavior": 714,
+      "lua51Syntax": 112,
+      "luaEntrypoints": 29
+    },
+    "qualification": "Adjacent sampled inputs reproduce the admission decision offline. The raw events establish the actual interruption, not a causal estimate of all missed experience."
   }
 }
