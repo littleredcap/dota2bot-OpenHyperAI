@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "7c15b71de80efae5dacfc93a6717ed8c6a11a967",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "79f4191e147ae2f9720fc33d5d2e4689431af7996aaf468450f99024dec087c0",
+      "resultSha256": "5ed45a65e236990d5f6872277a8d81bf0a4735b560dd028b6c7c85331e1c181f",
+      "issues": [
+        "LANE-TRADE-EXIT"
+      ],
+      "operations": [
+        {
+          "startLine": 892,
+          "before": [
+            "        if GetUnitToLocationDistance(bot, previous.destination) > 96 then\r\n",
+            "            -- Do not renew a failed leg by polling or keep claiming all work\r\n",
+            "            -- if the path cannot be completed. A new emergency can still act.\r\n",
+            "            if at < previous.deadline then\r\n",
+            "                return {destination = previous.destination, reason = \"finish-retreat-leg\"}\r\n"
+          ],
+          "after": [
+            "        if not previous.completed then\r\n",
+            "            if GetUnitToLocationDistance(bot, previous.destination) > 96 then\r\n",
+            "                -- Keep the same destination until this unfinished leg expires.\r\n",
+            "                if at < previous.deadline then\r\n",
+            "                    return {destination = previous.destination, reason = \"finish-retreat-leg\"}\r\n",
+            "                end\r\n",
+            "                return nil\r\n"
+          ]
+        },
+        {
+          "startLine": 898,
+          "before": [
+            "            return nil\r\n"
+          ],
+          "after": [
+            "            -- Arrival remains recorded if the next action moves away again.\r\n",
+            "            previous.completed = true\r\n"
+          ]
+        },
+        {
+          "startLine": 901,
+          "before": [
+            "        -- A static budget by itself cannot keep extending the retreat.\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}

@@ -890,16 +890,18 @@ local function laneTradeExit(bot, risk, at)
         return nil
     end
     if previous then
-        if GetUnitToLocationDistance(bot, previous.destination) > 96 then
-            -- Do not renew a failed leg by polling or keep claiming all work
-            -- if the path cannot be completed. A new emergency can still act.
-            if at < previous.deadline then
-                return {destination = previous.destination, reason = "finish-retreat-leg"}
+        if not previous.completed then
+            if GetUnitToLocationDistance(bot, previous.destination) > 96 then
+                -- Keep the same destination until this unfinished leg expires.
+                if at < previous.deadline then
+                    return {destination = previous.destination, reason = "finish-retreat-leg"}
+                end
+                return nil
             end
-            return nil
+            -- Arrival remains recorded if the next action moves away again.
+            previous.completed = true
         end
         -- A completed leg can ask for another only if more health was lost.
-        -- A static budget by itself cannot keep extending the retreat.
         if bot:GetHealth() >= previous.healthAtSubmission then return nil end
     end
     local mode = bot:GetActiveMode()

@@ -195,6 +195,51 @@ test('Shaman skips new long commitments on exit, keeping an in-range kill', func
     assert(#s.actions==2,'exit must not cancel the native windup')
 end)
 
+test('R316 renewed pressure after an observed, completed exit cannot be masked by the old deadline', function()
+    local s=opening()
+    local projected=464
+    s.j.GetVisibleThreatBudget=function()
+        return {damage=projected,heroDamage=projected,disengage=false,fieldPresent=false,dotDamage=0,possibleDotDamage=0}
+    end
+    s.clock,s.bot.v.hp,s.bot.v.maxhp=172.567,671,740
+    assert(s.roam.GetDesire()==1.10)
+    s.roam.Think()
+    assert(#s.movements()==1)
+    local first=s.bot.publicLaneRetreat
+    s.clock,s.bot.v.x,s.bot.v.hp=175.2,-570,608
+    projected=278
+    assert(s.roam.GetDesire()==0,'the completed leg must release in safer contact')
+    s.clock,s.bot.v.x,s.bot.v.hp,s.bot.v.maxhp=176.633,-207,583,780
+    projected=451
+    assert(s.clock>first.deadline)
+    assert(s.roam.GetDesire()==1.10,'the old deadline masked a new viable retreat')
+    s.roam.Think()
+    assert(#s.movements()==2 and s.movements()[2].x==-807)
+end)
+
+test('R317 overshooting a reached retreat point does not send the bot backwards', function()
+    local s=opening()
+    local projected=310
+    s.j.GetVisibleThreatBudget=function()
+        return {damage=projected,heroDamage=projected,disengage=false,fieldPresent=false,dotDamage=0,possibleDotDamage=0}
+    end
+    s.clock,s.bot.v.hp=483.967,419
+    s.roam.GetDesire()
+    s.roam.Think()
+    assert(#s.movements()==1 and s.movements()[1].x==-600)
+    local first=s.bot.publicLaneRetreat
+    s.clock,s.bot.v.x,s.bot.v.hp=485.967,-599,378
+    s.nearby={}
+    projected=259
+    assert(s.roam.GetDesire()==0)
+    s.clock,s.bot.v.x,s.bot.v.hp=486.367,-721,319
+    projected=192
+    assert(s.clock<first.deadline)
+    assert(s.roam.GetDesire()==0,'reached point was selected again behind the bot')
+    s.roam.Think()
+    assert(#s.movements()==1,'a completed leg must not move back to its target')
+end)
+
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)
