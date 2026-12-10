@@ -9703,5 +9703,72 @@
       "ability_item_usage_generic.lua:read-only2sec own resources/raw action+target/held sharedTango ready+slot+tree counts,hook-call receipt,current BoneGuard/visible active Golem catalogue;through615sec;no planner/risk/action calls",
       "FunLib/jmz_func.lua: append read-only retreat state to existing opt-in, rate-limited trace; no changed planner or order calls"
     ]
+  },
+  "campFollowUp": {
+    "issue": "LANE-RETREAT-CARRIED-AREA-CAMP",
+    "behaviorCode": "c17d4cd6b3bc3fa585a90381ce46201450f012df",
+    "linkedCases": [
+      {
+        "round": 329,
+        "matchId": "9132863804",
+        "neutralDamageSeconds": [
+          242.133,
+          243.533
+        ],
+        "firstShadowWordNeutralDamage": 241.733,
+        "neutralDamage": 127,
+        "originalClosestDistance": 65
+      },
+      {
+        "round": 330,
+        "matchId": "9132921025",
+        "neutralDamageSeconds": [
+          485.867,
+          487.667
+        ],
+        "firstShadowWordNeutralDamage": 485.533,
+        "neutralDamage": 92,
+        "originalClosestDistance": 272,
+        "proposedClosestDistance": 568,
+        "neutralAttackRange": 450,
+        "proposedTowardTower": [
+          4679,
+          -5348
+        ],
+        "alteredRouteDistanceToLaneEnemies": [
+          743,
+          1175
+        ],
+        "atChoiceDistanceToLaneEnemies": [
+          486,
+          928
+        ]
+      }
+    ],
+    "verification": {
+      "retreatBefore": [
+        34,
+        2
+      ],
+      "retreatAfter": [
+        36,
+        0
+      ],
+      "wordBefore": [
+        38,
+        1
+      ],
+      "wordAfter": [
+        39,
+        0
+      ],
+      "syntax": 112,
+      "entries": 29,
+      "behavior": 728,
+      "strictOrigin": true,
+      "build": false,
+      "liveVerified": false
+    },
+    "source": "https://www.dota2.com/datafeed/herodata?hero_id=37&language=english"
   }
 }
