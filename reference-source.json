@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "8a444ca0b9a8694b8a78ff07e5baffef035d33edc5aee5dc5b065cef44ed25c1"
+    "FunLib/jmz_func.lua": "95b8db7dddf54f1d07c3447290dc073aae67f531ebfa267912218351e4ebb672"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -431,6 +431,13 @@
           "TP-SUMMON-ADMISSION-CONTINUITY"
         ],
         "patchSha256": "72e98d0237ee201d3265d6aba61596c66dca7fdd583056ae163cc84e58449d45"
+      },
+      {
+        "kind": "lane-retreat-handoff",
+        "issues": [
+          "LANE-TRADE-REENTRY"
+        ],
+        "patchSha256": "cc8b20bff5f53e8014c86638255f3e441d036f8077d831fd0ce7e90281cf1bc2"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1206,15 +1213,15 @@
   "validation": {
     "lua51Syntax": 112,
     "luaTestEntries": 29,
-    "behaviorChecks": 719,
+    "behaviorChecks": 721,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "offline-passed;first-qualified-lane-sample-numeric-miss;lethal-summon-not-observed",
-    "expectedBehaviorChecks": 719,
+    "status": "candidate-offline-passed;no-live-sample",
+    "expectedBehaviorChecks": 721,
     "lastCompleteVerification": {
       "behaviorCode": "1c2202be894db767d653809f503e81f74a3dd2f0",
       "lua51Syntax": 112,

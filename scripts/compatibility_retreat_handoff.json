@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "35d3c395da42e735490c26380c9c5ae7f4c9ad14",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "8a444ca0b9a8694b8a78ff07e5baffef035d33edc5aee5dc5b065cef44ed25c1",
+      "resultSha256": "95b8db7dddf54f1d07c3447290dc073aae67f531ebfa267912218351e4ebb672",
+      "issues": [
+        "LANE-TRADE-REENTRY"
+      ],
+      "operations": [
+        {
+          "startLine": 980,
+          "before": [
+            "    local contact = risk.heroDamage > 0 or risk.fieldPresent or risk.dotDamage > 0 or risk.possibleDotDamage > 0\r\n",
+            "    if not eligibleForTradeRetreat(bot, at) or not contact or (previous and at < previous.started) then\r\n"
+          ],
+          "after": [
+            "    if not eligibleForTradeRetreat(bot, at) or (previous and at < previous.started) then\r\n"
+          ]
+        },
+        {
+          "startLine": 985,
+          "before": [],
+          "after": [
+            "    -- Finish the dispatched leg before considering the next lane action. A\r\n",
+            "    -- quiet threat sample can occur while our retreat target is still ahead.\r\n"
+          ]
+        },
+        {
+          "startLine": 991,
+          "before": [
+            "        -- An expired waypoint ends the current movement leg. Contact still needs a decision.\r\n"
+          ],
+          "after": [
+            "        -- The leg is complete or expired. Decide who owns the next action.\r\n",
+            "    end\r\n",
+            "    local contact = risk.heroDamage > 0 or risk.fieldPresent or risk.dotDamage > 0 or risk.possibleDotDamage > 0\r\n",
+            "    if not contact then\r\n",
+            "        bot.publicLaneRetreat = nil\r\n",
+            "        return nil\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

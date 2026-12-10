@@ -978,18 +978,24 @@ end
 
 local function laneTradeExit(bot, risk, at)
     local previous = bot.publicLaneRetreat
-    local contact = risk.heroDamage > 0 or risk.fieldPresent or risk.dotDamage > 0 or risk.possibleDotDamage > 0
-    if not eligibleForTradeRetreat(bot, at) or not contact or (previous and at < previous.started) then
+    if not eligibleForTradeRetreat(bot, at) or (previous and at < previous.started) then
         bot.publicLaneRetreat = nil
         return nil
     end
+    -- Finish the dispatched leg before considering the next lane action. A
+    -- quiet threat sample can occur while our retreat target is still ahead.
     if previous and not previous.completed then
         if GetUnitToLocationDistance(bot, previous.destination) <= laneRetreatArrivalDistance then
             previous.completed = true
         elseif at < previous.deadline then
             return {destination = previous.destination, reason = "finish-retreat-leg"}
         end
-        -- An expired waypoint ends the current movement leg. Contact still needs a decision.
+        -- The leg is complete or expired. Decide who owns the next action.
+    end
+    local contact = risk.heroDamage > 0 or risk.fieldPresent or risk.dotDamage > 0 or risk.possibleDotDamage > 0
+    if not contact then
+        bot.publicLaneRetreat = nil
+        return nil
     end
     if risk.heroDamage <= 0 then return nil end
     local health, reserve = bot:GetHealth(), bot:GetMaxHealth() * laneTradeHealthReserve

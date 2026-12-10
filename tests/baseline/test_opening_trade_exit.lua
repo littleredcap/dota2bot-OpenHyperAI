@@ -72,11 +72,53 @@ test('a started leg stays on its original destination after risk falls, then rel
     assert(s.roam.GetDesire()==0 and not s.j.IsEndingLaneTrade(s.bot))
 end)
 
-test('nothing holds a route after the official snapshot loses all credible contact', function()
+test('an arrived withdrawal releases when there is no current pressure', function()
     local s = opening()
     s.roam.GetDesire(); s.roam.Think()
-    s.enemies, s.clock = {}, 400.3
-    assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+    s.enemies, s.clock, s.bot.v.x = {}, 402, -570
+    assert(s.roam.GetDesire() == 0 and not s.bot.publicLaneRetreat)
+end)
+
+test('R329 keeps the submitted retreat when threat briefly vanishes before arrival', function()
+    local s = opening()
+    local pressure = 280
+    s.j.GetVisibleThreatBudget = function()
+        return {damage=pressure, heroDamage=pressure, disengage=false,
+            fieldPresent=false, dotDamage=0, possibleDotDamage=0}
+    end
+    s.j.GetLocationTowardDistanceLocation = function() return {x=4243,y=-4435} end
+    s.clock, s.bot.v.x, s.bot.v.y, s.bot.v.hp, s.bot.v.maxhp = 269.933, 4832, -4320, 287, 900
+    assert(s.roam.GetDesire() == 1.10)
+    s.roam.Think()
+    local leg = s.bot.publicLaneRetreat
+    assert(#s.movements() == 1 and leg.destination.x == 4243 and leg.destination.y == -4435)
+
+    pressure = 0
+    s.clock, s.bot.v.x, s.bot.v.y, s.bot.v.hp = 270.767, 4578, -4358, 275
+    s.bot.v.action = s.env.BOT_ACTION_TYPE_MOVE_TO
+    assert(s.clock < leg.deadline and s.env.GetUnitToLocationDistance(s.bot, leg.destination) > 96)
+    assert(s.roam.GetDesire() == 1.10, 'one quiet frame released an unfinished withdrawal')
+    s.roam.Think()
+    assert(#s.movements() == 1 and s.bot.publicLaneRetreat == leg)
+
+    s.clock, s.bot.v.action = 271.1, 0
+    assert(s.roam.GetDesire() == 1.10)
+    s.roam.Think()
+    assert(#s.movements() == 2 and s.movements()[2] == leg.destination)
+    assert(s.bot.publicLaneRetreat == leg, 'resubmitting the same point renewed the deadline')
+
+    s.clock, s.bot.v.x, s.bot.v.y = 271.5, 4305, -4420
+    assert(s.roam.GetDesire() == 0 and not s.bot.publicLaneRetreat)
+end)
+
+test('an unfinished withdrawal whose deadline passed releases in a clear lane', function()
+    local s = opening()
+    s.roam.GetDesire(); s.roam.Think()
+    local leg = s.bot.publicLaneRetreat
+    s.enemies, s.clock, s.bot.v.x = {}, leg.deadline + 0.1, -180
+    assert(s.roam.GetDesire() == 0 and not s.bot.publicLaneRetreat)
+    s.roam.Think()
+    assert(#s.movements() == 1)
 end)
 
 test('a blocked or stalled leg does not take over forever', function()
