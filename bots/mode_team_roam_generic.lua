@@ -290,7 +290,7 @@ function X.SubmitSelectedAttack(unit, source)
                 bot.publicAttackCommitTraceAt=at
                 local name="unavailable"
                 if unit~=nil and not unit:IsNull() and unit:CanBeSeen() then name=unit:GetUnitName() end
-                print(string.format("[XY attack-commit] t=%.3f source=%s target=%s result=%s",at,source,name,blocked and "caster-blocked" or "target-invalid"))
+                print(string.format("[XY attack-commit] t=%.3f hero=%s mode=%d source=%s target=%s result=%s",at,bot:GetUnitName(),bot:GetActiveMode(),source,name,blocked and "caster-blocked" or "target-invalid"))
             end
         end
         return false

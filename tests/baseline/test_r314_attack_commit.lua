@@ -115,6 +115,26 @@ test('existing hero-specific attacking invisibility remains permitted',function(
  local s=setup(false);s.bot.v.invisible=true;s.bot.v.name='npc_dota_hero_riki';s.roam.Think();assert(s:attacks()==1)
 end)
 
+
+for _,tower in ipairs({false,true})do
+ test((tower and 'tower' or 'selected')..' rejection identifies its actual hero and mode',function()
+  local s=setup(tower);s.bot.xingyiLaneSafetyTrace=true
+  s.bot.v.name=tower and 'npc_dota_hero_shadow_shaman'or'npc_dota_hero_skeleton_king';s.bot.v.mode=16
+  local logs={};s.env.print=function(line)logs[#logs+1]=line end;s.creep.v.immune=true
+  assert(s.x.SubmitSelectedAttack(s.creep,tower and'tower-creep'or'selected')==false)
+  assert(#logs==1 and logs[1]:find('hero='..s.bot.v.name,1,true)and logs[1]:find('mode=16',1,true))
+  assert(logs[1]:find('source='..(tower and'tower-creep'or'selected'),1,true)and logs[1]:find('result=target-invalid',1,true))
+  s:assertReleased()
+ end)
+end
+
+test('disabled rejection observation adds no actor-mode read or command',function()
+ local s=setup(false);s.bot.xingyiLaneSafetyTrace=false;s.creep.v.hidden=true
+ s.bot.GetActiveMode=function()error('disabled trace mode read')end
+ s.env.print=function()error('disabled trace print')end
+ assert(s.x.SubmitSelectedAttack(s.creep,'selected')==false);s:assertReleased()
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R314 resource attack commit: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R314 attack commit regression')

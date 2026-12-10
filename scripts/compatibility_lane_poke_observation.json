@@ -227,6 +227,24 @@
           ]
         }
       ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "9ddb4a31dcc9161a2639b635774a6b10fff2d4ebd381f8c5ef4ebb368106c9af",
+      "resultSha256": "80f9743c31a78059e5f79b790fe390d6e66f89f260bd46d4fbf83c2e7105ac87",
+      "issues": [
+        "OBS-ATTACK-COMMIT-ATTRIBUTION"
+      ],
+      "operations": [
+        {
+          "startLine": 292,
+          "before": [
+            "                print(string.format(\"[XY attack-commit] t=%.3f source=%s target=%s result=%s\",at,source,name,blocked and \"caster-blocked\" or \"target-invalid\"))\r\n"
+          ],
+          "after": [
+            "                print(string.format(\"[XY attack-commit] t=%.3f hero=%s mode=%d source=%s target=%s result=%s\",at,bot:GetUnitName(),bot:GetActiveMode(),source,name,blocked and \"caster-blocked\" or \"target-invalid\"))\r\n"
+          ]
+        }
+      ]
     }
   }
 }
