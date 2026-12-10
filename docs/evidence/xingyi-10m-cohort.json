@@ -4,15 +4,34 @@
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [],
-  "state": "offline-candidate-client-not-authorized",
-  "qualifiedRuns": 0,
+  "matches": [
+    {
+      "matchId": "9131559543",
+      "round": 313,
+      "code": "57e2ee618357700f10e74841e03dac81d31bb215",
+      "clientBuild": 7022,
+      "sourceRevision": 11327836,
+      "formalClock": "10:00.47",
+      "actualEndSeconds": 603.5333333333333,
+      "complete": true,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -508,
+        "bottomNetWorthDelta": -1308,
+        "teamNetWorthDelta": 792
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9131559543.md"
+    }
+  ],
+  "state": "public-threat-continuity-review",
+  "qualifiedRuns": 1,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
   "nextCandidateCode": "57e2ee618357700f10e74841e03dac81d31bb215",
   "nextCandidateLiveReady": false,
-  "nextCandidateReason": "Nearest eligible Tango trees25cases and fullstrict600pass;previous fixes retained;0live;user offline only",
+  "nextCandidateReason": "R313 failed bottom ordinary gold and NW;two real self-canceled TP;offline public-observation continuity review before another run",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -328,7 +347,7 @@
   "acceptanceSuspended": false,
   "clientBuild": 7022,
   "sourceRevision": 11327836,
-  "clientRunsAllowedByLatestInstruction": false,
+  "clientRunsAllowedByLatestInstruction": true,
   "supersededOfflineCandidates": [
     {
       "code": "3794e8de75e638a4d3c84699e7ec0af9924e34ea",
@@ -341,5 +360,5 @@
       "reason": "continued offline supply/tree-candidate review before client authorization"
     }
   ],
-  "nextGameRound": 313
+  "nextGameRound": 314
 }
