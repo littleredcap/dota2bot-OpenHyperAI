@@ -1,0 +1,539 @@
+{
+  "behaviorCode": "57e2ee618357700f10e74841e03dac81d31bb215",
+  "played": false,
+  "clientOperations": false,
+  "buildRun": false,
+  "issue": "RECOVERY-TANGO-TREE-SELECTION",
+  "before": {
+    "runtimeHashes": {
+      "FunLib/jmz_func.lua": "db3368638388bc576ac275de0db05ce1a8ee92dcac0bc24cf7b809d4eb19c1ad",
+      "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
+      "BotLib/hero_shadow_shaman.lua": "ff99f72d3be1fffef734710c648f622520140ece5edfbb63fecb5516965ddc00",
+      "ability_item_usage_generic.lua": "928b186da524b16730d8faee0889bd68f8976bddd026bd99da93181c2e867656"
+    },
+    "passed": 16,
+    "failed": 9,
+    "logSha256": "4df32b6c727df47f68d8d2e60173d54cb5d3a3e71428978775ad0322e5a2c891",
+    "sourceTreeCommit": "3a11df825a4c3c9c6e9fa003f48495a78dc37d00",
+    "behaviorCode": "b8c28a0ebbbb26d2b58ffdd17a419df3478df807"
+  },
+  "after": {
+    "targetedPassed": 25,
+    "targetedFailed": 0,
+    "behaviorChecks": 600,
+    "luaTestEntries": 24,
+    "lua51Syntax": 107,
+    "roleBuilds": 265,
+    "distinctFirst15Plans": 75,
+    "strictOriginReplay": "passed",
+    "diffCheck": "passed",
+    "fullLogSha256": "a3166a8069207372ae5d471e250ba97c270b1bed9f2f5e92aeccb703da65be8f"
+  },
+  "reviewPasses": [
+    {
+      "passNo": 1,
+      "result": "22cases passed after scanning all old candidate pools"
+    },
+    {
+      "passNo": 2,
+      "result": "multi-tower alternate case failed;all queried towers now retain the same920distance gate"
+    },
+    {
+      "passNo": 3,
+      "result": "25cases and fullstrict suite passed;thresholds,target protection,queue,caster state,Salve and time gates retained"
+    }
+  ],
+  "economics": {
+    "matchId": "9131440503",
+    "costs": {
+      "SkeletonKing2": {
+        "steps": [
+          {
+            "ledgerClock": 88.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 87.33333333333333,
+            "target": "npc_dota_hero_skeleton_king",
+            "shared": null
+          },
+          {
+            "ledgerClock": 124.0,
+            "cost": 100,
+            "kind": "salve",
+            "effectClock": 123.66666666666667,
+            "target": "npc_dota_hero_shadow_shaman",
+            "shared": null
+          },
+          {
+            "ledgerClock": 180.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 179.53333333333333,
+            "target": "npc_dota_hero_skeleton_king",
+            "shared": null
+          },
+          {
+            "ledgerClock": 208.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 207.86666666666667,
+            "target": "npc_dota_hero_skeleton_king",
+            "shared": null
+          },
+          {
+            "ledgerClock": 443.0,
+            "cost": 100,
+            "kind": "paid-tp",
+            "effectClock": 442.1333333333333,
+            "target": "npc_dota_hero_skeleton_king",
+            "shared": null
+          }
+        ],
+        "costByUse": {
+          "self-tango": 90,
+          "salve": 100,
+          "paid-tp": 100
+        },
+        "totalLoss": 290
+      },
+      "ShadowShaman2": {
+        "steps": [
+          {
+            "ledgerClock": 125.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 124.73333333333333,
+            "target": "npc_dota_hero_shadow_shaman",
+            "shared": null
+          },
+          {
+            "ledgerClock": 208.0,
+            "cost": 60,
+            "kind": "clarity",
+            "effectClock": 207.13333333333333,
+            "target": "npc_dota_hero_shadow_shaman",
+            "shared": null
+          },
+          {
+            "ledgerClock": 216.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 215.26666666666668,
+            "target": "npc_dota_hero_shadow_shaman",
+            "shared": null
+          },
+          {
+            "ledgerClock": 287.0,
+            "cost": 30,
+            "kind": "shared-tango-expired",
+            "effectClock": null,
+            "target": "npc_dota_hero_skeleton_king",
+            "shared": {
+              "handle": "672014",
+              "team": "2",
+              "giver": "npc_dota_hero_shadow_shaman",
+              "recipient": "npc_dota_hero_skeleton_king",
+              "given": 246.13333333333333,
+              "firstSeen": 247.0,
+              "lastSeen": 286.0,
+              "outcome": "expired",
+              "healingAt": null
+            }
+          },
+          {
+            "ledgerClock": 296.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 295.06666666666666,
+            "target": "npc_dota_hero_shadow_shaman",
+            "shared": null
+          },
+          {
+            "ledgerClock": 314.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 313.2,
+            "target": "npc_dota_hero_shadow_shaman",
+            "shared": null
+          },
+          {
+            "ledgerClock": 330.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 329.8666666666667,
+            "target": "npc_dota_hero_shadow_shaman",
+            "shared": null
+          }
+        ],
+        "costByUse": {
+          "self-tango": 150,
+          "clarity": 60,
+          "shared-tango-expired": 30
+        },
+        "totalLoss": 240
+      },
+      "DragonKnight3": {
+        "steps": [
+          {
+            "ledgerClock": 79.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 78.86666666666666,
+            "target": "npc_dota_hero_dragon_knight",
+            "shared": null
+          },
+          {
+            "ledgerClock": 200.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 199.26666666666668,
+            "target": "npc_dota_hero_dragon_knight",
+            "shared": null
+          },
+          {
+            "ledgerClock": 258.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 257.06666666666666,
+            "target": "npc_dota_hero_dragon_knight",
+            "shared": null
+          }
+        ],
+        "costByUse": {
+          "self-tango": 90
+        },
+        "totalLoss": 90
+      },
+      "Warlock3": {
+        "steps": [
+          {
+            "ledgerClock": 235.0,
+            "cost": 60,
+            "kind": "clarity",
+            "effectClock": 234.06666666666666,
+            "target": "npc_dota_hero_warlock",
+            "shared": null
+          },
+          {
+            "ledgerClock": 283.0,
+            "cost": 30,
+            "kind": "shared-tango-used",
+            "effectClock": null,
+            "target": "npc_dota_hero_dragon_knight",
+            "shared": {
+              "handle": "15140472",
+              "team": "3",
+              "giver": "npc_dota_hero_warlock",
+              "recipient": "npc_dota_hero_dragon_knight",
+              "given": 279.0,
+              "firstSeen": 279.0,
+              "lastSeen": 282.0,
+              "outcome": "used",
+              "healingAt": 282.53333333333336
+            }
+          },
+          {
+            "ledgerClock": 360.0,
+            "cost": 30,
+            "kind": "shared-tango-expired",
+            "effectClock": null,
+            "target": "npc_dota_hero_dragon_knight",
+            "shared": {
+              "handle": "4637135",
+              "team": "3",
+              "giver": "npc_dota_hero_warlock",
+              "recipient": "npc_dota_hero_dragon_knight",
+              "given": 319.1333333333333,
+              "firstSeen": 320.0,
+              "lastSeen": 359.0,
+              "outcome": "expired",
+              "healingAt": null
+            }
+          },
+          {
+            "ledgerClock": 459.0,
+            "cost": 30,
+            "kind": "self-tango",
+            "effectClock": 458.73333333333335,
+            "target": "npc_dota_hero_warlock",
+            "shared": null
+          },
+          {
+            "ledgerClock": 587.0,
+            "cost": 30,
+            "kind": "shared-tango-used",
+            "effectClock": null,
+            "target": "npc_dota_hero_sniper",
+            "shared": {
+              "handle": "5523068",
+              "team": "3",
+              "giver": "npc_dota_hero_warlock",
+              "recipient": "npc_dota_hero_sniper",
+              "given": 572.6,
+              "firstSeen": 573.0,
+              "lastSeen": 586.0,
+              "outcome": "used",
+              "healingAt": 586.1333333333333
+            }
+          }
+        ],
+        "costByUse": {
+          "clarity": 60,
+          "shared-tango-used": 60,
+          "shared-tango-expired": 30,
+          "self-tango": 30
+        },
+        "totalLoss": 180
+      }
+    },
+    "extraBottomMaterialCost": 260,
+    "assetChecks": [
+      {
+        "hero": "SkeletonKing2",
+        "seconds": 0.0,
+        "cash": 46,
+        "inventoryAndCourierValue": 655.0,
+        "initialFreeScrollAdjustment": -100,
+        "netWorth": 601,
+        "residual": 0.0
+      },
+      {
+        "hero": "ShadowShaman2",
+        "seconds": 0.0,
+        "cash": 16,
+        "inventoryAndCourierValue": 685.0,
+        "initialFreeScrollAdjustment": -100,
+        "netWorth": 601,
+        "residual": 0.0
+      },
+      {
+        "hero": "DragonKnight3",
+        "seconds": 0.0,
+        "cash": 61,
+        "inventoryAndCourierValue": 640.0,
+        "initialFreeScrollAdjustment": -100,
+        "netWorth": 601,
+        "residual": 0.0
+      },
+      {
+        "hero": "Warlock3",
+        "seconds": 0.0,
+        "cash": 111,
+        "inventoryAndCourierValue": 590.0,
+        "initialFreeScrollAdjustment": -100,
+        "netWorth": 601,
+        "residual": 0.0
+      },
+      {
+        "hero": "SkeletonKing2",
+        "seconds": 300.0,
+        "cash": 356,
+        "inventoryAndCourierValue": 1165.0,
+        "initialFreeScrollAdjustment": -100,
+        "netWorth": 1421,
+        "residual": 0.0
+      },
+      {
+        "hero": "ShadowShaman2",
+        "seconds": 300.0,
+        "cash": 34,
+        "inventoryAndCourierValue": 1475.0,
+        "initialFreeScrollAdjustment": -100,
+        "netWorth": 1409,
+        "residual": 0.0
+      },
+      {
+        "hero": "DragonKnight3",
+        "seconds": 300.0,
+        "cash": 192,
+        "inventoryAndCourierValue": 1540.0,
+        "initialFreeScrollAdjustment": -100,
+        "netWorth": 1632,
+        "residual": 0.0
+      },
+      {
+        "hero": "Warlock3",
+        "seconds": 300.0,
+        "cash": 26,
+        "inventoryAndCourierValue": 1485.0,
+        "initialFreeScrollAdjustment": -100,
+        "netWorth": 1411,
+        "residual": 0.0
+      },
+      {
+        "hero": "SkeletonKing2",
+        "seconds": 600.0,
+        "cash": 3,
+        "inventoryAndCourierValue": 2115.0,
+        "initialFreeScrollAdjustment": 0,
+        "netWorth": 2118,
+        "residual": 0.0
+      },
+      {
+        "hero": "ShadowShaman2",
+        "seconds": 600.0,
+        "cash": 55,
+        "inventoryAndCourierValue": 2490.0,
+        "initialFreeScrollAdjustment": 0,
+        "netWorth": 2545,
+        "residual": 0.0
+      },
+      {
+        "hero": "DragonKnight3",
+        "seconds": 600.0,
+        "cash": 44,
+        "inventoryAndCourierValue": 2755.0,
+        "initialFreeScrollAdjustment": 0,
+        "netWorth": 2799,
+        "residual": 0.0
+      },
+      {
+        "hero": "Warlock3",
+        "seconds": 600.0,
+        "cash": 21,
+        "inventoryAndCourierValue": 2570.0,
+        "initialFreeScrollAdjustment": 0,
+        "netWorth": 2591,
+        "residual": 0.0
+      }
+    ],
+    "sharedTangos": [
+      {
+        "handle": "1427418",
+        "team": "3",
+        "giver": "npc_dota_hero_shadow_shaman",
+        "recipient": "npc_dota_hero_skeleton_king",
+        "given": 181.46666666666667,
+        "firstSeen": 182.0,
+        "lastSeen": 182.0,
+        "outcome": "used",
+        "healingAt": 182.66666666666666
+      },
+      {
+        "handle": "672014",
+        "team": "2",
+        "giver": "npc_dota_hero_shadow_shaman",
+        "recipient": "npc_dota_hero_skeleton_king",
+        "given": 246.13333333333333,
+        "firstSeen": 247.0,
+        "lastSeen": 286.0,
+        "outcome": "expired",
+        "healingAt": null
+      },
+      {
+        "handle": "15140472",
+        "team": "3",
+        "giver": "npc_dota_hero_warlock",
+        "recipient": "npc_dota_hero_dragon_knight",
+        "given": 279.0,
+        "firstSeen": 279.0,
+        "lastSeen": 282.0,
+        "outcome": "used",
+        "healingAt": 282.53333333333336
+      },
+      {
+        "handle": "3737227",
+        "team": "2",
+        "giver": "npc_dota_hero_warlock",
+        "recipient": "npc_dota_hero_dragon_knight",
+        "given": 288.6,
+        "firstSeen": 289.0,
+        "lastSeen": 291.0,
+        "outcome": "used",
+        "healingAt": 291.8
+      },
+      {
+        "handle": "4637135",
+        "team": "3",
+        "giver": "npc_dota_hero_warlock",
+        "recipient": "npc_dota_hero_dragon_knight",
+        "given": 319.1333333333333,
+        "firstSeen": 320.0,
+        "lastSeen": 359.0,
+        "outcome": "expired",
+        "healingAt": null
+      },
+      {
+        "handle": "4408900",
+        "team": "2",
+        "giver": "npc_dota_hero_warlock",
+        "recipient": "npc_dota_hero_dragon_knight",
+        "given": 329.6,
+        "firstSeen": 330.0,
+        "lastSeen": 331.0,
+        "outcome": "used",
+        "healingAt": 331.2
+      },
+      {
+        "handle": "3295643",
+        "team": "2",
+        "giver": "npc_dota_hero_warlock",
+        "recipient": "npc_dota_hero_dragon_knight",
+        "given": 524.7333333333333,
+        "firstSeen": 525.0,
+        "lastSeen": 525.0,
+        "outcome": "used",
+        "healingAt": 526.0
+      },
+      {
+        "handle": "5523068",
+        "team": "3",
+        "giver": "npc_dota_hero_warlock",
+        "recipient": "npc_dota_hero_sniper",
+        "given": 572.6,
+        "firstSeen": 573.0,
+        "lastSeen": 586.0,
+        "outcome": "used",
+        "healingAt": 586.1333333333333
+      }
+    ],
+    "killGoldAt547Death": [
+      {
+        "hero": "npc_dota_hero_dragon_knight",
+        "before547": 0,
+        "after548": 75,
+        "gain": 75
+      },
+      {
+        "hero": "npc_dota_hero_warlock",
+        "before547": 0,
+        "after548": 225,
+        "gain": 225
+      }
+    ],
+    "bottomDeficit": {
+      "ordinaryCreeps": -55,
+      "summons": -8,
+      "heroKillsAssists": -300,
+      "bounty": -104,
+      "extraMaterialCost": -260,
+      "total": -727
+    },
+    "interpretation": "Consumption/expiry cost follows original purchaser in this match;shared healing need not benefit the payer. Required useful recovery is not labelled waste. One shared Tango expired on each side;no unique differential cause is claimed."
+  },
+  "playedBehavior": "1a49d809d1dd3b9643bba231cc609b0932da5472",
+  "tangoOverlapObservation": {
+    "salveAt": 123.667,
+    "tangoEffectAt": 124.733,
+    "salveEnd": 136.667,
+    "submissionAt": "not logged in R312",
+    "cause": "unclosed;an earlier tree-approach order is a hypothesis,not a proven bypass"
+  },
+  "probe": {
+    "default": false,
+    "event": "XY tango-submitted",
+    "fields": [
+      "actualLuaSubmissionClock",
+      "hero",
+      "tree",
+      "distance",
+      "HP",
+      "SalveEffect",
+      "currentActionType",
+      "queuedActions"
+    ],
+    "maxFrequencySeconds": 1,
+    "effectAcceptance": "not implied by submission"
+  },
+  "limitation": "Static first-result omission reproduced;R312 lacks tree candidate/eligibility/submission logs,so no claim it caused that match loss or fixed economics;shared expiry remains a separate next investigation"
+}
