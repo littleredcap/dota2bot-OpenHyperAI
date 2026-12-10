@@ -607,18 +607,19 @@ local function ownModifierRemaining(bot,name)
     end
     return nil
 end
-local function visibleChannelControl(bot,seconds)
+local function visibleChannelControl(bot, seconds, boundTarget)
     local function arrival(enemy,ability,inFlight)
         if not interruptsChannel(ability) then return nil end
         if bot:IsMagicImmune() and not channelPiercesImmunity[ability:GetName()] then return nil end
         if inFlight then return 0 end -- Unknown flight time is not proof it arrives after landing.
-        if ability:GetTargetTeam()==1 or enemy:GetMana()<ability:GetManaCost() then return nil end
+        if enemy == boundTarget or ability:GetTargetTeam()==1 or enemy:GetMana()<ability:GetManaCost() then return nil end
+        local readyIn = boundTarget and ability:GetCooldownTimeRemaining() or 0
         local distance=GetUnitToUnitDistance(bot,enemy)
         local range=math.max(ability:GetCastRange(),ability:GetAOERadius())
         local walk=math.max(0,distance-range-32)/math.max(1,enemy:GetCurrentMovementSpeed())
         local speed=ability:GetSpecialValueFloat("projectile_speed")
         local flight=speed>0 and math.min(distance,range+32)/speed or 0
-        local delay=walk+ability:GetCastPoint()+flight
+        local delay=math.max(walk, readyIn)+ability:GetCastPoint()+flight
         return delay<=seconds and delay or nil
     end
     for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}) do
@@ -861,6 +862,10 @@ function J.TraceLaneSafety(bot,event,risk,destination)
         suffix=suffix..string.format(" reentryDamage=%.1f reentryWindow=%.3f reentryLeg=%s reentryOutcome=%s",
             risk.reentryDamage,risk.reentryWindow,risk.reentryLeg,risk.reentryOutcome)
     end
+    if risk.channelControl then
+        suffix=suffix..string.format(" channelControl=%s channelArrival=%.3f",
+            risk.channelControl,risk.channelArrival)
+    end
     if risk.laneExit then suffix=suffix.." tradeExit="..risk.laneExit.reason end
     if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
     print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",
@@ -887,6 +892,25 @@ local function eligibleForTradeRetreat(bot, at)
     local lane = bot:GetAssignedLane()
     return lane ~= nil and (lane == LANE_TOP or lane == LANE_BOT)
         and bot:DistanceFromFountain() > 750
+end
+
+-- In early side lanes an offensive bind can expose the caster to another controller.
+function J.CanStartOffensiveLaneChannel(bot, ability, target)
+    if not eligibleForTradeRetreat(bot, DotaTime()) or not target:CanBeSeen() then return true end
+    local duration = ability:GetChannelTime()
+    if duration <= 0 then return true end
+    local horizon = math.max(0, ability:GetCastPoint()) + duration
+    local control, arrival = visibleChannelControl(bot, horizon, target)
+    if not control then return true end
+
+    local risk = J.GetVisibleThreatBudget(bot, horizon)
+    if not risk.unsafe and not risk.fieldPresent
+        and bot:GetHealth() - risk.damage >= bot:GetMaxHealth() * laneTradeHealthReserve then
+        return true
+    end
+    risk.channelControl, risk.channelArrival = control, arrival
+    J.TraceLaneSafety(bot, "lane-channel-denied", risk)
+    return false
 end
 
 local function selectLaneRetreatWaypoint(bot, previous)

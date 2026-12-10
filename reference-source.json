@@ -145,7 +145,7 @@
     "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
     "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
-    "BotLib/hero_shadow_shaman.lua": "6c2c25dfbec23b21ac15df5db906ff8cb673dd4c9d2510ff5b7aff08db7e3d51",
+    "BotLib/hero_shadow_shaman.lua": "7477711c6acad9cedfb5d74034a10edc00464109f18d6b1c91f95bbf50a0e197",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
     "BotLib/hero_skeleton_king.lua": "62147393c2036a7dd3baa9270198d9d442547b8b8ffef78a6ddb00779970b0df",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "599ec5ce6331dc6d559ff3e3fc1dd8c8d1c118386683c2b36e7f64330109c327"
+    "FunLib/jmz_func.lua": "c6ddda040104b7b5229a4d5d8ee711de602f90876a72e3576aeb08b8073eb14c"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -417,6 +417,13 @@
           "LANE-EXIT-REENTRY"
         ],
         "patchSha256": "ad6fb80454b2722ac828c64457edb4297c6ea90b7f03e43b56f03e25953fc56b"
+      },
+      {
+        "kind": "lane-shackles-admission",
+        "issues": [
+          "LANE-SHACKLES-ADMISSION"
+        ],
+        "patchSha256": "a7902f977cbd5a0bec32c7755cf34f6cb9c0981a719cf0817e116d6178823c4f"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -888,6 +895,13 @@
           "LANE-TRADE-EXIT"
         ],
         "patchSha256": "6357e64e7b9036b3995289fc53226ac7cfcae29d89662224a1e4f3cbb595a706"
+      },
+      {
+        "kind": "lane-shackles-admission",
+        "issues": [
+          "LANE-SHACKLES-ADMISSION"
+        ],
+        "patchSha256": "a7902f977cbd5a0bec32c7755cf34f6cb9c0981a719cf0817e116d6178823c4f"
       }
     ],
     "BotLib/hero_silencer.lua": [
@@ -1185,15 +1199,15 @@
   "validation": {
     "lua51Syntax": 112,
     "luaTestEntries": 29,
-    "behaviorChecks": 709,
+    "behaviorChecks": 714,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "offline-passed;two-qualified-numeric-misses;off-wave-movement-confirmed",
-    "expectedBehaviorChecks": 709,
+    "status": "candidate-offline-passed;no-live-sample",
+    "expectedBehaviorChecks": 714,
     "lastCompleteVerification": {
       "behaviorCode": "8711eece09f1dc545936faa78e14e8512518e3a2",
       "lua51Syntax": 112,

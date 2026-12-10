@@ -1,0 +1,127 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "c6b3982e3aaaca03b8ace110c55ef0d0a470c834",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "599ec5ce6331dc6d559ff3e3fc1dd8c8d1c118386683c2b36e7f64330109c327",
+      "resultSha256": "c6ddda040104b7b5229a4d5d8ee711de602f90876a72e3576aeb08b8073eb14c",
+      "issues": [
+        "LANE-SHACKLES-ADMISSION"
+      ],
+      "operations": [
+        {
+          "startLine": 609,
+          "before": [
+            "local function visibleChannelControl(bot,seconds)\r\n"
+          ],
+          "after": [
+            "local function visibleChannelControl(bot, seconds, boundTarget)\r\n"
+          ]
+        },
+        {
+          "startLine": 614,
+          "before": [
+            "        if ability:GetTargetTeam()==1 or enemy:GetMana()<ability:GetManaCost() then return nil end\r\n"
+          ],
+          "after": [
+            "        if enemy == boundTarget or ability:GetTargetTeam()==1 or enemy:GetMana()<ability:GetManaCost() then return nil end\r\n",
+            "        local readyIn = boundTarget and ability:GetCooldownTimeRemaining() or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 620,
+          "before": [
+            "        local delay=walk+ability:GetCastPoint()+flight\r\n"
+          ],
+          "after": [
+            "        local delay=math.max(walk, readyIn)+ability:GetCastPoint()+flight\r\n"
+          ]
+        },
+        {
+          "startLine": 863,
+          "before": [],
+          "after": [
+            "    if risk.channelControl then\r\n",
+            "        suffix=suffix..string.format(\" channelControl=%s channelArrival=%.3f\",\r\n",
+            "            risk.channelControl,risk.channelArrival)\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 889,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- In early side lanes an offensive bind can expose the caster to another controller.\r\n",
+            "function J.CanStartOffensiveLaneChannel(bot, ability, target)\r\n",
+            "    if not eligibleForTradeRetreat(bot, DotaTime()) or not target:CanBeSeen() then return true end\r\n",
+            "    local duration = ability:GetChannelTime()\r\n",
+            "    if duration <= 0 then return true end\r\n",
+            "    local horizon = math.max(0, ability:GetCastPoint()) + duration\r\n",
+            "    local control, arrival = visibleChannelControl(bot, horizon, target)\r\n",
+            "    if not control then return true end\r\n",
+            "\r\n",
+            "    local risk = J.GetVisibleThreatBudget(bot, horizon)\r\n",
+            "    if not risk.unsafe and not risk.fieldPresent\r\n",
+            "        and bot:GetHealth() - risk.damage >= bot:GetMaxHealth() * laneTradeHealthReserve then\r\n",
+            "        return true\r\n",
+            "    end\r\n",
+            "    risk.channelControl, risk.channelArrival = control, arrival\r\n",
+            "    J.TraceLaneSafety(bot, \"lane-channel-denied\", risk)\r\n",
+            "    return false\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "6c2c25dfbec23b21ac15df5db906ff8cb673dd4c9d2510ff5b7aff08db7e3d51",
+      "resultSha256": "7477711c6acad9cedfb5d74034a10edc00464109f18d6b1c91f95bbf50a0e197",
+      "issues": [
+        "LANE-SHACKLES-ADMISSION"
+      ],
+      "operations": [
+        {
+          "startLine": 235,
+          "before": [
+            "\tcastEDesire, castETarget, sMotive = X.ConsiderE()\r\n",
+            "\tif ( castEDesire > 0 )\r\n"
+          ],
+          "after": [
+            "\tlocal offensiveChannel\r\n",
+            "\tcastEDesire, castETarget, sMotive, offensiveChannel = X.ConsiderE()\r\n",
+            "\tif castEDesire > 0\r\n",
+            "\t\tand (not offensiveChannel or J.CanStartOffensiveLaneChannel(bot, abilityE, castETarget))\r\n"
+          ]
+        },
+        {
+          "startLine": 239,
+          "before": [],
+          "after": [
+            "\t\tJ.TraceLaneSpellIntent(bot,abilityE,castETarget,sMotive)\r\n"
+          ]
+        },
+        {
+          "startLine": 642,
+          "before": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy, 'E-Battle:'..J.Chat.GetNormName( npcMostDangerousEnemy )\r\n"
+          ],
+          "after": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy, 'E-Battle:'..J.Chat.GetNormName( npcMostDangerousEnemy ), true\r\n"
+          ]
+        },
+        {
+          "startLine": 659,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, botTarget, \"E-Attack:\"..J.Chat.GetNormName( botTarget )\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, botTarget, \"E-Attack:\"..J.Chat.GetNormName( botTarget ), true\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

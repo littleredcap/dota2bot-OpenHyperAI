@@ -233,10 +233,13 @@ function X.SkillsComplement()
 
 
 	if leaving then return end
-	castEDesire, castETarget, sMotive = X.ConsiderE()
-	if ( castEDesire > 0 )
+	local offensiveChannel
+	castEDesire, castETarget, sMotive, offensiveChannel = X.ConsiderE()
+	if castEDesire > 0
+		and (not offensiveChannel or J.CanStartOffensiveLaneChannel(bot, abilityE, castETarget))
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
+		J.TraceLaneSpellIntent(bot,abilityE,castETarget,sMotive)
 
 		J.SetQueuePtToINT( bot, true )
 
@@ -640,7 +643,7 @@ function X.ConsiderE()
 		if npcMostDangerousEnemy ~= nil
 			and J.IsInRange( bot, npcMostDangerousEnemy, nCastRange + 50 )
 		then
-			return BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy, 'E-Battle:'..J.Chat.GetNormName( npcMostDangerousEnemy )
+			return BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy, 'E-Battle:'..J.Chat.GetNormName( npcMostDangerousEnemy ), true
 		end
 	end
 
@@ -657,7 +660,7 @@ function X.ConsiderE()
 		then
 			if nSkillLV >= 2 or nMP > 0.68 or J.GetHP( botTarget ) < 0.35 or nHP < 0.28
 			then
-				return BOT_ACTION_DESIRE_HIGH, botTarget, "E-Attack:"..J.Chat.GetNormName( botTarget )
+				return BOT_ACTION_DESIRE_HIGH, botTarget, "E-Attack:"..J.Chat.GetNormName( botTarget ), true
 			end
 		end
 	end

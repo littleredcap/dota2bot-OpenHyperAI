@@ -411,6 +411,72 @@ test('a change of active mode does not bypass a still-dangerous withdrawal', fun
     assert(s.roam.GetDesire()==0, 'an unrelated mode must not start a new lane retreat')
 end)
 
+local function openingShackles()
+    local s = attackHero('shadow_shaman')
+    s:activate('shadow_shaman_shackles', 1)
+    s.clock, s.bot.level, s.bot.hp, s.bot.maxhp = 245.167, 4, 341, 760
+    s.env.LANE_TOP, s.env.LANE_MID, s.env.LANE_BOT = 1, 2, 3
+    s.bot.GetAssignedLane = function() return s.env.LANE_BOT end
+    s.j.IsInTeamFight = function() return false end
+    s.j.GetVisibleThreatBudget = function() return {damage=276} end
+    s.module.ConsiderW = function() return 0 end
+    s.module.ConsiderR = function() return 0 end
+    s.module.ConsiderQ = function() return 0 end
+    s.target.x, s.target.team = 320, 3
+    local second = s.unit(380)
+    second.team, second.mana, second.cooldown = 3, 213, 0
+    local stun = s.ability('dragon_knight_dragon_tail')
+    stun.level = 1
+    stun.GetCooldownTimeRemaining = function() return second.cooldown end
+    second.abilities = {[0]=stun}
+    s.nearby = {s.target, second}
+    s.second, s.stun = second, stun
+    return s
+end
+
+test('R325 an offensive Shackles fails admission under independent reachable control and low reserve', function()
+    local s = openingShackles()
+    s.module.SkillsComplement()
+    assert(#s.actions == 0, 'offensive Shackles started despite a second visible controller')
+end)
+
+test('the same offensive Shackles can start with healthy reserve, insufficient enemy mana, or a late cooldown', function()
+    for _, adjust in ipairs({
+        function(s) s.bot.hp = 620 end,
+        function(s) s.second.mana = s.stun:GetManaCost() - 1 end,
+        function(s) s.second.cooldown = 8 end,
+    }) do
+        local s = openingShackles()
+        adjust(s)
+        s.module.SkillsComplement()
+        assert(#s.actions == 1 and s.actions[1][2] == 'shadow_shaman_shackles')
+    end
+end)
+
+test('the victim of the bind is not treated as an independent controller', function()
+    local s = openingShackles()
+    s.target.mana, s.target.abilities = 213, {[0]=s.stun}
+    s.nearby = {s.target}
+    s.module.SkillsComplement()
+    assert(#s.actions == 1 and s.actions[1][3] == s.target)
+end)
+
+test('admission never reads private state of an unseen second hero', function()
+    local s = openingShackles()
+    s.second.visible = false
+    s.second.GetAbilityInSlot = function() error('queried a fog hero') end
+    s.second.GetMana = s.second.GetAbilityInSlot
+    s.module.SkillsComplement()
+    assert(#s.actions == 1 and s.actions[1][3] == s.target)
+end)
+
+test('a direct cast to interrupt a channel keeps its existing authorization', function()
+    local s = openingShackles()
+    s.target.IsChanneling = function() return true end
+    s.module.SkillsComplement()
+    assert(#s.actions == 1 and s.actions[1][3] == s.target)
+end)
+
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)
