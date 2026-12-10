@@ -1192,7 +1192,7 @@
     "liveMatch": true,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "offline-passed;first-qualified-numeric-miss;off-wave-movement-confirmed",
+    "status": "offline-passed;two-qualified-numeric-misses;off-wave-movement-confirmed",
     "expectedBehaviorChecks": 709,
     "lastCompleteVerification": {
       "behaviorCode": "8711eece09f1dc545936faa78e14e8512518e3a2",
@@ -1623,6 +1623,34 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9132554327.md"
+    },
+    {
+      "round": 325,
+      "matchId": "9132594695",
+      "code": "8711eece09f1dc545936faa78e14e8512518e3a2",
+      "clientBuild": 7023,
+      "sourceRevision": 11328685,
+      "complete": true,
+      "qualified": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -81.933,
+      "measuredEffectiveSpeed": 3.871,
+      "lowloadGraphics": {
+        "renderScale": 0.4004329,
+        "fpsMax": 30,
+        "fpsMaxUi": 15,
+        "manualEffects": "off;texture/effects low;shadow off"
+      },
+      "formalClock": "10:00.13",
+      "actualEndSeconds": 604.0,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 534,
+        "bottomNetWorthDelta": -392,
+        "teamNetWorthDelta": 1812
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9132594695.md"
     }
   ],
   "temporaryRollbacks": [
