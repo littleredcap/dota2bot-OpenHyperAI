@@ -10,7 +10,7 @@
 
 旧OHA运行树在此新分支整体退出，不使用外层套壳分派。Lane仍是原始欲望函数、无Lua Think；TeamRoam保存目标并由原始Think发攻击；其它模式、购买、技能物品、英雄和九个通用库均来自同份发布源。原生GetTeamPlayers/GetTeamMember与参考hero_selection一致，不再需要OHA职责槽位桥接。现有game三份Valve初始化文件保留，不包含OHA对线控制。
 
-当前行为 cc88842。第326/327局实际加载，天地星龙骑两次滞留中部／河道，标准分路仍0场。三次捆完整，独立控制拒绝待实战。 [R325报告](BOT_MATCH_REGRESSION_9132594695.md)
+当前行为 cc88842。第328局Steam新会话恢复标准分路，同版0/1达标。第326/327局天地星龙骑滞留河道，单列诊断。 [R325报告](BOT_MATCH_REGRESSION_9132594695.md)
 
 ## 已声明的兼容性增量
 
