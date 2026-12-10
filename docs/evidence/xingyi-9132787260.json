@@ -4037,5 +4037,33 @@
       328
     ],
     "finishedUtc": "2026-12-10T15:55:48.836633+00:00"
+  },
+  "followUp": {
+    "behaviorCode": "1c2202be894db767d653809f503e81f74a3dd2f0",
+    "issue": "TP-SUMMON-ADMISSION-CONTINUITY",
+    "observation": {
+      "damageBudgetTime": 571.867,
+      "health": 175,
+      "focusedNonheroDamageBudget": 216,
+      "startedTeleportTime": 572.733,
+      "teleportInterruptedAt": 573.4
+    },
+    "cause": "A visible lethal summon was included in immediate damage but was absent from TP admission history when focus and the field changed.",
+    "verification": {
+      "preFixTargeted": {
+        "passed": 37,
+        "failed": 2
+      },
+      "postFixTargeted": {
+        "passed": 39,
+        "failed": 0
+      },
+      "syntax": 112,
+      "entries": 29,
+      "behavior": 719,
+      "strictOrigin": true,
+      "build": false,
+      "liveVerified": false
+    }
   }
 }
