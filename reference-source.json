@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R313 offline candidate: reject provably late WK teleport interrupts before clearing/queuing;R312 had10Q submissions/9effects;unplayed;no client per user",
+  "runtimeStatus": "R314 offline candidate: fresh selected/tower attack commit and owner-matched OnEnd release;R313 interrupt retained;unplayed;user offline only",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "928b186da524b16730d8faee0889bd68f8976bddd026bd99da93181c2e867656",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "d38d6e5df440c8ec881059bc4f9be6f0d51d23b070fe4a96450a385457d80517",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "f2cfe60594e05b8262ffa2dfe1d8b2343545405577d7fc4695d5abdc7f7d9e06",
+    "mode_team_roam_generic.lua": "9ddb4a31dcc9161a2639b635774a6b10fff2d4ebd381f8c5ef4ebb368106c9af",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -1012,6 +1012,13 @@
           "R297-QUEUED-RETREAT"
         ],
         "patchSha256": "14ae1a8db067407365b1f6f3609eb9135b319037565d4b32164ba7b7939e5b1c"
+      },
+      {
+        "kind": "r314-selected-attack-commit",
+        "issues": [
+          "RESOURCE-ATTACK-COMMIT"
+        ],
+        "patchSha256": "4448aec74066fa6ac54dcd1b092ff8edbbda789a663d3544eac5dfa6317d99c9"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1041,9 +1048,9 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 105,
-    "luaTestEntries": 22,
-    "behaviorChecks": 542,
+    "lua51Syntax": 106,
+    "luaTestEntries": 23,
+    "behaviorChecks": 575,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,

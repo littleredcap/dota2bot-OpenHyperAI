@@ -202,9 +202,13 @@ function OnEnd()
     emergencyRetreat = false
 
 	pickedItem = nil;
+    local current=bot:GetTarget()
+    if current~=nil and (current==targetUnit or current==towerCreep) then bot:SetTarget(nil) end
+    targetUnit=nil;
+    towerCreep=nil;
 	towerTime = 0;
+	towerCreepTime = 0;
 	towerCreepMode = false;
-	bot:SetTarget(nil);
 	
 end
 
@@ -244,7 +248,7 @@ function Think()
 	
 	if towerCreepMode 
 	then
-		bot:Action_AttackUnit( towerCreep, true );
+		X.SubmitSelectedAttack(towerCreep,"tower-creep");
 		return;	
 	end
 
@@ -260,14 +264,40 @@ function Think()
 	end
 	
 	if (beSpecialCarry or beSpecialSupport)
-		and targetUnit ~= nil and not targetUnit:IsNull() and targetUnit:IsAlive()
+		and targetUnit ~= nil
 	then
-		bot:Action_AttackUnit( targetUnit, true );
+		X.SubmitSelectedAttack(targetUnit,"selected");
 		return;	
 	end
 	
 end
 
+
+-- Both existing Think attack paths share the same final public eligibility
+-- check. A discarded Lua selection never cancels an engine swing or a queue.
+function X.SubmitSelectedAttack(unit, source)
+    local blocked=bot:IsDisarmed() or bot:IsHexed() or X.WillBreakInvisible(bot)
+        or bot:GetCurrentActionType()==BOT_ACTION_TYPE_DELAY
+    if blocked or not X.CanBeAttacked(unit) then
+        if targetUnit==unit then targetUnit=nil end
+        if towerCreep==unit then
+            towerCreep=nil; towerCreepMode=false; towerTime=0; towerCreepTime=0
+        end
+        if bot:GetTarget()==unit then bot:SetTarget(nil) end
+        if bot.xingyiLaneSafetyTrace==true then
+            local at=DotaTime()
+            if bot.publicAttackCommitTraceAt==nil or at-bot.publicAttackCommitTraceAt>=1 then
+                bot.publicAttackCommitTraceAt=at
+                local name="unavailable"
+                if unit~=nil and not unit:IsNull() and unit:CanBeSeen() then name=unit:GetUnitName() end
+                print(string.format("[XY attack-commit] t=%.3f source=%s target=%s result=%s",at,source,name,blocked and "caster-blocked" or "target-invalid"))
+            end
+        end
+        return false
+    end
+    bot:Action_AttackUnit(unit,true)
+    return true
+end
 
 function X.SupportFindTarget( bot )
 	
@@ -1020,9 +1050,9 @@ end
 function X.CanBeAttacked(unit)
          
 	return  unit ~= nil
-			and unit:IsAlive()
-			and unit:CanBeSeen()
 			and not unit:IsNull()
+			and unit:CanBeSeen()
+			and unit:IsAlive()
 			and not unit:IsAttackImmune()
 			and not unit:IsInvulnerable()
 			and not unit:HasModifier("modifier_fountain_glyph")

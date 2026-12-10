@@ -24,6 +24,11 @@ for _,state in ipairs({'using','casting','channel','stunned'})do
 end
 do
     local s,c=setup();s.roam.GetDesire();c.v.dead=true;local before=#s.actions
-    s.roam.Think();check(#s.actions==before,'a dead selected target is not reissued')
+    s.roam.Think()
+    local issued=false
+    for i=before+1,#s.actions do
+        if s.actions[i][1]=='attack' or s.actions[i][1]=='clear' then issued=true end
+    end
+    check(not issued and s.bot:GetTarget()==nil,'a dead selection is released without attack or engine cancellation')
 end
 print('PASS reference lane attack lifecycle '..n..' checks')

@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "clientBuild": 7022,
+  "sourceRevision": 11327836,
+  "baselineCommit": "51341f13f708245d1183698ecf52ac9e9f212700",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "f2cfe60594e05b8262ffa2dfe1d8b2343545405577d7fc4695d5abdc7f7d9e06",
+      "resultSha256": "9ddb4a31dcc9161a2639b635774a6b10fff2d4ebd381f8c5ef4ebb368106c9af",
+      "issues": [
+        "RESOURCE-ATTACK-COMMIT"
+      ],
+      "operations": [
+        {
+          "startLine": 204,
+          "before": [],
+          "after": [
+            "    local current=bot:GetTarget()\r\n",
+            "    if current~=nil and (current==targetUnit or current==towerCreep) then bot:SetTarget(nil) end\r\n",
+            "    targetUnit=nil;\r\n",
+            "    towerCreep=nil;\r\n"
+          ]
+        },
+        {
+          "startLine": 205,
+          "before": [],
+          "after": [
+            "\ttowerCreepTime = 0;\r\n"
+          ]
+        },
+        {
+          "startLine": 206,
+          "before": [
+            "\tbot:SetTarget(nil);\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 246,
+          "before": [
+            "\t\tbot:Action_AttackUnit( towerCreep, true );\r\n"
+          ],
+          "after": [
+            "\t\tX.SubmitSelectedAttack(towerCreep,\"tower-creep\");\r\n"
+          ]
+        },
+        {
+          "startLine": 262,
+          "before": [
+            "\t\tand targetUnit ~= nil and not targetUnit:IsNull() and targetUnit:IsAlive()\r\n"
+          ],
+          "after": [
+            "\t\tand targetUnit ~= nil\r\n"
+          ]
+        },
+        {
+          "startLine": 264,
+          "before": [
+            "\t\tbot:Action_AttackUnit( targetUnit, true );\r\n"
+          ],
+          "after": [
+            "\t\tX.SubmitSelectedAttack(targetUnit,\"selected\");\r\n"
+          ]
+        },
+        {
+          "startLine": 270,
+          "before": [],
+          "after": [
+            "\r\n",
+            "-- Both existing Think attack paths share the same final public eligibility\r\n",
+            "-- check. A discarded Lua selection never cancels an engine swing or a queue.\r\n",
+            "function X.SubmitSelectedAttack(unit, source)\r\n",
+            "    local blocked=bot:IsDisarmed() or bot:IsHexed() or X.WillBreakInvisible(bot)\r\n",
+            "        or bot:GetCurrentActionType()==BOT_ACTION_TYPE_DELAY\r\n",
+            "    if blocked or not X.CanBeAttacked(unit) then\r\n",
+            "        if targetUnit==unit then targetUnit=nil end\r\n",
+            "        if towerCreep==unit then\r\n",
+            "            towerCreep=nil; towerCreepMode=false; towerTime=0; towerCreepTime=0\r\n",
+            "        end\r\n",
+            "        if bot:GetTarget()==unit then bot:SetTarget(nil) end\r\n",
+            "        if bot.xingyiLaneSafetyTrace==true then\r\n",
+            "            local at=DotaTime()\r\n",
+            "            if bot.publicAttackCommitTraceAt==nil or at-bot.publicAttackCommitTraceAt>=1 then\r\n",
+            "                bot.publicAttackCommitTraceAt=at\r\n",
+            "                local name=\"unavailable\"\r\n",
+            "                if unit~=nil and not unit:IsNull() and unit:CanBeSeen() then name=unit:GetUnitName() end\r\n",
+            "                print(string.format(\"[XY attack-commit] t=%.3f source=%s target=%s result=%s\",at,source,name,blocked and \"caster-blocked\" or \"target-invalid\"))\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    bot:Action_AttackUnit(unit,true)\r\n",
+            "    return true\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 1022,
+          "before": [],
+          "after": [
+            "\t\t\tand not unit:IsNull()\r\n",
+            "\t\t\tand unit:CanBeSeen()\r\n"
+          ]
+        },
+        {
+          "startLine": 1023,
+          "before": [
+            "\t\t\tand unit:CanBeSeen()\r\n",
+            "\t\t\tand not unit:IsNull()\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}
