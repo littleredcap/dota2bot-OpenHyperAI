@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "e5961097ced9f30949fc1277e586da7e5fa5592c",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "83e1bfe2adc95f7cd8ce7c94d794624d1a50a560cd84a6c6355944369d66fa98",
+      "resultSha256": "599ec5ce6331dc6d559ff3e3fc1dd8c8d1c118386683c2b36e7f64330109c327",
+      "issues": [
+        "LANE-EXIT-REENTRY"
+      ],
+      "operations": [
+        {
+          "startLine": 910,
+          "before": [],
+          "after": [
+            "local function canStartLaneTradeExit(bot, risk, health, reserve)\r\n",
+            "    local mode = bot:GetActiveMode()\r\n",
+            "    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ATTACK and mode ~= BOT_MODE_RETREAT\r\n",
+            "        and mode ~= BOT_MODE_TEAM_ROAM and mode ~= BOT_MODE_EVASIVE_MANEUVERS then\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    if not bot:WasRecentlyDamagedByAnyHero(2.0) or health - risk.damage >= reserve then\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    local lane = bot:GetAssignedLane()\r\n",
+            "    for _, enemySide in ipairs({false, true}) do\r\n",
+            "        for _, creep in pairs(bot:GetNearbyLaneCreeps(1000, enemySide)) do\r\n",
+            "            if creep ~= nil and not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive()\r\n",
+            "                and isUnownedLaneCreep(creep) then\r\n",
+            "                local along = GetAmountAlongLane(lane, creep:GetLocation())\r\n",
+            "                if along and type(along.distance) == \"number\" and along.distance <= 600 then\r\n",
+            "                    return true\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 925,
+          "before": [
+            "    local mode = bot:GetActiveMode()\r\n",
+            "    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ATTACK and mode ~= BOT_MODE_RETREAT\r\n",
+            "        and mode ~= BOT_MODE_TEAM_ROAM and mode ~= BOT_MODE_EVASIVE_MANEUVERS then\r\n"
+          ],
+          "after": [
+            "    if risk.heroDamage <= 0 then return nil end\r\n",
+            "    local health, reserve = bot:GetHealth(), bot:GetMaxHealth() * laneTradeHealthReserve\r\n",
+            "    -- The wave and the current mode identify a new lane contest. An existing\r\n",
+            "    -- withdrawal can have moved beyond that wave while heroes still threaten it.\r\n",
+            "    if not previous and not canStartLaneTradeExit(bot, risk, health, reserve) then\r\n"
+          ]
+        },
+        {
+          "startLine": 930,
+          "before": [
+            "    local health, reserve = bot:GetHealth(), bot:GetMaxHealth() * laneTradeHealthReserve\r\n",
+            "    if risk.heroDamage <= 0 then return nil end\r\n",
+            "    if not previous and (not bot:WasRecentlyDamagedByAnyHero(2.0) or health - risk.damage >= reserve) then\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    local nearWave = false\r\n",
+            "    for _, enemySide in ipairs({false, true}) do\r\n",
+            "        for _, creep in pairs(bot:GetNearbyLaneCreeps(1000, enemySide)) do\r\n",
+            "            if creep ~= nil and not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive()\r\n",
+            "                and isUnownedLaneCreep(creep) then\r\n",
+            "                local along = GetAmountAlongLane(bot:GetAssignedLane(), creep:GetLocation())\r\n",
+            "                if along and type(along.distance) == \"number\" and along.distance <= 600 then\r\n",
+            "                    nearWave = true\r\n",
+            "                    break\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        if nearWave then break end\r\n",
+            "    end\r\n",
+            "    if not nearWave then return nil end\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}

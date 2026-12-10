@@ -233,13 +233,14 @@ test('R317 overshooting a reached retreat point does not send the bot backwards'
     s.clock,s.bot.v.x,s.bot.v.hp=485.967,-599,378
     s.nearby={}
     projected=259
-    assert(s.roam.GetDesire()==0)
+    assert(s.roam.GetDesire()==1.10 and first.completed)
     s.clock,s.bot.v.x,s.bot.v.hp=486.367,-721,319
     projected=192
     assert(s.clock<first.deadline)
-    assert(s.roam.GetDesire()==0,'reached point was selected again behind the bot')
+    assert(s.roam.GetDesire()==1.10)
     s.roam.Think()
-    assert(#s.movements()==1,'a completed leg must not move back to its target')
+    assert(#s.movements()==2 and s.movements()[2].x==-1321,
+        'a completed leg must select a new waypoint ahead of the current position')
 end)
 
 local function earlyPressureDuringExit(mode, distance, hp, mana)
@@ -357,6 +358,57 @@ test('expiry releases a now-safe unfinished route instead of retaining stale sta
     assert(risk.reentryLeg == 'expired' and risk.reentryOutcome == 'release')
     s.roam.Think()
     assert(#s.movements() == 1)
+end)
+
+local function shamanOffWaveRetreat()
+    local s = opening()
+    s.bot.v.name, s.bot.v.maxhp, s.bot.v.move = 'npc_dota_hero_shadow_shaman', 760, 285
+    s.clock = 312.033
+    s.j.NoteLaneRetreatSubmission(s.bot, {x=-600,y=0})
+    s.clock, s.bot.v.x, s.bot.v.y, s.bot.v.hp = 314.233, -529, -31, 285
+    s.bot.v.recentDamage = false
+    s.nearby={}
+    s.projected=117
+    s.j.GetVisibleThreatBudget=function()
+        return {damage=s.projected,heroDamage=s.projected,disengage=false,
+            fieldPresent=false,dotDamage=0,possibleDotDamage=0}
+    end
+    return s
+end
+
+test('R323 a completed withdrawal stays protected beyond the creep wave', function()
+    local s = shamanOffWaveRetreat()
+    local emergency, risk = s.j.ShouldDisengageLane(s.bot)
+    assert(not emergency and risk.laneExit, 'missing creep wave skipped the retreat check at 168 projected HP')
+    assert(risk.reentryLeg=='arrived' and risk.reentryOutcome=='new-waypoint')
+    assert(s.roam.GetDesire()==1.10)
+    s.roam.Think()
+    assert(#s.movements()==1 and s.movements()[1].x==-1129)
+    assert(s.bot.publicLaneRetreat.started==314.233)
+end)
+
+test('an active withdrawal releases anywhere when the return is now safe', function()
+    local s = shamanOffWaveRetreat()
+    s.bot.v.hp = 475
+    assert(s.roam.GetDesire()==0)
+    assert(not s.bot.publicLaneRetreat, 'missing creep wave kept a stale retreat after contact became safe')
+    local _, risk = s.j.ShouldDisengageLane(s.bot)
+    assert(risk.reentryLeg=='arrived' and risk.reentryOutcome=='release')
+    s.roam.Think()
+    assert(#s.movements()==0)
+end)
+
+test('a change of active mode does not bypass a still-dangerous withdrawal', function()
+    local s = shamanOffWaveRetreat()
+    s.nearby = {s.unit {pid=-1,x=160}}
+    s.bot.v.mode = 18
+    assert(s.roam.GetDesire()==1.10, 'a mode change released an already-controlled retreat')
+    s.roam.Think()
+    assert(#s.movements()==1)
+    s.bot.publicLaneRetreat = nil
+    s.clock = 314.367
+    s.bot.v.recentDamage = true
+    assert(s.roam.GetDesire()==0, 'an unrelated mode must not start a new lane retreat')
 end)
 
 for _, error in ipairs(errors) do print('FAIL '..error) end

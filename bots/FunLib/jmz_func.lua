@@ -908,6 +908,30 @@ local function selectLaneRetreatWaypoint(bot, previous)
     end
 end
 
+local function canStartLaneTradeExit(bot, risk, health, reserve)
+    local mode = bot:GetActiveMode()
+    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ATTACK and mode ~= BOT_MODE_RETREAT
+        and mode ~= BOT_MODE_TEAM_ROAM and mode ~= BOT_MODE_EVASIVE_MANEUVERS then
+        return false
+    end
+    if not bot:WasRecentlyDamagedByAnyHero(2.0) or health - risk.damage >= reserve then
+        return false
+    end
+    local lane = bot:GetAssignedLane()
+    for _, enemySide in ipairs({false, true}) do
+        for _, creep in pairs(bot:GetNearbyLaneCreeps(1000, enemySide)) do
+            if creep ~= nil and not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive()
+                and isUnownedLaneCreep(creep) then
+                local along = GetAmountAlongLane(lane, creep:GetLocation())
+                if along and type(along.distance) == "number" and along.distance <= 600 then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
 local function laneTradeExit(bot, risk, at)
     local previous = bot.publicLaneRetreat
     local contact = risk.heroDamage > 0 or risk.fieldPresent or risk.dotDamage > 0 or risk.possibleDotDamage > 0
@@ -923,31 +947,13 @@ local function laneTradeExit(bot, risk, at)
         end
         -- An expired waypoint ends the current movement leg. Contact still needs a decision.
     end
-    local mode = bot:GetActiveMode()
-    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ATTACK and mode ~= BOT_MODE_RETREAT
-        and mode ~= BOT_MODE_TEAM_ROAM and mode ~= BOT_MODE_EVASIVE_MANEUVERS then
-        return nil
-    end
-    local health, reserve = bot:GetHealth(), bot:GetMaxHealth() * laneTradeHealthReserve
     if risk.heroDamage <= 0 then return nil end
-    if not previous and (not bot:WasRecentlyDamagedByAnyHero(2.0) or health - risk.damage >= reserve) then
+    local health, reserve = bot:GetHealth(), bot:GetMaxHealth() * laneTradeHealthReserve
+    -- The wave and the current mode identify a new lane contest. An existing
+    -- withdrawal can have moved beyond that wave while heroes still threaten it.
+    if not previous and not canStartLaneTradeExit(bot, risk, health, reserve) then
         return nil
     end
-    local nearWave = false
-    for _, enemySide in ipairs({false, true}) do
-        for _, creep in pairs(bot:GetNearbyLaneCreeps(1000, enemySide)) do
-            if creep ~= nil and not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive()
-                and isUnownedLaneCreep(creep) then
-                local along = GetAmountAlongLane(bot:GetAssignedLane(), creep:GetLocation())
-                if along and type(along.distance) == "number" and along.distance <= 600 then
-                    nearWave = true
-                    break
-                end
-            end
-        end
-        if nearWave then break end
-    end
-    if not nearWave then return nil end
     local reason = "trade-survival-reserve"
     if previous then
         -- Re-entering commits travel as well as the next exchange. Keep the
