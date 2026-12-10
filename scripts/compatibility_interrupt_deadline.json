@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "clientBuild": 7022,
+  "sourceRevision": 11327836,
+  "baselineCommit": "0b67b2d6ab7734a8004f953523bfcd81c475f45b",
+  "files": {
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "76da05e80d4fba341f3948af26a708c2c1dba145ba3cbf73ea1ebc1d8d9c487c",
+      "resultSha256": "b5336f940ad6540c268eda9faf8481d89be57326f0df7c4e695235d4b1d79c09",
+      "issues": [
+        "WK-TP-INTERRUPT-DEADLINE"
+      ],
+      "operations": [
+        {
+          "startLine": 179,
+          "before": [
+            "\tif ( castQDesire > 0 )\r\n"
+          ],
+          "after": [
+            "\tif castQDesire > 0 and J.CanBreakTeleport(bot,castQTarget,\r\n",
+            "        abilityQ:GetCastPoint(),abilityQ:GetSpecialValueFloat(\"blast_speed\"),abilityQ:GetCastRange())\r\n"
+          ]
+        },
+        {
+          "startLine": 185,
+          "before": [
+            "            print(string.format(\"[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d\",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions()))\r\n"
+          ],
+          "after": [
+            "            print(string.format(\"[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d target=%s distance=%.1f castRange=%.1f tpRemaining=%.3f\",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions(),castQTarget:GetUnitName(),GetUnitToUnitDistance(bot,castQTarget),abilityQ:GetCastRange(),J.GetModifierTime(castQTarget,\"modifier_teleporting\")))\r\n"
+          ]
+        },
+        {
+          "startLine": 248,
+          "before": [],
+          "after": [
+            "            and J.CanBreakTeleport(bot,npcEnemy,nCastPoint,nProjectileSpeed,abilityQ:GetCastRange())\r\n"
+          ]
+        }
+      ]
+    },
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "fb56727f81fadea925fbdf7aa3fed0482e11dc775472e585c31fbd1a115a4c64",
+      "resultSha256": "db3368638388bc576ac275de0db05ce1a8ee92dcac0bc24cf7b809d4eb19c1ad",
+      "issues": [
+        "WK-TP-INTERRUPT-DEADLINE"
+      ],
+      "operations": [
+        {
+          "startLine": 3936,
+          "before": [
+            "function J.CanBreakTeleport( bot, unit, nPointTime, nProjectSpeed )\r\n"
+          ],
+          "after": [
+            "-- A visible stationary teleport has a public deadline. This is an optimistic\r\n",
+            "-- arrival bound: walking to the real cast range + cast point + remaining flight.\r\n",
+            "-- Failing it proves the interrupt is too late; passing is not a path/turn guarantee.\r\n",
+            "function J.CanBreakTeleport(bot, unit, nPointTime, nProjectSpeed, nCastRange)\r\n",
+            "    if unit==nil or unit:IsNull() or not unit:CanBeSeen() then return false end\r\n",
+            "    if not unit:HasModifier(\"modifier_teleporting\") then return true end\r\n",
+            "    local remaining=J.GetModifierTime(unit,\"modifier_teleporting\")\r\n",
+            "    if remaining<=0 then return false end\r\n",
+            "    local distance=GetUnitToUnitDistance(bot,unit)\r\n",
+            "    local range=math.max(0,nCastRange or distance)\r\n",
+            "    local walk=math.max(0,distance-range)\r\n",
+            "    local walkTime=0\r\n",
+            "    if walk>0 then\r\n",
+            "        local speed=bot:GetCurrentMovementSpeed()\r\n",
+            "        if bot:IsRooted() or speed<=0 then return false end\r\n",
+            "        walkTime=walk/speed\r\n",
+            "    end\r\n",
+            "    local flight=nProjectSpeed>0 and math.min(distance,range)/nProjectSpeed or 0\r\n",
+            "    return walkTime+nPointTime+flight<remaining\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 3938,
+          "before": [
+            "\tif unit:HasModifier( \"modifier_teleporting\" )\r\n",
+            "\tthen\r\n",
+            "\t\treturn J.GetCastPoint( bot, unit, nPointTime, nProjectSpeed ) < J.GetModifierTime( unit, \"modifier_teleporting\" )\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\treturn true\r\n",
+            "\r\n",
+            "end\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}

@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R3129131440503/7022 actual5heroes;10WKQsubmissions/9confirmed/1unexecuted;1W3summons;team+1894,bottom-727,ordinaryGold-55;offline followup per user,no next match",
+  "runtimeStatus": "R313 offline candidate: reject provably late WK teleport interrupts before clearing/queuing;R312 had10Q submissions/9effects;unplayed;no client per user",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "928b186da524b16730d8faee0889bd68f8976bddd026bd99da93181c2e867656",
@@ -147,7 +147,7 @@
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
     "BotLib/hero_shadow_shaman.lua": "ff99f72d3be1fffef734710c648f622520140ece5edfbb63fecb5516965ddc00",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
-    "BotLib/hero_skeleton_king.lua": "76da05e80d4fba341f3948af26a708c2c1dba145ba3cbf73ea1ebc1d8d9c487c",
+    "BotLib/hero_skeleton_king.lua": "b5336f940ad6540c268eda9faf8481d89be57326f0df7c4e695235d4b1d79c09",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
     "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
     "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "fb56727f81fadea925fbdf7aa3fed0482e11dc775472e585c31fbd1a115a4c64"
+    "FunLib/jmz_func.lua": "db3368638388bc576ac275de0db05ce1a8ee92dcac0bc24cf7b809d4eb19c1ad"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -340,6 +340,13 @@
           "LANE-DAMAGE-FOLLOWUP"
         ],
         "patchSha256": "adad03c07e5182ec1f2833eec88b4c19104d68b0d17ba63ca5a9b57f0c53eea3"
+      },
+      {
+        "kind": "r313-teleport-interrupt-deadline",
+        "issues": [
+          "WK-TP-INTERRUPT-DEADLINE"
+        ],
+        "patchSha256": "9625a586d1bb7c9b6163e692778ef45e241140492e13a56bd5427afbf5d002bd"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -936,6 +943,13 @@
           "LANE-DAMAGE-FOLLOWUP"
         ],
         "patchSha256": "adad03c07e5182ec1f2833eec88b4c19104d68b0d17ba63ca5a9b57f0c53eea3"
+      },
+      {
+        "kind": "r313-teleport-interrupt-deadline",
+        "issues": [
+          "WK-TP-INTERRUPT-DEADLINE"
+        ],
+        "patchSha256": "9625a586d1bb7c9b6163e692778ef45e241140492e13a56bd5427afbf5d002bd"
       }
     ],
     "BotLib/hero_sniper.lua": [
@@ -1027,14 +1041,14 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 104,
-    "luaTestEntries": 21,
-    "behaviorChecks": 526,
+    "lua51Syntax": 105,
+    "luaTestEntries": 22,
+    "behaviorChecks": 542,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false
   },
   "liveMatches": [

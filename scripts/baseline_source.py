@@ -50,7 +50,8 @@ def adapt(relative,raw):
                           ('compatibility_recovery.json','r308-recovery-eligibility'),
                           ('compatibility_lane_return.json','r309-recovery-and-lane-return'),
                           ('compatibility_summon_fields.json','r310-public-summoned-field'),
-                          ('compatibility_lane_combat.json','r311-single-spell-owner-and-followup')]:
+                          ('compatibility_lane_combat.json','r311-single-spell-owner-and-followup'),
+                          ('compatibility_interrupt_deadline.json','r313-teleport-interrupt-deadline')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

@@ -3934,16 +3934,27 @@ function J.GetCastDelay( bot, unit, nPointTime, nProjectSpeed )
 end
 
 
-function J.CanBreakTeleport( bot, unit, nPointTime, nProjectSpeed )
-
-	if unit:HasModifier( "modifier_teleporting" )
-	then
-		return J.GetCastPoint( bot, unit, nPointTime, nProjectSpeed ) < J.GetModifierTime( unit, "modifier_teleporting" )
-	end
-
-	return true
-
+-- A visible stationary teleport has a public deadline. This is an optimistic
+-- arrival bound: walking to the real cast range + cast point + remaining flight.
+-- Failing it proves the interrupt is too late; passing is not a path/turn guarantee.
+function J.CanBreakTeleport(bot, unit, nPointTime, nProjectSpeed, nCastRange)
+    if unit==nil or unit:IsNull() or not unit:CanBeSeen() then return false end
+    if not unit:HasModifier("modifier_teleporting") then return true end
+    local remaining=J.GetModifierTime(unit,"modifier_teleporting")
+    if remaining<=0 then return false end
+    local distance=GetUnitToUnitDistance(bot,unit)
+    local range=math.max(0,nCastRange or distance)
+    local walk=math.max(0,distance-range)
+    local walkTime=0
+    if walk>0 then
+        local speed=bot:GetCurrentMovementSpeed()
+        if bot:IsRooted() or speed<=0 then return false end
+        walkTime=walk/speed
+    end
+    local flight=nProjectSpeed>0 and math.min(distance,range)/nProjectSpeed or 0
+    return walkTime+nPointTime+flight<remaining
 end
+
 
 ----------
 ---

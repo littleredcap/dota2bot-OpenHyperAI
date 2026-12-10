@@ -197,6 +197,7 @@ return function(hero, choice, outfit)
     j.Role.IsPvNMode=function()return false end;j.Role.IsAllShadow=function()return false end
     j.SetUserHeroInit=function(...)return ...end
     s.actualCanNotUseAbility=j.CanNotUseAbility
+    s.actualSetQueuePtToINT=j.SetQueuePtToINT
     j.CanNotUseAbility=function()return false end;j.SetQueuePtToINT=function()end;j.SetReportMotive=function()end
     j.IsItemAvailable=function(name)return s.items[name]end
     j.IsGoingOnSomeone=function(u)return u.going or (u==s.bot and s.going)end

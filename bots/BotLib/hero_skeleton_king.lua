@@ -177,13 +177,14 @@ function X.SkillsComplement()
 
 
 	castQDesire, castQTarget = X.ConsiderQ()
-	if ( castQDesire > 0 )
+	if castQDesire > 0 and J.CanBreakTeleport(bot,castQTarget,
+        abilityQ:GetCastPoint(),abilityQ:GetSpecialValueFloat("blast_speed"),abilityQ:GetCastRange())
 	then
 
 		J.SetQueuePtToINT( bot, false )
 
         if bot.xingyiLaneSafetyTrace==true then
-            print(string.format("[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions()))
+            print(string.format("[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d target=%s distance=%.1f castRange=%.1f tpRemaining=%.3f",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions(),castQTarget:GetUnitName(),GetUnitToUnitDistance(bot,castQTarget),abilityQ:GetCastRange(),J.GetModifierTime(castQTarget,"modifier_teleporting")))
         end
 		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
 		return
@@ -246,6 +247,7 @@ function X.ConsiderQ()
 		if J.IsValid( npcEnemy )
 			and J.CanCastOnNonMagicImmune( npcEnemy )
 			and J.CanCastOnTargetAdvanced( npcEnemy )
+            and J.CanBreakTeleport(bot,npcEnemy,nCastPoint,nProjectileSpeed,abilityQ:GetCastRange())
 		then
 			if npcEnemy:IsChanneling()
 			then
