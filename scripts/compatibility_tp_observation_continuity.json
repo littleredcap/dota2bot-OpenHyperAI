@@ -1,0 +1,228 @@
+{
+  "format": 1,
+  "clientBuild": 7022,
+  "sourceRevision": 11327836,
+  "baselineCommit": "0eee4c1e41cfed609ea92d236ea1c3d38e4c4742",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "db3368638388bc576ac275de0db05ce1a8ee92dcac0bc24cf7b809d4eb19c1ad",
+      "resultSha256": "788822dadb7cd2d02323c1773d75479f127255095b054083ebf46a1fb041945c",
+      "issues": [
+        "TP-ADMISSION-OBSERVATION-CONTINUITY"
+      ],
+      "operations": [
+        {
+          "startLine": 296,
+          "before": [],
+          "after": [
+            "-- One observation time per actual public source. Updating another source\r\n",
+            "-- must neither forget an unseen hazard nor renew its qualification deadline.\r\n",
+            "local function rememberTeleportHeroHazards(bot,sources)\r\n",
+            "    local at=DotaTime()\r\n",
+            "    local observations=bot.publicTeleportAdmission or {}\r\n",
+            "    for source,observedAt in pairs(observations) do\r\n",
+            "        if observedAt>at then observations[source]=nil end\r\n",
+            "    end\r\n",
+            "    for source in pairs(sources) do observations[source]=at end\r\n",
+            "    bot.publicTeleportAdmission=next(observations)~=nil and observations or nil\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 302,
+          "before": [
+            "        fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false}\r\n",
+            "    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; return result end\r\n"
+          ],
+          "after": [
+            "        fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,\r\n",
+            "        visibleHeroSources={},heroThreatSources={}}\r\n",
+            "    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; return result end\r\n"
+          ]
+        },
+        {
+          "startLine": 337,
+          "before": [
+            "        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then\r\n",
+            "            local budget = attackDamage(enemy,horizon)\r\n",
+            "            local bestSpell = 0\r\n",
+            "            local distance = GetUnitToUnitDistance(bot,enemy)\r\n",
+            "            for slot=0,5 do\r\n",
+            "                local a = enemy:GetAbilityInSlot(slot)\r\n",
+            "                if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()\r\n",
+            "                    and enemy:GetMana() >= a:GetManaCost() and a:GetTargetTeam() ~= 1 then\r\n",
+            "                    local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat(\"damage\"))\r\n",
+            "                    if raw > 0 then\r\n",
+            "                        local range = a:GetCastRange()\r\n",
+            "                        if range <= 0 then range = a:GetAOERadius() end\r\n",
+            "                        local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())\r\n",
+            "                        local projectile = a:GetSpecialValueFloat(\"projectile_speed\")\r\n",
+            "                        local delay = walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)\r\n",
+            "                        if delay <= horizon then\r\n",
+            "                            local kind = a:GetDamageType()\r\n",
+            "                            if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end\r\n",
+            "                            local damage = bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)\r\n",
+            "                            if a:GetName()==\"warlock_shadow_word\" then\r\n",
+            "                                local effect=bot.publicWordEffects.effects[enemy]\r\n",
+            "                                if effect~=nil then damage=math.max(0,damage-(effect.budgetedDamage or 0)) end\r\n"
+          ],
+          "after": [
+            "        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() then\r\n",
+            "            result.visibleHeroSources[enemy]=true\r\n",
+            "            if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then\r\n",
+            "                local budget = attackDamage(enemy,horizon)\r\n",
+            "                local bestSpell = 0\r\n",
+            "                local distance = GetUnitToUnitDistance(bot,enemy)\r\n",
+            "                for slot=0,5 do\r\n",
+            "                    local a = enemy:GetAbilityInSlot(slot)\r\n",
+            "                    if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()\r\n",
+            "                        and enemy:GetMana() >= a:GetManaCost() and a:GetTargetTeam() ~= 1 then\r\n",
+            "                        local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat(\"damage\"))\r\n",
+            "                        if raw > 0 then\r\n",
+            "                            local range = a:GetCastRange()\r\n",
+            "                            if range <= 0 then range = a:GetAOERadius() end\r\n",
+            "                            local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())\r\n",
+            "                            local projectile = a:GetSpecialValueFloat(\"projectile_speed\")\r\n",
+            "                            local delay = walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)\r\n",
+            "                            if delay <= horizon then\r\n",
+            "                                local kind = a:GetDamageType()\r\n",
+            "                                if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end\r\n",
+            "                                local damage = bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)\r\n",
+            "                                if a:GetName()==\"warlock_shadow_word\" then\r\n",
+            "                                    local effect=bot.publicWordEffects.effects[enemy]\r\n",
+            "                                    if effect~=nil then damage=math.max(0,damage-(effect.budgetedDamage or 0)) end\r\n",
+            "                                end\r\n",
+            "                                local combo = damage+attackDamage(enemy,horizon-delay)\r\n",
+            "                                if combo > budget then budget,bestSpell = combo,damage end\r\n"
+          ]
+        },
+        {
+          "startLine": 360,
+          "before": [
+            "                            local combo = damage+attackDamage(enemy,horizon-delay)\r\n",
+            "                            if combo > budget then budget,bestSpell = combo,damage end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 365,
+          "before": [],
+          "after": [
+            "                if budget>0 then result.heroThreatSources[enemy]=true end\r\n",
+            "                result.heroDamage = result.heroDamage+budget\r\n",
+            "                result.spellDamage = result.spellDamage+bestSpell\r\n",
+            "                observeFieldSource(enemy)\r\n"
+          ]
+        },
+        {
+          "startLine": 366,
+          "before": [
+            "            result.heroDamage = result.heroDamage+budget\r\n",
+            "            result.spellDamage = result.spellDamage+bestSpell\r\n",
+            "            observeFieldSource(enemy)\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 465,
+          "before": [],
+          "after": [
+            "    -- Record where the public input is actually observed, including during\r\n",
+            "    -- retreat/stun frames in which the item selector cannot run. Retain only\r\n",
+            "    -- identities and observation time, never live private reads of fog units.\r\n",
+            "    if result.unsafe and result.heroDamage>0 and not bot:HasModifier(\"modifier_teleporting\") then\r\n",
+            "        rememberTeleportHeroHazards(bot,result.heroThreatSources)\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 528,
+          "before": [
+            "                if delay~=nil then return ability:GetName(),delay end\r\n"
+          ],
+          "after": [
+            "                if delay~=nil then return ability:GetName(),delay,enemy end\r\n"
+          ]
+        },
+        {
+          "startLine": 534,
+          "before": [
+            "                    if delay~=nil then return item:GetName(),delay end\r\n"
+          ],
+          "after": [
+            "                    if delay~=nil then return item:GetName(),delay,enemy end\r\n"
+          ]
+        },
+        {
+          "startLine": 543,
+          "before": [
+            "            return p.ability:GetName(),0\r\n"
+          ],
+          "after": [
+            "            return p.ability:GetName(),0,source\r\n"
+          ]
+        },
+        {
+          "startLine": 551,
+          "before": [],
+          "after": [
+            "        if bot~=nil and not bot:IsNull() then bot.publicTeleportAdmission=nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 572,
+          "before": [
+            "        local control,delay=visibleChannelControl(bot,seconds)\r\n"
+          ],
+          "after": [
+            "        local control,delay,controller=visibleChannelControl(bot,seconds)\r\n"
+          ]
+        },
+        {
+          "startLine": 576,
+          "before": [],
+          "after": [
+            "        -- TP-ADMISSION-CONTINUITY: retain only actual recent public hero\r\n",
+            "        -- hazards. A source missing from sight is not positive clearance.\r\n",
+            "        -- The same decision governs selection and the sole item writer.\r\n",
+            "        local at=DotaTime()\r\n",
+            "        if controller~=nil then rememberTeleportHeroHazards(bot,{[controller]=true}) end\r\n",
+            "        local observations=bot.publicTeleportAdmission\r\n",
+            "        if reason==nil and observations~=nil then\r\n",
+            "            local latest=nil\r\n",
+            "            for source,observedAt in pairs(observations) do\r\n",
+            "                -- Positive current evidence may clear this source. A different\r\n",
+            "                -- visible source cannot clear or extend an unseen source.\r\n",
+            "                if observedAt>at or at>=observedAt+seconds or risk.visibleHeroSources[source] then\r\n",
+            "                    observations[source]=nil\r\n",
+            "                else\r\n",
+            "                    latest=math.max(latest or observedAt,observedAt)\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "            if next(observations)==nil then bot.publicTeleportAdmission=nil end\r\n",
+            "            if latest~=nil then\r\n",
+            "                reason=\"recent-threat-not-cleared\"\r\n",
+            "                risk.tpRecentThreatAge=at-latest\r\n",
+            "                risk.tpClearDeadline=latest+seconds\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        -- Deferred calls never renew the observation. Root/finite-life or\r\n",
+            "        -- minion/field denial alone creates no hero history. Already-running\r\n",
+            "        -- TP keeps its actual remaining-time decision, without this hold.\r\n"
+          ]
+        },
+        {
+          "startLine": 709,
+          "before": [],
+          "after": [
+            "    end\r\n",
+            "    if risk.tpRecentThreatAge~=nil then\r\n",
+            "        suffix=suffix..string.format(\" tpRecentThreatAge=%.3f tpClearDeadline=%.3f\",\r\n",
+            "            risk.tpRecentThreatAge,risk.tpClearDeadline)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

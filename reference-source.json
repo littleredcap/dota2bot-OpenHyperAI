@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R315 offline candidate: nearest eligible Tango tree across existing pools and opt-in submission evidence;R313/R314 retained;zero live;user offline only",
+  "runtimeStatus": "R313 TP public-observation candidate: per-source history,actual-duration expiry,positive visible clearance;243 focused checks passed;complete regression deferred for thermal constraint;client prohibited by latest instruction;0live",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "4a3dd3028c77267e3fe63c84157d071814523375f9a5b564552c22a82e42af1d",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "db3368638388bc576ac275de0db05ce1a8ee92dcac0bc24cf7b809d4eb19c1ad"
+    "FunLib/jmz_func.lua": "788822dadb7cd2d02323c1773d75479f127255095b054083ebf46a1fb041945c"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -347,6 +347,13 @@
           "WK-TP-INTERRUPT-DEADLINE"
         ],
         "patchSha256": "9625a586d1bb7c9b6163e692778ef45e241140492e13a56bd5427afbf5d002bd"
+      },
+      {
+        "kind": "r313-tp-admission-observation-continuity",
+        "issues": [
+          "TP-ADMISSION-OBSERVATION-CONTINUITY"
+        ],
+        "patchSha256": "784c8b4aa7ea1ef67197533a7ada531b9a6a1cf56cfa8214950f149452573489"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1055,15 +1062,26 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 107,
-    "luaTestEntries": 24,
-    "behaviorChecks": 600,
+    "lua51Syntax": 108,
+    "luaTestEntries": 25,
+    "behaviorChecks": null,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
-    "liveMatchPassed": false
+    "liveMatchPassed": false,
+    "status": "targeted-only;complete-suite-required-before-live",
+    "expectedBehaviorChecks": 634,
+    "lastCompleteVerification": {
+      "behaviorCode": "57e2ee618357700f10e74841e03dac81d31bb215",
+      "lua51Syntax": 107,
+      "luaTestEntries": 24,
+      "behaviorChecks": 600
+    },
+    "targetedBehaviorChecks": 243,
+    "targetedLuaTestEntries": 7,
+    "modifiedLuaSyntaxChecks": 2
   },
   "liveMatches": [
     {

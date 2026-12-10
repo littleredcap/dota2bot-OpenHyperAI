@@ -294,14 +294,27 @@ local function isUnownedLaneCreep(unit)
         and not unit:IsHero() and unit:GetPlayerID()==-1
 end
 
+-- One observation time per actual public source. Updating another source
+-- must neither forget an unseen hazard nor renew its qualification deadline.
+local function rememberTeleportHeroHazards(bot,sources)
+    local at=DotaTime()
+    local observations=bot.publicTeleportAdmission or {}
+    for source,observedAt in pairs(observations) do
+        if observedAt>at then observations[source]=nil end
+    end
+    for source in pairs(sources) do observations[source]=at end
+    bot.publicTeleportAdmission=next(observations)~=nil and observations or nil
+end
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
         minionDamage=0, towerDamage=0, projectileDamage=0,
         dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,
         recoveryBreakDamage=0,recoveryChipDamage=0,
-        fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false}
-    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; return result end
+        fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
+        visibleHeroSources={},heroThreatSources={}}
+    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; return result end
     if bot:IsInvulnerable() then return result end
     local word=wordEffectBudget(bot,horizon)
     result.dotDamage=word.known;result.possibleDotDamage=word.possible
@@ -335,38 +348,42 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     end
     for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do
         -- Never query an unseen caster's mana, abilities, position or amp.
-        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
-            local budget = attackDamage(enemy,horizon)
-            local bestSpell = 0
-            local distance = GetUnitToUnitDistance(bot,enemy)
-            for slot=0,5 do
-                local a = enemy:GetAbilityInSlot(slot)
-                if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()
-                    and enemy:GetMana() >= a:GetManaCost() and a:GetTargetTeam() ~= 1 then
-                    local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))
-                    if raw > 0 then
-                        local range = a:GetCastRange()
-                        if range <= 0 then range = a:GetAOERadius() end
-                        local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())
-                        local projectile = a:GetSpecialValueFloat("projectile_speed")
-                        local delay = walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)
-                        if delay <= horizon then
-                            local kind = a:GetDamageType()
-                            if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
-                            local damage = bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)
-                            if a:GetName()=="warlock_shadow_word" then
-                                local effect=bot.publicWordEffects.effects[enemy]
-                                if effect~=nil then damage=math.max(0,damage-(effect.budgetedDamage or 0)) end
+        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() then
+            result.visibleHeroSources[enemy]=true
+            if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+                local budget = attackDamage(enemy,horizon)
+                local bestSpell = 0
+                local distance = GetUnitToUnitDistance(bot,enemy)
+                for slot=0,5 do
+                    local a = enemy:GetAbilityInSlot(slot)
+                    if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()
+                        and enemy:GetMana() >= a:GetManaCost() and a:GetTargetTeam() ~= 1 then
+                        local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))
+                        if raw > 0 then
+                            local range = a:GetCastRange()
+                            if range <= 0 then range = a:GetAOERadius() end
+                            local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())
+                            local projectile = a:GetSpecialValueFloat("projectile_speed")
+                            local delay = walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)
+                            if delay <= horizon then
+                                local kind = a:GetDamageType()
+                                if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
+                                local damage = bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)
+                                if a:GetName()=="warlock_shadow_word" then
+                                    local effect=bot.publicWordEffects.effects[enemy]
+                                    if effect~=nil then damage=math.max(0,damage-(effect.budgetedDamage or 0)) end
+                                end
+                                local combo = damage+attackDamage(enemy,horizon-delay)
+                                if combo > budget then budget,bestSpell = combo,damage end
                             end
-                            local combo = damage+attackDamage(enemy,horizon-delay)
-                            if combo > budget then budget,bestSpell = combo,damage end
                         end
                     end
                 end
+                if budget>0 then result.heroThreatSources[enemy]=true end
+                result.heroDamage = result.heroDamage+budget
+                result.spellDamage = result.spellDamage+bestSpell
+                observeFieldSource(enemy)
             end
-            result.heroDamage = result.heroDamage+budget
-            result.spellDamage = result.spellDamage+bestSpell
-            observeFieldSource(enemy)
         end
     end
     local counted = {}
@@ -463,6 +480,12 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     -- until the public effect clears or a visible source supplies its value.
     result.disengage = result.lethal or result.unknownField
     result.unsafe = result.disengage or result.unknownProjectile or result.unknownDot
+    -- Record where the public input is actually observed, including during
+    -- retreat/stun frames in which the item selector cannot run. Retain only
+    -- identities and observation time, never live private reads of fog units.
+    if result.unsafe and result.heroDamage>0 and not bot:HasModifier("modifier_teleporting") then
+        rememberTeleportHeroHazards(bot,result.heroThreatSources)
+    end
     return result
 end
 
@@ -526,13 +549,13 @@ local function visibleChannelControl(bot,seconds)
             for slot=0,5 do
                 local ability=enemy:GetAbilityInSlot(slot)
                 local delay=ability~=nil and arrival(enemy,ability,false) or nil
-                if delay~=nil then return ability:GetName(),delay end
+                if delay~=nil then return ability:GetName(),delay,enemy end
             end
             if type(enemy.GetItemInSlot)=="function" then
                 for slot=0,5 do
                     local item=enemy:GetItemInSlot(slot)
                     local delay=item~=nil and arrival(enemy,item,false) or nil
-                    if delay~=nil then return item:GetName(),delay end
+                    if delay~=nil then return item:GetName(),delay,enemy end
                 end
             end
         end
@@ -541,7 +564,7 @@ local function visibleChannelControl(bot,seconds)
         local source=p.caster
         if not p.is_attack and source~=nil and not source:IsNull() and source:CanBeSeen()
             and source:GetTeam()~=bot:GetTeam() and arrival(source,p.ability,true)~=nil then
-            return p.ability:GetName(),0
+            return p.ability:GetName(),0,source
         end
     end
     return nil
@@ -549,6 +572,7 @@ end
 
 function J.GetTeleportDecision(bot,item)
     if bot==nil or bot:IsNull() or not bot:IsAlive() then
+        if bot~=nil and not bot:IsNull() then bot.publicTeleportAdmission=nil end
         return {state="deny",reason="invalid-actor",canStart=false,cancel=false,risk={}}
     end
     local ongoing=bot:HasModifier("modifier_teleporting")
@@ -570,10 +594,37 @@ function J.GetTeleportDecision(bot,item)
     end
     if not ongoing and bot:IsRooted() then reason=reason or "rooted" end
     if not ongoing then
-        local control,delay=visibleChannelControl(bot,seconds)
+        local control,delay,controller=visibleChannelControl(bot,seconds)
         risk.tpControl=control;risk.tpControlArrival=delay
         if control~=nil then reason=reason or "visible-control" end
         if risk.unsafe then reason=reason or "unsafe-start" end
+        -- TP-ADMISSION-CONTINUITY: retain only actual recent public hero
+        -- hazards. A source missing from sight is not positive clearance.
+        -- The same decision governs selection and the sole item writer.
+        local at=DotaTime()
+        if controller~=nil then rememberTeleportHeroHazards(bot,{[controller]=true}) end
+        local observations=bot.publicTeleportAdmission
+        if reason==nil and observations~=nil then
+            local latest=nil
+            for source,observedAt in pairs(observations) do
+                -- Positive current evidence may clear this source. A different
+                -- visible source cannot clear or extend an unseen source.
+                if observedAt>at or at>=observedAt+seconds or risk.visibleHeroSources[source] then
+                    observations[source]=nil
+                else
+                    latest=math.max(latest or observedAt,observedAt)
+                end
+            end
+            if next(observations)==nil then bot.publicTeleportAdmission=nil end
+            if latest~=nil then
+                reason="recent-threat-not-cleared"
+                risk.tpRecentThreatAge=at-latest
+                risk.tpClearDeadline=latest+seconds
+            end
+        end
+        -- Deferred calls never renew the observation. Root/finite-life or
+        -- minion/field denial alone creates no hero history. Already-running
+        -- TP keeps its actual remaining-time decision, without this hold.
     elseif not unknown and risk.disengage then
         reason=reason or "unsafe-before-landing"
     end
@@ -707,6 +758,10 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     if risk.tpState~=nil then
         suffix=suffix..string.format(" tpState=%s tpSeconds=%.3f tpReason=%s tpControl=%s tpLife=%.3f",
             risk.tpState,risk.tpSeconds,risk.tpReason,tostring(risk.tpControl or "none"),risk.tpLife or -1)
+    end
+    if risk.tpRecentThreatAge~=nil then
+        suffix=suffix..string.format(" tpRecentThreatAge=%.3f tpClearDeadline=%.3f",
+            risk.tpRecentThreatAge,risk.tpClearDeadline)
     end
     if risk.recoveryReason~=nil then
         suffix=suffix..string.format(" recovery=%s breakDamage=%.1f chipDamage=%.1f",risk.recoveryReason,
