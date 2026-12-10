@@ -1,0 +1,5497 @@
+{
+  "matchId": "9131967834",
+  "round": 315,
+  "playedCode": "48b64e252497d9770ba241678fb175939f1ec53a",
+  "docHeadAtStart": "80907d6fea1b6de01b2bfb4da3c4d5b7cd2bfc53",
+  "client": {
+    "patch": "7.42",
+    "build": 7023,
+    "sourceRevision": 11328685
+  },
+  "actualEndSeconds": 603.5333333333333,
+  "result": "ten-minute manual cutoff; numerical failure; no win or loss",
+  "archive": {
+    "matchId": "9131967834",
+    "replaySource": "game/dota/replays/auto-20261210-1803-start-<local-account>.dem; exact local path only in local archive.json",
+    "replay": "D:\\workspace\\OpenHyperAI\\temp_build\\r315-xingyi-trade-exit\\9131967834.dem",
+    "replayBytes": 16911050,
+    "replaySha256": "3bc5150e87f6ed0f7924e2eb9641f5933e402fe640a93a70198c0ff28b71abed",
+    "consoleSha256": "834c56e8dd96e4d0d42111a0ae453f5bdaacc46555f6b96c59cbda5c88856f13",
+    "cutoff": {
+      "controllerVersion": 2,
+      "log": "D:/steam/steam/steamapps/common/dota 2 beta/game/dota/console.9131967834.log",
+      "target": 602,
+      "maxWallMs": 450000,
+      "beganAt": 1796897115260,
+      "changedAt": 1796897267296,
+      "size": 3160542,
+      "gameSeconds": 602.3,
+      "ended": true,
+      "sourceTVComplete": true,
+      "elapsedWallSeconds": 155.587,
+      "unchangedSeconds": 3.551,
+      "readAt": "2026-12-10T10:07:50.847Z",
+      "state": "user-disconnected",
+      "reason": "game-cutoff",
+      "inputError": null,
+      "refreshError": null
+    },
+    "speedBeforeHorn": true,
+    "beforeCommandClock": -61.8,
+    "firstClockAfterSpeed": -59.933,
+    "speedReceipt": "OHA_SIDE_SPEED_CONTROL_BEGIN\n12/10 18:04:40 [Console] host_timescale = 4 (default 1) [cheat replicated] - Prescale the clock by this amount.\n12/10 18:04:40 [Console] sv_cheats = true (default false) [notify replicated] - Allow cheats on server\n12/10 18:04:40 [Console] OHA_SIDE_SPEED_CONTROL_END",
+    "loaded": [
+      [
+        "48b64e252497d9770ba241678fb175939f1ec53a",
+        "2",
+        "0",
+        "npc_dota_hero_sniper"
+      ],
+      [
+        "48b64e252497d9770ba241678fb175939f1ec53a",
+        "2",
+        "1",
+        "npc_dota_hero_dragon_knight"
+      ],
+      [
+        "48b64e252497d9770ba241678fb175939f1ec53a",
+        "2",
+        "2",
+        "npc_dota_hero_skeleton_king"
+      ],
+      [
+        "48b64e252497d9770ba241678fb175939f1ec53a",
+        "2",
+        "3",
+        "npc_dota_hero_shadow_shaman"
+      ],
+      [
+        "48b64e252497d9770ba241678fb175939f1ec53a",
+        "2",
+        "4",
+        "npc_dota_hero_warlock"
+      ]
+    ],
+    "noScriptErrors": true,
+    "clientBuild": [
+      "7023",
+      "7023",
+      "7023",
+      "7023"
+    ],
+    "archivedUtc": "2026-12-10T10:08:07.758876+00:00"
+  },
+  "vectorFields": [
+    "NW",
+    "earnedXP",
+    "LH",
+    "deny"
+  ],
+  "cutoffs": [
+    {
+      "minute": 5,
+      "clock": "5:00.27",
+      "tick": 13470,
+      "lanes": {
+        "top": {
+          "2": [
+            2582,
+            2331,
+            15,
+            8
+          ],
+          "3": [
+            2773,
+            2207,
+            14,
+            10
+          ],
+          "delta": [
+            -191,
+            124,
+            1,
+            -2
+          ],
+          "heroDamage": {
+            "2": 2755,
+            "3": 2766
+          },
+          "ordinaryCreepGoldDelta": -189
+        },
+        "mid": {
+          "2": [
+            2047,
+            2336,
+            24,
+            18
+          ],
+          "3": [
+            1409,
+            1681,
+            8,
+            6
+          ],
+          "delta": [
+            638,
+            655,
+            16,
+            12
+          ],
+          "heroDamage": {
+            "2": 963,
+            "3": 765
+          },
+          "ordinaryCreepGoldDelta": 654
+        },
+        "bottom": {
+          "2": [
+            2356,
+            2448,
+            13,
+            9
+          ],
+          "3": [
+            2977,
+            2224,
+            19,
+            7
+          ],
+          "delta": [
+            -621,
+            224,
+            -6,
+            2
+          ],
+          "heroDamage": {
+            "2": 3459,
+            "3": 3466
+          },
+          "ordinaryCreepGoldDelta": -409
+        }
+      },
+      "team": {
+        "2": [
+          6985,
+          7115,
+          52,
+          35
+        ],
+        "3": [
+          7159,
+          6112,
+          41,
+          23
+        ]
+      },
+      "bounty": {
+        "status": "confirmed",
+        "counts": {
+          "2": [
+            2,
+            2
+          ],
+          "3": [
+            3,
+            3
+          ]
+        },
+        "baseline_tick": 4440,
+        "cutoff_tick": 13470
+      }
+    },
+    {
+      "minute": 10,
+      "clock": "10:00.27",
+      "tick": 22470,
+      "lanes": {
+        "top": {
+          "2": [
+            4178,
+            5125,
+            30,
+            20
+          ],
+          "3": [
+            5052,
+            5386,
+            35,
+            21
+          ],
+          "delta": [
+            -874,
+            -261,
+            -5,
+            -1
+          ],
+          "heroDamage": {
+            "2": 9286,
+            "3": 9227
+          },
+          "ordinaryCreepGoldDelta": -644
+        },
+        "mid": {
+          "2": [
+            3536,
+            5384,
+            45,
+            39
+          ],
+          "3": [
+            2269,
+            3344,
+            18,
+            10
+          ],
+          "delta": [
+            1267,
+            2040,
+            27,
+            29
+          ],
+          "heroDamage": {
+            "2": 3740,
+            "3": 2053
+          },
+          "ordinaryCreepGoldDelta": 1128
+        },
+        "bottom": {
+          "2": [
+            3915,
+            4515,
+            29,
+            18
+          ],
+          "3": [
+            6091,
+            6045,
+            51,
+            17
+          ],
+          "delta": [
+            -2176,
+            -1530,
+            -22,
+            1
+          ],
+          "heroDamage": {
+            "2": 7959,
+            "3": 9638
+          },
+          "ordinaryCreepGoldDelta": -675
+        }
+      },
+      "team": {
+        "2": [
+          11629,
+          15024,
+          104,
+          77
+        ],
+        "3": [
+          13412,
+          14775,
+          104,
+          48
+        ]
+      },
+      "bounty": {
+        "status": "confirmed",
+        "counts": {
+          "2": [
+            2,
+            2
+          ],
+          "3": [
+            4,
+            4
+          ]
+        },
+        "baseline_tick": 4440,
+        "cutoff_tick": 22470
+      }
+    }
+  ],
+  "hero10": {
+    "0": {
+      "hero": "Sniper",
+      "side": "2",
+      "raw_id": 0,
+      "hero_handle": "14746352",
+      "ledger_slot": 0,
+      "values": [
+        3536,
+        5384,
+        45,
+        39
+      ]
+    },
+    "1": {
+      "hero": "DragonKnight",
+      "side": "2",
+      "raw_id": 2,
+      "hero_handle": "1819331",
+      "ledger_slot": 1,
+      "values": [
+        2114,
+        2346,
+        18,
+        11
+      ]
+    },
+    "2": {
+      "hero": "SkeletonKing",
+      "side": "2",
+      "raw_id": 4,
+      "hero_handle": "14303814",
+      "ledger_slot": 2,
+      "values": [
+        1916,
+        2361,
+        13,
+        13
+      ]
+    },
+    "3": {
+      "hero": "ShadowShaman",
+      "side": "2",
+      "raw_id": 6,
+      "hero_handle": "688675",
+      "ledger_slot": 3,
+      "values": [
+        1999,
+        2154,
+        16,
+        5
+      ]
+    },
+    "4": {
+      "hero": "Warlock",
+      "side": "2",
+      "raw_id": 8,
+      "hero_handle": "5358079",
+      "ledger_slot": 4,
+      "values": [
+        2064,
+        2779,
+        12,
+        9
+      ]
+    },
+    "5": {
+      "hero": "Sniper",
+      "side": "3",
+      "raw_id": 10,
+      "hero_handle": "10682630",
+      "ledger_slot": 0,
+      "values": [
+        2269,
+        3344,
+        18,
+        10
+      ]
+    },
+    "6": {
+      "hero": "DragonKnight",
+      "side": "3",
+      "raw_id": 12,
+      "hero_handle": "10322124",
+      "ledger_slot": 1,
+      "values": [
+        3334,
+        3137,
+        33,
+        9
+      ]
+    },
+    "7": {
+      "hero": "SkeletonKing",
+      "side": "3",
+      "raw_id": 14,
+      "hero_handle": "15237282",
+      "ledger_slot": 2,
+      "values": [
+        2770,
+        2967,
+        17,
+        10
+      ]
+    },
+    "8": {
+      "hero": "ShadowShaman",
+      "side": "3",
+      "raw_id": 16,
+      "hero_handle": "12764643",
+      "ledger_slot": 3,
+      "values": [
+        2282,
+        2419,
+        18,
+        11
+      ]
+    },
+    "9": {
+      "hero": "Warlock",
+      "side": "3",
+      "raw_id": 18,
+      "hero_handle": "6735288",
+      "ledger_slot": 4,
+      "values": [
+        2757,
+        2908,
+        18,
+        8
+      ]
+    }
+  },
+  "laneMap": {
+    "7": "top",
+    "6": "bottom",
+    "5": "mid",
+    "4": "top",
+    "3": "bottom",
+    "2": "bottom",
+    "1": "top",
+    "0": "mid",
+    "9": "bottom",
+    "8": "top"
+  },
+  "identity": "PR selected handle -> main hero raw ID -> same raw team-ledger ID",
+  "PR": {
+    "0": {
+      "m_iAssists": 0,
+      "m_iBountyRunes": 0,
+      "m_iDeaths": 0,
+      "m_iKills": 1,
+      "m_iPowerRunes": 0,
+      "m_iWaterRunes": 0
+    },
+    "1": {
+      "m_iAssists": 1,
+      "m_iBountyRunes": 1,
+      "m_iDeaths": 2,
+      "m_iKills": 0,
+      "m_iPowerRunes": 0,
+      "m_iWaterRunes": 0
+    },
+    "2": {
+      "m_iAssists": 0,
+      "m_iBountyRunes": 1,
+      "m_iDeaths": 2,
+      "m_iKills": 0,
+      "m_iPowerRunes": 0,
+      "m_iWaterRunes": 0
+    },
+    "3": {
+      "m_iAssists": 0,
+      "m_iBountyRunes": 0,
+      "m_iDeaths": 2,
+      "m_iKills": 0,
+      "m_iPowerRunes": 0,
+      "m_iWaterRunes": 0
+    },
+    "4": {
+      "m_iAssists": 0,
+      "m_iBountyRunes": 0,
+      "m_iDeaths": 0,
+      "m_iKills": 1,
+      "m_iPowerRunes": 0,
+      "m_iWaterRunes": 0
+    },
+    "5": {
+      "m_iAssists": 0,
+      "m_iBountyRunes": 1,
+      "m_iDeaths": 1,
+      "m_iKills": 0,
+      "m_iPowerRunes": 1,
+      "m_iWaterRunes": 4
+    },
+    "6": {
+      "m_iAssists": 2,
+      "m_iBountyRunes": 1,
+      "m_iDeaths": 0,
+      "m_iKills": 2,
+      "m_iPowerRunes": 0,
+      "m_iWaterRunes": 0
+    },
+    "7": {
+      "m_iAssists": 0,
+      "m_iBountyRunes": 0,
+      "m_iDeaths": 1,
+      "m_iKills": 2,
+      "m_iPowerRunes": 0,
+      "m_iWaterRunes": 0
+    },
+    "8": {
+      "m_iAssists": 2,
+      "m_iBountyRunes": 2,
+      "m_iDeaths": 0,
+      "m_iKills": 0,
+      "m_iPowerRunes": 0,
+      "m_iWaterRunes": 0
+    },
+    "9": {
+      "m_iAssists": 2,
+      "m_iBountyRunes": 1,
+      "m_iDeaths": 0,
+      "m_iKills": 2,
+      "m_iPowerRunes": 0,
+      "m_iWaterRunes": 0
+    }
+  },
+  "harass": {
+    "status": "confirmed",
+    "definition": "enemy combat damage to real nonillusion heroes; opening opponents grouped, cross-group separate; rostered hero or explicit hero-owned damage source only",
+    "periods": [
+      {
+        "period": "0-5",
+        "damage": {
+          "top": {
+            "2": 2755,
+            "3": 2766
+          },
+          "mid": {
+            "2": 963,
+            "3": 765
+          },
+          "bottom": {
+            "2": 3459,
+            "3": 3466
+          },
+          "cross-group": {
+            "2": 0,
+            "3": 0
+          }
+        },
+        "team_totals": {
+          "2": 7177,
+          "3": 6997
+        },
+        "by_hero": [
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 714,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 2125,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 1334,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 963,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 2041,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 469,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 1872,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 894,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 765,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 2997,
+            "owned_unit_damage": 0
+          }
+        ],
+        "environment_received": {
+          "2": 1644,
+          "3": 1876
+        },
+        "unresolved_damage": {}
+      },
+      {
+        "period": "5-10",
+        "damage": {
+          "top": {
+            "2": 6531,
+            "3": 6461
+          },
+          "mid": {
+            "2": 2777,
+            "3": 1288
+          },
+          "bottom": {
+            "2": 4500,
+            "3": 6172
+          },
+          "cross-group": {
+            "2": 0,
+            "3": 0
+          }
+        },
+        "team_totals": {
+          "2": 13808,
+          "3": 13921
+        },
+        "by_hero": [
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 3009,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 1749,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 2751,
+            "owned_unit_damage": 1157
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 2777,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 3522,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 2732,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 3102,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 3359,
+            "owned_unit_damage": 477
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 1288,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 3440,
+            "owned_unit_damage": 9
+          }
+        ],
+        "environment_received": {
+          "2": 3242,
+          "3": 2646
+        },
+        "unresolved_damage": {}
+      }
+    ],
+    "match_id": "9131967834",
+    "inputs_sha256": {
+      "D:\\workspace\\OpenHyperAI\\temp_build\\r315-xingyi-trade-exit\\entry-ready.json": "699980983d4b9c264d12f4dd96d966da8bbbad34f3c9404b9ad498d5e9321289",
+      "D:\\workspace\\OpenHyperAI\\temp_build\\r315-xingyi-trade-exit\\lane-map.json": "f5762fdf3cbb38cf416ebb54d9cfa7d01fe236bd3cd11d44957da8da38c54df0",
+      "D:\\workspace\\OpenHyperAI\\temp_build\\r315-xingyi-trade-exit\\lane-summary.json": "a429d309a291207501903a5f48a4bd52161c38e93b1177804cceca28be91ae9d",
+      "D:\\workspace\\OpenHyperAI\\temp_build\\review-r315-9131967834-analysis\\events.tsv": "53f03dc06dba7e8de534505e58dbbef28cc2d4f556cae158f779150c22f97488"
+    }
+  },
+  "incomeBridges": {
+    "300": {
+      "top": {
+        "m_iCreepKillGold": -189,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 0,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -92,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -281,
+        "m_iNetWorth": -191,
+        "m_iGoldLostToDeath": 0,
+        "retentionAdjustment": 90,
+        "incomeCategoryResidual": 0
+      },
+      "mid": {
+        "m_iCreepKillGold": 654,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 0,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -46,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": 608,
+        "m_iNetWorth": 638,
+        "m_iGoldLostToDeath": 0,
+        "retentionAdjustment": 30,
+        "incomeCategoryResidual": 0
+      },
+      "bottom": {
+        "m_iCreepKillGold": -409,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 0,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -92,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -501,
+        "m_iNetWorth": -621,
+        "m_iGoldLostToDeath": 0,
+        "retentionAdjustment": -120,
+        "incomeCategoryResidual": 0
+      },
+      "team": {
+        "m_iCreepKillGold": 56,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 0,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -230,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -174,
+        "m_iNetWorth": -174,
+        "m_iGoldLostToDeath": 0,
+        "retentionAdjustment": 0,
+        "incomeCategoryResidual": 0
+      }
+    },
+    "600": {
+      "top": {
+        "m_iCreepKillGold": -644,
+        "m_iSummonKillGold": 5,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": -208,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -196,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -1043,
+        "m_iNetWorth": -874,
+        "m_iGoldLostToDeath": 31,
+        "retentionAdjustment": 200,
+        "incomeCategoryResidual": 0
+      },
+      "mid": {
+        "m_iCreepKillGold": 1128,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 302,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -98,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": 1332,
+        "m_iNetWorth": 1267,
+        "m_iGoldLostToDeath": 0,
+        "retentionAdjustment": -65,
+        "incomeCategoryResidual": 0
+      },
+      "bottom": {
+        "m_iCreepKillGold": -675,
+        "m_iSummonKillGold": -28,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": -1179,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -196,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -2078,
+        "m_iNetWorth": -2176,
+        "m_iGoldLostToDeath": 68,
+        "retentionAdjustment": -30,
+        "incomeCategoryResidual": 0
+      },
+      "team": {
+        "m_iCreepKillGold": -191,
+        "m_iSummonKillGold": -23,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": -1085,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -490,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -1789,
+        "m_iNetWorth": -1783,
+        "m_iGoldLostToDeath": 99,
+        "retentionAdjustment": 105,
+        "incomeCategoryResidual": 0
+      }
+    }
+  },
+  "deaths": [
+    {
+      "seconds": 328.6666666666667,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_warlock",
+      "target": "npc_dota_hero_shadow_shaman",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 24
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 161
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 53
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 32
+        }
+      ]
+    },
+    {
+      "seconds": 330.3333333333333,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 130
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "dota_unknown",
+          "amount": 164
+        },
+        {
+          "source": "npc_dota_badguys_tower1_top",
+          "ability": "dota_unknown",
+          "amount": 62
+        },
+        {
+          "source": "npc_dota_creep_badguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 26
+        },
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 27
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 249
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_shackles",
+          "amount": 72
+        }
+      ]
+    },
+    {
+      "seconds": 362.53333333333336,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_dragon_knight",
+      "target": "npc_dota_hero_skeleton_king",
+      "inflictor": "skeleton_king_vampiric_spirit",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 24
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 106
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 3
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "skeleton_king_vampiric_spirit",
+          "amount": 14
+        }
+      ]
+    },
+    {
+      "seconds": 378.46666666666664,
+      "attackerTeam": "2",
+      "targetTeam": "3",
+      "attacker": "npc_dota_hero_warlock",
+      "target": "npc_dota_hero_skeleton_king",
+      "inflictor": "skeleton_king_vampiric_spirit",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 146
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 51
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 38
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 16
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 112
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 14
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "skeleton_king_vampiric_spirit",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "seconds": 484.4,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_wraith_king_skeleton_warrior",
+      "target": "npc_dota_hero_dragon_knight",
+      "inflictor": "skeleton_king_bone_guard",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_creep_badguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 47
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 137
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 219
+        },
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 37
+        },
+        {
+          "source": "npc_dota_wraith_king_skeleton_warrior",
+          "ability": "skeleton_king_bone_guard",
+          "amount": 61
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 78
+        }
+      ]
+    },
+    {
+      "seconds": 488.26666666666665,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_warlock",
+      "target": "npc_dota_hero_shadow_shaman",
+      "inflictor": "warlock_shadow_word",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_creep_badguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 12
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 16
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 129
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 156
+        },
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 25
+        },
+        {
+          "source": "npc_dota_creep_badguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 20
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 30
+        },
+        {
+          "source": "npc_dota_neutral_forest_troll_berserker",
+          "ability": "dota_unknown",
+          "amount": 28
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 7
+        }
+      ]
+    },
+    {
+      "seconds": 492.6,
+      "attackerTeam": "2",
+      "targetTeam": "3",
+      "attacker": "npc_dota_hero_sniper",
+      "target": "npc_dota_hero_sniper",
+      "inflictor": "sniper_assassinate",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 132
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 286
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 9
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 187
+        }
+      ]
+    },
+    {
+      "seconds": 493.73333333333335,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_dragon_knight",
+      "target": "npc_dota_hero_skeleton_king",
+      "inflictor": "skeleton_king_vampiric_spirit",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 17
+        },
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 15
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 124
+        },
+        {
+          "source": "npc_dota_neutral_forest_troll_high_priest",
+          "ability": "dota_unknown",
+          "amount": 1
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 173
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 58
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 8
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 6
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "skeleton_king_vampiric_spirit",
+          "amount": 4
+        }
+      ]
+    }
+  ],
+  "idle": {
+    "strict": [
+      {
+        "hero": "小 Y",
+        "a": 40.266666666666666,
+        "b": 50.266666666666666,
+        "loc": [
+          5643,
+          -6066
+        ],
+        "zone": "己下一塔前843",
+        "hp": "675/680→680/680",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 371,
+        "camp": 1841,
+        "foe": 1119,
+        "usable": 10,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 5
+        },
+        "damage": 0,
+        "category": "射程内资源，未普攻",
+        "moving": false
+      }
+    ],
+    "short": [],
+    "drift": [
+      {
+        "hero": "骷髅王",
+        "a": 40.266666666666666,
+        "b": 50.266666666666666,
+        "loc": [
+          5396,
+          -5711
+        ],
+        "zone": "己下一塔前856",
+        "hp": "690/720→720/720",
+        "maxGap": 84,
+        "travel": 136,
+        "building": {},
+        "wave": 231,
+        "camp": 1533,
+        "foe": 1047,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [
+          "skeleton_king_hellfire_blast"
+        ],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "伤害": 96,
+          "治疗": 4
+        },
+        "damage": 1,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "骷髅王",
+        "a": 197.26666666666668,
+        "b": 207.26666666666668,
+        "loc": [
+          6126,
+          -3209
+        ],
+        "zone": "敌下一塔前979",
+        "hp": "630/880→669/880",
+        "maxGap": 160,
+        "travel": 424,
+        "building": {},
+        "wave": 1078,
+        "camp": 1410,
+        "foe": 1188,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "小 Y",
+        "a": 212.26666666666668,
+        "b": 228.26666666666668,
+        "loc": [
+          6310,
+          -4621
+        ],
+        "zone": "地图野区／河道",
+        "hp": "690/760→644/760",
+        "maxGap": 164,
+        "travel": 569,
+        "building": {},
+        "wave": 457,
+        "camp": 1871,
+        "foe": 624,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 108,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "术士",
+        "a": 296.26666666666665,
+        "b": 308.26666666666665,
+        "loc": [
+          -6337,
+          5328
+        ],
+        "zone": "敌上一塔前1276",
+        "hp": "601/760→820/820",
+        "maxGap": 119,
+        "travel": 279,
+        "building": {},
+        "wave": 1181,
+        "camp": 1997,
+        "foe": 1406,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 202
+        },
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 305.26666666666665,
+        "b": 315.26666666666665,
+        "loc": [
+          -5822,
+          5177
+        ],
+        "zone": "敌上一塔前1018",
+        "hp": "920/920→920/920",
+        "maxGap": 111,
+        "travel": 111,
+        "building": {},
+        "wave": 419,
+        "camp": 1497,
+        "foe": 577,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "小 Y",
+        "a": 368.26666666666665,
+        "b": 380.26666666666665,
+        "loc": [
+          5017,
+          -4221
+        ],
+        "zone": "野区（近营地）",
+        "hp": "800/800→800/800",
+        "maxGap": 154,
+        "travel": 1577,
+        "building": {},
+        "wave": 1442,
+        "camp": 582,
+        "foe": 819,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "骷髅王",
+        "a": 391.26666666666665,
+        "b": 401.26666666666665,
+        "loc": [
+          6043,
+          -4381
+        ],
+        "zone": "地图野区／河道",
+        "hp": "1010/1010→1010/1010",
+        "maxGap": 62,
+        "travel": 104,
+        "building": {},
+        "wave": 157,
+        "camp": 1514,
+        "foe": 879,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 12,
+        "category": "近敌，未普攻",
+        "moving": true
+      }
+    ],
+    "simultaneous": [],
+    "provenance": {
+      "resourceFilter": "positive-health resources only",
+      "foeFilter": "positive-health heroes only",
+      "actions": "full actions.tsv; events.tsv supplies details only",
+      "missingDetailRows": 0
+    }
+  },
+  "teleports": [
+    {
+      "slot": "3",
+      "side": "2",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 350.5,
+      "b": 353.5,
+      "duration": 3.0,
+      "before": {
+        "t": 350.26666666666665,
+        "x": -6709,
+        "y": -6374,
+        "hp": 800
+      },
+      "after": {
+        "t": 354.26666666666665,
+        "x": 4543,
+        "y": -6293,
+        "hp": 800
+      },
+      "snapshotDisplacement": 11252.3,
+      "observedDisplacement": 11252.3,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.233,
+      "afterDelaySeconds": 0.767,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "1",
+      "side": "2",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 353.067,
+      "b": 356.067,
+      "duration": 3.0,
+      "before": {
+        "t": 352.26666666666665,
+        "x": -6749,
+        "y": -5246,
+        "hp": 980
+      },
+      "after": {
+        "t": 357.26666666666665,
+        "x": -6173,
+        "y": 1804,
+        "hp": 980
+      },
+      "snapshotDisplacement": 7073.5,
+      "observedDisplacement": 7073.5,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.8,
+      "afterDelaySeconds": 1.2,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 375.967,
+      "b": 378.967,
+      "duration": 3.0,
+      "before": {
+        "t": 375.26666666666665,
+        "x": 663,
+        "y": 913,
+        "hp": 100
+      },
+      "after": {
+        "t": 380.26666666666665,
+        "x": 6743,
+        "y": 6245,
+        "hp": 174
+      },
+      "snapshotDisplacement": 8086.8,
+      "observedDisplacement": 8086.8,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.7,
+      "afterDelaySeconds": 1.3,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "2",
+      "side": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 379.8,
+      "b": 382.8,
+      "duration": 3.0,
+      "before": {
+        "t": 379.26666666666665,
+        "x": 541,
+        "y": -5118,
+        "hp": 0
+      },
+      "after": {
+        "t": 384.26666666666665,
+        "x": 4808,
+        "y": -6039,
+        "hp": 1010
+      },
+      "snapshotDisplacement": 4365.3,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-before",
+      "beforeAgeSeconds": 0.533,
+      "afterDelaySeconds": 1.467,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 434.633,
+      "b": 437.633,
+      "duration": 3.0,
+      "before": {
+        "t": 434.26666666666665,
+        "x": 6219,
+        "y": 5969,
+        "hp": 800
+      },
+      "after": {
+        "t": 438.26666666666665,
+        "x": -5075,
+        "y": 5895,
+        "hp": 800
+      },
+      "snapshotDisplacement": 11294.2,
+      "observedDisplacement": 11294.2,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.367,
+      "afterDelaySeconds": 0.633,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 490.2,
+      "b": 492.567,
+      "duration": 2.367,
+      "before": {
+        "t": 489.26666666666665,
+        "x": 259,
+        "y": 561,
+        "hp": 354
+      },
+      "after": {
+        "t": 493.26666666666665,
+        "x": 199,
+        "y": 629,
+        "hp": 0
+      },
+      "snapshotDisplacement": 90.7,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-after",
+      "beforeAgeSeconds": 0.933,
+      "afterDelaySeconds": 0.7,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "1",
+      "side": "2",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 505.867,
+      "b": 508.867,
+      "duration": 3.0,
+      "before": {
+        "t": 505.26666666666665,
+        "x": -6109,
+        "y": 4039,
+        "hp": 0
+      },
+      "after": {
+        "t": 510.26666666666665,
+        "x": -6163,
+        "y": 1968,
+        "hp": 980
+      },
+      "snapshotDisplacement": 2071.7,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-before",
+      "beforeAgeSeconds": 0.6,
+      "afterDelaySeconds": 1.4,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "2",
+      "side": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 513.767,
+      "b": 516.767,
+      "duration": 3.0,
+      "before": {
+        "t": 513.2666666666667,
+        "x": 1911,
+        "y": -6012,
+        "hp": 0
+      },
+      "after": {
+        "t": 518.2666666666667,
+        "x": 4970,
+        "y": -6065,
+        "hp": 1070
+      },
+      "snapshotDisplacement": 3059.5,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-before",
+      "beforeAgeSeconds": 0.5,
+      "afterDelaySeconds": 1.5,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "3",
+      "side": "2",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 513.9,
+      "b": 518.9,
+      "duration": 5.0,
+      "before": {
+        "t": 513.2666666666667,
+        "x": -7063,
+        "y": -6586,
+        "hp": 800
+      },
+      "after": {
+        "t": 520.2666666666667,
+        "x": 4886,
+        "y": -6197,
+        "hp": 800
+      },
+      "snapshotDisplacement": 11955.3,
+      "observedDisplacement": 11955.3,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.633,
+      "afterDelaySeconds": 1.367,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 515.7,
+      "b": 518.7,
+      "duration": 3.0,
+      "before": {
+        "t": 515.2666666666667,
+        "x": 3177,
+        "y": 5608,
+        "hp": 205
+      },
+      "after": {
+        "t": 519.2666666666667,
+        "x": -5171,
+        "y": 5894,
+        "hp": 410
+      },
+      "snapshotDisplacement": 8352.9,
+      "observedDisplacement": 8352.9,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.433,
+      "afterDelaySeconds": 0.567,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 532.233,
+      "b": 535.233,
+      "duration": 3.0,
+      "before": {
+        "t": 531.2666666666667,
+        "x": -5688,
+        "y": 4384,
+        "hp": 126
+      },
+      "after": {
+        "t": 536.2666666666667,
+        "x": 6743,
+        "y": 6245,
+        "hp": 69
+      },
+      "snapshotDisplacement": 12569.5,
+      "observedDisplacement": 12569.5,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.967,
+      "afterDelaySeconds": 1.033,
+      "censored": false,
+      "channelEnded": true
+    }
+  ],
+  "teleportBoundary": {
+    "actualEndSeconds": 603.5333333333333,
+    "unmatchedEnds": [],
+    "duplicateStarts": [],
+    "boundary": "Full actions.tsv and actual replay endpoint. Channel end is not automatically a successful TP. Missing REMOVE at EOF is censored, not canceled/failed. Positions are sampled evidence; no synthetic arrival. Dead/missing anchors or censored channels do not qualify as observed TP displacement; raw snapshot distance is retained separately."
+  },
+  "pokeOpportunities": [
+    {
+      "selection": {
+        "t": 37.933,
+        "hero": "npc_dota_hero_skeleton_king",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 272.1,
+        "hp": 710.0,
+        "mana": 315.0,
+        "risk": 308.0
+      },
+      "effects": [
+        {
+          "seconds": 38.666666666666664,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 58
+        },
+        {
+          "seconds": 39.86666666666667,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 15
+        },
+        {
+          "seconds": 40.86666666666667,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 15
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 38.266666666666666,
+          "x": 5824,
+          "y": -5447,
+          "hp": 698,
+          "maxhp": 720,
+          "lastAttack": 0.0,
+          "range": 150,
+          "mana": 315.0003
+        },
+        {
+          "t": 39.266666666666666,
+          "x": 5663,
+          "y": -5555,
+          "hp": 687,
+          "maxhp": 720,
+          "lastAttack": 0.0,
+          "range": 150,
+          "mana": 221.00021
+        },
+        {
+          "t": 40.266666666666666,
+          "x": 5396,
+          "y": -5711,
+          "hp": 690,
+          "maxhp": 720,
+          "lastAttack": 0.0,
+          "range": 150,
+          "mana": 222.00021
+        },
+        {
+          "t": 41.266666666666666,
+          "x": 5410,
+          "y": -5794,
+          "hp": 694,
+          "maxhp": 720,
+          "lastAttack": 0.0,
+          "range": 150,
+          "mana": 223.00021
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 57.333,
+        "hero": "npc_dota_hero_skeleton_king",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 225.9,
+        "hp": 669.0,
+        "mana": 239.0,
+        "risk": 308.0
+      },
+      "effects": [
+        {
+          "seconds": 58.06666666666667,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 58
+        },
+        {
+          "seconds": 59.266666666666666,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 15
+        },
+        {
+          "seconds": 60.266666666666666,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 15
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 57.266666666666666,
+          "x": 6096,
+          "y": -4817,
+          "hp": 669,
+          "maxhp": 720,
+          "lastAttack": 204.90001,
+          "range": 150,
+          "mana": 239.00023
+        },
+        {
+          "t": 58.266666666666666,
+          "x": 6077,
+          "y": -4893,
+          "hp": 672,
+          "maxhp": 720,
+          "lastAttack": 204.90001,
+          "range": 150,
+          "mana": 145.00014
+        },
+        {
+          "t": 59.266666666666666,
+          "x": 5933,
+          "y": -5167,
+          "hp": 610,
+          "maxhp": 720,
+          "lastAttack": 204.90001,
+          "range": 150,
+          "mana": 146.00014
+        },
+        {
+          "t": 60.266666666666666,
+          "x": 5705,
+          "y": -5303,
+          "hp": 613,
+          "maxhp": 720,
+          "lastAttack": 204.90001,
+          "range": 150,
+          "mana": 147.00014
+        },
+        {
+          "t": 61.266666666666666,
+          "x": 5705,
+          "y": -5303,
+          "hp": 606,
+          "maxhp": 720,
+          "lastAttack": 204.90001,
+          "range": 150,
+          "mana": 148.00014
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 415.167,
+        "hero": "npc_dota_hero_skeleton_king",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 524.3,
+        "hp": 868.0,
+        "mana": 308.0,
+        "risk": 236.0
+      },
+      "effects": [
+        {
+          "seconds": 416.0,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 72
+        },
+        {
+          "seconds": 417.4,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 29
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 415.26666666666665,
+          "x": 6299,
+          "y": -3733,
+          "hp": 869,
+          "maxhp": 1010,
+          "lastAttack": 562.9667,
+          "range": 150,
+          "mana": 308.0003
+        },
+        {
+          "t": 416.26666666666665,
+          "x": 6259,
+          "y": -3883,
+          "hp": 822,
+          "maxhp": 1010,
+          "lastAttack": 562.9667,
+          "range": 150,
+          "mana": 200.00018
+        },
+        {
+          "t": 417.26666666666665,
+          "x": 6395,
+          "y": -3895,
+          "hp": 827,
+          "maxhp": 1010,
+          "lastAttack": 562.9667,
+          "range": 150,
+          "mana": 201.0002
+        },
+        {
+          "t": 418.26666666666665,
+          "x": 6298,
+          "y": -3832,
+          "hp": 832,
+          "maxhp": 1010,
+          "lastAttack": 562.9667,
+          "range": 150,
+          "mana": 202.0002
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 447.167,
+        "hero": "npc_dota_hero_shadow_shaman",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 498.3,
+        "hp": 800.0,
+        "mana": 236.0,
+        "risk": 347.0
+      },
+      "effects": [
+        {
+          "seconds": 447.6,
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 137
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 447.26666666666665,
+          "x": 6500,
+          "y": -3230,
+          "hp": 800,
+          "maxhp": 800,
+          "lastAttack": 596.13336,
+          "range": 400,
+          "mana": 236.00023
+        },
+        {
+          "t": 448.26666666666665,
+          "x": 6474,
+          "y": -3391,
+          "hp": 800,
+          "maxhp": 800,
+          "lastAttack": 596.13336,
+          "range": 400,
+          "mana": 179.00017
+        },
+        {
+          "t": 449.26666666666665,
+          "x": 6470,
+          "y": -3270,
+          "hp": 740,
+          "maxhp": 800,
+          "lastAttack": 596.13336,
+          "range": 400,
+          "mana": 182.00017
+        },
+        {
+          "t": 450.26666666666665,
+          "x": 6284,
+          "y": -3273,
+          "hp": 707,
+          "maxhp": 800,
+          "lastAttack": 596.13336,
+          "range": 400,
+          "mana": 185.00018
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 519.767,
+        "hero": "npc_dota_hero_skeleton_king",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 513.8,
+        "hp": 1070.0,
+        "mana": 387.0,
+        "risk": 368.0
+      },
+      "effects": [
+        {
+          "seconds": 520.4,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 86
+        },
+        {
+          "seconds": 522.0,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 43
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 520.2666666666667,
+          "x": 5390,
+          "y": -5774,
+          "hp": 1070,
+          "maxhp": 1070,
+          "lastAttack": 604.5334,
+          "range": 150,
+          "mana": 262.00024
+        },
+        {
+          "t": 521.2666666666667,
+          "x": 5470,
+          "y": -5705,
+          "hp": 1070,
+          "maxhp": 1070,
+          "lastAttack": 674.0667,
+          "range": 150,
+          "mana": 263.00024
+        },
+        {
+          "t": 522.2666666666667,
+          "x": 5470,
+          "y": -5705,
+          "hp": 1070,
+          "maxhp": 1070,
+          "lastAttack": 674.0667,
+          "range": 150,
+          "mana": 264.00024
+        },
+        {
+          "t": 523.2666666666667,
+          "x": 5526,
+          "y": -5660,
+          "hp": 1070,
+          "maxhp": 1070,
+          "lastAttack": 675.484,
+          "range": 150,
+          "mana": 266.00024
+        }
+      ]
+    }
+  ],
+  "pokeReasonCounts": {
+    "npc_dota_hero_skeleton_king": {
+      "no-wave": 24,
+      "no-in-range-target": 55,
+      "ready": 4,
+      "mana-reserve": 82,
+      "active-dot": 8,
+      "recovering": 54,
+      "committed-action": 4,
+      "last-hit-window": 3
+    },
+    "npc_dota_hero_shadow_shaman": {
+      "no-in-range-target": 103,
+      "active-dot": 16,
+      "committed-action": 6,
+      "recovering": 44,
+      "mana-reserve": 8,
+      "ally-spill-last-hit": 10,
+      "enemy-tower": 5,
+      "no-wave": 20,
+      "ready": 1
+    }
+  },
+  "cohortMetrics": {
+    "bottomOrdinaryCreepGoldDelta": -675,
+    "bottomNetWorthDelta": -2176,
+    "teamNetWorthDelta": -1783
+  },
+  "cohortNumericPass": false,
+  "complete": true,
+  "cohortQualified": true,
+  "stagePass": false,
+  "measuredSpeed": {
+    "gameStart": 0.1,
+    "gameEnd": 602.3,
+    "wallSeconds": 171.0,
+    "effectiveSpeed": 3.52
+  },
+  "observationBoundary": "Engine host_timescale readback 4 and accelerated game clock. Measured wall speed 3.52 with thermal caps, not used as a physical 4x speed or a throughput claim.",
+  "newPolicy": {
+    "legs": [
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 97.9,
+        "submitted": {
+          "t": 97.9,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5264,-5871",
+          "target": "none",
+          "queued": "1",
+          "hp": "476",
+          "total": "282.0",
+          "field": "0.0",
+          "minion": "90.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4665,-5909"
+        },
+        "destination": [
+          4665.0,
+          -5909.0
+        ],
+        "positionFrames": [
+          {
+            "t": 98.267,
+            "hp": 479,
+            "x": 5181,
+            "y": -5876,
+            "dist": 517.1
+          },
+          {
+            "t": 99.267,
+            "hp": 485,
+            "x": 4872,
+            "y": -5896,
+            "dist": 207.4
+          },
+          {
+            "t": 100.267,
+            "hp": 490,
+            "x": 4810,
+            "y": -5909,
+            "dist": 145.0
+          },
+          {
+            "t": 101.267,
+            "hp": 494,
+            "x": 4922,
+            "y": -5918,
+            "dist": 257.2
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 100.267,
+          "hp": 490,
+          "x": 4810,
+          "y": -5909,
+          "dist": 145.0
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 113.1,
+        "submitted": {
+          "t": 113.1,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5252,-5972",
+          "target": "none",
+          "queued": "1",
+          "hp": "210",
+          "total": "205.0",
+          "field": "0.0",
+          "minion": "49.0",
+          "projectile": "16.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "21.0",
+          "dotUnknown": "true",
+          "wordCount": "1",
+          "tradeExit": "finish-retreat-leg",
+          "dest": "4795,-6025"
+        },
+        "destination": [
+          4795.0,
+          -6025.0
+        ],
+        "positionFrames": [
+          {
+            "t": 113.267,
+            "hp": 196,
+            "x": 5222,
+            "y": -5976,
+            "dist": 429.8
+          },
+          {
+            "t": 114.267,
+            "hp": 155,
+            "x": 5312,
+            "y": -5835,
+            "dist": 550.8
+          },
+          {
+            "t": 115.267,
+            "hp": 147,
+            "x": 5333,
+            "y": -5609,
+            "dist": 680.1
+          },
+          {
+            "t": 116.267,
+            "hp": 116,
+            "x": 5139,
+            "y": -5659,
+            "dist": 502.3
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 113.267,
+          "hp": 196,
+          "x": 5222,
+          "y": -5976,
+          "dist": 429.8
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 117.433,
+        "submitted": {
+          "t": 117.433,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "4832,-5641",
+          "target": "none",
+          "queued": "0",
+          "hp": "129",
+          "total": "99.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4234,-5693"
+        },
+        "destination": [
+          4234.0,
+          -5693.0
+        ],
+        "positionFrames": [
+          {
+            "t": 118.267,
+            "hp": 138,
+            "x": 4701,
+            "y": -5847,
+            "dist": 491.7
+          },
+          {
+            "t": 119.267,
+            "hp": 150,
+            "x": 4517,
+            "y": -5737,
+            "dist": 286.4
+          },
+          {
+            "t": 120.267,
+            "hp": 161,
+            "x": 4285,
+            "y": -5681,
+            "dist": 52.4
+          },
+          {
+            "t": 121.267,
+            "hp": 172,
+            "x": 4376,
+            "y": -5489,
+            "dist": 248.6
+          }
+        ],
+        "reached": {
+          "t": 120.267,
+          "hp": 161,
+          "x": 4285,
+          "y": -5681,
+          "dist": 52.4
+        },
+        "closest": {
+          "t": 120.267,
+          "hp": 161,
+          "x": 4285,
+          "y": -5681,
+          "dist": 52.4
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 132.633,
+        "submitted": {
+          "t": 132.633,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "6170,-4880",
+          "target": "none",
+          "queued": "1",
+          "hp": "348",
+          "total": "151.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5575,-4960"
+        },
+        "destination": [
+          5575.0,
+          -4960.0
+        ],
+        "positionFrames": [
+          {
+            "t": 133.267,
+            "hp": 354,
+            "x": 5991,
+            "y": -4904,
+            "dist": 419.8
+          },
+          {
+            "t": 134.267,
+            "hp": 318,
+            "x": 5708,
+            "y": -4942,
+            "dist": 134.2
+          },
+          {
+            "t": 135.267,
+            "hp": 328,
+            "x": 5642,
+            "y": -5097,
+            "dist": 152.5
+          },
+          {
+            "t": 136.267,
+            "hp": 339,
+            "x": 5685,
+            "y": -5182,
+            "dist": 247.8
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 134.267,
+          "hp": 318,
+          "x": 5708,
+          "y": -4942,
+          "dist": 134.2
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": {
+          "t": 133.267,
+          "delta": 47
+        },
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 156.967,
+        "submitted": {
+          "t": 156.967,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "6339,-3420",
+          "target": "none",
+          "queued": "1",
+          "hp": "420",
+          "total": "254.0",
+          "field": "0.0",
+          "minion": "52.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "6047,-3490"
+        },
+        "destination": [
+          6047.0,
+          -3490.0
+        ],
+        "positionFrames": [
+          {
+            "t": 157.267,
+            "hp": 421,
+            "x": 6256,
+            "y": -3440,
+            "dist": 214.9
+          },
+          {
+            "t": 158.267,
+            "hp": 415,
+            "x": 6137,
+            "y": -3472,
+            "dist": 91.8
+          },
+          {
+            "t": 159.267,
+            "hp": 409,
+            "x": 6099,
+            "y": -3479,
+            "dist": 53.2
+          },
+          {
+            "t": 160.267,
+            "hp": 413,
+            "x": 6098,
+            "y": -3479,
+            "dist": 52.2
+          }
+        ],
+        "reached": {
+          "t": 158.267,
+          "hp": 415,
+          "x": 6137,
+          "y": -3472,
+          "dist": 91.8
+        },
+        "closest": {
+          "t": 160.267,
+          "hp": 413,
+          "x": 6098,
+          "y": -3479,
+          "dist": 52.2
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 158.533,
+        "submitted": {
+          "t": 158.533,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "6137,-3472",
+          "target": "none",
+          "queued": "1",
+          "hp": "407",
+          "total": "204.0",
+          "field": "0.0",
+          "minion": "52.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5554,-3612"
+        },
+        "destination": [
+          5554.0,
+          -3612.0
+        ],
+        "positionFrames": [
+          {
+            "t": 159.267,
+            "hp": 409,
+            "x": 6099,
+            "y": -3479,
+            "dist": 561.0
+          },
+          {
+            "t": 160.267,
+            "hp": 413,
+            "x": 6098,
+            "y": -3479,
+            "dist": 560.0
+          },
+          {
+            "t": 161.267,
+            "hp": 420,
+            "x": 5940,
+            "y": -3506,
+            "dist": 400.3
+          },
+          {
+            "t": 162.267,
+            "hp": 430,
+            "x": 5784,
+            "y": -3452,
+            "dist": 280.2
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 162.267,
+          "hp": 430,
+          "x": 5784,
+          "y": -3452,
+          "dist": 280.2
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 159.1,
+        "submitted": {
+          "t": 159.1,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "6413,-3433",
+          "target": "none",
+          "queued": "1",
+          "hp": "481",
+          "total": "276.0",
+          "field": "0.0",
+          "minion": "56.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "6121,-3503"
+        },
+        "destination": [
+          6121.0,
+          -3503.0
+        ],
+        "positionFrames": [
+          {
+            "t": 159.267,
+            "hp": 481,
+            "x": 6362,
+            "y": -3445,
+            "dist": 247.9
+          },
+          {
+            "t": 160.267,
+            "hp": 484,
+            "x": 6213,
+            "y": -3416,
+            "dist": 126.6
+          },
+          {
+            "t": 161.267,
+            "hp": 456,
+            "x": 6048,
+            "y": -3460,
+            "dist": 84.7
+          },
+          {
+            "t": 162.267,
+            "hp": 459,
+            "x": 5832,
+            "y": -3479,
+            "dist": 290.0
+          }
+        ],
+        "reached": {
+          "t": 161.267,
+          "hp": 456,
+          "x": 6048,
+          "y": -3460,
+          "dist": 84.7
+        },
+        "closest": {
+          "t": 161.267,
+          "hp": 456,
+          "x": 6048,
+          "y": -3460,
+          "dist": 84.7
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 260.667,
+        "submitted": {
+          "t": 260.667,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5893,-5142",
+          "target": "none",
+          "queued": "1",
+          "hp": "535",
+          "total": "354.0",
+          "field": "0.0",
+          "minion": "56.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5297,-5211"
+        },
+        "destination": [
+          5297.0,
+          -5211.0
+        ],
+        "positionFrames": [
+          {
+            "t": 261.267,
+            "hp": 534,
+            "x": 5713,
+            "y": -5094,
+            "dist": 432.1
+          },
+          {
+            "t": 262.267,
+            "hp": 526,
+            "x": 5413,
+            "y": -5029,
+            "dist": 215.8
+          },
+          {
+            "t": 263.267,
+            "hp": 470,
+            "x": 5281,
+            "y": -5132,
+            "dist": 80.6
+          },
+          {
+            "t": 264.267,
+            "hp": 459,
+            "x": 5015,
+            "y": -5093,
+            "dist": 305.7
+          }
+        ],
+        "reached": {
+          "t": 263.267,
+          "hp": 470,
+          "x": 5281,
+          "y": -5132,
+          "dist": 80.6
+        },
+        "closest": {
+          "t": 263.267,
+          "hp": 470,
+          "x": 5281,
+          "y": -5132,
+          "dist": 80.6
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 263.067,
+        "submitted": {
+          "t": 263.067,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5284,-5143",
+          "target": "none",
+          "queued": "0",
+          "hp": "481",
+          "total": "221.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "18.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4688,-5216"
+        },
+        "destination": [
+          4688.0,
+          -5216.0
+        ],
+        "positionFrames": [
+          {
+            "t": 263.267,
+            "hp": 470,
+            "x": 5281,
+            "y": -5132,
+            "dist": 598.9
+          },
+          {
+            "t": 264.267,
+            "hp": 459,
+            "x": 5015,
+            "y": -5093,
+            "dist": 349.4
+          },
+          {
+            "t": 265.267,
+            "hp": 463,
+            "x": 4726,
+            "y": -5151,
+            "dist": 75.3
+          },
+          {
+            "t": 266.267,
+            "hp": 453,
+            "x": 4803,
+            "y": -5111,
+            "dist": 155.7
+          }
+        ],
+        "reached": {
+          "t": 265.267,
+          "hp": 463,
+          "x": 4726,
+          "y": -5151,
+          "dist": 75.3
+        },
+        "closest": {
+          "t": 265.267,
+          "hp": 463,
+          "x": 4726,
+          "y": -5151,
+          "dist": 75.3
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 269.067,
+        "submitted": {
+          "t": 269.067,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "5556,-5853",
+          "target": "none",
+          "queued": "1",
+          "hp": "457",
+          "total": "252.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4958,-5891"
+        },
+        "destination": [
+          4958.0,
+          -5891.0
+        ],
+        "positionFrames": [
+          {
+            "t": 269.267,
+            "hp": 458,
+            "x": 5499,
+            "y": -5851,
+            "dist": 542.5
+          },
+          {
+            "t": 270.267,
+            "hp": 463,
+            "x": 5222,
+            "y": -5850,
+            "dist": 267.2
+          },
+          {
+            "t": 271.267,
+            "hp": 422,
+            "x": 4961,
+            "y": -5762,
+            "dist": 129.0
+          },
+          {
+            "t": 272.267,
+            "hp": 432,
+            "x": 4936,
+            "y": -5835,
+            "dist": 60.2
+          }
+        ],
+        "reached": {
+          "t": 272.267,
+          "hp": 432,
+          "x": 4936,
+          "y": -5835,
+          "dist": 60.2
+        },
+        "closest": {
+          "t": 272.267,
+          "hp": 432,
+          "x": 4936,
+          "y": -5835,
+          "dist": 60.2
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": {
+          "t": 280.267,
+          "delta": 94
+        },
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 293.267,
+        "submitted": {
+          "t": 293.267,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5944,-5421",
+          "target": "none",
+          "queued": "1",
+          "hp": "363",
+          "total": "274.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "53.0",
+          "dotUnknown": "true",
+          "wordCount": "1",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5646,-5450"
+        },
+        "destination": [
+          5646.0,
+          -5450.0
+        ],
+        "positionFrames": [
+          {
+            "t": 294.267,
+            "hp": 350,
+            "x": 5636,
+            "y": -5433,
+            "dist": 19.7
+          },
+          {
+            "t": 295.267,
+            "hp": 299,
+            "x": 5362,
+            "y": -5498,
+            "dist": 288.0
+          },
+          {
+            "t": 296.267,
+            "hp": 286,
+            "x": 5066,
+            "y": -5530,
+            "dist": 585.5
+          },
+          {
+            "t": 297.267,
+            "hp": 273,
+            "x": 4797,
+            "y": -5468,
+            "dist": 849.2
+          }
+        ],
+        "reached": {
+          "t": 294.267,
+          "hp": 350,
+          "x": 5636,
+          "y": -5433,
+          "dist": 19.7
+        },
+        "closest": {
+          "t": 294.267,
+          "hp": 350,
+          "x": 5636,
+          "y": -5433,
+          "dist": 19.7
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": {
+          "t": 310.267,
+          "delta": 37
+        },
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 294.8,
+        "submitted": {
+          "t": 294.8,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5498,-5448",
+          "target": "none",
+          "queued": "1",
+          "hp": "306",
+          "total": "215.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "53.0",
+          "dotUnknown": "true",
+          "wordCount": "1",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4900,-5506"
+        },
+        "destination": [
+          4900.0,
+          -5506.0
+        ],
+        "positionFrames": [
+          {
+            "t": 295.267,
+            "hp": 299,
+            "x": 5362,
+            "y": -5498,
+            "dist": 462.1
+          },
+          {
+            "t": 296.267,
+            "hp": 286,
+            "x": 5066,
+            "y": -5530,
+            "dist": 167.7
+          },
+          {
+            "t": 297.267,
+            "hp": 273,
+            "x": 4797,
+            "y": -5468,
+            "dist": 109.8
+          },
+          {
+            "t": 298.267,
+            "hp": 260,
+            "x": 4666,
+            "y": -5285,
+            "dist": 321.9
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 297.267,
+          "hp": 273,
+          "x": 4797,
+          "y": -5468,
+          "dist": 109.8
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": {
+          "t": 310.267,
+          "delta": 37
+        },
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 296.6,
+        "submitted": {
+          "t": 296.6,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "4965,-5528",
+          "target": "none",
+          "queued": "0",
+          "hp": "279",
+          "total": "122.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "31.0",
+          "dotUnknown": "true",
+          "wordCount": "1",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4368,-5584"
+        },
+        "destination": [
+          4368.0,
+          -5584.0
+        ],
+        "positionFrames": [
+          {
+            "t": 297.267,
+            "hp": 273,
+            "x": 4797,
+            "y": -5468,
+            "dist": 444.4
+          },
+          {
+            "t": 298.267,
+            "hp": 260,
+            "x": 4666,
+            "y": -5285,
+            "dist": 422.1
+          },
+          {
+            "t": 299.267,
+            "hp": 269,
+            "x": 4446,
+            "y": -5422,
+            "dist": 179.8
+          },
+          {
+            "t": 300.267,
+            "hp": 274,
+            "x": 4591,
+            "y": -5211,
+            "dist": 434.6
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 299.267,
+          "hp": 269,
+          "x": 4446,
+          "y": -5422,
+          "dist": 179.8
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": {
+          "t": 310.267,
+          "delta": 37
+        },
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 315.5,
+        "submitted": {
+          "t": 315.5,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "5931,-3595",
+          "target": "none",
+          "queued": "1",
+          "hp": "144",
+          "total": "95.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5346,-3732"
+        },
+        "destination": [
+          5346.0,
+          -3732.0
+        ],
+        "positionFrames": [
+          {
+            "t": 316.267,
+            "hp": 147,
+            "x": 5851,
+            "y": -3799,
+            "dist": 509.4
+          },
+          {
+            "t": 317.267,
+            "hp": 108,
+            "x": 5613,
+            "y": -3788,
+            "dist": 272.8
+          },
+          {
+            "t": 318.267,
+            "hp": 119,
+            "x": 5383,
+            "y": -3878,
+            "dist": 150.6
+          },
+          {
+            "t": 319.267,
+            "hp": 67,
+            "x": 5145,
+            "y": -4007,
+            "dist": 340.6
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 318.267,
+          "hp": 119,
+          "x": 5383,
+          "y": -3878,
+          "dist": 150.6
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": [
+          328.6666666666667
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 321.567,
+        "submitted": {
+          "t": 321.567,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "4505,-4149",
+          "target": "none",
+          "queued": "1",
+          "hp": "31",
+          "total": "106.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "finish-retreat-leg",
+          "dest": "4717,-4100"
+        },
+        "destination": [
+          4717.0,
+          -4100.0
+        ],
+        "positionFrames": [
+          {
+            "t": 322.267,
+            "hp": 68,
+            "x": 4455,
+            "y": -4193,
+            "dist": 278.0
+          },
+          {
+            "t": 323.267,
+            "hp": 80,
+            "x": 4176,
+            "y": -4253,
+            "dist": 562.2
+          },
+          {
+            "t": 324.267,
+            "hp": 31,
+            "x": 3913,
+            "y": -4350,
+            "dist": 842.0
+          },
+          {
+            "t": 325.267,
+            "hp": 42,
+            "x": 3638,
+            "y": -4425,
+            "dist": 1126.9
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 322.267,
+          "hp": 68,
+          "x": 4455,
+          "y": -4193,
+          "dist": 278.0
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": [
+          328.6666666666667
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 341.8,
+        "submitted": {
+          "t": 341.8,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "6379,-3893",
+          "target": "none",
+          "queued": "1",
+          "hp": "286",
+          "total": "231.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "6085,-3954"
+        },
+        "destination": [
+          6085.0,
+          -3954.0
+        ],
+        "positionFrames": [
+          {
+            "t": 342.267,
+            "hp": 288,
+            "x": 6237,
+            "y": -3920,
+            "dist": 155.8
+          },
+          {
+            "t": 343.267,
+            "hp": 237,
+            "x": 5943,
+            "y": -3980,
+            "dist": 144.4
+          },
+          {
+            "t": 344.267,
+            "hp": 128,
+            "x": 5680,
+            "y": -4034,
+            "dist": 412.8
+          },
+          {
+            "t": 345.267,
+            "hp": 133,
+            "x": 5398,
+            "y": -4157,
+            "dist": 716.4
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 343.267,
+          "hp": 237,
+          "x": 5943,
+          "y": -3980,
+          "dist": 144.4
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": [
+          362.53333333333336
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 343.4,
+        "submitted": {
+          "t": 343.4,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5943,-3980",
+          "target": "none",
+          "queued": "1",
+          "hp": "238",
+          "total": "231.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "finish-retreat-leg",
+          "dest": "5558,-4058"
+        },
+        "destination": [
+          5558.0,
+          -4058.0
+        ],
+        "positionFrames": [
+          {
+            "t": 344.267,
+            "hp": 128,
+            "x": 5680,
+            "y": -4034,
+            "dist": 124.3
+          },
+          {
+            "t": 345.267,
+            "hp": 133,
+            "x": 5398,
+            "y": -4157,
+            "dist": 188.2
+          },
+          {
+            "t": 346.267,
+            "hp": 94,
+            "x": 5106,
+            "y": -4185,
+            "dist": 469.5
+          },
+          {
+            "t": 347.267,
+            "hp": 99,
+            "x": 4803,
+            "y": -4247,
+            "dist": 778.3
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 344.267,
+          "hp": 128,
+          "x": 5680,
+          "y": -4034,
+          "dist": 124.3
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": [
+          362.53333333333336
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 344.433,
+        "submitted": {
+          "t": 344.433,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5630,-4044",
+          "target": "none",
+          "queued": "0",
+          "hp": "129",
+          "total": "231.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5042,-4164"
+        },
+        "destination": [
+          5042.0,
+          -4164.0
+        ],
+        "positionFrames": [
+          {
+            "t": 345.267,
+            "hp": 133,
+            "x": 5398,
+            "y": -4157,
+            "dist": 356.1
+          },
+          {
+            "t": 346.267,
+            "hp": 94,
+            "x": 5106,
+            "y": -4185,
+            "dist": 67.4
+          },
+          {
+            "t": 347.267,
+            "hp": 99,
+            "x": 4803,
+            "y": -4247,
+            "dist": 253.0
+          },
+          {
+            "t": 348.267,
+            "hp": 104,
+            "x": 4499,
+            "y": -4308,
+            "dist": 561.8
+          }
+        ],
+        "reached": {
+          "t": 346.267,
+          "hp": 94,
+          "x": 5106,
+          "y": -4185,
+          "dist": 67.4
+        },
+        "closest": {
+          "t": 346.267,
+          "hp": 94,
+          "x": 5106,
+          "y": -4185,
+          "dist": 67.4
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": [
+          362.53333333333336
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 359.433,
+        "submitted": {
+          "t": 359.433,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "1666,-4870",
+          "target": "none",
+          "queued": "1",
+          "hp": "22",
+          "total": "231.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "finish-retreat-leg",
+          "dest": "1343,-4978"
+        },
+        "destination": [
+          1343.0,
+          -4978.0
+        ],
+        "positionFrames": [
+          {
+            "t": 360.267,
+            "hp": 2,
+            "x": 1367,
+            "y": -4952,
+            "dist": 35.4
+          },
+          {
+            "t": 361.267,
+            "hp": 7,
+            "x": 1003,
+            "y": -5025,
+            "dist": 343.2
+          },
+          {
+            "t": 362.267,
+            "hp": 12,
+            "x": 638,
+            "y": -5099,
+            "dist": 715.3
+          },
+          {
+            "t": 363.267,
+            "hp": 0,
+            "x": 541,
+            "y": -5118,
+            "dist": 814.1
+          }
+        ],
+        "reached": {
+          "t": 360.267,
+          "hp": 2,
+          "x": 1367,
+          "y": -4952,
+          "dist": 35.4
+        },
+        "closest": {
+          "t": 360.267,
+          "hp": 2,
+          "x": 1367,
+          "y": -4952,
+          "dist": 35.4
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": [
+          362.53333333333336
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 449.667,
+        "submitted": {
+          "t": 449.667,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "6456,-3215",
+          "target": "none",
+          "queued": "1",
+          "hp": "705",
+          "total": "485.0",
+          "field": "0.0",
+          "minion": "138.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5874,-3362"
+        },
+        "destination": [
+          5874.0,
+          -3362.0
+        ],
+        "positionFrames": [
+          {
+            "t": 450.267,
+            "hp": 707,
+            "x": 6284,
+            "y": -3273,
+            "dist": 419.5
+          },
+          {
+            "t": 451.267,
+            "hp": 672,
+            "x": 5962,
+            "y": -3343,
+            "dist": 90.0
+          },
+          {
+            "t": 452.267,
+            "hp": 677,
+            "x": 5970,
+            "y": -3420,
+            "dist": 112.2
+          },
+          {
+            "t": 453.267,
+            "hp": 681,
+            "x": 6041,
+            "y": -3544,
+            "dist": 247.0
+          }
+        ],
+        "reached": {
+          "t": 451.267,
+          "hp": 672,
+          "x": 5962,
+          "y": -3343,
+          "dist": 90.0
+        },
+        "closest": {
+          "t": 451.267,
+          "hp": 672,
+          "x": 5962,
+          "y": -3343,
+          "dist": 90.0
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": {
+          "t": 471.267,
+          "delta": 38
+        },
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 473.8,
+        "submitted": {
+          "t": 473.8,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "6267,-4130",
+          "target": "none",
+          "queued": "1",
+          "hp": "595",
+          "total": "289.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5678,-4242"
+        },
+        "destination": [
+          5678.0,
+          -4242.0
+        ],
+        "positionFrames": [
+          {
+            "t": 474.267,
+            "hp": 442,
+            "x": 6135,
+            "y": -4189,
+            "dist": 460.1
+          },
+          {
+            "t": 475.267,
+            "hp": 415,
+            "x": 5852,
+            "y": -4314,
+            "dist": 188.3
+          },
+          {
+            "t": 476.267,
+            "hp": 421,
+            "x": 5626,
+            "y": -4261,
+            "dist": 55.4
+          },
+          {
+            "t": 477.267,
+            "hp": 415,
+            "x": 5308,
+            "y": -4286,
+            "dist": 372.6
+          }
+        ],
+        "reached": {
+          "t": 476.267,
+          "hp": 421,
+          "x": 5626,
+          "y": -4261,
+          "dist": 55.4
+        },
+        "closest": {
+          "t": 476.267,
+          "hp": 421,
+          "x": 5626,
+          "y": -4261,
+          "dist": 55.4
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": [
+          493.73333333333335
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 475.667,
+        "submitted": {
+          "t": 475.667,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5735,-4315",
+          "target": "none",
+          "queued": "0",
+          "hp": "417",
+          "total": "349.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5145,-4423"
+        },
+        "destination": [
+          5145.0,
+          -4423.0
+        ],
+        "positionFrames": [
+          {
+            "t": 476.267,
+            "hp": 421,
+            "x": 5626,
+            "y": -4261,
+            "dist": 507.5
+          },
+          {
+            "t": 477.267,
+            "hp": 415,
+            "x": 5308,
+            "y": -4286,
+            "dist": 212.9
+          },
+          {
+            "t": 478.267,
+            "hp": 394,
+            "x": 4954,
+            "y": -4315,
+            "dist": 219.4
+          },
+          {
+            "t": 479.267,
+            "hp": 377,
+            "x": 5001,
+            "y": -4468,
+            "dist": 150.9
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 479.267,
+          "hp": 377,
+          "x": 5001,
+          "y": -4468,
+          "dist": 150.9
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": [
+          493.73333333333335
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 476.867,
+        "submitted": {
+          "t": 476.867,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5449,-4275",
+          "target": "none",
+          "queued": "0",
+          "hp": "421",
+          "total": "238.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4860,-4386"
+        },
+        "destination": [
+          4860.0,
+          -4386.0
+        ],
+        "positionFrames": [
+          {
+            "t": 477.267,
+            "hp": 415,
+            "x": 5308,
+            "y": -4286,
+            "dist": 459.0
+          },
+          {
+            "t": 478.267,
+            "hp": 394,
+            "x": 4954,
+            "y": -4315,
+            "dist": 117.8
+          },
+          {
+            "t": 479.267,
+            "hp": 377,
+            "x": 5001,
+            "y": -4468,
+            "dist": 163.1
+          },
+          {
+            "t": 480.267,
+            "hp": 361,
+            "x": 5071,
+            "y": -4513,
+            "dist": 246.3
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 478.267,
+          "hp": 394,
+          "x": 4954,
+          "y": -4315,
+          "dist": 117.8
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": [
+          493.73333333333335
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 478.733,
+        "submitted": {
+          "t": 478.733,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "5953,-4553",
+          "target": "none",
+          "queued": "1",
+          "hp": "235",
+          "total": "545.0",
+          "field": "0.0",
+          "minion": "150.0",
+          "projectile": "18.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "finish-retreat-leg",
+          "dest": "5381,-4640"
+        },
+        "destination": [
+          5381.0,
+          -4640.0
+        ],
+        "positionFrames": [
+          {
+            "t": 479.267,
+            "hp": 142,
+            "x": 5781,
+            "y": -4578,
+            "dist": 404.8
+          },
+          {
+            "t": 480.267,
+            "hp": 84,
+            "x": 5635,
+            "y": -4763,
+            "dist": 282.2
+          },
+          {
+            "t": 481.267,
+            "hp": 76,
+            "x": 5308,
+            "y": -4797,
+            "dist": 173.1
+          },
+          {
+            "t": 482.267,
+            "hp": 26,
+            "x": 4981,
+            "y": -4846,
+            "dist": 449.9
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 481.267,
+          "hp": 76,
+          "x": 5308,
+          "y": -4797,
+          "dist": 173.1
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": [
+          488.26666666666665
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 480.667,
+        "submitted": {
+          "t": 480.667,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5172,-4613",
+          "target": "none",
+          "queued": "1",
+          "hp": "305",
+          "total": "349.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4580,-4711"
+        },
+        "destination": [
+          4580.0,
+          -4711.0
+        ],
+        "positionFrames": [
+          {
+            "t": 481.267,
+            "hp": 308,
+            "x": 5002,
+            "y": -4737,
+            "dist": 422.8
+          },
+          {
+            "t": 482.267,
+            "hp": 303,
+            "x": 4671,
+            "y": -4827,
+            "dist": 147.4
+          },
+          {
+            "t": 483.267,
+            "hp": 308,
+            "x": 4588,
+            "y": -4812,
+            "dist": 101.3
+          },
+          {
+            "t": 484.267,
+            "hp": 314,
+            "x": 4461,
+            "y": -4862,
+            "dist": 192.3
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 483.267,
+          "hp": 308,
+          "x": 4588,
+          "y": -4812,
+          "dist": 101.3
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": [
+          493.73333333333335
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 481.1,
+        "submitted": {
+          "t": 481.1,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "5362,-4789",
+          "target": "none",
+          "queued": "0",
+          "hp": "75",
+          "total": "103.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4769,-4878"
+        },
+        "destination": [
+          4769.0,
+          -4878.0
+        ],
+        "positionFrames": [
+          {
+            "t": 481.267,
+            "hp": 76,
+            "x": 5308,
+            "y": -4797,
+            "dist": 545.1
+          },
+          {
+            "t": 482.267,
+            "hp": 26,
+            "x": 4981,
+            "y": -4846,
+            "dist": 214.4
+          },
+          {
+            "t": 483.267,
+            "hp": 30,
+            "x": 4655,
+            "y": -4895,
+            "dist": 115.3
+          },
+          {
+            "t": 484.267,
+            "hp": 34,
+            "x": 4329,
+            "y": -4944,
+            "dist": 444.9
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 483.267,
+          "hp": 30,
+          "x": 4655,
+          "y": -4895,
+          "dist": 115.3
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": [
+          488.26666666666665
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 482.733,
+        "submitted": {
+          "t": 482.733,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "4829,-4869",
+          "target": "none",
+          "queued": "0",
+          "hp": "28",
+          "total": "395.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4236,-4958"
+        },
+        "destination": [
+          4236.0,
+          -4958.0
+        ],
+        "positionFrames": [
+          {
+            "t": 483.267,
+            "hp": 30,
+            "x": 4655,
+            "y": -4895,
+            "dist": 423.7
+          },
+          {
+            "t": 484.267,
+            "hp": 34,
+            "x": 4329,
+            "y": -4944,
+            "dist": 94.0
+          },
+          {
+            "t": 485.267,
+            "hp": 37,
+            "x": 4076,
+            "y": -5148,
+            "dist": 248.4
+          },
+          {
+            "t": 486.267,
+            "hp": 16,
+            "x": 3821,
+            "y": -5340,
+            "dist": 564.0
+          }
+        ],
+        "reached": {
+          "t": 484.267,
+          "hp": 34,
+          "x": 4329,
+          "y": -4944,
+          "dist": 94.0
+        },
+        "closest": {
+          "t": 484.267,
+          "hp": 34,
+          "x": 4329,
+          "y": -4944,
+          "dist": 94.0
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": [
+          488.26666666666665
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 483.0,
+        "submitted": {
+          "t": 483.0,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "4645,-4827",
+          "target": "none",
+          "queued": "1",
+          "hp": "307",
+          "total": "349.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "finish-retreat-leg",
+          "dest": "4494,-4789"
+        },
+        "destination": [
+          4494.0,
+          -4789.0
+        ],
+        "positionFrames": [
+          {
+            "t": 483.267,
+            "hp": 308,
+            "x": 4588,
+            "y": -4812,
+            "dist": 96.8
+          },
+          {
+            "t": 484.267,
+            "hp": 314,
+            "x": 4461,
+            "y": -4862,
+            "dist": 80.1
+          },
+          {
+            "t": 485.267,
+            "hp": 319,
+            "x": 4388,
+            "y": -4944,
+            "dist": 187.8
+          },
+          {
+            "t": 486.267,
+            "hp": 309,
+            "x": 4103,
+            "y": -5137,
+            "dist": 523.4
+          }
+        ],
+        "reached": {
+          "t": 484.267,
+          "hp": 314,
+          "x": 4461,
+          "y": -4862,
+          "dist": 80.1
+        },
+        "closest": {
+          "t": 484.267,
+          "hp": 314,
+          "x": 4461,
+          "y": -4862,
+          "dist": 80.1
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": [
+          493.73333333333335
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 526.067,
+        "submitted": {
+          "t": 526.067,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5793,-5539",
+          "target": "none",
+          "queued": "1",
+          "hp": "996",
+          "total": "681.0",
+          "field": "0.0",
+          "minion": "161.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5495,-5565"
+        },
+        "destination": [
+          5495.0,
+          -5565.0
+        ],
+        "positionFrames": [
+          {
+            "t": 526.267,
+            "hp": 983,
+            "x": 5746,
+            "y": -5543,
+            "dist": 252.0
+          },
+          {
+            "t": 527.267,
+            "hp": 977,
+            "x": 5445,
+            "y": -5657,
+            "dist": 104.7
+          },
+          {
+            "t": 528.267,
+            "hp": 934,
+            "x": 5475,
+            "y": -5733,
+            "dist": 169.2
+          },
+          {
+            "t": 529.267,
+            "hp": 918,
+            "x": 5532,
+            "y": -5794,
+            "dist": 232.0
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 527.267,
+          "hp": 977,
+          "x": 5445,
+          "y": -5657,
+          "dist": 104.7
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": {
+          "t": 551.267,
+          "delta": 39
+        },
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 529.267,
+        "submitted": {
+          "t": 529.267,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "5622,-5789",
+          "target": "none",
+          "queued": "1",
+          "hp": "789",
+          "total": "602.0",
+          "field": "0.0",
+          "minion": "102.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "5024,-5830"
+        },
+        "destination": [
+          5024.0,
+          -5830.0
+        ],
+        "positionFrames": [
+          {
+            "t": 530.267,
+            "hp": 774,
+            "x": 5449,
+            "y": -5801,
+            "dist": 426.0
+          },
+          {
+            "t": 531.267,
+            "hp": 724,
+            "x": 5125,
+            "y": -5823,
+            "dist": 101.2
+          },
+          {
+            "t": 532.267,
+            "hp": 731,
+            "x": 4837,
+            "y": -5710,
+            "dist": 222.2
+          },
+          {
+            "t": 533.267,
+            "hp": 690,
+            "x": 4805,
+            "y": -5491,
+            "dist": 403.6
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 531.267,
+          "hp": 724,
+          "x": 5125,
+          "y": -5823,
+          "dist": 101.2
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 540.667,
+        "submitted": {
+          "t": 540.667,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "5308,-5704",
+          "target": "none",
+          "queued": "1",
+          "hp": "761",
+          "total": "456.0",
+          "field": "0.0",
+          "minion": "96.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4710,-5750"
+        },
+        "destination": [
+          4710.0,
+          -5750.0
+        ],
+        "positionFrames": [
+          {
+            "t": 541.267,
+            "hp": 752,
+            "x": 5270,
+            "y": -5763,
+            "dist": 560.2
+          },
+          {
+            "t": 542.267,
+            "hp": 736,
+            "x": 5007,
+            "y": -5772,
+            "dist": 297.8
+          },
+          {
+            "t": 543.267,
+            "hp": 742,
+            "x": 4759,
+            "y": -5756,
+            "dist": 49.4
+          },
+          {
+            "t": 544.267,
+            "hp": 749,
+            "x": 5063,
+            "y": -5754,
+            "dist": 353.0
+          }
+        ],
+        "reached": {
+          "t": 543.267,
+          "hp": 742,
+          "x": 4759,
+          "y": -5756,
+          "dist": 49.4
+        },
+        "closest": {
+          "t": 543.267,
+          "hp": 742,
+          "x": 4759,
+          "y": -5756,
+          "dist": 49.4
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": {
+          "t": 551.267,
+          "delta": 39
+        },
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 540.733,
+        "submitted": {
+          "t": 540.733,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "5087,-5918",
+          "target": "none",
+          "queued": "1",
+          "hp": "535",
+          "total": "345.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4488,-5955"
+        },
+        "destination": [
+          4488.0,
+          -5955.0
+        ],
+        "positionFrames": [
+          {
+            "t": 541.267,
+            "hp": 538,
+            "x": 4935,
+            "y": -5927,
+            "dist": 447.9
+          },
+          {
+            "t": 542.267,
+            "hp": 545,
+            "x": 4611,
+            "y": -5947,
+            "dist": 123.3
+          },
+          {
+            "t": 543.267,
+            "hp": 552,
+            "x": 4675,
+            "y": -6041,
+            "dist": 205.8
+          },
+          {
+            "t": 544.267,
+            "hp": 559,
+            "x": 4561,
+            "y": -5996,
+            "dist": 83.7
+          }
+        ],
+        "reached": {
+          "t": 544.267,
+          "hp": 559,
+          "x": 4561,
+          "y": -5996,
+          "dist": 83.7
+        },
+        "closest": {
+          "t": 544.267,
+          "hp": 559,
+          "x": 4561,
+          "y": -5996,
+          "dist": 83.7
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 551.7,
+        "submitted": {
+          "t": 551.7,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "4831,-5886",
+          "target": "none",
+          "queued": "0",
+          "hp": "267",
+          "total": "399.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "4232,-5925"
+        },
+        "destination": [
+          4232.0,
+          -5925.0
+        ],
+        "positionFrames": [
+          {
+            "t": 552.267,
+            "hp": 269,
+            "x": 4637,
+            "y": -5941,
+            "dist": 405.3
+          },
+          {
+            "t": 553.267,
+            "hp": 217,
+            "x": 4305,
+            "y": -5967,
+            "dist": 84.2
+          },
+          {
+            "t": 554.267,
+            "hp": 210,
+            "x": 3958,
+            "y": -5980,
+            "dist": 279.5
+          },
+          {
+            "t": 555.267,
+            "hp": 196,
+            "x": 3617,
+            "y": -5996,
+            "dist": 619.1
+          }
+        ],
+        "reached": {
+          "t": 553.267,
+          "hp": 217,
+          "x": 4305,
+          "y": -5967,
+          "dist": 84.2
+        },
+        "closest": {
+          "t": 553.267,
+          "hp": 217,
+          "x": 4305,
+          "y": -5967,
+          "dist": 84.2
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "t": 553.367,
+        "submitted": {
+          "t": 553.367,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "16",
+          "pos": "4274,-5949",
+          "target": "none",
+          "queued": "0",
+          "hp": "218",
+          "total": "221.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "0.0",
+          "dotUnknown": "false",
+          "wordCount": "0",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "3675,-5987"
+        },
+        "destination": [
+          3675.0,
+          -5987.0
+        ],
+        "positionFrames": [
+          {
+            "t": 554.267,
+            "hp": 210,
+            "x": 3958,
+            "y": -5980,
+            "dist": 283.1
+          },
+          {
+            "t": 555.267,
+            "hp": 196,
+            "x": 3617,
+            "y": -5996,
+            "dist": 58.7
+          },
+          {
+            "t": 556.267,
+            "hp": 192,
+            "x": 3652,
+            "y": -5989,
+            "dist": 23.1
+          },
+          {
+            "t": 557.267,
+            "hp": 187,
+            "x": 3371,
+            "y": -6116,
+            "dist": 330.2
+          }
+        ],
+        "reached": {
+          "t": 555.267,
+          "hp": 196,
+          "x": 3617,
+          "y": -5996,
+          "dist": 58.7
+        },
+        "closest": {
+          "t": 556.267,
+          "hp": 192,
+          "x": 3652,
+          "y": -5989,
+          "dist": 23.1
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 557.067,
+        "submitted": {
+          "t": 557.067,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "4046,-6303",
+          "target": "none",
+          "queued": "0",
+          "hp": "261",
+          "total": "286.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "73.0",
+          "dotUnknown": "true",
+          "wordCount": "1",
+          "tradeExit": "trade-survival-reserve",
+          "dest": "3446,-6323"
+        },
+        "destination": [
+          3446.0,
+          -6323.0
+        ],
+        "positionFrames": [
+          {
+            "t": 557.267,
+            "hp": 263,
+            "x": 3981,
+            "y": -6305,
+            "dist": 535.3
+          },
+          {
+            "t": 558.267,
+            "hp": 226,
+            "x": 3656,
+            "y": -6316,
+            "dist": 210.1
+          },
+          {
+            "t": 559.267,
+            "hp": 206,
+            "x": 3331,
+            "y": -6327,
+            "dist": 115.1
+          },
+          {
+            "t": 560.267,
+            "hp": 186,
+            "x": 3006,
+            "y": -6337,
+            "dist": 440.2
+          }
+        ],
+        "reached": null,
+        "closest": {
+          "t": 559.267,
+          "hp": 206,
+          "x": 3331,
+          "y": -6327,
+          "dist": 115.1
+        },
+        "observedNonLethal": false,
+        "nextCreepGold": null,
+        "deaths": []
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "t": 561.3,
+        "submitted": {
+          "t": 561.3,
+          "event": "retreat-move-submitted",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "mode": "16",
+          "pos": "2699,-6344",
+          "target": "none",
+          "queued": "1",
+          "hp": "167",
+          "total": "73.0",
+          "field": "0.0",
+          "minion": "0.0",
+          "projectile": "0.0",
+          "unknownField": "false",
+          "unknownProjectile": "false",
+          "dotKnown": "0.0",
+          "dotPossible": "73.0",
+          "dotUnknown": "true",
+          "wordCount": "1",
+          "tradeExit": "finish-retreat-leg",
+          "dest": "2905,-6341"
+        },
+        "destination": [
+          2905.0,
+          -6341.0
+        ],
+        "positionFrames": [
+          {
+            "t": 562.267,
+            "hp": 147,
+            "x": 2840,
+            "y": -6342,
+            "dist": 65.0
+          },
+          {
+            "t": 563.267,
+            "hp": 127,
+            "x": 2515,
+            "y": -6346,
+            "dist": 390.0
+          },
+          {
+            "t": 564.267,
+            "hp": 108,
+            "x": 2190,
+            "y": -6350,
+            "dist": 715.1
+          },
+          {
+            "t": 565.267,
+            "hp": 88,
+            "x": 1865,
+            "y": -6354,
+            "dist": 1040.1
+          }
+        ],
+        "reached": {
+          "t": 562.267,
+          "hp": 147,
+          "x": 2840,
+          "y": -6342,
+          "dist": 65.0
+        },
+        "closest": {
+          "t": 562.267,
+          "hp": 147,
+          "x": 2840,
+          "y": -6342,
+          "dist": 65.0
+        },
+        "observedNonLethal": true,
+        "nextCreepGold": {
+          "t": 589.267,
+          "delta": 39
+        },
+        "deaths": []
+      }
+    ],
+    "damageContext": [
+      {
+        "lo": 95,
+        "hi": 107,
+        "observedHeroHarm": {
+          "npc_dota_hero_skeleton_king": {
+            "taken": 239,
+            "dealt": 58
+          },
+          "npc_dota_hero_shadow_shaman": {
+            "taken": 162,
+            "dealt": 135
+          }
+        }
+      },
+      {
+        "lo": 111,
+        "hi": 135,
+        "observedHeroHarm": {
+          "npc_dota_hero_skeleton_king": {
+            "taken": 163,
+            "dealt": 0
+          },
+          "npc_dota_hero_shadow_shaman": {
+            "taken": 330,
+            "dealt": 362
+          }
+        }
+      },
+      {
+        "lo": 153,
+        "hi": 164,
+        "observedHeroHarm": {
+          "npc_dota_hero_skeleton_king": {
+            "taken": 253,
+            "dealt": 148
+          },
+          "npc_dota_hero_shadow_shaman": {
+            "taken": 91,
+            "dealt": 226
+          }
+        }
+      },
+      {
+        "lo": 259,
+        "hi": 275,
+        "observedHeroHarm": {
+          "npc_dota_hero_skeleton_king": {
+            "taken": 223,
+            "dealt": 0
+          },
+          "npc_dota_hero_shadow_shaman": {
+            "taken": 350,
+            "dealt": 107
+          }
+        }
+      },
+      {
+        "lo": 345,
+        "hi": 378,
+        "observedHeroHarm": {
+          "npc_dota_hero_skeleton_king": {
+            "taken": 235,
+            "dealt": 29
+          },
+          "npc_dota_hero_shadow_shaman": {
+            "taken": 0,
+            "dealt": 0
+          }
+        }
+      },
+      {
+        "lo": 420,
+        "hi": 452,
+        "observedHeroHarm": {
+          "npc_dota_hero_skeleton_king": {
+            "taken": 49,
+            "dealt": 319
+          },
+          "npc_dota_hero_shadow_shaman": {
+            "taken": 149,
+            "dealt": 632
+          }
+        }
+      },
+      {
+        "lo": 520,
+        "hi": 550,
+        "observedHeroHarm": {
+          "npc_dota_hero_skeleton_king": {
+            "taken": 763,
+            "dealt": 568
+          },
+          "npc_dota_hero_shadow_shaman": {
+            "taken": 462,
+            "dealt": 473
+          }
+        }
+      },
+      {
+        "lo": 570,
+        "hi": 600,
+        "observedHeroHarm": {
+          "npc_dota_hero_skeleton_king": {
+            "taken": 0,
+            "dealt": 0
+          },
+          "npc_dota_hero_shadow_shaman": {
+            "taken": 0,
+            "dealt": 0
+          }
+        }
+      }
+    ],
+    "aims": [],
+    "aimMarks": [
+      {
+        "t": 490.3333333333333,
+        "kind": "MODIFIER_ADD",
+        "sourceTeam": "2",
+        "targetTeam": "3",
+        "source": "npc_dota_hero_sniper",
+        "target": "npc_dota_hero_sniper"
+      },
+      {
+        "t": 492.6,
+        "kind": "MODIFIER_REMOVE",
+        "sourceTeam": "2",
+        "targetTeam": "3",
+        "source": "npc_dota_hero_sniper",
+        "target": "npc_dota_hero_sniper"
+      }
+    ],
+    "sourceBoundary": "Merge same-destination submissions within eight seconds. A dead or >96-unit snapshot is not arrival proof. Ordinary income timing is a sampled outcome, not caused by a move on its own."
+  },
+  "decisionWindows": [
+    {
+      "clock": "0:37.933",
+      "observed": "骷髅王普通对线锤命中敌DK，伤害58。此前0:37.833另有对小兵的攻击拒绝。",
+      "firstFailureOrBoundary": "施法有效。旧攻击拒绝记录未包含该兵唯一身份及具体无效谓词，分开核。"
+    },
+    {
+      "clock": "0:40.27–0:50.27",
+      "observed": "小Y满血、三秒风险0，原生Lane/空目标空队列停了10秒，期间存在射程内存活资源。骷髅王同期也有局部漂移。",
+      "firstFailureOrBoundary": "已证实待机起于原生对线。不能由距离断定每个兵均可尾刀。复核波内收兵与辅助压力职责。"
+    },
+    {
+      "clock": "0:51.367–0:51.967",
+      "observed": "小Y的敌方近战兵、骷髅王的己方远程兵先后被Lua最后提交检查拒绝，小Y随后在0:52.27账本获得37普通兵金。",
+      "firstFailureOrBoundary": "不是全段无产出。补齐实体、选定及拒绝原因，判断是已死亡还是本可在更早时刻提交。"
+    },
+    {
+      "clock": "0:57.333",
+      "observed": "骷髅王第二个普通poke打中DK（58）。敌DK到1:18.27已取得142普通兵金。",
+      "firstFailureOrBoundary": "前期可造成伤害；对方收兵节奏先形成。骷髅王在本窗尚无普通兵金。"
+    },
+    {
+      "clock": "1:28.27–1:37.90",
+      "observed": "骷髅王1:28.27获得首笔39线兵金。1:37.90才出现第一条新短退移动命令，476血、风险282。",
+      "firstFailureOrBoundary": "第一笔兵金之前的缺口早于新移动命令。新短退不能解释整个开局落后。"
+    },
+    {
+      "clock": "1:37.90–1:40.07",
+      "observed": "骷髅王向同一落点退，复发令位置已移动约424。四秒采样离落点最近145，同一窗挨239英雄伤害、打出58。",
+      "firstFailureOrBoundary": "短退真实执行。到点与对线收益均须单独判断，之后30秒没有骷髅王普通兵金。"
+    },
+    {
+      "clock": "1:53.10–2:00.27",
+      "observed": "骷髅王在低血追击中对前一落点重发，最近样本仍差429.8。1:57.433换下一段，2:00.27到达附近。",
+      "firstFailureOrBoundary": "移动与重新选路发生，不能称僵住。初始位置和逃生方向仍让对方追上，单靠延长脚本占用没有解决。"
+    },
+    {
+      "clock": "2:12.633–2:22.27",
+      "observed": "小Y348血时短退，两秒后样本实际接近落点，2:13.27账本仍有47兵金。",
+      "firstFailureOrBoundary": "短退和有效线上动作可以同窗发生。47无法仅凭账本归因于移动。"
+    },
+    {
+      "clock": "2:36.97–2:41.27",
+      "observed": "小Y先走一段300落点后又走600，骷髅王也在2:39.1提交短退并到达附近。",
+      "firstFailureOrBoundary": "这段以后王仍无收入。安全回到哪一个兵线位置未被退路负责。"
+    },
+    {
+      "clock": "3:17.27–3:27.27",
+      "observed": "骷髅王近距离漂移，波最近1078，无射程资源。",
+      "firstFailureOrBoundary": "可能是队伍波的位置/到达目标，缺安全可接尾刀样本。"
+    },
+    {
+      "clock": "3:32.27–3:48.27",
+      "observed": "小Y在敌方附近局部走位，最近兵457，未确认可兑现尾刀。",
+      "firstFailureOrBoundary": "按漂移候选，继续找是否有安全消耗或拉野窗口。"
+    },
+    {
+      "clock": "4:20.67–4:32.27",
+      "observed": "骷髅王两段短退均到达落点附近；小Y4:29.067也提交，4:32.27到位。",
+      "firstFailureOrBoundary": "三次到达没有使技能伤害自动转成核心收兵。短退的输出和复线结果分开验。"
+    },
+    {
+      "clock": "4:53.267–5:10.27",
+      "observed": "骷髅王三次短退，首段到位。5:10.27才取得第二笔37。",
+      "firstFailureOrBoundary": "从1:28.27到5:10.27普通兵金间隔222秒，在报告中保留各段移动、恢复与原生空位。"
+    },
+    {
+      "clock": "5:15.50–5:28.67",
+      "observed": "小Y144血、风险95时试退，追击使状态继续恶化，最终死亡。",
+      "firstFailureOrBoundary": "第一条移动不是死亡首因。更早的接触取舍、小Y的实际防御资源与最早可撤位置仍缺严密因果。"
+    },
+    {
+      "clock": "5:20.067–5:30.333",
+      "observed": "上路DK持有共享树、道具可用；连续采样附近没有安全合格树，仍被敌WK/小Y追死。",
+      "firstFailureOrBoundary": "治疗没有兑现符合当时近树风险。分析给予时机和脱身路线，不能把道具可用写成当时应站住吃。"
+    },
+    {
+      "clock": "5:41.8–6:02.533",
+      "observed": "骷髅王286血首次短退，期间多次续步，已到若干落点，终末死亡。",
+      "firstFailureOrBoundary": "低血离开后仍有敌DK持续追击并眩晕，首个可避免接触早于死亡及末段退令。"
+    },
+    {
+      "clock": "6:19.633–6:22.80",
+      "observed": "骷髅王从复活泉区TP返线，三秒通道完成。",
+      "firstFailureOrBoundary": "取证报告末前快照可能是尸体；以运行时泉区提交和下塔落地交叉确认。"
+    },
+    {
+      "clock": "6:31.27–6:41.27",
+      "observed": "骷髅王兵距157且几何资源未获资格，出现一段漂移。",
+      "firstFailureOrBoundary": "需回溯该波的攻击冷却、伤害和是否已被别的攻击先杀。"
+    },
+    {
+      "clock": "6:55.167–7:27.167",
+      "observed": "骷髅王普通Q、小Y普通Q分别击中DK，72和137。",
+      "firstFailureOrBoundary": "两条明确动机→提交→命中；维持安全主动消耗的反例。"
+    },
+    {
+      "clock": "7:29.667–7:51.27",
+      "observed": "小Y705血，风险485触发短退，实际抵达邻近。7:51.27取得下一笔38普通兵金。",
+      "firstFailureOrBoundary": "能脱离并继续收兵的正向窗口，22秒仍有明显空当。"
+    },
+    {
+      "clock": "7:53.8–8:13.73",
+      "observed": "骷髅王从595血开始提前退，双方在下蓝区附近继续接触，小Y和骷髅王先后死亡。",
+      "firstFailureOrBoundary": "首次移动至落点不等于退出对手的追击范围。查是否从更早的压线位置就该让出以及显式接线重入条件。"
+    },
+    {
+      "clock": "8:10.2–8:12.60",
+      "observed": "敌火枪TP期间被我方火枪狙击，8:10.333瞄准标记落在敌方。",
+      "firstFailureOrBoundary": "被狙杀的是对手。星奕本局无同类己方瞄准窗口，新的TP估算分支缺合格机会。"
+    },
+    {
+      "clock": "8:33.60–8:38.90",
+      "observed": "早前死亡的骷髅王、小Y返线TP同时指向下塔。小Y5秒通道完成并实际落地。",
+      "firstFailureOrBoundary": "合格回线机会兑现。5秒为本场实录，不用默认3秒解释慢。"
+    },
+    {
+      "clock": "8:46.067–9:11.27",
+      "observed": "骷髅王996血时因681风险预算提前退，25秒后才收下一笔39。",
+      "firstFailureOrBoundary": "静态位置的最大可达伤害能触发新增退让；须分清真实已承诺的伤害与对手可能施法，不能从此窗直接算漏了几刀。"
+    }
+  ],
+  "bottomOrdinaryGold": [
+    {
+      "slot": "2",
+      "hero": "SkeletonKing",
+      "timeline": [
+        [
+          0.267,
+          0
+        ],
+        [
+          88.267,
+          39
+        ],
+        [
+          310.267,
+          76
+        ],
+        [
+          311.267,
+          114
+        ],
+        [
+          318.267,
+          148
+        ],
+        [
+          320.267,
+          193
+        ],
+        [
+          332.267,
+          228
+        ],
+        [
+          404.267,
+          313
+        ],
+        [
+          405.267,
+          351
+        ],
+        [
+          410.267,
+          389
+        ],
+        [
+          426.267,
+          423
+        ],
+        [
+          429.267,
+          460
+        ],
+        [
+          551.267,
+          499
+        ],
+        [
+          598.267,
+          580
+        ]
+      ]
+    },
+    {
+      "slot": "3",
+      "hero": "ShadowShaman",
+      "timeline": [
+        [
+          0.267,
+          0
+        ],
+        [
+          52.267,
+          37
+        ],
+        [
+          85.267,
+          73
+        ],
+        [
+          99.267,
+          76
+        ],
+        [
+          120.267,
+          124
+        ],
+        [
+          133.267,
+          171
+        ],
+        [
+          142.267,
+          206
+        ],
+        [
+          143.267,
+          245
+        ],
+        [
+          235.267,
+          283
+        ],
+        [
+          255.267,
+          321
+        ],
+        [
+          280.267,
+          415
+        ],
+        [
+          287.267,
+          453
+        ],
+        [
+          404.267,
+          500
+        ],
+        [
+          444.267,
+          561
+        ],
+        [
+          471.267,
+          599
+        ],
+        [
+          472.267,
+          636
+        ],
+        [
+          589.267,
+          675
+        ],
+        [
+          598.267,
+          719
+        ]
+      ]
+    },
+    {
+      "slot": "6",
+      "hero": "DragonKnight",
+      "timeline": [
+        [
+          0.267,
+          0
+        ],
+        [
+          47.267,
+          34
+        ],
+        [
+          58.267,
+          68
+        ],
+        [
+          71.267,
+          103
+        ],
+        [
+          78.267,
+          142
+        ],
+        [
+          104.267,
+          180
+        ],
+        [
+          143.267,
+          217
+        ],
+        [
+          179.267,
+          255
+        ],
+        [
+          195.267,
+          291
+        ],
+        [
+          200.267,
+          327
+        ],
+        [
+          236.267,
+          408
+        ],
+        [
+          245.267,
+          447
+        ],
+        [
+          268.267,
+          495
+        ],
+        [
+          287.267,
+          539
+        ],
+        [
+          292.267,
+          577
+        ],
+        [
+          412.267,
+          678
+        ],
+        [
+          442.267,
+          717
+        ],
+        [
+          443.267,
+          751
+        ],
+        [
+          474.267,
+          825
+        ],
+        [
+          505.267,
+          880
+        ],
+        [
+          509.267,
+          915
+        ],
+        [
+          512.267,
+          952
+        ],
+        [
+          519.267,
+          1033
+        ],
+        [
+          526.267,
+          1070
+        ],
+        [
+          560.267,
+          1119
+        ],
+        [
+          572.267,
+          1170
+        ],
+        [
+          575.267,
+          1252
+        ],
+        [
+          578.267,
+          1292
+        ],
+        [
+          581.267,
+          1332
+        ]
+      ]
+    },
+    {
+      "slot": "9",
+      "hero": "Warlock",
+      "timeline": [
+        [
+          0.267,
+          0
+        ],
+        [
+          37.267,
+          38
+        ],
+        [
+          108.267,
+          85
+        ],
+        [
+          166.267,
+          124
+        ],
+        [
+          206.267,
+          161
+        ],
+        [
+          236.267,
+          206
+        ],
+        [
+          254.267,
+          244
+        ],
+        [
+          287.267,
+          324
+        ],
+        [
+          338.267,
+          359
+        ],
+        [
+          418.267,
+          395
+        ],
+        [
+          474.267,
+          441
+        ],
+        [
+          504.267,
+          480
+        ],
+        [
+          519.267,
+          525
+        ],
+        [
+          524.267,
+          560
+        ],
+        [
+          545.267,
+          598
+        ],
+        [
+          575.267,
+          642
+        ]
+      ]
+    }
+  ],
+  "laneRunesAtReplayEnd": {
+    "2": {
+      "top": {
+        "m_iBountyRunes": 1,
+        "m_iWaterRunes": 0,
+        "m_iPowerRunes": 0
+      },
+      "mid": {
+        "m_iBountyRunes": 0,
+        "m_iWaterRunes": 0,
+        "m_iPowerRunes": 0
+      },
+      "bottom": {
+        "m_iBountyRunes": 1,
+        "m_iWaterRunes": 0,
+        "m_iPowerRunes": 0
+      }
+    },
+    "3": {
+      "top": {
+        "m_iBountyRunes": 2,
+        "m_iWaterRunes": 0,
+        "m_iPowerRunes": 0
+      },
+      "mid": {
+        "m_iBountyRunes": 1,
+        "m_iWaterRunes": 4,
+        "m_iPowerRunes": 1
+      },
+      "bottom": {
+        "m_iBountyRunes": 2,
+        "m_iWaterRunes": 0,
+        "m_iPowerRunes": 0
+      }
+    }
+  }
+}

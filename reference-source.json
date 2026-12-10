@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "48b64e2: side-lane exit handoff and already-aimed TP timing, strict offline 688/112/29. R315 client validation pending, 0 qualified runs for this code.",
+  "runtimeStatus": "48b64e2 played in R315/7023 with every required script and correct manual cutoff. Bottom ordinary gold -675, bottom NW -2176, team NW -1783. Earlier last-hit and reentry review pending.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "4a3dd3028c77267e3fe63c84157d071814523375f9a5b564552c22a82e42af1d",
@@ -1140,10 +1140,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "strict-offline-passed;R315-live-pending",
+    "status": "offline-passed;R315-loaded;numeric-fail",
     "expectedBehaviorChecks": 688,
     "lastCompleteVerification": {
       "behaviorCode": "48b64e252497d9770ba241678fb175939f1ec53a",
@@ -1328,7 +1328,35 @@
       "report": "docs/BOT_MATCH_REGRESSION_9131898837.md"
     }
   ],
-  "matches": [],
+  "matches": [
+    {
+      "round": 315,
+      "matchId": "9131967834",
+      "code": "48b64e252497d9770ba241678fb175939f1ec53a",
+      "clientBuild": 7023,
+      "sourceRevision": 11328685,
+      "complete": true,
+      "qualified": true,
+      "speedCVar": 4,
+      "measuredEffectiveSpeed": 3.52,
+      "lowloadGraphics": {
+        "renderScale": 0.4004329,
+        "fpsMax": 30,
+        "fpsMaxUi": 15,
+        "manualEffects": "off;texture/effects low;shadow off"
+      },
+      "formalClock": "10:00.27",
+      "actualEndSeconds": 603.5333333333333,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -675,
+        "bottomNetWorthDelta": -2176,
+        "teamNetWorthDelta": -1783
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9131967834.md"
+    }
+  ],
   "temporaryRollbacks": [
     {
       "runtimeEquivalentTo": "fc02fd968f8b06631dbd74c8261a945f4eccad40",
