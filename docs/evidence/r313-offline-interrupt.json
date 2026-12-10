@@ -1,0 +1,79 @@
+{
+  "issue": "WK-TP-INTERRUPT-DEADLINE",
+  "behaviorCode": "3794e8de75e638a4d3c84699e7ec0af9924e34ea",
+  "clientBuildReference": 7022,
+  "sourceRevisionReference": 11327836,
+  "inputMatch": "9131440503",
+  "observation": {
+    "submittedAt": 510.433,
+    "actualQCastAndDamage": false,
+    "lastVisibleEnemyAt": 510.033,
+    "lastVisibleEnemy": "npc_dota_hero_warlock",
+    "distanceAtLastProbe": 982.6,
+    "enemyTeleportEnd": 510.967,
+    "targetHandleAtSubmission": "not exported; do not claim uniquely proven replay target"
+  },
+  "reproduction": {
+    "distance": 850,
+    "remainingTeleportSeconds": 0.533,
+    "castRange": 525,
+    "casterMovement": 330,
+    "isExactSubmissionFrame": false,
+    "purpose": "reproduce admitted late interruption; combine public-neighbor observations with static cause without fabricating exact live inputs"
+  },
+  "before": {
+    "commit": "0b67b2d",
+    "runtimeHashes": {
+      "FunLib/jmz_func.lua": "fb56727f81fadea925fbdf7aa3fed0482e11dc775472e585c31fbd1a115a4c64",
+      "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
+      "BotLib/hero_skeleton_king.lua": "76da05e80d4fba341f3948af26a708c2c1dba145ba3cbf73ea1ebc1d8d9c487c",
+      "ability_item_usage_generic.lua": "928b186da524b16730d8faee0889bd68f8976bddd026bd99da93181c2e867656"
+    },
+    "exitCode": 1,
+    "passed": 4,
+    "failed": 12,
+    "logSha256": "fc351c4d5010fe57d3ac3bee6bf8cbfc294c8b2b0f2c8c5d92a561e2249086f4"
+  },
+  "after": {
+    "targetedPassed": 16,
+    "targetedFailed": 0,
+    "allBehaviorChecks": 542,
+    "syntaxChecks": 105,
+    "luaTestEntries": 22,
+    "roleBuilds": 265,
+    "distinctFirst15Plans": 75,
+    "strictSourceReplay": "76 raw hashes and declared adaptation chain passed",
+    "fullLogSha256": "b21586ca17b5d98427977dcd26c47cd6ac21c0ed48e0cb29fabea52c694bdae1",
+    "diffCheck": "passed",
+    "buildRun": false,
+    "clientOperation": false,
+    "liveMatch": false
+  },
+  "changes": [
+    "use current visible teleport duration and real ability cast range",
+    "account for walk to range, cast point and flight after approach",
+    "check candidates and recheck all Q choices before existing queue preparation",
+    "remove nonexistent J.GetCastPoint call from old unused helper",
+    "add opt-in exact target/distance/range/remaining-duration submission fields"
+  ],
+  "reviewPasses": [
+    {
+      "scope": "all ConsiderQ branches and sole commit",
+      "result": "late interrupt rejected at candidate; kill/poke/farm choices cannot bypass final check; no new action writer"
+    },
+    {
+      "scope": "public inputs and counterexamples",
+      "result": "no target modifier/location reads in fog; ordinary non-TP channel and feasible early TP remain available; no global retreat/recovery threshold change"
+    },
+    {
+      "scope": "continuous real callbacks",
+      "result": "real queue preparer plus actual hero and item loops; eligible wand cannot overwrite queued Q, item resumes after Q completion, ongoing own TP protected"
+    }
+  ],
+  "limitations": [
+    "timing estimate omits turning/path obstruction and preparation delay; accepted candidate is not guaranteed to hit",
+    "replay lacks target handle at the failed submission; static defect reproduced but exact live target remains inferred",
+    "new code has zero live matches; no economy improvement claim",
+    "native Lane 107-123 stop and last-second Golem API remain unresolved; do not replace them with timed movement or fabricated DPS"
+  ]
+}

@@ -1,34 +1,18 @@
 {
   "goal": "same behavior five consecutive valid10min runs, >=4 jointly pass bottom ordinaryCreepGoldDelta>0,bottomNWDelta>0,teamNWDelta>0",
-  "activeCode": "1a49d809d1dd3b9643bba231cc609b0932da5472",
+  "activeCode": "3794e8de75e638a4d3c84699e7ec0af9924e34ea",
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [
-    {
-      "matchId": "9131440503",
-      "round": 312,
-      "code": "1a49d809d1dd3b9643bba231cc609b0932da5472",
-      "clientBuild": 7022,
-      "cutoffSeconds": 600,
-      "actualEndSeconds": 603.6,
-      "metrics": {
-        "bottomOrdinaryCreepGoldDelta": -55,
-        "bottomNetWorthDelta": -727,
-        "teamNetWorthDelta": 1894
-      },
-      "numericPass": false,
-      "report": "docs/BOT_MATCH_REGRESSION_9131440503.md"
-    }
-  ],
-  "state": "frozen-candidate-offline-followup",
+  "matches": [],
+  "state": "offline-candidate-client-not-authorized",
   "qualifiedRuns": 0,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
-  "nextCandidateCode": "1a49d809d1dd3b9643bba231cc609b0932da5472",
-  "nextCandidateLiveReady": true,
-  "nextCandidateReason": "Current W coverage and real hooks verified in25groups/fullstrictLua5.1;observe all actual casts/source inputs and economics before acceptance",
+  "nextCandidateCode": "3794e8de75e638a4d3c84699e7ec0af9924e34ea",
+  "nextCandidateLiveReady": false,
+  "nextCandidateReason": "R313 deadline/queue16cases and fullstrict542pass;unplayed;user requests offline only",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -313,6 +297,32 @@
       "passedRuns": 0,
       "state": "public-input-followup-required",
       "closedReason": "R311numericfail;unify proven WK dual spell ownership with current BoneGuard,correct pure damage target filter;source-value/return gate observations remain"
+    },
+    {
+      "activeCode": "1a49d809d1dd3b9643bba231cc609b0932da5472",
+      "clientBuild": 7022,
+      "sourceRevision": 11327836,
+      "matches": [
+        {
+          "matchId": "9131440503",
+          "round": 312,
+          "code": "1a49d809d1dd3b9643bba231cc609b0932da5472",
+          "clientBuild": 7022,
+          "cutoffSeconds": 600,
+          "actualEndSeconds": 603.6,
+          "metrics": {
+            "bottomOrdinaryCreepGoldDelta": -55,
+            "bottomNetWorthDelta": -727,
+            "teamNetWorthDelta": 1894
+          },
+          "numericPass": false,
+          "report": "docs/BOT_MATCH_REGRESSION_9131440503.md"
+        }
+      ],
+      "qualifiedRuns": 1,
+      "passedRuns": 0,
+      "state": "offline-fix-after-late-Q-submission",
+      "closedReason": "one new-build observed run failed bottom metrics;targeted interrupt candidate repaired;not a completed five-match cohort"
     }
   ],
   "acceptanceSuspended": false,
