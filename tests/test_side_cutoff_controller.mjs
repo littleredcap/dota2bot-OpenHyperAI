@@ -91,6 +91,66 @@ for(const kind of ['minimized','minimized-activation-retry','activation-retry','
   console.log('PASS',kind,sequence.join('>'));
 }
 
+  for(const kind of ['preflight-ready','preflight-stop','preflight-unavailable','late-watch']){
+    const log=join(folder,kind+'.log'),statusPath=join(folder,kind+'.json');
+    const stopError='Computer Use was stopped by the user with the physical Escape key.';
+    const startingClock=kind==='late-watch'?597.200:542.200;
+    const line=time=>`[OHA side15 clock] ${time.toFixed(3)} p=1 lane=2\n`;
+    await writeFile(log,line(startingClock));
+    let views=0,activations=0,presses=0;
+    const probe={
+      get_window:async()=>window,
+      async get_window_state({include_screenshot,include_text}){
+        assert.equal(include_screenshot,false);
+        assert.equal(include_text,true);
+        views++;
+        if(views===1&&kind==='preflight-stop')throw Error(stopError);
+        if(views===1&&kind==='preflight-unavailable')throw Error('window is minimized');
+        return {window};
+      },
+      activate_window:async()=>{activations++;},
+      async press_key({key}){
+        assert.equal(key,'F11');
+        presses++;
+        await appendFile(log,'NETWORK_DISCONNECT_DISCONNECT_BY_USER\nCompleted SourceTV demo\n');
+      },
+    };
+    const live={...opts,sky:probe,log,statusPath,target:602,maxWatchMs:500};
+    const before=await run(live);
+    assert.equal(presses,0);
+    assert.equal(activations,0);
+    if(kind==='preflight-stop'){
+      assert.equal(before.state,'user-stopped');
+      assert.equal(before.reason,'cutoff-preflight');
+      assert.equal(before.preflight.gameSeconds,542.2);
+      assert.equal(views,1);
+      assert.equal(before.ended,false);
+      await assert.rejects(run({...live,resume:true}),/matching/);
+      console.log('PASS preflight gives manual lead time for a physical stop');
+      continue;
+    }
+    assert.equal(before.state,'checkpointed');
+    const expected=kind==='preflight-ready'?'ready':kind==='preflight-unavailable'?'unavailable':undefined;
+    assert.equal(before.preflight?.state,expected);
+    assert.equal(views,kind==='late-watch'?0:1);
+    if(kind!=='late-watch'){
+      await appendFile(log,line(550.200));
+      const middle=await run({...live,resume:true});
+      assert.equal(middle.state,'checkpointed');
+      assert.deepEqual(middle.preflight,before.preflight);
+      assert.equal(views,1);
+    }
+    await appendFile(log,line(602.200));
+    const after=await run({...live,resume:true});
+    assert.deepEqual(after.preflight,before.preflight);
+    assert.equal(after.state,'user-disconnected');
+    assert.equal(after.reason,'game-cutoff');
+    assert.equal(presses,1);
+    assert.equal(activations,1);
+    assert.equal(views,kind==='late-watch'?3:4);
+    console.log('PASS',kind,'no early input, fresh state at cutoff');
+  }
+
   console.log('PASS cutoff controller: bounded segments, persistent deadlines, exact cutoff, native input and no duplicate disconnect');
 }finally{
   assert.equal(resolve(root),root);assert.ok(root.startsWith(join(tmpdir(),'oha-cutoff-')));
