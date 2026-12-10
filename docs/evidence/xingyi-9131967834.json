@@ -5004,29 +5004,29 @@
   },
   "decisionWindows": [
     {
-      "clock": "0:37.933",
-      "observed": "骷髅王普通对线锤命中敌DK，伤害58。此前0:37.833另有对小兵的攻击拒绝。",
-      "firstFailureOrBoundary": "施法有效。旧攻击拒绝记录未包含该兵唯一身份及具体无效谓词，分开核。"
+      "clock": "0:36.27–0:38.67",
+      "observed": "第一只敌近战兵在0:36.267有119血，骷髅王距548。0:37.267只剩28血，王仍距318，0:37.800由天辉远程兵击杀。0:37.833的攻击拒绝紧随其后。王0:37.933提交Q，0:38.667命中敌DK，58伤害。",
+      "firstFailureOrBoundary": "最后一个存活样本中，走到攻击距离加前摇已来不及。低血窗口前的站位准备较晚，发令前未录到原生站位目标。该下路兵死亡早于Q提交。"
     },
     {
       "clock": "0:40.27–0:50.27",
-      "observed": "小Y满血、三秒风险0，原生Lane/空目标空队列停了10秒，期间存在射程内存活资源。骷髅王同期也有局部漂移。",
-      "firstFailureOrBoundary": "已证实待机起于原生对线。不能由距离断定每个兵均可尾刀。复核波内收兵与辅助压力职责。"
+      "observed": "小Y满血、三秒风险0，在原生Lane无目标站定10秒。这段射程内唯一敌兵约距371，0:41.267有367血、0:50.267仍有87血。当时敌方英雄已离开即刻普攻距离。",
+      "firstFailureOrBoundary": "站定筛查命中。这个目标0:51.333成功收下，不能把这一段计成漏刀。"
     },
     {
-      "clock": "0:51.367–0:51.967",
-      "observed": "小Y的敌方近战兵、骷髅王的己方远程兵先后被Lua最后提交检查拒绝，小Y随后在0:52.27账本获得37普通兵金。",
-      "firstFailureOrBoundary": "不是全段无产出。补齐实体、选定及拒绝原因，判断是已死亡还是本可在更早时刻提交。"
+      "clock": "0:51.33–0:51.97",
+      "observed": "0:51.333小Y打死58血敌近战兵，同帧拿37金，0:51.367报目标无效。0:51.933骷髅王反补己方远程兵，0:51.967也报目标无效。",
+      "firstFailureOrBoundary": "两条拒绝都在对应击杀后约一帧，属于重新检查时资源已结算。"
     },
     {
-      "clock": "0:57.333",
-      "observed": "骷髅王第二个普通poke打中DK（58）。敌DK到1:18.27已取得142普通兵金。",
-      "firstFailureOrBoundary": "前期可造成伤害；对方收兵节奏先形成。骷髅王在本窗尚无普通兵金。"
+      "clock": "0:57.33–0:58.07",
+      "observed": "骷髅王第二次普通Q于0:57.333提交、0:58.067命中DK（58）。同一波附近敌DK取得两只己方近战兵，到1:18.27已取得142普通兵金。",
+      "firstFailureOrBoundary": "本窗前期对敌消耗有伤害；敌方仍兑现补刀，骷髅王尚无普通兵金。"
     },
     {
-      "clock": "1:28.27–1:37.90",
-      "observed": "骷髅王1:28.27获得首笔39线兵金。1:37.90才出现第一条新短退移动命令，476血、风险282。",
-      "firstFailureOrBoundary": "第一笔兵金之前的缺口早于新移动命令。新短退不能解释整个开局落后。"
+      "clock": "1:27.93–1:37.90",
+      "observed": "骷髅王1:27.933首次尾刀敌近战兵并获得39金，1:28.267收入表采样确认。1:37.90才首次提交新短退移动，476血、风险282。",
+      "firstFailureOrBoundary": "早段缺口出现于新短退介入前。"
     },
     {
       "clock": "1:37.90–1:40.07",
@@ -5094,9 +5094,9 @@
       "firstFailureOrBoundary": "需回溯该波的攻击冷却、伤害和是否已被别的攻击先杀。"
     },
     {
-      "clock": "6:55.167–7:27.167",
-      "observed": "骷髅王普通Q、小Y普通Q分别击中DK，72和137。",
-      "firstFailureOrBoundary": "两条明确动机→提交→命中；维持安全主动消耗的反例。"
+      "clock": "6:55.17–7:27.60",
+      "observed": "骷髅王6:55.167提交普通Q、6:56.000命中DK，72伤害；小Y7:27.167提交普通Q、7:27.600命中DK，137伤害。",
+      "firstFailureOrBoundary": "两次都有明确动机、提交及命中，作为安全主动消耗的反例。"
     },
     {
       "clock": "7:29.667–7:51.27",
@@ -5493,5 +5493,156 @@
         "m_iPowerRunes": 0
       }
     }
+  },
+  "firstWaveReview": {
+    "matchBoundary": "Replay combat log has creep type but no durable target handle; aligned with unit samples and nearby hero/currency events.",
+    "gameClockOriginTick": 4462,
+    "firstVisibleDeaths": [
+      {
+        "unitHandle": 12240201,
+        "team": 3,
+        "kind": "melee",
+        "lastLiveSample": 37.267,
+        "health": 28,
+        "ownWkDistance": 318,
+        "ownSsDistance": 430,
+        "opponentDkDistance": 188,
+        "death": 37.8,
+        "lastHitBy": "radiant_ranged_creep",
+        "ownHeroGold": 0,
+        "wkReject": 37.833,
+        "priorOwnWkDistanceAt36_267": 548,
+        "priorHealthAt36_267": 119
+      },
+      {
+        "unitHandle": 9159997,
+        "team": 3,
+        "kind": "melee",
+        "lastLiveSample": 51.267,
+        "health": 58,
+        "ownWkDistance": 231,
+        "ownSsDistance": 371,
+        "opponentDkDistance": 1211,
+        "death": 51.333,
+        "lastHitBy": "radiant_shadow_shaman",
+        "ownHeroGold": 37,
+        "ssReject": 51.367,
+        "healthSamples": [
+          {
+            "at": 41.267,
+            "hp": 367
+          },
+          {
+            "at": 49.267,
+            "hp": 120
+          },
+          {
+            "at": 50.267,
+            "hp": 87
+          }
+        ]
+      },
+      {
+        "unitHandle": 14304598,
+        "team": 3,
+        "kind": "melee",
+        "lastLiveSample": 68.267,
+        "health": 66,
+        "ownWkDistance": 340,
+        "ownSsDistance": 494,
+        "death": 68.867,
+        "lastHitBy": "dire_warlock_deny"
+      },
+      {
+        "unitHandle": 4490595,
+        "team": 3,
+        "kind": "ranged",
+        "lastLiveSample": 90.267,
+        "health": 172,
+        "ownWkDistance": 165,
+        "ownSsDistance": 621,
+        "death": 91.133,
+        "lastHitBy": "radiant_melee_creep"
+      }
+    ],
+    "ownWkConfirmedDenies": [
+      {
+        "at": 51.933,
+        "target": "radiant_ranged_creep",
+        "rejectAt": 51.967
+      },
+      {
+        "at": 66.333,
+        "target": "radiant_melee_creep",
+        "rejectAt": 66.367
+      },
+      {
+        "at": 79.267,
+        "target": "radiant_ranged_creep",
+        "rejectAt": 79.267
+      }
+    ],
+    "ownWkFirstOrdinaryGold": {
+      "at": 87.933,
+      "gold": 39,
+      "ledgerAt": 88.267
+    },
+    "ordinaryPokeSubmissionToImpact": [
+      {
+        "submitted": 37.933,
+        "cast": 38.4,
+        "impact": 38.667,
+        "damage": 58,
+        "hero": "skeleton_king"
+      },
+      {
+        "submitted": 57.333,
+        "cast": 57.867,
+        "impact": 58.067,
+        "damage": 58,
+        "hero": "skeleton_king"
+      },
+      {
+        "submitted": 415.167,
+        "cast": 415.667,
+        "impact": 416.0,
+        "damage": 72,
+        "hero": "skeleton_king"
+      },
+      {
+        "submitted": 447.167,
+        "cast": 447.6,
+        "impact": 447.6,
+        "damage": 137,
+        "hero": "shadow_shaman"
+      },
+      {
+        "submitted": 519.767,
+        "cast": 520.2,
+        "impact": 520.4,
+        "damage": 86,
+        "hero": "skeleton_king"
+      }
+    ],
+    "nextCorrection": {
+      "behaviorCode": "a31b5c02d71f7e65fea33109a4f75c5746ff7513",
+      "oldRegressionFailed": 3,
+      "newRegressionChecks": 7,
+      "newRegressionFailed": 0,
+      "liveReplayAttribution": "not established by this match",
+      "reason": "last-hit-before-poke"
+    }
+  },
+  "rollingRetention": {
+    "complete": true,
+    "deleted": 20,
+    "releasedBytes": 1065471348,
+    "sixRecentReplaysShaVerified": true,
+    "keptRounds": [
+      313,
+      314,
+      315
+    ],
+    "finishedUtc": "2026-12-10T10:22:34.181860+00:00"
   }
 }
