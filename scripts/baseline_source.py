@@ -63,7 +63,8 @@ def adapt(relative,raw):
                           ('compatibility_tp_finite_life_start.json','tp-terminal-state-start'),
                           ('compatibility_lane_retreat_completion.json','lane-retreat-completion'),
                           ('compatibility_wk_retreat_spell.json','wk-retreat-spell'),
-                          ('compatibility_lane_exit_reentry.json','lane-exit-reentry')]:
+                          ('compatibility_lane_exit_reentry.json','lane-exit-reentry'),
+                          ('compatibility_lane_retreat_route.json','lane-retreat-route')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

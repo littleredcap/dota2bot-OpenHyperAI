@@ -858,7 +858,8 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     end
     if risk.aimedDamageOnlyLethal then suffix = suffix.." aimedOnlyLethal=true" end
     if risk.reentryDamage ~= nil then
-        suffix=suffix..string.format(" reentryDamage=%.1f reentryWindow=%.3f",risk.reentryDamage,risk.reentryWindow)
+        suffix=suffix..string.format(" reentryDamage=%.1f reentryWindow=%.3f reentryLeg=%s reentryOutcome=%s",
+            risk.reentryDamage,risk.reentryWindow,risk.reentryLeg,risk.reentryOutcome)
     end
     if risk.laneExit then suffix=suffix.." tradeExit="..risk.laneExit.reason end
     if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
@@ -873,6 +874,7 @@ end
 local laneTradeHealthReserve = 0.30
 local laneTradeRiskWindow = 3.0
 local laneTradeStep = 600
+local laneRetreatArrivalDistance = 96
 local openingTradeActors = {
     npc_dota_hero_skeleton_king = true,
     npc_dota_hero_shadow_shaman = true,
@@ -887,6 +889,25 @@ local function eligibleForTradeRetreat(bot, at)
         and bot:DistanceFromFountain() > 750
 end
 
+local function selectLaneRetreatWaypoint(bot, previous)
+    local origin, fountain = bot:GetLocation(), J.GetTeamFountain()
+    local near = J.GetLocationTowardDistanceLocation(bot, fountain, laneTradeStep / 2)
+    local sideX, sideY = (origin.y - near.y) / 2, (near.x - origin.x) / 2
+    -- Keep the forward projection when the two straight endpoints are blocked.
+    local candidates = {
+        J.GetLocationTowardDistanceLocation(bot, fountain, laneTradeStep),
+        near,
+        Vector(near.x + sideX, near.y + sideY, near.z),
+        Vector(near.x - sideX, near.y - sideY, near.z),
+    }
+    for _, destination in ipairs(candidates) do
+        if (not previous or J.GetLocationToLocationDistance(destination, previous.destination) > laneRetreatArrivalDistance)
+            and IsLocationPassable(destination) then
+            return destination
+        end
+    end
+end
+
 local function laneTradeExit(bot, risk, at)
     local previous = bot.publicLaneRetreat
     local contact = risk.heroDamage > 0 or risk.fieldPresent or risk.dotDamage > 0 or risk.possibleDotDamage > 0
@@ -894,18 +915,13 @@ local function laneTradeExit(bot, risk, at)
         bot.publicLaneRetreat = nil
         return nil
     end
-    if previous then
-        if not previous.completed then
-            if GetUnitToLocationDistance(bot, previous.destination) > 96 then
-                -- Keep the same destination until this unfinished leg expires.
-                if at < previous.deadline then
-                    return {destination = previous.destination, reason = "finish-retreat-leg"}
-                end
-                return nil
-            end
-            -- Arrival remains recorded if the next action moves away again.
+    if previous and not previous.completed then
+        if GetUnitToLocationDistance(bot, previous.destination) <= laneRetreatArrivalDistance then
             previous.completed = true
+        elseif at < previous.deadline then
+            return {destination = previous.destination, reason = "finish-retreat-leg"}
         end
+        -- An expired waypoint ends the current movement leg. Contact still needs a decision.
     end
     local mode = bot:GetActiveMode()
     if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ATTACK and mode ~= BOT_MODE_RETREAT
@@ -942,18 +958,20 @@ local function laneTradeExit(bot, risk, at)
             damage = J.GetVisibleThreatBudget(bot, window).damage
         end
         risk.reentryDamage, risk.reentryWindow = damage, window
+        risk.reentryLeg = previous.completed and "arrived" or "expired"
         if health - damage >= reserve then
+            risk.reentryOutcome = "release"
             bot.publicLaneRetreat = nil
             return nil
         end
         reason = "lane-reentry-unsafe"
     end
-    local fountain = J.GetTeamFountain()
-    for _, step in ipairs({laneTradeStep, laneTradeStep / 2}) do
-        local destination = J.GetLocationTowardDistanceLocation(bot, fountain, step)
-        if IsLocationPassable(destination) then
-            return {destination = destination, reason = reason}
-        end
+    local destination = selectLaneRetreatWaypoint(bot, previous)
+    if previous then
+        risk.reentryOutcome = destination and "new-waypoint" or "no-waypoint"
+    end
+    if destination then
+        return {destination = destination, reason = reason}
     end
     return nil
 end

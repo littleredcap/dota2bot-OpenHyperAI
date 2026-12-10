@@ -83,13 +83,15 @@ test('a blocked or stalled leg does not take over forever', function()
     local s = opening()
     s.env.IsLocationPassable = function() return false end
     assert(s.roam.GetDesire()==0 and #s.movements()==0)
-    s.env.IsLocationPassable = function(loc) return loc.x==-300 end
+    s.env.IsLocationPassable = function(loc) return loc.x==-300 and loc.y==0 end
     s.clock = 400.2
     assert(s.roam.GetDesire()==1.10)
     s.roam.Think()
     assert(s.movements()[1].x==-300)
     s.clock = s.bot.publicLaneRetreat.deadline + .1
     assert(s.roam.GetDesire()==0 and #s.movements()==1)
+    local _, risk = s.j.ShouldDisengageLane(s.bot)
+    assert(risk.reentryLeg=='expired' and risk.reentryOutcome=='no-waypoint')
 end)
 
 test('an earned last hit windup, a spell queue and a safe ongoing TP all keep ownership', function()
@@ -315,6 +317,46 @@ test('R321 account for the approach before releasing a completed withdrawal', fu
     assert(s.roam.GetDesire() == 0 and not s.bot.publicLaneRetreat)
     s.roam.Think()
     assert(#s.movements() == 2)
+end)
+
+test('R322 an unfinished route renews after expiry when the lane is still unsafe', function()
+    local s = retreatWithReentryProjection(334.567, 519, 800, 283)
+    local first = s.bot.publicLaneRetreat
+    s.clock, s.bot.v.x, s.bot.v.hp, s.bot.v.recentDamage = 338.333, -389, 507, false
+    assert(s.clock > first.deadline and s.env.GetUnitToLocationDistance(s.bot, first.destination) == 211)
+    local emergency, risk = s.j.ShouldDisengageLane(s.bot)
+    assert(not emergency and risk.laneExit, 'expired route relinquished control at only 224 projected HP')
+    assert(risk.reentryLeg == 'expired' and risk.reentryOutcome == 'new-waypoint')
+    assert(s.roam.GetDesire() == 1.10)
+    s.roam.Think()
+    assert(#s.movements() == 2 and s.movements()[2].x == -989)
+    assert(s.bot.publicLaneRetreat.started == 338.333)
+end)
+
+test('R322 a completed unsafe route can move around two blocked straight endpoints', function()
+    local s = retreatWithReentryProjection(132.633, 258, 740, 147)
+    s.clock, s.bot.v.x, s.bot.v.hp = 135.667, -590, 290
+    s.damage, s.reentryDamage = 44, 137
+    s.env.IsLocationPassable = function(point) return math.abs(point.y) > 100 end
+    local emergency, risk = s.j.ShouldDisengageLane(s.bot)
+    assert(not emergency and risk.laneExit, 'blocked straight exits discarded the unsafe reentry decision')
+    assert(risk.reentryLeg == 'arrived' and risk.reentryOutcome == 'new-waypoint')
+    assert(s.roam.GetDesire() == 1.10)
+    s.roam.Think()
+    local point = s.movements()[2]
+    assert(#s.movements() == 2 and point.x == -890 and math.abs(point.y) == 150)
+end)
+
+test('expiry releases a now-safe unfinished route instead of retaining stale state', function()
+    local s = retreatWithReentryProjection(334.567, 519, 800, 283)
+    s.clock, s.bot.v.x, s.bot.v.hp = 338.333, -389, 690
+    s.damage, s.reentryDamage = 100, 140
+    assert(s.roam.GetDesire() == 0)
+    assert(not s.bot.publicLaneRetreat, 'expired safe route kept the old contact state')
+    local _, risk = s.j.ShouldDisengageLane(s.bot)
+    assert(risk.reentryLeg == 'expired' and risk.reentryOutcome == 'release')
+    s.roam.Think()
+    assert(#s.movements() == 1)
 end)
 
 for _, error in ipairs(errors) do print('FAIL '..error) end

@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "99696ce622ed2e7b02a99c2c3628eb1a81dc0501",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "9f68245735c549ab5aae67c619e0ea45ac52064717de72717f1d3658438d1c39",
+      "resultSha256": "83e1bfe2adc95f7cd8ce7c94d794624d1a50a560cd84a6c6355944369d66fa98",
+      "issues": [
+        "LANE-EXIT-REENTRY"
+      ],
+      "operations": [
+        {
+          "startLine": 860,
+          "before": [
+            "        suffix=suffix..string.format(\" reentryDamage=%.1f reentryWindow=%.3f\",risk.reentryDamage,risk.reentryWindow)\r\n"
+          ],
+          "after": [
+            "        suffix=suffix..string.format(\" reentryDamage=%.1f reentryWindow=%.3f reentryLeg=%s reentryOutcome=%s\",\r\n",
+            "            risk.reentryDamage,risk.reentryWindow,risk.reentryLeg,risk.reentryOutcome)\r\n"
+          ]
+        },
+        {
+          "startLine": 875,
+          "before": [],
+          "after": [
+            "local laneRetreatArrivalDistance = 96\r\n"
+          ]
+        },
+        {
+          "startLine": 889,
+          "before": [],
+          "after": [
+            "local function selectLaneRetreatWaypoint(bot, previous)\r\n",
+            "    local origin, fountain = bot:GetLocation(), J.GetTeamFountain()\r\n",
+            "    local near = J.GetLocationTowardDistanceLocation(bot, fountain, laneTradeStep / 2)\r\n",
+            "    local sideX, sideY = (origin.y - near.y) / 2, (near.x - origin.x) / 2\r\n",
+            "    -- Keep the forward projection when the two straight endpoints are blocked.\r\n",
+            "    local candidates = {\r\n",
+            "        J.GetLocationTowardDistanceLocation(bot, fountain, laneTradeStep),\r\n",
+            "        near,\r\n",
+            "        Vector(near.x + sideX, near.y + sideY, near.z),\r\n",
+            "        Vector(near.x - sideX, near.y - sideY, near.z),\r\n",
+            "    }\r\n",
+            "    for _, destination in ipairs(candidates) do\r\n",
+            "        if (not previous or J.GetLocationToLocationDistance(destination, previous.destination) > laneRetreatArrivalDistance)\r\n",
+            "            and IsLocationPassable(destination) then\r\n",
+            "            return destination\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 896,
+          "before": [
+            "    if previous then\r\n",
+            "        if not previous.completed then\r\n",
+            "            if GetUnitToLocationDistance(bot, previous.destination) > 96 then\r\n",
+            "                -- Keep the same destination until this unfinished leg expires.\r\n",
+            "                if at < previous.deadline then\r\n",
+            "                    return {destination = previous.destination, reason = \"finish-retreat-leg\"}\r\n",
+            "                end\r\n",
+            "                return nil\r\n",
+            "            end\r\n",
+            "            -- Arrival remains recorded if the next action moves away again.\r\n"
+          ],
+          "after": [
+            "    if previous and not previous.completed then\r\n",
+            "        if GetUnitToLocationDistance(bot, previous.destination) <= laneRetreatArrivalDistance then\r\n"
+          ]
+        },
+        {
+          "startLine": 907,
+          "before": [],
+          "after": [
+            "        elseif at < previous.deadline then\r\n",
+            "            return {destination = previous.destination, reason = \"finish-retreat-leg\"}\r\n"
+          ]
+        },
+        {
+          "startLine": 908,
+          "before": [],
+          "after": [
+            "        -- An expired waypoint ends the current movement leg. Contact still needs a decision.\r\n"
+          ]
+        },
+        {
+          "startLine": 944,
+          "before": [],
+          "after": [
+            "        risk.reentryLeg = previous.completed and \"arrived\" or \"expired\"\r\n"
+          ]
+        },
+        {
+          "startLine": 945,
+          "before": [],
+          "after": [
+            "            risk.reentryOutcome = \"release\"\r\n"
+          ]
+        },
+        {
+          "startLine": 950,
+          "before": [
+            "    local fountain = J.GetTeamFountain()\r\n",
+            "    for _, step in ipairs({laneTradeStep, laneTradeStep / 2}) do\r\n",
+            "        local destination = J.GetLocationTowardDistanceLocation(bot, fountain, step)\r\n",
+            "        if IsLocationPassable(destination) then\r\n",
+            "            return {destination = destination, reason = reason}\r\n",
+            "        end\r\n"
+          ],
+          "after": [
+            "    local destination = selectLaneRetreatWaypoint(bot, previous)\r\n",
+            "    if previous then\r\n",
+            "        risk.reentryOutcome = destination and \"new-waypoint\" or \"no-waypoint\"\r\n",
+            "    end\r\n",
+            "    if destination then\r\n",
+            "        return {destination = destination, reason = reason}\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
