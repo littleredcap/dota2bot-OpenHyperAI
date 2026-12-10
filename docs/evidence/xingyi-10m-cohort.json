@@ -5,14 +5,14 @@
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
   "matches": [],
-  "state": "offline-targeted-only-client-prohibited-thermal",
+  "state": "full-offline-passed-client-validation-authorized",
   "qualifiedRuns": 0,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
   "nextCandidateCode": "032302406cd94ae0912d6ca2e2e900f833761b5d",
-  "nextCandidateLiveReady": false,
-  "nextCandidateReason": "Purchase-result behavior fix;101 current focused pass/full668 pending thermal constraint;not live-ready",
+  "nextCandidateLiveReady": true,
+  "nextCandidateReason": "Full668/110syntax/27entries passed;new7023 separate group;actual fixed-roster first match pending",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -355,9 +355,9 @@
     }
   ],
   "acceptanceSuspended": false,
-  "clientBuild": 7022,
-  "sourceRevision": 11327836,
-  "clientRunsAllowedByLatestInstruction": false,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "clientRunsAllowedByLatestInstruction": true,
   "supersededOfflineCandidates": [
     {
       "code": "3794e8de75e638a4d3c84699e7ec0af9924e34ea",
@@ -386,13 +386,15 @@
     }
   ],
   "nextGameRound": 314,
-  "latestClientRestriction": "2026-12-10 computer very hot;do not start client;offline only",
+  "latestClientRestriction": "Superseded 2026-12-10:user authorized starting client;lowest graphics30/15fps applied",
   "currentOfflineVerification": {
     "targetedChecks": 101,
-    "testEntries": 4,
-    "modifiedLuaSyntaxChecks": 2,
-    "completeSuitePassed": false,
-    "expectedFullChecks": 668
+    "behaviorChecks": 668,
+    "testEntries": 27,
+    "lua51Syntax": 110,
+    "completeSuitePassed": true,
+    "expectedFullChecks": 668,
+    "evidence": "docs/evidence/client-ready-0323024-7023.json"
   },
   "latestAudit": "docs/BOT_TRADE_RECOVERY_PURCHASE_REVIEW_20261210.md",
   "tpPolicyCode": "1bbe7f18f5f3fc4ffcff847e41fcd47b263e43d2"

@@ -1,0 +1,133 @@
+{
+  "behaviorCode": "032302406cd94ae0912d6ca2e2e900f833761b5d",
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "verification": {
+    "exitCode": 0,
+    "elapsedSeconds": 19.583107471466064,
+    "finishedAtUtc": "2026-12-10T08:55:22.477398+00:00",
+    "behaviorCode": "032302406cd94ae0912d6ca2e2e900f833761b5d",
+    "docHead": "1d9c10f89947ee4a970fc6a6b2f8c7e3e561e19d",
+    "build": false
+  },
+  "checks": 668,
+  "lua51Syntax": 110,
+  "entries": 27,
+  "heroFiles": 53,
+  "roleBuilds": 265,
+  "first15Plans": 75,
+  "graphics": {
+    "window": "bordered 1600x900 physical /802x480 logical",
+    "renderScale": 0.4004329,
+    "fpsMax": 30,
+    "fpsMaxUi": 15,
+    "effects": "manual optional effects off;texture/effects low;shadows off"
+  },
+  "clientNpcComparison": {
+    "before": "ClientVersion=7022\r\nServerVersion=7022\r\nProductName=dota2_workshop\r\nappID=570\r\nServerAppID=373310\r\nCustomGameServerAppID=471280\r\nToolsAppID=316570\r\nSourceRevision=11327836\r\nVersionDate=Dec 09 2026\r\nVersionTime=16:53:43\r\n",
+    "after": "ClientVersion=7023\r\nServerVersion=7023\r\nProductName=dota2_workshop\r\nappID=570\r\nServerAppID=373310\r\nCustomGameServerAppID=471280\r\nToolsAppID=316570\r\nSourceRevision=11328685\r\nVersionDate=Dec 09 2026\r\nVersionTime=21:20:06\r\n",
+    "heroes": {
+      "sniper": {
+        "slotChanges": {},
+        "changedDefinitions": {}
+      },
+      "dragon_knight": {
+        "slotChanges": {},
+        "changedDefinitions": {}
+      },
+      "skeleton_king": {
+        "slotChanges": {},
+        "changedDefinitions": {}
+      },
+      "shadow_shaman": {
+        "slotChanges": {},
+        "changedDefinitions": {}
+      },
+      "warlock": {
+        "slotChanges": {},
+        "changedDefinitions": {}
+      }
+    },
+    "flask": {
+      "old": {
+        "AbilityBehavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_DONT_RESUME_ATTACK | DOTA_ABILITY_BEHAVIOR_SUPPRESS_ASSOCIATED_CONSUMABLE",
+        "AbilityUnitTargetTeam": "DOTA_UNIT_TARGET_TEAM_FRIENDLY",
+        "AbilityUnitTargetType": "DOTA_UNIT_TARGET_HERO",
+        "Model": "models/props_gameplay/salve.vmdl",
+        "AbilityCastRange": "250",
+        "AbilityCastPoint": "0.0",
+        "SpellDispellableType": "SPELL_DISPELLABLE_YES",
+        "ItemCost": "100",
+        "ItemShopTags": "consumable;laning",
+        "ItemQuality": "consumable",
+        "ItemStackable": "1",
+        "ItemPermanent": "0",
+        "ItemInitialCharges": "1",
+        "ItemStockMax": "5",
+        "ItemStockInitial": "5",
+        "ItemStockTime": "120",
+        "IsTempestDoubleClonable": "0",
+        "SuggestPregame": "1",
+        "SpeciallyBannedFromNeutralSlot": "1",
+        "ShowGiveIndicatorOnTargetCast": "1",
+        "AbilityValues": {
+          "buff_duration": "13",
+          "health_regen": "30",
+          "break_on_hero_damage": "1"
+        }
+      },
+      "new": {
+        "AbilityBehavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_DONT_RESUME_ATTACK | DOTA_ABILITY_BEHAVIOR_SUPPRESS_ASSOCIATED_CONSUMABLE",
+        "AbilityUnitTargetTeam": "DOTA_UNIT_TARGET_TEAM_FRIENDLY",
+        "AbilityUnitTargetType": "DOTA_UNIT_TARGET_HERO",
+        "Model": "models/props_gameplay/salve.vmdl",
+        "AbilityCastRange": "250",
+        "AbilityCastPoint": "0.0",
+        "SpellDispellableType": "SPELL_DISPELLABLE_YES",
+        "ItemCost": "100",
+        "ItemShopTags": "consumable;laning",
+        "ItemQuality": "consumable",
+        "ItemStackable": "1",
+        "ItemPermanent": "0",
+        "ItemInitialCharges": "1",
+        "ItemStockMax": "5",
+        "ItemStockInitial": "5",
+        "ItemStockTime": "120",
+        "IsTempestDoubleClonable": "0",
+        "SuggestPregame": "1",
+        "SpeciallyBannedFromNeutralSlot": "1",
+        "ShowGiveIndicatorOnTargetCast": "1",
+        "AbilityValues": {
+          "buff_duration": "13",
+          "health_regen": "30",
+          "break_on_hero_damage": "1"
+        }
+      }
+    },
+    "golems": {
+      "old": {
+        "npc_dota_warlock_golem": {
+          "ConsideredHero": "1",
+          "Ability1": "warlock_golem_flaming_fists",
+          "Ability2": "warlock_golem_permanent_immolation",
+          "Ability3": "",
+          "Ability4": ""
+        }
+      },
+      "new": {
+        "npc_dota_warlock_golem": {
+          "ConsideredHero": "1",
+          "Ability1": "warlock_golem_flaming_fists",
+          "Ability2": "warlock_golem_permanent_immolation",
+          "Ability3": "",
+          "Ability4": ""
+        }
+      }
+    },
+    "structuralChanges": []
+  },
+  "lowloadConsoleReceipt": "\n\n12/10 17:03:39 [Console] fps_max = 30\n\n12/10 17:03:39 [Console] fps_max_ui = 15\n\n12/10 17:03:39 [SplitScreen] Writing configuration for slot 0\n\n12/10 17:03:39 [SplitScreen] Saved 'user_keys.vcfg' to SteamRemoteStorage, 197 bytes OK\n\n12/10 17:03:39 [SplitScreen] Saved user config file 'cfg/user_keys_0_slot0.vcfg': type 1\n\n12/10 17:03:39 [SplitScreen] Saved user config file 'cfg/user_keys_0_slot0.vcfg_lastclouded': type 3\n\n12/10 17:03:39 [SplitScreen] Saved 'user_convars.vcfg' to SteamRemoteStorage, 12453 bytes OK\n\n12/10 17:03:39 [SplitScreen] Saved user config file 'cfg/user_convars_0_slot0.vcfg': type 1\n\n12/10 17:03:39 [SplitScreen] Saved user config file 'cfg/user_convars_0_slot0.vcfg_lastclouded': type 3\n\n12/10 17:03:39 [Console] ",
+  "liveMatches": 0,
+  "build": false,
+  "userInstruction": "2026-12-10 user authorized launching client; thermal prohibition superseded"
+}

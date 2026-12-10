@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "Purchase result commits fixed:one attempted normal/Turbo purchase,Clarity/explicit Shard success-only latches,bounded failed retries with ordinary-queue fallthrough;101 focused pass/full668 pending thermal constraint;TP policy unchanged;0live/no client",
+  "runtimeStatus": "0323024 full668 behavior/110 Lua5.1 syntax/27entries passed;user reauthorized client;7023 separate cohort;no live match yet",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "4a3dd3028c77267e3fe63c84157d071814523375f9a5b564552c22a82e42af1d",
@@ -1101,20 +1101,21 @@
   "validation": {
     "lua51Syntax": 110,
     "luaTestEntries": 27,
-    "behaviorChecks": null,
+    "behaviorChecks": 668,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "101-targeted-checks-pass;complete-suite-pending",
+    "status": "complete-offline-suite-passed;live-pending",
     "expectedBehaviorChecks": 668,
     "lastCompleteVerification": {
-      "behaviorCode": "57e2ee618357700f10e74841e03dac81d31bb215",
-      "lua51Syntax": 107,
-      "luaTestEntries": 24,
-      "behaviorChecks": 600
+      "behaviorCode": "032302406cd94ae0912d6ca2e2e900f833761b5d",
+      "lua51Syntax": 110,
+      "luaTestEntries": 27,
+      "behaviorChecks": 668,
+      "evidence": "docs/evidence/client-ready-0323024-7023.json"
     },
     "targetedBehaviorChecks": 101,
     "targetedLuaTestEntries": 4,
