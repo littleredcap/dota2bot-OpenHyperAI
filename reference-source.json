@@ -1206,7 +1206,7 @@
     "liveMatch": true,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "offline-passed;live-lane-imbalance-diagnostic;no-independent-control-sample",
+    "status": "offline-passed;two-live-lane-imbalance-diagnostics;no-independent-control-sample",
     "expectedBehaviorChecks": 714,
     "lastCompleteVerification": {
       "behaviorCode": "cc88842a09910c5e7588dd1e2babc8e11aa98f29",
@@ -1694,6 +1694,35 @@
       "numericPass": true,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9132689087.md"
+    },
+    {
+      "round": 327,
+      "matchId": "9132734788",
+      "code": "cc88842a09910c5e7588dd1e2babc8e11aa98f29",
+      "clientBuild": 7023,
+      "sourceRevision": 11328685,
+      "complete": true,
+      "qualified": false,
+      "qualificationReason": "opponent opening groups top/mid/bottom 2/2/1; Dragon Knight remained near river",
+      "speedCVar": 4,
+      "speedEffectiveAt": -87.933,
+      "measuredEffectiveSpeed": 3.27,
+      "lowloadGraphics": {
+        "renderScale": 0.4004329,
+        "fpsMax": 30,
+        "fpsMaxUi": 15,
+        "manualEffects": "off;texture/effects low;shadow off"
+      },
+      "formalClock": "10:00.67",
+      "actualEndSeconds": 603.1333333333333,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 2794,
+        "bottomNetWorthDelta": 4302,
+        "teamNetWorthDelta": 5591
+      },
+      "numericPass": true,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9132734788.md"
     }
   ],
   "temporaryRollbacks": [
