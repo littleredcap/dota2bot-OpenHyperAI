@@ -45,7 +45,7 @@ test('R313 initial observed pressure exits before the three-second lethal gate',
     assert(s.roam.GetDesire() == 1.10 and not s.bot.publicLaneRetreat)
     s.roam.Think()
     assert(#s.movements() == 1 and s.movements()[1].x == -600)
-    assert(s.bot.publicLaneRetreat.healthAtSubmission == 509)
+    assert(s.bot.publicLaneRetreat.started == s.clock)
     for _, call in ipairs(s.actions) do assert(call[1] ~= 'clear') end
 end)
 
@@ -271,6 +271,50 @@ test('R317 early team roam cannot bypass ordinary lane-poke admission', function
     local s = earlyPressureDuringExit(16, 646, 184, 120)
     s.module.SkillsComplement()
     assert(#s.actions == 0, 'legacy early pressure bypassed the real cast range and lane-poke admission')
+end)
+
+local function retreatWithReentryProjection(firstTime, hp, maxhp, damage)
+    local s = opening()
+    s.clock, s.bot.v.hp, s.bot.v.maxhp = firstTime, hp, maxhp
+    s.damage = damage
+    s.j.GetVisibleThreatBudget = function(_, horizon)
+        local projected = horizon > 3 and (s.reentryDamage or s.damage) or s.damage
+        return {damage=projected,heroDamage=projected,disengage=false,fieldPresent=false,dotDamage=0,possibleDotDamage=0}
+    end
+    assert(s.roam.GetDesire() == 1.10)
+    s.roam.Think()
+    assert(#s.movements() == 1 and s.movements()[1].x == -600)
+    return s
+end
+
+test('R320 a few recovered HP do not reopen a contested lane on arrival', function()
+    local s = retreatWithReentryProjection(452.633, 304, 1010, 173)
+    s.clock, s.bot.v.x, s.bot.v.hp = 454.633, -507, 314
+    s.damage, s.bot.v.recentDamage = 54, false
+    local _, risk = s.j.ShouldDisengageLane(s.bot)
+    assert(risk.laneExit and risk.laneExit.reason == 'lane-reentry-unsafe',
+        'a reached waypoint gave control back with only 260 projected HP')
+    assert(s.roam.GetDesire() == 1.10)
+    s.roam.Think()
+    assert(#s.movements() == 2 and s.movements()[2].x == -1107)
+end)
+
+test('R321 account for the approach before releasing a completed withdrawal', function()
+    local s = retreatWithReentryProjection(274.867, 680, 950, 396)
+    s.clock, s.bot.v.x, s.bot.v.hp = 277.767, -570, 573
+    s.damage, s.reentryDamage = 278, 330
+    local _, risk = s.j.ShouldDisengageLane(s.bot)
+    assert(risk.laneExit and risk.laneExit.reason == 'lane-reentry-unsafe',
+        'the stationary margin released the approach before it was safe')
+    assert(risk.damage == 278 and risk.reentryDamage == 330)
+    assert(s.roam.GetDesire() == 1.10)
+    s.roam.Think()
+    assert(#s.movements() == 2 and s.movements()[2].x == -1170)
+    s.clock, s.bot.v.x, s.bot.v.hp = 280.033, -1150, 671
+    s.damage, s.reentryDamage = 162, 220
+    assert(s.roam.GetDesire() == 0 and not s.bot.publicLaneRetreat)
+    s.roam.Think()
+    assert(#s.movements() == 2)
 end)
 
 for _, error in ipairs(errors) do print('FAIL '..error) end

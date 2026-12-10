@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "9d4cf352f1eafe14fd29df864fa6f81f68a522ee",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "5ed45a65e236990d5f6872277a8d81bf0a4735b560dd028b6c7c85331e1c181f",
+      "resultSha256": "9f68245735c549ab5aae67c619e0ea45ac52064717de72717f1d3658438d1c39",
+      "issues": [
+        "LANE-EXIT-REENTRY"
+      ],
+      "operations": [
+        {
+          "startLine": 859,
+          "before": [],
+          "after": [
+            "    if risk.reentryDamage ~= nil then\r\n",
+            "        suffix=suffix..string.format(\" reentryDamage=%.1f reentryWindow=%.3f\",risk.reentryDamage,risk.reentryWindow)\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 870,
+          "before": [],
+          "after": [
+            "local laneTradeRiskWindow = 3.0\r\n",
+            "local laneTradeStep = 600\r\n"
+          ]
+        },
+        {
+          "startLine": 903,
+          "before": [
+            "        -- A completed leg can ask for another only if more health was lost.\r\n",
+            "        if bot:GetHealth() >= previous.healthAtSubmission then return nil end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 911,
+          "before": [
+            "    if risk.heroDamage <= 0 or not bot:WasRecentlyDamagedByAnyHero(2.0)\r\n",
+            "        or bot:GetHealth() - risk.damage >= bot:GetMaxHealth() * laneTradeHealthReserve then\r\n"
+          ],
+          "after": [
+            "    local health, reserve = bot:GetHealth(), bot:GetMaxHealth() * laneTradeHealthReserve\r\n",
+            "    if risk.heroDamage <= 0 then return nil end\r\n",
+            "    if not previous and (not bot:WasRecentlyDamagedByAnyHero(2.0) or health - risk.damage >= reserve) then\r\n"
+          ]
+        },
+        {
+          "startLine": 930,
+          "before": [],
+          "after": [
+            "    local reason = \"trade-survival-reserve\"\r\n",
+            "    if previous then\r\n",
+            "        -- Re-entering commits travel as well as the next exchange. Keep the\r\n",
+            "        -- stationary/TP budget separate from this handoff decision.\r\n",
+            "        local window, damage = laneTradeRiskWindow, risk.damage\r\n",
+            "        if health - damage >= reserve then\r\n",
+            "            window = window + laneTradeStep / math.max(100, bot:GetCurrentMovementSpeed())\r\n",
+            "            damage = J.GetVisibleThreatBudget(bot, window).damage\r\n",
+            "        end\r\n",
+            "        risk.reentryDamage, risk.reentryWindow = damage, window\r\n",
+            "        if health - damage >= reserve then\r\n",
+            "            bot.publicLaneRetreat = nil\r\n",
+            "            return nil\r\n",
+            "        end\r\n",
+            "        reason = \"lane-reentry-unsafe\"\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 931,
+          "before": [
+            "    for _, step in ipairs({600, 300}) do\r\n"
+          ],
+          "after": [
+            "    for _, step in ipairs({laneTradeStep, laneTradeStep / 2}) do\r\n"
+          ]
+        },
+        {
+          "startLine": 934,
+          "before": [
+            "            return {destination = destination, reason = \"trade-survival-reserve\"}\r\n"
+          ],
+          "after": [
+            "            return {destination = destination, reason = reason}\r\n"
+          ]
+        },
+        {
+          "startLine": 951,
+          "before": [
+            "        destination = destination, healthAtSubmission = bot:GetHealth(),\r\n"
+          ],
+          "after": [
+            "        destination = destination,\r\n"
+          ]
+        },
+        {
+          "startLine": 974,
+          "before": [
+            "        risk=J.GetVisibleThreatBudget(bot,3.0)\r\n"
+          ],
+          "after": [
+            "        risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

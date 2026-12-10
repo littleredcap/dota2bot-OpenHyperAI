@@ -857,6 +857,9 @@ function J.TraceLaneSafety(bot,event,risk,destination)
         suffix = suffix..string.format(" aimedEta=%.3f aimedDamage=%.1f", risk.aimedImpactSeconds, risk.aimedImpactDamage or 0)
     end
     if risk.aimedDamageOnlyLethal then suffix = suffix.." aimedOnlyLethal=true" end
+    if risk.reentryDamage ~= nil then
+        suffix=suffix..string.format(" reentryDamage=%.1f reentryWindow=%.3f",risk.reentryDamage,risk.reentryWindow)
+    end
     if risk.laneExit then suffix=suffix.." tradeExit="..risk.laneExit.reason end
     if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
     print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",
@@ -868,6 +871,8 @@ end
 -- Open the short-trade retreat handoff for the two pilot heroes only, in
 -- either side lane. The same post-trade reserve is used by lane poke below.
 local laneTradeHealthReserve = 0.30
+local laneTradeRiskWindow = 3.0
+local laneTradeStep = 600
 local openingTradeActors = {
     npc_dota_hero_skeleton_king = true,
     npc_dota_hero_shadow_shaman = true,
@@ -901,16 +906,15 @@ local function laneTradeExit(bot, risk, at)
             -- Arrival remains recorded if the next action moves away again.
             previous.completed = true
         end
-        -- A completed leg can ask for another only if more health was lost.
-        if bot:GetHealth() >= previous.healthAtSubmission then return nil end
     end
     local mode = bot:GetActiveMode()
     if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ATTACK and mode ~= BOT_MODE_RETREAT
         and mode ~= BOT_MODE_TEAM_ROAM and mode ~= BOT_MODE_EVASIVE_MANEUVERS then
         return nil
     end
-    if risk.heroDamage <= 0 or not bot:WasRecentlyDamagedByAnyHero(2.0)
-        or bot:GetHealth() - risk.damage >= bot:GetMaxHealth() * laneTradeHealthReserve then
+    local health, reserve = bot:GetHealth(), bot:GetMaxHealth() * laneTradeHealthReserve
+    if risk.heroDamage <= 0 then return nil end
+    if not previous and (not bot:WasRecentlyDamagedByAnyHero(2.0) or health - risk.damage >= reserve) then
         return nil
     end
     local nearWave = false
@@ -928,11 +932,27 @@ local function laneTradeExit(bot, risk, at)
         if nearWave then break end
     end
     if not nearWave then return nil end
+    local reason = "trade-survival-reserve"
+    if previous then
+        -- Re-entering commits travel as well as the next exchange. Keep the
+        -- stationary/TP budget separate from this handoff decision.
+        local window, damage = laneTradeRiskWindow, risk.damage
+        if health - damage >= reserve then
+            window = window + laneTradeStep / math.max(100, bot:GetCurrentMovementSpeed())
+            damage = J.GetVisibleThreatBudget(bot, window).damage
+        end
+        risk.reentryDamage, risk.reentryWindow = damage, window
+        if health - damage >= reserve then
+            bot.publicLaneRetreat = nil
+            return nil
+        end
+        reason = "lane-reentry-unsafe"
+    end
     local fountain = J.GetTeamFountain()
-    for _, step in ipairs({600, 300}) do
+    for _, step in ipairs({laneTradeStep, laneTradeStep / 2}) do
         local destination = J.GetLocationTowardDistanceLocation(bot, fountain, step)
         if IsLocationPassable(destination) then
-            return {destination = destination, reason = "trade-survival-reserve"}
+            return {destination = destination, reason = reason}
         end
     end
     return nil
@@ -949,7 +969,7 @@ function J.NoteLaneRetreatSubmission(bot, destination)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
         started = at, deadline = at + walk + 1.0,
-        destination = destination, healthAtSubmission = bot:GetHealth(),
+        destination = destination,
     }
 end
 
@@ -972,7 +992,7 @@ function J.ShouldDisengageLane(bot)
         risk=decision.risk;risk.disengage=decision.cancel
         bot.publicLaneRetreat = nil
     else
-        risk=J.GetVisibleThreatBudget(bot,3.0)
+        risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow)
         risk.disengage=risk.disengage or (bot.publicLaneFieldExit==true and risk.fieldPresent)
         risk.laneExit = laneTradeExit(bot, risk, at)
     end
