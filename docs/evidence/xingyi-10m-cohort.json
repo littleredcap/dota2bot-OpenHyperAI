@@ -1,6 +1,6 @@
 {
   "goal": "same behavior five consecutive valid10min runs, >=4 jointly pass bottom ordinaryCreepGoldDelta>0,bottomNWDelta>0,teamNWDelta>0",
-  "activeCode": "f2669303cf394f2224a4c247c8b82c085454ca76",
+  "activeCode": "032302406cd94ae0912d6ca2e2e900f833761b5d",
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
@@ -10,9 +10,9 @@
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
-  "nextCandidateCode": "f2669303cf394f2224a4c247c8b82c085454ca76",
+  "nextCandidateCode": "032302406cd94ae0912d6ca2e2e900f833761b5d",
   "nextCandidateLiveReady": false,
-  "nextCandidateReason": "85 current focused checks pass;prior82c5395 340focused separate;full652 pending thermal constraint;only opt-in attribution added",
+  "nextCandidateReason": "Purchase-result behavior fix;101 current focused pass/full668 pending thermal constraint;not live-ready",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -378,17 +378,22 @@
       "code": "82c5395600fffed38e5856bd7dd2c613fb9583e8",
       "matches": 0,
       "reason": "same TP policy;only opt-in actor attribution added;its340 focused checks retained as historical partial evidence"
+    },
+    {
+      "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
+      "matches": 0,
+      "reason": "purchase receipt semantics corrected before live;TP policy retained;not an all-policy-equivalent diagnostic update"
     }
   ],
   "nextGameRound": 314,
   "latestClientRestriction": "2026-12-10 computer very hot;do not start client;offline only",
-  "policyEquivalentTo": "1bbe7f18f5f3fc4ffcff847e41fcd47b263e43d2",
   "currentOfflineVerification": {
-    "targetedChecks": 85,
-    "testEntries": 3,
+    "targetedChecks": 101,
+    "testEntries": 4,
     "modifiedLuaSyntaxChecks": 2,
     "completeSuitePassed": false,
-    "expectedFullChecks": 652
+    "expectedFullChecks": 668
   },
-  "latestAudit": "docs/BOT_R313_TRADE_EXIT_AUDIT_20261210.md"
+  "latestAudit": "docs/BOT_TRADE_RECOVERY_PURCHASE_REVIEW_20261210.md",
+  "tpPolicyCode": "1bbe7f18f5f3fc4ffcff847e41fcd47b263e43d2"
 }
