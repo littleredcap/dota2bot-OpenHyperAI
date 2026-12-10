@@ -1178,16 +1178,16 @@
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "candidate-pending-offline-and-live",
+    "status": "offline-passed;candidate-awaiting-first-match",
     "expectedBehaviorChecks": 703,
     "lastCompleteVerification": {
-      "behaviorCode": "00def7d2ea6c6e5b2c217ffccac0dfa5ccea8743",
+      "behaviorCode": "99696ce622ed2e7b02a99c2c3628eb1a81dc0501",
       "lua51Syntax": 112,
       "luaTestEntries": 29,
-      "behaviorChecks": 701,
-      "evidence": "docs/evidence/xingyi-9132178283.json"
+      "behaviorChecks": 703,
+      "evidence": "docs/evidence/xingyi-9132254621.json"
     },
-    "targetedBehaviorChecks": 15,
+    "targetedBehaviorChecks": 17,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
@@ -1498,6 +1498,33 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9132221693.md"
+    },
+    {
+      "round": 321,
+      "matchId": "9132254621",
+      "code": "00def7d2ea6c6e5b2c217ffccac0dfa5ccea8743",
+      "clientBuild": 7023,
+      "sourceRevision": 11328685,
+      "complete": true,
+      "qualified": true,
+      "speedCVar": 4,
+      "measuredEffectiveSpeed": 3.448,
+      "lowloadGraphics": {
+        "renderScale": 0.4004329,
+        "fpsMax": 30,
+        "fpsMaxUi": 15,
+        "manualEffects": "off;texture/effects low;shadow off"
+      },
+      "formalClock": "10:00.00",
+      "actualEndSeconds": 603.6,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 101,
+        "bottomNetWorthDelta": -444,
+        "teamNetWorthDelta": 2611
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9132254621.md"
     }
   ],
   "temporaryRollbacks": [
