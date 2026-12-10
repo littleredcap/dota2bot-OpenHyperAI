@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "0323024 actually loaded five heroes inR314/7023;10min team+3177,bottom+14,ordinaryGold+777;late cutoff745.667 after physical Esc;not a qualified five-run member;trade exit/committed-cast review pending",
+  "runtimeStatus": "48b64e2: side-lane exit handoff and already-aimed TP timing, strict offline 688/112/29. R315 client validation pending, 0 qualified runs for this code.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "4a3dd3028c77267e3fe63c84157d071814523375f9a5b564552c22a82e42af1d",
@@ -1136,25 +1136,25 @@
   "validation": {
     "lua51Syntax": 112,
     "luaTestEntries": 29,
-    "behaviorChecks": 668,
+    "behaviorChecks": 688,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "full-offline-passed;R314-runtime-loaded;diagnostic-numeric-pass;stable-acceptance-pending",
-    "expectedBehaviorChecks": 668,
+    "status": "strict-offline-passed;R315-live-pending",
+    "expectedBehaviorChecks": 688,
     "lastCompleteVerification": {
-      "behaviorCode": "032302406cd94ae0912d6ca2e2e900f833761b5d",
-      "lua51Syntax": 110,
-      "luaTestEntries": 27,
-      "behaviorChecks": 668,
-      "evidence": "docs/evidence/client-ready-0323024-7023.json"
+      "behaviorCode": "48b64e252497d9770ba241678fb175939f1ec53a",
+      "lua51Syntax": 112,
+      "luaTestEntries": 29,
+      "behaviorChecks": 688,
+      "evidence": "docs/evidence/r315-trade-exit-aimed-cast.json"
     },
-    "targetedBehaviorChecks": 101,
-    "targetedLuaTestEntries": 4,
-    "modifiedLuaSyntaxChecks": 2,
+    "targetedBehaviorChecks": 20,
+    "targetedLuaTestEntries": 2,
+    "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,
@@ -1318,9 +1318,7 @@
       "actualEndSeconds": 603.8,
       "result": "team+984,bottom-999,ordinaryGold+272;4returnlandings;Golemunknownfallback/noobservedDPS;numericFail",
       "report": "docs/BOT_MATCH_REGRESSION_9130043584.md"
-    }
-  ],
-  "matches": [
+    },
     {
       "round": 314,
       "matchId": "9131898837",
@@ -1330,6 +1328,7 @@
       "report": "docs/BOT_MATCH_REGRESSION_9131898837.md"
     }
   ],
+  "matches": [],
   "temporaryRollbacks": [
     {
       "runtimeEquivalentTo": "fc02fd968f8b06631dbd74c8261a945f4eccad40",
