@@ -4526,5 +4526,32 @@
       "ability_item_usage_generic.lua:read-only2sec own resources/raw action+target/held sharedTango ready+slot+tree counts,hook-call receipt,current BoneGuard/visible active Golem catalogue;through615sec;no planner/risk/action calls",
       "FunLib/jmz_func.lua: append read-only retreat state to existing opt-in, rate-limited trace; no changed planner or order calls"
     ]
+  },
+  "followUp": {
+    "issue": "LANE-TRADE-REENTRY",
+    "behaviorCode": "a41a3a2a2322bce1d01f97d8b3b5fb021b05cdd1",
+    "confirmedInput": {
+      "startedAt": 269.933,
+      "quietAt": 270.767,
+      "remainingDistance": 343.734,
+      "destination": [
+        4243,
+        -4435
+      ],
+      "actualResumedLaneAt": 271.767,
+      "dragonTailAt": 271.867
+    },
+    "verification": {
+      "preFixPassed": 29,
+      "preFixFailed": 1,
+      "postFixPassed": 30,
+      "postFixFailed": 0,
+      "lua51Syntax": 112,
+      "behavior": 721,
+      "entries": 29,
+      "strictOrigin": true,
+      "build": false,
+      "liveVerified": false
+    }
   }
 }
