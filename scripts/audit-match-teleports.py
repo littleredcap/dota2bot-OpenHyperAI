@@ -20,12 +20,26 @@ def audit(folder,preflight):
     times={s:[v['t']for v in series]for s,series in positions.items()}
     pending={};channels=[];unmatched=[];duplicates=[]
     def finish(key,a,b,censored):
-        slot=identity[key];series=positions[slot];ts=times[slot]
-        before=series[max(0,bisect_right(ts,a)-1)]
-        after=series[min(len(series)-1,bisect_left(ts,b+.5))]
+        slot=identity[key];series=positions[slot];ts=times.get(slot,[])
+        beforeIndex=bisect_right(ts,a)-1
+        afterIndex=bisect_left(ts,b+.5)
+        before=series[beforeIndex] if beforeIndex>=0 else None
+        after=series[min(len(series)-1,afterIndex)] if series else None
+        rawDistance=(round(math.dist((before['x'],before['y']),(after['x'],after['y'])),1)
+            if before is not None and after is not None else None)
+        reason=('missing-before' if before is None else 'missing-after' if after is None or after['t']<b
+            else 'dead-before' if before['hp']<=0 else 'dead-after' if after['hp']<=0
+            else 'censored-channel' if censored else 'alive-snapshot-pair')
+        # R314's first WK TP started just after respawn, between snapshots.
+        # Its last pre-start snapshot was the corpse at the previous death.
+        # Keep those raw anchors, but never call corpse-to-landing distance TP movement.
         channels.append(dict(slot=slot,side=key[0],hero=key[1],a=round(a,3),b=round(b,3),
             duration=round(b-a,3),before=before,after=after,
-            observedDisplacement=round(math.dist((before['x'],before['y']),(after['x'],after['y'])),1),
+            snapshotDisplacement=rawDistance,
+            observedDisplacement=rawDistance if reason=='alive-snapshot-pair' else None,
+            positionEvidence=reason,
+            beforeAgeSeconds=round(a-before['t'],3) if before is not None else None,
+            afterDelaySeconds=round(after['t']-b,3) if after is not None else None,
             censored=censored,channelEnded=not censored))
     with (folder/'actions.tsv').open(encoding='utf-8-sig',newline='')as stream:
         for row in csv.reader(stream,delimiter='\t'):
@@ -41,7 +55,8 @@ def audit(folder,preflight):
     channels.sort(key=lambda v:(v['a'],int(v['slot'])))
     return channels,dict(actualEndSeconds=end,unmatchedEnds=unmatched,duplicateStarts=duplicates,
         boundary='Full actions.tsv and actual replay endpoint. Channel end is not automatically a successful TP. '
-        'Missing REMOVE at EOF is censored, not canceled/failed. Positions are sampled evidence; no synthetic arrival.')
+        'Missing REMOVE at EOF is censored, not canceled/failed. Positions are sampled evidence; no synthetic arrival. '
+        'Dead/missing anchors or censored channels do not qualify as observed TP displacement; raw snapshot distance is retained separately.')
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('analysis',type=Path)
