@@ -123,3 +123,5 @@
 当前同版规范稳定样本0/5，数值通过诊断1场；下一局只能在本报告、证据、索引推送后进行。先处理已确认预测边界和普通交战职责，不以本场领先就宣布完成。
 
 录像20411918字节、SHA256 `1df4c8a5be31bd5ccc502919a8f1d9c40aea34589e6294c10bc938f3daa84af8`；[完整轻量证据](evidence/xingyi-9131898837.json)。本地temp_build/r314-xingyi-tp-receipts与review-r314-9131898837-analysis，滚动保留R312/R313/R314，R311大型文件待按哈希清理，源码与报告保留。
+
+滚动清理完成：删除R311/9130043584的15份旧录像、控制台和大型TSV产物，释放1,053,179,225字节（约1004.39MiB）；R312/R313/R314六份原始录像的SHA前后核对通过，冻结源码、回归及轻量历史报告保留。清单temp_build/r314-xingyi-tp-receipts/retention-plan.json及retention-result.json。
