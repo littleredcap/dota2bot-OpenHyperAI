@@ -1241,7 +1241,7 @@
     "liveMatch": true,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "offline-passed;native-poke-path-observed;lane-layout-unqualified",
+    "status": "offline-passed;first-qualified-standard-lane-sample-numeric-miss",
     "expectedBehaviorChecks": 734,
     "lastCompleteVerification": {
       "behaviorCode": "26f61b1de817cd68e71c54882faf48f89072654f",
@@ -1883,6 +1883,28 @@
       "numericPass": true,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9133047079.md"
+    },
+    {
+      "round": 333,
+      "matchId": "9133191262",
+      "code": "26f61b1de817cd68e71c54882faf48f89072654f",
+      "clientBuild": 7023,
+      "sourceRevision": 11328685,
+      "complete": true,
+      "qualified": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -88.93333333333334,
+      "speedReceiptType": "replicated-demo-net-message",
+      "formalClock": "10:00.67",
+      "actualEndSeconds": 604.9333333333333,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -417,
+        "bottomNetWorthDelta": -1941,
+        "teamNetWorthDelta": 2146
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9133191262.md"
     }
   ],
   "temporaryRollbacks": [
