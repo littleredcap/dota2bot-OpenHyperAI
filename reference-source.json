@@ -145,7 +145,7 @@
     "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
     "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
-    "BotLib/hero_shadow_shaman.lua": "7477711c6acad9cedfb5d74034a10edc00464109f18d6b1c91f95bbf50a0e197",
+    "BotLib/hero_shadow_shaman.lua": "7a96606d5498d99811260c401f65cda3f47e42e83d01a8c6c07aa8d73e0dde4c",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
     "BotLib/hero_skeleton_king.lua": "62147393c2036a7dd3baa9270198d9d442547b8b8ffef78a6ddb00779970b0df",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "9051160e7805db104066a4dbc40634fa5f416555678bf4f54dbc2dd5c8fd7753"
+    "FunLib/jmz_func.lua": "94e6cd79eb0f3dbddae7a911680b9c200860f0355b31612befe7bc5991e43111"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -445,6 +445,13 @@
           "LANE-RETREAT-CARRIED-AREA-CAMP"
         ],
         "patchSha256": "e96e595e9ee9ee205160f6bf96e710ba5c8ac45a2d67284483760e88919cfb5a"
+      },
+      {
+        "kind": "lane-poke-attack-admission",
+        "issues": [
+          "LANE-POKE-ATTACK-ADMISSION"
+        ],
+        "patchSha256": "bf7a497e27fc4784d48368ffdfdeaf4572a4f00b6fed381a966a82eb4a87b83a"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -923,6 +930,13 @@
           "LANE-SHACKLES-ADMISSION"
         ],
         "patchSha256": "a7902f977cbd5a0bec32c7755cf34f6cb9c0981a719cf0817e116d6178823c4f"
+      },
+      {
+        "kind": "lane-poke-attack-admission",
+        "issues": [
+          "LANE-POKE-ATTACK-ADMISSION"
+        ],
+        "patchSha256": "bf7a497e27fc4784d48368ffdfdeaf4572a4f00b6fed381a966a82eb4a87b83a"
       }
     ],
     "BotLib/hero_silencer.lua": [
@@ -1220,15 +1234,15 @@
   "validation": {
     "lua51Syntax": 112,
     "luaTestEntries": 29,
-    "behaviorChecks": 728,
+    "behaviorChecks": 734,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "offline-passed;first-qualified-lane-sample-numeric-miss;camp-detour-not-triggered",
-    "expectedBehaviorChecks": 728,
+    "status": "candidate-offline-passed;no-live-sample",
+    "expectedBehaviorChecks": 734,
     "lastCompleteVerification": {
       "behaviorCode": "c17d4cd6b3bc3fa585a90381ce46201450f012df",
       "lua51Syntax": 112,

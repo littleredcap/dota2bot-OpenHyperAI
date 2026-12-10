@@ -315,7 +315,13 @@ function X.ConsiderQ(leaving)
 		then
 			if nSkillLV >= 2 or nMP > 0.7 or J.GetHP( botTarget ) < 0.5 or nHP < 0.4
 			then
-				return BOT_ACTION_DESIRE_HIGH, botTarget, 'Q-attack:'..J.Chat.GetNormName( botTarget )
+				local at, lane = DotaTime(), bot:GetAssignedLane()
+				if at>=0 and at<=600 and (lane==LANE_TOP or lane==LANE_BOT) then
+					local target = J.SelectLanePoke(bot, abilityQ, nDamage, botTarget)
+					if target~=nil then return BOT_ACTION_DESIRE_HIGH, target, 'Q-LanePoke' end
+				else
+					return BOT_ACTION_DESIRE_HIGH, botTarget, 'Q-attack:'..J.Chat.GetNormName( botTarget )
+				end
 			end
 		end
 	end

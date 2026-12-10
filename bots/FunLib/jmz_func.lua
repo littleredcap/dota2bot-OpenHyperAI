@@ -1246,7 +1246,7 @@ end
 
 -- Ordinary lane pokes share one read-only admission decision. The existing
 -- hero coordinator owns the single spell action; this planner never moves.
-function J.SelectLanePoke(bot,ability,spillDamage)
+function J.SelectLanePoke(bot,ability,spillDamage,attackTarget)
     local function done(target,reason,risk)
         if bot.xingyiLaneSafetyTrace==true then
             local at=DotaTime()
@@ -1270,7 +1270,9 @@ function J.SelectLanePoke(bot,ability,spillDamage)
         return target,reason
     end
     if DotaTime()<0 or DotaTime()>600 or bot:GetAssignedLane()==LANE_MID
-        or not J.IsLaning(bot) then return done(nil,"outside-lane") end
+        or not (J.IsLaning(bot) or (attackTarget~=nil and J.IsGoingOnSomeone(bot))) then
+        return done(nil,"outside-lane")
+    end
     if ability==nil or not ability:IsFullyCastable() then return done(nil,"spell-not-ready") end
     if J.CanNotUseAbility(bot) or J.IsAttacking(bot) then return done(nil,"committed-action") end
     if bot:GetHealth()<bot:GetMaxHealth()*0.65 or bot:HasModifier("modifier_flask_healing") then
@@ -1355,7 +1357,8 @@ function J.SelectLanePoke(bot,ability,spillDamage)
     local best,bestScore=nil,-math.huge
     for _,enemy in ipairs(enemies) do
         local distance=GetUnitToUnitDistance(bot,enemy)
-        if distance<=ability:GetCastRange() and J.CanCastOnNonMagicImmune(enemy)
+        if (attackTarget==nil or enemy==attackTarget) and distance<=ability:GetCastRange()
+            and J.CanCastOnNonMagicImmune(enemy)
             and J.CanCastOnTargetAdvanced(enemy)
             and (not J.IsDisabled(enemy)
                 or not (J.Skill.sStunProjectileAbilityIndex or {})[ability:GetName()]) then

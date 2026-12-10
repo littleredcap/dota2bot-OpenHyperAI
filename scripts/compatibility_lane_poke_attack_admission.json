@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "b1b2ad0c15e8f4eb3604de83a8ba33f7d9ca7dd8",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "9051160e7805db104066a4dbc40634fa5f416555678bf4f54dbc2dd5c8fd7753",
+      "resultSha256": "94e6cd79eb0f3dbddae7a911680b9c200860f0355b31612befe7bc5991e43111",
+      "issues": [
+        "LANE-POKE-ATTACK-ADMISSION"
+      ],
+      "operations": [
+        {
+          "startLine": 1248,
+          "before": [
+            "function J.SelectLanePoke(bot,ability,spillDamage)\r\n"
+          ],
+          "after": [
+            "function J.SelectLanePoke(bot,ability,spillDamage,attackTarget)\r\n"
+          ]
+        },
+        {
+          "startLine": 1272,
+          "before": [
+            "        or not J.IsLaning(bot) then return done(nil,\"outside-lane\") end\r\n"
+          ],
+          "after": [
+            "        or not (J.IsLaning(bot) or (attackTarget~=nil and J.IsGoingOnSomeone(bot))) then\r\n",
+            "        return done(nil,\"outside-lane\")\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1357,
+          "before": [
+            "        if distance<=ability:GetCastRange() and J.CanCastOnNonMagicImmune(enemy)\r\n"
+          ],
+          "after": [
+            "        if (attackTarget==nil or enemy==attackTarget) and distance<=ability:GetCastRange()\r\n",
+            "            and J.CanCastOnNonMagicImmune(enemy)\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "7477711c6acad9cedfb5d74034a10edc00464109f18d6b1c91f95bbf50a0e197",
+      "resultSha256": "7a96606d5498d99811260c401f65cda3f47e42e83d01a8c6c07aa8d73e0dde4c",
+      "issues": [
+        "LANE-POKE-ATTACK-ADMISSION"
+      ],
+      "operations": [
+        {
+          "startLine": 317,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, botTarget, 'Q-attack:'..J.Chat.GetNormName( botTarget )\r\n"
+          ],
+          "after": [
+            "\t\t\t\tlocal at, lane = DotaTime(), bot:GetAssignedLane()\r\n",
+            "\t\t\t\tif at>=0 and at<=600 and (lane==LANE_TOP or lane==LANE_BOT) then\r\n",
+            "\t\t\t\t\tlocal target = J.SelectLanePoke(bot, abilityQ, nDamage, botTarget)\r\n",
+            "\t\t\t\t\tif target~=nil then return BOT_ACTION_DESIRE_HIGH, target, 'Q-LanePoke' end\r\n",
+            "\t\t\t\telse\r\n",
+            "\t\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, botTarget, 'Q-attack:'..J.Chat.GetNormName( botTarget )\r\n",
+            "\t\t\t\tend\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

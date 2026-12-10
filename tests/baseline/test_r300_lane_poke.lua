@@ -200,6 +200,76 @@ test('observed friendly Word leaves a healthy normal lane poke available',functi
     s.ally.activeAbility=nil;s.ally.using=false;assert(pick(s)==s.enemy)
 end)
 
+local function nativeAttackScene()
+    local s=setup('shadow_shaman')
+    s.clock=205.133
+    s.env.LANE_TOP,s.env.LANE_BOT=1,3
+    s.env.BOT_MODE_ATTACK=2
+    s.bot.GetActiveMode=function()return 2 end
+    s.bot.mana=364
+    s.j.IsLaning=function()return false end
+    s.j.IsGoingOnSomeone=function()return true end
+    s.j.IsInTeamFight=function()return false end
+    s.j.IsRetreating=function()return false end
+    s.j.GetProperTarget=function(unit)if unit==s.bot then return s.enemy end end
+    s.j.WillMagicKillTarget=function()return s.kill==true end
+    s.module.ConsiderW=function()return 0 end
+    s.module.ConsiderE=function()return 0 end
+    s.module.ConsiderR=function()return 0 end
+    return s
+end
+
+test('R331 a native attack target outside both waves cannot open ordinary Ether Shock',function()
+    local s=nativeAttackScene()
+    s.enemy.x=598
+    s.ally.x=-823;s.ally.hp=353;s.ally.maxhp=860
+    s.wave={}
+    s.module.SkillsComplement()
+    assert(#s.actions==0,'the ordinary attack branch cast outside both waves')
+end)
+
+test('the native attack branch still fires once for a safe wave and its nominated in-range target',function()
+    local s=nativeAttackScene()
+    s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock' and s.actions[1][3]==s.enemy)
+end)
+
+test('native attack must preserve a current ally tail-hit opportunity',function()
+    local s=nativeAttackScene()
+    s.creep.hp=35
+    s.module.SkillsComplement()
+    assert(#s.actions==0,'ordinary attack replaced a tail-hit opportunity')
+end)
+
+test('native attack cannot spend the ordinary lane mana reserve',function()
+    local s=nativeAttackScene()
+    s.bot.mana=s.q:GetManaCost()+10
+    s.module.SkillsComplement()
+    assert(#s.actions==0,'ordinary attack bypassed spell reserve')
+end)
+
+test('genuine lethal Q and post-laning attacks retain their authorization',function()
+    for _,late in ipairs({false,true}) do
+        local s=nativeAttackScene()
+        s.wave={}
+        if late then s.clock=601 else s.kill=true end
+        s.module.SkillsComplement()
+        assert(#s.actions==1 and s.actions[1][3]==s.enemy)
+    end
+end)
+
+test('a nominated attack target cannot redirect the spell to another hero',function()
+    local s=nativeAttackScene()
+    s.j.IsLaning=function()return true end
+    s.allies={s.bot,s.ally,s.unit(-20)}
+    s.allies[3].team=2
+    local other=s.unit(400);other.hp=1000
+    s.enemy.x=s.q:GetCastRange()+1
+    s.nearby={s.enemy,other}
+    local target=s.j.SelectLanePoke(s.bot,s.q,0,s.enemy)
+    assert(target==nil,'the admission redirected a failed target')
+end)
+
 for _,err in ipairs(errors)do io.stderr:write(err,'\n')end
 assert(#errors==0,tostring(#errors)..' lane-poke failures')
 print('PASS R300 lane-poke admission: '..passed..' behavior checks')
