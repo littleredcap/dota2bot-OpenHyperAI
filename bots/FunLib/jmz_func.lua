@@ -306,6 +306,46 @@ local function rememberTeleportHeroHazards(bot,sources)
     bot.publicTeleportAdmission=next(observations)~=nil and observations or nil
 end
 
+-- The target receives this public mark before the projectile is launched.
+-- A visible source must still be in the matching ability phase. The bot API
+-- can omit the target handle, so infer the source only when it is unique.
+local function observeAssassinateAim(bot, enemies)
+    local found, exact, ambiguous = nil, false, false
+    if bot:HasModifier("modifier_sniper_assassinate") then
+        for _, source in pairs(enemies) do
+            if source ~= nil and not source:IsNull() and source:CanBeSeen()
+                and J.IsValidHero(source) and not J.IsSuspiciousIllusion(source) then
+                local ability = source:GetCurrentActiveAbility()
+                if ability and ability:GetName() == "sniper_assassinate" and ability:IsInAbilityPhase() then
+                    local target = source:GetAbilityTarget()
+                    if target == bot then
+                        -- Prefer the explicit target when the engine supplies it.
+                        found, exact = {source=source, ability=ability}, true
+                        break
+                    elseif target == nil then
+                        if found then ambiguous = true end
+                        found = {source=source, ability=ability}
+                    end
+                end
+            end
+        end
+    end
+    if not found or (ambiguous and not exact) then
+        bot.publicAimedCast = nil
+        return nil
+    end
+    local at = DotaTime()
+    local firstSeen = at
+    local previous = bot.publicAimedCast
+    if previous and previous.source == found.source and previous.ability == found.ability
+        and at >= previous.seenAt and at - previous.seenAt <= 0.5 then
+        firstSeen = previous.firstSeen
+    end
+    found.firstSeen, found.seenAt = firstSeen, at
+    bot.publicAimedCast = found
+    return found
+end
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
@@ -314,7 +354,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
         visibleHeroSources={},heroThreatSources={}}
-    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; return result end
+    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; return result end
     if bot:IsInvulnerable() then return result end
     local word=wordEffectBudget(bot,horizon)
     result.dotDamage=word.known;result.possibleDotDamage=word.possible
@@ -346,7 +386,10 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         local hits = 1 + math.floor((window-travel)/interval)
         return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
     end
-    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do
+    local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
+    local aim = landingDeadline and observeAssassinateAim(bot, enemies) or nil
+    local aimAdditionalDamage = 0
+    for _,enemy in pairs(enemies) do
         -- Never query an unseen caster's mana, abilities, position or amp.
         if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() then
             result.visibleHeroSources[enemy]=true
@@ -357,6 +400,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                 for slot=0,5 do
                     local a = enemy:GetAbilityInSlot(slot)
                     if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()
+                        and not (aim and aim.source == enemy and a == aim.ability)
                         and enemy:GetMana() >= a:GetManaCost() and a:GetTargetTeam() ~= 1 then
                         local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))
                         if raw > 0 then
@@ -376,6 +420,22 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                                 local combo = damage+attackDamage(enemy,horizon-delay)
                                 if combo > budget then budget,bestSpell = combo,damage end
                             end
+                        end
+                    end
+                end
+                if aim and aim.source == enemy then
+                    local ability = aim.ability
+                    local speed = ability:GetSpecialValueFloat("projectile_speed")
+                    if speed > 0 then
+                        local windup = math.max(0, ability:GetCastPoint() - (aim.seenAt - aim.firstSeen))
+                        result.aimedImpactSeconds = windup + distance / speed
+                        if result.aimedImpactSeconds <= horizon then
+                            local raw = math.max(ability:GetAbilityDamage(), ability:GetSpecialValueFloat("damage"))
+                            result.aimedImpactDamage = bot:GetActualIncomingDamage(raw * (1 + enemy:GetSpellAmp()),
+                                ability:GetDamageType())
+                            -- The source isn't starting a fresh spell and auto
+                            -- attack combo at the same time as this observed shot.
+                            aimAdditionalDamage = math.max(0, result.aimedImpactDamage - budget)
                         end
                     end
                 end
@@ -436,6 +496,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         end
     end
     local recoveryProjectileChipDamage=0
+    local aimedProjectileDamage=0
     for _,p in pairs(bot:GetIncomingTrackingProjectiles()) do
         local source = p.caster
         if source == nil or source:IsNull() then
@@ -453,15 +514,25 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                     kind = p.ability:GetDamageType()
                     if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
                 end
-                local arrives=true
+                local eta
                 if landingDeadline and p.location~=nil then
                     local speed=p.is_attack and source:GetAttackProjectileSpeed()
                         or (p.ability~=nil and p.ability:GetSpecialValueFloat("projectile_speed") or 0)
-                    if speed>0 and GetUnitToLocationDistance(bot,p.location)/speed>horizon then arrives=false end
+                    if speed>0 then eta=GetUnitToLocationDistance(bot,p.location)/speed end
                 end
-                if arrives and raw > 0 then
+                local aimedProjectile = landingDeadline and not p.is_attack and p.ability ~= nil
+                    and p.ability:GetName() == "sniper_assassinate"
+                if aimedProjectile and aim and aim.source == source then
+                    -- Actual flight supersedes the estimated windup of this
+                    -- shot, including when it will land after the TP.
+                    aimAdditionalDamage = 0
+                    result.aimedImpactSeconds = nil
+                    result.aimedImpactDamage = nil
+                end
+                if (eta==nil or eta<=horizon) and raw > 0 then
                     local damage=bot:GetActualIncomingDamage(raw,kind)
                     result.projectileDamage=result.projectileDamage+damage
+                    if aimedProjectile then aimedProjectileDamage = aimedProjectileDamage + damage end
                     if p.is_attack and isUnownedLaneCreep(source) then
                         recoveryProjectileChipDamage=recoveryProjectileChipDamage+damage
                     end
@@ -474,8 +545,15 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     result.recoveryBreakDamage=math.max(result.damage-result.recoveryChipDamage,
         result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage
     result.recoveryChipDamage=math.max(result.recoveryChipDamage,recoveryProjectileChipDamage)
-    result.damage = math.max(result.damage,result.projectileDamage)+result.dotDamage+result.possibleDotDamage
-    result.lethal = result.damage >= bot:GetHealth()+math.max(0,bot:GetHealthRegen())*horizon
+    local dots = result.dotDamage + result.possibleDotDamage
+    local withoutAimedDamage = math.max(result.damage, result.projectileDamage - aimedProjectileDamage) + dots
+    local survival = bot:GetHealth() + math.max(0, bot:GetHealthRegen()) * horizon
+    result.damage = math.max(result.damage + aimAdditionalDamage, result.projectileDamage) + dots
+    result.lethal = result.damage >= survival
+    -- Ordinary walking does not disjoint a confirmed tracking shot. Keep
+    -- the ordinary cancel rule if independent damage or a field is unsafe.
+    result.aimedDamageOnlyLethal = result.lethal and withoutAimedDamage < survival
+    if aimAdditionalDamage > 0 then result.heroThreatSources[aim.source] = true end
     -- Unknown is not fabricated lethal damage: it denies stationary commitments
     -- until the public effect clears or a visible source supplies its value.
     result.disengage = result.lethal or result.unknownField
@@ -483,7 +561,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     -- Record where the public input is actually observed, including during
     -- retreat/stun frames in which the item selector cannot run. Retain only
     -- identities and observation time, never live private reads of fog units.
-    if result.unsafe and result.heroDamage>0 and not bot:HasModifier("modifier_teleporting") then
+    if result.unsafe and (result.heroDamage>0 or aimAdditionalDamage>0) and not bot:HasModifier("modifier_teleporting") then
         rememberTeleportHeroHazards(bot,result.heroThreatSources)
     end
     return result
@@ -572,7 +650,7 @@ end
 
 function J.GetTeleportDecision(bot,item)
     if bot==nil or bot:IsNull() or not bot:IsAlive() then
-        if bot~=nil and not bot:IsNull() then bot.publicTeleportAdmission=nil end
+        if bot~=nil and not bot:IsNull() then bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil end
         return {state="deny",reason="invalid-actor",canStart=false,cancel=false,risk={}}
     end
     local ongoing=bot:HasModifier("modifier_teleporting")
@@ -597,7 +675,9 @@ function J.GetTeleportDecision(bot,item)
         local control,delay,controller=visibleChannelControl(bot,seconds)
         risk.tpControl=control;risk.tpControlArrival=delay
         if control~=nil then reason=reason or "visible-control" end
-        if risk.unsafe then reason=reason or "unsafe-start" end
+        if risk.unsafe then
+            reason = reason or (risk.aimedDamageOnlyLethal and "aimed-impact-before-landing" or "unsafe-start")
+        end
         -- TP-ADMISSION-CONTINUITY: retain only actual recent public hero
         -- hazards. A source missing from sight is not positive clearance.
         -- The same decision governs selection and the sole item writer.
@@ -625,7 +705,7 @@ function J.GetTeleportDecision(bot,item)
         -- Deferred calls never renew the observation. Root/finite-life or
         -- minion/field denial alone creates no hero history. Already-running
         -- TP keeps its actual remaining-time decision, without this hold.
-    elseif not unknown and risk.disengage then
+    elseif not unknown and risk.disengage and (risk.unknownField or not risk.aimedDamageOnlyLethal) then
         reason=reason or "unsafe-before-landing"
     end
     local state=ongoing and (reason~=nil and "cancel" or (unknown and "hold-unknown-time" or "hold"))
@@ -767,6 +847,10 @@ function J.TraceLaneSafety(bot,event,risk,destination)
         suffix=suffix..string.format(" recovery=%s breakDamage=%.1f chipDamage=%.1f",risk.recoveryReason,
             risk.recoveryBreakDamage or 0,risk.recoveryChipDamage or 0)
     end
+    if risk.aimedImpactSeconds then
+        suffix = suffix..string.format(" aimedEta=%.3f aimedDamage=%.1f", risk.aimedImpactSeconds, risk.aimedImpactDamage or 0)
+    end
+    if risk.aimedDamageOnlyLethal then suffix = suffix.." aimedOnlyLethal=true" end
     if risk.laneExit then suffix=suffix.." tradeExit="..risk.laneExit.reason end
     if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
     print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",

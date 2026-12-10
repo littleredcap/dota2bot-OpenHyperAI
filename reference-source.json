@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "c1256dd740646fdd5b27e358f8fdd31293f86fede32dcf2e3167d4b313e2968e"
+    "FunLib/jmz_func.lua": "c9c5b533cd235c2af8118ba86e1730244bed478bbc45874565ff056baa7939df"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -368,6 +368,13 @@
           "LANE-TRADE-EXIT"
         ],
         "patchSha256": "6357e64e7b9036b3995289fc53226ac7cfcae29d89662224a1e4f3cbb595a706"
+      },
+      {
+        "kind": "tp-observed-aimed-cast-timing",
+        "issues": [
+          "TP-COMMITTED-CAST"
+        ],
+        "patchSha256": "14a7f096b83464bc9ec63cb2367f289da625347d50b6d1b75b598251dc551b67"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1127,8 +1134,8 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 111,
-    "luaTestEntries": 28,
+    "lua51Syntax": 112,
+    "luaTestEntries": 29,
     "behaviorChecks": 668,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,

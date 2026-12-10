@@ -1,0 +1,229 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "66e27cb6425d28b79851949463b4c23510c1cebf",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "c1256dd740646fdd5b27e358f8fdd31293f86fede32dcf2e3167d4b313e2968e",
+      "resultSha256": "c9c5b533cd235c2af8118ba86e1730244bed478bbc45874565ff056baa7939df",
+      "issues": [
+        "TP-COMMITTED-CAST"
+      ],
+      "operations": [
+        {
+          "startLine": 308,
+          "before": [],
+          "after": [
+            "-- The target receives this public mark before the projectile is launched.\r\n",
+            "-- A visible source must still be in the matching ability phase. The bot API\r\n",
+            "-- can omit the target handle, so infer the source only when it is unique.\r\n",
+            "local function observeAssassinateAim(bot, enemies)\r\n",
+            "    local found, exact, ambiguous = nil, false, false\r\n",
+            "    if bot:HasModifier(\"modifier_sniper_assassinate\") then\r\n",
+            "        for _, source in pairs(enemies) do\r\n",
+            "            if source ~= nil and not source:IsNull() and source:CanBeSeen()\r\n",
+            "                and J.IsValidHero(source) and not J.IsSuspiciousIllusion(source) then\r\n",
+            "                local ability = source:GetCurrentActiveAbility()\r\n",
+            "                if ability and ability:GetName() == \"sniper_assassinate\" and ability:IsInAbilityPhase() then\r\n",
+            "                    local target = source:GetAbilityTarget()\r\n",
+            "                    if target == bot then\r\n",
+            "                        -- Prefer the explicit target when the engine supplies it.\r\n",
+            "                        found, exact = {source=source, ability=ability}, true\r\n",
+            "                        break\r\n",
+            "                    elseif target == nil then\r\n",
+            "                        if found then ambiguous = true end\r\n",
+            "                        found = {source=source, ability=ability}\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not found or (ambiguous and not exact) then\r\n",
+            "        bot.publicAimedCast = nil\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    local at = DotaTime()\r\n",
+            "    local firstSeen = at\r\n",
+            "    local previous = bot.publicAimedCast\r\n",
+            "    if previous and previous.source == found.source and previous.ability == found.ability\r\n",
+            "        and at >= previous.seenAt and at - previous.seenAt <= 0.5 then\r\n",
+            "        firstSeen = previous.firstSeen\r\n",
+            "    end\r\n",
+            "    found.firstSeen, found.seenAt = firstSeen, at\r\n",
+            "    bot.publicAimedCast = found\r\n",
+            "    return found\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 316,
+          "before": [
+            "    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; return result end\r\n"
+          ],
+          "after": [
+            "    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; return result end\r\n"
+          ]
+        },
+        {
+          "startLine": 348,
+          "before": [
+            "    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES)) do\r\n"
+          ],
+          "after": [
+            "    local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}\r\n",
+            "    local aim = landingDeadline and observeAssassinateAim(bot, enemies) or nil\r\n",
+            "    local aimAdditionalDamage = 0\r\n",
+            "    for _,enemy in pairs(enemies) do\r\n"
+          ]
+        },
+        {
+          "startLine": 359,
+          "before": [],
+          "after": [
+            "                        and not (aim and aim.source == enemy and a == aim.ability)\r\n"
+          ]
+        },
+        {
+          "startLine": 378,
+          "before": [],
+          "after": [
+            "                        end\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "                if aim and aim.source == enemy then\r\n",
+            "                    local ability = aim.ability\r\n",
+            "                    local speed = ability:GetSpecialValueFloat(\"projectile_speed\")\r\n",
+            "                    if speed > 0 then\r\n",
+            "                        local windup = math.max(0, ability:GetCastPoint() - (aim.seenAt - aim.firstSeen))\r\n",
+            "                        result.aimedImpactSeconds = windup + distance / speed\r\n",
+            "                        if result.aimedImpactSeconds <= horizon then\r\n",
+            "                            local raw = math.max(ability:GetAbilityDamage(), ability:GetSpecialValueFloat(\"damage\"))\r\n",
+            "                            result.aimedImpactDamage = bot:GetActualIncomingDamage(raw * (1 + enemy:GetSpellAmp()),\r\n",
+            "                                ability:GetDamageType())\r\n",
+            "                            -- The source isn't starting a fresh spell and auto\r\n",
+            "                            -- attack combo at the same time as this observed shot.\r\n",
+            "                            aimAdditionalDamage = math.max(0, result.aimedImpactDamage - budget)\r\n"
+          ]
+        },
+        {
+          "startLine": 438,
+          "before": [],
+          "after": [
+            "    local aimedProjectileDamage=0\r\n"
+          ]
+        },
+        {
+          "startLine": 455,
+          "before": [
+            "                local arrives=true\r\n"
+          ],
+          "after": [
+            "                local eta\r\n"
+          ]
+        },
+        {
+          "startLine": 459,
+          "before": [
+            "                    if speed>0 and GetUnitToLocationDistance(bot,p.location)/speed>horizon then arrives=false end\r\n"
+          ],
+          "after": [
+            "                    if speed>0 then eta=GetUnitToLocationDistance(bot,p.location)/speed end\r\n"
+          ]
+        },
+        {
+          "startLine": 461,
+          "before": [
+            "                if arrives and raw > 0 then\r\n"
+          ],
+          "after": [
+            "                local aimedProjectile = landingDeadline and not p.is_attack and p.ability ~= nil\r\n",
+            "                    and p.ability:GetName() == \"sniper_assassinate\"\r\n",
+            "                if aimedProjectile and aim and aim.source == source then\r\n",
+            "                    -- Actual flight supersedes the estimated windup of this\r\n",
+            "                    -- shot, including when it will land after the TP.\r\n",
+            "                    aimAdditionalDamage = 0\r\n",
+            "                    result.aimedImpactSeconds = nil\r\n",
+            "                    result.aimedImpactDamage = nil\r\n",
+            "                end\r\n",
+            "                if (eta==nil or eta<=horizon) and raw > 0 then\r\n"
+          ]
+        },
+        {
+          "startLine": 464,
+          "before": [],
+          "after": [
+            "                    if aimedProjectile then aimedProjectileDamage = aimedProjectileDamage + damage end\r\n"
+          ]
+        },
+        {
+          "startLine": 476,
+          "before": [
+            "    result.damage = math.max(result.damage,result.projectileDamage)+result.dotDamage+result.possibleDotDamage\r\n",
+            "    result.lethal = result.damage >= bot:GetHealth()+math.max(0,bot:GetHealthRegen())*horizon\r\n"
+          ],
+          "after": [
+            "    local dots = result.dotDamage + result.possibleDotDamage\r\n",
+            "    local withoutAimedDamage = math.max(result.damage, result.projectileDamage - aimedProjectileDamage) + dots\r\n",
+            "    local survival = bot:GetHealth() + math.max(0, bot:GetHealthRegen()) * horizon\r\n",
+            "    result.damage = math.max(result.damage + aimAdditionalDamage, result.projectileDamage) + dots\r\n",
+            "    result.lethal = result.damage >= survival\r\n",
+            "    -- Ordinary walking does not disjoint a confirmed tracking shot. Keep\r\n",
+            "    -- the ordinary cancel rule if independent damage or a field is unsafe.\r\n",
+            "    result.aimedDamageOnlyLethal = result.lethal and withoutAimedDamage < survival\r\n",
+            "    if aimAdditionalDamage > 0 then result.heroThreatSources[aim.source] = true end\r\n"
+          ]
+        },
+        {
+          "startLine": 485,
+          "before": [
+            "    if result.unsafe and result.heroDamage>0 and not bot:HasModifier(\"modifier_teleporting\") then\r\n"
+          ],
+          "after": [
+            "    if result.unsafe and (result.heroDamage>0 or aimAdditionalDamage>0) and not bot:HasModifier(\"modifier_teleporting\") then\r\n"
+          ]
+        },
+        {
+          "startLine": 574,
+          "before": [
+            "        if bot~=nil and not bot:IsNull() then bot.publicTeleportAdmission=nil end\r\n"
+          ],
+          "after": [
+            "        if bot~=nil and not bot:IsNull() then bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 599,
+          "before": [
+            "        if risk.unsafe then reason=reason or \"unsafe-start\" end\r\n"
+          ],
+          "after": [
+            "        if risk.unsafe then\r\n",
+            "            reason = reason or (risk.aimedDamageOnlyLethal and \"aimed-impact-before-landing\" or \"unsafe-start\")\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 627,
+          "before": [
+            "    elseif not unknown and risk.disengage then\r\n"
+          ],
+          "after": [
+            "    elseif not unknown and risk.disengage and (risk.unknownField or not risk.aimedDamageOnlyLethal) then\r\n"
+          ]
+        },
+        {
+          "startLine": 769,
+          "before": [],
+          "after": [
+            "    if risk.aimedImpactSeconds then\r\n",
+            "        suffix = suffix..string.format(\" aimedEta=%.3f aimedDamage=%.1f\", risk.aimedImpactSeconds, risk.aimedImpactDamage or 0)\r\n",
+            "    end\r\n",
+            "    if risk.aimedDamageOnlyLethal then suffix = suffix..\" aimedOnlyLethal=true\" end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
