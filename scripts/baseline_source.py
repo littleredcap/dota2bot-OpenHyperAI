@@ -58,7 +58,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_poke_observation.json','r313-lane-acceptance-and-cast-observation'),
                           ('compatibility_purchase_receipts.json','purchase-result-commit'),
                           ('compatibility_lane_trade_exit.json','early-lane-retreat-handoff'),
-                          ('compatibility_tp_aimed_cast.json','tp-observed-aimed-cast-timing')]:
+                          ('compatibility_tp_aimed_cast.json','tp-observed-aimed-cast-timing'),
+                          ('compatibility_poke_last_hit_deadline.json','lane-poke-last-hit-deadline')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

@@ -1,7 +1,7 @@
 local fixture=dofile('tests/baseline/patch742_fixture.lua')
 local passed,errors=0,{}
 local function test(name,fn)local ok,err=pcall(fn);if ok then passed=passed+1 else errors[#errors+1]=name..': '..tostring(err)end end
-local function setup(hero)
+local function setup(hero, useRealProjectiles)
     local s=fixture(hero or 'skeleton_king');s.clock=100;s.bot.level=4;s.bot.maxhp=1000;s.bot.hp=1000;s.bot.mana=1000
     s.env.BOT_MODE_LANING=1;s.env.LANE_MID=2;s.env.ACTIVITY_ATTACK=1503;s.env.ACTIVITY_ATTACK2=1504
     s.env.GameTime=function()return s.clock+1000 end
@@ -20,7 +20,9 @@ local function setup(hero)
     s.bot.GetNearbyLaneCreeps=function(_,_,enemy)return enemy and s.wave or s.friendly end
     -- External attacks are replay inputs; the actual shared last-hit predictor
     -- and attack-delay function remain loaded from the runtime module.
-    s.j.GetTotalAttackWillRealDamage=function(c,delay)return (c.incomingDps or 0)*delay end
+    if not useRealProjectiles then
+        s.j.GetTotalAttackWillRealDamage=function(c,delay)return (c.incomingDps or 0)*delay end
+    end
     s.enemy=s.unit(450);s.enemy.level=4;s.enemy.hp=1000;s.nearby={s.enemy}
     s.ally=s.unit(0);s.ally.team=2;s.ally.range=150;s.allies={s.bot,s.ally}
     s.j.IsLaning=function()return not s.outside end
@@ -98,6 +100,69 @@ end)
 test('projected creep damage inside cast delay closes the last-hit window',function()
     local s=setup();s.creep.hp=140;s.creep.incomingDps=100;denied(s,'last-hit-window')
 end)
+-- At 2,300 units, the released 3,000 speed projectile arrives after the
+-- attack point but before the same attack can land following a spell.
+local function fallingCreep(s,creep,remainingFlight)
+    creep.hp=39
+    local ranged=s.unit(creep.x+remainingFlight)
+    ranged.hero=false
+    ranged.damage=52
+    creep.projectiles={{is_attack=true,caster=ranged,location=s.env.Vector(ranged.x,0,0)}}
+end
+
+test('WK ordinary stun preserves an immediate last hit that expires during the cast',function()
+    local s=setup('skeleton_king',true)
+    s.bot.GetAttackPoint=function()return 0.56 end
+    fallingCreep(s,s.creep,2300)
+    denied(s,'last-hit-before-poke')
+    s.module.SkillsComplement()
+    assert(#s.actions==0,'hero coordinator still queued the stun over the last hit')
+end)
+test('an expiring allied deny keeps the ordinary lane spell waiting',function()
+    local s=setup('skeleton_king',true)
+    local deny=s.unit(100)
+    deny.team=2
+    deny.hero=false
+    s.friendly={deny}
+    fallingCreep(s,deny,2300)
+    denied(s,'last-hit-before-poke')
+end)
+test('ranged SS accounts for the flight of its own expiring last hit',function()
+    local s=setup('shadow_shaman',true)
+    s.bot.range=400
+    s.creep.x=250
+    fallingCreep(s,s.creep,2300)
+    denied(s,'last-hit-before-poke')
+    assert(s.module.ConsiderQ()==0)
+end)
+test('a creep already doomed before the earliest swing leaves the poke available',function()
+    local s=setup('skeleton_king',true)
+    fallingCreep(s,s.creep,100)
+    assert(pick(s)==s.enemy)
+end)
+test('an attack immune creep does not reserve a future swing',function()
+    local s=setup('skeleton_king',true)
+    fallingCreep(s,s.creep,2300)
+    s.creep.IsAttackImmune=function()return true end
+    assert(pick(s)==s.enemy)
+    s.creep.IsAttackImmune=function()return false end
+    s.creep.modifiers={modifier_fountain_glyph=true}
+    assert(pick(s)==s.enemy)
+end)
+test('the new pre-cast check cannot reserve an attack while disarmed',function()
+    local s=setup('skeleton_king',true)
+    fallingCreep(s,s.creep,2300)
+    s.bot.IsDisarmed=function()return true end
+    assert(pick(s)==s.enemy)
+end)
+test('a nearby ally can still take its own short window during a non-spilling poke',function()
+    local s=setup('skeleton_king',true)
+    s.creep.x=450
+    s.ally.x=450
+    fallingCreep(s,s.creep,2300)
+    assert(pick(s)==s.enemy)
+end)
+
 test('a remote low creep does not block a genuinely local poke',function()
     local s=setup();local c=s.unit(-950);c.hero=false;c.hp=10;s.wave={s.creep,c};assert(pick(s)==s.enemy)
 end)

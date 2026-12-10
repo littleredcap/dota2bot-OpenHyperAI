@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "c9c5b533cd235c2af8118ba86e1730244bed478bbc45874565ff056baa7939df"
+    "FunLib/jmz_func.lua": "9c991bcfe6f487abd90ac6d35cde002be145607b784086285a34431e8aa08f52"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -375,6 +375,13 @@
           "TP-COMMITTED-CAST"
         ],
         "patchSha256": "14a7f096b83464bc9ec63cb2367f289da625347d50b6d1b75b598251dc551b67"
+      },
+      {
+        "kind": "lane-poke-last-hit-deadline",
+        "issues": [
+          "LANE-POKE-EXPIRING-LAST-HIT"
+        ],
+        "patchSha256": "0f8184109bdebfe5c311fa64501f8e269662dc6f91c3c1e8c82cd7a0a7ae4f0b"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1136,15 +1143,15 @@
   "validation": {
     "lua51Syntax": 112,
     "luaTestEntries": 29,
-    "behaviorChecks": 688,
+    "behaviorChecks": 695,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "offline-passed;R315-loaded;numeric-fail",
-    "expectedBehaviorChecks": 688,
+    "status": "candidate-pending-offline-and-live",
+    "expectedBehaviorChecks": 695,
     "lastCompleteVerification": {
       "behaviorCode": "48b64e252497d9770ba241678fb175939f1ec53a",
       "lua51Syntax": 112,

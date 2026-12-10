@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "6b05abd5f84cecf2ae13d321810cf411b5293200",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "c9c5b533cd235c2af8118ba86e1730244bed478bbc45874565ff056baa7939df",
+      "resultSha256": "9c991bcfe6f487abd90ac6d35cde002be145607b784086285a34431e8aa08f52",
+      "issues": [
+        "LANE-POKE-EXPIRING-LAST-HIT"
+      ],
+      "operations": [
+        {
+          "startLine": 1161,
+          "before": [],
+          "after": [
+            "    local spellDelay=ability:GetCastPoint()+0.6\r\n",
+            "    local canAttack=not bot:IsDisarmed()\r\n"
+          ]
+        },
+        {
+          "startLine": 1165,
+          "before": [
+            "                if GetUnitToUnitDistance(ally,creep)<=ally:GetAttackRange()+150 then\r\n"
+          ],
+          "after": [
+            "                local distance=GetUnitToUnitDistance(ally,creep)\r\n",
+            "                local attackRange=ally:GetAttackRange()\r\n",
+            "                if distance<=attackRange+150 then\r\n"
+          ]
+        },
+        {
+          "startLine": 1167,
+          "before": [
+            "                    if J.WillKillTarget(creep,ally:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+ability:GetCastPoint()+0.6) then\r\n"
+          ],
+          "after": [
+            "                    local damage=ally:GetAttackDamage()\r\n",
+            "                    if J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay+spellDelay) then\r\n"
+          ]
+        },
+        {
+          "startLine": 1169,
+          "before": [],
+          "after": [
+            "                    end\r\n",
+            "                    -- If the creep will die during the spell, the later\r\n",
+            "                    -- prediction can hide a hit the caster can complete now.\r\n",
+            "                    if ally==bot and canAttack and distance<=attackRange\r\n",
+            "                        and not creep:IsAttackImmune() and not creep:IsInvulnerable()\r\n",
+            "                        and not creep:HasModifier(\"modifier_fountain_glyph\")\r\n",
+            "                        and J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay) then\r\n",
+            "                        return done(nil,\"last-hit-before-poke\",risk.damage)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

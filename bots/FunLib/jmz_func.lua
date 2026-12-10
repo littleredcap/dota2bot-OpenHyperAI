@@ -1159,14 +1159,27 @@ function J.SelectLanePoke(bot,ability,spillDamage)
         end
     end
     if #waves==0 then return done(nil,"no-wave",risk.damage) end
+    local spellDelay=ability:GetCastPoint()+0.6
+    local canAttack=not bot:IsDisarmed()
     for _,creep in ipairs(waves) do
         local enemy=creep:GetTeam()~=bot:GetTeam()
         if enemy or creep:GetHealth()<creep:GetMaxHealth()*0.5 then
             for _,ally in ipairs(allies) do
-                if GetUnitToUnitDistance(ally,creep)<=ally:GetAttackRange()+150 then
+                local distance=GetUnitToUnitDistance(ally,creep)
+                local attackRange=ally:GetAttackRange()
+                if distance<=attackRange+150 then
                     local delay=J.GetAttackProDelayTime(ally,creep)
-                    if J.WillKillTarget(creep,ally:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+ability:GetCastPoint()+0.6) then
+                    local damage=ally:GetAttackDamage()
+                    if J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay+spellDelay) then
                         return done(nil,"last-hit-window",risk.damage)
+                    end
+                    -- If the creep will die during the spell, the later
+                    -- prediction can hide a hit the caster can complete now.
+                    if ally==bot and canAttack and distance<=attackRange
+                        and not creep:IsAttackImmune() and not creep:IsInvulnerable()
+                        and not creep:HasModifier("modifier_fountain_glyph")
+                        and J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay) then
+                        return done(nil,"last-hit-before-poke",risk.damage)
                     end
                     -- Ether Shock can hit a secondary creep. Do not steal a
                     -- nearby ally's possible last hit through the primary hero.
