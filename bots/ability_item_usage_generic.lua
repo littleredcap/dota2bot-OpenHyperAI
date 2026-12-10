@@ -723,6 +723,19 @@ function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
     end
     if risk ~= nil then J.TraceLaneSafety(bot,itemName.."-submitted",risk) end
 
+    if (itemName=="item_tango" or itemName=="item_tango_single") and sCastType=="tree"
+        and bot.xingyiLaneSafetyTrace==true then
+        local now=DotaTime()
+        if bot.publicTangoSubmitTraceAt==nil or now-bot.publicTangoSubmitTraceAt>=1 then
+            bot.publicTangoSubmitTraceAt=now
+            local loc=GetTreeLocation(hItemTarget)
+            local distance=loc~=nil and GetUnitToLocationDistance(bot,loc) or -1
+            print(string.format("[XY tango-submitted] t=%.3f hero=%s tree=%s distance=%.1f hp=%d flaskEffect=%s action=%s queued=%d",
+                now,bot:GetUnitName(),tostring(hItemTarget),distance,bot:GetHealth(),tostring(bot:HasModifier("modifier_flask_healing")),
+                tostring(bot:GetCurrentActionType()),bot:NumQueuedActions()))
+        end
+    end
+
 	if sCastType == 'none'
 	then
 		bot:Action_UseAbility( hItem )
@@ -4059,6 +4072,21 @@ X.ConsiderItemDesire["item_spirit_vessel"] = function( hItem )
 end
 
 
+-- A rejected first API result must not hide a nearby edible tree. Selection
+-- stays inside the caller's existing radius, health, target and danger gates.
+local function nearestTangoTree(trees,eligible)
+    local best,distance=nil,math.huge
+    for _,tree in ipairs(trees) do
+        local loc=GetTreeLocation(tree)
+        if loc~=nil then
+            local d=GetUnitToLocationDistance(bot,loc)
+            if d<distance and IsLocationVisible(loc) and IsLocationPassable(loc)
+                and (eligible==nil or eligible(loc,d)) then best=tree;distance=d end
+        end
+    end
+    return best
+end
+
 --吃树
 X.ConsiderItemDesire["item_tango"] = function( hItem )
 
@@ -4108,139 +4136,51 @@ X.ConsiderItemDesire["item_tango"] = function( hItem )
 end
 
 X.ConsiderItemDesire["item_tango_single"] = function( hItem )
-
-	if bot:DistanceFromFountain() < 3300 or bot:HasModifier( "modifier_tango_heal" ) then return 0 end
-
-	local nCastRange = 300 + aetherRange
-	local sCastType = 'tree'
-	local hEffectTarget = nil
-	local sCastMotive = nil
-	local nUseTangoLostHealth = ( hItem:GetName() == 'item_tango' ) and 200 or 160
-	local nLostHealth = bot:GetMaxHealth() - bot:GetHealth()
-
-	if J.IsWithoutTarget( bot )
-		and not bot:HasModifier( "modifier_flask_healing" )
-		and not bot:HasModifier( "modifier_juggernaut_healing_ward_heal" )
-	then
-		local trees = bot:GetNearbyTrees( 800 )
-		local targetTree = trees[1]
-		local nearEnemyList = bot:GetNearbyHeroes( 1200, true, BOT_MODE_NONE )
-		local nearestEnemy = nearEnemyList[1]
-		local nearTowerList = bot:GetNearbyTowers( 1400, true )
-		local nearestTower = nearTowerList[1]
-
-
-		--常规吃树
-		if targetTree ~= nil
-		then
-			local targetTreeLoc = GetTreeLocation( targetTree )
-			if nLostHealth > nUseTangoLostHealth
-				and IsLocationVisible( targetTreeLoc )
-				and IsLocationPassable( targetTreeLoc )
-				and ( #nearEnemyList == 0 or not J.IsInRange( bot, nearestEnemy, 800 ) )
-				and ( #nearEnemyList == 0 or GetUnitToLocationDistance( bot, targetTreeLoc ) * 1.6 < GetUnitToUnitDistance( bot, nearestEnemy ) )
-				and ( #nearTowerList == 0 or GetUnitToLocationDistance( nearestTower, targetTreeLoc ) > 920 )
-			then
-				hEffectTarget = targetTree
-				sCastMotive = '800码内的树'
-				return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
-			end
-		end
-
-
-		--塔下吃树
-		local nAllyTowerList = bot:GetNearbyTowers( 1100, false )
-		if #nAllyTowerList >= 1
-			and nLostHealth > nUseTangoLostHealth + 20
-		then
-			local nAllyTower = nAllyTowerList[1]
-			if nAllyTower ~= nil
-			then
-				local nFindTreeDistance = 1100 - GetUnitToUnitDistance( bot, nAllyTower )
-				local nearTowerTrees = bot:GetNearbyTrees( nFindTreeDistance )
-				local targetTree = nearTowerTrees[1]
-
-				if targetTree ~= nil
-				then
-					local targetTreeLoc = GetTreeLocation( targetTree )
-					if IsLocationVisible( targetTreeLoc )
-						and IsLocationPassable( targetTreeLoc )
-					then
-						hEffectTarget = targetTree
-						sCastMotive = '吃塔下的树'
-						return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
-					end
-				end
-			end
-		end
-
-
-		--吃近处的树
-		local nearbyTrees = bot:GetNearbyTrees( 280 )
-		if nearbyTrees[1] ~= nil
-			and IsLocationVisible( GetTreeLocation( nearbyTrees[1] ) )
-			and IsLocationPassable( GetTreeLocation( nearbyTrees[1] ) )
-		then
-			if nLostHealth > nUseTangoLostHealth
-			then
-				hEffectTarget = nearbyTrees[1]
-				sCastMotive = '近处的树'
-				return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
-			end
-
-			if nLostHealth > nUseTangoLostHealth * 0.38
-				and bot:WasRecentlyDamagedByAnyHero( 2.0 )
-				and ( bot:GetActiveMode() == BOT_MODE_ATTACK
-					 or ( bot:GetActiveMode() == BOT_MODE_RETREAT
-						 and bot:GetActiveModeDesire() > BOT_MODE_DESIRE_HIGH ) )
-			then
-				hEffectTarget = nearbyTrees[1]
-				sCastMotive = '提前吃树'
-				return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
-			end
-		end
-	end
-
-	if DotaTime() > 4 * 60 + 30 and botTarget == nil
-		and hItem:GetName() == 'item_tango_single'
-		and bot:DistanceFromFountain() > 3000
-		and nMode ~= BOT_MODE_RUNE
-	then
-		local tCount = J.Item.GetItemCount( bot, "item_tango_single" )
-		local hNearbyEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
-		if tCount >= 2
-		then
-			local trees = bot:GetNearbyTrees( 1200 )
-			if trees[1] ~= nil
-				and IsLocationVisible( GetTreeLocation( trees[1] ) )
-				and IsLocationPassable( GetTreeLocation( trees[1] ) )
-				and #hNearbyEnemyHeroList == 0
-			then
-				hEffectTarget = trees[1]
-				sCastMotive = '消耗共享吃树'
-				return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
-			end
-		end
-
-		if DotaTime() > 7 * 60 + 30
-		then
-			local trees = bot:GetNearbyTrees( 1200 )
-			if trees[1] ~= nil
-				and IsLocationVisible( GetTreeLocation( trees[1] ) )
-				and IsLocationPassable( GetTreeLocation( trees[1] ) )
-				and nLostHealth > 60
-				and #hNearbyEnemyHeroList == 0
-			then
-				hEffectTarget = trees[1]
-				sCastMotive = '用掉共享吃树'
-				return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
-			end
-		end
-
-	end
-
-	return BOT_ACTION_DESIRE_NONE
-
+    if bot:DistanceFromFountain()<3300 or bot:HasModifier("modifier_tango_heal") then return 0 end
+    local lost=bot:GetMaxHealth()-bot:GetHealth()
+    local threshold=hItem:GetName()=="item_tango" and 200 or 160
+    if J.IsWithoutTarget(bot) and not bot:HasModifier("modifier_flask_healing")
+        and not bot:HasModifier("modifier_juggernaut_healing_ward_heal") then
+        local enemies=bot:GetNearbyHeroes(1200,true,BOT_MODE_NONE)
+        local towers=bot:GetNearbyTowers(1400,true)
+        if lost>threshold and (#enemies==0 or not J.IsInRange(bot,enemies[1],800)) then
+            local tree=nearestTangoTree(bot:GetNearbyTrees(800),function(loc,distance)
+                if #enemies>0 and distance*1.6>=GetUnitToUnitDistance(bot,enemies[1]) then return false end
+                for _,tower in ipairs(towers) do
+                    if GetUnitToLocationDistance(tower,loc)<=920 then return false end
+                end
+                return true
+            end)
+            if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree','800码内的树' end
+        end
+        local allies=bot:GetNearbyTowers(1100,false)
+        if #allies>=1 and lost>threshold+20 then
+            local radius=1100-GetUnitToUnitDistance(bot,allies[1])
+            local tree=nearestTangoTree(bot:GetNearbyTrees(radius))
+            if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree','吃塔下的树' end
+        end
+        local proactive=lost>threshold*0.38 and bot:WasRecentlyDamagedByAnyHero(2)
+            and (bot:GetActiveMode()==BOT_MODE_ATTACK
+                or (bot:GetActiveMode()==BOT_MODE_RETREAT and bot:GetActiveModeDesire()>BOT_MODE_DESIRE_HIGH))
+        if lost>threshold or proactive then
+            local tree=nearestTangoTree(bot:GetNearbyTrees(280))
+            if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree',lost>threshold and '近处的树' or '提前吃树' end
+        end
+    end
+    if DotaTime()>270 and botTarget==nil and hItem:GetName()=="item_tango_single"
+        and bot:DistanceFromFountain()>3000 and nMode~=BOT_MODE_RUNE then
+        local count=J.Item.GetItemCount(bot,"item_tango_single")
+        local enemies=bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)
+        if count>=2 and #enemies==0 then
+            local tree=nearestTangoTree(bot:GetNearbyTrees(1200))
+            if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree','消耗共享吃树' end
+        end
+        if DotaTime()>450 and lost>60 and #enemies==0 then
+            local tree=nearestTangoTree(bot:GetNearbyTrees(1200))
+            if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree','用掉共享吃树' end
+        end
+    end
+    return BOT_ACTION_DESIRE_NONE
 end
 
 --经验书
