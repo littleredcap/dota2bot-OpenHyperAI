@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "0323024 full668 behavior/110 Lua5.1 syntax/27entries passed;user reauthorized client;7023 separate cohort;no live match yet",
+  "runtimeStatus": "0323024 actually loaded five heroes inR314/7023;10min team+3177,bottom+14,ordinaryGold+777;late cutoff745.667 after physical Esc;not a qualified five-run member;trade exit/committed-cast review pending",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "4a3dd3028c77267e3fe63c84157d071814523375f9a5b564552c22a82e42af1d",
@@ -1105,10 +1105,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "complete-offline-suite-passed;live-pending",
+    "status": "full-offline-passed;R314-runtime-loaded;diagnostic-numeric-pass;stable-acceptance-pending",
     "expectedBehaviorChecks": 668,
     "lastCompleteVerification": {
       "behaviorCode": "032302406cd94ae0912d6ca2e2e900f833761b5d",
@@ -1285,7 +1285,16 @@
       "report": "docs/BOT_MATCH_REGRESSION_9130043584.md"
     }
   ],
-  "matches": [],
+  "matches": [
+    {
+      "round": 314,
+      "matchId": "9131898837",
+      "code": "032302406cd94ae0912d6ca2e2e900f833761b5d",
+      "clientBuild": 7023,
+      "result": "complete diagnostic;numeric pass;late cutoff-not qualified",
+      "report": "docs/BOT_MATCH_REGRESSION_9131898837.md"
+    }
+  ],
   "temporaryRollbacks": [
     {
       "runtimeEquivalentTo": "fc02fd968f8b06631dbd74c8261a945f4eccad40",

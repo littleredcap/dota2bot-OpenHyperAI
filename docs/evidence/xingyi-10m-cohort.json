@@ -4,15 +4,36 @@
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [],
-  "state": "pending-r314-end-and-review",
+  "matches": [
+    {
+      "round": 314,
+      "matchId": "9131898837",
+      "code": "032302406cd94ae0912d6ca2e2e900f833761b5d",
+      "clientBuild": 7023,
+      "complete": true,
+      "diagnosticOnly": true,
+      "formalClock": "10:00.40",
+      "actualEndSeconds": 745.6666666666666,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 777,
+        "bottomNetWorthDelta": 14,
+        "teamNetWorthDelta": 3177
+      },
+      "numericPass": true,
+      "stagePass": false,
+      "qualified": false,
+      "reason": "602.2 cutoff input was stopped by physical Escape;user ended745.667;effective3.1x under30fps,not strict4x cohort",
+      "report": "docs/BOT_MATCH_REGRESSION_9131898837.md"
+    }
+  ],
+  "state": "r314-diagnostic-reviewed-trade-exit-and-committed-cast-review",
   "qualifiedRuns": 0,
   "passedRuns": 0,
   "requiredRuns": 5,
   "requiredPasses": 4,
   "nextCandidateCode": "032302406cd94ae0912d6ca2e2e900f833761b5d",
   "nextCandidateLiveReady": false,
-  "nextCandidateReason": "R314 running beyond cutoff after physical Esc interrupted input;end/archive/review before any next game",
+  "nextCandidateReason": "R314 numeric pass but late manual cutoff;review committed-cast prediction/trade lifecycle before another game",
   "history": [
     {
       "activeCode": "c839ccae742c17ec10e83d2a4541b6288579fe25",
@@ -385,7 +406,7 @@
       "reason": "purchase receipt semantics corrected before live;TP policy retained;not an all-policy-equivalent diagnostic update"
     }
   ],
-  "nextGameRound": 314,
+  "nextGameRound": 315,
   "latestClientRestriction": "Superseded 2026-12-10:user authorized starting client;lowest graphics30/15fps applied",
   "currentOfflineVerification": {
     "targetedChecks": 101,
@@ -397,13 +418,5 @@
     "evidence": "docs/evidence/client-ready-0323024-7023.json"
   },
   "latestAudit": "docs/BOT_TRADE_RECOVERY_PURCHASE_REVIEW_20261210.md",
-  "tpPolicyCode": "1bbe7f18f5f3fc4ffcff847e41fcd47b263e43d2",
-  "pendingRun": {
-    "round": 314,
-    "matchId": "9131898837",
-    "code": "032302406cd94ae0912d6ca2e2e900f833761b5d",
-    "complete": false,
-    "state": "manual-cutoff-blocked-user-stopped-computer-use",
-    "report": "docs/BOT_MATCH_REGRESSION_9131898837.md"
-  }
+  "tpPolicyCode": "1bbe7f18f5f3fc4ffcff847e41fcd47b263e43d2"
 }
