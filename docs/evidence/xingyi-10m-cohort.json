@@ -4,8 +4,24 @@
   "baselineCode": "598bacfd820c8dc8642cf4766bb9c41da87c1fcf",
   "baselineMatch": "9125758867",
   "opponent": "1627071163 raw imported release76Lua, verify full hashes per match",
-  "matches": [],
-  "state": "spell-owner-followup-awaiting-live",
+  "matches": [
+    {
+      "matchId": "9131440503",
+      "round": 312,
+      "code": "1a49d809d1dd3b9643bba231cc609b0932da5472",
+      "clientBuild": 7022,
+      "cutoffSeconds": 600,
+      "actualEndSeconds": 603.6,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -55,
+        "bottomNetWorthDelta": -727,
+        "teamNetWorthDelta": 1894
+      },
+      "numericPass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9131440503.md"
+    }
+  ],
+  "state": "frozen-candidate-offline-followup",
   "qualifiedRuns": 0,
   "passedRuns": 0,
   "requiredRuns": 5,
@@ -300,6 +316,7 @@
     }
   ],
   "acceptanceSuspended": false,
-  "clientBuild": 7014,
-  "sourceRevision": 11316987
+  "clientBuild": 7022,
+  "sourceRevision": 11327836,
+  "clientRunsAllowedByLatestInstruction": false
 }
