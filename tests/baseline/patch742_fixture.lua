@@ -103,6 +103,7 @@ return function(hero, choice, outfit)
         function u:GetLastAttackTime()return 0 end
         function u:GetAnimCycle()return 0 end
         function u:GetAssignedLane()return 0 end
+        function u:DistanceFromFountain()return self.fountainDistance or 4000 end
         function u:GetSecondsPerAttack()return 1.5 end
         function u:GetMovementDirectionStability()return 1 end
         function u:GetAnimActivity()return 0 end

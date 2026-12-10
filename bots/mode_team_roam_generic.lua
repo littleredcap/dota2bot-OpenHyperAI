@@ -21,7 +21,7 @@ local botName = bot:GetUnitName();
 local cAbility = nil;
 
 local targetUnit = nil;
-local emergencyRetreat = false;
+local selectedRetreat = false;
 
 local towerCreepMode = false;
 local towerCreep = nil;
@@ -44,10 +44,20 @@ local pickedItem = nil;
 
 --可优化补充捡物品的逻辑在这里,移动换物品的逻辑到物品购买里
 function GetDesire()
-    emergencyRetreat = false
-    if bot:IsAlive() and J.ShouldDisengageLane(bot) then
-        emergencyRetreat = true
-        return BOT_MODE_DESIRE_ABSOLUTE * 1.25
+    selectedRetreat = false
+    if bot:IsAlive() then
+        local emergency, risk = J.ShouldDisengageLane(bot)
+        if emergency then
+            selectedRetreat = true
+            return BOT_MODE_DESIRE_ABSOLUTE * 1.25
+        end
+        if risk and risk.laneExit and not J.CanNotUseAction(bot)
+            and not bot:IsRooted() and not J.IsAttacking(bot) then
+            selectedRetreat = true
+            return BOT_MODE_DESIRE_ABSOLUTE * 1.10
+        end
+    else
+        bot.publicLaneRetreat = nil
     end
 
 
@@ -199,7 +209,7 @@ function OnStart()
 end
 
 function OnEnd()
-    emergencyRetreat = false
+    selectedRetreat = false
 
 	pickedItem = nil;
     local current=bot:GetTarget()
@@ -214,22 +224,29 @@ end
 
 
 function Think()
-    -- Recheck before executing: a retained creep never bypasses current danger.
-    if emergencyRetreat or (bot:IsAlive() and J.ShouldDisengageLane(bot)) then
-        emergencyRetreat = false
-        if not bot:IsAlive() or not J.ShouldDisengageLane(bot) then return end
-        if bot:HasModifier("modifier_teleporting") then
+    -- Recheck the shared decision before the only escape movement writer.
+    if not bot:IsAlive() then return end
+    local emergency, risk = J.ShouldDisengageLane(bot)
+    local exit = risk and risk.laneExit
+    if selectedRetreat or emergency or exit then
+        selectedRetreat = false
+        if not emergency and not exit then return end
+        if emergency and bot:HasModifier("modifier_teleporting") then
             bot:Action_ClearActions(true)
         end
-        if J.CanNotUseAction(bot,true) or bot:IsRooted() then return end
-        if bot:NumQueuedActions() > 0 then bot:Action_ClearActions(true) end
+        if J.CanNotUseAction(bot, emergency) or bot:IsRooted()
+            or (not emergency and J.IsAttacking(bot)) then return end
+        if exit and exit.reason == "finish-retreat-leg"
+            and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then return end
+        if emergency and bot:NumQueuedActions() > 0 then bot:Action_ClearActions(true) end
         targetUnit = nil
         bot:SetTarget(nil)
-        local destination = J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)
-        local _,risk = J.ShouldDisengageLane(bot)
+        local destination = exit and exit.destination
+            or J.GetLocationTowardDistanceLocation(bot, J.GetTeamFountain(), 600)
         bot.publicLaneFieldExit = risk.fieldPresent and true or nil
         bot:Action_MoveToLocation(destination)
-        J.TraceLaneSafety(bot,"retreat-move-submitted",risk,destination)
+        J.NoteLaneRetreatSubmission(bot, destination)
+        J.TraceLaneSafety(bot, "retreat-move-submitted", risk, destination)
         return
     end
 

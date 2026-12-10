@@ -1,0 +1,200 @@
+local scene = dofile('tests/baseline/fixture.lua')
+local heroFixture = dofile('tests/baseline/patch742_fixture.lua')
+
+local passed, errors = 0, {}
+local function test(name, run)
+    local ok, reason = pcall(run)
+    if ok then passed = passed + 1
+    else errors[#errors+1] = name..': '..tostring(reason) end
+end
+
+local function opening()
+    local s = scene()
+    s.clock = 400
+    s.env.LANE_TOP, s.env.LANE_MID, s.env.LANE_BOT = 1, 2, 3
+    s.env.BOT_MODE_TEAM_ROAM, s.env.BOT_MODE_EVASIVE_MANEUVERS = 16, 17
+    s.env.BOT_ACTION_TYPE_MOVE_TO = 2
+    s.env.ACTIVITY_ATTACK, s.env.ACTIVITY_ATTACK2 = 1503, 1504
+    s.env.IsLocationPassable = function() return true end
+    s.env.GetAmountAlongLane = function() return {distance=0} end
+    s.j.GetTeamFountain = function() return {x=-6000,y=0} end
+    s.j.GetLocationTowardDistanceLocation = function(bot, _, step)
+        return {x=bot:GetLocation().x-step,y=bot:GetLocation().y}
+    end
+    s.bot.GetAssignedLane = function() return 3 end
+    s.bot.v.hp, s.bot.v.maxhp, s.bot.v.fountain = 509, 1010, 6000
+    s.bot.v.recentDamage = true
+    s.enemies = {s.unit {hero=true, team=3, x=200, range=200, damage=76, interval=1.1}}
+    s.nearby = {s.unit {pid=-1, x=160}}
+    s.x.SupportFindTarget = function() return nil,0 end
+    s.x.CarryFindTarget = function() return nil,0 end
+    s.x.ShouldAttackTowerCreep = function() return 0,nil end
+    local function movements()
+        local out = {}
+        for _, call in ipairs(s.actions) do if call[1]=='move' then out[#out+1]=call[2] end end
+        return out
+    end
+    s.movements = movements
+    return s
+end
+
+test('R313 initial observed pressure exits before the three-second lethal gate', function()
+    local s = opening()
+    local emergency, risk = s.j.ShouldDisengageLane(s.bot)
+    assert(not emergency and risk.heroDamage == 228)
+    assert(s.roam.GetDesire() == 1.10 and not s.bot.publicLaneRetreat)
+    s.roam.Think()
+    assert(#s.movements() == 1 and s.movements()[1].x == -600)
+    assert(s.bot.publicLaneRetreat.healthAtSubmission == 509)
+    for _, call in ipairs(s.actions) do assert(call[1] ~= 'clear') end
+end)
+
+test('R314 second loss also requests a short exit while still survivable', function()
+    local s = opening()
+    s.clock, s.bot.v.hp = 440, 434
+    s.enemies[1].v.damage = 88
+    local emergency, risk = s.j.ShouldDisengageLane(s.bot)
+    assert(not emergency and risk.damage == 264)
+    assert(s.roam.GetDesire() == 1.10)
+end)
+
+test('a started leg stays on its original destination after risk falls, then releases', function()
+    local s = opening()
+    s.roam.GetDesire(); s.roam.Think()
+    local committed = s.bot.publicLaneRetreat
+    s.clock, s.bot.v.x, s.bot.v.hp = 400.5, -180, 520
+    s.bot.v.action = s.env.BOT_ACTION_TYPE_MOVE_TO
+    s.enemies[1].v.x, s.enemies[1].v.range, s.enemies[1].v.damage = -150, 150, 30
+    assert(s.roam.GetDesire()==1.10)
+    s.roam.Think()
+    assert(#s.movements()==1 and s.bot.publicLaneRetreat==committed)
+    s.clock, s.bot.v.x = 402, -570
+    assert(s.roam.GetDesire()==0 and not s.j.IsEndingLaneTrade(s.bot))
+end)
+
+test('nothing holds a route after the official snapshot loses all credible contact', function()
+    local s = opening()
+    s.roam.GetDesire(); s.roam.Think()
+    s.enemies, s.clock = {}, 400.3
+    assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+end)
+
+test('a blocked or stalled leg does not take over forever', function()
+    local s = opening()
+    s.env.IsLocationPassable = function() return false end
+    assert(s.roam.GetDesire()==0 and #s.movements()==0)
+    s.env.IsLocationPassable = function(loc) return loc.x==-300 end
+    s.clock = 400.2
+    assert(s.roam.GetDesire()==1.10)
+    s.roam.Think()
+    assert(s.movements()[1].x==-300)
+    s.clock = s.bot.publicLaneRetreat.deadline + .1
+    assert(s.roam.GetDesire()==0 and #s.movements()==1)
+end)
+
+test('an earned last hit windup, a spell queue and a safe ongoing TP all keep ownership', function()
+    local s = opening()
+    s.bot.v.activity = s.env.ACTIVITY_ATTACK
+    assert(s.roam.GetDesire()==0 and #s.movements()==0)
+    s.bot.v.activity, s.bot.v.queued, s.clock = 0, 1, 400.1
+    assert(s.roam.GetDesire()==0 and #s.movements()==0)
+    s.bot.v.queued, s.clock = 0, 400.2
+    s.roam.GetDesire()
+    s.bot.v.modifiers = {modifier_teleporting=true}
+    s.bot.v.modifierDurations = {modifier_teleporting=1}
+    s.roam.Think()
+    assert(#s.movements()==0 and #s.actions==0 and not s.bot.publicLaneRetreat)
+end)
+
+test('a favorable or unengaged wave stays with the original controller', function()
+    for _, check in ipairs({
+        function(s) s.bot.v.hp=800 end,
+        function(s) s.bot.v.recentDamage=false end,
+        function(s) s.nearby={} end,
+        function(s) s.env.GetAmountAlongLane=function()return {distance=900}end end,
+        function(s) s.bot.GetAssignedLane=function()return s.env.LANE_MID end end,
+        function(s) s.bot.v.name='npc_dota_hero_warlock'end,
+        function(s) s.clock=600 end,
+    }) do
+        local s = opening();check(s)
+        assert(s.roam.GetDesire()==0 and #s.movements()==0)
+    end
+end)
+
+test('same qualifying contact works for the support in either side lane', function()
+    local s = opening()
+    s.bot.v.name = 'npc_dota_hero_shadow_shaman'
+    s.bot.GetAssignedLane = function() return s.env.LANE_TOP end
+    assert(s.roam.GetDesire()==1.10)
+end)
+
+test('a remembered route cannot clear the current safe spell after emergency ends', function()
+    local s = opening()
+    s.bot.v.hp = 100
+    assert(s.roam.GetDesire()==1.25)
+    s.roam.Think()
+    assert(#s.movements()==1)
+    s.clock, s.bot.v.hp, s.bot.v.casting = 400.3, 620, true
+    assert(s.roam.GetDesire()==0)
+    s.roam.Think()
+    assert(#s.movements()==1)
+    for _, call in ipairs(s.actions) do assert(call[1] ~= 'clear') end
+end)
+
+local function attackHero(hero)
+    local s = heroFixture(hero)
+    s.clock = 111.6
+    s.j.IsEndingLaneTrade = function() return s.leaving == true end
+    s.j.IsInTeamFight = function() return true end
+    s.j.IsGoingOnSomeone = function() return true end
+    s.j.IsRetreating = function() return false end
+    s.j.IsLaning = function() return false end
+    s.j.WillMagicKillTarget = function() return s.kill == true end
+    s.j.IsDisabled = function()return false end
+    s.bot.level, s.bot.mana = 5, 1000
+    s.target = s.unit(390)
+    s.target.GetEstimatedDamageToTarget = function() return 100 end
+    s.nearby = {s.target}
+    s.bot.GetNearbyHeroes = function(_,range,enemy)
+        if enemy and s.target.x<=range then return {s.target} end
+        return {}
+    end
+    return s
+end
+
+test('WK preserves proactive teamfight at good state and casts cover during exit', function()
+    local s=attackHero('skeleton_king')
+    s:activate('skeleton_king_hellfire_blast',2)
+    s.module.ConsiderW=function()return 0 end
+    local want
+    s.j.TraceLaneSpellIntent=function(_,_,_,motive)want=motive end
+    s.module.SkillsComplement()
+    assert(want=='teamfight' and #s.actions==1)
+    s.leaving=true
+    s.module.SkillsComplement()
+    assert(want=='retreat' and #s.actions==2)
+    s.target.x=550
+    s.module.SkillsComplement()
+    assert(#s.actions==2,'exit cover must never approach')
+end)
+
+test('Shaman skips new long commitments on exit, keeping an in-range kill', function()
+    local s=attackHero('shadow_shaman')
+    s.module.ConsiderW=function()return 0 end
+    s:activate('shadow_shaman_ether_shock',2)
+    local w
+    s.j.TraceLaneSpellIntent=function(_,_,_,motive)w=motive end
+    s.module.SkillsComplement()
+    assert(w and w:find('Q%-Battle%-Weakest'))
+    s.leaving, s.kill = true, true
+    s.module.SkillsComplement()
+    assert(w and w:find('Q%-kill'))
+    assert(#s.actions==2)
+    s.j.IsAttacking = function() return true end
+    s.module.SkillsComplement()
+    assert(#s.actions==2,'exit must not cancel the native windup')
+end)
+
+for _, error in ipairs(errors) do print('FAIL '..error) end
+print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
+assert(#errors==0)

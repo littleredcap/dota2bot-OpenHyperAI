@@ -1,0 +1,556 @@
+{
+  "format": 1,
+  "clientBuild": 7023,
+  "sourceRevision": 11328685,
+  "baselineCommit": "032302406cd94ae0912d6ca2e2e900f833761b5d",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "66ae73dce5e00d1dfe19bee82e98964406f0b90041ff3dec54c925bebe6f7d9e",
+      "resultSha256": "c1256dd740646fdd5b27e358f8fdd31293f86fede32dcf2e3167d4b313e2968e",
+      "issues": [
+        "LANE-TRADE-EXIT"
+      ],
+      "operations": [
+        {
+          "startLine": 769,
+          "before": [],
+          "after": [
+            "    if risk.laneExit then suffix=suffix..\" tradeExit=\"..risk.laneExit.reason end\r\n"
+          ]
+        },
+        {
+          "startLine": 776,
+          "before": [
+            "-- Only the selected TeamRoam Think writes the emergency movement command.\r\n"
+          ],
+          "after": [
+            "-- Open the short-trade retreat handoff for the two pilot heroes only, in\r\n",
+            "-- either side lane. The same post-trade reserve is used by lane poke below.\r\n",
+            "local laneTradeHealthReserve = 0.30\r\n",
+            "local openingTradeActors = {\r\n",
+            "    npc_dota_hero_skeleton_king = true,\r\n",
+            "    npc_dota_hero_shadow_shaman = true,\r\n",
+            "}\r\n",
+            "local function eligibleForTradeRetreat(bot, at)\r\n",
+            "    if at < 0 or at >= 600 or not openingTradeActors[bot:GetUnitName()]\r\n",
+            "        or not bot:IsAlive() or bot:IsInvulnerable() then\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    local lane = bot:GetAssignedLane()\r\n",
+            "    return lane ~= nil and (lane == LANE_TOP or lane == LANE_BOT)\r\n",
+            "        and bot:DistanceFromFountain() > 750\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function laneTradeExit(bot, risk, at)\r\n",
+            "    local previous = bot.publicLaneRetreat\r\n",
+            "    local contact = risk.heroDamage > 0 or risk.fieldPresent or risk.dotDamage > 0 or risk.possibleDotDamage > 0\r\n",
+            "    if not eligibleForTradeRetreat(bot, at) or not contact or (previous and at < previous.started) then\r\n",
+            "        bot.publicLaneRetreat = nil\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    if previous then\r\n",
+            "        if GetUnitToLocationDistance(bot, previous.destination) > 96 then\r\n",
+            "            -- Do not renew a failed leg by polling or keep claiming all work\r\n",
+            "            -- if the path cannot be completed. A new emergency can still act.\r\n",
+            "            if at < previous.deadline then\r\n",
+            "                return {destination = previous.destination, reason = \"finish-retreat-leg\"}\r\n",
+            "            end\r\n",
+            "            return nil\r\n",
+            "        end\r\n",
+            "        -- A completed leg can ask for another only if more health was lost.\r\n",
+            "        -- A static budget by itself cannot keep extending the retreat.\r\n",
+            "        if bot:GetHealth() >= previous.healthAtSubmission then return nil end\r\n",
+            "    end\r\n",
+            "    local mode = bot:GetActiveMode()\r\n",
+            "    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ATTACK and mode ~= BOT_MODE_RETREAT\r\n",
+            "        and mode ~= BOT_MODE_TEAM_ROAM and mode ~= BOT_MODE_EVASIVE_MANEUVERS then\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    if risk.heroDamage <= 0 or not bot:WasRecentlyDamagedByAnyHero(2.0)\r\n",
+            "        or bot:GetHealth() - risk.damage >= bot:GetMaxHealth() * laneTradeHealthReserve then\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    local nearWave = false\r\n",
+            "    for _, enemySide in ipairs({false, true}) do\r\n",
+            "        for _, creep in pairs(bot:GetNearbyLaneCreeps(1000, enemySide)) do\r\n",
+            "            if creep ~= nil and not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive()\r\n",
+            "                and isUnownedLaneCreep(creep) then\r\n",
+            "                local along = GetAmountAlongLane(bot:GetAssignedLane(), creep:GetLocation())\r\n",
+            "                if along and type(along.distance) == \"number\" and along.distance <= 600 then\r\n",
+            "                    nearWave = true\r\n",
+            "                    break\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        if nearWave then break end\r\n",
+            "    end\r\n",
+            "    if not nearWave then return nil end\r\n",
+            "    local fountain = J.GetTeamFountain()\r\n",
+            "    for _, step in ipairs({600, 300}) do\r\n",
+            "        local destination = J.GetLocationTowardDistanceLocation(bot, fountain, step)\r\n",
+            "        if IsLocationPassable(destination) then\r\n",
+            "            return {destination = destination, reason = \"trade-survival-reserve\"}\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return nil\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Remember the destination only from the single movement writer. Later\r\n",
+            "-- desire evaluations cannot renew this route or claim that movement happened.\r\n",
+            "function J.NoteLaneRetreatSubmission(bot, destination)\r\n",
+            "    local at = DotaTime()\r\n",
+            "    if not eligibleForTradeRetreat(bot, at) or not IsLocationPassable(destination) then return end\r\n",
+            "    local previous = bot.publicLaneRetreat\r\n",
+            "    if previous and previous.destination == destination then return end\r\n",
+            "    local distance = GetUnitToLocationDistance(bot, destination)\r\n",
+            "    local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())\r\n",
+            "    bot.publicLaneRetreat = {\r\n",
+            "        started = at, deadline = at + walk + 1.0,\r\n",
+            "        destination = destination, healthAtSubmission = bot:GetHealth(),\r\n",
+            "    }\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Only the selected TeamRoam Think writes the movement command.\r\n"
+          ]
+        },
+        {
+          "startLine": 778,
+          "before": [
+            "    if DotaTime() < 0 or DotaTime() > 12*60 then return false end\r\n"
+          ],
+          "after": [
+            "    if DotaTime() < 0 or DotaTime() > 12*60 then\r\n",
+            "        bot.publicLaneRetreat = nil\r\n",
+            "        return false\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 790,
+          "before": [],
+          "after": [
+            "        bot.publicLaneRetreat = nil\r\n"
+          ]
+        },
+        {
+          "startLine": 793,
+          "before": [],
+          "after": [
+            "        risk.laneExit = laneTradeExit(bot, risk, at)\r\n"
+          ]
+        },
+        {
+          "startLine": 801,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "-- Skill selection shares the movement owner's current exit decision.\r\n",
+            "function J.IsEndingLaneTrade(bot)\r\n",
+            "    if not eligibleForTradeRetreat(bot, DotaTime()) then return false end\r\n",
+            "    local _, risk = J.ShouldDisengageLane(bot)\r\n",
+            "    return risk ~= nil and risk.laneExit ~= nil\r\n"
+          ]
+        },
+        {
+          "startLine": 940,
+          "before": [
+            "    if risk.unsafe or risk.fieldPresent or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*0.3 then\r\n"
+          ],
+          "after": [
+            "    if risk.unsafe or risk.fieldPresent or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve then\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "80f9743c31a78059e5f79b790fe390d6e66f89f260bd46d4fbf83c2e7105ac87",
+      "resultSha256": "016ba838ab3cb8ce45b0392fa3772f584556eb982a959c044a18c16b8c4d1416",
+      "issues": [
+        "LANE-TRADE-EXIT"
+      ],
+      "operations": [
+        {
+          "startLine": 23,
+          "before": [
+            "local emergencyRetreat = false;\r\n"
+          ],
+          "after": [
+            "local selectedRetreat = false;\r\n"
+          ]
+        },
+        {
+          "startLine": 46,
+          "before": [
+            "    emergencyRetreat = false\r\n",
+            "    if bot:IsAlive() and J.ShouldDisengageLane(bot) then\r\n",
+            "        emergencyRetreat = true\r\n",
+            "        return BOT_MODE_DESIRE_ABSOLUTE * 1.25\r\n"
+          ],
+          "after": [
+            "    selectedRetreat = false\r\n",
+            "    if bot:IsAlive() then\r\n",
+            "        local emergency, risk = J.ShouldDisengageLane(bot)\r\n",
+            "        if emergency then\r\n",
+            "            selectedRetreat = true\r\n",
+            "            return BOT_MODE_DESIRE_ABSOLUTE * 1.25\r\n",
+            "        end\r\n",
+            "        if risk and risk.laneExit and not J.CanNotUseAction(bot)\r\n",
+            "            and not bot:IsRooted() and not J.IsAttacking(bot) then\r\n",
+            "            selectedRetreat = true\r\n",
+            "            return BOT_MODE_DESIRE_ABSOLUTE * 1.10\r\n",
+            "        end\r\n",
+            "    else\r\n",
+            "        bot.publicLaneRetreat = nil\r\n"
+          ]
+        },
+        {
+          "startLine": 201,
+          "before": [
+            "    emergencyRetreat = false\r\n"
+          ],
+          "after": [
+            "    selectedRetreat = false\r\n"
+          ]
+        },
+        {
+          "startLine": 216,
+          "before": [
+            "    -- Recheck before executing: a retained creep never bypasses current danger.\r\n",
+            "    if emergencyRetreat or (bot:IsAlive() and J.ShouldDisengageLane(bot)) then\r\n",
+            "        emergencyRetreat = false\r\n",
+            "        if not bot:IsAlive() or not J.ShouldDisengageLane(bot) then return end\r\n",
+            "        if bot:HasModifier(\"modifier_teleporting\") then\r\n"
+          ],
+          "after": [
+            "    -- Recheck the shared decision before the only escape movement writer.\r\n",
+            "    if not bot:IsAlive() then return end\r\n",
+            "    local emergency, risk = J.ShouldDisengageLane(bot)\r\n",
+            "    local exit = risk and risk.laneExit\r\n",
+            "    if selectedRetreat or emergency or exit then\r\n",
+            "        selectedRetreat = false\r\n",
+            "        if not emergency and not exit then return end\r\n",
+            "        if emergency and bot:HasModifier(\"modifier_teleporting\") then\r\n"
+          ]
+        },
+        {
+          "startLine": 223,
+          "before": [
+            "        if J.CanNotUseAction(bot,true) or bot:IsRooted() then return end\r\n",
+            "        if bot:NumQueuedActions() > 0 then bot:Action_ClearActions(true) end\r\n"
+          ],
+          "after": [
+            "        if J.CanNotUseAction(bot, emergency) or bot:IsRooted()\r\n",
+            "            or (not emergency and J.IsAttacking(bot)) then return end\r\n",
+            "        if exit and exit.reason == \"finish-retreat-leg\"\r\n",
+            "            and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then return end\r\n",
+            "        if emergency and bot:NumQueuedActions() > 0 then bot:Action_ClearActions(true) end\r\n"
+          ]
+        },
+        {
+          "startLine": 227,
+          "before": [
+            "        local destination = J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)\r\n",
+            "        local _,risk = J.ShouldDisengageLane(bot)\r\n"
+          ],
+          "after": [
+            "        local destination = exit and exit.destination\r\n",
+            "            or J.GetLocationTowardDistanceLocation(bot, J.GetTeamFountain(), 600)\r\n"
+          ]
+        },
+        {
+          "startLine": 231,
+          "before": [
+            "        J.TraceLaneSafety(bot,\"retreat-move-submitted\",risk,destination)\r\n"
+          ],
+          "after": [
+            "        J.NoteLaneRetreatSubmission(bot, destination)\r\n",
+            "        J.TraceLaneSafety(bot, \"retreat-move-submitted\", risk, destination)\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "6e994af984180d0fe2098569b78b7c7b88e62ecad63ce34f7995500f23ec6568",
+      "resultSha256": "77a84c896a2a76143d04accee610f96e22f9f23da9dd4a6a3eb175a13f89993c",
+      "issues": [
+        "LANE-TRADE-EXIT"
+      ],
+      "operations": [
+        {
+          "startLine": 178,
+          "before": [
+            "\tcastQDesire, castQTarget, castQMotive = X.ConsiderQ()\r\n"
+          ],
+          "after": [
+            "\tlocal leaving = J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot)\r\n",
+            "\tif leaving and J.IsAttacking(bot) then return end\r\n",
+            "\tcastQDesire, castQTarget, castQMotive = X.ConsiderQ(leaving)\r\n"
+          ]
+        },
+        {
+          "startLine": 193,
+          "before": [],
+          "after": [
+            "\tif leaving then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 209,
+          "before": [
+            "function X.ConsiderQ()\r\n"
+          ],
+          "after": [
+            "function X.ConsiderQ(leaving)\r\n"
+          ]
+        },
+        {
+          "startLine": 231,
+          "before": [
+            "\tif #nEnemysHerosInView == 1\r\n"
+          ],
+          "after": [
+            "\tif not leaving and #nEnemysHerosInView == 1\r\n"
+          ]
+        },
+        {
+          "startLine": 250,
+          "before": [],
+          "after": [
+            "            and (not leaving or J.IsInRange(bot, npcEnemy, nCastRange))\r\n"
+          ]
+        },
+        {
+          "startLine": 270,
+          "before": [
+            "\tif J.IsInTeamFight( bot, 1200 )\r\n"
+          ],
+          "after": [
+            "\tif not leaving and J.IsInTeamFight( bot, 1200 )\r\n"
+          ]
+        },
+        {
+          "startLine": 299,
+          "before": [
+            "\tif J.IsLaning(bot) then\r\n"
+          ],
+          "after": [
+            "\tif not leaving and J.IsLaning(bot) then\r\n"
+          ]
+        },
+        {
+          "startLine": 302,
+          "before": [
+            "\telseif nLV<=5 then\r\n"
+          ],
+          "after": [
+            "\telseif not leaving and nLV<=5 then\r\n"
+          ]
+        },
+        {
+          "startLine": 318,
+          "before": [
+            "\tif J.IsGoingOnSomeone( bot )\r\n"
+          ],
+          "after": [
+            "\tif not leaving and J.IsGoingOnSomeone( bot )\r\n"
+          ]
+        },
+        {
+          "startLine": 336,
+          "before": [
+            "\tif J.IsRetreating( bot )\r\n"
+          ],
+          "after": [
+            "\tif leaving or J.IsRetreating( bot )\r\n"
+          ]
+        },
+        {
+          "startLine": 341,
+          "before": [],
+          "after": [
+            "\t\t\t\tand (not leaving or J.IsInRange(bot, npcEnemy, nCastRange))\r\n"
+          ]
+        },
+        {
+          "startLine": 342,
+          "before": [
+            "\t\t\t\t\t\tor nMP > 0.8\r\n"
+          ],
+          "after": [
+            "\t\t\t\t\t\tor (not leaving and nMP > 0.8)\r\n"
+          ]
+        },
+        {
+          "startLine": 353,
+          "before": [],
+          "after": [
+            "\r\n",
+            "\tif leaving then return 0 end\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "9cbe09c60f3fa56be9c8157411f2e04661a57cd35390e8fc3a6922775e510467",
+      "resultSha256": "6c2c25dfbec23b21ac15df5db906ff8cb673dd4c9d2510ff5b7aff08db7e3d51",
+      "issues": [
+        "LANE-TRADE-EXIT"
+      ],
+      "operations": [
+        {
+          "startLine": 186,
+          "before": [
+            "\tcastWDesire, castWTarget, sMotive = X.ConsiderW()\r\n"
+          ],
+          "after": [
+            "\tlocal leaving = J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot)\r\n",
+            "\tif leaving and J.IsAttacking(bot) then return end\r\n",
+            "\tcastWDesire, castWTarget, sMotive = X.ConsiderW(leaving)\r\n"
+          ]
+        },
+        {
+          "startLine": 198,
+          "before": [
+            "\tcastRDesire, castRLocation, sMotive = X.ConsiderR()\r\n"
+          ],
+          "after": [
+            "\tcastRDesire = 0\r\n",
+            "\tif not leaving then castRDesire, castRLocation, sMotive = X.ConsiderR() end\r\n"
+          ]
+        },
+        {
+          "startLine": 211,
+          "before": [
+            "\tcastQDesire, castQTarget, sMotive = X.ConsiderQ()\r\n"
+          ],
+          "after": [
+            "\tcastQDesire, castQTarget, sMotive = X.ConsiderQ(leaving)\r\n"
+          ]
+        },
+        {
+          "startLine": 231,
+          "before": [],
+          "after": [
+            "\tif leaving then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 246,
+          "before": [
+            "function X.ConsiderQ()\r\n"
+          ],
+          "after": [
+            "function X.ConsiderQ(leaving)\r\n"
+          ]
+        },
+        {
+          "startLine": 266,
+          "before": [],
+          "after": [
+            "\t\t\tand (not leaving or J.IsInRange(bot, npcEnemy, nCastRange))\r\n"
+          ]
+        },
+        {
+          "startLine": 273,
+          "before": [
+            "\tif J.IsInTeamFight( bot, 1200 ) and nLV >= 5\r\n"
+          ],
+          "after": [
+            "\tif not leaving and J.IsInTeamFight( bot, 1200 ) and nLV >= 5\r\n"
+          ]
+        },
+        {
+          "startLine": 300,
+          "before": [
+            "\tif J.IsGoingOnSomeone( bot )\r\n"
+          ],
+          "after": [
+            "\tif not leaving and J.IsGoingOnSomeone( bot )\r\n"
+          ]
+        },
+        {
+          "startLine": 315,
+          "before": [
+            "\tif J.IsRetreating( bot )\r\n"
+          ],
+          "after": [
+            "\tif leaving or J.IsRetreating( bot )\r\n"
+          ]
+        },
+        {
+          "startLine": 321,
+          "before": [
+            "\t\t\t\t\t\tor nMP > 0.68\r\n"
+          ],
+          "after": [
+            "\t\t\t\t\t\tor (not leaving and nMP > 0.68)\r\n"
+          ]
+        },
+        {
+          "startLine": 332,
+          "before": [],
+          "after": [
+            "\r\n",
+            "\tif leaving then return 0 end\r\n"
+          ]
+        },
+        {
+          "startLine": 432,
+          "before": [
+            "function X.ConsiderW()\r\n"
+          ],
+          "after": [
+            "function X.ConsiderW(leaving)\r\n"
+          ]
+        },
+        {
+          "startLine": 454,
+          "before": [
+            "\t\t\tif npcEnemy:IsChanneling()\r\n"
+          ],
+          "after": [
+            "\t\t\tif npcEnemy:IsChanneling() and (not leaving or J.IsInRange(bot, npcEnemy, nCastRange))\r\n"
+          ]
+        },
+        {
+          "startLine": 460,
+          "before": [
+            "\t\t\t\tand J.IsInRange( bot, npcEnemy, nCastRange + 50 )\r\n"
+          ],
+          "after": [
+            "\t\t\t\tand J.IsInRange( bot, npcEnemy, leaving and nCastRange or nCastRange + 50 )\r\n"
+          ]
+        },
+        {
+          "startLine": 469,
+          "before": [
+            "\tif J.IsInTeamFight( bot, 1200 )\r\n"
+          ],
+          "after": [
+            "\tif not leaving and J.IsInTeamFight( bot, 1200 )\r\n"
+          ]
+        },
+        {
+          "startLine": 503,
+          "before": [
+            "\tif J.IsGoingOnSomeone( bot )\r\n"
+          ],
+          "after": [
+            "\tif not leaving and J.IsGoingOnSomeone( bot )\r\n"
+          ]
+        },
+        {
+          "startLine": 539,
+          "before": [
+            "\tif J.IsRetreating( bot )\r\n"
+          ],
+          "after": [
+            "\tif leaving or J.IsRetreating( bot )\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

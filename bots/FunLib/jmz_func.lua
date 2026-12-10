@@ -767,6 +767,7 @@ function J.TraceLaneSafety(bot,event,risk,destination)
         suffix=suffix..string.format(" recovery=%s breakDamage=%.1f chipDamage=%.1f",risk.recoveryReason,
             risk.recoveryBreakDamage or 0,risk.recoveryChipDamage or 0)
     end
+    if risk.laneExit then suffix=suffix.." tradeExit="..risk.laneExit.reason end
     if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
     print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",
         at,event,bot:GetUnitName(),tostring(bot:GetActiveMode()),pos.x,pos.y,targetText,bot:NumQueuedActions(),bot:GetHealth(),risk.damage or 0,
@@ -774,9 +775,98 @@ function J.TraceLaneSafety(bot,event,risk,destination)
         tostring(risk.unknownField==true),tostring(risk.unknownProjectile==true),suffix))
 end
 
--- Only the selected TeamRoam Think writes the emergency movement command.
+-- Open the short-trade retreat handoff for the two pilot heroes only, in
+-- either side lane. The same post-trade reserve is used by lane poke below.
+local laneTradeHealthReserve = 0.30
+local openingTradeActors = {
+    npc_dota_hero_skeleton_king = true,
+    npc_dota_hero_shadow_shaman = true,
+}
+local function eligibleForTradeRetreat(bot, at)
+    if at < 0 or at >= 600 or not openingTradeActors[bot:GetUnitName()]
+        or not bot:IsAlive() or bot:IsInvulnerable() then
+        return false
+    end
+    local lane = bot:GetAssignedLane()
+    return lane ~= nil and (lane == LANE_TOP or lane == LANE_BOT)
+        and bot:DistanceFromFountain() > 750
+end
+
+local function laneTradeExit(bot, risk, at)
+    local previous = bot.publicLaneRetreat
+    local contact = risk.heroDamage > 0 or risk.fieldPresent or risk.dotDamage > 0 or risk.possibleDotDamage > 0
+    if not eligibleForTradeRetreat(bot, at) or not contact or (previous and at < previous.started) then
+        bot.publicLaneRetreat = nil
+        return nil
+    end
+    if previous then
+        if GetUnitToLocationDistance(bot, previous.destination) > 96 then
+            -- Do not renew a failed leg by polling or keep claiming all work
+            -- if the path cannot be completed. A new emergency can still act.
+            if at < previous.deadline then
+                return {destination = previous.destination, reason = "finish-retreat-leg"}
+            end
+            return nil
+        end
+        -- A completed leg can ask for another only if more health was lost.
+        -- A static budget by itself cannot keep extending the retreat.
+        if bot:GetHealth() >= previous.healthAtSubmission then return nil end
+    end
+    local mode = bot:GetActiveMode()
+    if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ATTACK and mode ~= BOT_MODE_RETREAT
+        and mode ~= BOT_MODE_TEAM_ROAM and mode ~= BOT_MODE_EVASIVE_MANEUVERS then
+        return nil
+    end
+    if risk.heroDamage <= 0 or not bot:WasRecentlyDamagedByAnyHero(2.0)
+        or bot:GetHealth() - risk.damage >= bot:GetMaxHealth() * laneTradeHealthReserve then
+        return nil
+    end
+    local nearWave = false
+    for _, enemySide in ipairs({false, true}) do
+        for _, creep in pairs(bot:GetNearbyLaneCreeps(1000, enemySide)) do
+            if creep ~= nil and not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive()
+                and isUnownedLaneCreep(creep) then
+                local along = GetAmountAlongLane(bot:GetAssignedLane(), creep:GetLocation())
+                if along and type(along.distance) == "number" and along.distance <= 600 then
+                    nearWave = true
+                    break
+                end
+            end
+        end
+        if nearWave then break end
+    end
+    if not nearWave then return nil end
+    local fountain = J.GetTeamFountain()
+    for _, step in ipairs({600, 300}) do
+        local destination = J.GetLocationTowardDistanceLocation(bot, fountain, step)
+        if IsLocationPassable(destination) then
+            return {destination = destination, reason = "trade-survival-reserve"}
+        end
+    end
+    return nil
+end
+
+-- Remember the destination only from the single movement writer. Later
+-- desire evaluations cannot renew this route or claim that movement happened.
+function J.NoteLaneRetreatSubmission(bot, destination)
+    local at = DotaTime()
+    if not eligibleForTradeRetreat(bot, at) or not IsLocationPassable(destination) then return end
+    local previous = bot.publicLaneRetreat
+    if previous and previous.destination == destination then return end
+    local distance = GetUnitToLocationDistance(bot, destination)
+    local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
+    bot.publicLaneRetreat = {
+        started = at, deadline = at + walk + 1.0,
+        destination = destination, healthAtSubmission = bot:GetHealth(),
+    }
+end
+
+-- Only the selected TeamRoam Think writes the movement command.
 function J.ShouldDisengageLane(bot)
-    if DotaTime() < 0 or DotaTime() > 12*60 then return false end
+    if DotaTime() < 0 or DotaTime() > 12*60 then
+        bot.publicLaneRetreat = nil
+        return false
+    end
     local at,hp,loc = DotaTime(),bot:GetHealth(),bot:GetLocation()
     local teleporting=bot:HasModifier("modifier_teleporting")
     local old = bot.publicLaneThreat
@@ -788,9 +878,11 @@ function J.ShouldDisengageLane(bot)
     if teleporting then
         local decision=J.GetTeleportDecision(bot)
         risk=decision.risk;risk.disengage=decision.cancel
+        bot.publicLaneRetreat = nil
     else
         risk=J.GetVisibleThreatBudget(bot,3.0)
         risk.disengage=risk.disengage or (bot.publicLaneFieldExit==true and risk.fieldPresent)
+        risk.laneExit = laneTradeExit(bot, risk, at)
     end
     if not risk.fieldPresent then bot.publicLaneFieldExit=nil end
     bot.publicLaneThreat = {at=at,hp=hp,x=loc.x,y=loc.y,teleporting=teleporting,risk=risk}
@@ -799,6 +891,14 @@ function J.ShouldDisengageLane(bot)
         J.TraceLaneSafety(bot,risk.disengage and "admission-unsafe" or "admission-safe",risk)
     end
     return risk.disengage,risk
+end
+
+
+-- Skill selection shares the movement owner's current exit decision.
+function J.IsEndingLaneTrade(bot)
+    if not eligibleForTradeRetreat(bot, DotaTime()) then return false end
+    local _, risk = J.ShouldDisengageLane(bot)
+    return risk ~= nil and risk.laneExit ~= nil
 end
 
 
@@ -938,7 +1038,7 @@ function J.SelectLanePoke(bot,ability,spillDamage)
     if bot:GetMana()-cost<math.max(cost,bot:GetMaxMana()*0.2) then return done(nil,"mana-reserve") end
     local risk=J.GetVisibleThreatBudget(bot,math.max(3,ability:GetCastPoint()+bot:GetSecondsPerAttack()+1))
     if risk.unknownDot or risk.dotDamage>0 or risk.possibleDotDamage>0 then return done(nil,"active-dot") end
-    if risk.unsafe or risk.fieldPresent or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*0.3 then
+    if risk.unsafe or risk.fieldPresent or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve then
         return done(nil,"trade-risk",risk.damage)
     end
     -- A poke cannot acquire a target under a nearby enemy tower and then

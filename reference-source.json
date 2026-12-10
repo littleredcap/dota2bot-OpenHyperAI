@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "d38d6e5df440c8ec881059bc4f9be6f0d51d23b070fe4a96450a385457d80517",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "80f9743c31a78059e5f79b790fe390d6e66f89f260bd46d4fbf83c2e7105ac87",
+    "mode_team_roam_generic.lua": "016ba838ab3cb8ce45b0392fa3772f584556eb982a959c044a18c16b8c4d1416",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -145,9 +145,9 @@
     "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
     "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
-    "BotLib/hero_shadow_shaman.lua": "9cbe09c60f3fa56be9c8157411f2e04661a57cd35390e8fc3a6922775e510467",
+    "BotLib/hero_shadow_shaman.lua": "6c2c25dfbec23b21ac15df5db906ff8cb673dd4c9d2510ff5b7aff08db7e3d51",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
-    "BotLib/hero_skeleton_king.lua": "6e994af984180d0fe2098569b78b7c7b88e62ecad63ce34f7995500f23ec6568",
+    "BotLib/hero_skeleton_king.lua": "77a84c896a2a76143d04accee610f96e22f9f23da9dd4a6a3eb175a13f89993c",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
     "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
     "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "66ae73dce5e00d1dfe19bee82e98964406f0b90041ff3dec54c925bebe6f7d9e"
+    "FunLib/jmz_func.lua": "c1256dd740646fdd5b27e358f8fdd31293f86fede32dcf2e3167d4b313e2968e"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -361,6 +361,13 @@
           "OBS-LANE-ACCEPTANCE-MOTIVES"
         ],
         "patchSha256": "ae3ee4d1e0ae9274eed5e6f9bec8e4636cb4a63a0a523ca4839b2552493a232a"
+      },
+      {
+        "kind": "early-lane-retreat-handoff",
+        "issues": [
+          "LANE-TRADE-EXIT"
+        ],
+        "patchSha256": "6357e64e7b9036b3995289fc53226ac7cfcae29d89662224a1e4f3cbb595a706"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -825,6 +832,13 @@
           "OBS-LANE-ACCEPTANCE-MOTIVES"
         ],
         "patchSha256": "ae3ee4d1e0ae9274eed5e6f9bec8e4636cb4a63a0a523ca4839b2552493a232a"
+      },
+      {
+        "kind": "early-lane-retreat-handoff",
+        "issues": [
+          "LANE-TRADE-EXIT"
+        ],
+        "patchSha256": "6357e64e7b9036b3995289fc53226ac7cfcae29d89662224a1e4f3cbb595a706"
       }
     ],
     "BotLib/hero_silencer.lua": [
@@ -985,6 +999,13 @@
           "OBS-LANE-ACCEPTANCE-MOTIVES"
         ],
         "patchSha256": "ae3ee4d1e0ae9274eed5e6f9bec8e4636cb4a63a0a523ca4839b2552493a232a"
+      },
+      {
+        "kind": "early-lane-retreat-handoff",
+        "issues": [
+          "LANE-TRADE-EXIT"
+        ],
+        "patchSha256": "6357e64e7b9036b3995289fc53226ac7cfcae29d89662224a1e4f3cbb595a706"
       }
     ],
     "BotLib/hero_sniper.lua": [
@@ -1061,6 +1082,13 @@
           "OBS-ATTACK-COMMIT-ATTRIBUTION"
         ],
         "patchSha256": "ae3ee4d1e0ae9274eed5e6f9bec8e4636cb4a63a0a523ca4839b2552493a232a"
+      },
+      {
+        "kind": "early-lane-retreat-handoff",
+        "issues": [
+          "LANE-TRADE-EXIT"
+        ],
+        "patchSha256": "6357e64e7b9036b3995289fc53226ac7cfcae29d89662224a1e4f3cbb595a706"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1099,8 +1127,8 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 110,
-    "luaTestEntries": 27,
+    "lua51Syntax": 111,
+    "luaTestEntries": 28,
     "behaviorChecks": 668,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,

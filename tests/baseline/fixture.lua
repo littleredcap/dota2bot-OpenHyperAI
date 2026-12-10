@@ -40,6 +40,7 @@ return function()
         function u:NumQueuedActions()return v.queued or 0 end
         function u:GetCurrentActionType()return v.action or 0 end
         function u:DistanceFromFountain()return v.fountain or 0 end
+        function u:GetAssignedLane()return v.lane or 0 end
         function u:GetAbilityByName()return {IsInAbilityPhase=function()return false end}end
         function u:SetTarget(target)v.target=target;s.actions[#s.actions+1]={'target',target}end
         function u:Action_AttackUnit(target,once)s.actions[#s.actions+1]={'attack',target,once}end

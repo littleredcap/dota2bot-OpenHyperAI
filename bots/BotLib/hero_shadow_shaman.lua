@@ -184,7 +184,9 @@ function X.SkillsComplement()
 --	if talent3:IsTrained() then aetherRange = aetherRange + talent3:GetSpecialValueInt( "value" ) end
 
 
-	castWDesire, castWTarget, sMotive = X.ConsiderW()
+	local leaving = J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot)
+	if leaving and J.IsAttacking(bot) then return end
+	castWDesire, castWTarget, sMotive = X.ConsiderW(leaving)
 	if ( castWDesire > 0 )
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
@@ -196,7 +198,8 @@ function X.SkillsComplement()
 	end
 
 
-	castRDesire, castRLocation, sMotive = X.ConsiderR()
+	castRDesire = 0
+	if not leaving then castRDesire, castRLocation, sMotive = X.ConsiderR() end
 	if ( castRDesire > 0 )
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
@@ -209,7 +212,7 @@ function X.SkillsComplement()
 	end
 
 
-	castQDesire, castQTarget, sMotive = X.ConsiderQ()
+	castQDesire, castQTarget, sMotive = X.ConsiderQ(leaving)
 	if ( castQDesire > 0 )
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
@@ -229,6 +232,7 @@ function X.SkillsComplement()
 	end
 
 
+	if leaving then return end
 	castEDesire, castETarget, sMotive = X.ConsiderE()
 	if ( castEDesire > 0 )
 	then
@@ -244,7 +248,7 @@ function X.SkillsComplement()
 end
 
 
-function X.ConsiderQ()
+function X.ConsiderQ(leaving)
 
 
 	if not abilityQ:IsFullyCastable() then return 0 end
@@ -264,6 +268,7 @@ function X.ConsiderQ()
 		if J.IsValid( npcEnemy )
 			and J.CanCastOnNonMagicImmune( npcEnemy )
 			and J.CanCastOnTargetAdvanced( npcEnemy )
+			and (not leaving or J.IsInRange(bot, npcEnemy, nCastRange))
 			and J.WillMagicKillTarget( bot, npcEnemy, nDamage, nCastPoint )
 		then
 			return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'Q-kill'..J.Chat.GetNormName( npcEnemy )
@@ -271,7 +276,7 @@ function X.ConsiderQ()
 	end
 
 
-	if J.IsInTeamFight( bot, 1200 ) and nLV >= 5
+	if not leaving and J.IsInTeamFight( bot, 1200 ) and nLV >= 5
 	then
 		local nWeakestEnemy = nil
 		local nWeakestEnemyHealth = 9999
@@ -298,7 +303,7 @@ function X.ConsiderQ()
 	end
 
 
-	if J.IsGoingOnSomeone( bot )
+	if not leaving and J.IsGoingOnSomeone( bot )
 	then
 		if J.IsValidHero( botTarget )
 			and J.IsInRange( bot, botTarget, nCastRange )
@@ -313,13 +318,13 @@ function X.ConsiderQ()
 	end
 
 
-	if J.IsRetreating( bot )
+	if leaving or J.IsRetreating( bot )
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )
 		do
 			if J.IsValidHero( npcEnemy )
 				and ( bot:WasRecentlyDamagedByHero( npcEnemy, 4.0 )
-						or nMP > 0.68
+						or (not leaving and nMP > 0.68)
 						or GetUnitToUnitDistance( bot, npcEnemy ) <= 400 )
 				and J.CanCastOnNonMagicImmune( npcEnemy )
 				and J.CanCastOnTargetAdvanced( npcEnemy )
@@ -330,6 +335,8 @@ function X.ConsiderQ()
 		end
 	end
 
+
+	if leaving then return 0 end
 
 	if J.IsLaning( bot )
 	then
@@ -430,7 +437,7 @@ function X.ConsiderQ()
 
 end
 
-function X.ConsiderW()
+function X.ConsiderW(leaving)
 
 
 	if not abilityW:IsFullyCastable() then return 0 end
@@ -452,13 +459,13 @@ function X.ConsiderW()
 			and J.CanCastOnTargetAdvanced( npcEnemy )
 			and J.CanCastOnNonMagicImmune( npcEnemy )
 		then
-			if npcEnemy:IsChanneling()
+			if npcEnemy:IsChanneling() and (not leaving or J.IsInRange(bot, npcEnemy, nCastRange))
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'W-Check1:'..J.Chat.GetNormName( npcEnemy )
 			end
 
 			if npcEnemy:IsCastingAbility()
-				and J.IsInRange( bot, npcEnemy, nCastRange + 50 )
+				and J.IsInRange( bot, npcEnemy, leaving and nCastRange or nCastRange + 50 )
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'W-Check2:'..J.Chat.GetNormName( npcEnemy )
 			end
@@ -467,7 +474,7 @@ function X.ConsiderW()
 
 
 
-	if J.IsInTeamFight( bot, 1200 )
+	if not leaving and J.IsInTeamFight( bot, 1200 )
 		and ( #nInBonusEnemyList >= 2 or #hAllyList >= 3 )
 	then
 		local npcMostDangerousEnemy = nil
@@ -501,7 +508,7 @@ function X.ConsiderW()
 
 
 
-	if J.IsGoingOnSomeone( bot )
+	if not leaving and J.IsGoingOnSomeone( bot )
 	then
 		if J.IsValidHero( botTarget )
 			and J.CanCastOnNonMagicImmune( botTarget )
@@ -537,7 +544,7 @@ function X.ConsiderW()
 
 
 
-	if J.IsRetreating( bot )
+	if leaving or J.IsRetreating( bot )
 	then
 		for _, npcEnemy in pairs( nInRangeEnemyList )
 		do

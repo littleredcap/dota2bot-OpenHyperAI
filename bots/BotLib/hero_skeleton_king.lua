@@ -176,7 +176,9 @@ function X.SkillsComplement()
 	hEnemyHeroList = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
 
-	castQDesire, castQTarget, castQMotive = X.ConsiderQ()
+	local leaving = J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot)
+	if leaving and J.IsAttacking(bot) then return end
+	castQDesire, castQTarget, castQMotive = X.ConsiderQ(leaving)
 	if castQDesire > 0 and J.CanBreakTeleport(bot,castQTarget,
         abilityQ:GetCastPoint(),abilityQ:GetSpecialValueFloat("blast_speed"),abilityQ:GetCastRange())
 	then
@@ -191,6 +193,7 @@ function X.SkillsComplement()
 		return
 	end
 
+	if leaving then return end
 	castWDesire = X.ConsiderW()
 	if ( castWDesire > 0 )
 	then
@@ -207,7 +210,7 @@ function X.SkillsComplement()
 
 end
 
-function X.ConsiderQ()
+function X.ConsiderQ(leaving)
 
 	if not abilityQ:IsFullyCastable()
 		or X.ShouldSaveMana( abilityQ )
@@ -229,7 +232,7 @@ function X.ConsiderQ()
 
 	local nEnemysHerosInView = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
 
-	if #nEnemysHerosInView == 1
+	if not leaving and #nEnemysHerosInView == 1
 		and J.IsValidHero( nEnemysHerosInView[1] )
 		and J.IsInRange( nEnemysHerosInView[1], bot, nCastRange + 350 )
 		and nEnemysHerosInView[1]:IsFacingLocation( bot:GetLocation(), 30 )
@@ -248,6 +251,7 @@ function X.ConsiderQ()
 		if J.IsValid( npcEnemy )
 			and J.CanCastOnNonMagicImmune( npcEnemy )
 			and J.CanCastOnTargetAdvanced( npcEnemy )
+            and (not leaving or J.IsInRange(bot, npcEnemy, nCastRange))
             and J.CanBreakTeleport(bot,npcEnemy,nCastPoint,nProjectileSpeed,abilityQ:GetCastRange())
 		then
 			if npcEnemy:IsChanneling()
@@ -268,7 +272,7 @@ function X.ConsiderQ()
 	end
 
 	--团战中对战力最高的敌人使用
-	if J.IsInTeamFight( bot, 1200 )
+	if not leaving and J.IsInTeamFight( bot, 1200 )
 	then
 		local npcMostDangerousEnemy = nil
 		local nMostDangerousDamage = 0
@@ -297,10 +301,10 @@ function X.ConsiderQ()
 	end
 
 	--对线期间对敌方英雄使用
-	if J.IsLaning(bot) then
+	if not leaving and J.IsLaning(bot) then
 		local target=J.SelectLanePoke(bot,abilityQ,0)
 		if target~=nil then return BOT_ACTION_DESIRE_HIGH,target,"lane-poke" end
-	elseif nLV<=5 then
+	elseif not leaving and nLV<=5 then
 		for _, npcEnemy in pairs( nEnemysHerosInBonus )
 		do
 			if J.IsValid( npcEnemy )
@@ -316,7 +320,7 @@ function X.ConsiderQ()
 
 
 	--打架时先手
-	if J.IsGoingOnSomeone( bot )
+	if not leaving and J.IsGoingOnSomeone( bot )
 	then
 		local npcTarget = J.GetProperTarget( bot )
 		if J.IsValidHero( npcTarget )
@@ -334,13 +338,14 @@ function X.ConsiderQ()
 	end
 
 	--撤退时保护自己
-	if J.IsRetreating( bot )
+	if leaving or J.IsRetreating( bot )
 	then
 		for _, npcEnemy in pairs( nEnemysHerosInRange )
 		do
 			if J.IsValid( npcEnemy )
+				and (not leaving or J.IsInRange(bot, npcEnemy, nCastRange))
 				and ( bot:WasRecentlyDamagedByHero( npcEnemy, 5.0 )
-						or nMP > 0.8
+						or (not leaving and nMP > 0.8)
 						or GetUnitToUnitDistance( bot, npcEnemy ) <= 400 )
 				and J.CanCastOnNonMagicImmune( npcEnemy )
 				and J.CanCastOnTargetAdvanced( npcEnemy )
@@ -351,6 +356,8 @@ function X.ConsiderQ()
 			end
 		end
 	end
+
+	if leaving then return 0 end
 
 	if J.IsFarming( bot )
 		and nSkillLV >= 3
