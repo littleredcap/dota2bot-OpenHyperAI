@@ -94,10 +94,10 @@
     "dangerAndRepairPreserved": true,
     "oneIntentPerPriorityCallback": true
   },
-  "liveMatch": false,
+  "liveMatch": true,
   "newCohort": {
-    "qualified": 0,
-    "passes": 0,
+    "qualified": 1,
+    "passes": 1,
     "required": 5,
     "requiredPasses": 4
   },
@@ -106,5 +106,18 @@
     "6-7min offline loss and retained CS/XP after resupply",
     "R340 close-creep stationary candidates need per-creep deadline evidence",
     "Bounty2:4 and mid-170 remain separate review windows"
-  ]
+  ],
+  "followupR341": {
+    "matchId": "9135742554",
+    "receivedPacks": 5,
+    "usedPacks": 4,
+    "qualified": true,
+    "metrics": {
+      "bottomOrdinaryCreepGoldDelta": 763,
+      "bottomNetWorthDelta": 262,
+      "teamNetWorthDelta": 3531
+    },
+    "delayedFirstWkTakeSeconds": 97.733,
+    "report": "docs/BOT_MATCH_REGRESSION_9135742554.md"
+  }
 }
