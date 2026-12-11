@@ -1329,10 +1329,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "strict-offline-passed;retreat-destination-rewrite;unplayed;new-cohort0-of5",
+    "status": "R339-early-aborted;unconfirmed4x-nonstandard-lanes;pilot-route-opportunities0;qualified-cohort0of5",
     "expectedBehaviorChecks": 891,
     "lastCompleteVerification": {
       "behaviorCode": "f2572d3d07bca4f7cf03f6936b269261b7f691cf",
@@ -2110,6 +2110,28 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9135385344.md"
+    },
+    {
+      "round": 339,
+      "matchId": "9135487681",
+      "code": "f2572d3d07bca4f7cf03f6936b269261b7f691cf",
+      "clientBuild": 7026,
+      "sourceRevision": 11333096,
+      "complete": true,
+      "incompleteRun": true,
+      "qualified": false,
+      "speedCVar": null,
+      "formalClock": null,
+      "actualEndSeconds": 119.06666666666666,
+      "metrics": null,
+      "numericPass": null,
+      "stagePass": false,
+      "qualificationReasons": [
+        "unconfirmed4x;replay host_timescale changes empty",
+        "opponent Warlock opening mid70/70",
+        "ended before5/10minute cutoffs"
+      ],
+      "report": "docs/BOT_MATCH_REGRESSION_9135487681.md"
     }
   ],
   "temporaryRollbacks": [
