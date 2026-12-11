@@ -1,0 +1,4024 @@
+{
+  "scope": "Offline R333-R335 review; no new match. Different behavior SHAs, descriptive comparison only.",
+  "matches": [
+    {
+      "round": 333,
+      "matchId": "9133191262",
+      "behavior": "26f61b1de817cd68e71c54882faf48f89072654f",
+      "client": {
+        "patch": "7.42",
+        "build": 7023,
+        "sourceRevision": 11328685
+      },
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -417,
+        "bottomNetWorthDelta": -1941,
+        "teamNetWorthDelta": 2146
+      },
+      "bottomBridge10": {
+        "m_iCreepKillGold": -417,
+        "m_iSummonKillGold": -29,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": -1138,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -92,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -1676,
+        "m_iNetWorth": -1941,
+        "m_iGoldLostToDeath": 75,
+        "retentionAdjustment": -190,
+        "incomeCategoryResidual": 0
+      },
+      "bottomCutoffs": [
+        {
+          "clock": "5:00.67",
+          "minute": 5,
+          "bottom": {
+            "2": [
+              2747,
+              2036,
+              18,
+              6
+            ],
+            "3": [
+              3486,
+              2751,
+              16,
+              6
+            ],
+            "delta": [
+              -739,
+              -715,
+              2,
+              0
+            ],
+            "heroDamage": {
+              "2": 2828,
+              "3": 3511
+            },
+            "ordinaryCreepGoldDelta": -43
+          }
+        },
+        {
+          "clock": "10:00.67",
+          "minute": 10,
+          "bottom": {
+            "2": [
+              4185,
+              4257,
+              36,
+              14
+            ],
+            "3": [
+              6126,
+              6116,
+              48,
+              17
+            ],
+            "delta": [
+              -1941,
+              -1859,
+              -12,
+              -3
+            ],
+            "heroDamage": {
+              "2": 5149,
+              "3": 10349
+            },
+            "ordinaryCreepGoldDelta": -417
+          }
+        }
+      ],
+      "bottomKDA": {
+        "2": {
+          "m_iAssists": 0,
+          "m_iBountyRunes": 1,
+          "m_iDeaths": 2,
+          "m_iKills": 0,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        },
+        "3": {
+          "m_iAssists": 0,
+          "m_iBountyRunes": 0,
+          "m_iDeaths": 2,
+          "m_iKills": 0,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        },
+        "6": {
+          "m_iAssists": 2,
+          "m_iBountyRunes": 1,
+          "m_iDeaths": 0,
+          "m_iKills": 2,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        },
+        "9": {
+          "m_iAssists": 2,
+          "m_iBountyRunes": 1,
+          "m_iDeaths": 0,
+          "m_iKills": 2,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        }
+      },
+      "ownLowerDeaths": [
+        {
+          "seconds": 229.06666666666666,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_dragon_knight",
+          "target": "npc_dota_hero_shadow_shaman",
+          "inflictor": "dota_unknown",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_creep_badguys_flagbearer",
+              "ability": "dota_unknown",
+              "amount": 12
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_breathe_fire",
+              "amount": 57
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "dota_unknown",
+              "amount": 215
+            },
+            {
+              "source": "npc_dota_creep_badguys_melee",
+              "ability": "dota_unknown",
+              "amount": 13
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_wyrms_wrath",
+              "amount": 32
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dota_unknown",
+              "amount": 170
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_fatal_bonds",
+              "amount": 12
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 72
+            }
+          ]
+        },
+        {
+          "seconds": 245.4,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_warlock",
+          "target": "npc_dota_hero_skeleton_king",
+          "inflictor": "skeleton_king_vampiric_spirit",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_dragon_tail",
+              "amount": 44
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "dota_unknown",
+              "amount": 190
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_wyrms_wrath",
+              "amount": 24
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dota_unknown",
+              "amount": 165
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 78
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "skeleton_king_vampiric_spirit",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "seconds": 335.73333333333335,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_dragon_knight",
+          "target": "npc_dota_hero_shadow_shaman",
+          "inflictor": "dota_unknown",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_fatal_bonds",
+              "amount": 95
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 36
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_imp_explode",
+              "amount": 58
+            },
+            {
+              "source": "npc_dota_creep_badguys_melee",
+              "ability": "dota_unknown",
+              "amount": 46
+            },
+            {
+              "source": "npc_dota_badguys_siege",
+              "ability": "dota_unknown",
+              "amount": 53
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_dragon_tail",
+              "amount": 43
+            },
+            {
+              "source": "npc_dota_creep_badguys_flagbearer",
+              "ability": "dota_unknown",
+              "amount": 25
+            },
+            {
+              "source": "npc_dota_creep_badguys_ranged",
+              "ability": "dota_unknown",
+              "amount": 28
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_wyrms_wrath",
+              "amount": 24
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dota_unknown",
+              "amount": 138
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "dota_unknown",
+              "amount": 96
+            }
+          ]
+        },
+        {
+          "seconds": 567.4666666666667,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_warlock",
+          "target": "npc_dota_hero_skeleton_king",
+          "inflictor": "skeleton_king_vampiric_spirit",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 205
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "skeleton_king_vampiric_spirit",
+              "amount": 27
+            }
+          ]
+        }
+      ],
+      "QIntentLogs": [
+        {
+          "t": 36.9,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "720",
+          "mana": "315.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "507.8",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 60.3,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "501",
+          "mana": "243.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "distance": "500.9",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 76.333,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "622",
+          "mana": "260.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 77.1,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "634",
+          "mana": "171.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "562.9",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 76.66666666666667,
+              "x": 6378,
+              "y": -4811,
+              "hp": 630,
+              "maxhp": 760,
+              "lastAttack": 225.00002,
+              "range": 150,
+              "mana": 170.18767
+            },
+            "ally": {
+              "t": 76.66666666666667,
+              "x": 5973,
+              "y": -4784,
+              "hp": 623,
+              "maxhp": 720,
+              "lastAttack": 224.63335,
+              "range": 400,
+              "mana": 261.68774
+            },
+            "allyDistance": 406,
+            "enemyDistances": {
+              "6": 679,
+              "9": 921
+            },
+            "frameOffset": -0.433
+          }
+        },
+        {
+          "t": 93.833,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "17",
+          "hp": "579",
+          "mana": "200.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "motive": "Q-Retreat:术士"
+        },
+        {
+          "t": 94.667,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "17",
+          "hp": "577",
+          "mana": "95.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "distance": "546.6",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 126.733,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "727",
+          "mana": "128.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "483.2",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 126.66666666666667,
+              "x": 6174,
+              "y": -3779,
+              "hp": 727,
+              "maxhp": 760,
+              "lastAttack": 277.13336,
+              "range": 150,
+              "mana": 128.62512
+            },
+            "ally": {
+              "t": 126.66666666666667,
+              "x": 6499,
+              "y": -4071,
+              "hp": 698,
+              "maxhp": 720,
+              "lastAttack": 276.93335,
+              "range": 400,
+              "mana": 314.6878
+            },
+            "allyDistance": 437,
+            "enemyDistances": {
+              "6": 466,
+              "9": 807
+            },
+            "frameOffset": -0.066
+          }
+        },
+        {
+          "t": 170.6,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "17",
+          "hp": "719",
+          "mana": "262.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "motive": "Q-Retreat:术士"
+        },
+        {
+          "t": 180.167,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "788",
+          "mana": "110.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "522.1",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 180.66666666666666,
+              "x": 6173,
+              "y": -3626,
+              "hp": 790,
+              "maxhp": 930,
+              "lastAttack": 328.13336,
+              "range": 150,
+              "mana": 0.43750042
+            },
+            "ally": {
+              "t": 180.66666666666666,
+              "x": 6250,
+              "y": -3700,
+              "hp": 608,
+              "maxhp": 760,
+              "lastAttack": 330.83334,
+              "range": 400,
+              "mana": 232.93773
+            },
+            "allyDistance": 107,
+            "enemyDistances": {
+              "6": 674,
+              "9": 642
+            },
+            "frameOffset": 0.5
+          }
+        },
+        {
+          "t": 191.367,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "552",
+          "mana": "262.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 205.5,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "17",
+          "hp": "588",
+          "mana": "213.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-Retreat:龙骑"
+        },
+        {
+          "t": 232.1,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "445",
+          "mana": "149.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "422.7",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 265.4,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "760",
+          "mana": "567.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_melee",
+          "motive": "Q-LaneMelee"
+        },
+        {
+          "t": 276.733,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "875",
+          "mana": "339.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "344.4",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 278.733,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "2",
+          "hp": "598",
+          "mana": "499.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 310.167,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "719",
+          "mana": "483.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 312.667,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "919",
+          "mana": "278.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "280.6",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 366.433,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "800",
+          "mana": "603.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_melee",
+          "motive": "Q-LaneMelee"
+        },
+        {
+          "t": 387.167,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "461",
+          "mana": "499.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-Retreat:龙骑"
+        },
+        {
+          "t": 399.967,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "409",
+          "mana": "432.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 405.467,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "950",
+          "mana": "351.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "512.5",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 426.5,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "1010",
+          "mana": "283.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "344.6",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 451.467,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "304",
+          "mana": "437.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 519.267,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "4",
+          "hp": "1010",
+          "mana": "375.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "364.2",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 553.1,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "16",
+          "hp": "361",
+          "mana": "312.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "471.0",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 555.467,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "540",
+          "mana": "663.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 571.467,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "631",
+          "mana": "593.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 581.9,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "653",
+          "mana": "386.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_melee",
+          "motive": "Q-LaneMelee"
+        },
+        {
+          "t": 603.8,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "717",
+          "mana": "337.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_melee",
+          "motive": "Q-LaneMelee"
+        }
+      ],
+      "ownLowerHeroDamageByTarget": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 1707
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 2661
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "target": "npc_dota_hero_warlock",
+          "damage": 267
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "target": "npc_dota_hero_warlock",
+          "damage": 415
+        }
+      ],
+      "returnWindows": [
+        {
+          "range": [
+            226,
+            237
+          ],
+          "slot": 2,
+          "riskSamples": [
+            {
+              "t": 226.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 16.0,
+              "pos": "3626,-5221",
+              "target": "none",
+              "queued": "0",
+              "hp": 501.0,
+              "total": 213.0,
+              "field": 0.0,
+              "minion": 102.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0",
+              "tradeExit": "finish-retreat-leg",
+              "retreatStarted": "223.333",
+              "retreatDeadline": "226.269",
+              "retreatDone": "false",
+              "retreatTarget": "3633,-5014"
+            },
+            {
+              "t": 227.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 16.0,
+              "pos": "3413,-5055",
+              "target": "none",
+              "queued": "0",
+              "hp": 506.0,
+              "total": 211.0,
+              "field": 0.0,
+              "minion": 102.0,
+              "projectile": 51.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0",
+              "tradeExit": "finish-retreat-leg",
+              "retreatStarted": "226.433",
+              "retreatDeadline": "228.515",
+              "retreatDone": "false",
+              "retreatTarget": "3303,-5040"
+            },
+            {
+              "t": 228.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 16.0,
+              "pos": "3127,-4957",
+              "target": "none",
+              "queued": "0",
+              "hp": 485.0,
+              "total": 57.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0",
+              "tradeExit": "finish-retreat-leg",
+              "retreatStarted": "227.400",
+              "retreatDeadline": "229.482",
+              "retreatDone": "false",
+              "retreatTarget": "3033,-4927"
+            },
+            {
+              "t": 229.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 1.0,
+              "pos": "3254,-4999",
+              "target": "none",
+              "queued": "0",
+              "hp": 490.0,
+              "total": 109.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 230.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 1.0,
+              "pos": "3499,-5165",
+              "target": "none",
+              "queued": "0",
+              "hp": 494.0,
+              "total": 186.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 231.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 1.0,
+              "pos": "3739,-5339",
+              "target": "none",
+              "queued": "0",
+              "hp": 499.0,
+              "total": 116.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 232.367,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 1.0,
+              "pos": "4013,-5289",
+              "target": "none",
+              "queued": "0",
+              "hp": 447.0,
+              "total": 298.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0",
+              "tradeExit": "trade-survival-reserve"
+            },
+            {
+              "t": 233.367,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 16.0,
+              "pos": "3793,-5346",
+              "target": "none",
+              "queued": "0",
+              "hp": 402.0,
+              "total": 221.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0",
+              "tradeExit": "finish-retreat-leg",
+              "retreatStarted": "232.700",
+              "retreatDeadline": "235.635",
+              "retreatDone": "false",
+              "retreatTarget": "3398,-5385"
+            },
+            {
+              "t": 234.367,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 16.0,
+              "pos": "3485,-5377",
+              "target": "none",
+              "queued": "0",
+              "hp": 407.0,
+              "total": 0.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 235.367,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 1.0,
+              "pos": "3680,-5359",
+              "target": "none",
+              "queued": "0",
+              "hp": 412.0,
+              "total": 175.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 236.4,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_skeleton_king",
+              "mode": 4.0,
+              "pos": "3752,-5352",
+              "target": "none",
+              "queued": "0",
+              "hp": 262.0,
+              "total": 241.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            }
+          ],
+          "nearbyFrames": [
+            {
+              "own": {
+                "t": 226.66666666666666,
+                "x": 3555,
+                "y": -5118,
+                "hp": 504,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 143.43764
+              },
+              "ally": {
+                "t": 226.66666666666666,
+                "x": 4436,
+                "y": -5370,
+                "hp": 98,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 257.93774
+              },
+              "allyDistance": 916,
+              "enemyDistances": {
+                "6": 909,
+                "9": 1370
+              },
+              "frameOffset": 0.5
+            },
+            {
+              "own": {
+                "t": 227.66666666666666,
+                "x": 3274,
+                "y": -5004,
+                "hp": 482,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 144.43764
+              },
+              "ally": {
+                "t": 227.66666666666666,
+                "x": 4448,
+                "y": -5408,
+                "hp": 91,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 260.93774
+              },
+              "allyDistance": 1242,
+              "enemyDistances": {
+                "6": 1196,
+                "9": 1593
+              },
+              "frameOffset": 0.5
+            },
+            {
+              "own": {
+                "t": 228.66666666666666,
+                "x": 3107,
+                "y": -4951,
+                "hp": 487,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 145.43764
+              },
+              "ally": {
+                "t": 228.66666666666666,
+                "x": 4239,
+                "y": -5409,
+                "hp": 11,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 263.93774
+              },
+              "allyDistance": 1221,
+              "enemyDistances": {
+                "6": 1352,
+                "9": 1707
+              },
+              "frameOffset": 0.5
+            },
+            {
+              "own": {
+                "t": 229.66666666666666,
+                "x": 3385,
+                "y": -5060,
+                "hp": 492,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 146.43764
+              },
+              "ally": {
+                "t": 229.66666666666666,
+                "x": 4117,
+                "y": -5422,
+                "hp": 0,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 264.93774
+              },
+              "allyDistance": 817,
+              "enemyDistances": {
+                "6": 971,
+                "9": 1323
+              },
+              "frameOffset": 0.5
+            },
+            {
+              "own": {
+                "t": 230.66666666666666,
+                "x": 3613,
+                "y": -5270,
+                "hp": 497,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 147.43764
+              },
+              "ally": {
+                "t": 230.66666666666666,
+                "x": 4117,
+                "y": -5422,
+                "hp": 0,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 264.93774
+              },
+              "allyDistance": 526,
+              "enemyDistances": {
+                "6": 656,
+                "9": 934
+              },
+              "frameOffset": 0.5
+            },
+            {
+              "own": {
+                "t": 231.66666666666666,
+                "x": 3888,
+                "y": -5334,
+                "hp": 501,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 148.43764
+              },
+              "ally": {
+                "t": 231.66666666666666,
+                "x": 4117,
+                "y": -5422,
+                "hp": 0,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 264.93774
+              },
+              "allyDistance": 245,
+              "enemyDistances": {
+                "6": 595,
+                "9": 888
+              },
+              "frameOffset": 0.5
+            },
+            {
+              "own": {
+                "t": 232.66666666666666,
+                "x": 4000,
+                "y": -5305,
+                "hp": 448,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 39.43754
+              },
+              "ally": {
+                "t": 232.66666666666666,
+                "x": 4117,
+                "y": -5422,
+                "hp": 0,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 264.93774
+              },
+              "allyDistance": 165,
+              "enemyDistances": {
+                "6": 283,
+                "9": 664
+              },
+              "frameOffset": 0.3
+            },
+            {
+              "own": {
+                "t": 233.66666666666666,
+                "x": 3700,
+                "y": -5355,
+                "hp": 404,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 41.43754
+              },
+              "ally": {
+                "t": 233.66666666666666,
+                "x": 4117,
+                "y": -5422,
+                "hp": 0,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 264.93774
+              },
+              "allyDistance": 422,
+              "enemyDistances": {
+                "6": 587,
+                "9": 928
+              },
+              "frameOffset": 0.3
+            },
+            {
+              "own": {
+                "t": 234.66666666666666,
+                "x": 3464,
+                "y": -5379,
+                "hp": 408,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 42.437542
+              },
+              "ally": {
+                "t": 234.66666666666666,
+                "x": 4117,
+                "y": -5422,
+                "hp": 0,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 264.93774
+              },
+              "allyDistance": 654,
+              "enemyDistances": {
+                "6": 667,
+                "9": 818
+              },
+              "frameOffset": 0.3
+            },
+            {
+              "own": {
+                "t": 235.66666666666666,
+                "x": 3752,
+                "y": -5352,
+                "hp": 369,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 43.437542
+              },
+              "ally": {
+                "t": 235.66666666666666,
+                "x": 4117,
+                "y": -5422,
+                "hp": 0,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 264.93774
+              },
+              "allyDistance": 372,
+              "enemyDistances": {
+                "6": 164,
+                "9": 315
+              },
+              "frameOffset": 0.3
+            },
+            {
+              "own": {
+                "t": 236.66666666666666,
+                "x": 3752,
+                "y": -5352,
+                "hp": 264,
+                "maxhp": 930,
+                "lastAttack": 328.13336,
+                "range": 150,
+                "mana": 44.437542
+              },
+              "ally": {
+                "t": 236.66666666666666,
+                "x": 4117,
+                "y": -5422,
+                "hp": 0,
+                "maxhp": 760,
+                "lastAttack": 364.23334,
+                "range": 400,
+                "mana": 264.93774
+              },
+              "allyDistance": 372,
+              "enemyDistances": {
+                "6": 164,
+                "9": 315
+              },
+              "frameOffset": 0.267
+            }
+          ]
+        }
+      ],
+      "releaseReceiptCount": 0
+    },
+    {
+      "round": 334,
+      "matchId": "9134631626",
+      "behavior": "31a5d5f6f75516b3feb87fa1bad7748f0d4532cd",
+      "client": {
+        "patch": "7.42",
+        "build": 7026,
+        "sourceRevision": 11333096
+      },
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 420,
+        "bottomNetWorthDelta": -561,
+        "teamNetWorthDelta": 1156
+      },
+      "bottomBridge10": {
+        "m_iCreepKillGold": 420,
+        "m_iSummonKillGold": -12,
+        "m_iNeutralKillGold": -30,
+        "m_iHeroKillGold": -775,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": 0,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -397,
+        "m_iNetWorth": -561,
+        "m_iGoldLostToDeath": 64,
+        "retentionAdjustment": -100,
+        "incomeCategoryResidual": 0
+      },
+      "bottomCutoffs": [
+        {
+          "clock": "5:00.40",
+          "minute": 5,
+          "bottom": {
+            "2": [
+              2948,
+              2535,
+              21,
+              6
+            ],
+            "3": [
+              3148,
+              2369,
+              16,
+              7
+            ],
+            "delta": [
+              -200,
+              166,
+              5,
+              -1
+            ],
+            "heroDamage": {
+              "2": 3878,
+              "3": 3839
+            },
+            "ordinaryCreepGoldDelta": 287
+          }
+        },
+        {
+          "clock": "10:00.40",
+          "minute": 10,
+          "bottom": {
+            "2": [
+              5034,
+              5433,
+              50,
+              18
+            ],
+            "3": [
+              5595,
+              6206,
+              38,
+              12
+            ],
+            "delta": [
+              -561,
+              -773,
+              12,
+              6
+            ],
+            "heroDamage": {
+              "2": 6398,
+              "3": 9873
+            },
+            "ordinaryCreepGoldDelta": 420
+          }
+        }
+      ],
+      "bottomKDA": {
+        "2": {
+          "m_iAssists": 1,
+          "m_iBountyRunes": 3,
+          "m_iDeaths": 2,
+          "m_iKills": 0,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        },
+        "3": {
+          "m_iAssists": 1,
+          "m_iBountyRunes": 0,
+          "m_iDeaths": 2,
+          "m_iKills": 0,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        },
+        "6": {
+          "m_iAssists": 3,
+          "m_iBountyRunes": 0,
+          "m_iDeaths": 1,
+          "m_iKills": 0,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        },
+        "9": {
+          "m_iAssists": 0,
+          "m_iBountyRunes": 1,
+          "m_iDeaths": 0,
+          "m_iKills": 3,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        }
+      },
+      "ownLowerDeaths": [
+        {
+          "seconds": 224.0,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_warlock",
+          "target": "npc_dota_hero_skeleton_king",
+          "inflictor": "skeleton_king_vampiric_spirit",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_wyrms_wrath",
+              "amount": 8
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dota_unknown",
+              "amount": 60
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 152
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_fatal_bonds",
+              "amount": 142
+            },
+            {
+              "source": "npc_dota_neutral_wildkin",
+              "ability": "dota_unknown",
+              "amount": 15
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "dota_unknown",
+              "amount": 58
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_breathe_fire",
+              "amount": 58
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "skeleton_king_vampiric_spirit",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "seconds": 360.8666666666667,
+          "attackerTeam": "4",
+          "targetTeam": "2",
+          "attacker": "npc_dota_neutral_kobold",
+          "target": "npc_dota_hero_skeleton_king",
+          "inflictor": "skeleton_king_vampiric_spirit",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_fatal_bonds",
+              "amount": 88
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 150
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "dota_unknown",
+              "amount": 149
+            },
+            {
+              "source": "npc_dota_neutral_kobold_taskmaster",
+              "ability": "dota_unknown",
+              "amount": 15
+            },
+            {
+              "source": "npc_dota_neutral_kobold_tunneler",
+              "ability": "dota_unknown",
+              "amount": 23
+            },
+            {
+              "source": "npc_dota_neutral_kobold",
+              "ability": "dota_unknown",
+              "amount": 20
+            },
+            {
+              "source": "npc_dota_neutral_kobold",
+              "ability": "skeleton_king_vampiric_spirit",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "seconds": 396.6,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_warlock",
+          "target": "npc_dota_hero_shadow_shaman",
+          "inflictor": "dota_unknown",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 117
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "dota_unknown",
+              "amount": 158
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_wyrms_wrath",
+              "amount": 28
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dota_unknown",
+              "amount": 214
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_fatal_bonds",
+              "amount": 8
+            },
+            {
+              "source": "npc_dota_neutral_kobold_tunneler",
+              "ability": "dota_unknown",
+              "amount": 17
+            },
+            {
+              "source": "npc_dota_neutral_kobold_taskmaster",
+              "ability": "dota_unknown",
+              "amount": 19
+            },
+            {
+              "source": "npc_dota_neutral_kobold",
+              "ability": "dota_unknown",
+              "amount": 28
+            }
+          ]
+        },
+        {
+          "seconds": 562.6,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_warlock",
+          "target": "npc_dota_hero_shadow_shaman",
+          "inflictor": "dota_unknown",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_breathe_fire",
+              "amount": 166
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 117
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "dota_unknown",
+              "amount": 173
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_dragon_tail",
+              "amount": 42
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_wyrms_wrath",
+              "amount": 14
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dota_unknown",
+              "amount": 118
+            },
+            {
+              "source": "npc_dota_warlock_golem",
+              "ability": "warlock_golem_flaming_fists",
+              "amount": 62
+            },
+            {
+              "source": "npc_dota_warlock_golem",
+              "ability": "dota_unknown",
+              "amount": 71
+            },
+            {
+              "source": "npc_dota_warlock_golem",
+              "ability": "warlock_golem_permanent_immolation",
+              "amount": 43
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_imp_explode",
+              "amount": 42
+            }
+          ]
+        }
+      ],
+      "QIntentLogs": [
+        {
+          "t": 36.1,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "676",
+          "mana": "315.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "509.1",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 53.5,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "590",
+          "mana": "237.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "distance": "501.5",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 79.1,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "2",
+          "hp": "633",
+          "mana": "390.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 82.767,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "607",
+          "mana": "178.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "485.7",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 82.4,
+              "x": 6217,
+              "y": -4738,
+              "hp": 603,
+              "maxhp": 760,
+              "lastAttack": 209.26668,
+              "range": 150,
+              "mana": 177.31267
+            },
+            "ally": {
+              "t": 82.4,
+              "x": 6275,
+              "y": -4892,
+              "hp": 636,
+              "maxhp": 720,
+              "lastAttack": 238.20001,
+              "range": 400,
+              "mana": 306.8128
+            },
+            "allyDistance": 165,
+            "enemyDistances": {
+              "6": 599,
+              "9": 663
+            },
+            "frameOffset": -0.367
+          }
+        },
+        {
+          "t": 95.233,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "431",
+          "mana": "202.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "motive": "Q-Retreat:术士"
+        },
+        {
+          "t": 134.6,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "740",
+          "mana": "132.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "453.5",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 134.4,
+              "x": 6366,
+              "y": -4403,
+              "hp": 740,
+              "maxhp": 740,
+              "lastAttack": 259.30002,
+              "range": 150,
+              "mana": 132.81262
+            },
+            "ally": {
+              "t": 134.4,
+              "x": 5929,
+              "y": -4521,
+              "hp": 544,
+              "maxhp": 720,
+              "lastAttack": 290.7667,
+              "range": 400,
+              "mana": 327.8128
+            },
+            "allyDistance": 453,
+            "enemyDistances": {
+              "6": 437,
+              "9": 776
+            },
+            "frameOffset": -0.2
+          }
+        },
+        {
+          "t": 135.7,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "2",
+          "hp": "558",
+          "mana": "330.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 155.333,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "581",
+          "mana": "310.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 188.667,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "619",
+          "mana": "328.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 193.1,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "721",
+          "mana": "112.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "518.5",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 193.4,
+              "x": 6285,
+              "y": -4780,
+              "hp": 722,
+              "maxhp": 840,
+              "lastAttack": 340.33334,
+              "range": 150,
+              "mana": 113.62511
+            },
+            "ally": {
+              "t": 193.4,
+              "x": 6228,
+              "y": -4784,
+              "hp": 612,
+              "maxhp": 760,
+              "lastAttack": 348.54657,
+              "range": 400,
+              "mana": 237.93773
+            },
+            "allyDistance": 57,
+            "enemyDistances": {
+              "6": 517,
+              "9": 590
+            },
+            "frameOffset": 0.3
+          }
+        },
+        {
+          "t": 202.9,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "2",
+          "hp": "557",
+          "mana": "264.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 246.067,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "930",
+          "mana": "339.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "441.7",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 249.333,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "2",
+          "hp": "758",
+          "mana": "350.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 259.0,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "762",
+          "mana": "243.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "388.8",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 259.4,
+              "x": 6225,
+              "y": -4406,
+              "hp": 764,
+              "maxhp": 930,
+              "lastAttack": 407.53336,
+              "range": 150,
+              "mana": 244.00023
+            },
+            "ally": {
+              "t": 259.4,
+              "x": 6022,
+              "y": -4646,
+              "hp": 621,
+              "maxhp": 760,
+              "lastAttack": 410.96667,
+              "range": 400,
+              "mana": 274.93777
+            },
+            "allyDistance": 314,
+            "enemyDistances": {
+              "6": 501,
+              "9": 339
+            },
+            "frameOffset": 0.4
+          }
+        },
+        {
+          "t": 262.933,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "2",
+          "hp": "634",
+          "mana": "284.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 271.567,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "16",
+          "hp": "481",
+          "mana": "147.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "395.9",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 271.667,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "481",
+          "mana": "148.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "364.9",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 284.2,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "4",
+          "hp": "256",
+          "mana": "142.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "367.2",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 288.133,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "700",
+          "mana": "197.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 311.333,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "743",
+          "mana": "177.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 346.2,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "458",
+          "mana": "135.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "286.7",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 358.767,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "622",
+          "mana": "138.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 465.033,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "880",
+          "mana": "663.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 465.4,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "16",
+          "hp": "313",
+          "mana": "375.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "139.3",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 476.667,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "2",
+          "hp": "688",
+          "mana": "335.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-kill龙骑"
+        },
+        {
+          "t": 489.933,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "570",
+          "mana": "377.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_melee",
+          "motive": "Q-LaneMelee"
+        },
+        {
+          "t": 523.5,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "920",
+          "mana": "384.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_melee",
+          "motive": "Q-LaneMelee"
+        },
+        {
+          "t": 535.267,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "920",
+          "mana": "304.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 536.9,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "1010",
+          "mana": "375.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "518.5",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 554.1,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "16",
+          "hp": "590",
+          "mana": "286.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "489.4",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 566.6,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "16",
+          "hp": "324",
+          "mana": "282.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "372.1",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        }
+      ],
+      "ownLowerHeroDamageByTarget": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 2308
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 2577
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "target": "npc_dota_hero_warlock",
+          "damage": 88
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "target": "npc_dota_hero_warlock",
+          "damage": 1003
+        }
+      ],
+      "returnWindows": [
+        {
+          "range": [
+            374,
+            384
+          ],
+          "slot": 3,
+          "riskSamples": [
+            {
+              "t": 374.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 16.0,
+              "pos": "6057,-5521",
+              "target": "none",
+              "queued": "0",
+              "hp": 755.0,
+              "total": 111.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 375.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6021,-5364",
+              "target": "none",
+              "queued": "0",
+              "hp": 766.0,
+              "total": 261.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 376.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6110,-5243",
+              "target": "none",
+              "queued": "0",
+              "hp": 778.0,
+              "total": 261.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 377.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6207,-5017",
+              "target": "none",
+              "queued": "0",
+              "hp": 782.0,
+              "total": 278.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 378.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 16.0,
+              "pos": "6169,-4948",
+              "target": "npc_dota_creep_badguys_ranged:418",
+              "queued": "0",
+              "hp": 786.0,
+              "total": 280.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 379.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6184,-4913",
+              "target": "none",
+              "queued": "0",
+              "hp": 791.0,
+              "total": 335.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 380.167,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6217,-4834",
+              "target": "none",
+              "queued": "0",
+              "hp": 683.0,
+              "total": 265.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 381.3,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6217,-4834",
+              "target": "none",
+              "queued": "0",
+              "hp": 578.0,
+              "total": 259.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "52.0",
+              "dotUnknown": "true",
+              "wordCount": "1"
+            },
+            {
+              "t": 382.3,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6217,-4834",
+              "target": "none",
+              "queued": "0",
+              "hp": 513.0,
+              "total": 259.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "52.0",
+              "dotUnknown": "true",
+              "wordCount": "1",
+              "tradeExit": "trade-survival-reserve"
+            },
+            {
+              "t": 383.3,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 16.0,
+              "pos": "6211,-4882",
+              "target": "none",
+              "queued": "0",
+              "hp": 500.0,
+              "total": 150.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 49.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "52.0",
+              "dotUnknown": "true",
+              "wordCount": "1",
+              "tradeExit": "finish-retreat-leg",
+              "retreatStarted": "382.300",
+              "retreatDeadline": "385.405",
+              "retreatDone": "false",
+              "retreatTarget": "5622,-4915"
+            }
+          ],
+          "nearbyFrames": [
+            {
+              "own": {
+                "t": 374.4,
+                "x": 6057,
+                "y": -5521,
+                "hp": 758,
+                "maxhp": 860,
+                "lastAttack": 530.7,
+                "range": 400,
+                "mana": 101.7501
+              },
+              "ally": {
+                "t": 374.4,
+                "x": 2412,
+                "y": -5137,
+                "hp": 0,
+                "maxhp": 950,
+                "lastAttack": 491.7667,
+                "range": 150,
+                "mana": 88.937584
+              },
+              "allyDistance": 3665,
+              "enemyDistances": {
+                "6": 973,
+                "9": 1252
+              },
+              "frameOffset": 0.233
+            },
+            {
+              "own": {
+                "t": 375.4,
+                "x": 6006,
+                "y": -5299,
+                "hp": 770,
+                "maxhp": 860,
+                "lastAttack": 530.7,
+                "range": 400,
+                "mana": 104.7501
+              },
+              "ally": {
+                "t": 375.4,
+                "x": 2412,
+                "y": -5137,
+                "hp": 0,
+                "maxhp": 950,
+                "lastAttack": 491.7667,
+                "range": 150,
+                "mana": 88.937584
+              },
+              "allyDistance": 3598,
+              "enemyDistances": {
+                "6": 757,
+                "9": 893
+              },
+              "frameOffset": 0.233
+            },
+            {
+              "own": {
+                "t": 376.4,
+                "x": 6157,
+                "y": -5211,
+                "hp": 779,
+                "maxhp": 860,
+                "lastAttack": 530.7,
+                "range": 400,
+                "mana": 107.7501
+              },
+              "ally": {
+                "t": 376.4,
+                "x": 2412,
+                "y": -5137,
+                "hp": 0,
+                "maxhp": 950,
+                "lastAttack": 491.7667,
+                "range": 150,
+                "mana": 88.937584
+              },
+              "allyDistance": 3746,
+              "enemyDistances": {
+                "6": 822,
+                "9": 835
+              },
+              "frameOffset": 0.233
+            },
+            {
+              "own": {
+                "t": 377.4,
+                "x": 6217,
+                "y": -4952,
+                "hp": 783,
+                "maxhp": 860,
+                "lastAttack": 530.7,
+                "range": 400,
+                "mana": 110.75011
+              },
+              "ally": {
+                "t": 377.4,
+                "x": 2412,
+                "y": -5137,
+                "hp": 0,
+                "maxhp": 950,
+                "lastAttack": 491.7667,
+                "range": 150,
+                "mana": 88.937584
+              },
+              "allyDistance": 3809,
+              "enemyDistances": {
+                "6": 863,
+                "9": 697
+              },
+              "frameOffset": 0.233
+            },
+            {
+              "own": {
+                "t": 378.4,
+                "x": 6169,
+                "y": -4948,
+                "hp": 788,
+                "maxhp": 860,
+                "lastAttack": 535.0,
+                "range": 400,
+                "mana": 114.75011
+              },
+              "ally": {
+                "t": 378.4,
+                "x": 2412,
+                "y": -5137,
+                "hp": 0,
+                "maxhp": 950,
+                "lastAttack": 491.7667,
+                "range": 150,
+                "mana": 88.937584
+              },
+              "allyDistance": 3762,
+              "enemyDistances": {
+                "6": 737,
+                "9": 682
+              },
+              "frameOffset": 0.233
+            },
+            {
+              "own": {
+                "t": 379.4,
+                "x": 6209,
+                "y": -4851,
+                "hp": 792,
+                "maxhp": 860,
+                "lastAttack": 535.0,
+                "range": 400,
+                "mana": 117.750114
+              },
+              "ally": {
+                "t": 379.4,
+                "x": 2412,
+                "y": -5137,
+                "hp": 0,
+                "maxhp": 950,
+                "lastAttack": 491.7667,
+                "range": 150,
+                "mana": 88.937584
+              },
+              "allyDistance": 3808,
+              "enemyDistances": {
+                "6": 461,
+                "9": 784
+              },
+              "frameOffset": 0.233
+            },
+            {
+              "own": {
+                "t": 380.4,
+                "x": 6217,
+                "y": -4834,
+                "hp": 684,
+                "maxhp": 860,
+                "lastAttack": 536.8334,
+                "range": 400,
+                "mana": 120.750114
+              },
+              "ally": {
+                "t": 380.4,
+                "x": 2412,
+                "y": -5137,
+                "hp": 0,
+                "maxhp": 950,
+                "lastAttack": 491.7667,
+                "range": 150,
+                "mana": 88.937584
+              },
+              "allyDistance": 3817,
+              "enemyDistances": {
+                "6": 197,
+                "9": 778
+              },
+              "frameOffset": 0.233
+            },
+            {
+              "own": {
+                "t": 381.4,
+                "x": 6217,
+                "y": -4834,
+                "hp": 568,
+                "maxhp": 860,
+                "lastAttack": 536.8334,
+                "range": 400,
+                "mana": 123.750114
+              },
+              "ally": {
+                "t": 381.4,
+                "x": 2412,
+                "y": -5137,
+                "hp": 0,
+                "maxhp": 950,
+                "lastAttack": 491.7667,
+                "range": 150,
+                "mana": 88.937584
+              },
+              "allyDistance": 3817,
+              "enemyDistances": {
+                "6": 173,
+                "9": 638
+              },
+              "frameOffset": 0.1
+            },
+            {
+              "own": {
+                "t": 382.4,
+                "x": 6217,
+                "y": -4834,
+                "hp": 503,
+                "maxhp": 860,
+                "lastAttack": 536.8334,
+                "range": 400,
+                "mana": 6.7500067
+              },
+              "ally": {
+                "t": 382.4,
+                "x": 2412,
+                "y": -5137,
+                "hp": 0,
+                "maxhp": 950,
+                "lastAttack": 491.7667,
+                "range": 150,
+                "mana": 88.937584
+              },
+              "allyDistance": 3817,
+              "enemyDistances": {
+                "6": 173,
+                "9": 638
+              },
+              "frameOffset": 0.1
+            },
+            {
+              "own": {
+                "t": 383.4,
+                "x": 6182,
+                "y": -4884,
+                "hp": 490,
+                "maxhp": 860,
+                "lastAttack": 536.8334,
+                "range": 400,
+                "mana": 9.75001
+              },
+              "ally": {
+                "t": 383.4,
+                "x": 2412,
+                "y": -5137,
+                "hp": 0,
+                "maxhp": 950,
+                "lastAttack": 491.7667,
+                "range": 150,
+                "mana": 88.937584
+              },
+              "allyDistance": 3778,
+              "enemyDistances": {
+                "6": 223,
+                "9": 682
+              },
+              "frameOffset": 0.1
+            }
+          ]
+        }
+      ],
+      "releaseReceiptCount": 0
+    },
+    {
+      "round": 335,
+      "matchId": "9134668368",
+      "behavior": "a6066836a7bb168a03dec7ab0c82ad77a7329346",
+      "client": {
+        "patch": "7.42",
+        "build": 7026,
+        "sourceRevision": 11333096
+      },
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 358,
+        "bottomNetWorthDelta": -964,
+        "teamNetWorthDelta": 1012
+      },
+      "bottomBridge10": {
+        "m_iCreepKillGold": 358,
+        "m_iSummonKillGold": -10,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": -1237,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": 0,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -889,
+        "m_iNetWorth": -964,
+        "m_iGoldLostToDeath": 45,
+        "retentionAdjustment": -30,
+        "incomeCategoryResidual": 0
+      },
+      "bottomCutoffs": [
+        {
+          "clock": "5:00.00",
+          "minute": 5,
+          "bottom": {
+            "2": [
+              2719,
+              2394,
+              21,
+              8
+            ],
+            "3": [
+              2812,
+              2377,
+              15,
+              8
+            ],
+            "delta": [
+              -93,
+              17,
+              6,
+              0
+            ],
+            "heroDamage": {
+              "2": 2747,
+              "3": 3283
+            },
+            "ordinaryCreepGoldDelta": 149
+          }
+        },
+        {
+          "clock": "10:00.00",
+          "minute": 10,
+          "bottom": {
+            "2": [
+              4748,
+              5099,
+              45,
+              19
+            ],
+            "3": [
+              5712,
+              5896,
+              32,
+              14
+            ],
+            "delta": [
+              -964,
+              -797,
+              13,
+              5
+            ],
+            "heroDamage": {
+              "2": 4994,
+              "3": 8045
+            },
+            "ordinaryCreepGoldDelta": 358
+          }
+        }
+      ],
+      "bottomKDA": {
+        "2": {
+          "m_iAssists": 0,
+          "m_iBountyRunes": 1,
+          "m_iDeaths": 2,
+          "m_iKills": 0,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        },
+        "3": {
+          "m_iAssists": 0,
+          "m_iBountyRunes": 2,
+          "m_iDeaths": 1,
+          "m_iKills": 0,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        },
+        "6": {
+          "m_iAssists": 3,
+          "m_iBountyRunes": 1,
+          "m_iDeaths": 0,
+          "m_iKills": 0,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        },
+        "9": {
+          "m_iAssists": 0,
+          "m_iBountyRunes": 0,
+          "m_iDeaths": 0,
+          "m_iKills": 4,
+          "m_iPowerRunes": 0,
+          "m_iWaterRunes": 0
+        }
+      },
+      "ownLowerDeaths": [
+        {
+          "seconds": 402.93333333333334,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_warlock",
+          "target": "npc_dota_hero_skeleton_king",
+          "inflictor": "skeleton_king_vampiric_spirit",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_fatal_bonds",
+              "amount": 11
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 108
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_wyrms_wrath",
+              "amount": 24
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dota_unknown",
+              "amount": 169
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "dota_unknown",
+              "amount": 58
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "skeleton_king_vampiric_spirit",
+              "amount": 53
+            }
+          ]
+        },
+        {
+          "seconds": 428.2,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_warlock",
+          "target": "npc_dota_hero_shadow_shaman",
+          "inflictor": "dota_unknown",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_dragon_tail",
+              "amount": 43
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dragon_knight_wyrms_wrath",
+              "amount": 16
+            },
+            {
+              "source": "npc_dota_hero_dragon_knight",
+              "ability": "dota_unknown",
+              "amount": 116
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 117
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "dota_unknown",
+              "amount": 122
+            },
+            {
+              "source": "npc_dota_creep_badguys_melee",
+              "ability": "dota_unknown",
+              "amount": 26
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_fatal_bonds",
+              "amount": 38
+            },
+            {
+              "source": "npc_dota_creep_badguys_ranged",
+              "ability": "dota_unknown",
+              "amount": 9
+            }
+          ]
+        },
+        {
+          "seconds": 461.26666666666665,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_warlock",
+          "target": "npc_dota_hero_skeleton_king",
+          "inflictor": "skeleton_king_vampiric_spirit",
+          "last12sDamage": [
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "warlock_shadow_word",
+              "amount": 201
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "dota_unknown",
+              "amount": 59
+            },
+            {
+              "source": "npc_dota_hero_warlock",
+              "ability": "skeleton_king_vampiric_spirit",
+              "amount": 20
+            }
+          ]
+        }
+      ],
+      "QIntentLogs": [
+        {
+          "t": 37.167,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "674",
+          "mana": "315.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "360.0",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 53.6,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "720",
+          "mana": "236.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "367.2",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 72.267,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "549",
+          "mana": "160.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "399.2",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 72.0,
+              "x": 5786,
+              "y": -5784,
+              "hp": 547,
+              "maxhp": 720,
+              "lastAttack": 220.70001,
+              "range": 150,
+              "mana": 159.00015
+            },
+            "ally": {
+              "t": 72.0,
+              "x": 5484,
+              "y": -5678,
+              "hp": 539,
+              "maxhp": 680,
+              "lastAttack": 221.33334,
+              "range": 400,
+              "mana": 335.0003
+            },
+            "allyDistance": 320,
+            "enemyDistances": {
+              "6": 458,
+              "9": 712
+            },
+            "frameOffset": -0.267
+          }
+        },
+        {
+          "t": 105.633,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "679",
+          "mana": "98.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "253.5",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 106.0,
+              "x": 5502,
+              "y": -5705,
+              "hp": 681,
+              "maxhp": 740,
+              "lastAttack": 255.03334,
+              "range": 150,
+              "mana": 98.18759
+            },
+            "ally": {
+              "t": 106.0,
+              "x": 5580,
+              "y": -5931,
+              "hp": 589,
+              "maxhp": 720,
+              "lastAttack": 256.13336,
+              "range": 400,
+              "mana": 282.68777
+            },
+            "allyDistance": 239,
+            "enemyDistances": {
+              "6": 354,
+              "9": 645
+            },
+            "frameOffset": 0.367
+          }
+        },
+        {
+          "t": 146.633,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "593",
+          "mana": "225.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 161.633,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "488",
+          "mana": "220.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 201.933,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "684",
+          "mana": "368.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 238.833,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "526",
+          "mana": "367.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 264.633,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "4",
+          "hp": "770",
+          "mana": "214.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "300.3",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 265.2,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "2",
+          "hp": "760",
+          "mana": "337.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 277.1,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "635",
+          "mana": "119.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "396.9",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 277.0,
+              "x": 5478,
+              "y": -4457,
+              "hp": 634,
+              "maxhp": 930,
+              "lastAttack": 419.29352,
+              "range": 150,
+              "mana": 119.062614
+            },
+            "ally": {
+              "t": 277.0,
+              "x": 5539,
+              "y": -4881,
+              "hp": 562,
+              "maxhp": 760,
+              "lastAttack": 424.8667,
+              "range": 400,
+              "mana": 201.0627
+            },
+            "allyDistance": 428,
+            "enemyDistances": {
+              "6": 396,
+              "9": 1111
+            },
+            "frameOffset": -0.1
+          }
+        },
+        {
+          "t": 284.733,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "16",
+          "hp": "410",
+          "mana": "222.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "motive": "Q-Retreat:术士"
+        },
+        {
+          "t": 284.767,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "410",
+          "mana": "222.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "motive": "Q-Retreat:术士"
+        },
+        {
+          "t": 286.5,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "504",
+          "mana": "219.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "distance": "473.5",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 311.3,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "1010",
+          "mana": "152.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "distance": "425.5",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 311.0,
+              "x": 5426,
+              "y": -5819,
+              "hp": 1010,
+              "maxhp": 1010,
+              "lastAttack": 444.56668,
+              "range": 150,
+              "mana": 151.37514
+            },
+            "ally": {
+              "t": 311.0,
+              "x": 5317,
+              "y": -6293,
+              "hp": 486,
+              "maxhp": 800,
+              "lastAttack": 458.1667,
+              "range": 400,
+              "mana": 251.56274
+            },
+            "allyDistance": 486,
+            "enemyDistances": {
+              "6": 1027,
+              "9": 507
+            },
+            "frameOffset": -0.3
+          }
+        },
+        {
+          "t": 320.667,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "2",
+          "hp": "481",
+          "mana": "190.0",
+          "queued": "0",
+          "target": "npc_dota_hero_warlock",
+          "motive": "Q-Retreat:术士"
+        },
+        {
+          "t": 351.833,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "361",
+          "mana": "223.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 352.8,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "2",
+          "hp": "718",
+          "mana": "184.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "297.8",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "teamfight",
+          "neighboringSnapshotNotAtomic": {
+            "own": {
+              "t": 353.0,
+              "x": 5783,
+              "y": -5325,
+              "hp": 719,
+              "maxhp": 1010,
+              "lastAttack": 500.30002,
+              "range": 150,
+              "mana": 184.37518
+            },
+            "ally": {
+              "t": 353.0,
+              "x": 5822,
+              "y": -5727,
+              "hp": 367,
+              "maxhp": 800,
+              "lastAttack": 500.12888,
+              "range": 400,
+              "mana": 227.56271
+            },
+            "allyDistance": 404,
+            "enemyDistances": {
+              "6": 367,
+              "9": 7207
+            },
+            "frameOffset": 0.2
+          }
+        },
+        {
+          "t": 406.133,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "367",
+          "mana": "176.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        },
+        {
+          "t": 437.967,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "16",
+          "hp": "601",
+          "mana": "375.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "311.9",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 450.533,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "16",
+          "hp": "186",
+          "mana": "310.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "256.0",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "retreat"
+        },
+        {
+          "t": 464.467,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "860",
+          "mana": "651.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_melee",
+          "motive": "Q-LaneMelee"
+        },
+        {
+          "t": 474.9,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "860",
+          "mana": "563.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "motive": "Q-LanePoke"
+        },
+        {
+          "t": 517.933,
+          "ability": "skeleton_king_hellfire_blast",
+          "mode": "1",
+          "hp": "1010",
+          "mana": "375.0",
+          "queued": "0",
+          "target": "npc_dota_hero_dragon_knight",
+          "distance": "521.7",
+          "castRange": "525.0",
+          "tpRemaining": "0.000",
+          "motive": "lane-poke"
+        },
+        {
+          "t": 578.6,
+          "ability": "shadow_shaman_ether_shock",
+          "mode": "1",
+          "hp": "880",
+          "mana": "663.0",
+          "queued": "0",
+          "target": "npc_dota_creep_badguys_ranged",
+          "motive": "Q-LaneRanged"
+        }
+      ],
+      "ownLowerHeroDamageByTarget": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 1742
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 1584
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "target": "npc_dota_hero_warlock",
+          "damage": 868
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "target": "npc_dota_hero_warlock",
+          "damage": 800
+        }
+      ],
+      "returnWindows": [
+        {
+          "range": [
+            407,
+            420
+          ],
+          "slot": 3,
+          "riskSamples": [
+            {
+              "t": 407.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6329,-4665",
+              "target": "none",
+              "queued": "0",
+              "hp": 371.0,
+              "total": 0.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 408.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6376,-4453",
+              "target": "none",
+              "queued": "0",
+              "hp": 375.0,
+              "total": 0.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 409.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6468,-4139",
+              "target": "none",
+              "queued": "0",
+              "hp": 379.0,
+              "total": 0.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 410.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6504,-3811",
+              "target": "none",
+              "queued": "0",
+              "hp": 383.0,
+              "total": 0.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 411.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6541,-3486",
+              "target": "none",
+              "queued": "0",
+              "hp": 387.0,
+              "total": 0.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 412.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6586,-3293",
+              "target": "none",
+              "queued": "0",
+              "hp": 392.0,
+              "total": 0.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 413.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6488,-3285",
+              "target": "none",
+              "queued": "0",
+              "hp": 396.0,
+              "total": 0.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 414.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6488,-3285",
+              "target": "none",
+              "queued": "0",
+              "hp": 430.0,
+              "total": 99.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 415.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 1.0,
+              "pos": "6513,-3321",
+              "target": "none",
+              "queued": "0",
+              "hp": 434.0,
+              "total": 171.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 416.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 16.0,
+              "pos": "6509,-3261",
+              "target": "npc_dota_creep_goodguys_flagbearer:487",
+              "queued": "0",
+              "hp": 438.0,
+              "total": 227.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 417.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 16.0,
+              "pos": "6490,-3210",
+              "target": "none",
+              "queued": "0",
+              "hp": 442.0,
+              "total": 227.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 418.133,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 16.0,
+              "pos": "6380,-3157",
+              "target": "npc_dota_creep_badguys_melee:433",
+              "queued": "0",
+              "hp": 446.0,
+              "total": 269.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 0.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "0.0",
+              "dotUnknown": "false",
+              "wordCount": "0"
+            },
+            {
+              "t": 419.3,
+              "event": "risk-observation",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "mode": 4.0,
+              "pos": "6380,-3157",
+              "target": "none",
+              "queued": "0",
+              "hp": 333.0,
+              "total": 262.0,
+              "field": 0.0,
+              "minion": 0.0,
+              "projectile": 49.0,
+              "unknownField": "false",
+              "unknownProjectile": "false",
+              "dotKnown": "0.0",
+              "dotPossible": "52.0",
+              "dotUnknown": "true",
+              "wordCount": "1",
+              "tradeExit": "trade-survival-reserve"
+            }
+          ],
+          "nearbyFrames": [
+            {
+              "own": {
+                "t": 407.0,
+                "x": 6329,
+                "y": -4665,
+                "hp": 371,
+                "maxhp": 800,
+                "lastAttack": 556.3334,
+                "range": 400,
+                "mana": 74.56257
+              },
+              "ally": {
+                "t": 407.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 4351,
+              "enemyDistances": {
+                "6": 2634,
+                "9": 2193
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 408.0,
+                "x": 6369,
+                "y": -4482,
+                "hp": 375,
+                "maxhp": 800,
+                "lastAttack": 557.69556,
+                "range": 400,
+                "mana": 77.56258
+              },
+              "ally": {
+                "t": 408.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 4441,
+              "enemyDistances": {
+                "6": 2378,
+                "9": 2075
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 409.0,
+                "x": 6464,
+                "y": -4172,
+                "hp": 379,
+                "maxhp": 800,
+                "lastAttack": 557.69556,
+                "range": 400,
+                "mana": 80.56258
+              },
+              "ally": {
+                "t": 409.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 4634,
+              "enemyDistances": {
+                "6": 2264,
+                "9": 2075
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 410.0,
+                "x": 6504,
+                "y": -3844,
+                "hp": 383,
+                "maxhp": 800,
+                "lastAttack": 557.69556,
+                "range": 400,
+                "mana": 83.56258
+              },
+              "ally": {
+                "t": 410.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 4798,
+              "enemyDistances": {
+                "6": 2213,
+                "9": 1992
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 411.0,
+                "x": 6532,
+                "y": -3518,
+                "hp": 387,
+                "maxhp": 800,
+                "lastAttack": 557.69556,
+                "range": 400,
+                "mana": 86.562584
+              },
+              "ally": {
+                "t": 411.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 4967,
+              "enemyDistances": {
+                "6": 2093,
+                "9": 1781
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 412.0,
+                "x": 6586,
+                "y": -3293,
+                "hp": 391,
+                "maxhp": 800,
+                "lastAttack": 557.69556,
+                "range": 400,
+                "mana": 89.562584
+              },
+              "ally": {
+                "t": 412.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 5123,
+              "enemyDistances": {
+                "6": 1929,
+                "9": 1585
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 413.0,
+                "x": 6488,
+                "y": -3285,
+                "hp": 395,
+                "maxhp": 800,
+                "lastAttack": 557.69556,
+                "range": 400,
+                "mana": 92.56259
+              },
+              "ally": {
+                "t": 413.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 5042,
+              "enemyDistances": {
+                "6": 1507,
+                "9": 1179
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 414.0,
+                "x": 6488,
+                "y": -3285,
+                "hp": 429,
+                "maxhp": 800,
+                "lastAttack": 557.69556,
+                "range": 400,
+                "mana": 125.56262
+              },
+              "ally": {
+                "t": 414.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 5042,
+              "enemyDistances": {
+                "6": 1171,
+                "9": 904
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 415.0,
+                "x": 6494,
+                "y": -3294,
+                "hp": 433,
+                "maxhp": 800,
+                "lastAttack": 557.69556,
+                "range": 400,
+                "mana": 128.56262
+              },
+              "ally": {
+                "t": 415.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 5043,
+              "enemyDistances": {
+                "6": 859,
+                "9": 705
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 416.0,
+                "x": 6521,
+                "y": -3292,
+                "hp": 438,
+                "maxhp": 800,
+                "lastAttack": 557.69556,
+                "range": 400,
+                "mana": 131.56262
+              },
+              "ally": {
+                "t": 416.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 5067,
+              "enemyDistances": {
+                "6": 592,
+                "9": 646
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 417.0,
+                "x": 6490,
+                "y": -3210,
+                "hp": 442,
+                "maxhp": 800,
+                "lastAttack": 566.8667,
+                "range": 400,
+                "mana": 134.56262
+              },
+              "ally": {
+                "t": 417.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 5082,
+              "enemyDistances": {
+                "6": 384,
+                "9": 561
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 418.0,
+                "x": 6380,
+                "y": -3157,
+                "hp": 446,
+                "maxhp": 800,
+                "lastAttack": 566.8667,
+                "range": 400,
+                "mana": 137.56264
+              },
+              "ally": {
+                "t": 418.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 5016,
+              "enemyDistances": {
+                "6": 232,
+                "9": 533
+              },
+              "frameOffset": -0.133
+            },
+            {
+              "own": {
+                "t": 419.0,
+                "x": 6380,
+                "y": -3157,
+                "hp": 341,
+                "maxhp": 800,
+                "lastAttack": 566.8667,
+                "range": 400,
+                "mana": 140.56264
+              },
+              "ally": {
+                "t": 419.0,
+                "x": 2139,
+                "y": -5836,
+                "hp": 0,
+                "maxhp": 1010,
+                "lastAttack": 527.10004,
+                "range": 150,
+                "mana": 127.37512
+              },
+              "allyDistance": 5016,
+              "enemyDistances": {
+                "6": 174,
+                "9": 533
+              },
+              "frameOffset": -0.3
+            }
+          ]
+        }
+      ],
+      "releaseReceiptCount": 0,
+      "opponentHeroIncomeAroundAlliedDeaths": [
+        {
+          "death": "npc_dota_hero_skeleton_king",
+          "t": 402.93333333333334,
+          "bracketSeconds": [
+            402.0,
+            404.0
+          ],
+          "enemyOpeningLowerActorsHeroIncomeDelta": {
+            "6": 75,
+            "9": 350
+          }
+        },
+        {
+          "death": "npc_dota_hero_shadow_shaman",
+          "t": 428.2,
+          "bracketSeconds": [
+            428.0,
+            429.0
+          ],
+          "enemyOpeningLowerActorsHeroIncomeDelta": {
+            "6": 73,
+            "9": 213
+          }
+        },
+        {
+          "death": "npc_dota_hero_skeleton_king",
+          "t": 461.26666666666665,
+          "bracketSeconds": [
+            461.0,
+            462.0
+          ],
+          "enemyOpeningLowerActorsHeroIncomeDelta": {
+            "6": 77,
+            "9": 217
+          }
+        },
+        {
+          "death": "npc_dota_hero_warlock",
+          "t": 552.3333333333334,
+          "bracketSeconds": [
+            552.0,
+            553.0
+          ],
+          "enemyOpeningLowerActorsHeroIncomeDelta": {
+            "6": 0,
+            "9": 232
+          }
+        }
+      ]
+    }
+  ],
+  "conditionalProbe": {
+    "source": "temp_build/audit-opening-offense-current.lua",
+    "kind": "Explicitly synthetic coordinator inputs, not atomic replay reconstruction.",
+    "behaviorUnderTest": "a6066836a7bb168a03dec7ab0c82ad77a7329346",
+    "output": [
+      "skeleton_king\tlast-mana\tlaneGate=mana-reserve\tspellOrders=1\tmotive=teamfight",
+      "skeleton_king\tno-wave\tlaneGate=no-wave\tspellOrders=1\tmotive=teamfight",
+      "skeleton_king\trecovering\tlaneGate=recovering\tspellOrders=1\tmotive=teamfight",
+      "skeleton_king\thealthy-wave\tlaneGate=ready\tspellOrders=1\tmotive=teamfight",
+      "shadow_shaman\tlast-mana\tlaneGate=mana-reserve\tspellOrders=1\tmotive=Q-Battle-Weakest:hero",
+      "shadow_shaman\tno-wave\tlaneGate=no-wave\tspellOrders=1\tmotive=Q-Battle-Weakest:hero",
+      "shadow_shaman\trecovering\tlaneGate=recovering\tspellOrders=1\tmotive=Q-Battle-Weakest:hero",
+      "shadow_shaman\thealthy-wave\tlaneGate=ready\tspellOrders=1\tmotive=Q-Battle-Weakest:hero",
+      "8 current-code conditional probes completed; 6 ordinary-lane refusals bypassed"
+    ]
+  }
+}
