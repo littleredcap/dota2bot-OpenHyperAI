@@ -94,10 +94,10 @@
   "runtimeStatus": "48b64e2 played in R315/7023 with every required script and correct manual cutoff. Bottom ordinary gold -675, bottom NW -2176, team NW -1783. Earlier last-hit and reentry review pending.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "874ab0beb030b7a4b6d2fe4fecd99c82eb83305ef67a60741af1bc323f95ebd3",
+    "ability_item_usage_generic.lua": "7a86a7c5c5d6c09a006139d0f9690c1eb371105c91564dc843489521f988f346",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
-    "item_purchase_generic.lua": "71efecb5fe8c319b5708cb8c7db75725b594425b775479ddde464ed46785139a",
+    "item_purchase_generic.lua": "67bccb79c629d15304d3baec4af3856d39cb7d3653f5026b68f1521c41ec31c0",
     "mode_farm_generic.lua": "c855afb0de6980588432e05c4990af803fe48de908688439908fcc5bb72029c4",
     "mode_item_generic.lua": "cf63dd3781401ee12349fc64f0c8e0b7cb1b851016cd84dfc1f8a5ffbc52ce79",
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
@@ -571,6 +571,13 @@
           "TP-CONTROL-INPUT-EVIDENCE"
         ],
         "patchSha256": "929143098d11eef364611d26799f0f48f253ee16d48465ba2d1646f79a33e5f1"
+      },
+      {
+        "kind": "lane-regen-refill",
+        "issues": [
+          "LANE-REGEN-REFILL"
+        ],
+        "patchSha256": "0b78e3fed6ee7932a54e877370a84ee9a0d06358199f1ad5957edb0d42feb9a5"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1319,21 +1326,28 @@
           "PURCHASE-RESULT-COMMIT"
         ],
         "patchSha256": "07b6858d28fa693c1d10d663e925dd4a7eb0840636d030035d13e821ced7fc6a"
+      },
+      {
+        "kind": "lane-regen-refill",
+        "issues": [
+          "LANE-REGEN-REFILL"
+        ],
+        "patchSha256": "0b78e3fed6ee7932a54e877370a84ee9a0d06358199f1ad5957edb0d42feb9a5"
       }
     ]
   },
   "validation": {
-    "lua51Syntax": 117,
-    "luaTestEntries": 33,
-    "behaviorChecks": 891,
+    "lua51Syntax": 118,
+    "luaTestEntries": 34,
+    "behaviorChecks": 931,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R340-qualified;numeric-fail0of1;cohort1of5;tower-route-executed;early-regen-refill-gap-located",
-    "expectedBehaviorChecks": 891,
+    "status": "lane-regen-refill;full-offline931-and118syntax-passed;unplayed;new-cohort0of5",
+    "expectedBehaviorChecks": 931,
     "lastCompleteVerification": {
       "behaviorCode": "f2572d3d07bca4f7cf03f6936b269261b7f691cf",
       "lua51Syntax": 117,
@@ -1341,7 +1355,7 @@
       "behaviorChecks": 891,
       "evidence": "docs/BOT_LANE_RETREAT_DESTINATION_REWRITE_20261212.md"
     },
-    "targetedBehaviorChecks": 27,
+    "targetedBehaviorChecks": 40,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {

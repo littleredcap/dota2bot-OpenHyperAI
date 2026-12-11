@@ -321,6 +321,66 @@ local nextClarityAttempt = -90
 local nextShardAttempt = -90
 
 
+-- Self-stock refill stays in the existing sole purchase owner. It neither
+-- promises delivery nor changes movement, item use or the equipment queue.
+local laneRegen = {spent=0, packs=0, nextAttempt=-90, pendingUntil=-90}
+local function IsHealingStock(item)
+    if item==nil or item:IsNull() then return false end
+    local name=item:GetName()
+    return name=="item_flask" or ((name=="item_tango" or name=="item_tango_single"
+        or name=="item_bottle") and item:GetCurrentCharges()>0)
+end
+
+local function TryLaneRegenRefill(now)
+    if now<30 or now>=600 or now<laneRegen.nextAttempt or now<laneRegen.pendingUntil
+        or laneRegen.packs>=3 or GetGameMode()==23 or Role.IsPvNMode()
+        or not bot:IsAlive() or bot:DistanceFromFountain()<3300 then return false end
+    local lane=bot:GetAssignedLane()
+    if lane~=LANE_TOP and lane~=LANE_BOT then return false end
+    local missing=bot:GetMaxHealth()-bot:GetHealth()
+    if missing<160 or bot:GetHealth()/bot:GetMaxHealth()>0.85
+        or math.max(0,bot:GetHealthRegen())*20>=missing*0.75
+        or bot:HasModifier("modifier_tango_heal") or bot:HasModifier("modifier_flask_healing")
+        or bot:HasModifier("modifier_fountain_aura_buff") or bot:HasModifier("modifier_ice_blast") then return false end
+
+    local hasReceiveSlot,hasStashSlot=false,false
+    for slot=0,14 do
+        local item=bot:GetItemInSlot(slot)
+        if IsHealingStock(item) then return false end
+        if item==nil then
+            if slot<=8 then hasReceiveSlot=true else hasStashSlot=true end
+        end
+    end
+    if not hasReceiveSlot or not hasStashSlot then return false end
+    local carrier=bot.theCourier
+    if carrier~=nil and not carrier:IsNull() and carrier:GetPlayerID()==bot:GetPlayerID() then
+        for slot=0,8 do if IsHealingStock(carrier:GetItemInSlot(slot)) then return false end end
+    elseif bot:GetCourierValue()>0 then
+        -- Unknown own cargo is not proof that no healing is in flight.
+        return false
+    end
+
+    -- Only the immediately selected work is a pending ordinary purchase.
+    -- A Flask at the end of a composite outfit is not stock or delivery.
+    local nextItem=bot.currentComponentToBuy or bot.currListItemToBuy[#bot.currListItemToBuy]
+        or bot.currentItemToBuy or bot.itemToBuy[#bot.itemToBuy]
+    if nextItem=="item_tango" or nextItem=="item_flask" then return false end
+    local cost=GetItemCost("item_tango")
+    if cost<=0 or bot:GetGold()<cost
+        or laneRegen.spent+cost>math.max(cost,math.min(cost*3,bot:GetNetWorth()*0.12)) then return false end
+
+    laneRegen.nextAttempt=now+1.0
+    local result=bot:ActionImmediate_PurchaseItem("item_tango")
+    if result~=PURCHASE_ITEM_SUCCESS then return false end
+    laneRegen.spent=laneRegen.spent+cost
+    laneRegen.packs=laneRegen.packs+1
+    laneRegen.pendingUntil=now+2.0
+    bot.laneRegenPurchase={item="item_tango",at=now}
+    print(string.format("[XY regen-purchase] t=%.3f hero=%s item=item_tango cost=%d spent=%d packs=%d hp=%d/%d",
+        now,bot:GetUnitName(),cost,laneRegen.spent,laneRegen.packs,bot:GetHealth(),bot:GetMaxHealth()))
+    return true
+end
+
 
 function ItemPurchaseThink()
 
@@ -358,6 +418,8 @@ function ItemPurchaseThink()
 		buyBootsStatus = Item.HasBuyBoots( bot )
 		lastBootsCheck = currentTime
 	end
+
+	if TryLaneRegenRefill( currentTime ) then return end
 
 	--辅助定位英雄购买辅助物品
 	if bot.theRole == 'support'

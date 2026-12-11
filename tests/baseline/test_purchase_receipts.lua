@@ -16,6 +16,7 @@ local function setup(opts)
  function bot:GetGold()return s.gold end
  function bot:GetNetWorth()return 1000 end
  function bot:GetActiveMode()return 1 end
+ function bot:GetAssignedLane()return 2 end
  function bot:GetHealth()return 1000 end
  function bot:GetMaxHealth()return 1000 end
  function bot:GetItemInSlot(slot)return s.slots[slot]end
@@ -48,6 +49,7 @@ local function setup(opts)
  local env=setmetatable({GetBot=function()return bot end,GetScriptDirectory=function()return'bots'end,
   require=function(name)return assert(modules[name],name)end,DotaTime=function()return s.clock end,
   GetGameState=function()return 2 end,GAME_STATE_PRE_GAME=1,GAME_STATE_GAME_IN_PROGRESS=2,
+  LANE_TOP=1,LANE_MID=2,LANE_BOT=3,
   GetGameMode=function()return opts.turbo and 23 or 1 end,GetItemCost=function(name)return costs[name]or 100 end,
   IsItemPurchasedFromSecretShop=function()return opts.secret==true end,
   GetItemStockCount=function()return opts.stock or 10 end,GetCourierState=function()return 1 end,COURIER_STATE_IDLE=1,

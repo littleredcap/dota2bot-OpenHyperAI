@@ -77,7 +77,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_exit_contact_memory.json','lane-exit-contact-memory'),
                           ('compatibility_control_input_diagnostics.json','control-input-diagnostics'),
                           ('compatibility_control_public_cooldown.json','control-public-cooldown'),
-                          ('compatibility_retreat_destination.json','retreat-destination')]:
+                          ('compatibility_retreat_destination.json','retreat-destination'),
+                          ('compatibility_lane_regen_refill.json','lane-regen-refill')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

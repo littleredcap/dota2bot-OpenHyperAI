@@ -387,6 +387,40 @@ local function CourierUsageComplement()
 		if cState == COURIER_STATE_AT_BASE and courierHP < 0.8 
 		then return	end
 
+        -- A successful self-refill may prioritize ACTUAL owned cargo here.
+        -- Keep the same courier writer and all preceding danger/repair gates.
+        local refill=bot.laneRegenPurchase
+        if refill~=nil and currentTime<600 and currentTime>=refill.at
+            and currentTime-refill.at<180 and bAliveBot
+            and bot:DistanceFromFountain()>=3300 and not X.IsInvFull(bot)
+            and (cState==COURIER_STATE_AT_BASE or cState==COURIER_STATE_IDLE)
+            and currentTime>courierTime+useCourierCD then
+            local held,stashed=false,false
+            for slot=0,8 do
+                local item=npcCourier:GetItemInSlot(slot)
+                if item~=nil and not item:IsNull() and item:GetName()==refill.item then held=true end
+            end
+            for slot=9,14 do
+                local item=bot:GetItemInSlot(slot)
+                if item~=nil and not item:IsNull() and item:GetName()==refill.item then stashed=true end
+            end
+            local action,phase
+            if held then action,phase=COURIER_ACTION_TRANSFER_ITEMS,"transfer-submitted"
+            elseif stashed and npcCourier:DistanceFromFountain()<800 then
+                action,phase=COURIER_ACTION_TAKE_STASH_ITEMS,"take-submitted"
+            end
+            if action~=nil then
+                bot:ActionImmediate_Courier(npcCourier,action)
+                courierTime=currentTime
+                if not refill[phase] then
+                    refill[phase]=true
+                    print(string.format("[XY regen-delivery] t=%.3f hero=%s item=%s phase=%s",
+                        currentTime,bot:GetUnitName(),refill.item,phase))
+                end
+                return
+            end
+        end
+
 		if cState == COURIER_STATE_IDLE and npcCourier:DistanceFromFountain() > 800
 		then
 			J.SetReportMotive( bDebugCourier, "让空闲的信使返回" )

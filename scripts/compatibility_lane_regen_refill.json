@@ -1,0 +1,140 @@
+{
+  "format": 1,
+  "clientBuild": 7026,
+  "sourceRevision": 11333096,
+  "baselineCommit": "74058d8299a5442e64bc35d2692534da5a3cdc90",
+  "files": {
+    "item_purchase_generic.lua": {
+      "baseSha256": "71efecb5fe8c319b5708cb8c7db75725b594425b775479ddde464ed46785139a",
+      "resultSha256": "67bccb79c629d15304d3baec4af3856d39cb7d3653f5026b68f1521c41ec31c0",
+      "issues": [
+        "LANE-REGEN-REFILL"
+      ],
+      "operations": [
+        {
+          "startLine": 323,
+          "before": [],
+          "after": [
+            "-- Self-stock refill stays in the existing sole purchase owner. It neither\r\n",
+            "-- promises delivery nor changes movement, item use or the equipment queue.\r\n",
+            "local laneRegen = {spent=0, packs=0, nextAttempt=-90, pendingUntil=-90}\r\n",
+            "local function IsHealingStock(item)\r\n",
+            "    if item==nil or item:IsNull() then return false end\r\n",
+            "    local name=item:GetName()\r\n",
+            "    return name==\"item_flask\" or ((name==\"item_tango\" or name==\"item_tango_single\"\r\n",
+            "        or name==\"item_bottle\") and item:GetCurrentCharges()>0)\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function TryLaneRegenRefill(now)\r\n",
+            "    if now<30 or now>=600 or now<laneRegen.nextAttempt or now<laneRegen.pendingUntil\r\n",
+            "        or laneRegen.packs>=3 or GetGameMode()==23 or Role.IsPvNMode()\r\n",
+            "        or not bot:IsAlive() or bot:DistanceFromFountain()<3300 then return false end\r\n",
+            "    local lane=bot:GetAssignedLane()\r\n",
+            "    if lane~=LANE_TOP and lane~=LANE_BOT then return false end\r\n",
+            "    local missing=bot:GetMaxHealth()-bot:GetHealth()\r\n",
+            "    if missing<160 or bot:GetHealth()/bot:GetMaxHealth()>0.85\r\n",
+            "        or math.max(0,bot:GetHealthRegen())*20>=missing*0.75\r\n",
+            "        or bot:HasModifier(\"modifier_tango_heal\") or bot:HasModifier(\"modifier_flask_healing\")\r\n",
+            "        or bot:HasModifier(\"modifier_fountain_aura_buff\") or bot:HasModifier(\"modifier_ice_blast\") then return false end\r\n",
+            "\r\n",
+            "    local hasReceiveSlot,hasStashSlot=false,false\r\n",
+            "    for slot=0,14 do\r\n",
+            "        local item=bot:GetItemInSlot(slot)\r\n",
+            "        if IsHealingStock(item) then return false end\r\n",
+            "        if item==nil then\r\n",
+            "            if slot<=8 then hasReceiveSlot=true else hasStashSlot=true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not hasReceiveSlot or not hasStashSlot then return false end\r\n",
+            "    local carrier=bot.theCourier\r\n",
+            "    if carrier~=nil and not carrier:IsNull() and carrier:GetPlayerID()==bot:GetPlayerID() then\r\n",
+            "        for slot=0,8 do if IsHealingStock(carrier:GetItemInSlot(slot)) then return false end end\r\n",
+            "    elseif bot:GetCourierValue()>0 then\r\n",
+            "        -- Unknown own cargo is not proof that no healing is in flight.\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "\r\n",
+            "    -- Only the immediately selected work is a pending ordinary purchase.\r\n",
+            "    -- A Flask at the end of a composite outfit is not stock or delivery.\r\n",
+            "    local nextItem=bot.currentComponentToBuy or bot.currListItemToBuy[#bot.currListItemToBuy]\r\n",
+            "        or bot.currentItemToBuy or bot.itemToBuy[#bot.itemToBuy]\r\n",
+            "    if nextItem==\"item_tango\" or nextItem==\"item_flask\" then return false end\r\n",
+            "    local cost=GetItemCost(\"item_tango\")\r\n",
+            "    if cost<=0 or bot:GetGold()<cost\r\n",
+            "        or laneRegen.spent+cost>math.max(cost,math.min(cost*3,bot:GetNetWorth()*0.12)) then return false end\r\n",
+            "\r\n",
+            "    laneRegen.nextAttempt=now+1.0\r\n",
+            "    local result=bot:ActionImmediate_PurchaseItem(\"item_tango\")\r\n",
+            "    if result~=PURCHASE_ITEM_SUCCESS then return false end\r\n",
+            "    laneRegen.spent=laneRegen.spent+cost\r\n",
+            "    laneRegen.packs=laneRegen.packs+1\r\n",
+            "    laneRegen.pendingUntil=now+2.0\r\n",
+            "    bot.laneRegenPurchase={item=\"item_tango\",at=now}\r\n",
+            "    print(string.format(\"[XY regen-purchase] t=%.3f hero=%s item=item_tango cost=%d spent=%d packs=%d hp=%d/%d\",\r\n",
+            "        now,bot:GetUnitName(),cost,laneRegen.spent,laneRegen.packs,bot:GetHealth(),bot:GetMaxHealth()))\r\n",
+            "    return true\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 360,
+          "before": [],
+          "after": [
+            "\r\n",
+            "\tif TryLaneRegenRefill( currentTime ) then return end\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "874ab0beb030b7a4b6d2fe4fecd99c82eb83305ef67a60741af1bc323f95ebd3",
+      "resultSha256": "7a86a7c5c5d6c09a006139d0f9690c1eb371105c91564dc843489521f988f346",
+      "issues": [
+        "LANE-REGEN-REFILL"
+      ],
+      "operations": [
+        {
+          "startLine": 388,
+          "before": [],
+          "after": [
+            "\r\n",
+            "        -- A successful self-refill may prioritize ACTUAL owned cargo here.\r\n",
+            "        -- Keep the same courier writer and all preceding danger/repair gates.\r\n",
+            "        local refill=bot.laneRegenPurchase\r\n",
+            "        if refill~=nil and currentTime<600 and currentTime>=refill.at\r\n",
+            "            and currentTime-refill.at<180 and bAliveBot\r\n",
+            "            and bot:DistanceFromFountain()>=3300 and not X.IsInvFull(bot)\r\n",
+            "            and (cState==COURIER_STATE_AT_BASE or cState==COURIER_STATE_IDLE)\r\n",
+            "            and currentTime>courierTime+useCourierCD then\r\n",
+            "            local held,stashed=false,false\r\n",
+            "            for slot=0,8 do\r\n",
+            "                local item=npcCourier:GetItemInSlot(slot)\r\n",
+            "                if item~=nil and not item:IsNull() and item:GetName()==refill.item then held=true end\r\n",
+            "            end\r\n",
+            "            for slot=9,14 do\r\n",
+            "                local item=bot:GetItemInSlot(slot)\r\n",
+            "                if item~=nil and not item:IsNull() and item:GetName()==refill.item then stashed=true end\r\n",
+            "            end\r\n",
+            "            local action,phase\r\n",
+            "            if held then action,phase=COURIER_ACTION_TRANSFER_ITEMS,\"transfer-submitted\"\r\n",
+            "            elseif stashed and npcCourier:DistanceFromFountain()<800 then\r\n",
+            "                action,phase=COURIER_ACTION_TAKE_STASH_ITEMS,\"take-submitted\"\r\n",
+            "            end\r\n",
+            "            if action~=nil then\r\n",
+            "                bot:ActionImmediate_Courier(npcCourier,action)\r\n",
+            "                courierTime=currentTime\r\n",
+            "                if not refill[phase] then\r\n",
+            "                    refill[phase]=true\r\n",
+            "                    print(string.format(\"[XY regen-delivery] t=%.3f hero=%s item=%s phase=%s\",\r\n",
+            "                        currentTime,bot:GetUnitName(),refill.item,phase))\r\n",
+            "                end\r\n",
+            "                return\r\n",
+            "            end\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
