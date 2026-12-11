@@ -1,0 +1,34 @@
+{
+  "code": "4314735372b27745e64120f39efbbb30038a2a51",
+  "policyBase": "03e0e562b5c394acfef0cb9ff2ad5583fa3c14e2",
+  "purpose": "Read-only actual control-observer inputs; no cooldown policy changes",
+  "build": false,
+  "liveMatch": false,
+  "qualifiedMatches": 0,
+  "lua51Syntax": 115,
+  "luaTestEntries": 31,
+  "behaviorChecks": 826,
+  "targetedChecks": 16,
+  "strictOrigin": true,
+  "strictLogSha256": "30ea2cf21bd763764633919b48bfdd7fa0ff5212223ee252049869c8ee9cc91d",
+  "defaults": {
+    "enabled": false,
+    "cutoff": 600,
+    "rowsPerBot": 2400,
+    "sourceSampleSeconds": 0.05
+  },
+  "localLog": "D:\\workspace\\OpenHyperAI\\temp_build\\control-input-diagnostics\\strict-offline.log",
+  "hypotheses": [
+    "callback gaps or gate timing",
+    "aggregate stun versus generic modifier",
+    "same-timestamp stun edge",
+    "callable userdata API method guards",
+    "actual visible mana/phase/projectile and base ability fields"
+  ],
+  "safety": [
+    "no enemy cooldown-remaining reads",
+    "no hidden source private reads",
+    "no action calls or queue changes",
+    "separate private diagnostic state"
+  ]
+}
