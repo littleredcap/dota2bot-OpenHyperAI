@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "48b64e2 played in R315/7023 with every required script and correct manual cutoff. Bottom ordinary gold -675, bottom NW -2176, team NW -1783. Earlier last-hit and reentry review pending.",
+  "runtimeStatus": "e7aa08d8 played in R345/7028 with five loaded heroes, correct native4x and602.3 manual cutoff; bottom creep+128,XP+160,NW-628,team-378. One loaded old-equipment return collection executed; economic acceptance and TP/attack-gap review remain open.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "4bb82ed3aee10cba01a88c4c617ebd3b1adfa2a93c6fe34260ce6e3424424844",
@@ -1379,10 +1379,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "lane-supply-return-collection;complete1016-behavior-121syntax-36entries-passed;unplayed;new-cohort0of5",
+    "status": "R345-standard10minute-fail;e7aa08d8-7028-cohort1of5-pass0;bottom0deaths-creep+128-XP+160-NW-628;one-equipment-return-collection-executed",
     "expectedBehaviorChecks": 1016,
     "lastCompleteVerification": {
       "behaviorCode": "e7aa08d87f3c99822d50a40e559895cb3182b517",
@@ -1407,7 +1407,9 @@
       "steamAppBuild": 27328316,
       "evidence": "docs/evidence/client-7028-compatibility-20261212.json",
       "fixedFiveHeroDefinitionsUnchanged": true,
-      "liveVerified": false
+      "liveVerified": true,
+      "liveVerifiedScope": "R345 fixed five hero loaded paths only; no Lua errors, economic gate failed; other48/full API not certified",
+      "matchId": "9136285148"
     }
   },
   "liveMatches": [
@@ -2306,6 +2308,29 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9136110276.md"
+    },
+    {
+      "round": 345,
+      "matchId": "9136285148",
+      "code": "e7aa08d87f3c99822d50a40e559895cb3182b517",
+      "clientBuild": 7028,
+      "sourceRevision": 11335367,
+      "complete": true,
+      "qualified": true,
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -7.466666666666667,
+      "speedReceiptType": "native-console-and-replicated-demo",
+      "formalClock": "10:00.13",
+      "actualEndSeconds": 603.6,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 128,
+        "bottomNetWorthDelta": -628,
+        "teamNetWorthDelta": -378
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9136285148.md"
     }
   ],
   "temporaryRollbacks": [
