@@ -13,7 +13,7 @@
   "incomplete": true,
   "qualificationReasons": [
     "unconfirmed4x;replay host_timescale changes empty",
-    "opponent Warlock opening mid70/70",
+    "opponent Warlock absent from side lane; river coordinates misbucketed as mid",
     "ended before5/10minute cutoffs"
   ],
   "cohort": {
@@ -157,7 +157,7 @@
   "windows": [
     [
       "0:35–1:45",
-      "开局每英雄70个位置样本；对手术士70/70在中，与火枪双中，下路仅龙骑。",
+      "对手术士70/70被粗坐标桶标成mid；复核约1200/−1213为下河道，不证明与火枪同线，下路初段缺术士。",
       "非标准分路，不计下路对照。"
     ],
     [
@@ -1696,5 +1696,36 @@
       339
     ],
     "finishedUtc": "2026-12-11T17:01:22.5145878Z"
+  },
+  "openingClassificationCorrectionR340": {
+    "round": 339,
+    "matchId": "9135487681",
+    "slot": "9",
+    "hero": "warlock",
+    "samples": [
+      {
+        "t": 39.8,
+        "x": 1200,
+        "y": -1213,
+        "hp": 680,
+        "maxhp": 680
+      },
+      {
+        "t": 64.8,
+        "x": 1234,
+        "y": -1247,
+        "hp": 680,
+        "maxhp": 680
+      },
+      {
+        "t": 94.8,
+        "x": 1240,
+        "y": -1228,
+        "hp": 680,
+        "maxhp": 680
+      }
+    ],
+    "finding": "The coarse top/mid/bottom coordinate proxy labelled lower river positions as mid. These samples do not establish shared mid-lane presence with Sniper. Offlane absence and speed/end violations remain.",
+    "qualificationUnchanged": true
   }
 }

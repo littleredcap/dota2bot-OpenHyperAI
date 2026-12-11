@@ -1332,7 +1332,7 @@
     "liveMatch": true,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R339-early-aborted;unconfirmed4x-nonstandard-lanes;pilot-route-opportunities0;qualified-cohort0of5",
+    "status": "R340-qualified;numeric-fail0of1;cohort1of5;tower-route-executed;early-regen-refill-gap-located",
     "expectedBehaviorChecks": 891,
     "lastCompleteVerification": {
       "behaviorCode": "f2572d3d07bca4f7cf03f6936b269261b7f691cf",
@@ -2087,7 +2087,8 @@
         "native4x not confirmed; no replay host_timescale changes",
         "late manual end654.2, planned602"
       ],
-      "report": "docs/BOT_MATCH_REGRESSION_9135139433.md"
+      "report": "docs/BOT_MATCH_REGRESSION_9135139433.md",
+      "openingClassificationCorrection": "R340 position audit: lower river, not proven double-mid; qualification unchanged"
     },
     {
       "round": 338,
@@ -2128,10 +2129,33 @@
       "stagePass": false,
       "qualificationReasons": [
         "unconfirmed4x;replay host_timescale changes empty",
-        "opponent Warlock opening mid70/70",
+        "opponent Warlock offlane lower river; not proven double-mid",
         "ended before5/10minute cutoffs"
       ],
-      "report": "docs/BOT_MATCH_REGRESSION_9135487681.md"
+      "report": "docs/BOT_MATCH_REGRESSION_9135487681.md",
+      "openingClassificationCorrection": "R340 position audit: lower river, not proven double-mid; qualification unchanged"
+    },
+    {
+      "round": 340,
+      "matchId": "9135558614",
+      "code": "f2572d3d07bca4f7cf03f6936b269261b7f691cf",
+      "clientBuild": 7026,
+      "sourceRevision": 11333096,
+      "complete": true,
+      "qualified": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": 34.46666666666667,
+      "speedReceiptType": "native-console-and-replicated-demo",
+      "formalClock": "10:00.13",
+      "actualEndSeconds": 603.1333333333333,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -301,
+        "bottomNetWorthDelta": -407,
+        "teamNetWorthDelta": 1415
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9135558614.md"
     }
   ],
   "temporaryRollbacks": [
