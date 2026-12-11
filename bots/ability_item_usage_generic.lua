@@ -316,6 +316,58 @@ local courierTime = -90
 local cState = -1
 bot.SShopUser = false
 local nReturnTime = -90
+-- Real owned payloads arbitrate early-lane collection before the generic
+-- cheap-stash equipment redelivery. Planning never sends a courier order.
+local function courierHealingItem(item)
+    if item==nil or item:IsNull() then return nil end
+    local name=item:GetName()
+    if name=="item_flask" or ((name=="item_tango" or name=="item_tango_single"
+        or name=="item_bottle") and item:GetCurrentCharges()>0) then return name end
+end
+
+function X.GetEarlySupplyCourierPlan(npcCourier,cState,at)
+    if at<30 or at>=600 or not bot:IsAlive() or bot:DistanceFromFountain()<3300
+        or X.IsInvFull(bot) or npcCourier:GetPlayerID()~=bot:GetPlayerID() then return nil end
+    local lane=bot:GetAssignedLane()
+    if lane~=LANE_TOP and lane~=LANE_BOT then return nil end
+    local held,stashed
+    for slot=0,8 do held=held or courierHealingItem(npcCourier:GetItemInSlot(slot)) end
+    for slot=9,14 do stashed=stashed or courierHealingItem(bot:GetItemInSlot(slot)) end
+    if held then
+        -- Do not turn already usable health cargo into a collection detour.
+        -- A returning carrier keeps the original danger/delivery behavior.
+        if cState==COURIER_STATE_AT_BASE or cState==COURIER_STATE_IDLE then
+            return {action=COURIER_ACTION_TRANSFER_ITEMS,phase="transfer-submitted",item=held,reason="deliver-health"}
+        end
+    elseif stashed then
+        if cState==COURIER_STATE_RETURNING_TO_BASE then
+            -- The valid return order already exists. In particular, do not
+            -- let the later stash<100 equipment branch steal this leg.
+            -- A recovered recipient can still use the original equipment
+            -- delivery; pending future stock alone must not delay it.
+            local missing=bot:GetMaxHealth()-bot:GetHealth()
+            if missing>=160 and bot:GetHealth()<=bot:GetMaxHealth()*0.85
+                and not bot:HasModifier("modifier_flask_healing")
+                and not bot:HasModifier("modifier_fountain_aura_buff") then
+                return {item=stashed,reason="collect-returning"}
+            end
+            return nil
+        end
+        if cState==COURIER_STATE_IDLE and npcCourier:DistanceFromFountain()>=800 then
+            return {action=COURIER_ACTION_RETURN_STASH_ITEMS,item=stashed,reason="collect-return"}
+        end
+        if cState==COURIER_STATE_AT_BASE or cState==COURIER_STATE_IDLE then
+            if J.Item.GetEmptyInventoryAmount(npcCourier)>0 then
+                return {action=COURIER_ACTION_TAKE_STASH_ITEMS,phase="take-submitted",item=stashed,reason="collect-take"}
+            end
+            -- A full equipment carrier cannot collect the waiting health.
+            -- Free its real cargo through the existing delivery action.
+            return {action=COURIER_ACTION_TRANSFER_ITEMS,item=stashed,reason="cargo-full-deliver-current"}
+        end
+    end
+end
+
+
 local function CourierUsageComplement()
 
 	if GetGameMode() == 23
@@ -387,39 +439,33 @@ local function CourierUsageComplement()
 		if cState == COURIER_STATE_AT_BASE and courierHP < 0.8 
 		then return	end
 
-        -- A successful self-refill may prioritize ACTUAL owned cargo here.
-        -- Keep the same courier writer and all preceding danger/repair gates.
-        local refill=bot.laneRegenPurchase
-        if refill~=nil and currentTime<600 and currentTime>=refill.at
-            and currentTime-refill.at<180 and bAliveBot
-            and bot:DistanceFromFountain()>=3300 and not X.IsInvFull(bot)
-            and (cState==COURIER_STATE_AT_BASE or cState==COURIER_STATE_IDLE)
-            and currentTime>courierTime+useCourierCD then
-            local held,stashed=false,false
-            for slot=0,8 do
-                local item=npcCourier:GetItemInSlot(slot)
-                if item~=nil and not item:IsNull() and item:GetName()==refill.item then held=true end
-            end
-            for slot=9,14 do
-                local item=bot:GetItemInSlot(slot)
-                if item~=nil and not item:IsNull() and item:GetName()==refill.item then stashed=true end
-            end
-            local action,phase
-            if held then action,phase=COURIER_ACTION_TRANSFER_ITEMS,"transfer-submitted"
-            elseif stashed and npcCourier:DistanceFromFountain()<800 then
-                action,phase=COURIER_ACTION_TAKE_STASH_ITEMS,"take-submitted"
-            end
-            if action~=nil then
-                bot:ActionImmediate_Courier(npcCourier,action)
+        -- This remains the sole courier action owner, after danger/repair.
+        -- Actual stash/cargo outranks an optional purchase receipt's age.
+        local supply=X.GetEarlySupplyCourierPlan(npcCourier,cState,currentTime)
+        if supply~=nil then
+            local submitted=supply.action~=nil and currentTime>courierTime+useCourierCD
+            if submitted then
+                bot:ActionImmediate_Courier(npcCourier,supply.action)
                 courierTime=currentTime
-                if not refill[phase] then
-                    refill[phase]=true
+                local refill=bot.laneRegenPurchase
+                if refill~=nil and refill.item==supply.item and supply.phase~=nil
+                    and currentTime>=refill.at and not refill[supply.phase] then
+                    refill[supply.phase]=true
                     print(string.format("[XY regen-delivery] t=%.3f hero=%s item=%s phase=%s",
-                        currentTime,bot:GetUnitName(),refill.item,phase))
+                        currentTime,bot:GetUnitName(),supply.item,supply.phase))
                 end
-                return
             end
+            if bot.xingyiLaneSafetyTrace==true then
+                local old=bot.publicSupplyCourierTrace
+                if submitted or old==nil or old.reason~=supply.reason or currentTime-old.at>=2 then
+                    bot.publicSupplyCourierTrace={at=currentTime,reason=supply.reason}
+                    print(string.format("[XY courier-supply] t=%.3f hero=%s item=%s state=%s reason=%s submitted=%s",
+                        currentTime,bot:GetUnitName(),supply.item,tostring(cState),supply.reason,tostring(submitted)))
+                end
+            end
+            return
         end
+
 
 		if cState == COURIER_STATE_IDLE and npcCourier:DistanceFromFountain() > 800
 		then

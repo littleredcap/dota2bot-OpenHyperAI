@@ -1,0 +1,143 @@
+-- Real R344 callback input: an equipment redelivery stole the return leg
+-- while already purchased Tango waited in stash. Orders are not receipts.
+local setup=dofile('tests/baseline/lane_supply_fixture.lua')
+local passed,errors=0,{}
+local function test(name,fn)local ok,e=pcall(fn);if ok then passed=passed+1 else errors[#errors+1]=name..': '..tostring(e)end end
+local function returning()
+ local s=setup();s.clock=228.167;s:receipt();s.gold=500;s.courierValue=250;s.stashValue=90
+ s.courierState=s.env.COURIER_STATE_RETURNING_TO_BASE;s.courier.fountainDistance=4500;s.courier.x=-6000
+ s.courierSlots[0]=s:item('item_gauntlets');s.courierSlots[1]=s:item('item_recipe_bracer');s.slots[9]=s:item('item_tango',3)
+ return s
+end
+test('R3443:48 returning equipment cannot turn away from an actual stash Tango',function()
+ local s=returning();s:delivery();assert(#s.orders==0,'return leg stolen by equipment redelivery')
+end)
+test('the same pending payload keeps the return leg after the old receipt expires',function()
+ local s=returning();s.clock=430;s:delivery();assert(#s.orders==0)
+end)
+test('actual fixed-build Flask protects collection without a refill marker',function()
+ local s=returning();s.bot.laneRegenPurchase=nil;s.slots[9]=s:item('item_flask',0);s.stashValue=110;s:delivery();assert(#s.orders==0)
+end)
+test('a cheap shared Tango is health even below the generic100gold stash threshold',function()
+ local s=returning();s.bot.laneRegenPurchase=nil;s.slots[9]=s:item('item_tango_single',1);s.stashValue=30;s:delivery();assert(#s.orders==0)
+end)
+test('a charged bottle is real collection stock',function()
+ local s=returning();s.slots[9]=s:item('item_bottle',1);s:delivery();assert(#s.orders==0)
+end)
+test('zero Tango or bottle charges cannot acquire a collection hold',function()
+ for _,name in ipairs({'item_tango','item_tango_single','item_bottle'})do
+  local s=returning();s.slots[9]=s:item(name,0);s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+ end
+end)
+test('ordinary cheap equipment in stash keeps the legacy redelivery',function()
+ local s=returning();s.slots[9]=s:item('item_branches');s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('a receipt without an actual healing item cannot hold a courier',function()
+ local s=returning();s.slots[9]=nil;s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('deferred healing somewhere in the build is not actual collection stock',function()
+ local s=returning();s.slots[9]=nil;s.bot.itemToBuy={'item_flask','item_boots'};s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('mid lane keeps its existing dispatch',function()
+ local s=returning();s.lane=2;s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('post10minutes keeps its existing dispatch',function()
+ local s=returning();s.clock=600;s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('pregame does not acquire an early-lane collection hold',function()
+ local s=returning();s.clock=-20;s.courierValue=0;s:delivery();assert(#s.orders==0)
+end)
+test('after recipient returns to fountain, collection does not hold old equipment',function()
+ local s=returning();s.bot.fountainDistance=100;s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('actual health already on the carrier keeps the existing delivery path',function()
+ local s=returning();s.courierSlots[2]=s:item('item_tango',1);s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('returning carrier without cargo keeps returning without command spam',function()
+ local s=returning();s.courierSlots={};s.courierValue=0;s:delivery();s:delivery(.1);assert(#s.orders==0)
+end)
+test('collection reaches at-base intake before secret-shop or equipment decisions',function()
+ local s=returning();s:delivery();s.orders={};s.clock=246;s.courierState=s.env.COURIER_STATE_AT_BASE;s.courier.fountainDistance=0
+ s.courierSlots={};s.courierValue=0;s.bot.SecretShop=true;s:expectDelivery(s.env.COURIER_ACTION_TAKE_STASH_ITEMS)
+end)
+test('at-base intake depends on actual health, not receipt freshness',function()
+ local s=returning();s.clock=430;s.courierState=s.env.COURIER_STATE_AT_BASE;s.courier.fountainDistance=0;s.courierSlots={};s.courierValue=0
+ s:expectDelivery(s.env.COURIER_ACTION_TAKE_STASH_ITEMS)
+end)
+test('at-base fixed healing intake does not require an optional-purchase receipt',function()
+ local s=returning();s.bot.laneRegenPurchase=nil;s.courierState=s.env.COURIER_STATE_AT_BASE;s.courier.fountainDistance=0
+ s.courierSlots={};s.courierValue=0;s.slots[9]=s:item('item_flask',0);s:expectDelivery(s.env.COURIER_ACTION_TAKE_STASH_ITEMS)
+end)
+test('idle away from base with equipment returns to collect actual stash health',function()
+ local s=returning();s.courierState=s.env.COURIER_STATE_IDLE;s:expectDelivery(s.env.COURIER_ACTION_RETURN_STASH_ITEMS)
+end)
+test('idle at home takes stash health instead of returning again',function()
+ local s=returning();s.courierState=s.env.COURIER_STATE_IDLE;s.courier.fountainDistance=0;s.courierSlots={};s.courierValue=0
+ s:expectDelivery(s.env.COURIER_ACTION_TAKE_STASH_ITEMS)
+end)
+test('a full equipment courier delivers current cargo instead of pretending to collect',function()
+ local s=returning();s.courierState=s.env.COURIER_STATE_AT_BASE;s.courier.fountainDistance=0
+ for i=0,8 do s.courierSlots[i]=s:item('item_branches')end
+ s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('a full carrier can still deliver its actual healing cargo',function()
+ local s=returning();s.courierState=s.env.COURIER_STATE_AT_BASE;s.courier.fountainDistance=0
+ for i=0,8 do s.courierSlots[i]=s:item('item_branches')end;s.courierSlots[0]=s:item('item_tango')
+ s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('danger remains ahead of collection and is not overridden in the same callback',function()
+ local s=returning();s.courierThreat=true;s:expectDelivery(s.env.COURIER_ACTION_RETURN_STASH_ITEMS)
+end)
+test('at-base repair still outranks collection',function()
+ local s=returning();s.courierState=s.env.COURIER_STATE_AT_BASE;s.courier.fountainDistance=0;s.courier.hp=200
+ s:delivery();assert(#s.orders==0)
+end)
+test('dead recipient does not acquire a collection mission',function()
+ local s=returning();s.bot.dead=true;s:delivery();assert(#s.orders==0)
+end)
+test('dead courier does not acquire a collection mission',function()
+ local s=returning();s.courierState=s.env.COURIER_STATE_DEAD;s:delivery();assert(#s.orders==0)
+end)
+test('full recipient does not acquire optional healing intake',function()
+ local s=returning();s.courierState=s.env.COURIER_STATE_AT_BASE;s.courier.fountainDistance=0
+ for i=0,8 do s.slots[i]=s:item('item_branches')end;s:delivery();assert(#s.orders==0)
+end)
+test('collection planner never reads foreign courier inventory',function()
+ local s=returning();s.foreignCourier=true;s.courierValue=0;s.courierSlots={}
+ s.courier.GetItemInSlot=function()error('foreign courier inventory')end;s:delivery();assert(#s.orders==0)
+end)
+test('one intake does not consume equipment queue or claim delivery',function()
+ local s=returning();s.courierState=s.env.COURIER_STATE_AT_BASE;s.courier.fountainDistance=0;s.courierSlots={};s.courierValue=0
+ s:expectDelivery(s.env.COURIER_ACTION_TAKE_STASH_ITEMS)
+ assert(s.bot.currentComponentToBuy=='item_boots'and #s.bot.currListItemToBuy==1 and not s.bot.laneRegenPurchase.delivered)
+end)
+test('repeated callback respects the existing courier command cooldown',function()
+ local s=returning();s.courierState=s.env.COURIER_STATE_AT_BASE;s.courier.fountainDistance=0;s.courierSlots={};s.courierValue=0
+ s:expectDelivery(s.env.COURIER_ACTION_TAKE_STASH_ITEMS);s.clock=s.clock+.1;s:delivery();assert(#s.orders==1)
+end)
+test('after stash collection and actual receipt, no collection hold remains',function()
+ local s=returning();s.slots[9]=nil;s.slots[0]=s:item('item_tango',3);s.courierSlots={};s.courierValue=0;s:delivery();assert(#s.orders==0)
+end)
+test('fully recovered recipient keeps a valid immediate equipment delivery',function()
+ local s=returning();s.bot.hp=s.bot.maxhp;s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('a minor wound alone cannot defer currently useful equipment',function()
+ local s=returning();s.bot.hp=s.bot.maxhp-60;s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('protected Flask recovery does not acquire another health collection hold',function()
+ local s=returning();s.bot.modifiers={modifier_flask_healing=true};s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('already carried health can still be delivered to a recovered recipient',function()
+ local s=returning();s.bot.hp=s.bot.maxhp;s.courierState=s.env.COURIER_STATE_IDLE;s.courierSlots[2]=s:item('item_tango',3)
+ s:expectDelivery(s.env.COURIER_ACTION_TRANSFER_ITEMS)
+end)
+test('a dispatch after a rejected poll has its own read-only acceptance receipt',function()
+ local s=returning();s.bot.xingyiLaneSafetyTrace=true;s.courierState=s.env.COURIER_STATE_AT_BASE
+ s.courier.fountainDistance=0;s.courierSlots={};s.courierValue=0
+ s:delivery();s.clock=s.clock+2.033;s:delivery();s.clock=s.clock+.300;s:delivery()
+ local accepted=0
+ for _,line in ipairs(s.logs)do if line:find('[XY courier-supply]',1,true)and line:find('submitted=true',1,true)then accepted=accepted+1 end end
+ assert(#s.orders==2 and accepted==2,'rejected sampling hid a submitted courier action')
+end)
+for _,e in ipairs(errors)do io.stderr:write(e,'\n')end
+print('Lane supply courier: '..passed..' passed, '..#errors..' failed');assert(#errors==0)

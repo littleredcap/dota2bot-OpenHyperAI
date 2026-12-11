@@ -94,7 +94,7 @@
   "runtimeStatus": "48b64e2 played in R315/7023 with every required script and correct manual cutoff. Bottom ordinary gold -675, bottom NW -2176, team NW -1783. Earlier last-hit and reentry review pending.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "7a86a7c5c5d6c09a006139d0f9690c1eb371105c91564dc843489521f988f346",
+    "ability_item_usage_generic.lua": "4bb82ed3aee10cba01a88c4c617ebd3b1adfa2a93c6fe34260ce6e3424424844",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
@@ -599,6 +599,13 @@
           "LANE-REGEN-REFILL"
         ],
         "patchSha256": "0b78e3fed6ee7932a54e877370a84ee9a0d06358199f1ad5957edb0d42feb9a5"
+      },
+      {
+        "kind": "lane-supply-return-collection",
+        "issues": [
+          "LANE-SUPPLY-RETURN-COLLECTION"
+        ],
+        "patchSha256": "fb6569a0c37a8d6393cf32ed0dc33820ae498668d33cd8985a432227872b6b25"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1366,17 +1373,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 119,
-    "luaTestEntries": 35,
-    "behaviorChecks": 980,
+    "lua51Syntax": 121,
+    "luaTestEntries": 36,
+    "behaviorChecks": 1016,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R344-standard10minute-fail;553b2a98-cohort1of5-pass0;bottom0deaths-creep+348-NW-672;absolute-creep-output-down248",
-    "expectedBehaviorChecks": 980,
+    "status": "lane-supply-return-collection;complete1016-behavior-121syntax-36entries-passed;unplayed;new-cohort0of5",
+    "expectedBehaviorChecks": 1016,
     "lastCompleteVerification": {
       "behaviorCode": "553b2a98a82812e59e3cfd9453ececf50315ddff",
       "lua51Syntax": 119,
@@ -1384,8 +1391,8 @@
       "behaviorChecks": 980,
       "evidence": "docs/BOT_VISIBLE_CASTER_PLAN_REWRITE_20261212.md"
     },
-    "targetedBehaviorChecks": 129,
-    "targetedLuaTestEntries": 3,
+    "targetedBehaviorChecks": 83,
+    "targetedLuaTestEntries": 2,
     "modifiedLuaSyntaxChecks": 1,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
