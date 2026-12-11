@@ -154,7 +154,7 @@ local abilityR = bot:GetAbilityByName( sAbilityList[6] )
 local talent3 = bot:GetAbilityByName( sTalentList[3] )
 local talent7 = bot:GetAbilityByName( sTalentList[7] )
 
-local castQDesire, castQTarget
+local castQDesire, castQTarget, castQPurpose
 local castWDesire, castWTarget
 local castEDesire, castETarget
 local castRDesire, castRLocation
@@ -212,7 +212,11 @@ function X.SkillsComplement()
 	end
 
 
-	castQDesire, castQTarget, sMotive = X.ConsiderQ(leaving)
+	castQDesire, castQTarget, sMotive, castQPurpose = X.ConsiderQ(leaving)
+    if castQDesire > 0 and not J.CanCommitOpeningSpell(bot,abilityQ,castQTarget,
+        abilityQ:GetSpecialValueInt("damage"),castQPurpose) then
+        castQDesire = 0
+    end
 	if ( castQDesire > 0 )
 	then
 		J.SetReportMotive( bDebugMode, sMotive )
@@ -274,7 +278,7 @@ function X.ConsiderQ(leaving)
 			and (not leaving or J.IsInRange(bot, npcEnemy, nCastRange))
 			and J.WillMagicKillTarget( bot, npcEnemy, nDamage, nCastPoint )
 		then
-			return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'Q-kill'..J.Chat.GetNormName( npcEnemy )
+			return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'Q-kill'..J.Chat.GetNormName( npcEnemy ), 'kill'
 		end
 	end
 
@@ -315,13 +319,7 @@ function X.ConsiderQ(leaving)
 		then
 			if nSkillLV >= 2 or nMP > 0.7 or J.GetHP( botTarget ) < 0.5 or nHP < 0.4
 			then
-				local at, lane = DotaTime(), bot:GetAssignedLane()
-				if at>=0 and at<=600 and (lane==LANE_TOP or lane==LANE_BOT) then
-					local target = J.SelectLanePoke(bot, abilityQ, nDamage, botTarget)
-					if target~=nil then return BOT_ACTION_DESIRE_HIGH, target, 'Q-LanePoke' end
-				else
-					return BOT_ACTION_DESIRE_HIGH, botTarget, 'Q-attack:'..J.Chat.GetNormName( botTarget )
-				end
+				return BOT_ACTION_DESIRE_HIGH, botTarget, 'Q-attack:'..J.Chat.GetNormName( botTarget )
 			end
 		end
 	end
@@ -339,7 +337,7 @@ function X.ConsiderQ(leaving)
 				and J.CanCastOnTargetAdvanced( npcEnemy )
 				and bot:IsFacingLocation( npcEnemy:GetLocation(), 30 )
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy, "Q-Retreat:"..J.Chat.GetNormName( npcEnemy )
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy, "Q-Retreat:"..J.Chat.GetNormName( npcEnemy ), "escape"
 			end
 		end
 	end

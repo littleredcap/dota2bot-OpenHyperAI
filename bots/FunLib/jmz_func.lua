@@ -1560,6 +1560,28 @@ function J.SelectLanePoke(bot,ability,spillDamage,attackTarget)
     return done(best,best~=nil and "ready" or "no-in-range-target",risk.damage)
 end
 
+-- Every ordinary early side-lane Q nomination reaches this final read-only
+-- guard before the existing hero coordinator can prepare or submit its queue.
+-- Purpose is explicit for kills/interrupts/escape; unclassified hero branches
+-- default to ordinary admission, including teamfight and pressure fallbacks.
+function J.CanCommitOpeningSpell(bot, ability, target, spillDamage, purpose)
+    local at, lane = DotaTime(), bot:GetAssignedLane()
+    if at < 0 or at > 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT) then
+        return true, "outside-scope"
+    end
+    if target == nil or target:IsNull() or not target:CanBeSeen() then
+        return false, "unavailable-target"
+    end
+    if not target:IsHero() then return true, "resource-target" end
+    if purpose == "interrupt" or purpose == "kill" then return true, purpose end
+    if purpose == "escape" then
+        -- Defensive cover never turns a retreat into an approach command.
+        return GetUnitToUnitDistance(bot,target) <= ability:GetCastRange(), "in-range-cover"
+    end
+    local accepted, reason = J.SelectLanePoke(bot, ability, spillDamage, target)
+    return accepted == target, reason
+end
+
 function J.GetAttackEnemysAllyCreepCount( target, nRadius )
 
 	local bot = GetBot()

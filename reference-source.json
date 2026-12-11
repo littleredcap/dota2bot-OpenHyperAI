@@ -145,9 +145,9 @@
     "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
     "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
-    "BotLib/hero_shadow_shaman.lua": "7a96606d5498d99811260c401f65cda3f47e42e83d01a8c6c07aa8d73e0dde4c",
+    "BotLib/hero_shadow_shaman.lua": "983201b5eb57245d55c0efc6ac15029fdb659b89cf20d9a7c59782799f30fff2",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
-    "BotLib/hero_skeleton_king.lua": "62147393c2036a7dd3baa9270198d9d442547b8b8ffef78a6ddb00779970b0df",
+    "BotLib/hero_skeleton_king.lua": "44840b8de7ac18c31a558bfc8c42310d92eabdb0a238cf4e525e6bd834d2e2f8",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
     "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
     "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "bf02ba9d3c3fc38183ec9fb7460665ae49d759be76ecfaa690ac360c3b962821"
+    "FunLib/jmz_func.lua": "389845cedf896b1e114b6e6e143e0eb5130b9ecf76b4428181ca27fdad833426"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -466,6 +466,13 @@
           "TP-CONTROL-HIT-DEADLINE"
         ],
         "patchSha256": "5db154f6616f5aabf246e2f2370c31fe8f55452422350a37ec784ea118920e89"
+      },
+      {
+        "kind": "opening-q-commit",
+        "issues": [
+          "LANE-OFFENSE-Q-COMMIT"
+        ],
+        "patchSha256": "333b06648c02d47cc5e91fba992a91fc78c42d1cd3952de369948750cebe7f9a"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -958,6 +965,13 @@
           "LANE-POKE-ATTACK-ADMISSION"
         ],
         "patchSha256": "bf7a497e27fc4784d48368ffdfdeaf4572a4f00b6fed381a966a82eb4a87b83a"
+      },
+      {
+        "kind": "opening-q-commit",
+        "issues": [
+          "LANE-OFFENSE-Q-COMMIT"
+        ],
+        "patchSha256": "333b06648c02d47cc5e91fba992a91fc78c42d1cd3952de369948750cebe7f9a"
       }
     ],
     "BotLib/hero_silencer.lua": [
@@ -1132,6 +1146,13 @@
           "WK-LANE-RETREAT-SPELL"
         ],
         "patchSha256": "d75f660c217e9b18a3e8e9ec55ea2f8b0b3a42a1e1865873b5acda8d73e2e63b"
+      },
+      {
+        "kind": "opening-q-commit",
+        "issues": [
+          "LANE-OFFENSE-Q-COMMIT"
+        ],
+        "patchSha256": "333b06648c02d47cc5e91fba992a91fc78c42d1cd3952de369948750cebe7f9a"
       }
     ],
     "BotLib/hero_sniper.lua": [
@@ -1255,15 +1276,15 @@
   "validation": {
     "lua51Syntax": 112,
     "luaTestEntries": 29,
-    "behaviorChecks": 754,
+    "behaviorChecks": 788,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "offline-passed;release-receipt-inputs-unverified;numeric-miss",
-    "expectedBehaviorChecks": 754,
+    "status": "offline-passed;opening-q-commit-unplayed;lane-handoff-review-pending",
+    "expectedBehaviorChecks": 788,
     "lastCompleteVerification": {
       "behaviorCode": "a6066836a7bb168a03dec7ab0c82ad77a7329346",
       "lua51Syntax": 112,
@@ -1271,9 +1292,9 @@
       "behaviorChecks": 754,
       "evidence": "docs/BOT_MATCH_REGRESSION_9134631626.md"
     },
-    "targetedBehaviorChecks": 64,
+    "targetedBehaviorChecks": 88,
     "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 2,
+    "modifiedLuaSyntaxChecks": 3,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

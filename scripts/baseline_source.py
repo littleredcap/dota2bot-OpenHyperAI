@@ -72,7 +72,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_camp_retreat.json','lane-camp-retreat'),
                           ('compatibility_lane_poke_attack_admission.json','lane-poke-attack-admission'),
                           ('compatibility_visible_interrupt_timing.json','public-control-hit-deadline'),
-                          ('compatibility_interrupt_release_receipts.json','public-interrupt-release-receipts')]:
+                          ('compatibility_interrupt_release_receipts.json','public-interrupt-release-receipts'),
+                          ('compatibility_opening_q_commit.json','opening-q-commit')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

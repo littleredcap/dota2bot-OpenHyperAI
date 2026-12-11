@@ -1,0 +1,166 @@
+{
+  "format": 1,
+  "clientBuild": 7026,
+  "sourceRevision": 11333096,
+  "baselineCommit": "5f5f83065abc0d0cd4b18179802cc3d711ad6308",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "bf02ba9d3c3fc38183ec9fb7460665ae49d759be76ecfaa690ac360c3b962821",
+      "resultSha256": "389845cedf896b1e114b6e6e143e0eb5130b9ecf76b4428181ca27fdad833426",
+      "issues": [
+        "LANE-OFFENSE-Q-COMMIT"
+      ],
+      "operations": [
+        {
+          "startLine": 1560,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- Every ordinary early side-lane Q nomination reaches this final read-only\r\n",
+            "-- guard before the existing hero coordinator can prepare or submit its queue.\r\n",
+            "-- Purpose is explicit for kills/interrupts/escape; unclassified hero branches\r\n",
+            "-- default to ordinary admission, including teamfight and pressure fallbacks.\r\n",
+            "function J.CanCommitOpeningSpell(bot, ability, target, spillDamage, purpose)\r\n",
+            "    local at, lane = DotaTime(), bot:GetAssignedLane()\r\n",
+            "    if at < 0 or at > 600 or (lane ~= LANE_TOP and lane ~= LANE_BOT) then\r\n",
+            "        return true, \"outside-scope\"\r\n",
+            "    end\r\n",
+            "    if target == nil or target:IsNull() or not target:CanBeSeen() then\r\n",
+            "        return false, \"unavailable-target\"\r\n",
+            "    end\r\n",
+            "    if not target:IsHero() then return true, \"resource-target\" end\r\n",
+            "    if purpose == \"interrupt\" or purpose == \"kill\" then return true, purpose end\r\n",
+            "    if purpose == \"escape\" then\r\n",
+            "        -- Defensive cover never turns a retreat into an approach command.\r\n",
+            "        return GetUnitToUnitDistance(bot,target) <= ability:GetCastRange(), \"in-range-cover\"\r\n",
+            "    end\r\n",
+            "    local accepted, reason = J.SelectLanePoke(bot, ability, spillDamage, target)\r\n",
+            "    return accepted == target, reason\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "62147393c2036a7dd3baa9270198d9d442547b8b8ffef78a6ddb00779970b0df",
+      "resultSha256": "44840b8de7ac18c31a558bfc8c42310d92eabdb0a238cf4e525e6bd834d2e2f8",
+      "issues": [
+        "LANE-OFFENSE-Q-COMMIT"
+      ],
+      "operations": [
+        {
+          "startLine": 159,
+          "before": [
+            "local castQDesire, castQTarget, castQMotive\r\n"
+          ],
+          "after": [
+            "local castQDesire, castQTarget, castQMotive, castQPurpose\r\n"
+          ]
+        },
+        {
+          "startLine": 181,
+          "before": [
+            "\tcastQDesire, castQTarget, castQMotive = X.ConsiderQ(leaving)\r\n"
+          ],
+          "after": [
+            "\tcastQDesire, castQTarget, castQMotive, castQPurpose = X.ConsiderQ(leaving)\r\n",
+            "    if castQDesire > 0 and not J.CanCommitOpeningSpell(bot,abilityQ,castQTarget,0,castQPurpose) then\r\n",
+            "        castQDesire = 0\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 259,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"interrupt\"\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"interrupt\",\"interrupt\"\r\n"
+          ]
+        },
+        {
+          "startLine": 268,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"finish\"\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"finish\",\"kill\"\r\n"
+          ]
+        },
+        {
+          "startLine": 343,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"retreat\"\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy,\"retreat\",\"escape\"\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "7a96606d5498d99811260c401f65cda3f47e42e83d01a8c6c07aa8d73e0dde4c",
+      "resultSha256": "983201b5eb57245d55c0efc6ac15029fdb659b89cf20d9a7c59782799f30fff2",
+      "issues": [
+        "LANE-OFFENSE-Q-COMMIT"
+      ],
+      "operations": [
+        {
+          "startLine": 156,
+          "before": [
+            "local castQDesire, castQTarget\r\n"
+          ],
+          "after": [
+            "local castQDesire, castQTarget, castQPurpose\r\n"
+          ]
+        },
+        {
+          "startLine": 214,
+          "before": [
+            "\tcastQDesire, castQTarget, sMotive = X.ConsiderQ(leaving)\r\n"
+          ],
+          "after": [
+            "\tcastQDesire, castQTarget, sMotive, castQPurpose = X.ConsiderQ(leaving)\r\n",
+            "    if castQDesire > 0 and not J.CanCommitOpeningSpell(bot,abilityQ,castQTarget,\r\n",
+            "        abilityQ:GetSpecialValueInt(\"damage\"),castQPurpose) then\r\n",
+            "        castQDesire = 0\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 276,
+          "before": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy, 'Q-kill'..J.Chat.GetNormName( npcEnemy )\r\n"
+          ],
+          "after": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy, 'Q-kill'..J.Chat.GetNormName( npcEnemy ), 'kill'\r\n"
+          ]
+        },
+        {
+          "startLine": 317,
+          "before": [
+            "\t\t\t\tlocal at, lane = DotaTime(), bot:GetAssignedLane()\r\n",
+            "\t\t\t\tif at>=0 and at<=600 and (lane==LANE_TOP or lane==LANE_BOT) then\r\n",
+            "\t\t\t\t\tlocal target = J.SelectLanePoke(bot, abilityQ, nDamage, botTarget)\r\n",
+            "\t\t\t\t\tif target~=nil then return BOT_ACTION_DESIRE_HIGH, target, 'Q-LanePoke' end\r\n",
+            "\t\t\t\telse\r\n",
+            "\t\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, botTarget, 'Q-attack:'..J.Chat.GetNormName( botTarget )\r\n",
+            "\t\t\t\tend\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, botTarget, 'Q-attack:'..J.Chat.GetNormName( botTarget )\r\n"
+          ]
+        },
+        {
+          "startLine": 341,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy, \"Q-Retreat:\"..J.Chat.GetNormName( npcEnemy )\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy, \"Q-Retreat:\"..J.Chat.GetNormName( npcEnemy ), \"escape\"\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

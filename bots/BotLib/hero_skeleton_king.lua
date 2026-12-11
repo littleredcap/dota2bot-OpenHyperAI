@@ -157,7 +157,7 @@ local abilityR = bot:GetAbilityByName( sAbilityList[6] )
 local talent5 = bot:GetAbilityByName( sTalentList[5] )
 local talent6 = bot:GetAbilityByName( sTalentList[6] )
 
-local castQDesire, castQTarget, castQMotive
+local castQDesire, castQTarget, castQMotive, castQPurpose
 local castWDesire
 local castEDesire
 
@@ -179,7 +179,10 @@ function X.SkillsComplement()
 	local leaving = bot:GetActiveMode() == BOT_MODE_RETREAT
 		or (J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot))
 	if leaving and J.IsAttacking(bot) then return end
-	castQDesire, castQTarget, castQMotive = X.ConsiderQ(leaving)
+	castQDesire, castQTarget, castQMotive, castQPurpose = X.ConsiderQ(leaving)
+    if castQDesire > 0 and not J.CanCommitOpeningSpell(bot,abilityQ,castQTarget,0,castQPurpose) then
+        castQDesire = 0
+    end
 	if castQDesire > 0 and J.CanBreakTeleport(bot,castQTarget,
         abilityQ:GetCastPoint(),abilityQ:GetSpecialValueFloat("blast_speed"),abilityQ:GetCastRange())
 	then
@@ -257,7 +260,7 @@ function X.ConsiderQ(leaving)
 		then
 			if npcEnemy:IsChanneling()
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"interrupt"
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"interrupt","interrupt"
 			end
 
 			if GetUnitToUnitDistance( bot, npcEnemy ) <= nCastRange + 80
@@ -266,7 +269,7 @@ function X.ConsiderQ(leaving)
                     or J.WillMagicKillTarget( bot, npcEnemy, nDamage,
                     nCastPoint + ( nProjectileSpeed > 0 and GetUnitToUnitDistance(bot, npcEnemy) / nProjectileSpeed or 0 ) + nDotDuration ) )
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"finish"
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"finish","kill"
 			end
 
 		end
@@ -341,7 +344,7 @@ function X.ConsiderQ(leaving)
 				and not J.IsDisabled( npcEnemy )
 				and not npcEnemy:IsDisarmed()
 			then
-				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"retreat"
+				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"retreat","escape"
 			end
 		end
 	end
