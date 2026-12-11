@@ -113,7 +113,7 @@ test('visible prospective Word is not added twice to the same sources ongoing da
 end)
 test('near effect expiry retains the larger legal future-spell counterexample',function()
     local s=setup();local u=applied(s,3,false);u.mana=200;s.bot.modifierDurations={modifier_warlock_shadow_word=.1}
-    near(risk(s).damage,15)
+    near(risk(s).damage,42) --15 DPS for the2.8-second legal future tick window.
 end)
 test('a readable target that is somebody else does not create our effect history',function()
     local s=setup();local u=caster(s,3,false);u.abilityTarget=s.unit(100);risk(s);finish(s,u)
@@ -126,7 +126,7 @@ end)
 test('interrupted enemy prephase cannot relabel an existing friendly modifier',function()
     local s=setup();applied(s,2,true);risk(s);local u=caster(s,3,false);risk(s);u.activeAbility=nil;u.using=false;s.clock=s.clock+2
     local r=risk(s);near(r.dotDamage,0);near(r.possibleDotDamage,0);assert(not r.unknownDot)
-    near(r.heroDamage,15) -- Available mana still permits a future cast; it is not an active DoT.
+    near(r.heroDamage,42) -- Future15-DPS cast after0.2s; active-effect damage remains zero.
 end)
 test('a second modifier permits simultaneous known healing and possible harm',function()
     local s=setup();applied(s,2,true);risk(s);local u=caster(s,3,false);risk(s);finish(s,u,2)

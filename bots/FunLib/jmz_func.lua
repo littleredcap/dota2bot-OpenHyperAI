@@ -679,6 +679,59 @@ local openingTradeActors = {
     npc_dota_hero_shadow_shaman = true,
 }
 
+-- Only numeric snapshots enter this search. No cast/order, hidden-state read,
+-- duplicate slot cast or reuse of the same mana pool can occur in a plan.
+local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks)
+    local best, bestSpell, bestPath, bestCost = attacks(horizon,distance),0,"attack",0
+    local states={[0]={{at=0,distance=distance,mana=mana,damage=0,path="",cost=0}}}
+    local function dominates(a,b)
+        return a.at<=b.at and a.damage>=b.damage
+            and math.min(maxMana,a.mana+regen*(b.at-a.at))>=b.mana
+    end
+    local expanded=0
+    for mask=0,2^#spells-1 do
+        for _,state in ipairs(states[mask] or {}) do
+            expanded=expanded+1
+            for index,spell in ipairs(spells) do
+                local flag=2^(index-1)
+                if math.floor(mask/flag)%2==0 and spell.cost<=maxMana then
+                    local walk=math.max(0,state.distance-spell.range)/move
+                    local start=math.max(state.at+walk,spell.ready)
+                    if state.mana+regen*(start-state.at)<spell.cost then
+                        if regen>0 then start=math.max(start,state.at+(spell.cost-state.mana)/regen)
+                        else start=math.huge end
+                    end
+                    local release=start+spell.point
+                    local near=math.min(state.distance,spell.range)
+                    local impact=release+(spell.speed>0 and near/spell.speed or 0)
+                    if impact<=horizon then
+                        local damage=spell.damage
+                        if spell.rate then
+                            damage=math.max(0,spell.rate*math.min(spell.duration,horizon-impact)-spell.budgeted)
+                        end
+                        -- Costs are paid on release. Regen before that point
+                        -- is capped, so a full mana bar cannot bank overflow.
+                        local remaining=math.min(maxMana,state.mana+regen*(release-state.at))-spell.cost
+                        local nextState={at=release,distance=near,mana=remaining,damage=state.damage+damage,
+                            path=state.path=="" and spell.name or state.path.."+"..spell.name,cost=state.cost+spell.cost}
+                        local total=nextState.damage+attacks(horizon-release,near)
+                        if total>best then best,bestSpell,bestPath,bestCost=total,nextState.damage,nextState.path,nextState.cost end
+                        local nextMask=mask+flag
+                        local list=states[nextMask] or {};states[nextMask]=list
+                        local rejected=false
+                        for _,other in ipairs(list) do if dominates(other,nextState) then rejected=true;break end end
+                        if not rejected then
+                            for i=#list,1,-1 do if dominates(nextState,list[i]) then table.remove(list,i) end end
+                            list[#list+1]=nextState
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return best,bestSpell,{path=bestPath,cost=bestCost,states=expanded}
+end
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
@@ -686,7 +739,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
-        visibleHeroSources={},heroThreatSources={},heroObservations={},heroObservationHorizon=horizon,lethalMinionSources={},clearedMinionSources={}}
+        visibleHeroSources={},heroThreatSources={},heroObservations={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
     if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
     if bot:IsInvulnerable() then return result end
     local word=wordEffectBudget(bot,horizon)
@@ -732,39 +785,87 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() then
             result.visibleHeroSources[enemy]=true
             if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
-                local budget = attackDamage(enemy,horizon)
-                local bestSpell = 0
-                local observedReach = enemy:GetAttackRange()
-                local distance = GetUnitToUnitDistance(bot,enemy)
+                local distance=GetUnitToUnitDistance(bot,enemy)
+                local attackRange,point,interval=enemy:GetAttackRange(),enemy:GetAttackPoint(),math.max(0.2,enemy:GetSecondsPerAttack())
+                local move=math.max(1,enemy:GetCurrentMovementSpeed())
+                local attack=enemy:IsDisarmed() and 0 or enemy:GetAttackDamage()
+                local hitsDamage={}
+                local function plannedAttacks(window,fromDistance)
+                    local delay=math.max(0,fromDistance-attackRange-32)/move+point
+                    if attack<=0 or window<delay then return 0 end
+                    local hits=1+math.floor((window-delay)/interval)
+                    if hitsDamage[hits]==nil then hitsDamage[hits]=bot:GetActualIncomingDamage(hits*attack,DAMAGE_TYPE_PHYSICAL) end
+                    return hitsDamage[hits]
+                end
+                local budget,bestSpell=plannedAttacks(horizon,distance),0
+                local observedReach=attackRange
+                local spells,seen={},{}
+                local mana,regen,maxMana
+                local legacyChannelBudget,legacyChannelSpell,legacyChannelName,legacyChannelCost=0,0,nil,0
                 for slot=0,5 do
-                    local a = enemy:GetAbilityInSlot(slot)
-                    local forecastControl = a and estimateFreshControl and observedInterruptSkills[a:GetName()]
-                    if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()
-                        and not (aim and aim.source == enemy and a == aim.ability)
-                        and (forecastControl or enemy:GetMana() >= a:GetManaCost()) and a:GetTargetTeam() ~= 1 then
-                        local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))
-                        if raw > 0 then
-                            local range = a:GetCastRange()
-                            if range <= 0 then range = a:GetAOERadius() end
-                            observedReach = math.max(observedReach,range)
-                            local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())
-                            local projectile = a:GetSpecialValueFloat("projectile_speed")
-                            local delay = forecastControl and visibleControlHitTime(bot, enemy, a)
-                                or walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)
-                            if delay <= horizon then
-                                local kind = a:GetDamageType()
-                                if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
-                                local damage = bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)
-                                if a:GetName()=="warlock_shadow_word" then
-                                    local effect=bot.publicWordEffects.effects[enemy]
-                                    if effect~=nil then damage=math.max(0,damage-(effect.budgetedDamage or 0)) end
-                                end
-                                local combo = damage+attackDamage(enemy,horizon-delay)
-                                if combo > budget then budget,bestSpell = combo,damage end
+                    local a=enemy:GetAbilityInSlot(slot)
+                    if a~=nil and not seen[a] and a:IsTrained() and not a:IsPassive() and not a:IsHidden()
+                        and not (aim and aim.source==enemy and a==aim.ability) and a:GetTargetTeam()~=1 then
+                        seen[a]=true
+                        if mana==nil then
+                            mana=math.max(0,enemy:GetMana())
+                            regen=type(enemy.GetManaRegen)=="function" and math.max(0,enemy:GetManaRegen()) or 0
+                            local maximum
+                            if type(enemy.GetMaxMana)=="function" then
+                                local ok,value=pcall(function()return enemy:GetMaxMana()end)
+                                if ok and type(value)=="number" and value==value and value>=0 and value<math.huge then maximum=value end
                             end
+                            -- Unknown maximum cannot certify that observed
+                            -- regen is unusable. Time still bounds that regen.
+                            maxMana=maximum and math.max(mana,maximum) or math.huge
+                        end
+                        local raw=math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))
+                        if raw>0 then
+                            local range=a:GetCastRange()
+                            if range<=0 then range=a:GetAOERadius() end
+                            local forecastControl=estimateFreshControl and observedInterruptSkills[a:GetName()]
+                            if forecastControl then range=math.max(range,a:GetAOERadius())+32 end
+                            range=math.max(0,range);observedReach=math.max(observedReach,range)
+                            local kind=a:GetDamageType()
+                            if kind~=DAMAGE_TYPE_PHYSICAL and kind~=DAMAGE_TYPE_PURE then kind=DAMAGE_TYPE_MAGICAL end
+                            local damage=bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)
+                            local speed=forecastControl and controlProjectileSpeed(a) or a:GetSpecialValueFloat("projectile_speed")
+                            local spell={name=a:GetName(),cost=math.max(0,a:GetManaCost()),point=math.max(0,a:GetCastPoint()),range=range,
+                                speed=math.max(0,speed),ready=observedInterruptWait(bot,enemy,a),damage=damage}
+                            if spell.name=="warlock_shadow_word" then
+                                local duration=a:GetSpecialValueFloat("duration")
+                                if duration>0 then spell.rate=damage;spell.duration=duration end
+                                local effect=bot.publicWordEffects.effects[enemy]
+                                spell.budgeted=effect and (effect.budgetedDamage or 0) or 0
+                                if not spell.rate then spell.damage=math.max(0,spell.damage-spell.budgeted) end
+                            end
+                            local channel=type(a.GetChannelTime)=="function" and a:GetChannelTime() or 0
+                            if channel>0 then
+                                -- The generic direct-damage datum is not a
+                                -- complete channel tick model. Keep its old
+                                -- isolated estimate, never mix guessed ticks
+                                -- into the direct-spell sequence.
+                                local delay=forecastControl and visibleControlHitTime(bot,enemy,a)
+                                    or math.max(0,distance-range)/move+spell.point+(speed>0 and distance/speed or 0)
+                                if mana>=spell.cost and delay<=horizon then
+                                    local total=damage+attackDamage(enemy,horizon-delay)
+                                    if total>legacyChannelBudget then
+                                        legacyChannelBudget,legacyChannelSpell,legacyChannelName,legacyChannelCost=total,damage,spell.name,spell.cost
+                                    end
+                                end
+                            else spells[#spells+1]=spell end
                         end
                     end
                 end
+                local plan
+                if #spells>0 then
+                    budget,bestSpell,plan=visibleCasterPlan(horizon,distance,mana,maxMana,regen,move,spells,plannedAttacks)
+                end
+                if legacyChannelBudget>budget then
+                    budget,bestSpell=legacyChannelBudget,legacyChannelSpell
+                    plan={path="channel:"..legacyChannelName,cost=legacyChannelCost,states=0}
+                end
+                if plan then result.heroPlans[#result.heroPlans+1]={source=enemy:GetUnitName(),path=plan.path,cost=plan.cost,states=plan.states,damage=budget} end
                 if aim and aim.source == enemy then
                     local ability = aim.ability
                     local speed = ability:GetSpecialValueFloat("projectile_speed")
@@ -1243,6 +1344,13 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     local routeGoal=bot.publicLaneRetreat and bot.publicLaneRetreat.goal
     if routeGoal then
         suffix=suffix..string.format(" retreatGoal=%s goalPoint=%.0f,%.0f",routeGoal.kind,routeGoal.point.x,routeGoal.point.y)
+    end
+    if risk.heroPlans then
+        local summaries={}
+        for _,plan in ipairs(risk.heroPlans) do
+            if plan.path~="attack" then summaries[#summaries+1]=plan.source..":"..plan.path..":"..string.format("%.0f",plan.cost) end
+        end
+        if #summaries>0 then suffix=suffix.." heroPlans="..table.concat(summaries,";") end
     end
     if risk.channelControl then
         suffix=suffix..string.format(" channelControl=%s channelArrival=%.3f",

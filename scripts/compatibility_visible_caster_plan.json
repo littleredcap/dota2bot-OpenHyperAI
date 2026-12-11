@@ -1,0 +1,229 @@
+{
+  "format": 1,
+  "clientBuild": 7026,
+  "sourceRevision": 11333096,
+  "baselineCommit": "8508899cbe92dc003281ec896dccd2014be25056",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "13835da70b8a824d83ad0e2e85e358dee7409ecea91811f9562e428b6d4808ad",
+      "resultSha256": "a45a1fe002f2a49c665afd6f4230d49503bee15e2e27ae8a31d1ec80d33e92d7",
+      "issues": [
+        "VISIBLE-CASTER-COMBO-BUDGET"
+      ],
+      "operations": [
+        {
+          "startLine": 681,
+          "before": [],
+          "after": [
+            "-- Only numeric snapshots enter this search. No cast/order, hidden-state read,\r\n",
+            "-- duplicate slot cast or reuse of the same mana pool can occur in a plan.\r\n",
+            "local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks)\r\n",
+            "    local best, bestSpell, bestPath, bestCost = attacks(horizon,distance),0,\"attack\",0\r\n",
+            "    local states={[0]={{at=0,distance=distance,mana=mana,damage=0,path=\"\",cost=0}}}\r\n",
+            "    local function dominates(a,b)\r\n",
+            "        return a.at<=b.at and a.damage>=b.damage\r\n",
+            "            and math.min(maxMana,a.mana+regen*(b.at-a.at))>=b.mana\r\n",
+            "    end\r\n",
+            "    local expanded=0\r\n",
+            "    for mask=0,2^#spells-1 do\r\n",
+            "        for _,state in ipairs(states[mask] or {}) do\r\n",
+            "            expanded=expanded+1\r\n",
+            "            for index,spell in ipairs(spells) do\r\n",
+            "                local flag=2^(index-1)\r\n",
+            "                if math.floor(mask/flag)%2==0 and spell.cost<=maxMana then\r\n",
+            "                    local walk=math.max(0,state.distance-spell.range)/move\r\n",
+            "                    local start=math.max(state.at+walk,spell.ready)\r\n",
+            "                    if state.mana+regen*(start-state.at)<spell.cost then\r\n",
+            "                        if regen>0 then start=math.max(start,state.at+(spell.cost-state.mana)/regen)\r\n",
+            "                        else start=math.huge end\r\n",
+            "                    end\r\n",
+            "                    local release=start+spell.point\r\n",
+            "                    local near=math.min(state.distance,spell.range)\r\n",
+            "                    local impact=release+(spell.speed>0 and near/spell.speed or 0)\r\n",
+            "                    if impact<=horizon then\r\n",
+            "                        local damage=spell.damage\r\n",
+            "                        if spell.rate then\r\n",
+            "                            damage=math.max(0,spell.rate*math.min(spell.duration,horizon-impact)-spell.budgeted)\r\n",
+            "                        end\r\n",
+            "                        -- Costs are paid on release. Regen before that point\r\n",
+            "                        -- is capped, so a full mana bar cannot bank overflow.\r\n",
+            "                        local remaining=math.min(maxMana,state.mana+regen*(release-state.at))-spell.cost\r\n",
+            "                        local nextState={at=release,distance=near,mana=remaining,damage=state.damage+damage,\r\n",
+            "                            path=state.path==\"\" and spell.name or state.path..\"+\"..spell.name,cost=state.cost+spell.cost}\r\n",
+            "                        local total=nextState.damage+attacks(horizon-release,near)\r\n",
+            "                        if total>best then best,bestSpell,bestPath,bestCost=total,nextState.damage,nextState.path,nextState.cost end\r\n",
+            "                        local nextMask=mask+flag\r\n",
+            "                        local list=states[nextMask] or {};states[nextMask]=list\r\n",
+            "                        local rejected=false\r\n",
+            "                        for _,other in ipairs(list) do if dominates(other,nextState) then rejected=true;break end end\r\n",
+            "                        if not rejected then\r\n",
+            "                            for i=#list,1,-1 do if dominates(nextState,list[i]) then table.remove(list,i) end end\r\n",
+            "                            list[#list+1]=nextState\r\n",
+            "                        end\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return best,bestSpell,{path=bestPath,cost=bestCost,states=expanded}\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 688,
+          "before": [
+            "        visibleHeroSources={},heroThreatSources={},heroObservations={},heroObservationHorizon=horizon,lethalMinionSources={},clearedMinionSources={}}\r\n"
+          ],
+          "after": [
+            "        visibleHeroSources={},heroThreatSources={},heroObservations={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}\r\n"
+          ]
+        },
+        {
+          "startLine": 734,
+          "before": [
+            "                local budget = attackDamage(enemy,horizon)\r\n",
+            "                local bestSpell = 0\r\n",
+            "                local observedReach = enemy:GetAttackRange()\r\n",
+            "                local distance = GetUnitToUnitDistance(bot,enemy)\r\n"
+          ],
+          "after": [
+            "                local distance=GetUnitToUnitDistance(bot,enemy)\r\n",
+            "                local attackRange,point,interval=enemy:GetAttackRange(),enemy:GetAttackPoint(),math.max(0.2,enemy:GetSecondsPerAttack())\r\n",
+            "                local move=math.max(1,enemy:GetCurrentMovementSpeed())\r\n",
+            "                local attack=enemy:IsDisarmed() and 0 or enemy:GetAttackDamage()\r\n",
+            "                local hitsDamage={}\r\n",
+            "                local function plannedAttacks(window,fromDistance)\r\n",
+            "                    local delay=math.max(0,fromDistance-attackRange-32)/move+point\r\n",
+            "                    if attack<=0 or window<delay then return 0 end\r\n",
+            "                    local hits=1+math.floor((window-delay)/interval)\r\n",
+            "                    if hitsDamage[hits]==nil then hitsDamage[hits]=bot:GetActualIncomingDamage(hits*attack,DAMAGE_TYPE_PHYSICAL) end\r\n",
+            "                    return hitsDamage[hits]\r\n",
+            "                end\r\n",
+            "                local budget,bestSpell=plannedAttacks(horizon,distance),0\r\n",
+            "                local observedReach=attackRange\r\n",
+            "                local spells,seen={},{}\r\n",
+            "                local mana,regen,maxMana\r\n",
+            "                local legacyChannelBudget,legacyChannelSpell,legacyChannelName,legacyChannelCost=0,0,nil,0\r\n"
+          ]
+        },
+        {
+          "startLine": 739,
+          "before": [
+            "                    local a = enemy:GetAbilityInSlot(slot)\r\n",
+            "                    local forecastControl = a and estimateFreshControl and observedInterruptSkills[a:GetName()]\r\n",
+            "                    if a ~= nil and a:IsTrained() and not a:IsPassive() and not a:IsHidden()\r\n",
+            "                        and not (aim and aim.source == enemy and a == aim.ability)\r\n",
+            "                        and (forecastControl or enemy:GetMana() >= a:GetManaCost()) and a:GetTargetTeam() ~= 1 then\r\n",
+            "                        local raw = math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat(\"damage\"))\r\n",
+            "                        if raw > 0 then\r\n",
+            "                            local range = a:GetCastRange()\r\n",
+            "                            if range <= 0 then range = a:GetAOERadius() end\r\n",
+            "                            observedReach = math.max(observedReach,range)\r\n",
+            "                            local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())\r\n",
+            "                            local projectile = a:GetSpecialValueFloat(\"projectile_speed\")\r\n",
+            "                            local delay = forecastControl and visibleControlHitTime(bot, enemy, a)\r\n",
+            "                                or walk+a:GetCastPoint()+(projectile>0 and distance/projectile or 0)\r\n",
+            "                            if delay <= horizon then\r\n",
+            "                                local kind = a:GetDamageType()\r\n",
+            "                                if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end\r\n",
+            "                                local damage = bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)\r\n",
+            "                                if a:GetName()==\"warlock_shadow_word\" then\r\n",
+            "                                    local effect=bot.publicWordEffects.effects[enemy]\r\n",
+            "                                    if effect~=nil then damage=math.max(0,damage-(effect.budgetedDamage or 0)) end\r\n"
+          ],
+          "after": [
+            "                    local a=enemy:GetAbilityInSlot(slot)\r\n",
+            "                    if a~=nil and not seen[a] and a:IsTrained() and not a:IsPassive() and not a:IsHidden()\r\n",
+            "                        and not (aim and aim.source==enemy and a==aim.ability) and a:GetTargetTeam()~=1 then\r\n",
+            "                        seen[a]=true\r\n",
+            "                        if mana==nil then\r\n",
+            "                            mana=math.max(0,enemy:GetMana())\r\n",
+            "                            regen=type(enemy.GetManaRegen)==\"function\" and math.max(0,enemy:GetManaRegen()) or 0\r\n",
+            "                            local maximum\r\n",
+            "                            if type(enemy.GetMaxMana)==\"function\" then\r\n",
+            "                                local ok,value=pcall(function()return enemy:GetMaxMana()end)\r\n",
+            "                                if ok and type(value)==\"number\" and value==value and value>=0 and value<math.huge then maximum=value end\r\n",
+            "                            end\r\n",
+            "                            -- Unknown maximum cannot certify that observed\r\n",
+            "                            -- regen is unusable. Time still bounds that regen.\r\n",
+            "                            maxMana=maximum and math.max(mana,maximum) or math.huge\r\n",
+            "                        end\r\n",
+            "                        local raw=math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat(\"damage\"))\r\n",
+            "                        if raw>0 then\r\n",
+            "                            local range=a:GetCastRange()\r\n",
+            "                            if range<=0 then range=a:GetAOERadius() end\r\n",
+            "                            local forecastControl=estimateFreshControl and observedInterruptSkills[a:GetName()]\r\n",
+            "                            if forecastControl then range=math.max(range,a:GetAOERadius())+32 end\r\n",
+            "                            range=math.max(0,range);observedReach=math.max(observedReach,range)\r\n",
+            "                            local kind=a:GetDamageType()\r\n",
+            "                            if kind~=DAMAGE_TYPE_PHYSICAL and kind~=DAMAGE_TYPE_PURE then kind=DAMAGE_TYPE_MAGICAL end\r\n",
+            "                            local damage=bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)\r\n",
+            "                            local speed=forecastControl and controlProjectileSpeed(a) or a:GetSpecialValueFloat(\"projectile_speed\")\r\n",
+            "                            local spell={name=a:GetName(),cost=math.max(0,a:GetManaCost()),point=math.max(0,a:GetCastPoint()),range=range,\r\n",
+            "                                speed=math.max(0,speed),ready=observedInterruptWait(bot,enemy,a),damage=damage}\r\n",
+            "                            if spell.name==\"warlock_shadow_word\" then\r\n",
+            "                                local duration=a:GetSpecialValueFloat(\"duration\")\r\n",
+            "                                if duration>0 then spell.rate=damage;spell.duration=duration end\r\n",
+            "                                local effect=bot.publicWordEffects.effects[enemy]\r\n",
+            "                                spell.budgeted=effect and (effect.budgetedDamage or 0) or 0\r\n",
+            "                                if not spell.rate then spell.damage=math.max(0,spell.damage-spell.budgeted) end\r\n",
+            "                            end\r\n",
+            "                            local channel=type(a.GetChannelTime)==\"function\" and a:GetChannelTime() or 0\r\n",
+            "                            if channel>0 then\r\n",
+            "                                -- The generic direct-damage datum is not a\r\n",
+            "                                -- complete channel tick model. Keep its old\r\n",
+            "                                -- isolated estimate, never mix guessed ticks\r\n",
+            "                                -- into the direct-spell sequence.\r\n",
+            "                                local delay=forecastControl and visibleControlHitTime(bot,enemy,a)\r\n",
+            "                                    or math.max(0,distance-range)/move+spell.point+(speed>0 and distance/speed or 0)\r\n",
+            "                                if mana>=spell.cost and delay<=horizon then\r\n",
+            "                                    local total=damage+attackDamage(enemy,horizon-delay)\r\n",
+            "                                    if total>legacyChannelBudget then\r\n",
+            "                                        legacyChannelBudget,legacyChannelSpell,legacyChannelName,legacyChannelCost=total,damage,spell.name,spell.cost\r\n",
+            "                                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 761,
+          "before": [
+            "                                local combo = damage+attackDamage(enemy,horizon-delay)\r\n",
+            "                                if combo > budget then budget,bestSpell = combo,damage end\r\n",
+            "                            end\r\n"
+          ],
+          "after": [
+            "                            else spells[#spells+1]=spell end\r\n"
+          ]
+        },
+        {
+          "startLine": 767,
+          "before": [],
+          "after": [
+            "                local plan\r\n",
+            "                if #spells>0 then\r\n",
+            "                    budget,bestSpell,plan=visibleCasterPlan(horizon,distance,mana,maxMana,regen,move,spells,plannedAttacks)\r\n",
+            "                end\r\n",
+            "                if legacyChannelBudget>budget then\r\n",
+            "                    budget,bestSpell=legacyChannelBudget,legacyChannelSpell\r\n",
+            "                    plan={path=\"channel:\"..legacyChannelName,cost=legacyChannelCost,states=0}\r\n",
+            "                end\r\n",
+            "                if plan then result.heroPlans[#result.heroPlans+1]={source=enemy:GetUnitName(),path=plan.path,cost=plan.cost,states=plan.states,damage=budget} end\r\n"
+          ]
+        },
+        {
+          "startLine": 1245,
+          "before": [],
+          "after": [
+            "    end\r\n",
+            "    if risk.heroPlans then\r\n",
+            "        local summaries={}\r\n",
+            "        for _,plan in ipairs(risk.heroPlans) do\r\n",
+            "            if plan.path~=\"attack\" then summaries[#summaries+1]=plan.source..\":\"..plan.path..\":\"..string.format(\"%.0f\",plan.cost) end\r\n",
+            "        end\r\n",
+            "        if #summaries>0 then suffix=suffix..\" heroPlans=\"..table.concat(summaries,\";\") end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

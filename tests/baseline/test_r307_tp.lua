@@ -318,14 +318,15 @@ test('an observed cooldown does not erase another hero control',function()
     assert(not decide(s).canStart)
 end)
 
-test('the same spent control spell is removed from the fresh TP damage budget',function()
+test('the same observed spent control is shared by TP and ordinary damage budgets',function()
     local s=setup();s.bot.hp=50
     local e,a=control(s,'dragon_knight_dragon_tail',175)
     a.GetAbilityDamage=function()return 100 end
     observeTailRelease(s,e,a,true)
     local d=decide(s)
     assert(d.canStart and d.risk.damage==0,'TP damage forecast spent the same disable twice')
-    assert(s.j.GetVisibleThreatBudget(s.bot,3).lethal,'ordinary lane danger unexpectedly changed')
+    local ordinary=s.j.GetVisibleThreatBudget(s.bot,3)
+    assert(not ordinary.lethal and ordinary.damage==0,'ordinary damage forecast spent the observed control twice')
 end)
 
 test('the controller can regenerate missing mana while approaching',function()

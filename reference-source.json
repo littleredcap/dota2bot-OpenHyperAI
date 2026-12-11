@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "13835da70b8a824d83ad0e2e85e358dee7409ecea91811f9562e428b6d4808ad"
+    "FunLib/jmz_func.lua": "a45a1fe002f2a49c665afd6f4230d49503bee15e2e27ae8a31d1ec80d33e92d7"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -515,6 +515,13 @@
           "LANE-EXIT-DESTINATION-GOAL-LIFECYCLE"
         ],
         "patchSha256": "8bf14ffa34ffabfabc596ef0a50d72963b4c76a5c7178a4d0df7dd7b6185c61b"
+      },
+      {
+        "kind": "visible-caster-combo-budget",
+        "issues": [
+          "VISIBLE-CASTER-COMBO-BUDGET"
+        ],
+        "patchSha256": "6bd5c27cafc1bcf8c61ffe48482feafb1462b6709cda96495ff233176df389fd"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1359,17 +1366,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 118,
-    "luaTestEntries": 34,
-    "behaviorChecks": 954,
+    "lua51Syntax": 119,
+    "luaTestEntries": 35,
+    "behaviorChecks": 980,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R343-withdrawal-goal-lifecycle;complete954-behavior-118syntax-34entries-passed;unplayed;new-cohort0of5",
-    "expectedBehaviorChecks": 954,
+    "status": "visible-caster-direct-sequence;complete980-behavior-119syntax-35entries-passed;unplayed;new-cohort0of5",
+    "expectedBehaviorChecks": 980,
     "lastCompleteVerification": {
       "behaviorCode": "61c183ff20c6076ed547c1f39775396374d7ba17",
       "lua51Syntax": 118,
@@ -1377,8 +1384,8 @@
       "behaviorChecks": 954,
       "evidence": "docs/BOT_R343_RETREAT_GOAL_LIFECYCLE_20261212.md"
     },
-    "targetedBehaviorChecks": 43,
-    "targetedLuaTestEntries": 1,
+    "targetedBehaviorChecks": 129,
+    "targetedLuaTestEntries": 3,
     "modifiedLuaSyntaxChecks": 1,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
