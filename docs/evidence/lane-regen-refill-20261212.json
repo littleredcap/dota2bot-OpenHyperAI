@@ -1,0 +1,110 @@
+{
+  "behaviorCode": "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+  "baseBehavior": "f2572d3d07bca4f7cf03f6936b269261b7f691cf",
+  "match": "9135558614",
+  "fault": "LANE-REGEN-REFILL",
+  "before": {
+    "passed": 28,
+    "failed": 12,
+    "sha256": "5c9563dab44c848b7bf19bd23fe158be52b88221242257e5ad99c4f5e24f42aa",
+    "failures": []
+  },
+  "focused": {
+    "passed": 40,
+    "failed": 0,
+    "sha256": "a9736c8a8bdbdb4755ebe81bad6069a510d8f073323597e0abdf79431a79411f"
+  },
+  "full": {
+    "behaviorChecks": 931,
+    "lua51Syntax": 118,
+    "luaTestEntries": 34,
+    "strictOrigin": true,
+    "build": false,
+    "sha256": "e17ec2d19c0ceecc89903bec73e2b991bf129cead48a9cb39af8564f1e7880af",
+    "output": [
+      "PASS source/provenance/dependencies: 76 Lua / 53 hero scripts; 118 Lua 5.1 syntax checks",
+      "PASS reference lane attack lifecycle 12 checks",
+      "PASS reference lane claims 12 checks",
+      "Control input diagnostics: 16 passed, 0 failed",
+      "Control public cooldown: 38 passed, 0 failed",
+      "Five-hero followups: 22 passed, 0 failed",
+      "Lane exit public contact memory: 22 passed, 0 failed",
+      "Lane poke observation: 15 passed, 0 failed",
+      "Lane regen refill: 40 passed, 0 failed",
+      "PASS reference native approach 4 checks",
+      "PASS native Lane priority/ownership 9 checks",
+      "Opening trade exit: 36 passed, 0 failed",
+      "Patch 7.42a actual-module regressions: 33 passed, 0 failed",
+      "PASS 53 current hero modules / 265 role builds: legal skill ranks, deferred upgrades retained, no obsolete default Shroud",
+      "PASS reference lane prediction 20 checks",
+      "Purchase receipts: 16 passed, 0 failed",
+      "R296 survival: 28 passed, 0 failed",
+      "R297 safety: 46 passed, 0 failed",
+      "R299 rune lifecycle: 26 passed, 0 failed",
+      "PASS R300 lane-poke admission: 88 behavior checks",
+      "R306 Word effects: 39 passed, 0 failed",
+      "R307 TP lifecycle: 64 passed, 0 failed",
+      "R308 support item ownership: 14 passed, 0 failed",
+      "R309 recovery eligibility: 31 passed, 0 failed",
+      "R310 recovery/return: 32 passed, 0 failed",
+      "R311 summoned fields: 20 passed, 0 failed",
+      "R312 sole spell owner and followup: 25 passed, 0 failed",
+      "R313 teleport interrupt deadlines: 16 passed, 0 failed",
+      "R314 resource attack commit: 36 passed, 0 failed",
+      "R315 Tango tree selection: 25 passed, 0 failed",
+      "Retreat destinations: 27 passed, 0 failed",
+      "PASS 48 remaining heroes / 75 distinct first-15-level plans",
+      "Roster followups: 36 passed, 0 failed",
+      "Sniper OHA lane migration: 35 passed, 0 failed",
+      "TP aimed cast timing: 9 passed, 0 failed",
+      "TP observation continuity: 39 passed, 0 failed",
+      "PASS reference baseline offline suite; no build; gameplay and full 7.42 coverage remain unverified"
+    ]
+  },
+  "changedRuntime": {
+    "item_purchase_generic.lua": "67bccb79c629d15304d3baec4af3856d39cb7d3653f5026b68f1521c41ec31c0",
+    "ability_item_usage_generic.lua": "7a86a7c5c5d6c09a006139d0f9690c1eb371105c91564dc843489521f988f346"
+  },
+  "scope": {
+    "startInclusiveSeconds": 30,
+    "endExclusiveSeconds": 600,
+    "lanes": [
+      "top",
+      "bottom"
+    ],
+    "gameMode": "ordinary;excludeTurboPvN",
+    "actor": "self only; no opponent-name or selected-hero checks"
+  },
+  "purchaseContract": {
+    "stock": "own hero0..14 plus owner-matching cached courier0..8; unknown own cargo defers",
+    "item": "Tango; runtime GetItemCost",
+    "maxPacks": 3,
+    "budget": "spent+cost <= max(cost,min(cost*3,ownNetWorth*.12))",
+    "failedRetrySeconds": 1,
+    "pendingReceiptSeconds": 2
+  },
+  "deliveryContract": {
+    "owner": "existing CourierUsageComplement only",
+    "requires": "real matching item in own stash or own courier; successful self-purchase receipt",
+    "priorityLeaseSeconds": 180,
+    "states": [
+      "AT_BASE",
+      "IDLE"
+    ],
+    "dangerAndRepairPreserved": true,
+    "oneIntentPerPriorityCallback": true
+  },
+  "liveMatch": false,
+  "newCohort": {
+    "qualified": 0,
+    "passes": 0,
+    "required": 5,
+    "requiredPasses": 4
+  },
+  "unresolved": [
+    "Actual next-game purchase→stash→courier→received→used healing chain",
+    "6-7min offline loss and retained CS/XP after resupply",
+    "R340 close-creep stationary candidates need per-creep deadline evidence",
+    "Bounty2:4 and mid-170 remain separate review windows"
+  ]
+}
