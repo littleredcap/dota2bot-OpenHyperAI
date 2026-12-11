@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "2fe8f0c8 five heroes loaded in R346/7028, wrong original opponent roster after Steam restored temporary selector; pre-horn abort,no5/10 KPIs,standard cohort0of5. Full1032/122/37 valid;no build.",
+  "runtimeStatus": "2fe8f0c8 standard R347/7028 first numeric pass:bottomGold+1010,NW+504,team+3485;cohort1valid1pass,not accepted. Linked damage interrupted Salve; fragile recovery and held-Flask TP priority require offline repair before further games.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "4bb82ed3aee10cba01a88c4c617ebd3b1adfa2a93c6fe34260ce6e3424424844",
@@ -1386,10 +1386,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "tp-assassinate-base-interrupt;complete1032-behavior-122syntax-37entries-passed;unplayed;new-cohort0of5",
+    "status": "R347-standard10minute-numeric-pass;2fe8f0c8-7028-cohort1of5-pass1;linked-salve-interruption-confirmed-offline-fix-pending",
     "expectedBehaviorChecks": 1032,
     "lastCompleteVerification": {
       "behaviorCode": "2fe8f0c88c8c3db8c68cdcd468abf0576b38dc07",
@@ -2356,6 +2356,28 @@
       "stagePass": false,
       "result": "wrong-roster startup;no win/loss;Steam full-validation selector restore",
       "report": "docs/BOT_MATCH_REGRESSION_9136350969.md"
+    },
+    {
+      "round": 347,
+      "matchId": "9136367186",
+      "code": "2fe8f0c88c8c3db8c68cdcd468abf0576b38dc07",
+      "clientBuild": 7028,
+      "sourceRevision": 11335367,
+      "complete": true,
+      "qualified": true,
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -15.533333333333333,
+      "formalClock": "10:00.93",
+      "actualEndSeconds": 604.0666666666667,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 1010,
+        "bottomNetWorthDelta": 504,
+        "teamNetWorthDelta": 3485
+      },
+      "numericPass": true,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9136367186.md"
     }
   ],
   "temporaryRollbacks": [
