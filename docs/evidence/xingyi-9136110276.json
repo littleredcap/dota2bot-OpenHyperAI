@@ -9408,5 +9408,28 @@
     "ready script is in temp_build root; corrected missing-path call before native verification",
     "stage argument is Operation; Mode was ignored and second default Activate safely refused already-frozen link; original selector restored by explicit RestoreOpponent",
     "capturer requires actual Restore receipt before parsing; restored and normalized existing speed proof keys without replacing raw logs"
-  ]
+  ],
+  "approachValueFollowup": {
+    "evidence": "docs/evidence/r344-lane-approach-value-20261212.json",
+    "behaviorUnchanged": true,
+    "positive": {
+      "creepGold": 45,
+      "totalXP": 128,
+      "nonPassiveXPApprox": 107.167
+    },
+    "negative": {
+      "creepGold": 0,
+      "totalXP": 12,
+      "passiveXPExpected": 11.667,
+      "health": [
+        384,
+        51
+      ]
+    },
+    "unresolved": [
+      "candidate action selection and actual hit deadline",
+      "camp/pull feasibility",
+      "own healing within full action/exit time"
+    ]
+  }
 }
