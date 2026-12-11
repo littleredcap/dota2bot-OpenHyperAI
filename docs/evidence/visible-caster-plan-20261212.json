@@ -1,0 +1,102 @@
+{
+  "issue": "VISIBLE-CASTER-COMBO-BUDGET",
+  "behaviorCode": "553b2a98a82812e59e3cfd9453ececf50315ddff",
+  "previousBehavior": "61c183ff20c6076ed547c1f39775396374d7ba17",
+  "scope": "Visible caster direct spell sequencing, one shared mana pool and the same horizon; read only; no retreat threshold or action owner change",
+  "liveEvidence": {
+    "matchId": "9135908653",
+    "sameVictim": "our SkeletonKing",
+    "fireDamage": {
+      "seconds": 235.667,
+      "amount": 58,
+      "attackerTeam": 3,
+      "targetTeam": 2
+    },
+    "tailDamage": {
+      "seconds": 235.733,
+      "amount": 44,
+      "attackerTeam": 3,
+      "targetTeam": 2
+    },
+    "caveat": "Proves two direct spells actually landed; does not reconstruct all live API inputs or prove this one omission uniquely caused either death. ABILITY events have absent/default team0, so mirrored casters cannot be attributed from that field."
+  },
+  "counterexamples": {
+    "initial": {
+      "passed": 12,
+      "failed": 9,
+      "total": 21
+    },
+    "review": {
+      "passed": 22,
+      "failed": 4,
+      "total": 26
+    },
+    "final": {
+      "passed": 26,
+      "failed": 0,
+      "total": 26
+    }
+  },
+  "verification": {
+    "behaviorChecks": 980,
+    "lua51Syntax": 119,
+    "luaTestEntries": 35,
+    "strictOrigin": true,
+    "build": false,
+    "liveMatches": 0
+  },
+  "logs": {
+    "caster-plan-before.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\caster-plan-before.log",
+      "sha256": "67473157feaeafc1930451f57952c377db3a68a0641ca1ae3900491067792a46"
+    },
+    "caster-plan-review-before.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\caster-plan-review-before.log",
+      "sha256": "288dba066f65ba51945bfa03455de7cb37396e9b5c2d8ea872b034c8fe2e728b"
+    },
+    "caster-plan-after.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\caster-plan-after.log",
+      "sha256": "886e490708761c6c106d9ce9e0eb6c601afdf39374d5cbad5bf5c9a98b10695d"
+    },
+    "caster-plan-full-first.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\caster-plan-full-first.log",
+      "sha256": "fe607e60b36adbe81b1626382dee124ccbcc395cd611c595487fd93c0e1f092a"
+    },
+    "caster-plan-full-final.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\caster-plan-full-final.log",
+      "sha256": "9f78a288e80eff43bfd572f0fa1add3ffe7acc2da1ac47a24fffa4930ceb8e4a"
+    },
+    "caster-plan-full-complete.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\caster-plan-full-complete.log",
+      "sha256": "57a532c7fc710014d1b498267452d90254f6b4ab54042840adbdf342baaa0500"
+    },
+    "caster-plan-benchmark.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\caster-plan-benchmark.log",
+      "sha256": "e0207bb87c453a2903707704c39fa3fb9dd8ca0438bf4b4d1c5a72532ab0c730"
+    }
+  },
+  "benchmark": "Actual6-spell numeric planner: 200 calls / 0.064000s / 0.3200ms per call; maxExpanded=101; meanExpanded=101.0. No client/API marshalling benchmark.",
+  "preserved": [
+    "only visible real enemies enter snapshot",
+    "no enemy remaining cooldown API",
+    "one cast per distinct observed slot handle",
+    "bounded six-slot subset search",
+    "active Word overlap budget",
+    "existing attack/TP/heal action owners",
+    "ordinary lane reserve and recent-damage eligibility"
+  ],
+  "limitations": [
+    "generic reported direct damage is not a complete skill simulator",
+    "generic channelled damage retains its prior isolated estimate, not combined into direct sequences",
+    "FatalBonds transfer and future damage beyond the queried horizon remain separate pending responsibilities",
+    "ordinary and TP forecasts use the existing conservative half-base public control deadline, not exact private cooldown",
+    "no proof yet of economic improvement"
+  ],
+  "cohort": {
+    "qualified": 0,
+    "numericPasses": 0,
+    "required": 5,
+    "requiredPasses": 4
+  },
+  "rollback": "61c183ff"
+}
