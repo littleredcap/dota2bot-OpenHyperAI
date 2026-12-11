@@ -1372,10 +1372,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "visible-caster-direct-sequence;complete980-behavior-119syntax-35entries-passed;unplayed;new-cohort0of5",
+    "status": "R344-standard10minute-fail;553b2a98-cohort1of5-pass0;bottom0deaths-creep+348-NW-672;absolute-creep-output-down248",
     "expectedBehaviorChecks": 980,
     "lastCompleteVerification": {
       "behaviorCode": "553b2a98a82812e59e3cfd9453ececf50315ddff",
@@ -2268,6 +2268,29 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9135908653.md"
+    },
+    {
+      "round": 344,
+      "matchId": "9136110276",
+      "code": "553b2a98a82812e59e3cfd9453ececf50315ddff",
+      "clientBuild": 7026,
+      "sourceRevision": 11333096,
+      "complete": true,
+      "qualified": true,
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -77.26666666666667,
+      "speedReceiptType": "native-console-and-replicated-demo",
+      "formalClock": "10:00.87",
+      "actualEndSeconds": 603.6,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 348,
+        "bottomNetWorthDelta": -672,
+        "teamNetWorthDelta": 4120
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9136110276.md"
     }
   ],
   "temporaryRollbacks": [
