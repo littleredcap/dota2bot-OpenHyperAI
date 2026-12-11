@@ -197,6 +197,96 @@ test('being exactly at cover never produces non-finite coordinates',function()
  local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={}})
  if p then assert(p.x==p.x and p.y==p.y and math.abs(p.x)<math.huge and math.abs(p.y)<math.huge)end
 end)
+
+-- Replayed public geometry tests the goal handoff, not the engine pathfinder.
+-- Only the existing movement owner acknowledges an actual submitted point.
+local function routedLeg(s)
+ local risk={heroThreatSources={},carriedDamageRadius=0}
+ local p=s.j.GetLaneRetreatDestination(s.bot,risk)
+ assert(p,'no route point');s.j.NoteLaneRetreatSubmission(s.bot,p,risk)
+ return p
+end
+local function approachR343Cover()
+ local s=setup(4952,-6103,216,1010);s.enemies={}
+ local p=routedLeg(s);local goal=s.j.GetLocationTowardDistanceLocation(s.home,s.j.GetTeamFountain(),300)
+ assert(distance(p,goal)<.01,'conditional approach did not reach tower goal')
+ s.bot.v.x,s.bot.v.y=4632,-6334;s.clock=s.clock+1.3
+ return s,goal
+end
+
+test('R343 cover-to-recovery does not reselect the passed tower behind us',function()
+ local s=approachR343Cover();local p=routedLeg(s)
+ assert(distance(p,s.j.GetTeamFountain())<distance(s.bot:GetLocation(),s.j.GetTeamFountain()))
+ s.bot.v.x,s.bot.v.y=3836,-6352;s.clock=s.clock+2.5
+ p=routedLeg(s)
+ assert(distance(p,s.j.GetTeamFountain())<distance(s.bot:GetLocation(),s.j.GetTeamFountain()),'cover/fountain/cover reversal')
+end)
+
+test('an already reached cover goal cannot start a repeated600-unit loop',function()
+ local s=setup();s.enemies={};local goal=s.j.GetLocationTowardDistanceLocation(s.home,s.j.GetTeamFountain(),300)
+ s.bot.v.x,s.bot.v.y=goal.x,goal.y
+ for i=1,4 do
+  local origin=s.bot:GetLocation();local p=routedLeg(s)
+  assert(distance(p,s.j.GetTeamFountain())<distance(origin,s.j.GetTeamFountain()),'recovery moved back to passed cover')
+  s.bot.v.x,s.bot.v.y=p.x,p.y;s.clock=s.clock+2
+ end
+end)
+
+test('planning a cover transition does not acquire it before dispatch',function()
+ local s=approachR343Cover();local previous=s.bot.publicLaneRetreat
+ local destination,deadline,anchor=previous.destination,previous.deadline,previous.anchorTower
+ for i=1,3 do s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={}})end
+ assert(s.bot.publicLaneRetreat==previous and previous.destination==destination and previous.deadline==deadline and previous.anchorTower==anchor,'query committed a new goal')
+end)
+
+test('recovered lane release allows a genuinely new trade to use the tower again',function()
+ local s=approachR343Cover();routedLeg(s);s.bot.v.x,s.bot.v.y=3836,-6352;s.clock=s.clock+3
+ s.enemies={};s.bot.v.hp,s.bot.v.maxhp,s.bot.v.recentDamage=800,800,false
+ local emergency,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not emergency and not r.laneExit and not s.bot.publicLaneRetreat,'recovery phase monopolized healthy lane')
+ local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={}})
+ assert(distance(p,s.home:GetLocation())<distance(s.bot:GetLocation(),s.home:GetLocation()),'new trade could never choose cover again')
+end)
+
+test('R3434:10 solo XP collection survives the observed nonlethal risk input',function()
+ local s=setup(5601,-5814,422,800);s.allies={};s.enemies={}
+ s.j.GetVisibleThreatBudget=function()return{damage=140,heroDamage=140,fieldPresent=false,dotDamage=0,possibleDotDamage=0,heroThreatSources={}}end
+ local emergency,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not emergency and not r.laneExit and not s.bot.publicLaneRetreat,'profitable solo collection was denied')
+end)
+
+test('R3434:30 low-health solo recovery with no current threat keeps native lane',function()
+ local s=setup(4491,-6160,295,800);s.allies={};s.enemies={};s.bot.v.recentDamage=false
+ assert(s.roam.GetDesire()==0 and #s.movements()==0 and not s.bot.publicLaneRetreat)
+end)
+
+
+test('a carried effect without positional danger releases the completed goal',function()
+ local s=approachR343Cover();local p=routedLeg(s)
+ s.bot.v.x,s.bot.v.y=p.x,p.y;s.clock=s.clock+3;s.enemies={}
+ s.j.GetVisibleThreatBudget=function()return{damage=20,heroDamage=0,fieldPresent=false,dotDamage=20,possibleDotDamage=0,heroThreatSources={}}end
+ local emergency,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not emergency and not r.laneExit and not s.bot.publicLaneRetreat,'nonlethal carried effect kept the old goal')
+end)
+
+test('a field clearing after real cover departure cannot revive the passed tower',function()
+ local s=approachR343Cover();local r={fieldPresent=true,heroThreatSources={},carriedDamageRadius=0}
+ local p=s.j.GetLaneRetreatDestination(s.bot,r);assert(p);s.j.NoteLaneRetreatSubmission(s.bot,p,r)
+ s.bot.v.x,s.bot.v.y=3836,-6352;s.clock=s.clock+3
+ p=routedLeg(s)
+ assert(distance(p,s.j.GetTeamFountain())<distance(s.bot:GetLocation(),s.j.GetTeamFountain()),'field-clear lost the completed cover visit')
+end)
+
+
+test('a changed approach position still compares nearer live cover',function()
+ local s=setup();s.enemies={};routedLeg(s)
+ local other=s.unit{building=true,tower=true,team=2,x=3850,y=-6000,range=700,hp=2500}
+ s.ownTowers[7]=other;s.bot.v.x,s.bot.v.y=4000,-6000;s.clock=s.clock+10
+ local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={}})
+ local expected=s.j.GetLocationTowardDistanceLocation(other,s.j.GetTeamFountain(),300)
+ assert(p and distance(p,expected)<.01,'old approach goal hid nearer valid cover')
+end)
+
 for _,why in ipairs(errors)do io.stderr:write(why,'\n')end
 print('Retreat destinations: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'retreat destination regression')

@@ -1240,6 +1240,10 @@ function J.TraceLaneSafety(bot,event,risk,destination)
         suffix=suffix..string.format(" laneUnresolved=%.1f laneUnresolvedSources=%d laneUnresolvedAge=%.3f",
             risk.laneUnresolvedDamage,risk.laneUnresolvedSources,risk.laneUnresolvedAge)
     end
+    local routeGoal=bot.publicLaneRetreat and bot.publicLaneRetreat.goal
+    if routeGoal then
+        suffix=suffix..string.format(" retreatGoal=%s goalPoint=%.0f,%.0f",routeGoal.kind,routeGoal.point.x,routeGoal.point.y)
+    end
     if risk.channelControl then
         suffix=suffix..string.format(" channelControl=%s channelArrival=%.3f",
             risk.channelControl,risk.channelArrival)
@@ -1305,6 +1309,7 @@ end
 local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
     local origin, fountain = bot:GetLocation(), J.GetTeamFountain()
     risk.nextRetreatAnchor=nil
+    risk.nextRetreatGoal=nil
     local function available(point, currentLeg)
         return (currentLeg or not previous or J.GetLocationToLocationDistance(point,previous.destination)>laneRetreatArrivalDistance)
             and IsLocationPassable(point)
@@ -1339,15 +1344,18 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
         or (not previous.anchorTower:IsNull() and previous.anchorTower:IsAlive()))
         and safe(previous.destination,true) then
         risk.nextRetreatAnchor=previous.anchorTower
+        risk.nextRetreatGoal=previous.goal
         return previous.destination
     end
     local homeward=J.GetLocationTowardDistanceLocation(bot,fountain,laneTradeStep)
     local avoidsCamp=not keepsClearOfCamp(origin,homeward,camp)
+    -- A short waypoint and the withdrawal's goal have different lifetimes.
+    -- Once actual position has reached cover, continued admitted withdrawal
+    -- must not forget that visit and choose the same tower behind us again.
+    local previousGoal=previous and previous.goal
+    local pastCover=previousGoal~=nil and previousGoal.kind=="recovery"
     local goals={}
-    -- Only change destinations of an already admitted early side-lane exit.
-    -- A known ground field retains the existing outward escape direction;
-    -- its center cannot be inferred from the caster's current position.
-    if not risk.fieldPresent and type(GetTower)=="function" then
+    if not pastCover and type(GetTower)=="function" then
         local seen={}
         for _,id in pairs({TOWER_TOP_1,TOWER_TOP_2,TOWER_TOP_3,
                            TOWER_MID_1,TOWER_MID_2,TOWER_MID_3,
@@ -1360,8 +1368,10 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
                     if type(range)=="number" and range>0 and range<math.huge then
                         local point=J.GetLocationTowardDistanceLocation(tower,fountain,math.min(laneTradeStep/2,range/2))
                         local distance=GetUnitToLocationDistance(bot,point)
-                        if distance<GetUnitToLocationDistance(bot,fountain) then
-                            goals[#goals+1]={point=point,distance=distance,id=id,tower=tower}
+                        if distance<=laneRetreatArrivalDistance then
+                            pastCover=true
+                        elseif not risk.fieldPresent and distance<GetUnitToLocationDistance(bot,fountain) then
+                            goals[#goals+1]={kind="cover",point=point,distance=distance,id=id,tower=tower}
                         end
                     end
                 end
@@ -1369,7 +1379,16 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
         end
         table.sort(goals,function(a,b)return a.distance<b.distance or (a.distance==b.distance and a.id<b.id)end)
     end
-    local preferred=goals[1] and goals[1].point or fountain
+    if pastCover then goals={} end
+    -- A blocked route before reaching cover is a fallback, not proof that
+    -- cover was visited. Fresh public geometry may make cover usable again.
+    local homeGoal={kind=pastCover and "recovery" or "fallback",point=fountain}
+    local preferred=goals[1] or homeGoal
+    local function propose(point,goal)
+        risk.nextRetreatAnchor=goal.tower
+        risk.nextRetreatGoal=goal
+        return point,avoidsCamp
+    end
     local function toward(goal)
         -- The shared helper intentionally extrapolates. Retreat candidates
         -- need a finite segment ending at cover, not a ray past nearby cover.
@@ -1381,14 +1400,12 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
             Vector(near.x+sideX,near.y+sideY,near.z),Vector(near.x-sideX,near.y-sideY,near.z)}
     end
     for _,goal in ipairs(goals) do
-        -- Reaching cover must not send us toward a different, distant tower.
-        if goal.distance<=laneRetreatArrivalDistance then break end
         for _,point in ipairs(toward(goal.point)) do
-            if safe(point) then risk.nextRetreatAnchor=goal.tower;return point,avoidsCamp end
+            if safe(point) then return propose(point,goal) end
         end
     end
     for _,point in ipairs(toward(fountain)) do
-        if safe(point) then return point,avoidsCamp end
+        if safe(point) then return propose(point,homeGoal) end
     end
     -- When a hero blocks both direct routes, try bounded lateral steps.
     -- All use the same screening; an invalid planner result is never replaced
@@ -1398,11 +1415,12 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
         local scale=laneTradeStep/math.sqrt(v[1]*v[1]+v[2]*v[2])
         local point=Vector(origin.x+v[1]*scale,origin.y+v[2]*scale,origin.z)
         if safe(point) then
-            local distance=J.GetLocationToLocationDistance(point,preferred)
+            local distance=J.GetLocationToLocationDistance(point,preferred.point)
             if not bestDistance or distance<bestDistance then best,bestDistance=point,distance end
         end
     end
-    return best,avoidsCamp
+    if best then return propose(best,preferred) end
+    return nil,avoidsCamp
 end
 
 -- Read-only destination shared by the existing single movement owner.
@@ -1504,7 +1522,12 @@ local function laneTradeExit(bot, risk, at)
         bot.publicLaneRetreat = nil
         return nil
     end
-    if risk.heroDamage <= 0 and remembered <= 0 then return nil end
+    if risk.heroDamage <= 0 and remembered <= 0 then
+        -- A nonlethal carried effect alone no longer owns movement after
+        -- this leg. Release its goal too, so the next trade starts fresh.
+        if not risk.disengage then bot.publicLaneRetreat=nil end
+        return nil
+    end
     local health,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
     if not previous and not canStartLaneTradeExit(bot,risk,health,reserve) then return nil end
     local reason = "trade-survival-reserve"
@@ -1537,13 +1560,20 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local at = DotaTime()
     if not eligibleForTradeRetreat(bot, at) or not IsLocationPassable(destination) then return end
     local previous = bot.publicLaneRetreat
-    if previous and previous.destination == destination then return end
+    if previous and previous.destination == destination then
+        if risk and risk.nextRetreatGoal then
+            previous.goal=risk.nextRetreatGoal
+            previous.anchorTower=risk.nextRetreatAnchor
+        end
+        return
+    end
     local distance = GetUnitToLocationDistance(bot, destination)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
         started = at, deadline = at + walk + 1.0,
         destination = destination, contacts=previous and previous.contacts or {},
         anchorTower = risk and risk.nextRetreatAnchor or nil,
+        goal = risk and risk.nextRetreatGoal or nil,
     }
     if risk then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end
 end

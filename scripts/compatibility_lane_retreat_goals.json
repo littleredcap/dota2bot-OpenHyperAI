@@ -1,0 +1,176 @@
+{
+  "format": 1,
+  "clientBuild": 7026,
+  "sourceRevision": 11333096,
+  "baselineCommit": "8d04419e2b8d38ce0acc6b42f3a28bf9a1c3d483",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "7ea120eea593042fd5162e1056fa6ba42c4122f6bd226c19b0442db5765d02d2",
+      "resultSha256": "13835da70b8a824d83ad0e2e85e358dee7409ecea91811f9562e428b6d4808ad",
+      "issues": [
+        "LANE-EXIT-DESTINATION-GOAL-LIFECYCLE"
+      ],
+      "operations": [
+        {
+          "startLine": 1242,
+          "before": [],
+          "after": [
+            "    local routeGoal=bot.publicLaneRetreat and bot.publicLaneRetreat.goal\r\n",
+            "    if routeGoal then\r\n",
+            "        suffix=suffix..string.format(\" retreatGoal=%s goalPoint=%.0f,%.0f\",routeGoal.kind,routeGoal.point.x,routeGoal.point.y)\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1307,
+          "before": [],
+          "after": [
+            "    risk.nextRetreatGoal=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1341,
+          "before": [],
+          "after": [
+            "        risk.nextRetreatGoal=previous.goal\r\n"
+          ]
+        },
+        {
+          "startLine": 1345,
+          "before": [],
+          "after": [
+            "    -- A short waypoint and the withdrawal's goal have different lifetimes.\r\n",
+            "    -- Once actual position has reached cover, continued admitted withdrawal\r\n",
+            "    -- must not forget that visit and choose the same tower behind us again.\r\n",
+            "    local previousGoal=previous and previous.goal\r\n",
+            "    local pastCover=previousGoal~=nil and previousGoal.kind==\"recovery\"\r\n"
+          ]
+        },
+        {
+          "startLine": 1346,
+          "before": [
+            "    -- Only change destinations of an already admitted early side-lane exit.\r\n",
+            "    -- A known ground field retains the existing outward escape direction;\r\n",
+            "    -- its center cannot be inferred from the caster's current position.\r\n",
+            "    if not risk.fieldPresent and type(GetTower)==\"function\" then\r\n"
+          ],
+          "after": [
+            "    if not pastCover and type(GetTower)==\"function\" then\r\n"
+          ]
+        },
+        {
+          "startLine": 1362,
+          "before": [
+            "                        if distance<GetUnitToLocationDistance(bot,fountain) then\r\n",
+            "                            goals[#goals+1]={point=point,distance=distance,id=id,tower=tower}\r\n"
+          ],
+          "after": [
+            "                        if distance<=laneRetreatArrivalDistance then\r\n",
+            "                            pastCover=true\r\n",
+            "                        elseif not risk.fieldPresent and distance<GetUnitToLocationDistance(bot,fountain) then\r\n",
+            "                            goals[#goals+1]={kind=\"cover\",point=point,distance=distance,id=id,tower=tower}\r\n"
+          ]
+        },
+        {
+          "startLine": 1371,
+          "before": [
+            "    local preferred=goals[1] and goals[1].point or fountain\r\n"
+          ],
+          "after": [
+            "    if pastCover then goals={} end\r\n",
+            "    -- A blocked route before reaching cover is a fallback, not proof that\r\n",
+            "    -- cover was visited. Fresh public geometry may make cover usable again.\r\n",
+            "    local homeGoal={kind=pastCover and \"recovery\" or \"fallback\",point=fountain}\r\n",
+            "    local preferred=goals[1] or homeGoal\r\n",
+            "    local function propose(point,goal)\r\n",
+            "        risk.nextRetreatAnchor=goal.tower\r\n",
+            "        risk.nextRetreatGoal=goal\r\n",
+            "        return point,avoidsCamp\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1383,
+          "before": [
+            "        -- Reaching cover must not send us toward a different, distant tower.\r\n",
+            "        if goal.distance<=laneRetreatArrivalDistance then break end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 1386,
+          "before": [
+            "            if safe(point) then risk.nextRetreatAnchor=goal.tower;return point,avoidsCamp end\r\n"
+          ],
+          "after": [
+            "            if safe(point) then return propose(point,goal) end\r\n"
+          ]
+        },
+        {
+          "startLine": 1390,
+          "before": [
+            "        if safe(point) then return point,avoidsCamp end\r\n"
+          ],
+          "after": [
+            "        if safe(point) then return propose(point,homeGoal) end\r\n"
+          ]
+        },
+        {
+          "startLine": 1400,
+          "before": [
+            "            local distance=J.GetLocationToLocationDistance(point,preferred)\r\n"
+          ],
+          "after": [
+            "            local distance=J.GetLocationToLocationDistance(point,preferred.point)\r\n"
+          ]
+        },
+        {
+          "startLine": 1404,
+          "before": [
+            "    return best,avoidsCamp\r\n"
+          ],
+          "after": [
+            "    if best then return propose(best,preferred) end\r\n",
+            "    return nil,avoidsCamp\r\n"
+          ]
+        },
+        {
+          "startLine": 1506,
+          "before": [
+            "    if risk.heroDamage <= 0 and remembered <= 0 then return nil end\r\n"
+          ],
+          "after": [
+            "    if risk.heroDamage <= 0 and remembered <= 0 then\r\n",
+            "        -- A nonlethal carried effect alone no longer owns movement after\r\n",
+            "        -- this leg. Release its goal too, so the next trade starts fresh.\r\n",
+            "        if not risk.disengage then bot.publicLaneRetreat=nil end\r\n",
+            "        return nil\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1539,
+          "before": [
+            "    if previous and previous.destination == destination then return end\r\n"
+          ],
+          "after": [
+            "    if previous and previous.destination == destination then\r\n",
+            "        if risk and risk.nextRetreatGoal then\r\n",
+            "            previous.goal=risk.nextRetreatGoal\r\n",
+            "            previous.anchorTower=risk.nextRetreatAnchor\r\n",
+            "        end\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1546,
+          "before": [],
+          "after": [
+            "        goal = risk and risk.nextRetreatGoal or nil,\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
