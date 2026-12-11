@@ -1,0 +1,328 @@
+{
+  "behaviorCode": "e7aa08d87f3c99822d50a40e559895cb3182b517",
+  "baseline": "553b2a98a82812e59e3cfd9453ececf50315ddff",
+  "issue": "LANE-SUPPLY-RETURN-COLLECTION",
+  "observed": {
+    "match": "9136110276",
+    "playedCode": "553b2a98a82812e59e3cfd9453ececf50315ddff",
+    "receipts": [
+      {
+        "t": "228.167",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-1752,-6239",
+        "hp": "8/8",
+        "stash": "item_tango",
+        "cargo": "item_gauntlets,item_recipe_bracer",
+        "component": "item_recipe_magic_wand",
+        "recipientHealth": 454,
+        "recipientMaxHealth": 820
+      },
+      {
+        "t": "228.200",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-1752,-6239",
+        "hp": "8/8",
+        "stash": "item_tango",
+        "cargo": "item_gauntlets,item_recipe_bracer",
+        "component": "item_recipe_magic_wand",
+        "recipientHealth": 454,
+        "recipientMaxHealth": 820
+      },
+      {
+        "t": "249.633",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "4837,-6152",
+        "hp": "8/8",
+        "stash": "item_tango",
+        "cargo": "none",
+        "component": "item_recipe_magic_wand",
+        "recipientHealth": 380,
+        "recipientMaxHealth": 930
+      },
+      {
+        "t": "267.633",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-707,-6161",
+        "hp": "8/8",
+        "stash": "item_tango,item_recipe_magic_wand",
+        "cargo": "none",
+        "component": "item_boots",
+        "recipientHealth": 215,
+        "recipientMaxHealth": 930
+      },
+      {
+        "t": "286.267",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6386,-6267",
+        "hp": "8/8",
+        "stash": "item_tango,item_recipe_magic_wand",
+        "cargo": "none",
+        "component": "item_boots",
+        "recipientHealth": 324,
+        "recipientMaxHealth": 930
+      },
+      {
+        "t": "286.267",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6386,-6267",
+        "hp": "8/8",
+        "stash": "item_tango,item_recipe_magic_wand",
+        "cargo": "none",
+        "component": "item_boots",
+        "recipientHealth": 324,
+        "recipientMaxHealth": 930
+      },
+      {
+        "t": "286.300",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6386,-6267",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_tango,item_recipe_magic_wand",
+        "component": "item_boots",
+        "recipientHealth": 324,
+        "recipientMaxHealth": 930
+      }
+    ],
+    "courierPositions": [
+      {
+        "seconds": 224.867,
+        "x": -747,
+        "y": -6169
+      },
+      {
+        "seconds": 229.867,
+        "x": -1259,
+        "y": -6186
+      },
+      {
+        "seconds": 234.867,
+        "x": 286,
+        "y": -6099
+      },
+      {
+        "seconds": 239.867,
+        "x": 1835,
+        "y": -6119
+      },
+      {
+        "seconds": 244.867,
+        "x": 3381,
+        "y": -6198
+      },
+      {
+        "seconds": 249.867,
+        "x": 4776,
+        "y": -6153
+      },
+      {
+        "seconds": 254.867,
+        "x": 3226,
+        "y": -6168
+      },
+      {
+        "seconds": 279.867,
+        "x": -4416,
+        "y": -6186
+      },
+      {
+        "seconds": 284.867,
+        "x": -5957,
+        "y": -6229
+      }
+    ],
+    "firstPurchased": 227.2,
+    "firstCourier": 286.8666666666667,
+    "firstReceivedSameHandle": 319.8666666666667,
+    "firstFailure": 228.167,
+    "actualNewTangoHandle": "16548582",
+    "oldCargo": [
+      "item_gauntlets",
+      "item_recipe_bracer"
+    ]
+  },
+  "verifiedCause": "The existing RETURNING branch could redeliver equipment whenever stash value <100. The real Tango costs90, so actual pending healing did not protect collection; the returning carrier reversed, delivered the old cargo, then returned again.",
+  "change": {
+    "planner": "X.GetEarlySupplyCourierPlan",
+    "writer": "existing CourierUsageComplement",
+    "waiting": "Only a currently injured side-laner with real stash health and no health already on the carrier protects an existing return leg.",
+    "intake": "Actual health stock at home is collected without receipt-age expiry; held health is delivered, full equipment cargo is delivered first to free room.",
+    "preserved": [
+      "existing danger/repair/return cooldown",
+      "recovered/minor-wound/Flask recipient equipment delivery",
+      "actual carried health delivery",
+      "hero action queues and all combat/movement/rune/last-hit policies",
+      "existing optional three-pack purchase cap"
+    ],
+    "noDeliveryGuarantee": true
+  },
+  "tests": {
+    "old35": {
+      "passed": 28,
+      "failed": 7
+    },
+    "review35": {
+      "passed": 32,
+      "failed": 3
+    },
+    "logEdge36": {
+      "passed": 35,
+      "failed": 1
+    },
+    "final36": {
+      "passed": 36,
+      "failed": 0
+    },
+    "existingPurchase47": true,
+    "fullBehavior": 1016,
+    "lua51Syntax": 121,
+    "luaEntries": 36,
+    "roleBuilds": 265,
+    "first15Plans": 75,
+    "strictOrigin": true,
+    "build": false,
+    "liveMatches": 0
+  },
+  "logs": {
+    "supply-courier-before-final-tests.log": {
+      "sha256": "8b3aed4cf8ea9416751932a3dc4e9379290165d6b1f95d88966a870f820cfd6c",
+      "lines": [
+        "Lane supply courier: 28 passed, 7 failed",
+        "R3443:48 returning equipment cannot turn away from an actual stash Tango: tests/baseline/test_lane_supply_courier.lua:13: return leg stolen by equipment redelivery",
+        "the same pending payload keeps the return leg after the old receipt expires: tests/baseline/test_lane_supply_courier.lua:16: assertion failed!",
+        "a cheap shared Tango is health even below the generic100gold stash threshold: tests/baseline/test_lane_supply_courier.lua:22: assertion failed!",
+        "a charged bottle is real collection stock: tests/baseline/test_lane_supply_courier.lua:25: assertion failed!",
+        "at-base intake depends on actual health, not receipt freshness: tests/baseline/lane_supply_fixture.lua:72: wrong or missing courier intent",
+        "at-base fixed healing intake does not require an optional-purchase receipt: tests/baseline/lane_supply_fixture.lua:72: wrong or missing courier intent",
+        "a full equipment courier delivers current cargo instead of pretending to collect: tests/baseline/lane_supply_fixture.lua:72: wrong or missing courier intent",
+        "D:\\workspace\\OpenHyperAI\\temp_build\\tools\\lua-5.1.5\\lua5.1.exe: tests/baseline/test_lane_supply_courier.lua:135: assertion failed!",
+        "stack traceback:",
+        "\t[C]: in function 'assert'",
+        "\ttests/baseline/test_lane_supply_courier.lua:135: in main chunk",
+        "\t[C]: ?"
+      ]
+    },
+    "supply-courier-review-before.log": {
+      "sha256": "11807225105e55867e5420b00cd11b1c40e4ad9e924050e3af6eb267d42705c5",
+      "lines": [
+        "Lane supply courier: 32 passed, 3 failed",
+        "fully recovered recipient keeps a valid immediate equipment delivery: tests/baseline/lane_supply_fixture.lua:72: wrong or missing courier intent",
+        "a minor wound alone cannot defer currently useful equipment: tests/baseline/lane_supply_fixture.lua:72: wrong or missing courier intent",
+        "protected Flask recovery does not acquire another health collection hold: tests/baseline/lane_supply_fixture.lua:72: wrong or missing courier intent",
+        "D:\\workspace\\OpenHyperAI\\temp_build\\tools\\lua-5.1.5\\lua5.1.exe: tests/baseline/test_lane_supply_courier.lua:135: assertion failed!",
+        "stack traceback:",
+        "\t[C]: in function 'assert'",
+        "\ttests/baseline/test_lane_supply_courier.lua:135: in main chunk",
+        "\t[C]: ?"
+      ]
+    },
+    "supply-courier-after.log": {
+      "sha256": "26fdc8cc0d1e0fff09ddf0f4c641ac40893079e9bdc933ee6d366bac5ceb683f",
+      "lines": [
+        "Lane supply courier: 35 passed, 0 failed"
+      ]
+    },
+    "supply-courier-log-edge-before.log": {
+      "sha256": "178f3856f79aa0a724efa9595596807327f59ee55a2d5a500426b55f56635375",
+      "lines": [
+        "Lane supply courier: 35 passed, 1 failed",
+        "a dispatch after a rejected poll has its own read-only acceptance receipt: tests/baseline/test_lane_supply_courier.lua:140: rejected sampling hid a submitted courier action",
+        "D:\\workspace\\OpenHyperAI\\temp_build\\tools\\lua-5.1.5\\lua5.1.exe: tests/baseline/test_lane_supply_courier.lua:143: assertion failed!",
+        "stack traceback:",
+        "\t[C]: in function 'assert'",
+        "\ttests/baseline/test_lane_supply_courier.lua:143: in main chunk",
+        "\t[C]: ?"
+      ]
+    },
+    "supply-courier-after-final.log": {
+      "sha256": "565cb5a243de6f8e666a34990f4591b7a946d15f037bbaf65bc441787965e0f1",
+      "lines": [
+        "Lane supply courier: 36 passed, 0 failed"
+      ]
+    },
+    "supply-existing-after.log": {
+      "sha256": "ec5dd9ac3e8fe626bea717d3a9929323ef347debb1682fe533ce3b85faf935b2",
+      "lines": [
+        "Lane regen refill: 47 passed, 0 failed"
+      ]
+    },
+    "supply-courier-full-final.log": {
+      "sha256": "15e8ccda66bc8cbd7962717015bbacebfad8bc77ce2be99081dda7ec70435a13",
+      "lines": [
+        "PASS source/provenance/dependencies: 76 Lua / 53 hero scripts; 121 Lua 5.1 syntax checks",
+        "PASS reference lane attack lifecycle 12 checks",
+        "PASS reference lane claims 12 checks",
+        "Control input diagnostics: 16 passed, 0 failed",
+        "Control public cooldown: 38 passed, 0 failed",
+        "Five-hero followups: 22 passed, 0 failed",
+        "Lane exit public contact memory: 22 passed, 0 failed",
+        "Lane poke observation: 15 passed, 0 failed",
+        "Lane regen refill: 47 passed, 0 failed",
+        "Lane supply courier: 36 passed, 0 failed",
+        "PASS reference native approach 4 checks",
+        "PASS native Lane priority/ownership 9 checks",
+        "Opening trade exit: 36 passed, 0 failed",
+        "Patch 7.42a actual-module regressions: 33 passed, 0 failed",
+        "PASS 53 current hero modules / 265 role builds: legal skill ranks, deferred upgrades retained, no obsolete default Shroud",
+        "PASS reference lane prediction 20 checks",
+        "Purchase receipts: 16 passed, 0 failed",
+        "R296 survival: 28 passed, 0 failed",
+        "R297 safety: 46 passed, 0 failed",
+        "R299 rune lifecycle: 26 passed, 0 failed",
+        "PASS R300 lane-poke admission: 88 behavior checks",
+        "R306 Word effects: 39 passed, 0 failed",
+        "R307 TP lifecycle: 64 passed, 0 failed",
+        "R308 support item ownership: 14 passed, 0 failed",
+        "R309 recovery eligibility: 31 passed, 0 failed",
+        "R310 recovery/return: 32 passed, 0 failed",
+        "R311 summoned fields: 20 passed, 0 failed",
+        "R312 sole spell owner and followup: 25 passed, 0 failed",
+        "R313 teleport interrupt deadlines: 16 passed, 0 failed",
+        "R314 resource attack commit: 36 passed, 0 failed",
+        "R315 Tango tree selection: 25 passed, 0 failed",
+        "Retreat destinations: 43 passed, 0 failed",
+        "PASS 48 remaining heroes / 75 distinct first-15-level plans",
+        "Roster followups: 36 passed, 0 failed",
+        "Sniper OHA lane migration: 35 passed, 0 failed",
+        "TP aimed cast timing: 9 passed, 0 failed",
+        "TP observation continuity: 39 passed, 0 failed",
+        "Visible caster plans: 26 passed, 0 failed",
+        "PASS reference baseline offline suite; no build; gameplay and full 7.42 coverage remain unverified"
+      ]
+    }
+  },
+  "caveats": [
+    "The callback regression is conditional replay of relevant inputs, not a full rerun of the client at228.167.",
+    "R342/R343 cheap-stash returning-order search found no qualified identical detour. Their long waits are not counted as the same proven cause.",
+    "Earlier collection may defer equipment delivery; only actual live health/CS/XP/NW and item timings can establish whether the trade is beneficial.",
+    "No claim that this route explains all lost ordinary creep gold or makes the stage goal pass."
+  ]
+}
