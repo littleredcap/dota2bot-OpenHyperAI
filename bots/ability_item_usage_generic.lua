@@ -5941,6 +5941,7 @@ end
 
 function BuybackUsageThink()
 
+    if bot.xingyiControlInputTrace==true then J.TraceControlInputs(bot,"buyback-before-skills") end
 	BotBuild.SkillsComplement()
 
 	ItemUsageComplement()

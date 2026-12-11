@@ -74,7 +74,8 @@ def adapt(relative,raw):
                           ('compatibility_visible_interrupt_timing.json','public-control-hit-deadline'),
                           ('compatibility_interrupt_release_receipts.json','public-interrupt-release-receipts'),
                           ('compatibility_opening_q_commit.json','opening-q-commit'),
-                          ('compatibility_lane_exit_contact_memory.json','lane-exit-contact-memory')]:
+                          ('compatibility_lane_exit_contact_memory.json','lane-exit-contact-memory'),
+                          ('compatibility_control_input_diagnostics.json','control-input-diagnostics')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

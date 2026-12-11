@@ -358,6 +358,136 @@ local observedInterruptSkills = {
 }
 local controlRefreshItems = {"item_refresher", "item_refresher_shard", "item_ex_machina"}
 
+-- Optional bounded probes. This private diagnostic state never changes the
+-- control observer, its cooldown estimates, any task or an action queue.
+local function controlInputProbe(fn)
+    local ok,value=pcall(fn)
+    if not ok then return "error" end
+    return value
+end
+local function controlInputText(value)
+    if value==nil then return "none" end
+    if type(value)=="number" then
+        if value~=value or value==math.huge or value==-math.huge then return "none" end
+        return string.format("%.3f",value)
+    end
+    return tostring(value):gsub("%s","_")
+end
+function J.TraceControlInputs(bot,stage,context)
+    if bot.xingyiControlInputTrace~=true then return end
+    local at=DotaTime()
+    if at<0 or at>600 then return end
+    local state=bot.publicControlInputTrace
+    if not state or at<state.at then state={at=at,emitted=0,stages={}};bot.publicControlInputTrace=state end
+    state.at=at
+    if state.emitted>=2400 then return end
+    local ss=state.stages[stage] or {sources={}}
+    state.stages[stage]=ss
+    local engineStun=controlInputProbe(function()return bot:IsStunned()end)
+    local modifierStun=controlInputProbe(function()return bot:HasModifier("modifier_stunned")end)
+    local edge=ss.engineStun~=engineStun or ss.modifierStun~=modifierStun
+    local gap=ss.calledAt and at-ss.calledAt or nil
+    ss.calledAt=at
+    if ss.sampledAt and at-ss.sampledAt<.05 and not edge then return end
+    ss.sampledAt,ss.engineStun,ss.modifierStun=at,engineStun,modifierStun
+    context=context or {}
+    local model=context.state or bot.publicInterruptCasts or {sources={}}
+    local enemies=context.enemies or controlInputProbe(function()return GetUnitList(UNIT_LIST_ENEMY_HEROES)end)
+    local projectiles=context.projectiles or controlInputProbe(function()return bot:GetIncomingTrackingProjectiles()end)
+    local enemyListType,projectileListType=type(enemies),type(projectiles)
+    if type(enemies)~="table" then enemies={} end
+    if type(projectiles)~="table" then projectiles={} end
+    local relevantSource=false
+    local function emit(extra)
+        if state.emitted>=2400 then return end
+        local fields={
+            {"t",at},{"stage",stage},{"hero",controlInputProbe(function()return bot:GetUnitName()end)},
+            {"callbackGap",gap},{"engineStunned",engineStun},{"modifierStunnedProbe",modifierStun},
+            {"modifierStunnedUsed",context.stunned},{"modelDt",context.elapsed},{"fresh",context.fresh},
+            {"justStunned",context.justStunned},{"modelAt",model.sampledAt},{"previousStun",model.stunned},
+            {"enemyListType",enemyListType},{"projectileListType",projectileListType},
+            {"channeling",controlInputProbe(function()return bot:IsChanneling()end)},
+            {"using",controlInputProbe(function()return bot:IsUsingAbility()end)},
+            {"casting",controlInputProbe(function()return bot:IsCastingAbility()end)},
+            {"queued",controlInputProbe(function()return bot:NumQueuedActions()end)}}
+        for _,field in ipairs(extra)do fields[#fields+1]=field end
+        local parts={"[XY control-input]"}
+        for _,field in ipairs(fields)do parts[#parts+1]=field[1].."="..controlInputText(field[2])end
+        state.emitted=state.emitted+1
+        pcall(print,table.concat(parts," "))
+    end
+    for _,enemy in pairs(enemies)do
+        if enemy~=nil and controlInputProbe(function()return not enemy:IsNull() and enemy:CanBeSeen()end)==true
+            and controlInputProbe(function()return J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy)end)==true then
+            local distance=controlInputProbe(function()return GetUnitToUnitDistance(bot,enemy)end)
+            if type(distance)=="number" and distance<=1600 then
+                relevantSource=true
+                local previous=ss.sources[enemy] or {}
+                local mana=controlInputProbe(function()return enemy:GetMana()end)
+                local active=controlInputProbe(function()return enemy:GetCurrentActiveAbility()end)
+                local activeName=active and controlInputProbe(function()return active:GetName()end) or "none"
+                local phase=active and controlInputProbe(function()return active:IsInAbilityPhase()end) or false
+                local missiles={}
+                for _,p in pairs(projectiles)do
+                    if p.caster==enemy and not p.is_attack and p.ability~=nil then
+                        missiles[#missiles+1]=controlInputText(controlInputProbe(function()return p.ability:GetName()end))
+                    end
+                end
+                table.sort(missiles);local flying=table.concat(missiles,",")
+                local changed=previous.active~=activeName or previous.phase~=phase or previous.flying~=flying
+                local manaChanged=type(mana)=="number" and type(previous.mana)=="number" and math.abs(mana-previous.mana)>=5
+                local heartbeat=engineStun==true and .1 or 2.0
+                local need=not previous.printedAt or at-previous.printedAt>=heartbeat or changed or manaChanged
+                    or edge or (gap and gap>.3) or context.justStunned==true
+                previous.mana,previous.active,previous.phase,previous.flying=mana,activeName,phase,flying
+                ss.sources[enemy]=previous
+                if need then
+                    previous.printedAt=at
+                    local history=(model.sources or {})[enemy] or {}
+                    local span=type(context.elapsed)=="number" and context.elapsed>0 and context.elapsed<=.3
+                        and context.elapsed+.04 or .35
+                    local target=controlInputProbe(function()return enemy:GetAbilityTarget()end)
+                    local targetKind=target=="error" and "error" or (target==bot and "self" or (target==nil and "none" or "other"))
+                    local common={
+                        {"source",controlInputProbe(function()return enemy:GetUnitName()end)},{"distanceProbe",distance},
+                        {"manaMethodType",type(enemy.GetMana)},{"manaProbe",mana},{"historyMana",history.mana},
+                        {"historyAt",history.sampledAt},{"regenMethodType",type(enemy.GetManaRegen)},
+                        {"regenProbe",controlInputProbe(function()return enemy:GetManaRegen()end)},
+                        {"activeProbe",activeName},{"phaseProbe",phase},{"targetProbe",targetKind},
+                        {"sourceUsingProbe",controlInputProbe(function()return enemy:IsUsingAbility()end)},
+                        {"sourceCastingProbe",controlInputProbe(function()return enemy:IsCastingAbility()end)},
+                        {"damage015Probe",controlInputProbe(function()return bot:WasRecentlyDamagedByHero(enemy,.15)end)},
+                        {"damageSpan",span},{"damageSpanProbe",controlInputProbe(function()return bot:WasRecentlyDamagedByHero(enemy,span)end)},
+                        {"incomingProbe",flying},{"findItemMethodType",type(enemy.FindItemSlot)}}
+                    for _,name in ipairs(controlRefreshItems)do
+                        common[#common+1]={name.."SlotProbe",controlInputProbe(function()return enemy:FindItemSlot(name)end)}
+                    end
+                    local found=false
+                    for slot=0,5 do
+                        local ability=controlInputProbe(function()return enemy:GetAbilityInSlot(slot)end)
+                        local name=ability and controlInputProbe(function()return ability:GetName()end)
+                        if observedInterruptSkills[name] then
+                            found=true;local row={};for _,v in ipairs(common)do row[#row+1]=v end
+                            for _,v in ipairs({{"control",name},{"slot",slot},
+                                {"levelProbe",controlInputProbe(function()return ability:GetLevel()end)},
+                                {"trainedProbe",controlInputProbe(function()return ability:IsTrained()end)},
+                                {"castPointProbe",controlInputProbe(function()return ability:GetCastPoint()end)},
+                                {"costProbe",controlInputProbe(function()return ability:GetManaCost()end)},
+                                {"baseCooldownProbe",controlInputProbe(function()return ability:GetCooldown()end)},
+                                {"rangeProbe",controlInputProbe(function()return ability:GetCastRange()end)}})do row[#row+1]=v end
+                            emit(row)
+                        end
+                    end
+                    if not found then common[#common+1]={"control","none"};emit(common)end
+                end
+            end
+        end
+    end
+    if not relevantSource and (edge or not ss.emptyPrintedAt or at-ss.emptyPrintedAt>=2 or (gap and gap>.3)) then
+        ss.emptyPrintedAt=at;emit({{"source","none"},{"control","none"}})
+    end
+end
+
 local function hasVisibleControlRefresh(enemy)
     if type(enemy.FindItemSlot) ~= "function" then return false end
     for _, name in ipairs(controlRefreshItems) do
@@ -414,6 +544,10 @@ local function observeInterruptCasts(bot, enemies, projectiles)
     local elapsed = state.sampledAt and at - state.sampledAt or math.huge
     local fresh = elapsed > 0 and elapsed <= interruptObservationWindow
     local justStunned = fresh and stunned and state.stunned == false
+    if bot.xingyiControlInputTrace==true then
+        J.TraceControlInputs(bot,"observer",{state=state,elapsed=elapsed,fresh=fresh,justStunned=justStunned,
+            stunned=stunned,enemies=enemies,projectiles=projectiles})
+    end
     local seen, stunSource, ambiguous = {}, nil, false
     for _, enemy in pairs(enemies) do
         if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen()
