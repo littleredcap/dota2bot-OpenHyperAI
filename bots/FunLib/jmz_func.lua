@@ -1036,6 +1036,8 @@ end
 -- TP-LIFECYCLE: one read-only decision for admission and the live channel.
 -- Metadata identifies mechanics, never an opponent or a team strategy.
 local channelInterruptNames = {
+    -- Assassinate has a base mini-stun even without a duration special.
+    sniper_assassinate=true,
     shadow_shaman_voodoo=true,lion_voodoo=true,shadow_shaman_shackles=true,
     bane_fiends_grip=true,pudge_dismember=true,batrider_flaming_lasso=true,
     axe_berserkers_call=true,legion_commander_duel=true,winter_wyvern_winters_curse=true,

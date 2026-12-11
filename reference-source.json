@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "e7aa08d8 played in R345/7028 with five loaded heroes, correct native4x and602.3 manual cutoff; bottom creep+128,XP+160,NW-628,team-378. One loaded old-equipment return collection executed; economic acceptance and TP/attack-gap review remain open.",
+  "runtimeStatus": "TP admission base Assassinate mini-stun corrected; complete1032/122syntax/37entries strict-origin passed, no build, unplayed/new cohort0of5. R345 remains historical e7aa08d8/7028: bottomGold+128,XP+160,NW-628,team-378; economic acceptance unresolved.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "4bb82ed3aee10cba01a88c4c617ebd3b1adfa2a93c6fe34260ce6e3424424844",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "a45a1fe002f2a49c665afd6f4230d49503bee15e2e27ae8a31d1ec80d33e92d7"
+    "FunLib/jmz_func.lua": "f1bce99449bc0f94d21a22a538de134f22d2c99437761553b95155de5720adef"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -522,6 +522,13 @@
           "VISIBLE-CASTER-COMBO-BUDGET"
         ],
         "patchSha256": "6bd5c27cafc1bcf8c61ffe48482feafb1462b6709cda96495ff233176df389fd"
+      },
+      {
+        "kind": "tp-assassinate-base-interrupt",
+        "issues": [
+          "TP-ASSASSINATE-BASE-INTERRUPT"
+        ],
+        "patchSha256": "69953d3a5ffd7bf8dc8b4f84938dd1e3a15b88b0a0ffaa5604b7608116af8310"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1373,17 +1380,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 121,
-    "luaTestEntries": 36,
-    "behaviorChecks": 1016,
+    "lua51Syntax": 122,
+    "luaTestEntries": 37,
+    "behaviorChecks": 1032,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R345-standard10minute-fail;e7aa08d8-7028-cohort1of5-pass0;bottom0deaths-creep+128-XP+160-NW-628;one-equipment-return-collection-executed",
-    "expectedBehaviorChecks": 1016,
+    "status": "tp-assassinate-base-interrupt;complete1032-behavior-122syntax-37entries-passed;unplayed;new-cohort0of5",
+    "expectedBehaviorChecks": 1032,
     "lastCompleteVerification": {
       "behaviorCode": "e7aa08d87f3c99822d50a40e559895cb3182b517",
       "lua51Syntax": 121,

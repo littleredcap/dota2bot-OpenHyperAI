@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "clientBuild": 7028,
+  "sourceRevision": 11335367,
+  "baselineCommit": "0df04bfba3fe8bed02f8f60a16042450e4470882",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "a45a1fe002f2a49c665afd6f4230d49503bee15e2e27ae8a31d1ec80d33e92d7",
+      "resultSha256": "f1bce99449bc0f94d21a22a538de134f22d2c99437761553b95155de5720adef",
+      "issues": [
+        "TP-ASSASSINATE-BASE-INTERRUPT"
+      ],
+      "operations": [
+        {
+          "startLine": 1038,
+          "before": [],
+          "after": [
+            "    -- Assassinate has a base mini-stun even without a duration special.\r\n",
+            "    sniper_assassinate=true,\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
