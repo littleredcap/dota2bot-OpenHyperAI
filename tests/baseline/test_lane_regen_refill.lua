@@ -99,14 +99,14 @@ test('full or slightly injured health does not divert economic progression',func
 end)
 test('high self regeneration can cover the small deficit without a purchase',function()local s=setup();s.bot.regen=20;s:buy();assert(s:count('item_tango')==0)end)
 test('running own Tango or Flask effect does not immediately trigger more consumables',function()
- for _,mod in ipairs({'modifier_tango_heal','modifier_flask_healing'})do local s=setup();s.bot.modifiers={[mod]=true};s:buy();assert(s:count('item_tango')==0)end
+ for _,mod in ipairs({'modifier_tango_heal','modifier_flask_healing'})do local s=setup();s.bot.modifiers={[mod]=true};s.bot.regen=12;s:buy();assert(s:count('item_tango')==0)end
 end)
 test('healing-disabled state does not receive a speculative purchase',function()local s=setup();s.bot.modifiers={modifier_ice_blast=true};s:buy();assert(s:count('item_tango')==0)end)
 test('held,backpack or stash stock blocks duplicate buying',function()
- for _,slot in ipairs({0,6,8,9,14})do local s=setup();s.slots[slot]=s:item('item_tango',1);s:buy();assert(s:count('item_tango')==0)end
+ for _,slot in ipairs({0,6,8,9,14})do local s=setup();s.slots[slot]=s:item('item_tango',3);s:buy();assert(s:count('item_tango')==0)end
 end)
 test('a held Salve is stock even when the engine reports zero charges',function()local s=setup();s.slots[0]=s:item('item_flask',0);s:buy();assert(s:count('item_tango')==0)end)
-test('shared single Tango also counts as existing health stock',function()local s=setup();s.slots[0]=s:item('item_tango_single',1);s:buy();assert(s:count('item_tango')==0)end)
+test('two shared Tango singles already provide held reserve',function()local s=setup();s.slots[0]=s:item('item_tango_single',1);s.slots[1]=s:item('item_tango_single',1);s:buy();assert(s:count('item_tango')==0)end)
 test('empty bottle or zero Tango charges are not fabricated healing supply',function()
  for _,name in ipairs({'item_tango','item_bottle'})do local s=setup();s.slots[0]=s:item(name,0);s:buy();assert(s:count('item_tango')==1)end
 end)
@@ -134,10 +134,35 @@ test('unknown purchase result cannot acquire a successful refill receipt',functi
 test('short receipt-to-inventory gap never creates an immediate duplicate',function()local s=setup();s.reflectPurchase=false;s.gold=1000;s:buy();s:buy(.1);assert(s:count('item_tango')==1)end)
 test('successful purchase is not a delivery or a healing command',function()local s=setup();s:buy();assert(#s.orders==1 and s.orders[1].type=='purchase'and not s.bot.laneRegenPurchase.delivered)end)
 test('actual own in-flight equipment does not block a known absence of healing stock',function()local s=setup();s.courierValue=500;s.courierSlots[0]=s:item('item_boots');s:buy();assert(s:count('item_tango')==1)end)
-test('optional spending cannot grow without the economy',function()
- local s=setup();s.gold=1000;s:buy();s.slots={};s.clock=260;s:buy();assert(s:count('item_tango')==1)
- s.worth=2000;s.gold=1000;s.clock=280;s:buy();assert(s:count('item_tango')==2)
- s.slots={};s.worth=10000;s.gold=1000;s.clock=300;s:buy();s.slots={};s.clock=320;s:buy();assert(s:count('item_tango')==3)
+test('additional recovery remains bounded to three packs after observed depletion',function()
+ local s=setup();s.worth=1000
+ for i=1,6 do s.slots={};s.gold=1000;s.clock=240+i*20;s:buy()end
+ assert(s:count('item_tango')==3,'unbounded optional spending')
+end)
+test('R3424:50 cash can refill after the first pack despite poor net worth',function()
+ local s=setup();s.clock=140.833;s:buy();assert(s:count('item_tango')==1)
+ s.clock=290;s.slots={};s.bot.hp=563;s.bot.maxhp=880;s.gold=97;s.worth=1012
+ s:buy();assert(s:count('item_tango')==2,'recovery requires income growth before it can restore income')
+end)
+test('R3425:10 repeat recovery does not consume ordinary recipe work',function()
+ local s=setup();s.clock=140;s:buy();s.clock=310;s.slots={};s.bot.hp=493;s.bot.maxhp=930;s.gold=126;s.worth=1041
+ s.bot.currentComponentToBuy='item_recipe_magic_wand';s.bot.currListItemToBuy={'item_recipe_magic_wand'}
+ s:buy();assert(s:count('item_tango')==2 and s.bot.currentComponentToBuy=='item_recipe_magic_wand')
+end)
+test('one held charge is current recovery, not proof of a later reserve',function()
+ for _,name in ipairs({'item_tango','item_tango_single'})do local s=setup();s.slots[0]=s:item(name,1);s:buy();assert(s:count('item_tango')==1)end
+end)
+test('last-charge replenishment cannot duplicate a pack already in own stash',function()
+ local s=setup();s.slots[0]=s:item('item_tango',1);s.slots[9]=s:item('item_tango',3);s:buy();assert(s:count('item_tango')==0)
+end)
+test('one actual healing charge in stash or courier is still an in-flight delivery',function()
+ for _,where in ipairs({'stash','courier'})do local s=setup();if where=='stash'then s.slots[9]=s:item('item_tango_single',1)else s.courierSlots[0]=s:item('item_tango',1)end;s:buy();assert(s:count('item_tango')==0)end
+end)
+test('a running Tango insufficient for a large deficit can request its next pack',function()
+ local s=setup();s.bot.hp=300;s.bot.maxhp=1000;s.bot.regen=8;s.bot.modifiers={modifier_tango_heal=true};s:buy();assert(s:count('item_tango')==1)
+end)
+test('adequate running regeneration does not buy reserves just to exhaust the quota',function()
+ local s=setup();s.slots[0]=s:item('item_tango',1);s.bot.regen=12;s.bot.modifiers={modifier_tango_heal=true};s:buy();assert(s:count('item_tango')==0)
 end)
 test('actual purchased stash Tango is dispatched without waiting for Boots money',function()
  local s=setup();s:buy();s.orders={};s:expectDelivery(s.env.COURIER_ACTION_TAKE_STASH_ITEMS)

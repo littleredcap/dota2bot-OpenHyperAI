@@ -97,7 +97,7 @@
     "ability_item_usage_generic.lua": "7a86a7c5c5d6c09a006139d0f9690c1eb371105c91564dc843489521f988f346",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
-    "item_purchase_generic.lua": "67bccb79c629d15304d3baec4af3856d39cb7d3653f5026b68f1521c41ec31c0",
+    "item_purchase_generic.lua": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
     "mode_farm_generic.lua": "c855afb0de6980588432e05c4990af803fe48de908688439908fcc5bb72029c4",
     "mode_item_generic.lua": "cf63dd3781401ee12349fc64f0c8e0b7cb1b851016cd84dfc1f8a5ffbc52ce79",
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "17ea91d93464eec1c1d5e4b5104251bf87abde661345c866eafb5009db17e93c"
+    "FunLib/jmz_func.lua": "7ea120eea593042fd5162e1056fa6ba42c4122f6bd226c19b0442db5765d02d2"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -501,6 +501,13 @@
           "LANE-EXIT-DESTINATION"
         ],
         "patchSha256": "034f250a9a777554b4344e05ec85ca425202630d6882d27ce5d3a8f23245f93b"
+      },
+      {
+        "kind": "refill-geometry-followup",
+        "issues": [
+          "LANE-EXIT-DESTINATION-SEGMENT"
+        ],
+        "patchSha256": "355765f609b0d06100b0c070c3d09ce09a3c73380c27b6e28c7fa86a7ce35ffa"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1333,21 +1340,29 @@
           "LANE-REGEN-REFILL"
         ],
         "patchSha256": "0b78e3fed6ee7932a54e877370a84ee9a0d06358199f1ad5957edb0d42feb9a5"
+      },
+      {
+        "kind": "refill-geometry-followup",
+        "issues": [
+          "REG-REPEAT-BUDGET",
+          "LANE-REGEN-REFILL"
+        ],
+        "patchSha256": "355765f609b0d06100b0c070c3d09ce09a3c73380c27b6e28c7fa86a7ce35ffa"
       }
     ]
   },
   "validation": {
     "lua51Syntax": 118,
     "luaTestEntries": 34,
-    "behaviorChecks": 931,
+    "behaviorChecks": 945,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R342-fixed10minute-numeric-fail;cohort2of5-pass1;late-cutoff24.3sec;repeat-regen-budget-and-geometry-review",
-    "expectedBehaviorChecks": 931,
+    "status": "R342-refill-and-bounded-cover;complete945-behavior-118syntax-34entries-passed;unplayed;new-cohort0of5",
+    "expectedBehaviorChecks": 945,
     "lastCompleteVerification": {
       "behaviorCode": "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
       "lua51Syntax": 118,
@@ -1355,8 +1370,8 @@
       "behaviorChecks": 931,
       "evidence": "docs/BOT_EARLY_REGEN_REFILL_20261212.md"
     },
-    "targetedBehaviorChecks": 40,
-    "targetedLuaTestEntries": 1,
+    "targetedBehaviorChecks": 81,
+    "targetedLuaTestEntries": 2,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",

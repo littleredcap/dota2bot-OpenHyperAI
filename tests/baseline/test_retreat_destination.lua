@@ -10,10 +10,19 @@ local function setup(x,y,hp,maxhp)
  s.env.TOWER_BOT_1,s.env.TOWER_BOT_2,s.env.TOWER_BOT_3=6,7,8
  s.env.TEAM_NEUTRAL=4
  s.j.GetTeamFountain=function()return{x=-7175,y=-6670}end
- s.j.GetLocationTowardDistanceLocation=function(unit,target,step)
-  local a=unit:GetLocation();local d=distance(a,target);if d==0 then return{x=a.x,y=a.y}end
-  local k=math.min(d,step)/d;return{x=a.x+(target.x-a.x)*k,y=a.y+(target.y-a.y)*k}
- end
+ -- Execute the real production helper: it extends by the requested distance.
+ -- Engine vectors implement arithmetic; the test must not silently clamp it.
+ local vector,mt
+ vector=function(x,y,z)return setmetatable({x=x,y=y,z=z or 0},mt)end
+ mt={__add=function(a,b)return vector(a.x+b.x,a.y+b.y,(a.z or 0)+(b.z or 0))end,
+  __sub=function(a,b)return vector(a.x-b.x,a.y-b.y,(a.z or 0)-(b.z or 0))end,
+  __mul=function(a,b)if type(a)=='number'then a,b=b,a end;return vector(a.x*b,a.y*b,(a.z or 0)*b)end,
+  __div=function(a,b)return vector(a.x/b,a.y/b,(a.z or 0)/b)end}
+ s.env.Vector=vector
+ local makeUnit=s.unit
+ local function wrap(unit)local old=unit.GetLocation;unit.GetLocation=function(u)local p=old(u);return vector(p.x,p.y,p.z)end;return unit end
+ s.unit=function(v)return wrap(makeUnit(v))end;wrap(s.bot)
+ s.j.GetLocationTowardDistanceLocation=assert(s.actualGeometryToward)
  s.enemy=s.unit{hero=true,team=3,x=s.bot.v.x,y=s.bot.v.y+200,range=150,damage=65,interval=1.1}
  s.enemies={s.enemy};s.nearby={s.unit{pid=-1,x=s.bot.v.x+200,y=s.bot.v.y}}
  s.home=s.unit{building=true,tower=true,team=2,x=4860,y=-6379,range=700,hp=1800}
@@ -155,6 +164,38 @@ test('a newly visible interceptor can invalidate an executing route',function()
  s.enemy.v.x=(s.bot.v.x+first.x)/2;s.enemy.v.y=(s.bot.v.y+first.y)/2
  s.roam.GetDesire();s.roam.Think();local moves=s.movements()
  assert(#moves==2 and distance(moves[2],first)>.01,'fresh interception was ignored')
+end)
+test('the shared production helper really extrapolates rather than clamping',function()
+ local s=setup();local here=s.bot:GetLocation();local target=s.env.Vector(here.x+100,here.y)
+ local p=s.j.GetLocationTowardDistanceLocation(s.bot,target,600)
+ assert(math.abs(distance(here,p)-600)<.001 and distance(p,target)>499)
+end)
+local function shortCover(dx,dy)
+ local s=setup();local goal=s.j.GetLocationTowardDistanceLocation(s.home,s.j.GetTeamFountain(),300)
+ s.bot.v.x,s.bot.v.y=goal.x+dx,goal.y+dy
+ local origin=s.bot:GetLocation();local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},carriedDamageRadius=0})
+ assert(p,'missing short cover candidate')
+ assert(distance(origin,p)<=distance(origin,goal)+.001,'planner overshot nearby cover')
+ assert(distance(p,goal)<.001,'unobstructed bounded leg did not end at its cover goal')
+ return s,p
+end
+test('near tower cover ahead is a bounded actual leg',function()shortCover(150,0)end)
+test('near tower cover behind cannot be overshot toward the enemy',function()shortCover(-150,0)end)
+test('near tower cover diagonally keeps the same finite goal',function()shortCover(120,140)end)
+test('R3424:59 conditional geometry respects the112-unit cover distance',function()
+ local s=setup(4491,-6475,387,930);local goal=s.j.GetLocationTowardDistanceLocation(s.home,s.j.GetTeamFountain(),300)
+ local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},carriedDamageRadius=0})
+ assert(distance(s.bot:GetLocation(),p)<=distance(s.bot:GetLocation(),goal)+.001,'conditional close-cover leg still extends600')
+end)
+test('long actual-vector cover approaches remain bounded to600',function()
+ local s=setup();local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={}})
+ assert(p and distance(s.bot:GetLocation(),p)<=600.001);towardsCover(s,p)
+end)
+test('being exactly at cover never produces non-finite coordinates',function()
+ local s=setup();local goal=s.j.GetLocationTowardDistanceLocation(s.home,s.j.GetTeamFountain(),300)
+ s.bot.v.x,s.bot.v.y=goal.x,goal.y
+ local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={}})
+ if p then assert(p.x==p.x and p.y==p.y and math.abs(p.x)<math.huge and math.abs(p.y)<math.huge)end
 end)
 for _,why in ipairs(errors)do io.stderr:write(why,'\n')end
 print('Retreat destinations: '..passed..' passed, '..#errors..' failed')

@@ -340,18 +340,26 @@ local function TryLaneRegenRefill(now)
     local missing=bot:GetMaxHealth()-bot:GetHealth()
     if missing<160 or bot:GetHealth()/bot:GetMaxHealth()>0.85
         or math.max(0,bot:GetHealthRegen())*20>=missing*0.75
-        or bot:HasModifier("modifier_tango_heal") or bot:HasModifier("modifier_flask_healing")
+        or bot:HasModifier("modifier_flask_healing")
         or bot:HasModifier("modifier_fountain_aura_buff") or bot:HasModifier("modifier_ice_blast") then return false end
 
     local hasReceiveSlot,hasStashSlot=false,false
+    local heldTangoCharges=0
     for slot=0,14 do
         local item=bot:GetItemInSlot(slot)
-        if IsHealingStock(item) then return false end
+        if item~=nil and not item:IsNull() then
+            local name=item:GetName()
+            if slot<=8 and (name=="item_tango" or name=="item_tango_single") then
+                heldTangoCharges=heldTangoCharges+math.max(0,item:GetCurrentCharges())
+            elseif IsHealingStock(item) then return false end
+        end
         if item==nil then
             if slot<=8 then hasReceiveSlot=true else hasStashSlot=true end
         end
     end
-    if not hasReceiveSlot or not hasStashSlot then return false end
+    -- The last held charge is current recovery; stash/courier items are
+    -- already an actual future delivery. Never duplicate that delivery.
+    if heldTangoCharges>1 or not hasReceiveSlot or not hasStashSlot then return false end
     local carrier=bot.theCourier
     if carrier~=nil and not carrier:IsNull() and carrier:GetPlayerID()==bot:GetPlayerID() then
         for slot=0,8 do if IsHealingStock(carrier:GetItemInSlot(slot)) then return false end end
@@ -366,8 +374,9 @@ local function TryLaneRegenRefill(now)
         or bot.currentItemToBuy or bot.itemToBuy[#bot.itemToBuy]
     if nextItem=="item_tango" or nextItem=="item_flask" then return false end
     local cost=GetItemCost("item_tango")
-    if cost<=0 or bot:GetGold()<cost
-        or laneRegen.spent+cost>math.max(cost,math.min(cost*3,bot:GetNetWorth()*0.12)) then return false end
+    -- The existing three-pack ceiling bounds optional spending. A losing
+    -- actor must not first earn more net worth to regain recovery eligibility.
+    if cost<=0 or bot:GetGold()<cost then return false end
 
     laneRegen.nextAttempt=now+1.0
     local result=bot:ActionImmediate_PurchaseItem("item_tango")

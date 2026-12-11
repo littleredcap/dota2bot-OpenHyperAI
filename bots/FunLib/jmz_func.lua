@@ -1371,9 +1371,13 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
     end
     local preferred=goals[1] and goals[1].point or fountain
     local function toward(goal)
-        local near=J.GetLocationTowardDistanceLocation(bot,goal,laneTradeStep/2)
+        -- The shared helper intentionally extrapolates. Retreat candidates
+        -- need a finite segment ending at cover, not a ray past nearby cover.
+        local step=math.min(laneTradeStep,GetUnitToLocationDistance(bot,goal))
+        if step<=0 then return {} end
+        local near=J.GetLocationTowardDistanceLocation(bot,goal,step/2)
         local sideX,sideY=(origin.y-near.y)/2,(near.x-origin.x)/2
-        return {J.GetLocationTowardDistanceLocation(bot,goal,laneTradeStep),near,
+        return {J.GetLocationTowardDistanceLocation(bot,goal,step),near,
             Vector(near.x+sideX,near.y+sideY,near.z),Vector(near.x-sideX,near.y-sideY,near.z)}
     end
     for _,goal in ipairs(goals) do

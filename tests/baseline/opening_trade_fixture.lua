@@ -1,6 +1,7 @@
 local scene=dofile('tests/baseline/fixture.lua')
 return function()
     local s = scene()
+    s.actualGeometryToward = s.j.GetLocationTowardDistanceLocation
     s.clock = 400
     s.env.LANE_TOP, s.env.LANE_MID, s.env.LANE_BOT = 1, 2, 3
     s.env.BOT_MODE_TEAM_ROAM, s.env.BOT_MODE_EVASIVE_MANEUVERS = 16, 17
