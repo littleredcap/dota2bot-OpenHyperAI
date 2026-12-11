@@ -1302,63 +1302,113 @@ local function keepsClearOfCamp(origin, destination, camp)
     return true
 end
 
-local function selectLaneRetreatWaypoint(bot, previous, risk)
+local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
     local origin, fountain = bot:GetLocation(), J.GetTeamFountain()
-    local near = J.GetLocationTowardDistanceLocation(bot, fountain, laneTradeStep / 2)
-    local sideX, sideY = (origin.y - near.y) / 2, (near.x - origin.x) / 2
-    -- Keep the forward projection when the two straight endpoints are blocked.
-    local candidates = {
-        J.GetLocationTowardDistanceLocation(bot, fountain, laneTradeStep),
-        near,
-        Vector(near.x + sideX, near.y + sideY, near.z),
-        Vector(near.x - sideX, near.y - sideY, near.z),
-    }
-    local function available(destination)
-        return (not previous or J.GetLocationToLocationDistance(destination, previous.destination) > laneRetreatArrivalDistance)
-            and IsLocationPassable(destination)
+    risk.nextRetreatAnchor=nil
+    local function available(point, currentLeg)
+        return (currentLeg or not previous or J.GetLocationToLocationDistance(point,previous.destination)>laneRetreatArrivalDistance)
+            and IsLocationPassable(point)
     end
-    local fallback
-    for _, destination in ipairs(candidates) do
-        if available(destination) then fallback = destination; break end
-    end
+    local camp, obstacles, contacts = {}, {}, {}
     local radius = risk.carriedDamageRadius or 0
-    if not fallback or radius<=0 then return fallback end
-
-    -- A carried hostile area can wake neutral creeps even while we are fleeing.
-    local camp = {}
-    for _, unit in pairs(bot:GetNearbyNeutralCreeps(1200)) do
-        if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive() and unit:GetTeam()==TEAM_NEUTRAL then
-            camp[#camp+1] = {location=unit:GetLocation(),reach=math.max(radius,unit:GetAttackRange())+32}
+    for _,unit in pairs(bot:GetNearbyNeutralCreeps(1200)) do
+        if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive()
+            and unit:GetTeam()==TEAM_NEUTRAL and (radius>0 or unit:GetAttackTarget()==bot) then
+            local hazard={location=unit:GetLocation(),reach=math.max(radius,unit:GetAttackRange())+32}
+            camp[#camp+1]=hazard;obstacles[#obstacles+1]=hazard
         end
     end
-    if keepsClearOfCamp(origin,fallback,camp) then return fallback end
-
-    local home = GetTower(bot:GetTeam(),bot:GetAssignedLane()==LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
-    if home~=nil and not home:IsNull() and home:IsAlive() then
-        local point = home:GetLocation()
-        local distance = GetUnitToLocationDistance(bot,point)
-        if distance>laneRetreatArrivalDistance then
-            local towardTower = J.GetLocationTowardDistanceLocation(bot,point,math.min(distance,laneTradeStep))
-            -- A tower-side step can continue our escape around a corner even
-            -- when its straight-line distance to the fountain increases.
-            local forward = (fallback.x-origin.x)*(towardTower.x-origin.x)
-                +(fallback.y-origin.y)*(towardTower.y-origin.y)
-            if forward>0 then table.insert(candidates,1,towardTower) end
+    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
+        if tower~=nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive()
+            and tower:GetTeam()~=bot:GetTeam() then
+            obstacles[#obstacles+1]={location=tower:GetLocation(),reach=tower:GetAttackRange()+32}
         end
     end
-    for _, destination in ipairs(candidates) do
-        if available(destination) and keepsClearOfCamp(origin,destination,camp) then
-            local safe = true
-            for enemy in pairs(risk.heroThreatSources or {}) do
-                if enemy:CanBeSeen() and GetUnitToLocationDistance(enemy,destination)+32 < GetUnitToUnitDistance(enemy,bot) then
-                    safe = false
-                    break
+    for enemy in pairs(risk.heroThreatSources or {}) do
+        if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive() then
+            -- An escape must not cut through a visible interceptor merely
+            -- because its endpoint lies farther from that hero.
+            contacts[#contacts+1]={location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32)}
+        end
+    end
+    local function safe(point, currentLeg)
+        return available(point,currentLeg) and keepsClearOfCamp(origin,point,obstacles)
+            and keepsClearOfCamp(origin,point,contacts)
+    end
+    if continuing and previous and (not previous.anchorTower
+        or (not previous.anchorTower:IsNull() and previous.anchorTower:IsAlive()))
+        and safe(previous.destination,true) then
+        risk.nextRetreatAnchor=previous.anchorTower
+        return previous.destination
+    end
+    local homeward=J.GetLocationTowardDistanceLocation(bot,fountain,laneTradeStep)
+    local avoidsCamp=not keepsClearOfCamp(origin,homeward,camp)
+    local goals={}
+    -- Only change destinations of an already admitted early side-lane exit.
+    -- A known ground field retains the existing outward escape direction;
+    -- its center cannot be inferred from the caster's current position.
+    if not risk.fieldPresent and type(GetTower)=="function" then
+        local seen={}
+        for _,id in pairs({TOWER_TOP_1,TOWER_TOP_2,TOWER_TOP_3,
+                           TOWER_MID_1,TOWER_MID_2,TOWER_MID_3,
+                           TOWER_BOT_1,TOWER_BOT_2,TOWER_BOT_3}) do
+            if not seen[id] then
+                seen[id]=true
+                local tower=GetTower(bot:GetTeam(),id)
+                if tower~=nil and not tower:IsNull() and tower:IsAlive() then
+                    local range=tower:GetAttackRange()
+                    if type(range)=="number" and range>0 and range<math.huge then
+                        local point=J.GetLocationTowardDistanceLocation(tower,fountain,math.min(laneTradeStep/2,range/2))
+                        local distance=GetUnitToLocationDistance(bot,point)
+                        if distance<GetUnitToLocationDistance(bot,fountain) then
+                            goals[#goals+1]={point=point,distance=distance,id=id,tower=tower}
+                        end
+                    end
                 end
             end
-            if safe then return destination, true end
+        end
+        table.sort(goals,function(a,b)return a.distance<b.distance or (a.distance==b.distance and a.id<b.id)end)
+    end
+    local preferred=goals[1] and goals[1].point or fountain
+    local function toward(goal)
+        local near=J.GetLocationTowardDistanceLocation(bot,goal,laneTradeStep/2)
+        local sideX,sideY=(origin.y-near.y)/2,(near.x-origin.x)/2
+        return {J.GetLocationTowardDistanceLocation(bot,goal,laneTradeStep),near,
+            Vector(near.x+sideX,near.y+sideY,near.z),Vector(near.x-sideX,near.y-sideY,near.z)}
+    end
+    for _,goal in ipairs(goals) do
+        -- Reaching cover must not send us toward a different, distant tower.
+        if goal.distance<=laneRetreatArrivalDistance then break end
+        for _,point in ipairs(toward(goal.point)) do
+            if safe(point) then risk.nextRetreatAnchor=goal.tower;return point,avoidsCamp end
         end
     end
-    return fallback
+    for _,point in ipairs(toward(fountain)) do
+        if safe(point) then return point,avoidsCamp end
+    end
+    -- When a hero blocks both direct routes, try bounded lateral steps.
+    -- All use the same screening; an invalid planner result is never replaced
+    -- with an unchecked straight-to-fountain order by the executor.
+    local best,bestDistance
+    for _,v in ipairs({{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}) do
+        local scale=laneTradeStep/math.sqrt(v[1]*v[1]+v[2]*v[2])
+        local point=Vector(origin.x+v[1]*scale,origin.y+v[2]*scale,origin.z)
+        if safe(point) then
+            local distance=J.GetLocationToLocationDistance(point,preferred)
+            if not bestDistance or distance<bestDistance then best,bestDistance=point,distance end
+        end
+    end
+    return best,avoidsCamp
+end
+
+-- Read-only destination shared by the existing single movement owner.
+function J.GetLaneRetreatDestination(bot,risk)
+    if risk==nil then return nil end
+    if risk.laneExit then return risk.laneExit.destination end
+    if not eligibleForTradeRetreat(bot,DotaTime()) then
+        return J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),laneTradeStep)
+    end
+    return selectLaneRetreatWaypoint(bot,bot.publicLaneRetreat,risk)
 end
 
 local function canStartLaneTradeExit(bot, risk, health, reserve)
@@ -1436,7 +1486,12 @@ local function laneTradeExit(bot, risk, at)
         if GetUnitToLocationDistance(bot, previous.destination) <= laneRetreatArrivalDistance then
             previous.completed = true
         elseif at < previous.deadline then
-            return {destination=previous.destination,reason="finish-retreat-leg"}
+            local destination=selectLaneRetreatWaypoint(bot,previous,risk,true)
+            if destination then
+                return {destination=destination,reason=destination==previous.destination
+                    and "finish-retreat-leg" or "retreat-route-changed"}
+            end
+            return nil
         end
     end
     local contact = risk.heroDamage > 0 or remembered > 0 or risk.fieldPresent
@@ -1484,6 +1539,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     bot.publicLaneRetreat = {
         started = at, deadline = at + walk + 1.0,
         destination = destination, contacts=previous and previous.contacts or {},
+        anchorTower = risk and risk.nextRetreatAnchor or nil,
     }
     if risk then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end
 end
@@ -1512,6 +1568,7 @@ function J.ShouldDisengageLane(bot)
         risk.laneExit = laneTradeExit(bot, risk, at)
     end
     if not risk.fieldPresent then bot.publicLaneFieldExit=nil end
+    risk.sideLaneRetreatRouting=eligibleForTradeRetreat(bot,at)
     bot.publicLaneThreat = {at=at,hp=hp,x=loc.x,y=loc.y,teleporting=teleporting,risk=risk}
     J.TraceLaneSafety(bot,"risk-observation",risk)
     if old == nil or old.risk.disengage ~= risk.disengage then

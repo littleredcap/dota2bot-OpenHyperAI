@@ -1,0 +1,161 @@
+local opening=dofile('tests/baseline/opening_trade_fixture.lua')
+local passed,errors=0,{}
+local function test(name,fn)local ok,why=pcall(fn);if ok then passed=passed+1 else errors[#errors+1]=name..': '..tostring(why)end end
+local function distance(a,b)return math.sqrt((a.x-b.x)^2+(a.y-b.y)^2)end
+local function setup(x,y,hp,maxhp)
+ local s=opening();s.clock=92.333;s.bot.v.name='npc_dota_hero_shadow_shaman'
+ s.bot.v.x,s.bot.v.y,s.bot.v.hp,s.bot.v.maxhp=x or 6234,y or -3927,hp or 244,maxhp or 680
+ s.env.TOWER_TOP_1,s.env.TOWER_TOP_2,s.env.TOWER_TOP_3=0,1,2
+ s.env.TOWER_MID_1,s.env.TOWER_MID_2,s.env.TOWER_MID_3=3,4,5
+ s.env.TOWER_BOT_1,s.env.TOWER_BOT_2,s.env.TOWER_BOT_3=6,7,8
+ s.env.TEAM_NEUTRAL=4
+ s.j.GetTeamFountain=function()return{x=-7175,y=-6670}end
+ s.j.GetLocationTowardDistanceLocation=function(unit,target,step)
+  local a=unit:GetLocation();local d=distance(a,target);if d==0 then return{x=a.x,y=a.y}end
+  local k=math.min(d,step)/d;return{x=a.x+(target.x-a.x)*k,y=a.y+(target.y-a.y)*k}
+ end
+ s.enemy=s.unit{hero=true,team=3,x=s.bot.v.x,y=s.bot.v.y+200,range=150,damage=65,interval=1.1}
+ s.enemies={s.enemy};s.nearby={s.unit{pid=-1,x=s.bot.v.x+200,y=s.bot.v.y}}
+ s.home=s.unit{building=true,tower=true,team=2,x=4860,y=-6379,range=700,hp=1800}
+ s.ownTowers={[6]=s.home};s.env.GetTower=function(team,id)assert(team==2);return s.ownTowers[id]end
+ function s:point()
+  local emergency,r=self.j.ShouldDisengageLane(self.bot)
+  assert(emergency or r.laneExit,'scene must actually request withdrawal')
+  self.roam.GetDesire();self.roam.Think();return self.movements()[1],r
+ end
+ return s
+end
+local function towardsCover(s,p)
+ assert(p,'no submitted waypoint');local a=s.bot:GetLocation();local goal=s.home:GetLocation()
+ local dx,dy=p.x-a.x,p.y-a.y;local gx,gy=goal.x-a.x,goal.y-a.y
+ assert((dx*gx+dy*gy)/math.sqrt((dx*dx+dy*dy)*(gx*gx+gy*gy))>.9,'route still bypasses own tower')
+ assert(distance(a,p)<=600.001,'unbounded retreat')
+end
+
+test('R338 1:32 conditional geometry prefers available bottom cover',function()
+ local s=setup();local p=s:point();towardsCover(s,p)
+end)
+test('R338 4:48 conditional geometry chooses cover rather than west through jungle',function()
+ local s=setup(6350,-3737,552,1010);s.enemy.v.damage=150
+ local p=s:point();towardsCover(s,p)
+end)
+test('R338 7:27 conditional geometry preserves tower access',function()
+ local s=setup(5799,-5197,466,880);s.enemy.v.damage=130
+ local p=s:point();towardsCover(s,p)
+end)
+test('destination screening is not a new movement writer',function()
+ local s=setup();assert(s.roam.GetDesire()>1 and #s.movements()==0)
+ assert(not s.bot.publicLaneRetreat,'desire acquired a route')
+end)
+test('a completed command is remembered only by the existing owner',function()
+ local s=setup();local p=s:point();assert(#s.movements()==1 and s.bot.publicLaneRetreat.destination==p)
+end)
+test('living T2 can cover a destroyed T1',function()
+ local s=setup();s.home.v.dead=true
+ local t=s.unit{building=true,tower=true,team=2,x=4300,y=-6200,range=700,hp=2500};s.ownTowers[7]=t;s.home=t
+ local p=s:point();towardsCover(s,p)
+end)
+test('missing towers keep the ordinary homeward fallback',function()
+ local s=setup();s.ownTowers={};local p=s:point();local old=s.j.GetLocationTowardDistanceLocation(s.bot,s.j.GetTeamFountain(),600)
+ assert(distance(p,old)<.01)
+end)
+test('a visible interceptor must not be crossed on the way to cover',function()
+ local s=setup();s.enemy.v.x,s.enemy.v.y=5840,-4420;s.bot.v.hp=180
+ local p=s:point();assert(p,'no lateral escape around the blocker')
+ local a,b,c=s.bot:GetLocation(),p,s.enemy:GetLocation();local dx,dy=b.x-a.x,b.y-a.y
+ local k=math.max(0,math.min(1,((c.x-a.x)*dx+(c.y-a.y)*dy)/(dx*dx+dy*dy)))
+ assert(distance({x=a.x+k*dx,y=a.y+k*dy},c)+32>=distance(a,c),'route closes on interceptor')
+end)
+test('unsafe emergency fallback does not bypass passability',function()
+ local s=setup();s.bot.v.hp=10;s.env.IsLocationPassable=function()return false end
+ assert(s.roam.GetDesire()==0,'unexecutable movement monopolized the mode')
+ s.roam.Think();assert(#s.movements()==0,'executor invented an unchecked homeward point')
+end)
+test('no point cannot destroy an unrelated queue',function()
+ local s=setup();s.bot.v.hp=10;s.bot.v.queued=1;s.env.IsLocationPassable=function()return false end
+ s.roam.GetDesire();s.roam.Think();assert(#s.actions==0,'no-point withdrawal cleared unrelated work')
+end)
+test('an unsafe TP is still cancelled even if every movement point is blocked',function()
+ local s=setup();s.bot.v.hp=10;s.bot.v.modifiers={modifier_teleporting=true};s.bot.v.modifierDurations={modifier_teleporting=3};s.env.IsLocationPassable=function()return false end
+ assert(s.roam.GetDesire()>1);s.roam.Think()
+ assert(#s.movements()==0);assert(s.actions[1] and s.actions[1][1]=='clear','unsafe TP was left running')
+end)
+test('current creep attack windup is protected from ordinary rerouting',function()
+ local s=setup();s.bot.v.activity=s.env.ACTIVITY_ATTACK
+ s.roam.GetDesire();s.roam.Think();assert(#s.movements()==0)
+end)
+test('ordinary rerouting does not break a channel',function()
+ local s=setup();s.bot.v.channel=true;s.roam.GetDesire();s.roam.Think();assert(#s.movements()==0)
+end)
+test('an already executing valid leg is not repeatedly resubmitted',function()
+ local s=setup();s:point();s.clock=s.clock+.1;s.bot.v.action=s.env.BOT_ACTION_TYPE_MOVE_TO
+ s.roam.GetDesire();s.roam.Think();assert(#s.movements()==1)
+end)
+test('R334 healthy solo collection is still admitted by native lane',function()
+ local s=setup();s.bot.v.hp,s.bot.v.maxhp,s.bot.v.recentDamage=779,860,false;s.allies={}
+ assert(s.roam.GetDesire()==0 and #s.movements()==0)
+end)
+test('R335 hidden contacts alone do not manufacture a withdrawal',function()
+ local s=setup();s.bot.v.hp,s.bot.v.maxhp,s.bot.v.recentDamage=379,800,false;s.enemy.v.hidden=true
+ s.enemy.GetLocation=function()error('hidden location')end
+ assert(s.roam.GetDesire()==0 and #s.movements()==0)
+end)
+test('hidden source geometry is not read by destination selection',function()
+ local s=setup();local enemy=s.enemy;enemy.v.hidden=true;enemy.GetLocation=function()error('private geometry')end
+ local r={heroThreatSources={[enemy]=true},carriedDamageRadius=0}
+ assert(s.j.GetLaneRetreatDestination(s.bot,r),'no route');assert(#s.actions==0)
+end)
+test('active ground effect keeps the existing outward direction',function()
+ local s=setup();local r={fieldPresent=true,heroThreatSources={},carriedDamageRadius=0}
+ local p=s.j.GetLaneRetreatDestination(s.bot,r);local old=s.j.GetLocationTowardDistanceLocation(s.bot,s.j.GetTeamFountain(),600)
+ assert(distance(p,old)<.01 and #s.movements()==0)
+end)
+test('middle lane keeps its original escape direction',function()
+ local s=setup();s.bot.GetAssignedLane=function()return 2 end
+ local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={}});local old=s.j.GetLocationTowardDistanceLocation(s.bot,s.j.GetTeamFountain(),600)
+ assert(distance(p,old)<.01)
+end)
+test('tower candidate cannot enter a visible hostile tower radius',function()
+ local s=setup();local hostile=s.unit{building=true,tower=true,team=3,x=5980,y=-4500,range=700,hp=1800}
+ s.bot.GetNearbyTowers=function(_,_,enemy)return enemy and{hostile}or{}end
+ local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},carriedDamageRadius=0})
+ assert(p and distance(p,hostile:GetLocation())>732,'entered hostile tower')
+end)
+test('already aggressive neutral is considered without a carried area effect',function()
+ local s=setup();local neutral=s.unit{team=4,x=5980,y=-4470,range=200};neutral.v.attackTarget=s.bot;s.neutrals={neutral}
+ local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},carriedDamageRadius=0})
+ assert(p and distance(p,neutral:GetLocation())>232,'walked through a focused neutral')
+end)
+test('a passive neutral with no carried area does not ban ordinary retreat',function()
+ local s=setup();s.neutrals={s.unit{team=4,x=5980,y=-4470,range=200}}
+ local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},carriedDamageRadius=0});towardsCover(s,p)
+end)
+test('hidden neutral state is never inspected',function()
+ local s=setup();local n=s.unit{team=4,hidden=true};s.neutrals={n};n.GetAttackTarget=function()error('hidden target')end;n.GetLocation=function()error('hidden neutral')end
+ assert(s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},carriedDamageRadius=0}))
+end)
+test('invalid tower range is not treated as real cover',function()
+ local s=setup();s.home.v.range=0
+ local p=s:point();local old=s.j.GetLocationTowardDistanceLocation(s.bot,s.j.GetTeamFountain(),600);assert(distance(p,old)<.01)
+end)
+test('a newly blocked point is rechecked before preserving the walking leg',function()
+ local s=setup();local first=s:point();s.clock=s.clock+.1;s.bot.v.action=s.env.BOT_ACTION_TYPE_MOVE_TO
+ s.env.IsLocationPassable=function(point)return distance(point,first)>.01 end
+ s.roam.GetDesire();s.roam.Think();local moves=s.movements()
+ assert(#moves==2 and distance(moves[2],first)>.01,'kept walking toward a now-invalid point')
+end)
+test('loss of the chosen tower releases that cover route immediately',function()
+ local s=setup();local first=s:point();s.clock=s.clock+.1;s.bot.v.action=s.env.BOT_ACTION_TYPE_MOVE_TO
+ s.home.v.dead=true;s.ownTowers[7]=s.unit{building=true,tower=true,team=2,x=4000,y=-6300,range=700,hp=2500}
+ s.roam.GetDesire();s.roam.Think();local moves=s.movements()
+ assert(#moves==2 and distance(moves[2],first)>.01,'dead cover kept its leg')
+end)
+test('a newly visible interceptor can invalidate an executing route',function()
+ local s=setup();local first=s:point();s.clock=s.clock+.1;s.bot.v.action=s.env.BOT_ACTION_TYPE_MOVE_TO
+ s.enemy.v.x=(s.bot.v.x+first.x)/2;s.enemy.v.y=(s.bot.v.y+first.y)/2
+ s.roam.GetDesire();s.roam.Think();local moves=s.movements()
+ assert(#moves==2 and distance(moves[2],first)>.01,'fresh interception was ignored')
+end)
+for _,why in ipairs(errors)do io.stderr:write(why,'\n')end
+print('Retreat destinations: '..passed..' passed, '..#errors..' failed')
+assert(#errors==0,'retreat destination regression')

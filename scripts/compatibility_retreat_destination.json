@@ -1,0 +1,283 @@
+{
+  "format": 1,
+  "clientBuild": 7026,
+  "sourceRevision": 11333096,
+  "baselineCommit": "0b8b18cc3cab5430c22d54ba3176356d9772ba57",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "0a1812dade4efa31e41e28434aaf10dcf7942a94251d591327a30a9bb2694f40",
+      "resultSha256": "17ea91d93464eec1c1d5e4b5104251bf87abde661345c866eafb5009db17e93c",
+      "issues": [
+        "LANE-EXIT-DESTINATION"
+      ],
+      "operations": [
+        {
+          "startLine": 1304,
+          "before": [
+            "local function selectLaneRetreatWaypoint(bot, previous, risk)\r\n"
+          ],
+          "after": [
+            "local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)\r\n"
+          ]
+        },
+        {
+          "startLine": 1306,
+          "before": [
+            "    local near = J.GetLocationTowardDistanceLocation(bot, fountain, laneTradeStep / 2)\r\n",
+            "    local sideX, sideY = (origin.y - near.y) / 2, (near.x - origin.x) / 2\r\n",
+            "    -- Keep the forward projection when the two straight endpoints are blocked.\r\n",
+            "    local candidates = {\r\n",
+            "        J.GetLocationTowardDistanceLocation(bot, fountain, laneTradeStep),\r\n",
+            "        near,\r\n",
+            "        Vector(near.x + sideX, near.y + sideY, near.z),\r\n",
+            "        Vector(near.x - sideX, near.y - sideY, near.z),\r\n",
+            "    }\r\n",
+            "    local function available(destination)\r\n",
+            "        return (not previous or J.GetLocationToLocationDistance(destination, previous.destination) > laneRetreatArrivalDistance)\r\n",
+            "            and IsLocationPassable(destination)\r\n"
+          ],
+          "after": [
+            "    risk.nextRetreatAnchor=nil\r\n",
+            "    local function available(point, currentLeg)\r\n",
+            "        return (currentLeg or not previous or J.GetLocationToLocationDistance(point,previous.destination)>laneRetreatArrivalDistance)\r\n",
+            "            and IsLocationPassable(point)\r\n"
+          ]
+        },
+        {
+          "startLine": 1319,
+          "before": [
+            "    local fallback\r\n",
+            "    for _, destination in ipairs(candidates) do\r\n",
+            "        if available(destination) then fallback = destination; break end\r\n",
+            "    end\r\n"
+          ],
+          "after": [
+            "    local camp, obstacles, contacts = {}, {}, {}\r\n"
+          ]
+        },
+        {
+          "startLine": 1324,
+          "before": [
+            "    if not fallback or radius<=0 then return fallback end\r\n",
+            "\r\n",
+            "    -- A carried hostile area can wake neutral creeps even while we are fleeing.\r\n",
+            "    local camp = {}\r\n",
+            "    for _, unit in pairs(bot:GetNearbyNeutralCreeps(1200)) do\r\n",
+            "        if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive() and unit:GetTeam()==TEAM_NEUTRAL then\r\n",
+            "            camp[#camp+1] = {location=unit:GetLocation(),reach=math.max(radius,unit:GetAttackRange())+32}\r\n"
+          ],
+          "after": [
+            "    for _,unit in pairs(bot:GetNearbyNeutralCreeps(1200)) do\r\n",
+            "        if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive()\r\n",
+            "            and unit:GetTeam()==TEAM_NEUTRAL and (radius>0 or unit:GetAttackTarget()==bot) then\r\n",
+            "            local hazard={location=unit:GetLocation(),reach=math.max(radius,unit:GetAttackRange())+32}\r\n",
+            "            camp[#camp+1]=hazard;obstacles[#obstacles+1]=hazard\r\n"
+          ]
+        },
+        {
+          "startLine": 1333,
+          "before": [
+            "    if keepsClearOfCamp(origin,fallback,camp) then return fallback end\r\n",
+            "\r\n",
+            "    local home = GetTower(bot:GetTeam(),bot:GetAssignedLane()==LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)\r\n",
+            "    if home~=nil and not home:IsNull() and home:IsAlive() then\r\n",
+            "        local point = home:GetLocation()\r\n",
+            "        local distance = GetUnitToLocationDistance(bot,point)\r\n",
+            "        if distance>laneRetreatArrivalDistance then\r\n",
+            "            local towardTower = J.GetLocationTowardDistanceLocation(bot,point,math.min(distance,laneTradeStep))\r\n",
+            "            -- A tower-side step can continue our escape around a corner even\r\n",
+            "            -- when its straight-line distance to the fountain increases.\r\n",
+            "            local forward = (fallback.x-origin.x)*(towardTower.x-origin.x)\r\n",
+            "                +(fallback.y-origin.y)*(towardTower.y-origin.y)\r\n",
+            "            if forward>0 then table.insert(candidates,1,towardTower) end\r\n"
+          ],
+          "after": [
+            "    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do\r\n",
+            "        if tower~=nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive()\r\n",
+            "            and tower:GetTeam()~=bot:GetTeam() then\r\n",
+            "            obstacles[#obstacles+1]={location=tower:GetLocation(),reach=tower:GetAttackRange()+32}\r\n"
+          ]
+        },
+        {
+          "startLine": 1348,
+          "before": [
+            "    for _, destination in ipairs(candidates) do\r\n",
+            "        if available(destination) and keepsClearOfCamp(origin,destination,camp) then\r\n",
+            "            local safe = true\r\n",
+            "            for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "                if enemy:CanBeSeen() and GetUnitToLocationDistance(enemy,destination)+32 < GetUnitToUnitDistance(enemy,bot) then\r\n",
+            "                    safe = false\r\n",
+            "                    break\r\n"
+          ],
+          "after": [
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive() then\r\n",
+            "            -- An escape must not cut through a visible interceptor merely\r\n",
+            "            -- because its endpoint lies farther from that hero.\r\n",
+            "            contacts[#contacts+1]={location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32)}\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local function safe(point, currentLeg)\r\n",
+            "        return available(point,currentLeg) and keepsClearOfCamp(origin,point,obstacles)\r\n",
+            "            and keepsClearOfCamp(origin,point,contacts)\r\n",
+            "    end\r\n",
+            "    if continuing and previous and (not previous.anchorTower\r\n",
+            "        or (not previous.anchorTower:IsNull() and previous.anchorTower:IsAlive()))\r\n",
+            "        and safe(previous.destination,true) then\r\n",
+            "        risk.nextRetreatAnchor=previous.anchorTower\r\n",
+            "        return previous.destination\r\n",
+            "    end\r\n",
+            "    local homeward=J.GetLocationTowardDistanceLocation(bot,fountain,laneTradeStep)\r\n",
+            "    local avoidsCamp=not keepsClearOfCamp(origin,homeward,camp)\r\n",
+            "    local goals={}\r\n",
+            "    -- Only change destinations of an already admitted early side-lane exit.\r\n",
+            "    -- A known ground field retains the existing outward escape direction;\r\n",
+            "    -- its center cannot be inferred from the caster's current position.\r\n",
+            "    if not risk.fieldPresent and type(GetTower)==\"function\" then\r\n",
+            "        local seen={}\r\n",
+            "        for _,id in pairs({TOWER_TOP_1,TOWER_TOP_2,TOWER_TOP_3,\r\n",
+            "                           TOWER_MID_1,TOWER_MID_2,TOWER_MID_3,\r\n",
+            "                           TOWER_BOT_1,TOWER_BOT_2,TOWER_BOT_3}) do\r\n",
+            "            if not seen[id] then\r\n",
+            "                seen[id]=true\r\n",
+            "                local tower=GetTower(bot:GetTeam(),id)\r\n",
+            "                if tower~=nil and not tower:IsNull() and tower:IsAlive() then\r\n",
+            "                    local range=tower:GetAttackRange()\r\n",
+            "                    if type(range)==\"number\" and range>0 and range<math.huge then\r\n",
+            "                        local point=J.GetLocationTowardDistanceLocation(tower,fountain,math.min(laneTradeStep/2,range/2))\r\n",
+            "                        local distance=GetUnitToLocationDistance(bot,point)\r\n",
+            "                        if distance<GetUnitToLocationDistance(bot,fountain) then\r\n",
+            "                            goals[#goals+1]={point=point,distance=distance,id=id,tower=tower}\r\n",
+            "                        end\r\n",
+            "                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1357,
+          "before": [
+            "            if safe then return destination, true end\r\n"
+          ],
+          "after": [
+            "        end\r\n",
+            "        table.sort(goals,function(a,b)return a.distance<b.distance or (a.distance==b.distance and a.id<b.id)end)\r\n",
+            "    end\r\n",
+            "    local preferred=goals[1] and goals[1].point or fountain\r\n",
+            "    local function toward(goal)\r\n",
+            "        local near=J.GetLocationTowardDistanceLocation(bot,goal,laneTradeStep/2)\r\n",
+            "        local sideX,sideY=(origin.y-near.y)/2,(near.x-origin.x)/2\r\n",
+            "        return {J.GetLocationTowardDistanceLocation(bot,goal,laneTradeStep),near,\r\n",
+            "            Vector(near.x+sideX,near.y+sideY,near.z),Vector(near.x-sideX,near.y-sideY,near.z)}\r\n",
+            "    end\r\n",
+            "    for _,goal in ipairs(goals) do\r\n",
+            "        -- Reaching cover must not send us toward a different, distant tower.\r\n",
+            "        if goal.distance<=laneRetreatArrivalDistance then break end\r\n",
+            "        for _,point in ipairs(toward(goal.point)) do\r\n",
+            "            if safe(point) then risk.nextRetreatAnchor=goal.tower;return point,avoidsCamp end\r\n"
+          ]
+        },
+        {
+          "startLine": 1360,
+          "before": [
+            "    return fallback\r\n"
+          ],
+          "after": [
+            "    for _,point in ipairs(toward(fountain)) do\r\n",
+            "        if safe(point) then return point,avoidsCamp end\r\n",
+            "    end\r\n",
+            "    -- When a hero blocks both direct routes, try bounded lateral steps.\r\n",
+            "    -- All use the same screening; an invalid planner result is never replaced\r\n",
+            "    -- with an unchecked straight-to-fountain order by the executor.\r\n",
+            "    local best,bestDistance\r\n",
+            "    for _,v in ipairs({{1,0},{1,1},{0,1},{-1,1},{-1,0},{-1,-1},{0,-1},{1,-1}}) do\r\n",
+            "        local scale=laneTradeStep/math.sqrt(v[1]*v[1]+v[2]*v[2])\r\n",
+            "        local point=Vector(origin.x+v[1]*scale,origin.y+v[2]*scale,origin.z)\r\n",
+            "        if safe(point) then\r\n",
+            "            local distance=J.GetLocationToLocationDistance(point,preferred)\r\n",
+            "            if not bestDistance or distance<bestDistance then best,bestDistance=point,distance end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return best,avoidsCamp\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Read-only destination shared by the existing single movement owner.\r\n",
+            "function J.GetLaneRetreatDestination(bot,risk)\r\n",
+            "    if risk==nil then return nil end\r\n",
+            "    if risk.laneExit then return risk.laneExit.destination end\r\n",
+            "    if not eligibleForTradeRetreat(bot,DotaTime()) then\r\n",
+            "        return J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),laneTradeStep)\r\n",
+            "    end\r\n",
+            "    return selectLaneRetreatWaypoint(bot,bot.publicLaneRetreat,risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 1438,
+          "before": [
+            "            return {destination=previous.destination,reason=\"finish-retreat-leg\"}\r\n"
+          ],
+          "after": [
+            "            local destination=selectLaneRetreatWaypoint(bot,previous,risk,true)\r\n",
+            "            if destination then\r\n",
+            "                return {destination=destination,reason=destination==previous.destination\r\n",
+            "                    and \"finish-retreat-leg\" or \"retreat-route-changed\"}\r\n",
+            "            end\r\n",
+            "            return nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1486,
+          "before": [],
+          "after": [
+            "        anchorTower = risk and risk.nextRetreatAnchor or nil,\r\n"
+          ]
+        },
+        {
+          "startLine": 1514,
+          "before": [],
+          "after": [
+            "    risk.sideLaneRetreatRouting=eligibleForTradeRetreat(bot,at)\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "76d45936213dbb2892296addc29da0006904db16d710c53d3880852ebc6c7ec5",
+      "resultSha256": "dad6d3feb2b20691e87efbae455f3e81c0efcd0c7ebe530f13ebe53f95573043",
+      "issues": [
+        "LANE-EXIT-DESTINATION"
+      ],
+      "operations": [
+        {
+          "startLine": 50,
+          "before": [
+            "            selectedRetreat = true\r\n",
+            "            return BOT_MODE_DESIRE_ABSOLUTE * 1.25\r\n"
+          ],
+          "after": [
+            "            if bot:HasModifier(\"modifier_teleporting\") or not (risk and risk.sideLaneRetreatRouting)\r\n",
+            "                or J.GetLaneRetreatDestination(bot,risk)~=nil then\r\n",
+            "                selectedRetreat = true\r\n",
+            "                return BOT_MODE_DESIRE_ABSOLUTE * 1.25\r\n",
+            "            end\r\n",
+            "            return BOT_MODE_DESIRE_NONE\r\n"
+          ]
+        },
+        {
+          "startLine": 240,
+          "before": [],
+          "after": [
+            "        local destination = J.GetLaneRetreatDestination(bot,risk)\r\n",
+            "        if destination==nil then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 243,
+          "before": [
+            "        local destination = exit and exit.destination\r\n",
+            "            or J.GetLocationTowardDistanceLocation(bot, J.GetTeamFountain(), 600)\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}

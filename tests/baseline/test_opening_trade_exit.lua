@@ -512,15 +512,17 @@ local function retreatBesideCamp(match)
     s.bot.v.name, s.bot.v.x, s.bot.v.y = 'npc_dota_hero_shadow_shaman', from[1], from[2]
     s.bot.v.hp, s.bot.v.maxhp = 150, 760
     local fountain = {x=-7200,y=-6600}
-    local tower = s.unit{tower=true, x=4860, y=-6379}
+    local tower = s.unit{tower=true, x=4860, y=-6379, range=700}
     s.env.TOWER_BOT_1, s.env.TEAM_NEUTRAL = 7,4
     s.env.GetTower = function(_, slot) if slot==7 then return tower end end
     s.j.GetTeamFountain = function() return fountain end
-    s.j.GetLocationTowardDistanceLocation = function(_, location, distance)
-        if location==fountain then return {x=from[1]+along[1]*distance/300,y=from[2]+along[2]*distance/300} end
-        local x, y = location.x-from[1], location.y-from[2]
-        local scale = distance/math.sqrt(x*x+y*y)
-        return {x=from[1]+x*scale,y=from[2]+y*scale}
+    s.j.GetLocationTowardDistanceLocation = function(unit, location, distance)
+        if unit==s.bot and location==fountain then return {x=from[1]+along[1]*distance/300,y=from[2]+along[2]*distance/300} end
+        local origin=unit:GetLocation()
+        local x, y = location.x-origin.x, location.y-origin.y
+        local length=math.sqrt(x*x+y*y)
+        local scale = math.min(distance,length)/length
+        return {x=origin.x+x*scale,y=origin.y+y*scale}
     end
     if match==330 then
         s.env.IsLocationPassable = function(p)
@@ -550,7 +552,7 @@ test('R330 uses the friendly tower direction when the old route enters neutral a
     assert(s.roam.GetDesire()==1.10)
     s.roam.Think()
     local target=s.movements()[1]
-    assert(target.x>4650 and target.y< -5320, 'the side step enters the neutral attack envelope')
+    assert(target.y< -5320 and s.env.GetUnitToLocationDistance(s.camp,target)>482, 'the side step enters the neutral attack envelope')
 end)
 
 test('neutral creeps in fog cannot change the retreat route', function()
@@ -559,14 +561,17 @@ test('neutral creeps in fog cannot change the retreat route', function()
     s.camp.GetLocation=function()error('queried a fog creep')end
     s.roam.GetDesire();s.roam.Think()
     local target=s.movements()[1]
-    assert(target.x==4728 and target.y==-3701)
+    local control=retreatBesideCamp(329);control.neutrals={}
+    control.roam.GetDesire();control.roam.Think()
+    local expected=control.movements()[1]
+    assert(target.x==expected.x and target.y==expected.y,'hidden camp changed the route')
 end)
 
-test('an ordinary short trade uses the old route without a witnessed damaging area', function()
+test('an ordinary short trade can seek tower cover without a witnessed damaging area', function()
     local s = retreatBesideCamp(329);s.radius=0
     s.roam.GetDesire();s.roam.Think()
     local target=s.movements()[1]
-    assert(target.x==4728 and target.y==-3701)
+    assert(target.y< -4100,'ordinary pressure still bypasses the available tower')
 end)
 
 test('a camp detour cannot move toward a currently reachable enemy', function()
@@ -576,11 +581,12 @@ test('a camp detour cannot move toward a currently reachable enemy', function()
     assert(s.movements()[1].y>=-3820, 'the camp detour moved toward the visible threat')
 end)
 
-test('blocked detours keep the available retreat instead of stopping', function()
+test('a sole passable point inside the observed camp is not an executable retreat', function()
     local s = retreatBesideCamp(329)
     s.env.IsLocationPassable=function(p)return p.x==4728 and p.y==-3701 end
-    s.roam.GetDesire();s.roam.Think()
-    assert(#s.movements()==1 and s.movements()[1].x==4728)
+    assert(s.roam.GetDesire()==0,'unsafe point monopolized the mode')
+    s.roam.Think()
+    assert(#s.movements()==0,'executor bypassed the only screened destination')
 end)
 
 for _, error in ipairs(errors) do print('FAIL '..error) end
