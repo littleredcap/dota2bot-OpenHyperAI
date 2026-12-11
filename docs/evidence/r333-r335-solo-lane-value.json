@@ -15988,5 +15988,10 @@
       "completeWindow": true,
       "fullReplay": false
     }
-  }
+  },
+  "safetyTraceFieldSemantics": {
+    "target": "unit_name:distance_in_world_units; the numeric suffix is NOT health",
+    "targetHealth": "not recorded in this log field; separate unit snapshots need an identity/time join"
+  },
+  "correction": "Withdraw earlier narrative interpreting target suffixes 608 and 487 as creep HP. Public raw rows remain unchanged."
 }

@@ -3,7 +3,8 @@
 本分支 `codex/tdx-baseline-7.42` 使用天地星工坊1627071163的76份Lua运行文件，其中53份为英雄脚本。OHA原分支和Git历史保留；不加载OHA的旧对线controller、资源预约或恢复交接。
 
 - 原始逐字节导入：`cfdb7818edfae55e7b6ac185b949a91848788ea3`。
-- 当前Bot代码提交：`c00e5b8a978de4a5fbe04fa8654d8f05fee902d8`；后续文档提交不改变Bot版本。
+- 当前Bot代码提交：`1c456ed2494714dbec724986f067141df4d36c17`；后续文档提交不改变Bot版本。
+- 普通边路Q发令准入已统一，788行为／112语法及严格来源重放通过，尚无新实战；交接和争刀继续审查。[修复说明](docs/BOT_OPENING_SPELL_COMMIT_REWRITE_20261211.md)。
 - 第三方脚本来源与许可状态：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - 来源和全部原始/活动文件校验和：[reference-source.json](reference-source.json)。原作者文件头署名保留。
 - 在原始兼容处理及默认神杖/魔晶暂缓政策之上，已完成[T01–T15版本兼容修复](docs/BOT_TDX_COMPATIBILITY_FIXES_20261207.md)。

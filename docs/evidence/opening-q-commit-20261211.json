@@ -1,0 +1,53 @@
+{
+  "baseline": "5f5f8306",
+  "runtimeBefore": "a6066836a7bb168a03dec7ab0c82ad77a7329346",
+  "issue": "LANE-OFFENSE-Q-COMMIT",
+  "newCases": 34,
+  "before": {
+    "newFailures": 19,
+    "oldCasesPreserved": 54,
+    "notAnAtomicReplay": true
+  },
+  "intermediateReaudit": {
+    "case": "reactive self-cover is not necessarily an escape",
+    "additionalFailureAgainstIntermediateCandidate": 1,
+    "fixedBeforeAnyMatch": true
+  },
+  "after": {
+    "targetedChecks": 88,
+    "totalBehaviorChecks": 788,
+    "lua51Syntax": 112,
+    "luaTestEntries": 29,
+    "strictOrigin": true,
+    "build": false,
+    "newMatches": 0
+  },
+  "logs": {
+    "before.log": "0761833794d5042ee55750168f438dfb6595a48c415fbbcc5bb40f39d2bc5ce4",
+    "before-cover-audit.log": "ac2d785701ead1af0d40175d6bdd48004bd4906a58f263d493b23300f557a5da",
+    "after.log": "ef778f540053ab382ff6d0d98b41540d3e5f70443981c3f712a159e6c6cd13f5",
+    "strict-offline.log": "ddca66123a375e674caa01c73d84ebb1cc5b9a84618c8901ddc28b4897422bfb"
+  },
+  "runtimeFileHashes": {
+    "FunLib/jmz_func.lua": "389845cedf896b1e114b6e6e143e0eb5130b9ecf76b4428181ca27fdad833426",
+    "BotLib/hero_skeleton_king.lua": "44840b8de7ac18c31a558bfc8c42310d92eabdb0a238cf4e525e6bd834d2e2f8",
+    "BotLib/hero_shadow_shaman.lua": "983201b5eb57245d55c0efc6ac15029fdb659b89cf20d9a7c59782799f30fff2"
+  },
+  "pending": [
+    "Withdrawal handoff / last-seen threat clearance",
+    "Creep target retention and landing deadline before incoming hero damage",
+    "TP release observation actual inputs",
+    "Runtime economic effect and same-version five-game gate"
+  ],
+  "behaviorCode": "1c456ed2494714dbec724986f067141df4d36c17",
+  "conditionalHandoffProbes": {
+    "output": [
+      "R333 arrived during a quiet visibility interval: t=234.367 deadline=235.637 remaining=1.270 desire=0.00 remembered=false movements=1",
+      "R334 profitable solo-lane pattern: hp=779 forecast=261 reserve=258 desire=0.00 movements=0",
+      "R335 selected own-creep target before first hero hit: hp=438 forecast=227 remaining=211 reserve=240 desire=0.00 movements=0",
+      "3 conditional public-budget probes; snapshots and risk values are not an atomic replay"
+    ],
+    "targetTraceSemantics": "numeric suffix is distance, not health; no target HP inferred",
+    "noHandoffBehaviorChange": true
+  }
+}
