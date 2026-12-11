@@ -1,0 +1,63 @@
+{
+  "code": "f2572d3d07bca4f7cf03f6936b269261b7f691cf",
+  "rollback": "10f7e9b52b001380fa3e304307402dc411ca61b5",
+  "build": false,
+  "liveMatch": false,
+  "cohortQualified": 0,
+  "cohortNumericPasses": 0,
+  "behaviorChecks": 891,
+  "lua51Syntax": 117,
+  "luaTestEntries": 33,
+  "strictOrigin": true,
+  "targetedBeforePassed": 9,
+  "targetedBeforeFailed": 18,
+  "targetedAfterPassed": 27,
+  "targetedAfterFailed": 0,
+  "oldBeforeLimit": "Seven failures concern the new destination-query interface absent from the frozen old version; neither these nor repeated geometry cases are independent live bugs.",
+  "evidenceMatch": {
+    "round": 338,
+    "matchId": "9135385344",
+    "behavior": "10f7e9b52b001380fa3e304307402dc411ca61b5",
+    "clientBuild": 7026,
+    "sourceRevision": 11333096,
+    "tower": {
+      "position": [
+        4860,
+        -6379
+      ],
+      "health": 1800,
+      "maxHealth": 1800,
+      "attackRange": 700
+    },
+    "minimumRetreatDistances": [
+      2091,
+      2293,
+      1281
+    ],
+    "bottomOrdinaryCreepGoldDelta": 562,
+    "bottomNetWorthDelta": -955,
+    "teamNetWorthDelta": 322
+  },
+  "localLogs": {
+    "before.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\retreat-destination-rewrite\\before.log",
+      "sha256": "3e6abf181858dd1add240282a9e488df935b1f837cf426aecdddb28aa212229b"
+    },
+    "after.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\retreat-destination-rewrite\\after.log",
+      "sha256": "9234b7020378418b0dbfc1867e3683ca81b1046f15723176c1d61ea9ad769a75"
+    },
+    "first-offline-fixture-failures.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\retreat-destination-rewrite\\first-offline-fixture-failures.log",
+      "sha256": "f3301fb9eb3afdc8484755b560955320fcfbfac7636b0e0a660e89164c7b8b68"
+    },
+    "second-offline-legacy-scope-failure.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\retreat-destination-rewrite\\second-offline-legacy-scope-failure.log",
+      "sha256": "0b2e7ca6c6c7764ab71aeae2859a80149611d8964289376f6476a9642275652e"
+    },
+    "strict-offline.log": {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\retreat-destination-rewrite\\strict-offline.log",
+      "sha256": "20154582a29e9b6f75e41f3825ee95e8b65083551ebe1aaf2010b5612a1abe00"
+    }
+  }
+}
