@@ -1346,7 +1346,7 @@
     "liveMatch": true,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R341-qualified;numeric-pass1of1;cohort1of5;5refill-packs-received-4used;courier-delay-unresolved",
+    "status": "R342-fixed10minute-numeric-fail;cohort2of5-pass1;late-cutoff24.3sec;repeat-regen-budget-and-geometry-review",
     "expectedBehaviorChecks": 931,
     "lastCompleteVerification": {
       "behaviorCode": "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
@@ -2192,6 +2192,30 @@
       "numericPass": true,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9135742554.md"
+    },
+    {
+      "round": 342,
+      "matchId": "9135806162",
+      "code": "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+      "clientBuild": 7026,
+      "sourceRevision": 11333096,
+      "complete": true,
+      "qualified": true,
+      "timingCompliant": false,
+      "timingDeviationSeconds": 24.3,
+      "speedCVar": 4,
+      "speedEffectiveAt": -84.86666666666666,
+      "speedReceiptType": "native-console-and-replicated-demo",
+      "formalClock": "10:00.53",
+      "actualEndSeconds": 628.6,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -1021,
+        "bottomNetWorthDelta": -2127,
+        "teamNetWorthDelta": -303
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9135806162.md"
     }
   ],
   "temporaryRollbacks": [

@@ -1,0 +1,5937 @@
+{
+  "round": 342,
+  "matchId": "9135806162",
+  "playedCode": "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+  "docHeadAtStart": "2fc7e5bcef07d971735afd1b2daf9e573dd2f0f1",
+  "client": {
+    "patch": "7.42",
+    "build": 7026,
+    "sourceRevision": 11333096
+  },
+  "actualEndSeconds": 628.6,
+  "qualified": true,
+  "incomplete": false,
+  "timingDeviation": {
+    "round": 342,
+    "formalMetricsSeconds": 600,
+    "actualManualSeconds": 626.3,
+    "timingDeviationSeconds": 24.299999999999955,
+    "decisionBeforeReadingKpis": true,
+    "assessment": "Count fixed10minute economic evidence if standard opening/speed/loaded source are verified. Record late manual stop separately; all post600 income/damage excluded from stage KPIs, all actions still audited through actual endpoint.",
+    "reason": "The objective specifies approximately602 seconds and fixed10minute metrics. The former606/610 capture assertion was an operator expectation, not a user-set outcome gate; do not make inclusion depend on a favorable score."
+  },
+  "cohort": {
+    "code": "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+    "qualified": 2,
+    "numericPasses": 1,
+    "required": 5,
+    "requiredPasses": 4
+  },
+  "cutoffs": [
+    {
+      "minute": 5,
+      "clock": "5:00.53",
+      "tick": 13350,
+      "lanes": {
+        "top": {
+          "2": [
+            3038,
+            2311,
+            14,
+            7
+          ],
+          "3": [
+            2283,
+            1881,
+            12,
+            8
+          ],
+          "delta": [
+            755,
+            430,
+            2,
+            -1
+          ],
+          "heroDamage": {
+            "2": 3122,
+            "3": 2488
+          },
+          "ordinaryCreepGoldDelta": 410
+        },
+        "mid": {
+          "2": [
+            1894,
+            2205,
+            22,
+            8
+          ],
+          "3": [
+            1507,
+            1858,
+            14,
+            7
+          ],
+          "delta": [
+            387,
+            347,
+            8,
+            1
+          ],
+          "heroDamage": {
+            "2": 1736,
+            "3": 1170
+          },
+          "ordinaryCreepGoldDelta": 433
+        },
+        "bottom": {
+          "2": [
+            2211,
+            2085,
+            14,
+            11
+          ],
+          "3": [
+            3158,
+            2296,
+            19,
+            11
+          ],
+          "delta": [
+            -947,
+            -211,
+            -5,
+            0
+          ],
+          "heroDamage": {
+            "2": 1895,
+            "3": 3555
+          },
+          "ordinaryCreepGoldDelta": -515
+        }
+      },
+      "team": {
+        "2": [
+          7143,
+          6601,
+          50,
+          26
+        ],
+        "3": [
+          6948,
+          6035,
+          45,
+          26
+        ]
+      },
+      "bounty": {
+        "status": "confirmed",
+        "counts": {
+          "2": [
+            2,
+            2
+          ],
+          "3": [
+            3,
+            3
+          ]
+        },
+        "baseline_tick": 4320,
+        "cutoff_tick": 13350
+      }
+    },
+    {
+      "minute": 10,
+      "clock": "10:00.53",
+      "tick": 22350,
+      "lanes": {
+        "top": {
+          "2": [
+            4661,
+            5128,
+            34,
+            15
+          ],
+          "3": [
+            4263,
+            4733,
+            33,
+            16
+          ],
+          "delta": [
+            398,
+            395,
+            1,
+            -1
+          ],
+          "heroDamage": {
+            "2": 8342,
+            "3": 5318
+          },
+          "ordinaryCreepGoldDelta": 259
+        },
+        "mid": {
+          "2": [
+            3743,
+            5169,
+            49,
+            28
+          ],
+          "3": [
+            2317,
+            3410,
+            25,
+            12
+          ],
+          "delta": [
+            1426,
+            1759,
+            24,
+            16
+          ],
+          "heroDamage": {
+            "2": 4006,
+            "3": 2519
+          },
+          "ordinaryCreepGoldDelta": 1089
+        },
+        "bottom": {
+          "2": [
+            3633,
+            4852,
+            31,
+            21
+          ],
+          "3": [
+            5760,
+            5396,
+            46,
+            20
+          ],
+          "delta": [
+            -2127,
+            -544,
+            -15,
+            1
+          ],
+          "heroDamage": {
+            "2": 3723,
+            "3": 8990
+          },
+          "ordinaryCreepGoldDelta": -1021
+        }
+      },
+      "team": {
+        "2": [
+          12037,
+          15149,
+          114,
+          64
+        ],
+        "3": [
+          12340,
+          13539,
+          104,
+          48
+        ]
+      },
+      "bounty": {
+        "status": "confirmed",
+        "counts": {
+          "2": [
+            2,
+            2
+          ],
+          "3": [
+            4,
+            4
+          ]
+        },
+        "baseline_tick": 4320,
+        "cutoff_tick": 22350
+      }
+    }
+  ],
+  "incomeBridges": {
+    "300": {
+      "top": {
+        "m_iCreepKillGold": 410,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 381,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -92,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": 699,
+        "m_iNetWorth": 755,
+        "m_iGoldLostToDeath": -26,
+        "retentionAdjustment": 30,
+        "incomeCategoryResidual": 0
+      },
+      "mid": {
+        "m_iCreepKillGold": 433,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 0,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -46,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": 387,
+        "m_iNetWorth": 387,
+        "m_iGoldLostToDeath": 0,
+        "retentionAdjustment": 0,
+        "incomeCategoryResidual": 0
+      },
+      "bottom": {
+        "m_iCreepKillGold": -515,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 0,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -92,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -607,
+        "m_iNetWorth": -947,
+        "m_iGoldLostToDeath": 0,
+        "retentionAdjustment": -340,
+        "incomeCategoryResidual": 0
+      },
+      "team": {
+        "m_iCreepKillGold": 328,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 381,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -230,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": 479,
+        "m_iNetWorth": 195,
+        "m_iGoldLostToDeath": -26,
+        "retentionAdjustment": -310,
+        "incomeCategoryResidual": 0
+      }
+    },
+    "600": {
+      "top": {
+        "m_iCreepKillGold": 259,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 75,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -196,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": 138,
+        "m_iNetWorth": 398,
+        "m_iGoldLostToDeath": 20,
+        "retentionAdjustment": 280,
+        "incomeCategoryResidual": 0
+      },
+      "mid": {
+        "m_iCreepKillGold": 1089,
+        "m_iSummonKillGold": 0,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 287,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -98,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": 1278,
+        "m_iNetWorth": 1426,
+        "m_iGoldLostToDeath": -48,
+        "retentionAdjustment": 100,
+        "incomeCategoryResidual": 0
+      },
+      "bottom": {
+        "m_iCreepKillGold": -1021,
+        "m_iSummonKillGold": -10,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": -310,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -196,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -1537,
+        "m_iNetWorth": -2127,
+        "m_iGoldLostToDeath": 0,
+        "retentionAdjustment": -590,
+        "incomeCategoryResidual": 0
+      },
+      "team": {
+        "m_iCreepKillGold": 327,
+        "m_iSummonKillGold": -10,
+        "m_iNeutralKillGold": 0,
+        "m_iHeroKillGold": 52,
+        "m_iCourierGold": 0,
+        "m_iBountyGold": -490,
+        "m_iIncomeGold": 0,
+        "m_iOtherGold": 0,
+        "m_iTotalEarnedGold": -121,
+        "m_iNetWorth": -303,
+        "m_iGoldLostToDeath": -28,
+        "retentionAdjustment": -210,
+        "incomeCategoryResidual": 0
+      }
+    }
+  },
+  "harass": {
+    "status": "confirmed",
+    "definition": "enemy combat damage to real nonillusion heroes; opening opponents grouped, cross-group separate; rostered hero or explicit hero-owned damage source only",
+    "periods": [
+      {
+        "period": "0-5",
+        "damage": {
+          "top": {
+            "2": 3122,
+            "3": 2488
+          },
+          "mid": {
+            "2": 1736,
+            "3": 1170
+          },
+          "bottom": {
+            "2": 1895,
+            "3": 3555
+          },
+          "cross-group": {
+            "2": 0,
+            "3": 0
+          }
+        },
+        "team_totals": {
+          "2": 6753,
+          "3": 7213
+        },
+        "by_hero": [
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 1115,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 1093,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 802,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 1736,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 2007,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 703,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 1636,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 852,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 1170,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 2852,
+            "owned_unit_damage": 0
+          }
+        ],
+        "environment_received": {
+          "2": 2472,
+          "3": 1754
+        },
+        "unresolved_damage": {}
+      },
+      {
+        "period": "5-10",
+        "damage": {
+          "top": {
+            "2": 5220,
+            "3": 2830
+          },
+          "mid": {
+            "2": 2270,
+            "3": 1349
+          },
+          "bottom": {
+            "2": 1828,
+            "3": 5435
+          },
+          "cross-group": {
+            "2": 0,
+            "3": 0
+          }
+        },
+        "team_totals": {
+          "2": 9318,
+          "3": 9614
+        },
+        "by_hero": [
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 1659,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 882,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 946,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 2270,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "2",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 3561,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_dragon_knight",
+            "damage": 1869,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_shadow_shaman",
+            "damage": 1048,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_skeleton_king",
+            "damage": 1782,
+            "owned_unit_damage": 31
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_sniper",
+            "damage": 1349,
+            "owned_unit_damage": 0
+          },
+          {
+            "team": "3",
+            "hero": "npc_dota_hero_warlock",
+            "damage": 3566,
+            "owned_unit_damage": 0
+          }
+        ],
+        "environment_received": {
+          "2": 3480,
+          "3": 2440
+        },
+        "unresolved_damage": {}
+      }
+    ],
+    "match_id": "9135806162",
+    "inputs_sha256": {
+      "D:\\workspace\\OpenHyperAI\\temp_build\\r342-xingyi-regen-refill\\entry-ready.json": "ca9a241039dbc20390c532f4eb6dfdf69b9b6166a38706367907588d5793c711",
+      "D:\\workspace\\OpenHyperAI\\temp_build\\r342-xingyi-regen-refill\\lane-map.json": "710a0f7d442ddddbea62e913b1db5ff3f6fb939c16e5b66ca735a5c67cef5c73",
+      "D:\\workspace\\OpenHyperAI\\temp_build\\r342-xingyi-regen-refill\\lane-summary.json": "fc9d112e60b30847032f976b352e8fe546d787dbc046868238036611385c353e",
+      "D:\\workspace\\OpenHyperAI\\temp_build\\review-r342-9135806162-analysis\\events.tsv": "b136e736b362034305782aec26d3579ed31da4d33316d7339f5c1294b5a8745d"
+    }
+  },
+  "hero10": {
+    "0": {
+      "hero": "Sniper",
+      "side": "2",
+      "raw_id": 0,
+      "hero_handle": "9274505",
+      "ledger_slot": 0,
+      "values": [
+        3743,
+        5169,
+        49,
+        28
+      ]
+    },
+    "1": {
+      "hero": "DragonKnight",
+      "side": "2",
+      "raw_id": 2,
+      "hero_handle": "10962100",
+      "ledger_slot": 1,
+      "values": [
+        2189,
+        2701,
+        17,
+        6
+      ]
+    },
+    "2": {
+      "hero": "SkeletonKing",
+      "side": "2",
+      "raw_id": 4,
+      "hero_handle": "10585304",
+      "ledger_slot": 2,
+      "values": [
+        1434,
+        2324,
+        7,
+        4
+      ]
+    },
+    "3": {
+      "hero": "ShadowShaman",
+      "side": "2",
+      "raw_id": 6,
+      "hero_handle": "13911291",
+      "ledger_slot": 3,
+      "values": [
+        2199,
+        2528,
+        24,
+        17
+      ]
+    },
+    "4": {
+      "hero": "Warlock",
+      "side": "2",
+      "raw_id": 8,
+      "hero_handle": "13534496",
+      "ledger_slot": 4,
+      "values": [
+        2472,
+        2427,
+        17,
+        9
+      ]
+    },
+    "5": {
+      "hero": "Sniper",
+      "side": "3",
+      "raw_id": 10,
+      "hero_handle": "13075865",
+      "ledger_slot": 0,
+      "values": [
+        2317,
+        3410,
+        25,
+        12
+      ]
+    },
+    "6": {
+      "hero": "DragonKnight",
+      "side": "3",
+      "raw_id": 12,
+      "hero_handle": "1478",
+      "ledger_slot": 1,
+      "values": [
+        3171,
+        2715,
+        32,
+        14
+      ]
+    },
+    "7": {
+      "hero": "SkeletonKing",
+      "side": "3",
+      "raw_id": 14,
+      "hero_handle": "8750581",
+      "ledger_slot": 2,
+      "values": [
+        2101,
+        2147,
+        12,
+        8
+      ]
+    },
+    "8": {
+      "hero": "ShadowShaman",
+      "side": "3",
+      "raw_id": 16,
+      "hero_handle": "11305144",
+      "ledger_slot": 3,
+      "values": [
+        2162,
+        2586,
+        21,
+        8
+      ]
+    },
+    "9": {
+      "hero": "Warlock",
+      "side": "3",
+      "raw_id": 18,
+      "hero_handle": "5423333",
+      "ledger_slot": 4,
+      "values": [
+        2589,
+        2681,
+        14,
+        6
+      ]
+    }
+  },
+  "runes": {
+    "13350": {
+      "0": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "1": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "2": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "3": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "4": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "5": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 2
+      },
+      "6": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "7": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "8": {
+        "m_iBountyRunes": 2,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "9": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      }
+    },
+    "22350": {
+      "0": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "1": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "2": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "3": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "4": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "5": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 1,
+        "m_iWaterRunes": 2
+      },
+      "6": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "7": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "8": {
+        "m_iBountyRunes": 2,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "9": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      }
+    }
+  },
+  "deaths": [
+    {
+      "seconds": 278.1333333333333,
+      "attackerTeam": "2",
+      "targetTeam": "3",
+      "attacker": "npc_dota_hero_warlock",
+      "target": "npc_dota_hero_shadow_shaman",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 11
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 58
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 24
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 160
+        }
+      ]
+    },
+    {
+      "seconds": 491.6,
+      "attackerTeam": "2",
+      "targetTeam": "3",
+      "attacker": "npc_dota_hero_sniper",
+      "target": "npc_dota_hero_sniper",
+      "inflictor": "sniper_assassinate",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 217
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 45
+        },
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 22
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 206
+        }
+      ]
+    },
+    {
+      "seconds": 509.3333333333333,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "inflictor": "skeleton_king_hellfire_blast",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 147
+        },
+        {
+          "source": "npc_dota_badguys_tower1_top",
+          "ability": "dota_unknown",
+          "amount": 276
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 136
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "dota_unknown",
+          "amount": 125
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 61
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_shackles",
+          "amount": 18
+        }
+      ]
+    },
+    {
+      "seconds": 566.3333333333334,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_warlock",
+      "target": "npc_dota_hero_shadow_shaman",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 167
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 72
+        },
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 23
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 26
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 122
+        }
+      ]
+    },
+    {
+      "seconds": 612.0,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_dragon_knight",
+      "inflictor": "shadow_shaman_shackles",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 215
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 183
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 177
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "dota_unknown",
+          "amount": 168
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 24
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 154
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 172
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_shackles",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "seconds": 626.2666666666667,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_warlock",
+      "inflictor": "shadow_shaman_ether_shock",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 182
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 127
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 235
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 84
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 142
+        }
+      ]
+    }
+  ],
+  "teleports": [
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 222.333,
+      "b": 225.333,
+      "duration": 3.0,
+      "before": {
+        "t": 221.53333333333333,
+        "x": -5143,
+        "y": 5635,
+        "hp": 232
+      },
+      "after": {
+        "t": 226.53333333333333,
+        "x": 6752,
+        "y": 6240,
+        "hp": 317
+      },
+      "observedDisplacement": 11910.4,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 261.833,
+      "b": 264.833,
+      "duration": 3.0,
+      "before": {
+        "t": 261.53333333333336,
+        "x": 268,
+        "y": 644,
+        "hp": 168
+      },
+      "after": {
+        "t": 265.53333333333336,
+        "x": 6743,
+        "y": 6245,
+        "hp": 35
+      },
+      "observedDisplacement": 8561.4,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 273.367,
+      "b": 273.667,
+      "duration": 0.3,
+      "before": {
+        "t": 272.53333333333336,
+        "x": -5702,
+        "y": 4379,
+        "hp": 196
+      },
+      "after": {
+        "t": 274.53333333333336,
+        "x": -5525,
+        "y": 4436,
+        "hp": 100
+      },
+      "observedDisplacement": 186.0,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "2",
+      "side": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 350.833,
+      "b": 353.833,
+      "duration": 3.0,
+      "before": {
+        "t": 350.53333333333336,
+        "x": 3761,
+        "y": -6435,
+        "hp": 128
+      },
+      "after": {
+        "t": 354.53333333333336,
+        "x": -7175,
+        "y": -6670,
+        "hp": 142
+      },
+      "observedDisplacement": 10938.5,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 366.633,
+      "b": 369.633,
+      "duration": 3.0,
+      "before": {
+        "t": 366.53333333333336,
+        "x": 564,
+        "y": 514,
+        "hp": 124
+      },
+      "after": {
+        "t": 370.53333333333336,
+        "x": 6743,
+        "y": 6245,
+        "hp": 113
+      },
+      "observedDisplacement": 8427.6,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 391.267,
+      "b": 394.267,
+      "duration": 3.0,
+      "before": {
+        "t": 390.53333333333336,
+        "x": -6471,
+        "y": 3134,
+        "hp": 339
+      },
+      "after": {
+        "t": 395.53333333333336,
+        "x": 6751,
+        "y": 6240,
+        "hp": 68
+      },
+      "observedDisplacement": 13581.9,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 423.067,
+      "b": 426.067,
+      "duration": 3.0,
+      "before": {
+        "t": 422.53333333333336,
+        "x": -1213,
+        "y": 5956,
+        "hp": 131
+      },
+      "after": {
+        "t": 427.53333333333336,
+        "x": 6743,
+        "y": 6245,
+        "hp": 149
+      },
+      "observedDisplacement": 7961.2,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 489.133,
+      "b": 491.567,
+      "duration": 2.433,
+      "before": {
+        "t": 488.53333333333336,
+        "x": 740,
+        "y": 410,
+        "hp": 359
+      },
+      "after": {
+        "t": 492.53333333333336,
+        "x": 830,
+        "y": 500,
+        "hp": 0
+      },
+      "observedDisplacement": 127.3,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 510.733,
+      "b": 513.733,
+      "duration": 3.0,
+      "before": {
+        "t": 510.53333333333336,
+        "x": -5902,
+        "y": 3737,
+        "hp": 184
+      },
+      "after": {
+        "t": 514.5333333333333,
+        "x": 6743,
+        "y": 6245,
+        "hp": 173
+      },
+      "observedDisplacement": 12891.3,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "1",
+      "side": "2",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 533.867,
+      "b": 536.867,
+      "duration": 3.0,
+      "before": {
+        "t": 533.5333333333333,
+        "x": -6920,
+        "y": -6152,
+        "hp": 1040
+      },
+      "after": {
+        "t": 537.5333333333333,
+        "x": -6482,
+        "y": 1764,
+        "hp": 1040
+      },
+      "observedDisplacement": 7928.1,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 541.9,
+      "b": 544.9,
+      "duration": 3.0,
+      "before": {
+        "t": 541.5333333333333,
+        "x": -6144,
+        "y": 4257,
+        "hp": 390
+      },
+      "after": {
+        "t": 545.5333333333333,
+        "x": 6752,
+        "y": 6240,
+        "hp": 293
+      },
+      "observedDisplacement": 13047.6,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "0",
+      "side": "2",
+      "hero": "npc_dota_hero_sniper",
+      "a": 568.5,
+      "b": 571.5,
+      "duration": 3.0,
+      "before": {
+        "t": 567.5333333333333,
+        "x": -731,
+        "y": -670,
+        "hp": 242
+      },
+      "after": {
+        "t": 572.5333333333333,
+        "x": -7255,
+        "y": -6740,
+        "hp": 308
+      },
+      "observedDisplacement": 8911.1,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "3",
+      "side": "2",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 591.233,
+      "b": 594.233,
+      "duration": 3.0,
+      "before": {
+        "t": 590.5333333333333,
+        "x": -6661,
+        "y": -6409,
+        "hp": 880
+      },
+      "after": {
+        "t": 595.5333333333333,
+        "x": 4284,
+        "y": -6390,
+        "hp": 880
+      },
+      "observedDisplacement": 10945.0,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "2",
+      "side": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 592.267,
+      "b": 595.267,
+      "duration": 3.0,
+      "before": {
+        "t": 591.5333333333333,
+        "x": 2208,
+        "y": -6412,
+        "hp": 129
+      },
+      "after": {
+        "t": 596.5333333333333,
+        "x": -7175,
+        "y": -6670,
+        "hp": 194
+      },
+      "observedDisplacement": 9386.5,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "6",
+      "side": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 601.833,
+      "b": 604.833,
+      "duration": 3.0,
+      "before": {
+        "t": 601.5333333333333,
+        "x": 5635,
+        "y": -5538,
+        "hp": 1273
+      },
+      "after": {
+        "t": 605.5333333333333,
+        "x": -4933,
+        "y": 5600,
+        "hp": 1300
+      },
+      "observedDisplacement": 15353.8,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "9",
+      "side": "3",
+      "hero": "npc_dota_hero_warlock",
+      "a": 605.0,
+      "b": 610.0,
+      "duration": 5.0,
+      "before": {
+        "t": 604.5333333333333,
+        "x": 5931,
+        "y": -5809,
+        "hp": 880
+      },
+      "after": {
+        "t": 610.5333333333333,
+        "x": -4733,
+        "y": 5597,
+        "hp": 880
+      },
+      "observedDisplacement": 15614.7,
+      "censored": false,
+      "channelEnded": true
+    }
+  ],
+  "teleportBoundary": {
+    "actualEndSeconds": 628.6,
+    "unmatchedEnds": [],
+    "duplicateStarts": [],
+    "boundary": "Full actions.tsv and actual replay endpoint. Channel end is not automatically a successful TP. Missing REMOVE at EOF is censored, not canceled/failed. Positions are sampled evidence; no synthetic arrival."
+  },
+  "idle": {
+    "strict": [
+      {
+        "hero": "骷髅王",
+        "a": 354.53333333333336,
+        "b": 368.53333333333336,
+        "loc": [
+          -7175,
+          -6670
+        ],
+        "zone": "泉区",
+        "hp": "142/990→888/990",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 9488,
+        "camp": 4852,
+        "foe": 10076,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 17,
+        "category": "泉区（治疗／复活待命）",
+        "moving": false
+      },
+      {
+        "hero": "术士",
+        "a": 469.53333333333336,
+        "b": 480.53333333333336,
+        "loc": [
+          -5712,
+          5231
+        ],
+        "zone": "敌上一塔前916",
+        "hp": "820/820→820/820",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 2761,
+        "camp": 1455,
+        "foe": 2865,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": false
+      },
+      {
+        "hero": "火枪",
+        "a": 572.5333333333333,
+        "b": 583.5333333333333,
+        "loc": [
+          -7255,
+          -6740
+        ],
+        "zone": "泉区",
+        "hp": "308/1160→827/960",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 9773,
+        "camp": 4908,
+        "foe": 10253,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [
+          "item_power_treads"
+        ],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 106,
+          "伤害": 32
+        },
+        "damage": 0,
+        "category": "泉区（治疗／复活待命）",
+        "moving": false
+      },
+      {
+        "hero": "骷髅王",
+        "a": 595.5333333333333,
+        "b": 609.5333333333333,
+        "loc": [
+          -7175,
+          -6670
+        ],
+        "zone": "泉区",
+        "hp": "135/1070→959/1070",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 9770,
+        "camp": 4852,
+        "foe": 8095,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 6
+        },
+        "damage": 0,
+        "category": "泉区（治疗／复活待命）",
+        "moving": false
+      }
+    ],
+    "short": [],
+    "drift": [
+      {
+        "hero": "龙骑",
+        "a": 41.53333333333333,
+        "b": 51.53333333333333,
+        "loc": [
+          -5971,
+          4406
+        ],
+        "zone": "敌上一塔前1772",
+        "hp": "720/720→720/720",
+        "maxGap": 172,
+        "travel": 345,
+        "building": {},
+        "wave": 189,
+        "camp": 1137,
+        "foe": 954,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "伤害": 46
+        },
+        "damage": 0,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "术士",
+        "a": 347.53333333333336,
+        "b": 357.53333333333336,
+        "loc": [
+          -6152,
+          5581
+        ],
+        "zone": "敌上一塔前988",
+        "hp": "795/820→820/820",
+        "maxGap": 133,
+        "travel": 753,
+        "building": {},
+        "wave": 440,
+        "camp": 1904,
+        "foe": 1213,
+        "usable": 2,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "射程内资源，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 415.53333333333336,
+        "b": 425.53333333333336,
+        "loc": [
+          -6225,
+          4129
+        ],
+        "zone": "地图野区／河道",
+        "hp": "674/980→839/980",
+        "maxGap": 175,
+        "travel": 998,
+        "building": {},
+        "wave": 109,
+        "camp": 1241,
+        "foe": 3578,
+        "usable": 4,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "射程内资源，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 444.53333333333336,
+        "b": 460.53333333333336,
+        "loc": [
+          -6099,
+          5535
+        ],
+        "zone": "敌上一塔前964",
+        "hp": "1040/1040→1040/1040",
+        "maxGap": 160,
+        "travel": 498,
+        "building": {},
+        "wave": 756,
+        "camp": 1789,
+        "foe": 1086,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [
+          "item_magic_wand"
+        ],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "疑似施法，归属不明",
+        "moving": true
+      },
+      {
+        "hero": "骷髅王",
+        "a": 454.53333333333336,
+        "b": 464.53333333333336,
+        "loc": [
+          5464,
+          -5636
+        ],
+        "zone": "己下一塔前958",
+        "hp": "861/1010→869/1010",
+        "maxGap": 174,
+        "travel": 732,
+        "building": {},
+        "wave": 49,
+        "camp": 1520,
+        "foe": 314,
+        "usable": 2,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 88
+        },
+        "damage": 46,
+        "category": "射程内资源，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 469.53333333333336,
+        "b": 482.53333333333336,
+        "loc": [
+          -5976,
+          5455
+        ],
+        "zone": "敌上一塔前910",
+        "hp": "1040/1040→1040/1040",
+        "maxGap": 163,
+        "travel": 229,
+        "building": {},
+        "wave": 2643,
+        "camp": 1791,
+        "foe": 2809,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 50,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 591.5333333333333,
+        "b": 603.5333333333333,
+        "loc": [
+          -6095,
+          5568
+        ],
+        "zone": "敌上一塔前944",
+        "hp": "821/1160→971/1160",
+        "maxGap": 132,
+        "travel": 320,
+        "building": {},
+        "wave": 429,
+        "camp": 1825,
+        "foe": 1503,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 247
+        },
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      }
+    ],
+    "simultaneous": [],
+    "provenance": {
+      "resourceFilter": "positive-health resources only",
+      "foeFilter": "positive-health heroes only",
+      "actions": "full actions.tsv; events.tsv supplies details only",
+      "missingDetailRows": 0
+    }
+  },
+  "spellIntents": [
+    {
+      "selection": {
+        "t": 38.533,
+        "hero": "npc_dota_hero_skeleton_king",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 324.1,
+        "hp": 686.0,
+        "mana": 315.0,
+        "risk": 213.0
+      },
+      "effects": [
+        {
+          "seconds": 39.333333333333336,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 58
+        },
+        {
+          "seconds": 40.6,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 15
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 38.53333333333333,
+          "x": 5756,
+          "y": -5488,
+          "hp": 686,
+          "maxhp": 720,
+          "lastAttack": 187.23334,
+          "range": 150,
+          "mana": 315.0003
+        },
+        {
+          "t": 39.53333333333333,
+          "x": 5658,
+          "y": -5521,
+          "hp": 689,
+          "maxhp": 720,
+          "lastAttack": 187.23334,
+          "range": 150,
+          "mana": 221.00021
+        },
+        {
+          "t": 40.53333333333333,
+          "x": 5426,
+          "y": -5670,
+          "hp": 692,
+          "maxhp": 720,
+          "lastAttack": 187.23334,
+          "range": 150,
+          "mana": 222.00021
+        },
+        {
+          "t": 41.53333333333333,
+          "x": 5426,
+          "y": -5670,
+          "hp": 696,
+          "maxhp": 720,
+          "lastAttack": 187.23334,
+          "range": 150,
+          "mana": 223.00021
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 53.433,
+        "hero": "npc_dota_hero_skeleton_king",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 516.6,
+        "hp": 720.0,
+        "mana": 235.0,
+        "risk": 213.0
+      },
+      "effects": [
+        {
+          "seconds": 54.13333333333333,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 58
+        },
+        {
+          "seconds": 55.4,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 15
+        },
+        {
+          "seconds": 56.4,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 15
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 53.53333333333333,
+          "x": 5722,
+          "y": -5413,
+          "hp": 720,
+          "maxhp": 720,
+          "lastAttack": 198.66667,
+          "range": 150,
+          "mana": 235.00023
+        },
+        {
+          "t": 54.53333333333333,
+          "x": 5775,
+          "y": -5364,
+          "hp": 720,
+          "maxhp": 720,
+          "lastAttack": 198.66667,
+          "range": 150,
+          "mana": 141.00014
+        },
+        {
+          "t": 55.53333333333333,
+          "x": 5733,
+          "y": -5394,
+          "hp": 720,
+          "maxhp": 720,
+          "lastAttack": 198.66667,
+          "range": 150,
+          "mana": 142.00014
+        },
+        {
+          "t": 56.53333333333333,
+          "x": 5735,
+          "y": -5429,
+          "hp": 709,
+          "maxhp": 720,
+          "lastAttack": 198.66667,
+          "range": 150,
+          "mana": 143.00014
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 85.267,
+        "hero": "npc_dota_hero_shadow_shaman",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 594.7,
+        "hp": 720.0,
+        "mana": 471.0,
+        "risk": 80.0
+      },
+      "effects": [
+        {
+          "seconds": 85.66666666666667,
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 91
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 85.53333333333333,
+          "x": 5641,
+          "y": -5804,
+          "hp": 720,
+          "maxhp": 720,
+          "lastAttack": 228.53334,
+          "range": 400,
+          "mana": 471.00046
+        },
+        {
+          "t": 86.53333333333333,
+          "x": 5641,
+          "y": -5804,
+          "hp": 720,
+          "maxhp": 720,
+          "lastAttack": 228.53334,
+          "range": 400,
+          "mana": 382.00037
+        },
+        {
+          "t": 87.53333333333333,
+          "x": 5688,
+          "y": -5669,
+          "hp": 720,
+          "maxhp": 720,
+          "lastAttack": 228.53334,
+          "range": 400,
+          "mana": 384.00037
+        },
+        {
+          "t": 88.53333333333333,
+          "x": 5713,
+          "y": -5598,
+          "hp": 710,
+          "maxhp": 720,
+          "lastAttack": 236.86668,
+          "range": 400,
+          "mana": 386.00037
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 163.967,
+        "hero": "npc_dota_hero_shadow_shaman",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 596.5,
+        "hp": 680.0,
+        "mana": 459.0,
+        "risk": 153.0
+      },
+      "effects": [
+        {
+          "seconds": 164.33333333333334,
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 91
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 163.53333333333333,
+          "x": 5993,
+          "y": -5206,
+          "hp": 679,
+          "maxhp": 700,
+          "lastAttack": 311.00003,
+          "range": 400,
+          "mana": 459.00043
+        },
+        {
+          "t": 164.53333333333333,
+          "x": 6010,
+          "y": -5214,
+          "hp": 682,
+          "maxhp": 700,
+          "lastAttack": 312.53336,
+          "range": 400,
+          "mana": 369.00037
+        },
+        {
+          "t": 165.53333333333333,
+          "x": 6031,
+          "y": -5237,
+          "hp": 686,
+          "maxhp": 700,
+          "lastAttack": 312.53336,
+          "range": 400,
+          "mana": 370.00037
+        },
+        {
+          "t": 166.53333333333333,
+          "x": 5992,
+          "y": -5195,
+          "hp": 689,
+          "maxhp": 700,
+          "lastAttack": 312.53336,
+          "range": 400,
+          "mana": 372.00037
+        },
+        {
+          "t": 167.53333333333333,
+          "x": 6053,
+          "y": -4965,
+          "hp": 693,
+          "maxhp": 700,
+          "lastAttack": 315.46667,
+          "range": 400,
+          "mana": 374.00037
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 164.0,
+        "hero": "npc_dota_hero_skeleton_king",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 519.6,
+        "hp": 662.0,
+        "mana": 191.0,
+        "risk": 222.0
+      },
+      "effects": [
+        {
+          "seconds": 164.86666666666667,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 58
+        },
+        {
+          "seconds": 166.13333333333333,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 15
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 163.53333333333333,
+          "x": 6100,
+          "y": -5323,
+          "hp": 660,
+          "maxhp": 820,
+          "lastAttack": 311.06668,
+          "range": 150,
+          "mana": 190.81268
+        },
+        {
+          "t": 164.53333333333333,
+          "x": 6114,
+          "y": -5179,
+          "hp": 678,
+          "maxhp": 820,
+          "lastAttack": 311.06668,
+          "range": 150,
+          "mana": 111.81261
+        },
+        {
+          "t": 165.53333333333333,
+          "x": 6175,
+          "y": -5223,
+          "hp": 632,
+          "maxhp": 820,
+          "lastAttack": 311.06668,
+          "range": 150,
+          "mana": 112.81261
+        },
+        {
+          "t": 166.53333333333333,
+          "x": 6238,
+          "y": -5156,
+          "hp": 636,
+          "maxhp": 820,
+          "lastAttack": 311.06668,
+          "range": 150,
+          "mana": 113.81261
+        },
+        {
+          "t": 167.53333333333333,
+          "x": 6232,
+          "y": -5053,
+          "hp": 640,
+          "maxhp": 820,
+          "lastAttack": 311.06668,
+          "range": 150,
+          "mana": 114.81261
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 179.2,
+        "hero": "npc_dota_hero_shadow_shaman",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 518.1,
+        "hp": 637.0,
+        "mana": 268.0,
+        "risk": 204.0
+      },
+      "effects": [
+        {
+          "seconds": 179.6,
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 91
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 179.53333333333333,
+          "x": 6020,
+          "y": -4720,
+          "hp": 638,
+          "maxhp": 700,
+          "lastAttack": 327.1667,
+          "range": 400,
+          "mana": 268.00024
+        },
+        {
+          "t": 180.53333333333333,
+          "x": 6008,
+          "y": -4911,
+          "hp": 570,
+          "maxhp": 700,
+          "lastAttack": 327.1667,
+          "range": 400,
+          "mana": 180.00017
+        },
+        {
+          "t": 181.53333333333333,
+          "x": 5906,
+          "y": -4932,
+          "hp": 522,
+          "maxhp": 700,
+          "lastAttack": 327.1667,
+          "range": 400,
+          "mana": 181.00017
+        },
+        {
+          "t": 182.53333333333333,
+          "x": 5829,
+          "y": -5188,
+          "hp": 547,
+          "maxhp": 740,
+          "lastAttack": 327.1667,
+          "range": 400,
+          "mana": 197.25018
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 238.467,
+        "hero": "npc_dota_hero_shadow_shaman",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 559.7,
+        "hp": 512.0,
+        "mana": 275.0,
+        "risk": 222.0
+      },
+      "effects": [
+        {
+          "seconds": 238.86666666666667,
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 137
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 238.53333333333333,
+          "x": 6487,
+          "y": -3924,
+          "hp": 513,
+          "maxhp": 760,
+          "lastAttack": 386.63336,
+          "range": 400,
+          "mana": 276.18777
+        },
+        {
+          "t": 239.53333333333333,
+          "x": 6532,
+          "y": -3997,
+          "hp": 524,
+          "maxhp": 760,
+          "lastAttack": 386.63336,
+          "range": 400,
+          "mana": 174.18767
+        },
+        {
+          "t": 240.53333333333333,
+          "x": 6532,
+          "y": -3997,
+          "hp": 535,
+          "maxhp": 760,
+          "lastAttack": 386.63336,
+          "range": 400,
+          "mana": 176.18767
+        },
+        {
+          "t": 241.53333333333333,
+          "x": 6518,
+          "y": -4129,
+          "hp": 546,
+          "maxhp": 760,
+          "lastAttack": 386.63336,
+          "range": 400,
+          "mana": 179.18767
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 340.233,
+        "hero": "npc_dota_hero_shadow_shaman",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 547.4,
+        "hp": 685.0,
+        "mana": 493.0,
+        "risk": 227.0
+      },
+      "effects": [
+        {
+          "seconds": 340.6666666666667,
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 137
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 340.53333333333336,
+          "x": 5917,
+          "y": -5600,
+          "hp": 686,
+          "maxhp": 800,
+          "lastAttack": 488.1667,
+          "range": 400,
+          "mana": 494.75046
+        },
+        {
+          "t": 341.53333333333336,
+          "x": 5937,
+          "y": -5693,
+          "hp": 674,
+          "maxhp": 800,
+          "lastAttack": 490.2667,
+          "range": 400,
+          "mana": 392.75037
+        },
+        {
+          "t": 342.53333333333336,
+          "x": 5898,
+          "y": -5769,
+          "hp": 656,
+          "maxhp": 800,
+          "lastAttack": 490.2667,
+          "range": 400,
+          "mana": 395.75037
+        },
+        {
+          "t": 343.53333333333336,
+          "x": 5733,
+          "y": -5925,
+          "hp": 637,
+          "maxhp": 800,
+          "lastAttack": 490.2667,
+          "range": 400,
+          "mana": 398.75037
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 426.633,
+        "hero": "npc_dota_hero_skeleton_king",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 403.6,
+        "hp": 884.0,
+        "mana": 375.0,
+        "risk": 224.0
+      },
+      "effects": [
+        {
+          "seconds": 427.3333333333333,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 72
+        },
+        {
+          "seconds": 428.8,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 29
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 426.53333333333336,
+          "x": 5445,
+          "y": -5781,
+          "hp": 884,
+          "maxhp": 1010,
+          "lastAttack": 571.26764,
+          "range": 150,
+          "mana": 375.00037
+        },
+        {
+          "t": 427.53333333333336,
+          "x": 5337,
+          "y": -5814,
+          "hp": 890,
+          "maxhp": 1010,
+          "lastAttack": 571.26764,
+          "range": 150,
+          "mana": 266.00024
+        },
+        {
+          "t": 428.53333333333336,
+          "x": 5273,
+          "y": -5849,
+          "hp": 896,
+          "maxhp": 1010,
+          "lastAttack": 571.26764,
+          "range": 150,
+          "mana": 267.00024
+        },
+        {
+          "t": 429.53333333333336,
+          "x": 5101,
+          "y": -5968,
+          "hp": 891,
+          "maxhp": 1010,
+          "lastAttack": 571.26764,
+          "range": 150,
+          "mana": 268.00024
+        },
+        {
+          "t": 430.53333333333336,
+          "x": 4977,
+          "y": -5970,
+          "hp": 885,
+          "maxhp": 1010,
+          "lastAttack": 571.26764,
+          "range": 150,
+          "mana": 269.00024
+        }
+      ]
+    },
+    {
+      "selection": {
+        "t": 447.433,
+        "hero": "npc_dota_hero_skeleton_king",
+        "mode": 1.0,
+        "result": "ready",
+        "target": "npc_dota_hero_dragon_knight",
+        "distance": 519.4,
+        "hp": 950.0,
+        "mana": 291.0,
+        "risk": 236.0
+      },
+      "effects": [
+        {
+          "seconds": 448.1333333333333,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 72
+        },
+        {
+          "seconds": 449.53333333333336,
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 29
+        }
+      ],
+      "actualSpellDamageConfirmed": true,
+      "overlapsPreviouslyMatchedCast": false,
+      "positionAndMana": [
+        {
+          "t": 447.53333333333336,
+          "x": 5566,
+          "y": -5430,
+          "hp": 951,
+          "maxhp": 1010,
+          "lastAttack": 571.26764,
+          "range": 150,
+          "mana": 291.00027
+        },
+        {
+          "t": 448.53333333333336,
+          "x": 5647,
+          "y": -5404,
+          "hp": 956,
+          "maxhp": 1010,
+          "lastAttack": 571.26764,
+          "range": 150,
+          "mana": 182.00017
+        },
+        {
+          "t": 449.53333333333336,
+          "x": 5625,
+          "y": -5426,
+          "hp": 961,
+          "maxhp": 1010,
+          "lastAttack": 598.00006,
+          "range": 150,
+          "mana": 183.00017
+        },
+        {
+          "t": 450.53333333333336,
+          "x": 5419,
+          "y": -5643,
+          "hp": 851,
+          "maxhp": 1010,
+          "lastAttack": 598.00006,
+          "range": 150,
+          "mana": 185.00018
+        }
+      ]
+    }
+  ],
+  "shackles": [
+    {
+      "t": 167.8,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "ability": "shadow_shaman_shackles",
+      "motive": "E-Attack:龙骑",
+      "phase": "before-prepare",
+      "action": "1",
+      "activity": "1500",
+      "cycle": "0.050",
+      "point": "0.300",
+      "interval": "1.410",
+      "lastAttack": "315.467",
+      "attackTarget": "none",
+      "attackHP": "-1",
+      "attackDistance": "-1.0",
+      "target": "npc_dota_hero_dragon_knight",
+      "effectStart": 168.2,
+      "observedEffectDuration": 2.4,
+      "context": {
+        "shaman": {
+          "t": 167.53333333333333,
+          "x": 6053,
+          "y": -4965,
+          "hp": 693,
+          "maxhp": 700,
+          "lastAttack": 315.46667,
+          "range": 400,
+          "mana": 374.00037
+        },
+        "allyWraithKingDistance": 199,
+        "enemyDistances": {
+          "6": 463,
+          "9": 593
+        },
+        "enemyMana": {
+          "6": 339,
+          "9": 435
+        }
+      }
+    },
+    {
+      "t": 472.667,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "ability": "shadow_shaman_shackles",
+      "motive": "E-Check2:术士",
+      "phase": "before-prepare",
+      "action": "4",
+      "activity": "1503",
+      "cycle": "0.411",
+      "point": "0.300",
+      "interval": "1.373",
+      "lastAttack": "621.200",
+      "attackTarget": "npc_dota_hero_dragon_knight",
+      "attackHP": "945",
+      "attackDistance": "391.9",
+      "target": "npc_dota_hero_warlock",
+      "effectStart": 473.067,
+      "observedEffectDuration": 2.4,
+      "context": {
+        "shaman": {
+          "t": 472.53333333333336,
+          "x": 5659,
+          "y": -5626,
+          "hp": 646,
+          "maxhp": 780,
+          "lastAttack": 621.2,
+          "range": 400,
+          "mana": 223.87521
+        },
+        "allyWraithKingDistance": 233,
+        "enemyDistances": {
+          "6": 392,
+          "9": 416
+        },
+        "enemyMana": {
+          "6": 3,
+          "9": 431
+        }
+      }
+    }
+  ],
+  "causalAudit": {
+    "purchases": [
+      {
+        "t": "140.833",
+        "hero": "npc_dota_hero_skeleton_king",
+        "item": "item_tango",
+        "cost": "90",
+        "spent": "90",
+        "packs": "1",
+        "hp": "573/760",
+        "playerSlot": "2",
+        "ownerController": "3801093",
+        "itemHandle": "13894711",
+        "phases": [
+          {
+            "phase": "firstObservedStock",
+            "seconds": 141.53333333333333,
+            "container": "SkeletonKing",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 576,
+            "heroMaxHP": 760
+          },
+          {
+            "phase": "firstStash",
+            "seconds": 141.53333333333333,
+            "container": "SkeletonKing",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 576,
+            "heroMaxHP": 760
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 183.53333333333333,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 596,
+            "heroMaxHP": 820
+          },
+          {
+            "phase": "firstReceived",
+            "seconds": 218.53333333333333,
+            "container": "SkeletonKing",
+            "slot": 1,
+            "charges": 3,
+            "heroHP": 376,
+            "heroMaxHP": 860
+          },
+          {
+            "phase": "firstReducedCharges",
+            "seconds": 219.53333333333333,
+            "container": "SkeletonKing",
+            "slot": 1,
+            "charges": 2,
+            "heroHP": 380,
+            "heroMaxHP": 860
+          }
+        ],
+        "firstObservedStockRow": [
+          "8580",
+          "2",
+          "SkeletonKing",
+          "10585304",
+          "4",
+          "9",
+          "13894711",
+          "item_tango",
+          "3",
+          "",
+          "3801093"
+        ],
+        "observedHealModifiers": [
+          {
+            "seconds": 219.0333421435547,
+            "row": [
+              "367.80002",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_skeleton_king",
+              "npc_dota_hero_skeleton_king",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          },
+          {
+            "seconds": 236.40002214355468,
+            "row": [
+              "385.1667",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_skeleton_king",
+              "npc_dota_hero_skeleton_king",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          },
+          {
+            "seconds": 253.36668214355467,
+            "row": [
+              "402.13336",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_skeleton_king",
+              "npc_dota_hero_skeleton_king",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "245.300",
+        "hero": "npc_dota_hero_dragon_knight",
+        "item": "item_tango",
+        "cost": "90",
+        "spent": "90",
+        "packs": "1",
+        "hp": "651/840",
+        "playerSlot": "1",
+        "ownerController": "7077892",
+        "itemHandle": "9275850",
+        "phases": [
+          {
+            "phase": "firstObservedStock",
+            "seconds": 245.53333333333333,
+            "container": "DragonKnight",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 653,
+            "heroMaxHP": 840
+          },
+          {
+            "phase": "firstStash",
+            "seconds": 245.53333333333333,
+            "container": "DragonKnight",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 653,
+            "heroMaxHP": 840
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 289.53333333333336,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 920,
+            "heroMaxHP": 920
+          },
+          {
+            "phase": "firstReceived",
+            "seconds": 321.53333333333336,
+            "container": "DragonKnight",
+            "slot": 1,
+            "charges": 3,
+            "heroHP": 631,
+            "heroMaxHP": 980
+          },
+          {
+            "phase": "firstReducedCharges",
+            "seconds": 322.53333333333336,
+            "container": "DragonKnight",
+            "slot": 1,
+            "charges": 2,
+            "heroHP": 666,
+            "heroMaxHP": 980
+          }
+        ],
+        "firstObservedStockRow": [
+          "11700",
+          "2",
+          "DragonKnight",
+          "10962100",
+          "2",
+          "9",
+          "9275850",
+          "item_tango",
+          "3",
+          "",
+          "7077892"
+        ],
+        "observedHealModifiers": [
+          {
+            "seconds": 322.4000221435547,
+            "row": [
+              "471.1667",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_dragon_knight",
+              "npc_dota_hero_dragon_knight",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          },
+          {
+            "seconds": 383.3333621435547,
+            "row": [
+              "532.10004",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_dragon_knight",
+              "npc_dota_hero_dragon_knight",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          },
+          {
+            "seconds": 410.3666821435547,
+            "row": [
+              "559.13336",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_dragon_knight",
+              "npc_dota_hero_dragon_knight",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "347.700",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "item": "item_tango",
+        "cost": "90",
+        "spent": "90",
+        "packs": "1",
+        "hp": "508/800",
+        "playerSlot": "3",
+        "ownerController": "2359302",
+        "itemHandle": "1558955",
+        "phases": [
+          {
+            "phase": "firstObservedStock",
+            "seconds": 348.53333333333336,
+            "container": "ShadowShaman",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 476,
+            "heroMaxHP": 800
+          },
+          {
+            "phase": "firstStash",
+            "seconds": 348.53333333333336,
+            "container": "ShadowShaman",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 476,
+            "heroMaxHP": 800
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 409.53333333333336,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 340,
+            "heroMaxHP": 800
+          },
+          {
+            "phase": "firstReceived",
+            "seconds": 437.53333333333336,
+            "container": "ShadowShaman",
+            "slot": 2,
+            "charges": 3,
+            "heroHP": 434,
+            "heroMaxHP": 780
+          },
+          {
+            "phase": "firstReducedCharges",
+            "seconds": 438.53333333333336,
+            "container": "ShadowShaman",
+            "slot": 2,
+            "charges": 2,
+            "heroHP": 445,
+            "heroMaxHP": 780
+          }
+        ],
+        "firstObservedStockRow": [
+          "14790",
+          "2",
+          "ShadowShaman",
+          "13911291",
+          "6",
+          "9",
+          "1558955",
+          "item_tango",
+          "3",
+          "",
+          "2359302"
+        ],
+        "observedHealModifiers": [
+          {
+            "seconds": 437.70002214355463,
+            "row": [
+              "586.4667",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_shadow_shaman",
+              "npc_dota_hero_shadow_shaman",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          },
+          {
+            "seconds": 479.2667221435547,
+            "row": [
+              "628.0334",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_shadow_shaman",
+              "npc_dota_hero_shadow_shaman",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "495.333",
+        "hero": "npc_dota_hero_dragon_knight",
+        "item": "item_tango",
+        "cost": "90",
+        "spent": "180",
+        "packs": "2",
+        "hp": "766/1040",
+        "playerSlot": "1",
+        "ownerController": "7077892",
+        "itemHandle": "10305762",
+        "phases": [
+          {
+            "phase": "firstObservedStock",
+            "seconds": 495.53333333333336,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 769,
+            "heroMaxHP": 1040
+          },
+          {
+            "phase": "firstStash",
+            "seconds": 524.5333333333333,
+            "container": "DragonKnight",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 0,
+            "heroMaxHP": 1040
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 495.53333333333336,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 769,
+            "heroMaxHP": 1040
+          },
+          {
+            "phase": "firstReceived",
+            "seconds": 533.5333333333333,
+            "container": "DragonKnight",
+            "slot": 4,
+            "charges": 3,
+            "heroHP": 1040,
+            "heroMaxHP": 1040
+          },
+          {
+            "phase": "firstReducedCharges",
+            "seconds": 580.5333333333333,
+            "container": "DragonKnight",
+            "slot": 4,
+            "charges": 2,
+            "heroHP": 712,
+            "heroMaxHP": 1040
+          }
+        ],
+        "firstObservedStockRow": [
+          "19200",
+          "2",
+          "courier",
+          "5080265",
+          "",
+          "0",
+          "10305762",
+          "item_tango",
+          "3",
+          "",
+          "7077892"
+        ],
+        "observedHealModifiers": [
+          {
+            "seconds": 580.4667221435546,
+            "row": [
+              "729.2334",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_dragon_knight",
+              "npc_dota_hero_dragon_knight",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          }
+        ]
+      },
+      {
+        "t": "515.667",
+        "hero": "npc_dota_hero_skeleton_king",
+        "item": "item_tango",
+        "cost": "90",
+        "spent": "180",
+        "packs": "2",
+        "hp": "225/1010",
+        "playerSlot": "2",
+        "ownerController": "3801093",
+        "itemHandle": "7653375",
+        "phases": [
+          {
+            "phase": "firstObservedStock",
+            "seconds": 516.5333333333333,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 231,
+            "heroMaxHP": 1010
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 516.5333333333333,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 231,
+            "heroMaxHP": 1010
+          },
+          {
+            "phase": "firstReceived",
+            "seconds": 547.5333333333333,
+            "container": "SkeletonKing",
+            "slot": 1,
+            "charges": 2,
+            "heroHP": 165,
+            "heroMaxHP": 1070
+          },
+          {
+            "phase": "firstReducedCharges",
+            "seconds": 547.5333333333333,
+            "container": "SkeletonKing",
+            "slot": 1,
+            "charges": 2,
+            "heroHP": 165,
+            "heroMaxHP": 1070
+          }
+        ],
+        "firstObservedStockRow": [
+          "19830",
+          "2",
+          "courier",
+          "3572972",
+          "",
+          "0",
+          "7653375",
+          "item_tango",
+          "3",
+          "",
+          "3801093"
+        ],
+        "observedHealModifiers": [
+          {
+            "seconds": 547.9000221435547,
+            "row": [
+              "696.6667",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_skeleton_king",
+              "npc_dota_hero_skeleton_king",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          },
+          {
+            "seconds": 565.0333721435547,
+            "row": [
+              "713.80005",
+              "MODIFIER_ADD",
+              "2",
+              "2",
+              "npc_dota_hero_skeleton_king",
+              "npc_dota_hero_skeleton_king",
+              "modifier_tango_heal",
+              "0",
+              "true",
+              "0.0",
+              "0.0"
+            ]
+          }
+        ]
+      }
+    ],
+    "deliveryIntents": [
+      {
+        "t": "183.400",
+        "hero": "npc_dota_hero_skeleton_king",
+        "item": "item_tango",
+        "phase": "take-submitted"
+      },
+      {
+        "t": "288.767",
+        "hero": "npc_dota_hero_dragon_knight",
+        "item": "item_tango",
+        "phase": "take-submitted"
+      },
+      {
+        "t": "408.633",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "item": "item_tango",
+        "phase": "take-submitted"
+      },
+      {
+        "t": "495.333",
+        "hero": "npc_dota_hero_dragon_knight",
+        "item": "item_tango",
+        "phase": "take-submitted"
+      },
+      {
+        "t": "515.667",
+        "hero": "npc_dota_hero_skeleton_king",
+        "item": "item_tango",
+        "phase": "take-submitted"
+      }
+    ],
+    "minuteCreep": [
+      {
+        "start": 0,
+        "end": 60,
+        "own": 38,
+        "opponent": 0,
+        "delta": 38
+      },
+      {
+        "start": 60,
+        "end": 120,
+        "own": 150,
+        "opponent": 149,
+        "delta": 1
+      },
+      {
+        "start": 120,
+        "end": 180,
+        "own": 153,
+        "opponent": 280,
+        "delta": -127
+      },
+      {
+        "start": 180,
+        "end": 240,
+        "own": 41,
+        "opponent": 164,
+        "delta": -123
+      },
+      {
+        "start": 240,
+        "end": 300,
+        "own": 113,
+        "opponent": 417,
+        "delta": -304
+      },
+      {
+        "start": 300,
+        "end": 360,
+        "own": 306,
+        "opponent": 288,
+        "delta": 18
+      },
+      {
+        "start": 360,
+        "end": 420,
+        "own": 283,
+        "opponent": 252,
+        "delta": 31
+      },
+      {
+        "start": 420,
+        "end": 480,
+        "own": 38,
+        "opponent": 109,
+        "delta": -71
+      },
+      {
+        "start": 480,
+        "end": 540,
+        "own": 150,
+        "opponent": 316,
+        "delta": -166
+      },
+      {
+        "start": 540,
+        "end": 600,
+        "own": 47,
+        "opponent": 365,
+        "delta": -318
+      }
+    ],
+    "pilotMoves": {
+      "('npc_dota_hero_skeleton_king', 'true', 'true')": 53,
+      "('npc_dota_hero_dragon_knight', 'false', 'false')": 26,
+      "('npc_dota_hero_shadow_shaman', 'true', 'true')": 26,
+      "('npc_dota_hero_sniper', 'false', 'false')": 9,
+      "('npc_dota_hero_shadow_shaman', 'true', 'false')": 1,
+      "('npc_dota_hero_skeleton_king', 'true', 'false')": 2,
+      "('npc_dota_hero_warlock', 'false', 'false')": 2
+    },
+    "publicReceipts": [
+      {
+        "t": "79.600",
+        "hero": "npc_dota_hero_dragon_knight",
+        "control": "skeleton_king_hellfire_blast",
+        "publiclySpentUntil": "86.567",
+        "releaseReceipt": "projectile",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "14.000"
+      },
+      {
+        "t": "85.200",
+        "hero": "npc_dota_hero_skeleton_king",
+        "control": "dragon_knight_dragon_tail",
+        "publiclySpentUntil": "93.000",
+        "releaseReceipt": "instant-hit-and-mana",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "16.000"
+      },
+      {
+        "t": "94.033",
+        "hero": "npc_dota_hero_dragon_knight",
+        "control": "skeleton_king_hellfire_blast",
+        "publiclySpentUntil": "101.000",
+        "releaseReceipt": "projectile",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "14.000"
+      },
+      {
+        "t": "124.900",
+        "hero": "npc_dota_hero_dragon_knight",
+        "control": "skeleton_king_hellfire_blast",
+        "publiclySpentUntil": "131.867",
+        "releaseReceipt": "projectile",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "14.000"
+      },
+      {
+        "t": "147.800",
+        "hero": "npc_dota_hero_dragon_knight",
+        "control": "skeleton_king_hellfire_blast",
+        "publiclySpentUntil": "154.767",
+        "releaseReceipt": "projectile",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "14.000"
+      },
+      {
+        "t": "316.933",
+        "hero": "npc_dota_hero_dragon_knight",
+        "control": "skeleton_king_hellfire_blast",
+        "publiclySpentUntil": "322.867",
+        "releaseReceipt": "projectile",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "12.000"
+      },
+      {
+        "t": "385.733",
+        "hero": "npc_dota_hero_dragon_knight",
+        "control": "skeleton_king_hellfire_blast",
+        "publiclySpentUntil": "391.700",
+        "releaseReceipt": "projectile",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "12.000"
+      },
+      {
+        "t": "472.533",
+        "hero": "npc_dota_hero_skeleton_king",
+        "control": "dragon_knight_dragon_tail",
+        "publiclySpentUntil": "480.267",
+        "releaseReceipt": "instant-hit-and-mana",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "16.000"
+      },
+      {
+        "t": "494.200",
+        "hero": "npc_dota_hero_dragon_knight",
+        "control": "skeleton_king_hellfire_blast",
+        "publiclySpentUntil": "500.167",
+        "releaseReceipt": "projectile",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "12.000"
+      },
+      {
+        "t": "506.633",
+        "hero": "npc_dota_hero_dragon_knight",
+        "control": "skeleton_king_hellfire_blast",
+        "publiclySpentUntil": "512.600",
+        "releaseReceipt": "projectile",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "12.000"
+      },
+      {
+        "t": "606.767",
+        "hero": "npc_dota_hero_dragon_knight",
+        "control": "skeleton_king_hellfire_blast",
+        "publiclySpentUntil": "611.533",
+        "releaseReceipt": "projectile",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "10.000"
+      },
+      {
+        "t": "609.400",
+        "hero": "npc_dota_hero_dragon_knight",
+        "control": "dragon_knight_dragon_tail",
+        "publiclySpentUntil": "617.300",
+        "releaseReceipt": "instant-hit-and-mana",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "16.000"
+      },
+      {
+        "t": "624.500",
+        "hero": "npc_dota_hero_warlock",
+        "control": "skeleton_king_hellfire_blast",
+        "publiclySpentUntil": "629.467",
+        "releaseReceipt": "projectile",
+        "cooldownSource": "public-7026",
+        "baseCooldown": "10.000"
+      }
+    ],
+    "bottomFountainPositionSamples": {
+      "2": [
+        {
+          "t": 354.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 142,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 129.87512
+        },
+        {
+          "t": 355.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 197,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 152.87515
+        },
+        {
+          "t": 356.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 251,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 175.87517
+        },
+        {
+          "t": 357.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 289,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 198.87518
+        },
+        {
+          "t": 358.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 343,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 221.87521
+        },
+        {
+          "t": 359.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 398,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 244.87523
+        },
+        {
+          "t": 360.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 452,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 267.87524
+        },
+        {
+          "t": 361.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 507,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 290.87527
+        },
+        {
+          "t": 362.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 561,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 313.8753
+        },
+        {
+          "t": 363.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 615,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 336.87534
+        },
+        {
+          "t": 364.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 670,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 359.87534
+        },
+        {
+          "t": 365.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 724,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 363.00034
+        },
+        {
+          "t": 366.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 779,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 363.00034
+        },
+        {
+          "t": 367.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 833,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 363.00034
+        },
+        {
+          "t": 368.53333333333336,
+          "x": -7175,
+          "y": -6670,
+          "hp": 888,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 363.00034
+        },
+        {
+          "t": 369.53333333333336,
+          "x": -7009,
+          "y": -6585,
+          "hp": 942,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 363.00034
+        },
+        {
+          "t": 370.53333333333336,
+          "x": -6731,
+          "y": -6449,
+          "hp": 990,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 363.00034
+        },
+        {
+          "t": 371.53333333333336,
+          "x": -6451,
+          "y": -6316,
+          "hp": 990,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 363.00034
+        },
+        {
+          "t": 372.53333333333336,
+          "x": -6163,
+          "y": -6244,
+          "hp": 990,
+          "maxhp": 990,
+          "lastAttack": 468.50003,
+          "range": 150,
+          "mana": 363.00034
+        },
+        {
+          "t": 595.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 135,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 173.12517
+        },
+        {
+          "t": 596.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 194,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 197.12518
+        },
+        {
+          "t": 597.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 253,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 222.12521
+        },
+        {
+          "t": 598.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 312,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 247.12523
+        },
+        {
+          "t": 599.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 370,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 271.12524
+        },
+        {
+          "t": 600.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 429,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 296.12527
+        },
+        {
+          "t": 601.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 488,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 320.1253
+        },
+        {
+          "t": 602.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 547,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 345.12534
+        },
+        {
+          "t": 603.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 606,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 369.12537
+        },
+        {
+          "t": 604.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 665,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 387.00037
+        },
+        {
+          "t": 605.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 724,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 387.00037
+        },
+        {
+          "t": 606.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 783,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 387.00037
+        },
+        {
+          "t": 607.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 841,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 387.00037
+        },
+        {
+          "t": 608.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 900,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 387.00037
+        },
+        {
+          "t": 609.5333333333333,
+          "x": -7175,
+          "y": -6670,
+          "hp": 959,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 387.00037
+        },
+        {
+          "t": 610.5333333333333,
+          "x": -6971,
+          "y": -6569,
+          "hp": 1018,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 387.00037
+        },
+        {
+          "t": 611.5333333333333,
+          "x": -6693,
+          "y": -6432,
+          "hp": 1070,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 387.00037
+        },
+        {
+          "t": 612.5333333333333,
+          "x": -6415,
+          "y": -6295,
+          "hp": 1070,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 387.00037
+        },
+        {
+          "t": 613.5333333333333,
+          "x": -6121,
+          "y": -6244,
+          "hp": 1070,
+          "maxhp": 1070,
+          "lastAttack": 642.73334,
+          "range": 150,
+          "mana": 387.00037
+        }
+      ],
+      "3": [
+        {
+          "t": 590.5333333333333,
+          "x": -6661,
+          "y": -6409,
+          "hp": 880,
+          "maxhp": 880,
+          "lastAttack": 710.5334,
+          "range": 400,
+          "mana": 663.0006
+        },
+        {
+          "t": 591.5333333333333,
+          "x": -6704,
+          "y": -6428,
+          "hp": 880,
+          "maxhp": 880,
+          "lastAttack": 710.5334,
+          "range": 400,
+          "mana": 600.00055
+        },
+        {
+          "t": 592.5333333333333,
+          "x": -6704,
+          "y": -6428,
+          "hp": 880,
+          "maxhp": 880,
+          "lastAttack": 710.5334,
+          "range": 400,
+          "mana": 643.0006
+        },
+        {
+          "t": 593.5333333333333,
+          "x": -6704,
+          "y": -6428,
+          "hp": 880,
+          "maxhp": 880,
+          "lastAttack": 710.5334,
+          "range": 400,
+          "mana": 663.0006
+        }
+      ]
+    },
+    "qualification": "all10heroes70/70standardlane samples",
+    "idle": {
+      "strict": [
+        {
+          "hero": "骷髅王",
+          "a": 354.53333333333336,
+          "b": 368.53333333333336,
+          "loc": [
+            -7175,
+            -6670
+          ],
+          "zone": "泉区",
+          "hp": "142/990→888/990",
+          "maxGap": 0,
+          "travel": 0,
+          "building": {},
+          "wave": 9488,
+          "camp": 4852,
+          "foe": 10076,
+          "usable": 0,
+          "spells": [],
+          "uncertain": [],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {},
+          "damage": 17,
+          "category": "泉区（治疗／复活待命）",
+          "moving": false
+        },
+        {
+          "hero": "术士",
+          "a": 469.53333333333336,
+          "b": 480.53333333333336,
+          "loc": [
+            -5712,
+            5231
+          ],
+          "zone": "敌上一塔前916",
+          "hp": "820/820→820/820",
+          "maxGap": 0,
+          "travel": 0,
+          "building": {},
+          "wave": 2761,
+          "camp": 1455,
+          "foe": 2865,
+          "usable": 0,
+          "spells": [],
+          "uncertain": [],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {},
+          "damage": 0,
+          "category": "原地等待／无近目标",
+          "moving": false
+        },
+        {
+          "hero": "火枪",
+          "a": 572.5333333333333,
+          "b": 583.5333333333333,
+          "loc": [
+            -7255,
+            -6740
+          ],
+          "zone": "泉区",
+          "hp": "308/1160→827/960",
+          "maxGap": 0,
+          "travel": 0,
+          "building": {},
+          "wave": 9773,
+          "camp": 4908,
+          "foe": 10253,
+          "usable": 0,
+          "spells": [],
+          "uncertain": [
+            "item_power_treads"
+          ],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {
+            "治疗": 106,
+            "伤害": 32
+          },
+          "damage": 0,
+          "category": "泉区（治疗／复活待命）",
+          "moving": false
+        },
+        {
+          "hero": "骷髅王",
+          "a": 595.5333333333333,
+          "b": 609.5333333333333,
+          "loc": [
+            -7175,
+            -6670
+          ],
+          "zone": "泉区",
+          "hp": "135/1070→959/1070",
+          "maxGap": 0,
+          "travel": 0,
+          "building": {},
+          "wave": 9770,
+          "camp": 4852,
+          "foe": 8095,
+          "usable": 0,
+          "spells": [],
+          "uncertain": [],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {
+            "治疗": 6
+          },
+          "damage": 0,
+          "category": "泉区（治疗／复活待命）",
+          "moving": false
+        }
+      ],
+      "short": [],
+      "drift": [
+        {
+          "hero": "龙骑",
+          "a": 41.53333333333333,
+          "b": 51.53333333333333,
+          "loc": [
+            -5971,
+            4406
+          ],
+          "zone": "敌上一塔前1772",
+          "hp": "720/720→720/720",
+          "maxGap": 172,
+          "travel": 345,
+          "building": {},
+          "wave": 189,
+          "camp": 1137,
+          "foe": 954,
+          "usable": 0,
+          "spells": [],
+          "uncertain": [],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {
+            "伤害": 46
+          },
+          "damage": 0,
+          "category": "近敌，未普攻",
+          "moving": true
+        },
+        {
+          "hero": "术士",
+          "a": 347.53333333333336,
+          "b": 357.53333333333336,
+          "loc": [
+            -6152,
+            5581
+          ],
+          "zone": "敌上一塔前988",
+          "hp": "795/820→820/820",
+          "maxGap": 133,
+          "travel": 753,
+          "building": {},
+          "wave": 440,
+          "camp": 1904,
+          "foe": 1213,
+          "usable": 2,
+          "spells": [],
+          "uncertain": [],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {},
+          "damage": 0,
+          "category": "射程内资源，未普攻",
+          "moving": true
+        },
+        {
+          "hero": "龙骑",
+          "a": 415.53333333333336,
+          "b": 425.53333333333336,
+          "loc": [
+            -6225,
+            4129
+          ],
+          "zone": "地图野区／河道",
+          "hp": "674/980→839/980",
+          "maxGap": 175,
+          "travel": 998,
+          "building": {},
+          "wave": 109,
+          "camp": 1241,
+          "foe": 3578,
+          "usable": 4,
+          "spells": [],
+          "uncertain": [],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {},
+          "damage": 0,
+          "category": "射程内资源，未普攻",
+          "moving": true
+        },
+        {
+          "hero": "龙骑",
+          "a": 444.53333333333336,
+          "b": 460.53333333333336,
+          "loc": [
+            -6099,
+            5535
+          ],
+          "zone": "敌上一塔前964",
+          "hp": "1040/1040→1040/1040",
+          "maxGap": 160,
+          "travel": 498,
+          "building": {},
+          "wave": 756,
+          "camp": 1789,
+          "foe": 1086,
+          "usable": 0,
+          "spells": [],
+          "uncertain": [
+            "item_magic_wand"
+          ],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {},
+          "damage": 0,
+          "category": "疑似施法，归属不明",
+          "moving": true
+        },
+        {
+          "hero": "骷髅王",
+          "a": 454.53333333333336,
+          "b": 464.53333333333336,
+          "loc": [
+            5464,
+            -5636
+          ],
+          "zone": "己下一塔前958",
+          "hp": "861/1010→869/1010",
+          "maxGap": 174,
+          "travel": 732,
+          "building": {},
+          "wave": 49,
+          "camp": 1520,
+          "foe": 314,
+          "usable": 2,
+          "spells": [],
+          "uncertain": [],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {
+            "治疗": 88
+          },
+          "damage": 46,
+          "category": "射程内资源，未普攻",
+          "moving": true
+        },
+        {
+          "hero": "龙骑",
+          "a": 469.53333333333336,
+          "b": 482.53333333333336,
+          "loc": [
+            -5976,
+            5455
+          ],
+          "zone": "敌上一塔前910",
+          "hp": "1040/1040→1040/1040",
+          "maxGap": 163,
+          "travel": 229,
+          "building": {},
+          "wave": 2643,
+          "camp": 1791,
+          "foe": 2809,
+          "usable": 0,
+          "spells": [],
+          "uncertain": [],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {},
+          "damage": 50,
+          "category": "原地等待／无近目标",
+          "moving": true
+        },
+        {
+          "hero": "龙骑",
+          "a": 591.5333333333333,
+          "b": 603.5333333333333,
+          "loc": [
+            -6095,
+            5568
+          ],
+          "zone": "敌上一塔前944",
+          "hp": "821/1160→971/1160",
+          "maxGap": 132,
+          "travel": 320,
+          "building": {},
+          "wave": 429,
+          "camp": 1825,
+          "foe": 1503,
+          "usable": 0,
+          "spells": [],
+          "uncertain": [],
+          "states": [],
+          "activeSec": 0,
+          "outputs": {
+            "治疗": 247
+          },
+          "damage": 0,
+          "category": "原地等待／无近目标",
+          "moving": true
+        }
+      ],
+      "simultaneous": [],
+      "provenance": {
+        "resourceFilter": "positive-health resources only",
+        "foeFilter": "positive-health heroes only",
+        "actions": "full actions.tsv; events.tsv supplies details only",
+        "missingDetailRows": 0
+      }
+    },
+    "delayedWkCourier": [
+      {
+        "seconds": 359.53333333333336,
+        "x": 284,
+        "y": -6381,
+        "hp": 8,
+        "maxhp": 8,
+        "cargo": [
+          {
+            "item": "item_recipe_magic_wand",
+            "charges": "0"
+          }
+        ],
+        "enemyHeroDistance": {
+          "5": 6803,
+          "6": 5453,
+          "7": 13053,
+          "8": 12591,
+          "9": 6181
+        },
+        "caveat": "Replay geometry only. Does not establish courier engine state, live visibility or which original avoidance return actually won."
+      },
+      {
+        "seconds": 364.53333333333336,
+        "x": -1315,
+        "y": -6443,
+        "hp": 8,
+        "maxhp": 8,
+        "cargo": [
+          {
+            "item": "item_recipe_magic_wand",
+            "charges": "0"
+          }
+        ],
+        "enemyHeroDistance": {
+          "5": 6958,
+          "6": 7329,
+          "7": 12520,
+          "8": 12494,
+          "9": 7798
+        },
+        "caveat": "Replay geometry only. Does not establish courier engine state, live visibility or which original avoidance return actually won."
+      },
+      {
+        "seconds": 379.53333333333336,
+        "x": -6104,
+        "y": -6389,
+        "hp": 8,
+        "maxhp": 8,
+        "cargo": [],
+        "enemyHeroDistance": {
+          "5": 18018,
+          "6": 11940,
+          "7": 11335,
+          "8": 11547,
+          "9": 12405
+        },
+        "caveat": "Replay geometry only. Does not establish courier engine state, live visibility or which original avoidance return actually won."
+      },
+      {
+        "seconds": 399.53333333333336,
+        "x": 500,
+        "y": -6417,
+        "hp": 8,
+        "maxhp": 8,
+        "cargo": [
+          {
+            "item": "item_tpscroll",
+            "charges": "1"
+          }
+        ],
+        "enemyHeroDistance": {
+          "5": 9850,
+          "6": 5493,
+          "7": 12670,
+          "8": 14116,
+          "9": 6066
+        },
+        "caveat": "Replay geometry only. Does not establish courier engine state, live visibility or which original avoidance return actually won."
+      },
+      {
+        "seconds": 419.53333333333336,
+        "x": 1022,
+        "y": -6403,
+        "hp": 8,
+        "maxhp": 8,
+        "cargo": [],
+        "enemyHeroDistance": {
+          "5": 7364,
+          "6": 4916,
+          "7": 12747,
+          "8": 12689,
+          "9": 4775
+        },
+        "caveat": "Replay geometry only. Does not establish courier engine state, live visibility or which original avoidance return actually won."
+      },
+      {
+        "seconds": 439.53333333333336,
+        "x": -5378,
+        "y": -6414,
+        "hp": 8,
+        "maxhp": 8,
+        "cargo": [],
+        "enemyHeroDistance": {
+          "5": 8812,
+          "6": 11259,
+          "7": 17526,
+          "8": 12719,
+          "9": 11805
+        },
+        "caveat": "Replay geometry only. Does not establish courier engine state, live visibility or which original avoidance return actually won."
+      },
+      {
+        "seconds": 459.53333333333336,
+        "x": -6928,
+        "y": -6416,
+        "hp": 8,
+        "maxhp": 8,
+        "cargo": [],
+        "enemyHeroDistance": {
+          "5": 10333,
+          "6": 12790,
+          "7": 14878,
+          "8": 12264,
+          "9": 13247
+        },
+        "caveat": "Replay geometry only. Does not establish courier engine state, live visibility or which original avoidance return actually won."
+      },
+      {
+        "seconds": 491.53333333333336,
+        "x": -6928,
+        "y": -6416,
+        "hp": 8,
+        "maxhp": 8,
+        "cargo": [],
+        "enemyHeroDistance": {
+          "5": 10393,
+          "6": 12621,
+          "7": 12177,
+          "8": 11303,
+          "9": 13124
+        },
+        "caveat": "Replay geometry only. Does not establish courier engine state, live visibility or which original avoidance return actually won."
+      }
+    ],
+    "courierDangerReceipts": [
+      {
+        "t": "290.600",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "true",
+        "reason": "recent-enemy",
+        "pos": "5431,-5000",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_recipe_bracer",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "290.600",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "3",
+        "danger": "true",
+        "reason": "recent-enemy",
+        "pos": "5431,-5000",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_recipe_bracer",
+        "component": "item_recipe_magic_wand"
+      }
+    ],
+    "courierStockTransitions": [
+      {
+        "t": "0.000",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "IDLE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6928,-6416",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_magic_stick"
+      },
+      {
+        "t": "0.000",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "IDLE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_magic_stick"
+      },
+      {
+        "t": "30.033",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "order",
+        "state": "IDLE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "item_clarity",
+        "cargo": "none",
+        "component": "item_magic_stick"
+      },
+      {
+        "t": "30.067",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_clarity",
+        "component": "item_magic_stick"
+      },
+      {
+        "t": "38.500",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "IDLE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6928,-6416",
+        "hp": "8/8",
+        "stash": "item_magic_stick",
+        "cargo": "none",
+        "component": "item_gauntlets"
+      },
+      {
+        "t": "38.533",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6928,-6416",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_magic_stick",
+        "component": "item_gauntlets"
+      },
+      {
+        "t": "66.700",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "4734,-6225",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_magic_stick"
+      },
+      {
+        "t": "75.333",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "4695,-6181",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_gauntlets"
+      },
+      {
+        "t": "86.700",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-1072,-6236",
+        "hp": "8/8",
+        "stash": "item_magic_stick",
+        "cargo": "none",
+        "component": "item_recipe_null_talisman"
+      },
+      {
+        "t": "104.567",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6403,-6321",
+        "hp": "8/8",
+        "stash": "item_magic_stick",
+        "cargo": "none",
+        "component": "item_recipe_null_talisman"
+      },
+      {
+        "t": "104.567",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6403,-6321",
+        "hp": "8/8",
+        "stash": "item_magic_stick",
+        "cargo": "none",
+        "component": "item_recipe_null_talisman"
+      },
+      {
+        "t": "104.600",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6403,-6321",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_magic_stick",
+        "component": "item_recipe_null_talisman"
+      },
+      {
+        "t": "105.333",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-4038,-6254",
+        "hp": "8/8",
+        "stash": "item_gauntlets",
+        "cargo": "none",
+        "component": "item_recipe_bracer"
+      },
+      {
+        "t": "113.300",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6434,-6287",
+        "hp": "8/8",
+        "stash": "item_gauntlets",
+        "cargo": "none",
+        "component": "item_recipe_bracer"
+      },
+      {
+        "t": "113.300",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6434,-6287",
+        "hp": "8/8",
+        "stash": "item_gauntlets",
+        "cargo": "none",
+        "component": "item_recipe_bracer"
+      },
+      {
+        "t": "113.333",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6434,-6287",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_gauntlets",
+        "component": "item_recipe_bracer"
+      },
+      {
+        "t": "141.033",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "5079,-5720",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_recipe_null_talisman"
+      },
+      {
+        "t": "141.333",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "2678,-6429",
+        "hp": "8/8",
+        "stash": "item_tango",
+        "cargo": "item_gauntlets",
+        "component": "item_recipe_bracer"
+      },
+      {
+        "t": "147.167",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "4410,-6257",
+        "hp": "8/8",
+        "stash": "item_tango",
+        "cargo": "none",
+        "component": "item_recipe_bracer"
+      },
+      {
+        "t": "169.033",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-3221,-6260",
+        "hp": "8/8",
+        "stash": "item_recipe_null_talisman",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "179.767",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6404,-6322",
+        "hp": "8/8",
+        "stash": "item_recipe_null_talisman",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "179.767",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6404,-6322",
+        "hp": "8/8",
+        "stash": "item_recipe_null_talisman",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "179.800",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6404,-6322",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_recipe_null_talisman",
+        "component": "item_boots"
+      },
+      {
+        "t": "183.400",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6401,-6272",
+        "hp": "8/8",
+        "stash": "item_tango",
+        "cargo": "none",
+        "component": "item_recipe_bracer"
+      },
+      {
+        "t": "183.400",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6401,-6272",
+        "hp": "8/8",
+        "stash": "item_tango",
+        "cargo": "none",
+        "component": "item_recipe_bracer"
+      },
+      {
+        "t": "183.433",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6401,-6272",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_tango",
+        "component": "item_recipe_bracer"
+      },
+      {
+        "t": "215.533",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "4920,-4923",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "218.133",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "4588,-5860",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_recipe_bracer"
+      },
+      {
+        "t": "224.133",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "2790,-6250",
+        "hp": "8/8",
+        "stash": "item_recipe_bracer",
+        "cargo": "none",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "253.900",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6395,-6296",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "254.000",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6424,-6274",
+        "hp": "8/8",
+        "stash": "item_recipe_bracer",
+        "cargo": "none",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "254.000",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6424,-6274",
+        "hp": "8/8",
+        "stash": "item_recipe_bracer",
+        "cargo": "none",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "254.033",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6424,-6274",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_recipe_bracer",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "290.600",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "true",
+        "reason": "recent-enemy",
+        "pos": "5431,-5000",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_recipe_bracer",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "290.600",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "3",
+        "danger": "true",
+        "reason": "recent-enemy",
+        "pos": "5431,-5000",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_recipe_bracer",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "295.600",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "3972,-5404",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "327.600",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-5745,-6349",
+        "hp": "8/8",
+        "stash": "item_recipe_magic_wand",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "329.500",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6382,-6385",
+        "hp": "8/8",
+        "stash": "item_recipe_magic_wand",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "329.500",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6382,-6385",
+        "hp": "8/8",
+        "stash": "item_recipe_magic_wand",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "329.533",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6382,-6385",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_recipe_magic_wand",
+        "component": "item_boots"
+      },
+      {
+        "t": "339.967",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "item_boots",
+        "cargo": "none",
+        "component": "item_wind_lace"
+      },
+      {
+        "t": "340.000",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_boots",
+        "component": "item_wind_lace"
+      },
+      {
+        "t": "348.000",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-3301,-6299",
+        "hp": "8/8",
+        "stash": "item_tango",
+        "cargo": "item_boots",
+        "component": "item_wind_lace"
+      },
+      {
+        "t": "373.633",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "4856,-5789",
+        "hp": "8/8",
+        "stash": "item_tango",
+        "cargo": "none",
+        "component": "item_wind_lace"
+      },
+      {
+        "t": "375.633",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-4856,-6347",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "nil"
+      },
+      {
+        "t": "377.633",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-5496,-6368",
+        "hp": "8/8",
+        "stash": "item_tpscroll",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "379.633",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "2961,-5904",
+        "hp": "8/8",
+        "stash": "item_tango,item_wind_lace",
+        "cargo": "none",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "380.233",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6350,-6397",
+        "hp": "8/8",
+        "stash": "item_tpscroll",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "380.233",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6350,-6397",
+        "hp": "8/8",
+        "stash": "item_tpscroll",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "380.267",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6350,-6397",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_tpscroll",
+        "component": "item_boots"
+      },
+      {
+        "t": "408.633",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6324,-6469",
+        "hp": "8/8",
+        "stash": "item_tango,item_wind_lace",
+        "cargo": "none",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "408.633",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6324,-6469",
+        "hp": "8/8",
+        "stash": "item_tango,item_wind_lace",
+        "cargo": "none",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "408.667",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6324,-6469",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_tango,item_wind_lace",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "410.333",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "3944,-6398",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "416.667",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-3076,-6414",
+        "hp": "8/8",
+        "stash": "item_ring_of_regen",
+        "cargo": "item_tango,item_wind_lace",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "437.233",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "3489,-6424",
+        "hp": "8/8",
+        "stash": "item_ring_of_regen",
+        "cargo": "none",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "442.433",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6321,-6415",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "467.833",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6296,-6492",
+        "hp": "8/8",
+        "stash": "item_ring_of_regen",
+        "cargo": "none",
+        "component": "item_recipe_magic_wand"
+      },
+      {
+        "t": "482.967",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "item_ring_of_regen,item_recipe_magic_wand",
+        "cargo": "none",
+        "component": "item_flask"
+      },
+      {
+        "t": "483.000",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_ring_of_regen,item_recipe_magic_wand",
+        "component": "item_flask"
+      },
+      {
+        "t": "507.000",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "2017,-6206",
+        "hp": "8/8",
+        "stash": "item_flask",
+        "cargo": "item_ring_of_regen,item_recipe_magic_wand",
+        "component": "nil"
+      },
+      {
+        "t": "514.733",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "4534,-5970",
+        "hp": "8/8",
+        "stash": "item_flask",
+        "cargo": "none",
+        "component": "nil"
+      },
+      {
+        "t": "515.667",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6928,-6416",
+        "hp": "8/8",
+        "stash": "item_tango",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "515.700",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6928,-6416",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_tango",
+        "component": "item_boots"
+      },
+      {
+        "t": "516.733",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "3886,-6000",
+        "hp": "8/8",
+        "stash": "item_flask",
+        "cargo": "none",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "547.033",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "4169,-6107",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "547.633",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6321,-6475",
+        "hp": "8/8",
+        "stash": "item_flask",
+        "cargo": "none",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "564.067",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "item_flask,item_tpscroll",
+        "cargo": "none",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "564.100",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_flask,item_tpscroll",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "566.333",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-5552,-6420",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_flask,item_tpscroll",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "567.233",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6009,-6449",
+        "hp": "8/8",
+        "stash": "item_flask,item_tpscroll",
+        "cargo": "none",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "578.833",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6334,-6399",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "590.400",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "item_flask,item_tpscroll",
+        "cargo": "none",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "590.433",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_flask,item_tpscroll",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "590.533",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6731,-6473",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "590.633",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6745,-6484",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_ring_of_regen"
+      },
+      {
+        "t": "592.367",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6928,-6416",
+        "hp": "8/8",
+        "stash": "item_tpscroll",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "592.400",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6928,-6416",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_tpscroll",
+        "component": "item_boots"
+      },
+      {
+        "t": "598.333",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "RETURNING",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6813,-6602",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "598.433",
+        "hero": "npc_dota_hero_skeleton_king",
+        "phase": "snapshot",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6842,-6555",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "none",
+        "component": "item_boots"
+      },
+      {
+        "t": "609.233",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "order",
+        "state": "AT_BASE",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "item_ring_of_regen",
+        "cargo": "none",
+        "component": "item_recipe_headdress"
+      },
+      {
+        "t": "609.267",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "phase": "snapshot",
+        "state": "3",
+        "danger": "false",
+        "reason": "none",
+        "pos": "-6760,-6496",
+        "hp": "8/8",
+        "stash": "none",
+        "cargo": "item_ring_of_regen",
+        "component": "item_recipe_headdress"
+      }
+    ]
+  },
+  "windows": [
+    [
+      "−1:24.867",
+      "主页Console原生4/true/F11与录像CVar一致；十位固定英雄后续loader和70样本分路均正确。",
+      "操作偏差另列，本局实际终点10:28.600。"
+    ],
+    [
+      "0:41.533–0:51.533",
+      "上路龙骑兵距189、小幅位移10秒，未普攻但有46实际伤害。",
+      "近兵不等于可尾刀，保留逐兵截止待核。"
+    ],
+    [
+      "2:00–3:00",
+      "下路线兵153∶280，首次出现一整分钟−127。",
+      "早于回泉，不能把所有差额归为5:50离线。"
+    ],
+    [
+      "2:20.833–3:38.533",
+      "WK首包树90金买入、3:03.400取货、3:38.533到手。",
+      "1:18运送链包含正在运拳套及空返，非购买失败。"
+    ],
+    [
+      "2:43.967–2:48.600",
+      "小Y电击、WK锤、随后捆龙骑满2.4秒。",
+      "普通消耗与配合实际兑现，不能说辅助全程没放技能。"
+    ],
+    [
+      "3:00–4:00",
+      "下路线兵41∶164；核心仍存活但被压。",
+      "需要看兵线位置与状态，尚不能把41认定为纯尾刀精度差。"
+    ],
+    [
+      "3:39.033、3:56.400、4:13.367",
+      "WK新包树依次产生三次真实效果，主栏库存耗尽。",
+      "该批物资已经收到并使用，接下来应审补货资格与换血成本。"
+    ],
+    [
+      "4:00–5:00",
+      "下路线兵113∶417，−304；五分钟下路资产−947。",
+      "上中资产仍正，缺口已集中在下路早期收兵和承伤。"
+    ],
+    [
+      "4:38.133",
+      "敌上路小Y阵亡。",
+      "上路击杀不自动解决下路状态。"
+    ],
+    [
+      "4:50附近",
+      "WK约563/880血、97金币、净资产1012、无树药、主背包6格占用。",
+      "条件复现发现第一包已花90后，第二包需180而12%净资产额度约121；允许现金却被净资产预算拦住。无当帧购买拒绝日志，不能把条件复现冒充真实branch回执。"
+    ],
+    [
+      "4:50.600",
+      "WK信使持护腕卷轴，真实danger=true、reason=recent-enemy，随后发返回命令。",
+      "这次折返的原判断已定位；不能用它倒推R341两次折返必为同因。"
+    ],
+    [
+      "4:59.767",
+      "WK387血、当前风险18，额外重入预测143/4.935秒，选择新的3891/−6452退点。",
+      "说明当前受威胁和未来靠近的判断不同；尚不能简单放宽血线或强令上前。"
+    ],
+    [
+      "5:10–5:20附近",
+      "WK约493/930、417/930血，金币126/140、净资产1041/1055，无库存。",
+      "同一净资产预算会继续压住第二包，不把多个采样拆成多项bug。"
+    ],
+    [
+      "5:50.833–6:08.533",
+      "WK完整TP回泉，泉区142→888血。",
+      "真实恢复收益，不能叫泉水挂机；需改更早的状态维持而非禁止回家。"
+    ],
+    [
+      "5:47.700–7:17.533",
+      "小Y新树等待信使先把鞋送完、空返，到6:48.633立即取树，7:17.533收到。",
+      "这一段danger始终false且原生state为出行→RETURNING→AT_BASE，等待是占用运输时间，不是到泉仍拒取。"
+    ],
+    [
+      "6:00–7:00",
+      "下路线兵283∶252，支持在核心恢复/返线时仍收资源。",
+      "不能把搭档不在时接近兵线一律判错；需单独核可退出与经验。"
+    ],
+    [
+      "6:55.533–7:05.533",
+      "上路龙骑近兵109、小幅走动无普攻，674→839血。",
+      "有恢复收益但可用半径标记4，仍待逐兵精确机会，不以半径数当四次漏刀。"
+    ],
+    [
+      "7:00–8:00",
+      "下路线兵38∶109；WK7:34–7:44兵距49、少量移位且有88治疗。",
+      "既有治疗也可能错过机会，必须看当时兵血与敌技能，不能仅凭贴兵静止定责。"
+    ],
+    [
+      "7:52.667–7:55.433",
+      "小Y急迫捆术士满2.4秒。",
+      "该控制兑现，非引导被莫名取消。"
+    ],
+    [
+      "7:49.533–8:00.533",
+      "术士在敌上一塔前站定11秒，最近兵2761、敌2865。",
+      "无近目标等待，可能有转线/控符机会，尚非已定位执行故障。"
+    ],
+    [
+      "8:11.600、8:29.333",
+      "敌火枪和我方龙骑分别阵亡。",
+      "死亡前12秒来源全保留；双方上中损益按开局组计。"
+    ],
+    [
+      "8:35.667–9:07.533",
+      "WK第二包树终于买入并实收，首次主栏采样已2次；9:07.900、9:25.033有吃树效果。",
+      "到货和使用均真实，但购买已晚到225血状态；不能把收到补给等同之前没有断档。"
+    ],
+    [
+      "9:26.333",
+      "己小Y阵亡，下路击杀/助攻收入差−310。",
+      "检查末段消耗、补给和退出，死亡不是全部线兵−1021的解释。"
+    ],
+    [
+      "9:31.533–9:43.533",
+      "火枪泉区恢复并切假腿；下路9:51–9:55小Y回线TP、WK回泉TP同时发生。",
+      "区分不同目的地，不能把两条完整TP一概说无事来回。"
+    ],
+    [
+      "9:00–10:00",
+      "下路线兵47∶365，−318。",
+      "末段伤亡与离线扩大缺口，不能只修首波或只看10分记分板。"
+    ],
+    [
+      "10:00.533",
+      "下路线兵−1021／资产−2127，全队−303。",
+      "82c第二个固定截点未过，同版2局1达标；无论正负均不以晚截停选择性剔除。"
+    ],
+    [
+      "10:12、10:26.267",
+      "延长段我方龙骑与术士再死。",
+      "完整死亡审核包括这两条，但不计入10分钟击杀/经济/消耗。"
+    ],
+    [
+      "10:26.300–10:28.600",
+      "分段衔接迟到，F11确实USER/SourceTV结束并保留客户端。",
+      "原计划602秒，晚24.3秒照实记录；下局连续45秒段衔接，指标始终固定600秒。"
+    ],
+    [
+      "0:38.533",
+      "skeleton_king普通Q选中dragon_knight",
+      "对应真实英雄伤害已确认；不把命中当作换血一定划算。"
+    ],
+    [
+      "0:53.433",
+      "skeleton_king普通Q选中dragon_knight",
+      "对应真实英雄伤害已确认；不把命中当作换血一定划算。"
+    ],
+    [
+      "1:25.267",
+      "shadow_shaman普通Q选中dragon_knight",
+      "对应真实英雄伤害已确认；不把命中当作换血一定划算。"
+    ],
+    [
+      "2:43.967",
+      "shadow_shaman普通Q选中dragon_knight",
+      "对应真实英雄伤害已确认；不把命中当作换血一定划算。"
+    ],
+    [
+      "2:44.000",
+      "skeleton_king普通Q选中dragon_knight",
+      "对应真实英雄伤害已确认；不把命中当作换血一定划算。"
+    ],
+    [
+      "2:59.200",
+      "shadow_shaman普通Q选中dragon_knight",
+      "对应真实英雄伤害已确认；不把命中当作换血一定划算。"
+    ],
+    [
+      "3:58.467",
+      "shadow_shaman普通Q选中dragon_knight",
+      "对应真实英雄伤害已确认；不把命中当作换血一定划算。"
+    ],
+    [
+      "5:40.233",
+      "shadow_shaman普通Q选中dragon_knight",
+      "对应真实英雄伤害已确认；不把命中当作换血一定划算。"
+    ],
+    [
+      "7:06.633",
+      "skeleton_king普通Q选中dragon_knight",
+      "对应真实英雄伤害已确认；不把命中当作换血一定划算。"
+    ],
+    [
+      "7:27.433",
+      "skeleton_king普通Q选中dragon_knight",
+      "对应真实英雄伤害已确认；不把命中当作换血一定划算。"
+    ]
+  ],
+  "opening": {
+    "horn": 4334,
+    "actualEndSeconds": 628.6,
+    "lanes": {
+      "8": "top",
+      "9": "bottom",
+      "0": "mid",
+      "1": "top",
+      "2": "bottom",
+      "3": "bottom",
+      "4": "top",
+      "5": "mid",
+      "6": "bottom",
+      "7": "top"
+    },
+    "votes": {
+      "8": {
+        "top": 70
+      },
+      "9": {
+        "bottom": 70
+      },
+      "0": {
+        "mid": 70
+      },
+      "1": {
+        "top": 70
+      },
+      "2": {
+        "bottom": 70
+      },
+      "3": {
+        "bottom": 70
+      },
+      "4": {
+        "top": 70
+      },
+      "5": {
+        "mid": 70
+      },
+      "6": {
+        "bottom": 70
+      },
+      "7": {
+        "top": 70
+      }
+    },
+    "deathEvents": [
+      {
+        "seconds": 278.1333333333333,
+        "attackerTeam": "2",
+        "targetTeam": "3",
+        "attacker": "npc_dota_hero_warlock",
+        "target": "npc_dota_hero_shadow_shaman",
+        "inflictor": "dota_unknown"
+      },
+      {
+        "seconds": 491.6,
+        "attackerTeam": "2",
+        "targetTeam": "3",
+        "attacker": "npc_dota_hero_sniper",
+        "target": "npc_dota_hero_sniper",
+        "inflictor": "sniper_assassinate"
+      },
+      {
+        "seconds": 509.3333333333333,
+        "attackerTeam": "3",
+        "targetTeam": "2",
+        "attacker": "npc_dota_hero_skeleton_king",
+        "target": "npc_dota_hero_dragon_knight",
+        "inflictor": "skeleton_king_hellfire_blast"
+      },
+      {
+        "seconds": 566.3333333333334,
+        "attackerTeam": "3",
+        "targetTeam": "2",
+        "attacker": "npc_dota_hero_warlock",
+        "target": "npc_dota_hero_shadow_shaman",
+        "inflictor": "dota_unknown"
+      },
+      {
+        "seconds": 612.0,
+        "attackerTeam": "3",
+        "targetTeam": "2",
+        "attacker": "npc_dota_hero_shadow_shaman",
+        "target": "npc_dota_hero_dragon_knight",
+        "inflictor": "shadow_shaman_shackles"
+      },
+      {
+        "seconds": 626.2666666666667,
+        "attackerTeam": "3",
+        "targetTeam": "2",
+        "attacker": "npc_dota_hero_shadow_shaman",
+        "target": "npc_dota_hero_warlock",
+        "inflictor": "shadow_shaman_ether_shock"
+      }
+    ],
+    "buildingDeaths": [],
+    "projection": "XP keeps exact DataTeam rows and explicit PR identity/KDA/flags; full original state retained once",
+    "roster_handles": {
+      "0": "9274505",
+      "1": "10962100",
+      "2": "10585304",
+      "3": "13911291",
+      "4": "13534496",
+      "5": "13075865",
+      "6": "1478",
+      "7": "8750581",
+      "8": "11305144",
+      "9": "5423333"
+    },
+    "horn_time": 148.7666778564453
+  },
+  "archive": {
+    "matchId": "9135806162",
+    "replaySource": "D:\\steam\\steam\\steamapps\\common\\dota 2 beta\\game\\dota\\replays\\auto-20261212-0241-start-<local-account>.dem",
+    "replay": "D:\\workspace\\OpenHyperAI\\temp_build\\r342-xingyi-regen-refill\\9135806162.dem",
+    "replayBytes": 17461640,
+    "replaySha256": "fb3e6ad275406e65b591e9948b4d769153370a69009beb07455f06bc78a8996b",
+    "consoleSha256": "0cf0d6a098ffc304d68c1fa88d5635f8c7357b61fd5f4ad86216dfa54a8c9be0",
+    "cutoff": {
+      "controllerVersion": 2,
+      "log": "D:/steam/steam/steamapps/common/dota 2 beta/game/dota/console.9135806162.log",
+      "target": 602,
+      "maxWallMs": 450000,
+      "beganAt": 1797014564052,
+      "changedAt": 1797014712498,
+      "size": 5881676,
+      "gameSeconds": 626.3,
+      "ended": true,
+      "sourceTVComplete": true,
+      "elapsedWallSeconds": 151.079,
+      "unchangedSeconds": 2.633,
+      "readAt": "2026-12-11T18:45:15.131Z",
+      "preflight": null,
+      "state": "user-disconnected",
+      "reason": "game-cutoff",
+      "inputError": null,
+      "refreshError": null
+    },
+    "speedBeforeHorn": true,
+    "beforeCommandClock": -85.8,
+    "firstClockAfterSpeed": null,
+    "speedReceipt": "The replay confirms actual4x; native4/true/F11 confirmed. Formal income/damage cutoffs remain600 seconds, full actions reviewed through true endpoint.",
+    "nativeSpeedReadback": true,
+    "replicatedSpeed": 4,
+    "speedEffectiveAt": -84.86666666666666,
+    "cutoffTiming": {
+      "target": 602,
+      "actualManualSeconds": 626.3,
+      "lateBySeconds": 24.299999999999955,
+      "formalMetricsSeconds": 600
+    },
+    "loaded": [
+      [
+        "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+        "2",
+        "0",
+        "npc_dota_hero_sniper"
+      ],
+      [
+        "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+        "2",
+        "1",
+        "npc_dota_hero_dragon_knight"
+      ],
+      [
+        "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+        "2",
+        "2",
+        "npc_dota_hero_skeleton_king"
+      ],
+      [
+        "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+        "2",
+        "3",
+        "npc_dota_hero_shadow_shaman"
+      ],
+      [
+        "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+        "2",
+        "4",
+        "npc_dota_hero_warlock"
+      ]
+    ],
+    "noScriptErrors": true,
+    "scriptErrors": [],
+    "clientBuild": [
+      7026
+    ],
+    "endLine": "12/12 02:45:12 [Client] Disconnected from server: NETWORK_DISCONNECT_DISCONNECT_BY_USER",
+    "sourceTVReceipt": "12/12 02:45:12 [HLTV Server] Completed SourceTV demo \"replays/auto-20261212-0241-start-<local-account>.dem\":",
+    "archivedUtc": "2026-12-11T18:48:57.296429+00:00"
+  },
+  "runtime": {
+    "code": "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+    "documentationHead": "2fc7e5bcef07d971735afd1b2daf9e573dd2f0f1",
+    "sourceFiles": {
+      "ability_item_usage_generic.lua": "7a86a7c5c5d6c09a006139d0f9690c1eb371105c91564dc843489521f988f346",
+      "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
+      "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
+      "item_purchase_generic.lua": "67bccb79c629d15304d3baec4af3856d39cb7d3653f5026b68f1521c41ec31c0",
+      "mode_farm_generic.lua": "c855afb0de6980588432e05c4990af803fe48de908688439908fcc5bb72029c4",
+      "mode_item_generic.lua": "cf63dd3781401ee12349fc64f0c8e0b7cb1b851016cd84dfc1f8a5ffbc52ce79",
+      "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
+      "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
+      "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
+      "mode_rune_generic.lua": "d38d6e5df440c8ec881059bc4f9be6f0d51d23b070fe4a96450a385457d80517",
+      "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
+      "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
+      "mode_team_roam_generic.lua": "dad6d3feb2b20691e87efbae455f3e81c0efcd0c7ebe530f13ebe53f95573043",
+      "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
+      "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
+      "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
+      "BotLib/hero_axe.lua": "865d28897b40de5e89413ce36368eafaca066dfc4a84f460cf6b2d3a751ca194",
+      "BotLib/hero_bane.lua": "d080b94f223ce2229f91fccaa2a71c2dae0b8250f61e81e9bcc1bf8adaf412a0",
+      "BotLib/hero_bloodseeker.lua": "7760bf727d95a4a916bd705a32d1ab682332349f863047fbe45eea26163157b9",
+      "BotLib/hero_bounty_hunter.lua": "30aac41cf13942e3d6257a97369c00a378de36ad2fc621ffa7a2f405c2ca9b52",
+      "BotLib/hero_bristleback.lua": "f9d83d1599cdf9130f3f7cf62f3672a1eefbe8e2b3a1459dc8ad5146819c6781",
+      "BotLib/hero_chaos_knight.lua": "a04b49b28b5917625b8ff532616ff48aae9a47bdfb1b4016a8bf2b5fb1ce5034",
+      "BotLib/hero_crystal_maiden.lua": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
+      "BotLib/hero_dazzle.lua": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
+      "BotLib/hero_death_prophet.lua": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
+      "BotLib/hero_dragon_knight.lua": "3362491bb7e2b6e2332026960628768194357499f6ca444d7ab5d63f87d67690",
+      "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
+      "BotLib/hero_huskar.lua": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
+      "BotLib/hero_jakiro.lua": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
+      "BotLib/hero_juggernaut.lua": "3f70a824779f7836a2ff3999e7e5c27e8d65cc79ce34f268a8876e9c86c18e91",
+      "BotLib/hero_kunkka.lua": "d0a0788e59b550fe488596501b1b59185054145ba1623368eae07e172fec6734",
+      "BotLib/hero_legion_commander.lua": "57e034939beec0aeb17afaf73f2e4acac00fa18303cc74c540c40c16c1cb80fa",
+      "BotLib/hero_lich.lua": "0f6a6542782efbae5403a7c7b72cd6bb333637f3fb8a0975cfc26c8ffa7a3a11",
+      "BotLib/hero_lina.lua": "c8bcd0f30a8f2992d5c4833ac841bf7e532e1ab8a0cce44f98d119aa04df895c",
+      "BotLib/hero_lion.lua": "77d28078370d0b750abb182929c0797a8dd3ff5d7aeae3bfd74732d2832357af",
+      "BotLib/hero_luna.lua": "72fc289d3bdae1e080fd090766b189d7c208393245d05fd92df3f684ca3d7451",
+      "BotLib/hero_medusa.lua": "ea4d97bc38180450536242d46f604ed159c2932c24220ff649d49243e938b17d",
+      "BotLib/hero_mirana.lua": "16235003c016c4d6d7453709f82652b43787c1eb0711a3713c7673e46f665944",
+      "BotLib/hero_naga_siren.lua": "0c4ddb2421c0d5ace52406cf673a2aac5e7aef643652e47b070bcea69072dd08",
+      "BotLib/hero_necrolyte.lua": "aa762a566cff11a9f4b45d0d6d31c0d8a17fd291e42cf19517f7928ece61e2a3",
+      "BotLib/hero_nevermore.lua": "0b94776d84d51f5a39639ff3a16f41420e9782a8b926ae7dcfdeb91e11dd5847",
+      "BotLib/hero_ogre_magi.lua": "02e2e72c5a0cfad3228ebb1de086735c286147a269f1f73ead7b03e650977cf9",
+      "BotLib/hero_omniknight.lua": "15dbbe0c17c3c8e5517de3fec4e26582b2100ee01a63718bb4c5750e3abc6ab3",
+      "BotLib/hero_oracle.lua": "510113f13530797ae62496add3e79a73d845fdd41cfaa7bb5e5712462493befd",
+      "BotLib/hero_phantom_assassin.lua": "a8f14b3dda71d0b23a67096d65957f0628ce0701c809d57d12732da8321cf88a",
+      "BotLib/hero_phantom_lancer.lua": "bf57d9f813f7be28d9e7edbb50c5687fdd90c95bbb9c0e97b5be1f4c7cad4a42",
+      "BotLib/hero_pugna.lua": "28653ed9eda8f8dc437e4ac2f688bd0c7d6f34e576c4830e2cdcc39f4c4de041",
+      "BotLib/hero_queenofpain.lua": "3f194d2725683e135d6b50ba68c8ac9891afc1b842b5180fb21915a0074c619a",
+      "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
+      "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
+      "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
+      "BotLib/hero_shadow_shaman.lua": "983201b5eb57245d55c0efc6ac15029fdb659b89cf20d9a7c59782799f30fff2",
+      "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
+      "BotLib/hero_skeleton_king.lua": "44840b8de7ac18c31a558bfc8c42310d92eabdb0a238cf4e525e6bd834d2e2f8",
+      "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
+      "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
+      "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
+      "BotLib/hero_sniper.lua": "b38b8eec16ede6d780eb475075ee252cd536cc779de1101ba74cead311271c5a",
+      "BotLib/hero_spectre.lua": "79b41f5f7388abf3c521422fbfe169d4875e8a21399bb1e413124a258b6ba712",
+      "BotLib/hero_sven.lua": "acec98ef3e8dc22bfe377d3468cf960411eef1e5e59d8bba6bc087b7ada16023",
+      "BotLib/hero_templar_assassin.lua": "8da1d37befb37874af2a06d88c13f56d70845d25ff72a132df6cf453d92c63ee",
+      "BotLib/hero_tidehunter.lua": "183f69b1beeccee35ef6645245d75b7f1c21c740bd20a62548c0bebbe74252b0",
+      "BotLib/hero_tiny.lua": "981f016aa8ae4c59f2e8fbe3e3db7db1dd0ed91bab0d556d34f56b64fe14cc00",
+      "BotLib/hero_viper.lua": "d92390fc390db4e1c5dde0dc52fb8353bfc7a154a77d3fd59f176df87571625a",
+      "BotLib/hero_warlock.lua": "d9d517331f3cac6fe50ffc6e66478c346718696c7200ef490cb1cd314ae9820b",
+      "BotLib/hero_witch_doctor.lua": "142ea19a0665ace9c9f40c9bb6f9a5d8d0628e46567dfae48ff75e300f5e5355",
+      "BotLib/hero_zuus.lua": "09e8113fa3500628c37c7e567e9b6a42ed9fb40edd2e09b5e2b2e81a21f065eb",
+      "FunLib/aba_buff.lua": "49c68ab56c0d008c7256c649d0e2f85986cde19572eaab6421fc391bec3d7a06",
+      "FunLib/aba_chat.lua": "1ebdbc22895d29eae72d29c52392078b0e8ca8b65ff30db60b70395b160f5e7e",
+      "FunLib/aba_chat_table.lua": "91932542207f16f0c2adb05eb143037a11d2384e8b047b4008d918130c979ab6",
+      "FunLib/aba_item.lua": "6922011a10309d8b7494f038f837e1549977112463b493f86ffa327785fe7154",
+      "FunLib/aba_minion.lua": "086b90c1ffc55df8e15102c5b37738b8ed0c3d10531726cbd20e7793478f4803",
+      "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
+      "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
+      "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
+      "FunLib/jmz_func.lua": "17ea91d93464eec1c1d5e4b5104251bf87abde661345c866eafb5009db17e93c"
+    },
+    "activeFiles": {
+      "ability_item_usage_generic.lua": "9f5db38e36a3bd3235da8078164cf26a5d9236de3a38fbe9ea2132935198b236",
+      "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
+      "hero_selection.lua": "902803be67b3cc0a1241361290e83963c45a4148284585f97f08293e93e8e09b",
+      "item_purchase_generic.lua": "67bccb79c629d15304d3baec4af3856d39cb7d3653f5026b68f1521c41ec31c0",
+      "mode_farm_generic.lua": "c855afb0de6980588432e05c4990af803fe48de908688439908fcc5bb72029c4",
+      "mode_item_generic.lua": "cf63dd3781401ee12349fc64f0c8e0b7cb1b851016cd84dfc1f8a5ffbc52ce79",
+      "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
+      "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
+      "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
+      "mode_rune_generic.lua": "d38d6e5df440c8ec881059bc4f9be6f0d51d23b070fe4a96450a385457d80517",
+      "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
+      "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
+      "mode_team_roam_generic.lua": "dad6d3feb2b20691e87efbae455f3e81c0efcd0c7ebe530f13ebe53f95573043",
+      "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
+      "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
+      "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
+      "BotLib/hero_axe.lua": "865d28897b40de5e89413ce36368eafaca066dfc4a84f460cf6b2d3a751ca194",
+      "BotLib/hero_bane.lua": "d080b94f223ce2229f91fccaa2a71c2dae0b8250f61e81e9bcc1bf8adaf412a0",
+      "BotLib/hero_bloodseeker.lua": "7760bf727d95a4a916bd705a32d1ab682332349f863047fbe45eea26163157b9",
+      "BotLib/hero_bounty_hunter.lua": "30aac41cf13942e3d6257a97369c00a378de36ad2fc621ffa7a2f405c2ca9b52",
+      "BotLib/hero_bristleback.lua": "f9d83d1599cdf9130f3f7cf62f3672a1eefbe8e2b3a1459dc8ad5146819c6781",
+      "BotLib/hero_chaos_knight.lua": "a04b49b28b5917625b8ff532616ff48aae9a47bdfb1b4016a8bf2b5fb1ce5034",
+      "BotLib/hero_crystal_maiden.lua": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
+      "BotLib/hero_dazzle.lua": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
+      "BotLib/hero_death_prophet.lua": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
+      "BotLib/hero_dragon_knight.lua": "3362491bb7e2b6e2332026960628768194357499f6ca444d7ab5d63f87d67690",
+      "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
+      "BotLib/hero_huskar.lua": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
+      "BotLib/hero_jakiro.lua": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
+      "BotLib/hero_juggernaut.lua": "3f70a824779f7836a2ff3999e7e5c27e8d65cc79ce34f268a8876e9c86c18e91",
+      "BotLib/hero_kunkka.lua": "d0a0788e59b550fe488596501b1b59185054145ba1623368eae07e172fec6734",
+      "BotLib/hero_legion_commander.lua": "57e034939beec0aeb17afaf73f2e4acac00fa18303cc74c540c40c16c1cb80fa",
+      "BotLib/hero_lich.lua": "0f6a6542782efbae5403a7c7b72cd6bb333637f3fb8a0975cfc26c8ffa7a3a11",
+      "BotLib/hero_lina.lua": "c8bcd0f30a8f2992d5c4833ac841bf7e532e1ab8a0cce44f98d119aa04df895c",
+      "BotLib/hero_lion.lua": "77d28078370d0b750abb182929c0797a8dd3ff5d7aeae3bfd74732d2832357af",
+      "BotLib/hero_luna.lua": "72fc289d3bdae1e080fd090766b189d7c208393245d05fd92df3f684ca3d7451",
+      "BotLib/hero_medusa.lua": "ea4d97bc38180450536242d46f604ed159c2932c24220ff649d49243e938b17d",
+      "BotLib/hero_mirana.lua": "16235003c016c4d6d7453709f82652b43787c1eb0711a3713c7673e46f665944",
+      "BotLib/hero_naga_siren.lua": "0c4ddb2421c0d5ace52406cf673a2aac5e7aef643652e47b070bcea69072dd08",
+      "BotLib/hero_necrolyte.lua": "aa762a566cff11a9f4b45d0d6d31c0d8a17fd291e42cf19517f7928ece61e2a3",
+      "BotLib/hero_nevermore.lua": "0b94776d84d51f5a39639ff3a16f41420e9782a8b926ae7dcfdeb91e11dd5847",
+      "BotLib/hero_ogre_magi.lua": "02e2e72c5a0cfad3228ebb1de086735c286147a269f1f73ead7b03e650977cf9",
+      "BotLib/hero_omniknight.lua": "15dbbe0c17c3c8e5517de3fec4e26582b2100ee01a63718bb4c5750e3abc6ab3",
+      "BotLib/hero_oracle.lua": "510113f13530797ae62496add3e79a73d845fdd41cfaa7bb5e5712462493befd",
+      "BotLib/hero_phantom_assassin.lua": "a8f14b3dda71d0b23a67096d65957f0628ce0701c809d57d12732da8321cf88a",
+      "BotLib/hero_phantom_lancer.lua": "bf57d9f813f7be28d9e7edbb50c5687fdd90c95bbb9c0e97b5be1f4c7cad4a42",
+      "BotLib/hero_pugna.lua": "28653ed9eda8f8dc437e4ac2f688bd0c7d6f34e576c4830e2cdcc39f4c4de041",
+      "BotLib/hero_queenofpain.lua": "3f194d2725683e135d6b50ba68c8ac9891afc1b842b5180fb21915a0074c619a",
+      "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
+      "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
+      "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
+      "BotLib/hero_shadow_shaman.lua": "983201b5eb57245d55c0efc6ac15029fdb659b89cf20d9a7c59782799f30fff2",
+      "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
+      "BotLib/hero_skeleton_king.lua": "44840b8de7ac18c31a558bfc8c42310d92eabdb0a238cf4e525e6bd834d2e2f8",
+      "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
+      "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
+      "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
+      "BotLib/hero_sniper.lua": "b38b8eec16ede6d780eb475075ee252cd536cc779de1101ba74cead311271c5a",
+      "BotLib/hero_spectre.lua": "79b41f5f7388abf3c521422fbfe169d4875e8a21399bb1e413124a258b6ba712",
+      "BotLib/hero_sven.lua": "acec98ef3e8dc22bfe377d3468cf960411eef1e5e59d8bba6bc087b7ada16023",
+      "BotLib/hero_templar_assassin.lua": "8da1d37befb37874af2a06d88c13f56d70845d25ff72a132df6cf453d92c63ee",
+      "BotLib/hero_tidehunter.lua": "183f69b1beeccee35ef6645245d75b7f1c21c740bd20a62548c0bebbe74252b0",
+      "BotLib/hero_tiny.lua": "981f016aa8ae4c59f2e8fbe3e3db7db1dd0ed91bab0d556d34f56b64fe14cc00",
+      "BotLib/hero_viper.lua": "d92390fc390db4e1c5dde0dc52fb8353bfc7a154a77d3fd59f176df87571625a",
+      "BotLib/hero_warlock.lua": "d9d517331f3cac6fe50ffc6e66478c346718696c7200ef490cb1cd314ae9820b",
+      "BotLib/hero_witch_doctor.lua": "142ea19a0665ace9c9f40c9bb6f9a5d8d0628e46567dfae48ff75e300f5e5355",
+      "BotLib/hero_zuus.lua": "09e8113fa3500628c37c7e567e9b6a42ed9fb40edd2e09b5e2b2e81a21f065eb",
+      "FunLib/aba_buff.lua": "49c68ab56c0d008c7256c649d0e2f85986cde19572eaab6421fc391bec3d7a06",
+      "FunLib/aba_chat.lua": "1ebdbc22895d29eae72d29c52392078b0e8ca8b65ff30db60b70395b160f5e7e",
+      "FunLib/aba_chat_table.lua": "91932542207f16f0c2adb05eb143037a11d2384e8b047b4008d918130c979ab6",
+      "FunLib/aba_item.lua": "6922011a10309d8b7494f038f837e1549977112463b493f86ffa327785fe7154",
+      "FunLib/aba_minion.lua": "086b90c1ffc55df8e15102c5b37738b8ed0c3d10531726cbd20e7793478f4803",
+      "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
+      "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
+      "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
+      "FunLib/jmz_func.lua": "026f04c7de3a115dc804ccec95f2a08345daa1a7a36d325323b04d8fd18dabaf"
+    },
+    "opponentRuntime": {
+      "ability_item_usage_generic.lua": "2692c509da39346f4e51616402d36a9fe4f11a9738b323f6eabae603cb309fe4",
+      "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
+      "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
+      "item_purchase_generic.lua": "61169c3dd512c13d24b37103d9652b48d453a74175a44f993d019339d5faf788",
+      "mode_farm_generic.lua": "c855afb0de6980588432e05c4990af803fe48de908688439908fcc5bb72029c4",
+      "mode_item_generic.lua": "cf63dd3781401ee12349fc64f0c8e0b7cb1b851016cd84dfc1f8a5ffbc52ce79",
+      "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
+      "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
+      "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
+      "mode_rune_generic.lua": "efb44bac247af3d09874c1c0a77a2b747b7c4102e6370a4a52001e13f140830a",
+      "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
+      "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
+      "mode_team_roam_generic.lua": "ccfe797a66a52667747191ec1fca02d40f2a34e9a19b8f314c64994c5ec7bbf1",
+      "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
+      "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
+      "BotLib/hero_arc_warden.lua": "bb579051818d3bee77a09f36f95e78377a3f1923ac8a41a7d9876ceb33745ff9",
+      "BotLib/hero_axe.lua": "b38784720a257f66b3489a8121b7fa13d29d49af84d0375c70ee4deb18da2273",
+      "BotLib/hero_bane.lua": "8989175ced063e9c887e9bb3b1a77d5d002d030d6133ea0ed99a195c4f3e221c",
+      "BotLib/hero_bloodseeker.lua": "ffa91ea9fbb8ebec5038d48a5f60dd05fa4edb6233266854dd90e9918816f9ff",
+      "BotLib/hero_bounty_hunter.lua": "2df432129644138507c9bd4bd108351d4a9ea734ef29ae9f3f11a457ea07857c",
+      "BotLib/hero_bristleback.lua": "32ebb50adfbece8e7927c42b3b93c10fca7560ef4c098bf390214aa6c601a729",
+      "BotLib/hero_chaos_knight.lua": "a04b49b28b5917625b8ff532616ff48aae9a47bdfb1b4016a8bf2b5fb1ce5034",
+      "BotLib/hero_crystal_maiden.lua": "8f64868e059d471d7b5354ce654e669c2774fa2ed5de6dc8abeed8af896c92c1",
+      "BotLib/hero_dazzle.lua": "06c419e8735ee532b9298c24f06a447f6d81b97c392a65a7de6e39f4563ccd72",
+      "BotLib/hero_death_prophet.lua": "7b57b84a32e1c2b10a25042d5e13864f12d50de676d4f58ea0cb29c64a14439c",
+      "BotLib/hero_dragon_knight.lua": "b4267c7116981e8573dde97023215ec5ec2a1e37d3481a0a6808229e84762645",
+      "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
+      "BotLib/hero_huskar.lua": "b20c3b08e637ef3d4ce23d3dd50adf4e0fe3b9b8123be522339e66da3a8dd402",
+      "BotLib/hero_jakiro.lua": "308426f7777c07d13d1d649ab74f903203e847d1ba62290cba79b567d2aa3b97",
+      "BotLib/hero_juggernaut.lua": "5b85a5db2b4fda5f2ad9f8e8f7f96b0d307d2efc3d321a9854e6996f7637edc4",
+      "BotLib/hero_kunkka.lua": "a1ae3925708c01bc6dcba491165a2c641dfae0277c365bec6e5a7db3135ede8b",
+      "BotLib/hero_legion_commander.lua": "a1992bc6b4c49773fe78953a6510b28e59d23129cfc55d5e618547f681cfe538",
+      "BotLib/hero_lich.lua": "7321288130730884e29f0303b593f2ed4c9f114f0202fd2979b24409488b6919",
+      "BotLib/hero_lina.lua": "b8bf11c91f16b0b23122d0322ca1a70d649bff96d8e2bb1138a8a83373c32099",
+      "BotLib/hero_lion.lua": "4f6969a9687dca127b66c603ac380142d9864b093a0f9461f619c34b4cf661a5",
+      "BotLib/hero_luna.lua": "e75ab3d811a731c788f9e9d45d872ef72c2ef60088f1bb37f8ae062cfe1212ad",
+      "BotLib/hero_medusa.lua": "7f66b7fb3b0d726c35c9548cb4c0bf795d52083ea787939d216e423c8d7ae12d",
+      "BotLib/hero_mirana.lua": "8ea6b3eda8443b3ea72a6771280fffb81f8862ed34f052294ad2161fa002790c",
+      "BotLib/hero_naga_siren.lua": "65c8b8f1bbb4d787d897857e80e59949ab950b2c02ceb0f612224e343239cabb",
+      "BotLib/hero_necrolyte.lua": "aa762a566cff11a9f4b45d0d6d31c0d8a17fd291e42cf19517f7928ece61e2a3",
+      "BotLib/hero_nevermore.lua": "e8c7af7695d252861e73b19654d33b1358ca762ea7b48a72e6e0f430f50435e8",
+      "BotLib/hero_ogre_magi.lua": "40df3888029272e2a1b6cd80761763200d0cf6f3f8b06db0af8946a1ccef074b",
+      "BotLib/hero_omniknight.lua": "a6dbc749b89ae2ef43cac1c57ced979d58c35849fa79641bb5ff1f3fb40d6838",
+      "BotLib/hero_oracle.lua": "2c74e24a039f48e28611127f82335471f87b357c937f19887de943c70ca23fd5",
+      "BotLib/hero_phantom_assassin.lua": "6db70850481a416514b9d1aa8070985fa3d6b0ae7a396d449781c6af0902b8a4",
+      "BotLib/hero_phantom_lancer.lua": "fee92eec5d30f438e9c90cad9c984736df2bf230dc0d9e779b81392c92527987",
+      "BotLib/hero_pugna.lua": "5f9be55d867c927022a237254a05ac5cf9f204a921077a68b41f8826912aeb28",
+      "BotLib/hero_queenofpain.lua": "4437cf9e8dcf79cd364cd6b6182f718b0a609dd30340553006901c3c17ff7f1e",
+      "BotLib/hero_razor.lua": "9bc70b124b82b8436e322570320d7e9392ff76675a6f7c71b6b826b930af8ef9",
+      "BotLib/hero_riki.lua": "6b9e4509fca50cebb43bbf922213fbe47c8ef45d843cc07b4e83f19794103f37",
+      "BotLib/hero_sand_king.lua": "d465f695c4279d0b3234ffd9aed3530bedebba1111b11ba8b6b0801995f0274a",
+      "BotLib/hero_shadow_shaman.lua": "8e1bd83a61faddb446414f6d92c9652cd61098cab9bf4a3f900b777c060c6e2a",
+      "BotLib/hero_silencer.lua": "46a6c48a02cb5cd49e67d0ed4312bc100bda914559cef0094b74f46a0f487976",
+      "BotLib/hero_skeleton_king.lua": "7bcdcf208b8c3f39048674383b7c55b65b740425cbc771ca9284f58c237ddbbd",
+      "BotLib/hero_skywrath_mage.lua": "59b533899a52fd9adcd5aa33aef1ca40ec4614eb58139605d403db57686d670b",
+      "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
+      "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
+      "BotLib/hero_sniper.lua": "626670c861c8d1cad57a0c2e3e64e046ca6693b951c347c7ddbf6f3304a02497",
+      "BotLib/hero_spectre.lua": "94357f0a27ecfa395b257e1fbae537b2c79680aa3774d6d84bcc0ab9e3176a9a",
+      "BotLib/hero_sven.lua": "acec98ef3e8dc22bfe377d3468cf960411eef1e5e59d8bba6bc087b7ada16023",
+      "BotLib/hero_templar_assassin.lua": "8da1d37befb37874af2a06d88c13f56d70845d25ff72a132df6cf453d92c63ee",
+      "BotLib/hero_tidehunter.lua": "c513e72ced5d608d338b932b5c238d8b2278141ccd489d01228654b77c61ca20",
+      "BotLib/hero_tiny.lua": "ee29b32ed8aae0262b53d1260d3299cfa5aff83e3eacdb9fde2aa5f86da2d69e",
+      "BotLib/hero_viper.lua": "e5fee621b3839ab8d2ecc7b5cb0d1c38e08e68213c8199b47f61c2d38443ee7c",
+      "BotLib/hero_warlock.lua": "85d05b2503167dc0932fcf5079a8fe0164ded44722762029d0b277e30ee530dd",
+      "BotLib/hero_witch_doctor.lua": "f1fefc1f909acfc407397ca967f34f32a52fef7b81385ae4a6eaab3cc7e9c49d",
+      "BotLib/hero_zuus.lua": "0af747915ec6332605fd2440479ff07adae53c39c20ee3f031a2f298c70b4bcc",
+      "FunLib/aba_buff.lua": "49c68ab56c0d008c7256c649d0e2f85986cde19572eaab6421fc391bec3d7a06",
+      "FunLib/aba_chat.lua": "1ebdbc22895d29eae72d29c52392078b0e8ca8b65ff30db60b70395b160f5e7e",
+      "FunLib/aba_chat_table.lua": "91932542207f16f0c2adb05eb143037a11d2384e8b047b4008d918130c979ab6",
+      "FunLib/aba_item.lua": "6922011a10309d8b7494f038f837e1549977112463b493f86ffa327785fe7154",
+      "FunLib/aba_minion.lua": "086b90c1ffc55df8e15102c5b37738b8ed0c3d10531726cbd20e7793478f4803",
+      "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
+      "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
+      "FunLib/aba_skill.lua": "b9f930d470a3fc29138e7eba497336f7bd98d386bdf4e786daf85da02f5793dc",
+      "FunLib/jmz_func.lua": "389af1d165866f8dfd34a08ecb09d605eec9051f7fbe1f6bcd16bf8a38755f79"
+    },
+    "localOverrides": [
+      "hero_selection.lua: fixed mirror slots only",
+      "ability_item_usage_generic.lua: version/2-second clock prints; opt-in bounded safety diagnostics only",
+      "ability_item_usage_generic.lua:read-only2sec own resources/raw action+target/held sharedTango ready+slot+tree counts,hook-call receipt,current BoneGuard/visible active Golem catalogue;through615sec;no planner/risk/action calls",
+      "FunLib/jmz_func.lua: append read-only retreat state to existing opt-in, rate-limited trace; no changed planner or order calls",
+      "ability_item_usage_generic.lua: opt-in bounded read-only control-input trace on own WK/SS; policy unchanged",
+      "FunLib/jmz_func.lua: read-only pilotRoute/coverAnchor flags in the existing bounded trace; no extra planner, API or order calls",
+      "ability_item_usage_generic.lua: inherited frozen read-only diagnostics/mirror selection applied to current verified behavior; no old behavior substitution",
+      "hero_selection.lua: inherited frozen read-only diagnostics/mirror selection applied to current verified behavior; no old behavior substitution",
+      "FunLib/jmz_func.lua: inherited frozen read-only diagnostics/mirror selection applied to current verified behavior; no old behavior substitution",
+      "ability_item_usage_generic.lua: WK/SS0..615s read-only matched courier refusal/state/cargo/action trace; original commands/conditions/timers/call counts retained; reversible frozen delta"
+    ]
+  },
+  "pendingCodeIssues": [
+    "REG-REPEAT-BUDGET: currentNW-based cumulative optional budget traps low-income actors after first90gold pack despite available cash; first conditional reproduction, not an actual refusal receipt",
+    "LANE-EXIT-DESTINATION geometry review: production GetLocationTowardDistanceLocation is unbounded; old retreat test stub incorrectly clamps it. Near-cover candidate generation must be tested with real vector semantics before claiming a cause in this match",
+    "Reentry18current/143future while under tower needs explicit approach/safety context; no blanket solo/low-health ban"
+  ],
+  "operatorFix": "Keep controller unchanged; next call orchestrates repeated<=45s node segments continuously without model-turn gaps",
+  "retention": {
+    "complete": true,
+    "deleted": 15,
+    "releasedBytes": 368087918.0,
+    "sixRecentReplaysShaVerified": true,
+    "keptRounds": [
+      340,
+      341,
+      342
+    ],
+    "finishedUtc": "2026-12-11T19:07:52.6672965Z"
+  }
+}
