@@ -1308,10 +1308,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "strict-offline-passed;diagnostics-candidate;policy-03e0e562;unplayed",
+    "status": "R336-qualified;numeric-pass-1-of-1;five-match-stage-incomplete;control-cooldown-input-defect-located",
     "expectedBehaviorChecks": 826,
     "lastCompleteVerification": {
       "behaviorCode": "4314735372b27745e64120f39efbbb30038a2a51",
@@ -2019,6 +2019,28 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9134668368.md"
+    },
+    {
+      "round": 336,
+      "matchId": "9135058899",
+      "code": "4314735372b27745e64120f39efbbb30038a2a51",
+      "clientBuild": 7026,
+      "sourceRevision": 11333096,
+      "complete": true,
+      "qualified": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -59.2,
+      "speedReceiptType": "console-and-replicated-demo-net-message",
+      "formalClock": "10:00.33",
+      "actualEndSeconds": 603.5333333333333,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 900,
+        "bottomNetWorthDelta": 725,
+        "teamNetWorthDelta": 3497
+      },
+      "numericPass": true,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9135058899.md"
     }
   ],
   "temporaryRollbacks": [
