@@ -75,10 +75,16 @@ def adapt(relative,raw):
                           ('compatibility_interrupt_release_receipts.json','public-interrupt-release-receipts'),
                           ('compatibility_opening_q_commit.json','opening-q-commit'),
                           ('compatibility_lane_exit_contact_memory.json','lane-exit-contact-memory'),
-                          ('compatibility_control_input_diagnostics.json','control-input-diagnostics')]:
+                          ('compatibility_control_input_diagnostics.json','control-input-diagnostics'),
+                          ('compatibility_control_public_cooldown.json','control-public-cooldown')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
+        dependency=payload.get('publicData')
+        if dependency is not None:
+            data_path=(Path(__file__).resolve().parents[1]/dependency['path']).resolve()
+            assert data_path.is_relative_to(Path(__file__).resolve().parents[1]),'public data path escaped repository'
+            assert hashlib.sha256(data_path.read_bytes()).hexdigest()==dependency['sha256'],('public data dependency',filename)
         patch=payload['files'].get(relative)
         if patch:
             assert hashlib.sha256(raw).hexdigest()==patch['baseSha256'],('compatibility preimage',relative)

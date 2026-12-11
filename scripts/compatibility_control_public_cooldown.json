@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "clientBuild": 7026,
+  "sourceRevision": 11333096,
+  "baselineCommit": "efb9a1c70afc9c0d4fa207de4926f79fae9c29d1",
+  "publicData": {
+    "path": "docs/evidence/control-public-definitions-7026.json",
+    "sha256": "c2206f6edd19f682cb3fa6b7b5fa47c61c6218df42492a5d1d779f937f343a62"
+  },
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "883e5aefd849119a9770ac161cd3651336a7d801660c76faf9bb2c69cf025c7f",
+      "resultSha256": "0a1812dade4efa31e41e28434aaf10dcf7942a94251d591327a30a9bb2694f40",
+      "issues": [
+        "TP-CONTROL-PUBLIC-COOLDOWN"
+      ],
+      "operations": [
+        {
+          "startLine": 499,
+          "before": [],
+          "after": [
+            "-- Public base durations from Valve build7026 / Source11333096. Enemy\r\n",
+            "-- GetCooldown can return -1 even while every cast observation is valid.\r\n",
+            "-- This is static spell data, not a read of enemy cooldown remaining.\r\n",
+            "-- CRC/hash provenance: docs/evidence/control-public-definitions-7026.json.\r\n",
+            "local publicControlCooldowns = {\r\n",
+            "    dragon_knight_dragon_tail = {owner=\"npc_dota_hero_dragon_knight\", ranks={16,14,12,10}},\r\n",
+            "    skeleton_king_hellfire_blast = {owner=\"npc_dota_hero_skeleton_king\", ranks={14,12,10,8}},\r\n",
+            "    shadow_shaman_voodoo = {owner=\"npc_dota_hero_shadow_shaman\", ranks={24,20,16,12}},\r\n",
+            "    lion_voodoo = {owner=\"npc_dota_hero_lion\", ranks={24,20,16,12}},\r\n",
+            "}\r\n",
+            "local function observedControlBaseCooldown(enemy, ability)\r\n",
+            "    local ok, cooldown = pcall(function() return ability:GetCooldown() end)\r\n",
+            "    if ok and type(cooldown)==\"number\" and cooldown>0 and cooldown<math.huge then return cooldown, \"api-base\" end\r\n",
+            "    local values = publicControlCooldowns[ability:GetName()]\r\n",
+            "    local rank = ability:GetLevel()\r\n",
+            "    -- Stolen/transformed versions can have different cooldown rules. Keep\r\n",
+            "    -- treating those as ready when their own API duration is unavailable.\r\n",
+            "    if values and enemy:GetUnitName()==values.owner and type(rank)==\"number\" and rank%1==0 then return values.ranks[rank], \"public-7026\" end\r\n",
+            "    return nil\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 504,
+          "before": [
+            "    local cooldown = ability:GetCooldown()\r\n"
+          ],
+          "after": [
+            "    local cooldown, cooldownSource = observedControlBaseCooldown(enemy, ability)\r\n"
+          ]
+        },
+        {
+          "startLine": 512,
+          "before": [
+            "        print(string.format(\"[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s\",\r\n",
+            "            DotaTime(), bot:GetUnitName(), name, ready, receipt))\r\n"
+          ],
+          "after": [
+            "        print(string.format(\"[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f\",\r\n",
+            "            DotaTime(), bot:GetUnitName(), name, ready, receipt, cooldownSource, cooldown))\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -497,12 +497,33 @@ local function hasVisibleControlRefresh(enemy)
     return false
 end
 
+-- Public base durations from Valve build7026 / Source11333096. Enemy
+-- GetCooldown can return -1 even while every cast observation is valid.
+-- This is static spell data, not a read of enemy cooldown remaining.
+-- CRC/hash provenance: docs/evidence/control-public-definitions-7026.json.
+local publicControlCooldowns = {
+    dragon_knight_dragon_tail = {owner="npc_dota_hero_dragon_knight", ranks={16,14,12,10}},
+    skeleton_king_hellfire_blast = {owner="npc_dota_hero_skeleton_king", ranks={14,12,10,8}},
+    shadow_shaman_voodoo = {owner="npc_dota_hero_shadow_shaman", ranks={24,20,16,12}},
+    lion_voodoo = {owner="npc_dota_hero_lion", ranks={24,20,16,12}},
+}
+local function observedControlBaseCooldown(enemy, ability)
+    local ok, cooldown = pcall(function() return ability:GetCooldown() end)
+    if ok and type(cooldown)=="number" and cooldown>0 and cooldown<math.huge then return cooldown, "api-base" end
+    local values = publicControlCooldowns[ability:GetName()]
+    local rank = ability:GetLevel()
+    -- Stolen/transformed versions can have different cooldown rules. Keep
+    -- treating those as ready when their own API duration is unavailable.
+    if values and enemy:GetUnitName()==values.owner and type(rank)=="number" and rank%1==0 then return values.ranks[rank], "public-7026" end
+    return nil
+end
+
 local function rememberInterruptRelease(bot, enemy, history, ability, at, receipt)
     if hasVisibleControlRefresh(enemy) then
         history.untilReady = {}
         return
     end
-    local cooldown = ability:GetCooldown()
+    local cooldown, cooldownSource = observedControlBaseCooldown(enemy, ability)
     if not (type(cooldown) == "number" and cooldown > 0 and cooldown < math.huge) then return end
     local name = ability:GetName()
     -- Credit only the early part of the listed cooldown. Reduction or a
@@ -510,8 +531,8 @@ local function rememberInterruptRelease(bot, enemy, history, ability, at, receip
     local ready = at + cooldown * 0.5
     history.untilReady[name] = {at=ready, level=ability:GetLevel()}
     if bot.xingyiLaneSafetyTrace then
-        print(string.format("[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s",
-            DotaTime(), bot:GetUnitName(), name, ready, receipt))
+        print(string.format("[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f",
+            DotaTime(), bot:GetUnitName(), name, ready, receipt, cooldownSource, cooldown))
     end
 end
 
