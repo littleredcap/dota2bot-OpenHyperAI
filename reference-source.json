@@ -1315,10 +1315,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "strict-offline-passed;public-control-base-cooldown;unplayed;new-cohort-0-of-5",
+    "status": "R337-diagnostic-only;public-control-receipts11;nonstandard-lanes-unconfirmed4x-late-end;qualified-cohort0-of5",
     "expectedBehaviorChecks": 864,
     "lastCompleteVerification": {
       "behaviorCode": "10f7e9b52b001380fa3e304307402dc411ca61b5",
@@ -2048,6 +2048,32 @@
       "numericPass": true,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9135058899.md"
+    },
+    {
+      "round": 337,
+      "matchId": "9135139433",
+      "code": "10f7e9b52b001380fa3e304307402dc411ca61b5",
+      "clientBuild": 7026,
+      "sourceRevision": 11333096,
+      "complete": true,
+      "qualified": false,
+      "speedCVar": null,
+      "speedReceiptType": "unconfirmed-no-replicated-host-timescale-change",
+      "formalClock": "10:00.47",
+      "actualEndSeconds": 654.9333333333333,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 254,
+        "bottomNetWorthDelta": -1116,
+        "teamNetWorthDelta": 1309
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "qualificationReasons": [
+        "opponent DK opening mid 70/70 samples",
+        "native4x not confirmed; no replay host_timescale changes",
+        "late manual end654.2, planned602"
+      ],
+      "report": "docs/BOT_MATCH_REGRESSION_9135139433.md"
     }
   ],
   "temporaryRollbacks": [
