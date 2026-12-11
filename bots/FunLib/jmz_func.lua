@@ -519,6 +519,11 @@ local function visibleControlHitTime(bot, enemy, ability)
     return math.max(walk, manaWait, observedInterruptWait(bot, enemy, ability)) + ability:GetCastPoint() + flight
 end
 
+local openingTradeActors = {
+    npc_dota_hero_skeleton_king = true,
+    npc_dota_hero_shadow_shaman = true,
+}
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
@@ -526,7 +531,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
-        visibleHeroSources={},heroThreatSources={},lethalMinionSources={},clearedMinionSources={}}
+        visibleHeroSources={},heroThreatSources={},heroObservations={},heroObservationHorizon=horizon,lethalMinionSources={},clearedMinionSources={}}
     if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
     if bot:IsInvulnerable() then return result end
     local word=wordEffectBudget(bot,horizon)
@@ -559,6 +564,8 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         local hits = 1 + math.floor((window-travel)/interval)
         return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
     end
+    local captureLaneContacts = DotaTime() >= 0 and DotaTime() < 600
+        and openingTradeActors[bot:GetUnitName()]
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
     local projectiles = bot:GetIncomingTrackingProjectiles() or {}
     observeInterruptCasts(bot, enemies, projectiles)
@@ -572,6 +579,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
             if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
                 local budget = attackDamage(enemy,horizon)
                 local bestSpell = 0
+                local observedReach = enemy:GetAttackRange()
                 local distance = GetUnitToUnitDistance(bot,enemy)
                 for slot=0,5 do
                     local a = enemy:GetAbilityInSlot(slot)
@@ -583,6 +591,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                         if raw > 0 then
                             local range = a:GetCastRange()
                             if range <= 0 then range = a:GetAOERadius() end
+                            observedReach = math.max(observedReach,range)
                             local walk = math.max(0,distance-range)/math.max(1,enemy:GetCurrentMovementSpeed())
                             local projectile = a:GetSpecialValueFloat("projectile_speed")
                             local delay = forecastControl and visibleControlHitTime(bot, enemy, a)
@@ -616,6 +625,10 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                             aimAdditionalDamage = math.max(0, result.aimedImpactDamage - budget)
                         end
                     end
+                end
+                if captureLaneContacts then
+                    result.heroObservations[enemy] = {damage=budget,location=enemy:GetLocation(),
+                        move=enemy:GetCurrentMovementSpeed(),reach=observedReach,player=enemy:GetPlayerID()}
                 end
                 if budget>0 then result.heroThreatSources[enemy]=true end
                 result.heroDamage = result.heroDamage+budget
@@ -1068,6 +1081,10 @@ function J.TraceLaneSafety(bot,event,risk,destination)
         suffix=suffix..string.format(" reentryDamage=%.1f reentryWindow=%.3f reentryLeg=%s reentryOutcome=%s",
             risk.reentryDamage,risk.reentryWindow,risk.reentryLeg,risk.reentryOutcome)
     end
+    if (risk.laneUnresolvedDamage or 0)>0 then
+        suffix=suffix..string.format(" laneUnresolved=%.1f laneUnresolvedSources=%d laneUnresolvedAge=%.3f",
+            risk.laneUnresolvedDamage,risk.laneUnresolvedSources,risk.laneUnresolvedAge)
+    end
     if risk.channelControl then
         suffix=suffix..string.format(" channelControl=%s channelArrival=%.3f",
             risk.channelControl,risk.channelArrival)
@@ -1086,10 +1103,6 @@ local laneTradeHealthReserve = 0.30
 local laneTradeRiskWindow = 3.0
 local laneTradeStep = 600
 local laneRetreatArrivalDistance = 96
-local openingTradeActors = {
-    npc_dota_hero_skeleton_king = true,
-    npc_dota_hero_shadow_shaman = true,
-}
 local function eligibleForTradeRetreat(bot, at)
     if at < 0 or at >= 600 or not openingTradeActors[bot:GetUnitName()]
         or not bot:IsAlive() or bot:IsInvulnerable() then
@@ -1217,65 +1230,96 @@ local function canStartLaneTradeExit(bot, risk, health, reserve)
     return false
 end
 
+-- Observation history belongs to an actually submitted withdrawal. It is
+-- refreshed only by fresh visible input, never by polling or a new waypoint.
+-- Its maximum age is the same three-second horizon as the original forecast.
+local function laneExitContactBudget(bot, leg, risk, at)
+    local contacts = leg.contacts or {}
+    leg.contacts = contacts
+    local hasSnapshot = risk.heroObservationHorizon == laneTradeRiskWindow
+        and type(risk.heroObservations) == "table"
+    local observations = hasSnapshot and risk.heroObservations or {}
+    for source, observation in pairs(observations) do
+        if observation.damage > 0 then
+            local p=observation.location
+            contacts[source] = {at=at,damage=observation.damage,
+                location=Vector(p.x,p.y,p.z or 0),move=observation.move,reach=observation.reach,player=observation.player}
+        else
+            contacts[source] = nil
+        end
+    end
+    local damage,count,age = 0,0,0
+    for source, contact in pairs(contacts) do
+        local elapsed = at-contact.at
+        local publiclyDead = contact.player~=nil and contact.player>=0 and not IsHeroAlive(contact.player)
+        if elapsed < 0 or elapsed > laneTradeRiskWindow or publiclyDead
+            or (hasSnapshot and (risk.visibleHeroSources or {})[source] and observations[source]==nil) then
+            contacts[source] = nil
+        elseif observations[source]==nil then
+            -- This uses the saved public point and movement speed. It never
+            -- queries the hidden unit's current position, mana or abilities.
+            local reach = contact.reach+contact.move*(elapsed+laneTradeRiskWindow)
+            if GetUnitToLocationDistance(bot,contact.location) > reach then
+                contacts[source] = nil
+            else
+                damage=damage+contact.damage;count=count+1;age=math.max(age,elapsed)
+            end
+        end
+    end
+    risk.laneUnresolvedDamage,risk.laneUnresolvedSources,risk.laneUnresolvedAge = damage,count,age
+    return damage
+end
+
 local function laneTradeExit(bot, risk, at)
     local previous = bot.publicLaneRetreat
     if not eligibleForTradeRetreat(bot, at) or (previous and at < previous.started) then
         bot.publicLaneRetreat = nil
         return nil
     end
-    -- Finish the dispatched leg before considering the next lane action. A
-    -- quiet threat sample can occur while our retreat target is still ahead.
+    local remembered = previous and laneExitContactBudget(bot,previous,risk,at) or 0
     if previous and not previous.completed then
         if GetUnitToLocationDistance(bot, previous.destination) <= laneRetreatArrivalDistance then
             previous.completed = true
         elseif at < previous.deadline then
-            return {destination = previous.destination, reason = "finish-retreat-leg"}
+            return {destination=previous.destination,reason="finish-retreat-leg"}
         end
-        -- The leg is complete or expired. Decide who owns the next action.
     end
-    local contact = risk.heroDamage > 0 or risk.fieldPresent or risk.dotDamage > 0 or risk.possibleDotDamage > 0
+    local contact = risk.heroDamage > 0 or remembered > 0 or risk.fieldPresent
+        or risk.dotDamage > 0 or risk.possibleDotDamage > 0
     if not contact then
         bot.publicLaneRetreat = nil
         return nil
     end
-    if risk.heroDamage <= 0 then return nil end
-    local health, reserve = bot:GetHealth(), bot:GetMaxHealth() * laneTradeHealthReserve
-    -- The wave and the current mode identify a new lane contest. An existing
-    -- withdrawal can have moved beyond that wave while heroes still threaten it.
-    if not previous and not canStartLaneTradeExit(bot, risk, health, reserve) then
-        return nil
-    end
+    if risk.heroDamage <= 0 and remembered <= 0 then return nil end
+    local health,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
+    if not previous and not canStartLaneTradeExit(bot,risk,health,reserve) then return nil end
     local reason = "trade-survival-reserve"
     if previous then
-        -- Re-entering commits travel as well as the next exchange. Keep the
-        -- stationary/TP budget separate from this handoff decision.
-        local window, damage = laneTradeRiskWindow, risk.damage
-        if health - damage >= reserve then
-            window = window + laneTradeStep / math.max(100, bot:GetCurrentMovementSpeed())
-            damage = J.GetVisibleThreatBudget(bot, window).damage
+        local window,damage = laneTradeRiskWindow,risk.damage+remembered
+        if health-damage >= reserve then
+            window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
+            damage=J.GetVisibleThreatBudget(bot,window).damage+remembered
         end
-        risk.reentryDamage, risk.reentryWindow = damage, window
-        risk.reentryLeg = previous.completed and "arrived" or "expired"
-        if health - damage >= reserve then
-            risk.reentryOutcome = "release"
-            bot.publicLaneRetreat = nil
+        risk.reentryDamage,risk.reentryWindow=damage,window
+        risk.reentryLeg=previous.completed and "arrived" or "expired"
+        if health-damage >= reserve then
+            risk.reentryOutcome="release"
+            bot.publicLaneRetreat=nil
             return nil
         end
-        reason = "lane-reentry-unsafe"
+        reason=remembered>0 and "unresolved-observed-contact" or "lane-reentry-unsafe"
     end
-    local destination, avoidedCamp = selectLaneRetreatWaypoint(bot, previous, risk)
-    if previous then
-        risk.reentryOutcome = destination and "new-waypoint" or "no-waypoint"
-    end
+    local destination,avoidedCamp=selectLaneRetreatWaypoint(bot,previous,risk)
+    if previous then risk.reentryOutcome=destination and "new-waypoint" or "no-waypoint" end
     if destination then
-        return {destination = destination, reason = avoidedCamp and "avoid-camp-while-retreating" or reason}
+        return {destination=destination,reason=avoidedCamp and "avoid-camp-while-retreating" or reason}
     end
     return nil
 end
 
 -- Remember the destination only from the single movement writer. Later
 -- desire evaluations cannot renew this route or claim that movement happened.
-function J.NoteLaneRetreatSubmission(bot, destination)
+function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local at = DotaTime()
     if not eligibleForTradeRetreat(bot, at) or not IsLocationPassable(destination) then return end
     local previous = bot.publicLaneRetreat
@@ -1284,8 +1328,9 @@ function J.NoteLaneRetreatSubmission(bot, destination)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
         started = at, deadline = at + walk + 1.0,
-        destination = destination,
+        destination = destination, contacts=previous and previous.contacts or {},
     }
+    if risk then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end
 end
 
 -- Only the selected TeamRoam Think writes the movement command.

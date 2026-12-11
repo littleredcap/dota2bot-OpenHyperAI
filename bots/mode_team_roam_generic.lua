@@ -245,7 +245,7 @@ function Think()
             or J.GetLocationTowardDistanceLocation(bot, J.GetTeamFountain(), 600)
         bot.publicLaneFieldExit = risk.fieldPresent and true or nil
         bot:Action_MoveToLocation(destination)
-        J.NoteLaneRetreatSubmission(bot, destination)
+        J.NoteLaneRetreatSubmission(bot, destination, risk)
         J.TraceLaneSafety(bot, "retreat-move-submitted", risk, destination)
         return
     end

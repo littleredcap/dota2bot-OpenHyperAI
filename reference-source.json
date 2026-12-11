@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "d38d6e5df440c8ec881059bc4f9be6f0d51d23b070fe4a96450a385457d80517",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "016ba838ab3cb8ce45b0392fa3772f584556eb982a959c044a18c16b8c4d1416",
+    "mode_team_roam_generic.lua": "76d45936213dbb2892296addc29da0006904db16d710c53d3880852ebc6c7ec5",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "389845cedf896b1e114b6e6e143e0eb5130b9ecf76b4428181ca27fdad833426"
+    "FunLib/jmz_func.lua": "1b7cce69b479fec2953e54f616dd20b898eb61b1e71394cd89cb655cd487b6e0"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -473,6 +473,13 @@
           "LANE-OFFENSE-Q-COMMIT"
         ],
         "patchSha256": "333b06648c02d47cc5e91fba992a91fc78c42d1cd3952de369948750cebe7f9a"
+      },
+      {
+        "kind": "lane-exit-contact-memory",
+        "issues": [
+          "LANE-EXIT-REENTRY"
+        ],
+        "patchSha256": "ec421793b235afcb8eef8d66d6c756e401753f457a177f500fdfffb6fb742704"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1236,6 +1243,13 @@
           "LANE-TRADE-EXIT"
         ],
         "patchSha256": "6357e64e7b9036b3995289fc53226ac7cfcae29d89662224a1e4f3cbb595a706"
+      },
+      {
+        "kind": "lane-exit-contact-memory",
+        "issues": [
+          "LANE-EXIT-REENTRY"
+        ],
+        "patchSha256": "ec421793b235afcb8eef8d66d6c756e401753f457a177f500fdfffb6fb742704"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1274,17 +1288,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 112,
-    "luaTestEntries": 29,
-    "behaviorChecks": 788,
+    "lua51Syntax": 114,
+    "luaTestEntries": 30,
+    "behaviorChecks": 810,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "offline-passed;opening-q-commit-unplayed;lane-handoff-review-pending",
-    "expectedBehaviorChecks": 788,
+    "status": "offline-passed;lane-contact-memory-unplayed;control-input-observation-pending",
+    "expectedBehaviorChecks": 810,
     "lastCompleteVerification": {
       "behaviorCode": "1c456ed2494714dbec724986f067141df4d36c17",
       "lua51Syntax": 112,
@@ -1292,9 +1306,9 @@
       "behaviorChecks": 788,
       "evidence": "docs/BOT_OPENING_SPELL_COMMIT_REWRITE_20261211.md"
     },
-    "targetedBehaviorChecks": 88,
-    "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 3,
+    "targetedBehaviorChecks": 58,
+    "targetedLuaTestEntries": 2,
+    "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

@@ -1,0 +1,296 @@
+{
+  "format": 1,
+  "clientBuild": 7026,
+  "sourceRevision": 11333096,
+  "baselineCommit": "193cedbe316f3286a46c0a1a58668c93e07910a8",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "389845cedf896b1e114b6e6e143e0eb5130b9ecf76b4428181ca27fdad833426",
+      "resultSha256": "1b7cce69b479fec2953e54f616dd20b898eb61b1e71394cd89cb655cd487b6e0",
+      "issues": [
+        "LANE-EXIT-REENTRY"
+      ],
+      "operations": [
+        {
+          "startLine": 521,
+          "before": [],
+          "after": [
+            "local openingTradeActors = {\r\n",
+            "    npc_dota_hero_skeleton_king = true,\r\n",
+            "    npc_dota_hero_shadow_shaman = true,\r\n",
+            "}\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 528,
+          "before": [
+            "        visibleHeroSources={},heroThreatSources={},lethalMinionSources={},clearedMinionSources={}}\r\n"
+          ],
+          "after": [
+            "        visibleHeroSources={},heroThreatSources={},heroObservations={},heroObservationHorizon=horizon,lethalMinionSources={},clearedMinionSources={}}\r\n"
+          ]
+        },
+        {
+          "startLine": 561,
+          "before": [],
+          "after": [
+            "    local captureLaneContacts = DotaTime() >= 0 and DotaTime() < 600\r\n",
+            "        and openingTradeActors[bot:GetUnitName()]\r\n"
+          ]
+        },
+        {
+          "startLine": 574,
+          "before": [],
+          "after": [
+            "                local observedReach = enemy:GetAttackRange()\r\n"
+          ]
+        },
+        {
+          "startLine": 585,
+          "before": [],
+          "after": [
+            "                            observedReach = math.max(observedReach,range)\r\n"
+          ]
+        },
+        {
+          "startLine": 618,
+          "before": [],
+          "after": [
+            "                end\r\n",
+            "                if captureLaneContacts then\r\n",
+            "                    result.heroObservations[enemy] = {damage=budget,location=enemy:GetLocation(),\r\n",
+            "                        move=enemy:GetCurrentMovementSpeed(),reach=observedReach,player=enemy:GetPlayerID()}\r\n"
+          ]
+        },
+        {
+          "startLine": 1070,
+          "before": [],
+          "after": [
+            "    if (risk.laneUnresolvedDamage or 0)>0 then\r\n",
+            "        suffix=suffix..string.format(\" laneUnresolved=%.1f laneUnresolvedSources=%d laneUnresolvedAge=%.3f\",\r\n",
+            "            risk.laneUnresolvedDamage,risk.laneUnresolvedSources,risk.laneUnresolvedAge)\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1088,
+          "before": [
+            "local openingTradeActors = {\r\n",
+            "    npc_dota_hero_skeleton_king = true,\r\n",
+            "    npc_dota_hero_shadow_shaman = true,\r\n",
+            "}\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 1219,
+          "before": [],
+          "after": [
+            "-- Observation history belongs to an actually submitted withdrawal. It is\r\n",
+            "-- refreshed only by fresh visible input, never by polling or a new waypoint.\r\n",
+            "-- Its maximum age is the same three-second horizon as the original forecast.\r\n",
+            "local function laneExitContactBudget(bot, leg, risk, at)\r\n",
+            "    local contacts = leg.contacts or {}\r\n",
+            "    leg.contacts = contacts\r\n",
+            "    local hasSnapshot = risk.heroObservationHorizon == laneTradeRiskWindow\r\n",
+            "        and type(risk.heroObservations) == \"table\"\r\n",
+            "    local observations = hasSnapshot and risk.heroObservations or {}\r\n",
+            "    for source, observation in pairs(observations) do\r\n",
+            "        if observation.damage > 0 then\r\n",
+            "            local p=observation.location\r\n",
+            "            contacts[source] = {at=at,damage=observation.damage,\r\n",
+            "                location=Vector(p.x,p.y,p.z or 0),move=observation.move,reach=observation.reach,player=observation.player}\r\n",
+            "        else\r\n",
+            "            contacts[source] = nil\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local damage,count,age = 0,0,0\r\n",
+            "    for source, contact in pairs(contacts) do\r\n",
+            "        local elapsed = at-contact.at\r\n",
+            "        local publiclyDead = contact.player~=nil and contact.player>=0 and not IsHeroAlive(contact.player)\r\n",
+            "        if elapsed < 0 or elapsed > laneTradeRiskWindow or publiclyDead\r\n",
+            "            or (hasSnapshot and (risk.visibleHeroSources or {})[source] and observations[source]==nil) then\r\n",
+            "            contacts[source] = nil\r\n",
+            "        elseif observations[source]==nil then\r\n",
+            "            -- This uses the saved public point and movement speed. It never\r\n",
+            "            -- queries the hidden unit's current position, mana or abilities.\r\n",
+            "            local reach = contact.reach+contact.move*(elapsed+laneTradeRiskWindow)\r\n",
+            "            if GetUnitToLocationDistance(bot,contact.location) > reach then\r\n",
+            "                contacts[source] = nil\r\n",
+            "            else\r\n",
+            "                damage=damage+contact.damage;count=count+1;age=math.max(age,elapsed)\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    risk.laneUnresolvedDamage,risk.laneUnresolvedSources,risk.laneUnresolvedAge = damage,count,age\r\n",
+            "    return damage\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1225,
+          "before": [
+            "    -- Finish the dispatched leg before considering the next lane action. A\r\n",
+            "    -- quiet threat sample can occur while our retreat target is still ahead.\r\n"
+          ],
+          "after": [
+            "    local remembered = previous and laneExitContactBudget(bot,previous,risk,at) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 1231,
+          "before": [
+            "            return {destination = previous.destination, reason = \"finish-retreat-leg\"}\r\n"
+          ],
+          "after": [
+            "            return {destination=previous.destination,reason=\"finish-retreat-leg\"}\r\n"
+          ]
+        },
+        {
+          "startLine": 1233,
+          "before": [
+            "        -- The leg is complete or expired. Decide who owns the next action.\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 1235,
+          "before": [
+            "    local contact = risk.heroDamage > 0 or risk.fieldPresent or risk.dotDamage > 0 or risk.possibleDotDamage > 0\r\n"
+          ],
+          "after": [
+            "    local contact = risk.heroDamage > 0 or remembered > 0 or risk.fieldPresent\r\n",
+            "        or risk.dotDamage > 0 or risk.possibleDotDamage > 0\r\n"
+          ]
+        },
+        {
+          "startLine": 1240,
+          "before": [
+            "    if risk.heroDamage <= 0 then return nil end\r\n",
+            "    local health, reserve = bot:GetHealth(), bot:GetMaxHealth() * laneTradeHealthReserve\r\n",
+            "    -- The wave and the current mode identify a new lane contest. An existing\r\n",
+            "    -- withdrawal can have moved beyond that wave while heroes still threaten it.\r\n",
+            "    if not previous and not canStartLaneTradeExit(bot, risk, health, reserve) then\r\n",
+            "        return nil\r\n",
+            "    end\r\n"
+          ],
+          "after": [
+            "    if risk.heroDamage <= 0 and remembered <= 0 then return nil end\r\n",
+            "    local health,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "    if not previous and not canStartLaneTradeExit(bot,risk,health,reserve) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 1249,
+          "before": [
+            "        -- Re-entering commits travel as well as the next exchange. Keep the\r\n",
+            "        -- stationary/TP budget separate from this handoff decision.\r\n",
+            "        local window, damage = laneTradeRiskWindow, risk.damage\r\n",
+            "        if health - damage >= reserve then\r\n",
+            "            window = window + laneTradeStep / math.max(100, bot:GetCurrentMovementSpeed())\r\n",
+            "            damage = J.GetVisibleThreatBudget(bot, window).damage\r\n"
+          ],
+          "after": [
+            "        local window,damage = laneTradeRiskWindow,risk.damage+remembered\r\n",
+            "        if health-damage >= reserve then\r\n",
+            "            window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())\r\n",
+            "            damage=J.GetVisibleThreatBudget(bot,window).damage+remembered\r\n"
+          ]
+        },
+        {
+          "startLine": 1256,
+          "before": [
+            "        risk.reentryDamage, risk.reentryWindow = damage, window\r\n",
+            "        risk.reentryLeg = previous.completed and \"arrived\" or \"expired\"\r\n",
+            "        if health - damage >= reserve then\r\n",
+            "            risk.reentryOutcome = \"release\"\r\n",
+            "            bot.publicLaneRetreat = nil\r\n"
+          ],
+          "after": [
+            "        risk.reentryDamage,risk.reentryWindow=damage,window\r\n",
+            "        risk.reentryLeg=previous.completed and \"arrived\" or \"expired\"\r\n",
+            "        if health-damage >= reserve then\r\n",
+            "            risk.reentryOutcome=\"release\"\r\n",
+            "            bot.publicLaneRetreat=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1263,
+          "before": [
+            "        reason = \"lane-reentry-unsafe\"\r\n"
+          ],
+          "after": [
+            "        reason=remembered>0 and \"unresolved-observed-contact\" or \"lane-reentry-unsafe\"\r\n"
+          ]
+        },
+        {
+          "startLine": 1265,
+          "before": [
+            "    local destination, avoidedCamp = selectLaneRetreatWaypoint(bot, previous, risk)\r\n",
+            "    if previous then\r\n",
+            "        risk.reentryOutcome = destination and \"new-waypoint\" or \"no-waypoint\"\r\n",
+            "    end\r\n"
+          ],
+          "after": [
+            "    local destination,avoidedCamp=selectLaneRetreatWaypoint(bot,previous,risk)\r\n",
+            "    if previous then risk.reentryOutcome=destination and \"new-waypoint\" or \"no-waypoint\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 1270,
+          "before": [
+            "        return {destination = destination, reason = avoidedCamp and \"avoid-camp-while-retreating\" or reason}\r\n"
+          ],
+          "after": [
+            "        return {destination=destination,reason=avoidedCamp and \"avoid-camp-while-retreating\" or reason}\r\n"
+          ]
+        },
+        {
+          "startLine": 1277,
+          "before": [
+            "function J.NoteLaneRetreatSubmission(bot, destination)\r\n"
+          ],
+          "after": [
+            "function J.NoteLaneRetreatSubmission(bot, destination, risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 1286,
+          "before": [
+            "        destination = destination,\r\n"
+          ],
+          "after": [
+            "        destination = destination, contacts=previous and previous.contacts or {},\r\n"
+          ]
+        },
+        {
+          "startLine": 1288,
+          "before": [],
+          "after": [
+            "    if risk then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "016ba838ab3cb8ce45b0392fa3772f584556eb982a959c044a18c16b8c4d1416",
+      "resultSha256": "76d45936213dbb2892296addc29da0006904db16d710c53d3880852ebc6c7ec5",
+      "issues": [
+        "LANE-EXIT-REENTRY"
+      ],
+      "operations": [
+        {
+          "startLine": 247,
+          "before": [
+            "        J.NoteLaneRetreatSubmission(bot, destination)\r\n"
+          ],
+          "after": [
+            "        J.NoteLaneRetreatSubmission(bot, destination, risk)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
