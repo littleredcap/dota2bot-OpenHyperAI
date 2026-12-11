@@ -1,0 +1,256 @@
+{
+  "format": 1,
+  "clientBuild": 7026,
+  "sourceRevision": 11333096,
+  "baselineCommit": "3c0a626e369e75c9101ebe83c013be4bf7bd1a6e",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "8eefc2212cbf55a7f015901c4ce537afd5b0c96e79f025725a75ff5ca8d6ad2b",
+      "resultSha256": "bf02ba9d3c3fc38183ec9fb7460665ae49d759be76ecfaa690ac360c3b962821",
+      "issues": [
+        "TP-CONTROL-HIT-DEADLINE"
+      ],
+      "operations": [
+        {
+          "startLine": 360,
+          "before": [
+            "local function rememberInterruptRelease(bot, history, ability, at)\r\n",
+            "    local cooldown = ability:GetCooldown()\r\n",
+            "    if not (type(cooldown) == \"number\" and cooldown > 0 and cooldown < math.huge) then return end\r\n",
+            "    local name = ability:GetName()\r\n",
+            "    -- Credit only the early part of the listed cooldown. Reduction or a\r\n",
+            "    -- reset can bring a second cast forward; a visible recast supersedes this.\r\n",
+            "    local ready = at + cooldown * 0.5\r\n",
+            "    history.untilReady[name] = {at=ready, level=ability:GetLevel()}\r\n",
+            "    if bot.xingyiLaneSafetyTrace then\r\n",
+            "        print(string.format(\"[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f\",\r\n",
+            "            at, bot:GetUnitName(), name, ready))\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 383,
+          "before": [
+            "local function observeInterruptCasts(bot, enemies)\r\n"
+          ],
+          "after": [
+            "local function rememberInterruptRelease(bot, enemy, history, ability, at, receipt)\r\n",
+            "    if hasVisibleControlRefresh(enemy) then\r\n",
+            "        history.untilReady = {}\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    local cooldown = ability:GetCooldown()\r\n",
+            "    if not (type(cooldown) == \"number\" and cooldown > 0 and cooldown < math.huge) then return end\r\n",
+            "    local name = ability:GetName()\r\n",
+            "    -- Credit only the early part of the listed cooldown. Reduction or a\r\n",
+            "    -- reset can bring a second cast forward; a visible recast supersedes this.\r\n",
+            "    local ready = at + cooldown * 0.5\r\n",
+            "    history.untilReady[name] = {at=ready, level=ability:GetLevel()}\r\n",
+            "    if bot.xingyiLaneSafetyTrace then\r\n",
+            "        print(string.format(\"[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s\",\r\n",
+            "            DotaTime(), bot:GetUnitName(), name, ready, receipt))\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n",
+            "local interruptObservationWindow = 0.3\r\n",
+            "\r\n",
+            "-- An instant stun has no animation to capture. Match the fresh effect to\r\n",
+            "-- one visible source using the mana cost, reach and same-window damage.\r\n",
+            "local function matchInstantStun(bot, enemy, manaSpent, since)\r\n",
+            "    if manaSpent <= 2 or not bot:WasRecentlyDamagedByHero(enemy, since) then return nil end\r\n",
+            "    local matched\r\n",
+            "    for slot=0,5 do\r\n",
+            "        local ability = enemy:GetAbilityInSlot(slot)\r\n",
+            "        if ability and ability:IsTrained() and not ability:IsPassive() and not ability:IsHidden()\r\n",
+            "            and math.abs(manaSpent - ability:GetManaCost()) <= 2 then\r\n",
+            "            if matched then return nil end\r\n",
+            "            matched = ability\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if matched and observedInterruptSkills[matched:GetName()] == \"stun\" and matched:GetCastPoint() == 0\r\n",
+            "        and GetUnitToUnitDistance(bot, enemy) <= matched:GetCastRange() + 32 then\r\n",
+            "        return matched\r\n",
+            "    end\r\n",
+            "    return nil\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function observeInterruptCasts(bot, enemies, projectiles)\r\n"
+          ]
+        },
+        {
+          "startLine": 387,
+          "before": [
+            "    local justStunned = stunned and state.stunned == false and at - state.sampledAt <= 0.3\r\n"
+          ],
+          "after": [
+            "    local elapsed = state.sampledAt and at - state.sampledAt or math.huge\r\n",
+            "    local fresh = elapsed > 0 and elapsed <= interruptObservationWindow\r\n",
+            "    local justStunned = fresh and stunned and state.stunned == false\r\n"
+          ]
+        },
+        {
+          "startLine": 393,
+          "before": [
+            "            local history = state.sources[enemy]\r\n",
+            "            local ability = enemy:GetCurrentActiveAbility()\r\n",
+            "            local name = ability and ability:GetName()\r\n",
+            "            if (history or observedInterruptSkills[name]) and hasVisibleControlRefresh(enemy) then\r\n"
+          ],
+          "after": [
+            "            local history = state.sources[enemy] or {untilReady={}, flying={}}\r\n",
+            "            if next(history.untilReady) and hasVisibleControlRefresh(enemy) then\r\n"
+          ]
+        },
+        {
+          "startLine": 398,
+          "before": [
+            "            elseif observedInterruptSkills[name] and ability:IsInAbilityPhase() then\r\n",
+            "                history = history or {untilReady={}}\r\n",
+            "                state.sources[enemy] = history\r\n",
+            "                local target = enemy:GetAbilityTarget()\r\n",
+            "                history.pending = {\r\n",
+            "                    ability=ability, seenAt=at,\r\n",
+            "                    couldStunBot=observedInterruptSkills[name] == \"stun\" and (target == bot\r\n",
+            "                        or (target == nil and GetUnitToUnitDistance(bot, enemy) <= ability:GetCastRange() + 32)),\r\n",
+            "                }\r\n",
+            "                history.untilReady[name] = nil\r\n",
+            "            elseif history and history.pending then\r\n",
+            "                local pending = history.pending\r\n",
+            "                history.pending = nil\r\n",
+            "                if at - pending.seenAt <= 0.3 then\r\n",
+            "                    if ability == pending.ability and enemy:IsUsingAbility() then\r\n",
+            "                        rememberInterruptRelease(bot, history, ability, at)\r\n",
+            "                    elseif justStunned and pending.couldStunBot\r\n",
+            "                        and bot:WasRecentlyDamagedByHero(enemy, 0.15) then\r\n",
+            "                        ambiguous = stunSource ~= nil\r\n",
+            "                        stunSource = {history=history, ability=pending.ability}\r\n"
+          ],
+          "after": [
+            "            else\r\n",
+            "                local mana = type(enemy.GetMana)==\"function\" and enemy:GetMana() or nil\r\n",
+            "                local missiles = {}\r\n",
+            "                for _, projectile in pairs(projectiles) do\r\n",
+            "                    local ability = projectile.ability\r\n",
+            "                    if projectile.caster == enemy and not projectile.is_attack and ability then\r\n",
+            "                        local name = ability:GetName()\r\n",
+            "                        if observedInterruptSkills[name] and not missiles[name] then\r\n",
+            "                            missiles[name] = true\r\n",
+            "                            if fresh and history.sampledAt and not history.flying[name] then\r\n",
+            "                                rememberInterruptRelease(bot, enemy, history, ability, state.sampledAt, \"projectile\")\r\n",
+            "                            end\r\n",
+            "                        end\r\n"
+          ]
+        },
+        {
+          "startLine": 420,
+          "before": [],
+          "after": [
+            "                local active = enemy:GetCurrentActiveAbility()\r\n",
+            "                local name = active and active:GetName()\r\n",
+            "                local confirmedStun, stunReceipt\r\n",
+            "                if observedInterruptSkills[name] and active:IsInAbilityPhase() then\r\n",
+            "                    local target = enemy:GetAbilityTarget()\r\n",
+            "                    history.pending = {ability=active, seenAt=at,\r\n",
+            "                        couldStunBot=observedInterruptSkills[name]==\"stun\" and (target==bot or\r\n",
+            "                            (target==nil and GetUnitToUnitDistance(bot,enemy)<=active:GetCastRange()+32))}\r\n",
+            "                    if not missiles[name] then history.untilReady[name] = nil end\r\n",
+            "                else\r\n",
+            "                    local pending = history.pending\r\n",
+            "                    history.pending = nil\r\n",
+            "                    if pending and at - pending.seenAt <= interruptObservationWindow\r\n",
+            "                        and not missiles[pending.ability:GetName()] then\r\n",
+            "                        if active == pending.ability and enemy:IsUsingAbility() then\r\n",
+            "                            rememberInterruptRelease(bot, enemy, history, active, at, \"phase-release\")\r\n",
+            "                        elseif justStunned and pending.couldStunBot\r\n",
+            "                            and bot:WasRecentlyDamagedByHero(enemy, 0.15) then\r\n",
+            "                            confirmedStun, stunReceipt = pending.ability, \"phase-and-hit\"\r\n",
+            "                        end\r\n",
+            "                    elseif justStunned and type(mana)==\"number\" and type(history.mana)==\"number\" then\r\n",
+            "                        local regen = type(enemy.GetManaRegen)==\"function\" and enemy:GetManaRegen() or 0\r\n",
+            "                        local spent = history.mana + math.max(0, regen) * elapsed - mana\r\n",
+            "                        confirmedStun = matchInstantStun(bot, enemy, spent, elapsed + 0.04)\r\n",
+            "                        stunReceipt = \"instant-hit-and-mana\"\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "                if confirmedStun then\r\n",
+            "                    ambiguous = stunSource ~= nil\r\n",
+            "                    stunSource = {enemy=enemy, history=history, ability=confirmedStun, receipt=stunReceipt}\r\n",
+            "                end\r\n",
+            "                for spell, estimate in pairs(history.untilReady) do\r\n",
+            "                    if estimate.at <= at then history.untilReady[spell] = nil end\r\n",
+            "                end\r\n",
+            "                history.sampledAt, history.mana, history.flying = at, mana, missiles\r\n",
+            "                state.sources[enemy] = history\r\n"
+          ]
+        },
+        {
+          "startLine": 424,
+          "before": [
+            "        rememberInterruptRelease(bot, stunSource.history, stunSource.ability, at)\r\n"
+          ],
+          "after": [
+            "        rememberInterruptRelease(bot, stunSource.enemy, stunSource.history, stunSource.ability,\r\n",
+            "            state.sampledAt, stunSource.receipt)\r\n"
+          ]
+        },
+        {
+          "startLine": 426,
+          "before": [
+            "    for enemy, history in pairs(state.sources) do\r\n",
+            "        for name, estimate in pairs(history.untilReady) do\r\n",
+            "            if estimate.at <= at then history.untilReady[name] = nil end\r\n",
+            "        end\r\n",
+            "        if not seen[enemy] or (not history.pending and next(history.untilReady) == nil) then\r\n",
+            "            state.sources[enemy] = nil\r\n",
+            "        end\r\n"
+          ],
+          "after": [
+            "    for enemy in pairs(state.sources) do\r\n",
+            "        if not seen[enemy] then state.sources[enemy] = nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 511,
+          "before": [
+            "    observeInterruptCasts(bot, enemies)\r\n"
+          ],
+          "after": [
+            "    local projectiles = bot:GetIncomingTrackingProjectiles() or {}\r\n",
+            "    observeInterruptCasts(bot, enemies, projectiles)\r\n"
+          ]
+        },
+        {
+          "startLine": 640,
+          "before": [
+            "    for _,p in pairs(bot:GetIncomingTrackingProjectiles()) do\r\n"
+          ],
+          "after": [
+            "    for _,p in pairs(projectiles) do\r\n"
+          ]
+        },
+        {
+          "startLine": 756,
+          "before": [
+            "    if boundTarget then observeInterruptCasts(bot, enemies) end\r\n"
+          ],
+          "after": [
+            "    local projectiles = bot:GetIncomingTrackingProjectiles() or {}\r\n",
+            "    if boundTarget then observeInterruptCasts(bot, enemies, projectiles) end\r\n"
+          ]
+        },
+        {
+          "startLine": 764,
+          "before": [
+            "    for _, projectile in pairs(bot:GetIncomingTrackingProjectiles() or {}) do\r\n"
+          ],
+          "after": [
+            "    for _, projectile in pairs(projectiles) do\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

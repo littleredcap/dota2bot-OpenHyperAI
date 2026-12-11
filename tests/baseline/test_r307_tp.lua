@@ -346,6 +346,90 @@ test('a traveling disable is independent of mana, and its earliest arrival is st
     assert(not decide(s).canStart,'short in-flight stun was ignored after mana was spent')
 end)
 
+local function instantTail(s)
+    s.clock=93.4;s.bot.hp=600
+    local enemy,tail=control(s,'dragon_knight_dragon_tail',175)
+    assert(tail:GetCastPoint()==0 and tail:GetManaCost()==70)
+    enemy.mana=315
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    return enemy,tail
+end
+
+local function notifyStun(s, enemy)
+    s.clock=93.467
+    enemy.mana=245
+    s.bot.modifiers={modifier_stunned=true}
+    s.bot.WasRecentlyDamagedByHero=function(_,source,interval)return source==enemy and interval>=.033 end
+end
+
+test('R334 a zero-windup cast is evidenced by matching new stun, damage and mana',function()
+    local s=setup();local enemy=instantTail(s);notifyStun(s,enemy)
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    s.clock=95.6;s.bot.modifiers={};s.bot.hp=432
+    assert(decide(s).canStart,'the instant Dragon Tail was still assumed ready at 95.600')
+end)
+
+test('the same visible mana loss without a fresh stun does not qualify',function()
+    local s=setup();local enemy=instantTail(s);notifyStun(s,enemy)
+    s.bot.modifiers={}
+    assert(not decide(s).canStart)
+end)
+
+test('an exact mana loss and new stun without damage from the candidate do not qualify',function()
+    local s=setup();local enemy=instantTail(s);notifyStun(s,enemy)
+    s.bot.WasRecentlyDamagedByHero=function()return false end
+    assert(not decide(s).canStart)
+end)
+
+test('a second learned skill sharing the cost leaves instant release ambiguous',function()
+    local s=setup();local enemy=instantTail(s);notifyStun(s,enemy)
+    local alternative=s.ability('dragon_knight_breathe_fire')
+    alternative.GetManaCost=function()return 70 end
+    enemy.abilities[1]=alternative
+    assert(not decide(s).canStart)
+end)
+
+test('stale public mana samples cannot certify an instant release',function()
+    local s=setup();local enemy=instantTail(s);notifyStun(s,enemy)
+    s.clock=93.9
+    assert(not decide(s).canStart)
+end)
+
+test('a visible incoming Hellfire Blast creates a release receipt without a sampled windup',function()
+    local s=setup();s.bot.hp=800
+    local enemy,blast=control(s,'skeleton_king_hellfire_blast',300)
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    s.clock=s.clock+.10
+    s.bot.projectiles={{caster=enemy,ability=blast,is_attack=false,location={x=260,y=0}}}
+    assert(not decide(s).canStart,'the real incoming projectile must still interrupt a new channel')
+    s.clock=s.clock+.30;s.bot.projectiles={}
+    assert(decide(s).canStart,'the witnessed projectile was not credited as a release')
+end)
+
+test('tracking the same flying control does not renew its cooldown',function()
+    local s=setup();s.bot.hp=800
+    local enemy,blast=control(s,'skeleton_king_hellfire_blast',300)
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    s.clock=s.clock+.10
+    s.bot.projectiles={{caster=enemy,ability=blast,is_attack=false,location={x=260,y=0}}}
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    s.clock=s.clock+1.0
+    while s.clock<197.5 do
+        s.j.GetVisibleThreatBudget(s.bot,3);s.clock=s.clock+.1
+    end
+    s.bot.projectiles={}
+    assert(not decide(s).canStart,'a missile acquired another cooldown while it stayed visible')
+end)
+
+test('a projectile already present before the first public source sample gives no release time',function()
+    local s=setup();s.bot.hp=800
+    local enemy,blast=control(s,'skeleton_king_hellfire_blast',300)
+    s.bot.projectiles={{caster=enemy,ability=blast,is_attack=false,location={x=260,y=0}}}
+    assert(not decide(s).canStart)
+    s.clock=s.clock+.3;s.bot.projectiles={}
+    assert(not decide(s).canStart)
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R307 TP lifecycle: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R307 TP lifecycle regression')

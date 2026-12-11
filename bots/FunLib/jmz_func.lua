@@ -358,20 +358,6 @@ local observedInterruptSkills = {
 }
 local controlRefreshItems = {"item_refresher", "item_refresher_shard", "item_ex_machina"}
 
-local function rememberInterruptRelease(bot, history, ability, at)
-    local cooldown = ability:GetCooldown()
-    if not (type(cooldown) == "number" and cooldown > 0 and cooldown < math.huge) then return end
-    local name = ability:GetName()
-    -- Credit only the early part of the listed cooldown. Reduction or a
-    -- reset can bring a second cast forward; a visible recast supersedes this.
-    local ready = at + cooldown * 0.5
-    history.untilReady[name] = {at=ready, level=ability:GetLevel()}
-    if bot.xingyiLaneSafetyTrace then
-        print(string.format("[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f",
-            at, bot:GetUnitName(), name, ready))
-    end
-end
-
 local function hasVisibleControlRefresh(enemy)
     if type(enemy.FindItemSlot) ~= "function" then return false end
     for _, name in ipairs(controlRefreshItems) do
@@ -381,56 +367,121 @@ local function hasVisibleControlRefresh(enemy)
     return false
 end
 
-local function observeInterruptCasts(bot, enemies)
+local function rememberInterruptRelease(bot, enemy, history, ability, at, receipt)
+    if hasVisibleControlRefresh(enemy) then
+        history.untilReady = {}
+        return
+    end
+    local cooldown = ability:GetCooldown()
+    if not (type(cooldown) == "number" and cooldown > 0 and cooldown < math.huge) then return end
+    local name = ability:GetName()
+    -- Credit only the early part of the listed cooldown. Reduction or a
+    -- reset can bring a second cast forward; a visible recast supersedes this.
+    local ready = at + cooldown * 0.5
+    history.untilReady[name] = {at=ready, level=ability:GetLevel()}
+    if bot.xingyiLaneSafetyTrace then
+        print(string.format("[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s",
+            DotaTime(), bot:GetUnitName(), name, ready, receipt))
+    end
+end
+
+local interruptObservationWindow = 0.3
+
+-- An instant stun has no animation to capture. Match the fresh effect to
+-- one visible source using the mana cost, reach and same-window damage.
+local function matchInstantStun(bot, enemy, manaSpent, since)
+    if manaSpent <= 2 or not bot:WasRecentlyDamagedByHero(enemy, since) then return nil end
+    local matched
+    for slot=0,5 do
+        local ability = enemy:GetAbilityInSlot(slot)
+        if ability and ability:IsTrained() and not ability:IsPassive() and not ability:IsHidden()
+            and math.abs(manaSpent - ability:GetManaCost()) <= 2 then
+            if matched then return nil end
+            matched = ability
+        end
+    end
+    if matched and observedInterruptSkills[matched:GetName()] == "stun" and matched:GetCastPoint() == 0
+        and GetUnitToUnitDistance(bot, enemy) <= matched:GetCastRange() + 32 then
+        return matched
+    end
+    return nil
+end
+
+local function observeInterruptCasts(bot, enemies, projectiles)
     local at, stunned = DotaTime(), bot:HasModifier("modifier_stunned")
     local state = bot.publicInterruptCasts
     if not state or at < state.sampledAt then state = {sources={}} end
-    local justStunned = stunned and state.stunned == false and at - state.sampledAt <= 0.3
+    local elapsed = state.sampledAt and at - state.sampledAt or math.huge
+    local fresh = elapsed > 0 and elapsed <= interruptObservationWindow
+    local justStunned = fresh and stunned and state.stunned == false
     local seen, stunSource, ambiguous = {}, nil, false
     for _, enemy in pairs(enemies) do
         if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen()
             and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
             seen[enemy] = true
-            local history = state.sources[enemy]
-            local ability = enemy:GetCurrentActiveAbility()
-            local name = ability and ability:GetName()
-            if (history or observedInterruptSkills[name]) and hasVisibleControlRefresh(enemy) then
+            local history = state.sources[enemy] or {untilReady={}, flying={}}
+            if next(history.untilReady) and hasVisibleControlRefresh(enemy) then
                 state.sources[enemy] = nil
-            elseif observedInterruptSkills[name] and ability:IsInAbilityPhase() then
-                history = history or {untilReady={}}
-                state.sources[enemy] = history
-                local target = enemy:GetAbilityTarget()
-                history.pending = {
-                    ability=ability, seenAt=at,
-                    couldStunBot=observedInterruptSkills[name] == "stun" and (target == bot
-                        or (target == nil and GetUnitToUnitDistance(bot, enemy) <= ability:GetCastRange() + 32)),
-                }
-                history.untilReady[name] = nil
-            elseif history and history.pending then
-                local pending = history.pending
-                history.pending = nil
-                if at - pending.seenAt <= 0.3 then
-                    if ability == pending.ability and enemy:IsUsingAbility() then
-                        rememberInterruptRelease(bot, history, ability, at)
-                    elseif justStunned and pending.couldStunBot
-                        and bot:WasRecentlyDamagedByHero(enemy, 0.15) then
-                        ambiguous = stunSource ~= nil
-                        stunSource = {history=history, ability=pending.ability}
+            else
+                local mana = type(enemy.GetMana)=="function" and enemy:GetMana() or nil
+                local missiles = {}
+                for _, projectile in pairs(projectiles) do
+                    local ability = projectile.ability
+                    if projectile.caster == enemy and not projectile.is_attack and ability then
+                        local name = ability:GetName()
+                        if observedInterruptSkills[name] and not missiles[name] then
+                            missiles[name] = true
+                            if fresh and history.sampledAt and not history.flying[name] then
+                                rememberInterruptRelease(bot, enemy, history, ability, state.sampledAt, "projectile")
+                            end
+                        end
                     end
                 end
+                local active = enemy:GetCurrentActiveAbility()
+                local name = active and active:GetName()
+                local confirmedStun, stunReceipt
+                if observedInterruptSkills[name] and active:IsInAbilityPhase() then
+                    local target = enemy:GetAbilityTarget()
+                    history.pending = {ability=active, seenAt=at,
+                        couldStunBot=observedInterruptSkills[name]=="stun" and (target==bot or
+                            (target==nil and GetUnitToUnitDistance(bot,enemy)<=active:GetCastRange()+32))}
+                    if not missiles[name] then history.untilReady[name] = nil end
+                else
+                    local pending = history.pending
+                    history.pending = nil
+                    if pending and at - pending.seenAt <= interruptObservationWindow
+                        and not missiles[pending.ability:GetName()] then
+                        if active == pending.ability and enemy:IsUsingAbility() then
+                            rememberInterruptRelease(bot, enemy, history, active, at, "phase-release")
+                        elseif justStunned and pending.couldStunBot
+                            and bot:WasRecentlyDamagedByHero(enemy, 0.15) then
+                            confirmedStun, stunReceipt = pending.ability, "phase-and-hit"
+                        end
+                    elseif justStunned and type(mana)=="number" and type(history.mana)=="number" then
+                        local regen = type(enemy.GetManaRegen)=="function" and enemy:GetManaRegen() or 0
+                        local spent = history.mana + math.max(0, regen) * elapsed - mana
+                        confirmedStun = matchInstantStun(bot, enemy, spent, elapsed + 0.04)
+                        stunReceipt = "instant-hit-and-mana"
+                    end
+                end
+                if confirmedStun then
+                    ambiguous = stunSource ~= nil
+                    stunSource = {enemy=enemy, history=history, ability=confirmedStun, receipt=stunReceipt}
+                end
+                for spell, estimate in pairs(history.untilReady) do
+                    if estimate.at <= at then history.untilReady[spell] = nil end
+                end
+                history.sampledAt, history.mana, history.flying = at, mana, missiles
+                state.sources[enemy] = history
             end
         end
     end
     if stunSource and not ambiguous then
-        rememberInterruptRelease(bot, stunSource.history, stunSource.ability, at)
+        rememberInterruptRelease(bot, stunSource.enemy, stunSource.history, stunSource.ability,
+            state.sampledAt, stunSource.receipt)
     end
-    for enemy, history in pairs(state.sources) do
-        for name, estimate in pairs(history.untilReady) do
-            if estimate.at <= at then history.untilReady[name] = nil end
-        end
-        if not seen[enemy] or (not history.pending and next(history.untilReady) == nil) then
-            state.sources[enemy] = nil
-        end
+    for enemy in pairs(state.sources) do
+        if not seen[enemy] then state.sources[enemy] = nil end
     end
     state.sampledAt, state.stunned = at, stunned
     bot.publicInterruptCasts = state
@@ -509,7 +560,8 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
     end
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
-    observeInterruptCasts(bot, enemies)
+    local projectiles = bot:GetIncomingTrackingProjectiles() or {}
+    observeInterruptCasts(bot, enemies, projectiles)
     local estimateFreshControl = landingDeadline and not bot:HasModifier("modifier_teleporting")
     local aim = landingDeadline and observeAssassinateAim(bot, enemies) or nil
     local aimAdditionalDamage = 0
@@ -638,7 +690,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     end
     local recoveryProjectileChipDamage=0
     local aimedProjectileDamage=0
-    for _,p in pairs(bot:GetIncomingTrackingProjectiles()) do
+    for _,p in pairs(projectiles) do
         local source = p.caster
         if source == nil or source:IsNull() then
             result.unknownProjectile=true
@@ -754,7 +806,8 @@ local function ownModifierRemaining(bot,name)
 end
 local function visibleChannelControl(bot, seconds, boundTarget)
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
-    if boundTarget then observeInterruptCasts(bot, enemies) end
+    local projectiles = bot:GetIncomingTrackingProjectiles() or {}
+    if boundTarget then observeInterruptCasts(bot, enemies, projectiles) end
 
     local function blocks(ability)
         return interruptsChannel(ability)
@@ -762,7 +815,7 @@ local function visibleChannelControl(bot, seconds, boundTarget)
     end
     -- A launched disable uses its remaining flight, even if the caster has
     -- already spent all mana. Unknown speed/location still poses a threat.
-    for _, projectile in pairs(bot:GetIncomingTrackingProjectiles() or {}) do
+    for _, projectile in pairs(projectiles) do
         local caster, ability = projectile.caster, projectile.ability
         if not projectile.is_attack and caster ~= nil and not caster:IsNull() and caster:CanBeSeen()
             and caster:GetTeam() ~= bot:GetTeam() and blocks(ability) then

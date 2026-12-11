@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "8eefc2212cbf55a7f015901c4ce537afd5b0c96e79f025725a75ff5ca8d6ad2b"
+    "FunLib/jmz_func.lua": "bf02ba9d3c3fc38183ec9fb7460665ae49d759be76ecfaa690ac360c3b962821"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -459,6 +459,13 @@
           "TP-CONTROL-HIT-DEADLINE"
         ],
         "patchSha256": "8571c12e0af0bdc8c94184e8bd182822096d4cf2a0313d06681fdb5a32969dd2"
+      },
+      {
+        "kind": "public-interrupt-release-receipts",
+        "issues": [
+          "TP-CONTROL-HIT-DEADLINE"
+        ],
+        "patchSha256": "5db154f6616f5aabf246e2f2370c31fe8f55452422350a37ec784ea118920e89"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1248,15 +1255,15 @@
   "validation": {
     "lua51Syntax": 112,
     "luaTestEntries": 29,
-    "behaviorChecks": 746,
+    "behaviorChecks": 754,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "offline-passed;live-projectile-receipt;zero-cast-point-control-observation-missed;numeric-miss",
-    "expectedBehaviorChecks": 746,
+    "status": "candidate-offline-passed;no-live-sample",
+    "expectedBehaviorChecks": 754,
     "lastCompleteVerification": {
       "behaviorCode": "31a5d5f6f75516b3feb87fa1bad7748f0d4532cd",
       "lua51Syntax": 112,
