@@ -1,0 +1,124 @@
+{
+  "code": "2fe8f0c88c8c3db8c68cdcd468abf0576b38dc07",
+  "baseBehavior": "e7aa08d87f3c99822d50a40e559895cb3182b517",
+  "matchId": "9136285148",
+  "client": {
+    "build": 7028,
+    "sourceRevision": 11335367,
+    "steamAppBuild": 27328316
+  },
+  "references": [
+    {
+      "title": "Valve Sniper ability description: Assassinate mini-stuns",
+      "url": "https://www.dota2.com/hero/Sniper/?l=english"
+    },
+    {
+      "title": "Liquipedia Sniper:0.033base stun",
+      "url": "https://liquipedia.net/dota2/Sniper"
+    }
+  ],
+  "nativeDefinition": {
+    "path": "game/scripts/npc/heroes/npc_dota_hero_sniper.txt",
+    "sha256": "f1b047fb8e5db8363a4b2dea0b83709b73ee61d08467a4900b40fa0b5898438b",
+    "baseCastPoint": 2,
+    "baseCastRange": 3000,
+    "projectileSpeed": 2500,
+    "manaCost": 175,
+    "ordinaryStunSpecialAbsent": true
+  },
+  "timeline": [
+    {
+      "seconds": 489.933,
+      "event": "old own shrapnel modifier removed"
+    },
+    {
+      "seconds": 490.1,
+      "event": "actual TP item submit:hp372,risk298,tpControl none"
+    },
+    {
+      "seconds": 490.2,
+      "event": "actual own TP channel starts"
+    },
+    {
+      "seconds": 490.367,
+      "event": "enemy shrapnel thinker modifier added"
+    },
+    {
+      "seconds": 490.433,
+      "event": "own Assassinate target mark added"
+    },
+    {
+      "seconds": 491.633,
+      "event": "new own shrapnel modifier added"
+    },
+    {
+      "seconds": 491.667,
+      "event": "ongoing TP cancels for unknownField"
+    },
+    {
+      "seconds": 491.7,
+      "event": "retreat actually submitted and TP modifier ends"
+    },
+    {
+      "seconds": 492.767,
+      "event": "Assassinate213+50damage and own modifier_stunned added"
+    },
+    {
+      "seconds": 492.8,
+      "event": "own modifier_stunned removed"
+    },
+    {
+      "seconds": 493.2,
+      "event": "nominal original TP completion if uninterrupted"
+    },
+    {
+      "seconds": 493.633,
+      "event": "actual final shrapnel damage/death detail"
+    }
+  ],
+  "diagnosis": {
+    "firstFailure": "fresh TP admission does not recognize Assassinate base mini-stun if duration specials are zero",
+    "laterUnknownField": "separate application after old effect clears; not proven cache forgetting a continuous effect",
+    "counterfactual": "Known actual hit and mini-stun precede nominal landing. Holding is not a demonstrated rescue; exact alternative survival path remains unplayed.",
+    "damageCaveat": "Risk aimedDamage~212 versus actual213+50 requires decomposition of attack/resistance/item-potency. This metadata correction does not claim a complete damage-model calibration."
+  },
+  "offline": {
+    "oldSame16": {
+      "passed": 11,
+      "failed": 5
+    },
+    "afterSame16": {
+      "passed": 16,
+      "failed": 0
+    },
+    "completeBehavior": 1032,
+    "lua51Syntax": 122,
+    "luaTestEntries": 37,
+    "roleBuilds": 265,
+    "levelPlans": 75,
+    "build": false,
+    "strictOrigin": true,
+    "oldLogSha256": "bca1bf33176facbd05a0c90f28db61d34e8f87659de809b1222c6c5ae0caad00",
+    "fullLogSha256": "8081c9c6d65ec61f03ed043525a7db6d485f41200f2c4ddffae4c26707948ebd",
+    "existingFieldAndAimChecks": 55,
+    "existingChecksIncludedIn1032": true
+  },
+  "scope": {
+    "runtimeFiles": [
+      "bots/FunLib/jmz_func.lua"
+    ],
+    "addedCatalogEntry": "sniper_assassinate",
+    "newActions": false,
+    "newController": false,
+    "ongoingTpPolicyChanged": false,
+    "lowHealthLanePolicyChanged": false,
+    "purchaseChanged": false,
+    "opponentSpecific": false
+  },
+  "live": {
+    "played": false,
+    "cohortQualified": 0,
+    "numericPasses": 0
+  },
+  "rollback": "e7aa08d87f3c99822d50a40e559895cb3182b517"
+}
