@@ -1,0 +1,35 @@
+{
+  "issue": "LANE-EXIT-REENTRY",
+  "scope": "Active withdrawal public-observation lifecycle; not a blanket solo-lane retreat rule",
+  "beforeBehavior": "1c456ed2494714dbec724986f067141df4d36c17",
+  "newCases": 22,
+  "beforeNewCases": {
+    "passed": 13,
+    "failed": 9
+  },
+  "after": {
+    "targetedNewCases": 22,
+    "existingOpeningCases": 36,
+    "behaviorChecks": 810,
+    "lua51Syntax": 114,
+    "luaTestEntries": 30,
+    "strictOrigin": true,
+    "buildBot": false,
+    "newMatches": 0
+  },
+  "keyContracts": [
+    "Only a submitted retreat owns contact history",
+    "Visible same-horizon observations refresh; polling/commands/other horizons do not",
+    "No hidden source state reads; public death may clear saved identity",
+    "Three-second observation freshness; reach and recovered health may clear sooner",
+    "Current damage and unresolved prior sources are kept separate",
+    "Normal solo collection, native windup and queued spells are preserved"
+  ],
+  "logs": {
+    "before.log": "299270788db93c72ed0f25ecdd89c3882b1ee29298bdc2ccf8c0facef7c55b7e",
+    "after.log": "bba044e7c91b73e7a706cd9a68128a34bb172791afdca02a30292a8bd0f576c8",
+    "opening-after.log": "5596d1a21c5c2e0a55ada2cfeb8694296e87cd77fcd2d20d49ed02941d84f4f8",
+    "strict-offline.log": "49f6f5ec814f232e0aa8de1b8a0c1fec3d41ea122111d140926a6b894020c865"
+  },
+  "behaviorCode": "03e0e562b5c394acfef0cb9ff2ad5583fa3c14e2"
+}
