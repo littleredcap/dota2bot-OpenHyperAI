@@ -164,7 +164,7 @@ test('a withdrawal acquired after the proposal vetoes the late share submission'
 end)
 
 test('an expired withdrawal cannot hold a new ordinary share',function()
- local s=setup();s.bot.publicLaneRetreat={started=s.clock-4,deadline=s.clock-1,completed=false}
+ local s=setup();s.bot.publicLaneRetreat={started=s.clock-4,deadline=s.clock-1,completed=false,destination={x=600,y=0}}
  assert(s:consider()>0 and s:submit()~=false and #s.actions==1)
 end)
 
@@ -192,6 +192,13 @@ test('ordinary walking without an owned withdrawal remains eligible for useful s
  local s=setup();s.mode=16;s.bot.GetCurrentActionType=function()return 2 end
  s.bot.publicLaneThreat={at=s.clock,risk={disengage=false}}
  assert(s:consider()>0 and s:submit()~=false and #s.actions==1)
+end)
+
+
+test('newly evaluated withdrawal before the next leg blocks a gift',function()
+ local s=setup()
+ s.j.ShouldDisengageLane=function()return false,{laneExit={reason='lane-reentry-unsafe'}}end
+ assert(s:consider()==0 and s:submit()==false and #s.actions==0)
 end)
 
 for _,e in ipairs(errors)do io.stderr:write(e..'\n')end

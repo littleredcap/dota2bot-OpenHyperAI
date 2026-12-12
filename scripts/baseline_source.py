@@ -88,7 +88,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_contact_identity.json','lane-contact-source-identity'),
                           ('compatibility_public_source_identity.json','public-source-identity'),
                           ('compatibility_shared_tango_handoff.json','shared-tango-handoff'),
-                          ('compatibility_rune_episode_phases.json','rune-episode-phases')]:
+                          ('compatibility_rune_episode_phases.json','rune-episode-phases'),
+                          ('compatibility_lane_withdrawal_recovery.json','lane-withdrawal-recovery')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

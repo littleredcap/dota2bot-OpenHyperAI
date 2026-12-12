@@ -129,6 +129,70 @@ test('enabled diagnostics identify the submitted tree and stay bounded',function
  s.clock=s.clock+.1;s:tick();assert(#s.actions==2 and #logs==1)
 end)
 
+
+local function exiting(distance,gift)
+ local s=setup(gift);s.clock=467.267;s.bot.hp=108;s.mode=16
+ s.env.LANE_BOT=3;s.env.LANE_TOP=1;s.bot.GetAssignedLane=function()return 3 end
+ s.item.GetCastRange=function()return 165 end
+ s.treeOrder={1};s.trees[1].x=distance
+ s.bot.publicLaneRetreat={started=465.8,deadline=468.539,destination={x=-600,y=0}}
+ s.friendlyTowers={s.unit(200)};s.nearby={s.unit(424)}
+ function s:considerTree()return self.x.ConsiderItemDesire[self.item:GetName()](self.item)end
+ function s:issueTree()return self.x.SetUseItem(self.item,1,'tree','吃塔下的树')end
+ return s
+end
+test('R355 distant tower tree cannot divert an active withdrawal',function()
+ local s=exiting(500.4);assert(s:considerTree()==0);s:expect(nil)
+end)
+test('R355 near search radius is not the real in-place cast range',function()
+ local s=exiting(278.4);s.friendlyTowers={};s:expect(nil)
+end)
+test('R354 a received Tango also yields when walking is required',function()
+ local s=exiting(277.4,true);s:expect(nil)
+end)
+test('a committed step still permits a ready in-range tree',function()
+ local s=exiting(153.9);s:expect(1)
+end)
+test('a usable in-range tree after a bad candidate still heals',function()
+ local s=exiting(500.4);s.treeOrder={1,2};s.trees[2].x=165;s:expect(2)
+end)
+test('a tree leaving cast range between selection and order yields',function()
+ local s=exiting(120);assert(s:considerTree()>0);s.trees[1].x=166
+ assert(s:issueTree()==false and #s.actions==0)
+end)
+test('no walking for an expiring single during a selected retreat',function()
+ local s=exiting(940,true);s.nearby={};s.bot.hp=710;s.singleCount=2;s:expect(nil)
+end)
+test('a fresh next leg wins before the next movement submission',function()
+ local s=exiting(500);s.bot.publicLaneRetreat.completed=true
+ s.bot.publicLaneThreat={at=s.clock,risk={disengage=false,laneExit={reason='lane-reentry-unsafe'}}}
+ assert(s:considerTree()==0 and s:issueTree()==false and #s.actions==0)
+end)
+test('a newly calculated exit also wins when the item callback ran first',function()
+ local s=exiting(500);s.bot.publicLaneRetreat=nil
+ s.j.ShouldDisengageLane=function()return false,{laneExit={reason='trade-survival-reserve'}}end
+ assert(s:considerTree()==0 and s:issueTree()==false and #s.actions==0)
+end)
+test('after withdrawal ends ordinary approaches can resume',function()
+ local s=exiting(500);s.bot.publicLaneRetreat=nil;s.j.ShouldDisengageLane=function()return false,{}end
+ s:expect(1)
+end)
+test('active emergency blocks an approach even without a short leg',function()
+ local s=exiting(500);s.bot.publicLaneRetreat=nil;s.bot.publicLaneThreat={at=s.clock,risk={disengage=true}}
+ s:expect(nil)
+end)
+test('missing range is not proof of reachability during withdrawal',function()
+ local s=exiting(120);s.item.GetCastRange=function()return 0 end;s:expect(nil)
+end)
+test('a vanished selected tree is not issued',function()
+ local s=exiting(120);assert(s:considerTree()>0);s.trees[1]=nil
+ assert(s:issueTree()==false and #s.actions==0)
+end)
+test('a late attack windup keeps its target over a tree',function()
+ local s=exiting(120);assert(s:considerTree()>0);s.j.IsAttacking=function()return true end
+ assert(s:issueTree()==false and #s.actions==0)
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R315 Tango tree selection: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R315 Tango tree regression')

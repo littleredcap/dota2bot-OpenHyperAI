@@ -149,5 +149,114 @@ test('a destroyed inventory handle cannot block TP or be queried for readiness',
     s.flask.IsFullyCastable=function()error('readiness queried on destroyed item')end
     local d,_,_,m=s:selectTP();assert(d>0 and m=='撤退:1')
 end)
+
+-- Replay geometry, with measured budgets injected at the shared safety
+-- boundary. The actual TP selector, motive, item writer and lane predicates run.
+local function laneCase(tower)
+    local s=setup();s.items.item_flask=nil
+    s.j.IsValidHero=s.actualIsValidHero
+    s.env.LANE_TOP=1;s.env.LANE_BOT=3;s.lane=3;s.bot.GetAssignedLane=function()return s.lane end
+    s.bot.WasRecentlyDamagedByTower=function()return false end
+    s.bot.GetItemInSlot=function()return nil end
+    s.risk={damage=tower and 0 or 164,heroDamage=tower and 0 or 164,unsafe=false,fieldPresent=false}
+    s.j.GetTeleportDecision=function()return {canStart=true,risk=s.risk}end
+    s.j.ShouldDisengageLane=function()return s.emergency,s.risk end
+    s.clock=tower and 462.333 or 270.3;s.apiDamageAge=tower and 5 or .033
+    s.bot.hp=tower and 331 or 569;s.bot.maxhp=tower and 1010 or 930
+    s.bot.level=tower and 5 or 4
+    s.nearby=tower and {s.unit(1534)} or {s.unit(723),s.unit(985)}
+    s.nearby[1].GetPlayerID=function()return 6 end
+    if s.nearby[2] then s.nearby[2].GetPlayerID=function()return 9 end end
+    s.ally=s.unit(329);s.ally.team=2;s.ally.GetPlayerID=function()return 3 end
+    s.allies=tower and {s.bot} or {s.bot,s.ally}
+    s.creep=s.unit(535);s.creep.hero=false;s.creep.name='npc_dota_creep_badguys_melee'
+    s.creep.GetPlayerID=function()return -1 end
+    s.env.GetAmountAlongLane=function()return {distance=100}end
+    s.bot.GetNearbyLaneCreeps=function()return tower and {} or {s.creep}end
+    if tower then
+        s.bot.modifiers={modifier_tower_aura_bonus=true}
+        s.tower=s.unit(240);s.tower.team=2;s.tower.hero=false;s.tower.range=700
+        s.bot.GetNearbyTowers=function(_,_,enemy)return enemy and {} or {s.tower}end
+        s.env.COURIER_STATE_DELIVERING_ITEMS=3;s.delivery=3
+        s.env.GetCourierState=function()return s.delivery end
+        s.courier=s.unit(-2680);s.bot.theCourier=s.courier
+        s.stock=s.ability('item_tango');s.stock.IsNull=function()return false end
+        s.stock.GetCurrentCharges=function()return 3 end
+        s.courier.GetItemInSlot=function(_,slot)if slot==1 then return s.stock end end
+    end
+    function s:escape()
+        local d,_,_,m=self:selectTP();assert(d>0 and m=='撤退:2','lost real escape')
+        self:submitTP(m);assert(#self.commands==1)
+    end
+    return s
+end
+test('R355 4m30 supported wave is retained with 405 of 930 HP after risk',function()
+    local s=laneCase(false);assert(s:selectTP()==0);assert(#s.commands==0)
+end)
+test('R355 7m42 tower cover with real incoming healing keeps the scroll',function()
+    local s=laneCase(true);assert(s:selectTP()==0);assert(#s.commands==0)
+end)
+test('a current alternative is rechecked by the sole TP writer',function()
+    for _,tower in ipairs({true,false})do local s=laneCase(tower)
+        assert(s:submitTP('撤退:2')==false and #s.commands==0)
+    end
+end)
+test('a real escape still wins below the existing lane reserve',function()
+    local s=laneCase(false);s.risk.damage=295;s:escape()
+end)
+test('unsafe field and ongoing linked loss are not ordinary support',function()
+    local s=laneCase(false);s.risk.fieldPresent=true;s:escape()
+    s=laneCase(false);s.risk.linkedHealthLossAge=.1;s:escape()
+end)
+test('unresolved pressure on a previous leg does not give up escape TP',function()
+    local s=laneCase(false);s.risk.laneExit={reason='unresolved-observed-contact'};s:escape()
+end)
+test('headcount from fog alone does not certify cover',function()
+    local s=laneCase(false);s.nearby[2].visible=false
+    s.nearby[2].GetHealth=function()error('fog access')end;s:escape()
+end)
+test('duplicate handles do not replace a missing second enemy',function()
+    local s=laneCase(false);s.nearby[2].GetPlayerID=s.nearby[1].GetPlayerID;s:escape()
+end)
+test('visible extra attackers and an ally leaving by TP do not count as cover',function()
+    local s=laneCase(false);s.nearby[3]=s.unit(1000);s.nearby[3].GetPlayerID=function()return 5 end;s:escape()
+    s=laneCase(false);s.ally.modifiers={modifier_teleporting=true};s:escape()
+end)
+test('no actual ally or only illusion, low HP or dead ally preserves escape',function()
+    for _,k in ipairs({'dead','illusion','hp','visible'})do local s=laneCase(false)
+        s.ally[k]=true;if k=='hp'then s.ally.hp=1 elseif k=='visible'then s.ally.visible=false end;s:escape()
+    end
+end)
+test('no visible lane wave preserves the original escape',function()
+    local s=laneCase(false);s.creep.visible=false;s:escape()
+end)
+test('tower protection needs active delivery not stash stock',function()
+    local s=laneCase(true);s.stock=nil;s:escape()
+    s=laneCase(true);s.delivery=4;s:escape()
+    s=laneCase(true);s.courier.dead=true;s:escape()
+end)
+test('an enemy closing or active damage at the tower preserves escape',function()
+    local s=laneCase(true);s.nearby[1].x=520;s:escape()
+    s=laneCase(true);s.risk.damage=10;s:escape()
+end)
+test('missing tower and a newly damaged hero are not quiet cover',function()
+    local s=laneCase(true);s.tower.dead=true;s:escape()
+    s=laneCase(true);s.apiDamageAge=1;s:escape()
+end)
+test('late delivery outside the return walk and no receive space do not veto',function()
+    local s=laneCase(true);s.courier.x=-11000;s:escape()
+    s=laneCase(true);s.bot.GetItemInSlot=function()return s.stock end;s:escape()
+end)
+test('delivery never protects critically low health or locks a later decision',function()
+    local s=laneCase(true);assert(s:selectTP()==0);s.bot.hp=240;s.clock=s.clock+.3;s:escape()
+end)
+test('non-escape TP orders pass both cover alternatives',function()
+    for _,tower in ipairs({true,false})do local s=laneCase(tower);s:submitTP('立即TP守家');assert(#s.commands==1)end
+end)
+test('mid and post-lane escapes keep prior behavior',function()
+    local s=laneCase(false);s.lane=2;s:escape()
+    s=laneCase(true);s.clock=600;s:escape()
+end)
+
 for _,err in ipairs(errors)do print('FAIL '..err)end
 print(string.format('Linked recovery priority: %d passed, %d failed',passed,#errors));assert(#errors==0)

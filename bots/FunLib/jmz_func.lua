@@ -1707,14 +1707,88 @@ function J.GetLaneRetreatDestination(bot,risk)
     return selectLaneRetreatWaypoint(bot,bot.publicLaneRetreat,risk)
 end
 
-local function canStartLaneTradeExit(bot, risk, health, reserve)
+-- A tower projectile can land after evasion has already broken its lock.
+-- Only stop an uncommitted melee approach back toward a visible protected
+-- hero. Use the same melee contact allowance as GetAttackProDelayTime.
+local function isTowerReentry(bot)
+    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or bot:GetAttackTarget() ~= nil
+        or bot:GetAttackRange() >= 326 or not bot:WasRecentlyDamagedByTower(1.0) then
+        return false
+    end
+    local target = bot:GetTarget()
+    if not J.IsValidHero(target) or target:GetTeam() == bot:GetTeam()
+        or GetUnitToUnitDistance(bot, target) <= bot:GetAttackRange() + 50
+        or J.CanKillTarget(target, bot:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL) then
+        return false
+    end
+    for _, tower in pairs(bot:GetNearbyTowers(1600, true)) do
+        if J.IsValidBuilding(tower) and tower:GetTeam() ~= bot:GetTeam()
+            and GetUnitToUnitDistance(bot, tower) > tower:GetAttackRange()
+            and GetUnitToUnitDistance(target, tower) <= tower:GetAttackRange() then
+            return true
+        end
+    end
+    return false
+end
+
+-- Before the first hit, consider only direct controls in the current
+-- public observation. Waiting for mana or walking away after a release
+-- cannot qualify as getting out before the enemy casts.
+local function imminentLaneControl(bot, risk)
+    if risk.disengage or bot:GetAttackTarget() or bot:GetTarget() or J.IsAttacking(bot)
+        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:GetCurrentActiveAbility() then
+        return false
+    end
+    local cycle = bot:GetSecondsPerAttack()
+    local observed = bot.publicInterruptCasts
+    if not observed or observed.sampledAt ~= DotaTime()
+        or not (type(cycle) == "number" and cycle > 0 and cycle < math.huge) then return false end
+    for enemy in pairs(risk.heroThreatSources or {}) do
+        if not enemy:IsNull() and enemy:CanBeSeen() then
+            local history = observed.sources[J.GetObservedSourceKey(bot,enemy)]
+            local active = enemy:GetCurrentActiveAbility()
+            local target = active and enemy:GetAbilityTarget()
+            for slot=0,5 do
+                local spell = enemy:GetAbilityInSlot(slot)
+                local name = spell and spell:GetName()
+                if observedInterruptSkills[name] and history and not history.flying[name]
+                    and (not active or active:GetName() == name)
+                    and (not target or samePublicSource(bot,target,bot))
+                    and spell:IsTrained() and not spell:IsPassive() and not spell:IsHidden()
+                    and spell:GetTargetTeam() == 2 and spell:GetCastRange() > 0
+                    and not bot:IsMagicImmune() and not enemy:IsSilenced()
+                    and not enemy:IsStunned() and not enemy:IsHexed() and not enemy:IsChanneling()
+                    and spell:GetManaCost() > 0 and enemy:GetMana() >= spell:GetManaCost()
+                    and observedInterruptWait(bot,enemy,spell) == 0 then
+                    local arrival = visibleControlHitTime(bot,enemy,spell)
+                    if arrival >= 0 and arrival < cycle then
+                        risk.channelControl, risk.channelArrival = name, arrival
+                        return true
+                    end
+                end
+            end
+        end
+    end
+    return false
+end
+
+local function initialLaneTradeExitReason(bot, risk, health, reserve)
     local mode = bot:GetActiveMode()
     if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ATTACK and mode ~= BOT_MODE_RETREAT
         and mode ~= BOT_MODE_TEAM_ROAM and mode ~= BOT_MODE_EVASIVE_MANEUVERS then
-        return false
+        return nil
     end
-    if not bot:WasRecentlyDamagedByAnyHero(2.0) or health - risk.damage >= reserve then
-        return false
+    local reason
+    if mode == BOT_MODE_ATTACK and isTowerReentry(bot) then
+        reason = "tower-reentry"
+    elseif health - risk.damage >= reserve then
+        return nil
+    elseif bot:WasRecentlyDamagedByAnyHero(2.0) then
+        reason = "trade-survival-reserve"
+    elseif imminentLaneControl(bot, risk) then
+        reason = "control-before-attack"
+    else
+        return nil
     end
     local lane = bot:GetAssignedLane()
     for _, enemySide in ipairs({false, true}) do
@@ -1723,12 +1797,12 @@ local function canStartLaneTradeExit(bot, risk, health, reserve)
                 and isUnownedLaneCreep(creep) then
                 local along = GetAmountAlongLane(lane, creep:GetLocation())
                 if along and type(along.distance) == "number" and along.distance <= 600 then
-                    return true
+                    return reason
                 end
             end
         end
     end
-    return false
+    return nil
 end
 
 -- Observation history belongs to an actually submitted withdrawal. It is
@@ -1829,9 +1903,11 @@ local function laneTradeExit(bot, risk, at)
         return nil
     end
     local health,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
-    if not previous and not canStartLaneTradeExit(bot,risk,health,reserve) then return nil end
-    local reason = "trade-survival-reserve"
-    if previous then
+    local reason
+    if not previous then
+        reason = initialLaneTradeExitReason(bot,risk,health,reserve)
+        if not reason then return nil end
+    else
         local window,damage = laneTradeRiskWindow,risk.damage+remembered
         if health-damage >= reserve then
             window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
@@ -1911,6 +1987,56 @@ function J.ShouldDisengageLane(bot)
     return risk.disengage,risk
 end
 
+
+-- Item callbacks can precede TeamRoam on the frame a previous step ends.
+-- Refresh the same cached decision and leave all movement to that mode.
+function J.LaneWithdrawalActive(bot)
+    if not eligibleForTradeRetreat(bot,DotaTime()) then return false end
+    local emergency,risk=J.ShouldDisengageLane(bot)
+    return emergency or (risk~=nil and risk.laneExit~=nil)
+end
+
+-- Local alternatives to an early headcount-only retreat TP. A safe channel
+-- is not sufficient evidence that remaining here is safe: also check the
+-- walking budget, unresolved contact, fresh public enemies and actual cover.
+function J.LaneRecoveryCover(bot,channel,count)
+    if not eligibleForTradeRetreat(bot,DotaTime()) or count<1 or count>2 or not channel then return nil end
+    local emergency,risk=J.ShouldDisengageLane(bot)
+    if emergency or not risk or risk.laneExit or risk.unsafe or risk.fieldPresent
+        or risk.linkedHealthLossAge~=nil or bot:WasRecentlyDamagedByTower(2) then return nil end
+    local damage=math.max(channel.damage,risk.damage)
+    if bot:GetHealth()-damage<bot:GetMaxHealth()*laneTradeHealthReserve then return nil end
+    local visible,seen=0,{}
+    for _,enemy in pairs(bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do
+        if J.IsValidHero(enemy) and not enemy:IsIllusion() then
+            local id=enemy:GetPlayerID()
+            if id and id>=0 and not seen[id] then visible=visible+1;seen[id]=true end
+        end
+    end
+    if visible~=count then return nil end
+    if damage==0 and not bot:WasRecentlyDamagedByAnyHero(2)
+        and bot:HasModifier("modifier_tower_aura_bonus")
+        and #bot:GetNearbyHeroes(1000,true,BOT_MODE_NONE)==0 then
+        for _,tower in pairs(bot:GetNearbyTowers(1000,false)) do
+            if not tower:IsNull() and tower:IsAlive() and tower:GetTeam()==bot:GetTeam()
+                and GetUnitToUnitDistance(bot,tower)<=tower:GetAttackRange() then return "tower-delivery" end
+        end
+    end
+    local supported=false
+    for _,ally in pairs(bot:GetNearbyHeroes(laneTradeStep,false,BOT_MODE_NONE)) do
+        if ally~=bot and J.IsValidHero(ally) and ally:GetPlayerID()~=bot:GetPlayerID()
+            and ally:GetTeam()==bot:GetTeam() and not ally:IsIllusion()
+            and not ally:HasModifier("modifier_teleporting")
+            and ally:GetHealth()>ally:GetMaxHealth()*laneTradeHealthReserve then supported=true;break end
+    end
+    if not supported then return nil end
+    for _,creep in pairs(bot:GetNearbyLaneCreeps(1000,true)) do
+        if not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive() and isUnownedLaneCreep(creep) then
+            local along=GetAmountAlongLane(bot:GetAssignedLane(),creep:GetLocation())
+            if along and type(along.distance)=="number" and along.distance<=laneTradeStep then return "supported-wave" end
+        end
+    end
+end
 
 -- Skill selection shares the movement owner's current exit decision.
 function J.IsEndingLaneTrade(bot)

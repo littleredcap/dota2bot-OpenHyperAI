@@ -731,15 +731,32 @@ local function sharedTangoMainSlot(unit)
     if DotaTime()>10 and unit:GetLevel()<=12 and (lane==LANE_TOP or lane==LANE_BOT) then return branch end
 end
 
--- Only observe the existing withdrawal owner. Sharing must not replace a
+-- Only observe the existing withdrawal owner. A gift must not replace a
 -- submitted step or a current winning retreat decision; an old observation
 -- and an arrived/expired step cannot claim the next ordinary action.
-local function withdrawalOwnsShareAction(at)
+local function withdrawalOwnsTangoAction(at)
     local leg=bot.publicLaneRetreat
     if leg and leg.started<=at and at<leg.deadline and not leg.completed then return true end
     local observation=bot.publicLaneThreat
     local risk=observation and observation.at==at and observation.risk or nil
-    return risk~=nil and (risk.disengage==true or risk.laneExit~=nil)
+    return (risk~=nil and (risk.disengage==true or risk.laneExit~=nil)) or J.LaneWithdrawalActive(bot)
+end
+
+-- Self-use may heal during withdrawal, but a tree outside actual cast
+-- range would issue a new approach. Check again when the item writer runs.
+local function tangoTreeAllowed(item,tree,loc,distance)
+    if loc==nil or not IsLocationVisible(loc) or not IsLocationPassable(loc)
+        or J.IsAttacking(bot) or bot:NumQueuedActions()>0 then return false end
+    local at=DotaTime()
+    if not withdrawalOwnsTangoAction(at) then return true end
+    local range=item:GetCastRange()
+    if range and range>0 and distance<=range then return true end
+    if bot.xingyiLaneSafetyTrace and at>=(bot.xyTangoYieldAt or -90)+1 then
+        bot.xyTangoYieldAt=at
+        print(string.format("[XY tango-tree-yield] t=%.3f hero=%s tree=%s distance=%.1f range=%.1f hp=%d",
+            at,bot:GetUnitName(),tostring(tree),distance,range or -1,bot:GetHealth()))
+    end
+    return false
 end
 
 local function shareTangoAllowed(item,ally)
@@ -772,7 +789,7 @@ local function shareTangoAllowed(item,ally)
         end
     end
     if not empty then return false end
-    if withdrawalOwnsShareAction(at) then
+    if withdrawalOwnsTangoAction(at) then
         -- Otherwise-qualified candidates only; this is a throttled trace,
         -- never an opportunity count or another ownership timer.
         if bot.xingyiLaneSafetyTrace and at>=(bot.xyShareYieldTraceAt or -90)+1 then
@@ -919,11 +936,45 @@ function X.HasUsableSelfFlaskRecovery()
     return desire~=nil and desire>BOT_ACTION_DESIRE_NONE and target==bot
 end
 
+-- A live transfer with healing aboard is useful under quiet cover.
+-- Never treat the stash, the delivery itself or a future heal as current HP.
+local function healingOnTheWay()
+    local courier=bot.theCourier
+    if courier==nil or courier:IsNull() or not courier:IsAlive()
+        or courier:GetPlayerID()~=bot:GetPlayerID() or X.IsInvFull(bot)
+        or COURIER_STATE_DELIVERING_ITEMS==nil or GetCourierState(courier)~=COURIER_STATE_DELIVERING_ITEMS
+        or courier:GetCurrentMovementSpeed()<=0 then return false end
+    local arrival=GetUnitToUnitDistance(courier,bot)/courier:GetCurrentMovementSpeed()
+    if arrival>=bot:DistanceFromFountain()/math.max(1,bot:GetCurrentMovementSpeed()) then return false end
+    for slot=0,8 do
+        if courierHealingItem(courier:GetItemInSlot(slot)) then return true end
+    end
+    return false
+end
+
+-- Only the enemy-count retreat motive can abandon a well-supported
+-- early wave at high HP. Channel admission is still independently required.
+local function keepLocalRecovery(risk,count)
+    local reason=J.LaneRecoveryCover(bot,risk,count)
+    if not reason or (reason=="tower-delivery" and not healingOnTheWay()) then return false end
+    local at=DotaTime()
+    if bot.xingyiLaneSafetyTrace and at>=(bot.xyRecoveryYieldAt or -90)+1 then
+        bot.xyRecoveryYieldAt=at
+        print(string.format("[XY tp-local-recovery] t=%.3f hero=%s reason=%s enemies=%d hp=%d total=%.1f",
+            at,bot:GetUnitName(),reason,count,bot:GetHealth(),risk.damage))
+    end
+    return true
+end
+
 function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
 
     local itemName = hItem:GetName()
     local risk = nil
     if itemName=="item_tango" and sCastType=="unit" and not shareTangoAllowed(hItem,hItemTarget) then return false end
+    if (itemName=="item_tango" or itemName=="item_tango_single") and sCastType=="tree" then
+        local loc=hItemTarget and GetTreeLocation(hItemTarget)
+        if not loc or not tangoTreeAllowed(hItem,hItemTarget,loc,GetUnitToLocationDistance(bot,loc)) then return false end
+    end
     if itemName == "item_flask" then
         if J.IsAttacking(bot) then return false end
         local allowed
@@ -942,6 +993,10 @@ function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
             risk.recoveryReason="self-flask-available"
             J.TraceLaneSafety(bot,"tp-yield-to-self-flask",risk)
             return false
+        end
+        if sMotive=="撤退:2" and keepLocalRecovery(risk,X.GetNumHeroWithinRange(1600)) then return false end
+        if bot.xingyiLaneSafetyTrace then
+            print(string.format("[XY tp-motive] t=%.3f hero=%s motive=%s",DotaTime(),bot:GetUnitName(),tostring(sMotive)))
         end
         if sMotive=="LANE-RETURN" then J.TraceLaneSafety(bot,"lane-return-submitted",risk,hItemTarget) end
     end
@@ -4302,14 +4357,14 @@ end
 
 -- A rejected first API result must not hide a nearby edible tree. Selection
 -- stays inside the caller's existing radius, health, target and danger gates.
-local function nearestTangoTree(trees,eligible)
+local function nearestTangoTree(item,trees,eligible)
     local best,distance=nil,math.huge
     for _,tree in ipairs(trees) do
         local loc=GetTreeLocation(tree)
         if loc~=nil then
             local d=GetUnitToLocationDistance(bot,loc)
-            if d<distance and IsLocationVisible(loc) and IsLocationPassable(loc)
-                and (eligible==nil or eligible(loc,d)) then best=tree;distance=d end
+            if d<distance and (eligible==nil or eligible(loc,d))
+                and tangoTreeAllowed(item,tree,loc,d) then best=tree;distance=d end
         end
     end
     return best
@@ -4352,7 +4407,7 @@ X.ConsiderItemDesire["item_tango_single"] = function( hItem )
         local enemies=bot:GetNearbyHeroes(1200,true,BOT_MODE_NONE)
         local towers=bot:GetNearbyTowers(1400,true)
         if lost>threshold and (#enemies==0 or not J.IsInRange(bot,enemies[1],800)) then
-            local tree=nearestTangoTree(bot:GetNearbyTrees(800),function(loc,distance)
+            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(800),function(loc,distance)
                 if #enemies>0 and distance*1.6>=GetUnitToUnitDistance(bot,enemies[1]) then return false end
                 for _,tower in ipairs(towers) do
                     if GetUnitToLocationDistance(tower,loc)<=920 then return false end
@@ -4364,14 +4419,14 @@ X.ConsiderItemDesire["item_tango_single"] = function( hItem )
         local allies=bot:GetNearbyTowers(1100,false)
         if #allies>=1 and lost>threshold+20 then
             local radius=1100-GetUnitToUnitDistance(bot,allies[1])
-            local tree=nearestTangoTree(bot:GetNearbyTrees(radius))
+            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(radius))
             if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree','吃塔下的树' end
         end
         local proactive=lost>threshold*0.38 and bot:WasRecentlyDamagedByAnyHero(2)
             and (bot:GetActiveMode()==BOT_MODE_ATTACK
                 or (bot:GetActiveMode()==BOT_MODE_RETREAT and bot:GetActiveModeDesire()>BOT_MODE_DESIRE_HIGH))
         if lost>threshold or proactive then
-            local tree=nearestTangoTree(bot:GetNearbyTrees(280))
+            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(280))
             if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree',lost>threshold and '近处的树' or '提前吃树' end
         end
     end
@@ -4380,11 +4435,11 @@ X.ConsiderItemDesire["item_tango_single"] = function( hItem )
         local count=J.Item.GetItemCount(bot,"item_tango_single")
         local enemies=bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)
         if count>=2 and #enemies==0 then
-            local tree=nearestTangoTree(bot:GetNearbyTrees(1200))
+            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(1200))
             if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree','消耗共享吃树' end
         end
         if DotaTime()>450 and lost>60 and #enemies==0 then
-            local tree=nearestTangoTree(bot:GetNearbyTrees(1200))
+            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(1200))
             if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree','用掉共享吃树' end
         end
     end
@@ -4762,6 +4817,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			and not bot:HasModifier( "modifier_item_spirit_vessel_heal" )
 			and not bot:HasModifier( "modifier_juggernaut_healing_ward_heal" )
 			and bot:DistanceFromFountain() > nMinTPDistance - 600
+            and not keepLocalRecovery(decision.risk,nEnemyCount)
 		then
 			tpLoc = J.GetTeamFountain()
 			sCastMotive = '撤退:2'

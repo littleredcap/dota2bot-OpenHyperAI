@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R355: 下路三死与连续离线失收；共享树背包整理受阻后实用; f8 R355/7029;bottom-1701/-3396/team-1050;backpack promotion not held,one real gift used;two respawn TP sampling artifacts corrected;cohort2valid0pass,do not continue blind live sampling.",
+  "runtimeStatus": "One existing lane exit writer with pre-control and tower reentry decisions. Tangos respect withdrawal, retreat TP checks local cover and actual healing deliveries. 1272 checks, 128 syntax files, 43 entries and strict origin passed. Unplayed, new cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "8eac81018f8d84bcba5eca453b3d600edff665f9f5bdd9cdd7d5d8b192a83a3c",
+    "ability_item_usage_generic.lua": "3128c3885dda5784fd4191618bfc42f240c86687814abebf895d74e281c4755b",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "d03ed5a8a58d5a6a4fbefd26d71990027fc16e030a4dbe64e6b33c25f678e62c"
+    "FunLib/jmz_func.lua": "562655dd0a3c9b1dd6fa37e59fa2ea4a31a52da73b50a81f8729ad9d27145b6a"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -551,6 +551,15 @@
           "LANE-EXIT-SOURCE-IDENTITY"
         ],
         "patchSha256": "a4e271aa64954d8f94293ac5fd4a6d54f26200aa0166d9d03e046154685570ab"
+      },
+      {
+        "kind": "lane-withdrawal-recovery",
+        "issues": [
+          "TANGO-WITHDRAWAL",
+          "TP-LOCAL-RECOVERY",
+          "LANE-EXIT-ENTRY"
+        ],
+        "patchSha256": "7b14c941a2795074b28c512440df3fabee75727e3f42874da71821ac31049f36"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -649,6 +658,14 @@
           "SHARED-TANGO-HANDOFF"
         ],
         "patchSha256": "a98139007167048b6120bf1bcf4b3d710585801106a328b52278963f2be3093a"
+      },
+      {
+        "kind": "lane-withdrawal-recovery",
+        "issues": [
+          "TANGO-WITHDRAWAL",
+          "TP-LOCAL-RECOVERY"
+        ],
+        "patchSha256": "7b14c941a2795074b28c512440df3fabee75727e3f42874da71821ac31049f36"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1423,17 +1440,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 126,
-    "luaTestEntries": 41,
-    "behaviorChecks": 1178,
+    "lua51Syntax": 128,
+    "luaTestEntries": 43,
+    "behaviorChecks": 1272,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R355-same-policy2valid0numericPass;R355/7029-cohort2-valid0-pass;current-five-cannot-pass;offline-lane-review-next",
-    "expectedBehaviorChecks": 1178,
+    "status": "R355 lane exit and recovery;complete1272/128syntax/43entries;strict-origin;unplayed/new-cohort0of5",
+    "expectedBehaviorChecks": 1272,
     "lastCompleteVerification": {
       "behaviorCode": "f8e7ac54e5dea30ac45ae0ac27433d1e53eaa82a",
       "lua51Syntax": 126,
@@ -1441,9 +1458,9 @@
       "behaviorChecks": 1178,
       "evidence": "docs/BOT_RUNE_EPISODE_PHASE_REWRITE_20261212.md"
     },
-    "targetedBehaviorChecks": 34,
-    "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 2,
+    "targetedBehaviorChecks": 192,
+    "targetedLuaTestEntries": 5,
+    "modifiedLuaSyntaxChecks": 7,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

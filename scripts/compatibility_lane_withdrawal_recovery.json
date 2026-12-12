@@ -1,0 +1,402 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "23bf04f433ee24dc98570dbbdad06120aa9f6a8c",
+  "files": {
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "8eac81018f8d84bcba5eca453b3d600edff665f9f5bdd9cdd7d5d8b192a83a3c",
+      "resultSha256": "3128c3885dda5784fd4191618bfc42f240c86687814abebf895d74e281c4755b",
+      "issues": [
+        "TANGO-WITHDRAWAL",
+        "TP-LOCAL-RECOVERY"
+      ],
+      "operations": [
+        {
+          "startLine": 733,
+          "before": [
+            "-- Only observe the existing withdrawal owner. Sharing must not replace a\r\n"
+          ],
+          "after": [
+            "-- Only observe the existing withdrawal owner. A gift must not replace a\r\n"
+          ]
+        },
+        {
+          "startLine": 736,
+          "before": [
+            "local function withdrawalOwnsShareAction(at)\r\n"
+          ],
+          "after": [
+            "local function withdrawalOwnsTangoAction(at)\r\n"
+          ]
+        },
+        {
+          "startLine": 741,
+          "before": [
+            "    return risk~=nil and (risk.disengage==true or risk.laneExit~=nil)\r\n"
+          ],
+          "after": [
+            "    return (risk~=nil and (risk.disengage==true or risk.laneExit~=nil)) or J.LaneWithdrawalActive(bot)\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Self-use may heal during withdrawal, but a tree outside actual cast\r\n",
+            "-- range would issue a new approach. Check again when the item writer runs.\r\n",
+            "local function tangoTreeAllowed(item,tree,loc,distance)\r\n",
+            "    if loc==nil or not IsLocationVisible(loc) or not IsLocationPassable(loc)\r\n",
+            "        or J.IsAttacking(bot) or bot:NumQueuedActions()>0 then return false end\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if not withdrawalOwnsTangoAction(at) then return true end\r\n",
+            "    local range=item:GetCastRange()\r\n",
+            "    if range and range>0 and distance<=range then return true end\r\n",
+            "    if bot.xingyiLaneSafetyTrace and at>=(bot.xyTangoYieldAt or -90)+1 then\r\n",
+            "        bot.xyTangoYieldAt=at\r\n",
+            "        print(string.format(\"[XY tango-tree-yield] t=%.3f hero=%s tree=%s distance=%.1f range=%.1f hp=%d\",\r\n",
+            "            at,bot:GetUnitName(),tostring(tree),distance,range or -1,bot:GetHealth()))\r\n",
+            "    end\r\n",
+            "    return false\r\n"
+          ]
+        },
+        {
+          "startLine": 774,
+          "before": [
+            "    if withdrawalOwnsShareAction(at) then\r\n"
+          ],
+          "after": [
+            "    if withdrawalOwnsTangoAction(at) then\r\n"
+          ]
+        },
+        {
+          "startLine": 921,
+          "before": [],
+          "after": [
+            "-- A live transfer with healing aboard is useful under quiet cover.\r\n",
+            "-- Never treat the stash, the delivery itself or a future heal as current HP.\r\n",
+            "local function healingOnTheWay()\r\n",
+            "    local courier=bot.theCourier\r\n",
+            "    if courier==nil or courier:IsNull() or not courier:IsAlive()\r\n",
+            "        or courier:GetPlayerID()~=bot:GetPlayerID() or X.IsInvFull(bot)\r\n",
+            "        or COURIER_STATE_DELIVERING_ITEMS==nil or GetCourierState(courier)~=COURIER_STATE_DELIVERING_ITEMS\r\n",
+            "        or courier:GetCurrentMovementSpeed()<=0 then return false end\r\n",
+            "    local arrival=GetUnitToUnitDistance(courier,bot)/courier:GetCurrentMovementSpeed()\r\n",
+            "    if arrival>=bot:DistanceFromFountain()/math.max(1,bot:GetCurrentMovementSpeed()) then return false end\r\n",
+            "    for slot=0,8 do\r\n",
+            "        if courierHealingItem(courier:GetItemInSlot(slot)) then return true end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Only the enemy-count retreat motive can abandon a well-supported\r\n",
+            "-- early wave at high HP. Channel admission is still independently required.\r\n",
+            "local function keepLocalRecovery(risk,count)\r\n",
+            "    local reason=J.LaneRecoveryCover(bot,risk,count)\r\n",
+            "    if not reason or (reason==\"tower-delivery\" and not healingOnTheWay()) then return false end\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if bot.xingyiLaneSafetyTrace and at>=(bot.xyRecoveryYieldAt or -90)+1 then\r\n",
+            "        bot.xyRecoveryYieldAt=at\r\n",
+            "        print(string.format(\"[XY tp-local-recovery] t=%.3f hero=%s reason=%s enemies=%d hp=%d total=%.1f\",\r\n",
+            "            at,bot:GetUnitName(),reason,count,bot:GetHealth(),risk.damage))\r\n",
+            "    end\r\n",
+            "    return true\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 926,
+          "before": [],
+          "after": [
+            "    if (itemName==\"item_tango\" or itemName==\"item_tango_single\") and sCastType==\"tree\" then\r\n",
+            "        local loc=hItemTarget and GetTreeLocation(hItemTarget)\r\n",
+            "        if not loc or not tangoTreeAllowed(hItem,hItemTarget,loc,GetUnitToLocationDistance(bot,loc)) then return false end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 944,
+          "before": [],
+          "after": [
+            "        end\r\n",
+            "        if sMotive==\"撤退:2\" and keepLocalRecovery(risk,X.GetNumHeroWithinRange(1600)) then return false end\r\n",
+            "        if bot.xingyiLaneSafetyTrace then\r\n",
+            "            print(string.format(\"[XY tp-motive] t=%.3f hero=%s motive=%s\",DotaTime(),bot:GetUnitName(),tostring(sMotive)))\r\n"
+          ]
+        },
+        {
+          "startLine": 4304,
+          "before": [
+            "local function nearestTangoTree(trees,eligible)\r\n"
+          ],
+          "after": [
+            "local function nearestTangoTree(item,trees,eligible)\r\n"
+          ]
+        },
+        {
+          "startLine": 4310,
+          "before": [
+            "            if d<distance and IsLocationVisible(loc) and IsLocationPassable(loc)\r\n",
+            "                and (eligible==nil or eligible(loc,d)) then best=tree;distance=d end\r\n"
+          ],
+          "after": [
+            "            if d<distance and (eligible==nil or eligible(loc,d))\r\n",
+            "                and tangoTreeAllowed(item,tree,loc,d) then best=tree;distance=d end\r\n"
+          ]
+        },
+        {
+          "startLine": 4354,
+          "before": [
+            "            local tree=nearestTangoTree(bot:GetNearbyTrees(800),function(loc,distance)\r\n"
+          ],
+          "after": [
+            "            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(800),function(loc,distance)\r\n"
+          ]
+        },
+        {
+          "startLine": 4366,
+          "before": [
+            "            local tree=nearestTangoTree(bot:GetNearbyTrees(radius))\r\n"
+          ],
+          "after": [
+            "            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(radius))\r\n"
+          ]
+        },
+        {
+          "startLine": 4373,
+          "before": [
+            "            local tree=nearestTangoTree(bot:GetNearbyTrees(280))\r\n"
+          ],
+          "after": [
+            "            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(280))\r\n"
+          ]
+        },
+        {
+          "startLine": 4382,
+          "before": [
+            "            local tree=nearestTangoTree(bot:GetNearbyTrees(1200))\r\n"
+          ],
+          "after": [
+            "            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(1200))\r\n"
+          ]
+        },
+        {
+          "startLine": 4386,
+          "before": [
+            "            local tree=nearestTangoTree(bot:GetNearbyTrees(1200))\r\n"
+          ],
+          "after": [
+            "            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(1200))\r\n"
+          ]
+        },
+        {
+          "startLine": 4764,
+          "before": [],
+          "after": [
+            "            and not keepLocalRecovery(decision.risk,nEnemyCount)\r\n"
+          ]
+        }
+      ]
+    },
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "d03ed5a8a58d5a6a4fbefd26d71990027fc16e030a4dbe64e6b33c25f678e62c",
+      "resultSha256": "562655dd0a3c9b1dd6fa37e59fa2ea4a31a52da73b50a81f8729ad9d27145b6a",
+      "issues": [
+        "TANGO-WITHDRAWAL",
+        "TP-LOCAL-RECOVERY",
+        "LANE-EXIT-ENTRY"
+      ],
+      "operations": [
+        {
+          "startLine": 1709,
+          "before": [
+            "local function canStartLaneTradeExit(bot, risk, health, reserve)\r\n"
+          ],
+          "after": [
+            "-- A tower projectile can land after evasion has already broken its lock.\r\n",
+            "-- Only stop an uncommitted melee approach back toward a visible protected\r\n",
+            "-- hero. Use the same melee contact allowance as GetAttackProDelayTime.\r\n",
+            "local function isTowerReentry(bot)\r\n",
+            "    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or bot:GetAttackTarget() ~= nil\r\n",
+            "        or bot:GetAttackRange() >= 326 or not bot:WasRecentlyDamagedByTower(1.0) then\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    local target = bot:GetTarget()\r\n",
+            "    if not J.IsValidHero(target) or target:GetTeam() == bot:GetTeam()\r\n",
+            "        or GetUnitToUnitDistance(bot, target) <= bot:GetAttackRange() + 50\r\n",
+            "        or J.CanKillTarget(target, bot:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL) then\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    for _, tower in pairs(bot:GetNearbyTowers(1600, true)) do\r\n",
+            "        if J.IsValidBuilding(tower) and tower:GetTeam() ~= bot:GetTeam()\r\n",
+            "            and GetUnitToUnitDistance(bot, tower) > tower:GetAttackRange()\r\n",
+            "            and GetUnitToUnitDistance(target, tower) <= tower:GetAttackRange() then\r\n",
+            "            return true\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Before the first hit, consider only direct controls in the current\r\n",
+            "-- public observation. Waiting for mana or walking away after a release\r\n",
+            "-- cannot qualify as getting out before the enemy casts.\r\n",
+            "local function imminentLaneControl(bot, risk)\r\n",
+            "    if risk.disengage or bot:GetAttackTarget() or bot:GetTarget() or J.IsAttacking(bot)\r\n",
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:GetCurrentActiveAbility() then\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    local cycle = bot:GetSecondsPerAttack()\r\n",
+            "    local observed = bot.publicInterruptCasts\r\n",
+            "    if not observed or observed.sampledAt ~= DotaTime()\r\n",
+            "        or not (type(cycle) == \"number\" and cycle > 0 and cycle < math.huge) then return false end\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        if not enemy:IsNull() and enemy:CanBeSeen() then\r\n",
+            "            local history = observed.sources[J.GetObservedSourceKey(bot,enemy)]\r\n",
+            "            local active = enemy:GetCurrentActiveAbility()\r\n",
+            "            local target = active and enemy:GetAbilityTarget()\r\n",
+            "            for slot=0,5 do\r\n",
+            "                local spell = enemy:GetAbilityInSlot(slot)\r\n",
+            "                local name = spell and spell:GetName()\r\n",
+            "                if observedInterruptSkills[name] and history and not history.flying[name]\r\n",
+            "                    and (not active or active:GetName() == name)\r\n",
+            "                    and (not target or samePublicSource(bot,target,bot))\r\n",
+            "                    and spell:IsTrained() and not spell:IsPassive() and not spell:IsHidden()\r\n",
+            "                    and spell:GetTargetTeam() == 2 and spell:GetCastRange() > 0\r\n",
+            "                    and not bot:IsMagicImmune() and not enemy:IsSilenced()\r\n",
+            "                    and not enemy:IsStunned() and not enemy:IsHexed() and not enemy:IsChanneling()\r\n",
+            "                    and spell:GetManaCost() > 0 and enemy:GetMana() >= spell:GetManaCost()\r\n",
+            "                    and observedInterruptWait(bot,enemy,spell) == 0 then\r\n",
+            "                    local arrival = visibleControlHitTime(bot,enemy,spell)\r\n",
+            "                    if arrival >= 0 and arrival < cycle then\r\n",
+            "                        risk.channelControl, risk.channelArrival = name, arrival\r\n",
+            "                        return true\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function initialLaneTradeExitReason(bot, risk, health, reserve)\r\n"
+          ]
+        },
+        {
+          "startLine": 1713,
+          "before": [
+            "        return false\r\n"
+          ],
+          "after": [
+            "        return nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1715,
+          "before": [
+            "    if not bot:WasRecentlyDamagedByAnyHero(2.0) or health - risk.damage >= reserve then\r\n",
+            "        return false\r\n"
+          ],
+          "after": [
+            "    local reason\r\n",
+            "    if mode == BOT_MODE_ATTACK and isTowerReentry(bot) then\r\n",
+            "        reason = \"tower-reentry\"\r\n",
+            "    elseif health - risk.damage >= reserve then\r\n",
+            "        return nil\r\n",
+            "    elseif bot:WasRecentlyDamagedByAnyHero(2.0) then\r\n",
+            "        reason = \"trade-survival-reserve\"\r\n",
+            "    elseif imminentLaneControl(bot, risk) then\r\n",
+            "        reason = \"control-before-attack\"\r\n",
+            "    else\r\n",
+            "        return nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1725,
+          "before": [
+            "                    return true\r\n"
+          ],
+          "after": [
+            "                    return reason\r\n"
+          ]
+        },
+        {
+          "startLine": 1730,
+          "before": [
+            "    return false\r\n"
+          ],
+          "after": [
+            "    return nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1831,
+          "before": [
+            "    if not previous and not canStartLaneTradeExit(bot,risk,health,reserve) then return nil end\r\n",
+            "    local reason = \"trade-survival-reserve\"\r\n",
+            "    if previous then\r\n"
+          ],
+          "after": [
+            "    local reason\r\n",
+            "    if not previous then\r\n",
+            "        reason = initialLaneTradeExitReason(bot,risk,health,reserve)\r\n",
+            "        if not reason then return nil end\r\n",
+            "    else\r\n"
+          ]
+        },
+        {
+          "startLine": 1913,
+          "before": [],
+          "after": [
+            "\r\n",
+            "-- Item callbacks can precede TeamRoam on the frame a previous step ends.\r\n",
+            "-- Refresh the same cached decision and leave all movement to that mode.\r\n",
+            "function J.LaneWithdrawalActive(bot)\r\n",
+            "    if not eligibleForTradeRetreat(bot,DotaTime()) then return false end\r\n",
+            "    local emergency,risk=J.ShouldDisengageLane(bot)\r\n",
+            "    return emergency or (risk~=nil and risk.laneExit~=nil)\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Local alternatives to an early headcount-only retreat TP. A safe channel\r\n",
+            "-- is not sufficient evidence that remaining here is safe: also check the\r\n",
+            "-- walking budget, unresolved contact, fresh public enemies and actual cover.\r\n",
+            "function J.LaneRecoveryCover(bot,channel,count)\r\n",
+            "    if not eligibleForTradeRetreat(bot,DotaTime()) or count<1 or count>2 or not channel then return nil end\r\n",
+            "    local emergency,risk=J.ShouldDisengageLane(bot)\r\n",
+            "    if emergency or not risk or risk.laneExit or risk.unsafe or risk.fieldPresent\r\n",
+            "        or risk.linkedHealthLossAge~=nil or bot:WasRecentlyDamagedByTower(2) then return nil end\r\n",
+            "    local damage=math.max(channel.damage,risk.damage)\r\n",
+            "    if bot:GetHealth()-damage<bot:GetMaxHealth()*laneTradeHealthReserve then return nil end\r\n",
+            "    local visible,seen=0,{}\r\n",
+            "    for _,enemy in pairs(bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do\r\n",
+            "        if J.IsValidHero(enemy) and not enemy:IsIllusion() then\r\n",
+            "            local id=enemy:GetPlayerID()\r\n",
+            "            if id and id>=0 and not seen[id] then visible=visible+1;seen[id]=true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if visible~=count then return nil end\r\n",
+            "    if damage==0 and not bot:WasRecentlyDamagedByAnyHero(2)\r\n",
+            "        and bot:HasModifier(\"modifier_tower_aura_bonus\")\r\n",
+            "        and #bot:GetNearbyHeroes(1000,true,BOT_MODE_NONE)==0 then\r\n",
+            "        for _,tower in pairs(bot:GetNearbyTowers(1000,false)) do\r\n",
+            "            if not tower:IsNull() and tower:IsAlive() and tower:GetTeam()==bot:GetTeam()\r\n",
+            "                and GetUnitToUnitDistance(bot,tower)<=tower:GetAttackRange() then return \"tower-delivery\" end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local supported=false\r\n",
+            "    for _,ally in pairs(bot:GetNearbyHeroes(laneTradeStep,false,BOT_MODE_NONE)) do\r\n",
+            "        if ally~=bot and J.IsValidHero(ally) and ally:GetPlayerID()~=bot:GetPlayerID()\r\n",
+            "            and ally:GetTeam()==bot:GetTeam() and not ally:IsIllusion()\r\n",
+            "            and not ally:HasModifier(\"modifier_teleporting\")\r\n",
+            "            and ally:GetHealth()>ally:GetMaxHealth()*laneTradeHealthReserve then supported=true;break end\r\n",
+            "    end\r\n",
+            "    if not supported then return nil end\r\n",
+            "    for _,creep in pairs(bot:GetNearbyLaneCreeps(1000,true)) do\r\n",
+            "        if not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive() and isUnownedLaneCreep(creep) then\r\n",
+            "            local along=GetAmountAlongLane(bot:GetAssignedLane(),creep:GetLocation())\r\n",
+            "            if along and type(along.distance)==\"number\" and along.distance<=laneTradeStep then return \"supported-wave\" end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
