@@ -656,7 +656,7 @@ local function rememberSpellRelease(bot, enemy, history, spell, at, receipt, lan
     if laneOnly and existing and not existing.laneOnly and existing.at > at then return end
     history.untilReady[spell.name] = {at=ready, level=spell.level, laneOnly=laneOnly}
     if bot.xingyiLaneSafetyTrace then
-        local format = laneOnly and "[XY lane-cast] t=%.3f hero=%s spell=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f"
+        local format = (laneOnly or not observedInterruptSkills[spell.name]) and "[XY lane-cast] t=%.3f hero=%s spell=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f"
             or "[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f"
         print(string.format(format,
             DotaTime(), bot:GetUnitName(), spell.name, ready, receipt, spell.cooldownSource, cooldown))
@@ -800,7 +800,8 @@ local function observeLaneRelease(bot,enemy,history,active,name,spell,at,elapsed
     -- Only a new matching modifier and damage to us confirm its impact.
     local hit
     if flight and at<=flight.expires then
-        if not bot:HasModifier(burnModifier) then
+        if flight.linear then history.fireFlight=flight
+        elseif not bot:HasModifier(burnModifier) then
             if not flight.impactAt then history.fireFlight=flight end
         elseif fresh and bot:WasRecentlyDamagedByHero(enemy,elapsed+0.04) then
             hit=flight
@@ -816,7 +817,8 @@ local function observeLaneRelease(bot,enemy,history,active,name,spell,at,elapsed
         history.untilReady[fireName]=nil
         history.fireFlight=nil
         if not bot:HasModifier(burnModifier) then
-            history.laneCast={name=name,level=active:GetLevel(),capacity=capacity}
+            local p=enemy:GetLocation()
+            history.laneCast={name=name,level=active:GetLevel(),capacity=capacity,origin={x=p.x,y=p.y,z=p.z}}
         end
         return
     elseif name==tailName and enemy:IsUsingAbility() and active:GetCastPoint()==0 then
@@ -858,6 +860,7 @@ local function observeLaneRelease(bot,enemy,history,active,name,spell,at,elapsed
         release.releasedAt=history.sampledAt
         local speed=spell:GetSpecialValueFloat("speed")
         local reach=spell:GetSpecialValueFloat("range")+spell:GetSpecialValueFloat("end_radius")
+        release.origin,release.reach=prior.origin,reach
         if speed>0 and speed<math.huge and reach>0 and reach/speed<math.huge then
             release.expires=at+reach/speed+interruptObservationWindow
             if not bot:HasModifier(burnModifier) then
@@ -1126,6 +1129,220 @@ local function afterLaneControl(enemy,w,distance)
     return w.lock,math.max(0,distance-walk),math.max(1,w.speed or speed)
 end
 
+-- Public linear-projectile observations. A released spell has already
+-- spent its mana. Keep it separate from the caster's next feasible plan.
+-- Only native Breathe Fire is priced here; other relevant shots stay unknown.
+local function linearNumber(x)
+    return type(x)=="number" and x==x and x>-math.huge and x<math.huge
+end
+local function linearHandle(x)
+    return linearNumber(x) and x>=0 and x<4294967295 and x%1==0
+end
+local function linearVector(v)
+    return v and linearNumber(v.x) and linearNumber(v.y)
+end
+local function linearContact(bot,shot,horizon)
+    if not linearVector(shot.location) then return nil,true end
+    local origin=bot:GetLocation()
+    local dx,dy=shot.location.x-origin.x,shot.location.y-origin.y
+    if not linearVector(shot.velocity) or not linearNumber(shot.radius) or shot.radius<0 then
+        return nil,dx*dx+dy*dy<=1600*1600
+    end
+    local radius=shot.radius+32
+    local c=dx*dx+dy*dy-radius*radius
+    if c<=0 then return 0 end
+    local vx,vy=shot.velocity.x,shot.velocity.y
+    local a=vx*vx+vy*vy
+    if a<=0 then return nil,true end
+    local b=dx*vx+dy*vy
+    if b>=0 then return end
+    local disc=b*b-a*c
+    if disc<0 then return end
+    local eta=(-b-math.sqrt(disc))/a
+    if eta>=0 and eta<=math.min(horizon,shot.life or horizon) then return eta end
+end
+local function fireBurnObservation(bot)
+    local present=bot:HasModifier(burnModifier)
+    local expires
+    if present then
+        for i=0,bot:NumModifiers()-1 do
+            if bot:GetModifierName(i)==burnModifier then
+                local left=bot:GetModifierRemainingDuration(i)
+                if linearNumber(left) and left>=0 then expires=DotaTime()+left end
+            end
+        end
+    end
+    return {present=present,expires=expires}
+end
+local function readLinearFires(bot)
+    local result={sources={},loose={},flights={},api=false}
+    if type(GetLinearProjectiles)~="function" then return result end
+    local ok,list=pcall(GetLinearProjectiles)
+    if not ok or type(list)~="table" then return result end
+    result.api=true
+    for _,p in pairs(list) do
+        if type(p)=="table" then
+            local a=p.ability
+            local source=a and type(a.GetCaster)=="function" and a:GetCaster() or p.caster
+            -- The visible projectile exposes its spell name and source handle,
+            -- never the unseen caster's current level, damage, mana or position.
+            local name=a and a:GetName()
+            local shot={location=p.location,velocity=p.velocity,radius=p.radius,currentRadius=p.radius,fire=name==fireName}
+            if source and not source:IsNull() and source:CanBeSeen() then
+                observePublicAlias(bot,source)
+                if source:GetTeam()~=bot:GetTeam() then
+                    if name==fireName and source:IsHero() and not source:IsIllusion()
+                        and source:GetUnitName()=="npc_dota_hero_dragon_knight" and a:IsTrained()
+                        and linearVector(p.location) and linearVector(p.velocity)
+                        and linearNumber(p.radius) and p.radius>=0 then
+                        local speed=math.sqrt(p.velocity.x*p.velocity.x+p.velocity.y*p.velocity.y)
+                        local range,nativeSpeed=a:GetSpecialValueFloat("range"),a:GetSpecialValueFloat("speed")
+                        local endRadius=a:GetSpecialValueFloat("end_radius")
+                        if speed>0 and linearNumber(range) and range>0 and linearNumber(nativeSpeed) and nativeSpeed>0
+                            and linearNumber(endRadius) and endRadius>=0 then
+                            local key=J.GetObservedSourceKey(bot,source)
+                            local group=result.sources[key] or {source=source,ability=a,shots={},seen={}}
+                            result.sources[key]=group
+                            local token=linearHandle(p.handle) and "id:"..p.handle or p
+                            if not group.seen[token] then
+                                group.seen[token]=true
+                                shot.location={x=p.location.x,y=p.location.y,z=p.location.z}
+                                shot.velocity={x=p.velocity.x,y=p.velocity.y,z=p.velocity.z}
+                                shot.radius=math.max(p.radius,endRadius)
+                                shot.life=range/math.min(nativeSpeed,speed)
+                                shot.handle=p.handle
+                                group.shots[#group.shots+1]=shot
+                                local raw=math.max(0,a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))*(1+source:GetSpellAmp())
+                                if linearNumber(raw) and raw>0 then group.raw=math.max(group.raw or 0,raw) end
+                            end
+                        else result.loose[#result.loose+1]=shot end
+                    else
+                        if name==fireName and linearNumber(shot.radius) then shot.radius=shot.radius*5/3 end
+                        result.loose[#result.loose+1]=shot
+                    end
+                end
+            else
+                local known=source and bot.publicSourceIdentity and bot.publicSourceIdentity.units[source]
+                local team=known and known.identity and tonumber(known.identity:match("^primary:(%d+):"))
+                if team~=bot:GetTeam() then
+                    if name==fireName and linearNumber(shot.radius) then shot.radius=shot.radius*5/3 end
+                    result.loose[#result.loose+1]=shot
+                end
+            end
+        end
+    end
+    local overlaps=0
+    local origin=bot:GetLocation()
+    local function touches(shot)
+        local p=shot.location
+        local radius=shot.currentRadius or shot.radius
+        return linearVector(p) and linearNumber(radius) and radius>=0
+            and (origin.x-p.x)^2+(origin.y-p.y)^2<=radius*radius
+    end
+    for _,group in pairs(result.sources) do
+        group.overlaps=0
+        for _,shot in ipairs(group.shots) do if touches(shot) then group.overlaps=group.overlaps+1 end end
+        overlaps=overlaps+group.overlaps
+    end
+    for _,shot in ipairs(result.loose) do if shot.fire and touches(shot) then overlaps=overlaps+1 end end
+    for _,group in pairs(result.sources) do group.canConsume=overlaps==1 and group.overlaps==1 end
+    return result
+end
+
+local function observeLinearFire(bot,enemy,history,group,at,previousBurn,priorFlight,hit)
+    local flight=history.fireFlight
+    if not group then
+        if not flight and hit and hit.linear then flight=hit;history.fireFlight=hit end
+        if not flight or at>flight.expires then return end
+        local old=flight.linear
+        if old then
+            local dt=math.max(0,at-old.at)
+            local shot={location={x=old.location.x+old.velocity.x*dt,y=old.location.y+old.velocity.y*dt},
+                velocity=old.velocity,radius=old.radius,life=math.max(0,flight.expires-at)}
+            return {shots={shot},raw=old.raw,consumed=old.hit,uncertain=not old.hit}
+        end
+        -- A debit can precede the native projectile's first public packet.
+        -- Do not certify a stationary action in that unresolved interval.
+        if flight.origin and linearNumber(flight.reach) then
+            return {pending=true,origin=flight.origin,reach=flight.reach}
+        end
+        return {pending=true}
+    end
+    if #group.shots~=1 or not group.raw then
+        history.untilReady[fireName]=nil
+        group.ambiguous=true;return
+    end
+    local shot=group.shots[1]
+    local prior=flight or hit or priorFlight
+    local old=prior and prior.linear
+    local dt=old and at-old.at
+    local same=old and old.level==group.ability:GetLevel() and dt>=0
+    if same then
+        if linearHandle(old.handle) and linearHandle(shot.handle) then same=old.handle==shot.handle
+        else
+            local x=old.location.x+old.velocity.x*dt-shot.location.x
+            local y=old.location.y+old.velocity.y*dt-shot.location.y
+            same=dt<=interruptObservationWindow and x*x+y*y<=64*64
+        end
+    end
+    local burn=fireBurnObservation(bot)
+    if not same then
+        old={firstSeen=at,level=group.ability:GetLevel(),burn=burn,raw=group.raw}
+        local phase=prior and not prior.linear and prior.level==old.level and prior
+        flight=phase or observedSpell(enemy,group.ability)
+        flight.releasedAt=math.max(phase and phase.releasedAt or -math.huge,at-shot.life)
+        flight.expires=math.min(phase and phase.expires or math.huge,at+shot.life)
+        local active=enemy:GetCurrentActiveAbility()
+        if not hasVisibleControlRefresh(enemy)
+            and not (active and active:GetName()==fireName and active:IsInAbilityPhase()) then
+            rememberSpellRelease(bot,enemy,history,flight,flight.releasedAt,"linear-projectile",false)
+        end
+    else
+        old.raw=math.max(old.raw,group.raw)
+        flight=prior
+    end
+    local baseline=old.burn
+    local edge=previousBurn and at>=previousBurn.at and at-previousBurn.at<=interruptObservationWindow
+        and burn.present and (not previousBurn.present or
+            (burn.expires and previousBurn.expires and burn.expires>previousBurn.expires+0.2))
+    local newEffect=burn.present and (not baseline.present or
+        (burn.expires and baseline.expires and burn.expires>baseline.expires+0.2))
+    if group.canConsume and (hit or (prior and prior.impactAt and not prior.interrupted) or edge or newEffect)
+        and bot:WasRecentlyDamagedByHero(enemy,math.max(0,dt or 0)+0.04) then old.hit=true end
+    old.at,old.location,old.velocity,old.handle,old.radius=at,shot.location,shot.velocity,shot.handle,shot.radius
+    flight.linear=old
+    history.fireFlight=flight
+    group.raw,group.consumed=old.raw,old.hit
+    group.uncertain=(baseline.present or (burn.present and not group.canConsume)) and not old.hit
+end
+
+local function linearFireBudget(bot,horizon,native)
+    local result={damage=0,unknown=false}
+    if not native then return result end
+    for _,shot in ipairs(native.loose) do
+        local eta,unknown=linearContact(bot,shot,horizon)
+        if eta or unknown then result.unknown=true end
+    end
+    local groups={}
+    for _,group in pairs(native.sources) do groups[#groups+1]=group end
+    for _,group in ipairs(native.flights) do groups[#groups+1]=group end
+    for _,group in ipairs(groups) do
+        if group.pending then
+            if not group.origin or GetUnitToLocationDistance(bot,group.origin)<=group.reach+32 then result.unknown=true end
+        elseif not group.consumed then
+            for _,shot in ipairs(group.shots) do
+                local eta,unknown=linearContact(bot,shot,horizon)
+                if unknown or ((eta~=nil) and (group.uncertain or group.ambiguous or not group.raw)) then result.unknown=true end
+                if eta~=nil and group.raw then
+                    result.damage=result.damage+bot:GetActualIncomingDamage(group.raw,DAMAGE_TYPE_MAGICAL)
+                end
+            end
+        end
+    end
+    return result
+end
+
+
 local function observeInterruptCasts(bot, enemies, projectiles)
     registerPublicSources(bot,{enemies})
     for _,projectile in pairs(projectiles) do observePublicAlias(bot,projectile.caster) end
@@ -1136,6 +1353,7 @@ local function observeInterruptCasts(bot, enemies, projectiles)
     local fresh = elapsed > 0 and elapsed <= interruptObservationWindow
     local laneWindow=at>=0 and at<600 and openingTradeActors[bot:GetUnitName()]
     local justStunned = fresh and stunned and state.stunned == false
+    local linear=readLinearFires(bot)
     if bot.xingyiControlInputTrace==true then
         J.TraceControlInputs(bot,"observer",{state=state,elapsed=elapsed,fresh=fresh,justStunned=justStunned,
             stunned=stunned,enemies=enemies,projectiles=projectiles})
@@ -1170,7 +1388,10 @@ local function observeInterruptCasts(bot, enemies, projectiles)
                 local checkDebit = fresh and (justStunned or (history.laneCast and not active) or history.wordCast)
                 local matched = checkDebit and uniqueSpentSpell(enemy,history,mana,elapsed)
                 local witness=history.laneCast and history.laneCast.witness
+                local priorFlight=history.fireFlight
                 local extended, fire = observeLaneRelease(bot,enemy,history,active,name,matched,at,elapsed,fresh)
+                local pending=observeLinearFire(bot,enemy,history,linear.sources[key],at,state.linearBurn,priorFlight,fire)
+                if pending then linear.flights[#linear.flights+1]=pending end
                 local word,contender=observeWordRelease(bot,enemy,history,active,name,matched,at,elapsed,fresh,laneWindow)
                 if contender then wordContenders=wordContenders+1 end
                 if word then wordSource={enemy=enemy,history=history,spell=word} end
@@ -1243,6 +1464,8 @@ local function observeInterruptCasts(bot, enemies, projectiles)
     end
     state.sampledAt, state.stunned = at, stunned
     bot.publicInterruptCasts = state
+    state.linearBurn=fireBurnObservation(bot);state.linearBurn.at=at
+    return linear
 end
 
 -- A full risk poll may miss the hit by one frame. The existing early
@@ -1257,7 +1480,7 @@ local function sampleFireImpact(bot,state,at)
             key,flight=id,h.fireFlight
         end
     end
-    if not flight or flight.interrupted then return end
+    if not flight or flight.interrupted or flight.linear then return end
     local elapsed=at-state.sampledAt
     if elapsed>interruptObservationWindow and not flight.impactAt then return end
     local caster
@@ -1495,7 +1718,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
         minionDamage=0, towerDamage=0, projectileDamage=0,
-        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,wordAreaDamage=0,
+        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,wordAreaDamage=0,linearSpellDamage=0,
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
         visibleHeroSources={},visibleSourceKeys={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
@@ -1552,7 +1775,9 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
         and openingTradeActors[bot:GetUnitName()]
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
     local projectiles = bot:GetIncomingTrackingProjectiles() or {}
-    observeInterruptCasts(bot, enemies, projectiles)
+    local linear=linearFireBudget(bot,horizon,observeInterruptCasts(bot, enemies, projectiles))
+    result.linearSpellDamage=linear.damage
+    result.unknownProjectile=result.unknownProjectile or linear.unknown
     local area=wordAreaBudget(bot,horizon)
     result.possibleDotDamage=result.possibleDotDamage+area.currentDamage
     result.wordAreaDamage=area.damage-area.currentDamage
@@ -1908,7 +2133,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     end
     -- Recovery separately distinguishes interruption from chip damage.
     result.recoveryBreakDamage=math.max(result.damage-result.recoveryChipDamage,
-        result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage+result.wordAreaDamage
+        result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage+result.wordAreaDamage+result.linearSpellDamage
     result.recoveryChipDamage=math.max(result.recoveryChipDamage,recoveryProjectileChipDamage)
     -- For TP, the same hero's reachable attacks, spell/attack plan and
     -- predicted aim overlap. Raise only its own floor, once per sample.
@@ -1925,7 +2150,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
             end
         end
     end
-    local dots = result.dotDamage + result.possibleDotDamage + result.wordAreaDamage
+    local dots = result.dotDamage + result.possibleDotDamage + result.wordAreaDamage + result.linearSpellDamage
     local withoutAimedDamage = math.max(result.damage, result.projectileDamage - aimedProjectileDamage) + dots
     result.damage = math.max(result.damage + aimAdditionalDamage, result.projectileDamage) + dots
     result.lethal = result.damage >= survival
@@ -2262,8 +2487,8 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     if target ~= nil and not target:IsNull() and (target:GetTeam()==bot:GetTeam() or target:CanBeSeen()) then
         targetText=target:GetUnitName()..":"..math.floor(GetUnitToUnitDistance(bot,target))
     end
-    local suffix=string.format(" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d wordArea=%.1f",risk.dotDamage or 0,
-        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0,risk.wordAreaDamage or 0)
+    local suffix=string.format(" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d wordArea=%.1f linear=%.1f",risk.dotDamage or 0,
+        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0,risk.wordAreaDamage or 0,risk.linearSpellDamage or 0)
     if risk.tpState~=nil then
         suffix=suffix..string.format(" tpState=%s tpSeconds=%.3f tpReason=%s tpControl=%s tpControlArrival=%.3f tpLife=%.3f",
             risk.tpState,risk.tpSeconds,risk.tpReason,tostring(risk.tpControl or "none"),

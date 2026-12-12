@@ -1,0 +1,365 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "c38e70515b0ab4151f86084f52f8a97615469504",
+  "publicData": {
+    "path": "scripts/public_linear_fire_7029.json",
+    "sha256": "b03da4ab6ade779d422316cb1f0d0d1fbcc88ad5346a9410b63a4865b1b07e5c"
+  },
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "a2b899b5bee2e8ef2bfcd2c72a5688796c867844cb90564db0730a1d828c8aa7",
+      "resultSha256": "d5777bf146ded2d2becdf269ad30fb6cc64927e62a098d7f56e9b7b10dc0e279",
+      "issues": [
+        "LANE-RELEASED-LINEAR-SPELL"
+      ],
+      "operations": [
+        {
+          "startLine": 658,
+          "before": [
+            "        local format = laneOnly and \"[XY lane-cast] t=%.3f hero=%s spell=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f\"\r\n"
+          ],
+          "after": [
+            "        local format = (laneOnly or not observedInterruptSkills[spell.name]) and \"[XY lane-cast] t=%.3f hero=%s spell=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f\"\r\n"
+          ]
+        },
+        {
+          "startLine": 802,
+          "before": [
+            "        if not bot:HasModifier(burnModifier) then\r\n"
+          ],
+          "after": [
+            "        if flight.linear then history.fireFlight=flight\r\n",
+            "        elseif not bot:HasModifier(burnModifier) then\r\n"
+          ]
+        },
+        {
+          "startLine": 818,
+          "before": [
+            "            history.laneCast={name=name,level=active:GetLevel(),capacity=capacity}\r\n"
+          ],
+          "after": [
+            "            local p=enemy:GetLocation()\r\n",
+            "            history.laneCast={name=name,level=active:GetLevel(),capacity=capacity,origin={x=p.x,y=p.y,z=p.z}}\r\n"
+          ]
+        },
+        {
+          "startLine": 860,
+          "before": [],
+          "after": [
+            "        release.origin,release.reach=prior.origin,reach\r\n"
+          ]
+        },
+        {
+          "startLine": 1128,
+          "before": [],
+          "after": [
+            "-- Public linear-projectile observations. A released spell has already\r\n",
+            "-- spent its mana. Keep it separate from the caster's next feasible plan.\r\n",
+            "-- Only native Breathe Fire is priced here; other relevant shots stay unknown.\r\n",
+            "local function linearNumber(x)\r\n",
+            "    return type(x)==\"number\" and x==x and x>-math.huge and x<math.huge\r\n",
+            "end\r\n",
+            "local function linearHandle(x)\r\n",
+            "    return linearNumber(x) and x>=0 and x<4294967295 and x%1==0\r\n",
+            "end\r\n",
+            "local function linearVector(v)\r\n",
+            "    return v and linearNumber(v.x) and linearNumber(v.y)\r\n",
+            "end\r\n",
+            "local function linearContact(bot,shot,horizon)\r\n",
+            "    if not linearVector(shot.location) then return nil,true end\r\n",
+            "    local origin=bot:GetLocation()\r\n",
+            "    local dx,dy=shot.location.x-origin.x,shot.location.y-origin.y\r\n",
+            "    if not linearVector(shot.velocity) or not linearNumber(shot.radius) or shot.radius<0 then\r\n",
+            "        return nil,dx*dx+dy*dy<=1600*1600\r\n",
+            "    end\r\n",
+            "    local radius=shot.radius+32\r\n",
+            "    local c=dx*dx+dy*dy-radius*radius\r\n",
+            "    if c<=0 then return 0 end\r\n",
+            "    local vx,vy=shot.velocity.x,shot.velocity.y\r\n",
+            "    local a=vx*vx+vy*vy\r\n",
+            "    if a<=0 then return nil,true end\r\n",
+            "    local b=dx*vx+dy*vy\r\n",
+            "    if b>=0 then return end\r\n",
+            "    local disc=b*b-a*c\r\n",
+            "    if disc<0 then return end\r\n",
+            "    local eta=(-b-math.sqrt(disc))/a\r\n",
+            "    if eta>=0 and eta<=math.min(horizon,shot.life or horizon) then return eta end\r\n",
+            "end\r\n",
+            "local function fireBurnObservation(bot)\r\n",
+            "    local present=bot:HasModifier(burnModifier)\r\n",
+            "    local expires\r\n",
+            "    if present then\r\n",
+            "        for i=0,bot:NumModifiers()-1 do\r\n",
+            "            if bot:GetModifierName(i)==burnModifier then\r\n",
+            "                local left=bot:GetModifierRemainingDuration(i)\r\n",
+            "                if linearNumber(left) and left>=0 then expires=DotaTime()+left end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return {present=present,expires=expires}\r\n",
+            "end\r\n",
+            "local function readLinearFires(bot)\r\n",
+            "    local result={sources={},loose={},flights={},api=false}\r\n",
+            "    if type(GetLinearProjectiles)~=\"function\" then return result end\r\n",
+            "    local ok,list=pcall(GetLinearProjectiles)\r\n",
+            "    if not ok or type(list)~=\"table\" then return result end\r\n",
+            "    result.api=true\r\n",
+            "    for _,p in pairs(list) do\r\n",
+            "        if type(p)==\"table\" then\r\n",
+            "            local a=p.ability\r\n",
+            "            local source=a and type(a.GetCaster)==\"function\" and a:GetCaster() or p.caster\r\n",
+            "            -- The visible projectile exposes its spell name and source handle,\r\n",
+            "            -- never the unseen caster's current level, damage, mana or position.\r\n",
+            "            local name=a and a:GetName()\r\n",
+            "            local shot={location=p.location,velocity=p.velocity,radius=p.radius,currentRadius=p.radius,fire=name==fireName}\r\n",
+            "            if source and not source:IsNull() and source:CanBeSeen() then\r\n",
+            "                observePublicAlias(bot,source)\r\n",
+            "                if source:GetTeam()~=bot:GetTeam() then\r\n",
+            "                    if name==fireName and source:IsHero() and not source:IsIllusion()\r\n",
+            "                        and source:GetUnitName()==\"npc_dota_hero_dragon_knight\" and a:IsTrained()\r\n",
+            "                        and linearVector(p.location) and linearVector(p.velocity)\r\n",
+            "                        and linearNumber(p.radius) and p.radius>=0 then\r\n",
+            "                        local speed=math.sqrt(p.velocity.x*p.velocity.x+p.velocity.y*p.velocity.y)\r\n",
+            "                        local range,nativeSpeed=a:GetSpecialValueFloat(\"range\"),a:GetSpecialValueFloat(\"speed\")\r\n",
+            "                        local endRadius=a:GetSpecialValueFloat(\"end_radius\")\r\n",
+            "                        if speed>0 and linearNumber(range) and range>0 and linearNumber(nativeSpeed) and nativeSpeed>0\r\n",
+            "                            and linearNumber(endRadius) and endRadius>=0 then\r\n",
+            "                            local key=J.GetObservedSourceKey(bot,source)\r\n",
+            "                            local group=result.sources[key] or {source=source,ability=a,shots={},seen={}}\r\n",
+            "                            result.sources[key]=group\r\n",
+            "                            local token=linearHandle(p.handle) and \"id:\"..p.handle or p\r\n",
+            "                            if not group.seen[token] then\r\n",
+            "                                group.seen[token]=true\r\n",
+            "                                shot.location={x=p.location.x,y=p.location.y,z=p.location.z}\r\n",
+            "                                shot.velocity={x=p.velocity.x,y=p.velocity.y,z=p.velocity.z}\r\n",
+            "                                shot.radius=math.max(p.radius,endRadius)\r\n",
+            "                                shot.life=range/math.min(nativeSpeed,speed)\r\n",
+            "                                shot.handle=p.handle\r\n",
+            "                                group.shots[#group.shots+1]=shot\r\n",
+            "                                local raw=math.max(0,a:GetAbilityDamage(),a:GetSpecialValueFloat(\"damage\"))*(1+source:GetSpellAmp())\r\n",
+            "                                if linearNumber(raw) and raw>0 then group.raw=math.max(group.raw or 0,raw) end\r\n",
+            "                            end\r\n",
+            "                        else result.loose[#result.loose+1]=shot end\r\n",
+            "                    else\r\n",
+            "                        if name==fireName and linearNumber(shot.radius) then shot.radius=shot.radius*5/3 end\r\n",
+            "                        result.loose[#result.loose+1]=shot\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            else\r\n",
+            "                local known=source and bot.publicSourceIdentity and bot.publicSourceIdentity.units[source]\r\n",
+            "                local team=known and known.identity and tonumber(known.identity:match(\"^primary:(%d+):\"))\r\n",
+            "                if team~=bot:GetTeam() then\r\n",
+            "                    if name==fireName and linearNumber(shot.radius) then shot.radius=shot.radius*5/3 end\r\n",
+            "                    result.loose[#result.loose+1]=shot\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local overlaps=0\r\n",
+            "    local origin=bot:GetLocation()\r\n",
+            "    local function touches(shot)\r\n",
+            "        local p=shot.location\r\n",
+            "        local radius=shot.currentRadius or shot.radius\r\n",
+            "        return linearVector(p) and linearNumber(radius) and radius>=0\r\n",
+            "            and (origin.x-p.x)^2+(origin.y-p.y)^2<=radius*radius\r\n",
+            "    end\r\n",
+            "    for _,group in pairs(result.sources) do\r\n",
+            "        group.overlaps=0\r\n",
+            "        for _,shot in ipairs(group.shots) do if touches(shot) then group.overlaps=group.overlaps+1 end end\r\n",
+            "        overlaps=overlaps+group.overlaps\r\n",
+            "    end\r\n",
+            "    for _,shot in ipairs(result.loose) do if shot.fire and touches(shot) then overlaps=overlaps+1 end end\r\n",
+            "    for _,group in pairs(result.sources) do group.canConsume=overlaps==1 and group.overlaps==1 end\r\n",
+            "    return result\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function observeLinearFire(bot,enemy,history,group,at,previousBurn,priorFlight,hit)\r\n",
+            "    local flight=history.fireFlight\r\n",
+            "    if not group then\r\n",
+            "        if not flight and hit and hit.linear then flight=hit;history.fireFlight=hit end\r\n",
+            "        if not flight or at>flight.expires then return end\r\n",
+            "        local old=flight.linear\r\n",
+            "        if old then\r\n",
+            "            local dt=math.max(0,at-old.at)\r\n",
+            "            local shot={location={x=old.location.x+old.velocity.x*dt,y=old.location.y+old.velocity.y*dt},\r\n",
+            "                velocity=old.velocity,radius=old.radius,life=math.max(0,flight.expires-at)}\r\n",
+            "            return {shots={shot},raw=old.raw,consumed=old.hit,uncertain=not old.hit}\r\n",
+            "        end\r\n",
+            "        -- A debit can precede the native projectile's first public packet.\r\n",
+            "        -- Do not certify a stationary action in that unresolved interval.\r\n",
+            "        if flight.origin and linearNumber(flight.reach) then\r\n",
+            "            return {pending=true,origin=flight.origin,reach=flight.reach}\r\n",
+            "        end\r\n",
+            "        return {pending=true}\r\n",
+            "    end\r\n",
+            "    if #group.shots~=1 or not group.raw then\r\n",
+            "        history.untilReady[fireName]=nil\r\n",
+            "        group.ambiguous=true;return\r\n",
+            "    end\r\n",
+            "    local shot=group.shots[1]\r\n",
+            "    local prior=flight or hit or priorFlight\r\n",
+            "    local old=prior and prior.linear\r\n",
+            "    local dt=old and at-old.at\r\n",
+            "    local same=old and old.level==group.ability:GetLevel() and dt>=0\r\n",
+            "    if same then\r\n",
+            "        if linearHandle(old.handle) and linearHandle(shot.handle) then same=old.handle==shot.handle\r\n",
+            "        else\r\n",
+            "            local x=old.location.x+old.velocity.x*dt-shot.location.x\r\n",
+            "            local y=old.location.y+old.velocity.y*dt-shot.location.y\r\n",
+            "            same=dt<=interruptObservationWindow and x*x+y*y<=64*64\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local burn=fireBurnObservation(bot)\r\n",
+            "    if not same then\r\n",
+            "        old={firstSeen=at,level=group.ability:GetLevel(),burn=burn,raw=group.raw}\r\n",
+            "        local phase=prior and not prior.linear and prior.level==old.level and prior\r\n",
+            "        flight=phase or observedSpell(enemy,group.ability)\r\n",
+            "        flight.releasedAt=math.max(phase and phase.releasedAt or -math.huge,at-shot.life)\r\n",
+            "        flight.expires=math.min(phase and phase.expires or math.huge,at+shot.life)\r\n",
+            "        local active=enemy:GetCurrentActiveAbility()\r\n",
+            "        if not hasVisibleControlRefresh(enemy)\r\n",
+            "            and not (active and active:GetName()==fireName and active:IsInAbilityPhase()) then\r\n",
+            "            rememberSpellRelease(bot,enemy,history,flight,flight.releasedAt,\"linear-projectile\",false)\r\n",
+            "        end\r\n",
+            "    else\r\n",
+            "        old.raw=math.max(old.raw,group.raw)\r\n",
+            "        flight=prior\r\n",
+            "    end\r\n",
+            "    local baseline=old.burn\r\n",
+            "    local edge=previousBurn and at>=previousBurn.at and at-previousBurn.at<=interruptObservationWindow\r\n",
+            "        and burn.present and (not previousBurn.present or\r\n",
+            "            (burn.expires and previousBurn.expires and burn.expires>previousBurn.expires+0.2))\r\n",
+            "    local newEffect=burn.present and (not baseline.present or\r\n",
+            "        (burn.expires and baseline.expires and burn.expires>baseline.expires+0.2))\r\n",
+            "    if group.canConsume and (hit or (prior and prior.impactAt and not prior.interrupted) or edge or newEffect)\r\n",
+            "        and bot:WasRecentlyDamagedByHero(enemy,math.max(0,dt or 0)+0.04) then old.hit=true end\r\n",
+            "    old.at,old.location,old.velocity,old.handle,old.radius=at,shot.location,shot.velocity,shot.handle,shot.radius\r\n",
+            "    flight.linear=old\r\n",
+            "    history.fireFlight=flight\r\n",
+            "    group.raw,group.consumed=old.raw,old.hit\r\n",
+            "    group.uncertain=(baseline.present or (burn.present and not group.canConsume)) and not old.hit\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function linearFireBudget(bot,horizon,native)\r\n",
+            "    local result={damage=0,unknown=false}\r\n",
+            "    if not native then return result end\r\n",
+            "    for _,shot in ipairs(native.loose) do\r\n",
+            "        local eta,unknown=linearContact(bot,shot,horizon)\r\n",
+            "        if eta or unknown then result.unknown=true end\r\n",
+            "    end\r\n",
+            "    local groups={}\r\n",
+            "    for _,group in pairs(native.sources) do groups[#groups+1]=group end\r\n",
+            "    for _,group in ipairs(native.flights) do groups[#groups+1]=group end\r\n",
+            "    for _,group in ipairs(groups) do\r\n",
+            "        if group.pending then\r\n",
+            "            if not group.origin or GetUnitToLocationDistance(bot,group.origin)<=group.reach+32 then result.unknown=true end\r\n",
+            "        elseif not group.consumed then\r\n",
+            "            for _,shot in ipairs(group.shots) do\r\n",
+            "                local eta,unknown=linearContact(bot,shot,horizon)\r\n",
+            "                if unknown or ((eta~=nil) and (group.uncertain or group.ambiguous or not group.raw)) then result.unknown=true end\r\n",
+            "                if eta~=nil and group.raw then\r\n",
+            "                    result.damage=result.damage+bot:GetActualIncomingDamage(group.raw,DAMAGE_TYPE_MAGICAL)\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return result\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1138,
+          "before": [],
+          "after": [
+            "    local linear=readLinearFires(bot)\r\n"
+          ]
+        },
+        {
+          "startLine": 1172,
+          "before": [],
+          "after": [
+            "                local priorFlight=history.fireFlight\r\n"
+          ]
+        },
+        {
+          "startLine": 1173,
+          "before": [],
+          "after": [
+            "                local pending=observeLinearFire(bot,enemy,history,linear.sources[key],at,state.linearBurn,priorFlight,fire)\r\n",
+            "                if pending then linear.flights[#linear.flights+1]=pending end\r\n"
+          ]
+        },
+        {
+          "startLine": 1245,
+          "before": [],
+          "after": [
+            "    state.linearBurn=fireBurnObservation(bot);state.linearBurn.at=at\r\n",
+            "    return linear\r\n"
+          ]
+        },
+        {
+          "startLine": 1259,
+          "before": [
+            "    if not flight or flight.interrupted then return end\r\n"
+          ],
+          "after": [
+            "    if not flight or flight.interrupted or flight.linear then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 1497,
+          "before": [
+            "        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,wordAreaDamage=0,\r\n"
+          ],
+          "after": [
+            "        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,wordAreaDamage=0,linearSpellDamage=0,\r\n"
+          ]
+        },
+        {
+          "startLine": 1554,
+          "before": [
+            "    observeInterruptCasts(bot, enemies, projectiles)\r\n"
+          ],
+          "after": [
+            "    local linear=linearFireBudget(bot,horizon,observeInterruptCasts(bot, enemies, projectiles))\r\n",
+            "    result.linearSpellDamage=linear.damage\r\n",
+            "    result.unknownProjectile=result.unknownProjectile or linear.unknown\r\n"
+          ]
+        },
+        {
+          "startLine": 1910,
+          "before": [
+            "        result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage+result.wordAreaDamage\r\n"
+          ],
+          "after": [
+            "        result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage+result.wordAreaDamage+result.linearSpellDamage\r\n"
+          ]
+        },
+        {
+          "startLine": 1927,
+          "before": [
+            "    local dots = result.dotDamage + result.possibleDotDamage + result.wordAreaDamage\r\n"
+          ],
+          "after": [
+            "    local dots = result.dotDamage + result.possibleDotDamage + result.wordAreaDamage + result.linearSpellDamage\r\n"
+          ]
+        },
+        {
+          "startLine": 2264,
+          "before": [
+            "    local suffix=string.format(\" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d wordArea=%.1f\",risk.dotDamage or 0,\r\n",
+            "        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0,risk.wordAreaDamage or 0)\r\n"
+          ],
+          "after": [
+            "    local suffix=string.format(\" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d wordArea=%.1f linear=%.1f\",risk.dotDamage or 0,\r\n",
+            "        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0,risk.wordAreaDamage or 0,risk.linearSpellDamage or 0)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -194,6 +194,7 @@ return function(hero, choice, outfit)
         BOT_MODE_NONE=0,BOT_MODE_ROSHAN=99,UNIT_LIST_ALLIED_HEROES=1,UNIT_LIST_ENEMY_HEROES=2,
         ABILITY_BEHAVIOR_NOT_LEARNABLE=64,print=function()end,
         GetGameState=function()return 2 end,GAME_STATE_PRE_GAME=1,GAME_STATE_GAME_IN_PROGRESS=2},{__index=_G})
+    e.GetLinearProjectiles=function()return s.linear or {}end
     e._G=e;e.require=function()return {}end
     local j=setfenv(assert(loadfile(root..'/FunLib/jmz_func.lua')),e)()
     j.Skill=setfenv(assert(loadfile(root..'/FunLib/aba_skill.lua')),e)()

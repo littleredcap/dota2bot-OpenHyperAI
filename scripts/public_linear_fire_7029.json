@@ -1,0 +1,34 @@
+{
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "nativeFile": "scripts/npc/heroes/npc_dota_hero_dragon_knight.txt",
+  "nativeFileSha256": "c0ee1253a4d86c0d1e1ad591ae8a56c656ac809364860eb88e457def62d3b986",
+  "nativeFileBytes": 23076,
+  "spell": "dragon_knight_breathe_fire",
+  "owner": "npc_dota_hero_dragon_knight",
+  "damageByRank": [
+    80,
+    160,
+    240,
+    320
+  ],
+  "manaByRank": [
+    90,
+    95,
+    100,
+    105
+  ],
+  "cooldownByRank": [
+    14,
+    13,
+    12,
+    11
+  ],
+  "range": 750,
+  "speed": 1050,
+  "startRadius": 150,
+  "endRadius": 250,
+  "api": "GetLinearProjectiles(): visible ability/location/velocity/radius; use ability.GetCaster(). Optional handle is never required.",
+  "apiReference": "https://docs.moddota.com/lua_bots/",
+  "note": "Runtime geometry uses the public packet velocity, radius and visible ability values. Retained wire speed is not asserted to equal Bot API speed. Unseen caster level, damage, mana, current cooldown are not read."
+}

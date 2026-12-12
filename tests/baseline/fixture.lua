@@ -85,6 +85,7 @@ return function()
         BOT_MODE_NONE=0,BOT_MODE_LANING=1,BOT_MODE_RETREAT=2,BOT_MODE_ATTACK=3,
         BOT_ACTION_TYPE_DELAY=99,BOT_MODE_DESIRE_NONE=0,BOT_MODE_DESIRE_ABSOLUTE=1,
         BOT_MODE_DESIRE_VERYHIGH=.9,GAMEMODE_1V1MID=21,print=function()end}, {__index=_G})
+    e.GetLinearProjectiles=function()return s.linear or {}end
     e._G=e
     e.require=function()return {}end
     s.enemies={}

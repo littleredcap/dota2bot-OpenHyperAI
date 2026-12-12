@@ -434,6 +434,48 @@ test('future Word pursuit cannot interrupt an existing attack windup',function()
 end)
 
 
+-- Current public native shot plus the same real lane spell coordinator.
+local function fireLane(hero,incoming,health)
+    local s=setup(hero)
+    s.bot.hp=health or 660
+    s.enemy.name,s.enemy.damage,s.enemy.mana='npc_dota_hero_dragon_knight',125,incoming and 0 or 200
+    s.enemy.GetPlayerID=function()return 7 end
+    s.enemy.GetManaRegen=function()return 0 end
+    local a=s.ability('dragon_knight_breathe_fire')
+    a.level,a.trained=2,true
+    a.GetCaster=function()return s.enemy end
+    a.GetCooldown=function()return -1 end
+    a.GetCooldownTimeRemaining=function()error('private cooldown')end
+    a.special={damage=160,range=750,speed=1050,end_radius=250}
+    s.enemy.abilities={[0]=a}
+    s.linear={{ability=a,location={x=300,y=incoming and 0 or 500},
+        velocity={x=-1050,y=0},radius=150}}
+    return s
+end
+for _,hero in ipairs({'skeleton_king','shadow_shaman'})do
+ test('real '..hero..' can poke after a visible Fire misses',function()
+    local s=fireLane(hero)
+    local r=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    assert((r.linearSpellDamage or 0)==0 and not r.unknownProjectile)
+    assert(pick(s)==s.enemy)
+    s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][3]==s.enemy,'a real safe spell was lost after the shot missed')
+ end)
+end
+test('the paid Fire still blocks a new poke when the full trade leaves too little health',function()
+    local s=fireLane('skeleton_king',true)
+    denied(s,'trade-risk')
+end)
+test('sufficient health permits a normal counterpoke despite a known nonlethal shot',function()
+    local s=fireLane('skeleton_king',true,1000)
+    assert(pick(s)==s.enemy,'an already known nonlethal projectile became a hard veto')
+end)
+test('a missed enemy Fire never takes priority over our imminent last hit',function()
+    local s=fireLane('skeleton_king');s.creep.hp=40
+    denied(s,'last-hit-window')
+end)
+
+
 for _,err in ipairs(errors)do io.stderr:write(err,'\n')end
 assert(#errors==0,tostring(#errors)..' lane-poke failures')
 print('PASS R300 lane-poke admission: '..passed..' behavior checks')
