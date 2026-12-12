@@ -529,14 +529,17 @@ local function CourierUsageComplement()
 end
 
 
-function X.GetBotCourier( bot )
+function X.GetBotCourier( bot, visibleOnly )
 
 	local nPlayerID = bot:GetPlayerID()
+	if visibleOnly and (type(nPlayerID)~="number" or nPlayerID<0 or nPlayerID%1~=0) then return nil end
 
 	for nCourierID = 0, 4
 	do
 		local courier = GetCourier( nCourierID )
-		if courier:GetPlayerID() == nPlayerID
+		if courier~=nil and (not visibleOnly or (not courier:IsNull() and courier:CanBeSeen()
+			and courier:IsAlive() and courier:GetTeam()==bot:GetTeam()))
+			and courier:GetPlayerID() == nPlayerID
 		then
 			return courier
 		end
@@ -749,6 +752,31 @@ local function donorNeedsTango(item)
     return X.ConsiderItemDesire.item_tango_single(item)>BOT_ACTION_DESIRE_NONE
 end
 
+-- A 7029 pack has three ordinary charges. It competes for the next
+-- opening, but is neither a current heal nor a guaranteed delivery.
+local function hasTangoPack(holder,first,last)
+    for slot=first,last do
+        local stock=holder:GetItemInSlot(slot)
+        if stock and not stock:IsNull() and stock:GetName()=="item_tango" then
+            local count=stock:GetCurrentCharges()
+            if type(count)=="number" and count>=3 and count<math.huge then return true end
+        end
+    end
+    return false
+end
+
+local function pendingTangoPack(ally)
+    -- Only reached for a visible ally already eligible to wait. A client
+    -- unable to expose ally stock must not turn unknowns into a veto.
+    local ok,found=pcall(hasTangoPack,ally,9,14)
+    if ok and found then return "pending-tango-stash" end
+    if type(GetCourier)~="function" then return false end
+    local known,carrier=pcall(X.GetBotCourier,ally,true)
+    if not known or not carrier then return false end
+    ok,found=pcall(hasTangoPack,carrier,0,8)
+    if ok and found then return "pending-tango-courier" end
+end
+
 local function readySharedTango(item)
     if item==nil or (item.IsNull and item:IsNull()) or item:GetCurrentCharges()<1 or not item:IsFullyCastable()
         or X.IsItemInStash("item_tango_single") then return false end
@@ -818,11 +846,16 @@ local function shareTangoAllowed(item,ally)
         or ally:HasModifier("modifier_flask_healing") or ally:HasModifier("modifier_fountain_aura_buff") then return false end
     local route=sharedTangoRoute(ally)
     if route==nil then return false end
-    if route=="branch-in-backpack" or (route=="wait" and donorNeedsTango(item)) then
+    local defer
+    if route=="wait" then
+        if donorNeedsTango(item) then defer="donor-recovery"
+        else defer=pendingTangoPack(ally) end
+    elseif route=="branch-in-backpack" then defer=route end
+    if defer then
         if bot.xingyiLaneSafetyTrace and at>=(bot.xyTangoSlotTraceAt or -90)+1 then
             bot.xyTangoSlotTraceAt=at
             print(string.format("[XY tango-share-defer] t=%.3f donor=%s recipient=%s reason=%s",
-                at,bot:GetUnitName(),ally:GetUnitName(),route=="wait" and "donor-recovery" or route))
+                at,bot:GetUnitName(),ally:GetUnitName(),defer))
         end
         return false
     end

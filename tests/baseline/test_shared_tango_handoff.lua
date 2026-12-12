@@ -28,7 +28,6 @@ local function setup()
  end
  s.item=s:makeItem('item_tango',2);s.botItems[0]=s.item
  for i=0,5 do s.allyItems[i]=s:makeItem(i<2 and'item_branches'or'item_gauntlets',0)end
- s.allyItems[9]=s:makeItem('item_tango',3)
  s.bot.Action_UseAbilityOnEntity=function(_,item,ally)s.actions[#s.actions+1]={'unit',item:GetName(),ally}end
  s.bot.ActionImmediate_SwapItems=function(_,a,b)local x=s.botItems[a];s.botItems[a]=s.botItems[b];s.botItems[b]=x
   if a<6 and b>=6 and s.botItems[a]then s.botItems[a].readyAt=s.clock+6 end
@@ -50,8 +49,13 @@ local function setup()
  return s
 end
 
-test('R350 pending stash stock and three backpack spaces do not forbid a close useful share',function()
- local s=setup();local d,t,kind=s:consider();assert(d>0 and t==s.ally and kind=='unit','real pending-stock recipient rejected')
+test('stash stock is not actual recovery when a main slot can take the gift now',function()
+ local s=setup();s.allyItems[9]=s:makeItem('item_tango',3);s.allyItems[5]=nil
+ local d,t,kind=s:consider();assert(d>0 and t==s.ally and kind=='unit'and s:submit()~=false)
+end)
+test('R350 R366 backpack space alone cannot justify duplicating a confirmed reserve',function()
+ local s=setup();s.allyItems[9]=s:makeItem('item_tango',3)
+ assert(s:consider()==0 and s:submit()==false and s.j.Role.fLastGiveTangoTime==-90)
 end)
 test('a genuinely empty main slot remains available even if backpack gear leaves only one total space',function()
  local s=setup();s.allyItems[9]=nil;s.allyItems[5]=nil;for i=6,8 do s.allyItems[i]=s:makeItem('item_branches')end
@@ -64,7 +68,7 @@ test('late full inventory refuses before action and cooldown',function()
  assert(s:submit()==false and #s.actions==0 and s.j.Role.fLastGiveTangoTime==-90)
 end)
 test('late recipient recovery refuses without consuming the share',function()local s=setup();s.ally.hp=880;assert(s:submit()==false and #s.actions==0)end)
-test('a carried Tango blocks another gift while stash Tango does not',function()local s=setup();s.allyItems[6]=s:makeItem('item_tango',1);assert(s:consider()==0)end)
+test('a carried Tango blocks another gift',function()local s=setup();s.allyItems[6]=s:makeItem('item_tango',1);assert(s:consider()==0)end)
 test('a carried shared Tango blocks another gift',function()local s=setup();s.allyItems[6]=s:makeItem('item_tango_single',1);assert(s:consider()==0)end)
 test('ongoing recovery is not stocked with a redundant expiring gift',function()local s=setup();s.ally.modifiers={modifier_flask_healing=true};assert(s:consider()==0)end)
 test('no distant share acquires a movement order',function()local s=setup();s.ally.x=500;assert(s:consider()==0 and #s.actions==0)end)
@@ -75,7 +79,7 @@ test('an injured donor keeps the last full-strength Tango',function()local s=set
 test('a healthy donor may share its final charge',function()local s=setup();s.bot.hp=s.bot.maxhp;s.item=s:makeItem('item_tango',1);s.botItems[0]=s.item;assert(s:consider()>0)end)
 test('a same-player copied own body is not a recipient',function()local s=setup();s.ally.GetPlayerID=function()return 3 end;assert(s:consider()==0)end)
 test('dead and illusion recipients are rejected',function()for _,why in ipairs({'dead','illusion'})do local s=setup();s.ally[why]=true;assert(s:consider()==0)end end)
-test('full-strength pending supply does not create a second purchase or courier writer',function()local s=setup();s:consider();assert(#s.actions==0)end)
+test('full-strength pending supply does not create a second purchase or courier writer',function()local s=setup();s.allyItems[9]=s:makeItem('item_tango',3);s:consider();assert(#s.actions==0)end)
 test('R364 an otherwise edible gift does not displace an equipped branch',function()
  local s=setup();s:receive();s.env.ItemUsageThink();s.env.BuybackUsageThink()
  assert(#s.actions==0 and s.botItems[6]==s.gift and s.botItems[0]:GetName()=='item_branches')
@@ -370,6 +374,134 @@ test('observed R355 and R356 donor health examples preserve delayed eligibility'
   s.allyItems[3]=s:makeItem('item_flask',1);s.nearby={s.unit(650)}
   local d,a,k=s:consider();assert(d>0 and a==s.ally and k=='unit'and s:submit()~=false)
  end
+end)
+-- R366's first gift spent all 40 seconds in the backpack. The same
+-- recipient had a free main slot for the second one despite pending stock.
+local function refillScene()
+ local s=offer();s.clock=200.367;s.bot.hp=577;s.bot.maxhp=760;s.bot.modifiers={modifier_tango_heal=true}
+ s.ally.hp=565;s.ally.maxhp=880
+ s.pack=s:makeItem('item_tango',3)
+ s.cargo={};s.recipientCourier=s.unit(2600);s.recipientCourier.team=2
+ s.recipientCourier.GetPlayerID=function()return 2 end
+ s.recipientCourier.GetItemInSlot=function(_,slot)assert(slot>=0 and slot<=8);return s.cargo[slot]end
+ s.env.GetCourier=function(i)assert(i>=0 and i<=4);if i==4 then return s.recipientCourier end end
+ return s
+end
+test('R366 the donor can spare a charge but both the main hand and stash matter',function()
+ local s=refillScene();s.allyItems[9]=s.pack
+ assert(s:consider()==0 and s:submit()==false and #s.actions==0 and s.j.Role.fLastGiveTangoTime==-90)
+ s.clock=210.367;s.allyItems[9]=nil;s.cargo[0]=s.pack
+ assert(s:consider()==0 and s:submit()==false and #s.actions==0)
+ s.clock=251.2;s.cargo[0]=nil;s.allyItems[1]=s.pack
+ assert(s:consider()==0 and s:submit()==false and #s.actions==0)
+end)
+test('R364 confirmed courier stock still competes if recipes are also aboard',function()
+ local s=refillScene();s.bot.hp=s.bot.maxhp;s.clock=333.933
+ s.cargo[8]=s.pack;s.cargo[0]=s:makeItem('item_recipe_bracer');s.allyItems[9]=s:makeItem('item_recipe_magic_wand')
+ assert(s:consider()==0 and s:submit()==false and #s.actions==0)
+end)
+test('R366 main-slot handoff bypasses speculative cargo at 401 seconds',function()
+ local s=refillScene();s.clock=401.033;s.allyItems[5]=nil;s.cargo[0]=s.pack
+ s.env.GetCourier=function()error('direct handoff must not ask for cargo')end
+ local d,a,k=s:consider();assert(d>0 and a==s.ally and k=='unit' and s:submit()~=false)
+end)
+test('R355 R356 delayed handoffs stay eligible without a visible competing pack',function()
+ local s=refillScene();s.allyItems[3]=s:makeItem('item_flask',1);s.cargo[2]=s:makeItem('item_recipe_magic_wand')
+ assert(s:consider()>0 and s:submit()~=false and #s.actions==1)
+end)
+test('stock arriving late blocks submission without spending the original timer',function()
+ for _,where in ipairs({'stash','courier'})do
+  local s=refillScene();assert(s:consider()>0)
+  if where=='stash'then s.allyItems[14]=s.pack else s.cargo[8]=s.pack end
+  assert(s:submit()==false and #s.actions==0 and s.j.Role.fLastGiveTangoTime==-90)
+  s.allyItems[1]=nil;assert(s:submit()~=false and #s.actions==1)
+ end
+end)
+test('a selected direct handoff cannot become an unqualified backpack gift',function()
+ local s=refillScene();s.allyItems[1]=nil;s.allyItems[14]=s.pack;assert(s:consider()>0)
+ s.allyItems[1]=s:makeItem('item_branches')
+ assert(s:submit()==false and #s.actions==0)
+end)
+test('a used Salve opens space until gear occupies it, regardless of later Tango purchases',function()
+ local s=refillScene();s.allyItems[5]=s:makeItem('item_flask',1);assert(s:consider()>0)
+ s.allyItems[5]=nil;s.allyItems[9]=s.pack;s.ally.modifiers={modifier_flask_healing=true}
+ assert(s:consider()==0 and s:submit()==false)
+ s.ally.modifiers={};assert(s:consider()>0)
+ s.allyItems[5]=s:makeItem('item_circlet')
+ assert(s:submit()==false and #s.actions==0)
+end)
+test('only a full visible ordinary pack changes the cost of waiting',function()
+ for _,it in ipairs({{'item_tango',0},{'item_tango',1},{'item_tango',2},{'item_tango_single',3},{'item_flask',1}})do
+  local s=refillScene();s.allyItems[9]=s:makeItem(it[1],it[2])
+  assert(s:consider()>0 and s:submit()~=false)
+ end
+end)
+test('missing, unreadable or wrong-owner cargo does not certify pending stock',function()
+ for _,why in ipairs({'absent','exception','foreign','hidden','dead','enemy','null','invalid-owner','no-slot-api'})do
+  local s=refillScene();local c=s.recipientCourier;s.reads=0
+  c.GetItemInSlot=function()s.reads=s.reads+1;return s.pack end
+  if why=='absent'then s.env.GetCourier=nil
+  elseif why=='exception'then s.env.GetCourier=function()error('no courier API')end
+  elseif why=='foreign'then c.GetPlayerID=function()return 9 end
+  elseif why=='hidden'then c.visible=false;c.GetPlayerID=function()s.reads=s.reads+1 end
+  elseif why=='dead'then c.dead=true
+  elseif why=='enemy'then c.team=3
+  elseif why=='null'then c.IsNull=function()return true end
+  elseif why=='invalid-owner'then c.GetPlayerID=function()return nil end
+  elseif why=='no-slot-api'then c.GetItemInSlot=nil end
+  assert(s:consider()>0 and s:submit()~=false and s.reads==0,why)
+ end
+end)
+test('unreadable stash does not imply stock or hide a separately verified pack',function()
+ local s=refillScene();local read=s.ally.GetItemInSlot
+ s.ally.GetItemInSlot=function(self,i)if i>=9 then error('no stash data')end;return read(self,i)end
+ assert(s:consider()>0);s.cargo[1]=s.pack
+ assert(s:submit()==false and #s.actions==0)
+end)
+test('only stash and owner cargo slots are inspected after the ordinary eligibility rules',function()
+ local s=refillScene();local base=s.ally.GetItemInSlot;local owner=s.recipientCourier.GetItemInSlot
+ local invalid=false
+ s.ally.GetItemInSlot=function(self,i)if i<0 or i>14 then invalid=true end;return base(self,i)end
+ s.recipientCourier.GetItemInSlot=function(self,i)if i<0 or i>8 then invalid=true end;return owner(self,i)end
+ s.env.GetCourier=function(i)if i<0 or i>4 then invalid=true end;if i==4 then return s.recipientCourier end end
+ s.ally.x=190;assert(s:consider()==0)
+ s.ally.x=151;s.cargo[8]=s.pack;assert(s:consider()==0 and not invalid)
+end)
+test('unknown or negative owner identifiers cannot match an unknown courier owner',function()
+ for _,why in ipairs({'nil','negative','fraction'})do
+  local s=refillScene();local id
+  if why=='negative'then id=-1 elseif why=='fraction'then id=2.5 end
+  s.ally.GetPlayerID=function()return id end
+  s.recipientCourier.GetPlayerID=function()return id end
+  s.cargo[0]=s.pack
+  assert(s:consider()>0 and s:submit()~=false,why)
+ end
+end)
+test('a direct or out-of-range recipient never triggers a stash or courier scan',function()
+ local s=refillScene();local read=s.ally.GetItemInSlot;local extra=0
+ s.ally.GetItemInSlot=function(self,i)if i>=9 then extra=extra+1 end;return read(self,i)end
+ s.env.GetCourier=function()extra=extra+1 end
+ s.ally.x=190;assert(s:consider()==0)
+ s.ally.x=151;s.allyItems[5]=nil;assert(s:consider()>0 and s:submit()~=false)
+ assert(extra==0)
+end)
+test('a hidden courier and invalid owner never expose cargo, visible owner still qualifies',function()
+ local s=refillScene();local hidden=s.unit(100);hidden.visible=false
+ local touches=0;hidden.GetPlayerID=function()touches=touches+1;return 2 end
+ hidden.GetItemInSlot=function()touches=touches+1;return s.pack end
+ s.env.GetCourier=function(i)if i==0 then return hidden elseif i==4 then return s.recipientCourier end end
+ s.cargo[4]=s.pack;assert(s:submit()==false and touches==0)
+end)
+test('courier ownership and availability are checked anew at the writer',function()
+ local s=refillScene();s.cargo[0]=s.pack;local owner=s.recipientCourier.GetPlayerID
+ s.recipientCourier.GetPlayerID=function()return 4 end;assert(s:consider()>0)
+ s.recipientCourier.GetPlayerID=owner;assert(s:submit()==false and #s.actions==0)
+ s.recipientCourier.visible=false;assert(s:submit()~=false)
+end)
+test('a pack observed during waiting must not inhibit the next main-slot recovery check',function()
+ local s=refillScene();s.allyItems[13]=s.pack;assert(s:consider()==0)
+ s.allyItems[5]=nil;s.ally.modifiers={modifier_tango_heal=true};assert(s:submit()==false)
+ s.ally.modifiers={};assert(s:submit()~=false)
 end)
 for _,e in ipairs(errors)do io.stderr:write(e..'\n')end
 print(string.format('Shared Tango handoff: %d passed, %d failed',passed,#errors));if #errors>0 then os.exit(1)end

@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R366: 全队零死亡，镜像击杀持平，四项数值达标，满栏共享树过期; 资产 +252、兵金 +544、经验 +941、正补 +9、反补 +5，击杀0比0，全队资产 +2360",
+  "runtimeStatus": "R366 shared Tango handoff with pending supplies. 2114 checks, 149 syntax files, 64 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "c3a7c7f9cd75375c641484a051433f4b37833d6fb8cc033bf4490643f03b1dbe",
+    "ability_item_usage_generic.lua": "ee20f1303e83ed29550109651b8b445edebefb85c47c7993db9d553d01e1a1b6",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
@@ -774,6 +774,13 @@
           "TANGO-TREE-APPROACH"
         ],
         "patchSha256": "8e042b68ef6bf0f18a15e2b77e4885189306ffc0420547b8dacba93765bf0229"
+      },
+      {
+        "kind": "pending-tango",
+        "issues": [
+          "SHARED-TANGO-HANDOFF"
+        ],
+        "patchSha256": "946575df376f0714add59a7b4063bb892ebf20685712ed3d7f049948509e76df"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1650,15 +1657,15 @@
   "validation": {
     "lua51Syntax": 149,
     "luaTestEntries": 64,
-    "behaviorChecks": 2097,
+    "behaviorChecks": 2114,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R366-same-policy1valid1numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 2097,
+    "status": "R366 shared Tango handoff with pending supplies, complete 2114/149syntax/64entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 2114,
     "lastCompleteVerification": {
       "behaviorCode": "08ab9201f8d8077dae0db55b8155ea84d24ddf14",
       "lua51Syntax": 149,
@@ -1666,9 +1673,9 @@
       "behaviorChecks": 2097,
       "evidence": "docs/BOT_LANE_RETURN_CHECKS_20261212.md"
     },
-    "targetedBehaviorChecks": 212,
-    "targetedLuaTestEntries": 4,
-    "modifiedLuaSyntaxChecks": 7,
+    "targetedBehaviorChecks": 89,
+    "targetedLuaTestEntries": 1,
+    "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

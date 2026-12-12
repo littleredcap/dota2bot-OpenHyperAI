@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "5a7e6a318fe1f2b69ed65e4e16b8e826703fe9cd",
+  "files": {
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "c3a7c7f9cd75375c641484a051433f4b37833d6fb8cc033bf4490643f03b1dbe",
+      "resultSha256": "ee20f1303e83ed29550109651b8b445edebefb85c47c7993db9d553d01e1a1b6",
+      "issues": [
+        "SHARED-TANGO-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 531,
+          "before": [
+            "function X.GetBotCourier( bot )\r\n"
+          ],
+          "after": [
+            "function X.GetBotCourier( bot, visibleOnly )\r\n"
+          ]
+        },
+        {
+          "startLine": 534,
+          "before": [],
+          "after": [
+            "\tif visibleOnly and (type(nPlayerID)~=\"number\" or nPlayerID<0 or nPlayerID%1~=0) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 538,
+          "before": [
+            "\t\tif courier:GetPlayerID() == nPlayerID\r\n"
+          ],
+          "after": [
+            "\t\tif courier~=nil and (not visibleOnly or (not courier:IsNull() and courier:CanBeSeen()\r\n",
+            "\t\t\tand courier:IsAlive() and courier:GetTeam()==bot:GetTeam()))\r\n",
+            "\t\t\tand courier:GetPlayerID() == nPlayerID\r\n"
+          ]
+        },
+        {
+          "startLine": 751,
+          "before": [],
+          "after": [
+            "-- A 7029 pack has three ordinary charges. It competes for the next\r\n",
+            "-- opening, but is neither a current heal nor a guaranteed delivery.\r\n",
+            "local function hasTangoPack(holder,first,last)\r\n",
+            "    for slot=first,last do\r\n",
+            "        local stock=holder:GetItemInSlot(slot)\r\n",
+            "        if stock and not stock:IsNull() and stock:GetName()==\"item_tango\" then\r\n",
+            "            local count=stock:GetCurrentCharges()\r\n",
+            "            if type(count)==\"number\" and count>=3 and count<math.huge then return true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function pendingTangoPack(ally)\r\n",
+            "    -- Only reached for a visible ally already eligible to wait. A client\r\n",
+            "    -- unable to expose ally stock must not turn unknowns into a veto.\r\n",
+            "    local ok,found=pcall(hasTangoPack,ally,9,14)\r\n",
+            "    if ok and found then return \"pending-tango-stash\" end\r\n",
+            "    if type(GetCourier)~=\"function\" then return false end\r\n",
+            "    local known,carrier=pcall(X.GetBotCourier,ally,true)\r\n",
+            "    if not known or not carrier then return false end\r\n",
+            "    ok,found=pcall(hasTangoPack,carrier,0,8)\r\n",
+            "    if ok and found then return \"pending-tango-courier\" end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 820,
+          "before": [
+            "    if route==\"branch-in-backpack\" or (route==\"wait\" and donorNeedsTango(item)) then\r\n"
+          ],
+          "after": [
+            "    local defer\r\n",
+            "    if route==\"wait\" then\r\n",
+            "        if donorNeedsTango(item) then defer=\"donor-recovery\"\r\n",
+            "        else defer=pendingTangoPack(ally) end\r\n",
+            "    elseif route==\"branch-in-backpack\" then defer=route end\r\n",
+            "    if defer then\r\n"
+          ]
+        },
+        {
+          "startLine": 824,
+          "before": [
+            "                at,bot:GetUnitName(),ally:GetUnitName(),route==\"wait\" and \"donor-recovery\" or route))\r\n"
+          ],
+          "after": [
+            "                at,bot:GetUnitName(),ally:GetUnitName(),defer))\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
