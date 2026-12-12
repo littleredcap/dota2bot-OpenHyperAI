@@ -1,0 +1,36 @@
+
+local fixture=dofile('tests/baseline/patch742_fixture.lua')
+local function run(label,x,y,at,px,py)
+ local s=fixture('shadow_shaman');s.clock=at;s.j.IsValidHero=s.actualIsValidHero
+ s.bot.hp,s.bot.maxhp=721,800
+ s.bot.GetLocation=function()return {x=x,y=y,z=0}end
+ local dk=s.unit(0);dk.name,dk.damage,dk.mana='npc_dota_hero_dragon_knight',0,6
+ dk.GetLocation=function()return {x=6192.71875,y=-3990.90625,z=0}end
+ dk.GetPlayerID=function()return 7 end;dk.GetManaRegen=function()return 0 end;dk.FindItemSlot=function()return -1 end
+ local a=s.ability('dragon_knight_breathe_fire');a.level,a.trained=2,true
+ a.GetCooldown=function()return -1 end
+ a.GetCooldownTimeRemaining=function()error('private cooldown read')end
+ a.GetCaster=function()return dk end
+ a.GetCastPoint=function()return .2 end;a.GetManaCost=function()return 95 end
+ a.special={damage=160,range=750,speed=1050,end_radius=250}
+ dk.abilities={[0]=a};s.nearby={dk}
+ s.linear={{ability=a,location={x=px,y=py,z=0},velocity={x=458.839935,y=-1329.022949,z=0},radius=150,handle=2241}}
+ local r=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+ print(string.format('%s,%.6f,%.6f,%.6f,%.3f,%.3f,%s,%d',label,at,x,y,r.linearSpellDamage,r.damage,tostring(r.unknownProjectile),#s.actions))
+ return r
+end
+print('profile,time,bodyX,bodyY,linearSpellDamage,total,unknownProjectile,actions')
+local birth=327.266667
+local bx,by=6133.75,-4932.40625
+local px,py=6176.071777,-3970.02002
+local tx,ty=6445.09375,-4296.90625
+local norm=math.sqrt((tx-bx)^2+(ty-by)^2)
+local now=run('recorded-geometry',bx,by,birth,px,py)
+assert(now.linearSpellDamage==0)
+for _,speed in ipairs({285,330})do
+ local dt=.45
+ local dx,dy=(tx-bx)/norm*speed*dt,(ty-by)/norm*speed*dt
+ local stop=run('hold-at-'..speed,bx,by,birth+dt,px+458.839935*dt,py-1329.022949*dt)
+ local go=run('toward-visible-target-'..speed,bx+dx,by+dy,birth+dt,px+458.839935*dt,py-1329.022949*dt)
+ assert(stop.linearSpellDamage==0 and go.linearSpellDamage==160)
+end

@@ -1,0 +1,117 @@
+{
+  "analysisBase": "79273759102670dbd59f98b28d16f83352d9b7f0",
+  "behaviorCode": "6f9a469540f12e66ed11c125ac9f951a9e9095ae",
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "liveTrials": 0,
+  "noClient": true,
+  "noBotBuild": true,
+  "noBehaviorChanges": true,
+  "relatedFault": "LANE-RELEASED-LINEAR-SPELL",
+  "observations": 12,
+  "distinctPhysicalCasts": 9,
+  "ordinaryLifeOnly": true,
+  "maxSnapshotLagTicks": 1,
+  "assumptions": {
+    "screenSpeed": 330,
+    "delaySeconds": 0.1,
+    "hullAllowance": 24,
+    "directions": 360,
+    "finiteDistance": 750,
+    "startRadius": 150,
+    "endRadius": 250,
+    "ignores": [
+      "turning",
+      "terrain",
+      "unit collision",
+      "action occupancy"
+    ],
+    "packetSource": "Replay wire; not a captured Bot API packet",
+    "speedIsSensitivityInput": true
+  },
+  "idealDirectionsRemaining": 4,
+  "noIdealDirectionAtBaseline": 8,
+  "sensitivityHullDelayCombinations": 8,
+  "sensitivityProfiles": 96,
+  "possibleWindows": [
+    {
+      "round": "375",
+      "match": "9137586139",
+      "actor": "SS",
+      "analysisAt": "268.933333",
+      "logLine": "10208",
+      "impact": "269.4",
+      "actualDamage": "57"
+    },
+    {
+      "round": "375",
+      "match": "9137586139",
+      "actor": "SS",
+      "analysisAt": "327.266667",
+      "logLine": "12142",
+      "impact": "327.733",
+      "actualDamage": "113"
+    },
+    {
+      "round": "375",
+      "match": "9137586139",
+      "actor": "SS",
+      "analysisAt": "418.4",
+      "logLine": "15062",
+      "impact": "418.8",
+      "actualDamage": "112"
+    },
+    {
+      "round": "375",
+      "match": "9137586139",
+      "actor": "SS",
+      "analysisAt": "446.6",
+      "logLine": "16008",
+      "impact": "447.0",
+      "actualDamage": "112"
+    }
+  ],
+  "probe": {
+    "runtime": "Lua5.1",
+    "actualFunction": "J.GetVisibleThreatBudget",
+    "profiles": 5,
+    "noSubmittedActions": true,
+    "rawFireDamage": 160,
+    "actualReplayDamage": 113,
+    "note": "Five controlled spatial function samples; does not execute an attack path or certify a better live action."
+  },
+  "matches": [
+    {
+      "round": 373,
+      "match": "9137472425",
+      "behaviorCode": "44de43abdae6da1064769a7e3353aa348bf81a46",
+      "replaySha256": "7208416e34a27e93b642217848e0c4cebca4afec392f2f26c5292c560bfe3b43",
+      "consoleSha256": "d5f3c9f2baa6669f655734da1c74349ff53f6e4b76405b4af3ec36796348d5ae"
+    },
+    {
+      "round": 374,
+      "match": "9137528625",
+      "behaviorCode": "56c04669980425e3755163c771da322d33097f6b",
+      "replaySha256": "58762a1ae2dd6fe4fa9604b92bbb6fa4466120a85198c165ed17f80642ac6a1b",
+      "consoleSha256": "da8ab5d0c76efcfe09c899434741ac0d377630459a834dfb19dec7e1c6bbc296"
+    },
+    {
+      "round": 375,
+      "match": "9137586139",
+      "behaviorCode": "a7136f0fd44e95804a0ff2a040018d6375b26ff1",
+      "replaySha256": "44de19963b2ba08a89be88c48374d80aaf9a4be6ee926bba1f265cec177b4b23",
+      "consoleSha256": "937f0f59596e4438ce1d2cd26bb956cf3c2d1ee5dd09b69da33178076ff80024"
+    }
+  ],
+  "artifacts": {
+    "routeScreen": "f44abaf17c13d3ada794154b8c4f4ef22ee6e53e85b47cbe2782378b3a8334c8",
+    "routeScript": "3718a71b4e59b6483191a21eeb8fc9b056b455d5274d19ea9aeb59d7395d76f3",
+    "sensitivity": "764fcc5383e742f4d918414e6128b4400a669758d7b21ac6aee57b60ecf87658",
+    "probeSource": "683503d468b953e35d3be96665228d2617f256becba3b0fde42dda509aab1211",
+    "probeOutput": "0952bead3220f2fb879400bc27e968d3412573e8e21119cc0bf81d572c2c5d39"
+  },
+  "sourceFiles": {
+    "bots/FunLib/jmz_func.lua": "d5777bf146ded2d2becdf269ad30fb6cc64927e62a098d7f56e9b7b10dc0e279",
+    "tests/baseline/patch742_fixture.lua": "4e77f37eaa61b1e72d18732849282c1c58b44ef07b316d845263f31d67451eef"
+  }
+}
