@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R369: 同组合击杀0比2，术士退到一半回头，龙骑被瞄准后走去收兵; 资产 -996、兵金 +194、经验 -304、正补 +1、反补 -2，击杀0比2，全队资产 +1655",
+  "runtimeStatus": "R369 crossfire exits and tower retries. 2491 checks, 155 syntax files, 70 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "ee20f1303e83ed29550109651b8b445edebefb85c47c7993db9d553d01e1a1b6",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "328e843f98065a759e7e6aa2df67bf849002ce00948a9c48e2496c187f811308",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "3a27e3aaf9bfcca61422ad5aff83bd467c057124e5a8aaa5f0823f6a689613a4",
+    "mode_team_roam_generic.lua": "2f485d1a258e5a2bcf4caa17831cca2abc8ce88a229835a5a6a7b9ef090d7363",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "d4694a162112baa1e568137ea3df67904ea9115e68f48315ace3814dce69d2bd"
+    "FunLib/jmz_func.lua": "0930ec496b915b180a7c2ffb98a9bf622a002ec975a34959db7345862be9dabf"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -640,6 +640,13 @@
           "LANE-CONTROL-EXPOSURE"
         ],
         "patchSha256": "a4dd7ef02cda2cf7a2da16d49071f85942e4440b56b47c786ab2ec290a6d5e20"
+      },
+      {
+        "kind": "lane-handoff",
+        "issues": [
+          "LANE-CROSSFIRE-HANDOFF"
+        ],
+        "patchSha256": "346b2110da2f58c082661c32cf5752323dc2a3ea1b0aeca0051d6c3d9fcc8dfc"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1574,6 +1581,14 @@
           "LANE-COVERED-TOWER"
         ],
         "patchSha256": "8299b97bd7c0cfdd2ae738daf356236eef8bac42c4f23e06132393388688bb1b"
+      },
+      {
+        "kind": "lane-handoff",
+        "issues": [
+          "LANE-CROSSFIRE-HANDOFF",
+          "LANE-COVERED-TOWER"
+        ],
+        "patchSha256": "346b2110da2f58c082661c32cf5752323dc2a3ea1b0aeca0051d6c3d9fcc8dfc"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1669,17 +1684,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 152,
-    "luaTestEntries": 67,
-    "behaviorChecks": 2354,
+    "lua51Syntax": 155,
+    "luaTestEntries": 70,
+    "behaviorChecks": 2491,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R369-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 2354,
+    "status": "R369 crossfire exits and tower retries, complete 2491/155syntax/70entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 2491,
     "lastCompleteVerification": {
       "behaviorCode": "5665e53a8c1f2f7e7ea9adde3b8e00fd0681da82",
       "lua51Syntax": 152,
@@ -1687,9 +1702,9 @@
       "behaviorChecks": 2354,
       "evidence": "docs/BOT_CONTROL_EXITS_20261212.md"
     },
-    "targetedBehaviorChecks": 124,
-    "targetedLuaTestEntries": 2,
-    "modifiedLuaSyntaxChecks": 3,
+    "targetedBehaviorChecks": 137,
+    "targetedLuaTestEntries": 3,
+    "modifiedLuaSyntaxChecks": 5,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

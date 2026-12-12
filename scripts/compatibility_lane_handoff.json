@@ -1,0 +1,440 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "2d1d4f67080b9cd6e4c12ce96a624551af7df7b9",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "d4694a162112baa1e568137ea3df67904ea9115e68f48315ace3814dce69d2bd",
+      "resultSha256": "0930ec496b915b180a7c2ffb98a9bf622a002ec975a34959db7345862be9dabf",
+      "issues": [
+        "LANE-CROSSFIRE-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 2343,
+          "before": [],
+          "after": [
+            "local function lowCrossfireReserve(bot,risk)\r\n",
+            "    local available=bot:GetHealth()+math.max(0,bot:GetHealthRegen())*laneTradeRiskWindow\r\n",
+            "    return available-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve and crossfire(bot,risk)\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- A mark on ourselves is observable even when its caster is not. Do not\r\n",
+            "-- turn that into guessed damage, an assumed cooldown or a TP prohibition.\r\n",
+            "-- Only reconsider walking up to a creep, before an attack is committed.\r\n",
+            "local function markedCreepApproach(bot,risk,at,picked)\r\n",
+            "    if not bot:HasModifier(\"modifier_sniper_assassinate\")\r\n",
+            "        or not lowCrossfireReserve(bot,risk) then return nil end\r\n",
+            "    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()\r\n",
+            "    local creep=bot:GetTarget()\r\n",
+            "    if picked then\r\n",
+            "        if not picked.marked or not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10\r\n",
+            "            or (creep and creep~=picked.pursuitTarget) then return nil end\r\n",
+            "        if not creep and mode==BOT_MODE_TEAM_ROAM then creep=picked.pursuitTarget end\r\n",
+            "    end\r\n",
+            "    if (mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM)\r\n",
+            "        or (action~=BOT_ACTION_TYPE_ATTACK\r\n",
+            "            and not (picked and action==BOT_ACTION_TYPE_NONE))\r\n",
+            "        or not creep or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()\r\n",
+            "        or creep:GetTeam()~=GetOpposingTeam() or not isUnownedLaneCreep(creep)\r\n",
+            "        or GetUnitToUnitDistance(bot,creep)<=bot:GetAttackRange()+50 then return nil end\r\n",
+            "    local imminent,control,arrival=imminentLaneControl(bot,risk,creep,true)\r\n",
+            "    if not imminent or J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "    local destination=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "    if not destination then return nil end\r\n",
+            "    risk.channelControl,risk.channelArrival=control,arrival\r\n",
+            "    return {destination=destination,reason=\"marked-crossfire\",controlExposure=true,\r\n",
+            "        marked=true,pursuitTarget=creep,pickedAt=at}\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2347,
+          "before": [
+            "    if melee and (openingTradeActors[bot:GetUnitName()] or (not previous and\r\n",
+            "        (bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve or (risk.minionDamage or 0)<=0))) then return nil end\r\n",
+            "    if not inSideLaneWindow(bot,at) or risk.disengage or risk.heroDamage<=0\r\n",
+            "        or J.CanNotUseAction(bot) or J.IsAttacking(bot) or bot:IsRooted()\r\n"
+          ],
+          "after": [
+            "    if melee and openingTradeActors[bot:GetUnitName()] then return nil end\r\n",
+            "    -- A lethal sample can persist between issuing the movement and\r\n",
+            "    -- leaving enemy range. The emergency keeps its original priority.\r\n",
+            "    local follow=previous and previous.crossfireLeg\r\n",
+            "    if not inSideLaneWindow(bot,at) or risk.heroDamage<=0\r\n",
+            "        or (risk.disengage and not (follow and risk.lethal and not risk.fieldPresent)) then return nil end\r\n",
+            "    if follow and at==previous.started and not bot:GetTarget()\r\n",
+            "        and not bot:GetAttackTarget() and not bot:GetCurrentActiveAbility() then\r\n",
+            "        return {destination=previous.destination,reason=\"finish-retreat-leg\",controlExposure=true,justSubmitted=true}\r\n",
+            "    end\r\n",
+            "    if J.CanNotUseAction(bot) or J.IsAttacking(bot) or bot:IsRooted()\r\n"
+          ]
+        },
+        {
+          "startLine": 2354,
+          "before": [],
+          "after": [
+            "        if previous.crossfireLeg and not lowCrossfireReserve(bot,risk) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 2361,
+          "before": [],
+          "after": [
+            "    if not openingTradeActors[bot:GetUnitName()] then\r\n",
+            "        local marked=markedCreepApproach(bot,risk,at,picked)\r\n",
+            "        if marked or (picked and picked.marked) then return marked end\r\n",
+            "    end\r\n",
+            "    if melee and (bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "        or (risk.minionDamage or 0)<=0) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 2608,
+          "before": [
+            "    if not (midField or towerChase or controlExposure or sideField or eligibleForTradeRetreat(bot, at))\r\n"
+          ],
+          "after": [
+            "    -- Crossing the lethal threshold by a few HP cannot alone make a\r\n",
+            "    -- counterattack safe. Remember one actually submitted escape and keep\r\n",
+            "    -- it only while both hostile sources and the low reserve persist.\r\n",
+            "    local crossfireLeg=risk and risk.disengage and risk.lethal and not risk.fieldPresent\r\n",
+            "        and not midField and not towerChase and not controlExposure\r\n",
+            "        and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)\r\n",
+            "        and bot:GetAttackRange()>=326 and crossfire(bot,risk)\r\n",
+            "    if not (midField or towerChase or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))\r\n"
+          ]
+        },
+        {
+          "startLine": 2625,
+          "before": [
+            "        midField = midField, towerChase = towerChase, controlExposure = controlExposure,\r\n"
+          ],
+          "after": [
+            "        midField = midField, towerChase = towerChase, controlExposure = controlExposure or crossfireLeg,\r\n",
+            "        crossfireLeg = crossfireLeg or (controlExposure and risk.laneExit.marked),\r\n"
+          ]
+        },
+        {
+          "startLine": 2633,
+          "before": [
+            "    if risk and not midField and not towerChase and not controlExposure and not sideField then\r\n"
+          ],
+          "after": [
+            "    if risk and not midField and not towerChase and not controlExposure and not crossfireLeg and not sideField then\r\n"
+          ]
+        },
+        {
+          "startLine": 2650,
+          "before": [],
+          "after": [
+            "        and not bot:HasModifier(\"modifier_sniper_assassinate\")\r\n"
+          ]
+        },
+        {
+          "startLine": 2651,
+          "before": [
+            "        and not (bot.publicLaneRetreat and bot.publicLaneRetreat.sideField)\r\n"
+          ],
+          "after": [
+            "        and not (bot.publicLaneRetreat and (bot.publicLaneRetreat.sideField or bot.publicLaneRetreat.crossfireLeg))\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "3a27e3aaf9bfcca61422ad5aff83bd467c057124e5a8aaa5f0823f6a689613a4",
+      "resultSha256": "2f485d1a258e5a2bcf4caa17831cca2abc8ce88a229835a5a6a7b9ef090d7363",
+      "issues": [
+        "LANE-CROSSFIRE-HANDOFF",
+        "LANE-COVERED-TOWER"
+      ],
+      "operations": [
+        {
+          "startLine": 30,
+          "before": [],
+          "after": [
+            "-- One voluntary approach per tower and observed group. Remember only\r\n",
+            "-- submitted steps, never bids. A focus change is not a fresh wave.\r\n",
+            "local steppedCover={}\r\n"
+          ]
+        },
+        {
+          "startLine": 105,
+          "before": [],
+          "after": [
+            "local function noteCover(event,tower,reason)\r\n",
+            "    if bot.xingyiLaneSafetyTrace then\r\n",
+            "        local distance=-1\r\n",
+            "        local sample=bot.publicLaneThreat\r\n",
+            "        local risk=sample and sample.at==DotaTime() and sample.risk\r\n",
+            "        if tower and not tower:IsNull() and tower:CanBeSeen() then distance=GetUnitToUnitDistance(bot,tower) end\r\n",
+            "        print(string.format(\"[XY covered-tower] t=%.3f hero=%s event=%s distance=%.1f reason=%s range=%d risk=%.1f\",\r\n",
+            "            DotaTime(),bot:GetUnitName(),event,distance,reason,bot:GetAttackRange(),risk and risk.damage or -1))\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Compare current visible allies with the previous handles, without\r\n",
+            "-- querying remembered units. New arrivals must provide their own cover.\r\n",
+            "local function alreadyStepped(previous,creep)\r\n",
+            "    if previous then\r\n",
+            "        for _,old in ipairs(previous) do\r\n",
+            "            if creep==old then return true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function enoughCover(count,healthy)\r\n",
+            "    return count>=3 and healthy>=2\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 109,
+          "before": [
+            "    if not risk or risk.damage~=0 or risk.disengage or risk.laneExit or risk.fieldPresent\r\n",
+            "        or risk.unknownField or risk.unknownProjectile or X.CanNotUseAttack(bot)\r\n",
+            "        or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() or bot:GetAttackTarget()\r\n",
+            "        or bot:WasRecentlyDamagedByAnyHero(2) or J.GetHP(bot)<0.8 then return false end\r\n"
+          ],
+          "after": [
+            "    if not risk then return false,\"stale-risk\" end\r\n",
+            "    if risk.damage~=0 then return false,\"damage\" end\r\n",
+            "    if risk.disengage or risk.laneExit or risk.fieldPresent or risk.unknownField or risk.unknownProjectile then\r\n",
+            "        return false,\"unsafe\"\r\n",
+            "    end\r\n",
+            "    if X.CanNotUseAttack(bot) or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() or bot:GetAttackTarget()\r\n",
+            "        or bot:WasRecentlyDamagedByAnyHero(2) or J.GetHP(bot)<0.8 then return false,\"actor\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 114,
+          "before": [
+            "    if mode~=BOT_MODE_LANING and not (plan and mode==BOT_MODE_TEAM_ROAM) then return false end\r\n"
+          ],
+          "after": [
+            "    if mode~=BOT_MODE_LANING and not (plan and mode==BOT_MODE_TEAM_ROAM) then return false,\"mode\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 116,
+          "before": [
+            "        if bot:GetTarget()~=tower or at>=plan.untilTime\r\n",
+            "            or (plan.dest and at>=plan.arriveBy and GetUnitToLocationDistance(bot,plan.dest)>35)\r\n",
+            "            or (action~=BOT_ACTION_TYPE_IDLE and not (plan.dest and action==BOT_ACTION_TYPE_MOVE_TO)) then return false end\r\n",
+            "    elseif bot:GetTarget() or action~=BOT_ACTION_TYPE_IDLE or bot:GetAnimActivity()~=1500 then return false end\r\n"
+          ],
+          "after": [
+            "        if bot:GetTarget()~=tower then return false,\"target-changed\" end\r\n",
+            "        if at>=plan.untilTime then return false,\"deadline\" end\r\n",
+            "        if plan.dest and at>=plan.arriveBy and GetUnitToLocationDistance(bot,plan.dest)>35 then return false,\"step-timeout\" end\r\n",
+            "        if action~=BOT_ACTION_TYPE_IDLE and not (plan.dest and action==BOT_ACTION_TYPE_MOVE_TO) then return false,\"action\" end\r\n",
+            "    elseif bot:GetTarget() or action~=BOT_ACTION_TYPE_IDLE or bot:GetAnimActivity()~=1500 then return false,\"busy\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 121,
+          "before": [
+            "        or tower:HasModifier(\"modifier_backdoor_protection\") then return false end\r\n"
+          ],
+          "after": [
+            "        or tower:HasModifier(\"modifier_backdoor_protection\") then return false,\"tower\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 125,
+          "before": [
+            "    if range<=320 or speed<=0 or distance>1200\r\n",
+            "        or #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0 then return false end\r\n"
+          ],
+          "after": [
+            "    if range<=320 or speed<=0 or distance>1200 then return false,\"reach\" end\r\n",
+            "    if #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0 then return false,\"defender\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 130,
+          "before": [
+            "        or GetUnitToUnitDistance(focus,tower)>tower:GetAttackRange() then return false end\r\n",
+            "    local cover,healthy=0,0\r\n"
+          ],
+          "after": [
+            "        or GetUnitToUnitDistance(focus,tower)>tower:GetAttackRange() then return false,\"focus\" end\r\n",
+            "    local previous=distance>range and not (plan and plan.dest) and steppedCover[tower:GetUnitName()]\r\n",
+            "    local cover,healthy,fresh,ready={},0,0,0\r\n"
+          ]
+        },
+        {
+          "startLine": 136,
+          "before": [
+            "            cover=cover+1\r\n",
+            "            if c:GetHealth()>=c:GetMaxHealth()*0.5 then healthy=healthy+1 end\r\n"
+          ],
+          "after": [
+            "            cover[#cover+1]=c\r\n",
+            "            local fit=c:GetHealth()>=c:GetMaxHealth()*0.5\r\n",
+            "            if fit then healthy=healthy+1 end\r\n",
+            "            if previous and not alreadyStepped(previous,c) then\r\n",
+            "                fresh=fresh+1\r\n",
+            "                if fit then ready=ready+1 end\r\n",
+            "            end\r\n"
+          ]
+        },
+        {
+          "startLine": 140,
+          "before": [
+            "    if cover<3 or healthy<2 or J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return false end\r\n",
+            "    return true,distance,range,speed\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function noteCover(event,tower)\r\n",
+            "    if bot.xingyiLaneSafetyTrace then\r\n",
+            "        local distance=-1\r\n",
+            "        if tower and not tower:IsNull() and tower:CanBeSeen() then distance=GetUnitToUnitDistance(bot,tower) end\r\n",
+            "        print(string.format(\"[XY covered-tower] t=%.3f hero=%s event=%s distance=%.1f\",\r\n",
+            "            DotaTime(),bot:GetUnitName(),event,distance))\r\n"
+          ],
+          "after": [
+            "    if not enoughCover(#cover,healthy) then return false,\"cover\" end\r\n",
+            "    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return false,\"creep-shot\" end\r\n",
+            "    if previous and not enoughCover(fresh,ready) then\r\n",
+            "        if not plan and not previous.reported then\r\n",
+            "            previous.reported=true\r\n",
+            "            noteCover(\"skip\",tower,\"same-cover\")\r\n",
+            "        end\r\n",
+            "        return false,\"same-cover\"\r\n"
+          ]
+        },
+        {
+          "startLine": 151,
+          "before": [],
+          "after": [
+            "    return true,distance,range,speed,cover\r\n"
+          ]
+        },
+        {
+          "startLine": 159,
+          "before": [
+            "    local ok,distance,range,speed=coveredWindow(tower,plan)\r\n"
+          ],
+          "after": [
+            "    local ok,distance,range,speed,cover=coveredWindow(tower,plan)\r\n"
+          ]
+        },
+        {
+          "startLine": 161,
+          "before": [
+            "        noteCover(\"yield\",tower)\r\n"
+          ],
+          "after": [
+            "        noteCover(\"yield\",tower,distance)\r\n"
+          ]
+        },
+        {
+          "startLine": 169,
+          "before": [
+            "        noteCover(\"priority\",tower)\r\n"
+          ],
+          "after": [
+            "        noteCover(\"priority\",tower,\"role-target\")\r\n"
+          ]
+        },
+        {
+          "startLine": 175,
+          "before": [
+            "        if X.SubmitSelectedAttack(tower,\"tower-creep\") then noteCover(\"attack\",tower) end\r\n"
+          ],
+          "after": [
+            "        if X.SubmitSelectedAttack(tower,\"tower-creep\") then noteCover(\"attack\",tower,\"attack-submitted\")\r\n",
+            "        else noteCover(\"yield\",tower,\"attack-rejected\") end\r\n"
+          ]
+        },
+        {
+          "startLine": 182,
+          "before": [
+            "        noteCover(\"blocked\",tower)\r\n"
+          ],
+          "after": [
+            "        noteCover(\"blocked\",tower,\"impassable\")\r\n"
+          ]
+        },
+        {
+          "startLine": 190,
+          "before": [
+            "    noteCover(\"step\",tower)\r\n"
+          ],
+          "after": [
+            "    steppedCover[tower:GetUnitName()]=cover\r\n",
+            "    noteCover(\"step\",tower,plan.final and \"final\" or \"approach\")\r\n"
+          ]
+        },
+        {
+          "startLine": 315,
+          "before": [
+            "        if coveredPush then releaseSelection(towerCreep) end\r\n"
+          ],
+          "after": [
+            "        if coveredPush then noteCover(\"priority\",towerCreep,\"role-target\");releaseSelection(towerCreep) end\r\n"
+          ]
+        },
+        {
+          "startLine": 324,
+          "before": [
+            "            if coveredWindow(towerCreep,coveredPush) then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end\r\n",
+            "            noteCover(\"yield\",towerCreep)\r\n"
+          ],
+          "after": [
+            "            local allowed,reason=coveredWindow(towerCreep,coveredPush)\r\n",
+            "            if allowed then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end\r\n",
+            "            noteCover(\"yield\",towerCreep,reason)\r\n"
+          ]
+        },
+        {
+          "startLine": 350,
+          "before": [
+            "                    noteCover(\"selected\",candidate)\r\n"
+          ],
+          "after": [
+            "                    noteCover(\"selected\",candidate,distance>range and \"approach\" or \"in-range\")\r\n"
+          ]
+        },
+        {
+          "startLine": 380,
+          "before": [],
+          "after": [
+            "    if coveredPush then noteCover(\"yield\",towerCreep,\"mode-end\") end\r\n"
+          ]
+        },
+        {
+          "startLine": 400,
+          "before": [
+            "        if coveredPush then releaseSelection(towerCreep) end\r\n"
+          ],
+          "after": [
+            "        if coveredPush then noteCover(\"yield\",towerCreep,\"retreat\");releaseSelection(towerCreep) end\r\n"
+          ]
+        },
+        {
+          "startLine": 403,
+          "before": [],
+          "after": [
+            "        if exit and exit.justSubmitted then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 434,
+          "before": [
+            "        if J.CanNotUseAction(bot) then releaseSelection(towerCreep); return end\r\n"
+          ],
+          "after": [
+            "        if J.CanNotUseAction(bot) then noteCover(\"yield\",towerCreep,\"action\");releaseSelection(towerCreep); return end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

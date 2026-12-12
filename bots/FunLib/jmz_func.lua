@@ -2341,17 +2341,58 @@ local function crossfire(bot,risk)
     return false
 end
 
+local function lowCrossfireReserve(bot,risk)
+    local available=bot:GetHealth()+math.max(0,bot:GetHealthRegen())*laneTradeRiskWindow
+    return available-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve and crossfire(bot,risk)
+end
+
+-- A mark on ourselves is observable even when its caster is not. Do not
+-- turn that into guessed damage, an assumed cooldown or a TP prohibition.
+-- Only reconsider walking up to a creep, before an attack is committed.
+local function markedCreepApproach(bot,risk,at,picked)
+    if not bot:HasModifier("modifier_sniper_assassinate")
+        or not lowCrossfireReserve(bot,risk) then return nil end
+    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
+    local creep=bot:GetTarget()
+    if picked then
+        if not picked.marked or not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10
+            or (creep and creep~=picked.pursuitTarget) then return nil end
+        if not creep and mode==BOT_MODE_TEAM_ROAM then creep=picked.pursuitTarget end
+    end
+    if (mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM)
+        or (action~=BOT_ACTION_TYPE_ATTACK
+            and not (picked and action==BOT_ACTION_TYPE_NONE))
+        or not creep or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()
+        or creep:GetTeam()~=GetOpposingTeam() or not isUnownedLaneCreep(creep)
+        or GetUnitToUnitDistance(bot,creep)<=bot:GetAttackRange()+50 then return nil end
+    local imminent,control,arrival=imminentLaneControl(bot,risk,creep,true)
+    if not imminent or J.HasLaningCreepShot(bot,0.1,true) then return nil end
+    local destination=selectLaneRetreatWaypoint(bot,nil,risk)
+    if not destination then return nil end
+    risk.channelControl,risk.channelArrival=control,arrival
+    return {destination=destination,reason="marked-crossfire",controlExposure=true,
+        marked=true,pursuitTarget=creep,pickedAt=at}
+end
+
 -- One short leg before an avoidable control. This does not change
 -- emergency, TP, interrupt or lane economy eligibility.
 local function controlExposureExit(bot,risk,at,previous,selected)
     local melee=bot:GetAttackRange()<326
-    if melee and (openingTradeActors[bot:GetUnitName()] or (not previous and
-        (bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve or (risk.minionDamage or 0)<=0))) then return nil end
-    if not inSideLaneWindow(bot,at) or risk.disengage or risk.heroDamage<=0
-        or J.CanNotUseAction(bot) or J.IsAttacking(bot) or bot:IsRooted()
+    if melee and openingTradeActors[bot:GetUnitName()] then return nil end
+    -- A lethal sample can persist between issuing the movement and
+    -- leaving enemy range. The emergency keeps its original priority.
+    local follow=previous and previous.crossfireLeg
+    if not inSideLaneWindow(bot,at) or risk.heroDamage<=0
+        or (risk.disengage and not (follow and risk.lethal and not risk.fieldPresent)) then return nil end
+    if follow and at==previous.started and not bot:GetTarget()
+        and not bot:GetAttackTarget() and not bot:GetCurrentActiveAbility() then
+        return {destination=previous.destination,reason="finish-retreat-leg",controlExposure=true,justSubmitted=true}
+    end
+    if J.CanNotUseAction(bot) or J.IsAttacking(bot) or bot:IsRooted()
         or bot:GetCurrentActiveAbility() or bot:GetAttackTarget() then return nil end
     local mode=bot:GetActiveMode()
     if previous then
+        if previous.crossfireLeg and not lowCrossfireReserve(bot,risk) then return nil end
         if not previous.controlExposure or at<previous.started or at>=previous.deadline
             or GetUnitToLocationDistance(bot,previous.destination)<=laneRetreatArrivalDistance
             or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO or bot:GetTarget()
@@ -2359,6 +2400,12 @@ local function controlExposureExit(bot,risk,at,previous,selected)
         return {destination=previous.destination,reason="finish-retreat-leg",controlExposure=true}
     end
     local picked=type(selected)=="table" and selected.controlExposure and selected
+    if not openingTradeActors[bot:GetUnitName()] then
+        local marked=markedCreepApproach(bot,risk,at,picked)
+        if marked or (picked and picked.marked) then return marked end
+    end
+    if melee and (bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve
+        or (risk.minionDamage or 0)<=0) then return nil end
     local target=bot:GetTarget()
     if picked then
         if not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10 or (target and target~=picked.pursuitTarget) then return nil end
@@ -2606,7 +2653,14 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local sideField=risk and not midField and not towerChase and not controlExposure
         and (risk.disengage and risk.fieldPresent or risk.laneExit and risk.laneExit.sideField)
         and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)
-    if not (midField or towerChase or controlExposure or sideField or eligibleForTradeRetreat(bot, at))
+    -- Crossing the lethal threshold by a few HP cannot alone make a
+    -- counterattack safe. Remember one actually submitted escape and keep
+    -- it only while both hostile sources and the low reserve persist.
+    local crossfireLeg=risk and risk.disengage and risk.lethal and not risk.fieldPresent
+        and not midField and not towerChase and not controlExposure
+        and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)
+        and bot:GetAttackRange()>=326 and crossfire(bot,risk)
+    if not (midField or towerChase or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))
         or not IsLocationPassable(destination) then return end
     if risk and risk.laneExit and risk.laneExit.summon then
         bot.publicSummonTowerStep = risk.laneExit.summon
@@ -2623,7 +2677,8 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local distance = GetUnitToLocationDistance(bot, destination)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
-        midField = midField, towerChase = towerChase, controlExposure = controlExposure,
+        midField = midField, towerChase = towerChase, controlExposure = controlExposure or crossfireLeg,
+        crossfireLeg = crossfireLeg or (controlExposure and risk.laneExit.marked),
         sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,
         checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),
         started = at, deadline = at + walk + 1.0,
@@ -2631,7 +2686,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
         anchorTower = risk and risk.nextRetreatAnchor or nil,
         goal = risk and risk.nextRetreatGoal or nil,
     }
-    if risk and not midField and not towerChase and not controlExposure and not sideField then
+    if risk and not midField and not towerChase and not controlExposure and not crossfireLeg and not sideField then
         laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at)
     end
 end
@@ -2648,8 +2703,9 @@ function J.ShouldDisengageLane(bot, selected)
     local old = bot.publicLaneThreat
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
         and old.teleporting==teleporting
+        and not bot:HasModifier("modifier_sniper_assassinate")
         and not bot.publicLaneRelease and not (old.risk.laneExit and old.risk.laneExit.laneReturn)
-        and not (bot.publicLaneRetreat and bot.publicLaneRetreat.sideField)
+        and not (bot.publicLaneRetreat and (bot.publicLaneRetreat.sideField or bot.publicLaneRetreat.crossfireLeg))
         and not (type(selected)=="table" and selected.sideField)
         and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.controlExposure))
         and not (type(selected) == "table" and (selected.towerChase or selected.controlExposure))

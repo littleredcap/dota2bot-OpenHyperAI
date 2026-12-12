@@ -28,6 +28,9 @@ local towerCreep = nil;
 local towerTime =  0;
 local towerCreepTime = 0;
 local coveredPush, coveredUntil
+-- One voluntary approach per tower and observed group. Remember only
+-- submitted steps, never bids. A focus change is not a fresh wave.
+local steppedCover={}
 
 local beInitDone = false;
 local beSpecialSupport = false;
@@ -103,52 +106,87 @@ end
 -- Only offer a short approach when the ordinary lane pickers yielded.
 -- Each move ends at a bounded waypoint. Losing sight or cover cannot leave
 -- an engine attack order running towards a tower from outside attack range.
+local function noteCover(event,tower,reason)
+    if bot.xingyiLaneSafetyTrace then
+        local distance=-1
+        local sample=bot.publicLaneThreat
+        local risk=sample and sample.at==DotaTime() and sample.risk
+        if tower and not tower:IsNull() and tower:CanBeSeen() then distance=GetUnitToUnitDistance(bot,tower) end
+        print(string.format("[XY covered-tower] t=%.3f hero=%s event=%s distance=%.1f reason=%s range=%d risk=%.1f",
+            DotaTime(),bot:GetUnitName(),event,distance,reason,bot:GetAttackRange(),risk and risk.damage or -1))
+    end
+end
+
+-- Compare current visible allies with the previous handles, without
+-- querying remembered units. New arrivals must provide their own cover.
+local function alreadyStepped(previous,creep)
+    if previous then
+        for _,old in ipairs(previous) do
+            if creep==old then return true end
+        end
+    end
+    return false
+end
+
+local function enoughCover(count,healthy)
+    return count>=3 and healthy>=2
+end
+
 local function coveredWindow(tower, plan)
     local at=DotaTime()
     local sample=bot.publicLaneThreat
     local risk=sample and sample.at==at and sample.risk
-    if not risk or risk.damage~=0 or risk.disengage or risk.laneExit or risk.fieldPresent
-        or risk.unknownField or risk.unknownProjectile or X.CanNotUseAttack(bot)
-        or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() or bot:GetAttackTarget()
-        or bot:WasRecentlyDamagedByAnyHero(2) or J.GetHP(bot)<0.8 then return false end
+    if not risk then return false,"stale-risk" end
+    if risk.damage~=0 then return false,"damage" end
+    if risk.disengage or risk.laneExit or risk.fieldPresent or risk.unknownField or risk.unknownProjectile then
+        return false,"unsafe"
+    end
+    if X.CanNotUseAttack(bot) or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() or bot:GetAttackTarget()
+        or bot:WasRecentlyDamagedByAnyHero(2) or J.GetHP(bot)<0.8 then return false,"actor" end
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
-    if mode~=BOT_MODE_LANING and not (plan and mode==BOT_MODE_TEAM_ROAM) then return false end
+    if mode~=BOT_MODE_LANING and not (plan and mode==BOT_MODE_TEAM_ROAM) then return false,"mode" end
     if plan then
-        if bot:GetTarget()~=tower or at>=plan.untilTime
-            or (plan.dest and at>=plan.arriveBy and GetUnitToLocationDistance(bot,plan.dest)>35)
-            or (action~=BOT_ACTION_TYPE_IDLE and not (plan.dest and action==BOT_ACTION_TYPE_MOVE_TO)) then return false end
-    elseif bot:GetTarget() or action~=BOT_ACTION_TYPE_IDLE or bot:GetAnimActivity()~=1500 then return false end
+        if bot:GetTarget()~=tower then return false,"target-changed" end
+        if at>=plan.untilTime then return false,"deadline" end
+        if plan.dest and at>=plan.arriveBy and GetUnitToLocationDistance(bot,plan.dest)>35 then return false,"step-timeout" end
+        if action~=BOT_ACTION_TYPE_IDLE and not (plan.dest and action==BOT_ACTION_TYPE_MOVE_TO) then return false,"action" end
+    elseif bot:GetTarget() or action~=BOT_ACTION_TYPE_IDLE or bot:GetAnimActivity()~=1500 then return false,"busy" end
     if not X.CanBeAttacked(tower) or not openingEnemyTower(tower)
-        or tower:HasModifier("modifier_backdoor_protection") then return false end
+        or tower:HasModifier("modifier_backdoor_protection") then return false,"tower" end
     local range=bot:GetAttackRange()
     local distance=GetUnitToUnitDistance(bot,tower)
     local speed=bot:GetCurrentMovementSpeed()
-    if range<=320 or speed<=0 or distance>1200
-        or #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0 then return false end
+    if range<=320 or speed<=0 or distance>1200 then return false,"reach" end
+    if #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0 then return false,"defender" end
     local focus=tower:GetAttackTarget()
     if not focus or focus:IsNull() or not focus:CanBeSeen() or not focus:IsAlive()
         or focus:GetTeam()~=bot:GetTeam() or not J.IsUnownedLaneCreep(focus)
-        or GetUnitToUnitDistance(focus,tower)>tower:GetAttackRange() then return false end
-    local cover,healthy=0,0
+        or GetUnitToUnitDistance(focus,tower)>tower:GetAttackRange() then return false,"focus" end
+    local previous=distance>range and not (plan and plan.dest) and steppedCover[tower:GetUnitName()]
+    local cover,healthy,fresh,ready={},0,0,0
     for _,c in pairs(bot:GetNearbyLaneCreeps(1600,false)) do
         if not c:IsNull() and c:CanBeSeen() and c:IsAlive()
             and J.IsUnownedLaneCreep(c) and c:GetTeam()==bot:GetTeam()
             and GetUnitToUnitDistance(c,tower)<=tower:GetAttackRange() then
-            cover=cover+1
-            if c:GetHealth()>=c:GetMaxHealth()*0.5 then healthy=healthy+1 end
+            cover[#cover+1]=c
+            local fit=c:GetHealth()>=c:GetMaxHealth()*0.5
+            if fit then healthy=healthy+1 end
+            if previous and not alreadyStepped(previous,c) then
+                fresh=fresh+1
+                if fit then ready=ready+1 end
+            end
         end
     end
-    if cover<3 or healthy<2 or J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return false end
-    return true,distance,range,speed
-end
-
-local function noteCover(event,tower)
-    if bot.xingyiLaneSafetyTrace then
-        local distance=-1
-        if tower and not tower:IsNull() and tower:CanBeSeen() then distance=GetUnitToUnitDistance(bot,tower) end
-        print(string.format("[XY covered-tower] t=%.3f hero=%s event=%s distance=%.1f",
-            DotaTime(),bot:GetUnitName(),event,distance))
+    if not enoughCover(#cover,healthy) then return false,"cover" end
+    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return false,"creep-shot" end
+    if previous and not enoughCover(fresh,ready) then
+        if not plan and not previous.reported then
+            previous.reported=true
+            noteCover("skip",tower,"same-cover")
+        end
+        return false,"same-cover"
     end
+    return true,distance,range,speed,cover
 end
 
 local function roleTarget()
@@ -157,9 +195,9 @@ local function roleTarget()
 end
 
 local function stepToCoveredTower(tower,plan)
-    local ok,distance,range,speed=coveredWindow(tower,plan)
+    local ok,distance,range,speed,cover=coveredWindow(tower,plan)
     if not ok then
-        noteCover("yield",tower)
+        noteCover("yield",tower,distance)
         releaseSelection(tower)
         return
     end
@@ -167,20 +205,21 @@ local function stepToCoveredTower(tower,plan)
     -- A walking last hit may become viable between GetDesire and Think.
     local other=roleTarget()
     if other and other~=tower and not towerTakesFirst(other) then
-        noteCover("priority",tower)
+        noteCover("priority",tower,"role-target")
         releaseSelection(tower)
         return
     end
     if distance<=range then
         coveredUntil=DotaTime()+bot:GetSecondsPerAttack()
-        if X.SubmitSelectedAttack(tower,"tower-creep") then noteCover("attack",tower) end
+        if X.SubmitSelectedAttack(tower,"tower-creep") then noteCover("attack",tower,"attack-submitted")
+        else noteCover("yield",tower,"attack-rejected") end
         releaseSelection(tower)
         return
     end
     local step=math.min(300,distance-range+25)
     local point=J.GetUnitTowardDistanceLocation(bot,tower,step)
     if not IsLocationPassable(point) then
-        noteCover("blocked",tower)
+        noteCover("blocked",tower,"impassable")
         releaseSelection(tower)
         return
     end
@@ -188,7 +227,8 @@ local function stepToCoveredTower(tower,plan)
     plan.final=step>=distance-range+25
     plan.arriveBy=DotaTime()+step/speed+0.5
     bot:Action_MoveToLocation(plan.dest)
-    noteCover("step",tower)
+    steppedCover[tower:GetUnitName()]=cover
+    noteCover("step",tower,plan.final and "final" or "approach")
 end
 
 --可优化补充捡物品的逻辑在这里,移动换物品的逻辑到物品购买里
@@ -313,7 +353,7 @@ function GetDesire()
 
     local npcTarget,targetDesire=roleTarget()
     if npcTarget and not towerTakesFirst(npcTarget) then
-        if coveredPush then releaseSelection(towerCreep) end
+        if coveredPush then noteCover("priority",towerCreep,"role-target");releaseSelection(towerCreep) end
         targetUnit=npcTarget
         bot:SetTarget(npcTarget)
         return targetDesire
@@ -322,8 +362,9 @@ function GetDesire()
 	if bot:IsAlive() and bot:DistanceFromFountain() > 4600
 	then
         if coveredPush then
-            if coveredWindow(towerCreep,coveredPush) then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end
-            noteCover("yield",towerCreep)
+            local allowed,reason=coveredWindow(towerCreep,coveredPush)
+            if allowed then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end
+            noteCover("yield",towerCreep,reason)
             releaseSelection(towerCreep)
             return BOT_MODE_DESIRE_NONE
         end
@@ -348,7 +389,7 @@ function GetDesire()
                     coveredPush={untilTime=DotaTime()+math.max(0,distance-range+25)/speed+bot:GetSecondsPerAttack()}
                     coveredUntil=coveredPush.untilTime
                     bot:SetTarget(candidate)
-                    noteCover("selected",candidate)
+                    noteCover("selected",candidate,distance>range and "approach" or "in-range")
                     return BOT_MODE_DESIRE_ABSOLUTE*0.9
                 end
             end
@@ -378,6 +419,7 @@ end
 
 function OnEnd()
     selectedRetreat = false
+    if coveredPush then noteCover("yield",towerCreep,"mode-end") end
     coveredPush=nil
 
 	pickedItem = nil;
@@ -398,9 +440,10 @@ function Think()
     local emergency, risk = J.ShouldDisengageLane(bot, selectedRetreat)
     local exit = risk and risk.laneExit
     if selectedRetreat or emergency or exit then
-        if coveredPush then releaseSelection(towerCreep) end
+        if coveredPush then noteCover("yield",towerCreep,"retreat");releaseSelection(towerCreep) end
         selectedRetreat = false
         if not emergency and not exit then return end
+        if exit and exit.justSubmitted then return end
         if emergency and bot:HasModifier("modifier_teleporting") then
             bot:Action_ClearActions(true)
         end
@@ -432,7 +475,7 @@ function Think()
 	end
 	
     if coveredPush then
-        if J.CanNotUseAction(bot) then releaseSelection(towerCreep); return end
+        if J.CanNotUseAction(bot) then noteCover("yield",towerCreep,"action");releaseSelection(towerCreep); return end
         stepToCoveredTower(towerCreep,coveredPush)
         return
     end

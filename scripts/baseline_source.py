@@ -102,7 +102,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_return_checks.json','lane-return-checks'),
                           ('compatibility_pending_tango.json','pending-tango'),
                           ('compatibility_covered_tower.json','covered-tower'),
-                          ('compatibility_control_exits.json','control-exits')]:
+                          ('compatibility_control_exits.json','control-exits'),
+                          ('compatibility_lane_handoff.json','lane-handoff')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
