@@ -72,13 +72,15 @@ end)
 test('both rune periods retain the first pre-boundary confirmation',function()
     for id=0,3 do
         local s=setup(id)
-        local expected=id<2 and 3 or 2
-        submit(s,353,0,700)
-        local a=submit(s,354,1,330)
-        assert(a.cycle==expected and a.deadline==358)
-        reject(s,359,1,100)
-        reject(s,360,1,50)
-        assert(submit(s,360+(id<2 and 120 or 180),1,50).cycle==expected+1)
+        local boundary=id<2 and 360 or 480
+        local period=id<2 and 120 or 240
+        local expected=boundary/period
+        submit(s,boundary-7,0,700)
+        local a=submit(s,boundary-6,1,330)
+        assert(a.cycle==expected and a.deadline==boundary-2)
+        reject(s,boundary-1,1,100)
+        reject(s,boundary,1,50)
+        assert(submit(s,boundary+period,1,50).cycle==expected+1)
     end
 end)
 test('an acquisition does not regress to probe or renew on status flicker',function()
@@ -155,16 +157,17 @@ local function river(id)
     return s
 end
 local function diverge(s,probed)
-    if probed then submit(s,353.767,2,1563.3) end
-    local old=submit(s,354.467,1,1332.3)
+    local offset=s.id<2 and 0 or 120
+    if probed then submit(s,offset+353.767,2,1563.3) end
+    local old=submit(s,offset+354.467,1,1332.3)
     assert(old.cycle==(s.id<2 and 2 or 1)+(probed and 1 or 0))
-    submit(s,358.333,1,56.3)
+    submit(s,offset+358.333,1,56.3)
     assert(s.actions[#s.actions][1]=='pickup')
     local n=#s.actions
-    assert(sample(s,358.533,1,100.2).inFlight)
+    assert(sample(s,offset+358.533,1,100.2).inFlight)
     s.rune.Think()
     assert(#s.actions==n)
-    assert(submit(s,358.733,1,166.2).inFlight)
+    assert(submit(s,offset+358.733,1,166.2).inFlight)
     assert(s.actions[n+1][1]=='move' and s.actions[n+1][2].x==166.2)
     s.rune.OnEnd()
     return old
@@ -203,7 +206,7 @@ test('fog before spawn and bounty slots cannot establish river identity',functio
         s.fog=id==0
         diverge(s,true)
         s.kind=s.env.RUNE_HASTE; s.fog=false
-        reject(s,360.233,1,595)
+        reject(s,id<2 and 360.233 or 480.233,1,595)
     end
 end)
 test('bids and blocked execution cannot spend the one replacement or extend its deadline',function()

@@ -97,6 +97,25 @@ local function towerTakesFirst(unit)
     return window ~= nil and window.expires == true
 end
 
+-- The next uncommitted hit on an enemy lane creep can consume Mortal
+-- Strike. Keep this out of deny, Echo Sabre and multi-hit estimates.
+local function singleLaneDamage(actor, creep, damage)
+    if actor~=bot or actor:GetUnitName()~="npc_dota_hero_skeleton_king"
+        or creep:GetTeam()~=GetOpposingTeam() or not J.IsUnownedLaneCreep(creep) then return damage end
+    local at,lane=DotaTime(),actor:GetAssignedLane()
+    if at<0 or at>=600 or (lane~=LANE_TOP and lane~=LANE_BOT)
+        or actor:IsIllusion() or actor:GetAttackTarget()~=nil or X.CanNotUseAttack(actor)
+        or (actor.PassivesDisabled and actor:PassivesDisabled()) then return damage end
+    local strike=actor:GetAbilityByName("skeleton_king_mortal_strike")
+    if not strike or strike:GetCooldownTimeRemaining()~=0 or not strike:IsTrained()
+        or strike:IsHidden() then return damage end
+    local percent=strike:GetSpecialValueInt("crit_mult")
+    if not percent or percent<=100 then return damage end
+    -- Add the panel bonus once. The blade bonus and safety margin already
+    -- present in damage stay flat. Physical mitigation remains downstream.
+    return damage+actor:GetAttackDamage()*(percent-100)/100
+end
+
 local function canLastHit(bot, creep, damage, kind, delay)
     local window = J.GetLaneTowerLastHit(bot, creep, damage, delay)
     if window ~= nil then return window.canLastHit end
@@ -533,7 +552,7 @@ local function towerHitBeforeWalkingDeny(deny,risk)
     local damage=X.GetAttackDamageToCreep(bot)-(beSpecialSupport and 2 or 1.2)
     for _,creep in pairs(bot:GetNearbyLaneCreeps(range,true)) do
         if X.CanBeAttacked(creep) and GetUnitToUnitDistance(bot,creep)<=range then
-            local hit=J.GetLaneTowerLastHit(bot,creep,damage)
+            local hit=J.GetLaneTowerLastHit(bot,creep,singleLaneDamage(bot,creep,damage))
             if hit and hit.canLastHit and hit.towerDamage>0 and not alreadyCovered(creep) then
                 return creep
             end
@@ -1009,7 +1028,7 @@ function X.CarryFindTarget( bot )
 		
 		if (cItem:IsFullyCastable() or cItem:GetCooldownTimeRemaining() <  bot:GetAttackPoint())
 		then
-			nTarget = X.GetNearbyLastHitCreep(true, true, echoDamage, 350, bot);
+			nTarget = X.GetNearbyLastHitCreep(true, true, echoDamage, 350, bot, true);
 			if nTarget ~= nil then return nTarget,BOT_MODE_DESIRE_ABSOLUTE *0.98; end		
 		end
 		
@@ -1529,7 +1548,7 @@ function X.GetSpecialDamageBonus(nDamage,nCreep,bot)
 end
 
 
-function X.GetNearbyLastHitCreep(ignorAlly, bEnemy, nDamage, nRadius, bot)
+function X.GetNearbyLastHitCreep(ignorAlly, bEnemy, nDamage, nRadius, bot, multiHit)
 
 	if nRadius > 1600 then nRadius = 1600 end;
 	local nNearbyCreeps = bot:GetNearbyLaneCreeps(nRadius, bEnemy);
@@ -1578,7 +1597,7 @@ function X.GetNearbyLastHitCreep(ignorAlly, bEnemy, nDamage, nRadius, bot)
 			end
 		
 			
-			local nRealDamage = nDamage * 1
+			local nRealDamage = bEnemy and not multiHit and singleLaneDamage(bot,nCreep,nDamage) or nDamage
 				
 			if canLastHit(bot,nCreep,nRealDamage,nDamageType,nAttackProDelayTime)
 			then

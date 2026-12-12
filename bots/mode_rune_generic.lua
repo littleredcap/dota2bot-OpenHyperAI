@@ -176,7 +176,9 @@ function X.SelectPostHornRune()
             and not X.IsThereCarry(loc) and X.IsTheClosestOne(loc) then
             local status=GetRuneStatus(id)
             local bounty=id==RUNE_BOUNTY_1 or id==RUNE_BOUNTY_2
-            local period=bounty and 180 or 120
+            -- Build 7029: both jungle bounty points refresh every four
+            -- minutes. River checks retain their two-minute cadence.
+            local period=bounty and 240 or 120
             local cycle=math.floor(at/period)
             local spawn=cycle*period
             local available=status==RUNE_STATUS_AVAILABLE

@@ -153,7 +153,7 @@ test('failure is per slot and per cycle, independent of rune class',function()
         assert(s.actions[1][2]==id)
         s:release(188.9,40)
         s.rune.OnEnd();s.rune.OnStart();s:release(189,40)
-        s:step(id<2 and 240.1 or 360.1,40)
+        s:step(240.1,40) -- next shared river and bounty boundary
         assert(#s.actions==3 and s.actions[3][2]==id)
     end
 end)

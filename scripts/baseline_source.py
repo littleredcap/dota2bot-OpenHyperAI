@@ -106,7 +106,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_handoff.json','lane-handoff'),
                           ('compatibility_approach_risk.json','approach-risk'),
                           ('compatibility_tp_sources.json','tp-sources'),
-                          ('compatibility_deny_cover.json','deny-cover')]:
+                          ('compatibility_deny_cover.json','deny-cover'),
+                          ('compatibility_bounty_crit.json','bounty-crit')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

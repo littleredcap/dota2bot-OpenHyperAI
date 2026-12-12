@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R373: 同组合击杀持平，赏金与消耗差未能弥补，四次队友受控记录吻合; 资产 -375、兵金 +62、经验 +705、正补 +2、反补 -6，击杀0比0，全队资产 +991",
+  "runtimeStatus": "R373 bounty timing and ready critical strikes. 2945 checks, 166 syntax files, 81 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -103,10 +103,10 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "328e843f98065a759e7e6aa2df67bf849002ce00948a9c48e2496c187f811308",
+    "mode_rune_generic.lua": "0897f9f942eb44825b52e2632a4f0a473d76a81e8d0e398e22cadb9d224a6b3a",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "a04de2adb9d1b94146120722bbddaed4f2103da55837380b8c8ef2f7168c22d2",
+    "mode_team_roam_generic.lua": "97d0eb378ee505150c2726711fe640c0c372a880d2d247f0e21460563956b5ff",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -1656,6 +1656,13 @@
           "LANE-DENY-COVER"
         ],
         "patchSha256": "9773fc31b03a62a93eb2007f642ab9bd1aebb5dbef446efdd1a213a21a99b8cb"
+      },
+      {
+        "kind": "bounty-crit",
+        "issues": [
+          "LANE-CRIT-LAST-HIT"
+        ],
+        "patchSha256": "b9c83f796558f12e14946c46f2629b35016f66228f7baa0aacb9dbc6292f32eb"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1716,6 +1723,13 @@
           "RUNE-CYCLE-PICKUP"
         ],
         "patchSha256": "8e042b68ef6bf0f18a15e2b77e4885189306ffc0420547b8dacba93765bf0229"
+      },
+      {
+        "kind": "bounty-crit",
+        "issues": [
+          "RUNE-BOUNTY-CYCLE"
+        ],
+        "patchSha256": "b9c83f796558f12e14946c46f2629b35016f66228f7baa0aacb9dbc6292f32eb"
       }
     ],
     "item_purchase_generic.lua": [
@@ -1751,17 +1765,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 164,
-    "luaTestEntries": 79,
-    "behaviorChecks": 2874,
+    "lua51Syntax": 166,
+    "luaTestEntries": 81,
+    "behaviorChecks": 2945,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R373-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 2874,
+    "status": "R373 bounty timing and ready critical strikes, complete 2945/166syntax/81entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 2945,
     "lastCompleteVerification": {
       "behaviorCode": "44de43abdae6da1064769a7e3353aa348bf81a46",
       "lua51Syntax": 164,
@@ -1769,9 +1783,9 @@
       "behaviorChecks": 2874,
       "evidence": "docs/BOT_DENY_COVER_20261212.md"
     },
-    "targetedBehaviorChecks": 120,
-    "targetedLuaTestEntries": 3,
-    "modifiedLuaSyntaxChecks": 8,
+    "targetedBehaviorChecks": 71,
+    "targetedLuaTestEntries": 2,
+    "modifiedLuaSyntaxChecks": 6,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,
