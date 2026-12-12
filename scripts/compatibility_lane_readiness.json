@@ -1,0 +1,293 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "1d83df84be41862551a1ac54acca6fd17c670c14",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "78d9765270fd9e96da914eae23bc118d1fcd28cdddf88a6214e76abe8434762a",
+      "resultSha256": "874a8fa4cde6ee07ad4bfb007d525520643c76371ad12b28c07ee0a319d5f31b",
+      "issues": [
+        "LANE-CONTROL-RECOVERY",
+        "LANE-VISIBLE-RESTORE"
+      ],
+      "operations": [
+        {
+          "startLine": 871,
+          "before": [],
+          "after": [
+            "local openingTradeActors = {\r\n",
+            "    npc_dota_hero_skeleton_king = true,\r\n",
+            "    npc_dota_hero_shadow_shaman = true,\r\n",
+            "}\r\n",
+            "\r\n",
+            "-- Visible readiness is separate from actual mana and witnessed spell debits.\r\n",
+            "-- Build 7029 items.txt: one shared magicwand cooldown, 15 per charge.\r\n",
+            "local laneChargeItems = {item_magic_stick=17,item_magic_wand=15}\r\n",
+            "local function observeLaneReadiness(enemy,history,at)\r\n",
+            "    local old=history.laneReadiness\r\n",
+            "    local current={at=at,restore=0,lock=0}\r\n",
+            "    history.laneReadiness=current\r\n",
+            "    local continuous=old and at>=old.at and at-old.at<=interruptObservationWindow\r\n",
+            "    local hex=enemy.IsHexed and enemy:IsHexed()\r\n",
+            "    local stun=enemy:IsStunned()\r\n",
+            "    if hex then\r\n",
+            "        current.lock=math.max(0,J.GetModifierTime(enemy,\"modifier_shadow_shaman_voodoo\"),\r\n",
+            "                                J.GetModifierTime(enemy,\"modifier_lion_voodoo\"))\r\n",
+            "    end\r\n",
+            "    if stun then\r\n",
+            "        current.lock=math.max(current.lock,J.GetModifierTime(enemy,\"modifier_stunned\"))\r\n",
+            "    end\r\n",
+            "    if not (current.lock>=0 and current.lock<math.huge) then current.lock=0 end\r\n",
+            "    if hex or stun then\r\n",
+            "        if continuous and current.lock>0 then\r\n",
+            "            current.speed,current.armed=old.speed,old.armed\r\n",
+            "        end\r\n",
+            "    else\r\n",
+            "        current.speed=enemy:GetCurrentMovementSpeed()\r\n",
+            "        current.armed=not enemy:IsDisarmed()\r\n",
+            "    end\r\n",
+            "    if type(enemy.GetItemInSlot)~=\"function\" then return end\r\n",
+            "    local count=0\r\n",
+            "    for slot=0,5 do\r\n",
+            "        local item=enemy:GetItemInSlot(slot)\r\n",
+            "        local name=item and item:GetName()\r\n",
+            "        if laneChargeItems[name] and type(item.GetCurrentCharges)==\"function\" then\r\n",
+            "            local charges=item:GetCurrentCharges()\r\n",
+            "            local cap=name==\"item_magic_wand\" and 20 or 10\r\n",
+            "            if type(charges)==\"number\" and charges>=0 and charges<=cap and charges%1==0 then\r\n",
+            "                count=count+1\r\n",
+            "                current.name,current.charges=name,charges\r\n",
+            "                current.restore=math.max(current.restore,charges*15)\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    -- A single visible stack going to zero is evidence of use. Swaps,\r\n",
+            "    -- purchases, lost vision and multiple stacks cannot prove which was used.\r\n",
+            "    if count~=1 then current.name=nil end\r\n",
+            "    if old then current.untilReady=old.untilReady end\r\n",
+            "    if continuous and current.name and old.name==current.name and old.charges>0 and current.charges==0 then\r\n",
+            "        current.untilReady=old.at+laneChargeItems[current.name]\r\n",
+            "    end\r\n",
+            "    if (current.untilReady and current.untilReady>at)\r\n",
+            "        or ((hex or stun) and current.lock==0) or (not hex and enemy.IsMuted and enemy:IsMuted()) then\r\n",
+            "        current.restore=0\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function laneReadiness(bot,enemy)\r\n",
+            "    local state=bot.publicInterruptCasts\r\n",
+            "    local h=state and state.sources[J.GetObservedSourceKey(bot,enemy)]\r\n",
+            "    local w=h and h.laneReadiness\r\n",
+            "    if w and w.at==DotaTime() then return w end\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function laneHealing(bot,target,delay)\r\n",
+            "    local w=laneReadiness(bot,target)\r\n",
+            "    if not w or w.restore==0 or w.lock>=delay then return 0 end\r\n",
+            "    return math.min(w.restore,math.max(0,target:GetMaxHealth()-target:GetHealth()))\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function laneControlMana(bot,enemy)\r\n",
+            "    local w=laneReadiness(bot,enemy)\r\n",
+            "    local mana=enemy:GetMana()\r\n",
+            "    if not w then return mana end\r\n",
+            "    if type(enemy.GetMaxMana)==\"function\" then\r\n",
+            "        local ok,cap=pcall(enemy.GetMaxMana,enemy)\r\n",
+            "        if ok and type(cap)==\"number\" and cap>=mana then return math.min(cap,mana+w.restore),cap end\r\n",
+            "    end\r\n",
+            "    return mana+w.restore\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Movement during a known hex can close part of the gap. Only a\r\n",
+            "-- continuously visible unhexed sample can supply the speed after release.\r\n",
+            "local function afterLaneControl(enemy,w,distance)\r\n",
+            "    local speed=math.max(1,enemy:GetCurrentMovementSpeed())\r\n",
+            "    if not w or w.lock<=0 then return 0,distance,speed end\r\n",
+            "    local walk=not enemy:IsRooted() and not enemy:IsStunned() and speed*w.lock or 0\r\n",
+            "    return w.lock,math.max(0,distance-walk),math.max(1,w.speed or speed)\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 879,
+          "before": [],
+          "after": [
+            "    local laneWindow=at>=0 and at<600 and openingTradeActors[bot:GetUnitName()]\r\n"
+          ]
+        },
+        {
+          "startLine": 959,
+          "before": [],
+          "after": [
+            "                if laneWindow then observeLaneReadiness(enemy,history,at) else history.laneReadiness=nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 1106,
+          "before": [
+            "    local deficit = ability:GetManaCost() - enemy:GetMana()\r\n"
+          ],
+          "after": [
+            "    local mana,cap\r\n",
+            "    if laneBudget then mana,cap=laneControlMana(bot,enemy) else mana=enemy:GetMana() end\r\n",
+            "    if cap and cap<ability:GetManaCost() then return math.huge,math.huge end\r\n",
+            "    local deficit = ability:GetManaCost() - mana\r\n"
+          ]
+        },
+        {
+          "startLine": 1125,
+          "before": [],
+          "after": [
+            "    if laneBudget and locked and locked>0 then\r\n",
+            "        local w=laneReadiness(bot,enemy)\r\n",
+            "        if w and w.lock==locked then locked,distance,pursuitSpeed=afterLaneControl(enemy,w,distance) end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1132,
+          "before": [
+            "local openingTradeActors = {\r\n",
+            "    npc_dota_hero_skeleton_king = true,\r\n",
+            "    npc_dota_hero_shadow_shaman = true,\r\n",
+            "}\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 1139,
+          "before": [
+            "local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks)\r\n",
+            "    local best, bestSpell, bestPath, bestCost = attacks(horizon,distance),0,\"attack\",0\r\n",
+            "    local states={[0]={{at=0,distance=distance,mana=mana,damage=0,path=\"\",cost=0}}}\r\n"
+          ],
+          "after": [
+            "local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks, lock)\r\n",
+            "    local best, bestSpell, bestPath, bestCost = attacks(horizon-lock,distance),0,\"attack\",0\r\n",
+            "    local states={[0]={{at=lock,distance=distance,mana=mana,damage=0,path=\"\",cost=0}}}\r\n"
+          ]
+        },
+        {
+          "startLine": 1300,
+          "before": [
+            "                local move=math.max(1,enemy:GetCurrentMovementSpeed())\r\n",
+            "                local attack=enemy:IsDisarmed() and 0 or enemy:GetAttackDamage()\r\n"
+          ],
+          "after": [
+            "                local w=laneBudget and not landingDeadline and laneReadiness(bot,enemy)\r\n",
+            "                local lock,after,move=afterLaneControl(enemy,w,distance)\r\n",
+            "                local armed=not enemy:IsDisarmed() or (lock>0 and w.armed)\r\n",
+            "                local attack=armed and enemy:GetAttackDamage() or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 1310,
+          "before": [
+            "                local budget,bestSpell=plannedAttacks(horizon,distance),0\r\n"
+          ],
+          "after": [
+            "                local budget,bestSpell=plannedAttacks(horizon-lock,after),0\r\n"
+          ]
+        },
+        {
+          "startLine": 1365,
+          "before": [
+            "                                    or math.max(0,distance-range)/move+spell.point+(speed>0 and distance/speed or 0)\r\n"
+          ],
+          "after": [
+            "                                    or lock+math.max(0,after-range)/move+spell.point+(speed>0 and after/speed or 0)\r\n"
+          ]
+        },
+        {
+          "startLine": 1377,
+          "before": [
+            "                if #spells>0 then\r\n",
+            "                    budget,bestSpell,plan=visibleCasterPlan(horizon,distance,mana,maxMana,regen,move,spells,plannedAttacks)\r\n"
+          ],
+          "after": [
+            "                if #spells>0 and lock<=horizon then\r\n",
+            "                    local pool=math.min(maxMana,mana+regen*lock)\r\n",
+            "                    budget,bestSpell,plan=visibleCasterPlan(horizon,after,pool,maxMana,regen,move,spells,plannedAttacks,lock)\r\n",
+            "                    local cost=0\r\n",
+            "                    if w and w.restore>0 and pool<maxMana then\r\n",
+            "                        for _,spell in ipairs(spells) do cost=cost+spell.cost end\r\n",
+            "                    end\r\n",
+            "                    if cost>pool then\r\n",
+            "                        -- Compare alternatives, never add two mutually exclusive casts.\r\n",
+            "                        local boosted=math.min(maxMana,pool+w.restore)\r\n",
+            "                        local total,magic,possible=visibleCasterPlan(horizon,after,boosted,maxMana,regen,move,spells,plannedAttacks,lock)\r\n",
+            "                        if total>math.max(budget,legacyChannelBudget) then\r\n",
+            "                            possible.reserve=boosted-pool\r\n",
+            "                            budget,bestSpell,plan=total,magic,possible\r\n",
+            "                        end\r\n",
+            "                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1384,
+          "before": [
+            "                if plan then result.heroPlans[#result.heroPlans+1]={source=enemy:GetUnitName(),path=plan.path,cost=plan.cost,states=plan.states,damage=budget} end\r\n"
+          ],
+          "after": [
+            "                if plan then\r\n",
+            "                    plan.source,plan.damage=enemy:GetUnitName(),budget\r\n",
+            "                    result.heroPlans[#result.heroPlans+1]=plan\r\n",
+            "                end\r\n"
+          ]
+        },
+        {
+          "startLine": 1969,
+          "before": [
+            "            if plan.path~=\"attack\" then summaries[#summaries+1]=plan.source..\":\"..plan.path..\":\"..string.format(\"%.0f\",plan.cost) end\r\n"
+          ],
+          "after": [
+            "            if plan.path~=\"attack\" then\r\n",
+            "                local extra=plan.reserve and string.format(\"~wand%.0f\",plan.reserve) or \"\"\r\n",
+            "                summaries[#summaries+1]=plan.source..\":\"..plan.path..\":\"..string.format(\"%.0f\",plan.cost)..extra\r\n",
+            "            end\r\n"
+          ]
+        },
+        {
+          "startLine": 2289,
+          "before": [
+            "        and (forecast or (enemy:GetMana() >= spell:GetManaCost()\r\n"
+          ],
+          "after": [
+            "        and (forecast or (laneControlMana(bot,enemy) >= spell:GetManaCost()\r\n"
+          ]
+        },
+        {
+          "startLine": 3660,
+          "before": [
+            "    local life=target:GetHealth()+math.max(0,target:GetHealthRegen())*(impact+stun+duration)\r\n"
+          ],
+          "after": [
+            "    local life=target:GetHealth()+laneHealing(bot,target,impact)\r\n",
+            "        +math.max(0,target:GetHealthRegen())*(impact+stun+duration)\r\n"
+          ]
+        },
+        {
+          "startLine": 3716,
+          "before": [
+            "    local risk=J.GetVisibleThreatBudget(bot,math.max(3,ability:GetCastPoint()+bot:GetSecondsPerAttack()+1))\r\n"
+          ],
+          "after": [
+            "    local risk=J.GetVisibleThreatBudget(bot,math.max(3,ability:GetCastPoint()+bot:GetSecondsPerAttack()+1),nil,true)\r\n"
+          ]
+        },
+        {
+          "startLine": 4479,
+          "before": [
+            "\treturn nRealDamage >= npcTarget:GetHealth() --, nRealDamage\r\n"
+          ],
+          "after": [
+            "\treturn nRealDamage >= npcTarget:GetHealth() + laneHealing(bot,npcTarget,nDelay)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

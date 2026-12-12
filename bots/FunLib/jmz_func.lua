@@ -869,6 +869,98 @@ local function observeLaneRelease(bot,enemy,history,active,name,spell,at,elapsed
     return nil,hit
 end
 
+local openingTradeActors = {
+    npc_dota_hero_skeleton_king = true,
+    npc_dota_hero_shadow_shaman = true,
+}
+
+-- Visible readiness is separate from actual mana and witnessed spell debits.
+-- Build 7029 items.txt: one shared magicwand cooldown, 15 per charge.
+local laneChargeItems = {item_magic_stick=17,item_magic_wand=15}
+local function observeLaneReadiness(enemy,history,at)
+    local old=history.laneReadiness
+    local current={at=at,restore=0,lock=0}
+    history.laneReadiness=current
+    local continuous=old and at>=old.at and at-old.at<=interruptObservationWindow
+    local hex=enemy.IsHexed and enemy:IsHexed()
+    local stun=enemy:IsStunned()
+    if hex then
+        current.lock=math.max(0,J.GetModifierTime(enemy,"modifier_shadow_shaman_voodoo"),
+                                J.GetModifierTime(enemy,"modifier_lion_voodoo"))
+    end
+    if stun then
+        current.lock=math.max(current.lock,J.GetModifierTime(enemy,"modifier_stunned"))
+    end
+    if not (current.lock>=0 and current.lock<math.huge) then current.lock=0 end
+    if hex or stun then
+        if continuous and current.lock>0 then
+            current.speed,current.armed=old.speed,old.armed
+        end
+    else
+        current.speed=enemy:GetCurrentMovementSpeed()
+        current.armed=not enemy:IsDisarmed()
+    end
+    if type(enemy.GetItemInSlot)~="function" then return end
+    local count=0
+    for slot=0,5 do
+        local item=enemy:GetItemInSlot(slot)
+        local name=item and item:GetName()
+        if laneChargeItems[name] and type(item.GetCurrentCharges)=="function" then
+            local charges=item:GetCurrentCharges()
+            local cap=name=="item_magic_wand" and 20 or 10
+            if type(charges)=="number" and charges>=0 and charges<=cap and charges%1==0 then
+                count=count+1
+                current.name,current.charges=name,charges
+                current.restore=math.max(current.restore,charges*15)
+            end
+        end
+    end
+    -- A single visible stack going to zero is evidence of use. Swaps,
+    -- purchases, lost vision and multiple stacks cannot prove which was used.
+    if count~=1 then current.name=nil end
+    if old then current.untilReady=old.untilReady end
+    if continuous and current.name and old.name==current.name and old.charges>0 and current.charges==0 then
+        current.untilReady=old.at+laneChargeItems[current.name]
+    end
+    if (current.untilReady and current.untilReady>at)
+        or ((hex or stun) and current.lock==0) or (not hex and enemy.IsMuted and enemy:IsMuted()) then
+        current.restore=0
+    end
+end
+
+local function laneReadiness(bot,enemy)
+    local state=bot.publicInterruptCasts
+    local h=state and state.sources[J.GetObservedSourceKey(bot,enemy)]
+    local w=h and h.laneReadiness
+    if w and w.at==DotaTime() then return w end
+end
+
+local function laneHealing(bot,target,delay)
+    local w=laneReadiness(bot,target)
+    if not w or w.restore==0 or w.lock>=delay then return 0 end
+    return math.min(w.restore,math.max(0,target:GetMaxHealth()-target:GetHealth()))
+end
+
+local function laneControlMana(bot,enemy)
+    local w=laneReadiness(bot,enemy)
+    local mana=enemy:GetMana()
+    if not w then return mana end
+    if type(enemy.GetMaxMana)=="function" then
+        local ok,cap=pcall(enemy.GetMaxMana,enemy)
+        if ok and type(cap)=="number" and cap>=mana then return math.min(cap,mana+w.restore),cap end
+    end
+    return mana+w.restore
+end
+
+-- Movement during a known hex can close part of the gap. Only a
+-- continuously visible unhexed sample can supply the speed after release.
+local function afterLaneControl(enemy,w,distance)
+    local speed=math.max(1,enemy:GetCurrentMovementSpeed())
+    if not w or w.lock<=0 then return 0,distance,speed end
+    local walk=not enemy:IsRooted() and not enemy:IsStunned() and speed*w.lock or 0
+    return w.lock,math.max(0,distance-walk),math.max(1,w.speed or speed)
+end
+
 local function observeInterruptCasts(bot, enemies, projectiles)
     registerPublicSources(bot,{enemies})
     for _,projectile in pairs(projectiles) do observePublicAlias(bot,projectile.caster) end
@@ -877,6 +969,7 @@ local function observeInterruptCasts(bot, enemies, projectiles)
     if not state or at < state.sampledAt then state = {sources={}} end
     local elapsed = state.sampledAt and at - state.sampledAt or math.huge
     local fresh = elapsed > 0 and elapsed <= interruptObservationWindow
+    local laneWindow=at>=0 and at<600 and openingTradeActors[bot:GetUnitName()]
     local justStunned = fresh and stunned and state.stunned == false
     if bot.xingyiControlInputTrace==true then
         J.TraceControlInputs(bot,"observer",{state=state,elapsed=elapsed,fresh=fresh,justStunned=justStunned,
@@ -957,6 +1050,7 @@ local function observeInterruptCasts(bot, enemies, projectiles)
                 for spell, estimate in pairs(history.untilReady) do
                     if estimate.at <= at then history.untilReady[spell] = nil end
                 end
+                if laneWindow then observeLaneReadiness(enemy,history,at) else history.laneReadiness=nil end
                 history.sampledAt, history.mana, history.flying = at, mana, missiles
                 state.sources[key] = history
             end
@@ -1104,7 +1198,10 @@ end
 
 local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked)
     local manaWait = 0
-    local deficit = ability:GetManaCost() - enemy:GetMana()
+    local mana,cap
+    if laneBudget then mana,cap=laneControlMana(bot,enemy) else mana=enemy:GetMana() end
+    if cap and cap<ability:GetManaCost() then return math.huge,math.huge end
+    local deficit = ability:GetManaCost() - mana
     if deficit > 0 then
         local regen = type(enemy.GetManaRegen) == "function" and enemy:GetManaRegen() or 0
         if regen <= 0 then return math.huge,math.huge end
@@ -1123,6 +1220,10 @@ local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, lo
         and victim:GetCurrentMovementSpeed()*math.cos(math.rad(30))>pursuitSpeed then
         return math.huge,math.huge
     end
+    if laneBudget and locked and locked>0 then
+        local w=laneReadiness(bot,enemy)
+        if w and w.lock==locked then locked,distance,pursuitSpeed=afterLaneControl(enemy,w,distance) end
+    end
     local walk = math.max(0, distance - reach) / math.max(1, pursuitSpeed)
     local speed = controlProjectileSpeed(ability)
     local flight = speed > 0 and math.min(distance, reach) / speed or 0
@@ -1130,16 +1231,11 @@ local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, lo
     return release + flight, release
 end
 
-local openingTradeActors = {
-    npc_dota_hero_skeleton_king = true,
-    npc_dota_hero_shadow_shaman = true,
-}
-
 -- Only numeric snapshots enter this search. No cast/order, hidden-state read,
 -- duplicate slot cast or reuse of the same mana pool can occur in a plan.
-local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks)
-    local best, bestSpell, bestPath, bestCost = attacks(horizon,distance),0,"attack",0
-    local states={[0]={{at=0,distance=distance,mana=mana,damage=0,path="",cost=0}}}
+local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks, lock)
+    local best, bestSpell, bestPath, bestCost = attacks(horizon-lock,distance),0,"attack",0
+    local states={[0]={{at=lock,distance=distance,mana=mana,damage=0,path="",cost=0}}}
     local function dominates(a,b)
         return a.at<=b.at and a.damage>=b.damage
             and math.min(maxMana,a.mana+regen*(b.at-a.at))>=b.mana
@@ -1298,8 +1394,10 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
             if validHero and not suspicious then
                 local distance=GetUnitToUnitDistance(bot,enemy)
                 local attackRange,point,interval=enemy:GetAttackRange(),enemy:GetAttackPoint(),math.max(0.2,enemy:GetSecondsPerAttack())
-                local move=math.max(1,enemy:GetCurrentMovementSpeed())
-                local attack=enemy:IsDisarmed() and 0 or enemy:GetAttackDamage()
+                local w=laneBudget and not landingDeadline and laneReadiness(bot,enemy)
+                local lock,after,move=afterLaneControl(enemy,w,distance)
+                local armed=not enemy:IsDisarmed() or (lock>0 and w.armed)
+                local attack=armed and enemy:GetAttackDamage() or 0
                 local hitsDamage={}
                 local function plannedAttacks(window,fromDistance)
                     local delay=math.max(0,fromDistance-attackRange-32)/move+point
@@ -1308,7 +1406,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                     if hitsDamage[hits]==nil then hitsDamage[hits]=bot:GetActualIncomingDamage(hits*attack,DAMAGE_TYPE_PHYSICAL) end
                     return hitsDamage[hits]
                 end
-                local budget,bestSpell=plannedAttacks(horizon,distance),0
+                local budget,bestSpell=plannedAttacks(horizon-lock,after),0
                 local observedReach=attackRange
                 local spells,seen={},{}
                 local mana,regen,maxMana
@@ -1363,7 +1461,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                                 -- isolated estimate, never mix guessed ticks
                                 -- into the direct-spell sequence.
                                 local delay=forecastControl and visibleControlHitTime(bot,enemy,a)
-                                    or math.max(0,distance-range)/move+spell.point+(speed>0 and distance/speed or 0)
+                                    or lock+math.max(0,after-range)/move+spell.point+(speed>0 and after/speed or 0)
                                 if mana>=spell.cost and delay<=horizon then
                                     local total=damage+attackDamage(enemy,horizon-delay)
                                     if total>legacyChannelBudget then
@@ -1375,14 +1473,31 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                     end
                 end
                 local plan
-                if #spells>0 then
-                    budget,bestSpell,plan=visibleCasterPlan(horizon,distance,mana,maxMana,regen,move,spells,plannedAttacks)
+                if #spells>0 and lock<=horizon then
+                    local pool=math.min(maxMana,mana+regen*lock)
+                    budget,bestSpell,plan=visibleCasterPlan(horizon,after,pool,maxMana,regen,move,spells,plannedAttacks,lock)
+                    local cost=0
+                    if w and w.restore>0 and pool<maxMana then
+                        for _,spell in ipairs(spells) do cost=cost+spell.cost end
+                    end
+                    if cost>pool then
+                        -- Compare alternatives, never add two mutually exclusive casts.
+                        local boosted=math.min(maxMana,pool+w.restore)
+                        local total,magic,possible=visibleCasterPlan(horizon,after,boosted,maxMana,regen,move,spells,plannedAttacks,lock)
+                        if total>math.max(budget,legacyChannelBudget) then
+                            possible.reserve=boosted-pool
+                            budget,bestSpell,plan=total,magic,possible
+                        end
+                    end
                 end
                 if legacyChannelBudget>budget then
                     budget,bestSpell=legacyChannelBudget,legacyChannelSpell
                     plan={path="channel:"..legacyChannelName,cost=legacyChannelCost,states=0}
                 end
-                if plan then result.heroPlans[#result.heroPlans+1]={source=enemy:GetUnitName(),path=plan.path,cost=plan.cost,states=plan.states,damage=budget} end
+                if plan then
+                    plan.source,plan.damage=enemy:GetUnitName(),budget
+                    result.heroPlans[#result.heroPlans+1]=plan
+                end
                 if aim and samePublicSource(bot,aim.source,enemy) then
                     local ability = aim.ability
                     local speed = ability:GetSpecialValueFloat("projectile_speed")
@@ -1967,7 +2082,10 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     if risk.heroPlans then
         local summaries={}
         for _,plan in ipairs(risk.heroPlans) do
-            if plan.path~="attack" then summaries[#summaries+1]=plan.source..":"..plan.path..":"..string.format("%.0f",plan.cost) end
+            if plan.path~="attack" then
+                local extra=plan.reserve and string.format("~wand%.0f",plan.reserve) or ""
+                summaries[#summaries+1]=plan.source..":"..plan.path..":"..string.format("%.0f",plan.cost)..extra
+            end
         end
         if #summaries>0 then suffix=suffix.." heroPlans="..table.concat(summaries,";") end
     end
@@ -2287,7 +2405,7 @@ local function availableLaneControl(bot,enemy,history,active,target,spell,name,e
     return (not active or active:GetName() == name)
         and (not target or samePublicSource(bot,target,bot))
         and visibleLaneControl(enemy,bot,history,spell,name,exposure,false)
-        and (forecast or (enemy:GetMana() >= spell:GetManaCost()
+        and (forecast or (laneControlMana(bot,enemy) >= spell:GetManaCost()
             and observedSpellWait(bot,enemy,spell,true) == 0))
 end
 
@@ -3658,7 +3776,8 @@ local function laneBurstTarget(bot,ability,target)
     local duration=ability:GetSpecialValueFloat("blast_dot_duration")
     local magic=ability:GetSpecialValueInt("damage")+duration*ability:GetSpecialValueFloat("blast_dot_damage")
     local damage=target:GetActualIncomingDamage(magic*(1+bot:GetSpellAmp()),DAMAGE_TYPE_MAGICAL)
-    local life=target:GetHealth()+math.max(0,target:GetHealthRegen())*(impact+stun+duration)
+    local life=target:GetHealth()+laneHealing(bot,target,impact)
+        +math.max(0,target:GetHealthRegen())*(impact+stun+duration)
     local own=target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
     for _,ally in ipairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do
         if ally~=bot and J.IsValidHero(ally) and ally:GetTeam()==bot:GetTeam()
@@ -3714,7 +3833,7 @@ function J.SelectLanePoke(bot,ability,spillDamage,attackTarget)
     if bot:GetMana()-cost<math.max(cost,bot:GetMaxMana()*0.2) then
         if not laneBurstTarget(bot,ability,attackTarget) then return done(nil,"mana-reserve") end
     end
-    local risk=J.GetVisibleThreatBudget(bot,math.max(3,ability:GetCastPoint()+bot:GetSecondsPerAttack()+1))
+    local risk=J.GetVisibleThreatBudget(bot,math.max(3,ability:GetCastPoint()+bot:GetSecondsPerAttack()+1),nil,true)
     if risk.unknownDot or risk.dotDamage>0 or risk.possibleDotDamage>0 then return done(nil,"active-dot") end
     if risk.unsafe or risk.fieldPresent or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve then
         return done(nil,"trade-risk",risk.damage)
@@ -4477,7 +4596,7 @@ function J.WillMagicKillTarget( bot, npcTarget, dmg, nDelay )
 
 	local nRealDamage = npcTarget:GetActualIncomingDamage( EstDamage, nDamageType )
 
-	return nRealDamage >= npcTarget:GetHealth() --, nRealDamage
+	return nRealDamage >= npcTarget:GetHealth() + laneHealing(bot,npcTarget,nDelay)
 
 end
 

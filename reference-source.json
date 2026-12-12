@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "After R375: paired creep eligibility and in-channel follow-up. 3347 checks, 174 syntax files, 88 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
+  "runtimeStatus": "After R375: visible recovery and control release timing. 3381 checks, 174 syntax files, 88 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "78d9765270fd9e96da914eae23bc118d1fcd28cdddf88a6214e76abe8434762a"
+    "FunLib/jmz_func.lua": "874a8fa4cde6ee07ad4bfb007d525520643c76371ad12b28c07ee0a319d5f31b"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -705,6 +705,14 @@
           "LANE-CHANNEL-FOLLOW"
         ],
         "patchSha256": "04def846908b9f1418ac39efaca0e791eb6683c6e78201bac02f90aba8215399"
+      },
+      {
+        "kind": "lane-readiness",
+        "issues": [
+          "LANE-CONTROL-RECOVERY",
+          "LANE-VISIBLE-RESTORE"
+        ],
+        "patchSha256": "921fd97c9b494e8003b8b7f3aa5a3ef1addbab2a8d4ad3e26164c2e67febf4d8"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1845,15 +1853,15 @@
   "validation": {
     "lua51Syntax": 174,
     "luaTestEntries": 88,
-    "behaviorChecks": 3347,
+    "behaviorChecks": 3381,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "After R375: paired creep eligibility and in-channel follow-up, complete 3347/174syntax/88entries, strict origin, unplayed",
-    "expectedBehaviorChecks": 3347,
+    "status": "After R375: visible recovery and control release timing, complete 3381/174syntax/88entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 3381,
     "lastCompleteVerification": {
       "behaviorCode": "e9dee2a742ef4e462842c7e2430e6b7bbd4425c8",
       "lua51Syntax": 174,
@@ -1861,9 +1869,9 @@
       "behaviorChecks": 3347,
       "evidence": "docs/BOT_LANE_CHANNEL_PAIR_20261212.md"
     },
-    "targetedBehaviorChecks": 115,
+    "targetedBehaviorChecks": 34,
     "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 3,
+    "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

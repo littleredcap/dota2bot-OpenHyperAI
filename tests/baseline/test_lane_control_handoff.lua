@@ -325,6 +325,234 @@ test('ordinary target damage ignores hidden attacker',function()
     s.dk.v.projectiles={{caster=h,is_attack=true,location={x=1,y=0}}}
     dispatch(s)
 end)
+-- Derived cases from public snapshots. Isolate the caster so simultaneous
+-- creep and tower hits do not obscure which spell a mana pool can pay for.
+local function charges(s,n,slot,name)
+    local item={n=n}
+    function item:GetName()return name or 'item_magic_wand' end
+    function item:GetCurrentCharges()return self.n end
+    function item:IsFullyCastable()error('private castability')end
+    function item:GetCooldownTimeRemaining()error('private cooldown')end
+    function s.dk:GetItemInSlot(i)
+        assert(i>=0 and i<=5,'non-active inventory')
+        if i==(slot or 3) then return item end
+    end
+    return item
+end
+local function sample(s,t)
+    return s.j.GetVisibleThreatBudget(s.bot,t or 3,nil,true)
+end
+local function burst(n)
+    local s=scene()
+    at(s,1,858,230)
+    s.clock=491.4
+    s.enemies={s.dk}
+    local d=s.dk.v
+    d.x,d.y,d.mana,d.mpRegen,d.damage=358.397,0,79,1.305,0
+    local kit=dofile('tests/baseline/patch742_fixture.lua')('skeleton_king')
+    s.fire=kit.ability('dragon_knight_breathe_fire')
+    s.fire.level,s.fire.trained=2,true
+    s.fire.GetCooldownTimeRemaining=s.stun.GetCooldownTimeRemaining
+    function s.dk:GetAbilityInSlot(i)
+        if i==0 then return s.fire elseif i==1 then return s.stun end
+    end
+    s.item=charges(s,n or 1)
+    return s
+end
+local function hex(s,seconds)
+    local d=s.dk.v
+    d.hexed,d.silenced,d.disarmed,d.move=true,true,true,145
+    d.modifiers={modifier_shadow_shaman_voodoo=true}
+    d.modifierDurations={modifier_shadow_shaman_voodoo=seconds}
+end
+test('R375 491.4 one charge plus regen replaces Tail with Fire',function()
+    local s=burst()
+    hex(s,.133)
+    local r=sample(s)
+    local p=r.heroPlans[1]
+    assert(r.spellDamage==115 and p.path=='dragon_knight_breathe_fire' and p.cost==95 and p.reserve==15,
+        tostring(r.spellDamage)..' '..tostring(p and p.path))
+    local source=s.j.GetObservedSourceKey(s.bot,s.dk)
+    assert(s.bot.publicInterruptCasts.sources[source].mana==79 and #s.actions==0)
+end)
+test('R373 278.633 two charges cross the 90 mana Fire threshold',function()
+    local s=burst(2)
+    s.clock=278.633
+    s.dk.v.x,s.dk.v.mana,s.fire.level=304.23,71,1
+    local p=sample(s).heroPlans[1]
+    assert(p.path=='dragon_knight_breathe_fire' and p.cost==90 and p.reserve==30)
+end)
+test('R375 345.333 visible speed before hex supports post-hex Tail and a swing',function()
+    local s=burst(0)
+    s.fire.trained=false
+    s.clock=343.933
+    s.dk.v.move,s.dk.v.damage=282,59
+    sample(s)
+    for i=1,7 do
+        s.clock=343.933+i*.2
+        hex(s,346-s.clock)
+        s.dk.v.x,s.dk.v.mana=645,74
+        sample(s)
+    end
+    local risk=sample(s)
+    assert(risk.spellDamage>0 and risk.heroDamage>=risk.spellDamage+59)
+    assert(sample(s,1).heroDamage==0)
+end)
+test('no speed carried over a visibility gap',function()
+    local s=burst(0)
+    s.fire.trained=false
+    sample(s);s.clock=s.clock+.1;s.enemies={};sample(s)
+    s.enemies={s.dk};s.clock=s.clock+.1;s.dk.v.x=645;hex(s,.667)
+    assert(sample(s).heroDamage==0)
+end)
+test('no cast or attack before hex expires',function()
+    local s=burst(10);s.dk.v.x,s.dk.v.damage=10,100
+    sample(s);s.clock=s.clock+.1;hex(s,3.1)
+    assert(sample(s).heroDamage==0)
+end)
+test('a visible charge does not reset known spell cooldowns',function()
+    local s=burst(8);sample(s)
+    local h=s.bot.publicInterruptCasts.sources[s.j.GetObservedSourceKey(s.bot,s.dk)]
+    h.untilReady[s.fire:GetName()]={at=s.clock+4,level=2,laneOnly=true}
+    assert(sample(s).spellDamage==43)
+end)
+test('one shared active stack cannot pay two costs',function()
+    local s=burst(3);local other=s.item
+    local item=charges(s,3,0,'item_magic_stick')
+    function s.dk:GetItemInSlot(i)if i==0 then return item elseif i==1 then return other end end
+    assert(sample(s).spellDamage==115)
+end)
+test('a large enough single pool permits both spells',function()
+    local s=burst(6)
+    assert(sample(s).spellDamage==158)
+end)
+test('maximum mana caps the credit',function()
+    local s=burst(20);function s.dk:GetMaxMana()return 90 end
+    assert(sample(s).spellDamage==43)
+end)
+test('available stick can change a lethal decision',function()
+    local s=burst(0);s.bot.v.hp,s.bot.v.regen=100,0
+    assert(not sample(s).lethal)
+    charges(s,1,5,'item_magic_stick')
+    s.clock=s.clock+.1;assert(sample(s).lethal)
+end)
+test('long cooldown after observed use despite a new charge',function()
+    local s=burst()
+    sample(s);s.clock=s.clock+.2;s.item.n=0;sample(s)
+    s.clock=s.clock+.2;s.item.n=1
+    assert(sample(s).spellDamage==43)
+    s.clock=s.clock+15;assert(sample(s).spellDamage==115)
+end)
+for _,row in ipairs({
+    {'empty',function(s)s.item.n=0 end},
+    {'backpack',function(s)charges(s,9,6)end},
+    {'wrong item',function(s)charges(s,2,1,'item_bottle')end},
+    {'invalid charges',function(s)s.item.n=-1 end},
+    {'unknown charges',function(s)s.item.n=nil end},
+    {'muted',function(s)function s.dk:IsMuted()return true end end},
+    {'insufficient regen',function(s)s.dk.v.mpRegen=0 end},
+    {'after lane',function(s)s.clock=600 end},
+})do
+    test('no conditional Fire: '..row[1],function()
+        local s=burst();row[2](s);assert(sample(s).spellDamage==43)
+    end)
+end
+test('outside lane estimates stay independent',function()
+    local s=burst()
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).spellDamage==43)
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,true).spellDamage==43)
+end)
+test('invisible carriers are never inspected',function()
+    local s=burst();s.dk.v.hidden=true
+    function s.dk:GetItemInSlot()error('inventory behind fog')end
+    assert(sample(s).heroDamage==0)
+end)
+test('last mana pursuit respects the same visible healing reserve',function()
+    local s=focus();s.dk.v.x,s.dk.v.hp=255,192
+    charges(s,3);s.clock=s.clock+.01
+    dispatch(s)
+end)
+test('decisive pursuit still spends the reserve',function()
+    local s=focus();s.dk.v.x,s.dk.v.hp=255,135
+    charges(s,1);s.clock=s.clock+.01
+    dispatch(s,'pursuit')
+end)
+test('control cover accounts for a possible charge with no natural regen',function()
+    local s=cover();s.dk.v.mpRegen=0;charges(s,1)
+    dispatch(s,'ally-cover')
+end)
+test('direct lethal estimate requires enough damage after visible healing',function()
+    local s=burst(2)
+    s.dk.v.hp,s.dk.v.regen=100,0
+    sample(s)
+    assert(not s.j.WillMagicKillTarget(s.bot,s.dk,150,.4))
+    assert(s.j.WillMagicKillTarget(s.bot,s.dk,200,.4))
+    hex(s,1);s.clock=s.clock+.1;sample(s)
+    assert(s.j.WillMagicKillTarget(s.bot,s.dk,150,.4))
+end)
+test('R374 119.4 timing: a visibly stunned caster cannot retaliate on the first swing',function()
+    local s=burst(0);s.clock=119.4
+    local d=s.dk.v
+    d.x,d.mana,d.damage,d.stunned=120,200,60,true
+    d.modifiers={modifier_stunned=true}
+    d.modifierDurations={modifier_stunned=1.133}
+    assert(sample(s,1).heroDamage==0)
+    assert(sample(s,2).heroDamage>0)
+end)
+test('stun and hex overlap instead of stacking twice',function()
+    local s=burst(0);s.dk.v.x=100
+    hex(s,1.2)
+    s.dk.v.stunned=true
+    s.dk.v.modifiers.modifier_stunned=true
+    s.dk.v.modifierDurations.modifier_stunned=.7
+    assert(sample(s,1.1).spellDamage==0 and sample(s,1.3).spellDamage>0)
+end)
+test('a stun without a public expiry cannot guarantee a safe swing',function()
+    local s=burst(0)
+    s.dk.v.x,s.dk.v.stunned=120,true
+    assert(sample(s,.5).heroDamage>0)
+end)
+test('a short stun leaves time for the item after recovery',function()
+    local s=burst();s.dk.v.stunned=true
+    s.dk.v.modifiers={modifier_stunned=true}
+    s.dk.v.modifierDurations={modifier_stunned=.8}
+    assert(sample(s).spellDamage==115)
+end)
+test('large mana pool is sufficient without the held charge',function()
+    local s=burst(10);s.dk.v.mana=250
+    local r=sample(s)
+    assert(r.spellDamage==158 and not r.heroPlans[1].reserve)
+end)
+test('different observers cannot inherit the last depleted charge',function()
+    local s=burst(3);sample(s);s.clock=s.clock+.1;s.item.n=0;sample(s)
+    local other=burst(1);assert(sample(other).spellDamage==115)
+end)
+test('a missing item does not prove use after a swap',function()
+    local s=burst(2);sample(s)
+    s.clock=s.clock+.1;charges(s,2,6);sample(s)
+    s.clock=s.clock+.1;charges(s,1,0);assert(sample(s).spellDamage==115)
+end)
+test('one visible control must be payable under maximum mana',function()
+    local s=cover();s.dk.v.mpRegen=10;charges(s,2)
+    function s.dk:GetMaxMana()return 68 end
+    dispatch(s)
+end)
+test('R375 345.333 combined charge and speed case retains one feasible response',function()
+    local s=burst(2)
+    s.clock=343.933
+    local d=s.dk.v
+    d.move,d.damage,d.mana=282,59,74
+    sample(s)
+    for i=1,7 do
+        s.clock=343.933+i*.2
+        hex(s,346-s.clock)
+        d.x=644.918
+        sample(s)
+    end
+    local r=sample(s)
+    assert(r.spellDamage>=43 and r.heroDamage>=102 and r.heroPlans[1].cost<=107)
+end)
+
 print(string.format('Lane control handoff: %d passed, %d failed',passed,#failed))
 for _,msg in ipairs(failed)do print(msg)end
 assert(#failed==0)
