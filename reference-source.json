@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R368 pre-attack control exposure. 2354 checks, 152 syntax files, 67 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
+  "runtimeStatus": "R369: 同组合击杀0比2，术士退到一半回头，龙骑被瞄准后走去收兵; 资产 -996、兵金 +194、经验 -304、正补 +1、反补 -2，击杀0比2，全队资产 +1655",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "ee20f1303e83ed29550109651b8b445edebefb85c47c7993db9d553d01e1a1b6",
@@ -1675,10 +1675,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R368 pre-attack control exposure, complete 2354/152syntax/67entries, strict origin, unplayed",
+    "status": "R369-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
     "expectedBehaviorChecks": 2354,
     "lastCompleteVerification": {
       "behaviorCode": "5665e53a8c1f2f7e7ea9adde3b8e00fd0681da82",
@@ -4107,6 +4107,117 @@
         ]
       },
       "report": "docs/BOT_MATCH_REGRESSION_9137260960.md"
+    },
+    {
+      "round": 369,
+      "matchId": "9137300778",
+      "code": "5665e53a8c1f2f7e7ea9adde3b8e00fd0681da82",
+      "clientBuild": 7029,
+      "sourceRevision": 11336523,
+      "complete": true,
+      "qualified": true,
+      "qualificationNote": "",
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -58.53333333333333,
+      "formalClock": "10:00.80",
+      "actualEndSeconds": 603.4666666666667,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -436,
+        "bottomNetWorthDelta": -1272,
+        "teamNetWorthDelta": 1655
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "mirror": {
+        "standard": "wk-ss-mirror-kills-v1",
+        "round": 369,
+        "matchId": "9137300778",
+        "code": "5665e53a8c1f2f7e7ea9adde3b8e00fd0681da82",
+        "clientBuild": 7029,
+        "historical": false,
+        "cutoffs": [
+          {
+            "minute": 5,
+            "tick": 13410,
+            "clock": "5:00.80",
+            "xy": {
+              "netWorth": 2338,
+              "earnedXP": 1960,
+              "lastHits": 14,
+              "denies": 7,
+              "m_iCreepKillGold": 532,
+              "teamNetWorth": 7662,
+              "kills": 0,
+              "teamKills": 1
+            },
+            "tdx": {
+              "netWorth": 3137,
+              "earnedXP": 2458,
+              "lastHits": 24,
+              "denies": 9,
+              "m_iCreepKillGold": 1121,
+              "teamNetWorth": 7693,
+              "kills": 0,
+              "teamKills": 0
+            },
+            "delta": {
+              "netWorth": -799,
+              "earnedXP": -498,
+              "lastHits": -10,
+              "denies": -2,
+              "m_iCreepKillGold": -589,
+              "teamNetWorth": -31,
+              "kills": 0,
+              "teamKills": 1
+            }
+          },
+          {
+            "minute": 10,
+            "tick": 22410,
+            "clock": "10:00.80",
+            "xy": {
+              "netWorth": 3838,
+              "earnedXP": 4716,
+              "lastHits": 36,
+              "denies": 14,
+              "m_iCreepKillGold": 1694,
+              "teamNetWorth": 13983,
+              "kills": 0,
+              "teamKills": 6
+            },
+            "tdx": {
+              "netWorth": 4834,
+              "earnedXP": 5020,
+              "lastHits": 35,
+              "denies": 16,
+              "m_iCreepKillGold": 1500,
+              "teamNetWorth": 12328,
+              "kills": 2,
+              "teamKills": 2
+            },
+            "delta": {
+              "netWorth": -996,
+              "earnedXP": -304,
+              "lastHits": 1,
+              "denies": -2,
+              "m_iCreepKillGold": 194,
+              "teamNetWorth": 1655,
+              "kills": -2,
+              "teamKills": 4
+            }
+          }
+        ],
+        "creepGoldNote": "m_iCreepKillGold may include imps. No other gold field is added.",
+        "numericPass": false,
+        "qualified": true,
+        "unresolvedFaults": [
+          "术士在双威胁中提前放弃已发出的短退",
+          "龙骑带瞄准标记向射程外兵靠近时缺少控制风险判断",
+          "小Y同批掩护兵下重复发起探塔"
+        ]
+      },
+      "report": "docs/BOT_MATCH_REGRESSION_9137300778.md"
     }
   ],
   "temporaryRollbacks": [
