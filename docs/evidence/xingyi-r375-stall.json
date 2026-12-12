@@ -1,0 +1,238 @@
+{
+  "counts": {
+    "373": {
+      "1502": 100,
+      "1500": 2
+    },
+    "374": {
+      "1502": 60
+    },
+    "375": {
+      "1502": 70,
+      "1500": 5
+    }
+  },
+  "laneActors": [
+    {
+      "round": 373,
+      "hero": "WK",
+      "at": 68.0,
+      "position": "6268,-3743",
+      "before": [
+        "67.200",
+        "6279,-3666",
+        "490",
+        "157.2",
+        "finish-retreat-leg",
+        "65.400",
+        "6124,-3911",
+        "68.335"
+      ],
+      "after": [
+        "68.200",
+        "6255,-3759",
+        "430",
+        "230.5",
+        "finish-retreat-leg",
+        "65.400",
+        "6124,-3911",
+        "68.335"
+      ],
+      "sameLeg": true,
+      "drift": 96.0,
+      "bothRawTotalsAtLeastHP": false,
+      "afterRemaining": 200.7
+    },
+    {
+      "round": 373,
+      "hero": "SS",
+      "at": 86.0,
+      "position": "6222,-3796",
+      "before": [
+        "85.433",
+        "6293,-3684",
+        "465",
+        "177.0",
+        "finish-retreat-leg",
+        "84.300",
+        "6144,-3917",
+        "87.405"
+      ],
+      "after": [
+        "86.433",
+        "6146,-3840",
+        "468",
+        "146.3",
+        "lane-reentry-unsafe",
+        "84.300",
+        "6144,-3917",
+        "87.405"
+      ],
+      "sameLeg": true,
+      "drift": 214.3,
+      "bothRawTotalsAtLeastHP": false,
+      "afterRemaining": 77.0
+    },
+    {
+      "round": 375,
+      "hero": "WK",
+      "at": 244.0,
+      "position": "7200,-4128",
+      "before": [
+        "243.700",
+        "7200,-4128",
+        "601",
+        "108.0",
+        "finish-retreat-leg",
+        "241.967",
+        "7300,-4113",
+        "244.902"
+      ],
+      "after": [
+        "244.700",
+        "7200,-4128",
+        "602",
+        "57.0",
+        "finish-retreat-leg",
+        "241.967",
+        "7300,-4113",
+        "244.902"
+      ],
+      "sameLeg": true,
+      "drift": 0.0,
+      "bothRawTotalsAtLeastHP": false,
+      "afterRemaining": 101.1
+    },
+    {
+      "round": 375,
+      "hero": "WK",
+      "at": 288.033,
+      "position": "4712,-6275",
+      "before": [
+        "287.067",
+        "4940,-6167",
+        "486",
+        "197.0",
+        "finish-retreat-leg",
+        "285.833",
+        "4757,-6295",
+        "288.769"
+      ],
+      "after": [
+        "288.067",
+        "4712,-6275",
+        "442",
+        "146.0",
+        "finish-retreat-leg",
+        "287.633",
+        "4560,-6387",
+        "289.509"
+      ],
+      "sameLeg": false,
+      "drift": 252.3,
+      "bothRawTotalsAtLeastHP": false,
+      "afterRemaining": 188.8
+    },
+    {
+      "round": 375,
+      "hero": "WK",
+      "at": 454.033,
+      "position": "6160,-4313",
+      "before": [
+        "453.067",
+        "6342,-4050",
+        "572",
+        "291.0",
+        "finish-retreat-leg",
+        "452.933",
+        "6189,-4251",
+        "454.778"
+      ],
+      "after": [
+        "454.067",
+        "6160,-4313",
+        "566",
+        "291.0",
+        "finish-retreat-leg",
+        "453.567",
+        "5871,-4669",
+        "456.257"
+      ],
+      "sameLeg": false,
+      "drift": 319.8,
+      "bothRawTotalsAtLeastHP": false,
+      "afterRemaining": 458.5
+    },
+    {
+      "round": 375,
+      "hero": "SS",
+      "at": 454.033,
+      "position": "6142,-4367",
+      "before": [
+        "453.333",
+        "6226,-4251",
+        "327",
+        "108.0",
+        "finish-retreat-leg",
+        "452.833",
+        "5948,-4600",
+        "455.652"
+      ],
+      "after": [
+        "454.333",
+        "6103,-4420",
+        "314",
+        "216.0",
+        "finish-retreat-leg",
+        "452.833",
+        "5948,-4600",
+        "455.652"
+      ],
+      "sameLeg": true,
+      "drift": 209.0,
+      "bothRawTotalsAtLeastHP": false,
+      "afterRemaining": 237.5
+    },
+    {
+      "round": 375,
+      "hero": "SS",
+      "at": 532.033,
+      "position": "5024,-5216",
+      "before": [
+        "531.900",
+        "5024,-5209",
+        "170",
+        "270.8",
+        "finish-retreat-leg",
+        "531.267",
+        "4930,-5284",
+        "533.176"
+      ],
+      "after": [
+        "532.900",
+        "5024,-5216",
+        "114",
+        "334.4",
+        "finish-retreat-leg",
+        "531.267",
+        "4930,-5284",
+        "533.176"
+      ],
+      "sameLeg": true,
+      "drift": 7.0,
+      "bothRawTotalsAtLeastHP": true,
+      "afterRemaining": 116.0
+    }
+  ],
+  "colsBeforeAfter": [
+    "t",
+    "position",
+    "HP",
+    "rawTotal",
+    "tradeExit",
+    "legStart",
+    "destination",
+    "legDeadline"
+  ],
+  "caveat": "DotaTime sampling only. Raw totals are not risk.lethal. Before/after risk observations cannot establish continuous idle activity, path availability, absence of control or uninterrupted Think calls."
+}

@@ -1,0 +1,43 @@
+round	t	src	lineOrTick	event	data
+373	211.733	events	10776	MODIFIER_ADD	3 2 npc_dota_hero_skeleton_king npc_dota_hero_warlock modifier_stunned 1 703
+373	407.4	console	14502	control-input	hero=npc_dota_hero_skeleton_king source=npc_dota_hero_dragon_knight distanceProbe=384.017 manaProbe=42.000 regenProbe=2.305 control=dragon_knight_dragon_tail costProbe=70.000 rangeProbe=150.000 queued=0.000
+373	407.467	events	16648	MODIFIER_REMOVE	2 3 npc_dota_hero_shadow_shaman npc_dota_hero_dragon_knight modifier_shadow_shaman_voodoo 1 831
+373	456.167	console	16086	interrupt	hero=npc_dota_hero_skeleton_king control=dragon_knight_dragon_tail publiclySpentUntil=464.133
+375	431.7	console	15511	WK-cast	ability=skeleton_king_hellfire_blast mode=16 hp=442 mana=130.0 target=npc_dota_hero_dragon_knight distance=189.9 castRange=525.0 queued=0
+375	431.8	console	15514	WK-cast	ability=skeleton_king_hellfire_blast mode=1 hp=444 mana=130.0 target=npc_dota_hero_dragon_knight distance=189.9 castRange=525.0 queued=0
+375	431.933	deny-all	17364	521	1=6277293 2=0 3=0.9765625 4=0.3499999940395355 6=1510
+375	432.333	deny-all	17376	518	1=6277293 2=16107076 3=1200 4=2 6=1 7=0
+375	523.467	events	20110	MODIFIER_ADD	3 2 npc_dota_hero_warlock npc_dota_hero_skeleton_king modifier_warlock_fatal_bonds 1 928
+375	523.467	events	20110	MODIFIER_ADD	3 2 npc_dota_hero_warlock npc_dota_hero_shadow_shaman modifier_warlock_fatal_bonds 1 621
+375	523.533	events	20112	MODIFIER_ADD	2 3 npc_dota_hero_shadow_shaman npc_dota_hero_dragon_knight modifier_shadow_shaman_voodoo 1 947
+375	523.733	events	20118	MODIFIER_ADD	3 2 npc_dota_hero_warlock npc_dota_hero_skeleton_king modifier_warlock_shadow_word 1 941
+375	524.033	console	18434	actor-input	hero=npc_dota_hero_skeleton_king mode=2 action=4 activity=1500 attackTarget=npc_dota_hero_dragon_knight pos=6415,-3990 queued=0
+375	524.033	console	18436	resources	hero=npc_dota_hero_skeleton_king mode=2 hp=943 mana=130.0
+375	524.033	console	18437	actor-input	hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 attackTarget=none pos=6169,-4310 queued=0
+375	524.533	console	18460	control-input	hero=npc_dota_hero_skeleton_king source=npc_dota_hero_dragon_knight distanceProbe=194.166 manaProbe=65.000 regenProbe=2.390 control=dragon_knight_dragon_tail costProbe=70.000 rangeProbe=150.000 queued=0.000
+375	524.567	console	18462	safety	hero=npc_dota_hero_shadow_shaman event=risk-observation mode=4 hp=616 target=none pos=6030,-4323 queued=0
+375	524.733	console	18464	safety	hero=npc_dota_hero_skeleton_king event=tp-rejected-at-selection mode=2 hp=932 target=npc_dota_hero_dragon_knight:223 pos=6415,-3990 queued=0
+375	524.733	events	20148	DAMAGE	2 3 npc_dota_hero_skeleton_king npc_dota_hero_dragon_knight dota_unknown 44 927
+375	524.8	console	18466	safety	hero=npc_dota_hero_shadow_shaman event=tp-rejected-at-selection mode=4 hp=613 target=none pos=5954,-4311 queued=0
+375	524.833	console	18467	safety	hero=npc_dota_hero_skeleton_king event=risk-observation mode=2 hp=931 target=npc_dota_hero_dragon_knight:238 pos=6415,-3990 queued=0
+375	524.867	deny-all	20152	518	1=3342767 2=12241132 3=1200 4=1 6=1 7=1
+375	525.167	console	18475	poke	hero=npc_dota_hero_skeleton_king result=active-dot mode=1 hp=933 mana=131 target=none distance=-1.0
+375	525.267	events	20164	DAMAGE	3 2 npc_dota_hero_warlock npc_dota_hero_shadow_shaman dota_unknown 50 556
+375	525.533	events	20172	MODIFIER_REMOVE	2 3 npc_dota_hero_shadow_shaman npc_dota_hero_dragon_knight modifier_shadow_shaman_voodoo 1 948
+375	525.567	console	18483	safety	hero=npc_dota_hero_shadow_shaman event=risk-observation mode=4 hp=557 target=none pos=5705,-4269 queued=0
+375	525.7	console	18488	safety	hero=npc_dota_hero_shadow_shaman event=retreat-move-submitted mode=16 hp=555 target=none pos=5661,-4262 queued=1
+375	525.733	console	18491	safety	hero=npc_dota_hero_skeleton_king event=tp-rejected-at-selection mode=16 hp=899 target=npc_dota_creep_badguys_melee:44 pos=6448,-4157 queued=0
+375	525.8	deny-all	20180	521	1=6277293 2=2 3=1.2699999809265137 4=0.4409448802471161 6=1505
+375	525.833	console	18496	safety	hero=npc_dota_hero_skeleton_king event=risk-observation mode=16 hp=887 target=npc_dota_creep_badguys_melee:44 pos=6448,-4157 queued=0
+375	526.033	console	18506	actor-input	hero=npc_dota_hero_skeleton_king mode=16 action=4 activity=1503 attackTarget=npc_dota_creep_badguys_melee pos=6448,-4157 queued=0
+375	526.033	console	18508	resources	hero=npc_dota_hero_skeleton_king mode=16 hp=888 mana=132.0
+375	526.267	events	20194	DAMAGE	2 3 npc_dota_hero_skeleton_king npc_dota_creep_badguys_melee dota_unknown 129 13
+375	526.5	console	18529	control-input	hero=npc_dota_hero_skeleton_king source=npc_dota_hero_dragon_knight distanceProbe=644.929 manaProbe=70.000 regenProbe=2.390 control=dragon_knight_dragon_tail costProbe=70.000 rangeProbe=150.000 queued=0.000
+375	527.733	events	20238	DAMAGE	2 3 npc_dota_hero_skeleton_king npc_dota_creep_badguys_melee dota_unknown 43 0
+375	528.6	events	20264	MODIFIER_ADD	2 2 npc_dota_hero_skeleton_king npc_dota_hero_skeleton_king modifier_tango_heal 0 860
+375	528.6	events	20264	DAMAGE	3 2 npc_dota_hero_warlock npc_dota_hero_shadow_shaman dota_unknown 47 481
+375	529.133	events	20280	DAMAGE	3 2 npc_dota_hero_dragon_knight npc_dota_hero_shadow_shaman dragon_knight_dragon_tail 42 440
+375	529.133	events	20280	MODIFIER_ADD	3 2 npc_dota_hero_dragon_knight npc_dota_hero_shadow_shaman modifier_stunned 1 440
+375	551.567	console	19449	WK-cast	ability=skeleton_king_hellfire_blast mode=1 hp=636 mana=126.0 target=npc_dota_hero_dragon_knight distance=165.6 castRange=525.0 queued=0
+375	551.733	deny-all	20958	521	1=6277293 2=0 3=0.9765625 4=0.3499999940395355 6=1510
+375	552.067	deny-all	20968	518	1=6277293 2=16107076 3=1200 4=2 6=1 7=0
