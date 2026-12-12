@@ -1588,6 +1588,33 @@ local function eligibleForTradeRetreat(bot, at)
         and bot:DistanceFromFountain() > 750
 end
 
+-- Only a projectile already tracking this visible enemy can reserve the
+-- next fraction of a second. No cross-tick claim or queued follow-up.
+function J.HasImminentLaneStun(bot, target, spell)
+    if not eligibleForTradeRetreat(bot, DotaTime()) or not target:CanBeSeen()
+        or target:GetTeam() ~= GetOpposingTeam() or target:IsMagicImmune() then return false end
+    for _, p in pairs(target:GetIncomingTrackingProjectiles() or {}) do
+        local source, ability = p.caster, p.ability
+        if not p.is_attack and p.location and source and not source:IsNull()
+            and source:CanBeSeen() and source:GetTeam() == bot:GetTeam()
+            and ability and observedInterruptSkills[ability:GetName()] == "stun" then
+            local speed = controlProjectileSpeed(ability)
+            local eta = speed > 0 and GetUnitToLocationDistance(target, p.location) / speed or math.huge
+            -- Allow one short decision window before impact. Cast/channel
+            -- interrupts and defensive casts do not use this check.
+            if eta <= spell:GetCastPoint() + 0.30 then
+                if bot.xingyiLaneSafetyTrace == true and (not bot.stunYieldAt or DotaTime()-bot.stunYieldAt>=0.3) then
+                    bot.stunYieldAt = DotaTime()
+                    print(string.format("[XY stun-yield] t=%.3f target=%s spell=%s incoming=%s eta=%.3f",
+                        DotaTime(),target:GetUnitName(),spell:GetName(),ability:GetName(),eta))
+                end
+                return true
+            end
+        end
+    end
+    return false
+end
+
 -- In early side lanes an offensive bind can expose the caster to another controller.
 function J.CanStartOffensiveLaneChannel(bot, ability, target)
     if not eligibleForTradeRetreat(bot, DotaTime()) or not target:CanBeSeen() then return true end
@@ -3610,6 +3637,8 @@ function J.GetAttackProDelayTime( bot, nCreep )
 	end
 
 	local nAttackDamageDelayTime = botAttackPointTime + nLastAttackRemainIdleTime * 0.98
+    local walkTime = 0
+    local inWindup = false
 	local nDist = GetUnitToUnitDistance( bot, nCreep )
 
 	if bot:CanBeSeen()
@@ -3617,6 +3646,7 @@ function J.GetAttackProDelayTime( bot, nCreep )
 		and bot:GetAnimActivity() == 1503
 		and bot:GetAnimCycle() < botAttackPoint
 	then
+		inWindup = true
 		nAttackDamageDelayTime = 0.9 * ( botAttackPoint - bot:GetAnimCycle() ) / botAttackSpeed
 	end
 
@@ -3636,7 +3666,7 @@ function J.GetAttackProDelayTime( bot, nCreep )
 
 		if nDist > botAttackRange + ignoreDist / 1.2 and botName ~= "npc_dota_hero_sniper"
 		then
-			nAttackDamageDelayTime = nAttackDamageDelayTime + ( nDist - botAttackRange - ignoreDist / 1.2 ) / botMoveSpeed
+			walkTime = walkTime + ( nDist - botAttackRange - ignoreDist / 1.2 ) / botMoveSpeed
 		end
 
 	end
@@ -3645,10 +3675,18 @@ function J.GetAttackProDelayTime( bot, nCreep )
 		and nDist > botAttackRange + 50
 		and botName ~= "npc_dota_hero_templar_assassin"
 	then
-		nAttackDamageDelayTime = nAttackDamageDelayTime + ( nDist - botAttackRange - 50 ) / botMoveSpeed
+		walkTime = walkTime + ( nDist - botAttackRange - 50 ) / botMoveSpeed
 	end
 
-	return nAttackDamageDelayTime
+	-- The attack timer keeps running during the approach. Preserve
+    -- the existing attack point, projectile flight and windup calculation.
+    if walkTime > 0 and not inWindup and nLastAttackRemainIdleTime > 0
+        and bot == GetBot() and eligibleForTradeRetreat(bot, DotaTime())
+        and nCreep:GetTeam() == GetOpposingTeam() and nCreep:CanBeSeen()
+        and isUnownedLaneCreep(nCreep) then
+        walkTime = math.max(0, walkTime - nLastAttackRemainIdleTime * 0.98)
+    end
+    return nAttackDamageDelayTime + walkTime
 
 end
 
@@ -3799,6 +3837,7 @@ function J.GetLaneTowerLastHit(bot, creep, damage, delay)
         end
     end
     return {
+        towerDamage = towerDamage,
         expires = towerDamage > 0 and incoming >= hp,
         canLastHit = damage and incoming < targetHealth - 1
             and incoming + creep:GetActualIncomingDamage(damage, DAMAGE_TYPE_PHYSICAL) > targetHealth,

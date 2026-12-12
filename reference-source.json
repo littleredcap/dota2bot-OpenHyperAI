@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R358: 三路资产领先，镜像组合击杀少两次; Pair kills 0-2, net +280, creep +1177, team +2115. Review open.",
+  "runtimeStatus": "Lane control timing, exposure, attack and rune acquisition. 1570 checks, 139 syntax files, 54 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "3128c3885dda5784fd4191618bfc42f240c86687814abebf895d74e281c4755b",
@@ -103,10 +103,10 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "403b35ed3c941e7f68a7124e4964550da143a28f2a7bc4f2b4ac5baadd5e87c9",
+    "mode_rune_generic.lua": "f4985fd8f1cb8457a2b3e2d7c8c2e41e423599a4174a733fec8cd0af8c6d86ec",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "fa57b7b48fd520f606f1d0364da51ff58b75037036134a49fbd71061e95117e3",
+    "mode_team_roam_generic.lua": "7887da664fa13002d1c94a0bbb1c96a4c2c1fc062b178602dbe6eeab62d964c3",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -119,7 +119,7 @@
     "BotLib/hero_crystal_maiden.lua": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
     "BotLib/hero_dazzle.lua": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
     "BotLib/hero_death_prophet.lua": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
-    "BotLib/hero_dragon_knight.lua": "3362491bb7e2b6e2332026960628768194357499f6ca444d7ab5d63f87d67690",
+    "BotLib/hero_dragon_knight.lua": "bea2ace599ba76b1390cb6826c0fd098ccc4e147a2795d9a630906cff8863523",
     "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
     "BotLib/hero_huskar.lua": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
     "BotLib/hero_jakiro.lua": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
@@ -145,7 +145,7 @@
     "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
     "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
-    "BotLib/hero_shadow_shaman.lua": "983201b5eb57245d55c0efc6ac15029fdb659b89cf20d9a7c59782799f30fff2",
+    "BotLib/hero_shadow_shaman.lua": "763fb3eba7c57b9b8a003667146fbf88e7e58db791873f8df942a7bcb1e4127f",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
     "BotLib/hero_skeleton_king.lua": "44840b8de7ac18c31a558bfc8c42310d92eabdb0a238cf4e525e6bd834d2e2f8",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "45d7ff118c8ebc15bee4f66e6a459938763f0bb6e6c0708322201edaf85cd300"
+    "FunLib/jmz_func.lua": "0d75b80afa0da1e9415e9ca9028b92c5d78137ccec38ce549b9928e1983dd0c2"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -577,6 +577,15 @@
           "SALVE-OVERLAP"
         ],
         "patchSha256": "2c1e2b0bd5adf160e6bf492b645d0856ec4a1d151e4f3da4a2636be3d28963f5"
+      },
+      {
+        "kind": "lane-control-timing",
+        "issues": [
+          "ALLY-DISABLE-OVERLAP",
+          "ATTACK-WALK",
+          "DENY-SELECTION"
+        ],
+        "patchSha256": "cd3ec72abb53f69393697249b6c8dd1b4ad81714809183e22a42190e8f2926e9"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1119,6 +1128,13 @@
           "LANE-OFFENSE-Q-COMMIT"
         ],
         "patchSha256": "333b06648c02d47cc5e91fba992a91fc78c42d1cd3952de369948750cebe7f9a"
+      },
+      {
+        "kind": "lane-control-timing",
+        "issues": [
+          "ALLY-DISABLE-OVERLAP"
+        ],
+        "patchSha256": "cd3ec72abb53f69393697249b6c8dd1b4ad81714809183e22a42190e8f2926e9"
       }
     ],
     "BotLib/hero_silencer.lua": [
@@ -1239,6 +1255,13 @@
           "F01"
         ],
         "patchSha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c"
+      },
+      {
+        "kind": "lane-control-timing",
+        "issues": [
+          "LANE-DEFENSIVE-STUN"
+        ],
+        "patchSha256": "cd3ec72abb53f69393697249b6c8dd1b4ad81714809183e22a42190e8f2926e9"
       }
     ],
     "BotLib/hero_skeleton_king.lua": [
@@ -1412,6 +1435,14 @@
           "LANE-TOWER-HIT"
         ],
         "patchSha256": "2c1e2b0bd5adf160e6bf492b645d0856ec4a1d151e4f3da4a2636be3d28963f5"
+      },
+      {
+        "kind": "lane-control-timing",
+        "issues": [
+          "TOWER-PRESSURE",
+          "DENY-SELECTION"
+        ],
+        "patchSha256": "cd3ec72abb53f69393697249b6c8dd1b4ad81714809183e22a42190e8f2926e9"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1451,6 +1482,13 @@
           "RUNE-PHASE"
         ],
         "patchSha256": "2c1e2b0bd5adf160e6bf492b645d0856ec4a1d151e4f3da4a2636be3d28963f5"
+      },
+      {
+        "kind": "lane-control-timing",
+        "issues": [
+          "RUNE-ACQUIRE"
+        ],
+        "patchSha256": "cd3ec72abb53f69393697249b6c8dd1b4ad81714809183e22a42190e8f2926e9"
       }
     ],
     "item_purchase_generic.lua": [
@@ -1479,17 +1517,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 133,
-    "luaTestEntries": 48,
-    "behaviorChecks": 1405,
+    "lua51Syntax": 139,
+    "luaTestEntries": 54,
+    "behaviorChecks": 1570,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R358-same-policy1valid0numericPass;1 reviewed, 0 numeric passes. Mirror kills -2.",
-    "expectedBehaviorChecks": 1405,
+    "status": "R358 lane timing;complete1570/139syntax/54entries;strict-origin;unplayed/new-cohort0of5",
+    "expectedBehaviorChecks": 1570,
     "lastCompleteVerification": {
       "behaviorCode": "c4668f720faf1b4ed8c3325545bbcb7368bb96b8",
       "lua51Syntax": 133,
@@ -1497,9 +1535,9 @@
       "behaviorChecks": 1405,
       "evidence": "docs/BOT_LANE_TOWER_IMPACT_20261212.md"
     },
-    "targetedBehaviorChecks": 64,
-    "targetedLuaTestEntries": 3,
-    "modifiedLuaSyntaxChecks": 6,
+    "targetedBehaviorChecks": 165,
+    "targetedLuaTestEntries": 6,
+    "modifiedLuaSyntaxChecks": 11,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

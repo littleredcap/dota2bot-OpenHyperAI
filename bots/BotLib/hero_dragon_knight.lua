@@ -196,11 +196,17 @@ function X.SkillsComplement()
 		return
 	end
 
-	castWDesire, castWTarget = X.ConsiderW()
+	local defensiveTail
+	castWDesire, castWTarget, defensiveTail = X.ConsiderW()
 	if ( castWDesire > 0 )
 	then
 
-		J.SetQueuePtToINT( bot, true )
+		-- The defensive cast already has mana. Do not pay life for Soul Ring.
+		if defensiveTail and bot.xingyiLaneSafetyTrace == true then
+            print(string.format("[XY defensive-tail] t=%.3f hp=%d mana=%.1f target=%s distance=%.1f",
+                DotaTime(),bot:GetHealth(),bot:GetMana(),castWTarget:GetUnitName(),GetUnitToUnitDistance(bot,castWTarget)))
+        end
+        J.SetQueuePtToINT( bot, not defensiveTail )
 
 		bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget )
 		return
@@ -478,6 +484,33 @@ function X.ConsiderW()
 			and not J.IsDisabled( npcTarget ) 
 		then
 			return BOT_ACTION_DESIRE_HIGH, npcTarget
+		end
+	end
+
+	-- Native lane movement can still be under pursuit. Spend Dragon Tail
+	-- only on a current threat already in reach, never walk back to cast.
+	if J.IsLaning( bot ) and DotaTime() >= 0 and DotaTime() < 600
+		and ( bot:GetAssignedLane() == LANE_TOP or bot:GetAssignedLane() == LANE_BOT )
+		and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO
+		and bot:GetMana() >= nManaCost and not bot:GetCurrentActiveAbility()
+		and not bot:GetTarget() and not bot:GetAttackTarget() and not J.IsAttacking( bot )
+		and bot:WasRecentlyDamagedByAnyHero( 2.0 )
+	then
+		local _, risk = J.ShouldDisengageLane( bot )
+		if risk and bot:GetHealth() - risk.damage < bot:GetMaxHealth() * 0.30 then
+			for enemy in pairs( risk.heroThreatSources ) do
+				if J.IsValidHero( enemy ) and J.IsInRange( bot, enemy, abilityW:GetCastRange() )
+					and bot:WasRecentlyDamagedByHero( enemy, 2.0 )
+					and J.CanCastOnNonMagicImmune( enemy ) and J.CanCastOnTargetAdvanced( enemy )
+					and not J.IsDisabled( enemy ) and not enemy:IsDisarmed()
+					and not J.IsChasingTarget( bot, enemy )
+				then
+					local victim = enemy:GetAttackTarget()
+					if victim == bot or ( not victim and J.IsChasingTarget( enemy, bot ) ) then
+						return BOT_ACTION_DESIRE_HIGH, enemy, true
+					end
+				end
+			end
 		end
 	end
 

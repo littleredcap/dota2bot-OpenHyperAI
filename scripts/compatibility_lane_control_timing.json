@@ -1,0 +1,439 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "138062c458ddebd6eef2198da7482cbece9ed5c8",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "45d7ff118c8ebc15bee4f66e6a459938763f0bb6e6c0708322201edaf85cd300",
+      "resultSha256": "0d75b80afa0da1e9415e9ca9028b92c5d78137ccec38ce549b9928e1983dd0c2",
+      "issues": [
+        "ALLY-DISABLE-OVERLAP",
+        "ATTACK-WALK",
+        "DENY-SELECTION"
+      ],
+      "operations": [
+        {
+          "startLine": 1588,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- Only a projectile already tracking this visible enemy can reserve the\r\n",
+            "-- next fraction of a second. No cross-tick claim or queued follow-up.\r\n",
+            "function J.HasImminentLaneStun(bot, target, spell)\r\n",
+            "    if not eligibleForTradeRetreat(bot, DotaTime()) or not target:CanBeSeen()\r\n",
+            "        or target:GetTeam() ~= GetOpposingTeam() or target:IsMagicImmune() then return false end\r\n",
+            "    for _, p in pairs(target:GetIncomingTrackingProjectiles() or {}) do\r\n",
+            "        local source, ability = p.caster, p.ability\r\n",
+            "        if not p.is_attack and p.location and source and not source:IsNull()\r\n",
+            "            and source:CanBeSeen() and source:GetTeam() == bot:GetTeam()\r\n",
+            "            and ability and observedInterruptSkills[ability:GetName()] == \"stun\" then\r\n",
+            "            local speed = controlProjectileSpeed(ability)\r\n",
+            "            local eta = speed > 0 and GetUnitToLocationDistance(target, p.location) / speed or math.huge\r\n",
+            "            -- Allow one short decision window before impact. Cast/channel\r\n",
+            "            -- interrupts and defensive casts do not use this check.\r\n",
+            "            if eta <= spell:GetCastPoint() + 0.30 then\r\n",
+            "                if bot.xingyiLaneSafetyTrace == true and (not bot.stunYieldAt or DotaTime()-bot.stunYieldAt>=0.3) then\r\n",
+            "                    bot.stunYieldAt = DotaTime()\r\n",
+            "                    print(string.format(\"[XY stun-yield] t=%.3f target=%s spell=%s incoming=%s eta=%.3f\",\r\n",
+            "                        DotaTime(),target:GetUnitName(),spell:GetName(),ability:GetName(),eta))\r\n",
+            "                end\r\n",
+            "                return true\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n"
+          ]
+        },
+        {
+          "startLine": 3612,
+          "before": [],
+          "after": [
+            "    local walkTime = 0\r\n",
+            "    local inWindup = false\r\n"
+          ]
+        },
+        {
+          "startLine": 3619,
+          "before": [],
+          "after": [
+            "\t\tinWindup = true\r\n"
+          ]
+        },
+        {
+          "startLine": 3638,
+          "before": [
+            "\t\t\tnAttackDamageDelayTime = nAttackDamageDelayTime + ( nDist - botAttackRange - ignoreDist / 1.2 ) / botMoveSpeed\r\n"
+          ],
+          "after": [
+            "\t\t\twalkTime = walkTime + ( nDist - botAttackRange - ignoreDist / 1.2 ) / botMoveSpeed\r\n"
+          ]
+        },
+        {
+          "startLine": 3647,
+          "before": [
+            "\t\tnAttackDamageDelayTime = nAttackDamageDelayTime + ( nDist - botAttackRange - 50 ) / botMoveSpeed\r\n"
+          ],
+          "after": [
+            "\t\twalkTime = walkTime + ( nDist - botAttackRange - 50 ) / botMoveSpeed\r\n"
+          ]
+        },
+        {
+          "startLine": 3650,
+          "before": [
+            "\treturn nAttackDamageDelayTime\r\n"
+          ],
+          "after": [
+            "\t-- The attack timer keeps running during the approach. Preserve\r\n",
+            "    -- the existing attack point, projectile flight and windup calculation.\r\n",
+            "    if walkTime > 0 and not inWindup and nLastAttackRemainIdleTime > 0\r\n",
+            "        and bot == GetBot() and eligibleForTradeRetreat(bot, DotaTime())\r\n",
+            "        and nCreep:GetTeam() == GetOpposingTeam() and nCreep:CanBeSeen()\r\n",
+            "        and isUnownedLaneCreep(nCreep) then\r\n",
+            "        walkTime = math.max(0, walkTime - nLastAttackRemainIdleTime * 0.98)\r\n",
+            "    end\r\n",
+            "    return nAttackDamageDelayTime + walkTime\r\n"
+          ]
+        },
+        {
+          "startLine": 3801,
+          "before": [],
+          "after": [
+            "        towerDamage = towerDamage,\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "983201b5eb57245d55c0efc6ac15029fdb659b89cf20d9a7c59782799f30fff2",
+      "resultSha256": "763fb3eba7c57b9b8a003667146fbf88e7e58db791873f8df942a7bcb1e4127f",
+      "issues": [
+        "ALLY-DISABLE-OVERLAP"
+      ],
+      "operations": [
+        {
+          "startLine": 494,
+          "before": [],
+          "after": [
+            "\t\t\t\tand not J.HasImminentLaneStun( bot, npcEnemy, abilityW )\r\n"
+          ]
+        },
+        {
+          "startLine": 523,
+          "before": [],
+          "after": [
+            "\t\t\tand not J.HasImminentLaneStun( bot, botTarget, abilityW )\r\n"
+          ]
+        },
+        {
+          "startLine": 633,
+          "before": [],
+          "after": [
+            "\t\t\t\tand not J.HasImminentLaneStun( bot, npcEnemy, abilityE )\r\n"
+          ]
+        },
+        {
+          "startLine": 660,
+          "before": [],
+          "after": [
+            "\t\t\tand not J.HasImminentLaneStun( bot, botTarget, abilityE )\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_dragon_knight.lua": {
+      "baseSha256": "3362491bb7e2b6e2332026960628768194357499f6ca444d7ab5d63f87d67690",
+      "resultSha256": "bea2ace599ba76b1390cb6826c0fd098ccc4e147a2795d9a630906cff8863523",
+      "issues": [
+        "LANE-DEFENSIVE-STUN"
+      ],
+      "operations": [
+        {
+          "startLine": 198,
+          "before": [
+            "\tcastWDesire, castWTarget = X.ConsiderW()\r\n"
+          ],
+          "after": [
+            "\tlocal defensiveTail\r\n",
+            "\tcastWDesire, castWTarget, defensiveTail = X.ConsiderW()\r\n"
+          ]
+        },
+        {
+          "startLine": 202,
+          "before": [
+            "\t\tJ.SetQueuePtToINT( bot, true )\r\n"
+          ],
+          "after": [
+            "\t\t-- The defensive cast already has mana. Do not pay life for Soul Ring.\r\n",
+            "\t\tif defensiveTail and bot.xingyiLaneSafetyTrace == true then\r\n",
+            "            print(string.format(\"[XY defensive-tail] t=%.3f hp=%d mana=%.1f target=%s distance=%.1f\",\r\n",
+            "                DotaTime(),bot:GetHealth(),bot:GetMana(),castWTarget:GetUnitName(),GetUnitToUnitDistance(bot,castWTarget)))\r\n",
+            "        end\r\n",
+            "        J.SetQueuePtToINT( bot, not defensiveTail )\r\n"
+          ]
+        },
+        {
+          "startLine": 483,
+          "before": [],
+          "after": [
+            "\t-- Native lane movement can still be under pursuit. Spend Dragon Tail\r\n",
+            "\t-- only on a current threat already in reach, never walk back to cast.\r\n",
+            "\tif J.IsLaning( bot ) and DotaTime() >= 0 and DotaTime() < 600\r\n",
+            "\t\tand ( bot:GetAssignedLane() == LANE_TOP or bot:GetAssignedLane() == LANE_BOT )\r\n",
+            "\t\tand bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "\t\tand bot:GetMana() >= nManaCost and not bot:GetCurrentActiveAbility()\r\n",
+            "\t\tand not bot:GetTarget() and not bot:GetAttackTarget() and not J.IsAttacking( bot )\r\n",
+            "\t\tand bot:WasRecentlyDamagedByAnyHero( 2.0 )\r\n",
+            "\tthen\r\n",
+            "\t\tlocal _, risk = J.ShouldDisengageLane( bot )\r\n",
+            "\t\tif risk and bot:GetHealth() - risk.damage < bot:GetMaxHealth() * 0.30 then\r\n",
+            "\t\t\tfor enemy in pairs( risk.heroThreatSources ) do\r\n",
+            "\t\t\t\tif J.IsValidHero( enemy ) and J.IsInRange( bot, enemy, abilityW:GetCastRange() )\r\n",
+            "\t\t\t\t\tand bot:WasRecentlyDamagedByHero( enemy, 2.0 )\r\n",
+            "\t\t\t\t\tand J.CanCastOnNonMagicImmune( enemy ) and J.CanCastOnTargetAdvanced( enemy )\r\n",
+            "\t\t\t\t\tand not J.IsDisabled( enemy ) and not enemy:IsDisarmed()\r\n",
+            "\t\t\t\t\tand not J.IsChasingTarget( bot, enemy )\r\n",
+            "\t\t\t\tthen\r\n",
+            "\t\t\t\t\tlocal victim = enemy:GetAttackTarget()\r\n",
+            "\t\t\t\t\tif victim == bot or ( not victim and J.IsChasingTarget( enemy, bot ) ) then\r\n",
+            "\t\t\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, enemy, true\r\n",
+            "\t\t\t\t\tend\r\n",
+            "\t\t\t\tend\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_rune_generic.lua": {
+      "baseSha256": "403b35ed3c941e7f68a7124e4964550da143a28f2a7bc4f2b4ac5baadd5e87c9",
+      "resultSha256": "f4985fd8f1cb8457a2b3e2d7c8c2e41e423599a4174a733fec8cd0af8c6d86ec",
+      "issues": [
+        "RUNE-ACQUIRE"
+      ],
+      "operations": [
+        {
+          "startLine": 61,
+          "before": [],
+          "after": [
+            "local pendingPickup = nil\r\n"
+          ]
+        },
+        {
+          "startLine": 78,
+          "before": [],
+          "after": [
+            "\r\n",
+            "-- Only a visible, identified Water rune can be declined on value. Reuse\r\n",
+            "-- the local contest radius and the existing near-full health threshold.\r\n",
+            "-- OnStart has not necessarily run yet, so read the live Bottle slot.\r\n",
+            "local function lowValueWaterTrip(id,loc,distance)\r\n",
+            "    return distance>1200 and bot:GetHealth()>bot:GetMaxHealth()*0.96\r\n",
+            "        and bot:GetMana()>=bot:GetMaxMana()\r\n",
+            "        and bot:GetItemSlotType(bot:FindItemSlot(\"item_bottle\"))~=ITEM_SLOT_TYPE_MAIN\r\n",
+            "        and type(RUNE_WATER)==\"number\" and type(GetRuneType)==\"function\"\r\n",
+            "        and IsLocationVisible(loc) and GetRuneType(id)==RUNE_WATER\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 131,
+          "before": [
+            "            if phase~=nil then\r\n"
+          ],
+          "after": [
+            "            if phase~=nil and not (available and not bounty and lowValueWaterTrip(id,loc,distance)) then\r\n"
+          ]
+        },
+        {
+          "startLine": 134,
+          "before": [],
+          "after": [
+            "                -- R358: a live, locally submitted pickup can step outside\r\n",
+            "                -- 64 while completing. Keep its original deadline and never\r\n",
+            "                -- infer ownership from a stale action type alone (R302).\r\n",
+            "                if available and attempt and attempt.cycle==cycle and pendingPickup==attempt\r\n",
+            "                    and bot:GetCurrentActionType()==BOT_ACTION_TYPE_PICK_UP_RUNE then\r\n",
+            "                    candidate.inFlight=true\r\n",
+            "                    return candidate\r\n",
+            "                end\r\n"
+          ]
+        },
+        {
+          "startLine": 249,
+          "before": [],
+          "after": [
+            "    if candidate and candidate.inFlight then traceRune(\"pickup-in-flight\",candidate);return end\r\n",
+            "    pendingPickup=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 271,
+          "before": [],
+          "after": [
+            "            pendingPickup=runeAttempts[candidate.id]\r\n"
+          ]
+        },
+        {
+          "startLine": 398,
+          "before": [
+            "\tif X.IsNearRune(bot) then return true end\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 428,
+          "before": [
+            "end\r\n",
+            "\r\n",
+            "function X.IsNearRune(bot)\r\n",
+            "\r\n",
+            "\tfor _,r in pairs(nRuneList)\r\n",
+            "\tdo\r\n",
+            "\t\tlocal rLoc = GetRuneSpawnLocation(r)\r\n",
+            "\t\tif GetUnitToLocationDistance(bot,rLoc) <= 400\r\n",
+            "\t\tthen\r\n",
+            "\t\t\treturn true\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\treturn false\r\n",
+            "\r\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "fa57b7b48fd520f606f1d0364da51ff58b75037036134a49fbd71061e95117e3",
+      "resultSha256": "7887da664fa13002d1c94a0bbb1c96a4c2c1fc062b178602dbe6eeab62d964c3",
+      "issues": [
+        "TOWER-PRESSURE",
+        "DENY-SELECTION"
+      ],
+      "operations": [
+        {
+          "startLine": 54,
+          "before": [],
+          "after": [
+            "\r\n",
+            "local function openingEnemyTower(unit)\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if at<0 or at>=600 or unit:GetTeam()~=GetOpposingTeam()\r\n",
+            "        or not unit:IsBuilding() or not unit:IsTower() then return false end\r\n",
+            "    local lane=bot:GetAssignedLane()\r\n",
+            "    return lane==LANE_TOP or lane==LANE_BOT\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Optional tower chip shares the current visible budget from GetDesire\r\n",
+            "-- and Think. Friendly creeps nearby do not establish who tanks the tower.\r\n",
+            "local function exposedTowerAttack(unit)\r\n",
+            "    local sample=bot.publicLaneThreat\r\n",
+            "    local risk=sample and sample.at==DotaTime() and sample.risk\r\n",
+            "    if not risk or (risk.heroDamage or 0)<=0 or not openingEnemyTower(unit) then return false end\r\n",
+            "    if bot:GetAttackTarget()==unit and J.IsAttacking(bot) then return false end\r\n",
+            "    if (risk.towerDamage or 0)>0 or unit:GetAttackTarget()==bot then return true end\r\n",
+            "    if (risk.projectileDamage or 0)>0 then\r\n",
+            "        for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do\r\n",
+            "            if p.is_attack and p.caster==unit then return true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    -- Do not walk into tower range against two visible spell plans.\r\n",
+            "    -- An attack-only fallback is not a spell, including when mana is short.\r\n",
+            "    local reach=bot:GetAttackRange()\r\n",
+            "    if reach>unit:GetAttackRange() or GetUnitToUnitDistance(bot,unit)<=reach then return false end\r\n",
+            "    local casters=0\r\n",
+            "    for _,plan in ipairs(risk.heroPlans or {}) do\r\n",
+            "        if plan.path and plan.path~=\"attack\" and (plan.damage or 0)>0 then\r\n",
+            "            casters=casters+1\r\n",
+            "            if casters>=2 then return true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 322,
+          "before": [],
+          "after": [
+            "-- A walking deny can outlive the opportunity that selected it. Only\r\n",
+            "-- reconsider it at submission, using current claims and the same tower ETA.\r\n",
+            "local function alreadyCovered(creep)\r\n",
+            "    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do\r\n",
+            "        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion()\r\n",
+            "            and (ally:GetTarget()==creep or ally:GetAttackTarget()==creep) then return true end\r\n",
+            "    end\r\n",
+            "    for _,p in pairs(creep:GetIncomingTrackingProjectiles()) do\r\n",
+            "        local caster=p.caster\r\n",
+            "        if p.is_attack and caster and not caster:IsNull() and caster:CanBeSeen()\r\n",
+            "            and caster:IsHero() and caster:GetTeam()==bot:GetTeam() then return true end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function towerHitBeforeWalkingDeny(deny,risk)\r\n",
+            "    local range=bot:GetAttackRange()\r\n",
+            "    if risk.unsafe or risk.fieldPresent or risk.laneExit or risk.disengage\r\n",
+            "        or bot:GetActiveMode()==BOT_MODE_RETREAT or bot:GetAttackTarget()~=nil\r\n",
+            "        or GetUnitToUnitDistance(bot,deny)<=range+50 or X.CanNotUseAttack(bot)\r\n",
+            "        or (J.GetHP(bot)<=0.5 and bot:WasRecentlyDamagedByAnyHero(2.0))\r\n",
+            "        or not X.IsModeSuitToHitCreep(bot) or X.HasHumanAlly(bot) then return nil end\r\n",
+            "    local damage=X.GetAttackDamageToCreep(bot)-(beSpecialSupport and 2 or 1.2)\r\n",
+            "    for _,creep in pairs(bot:GetNearbyLaneCreeps(range,true)) do\r\n",
+            "        if X.CanBeAttacked(creep) and GetUnitToUnitDistance(bot,creep)<=range then\r\n",
+            "            local hit=J.GetLaneTowerLastHit(bot,creep,damage)\r\n",
+            "            if hit and hit.canLastHit and hit.towerDamage>0 and not alreadyCovered(creep) then\r\n",
+            "                return creep\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 340,
+          "before": [],
+          "after": [
+            "    if openingEnemyTower(unit) and J.IsAttacking(bot) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 345,
+          "before": [],
+          "after": [
+            "    end\r\n",
+            "    local sample=bot.publicLaneThreat\r\n",
+            "    local risk=sample and sample.at==DotaTime() and sample.risk\r\n",
+            "    if source==\"selected\" and unit==targetUnit and risk and risk.sideLaneRetreatRouting\r\n",
+            "        and unit:GetTeam()==bot:GetTeam() and J.IsUnownedLaneCreep(unit) then\r\n",
+            "        if J.IsAttacking(bot) or bot:GetTarget()~=unit then return false end\r\n",
+            "        local replacement=towerHitBeforeWalkingDeny(unit,risk)\r\n",
+            "        if replacement then\r\n",
+            "            if bot.xingyiLaneSafetyTrace==true then\r\n",
+            "                print(string.format(\"[XY tower-switch] t=%.3f hero=%s deny=%s target=%s hp=%d\",\r\n",
+            "                    DotaTime(),bot:GetUnitName(),unit:GetUnitName(),replacement:GetUnitName(),replacement:GetHealth()))\r\n",
+            "            end\r\n",
+            "            unit=replacement\r\n",
+            "            targetUnit=unit\r\n",
+            "            bot:SetTarget(unit)\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 1136,
+          "before": [],
+          "after": [
+            "            and not exposedTowerAttack(unit)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

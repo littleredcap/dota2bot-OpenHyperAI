@@ -59,6 +59,7 @@ end
 -- One post-horn rune episode: read-only bids, one selected executor, and a
 -- fixed completion deadline. An unseen rune is a short spawn check, not a job.
 local runeAttempts = {}
+local pendingPickup = nil
 local runeTraceTimes = {}
 local function traceRune(event,candidate)
     if bot.xingyiLaneSafetyTrace ~= true then return end
@@ -76,6 +77,18 @@ local function protectingAttack()
     local target=bot:GetAttackTarget()
     return target ~= nil and not target:IsNull() and target:CanBeSeen() and target:IsAlive()
 end
+
+-- Only a visible, identified Water rune can be declined on value. Reuse
+-- the local contest radius and the existing near-full health threshold.
+-- OnStart has not necessarily run yet, so read the live Bottle slot.
+local function lowValueWaterTrip(id,loc,distance)
+    return distance>1200 and bot:GetHealth()>bot:GetMaxHealth()*0.96
+        and bot:GetMana()>=bot:GetMaxMana()
+        and bot:GetItemSlotType(bot:FindItemSlot("item_bottle"))~=ITEM_SLOT_TYPE_MAIN
+        and type(RUNE_WATER)=="number" and type(GetRuneType)=="function"
+        and IsLocationVisible(loc) and GetRuneType(id)==RUNE_WATER
+end
+
 -- Probing an unknown point and acquiring a confirmed rune are distinct
 -- bounded phases. Selection proposes; only the existing executor commits.
 local function selectRuneEpisode(id,cycle,available,at,distance,spawn)
@@ -129,9 +142,17 @@ function X.SelectPostHornRune()
             local eligible=available or (spawn>0 and at-spawn<=3)
             local phase,deadline
             if eligible then phase,deadline=selectRuneEpisode(id,cycle,available,at,distance,spawn) end
-            if phase~=nil then
+            if phase~=nil and not (available and not bounty and lowValueWaterTrip(id,loc,distance)) then
                 local candidate={id=id,status=status,distance=distance,location=loc,
                     cycle=cycle,phase=phase,deadline=deadline,available=available,bounty=bounty,maxDistance=maxDistance}
+                -- R358: a live, locally submitted pickup can step outside
+                -- 64 while completing. Keep its original deadline and never
+                -- infer ownership from a stale action type alone (R302).
+                if available and attempt and attempt.cycle==cycle and pendingPickup==attempt
+                    and bot:GetCurrentActionType()==BOT_ACTION_TYPE_PICK_UP_RUNE then
+                    candidate.inFlight=true
+                    return candidate
+                end
                 -- An available bounty must not be hidden by a closer unknown
                 -- river slot. Distance breaks ties only within the same phase.
                 if best==nil or (available and not best.available)
@@ -247,6 +268,8 @@ function Think()
     -- Recompute the actual opportunity after selection; cached proposals never
     -- make a missing rune or an expired wait into an active command.
     local candidate=X.SelectPostHornRune()
+    if candidate and candidate.inFlight then traceRune("pickup-in-flight",candidate);return end
+    pendingPickup=nil
     if candidate==nil then traceRune("released",nil); return end
     if candidate.available then
         if bottle~=nil and candidate.distance<1200 and bottle:IsFullyCastable()
@@ -269,6 +292,7 @@ function Think()
             traceRune("pickup-approach-submitted",candidate)
         elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then
             bot:Action_PickUpRune(candidate.id)
+            pendingPickup=runeAttempts[candidate.id]
             traceRune("pickup-submitted",candidate)
         end
     else
@@ -396,8 +420,6 @@ end
 
 function X.IsSuitableToPickRune()
 	
-	if X.IsNearRune(bot) then return true end
-
 	local mode = bot:GetActiveMode()
 	local nEnemies = bot:GetNearbyHeroes(1300, true, BOT_MODE_NONE)
 	
@@ -426,21 +448,6 @@ function X.IsIBecameTheTarget(units)
 		end
 	end
 	return false
-end
-
-function X.IsNearRune(bot)
-
-	for _,r in pairs(nRuneList)
-	do
-		local rLoc = GetRuneSpawnLocation(r)
-		if GetUnitToLocationDistance(bot,rLoc) <= 400
-		then
-			return true
-		end
-	end
-
-	return false
-
 end
 
 function X.IsNotPowerRune(runeLoc)

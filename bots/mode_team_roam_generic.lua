@@ -53,6 +53,41 @@ end
 
 
 
+local function openingEnemyTower(unit)
+    local at=DotaTime()
+    if at<0 or at>=600 or unit:GetTeam()~=GetOpposingTeam()
+        or not unit:IsBuilding() or not unit:IsTower() then return false end
+    local lane=bot:GetAssignedLane()
+    return lane==LANE_TOP or lane==LANE_BOT
+end
+
+-- Optional tower chip shares the current visible budget from GetDesire
+-- and Think. Friendly creeps nearby do not establish who tanks the tower.
+local function exposedTowerAttack(unit)
+    local sample=bot.publicLaneThreat
+    local risk=sample and sample.at==DotaTime() and sample.risk
+    if not risk or (risk.heroDamage or 0)<=0 or not openingEnemyTower(unit) then return false end
+    if bot:GetAttackTarget()==unit and J.IsAttacking(bot) then return false end
+    if (risk.towerDamage or 0)>0 or unit:GetAttackTarget()==bot then return true end
+    if (risk.projectileDamage or 0)>0 then
+        for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do
+            if p.is_attack and p.caster==unit then return true end
+        end
+    end
+    -- Do not walk into tower range against two visible spell plans.
+    -- An attack-only fallback is not a spell, including when mana is short.
+    local reach=bot:GetAttackRange()
+    if reach>unit:GetAttackRange() or GetUnitToUnitDistance(bot,unit)<=reach then return false end
+    local casters=0
+    for _,plan in ipairs(risk.heroPlans or {}) do
+        if plan.path and plan.path~="attack" and (plan.damage or 0)>0 then
+            casters=casters+1
+            if casters>=2 then return true end
+        end
+    end
+    return false
+end
+
 local function towerTakesFirst(unit)
     local window = J.GetLaneTowerLastHit(bot, unit)
     return window ~= nil and window.expires == true
@@ -320,6 +355,39 @@ function Think()
 end
 
 
+-- A walking deny can outlive the opportunity that selected it. Only
+-- reconsider it at submission, using current claims and the same tower ETA.
+local function alreadyCovered(creep)
+    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do
+        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion()
+            and (ally:GetTarget()==creep or ally:GetAttackTarget()==creep) then return true end
+    end
+    for _,p in pairs(creep:GetIncomingTrackingProjectiles()) do
+        local caster=p.caster
+        if p.is_attack and caster and not caster:IsNull() and caster:CanBeSeen()
+            and caster:IsHero() and caster:GetTeam()==bot:GetTeam() then return true end
+    end
+    return false
+end
+
+local function towerHitBeforeWalkingDeny(deny,risk)
+    local range=bot:GetAttackRange()
+    if risk.unsafe or risk.fieldPresent or risk.laneExit or risk.disengage
+        or bot:GetActiveMode()==BOT_MODE_RETREAT or bot:GetAttackTarget()~=nil
+        or GetUnitToUnitDistance(bot,deny)<=range+50 or X.CanNotUseAttack(bot)
+        or (J.GetHP(bot)<=0.5 and bot:WasRecentlyDamagedByAnyHero(2.0))
+        or not X.IsModeSuitToHitCreep(bot) or X.HasHumanAlly(bot) then return nil end
+    local damage=X.GetAttackDamageToCreep(bot)-(beSpecialSupport and 2 or 1.2)
+    for _,creep in pairs(bot:GetNearbyLaneCreeps(range,true)) do
+        if X.CanBeAttacked(creep) and GetUnitToUnitDistance(bot,creep)<=range then
+            local hit=J.GetLaneTowerLastHit(bot,creep,damage)
+            if hit and hit.canLastHit and hit.towerDamage>0 and not alreadyCovered(creep) then
+                return creep
+            end
+        end
+    end
+end
+
 -- Both existing Think attack paths share the same final public eligibility
 -- check. A discarded Lua selection never cancels an engine swing or a queue.
 function X.SubmitSelectedAttack(unit, source)
@@ -338,11 +406,28 @@ function X.SubmitSelectedAttack(unit, source)
         end
         return false
     end
+    if openingEnemyTower(unit) and J.IsAttacking(bot) then return false end
     local window = J.GetLaneTowerLastHit(bot, unit)
     if window and window.locked then return false end
     if window and window.expires then
         releaseSelection(unit)
         return false
+    end
+    local sample=bot.publicLaneThreat
+    local risk=sample and sample.at==DotaTime() and sample.risk
+    if source=="selected" and unit==targetUnit and risk and risk.sideLaneRetreatRouting
+        and unit:GetTeam()==bot:GetTeam() and J.IsUnownedLaneCreep(unit) then
+        if J.IsAttacking(bot) or bot:GetTarget()~=unit then return false end
+        local replacement=towerHitBeforeWalkingDeny(unit,risk)
+        if replacement then
+            if bot.xingyiLaneSafetyTrace==true then
+                print(string.format("[XY tower-switch] t=%.3f hero=%s deny=%s target=%s hp=%d",
+                    DotaTime(),bot:GetUnitName(),unit:GetUnitName(),replacement:GetUnitName(),replacement:GetHealth()))
+            end
+            unit=replacement
+            targetUnit=unit
+            bot:SetTarget(unit)
+        end
     end
     bot:Action_AttackUnit(unit,true)
     return true
@@ -1134,6 +1219,7 @@ function X.CanBeAttacked(unit)
 			     or ( unit:GetUnitName() ~= "npc_dota_wraith_king_skeleton_warrior" 
 					  and unit:GetHealth()/unit:GetMaxHealth() < 0.5 ) )
 			and not exposedDenyApproach(unit)
+            and not exposedTowerAttack(unit)
 
 end
 
