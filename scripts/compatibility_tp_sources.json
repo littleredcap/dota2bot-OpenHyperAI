@@ -1,0 +1,500 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "2398c55f3a1f9c51343a12e3a7461a8a17165884",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "599e70c4d111718dcf848cb29abb32164ea110909b8ccbae6ef741b2b3565511",
+      "resultSha256": "66eba7f106b543ba5d95d71815dd74f3981d64b4ddf83dbd596498eb9f108ee3",
+      "issues": [
+        "TP-INDEPENDENT-SOURCES",
+        "LANE-CROSSFIRE-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 1129,
+          "before": [],
+          "after": [
+            "    local tpAttacks = landingDeadline and next(projectiles) and {}\r\n"
+          ]
+        },
+        {
+          "startLine": 1131,
+          "before": [
+            "        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() then\r\n"
+          ],
+          "after": [
+            "        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen()\r\n",
+            "            and not (tpAttacks and result.visibleHeroSources[enemy]) then\r\n"
+          ]
+        },
+        {
+          "startLine": 1247,
+          "before": [],
+          "after": [
+            "                if tpAttacks then\r\n",
+            "                    -- Only a unique current primary can match a refreshed projectile wrapper.\r\n",
+            "                    local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "                    if type(key)==\"string\" then tpAttacks[key]={unit=enemy,planned=budget,incoming=0} end\r\n",
+            "                end\r\n"
+          ]
+        },
+        {
+          "startLine": 1320,
+          "before": [],
+          "after": [
+            "    local countedShots=tpAttacks and {}\r\n"
+          ]
+        },
+        {
+          "startLine": 1322,
+          "before": [
+            "        if source == nil or source:IsNull() then\r\n"
+          ],
+          "after": [
+            "        if source == nil or source:IsNull() or (landingDeadline and not source:CanBeSeen()) then\r\n"
+          ]
+        },
+        {
+          "startLine": 1324,
+          "before": [
+            "        elseif source:GetTeam() ~= bot:GetTeam() then\r\n"
+          ],
+          "after": [
+            "        elseif not (countedShots and countedShots[p]) and source:GetTeam() ~= bot:GetTeam() then\r\n"
+          ]
+        },
+        {
+          "startLine": 1355,
+          "before": [],
+          "after": [
+            "                    if countedShots then\r\n",
+            "                        countedShots[p]=true\r\n",
+            "                        if p.is_attack and not p.ability and eta~=nil then\r\n",
+            "                            local entry=tpAttacks[J.GetObservedSourceKey(bot,source)]\r\n",
+            "                            if entry then entry.incoming=entry.incoming+damage end\r\n",
+            "                        end\r\n",
+            "                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1363,
+          "before": [
+            "    -- Keep the ordinary survival/TP budget unchanged. Recovery separately\r\n",
+            "    -- distinguishes interruption from chip damage which its regen can beat.\r\n"
+          ],
+          "after": [
+            "    -- Recovery separately distinguishes interruption from chip damage.\r\n"
+          ]
+        },
+        {
+          "startLine": 1368,
+          "before": [],
+          "after": [
+            "    -- For TP, the same hero's reachable attacks, spell/attack plan and\r\n",
+            "    -- predicted aim overlap. Raise only its own floor, once per sample.\r\n",
+            "    -- Keep the whole-projectile floor below for all other flight evidence.\r\n",
+            "    if tpAttacks then\r\n",
+            "        for _,entry in pairs(tpAttacks) do\r\n",
+            "            local extra=entry.incoming-entry.planned\r\n",
+            "            if extra>0 then\r\n",
+            "                result.damage=result.damage+extra\r\n",
+            "                result.heroThreatSources[entry.unit]=true\r\n",
+            "                if aim and samePublicSource(bot,aim.source,entry.unit) then\r\n",
+            "                    aimAdditionalDamage=math.max(0,aimAdditionalDamage-extra)\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1384,
+          "before": [
+            "        if result.heroDamage>0 or aimAdditionalDamage>0 then\r\n"
+          ],
+          "after": [
+            "        if next(result.heroThreatSources) then\r\n"
+          ]
+        },
+        {
+          "startLine": 1755,
+          "before": [],
+          "after": [
+            "    if risk.laneExit and risk.laneExit.walkOrigin then suffix=suffix..\" walkIntoCrossfire=true\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 2393,
+          "before": [],
+          "after": [
+            "-- Compare our own motion to the current visible positions, so that\r\n",
+            "-- enemies running at a stationary hero cannot impersonate an approach.\r\n",
+            "-- Reuse the same origin for the selection/writer handoff in one frame.\r\n",
+            "local function approachingCrossfire(bot,risk,at,picked)\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    if bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO or bot:GetTarget()\r\n",
+            "        or (mode~=BOT_MODE_LANING and not (picked and picked.walkOrigin and mode==BOT_MODE_TEAM_ROAM))\r\n",
+            "        or not lowCrossfireReserve(bot,risk) then return nil end\r\n",
+            "    local old=bot.publicLaneThreat\r\n",
+            "    if not old or old.teleporting then return nil end\r\n",
+            "    if old.at==at then\r\n",
+            "        local exit=old.risk and old.risk.laneExit\r\n",
+            "        old=(picked and picked.walkOrigin) or (exit and exit.walkOrigin)\r\n",
+            "    end\r\n",
+            "    if not old or at<=old.at or at-old.at>0.5 then return nil end\r\n",
+            "    local pos=bot:GetLocation()\r\n",
+            "    local dx,dy=pos.x-old.x,pos.y-old.y\r\n",
+            "    local movement=dx*dx+dy*dy\r\n",
+            "    local limit=bot:GetCurrentMovementSpeed()*(at-old.at)+32\r\n",
+            "    if movement<=0 or movement>limit*limit then return nil end\r\n",
+            "    local first\r\n",
+            "    for enemy in pairs(risk.heroThreatSources) do\r\n",
+            "        if J.IsValidHero(enemy) then\r\n",
+            "            local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "            local p=enemy:GetLocation()\r\n",
+            "            local x,y=p.x-pos.x,p.y-pos.y\r\n",
+            "            if type(key)==\"string\" and x*dx+y*dy>0 then\r\n",
+            "                if first and first~=key then return {at=old.at,x=old.x,y=old.y} end\r\n",
+            "                first=key\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2397,
+          "before": [
+            "    if melee and openingTradeActors[bot:GetUnitName()] then return nil end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 2423,
+          "before": [
+            "    if melee and (bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve\r\n"
+          ],
+          "after": [
+            "    local walk=approachingCrossfire(bot,risk,at,picked)\r\n",
+            "    if picked and picked.walkOrigin and not walk then return nil end\r\n",
+            "    if not walk and melee and (openingTradeActors[bot:GetUnitName()]\r\n",
+            "        or bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve\r\n"
+          ]
+        },
+        {
+          "startLine": 2437,
+          "before": [
+            "    if harass then\r\n"
+          ],
+          "after": [
+            "    if walk then\r\n",
+            "        -- This route has no intended victim and needs no nearby creep.\r\n",
+            "        if target then return nil end\r\n",
+            "    elseif harass then\r\n"
+          ]
+        },
+        {
+          "startLine": 2470,
+          "before": [
+            "    if not imminent or not initialLaneTradeExitReason(bot,risk,hp,reserve,true)\r\n"
+          ],
+          "after": [
+            "    if not imminent or (not walk and not initialLaneTradeExitReason(bot,risk,hp,reserve,true))\r\n"
+          ]
+        },
+        {
+          "startLine": 2475,
+          "before": [
+            "    if hp-damage>=reserve or (harass and not longer.lethal) then return nil end\r\n"
+          ],
+          "after": [
+            "    if hp-damage>=reserve or ((harass or walk) and not longer.lethal) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 2481,
+          "before": [
+            "            pursuitTarget=target,pickedAt=at,harass=harass}\r\n"
+          ],
+          "after": [
+            "            pursuitTarget=target,pickedAt=at,harass=harass,walkOrigin=walk}\r\n"
+          ]
+        },
+        {
+          "startLine": 2697,
+          "before": [
+            "        crossfireLeg = crossfireLeg or (controlExposure and risk.laneExit.creepApproach),\r\n"
+          ],
+          "after": [
+            "        crossfireLeg = crossfireLeg or (controlExposure and (risk.laneExit.creepApproach or risk.laneExit.walkOrigin~=nil)),\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_dragon_knight.lua": {
+      "baseSha256": "0605488ea3df2a387a87322ae516e865cc4bd16cb8084881d5e3611bb1fbd3c5",
+      "resultSha256": "1c198db48d66420ca33a7350962c079335d81973d554a7ee84047639b2dd437b",
+      "issues": [
+        "LANE-TAIL-APPROACH"
+      ],
+      "operations": [
+        {
+          "startLine": 164,
+          "before": [],
+          "after": [
+            "local tailApproach=240\r\n",
+            "local function tailRange()\r\n",
+            "    local base=abilityW:GetCastRange()\r\n",
+            "    return bot:GetAttackRange()>300 and 400 or base,base\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 171,
+          "before": [
+            "    print(string.format(\"[XY tail-approach] t=%.3f hero=%s mode=%s entry=%s event=%s target=%s distance=%.1f\",\r\n",
+            "        now,bot:GetUnitName(),tostring(bot:GetActiveMode()),entry,event,target:GetUnitName(),GetUnitToUnitDistance(bot,target)))\r\n"
+          ],
+          "after": [
+            "    local range,base=tailRange()\r\n",
+            "    print(string.format(\"[XY tail-approach] t=%.3f hero=%s mode=%s entry=%s event=%s target=%s distance=%.1f castRange=%.1f ordinaryLimit=%.1f\",\r\n",
+            "        now,bot:GetUnitName(),tostring(bot:GetActiveMode()),entry,event,target:GetUnitName(),\r\n",
+            "        GetUnitToUnitDistance(bot,target),base,range+tailApproach))\r\n"
+          ]
+        },
+        {
+          "startLine": 430,
+          "before": [
+            "local function ordinaryTail(target,range,entry)\r\n"
+          ],
+          "after": [
+            "-- A nearby query can contain a unit beyond its requested radius.\r\n",
+            "-- Check the actual distance before ranking, clearing the current order\r\n",
+            "-- or walking back into danger. Interrupts use their own wider window.\r\n",
+            "local function ordinaryTailAllowed(target,range,entry)\r\n",
+            "    if not J.IsValidHero(target) or target:GetTeam()~=GetOpposingTeam()\r\n",
+            "        or not J.CanCastOnNonMagicImmune(target) or not J.CanCastOnTargetAdvanced(target)\r\n",
+            "        or J.IsDisabled(target) then return false end\r\n",
+            "    if not J.IsInRange(bot,target,range+tailApproach) then\r\n",
+            "        traceTail(entry,\"blocked-range\",target)\r\n",
+            "        return false\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 433,
+          "before": [
+            "        return BOT_ACTION_DESIRE_NONE,0\r\n"
+          ],
+          "after": [
+            "        return false\r\n"
+          ]
+        },
+        {
+          "startLine": 435,
+          "before": [
+            "    return BOT_ACTION_DESIRE_HIGH,target,false,entry\r\n"
+          ],
+          "after": [
+            "    return true\r\n"
+          ]
+        },
+        {
+          "startLine": 444,
+          "before": [
+            "\tlocal nCastRange = abilityW:GetCastRange()\r\n",
+            "\tlocal nCastPoint = abilityW:GetCastPoint()\r\n"
+          ],
+          "after": [
+            "\tlocal nCastRange = tailRange()\r\n"
+          ]
+        },
+        {
+          "startLine": 448,
+          "before": [
+            "\r\n",
+            "\tif bot:GetAttackRange() > 300\r\n",
+            "\tthen\r\n",
+            "\t\tnCastRange = 400\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\tlocal tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange + 240, true, BOT_MODE_NONE )\r\n"
+          ],
+          "after": [
+            "\tlocal tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange + tailApproach, true, BOT_MODE_NONE )\r\n"
+          ]
+        },
+        {
+          "startLine": 487,
+          "before": [
+            "\t\t\tif J.IsValid( npcEnemy )\r\n",
+            "\t\t\t\tand J.CanCastOnNonMagicImmune( npcEnemy )\r\n",
+            "\t\t\t\tand J.CanCastOnTargetAdvanced( npcEnemy )\r\n",
+            "\t\t\t\tand not J.IsDisabled( npcEnemy )\r\n"
+          ],
+          "after": [
+            "\t\t\tif ordinaryTailAllowed(npcEnemy,nCastRange,\"fight\")\r\n"
+          ]
+        },
+        {
+          "startLine": 504,
+          "before": [
+            "\t\t\treturn ordinaryTail(npcMostDangerousEnemy,nCastRange,\"fight\")\r\n"
+          ],
+          "after": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy, false, \"fight\"\r\n"
+          ]
+        },
+        {
+          "startLine": 511,
+          "before": [
+            "\t\tif tableNearbyEnemyHeroes ~= nil\r\n",
+            "\t\t\tand #tableNearbyEnemyHeroes >= 1\r\n",
+            "\t\t\tand J.CanCastOnNonMagicImmune( tableNearbyEnemyHeroes[1] )\r\n",
+            "\t\t\tand J.CanCastOnTargetAdvanced( tableNearbyEnemyHeroes[1] )\r\n",
+            "\t\t\tand not J.IsDisabled( tableNearbyEnemyHeroes[1] )\r\n",
+            "\t\tthen\r\n",
+            "\t\t\treturn ordinaryTail(tableNearbyEnemyHeroes[1],nCastRange,\"retreat\")\r\n"
+          ],
+          "after": [
+            "\t\tfor _, enemy in ipairs( tableNearbyEnemyHeroes ) do\r\n",
+            "\t\t\tif ordinaryTailAllowed(enemy,nCastRange,\"retreat\") then\r\n",
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, enemy, false, \"retreat\"\r\n",
+            "\t\t\tend\r\n"
+          ]
+        },
+        {
+          "startLine": 535,
+          "before": [
+            "\t\tif J.IsValidHero( npcTarget )\r\n",
+            "\t\t\tand J.CanCastOnNonMagicImmune( npcTarget )\r\n",
+            "\t\t\tand J.CanCastOnTargetAdvanced( npcTarget )\r\n",
+            "\t\t\tand J.IsInRange( npcTarget, bot, nCastRange + 240 )\r\n",
+            "\t\t\tand not J.IsDisabled( npcTarget ) \r\n"
+          ],
+          "after": [
+            "\t\tif ordinaryTailAllowed(npcTarget,nCastRange,\"attack\")\r\n"
+          ]
+        },
+        {
+          "startLine": 541,
+          "before": [
+            "\t\t\treturn ordinaryTail(npcTarget,nCastRange,\"attack\")\r\n"
+          ],
+          "after": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcTarget, false, \"attack\"\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "b52a317050589579af05531a368d5d42d280e2f48f1d077643a7b0556f1aba30",
+      "resultSha256": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
+      "issues": [
+        "TP-DEFENSE-COUNT"
+      ],
+      "operations": [
+        {
+          "startLine": 1017,
+          "before": [],
+          "after": [
+            "-- Early cross-lane defense only. Preserve the home lane when the other\r\n",
+            "-- outer tower already has a group on site. Never count travelling heroes.\r\n",
+            "-- Missing or contested evidence leaves the original defense bid in charge.\r\n",
+            "local function coveredSideDefense(lane,point,stage)\r\n",
+            "    local now=DotaTime()\r\n",
+            "    if now<0 or now>=600 or not point then return false end\r\n",
+            "    local assigned=bot:GetAssignedLane()\r\n",
+            "    if not ((assigned==LANE_TOP and lane==LANE_BOT) or (assigned==LANE_BOT and lane==LANE_TOP)) then return false end\r\n",
+            "    local home=GetTower(GetTeam(),assigned==LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)\r\n",
+            "    local tower=GetTower(GetTeam(),lane==LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)\r\n",
+            "    if not home or home:IsNull() or not home:IsAlive() or GetUnitToUnitDistance(bot,home)>1600\r\n",
+            "        or not tower or tower:IsNull() or not tower:IsAlive() or not tower:CanBeSeen()\r\n",
+            "        or GetUnitToLocationDistance(tower,point)>1600 or J.GetHP(tower)<0.7\r\n",
+            "        or tower:WasRecentlyDamagedByAnyHero(2) then return false end\r\n",
+            "\r\n",
+            "    local present,ready,defenders=0,0,{}\r\n",
+            "    for _,ally in pairs(J.GetAlliesNearLoc(tower:GetLocation(),1000)) do\r\n",
+            "        if ally~=bot and not ally:IsNull() and ally:CanBeSeen() and ally:IsHero() and ally:IsAlive()\r\n",
+            "            and not ally:IsIllusion() and not ally:HasModifier('modifier_arc_warden_tempest_double')\r\n",
+            "            and not J.HasFiniteLife(ally) and not ally:IsChanneling() and not ally:HasModifier('modifier_teleporting') then\r\n",
+            "            local id=ally:GetPlayerID()\r\n",
+            "            if id>=0 and not defenders[id] then\r\n",
+            "                defenders[id]=true\r\n",
+            "                present=present+1\r\n",
+            "                if J.GetHP(ally)<0.5 and ally:WasRecentlyDamagedByAnyHero(2) then return false end\r\n",
+            "                if J.GetHP(ally)>=0.5 and not ally:IsStunned() and not ally:IsHexed()\r\n",
+            "                    and not ally:IsDisarmed() and not J.IsRetreating(ally) then ready=ready+1 end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if present<3 or ready<2 then return false end\r\n",
+            "\r\n",
+            "    -- A hero in tower range, an actual attack or a recent lost contact\r\n",
+            "    -- can still require relief. Do not inspect hidden handles.\r\n",
+            "    local visible,seen=0,{}\r\n",
+            "    local enemies=GetUnitList(UNIT_LIST_ENEMY_HEROES)\r\n",
+            "    local creeps=GetUnitList(UNIT_LIST_ENEMY_CREEPS)\r\n",
+            "    if not enemies or not creeps then return false end\r\n",
+            "    for _,enemy in pairs(enemies) do\r\n",
+            "        if not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive()\r\n",
+            "            and GetUnitToUnitDistance(enemy,tower)<=1600 then\r\n",
+            "            local distance=GetUnitToUnitDistance(enemy,tower)\r\n",
+            "            if distance<=math.max(900,enemy:GetAttackRange()+250) or enemy:GetAttackTarget()~=nil\r\n",
+            "                or enemy:IsChanneling() or enemy:IsCastingAbility() or enemy:IsUsingAbility() then return false end\r\n",
+            "            seen[enemy:GetPlayerID()]=true\r\n",
+            "            visible=visible+1\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if visible==0 or visible>=present or visible>ready then return false end\r\n",
+            "    for _,id in pairs(GetTeamPlayers(GetOpposingTeam())) do\r\n",
+            "        if not seen[id] then\r\n",
+            "            local info=GetHeroLastSeenInfo(id)\r\n",
+            "            local last=info and info[1]\r\n",
+            "            if last and last.time_since_seen<2 and GetUnitToLocationDistance(tower,last.location)<=1600 then return false end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "\r\n",
+            "    -- A normal wave and a few summons can be covered. Do not decline\r\n",
+            "    -- reinforcements against siege units or two waves' worth of bodies.\r\n",
+            "    local wave=0\r\n",
+            "    for _,unit in pairs(creeps) do\r\n",
+            "        if not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive() and GetUnitToUnitDistance(unit,tower)<=1600 then\r\n",
+            "            local name=unit:GetUnitName()\r\n",
+            "            wave=wave+1\r\n",
+            "            if wave>=8 or name=='npc_dota_badguys_siege' or name=='npc_dota_goodguys_siege' then return false end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if bot.xingyiLaneSafetyTrace and now>=(bot.xyDefenseYieldAt or -90)+1 then\r\n",
+            "        bot.xyDefenseYieldAt=now\r\n",
+            "        print(string.format(\"[XY tp-defense] t=%.3f hero=%s stage=%s lane=%d result=covered allies=%d ready=%d visible=%d creeps=%d hp=%d\",\r\n",
+            "            now,bot:GetUnitName(),stage,lane,present,ready,visible,wave,tower:GetHealth()))\r\n",
+            "    end\r\n",
+            "    return true\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1037,
+          "before": [],
+          "after": [
+            "        local lane=sMotive=='前往守塔:tower_top' and LANE_TOP or (sMotive=='前往守塔:tower_bot' and LANE_BOT)\r\n",
+            "        if lane and coveredSideDefense(lane,hItemTarget,\"submit\") then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 4771,
+          "before": [],
+          "after": [
+            "            if coveredSideDefense(nDefendLane,tpLoc,\"selection\") then return BOT_ACTION_DESIRE_NONE end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

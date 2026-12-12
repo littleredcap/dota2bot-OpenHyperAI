@@ -1127,9 +1127,11 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     local estimateFreshControl = landingDeadline and not bot:HasModifier("modifier_teleporting")
     local aim = landingDeadline and observeAssassinateAim(bot, enemies) or nil
     local aimAdditionalDamage = 0
+    local tpAttacks = landingDeadline and next(projectiles) and {}
     for _,enemy in pairs(enemies) do
         -- Never query an unseen caster's mana, abilities, position or amp.
-        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() then
+        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen()
+            and not (tpAttacks and result.visibleHeroSources[enemy]) then
             result.visibleHeroSources[enemy]=true
             result.visibleSourceKeys[J.GetObservedSourceKey(bot,enemy)]=true
             local validHero=J.IsValidHero(enemy)
@@ -1245,6 +1247,11 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                         move=enemy:GetCurrentMovementSpeed(),reach=observedReach,player=contactPlayer,
                         identity=contactKey,name=contactName}
                 end
+                if tpAttacks then
+                    -- Only a unique current primary can match a refreshed projectile wrapper.
+                    local key=J.GetObservedSourceKey(bot,enemy)
+                    if type(key)=="string" then tpAttacks[key]={unit=enemy,planned=budget,incoming=0} end
+                end
                 if budget>0 then result.heroThreatSources[enemy]=true end
                 result.heroDamage = result.heroDamage+budget
                 result.spellDamage = result.spellDamage+bestSpell
@@ -1318,11 +1325,12 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     end
     local recoveryProjectileChipDamage=0
     local aimedProjectileDamage=0
+    local countedShots=tpAttacks and {}
     for _,p in pairs(projectiles) do
         local source = p.caster
-        if source == nil or source:IsNull() then
+        if source == nil or source:IsNull() or (landingDeadline and not source:CanBeSeen()) then
             result.unknownProjectile=true
-        elseif source:GetTeam() ~= bot:GetTeam() then
+        elseif not (countedShots and countedShots[p]) and source:GetTeam() ~= bot:GetTeam() then
             if not source:CanBeSeen() then
                 -- The incoming hostile projectile is public; the caster's
                 -- current attack/spell stats in fog are not. Preserve uncertainty.
@@ -1353,6 +1361,13 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                 if (eta==nil or eta<=horizon) and raw > 0 then
                     local damage=bot:GetActualIncomingDamage(raw,kind)
                     result.projectileDamage=result.projectileDamage+damage
+                    if countedShots then
+                        countedShots[p]=true
+                        if p.is_attack and not p.ability and eta~=nil then
+                            local entry=tpAttacks[J.GetObservedSourceKey(bot,source)]
+                            if entry then entry.incoming=entry.incoming+damage end
+                        end
+                    end
                     if aimedProjectile then aimedProjectileDamage = aimedProjectileDamage + damage end
                     if p.is_attack and isUnownedLaneCreep(source) then
                         recoveryProjectileChipDamage=recoveryProjectileChipDamage+damage
@@ -1361,11 +1376,25 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
             end
         end
     end
-    -- Keep the ordinary survival/TP budget unchanged. Recovery separately
-    -- distinguishes interruption from chip damage which its regen can beat.
+    -- Recovery separately distinguishes interruption from chip damage.
     result.recoveryBreakDamage=math.max(result.damage-result.recoveryChipDamage,
         result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage
     result.recoveryChipDamage=math.max(result.recoveryChipDamage,recoveryProjectileChipDamage)
+    -- For TP, the same hero's reachable attacks, spell/attack plan and
+    -- predicted aim overlap. Raise only its own floor, once per sample.
+    -- Keep the whole-projectile floor below for all other flight evidence.
+    if tpAttacks then
+        for _,entry in pairs(tpAttacks) do
+            local extra=entry.incoming-entry.planned
+            if extra>0 then
+                result.damage=result.damage+extra
+                result.heroThreatSources[entry.unit]=true
+                if aim and samePublicSource(bot,aim.source,entry.unit) then
+                    aimAdditionalDamage=math.max(0,aimAdditionalDamage-extra)
+                end
+            end
+        end
+    end
     local dots = result.dotDamage + result.possibleDotDamage
     local withoutAimedDamage = math.max(result.damage, result.projectileDamage - aimedProjectileDamage) + dots
     result.damage = math.max(result.damage + aimAdditionalDamage, result.projectileDamage) + dots
@@ -1382,7 +1411,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     -- retreat/stun frames in which the item selector cannot run. Retain only
     -- identities and observation time, never live private reads of fog units.
     if result.unsafe and not bot:HasModifier("modifier_teleporting") then
-        if result.heroDamage>0 or aimAdditionalDamage>0 then
+        if next(result.heroThreatSources) then
             rememberTeleportHazards(bot,result.heroThreatSources)
         end
         if next(result.lethalMinionSources) then
@@ -1753,6 +1782,7 @@ function J.TraceLaneSafety(bot,event,risk,destination)
             risk.channelControl,risk.channelArrival)
     end
     if risk.laneExit then suffix=suffix.." tradeExit="..risk.laneExit.reason end
+    if risk.laneExit and risk.laneExit.walkOrigin then suffix=suffix.." walkIntoCrossfire=true" end
     if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
     print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",
         at,event,bot:GetUnitName(),tostring(bot:GetActiveMode()),pos.x,pos.y,targetText,bot:NumQueuedActions(),bot:GetHealth(),risk.damage or 0,
@@ -2391,11 +2421,44 @@ local function contestedCreepApproach(bot,risk,at,picked)
         creepApproach=true,pursuitTarget=creep,pickedAt=at}
 end
 
+-- Compare our own motion to the current visible positions, so that
+-- enemies running at a stationary hero cannot impersonate an approach.
+-- Reuse the same origin for the selection/writer handoff in one frame.
+local function approachingCrossfire(bot,risk,at,picked)
+    local mode=bot:GetActiveMode()
+    if bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO or bot:GetTarget()
+        or (mode~=BOT_MODE_LANING and not (picked and picked.walkOrigin and mode==BOT_MODE_TEAM_ROAM))
+        or not lowCrossfireReserve(bot,risk) then return nil end
+    local old=bot.publicLaneThreat
+    if not old or old.teleporting then return nil end
+    if old.at==at then
+        local exit=old.risk and old.risk.laneExit
+        old=(picked and picked.walkOrigin) or (exit and exit.walkOrigin)
+    end
+    if not old or at<=old.at or at-old.at>0.5 then return nil end
+    local pos=bot:GetLocation()
+    local dx,dy=pos.x-old.x,pos.y-old.y
+    local movement=dx*dx+dy*dy
+    local limit=bot:GetCurrentMovementSpeed()*(at-old.at)+32
+    if movement<=0 or movement>limit*limit then return nil end
+    local first
+    for enemy in pairs(risk.heroThreatSources) do
+        if J.IsValidHero(enemy) then
+            local key=J.GetObservedSourceKey(bot,enemy)
+            local p=enemy:GetLocation()
+            local x,y=p.x-pos.x,p.y-pos.y
+            if type(key)=="string" and x*dx+y*dy>0 then
+                if first and first~=key then return {at=old.at,x=old.x,y=old.y} end
+                first=key
+            end
+        end
+    end
+end
+
 -- One short leg before an avoidable control. This does not change
 -- emergency, TP, interrupt or lane economy eligibility.
 local function controlExposureExit(bot,risk,at,previous,selected)
     local melee=bot:GetAttackRange()<326
-    if melee and openingTradeActors[bot:GetUnitName()] then return nil end
     -- A lethal sample can persist between issuing the movement and
     -- leaving enemy range. The emergency keeps its original priority.
     local follow=previous and previous.crossfireLeg
@@ -2421,7 +2484,10 @@ local function controlExposureExit(bot,risk,at,previous,selected)
         local exit=contestedCreepApproach(bot,risk,at,picked)
         if exit or (picked and picked.creepApproach) then return exit end
     end
-    if melee and (bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve
+    local walk=approachingCrossfire(bot,risk,at,picked)
+    if picked and picked.walkOrigin and not walk then return nil end
+    if not walk and melee and (openingTradeActors[bot:GetUnitName()]
+        or bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve
         or (risk.minionDamage or 0)<=0) then return nil end
     local target=bot:GetTarget()
     if picked then
@@ -2435,7 +2501,10 @@ local function controlExposureExit(bot,risk,at,previous,selected)
     local harass=not ordinary and not melee and (not target or mode==BOT_MODE_LANING
         or (picked and picked.harass and mode==BOT_MODE_TEAM_ROAM))
     local deadline,forecast
-    if harass then
+    if walk then
+        -- This route has no intended victim and needs no nearby creep.
+        if target then return nil end
+    elseif harass then
         if (mode~=BOT_MODE_LANING and not (picked and picked.harass and mode==BOT_MODE_TEAM_ROAM))
             or not bot:WasRecentlyDamagedByAnyHero(2.0)
             or hp+math.max(0,bot:GetHealthRegen())*laneTradeRiskWindow-risk.damage>=reserve then return nil end
@@ -2468,18 +2537,18 @@ local function controlExposureExit(bot,risk,at,previous,selected)
         or not bot:WasRecentlyDamagedByAnyHero(laneTradeRiskWindow+cycle) then return nil end
     if not melee and not crossfire(bot,risk) then return nil end
     local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast)
-    if not imminent or not initialLaneTradeExitReason(bot,risk,hp,reserve,true)
+    if not imminent or (not walk and not initialLaneTradeExitReason(bot,risk,hp,reserve,true))
         or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     local window=laneTradeRiskWindow+cycle
     local longer=J.GetVisibleThreatBudget(bot,window,nil,true)
     local damage=longer.damage
-    if hp-damage>=reserve or (harass and not longer.lethal) then return nil end
+    if hp-damage>=reserve or ((harass or walk) and not longer.lethal) then return nil end
     local destination=selectLaneRetreatWaypoint(bot,nil,risk)
     if destination then
         risk.channelControl,risk.channelArrival=control,arrival
         risk.controlWindow,risk.controlDamage=window,damage
         return {destination=destination,reason="control-exposure",controlExposure=true,
-            pursuitTarget=target,pickedAt=at,harass=harass}
+            pursuitTarget=target,pickedAt=at,harass=harass,walkOrigin=walk}
     end
 end
 
@@ -2695,7 +2764,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
         midField = midField, towerChase = towerChase, controlExposure = controlExposure or crossfireLeg,
-        crossfireLeg = crossfireLeg or (controlExposure and risk.laneExit.creepApproach),
+        crossfireLeg = crossfireLeg or (controlExposure and (risk.laneExit.creepApproach or risk.laneExit.walkOrigin~=nil)),
         sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,
         checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),
         started = at, deadline = at + walk + 1.0,

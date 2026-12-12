@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R371: 组合击杀0比1，术士退路被截，骷髅王在第三名守军到场后仍跨路传送; 资产 -384、兵金 +405、经验 +633、正补 +8、反补 +3，击杀0比1，全队资产 +274",
+  "runtimeStatus": "R371 crossfire, Tail and teleport decisions. 2754 checks, 161 syntax files, 76 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "b52a317050589579af05531a368d5d42d280e2f48f1d077643a7b0556f1aba30",
+    "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
@@ -119,7 +119,7 @@
     "BotLib/hero_crystal_maiden.lua": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
     "BotLib/hero_dazzle.lua": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
     "BotLib/hero_death_prophet.lua": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
-    "BotLib/hero_dragon_knight.lua": "0605488ea3df2a387a87322ae516e865cc4bd16cb8084881d5e3611bb1fbd3c5",
+    "BotLib/hero_dragon_knight.lua": "1c198db48d66420ca33a7350962c079335d81973d554a7ee84047639b2dd437b",
     "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
     "BotLib/hero_huskar.lua": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
     "BotLib/hero_jakiro.lua": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "599e70c4d111718dcf848cb29abb32164ea110909b8ccbae6ef741b2b3565511"
+    "FunLib/jmz_func.lua": "66eba7f106b543ba5d95d71815dd74f3981d64b4ddf83dbd596498eb9f108ee3"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -655,6 +655,14 @@
           "LANE-FINITE-LIFE"
         ],
         "patchSha256": "c9202b84e9fe1bbf7f2530746cd1372e059e0c61716c813d68baa188121fbd10"
+      },
+      {
+        "kind": "tp-sources",
+        "issues": [
+          "TP-INDEPENDENT-SOURCES",
+          "LANE-CROSSFIRE-HANDOFF"
+        ],
+        "patchSha256": "0e1034f5db13113a33fba6dfd2ea40175fdce48dbf92d6efb946438cde4b3361"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -810,6 +818,13 @@
           "LANE-FINITE-LIFE"
         ],
         "patchSha256": "c9202b84e9fe1bbf7f2530746cd1372e059e0c61716c813d68baa188121fbd10"
+      },
+      {
+        "kind": "tp-sources",
+        "issues": [
+          "TP-DEFENSE-COUNT"
+        ],
+        "patchSha256": "0e1034f5db13113a33fba6dfd2ea40175fdce48dbf92d6efb946438cde4b3361"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1387,6 +1402,13 @@
           "LANE-TAIL-APPROACH"
         ],
         "patchSha256": "c9202b84e9fe1bbf7f2530746cd1372e059e0c61716c813d68baa188121fbd10"
+      },
+      {
+        "kind": "tp-sources",
+        "issues": [
+          "LANE-TAIL-APPROACH"
+        ],
+        "patchSha256": "0e1034f5db13113a33fba6dfd2ea40175fdce48dbf92d6efb946438cde4b3361"
       }
     ],
     "BotLib/hero_skeleton_king.lua": [
@@ -1706,17 +1728,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 157,
-    "luaTestEntries": 72,
-    "behaviorChecks": 2601,
+    "lua51Syntax": 161,
+    "luaTestEntries": 76,
+    "behaviorChecks": 2754,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R371-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 2601,
+    "status": "R371 crossfire, Tail and teleport decisions, complete 2754/161syntax/76entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 2754,
     "lastCompleteVerification": {
       "behaviorCode": "c8e91edfc7a97d8a8d9b307a50a40a4d0093b2ee",
       "lua51Syntax": 157,
@@ -1724,9 +1746,9 @@
       "behaviorChecks": 2601,
       "evidence": "docs/BOT_APPROACH_RISK_20261212.md"
     },
-    "targetedBehaviorChecks": 194,
-    "targetedLuaTestEntries": 3,
-    "modifiedLuaSyntaxChecks": 6,
+    "targetedBehaviorChecks": 153,
+    "targetedLuaTestEntries": 4,
+    "modifiedLuaSyntaxChecks": 8,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

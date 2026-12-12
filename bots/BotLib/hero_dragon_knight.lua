@@ -162,6 +162,12 @@ local castASDesire, castASTarget
 local nKeepMana, nMP, nHP, nLV, hEnemyHeroList
 
 
+local tailApproach=240
+local function tailRange()
+    local base=abilityW:GetCastRange()
+    return bot:GetAttackRange()>300 and 400 or base,base
+end
+
 local function traceTail(entry,event,target)
     if not entry or bot.xingyiLaneSafetyTrace~=true then return end
     local now=DotaTime()
@@ -169,8 +175,10 @@ local function traceTail(entry,event,target)
     local last=bot.xyTailApproachTrace
     if last and last.event==event and last.entry==entry and now>=last.at and now-last.at<1 then return end
     bot.xyTailApproachTrace={event=event,entry=entry,at=now}
-    print(string.format("[XY tail-approach] t=%.3f hero=%s mode=%s entry=%s event=%s target=%s distance=%.1f",
-        now,bot:GetUnitName(),tostring(bot:GetActiveMode()),entry,event,target:GetUnitName(),GetUnitToUnitDistance(bot,target)))
+    local range,base=tailRange()
+    print(string.format("[XY tail-approach] t=%.3f hero=%s mode=%s entry=%s event=%s target=%s distance=%.1f castRange=%.1f ordinaryLimit=%.1f",
+        now,bot:GetUnitName(),tostring(bot:GetActiveMode()),entry,event,target:GetUnitName(),
+        GetUnitToUnitDistance(bot,target),base,range+tailApproach))
 end
 
 function X.SkillsComplement()
@@ -428,12 +436,22 @@ local function tailWouldDive(target,range)
     return false
 end
 
-local function ordinaryTail(target,range,entry)
+-- A nearby query can contain a unit beyond its requested radius.
+-- Check the actual distance before ranking, clearing the current order
+-- or walking back into danger. Interrupts use their own wider window.
+local function ordinaryTailAllowed(target,range,entry)
+    if not J.IsValidHero(target) or target:GetTeam()~=GetOpposingTeam()
+        or not J.CanCastOnNonMagicImmune(target) or not J.CanCastOnTargetAdvanced(target)
+        or J.IsDisabled(target) then return false end
+    if not J.IsInRange(bot,target,range+tailApproach) then
+        traceTail(entry,"blocked-range",target)
+        return false
+    end
     if tailWouldDive(target,range) then
         traceTail(entry,"blocked-tower",target)
-        return BOT_ACTION_DESIRE_NONE,0
+        return false
     end
-    return BOT_ACTION_DESIRE_HIGH,target,false,entry
+    return true
 end
 
 function X.ConsiderW()
@@ -442,17 +460,10 @@ function X.ConsiderW()
 		return BOT_ACTION_DESIRE_NONE, 0
 	end
 
-	local nCastRange = abilityW:GetCastRange()
-	local nCastPoint = abilityW:GetCastPoint()
+	local nCastRange = tailRange()
 	local nManaCost = abilityW:GetManaCost()
 	local nDamage = abilityW:GetAbilityDamage()
-
-	if bot:GetAttackRange() > 300
-	then
-		nCastRange = 400
-	end
-
-	local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange + 240, true, BOT_MODE_NONE )
+	local tableNearbyEnemyHeroes = bot:GetNearbyHeroes( nCastRange + tailApproach, true, BOT_MODE_NONE )
 
 	for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
 	do
@@ -485,10 +496,7 @@ function X.ConsiderW()
 
 		for _, npcEnemy in pairs( tableNearbyEnemyHeroes )
 		do
-			if J.IsValid( npcEnemy )
-				and J.CanCastOnNonMagicImmune( npcEnemy )
-				and J.CanCastOnTargetAdvanced( npcEnemy )
-				and not J.IsDisabled( npcEnemy )
+			if ordinaryTailAllowed(npcEnemy,nCastRange,"fight")
 				and not npcEnemy:IsDisarmed()
 			then
 				local npcEnemyDamage = npcEnemy:GetEstimatedDamageToTarget( false, bot, 3.0, DAMAGE_TYPE_PHYSICAL )
@@ -502,20 +510,17 @@ function X.ConsiderW()
 
 		if ( npcMostDangerousEnemy ~= nil )
 		then
-			return ordinaryTail(npcMostDangerousEnemy,nCastRange,"fight")
+			return BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy, false, "fight"
 		end
 	end
 
 
 	if J.IsRetreating( bot )
 	then
-		if tableNearbyEnemyHeroes ~= nil
-			and #tableNearbyEnemyHeroes >= 1
-			and J.CanCastOnNonMagicImmune( tableNearbyEnemyHeroes[1] )
-			and J.CanCastOnTargetAdvanced( tableNearbyEnemyHeroes[1] )
-			and not J.IsDisabled( tableNearbyEnemyHeroes[1] )
-		then
-			return ordinaryTail(tableNearbyEnemyHeroes[1],nCastRange,"retreat")
+		for _, enemy in ipairs( tableNearbyEnemyHeroes ) do
+			if ordinaryTailAllowed(enemy,nCastRange,"retreat") then
+				return BOT_ACTION_DESIRE_HIGH, enemy, false, "retreat"
+			end
 		end
 	end
 
@@ -533,13 +538,9 @@ function X.ConsiderW()
 	if J.IsGoingOnSomeone( bot )
 	then
 		local npcTarget = J.GetProperTarget( bot )
-		if J.IsValidHero( npcTarget )
-			and J.CanCastOnNonMagicImmune( npcTarget )
-			and J.CanCastOnTargetAdvanced( npcTarget )
-			and J.IsInRange( npcTarget, bot, nCastRange + 240 )
-			and not J.IsDisabled( npcTarget ) 
+		if ordinaryTailAllowed(npcTarget,nCastRange,"attack")
 		then
-			return ordinaryTail(npcTarget,nCastRange,"attack")
+			return BOT_ACTION_DESIRE_HIGH, npcTarget, false, "attack"
 		end
 	end
 

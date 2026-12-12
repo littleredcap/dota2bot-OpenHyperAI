@@ -1015,6 +1015,81 @@ local function keepLocalRecovery(risk,count)
     return true
 end
 
+-- Early cross-lane defense only. Preserve the home lane when the other
+-- outer tower already has a group on site. Never count travelling heroes.
+-- Missing or contested evidence leaves the original defense bid in charge.
+local function coveredSideDefense(lane,point,stage)
+    local now=DotaTime()
+    if now<0 or now>=600 or not point then return false end
+    local assigned=bot:GetAssignedLane()
+    if not ((assigned==LANE_TOP and lane==LANE_BOT) or (assigned==LANE_BOT and lane==LANE_TOP)) then return false end
+    local home=GetTower(GetTeam(),assigned==LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
+    local tower=GetTower(GetTeam(),lane==LANE_TOP and TOWER_TOP_1 or TOWER_BOT_1)
+    if not home or home:IsNull() or not home:IsAlive() or GetUnitToUnitDistance(bot,home)>1600
+        or not tower or tower:IsNull() or not tower:IsAlive() or not tower:CanBeSeen()
+        or GetUnitToLocationDistance(tower,point)>1600 or J.GetHP(tower)<0.7
+        or tower:WasRecentlyDamagedByAnyHero(2) then return false end
+
+    local present,ready,defenders=0,0,{}
+    for _,ally in pairs(J.GetAlliesNearLoc(tower:GetLocation(),1000)) do
+        if ally~=bot and not ally:IsNull() and ally:CanBeSeen() and ally:IsHero() and ally:IsAlive()
+            and not ally:IsIllusion() and not ally:HasModifier('modifier_arc_warden_tempest_double')
+            and not J.HasFiniteLife(ally) and not ally:IsChanneling() and not ally:HasModifier('modifier_teleporting') then
+            local id=ally:GetPlayerID()
+            if id>=0 and not defenders[id] then
+                defenders[id]=true
+                present=present+1
+                if J.GetHP(ally)<0.5 and ally:WasRecentlyDamagedByAnyHero(2) then return false end
+                if J.GetHP(ally)>=0.5 and not ally:IsStunned() and not ally:IsHexed()
+                    and not ally:IsDisarmed() and not J.IsRetreating(ally) then ready=ready+1 end
+            end
+        end
+    end
+    if present<3 or ready<2 then return false end
+
+    -- A hero in tower range, an actual attack or a recent lost contact
+    -- can still require relief. Do not inspect hidden handles.
+    local visible,seen=0,{}
+    local enemies=GetUnitList(UNIT_LIST_ENEMY_HEROES)
+    local creeps=GetUnitList(UNIT_LIST_ENEMY_CREEPS)
+    if not enemies or not creeps then return false end
+    for _,enemy in pairs(enemies) do
+        if not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive()
+            and GetUnitToUnitDistance(enemy,tower)<=1600 then
+            local distance=GetUnitToUnitDistance(enemy,tower)
+            if distance<=math.max(900,enemy:GetAttackRange()+250) or enemy:GetAttackTarget()~=nil
+                or enemy:IsChanneling() or enemy:IsCastingAbility() or enemy:IsUsingAbility() then return false end
+            seen[enemy:GetPlayerID()]=true
+            visible=visible+1
+        end
+    end
+    if visible==0 or visible>=present or visible>ready then return false end
+    for _,id in pairs(GetTeamPlayers(GetOpposingTeam())) do
+        if not seen[id] then
+            local info=GetHeroLastSeenInfo(id)
+            local last=info and info[1]
+            if last and last.time_since_seen<2 and GetUnitToLocationDistance(tower,last.location)<=1600 then return false end
+        end
+    end
+
+    -- A normal wave and a few summons can be covered. Do not decline
+    -- reinforcements against siege units or two waves' worth of bodies.
+    local wave=0
+    for _,unit in pairs(creeps) do
+        if not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive() and GetUnitToUnitDistance(unit,tower)<=1600 then
+            local name=unit:GetUnitName()
+            wave=wave+1
+            if wave>=8 or name=='npc_dota_badguys_siege' or name=='npc_dota_goodguys_siege' then return false end
+        end
+    end
+    if bot.xingyiLaneSafetyTrace and now>=(bot.xyDefenseYieldAt or -90)+1 then
+        bot.xyDefenseYieldAt=now
+        print(string.format("[XY tp-defense] t=%.3f hero=%s stage=%s lane=%d result=covered allies=%d ready=%d visible=%d creeps=%d hp=%d",
+            now,bot:GetUnitName(),stage,lane,present,ready,visible,wave,tower:GetHealth()))
+    end
+    return true
+end
+
 function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
 
     local itemName = hItem:GetName()
@@ -1035,6 +1110,8 @@ function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
         allowed,risk = J.CanSustainRecovery(hItemTarget,hItem)
         if not allowed then J.TraceLaneSafety(bot,"flask-rejected-at-submit",risk); return false end
     elseif itemName == "item_tpscroll" then
+        local lane=sMotive=='前往守塔:tower_top' and LANE_TOP or (sMotive=='前往守塔:tower_bot' and LANE_BOT)
+        if lane and coveredSideDefense(lane,hItemTarget,"submit") then return false end
         if sMotive=="LANE-RETURN" then
             local fresh=J.GetLaneReturnTeleport(bot,hItem)
             if fresh==nil or hItemTarget==nil
@@ -4769,6 +4846,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		if tpLoc ~= nil
 			and GetUnitToLocationDistance( bot, tpLoc ) > nMinTPDistance - 500
 		then
+            if coveredSideDefense(nDefendLane,tpLoc,"selection") then return BOT_ACTION_DESIRE_NONE end
 			hEffectTarget = tpLoc
 			sCastMotive = '前往守塔:'..sLane
 			return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive

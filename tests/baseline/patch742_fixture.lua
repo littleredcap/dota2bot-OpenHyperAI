@@ -89,6 +89,8 @@ return function(hero, choice, outfit)
         function u:GetManaRegen()return 1 end
         function u:IsBot()return true end
         function u:IsRooted()return false end
+        function u:IsStunned()return self.stunned==true end
+        function u:IsNightmared()return self.nightmared==true end
         function u:IsFacingLocation()return true end
         function u:GetActiveModeDesire()return 0 end
         function u:SetTarget(t)self.target=t end
