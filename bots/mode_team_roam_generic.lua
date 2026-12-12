@@ -274,27 +274,27 @@ local function retainChannelAttack(risk)
     end
     if at>=leg.attackBy or at>=leg.ends or not J.IsValidHero(target)
         or GetUnitToUnitDistance(bot,target)>bot:GetAttackRange()
-        or not J.LaneControlHitRemaining(bot,target,leg.attackBy-at-0.2) then return "cancel" end
+        or (not leg.ranged and not J.LaneControlHitRemaining(bot,target,leg.attackBy-at-0.2)) then return "cancel" end
     return "hold"
 end
 
 
 local function channelHit(risk)
-    if not beSpecialCarry or towerCreepMode or targetUnit or pickedItem or coveredPush or X.CanNotUseAttack(bot) then return end
+    if (not beSpecialCarry and not beSpecialSupport) or towerCreepMode or targetUnit or pickedItem or coveredPush or X.CanNotUseAttack(bot) then return end
     local at=DotaTime()
     if channelLeg then
         if at<channelLeg.start or at>=channelLeg.ends then channelLeg=nil
         elseif channelLeg.done or at>=channelLeg.arrive then return end
     end
-    local target,step,left=J.LaneControlHit(bot,risk)
+    local target,step,left,kind=J.LaneControlHit(bot,risk)
     if not target then return end
     local key=J.GetObservedSourceKey(bot,target)
     if type(key)~="string" or (channelLeg and channelLeg.key~=key) then return end
-    return key,target,step,left
+    return key,target,step,left,kind
 end
 
 local function submitChannelHit(expected,risk)
-    local key,unit,step,left=channelHit(risk)
+    local key,unit,step,left,kind=channelHit(risk)
     if key~=expected then return end
     local at=DotaTime()
     if not channelLeg then
@@ -314,6 +314,7 @@ local function submitChannelHit(expected,risk)
         channelLeg.lastRelease=bot:GetLastAttackTime()
         channelLeg.attackAt=at
         channelLeg.attackUnit=unit
+        channelLeg.ranged=kind=="ranged"
         local point=bot:GetAttackPoint()/math.max(.01,bot:GetAttackSpeed())
         local wait=math.max(0,channelLeg.lastRelease+bot:GetSecondsPerAttack()-GameTime()-point)
         channelLeg.attackBy=math.min(channelLeg.ends,at+wait+point+0.2)
@@ -322,6 +323,7 @@ local function submitChannelHit(expected,risk)
     if bot.xingyiLaneSafetyTrace then
         print(string.format("[XY channel-follow] t=%.3f hero=%s stage=%s target=%s distance=%.1f left=%.3f",
             at,botName,stage,unit:GetUnitName(),GetUnitToUnitDistance(bot,unit),left))
+        if kind then print(string.format("[XY lane-hit] t=%.3f hero=%s kind=%s target=%s",at,botName,kind,unit:GetUnitName())) end
     end
 end
 

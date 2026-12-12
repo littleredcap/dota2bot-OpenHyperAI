@@ -1,0 +1,228 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "f3f5e34938d65859591a017768dbfbe8fd3a5286",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "2eb1926aa4d49dccf81e75546b0394d0db5b59486c6931e0b5cb440d8cd19b33",
+      "resultSha256": "49497bac3e83bcb187ea390ae94074f00b4a133060bc817825994f1da63300ab",
+      "issues": [
+        "LANE-IDLE-RANGED",
+        "LANE-CONTROL-AVAILABILITY"
+      ],
+      "operations": [
+        {
+          "startLine": 1817,
+          "before": [
+            "local function visibleChannelControl(bot, seconds, boundTarget)\r\n"
+          ],
+          "after": [
+            "local function visibleChannelControl(bot, seconds, boundTarget, laneBudget)\r\n"
+          ]
+        },
+        {
+          "startLine": 1823,
+          "before": [
+            "    if boundTarget then observeInterruptCasts(bot, enemies, projectiles) end\r\n"
+          ],
+          "after": [
+            "    if boundTarget or laneBudget then observeInterruptCasts(bot, enemies, projectiles) end\r\n"
+          ]
+        },
+        {
+          "startLine": 1843,
+          "before": [
+            "        local eta = visibleControlHitTime(bot, enemy, ability)\r\n"
+          ],
+          "after": [
+            "        local eta = visibleControlHitTime(bot, enemy, ability, laneBudget)\r\n"
+          ]
+        },
+        {
+          "startLine": 2673,
+          "before": [],
+          "after": [
+            "-- A ready ranged actor can spend one otherwise idle swing in place.\r\n",
+            "-- This planner never moves or promises a kill from an ally target alone.\r\n",
+            "local function laneRangedHit(bot,risk)\r\n",
+            "    local range=bot:GetAttackRange()\r\n",
+            "    if range<=320 or bot:GetTarget() then return end\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    if mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM then return end\r\n",
+            "    local point=bot:GetAttackPoint()/math.max(.01,bot:GetAttackSpeed())\r\n",
+            "    if GameTime()-bot:GetLastAttackTime()<bot:GetSecondsPerAttack()-point then return end\r\n",
+            "    if #bot:GetNearbyTowers(1000,true)>0\r\n",
+            "        or J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return end\r\n",
+            "    local budget=point+0.2\r\n",
+            "    if visibleChannelControl(bot,budget,nil,true) then return end\r\n",
+            "    local extra=0\r\n",
+            "    local counted={}\r\n",
+            "    for _,creep in ipairs(bot:GetNearbyCreeps(1000,true)) do\r\n",
+            "        if not counted[creep] and J.IsValid(creep) and creep:CanBeSeen() and creep:GetTeam()==GetOpposingTeam()\r\n",
+            "            and isUnownedLaneCreep(creep) and not hasOwnAttackTarget(bot,creep) then\r\n",
+            "            counted[creep]=true\r\n",
+            "            local walk=math.max(0,GetUnitToUnitDistance(bot,creep)-creep:GetAttackRange()-32)\r\n",
+            "                /math.max(1,creep:GetCurrentMovementSpeed())\r\n",
+            "            local delay=walk+creep:GetAttackPoint()\r\n",
+            "            if delay<3 then\r\n",
+            "                local hits=1+math.floor((3-delay)/math.max(.2,creep:GetSecondsPerAttack()))\r\n",
+            "                extra=extra+bot:GetActualIncomingDamage(hits*creep:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if bot:GetHealth()-risk.damage-extra<bot:GetMaxHealth()*laneTradeHealthReserve then return end\r\n",
+            "    local allies={bot}\r\n",
+            "    local seen={[bot:GetPlayerID()]=true}\r\n",
+            "    for _,ally in ipairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do\r\n",
+            "        local key=J.IsValidHero(ally) and ally:GetPlayerID()\r\n",
+            "        if key and key>=0 and not seen[key] and ally:GetTeam()==bot:GetTeam()\r\n",
+            "            and not J.IsSuspiciousIllusion(ally) and J.GetHP(ally)>=.35\r\n",
+            "            and not J.CanNotUseAction(ally) and not ally:IsChanneling()\r\n",
+            "            and not ally:HasModifier(\"modifier_teleporting\") and not J.IsRetreating(ally) then\r\n",
+            "            seen[key]=true;allies[#allies+1]=ally\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local enemies={};seen={}\r\n",
+            "    for _,enemy in ipairs(bot:GetNearbyHeroes(1000,true,BOT_MODE_NONE)) do\r\n",
+            "        if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then\r\n",
+            "            local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "            if not seen[key] then seen[key]=true;enemies[#enemies+1]=enemy end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if #enemies>#allies then return end\r\n",
+            "    local best,focus,score,id\r\n",
+            "    for _,enemy in ipairs(enemies) do\r\n",
+            "        if GetUnitToUnitDistance(bot,enemy)<=range and not enemy:IsAttackImmune()\r\n",
+            "            and not enemy:IsInvulnerable() and not enemy:IsNightmared()\r\n",
+            "            and not enemy:HasModifier(\"modifier_item_blade_mail_reflect\") then\r\n",
+            "            local wave=false\r\n",
+            "            for _,side in ipairs({true,false}) do\r\n",
+            "                for _,creep in ipairs(bot:GetNearbyLaneCreeps(800,side)) do\r\n",
+            "                    if J.IsValid(creep) and creep:CanBeSeen() and isUnownedLaneCreep(creep)\r\n",
+            "                        and GetUnitToUnitDistance(enemy,creep)<=650 then wave=true;break end\r\n",
+            "                end\r\n",
+            "                if wave then break end\r\n",
+            "            end\r\n",
+            "            local useful=enemy:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "                -math.max(0,enemy:GetHealthRegen())*budget\r\n",
+            "            local busy,following=false,false\r\n",
+            "            for _,ally in ipairs(allies) do\r\n",
+            "                if ally~=bot then\r\n",
+            "                    if ally:GetAttackTarget()==enemy and J.IsAttacking(ally) then following=true\r\n",
+            "                    elseif J.HasLaningCreepShot(ally,budget,true) then busy=true end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "            local priority=(1-J.GetHP(enemy))*1000+useful\r\n",
+            "            local player=enemy:GetPlayerID()\r\n",
+            "            if wave and useful>0 and not busy and (not best\r\n",
+            "                or (following and not focus) or (following==focus and (priority>score\r\n",
+            "                    or (priority==score and player<id)))) then\r\n",
+            "                best,focus,score,id=enemy,following,priority,player\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if best then return best,0,bot:GetSecondsPerAttack(),\"ranged\" end\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2681,
+          "before": [
+            "    if range>320 or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()\r\n"
+          ],
+          "after": [
+            "    if bot:GetAttackTarget() or bot:GetCurrentActiveAbility()\r\n"
+          ]
+        },
+        {
+          "startLine": 2683,
+          "before": [],
+          "after": [
+            "    if range>320 then return laneRangedHit(bot,risk) end\r\n"
+          ]
+        },
+        {
+          "startLine": 2726,
+          "before": [
+            "        or visibleChannelControl(bot,budget,target) then return end\r\n"
+          ],
+          "after": [
+            "        or visibleChannelControl(bot,budget,target,true) then return end\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "72db1675cbed9ef06cfef50c0cf7cba06b44f0108b163c8665a2a762408a1365",
+      "resultSha256": "11a9c288b2769171a26705192d8dd347439bd15622d3f0d9f781aa08970f3824",
+      "issues": [
+        "LANE-IDLE-RANGED",
+        "LANE-CONTROL-AVAILABILITY"
+      ],
+      "operations": [
+        {
+          "startLine": 276,
+          "before": [
+            "        or not J.LaneControlHitRemaining(bot,target,leg.attackBy-at-0.2) then return \"cancel\" end\r\n"
+          ],
+          "after": [
+            "        or (not leg.ranged and not J.LaneControlHitRemaining(bot,target,leg.attackBy-at-0.2)) then return \"cancel\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 282,
+          "before": [
+            "    if not beSpecialCarry or towerCreepMode or targetUnit or pickedItem or coveredPush or X.CanNotUseAttack(bot) then return end\r\n"
+          ],
+          "after": [
+            "    if (not beSpecialCarry and not beSpecialSupport) or towerCreepMode or targetUnit or pickedItem or coveredPush or X.CanNotUseAttack(bot) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 288,
+          "before": [
+            "    local target,step,left=J.LaneControlHit(bot,risk)\r\n"
+          ],
+          "after": [
+            "    local target,step,left,kind=J.LaneControlHit(bot,risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 292,
+          "before": [
+            "    return key,target,step,left\r\n"
+          ],
+          "after": [
+            "    return key,target,step,left,kind\r\n"
+          ]
+        },
+        {
+          "startLine": 296,
+          "before": [
+            "    local key,unit,step,left=channelHit(risk)\r\n"
+          ],
+          "after": [
+            "    local key,unit,step,left,kind=channelHit(risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 316,
+          "before": [],
+          "after": [
+            "        channelLeg.ranged=kind==\"ranged\"\r\n"
+          ]
+        },
+        {
+          "startLine": 324,
+          "before": [],
+          "after": [
+            "        if kind then print(string.format(\"[XY lane-hit] t=%.3f hero=%s kind=%s target=%s\",at,botName,kind,unit:GetUnitName())) end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -579,5 +579,184 @@ test('repeated public source in the hero scan cannot hide the opportunity',funct
     s:act();check(s:issued('attack',s.dk)==1)
 end)
 
+local function ranged()
+    local s=setup()
+    s:free()
+    local b=s.bot.v
+    b.name,b.range,b.point,b.speed,b.interval='npc_dota_hero_shadow_shaman',400,.3,1.2,1.417
+    s.x.IsSpecialCarry=function()return false end
+    s.x.IsSpecialSupport=function()return true end
+    s.ss.v.name='npc_dota_hero_skeleton_king'
+    s.d.v.hp=400
+    s.dk.v.stunned,s.dk.v.modifiers=false,{}
+    return s
+end
+test('idle ranged support spends one in-range attack without walking',function()
+    local s=ranged()
+    s:act()
+    check(s:issued('attack',s.dk)==1 and s:issued('move')==0)
+end)
+test('a ranged poke does not move to extend its reach',function()
+    local s=ranged();s.dk.v.y=-5000;s.wl.v.y=-4900
+    s:act();check(#s.actions==0)
+end)
+test('an own last hit precedes the hero attack',function()
+    local s=ranged()
+    local c=s.unit{team=3,pid=-1,x=6073,y=-5360,hp=32}
+    s.nearby={c};s:act()
+    check(s:issued('attack',c)==1 and s:issued('attack',s.dk)==0)
+end)
+test('a nearby core tail hit blocks the otherwise idle support shot',function()
+    local s=ranged()
+    s.ss.v.x,s.ss.v.y=6068,-5439
+    local c=s.unit{team=3,pid=-1,x=6070,y=-5400,hp=32}
+    local normal=s.bot.GetNearbyLaneCreeps
+    function s.ss:GetNearbyLaneCreeps(_,enemy)return enemy and {c}or{}end
+    function s.ss:GetAttackPoint()return .2 end
+    function s.ss:GetAttackSpeed()return 1 end
+    function s.ss:GetAttackProjectileSpeed()return 900 end
+    function s.ss:GetLastAttackTime()return 0 end
+    function s.ss:GetSecondsPerAttack()return 1.5 end
+    s:act();check(#s.actions==0)
+end)
+test('enemy creeps that may switch aggro are included',function()
+    local s=ranged()
+    s.attackers={s.unit{team=3,pid=-1,name='npc_dota_creep_badguys_melee',
+        x=6068,y=-5439,damage=150,range=150,point=.1,interval=1.5}}
+    s:act();check(#s.actions==0)
+end)
+test('an already focused creep is not charged a second time',function()
+    local s=ranged()
+    s.attackers={s.unit{team=3,pid=-1,name='npc_dota_creep_badguys_melee',
+        x=6068,y=-5439,damage=150,range=150,point=.1,interval=1.5,attackTarget=s.bot}}
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('a nearby disabled ally is not promised as reinforcement',function()
+    local s=ranged();s.ss.v.stunned=true
+    s:act();check(#s.actions==0)
+end)
+test('a currently busy allied shot can be joined on the same hero',function()
+    local s=ranged()
+    s.ss.v.activity,s.ss.v.cycle,s.ss.v.attackTarget=1503,.05,s.dk
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('a nearby enemy disable can close the free-shot window',function()
+    local s=ranged()
+    local kit=dofile('tests/baseline/patch742_fixture.lua')('skeleton_king')
+    local a=kit.ability('dragon_knight_dragon_tail')
+    a.trained=true
+    function a:GetCooldownTimeRemaining()error('private cooldown')end
+    function s.dk:GetAbilityInSlot(i)if i==1 then return a end end
+    function s.dk:GetMana()return 100 end
+    s:act();check(#s.actions==0)
+end)
+test('a current spell or resource task is not replaced',function()
+    local s=ranged();s.bot.v.target=s.d
+    s:act();check(s:issued('attack',s.dk)==0 and s.bot.v.target==s.d)
+end)
+test('attack immunity leaves no fallback chase',function()
+    local s=ranged()
+    s.dk.v.immune,s.wl.v.immune=true,true
+    s:act();check(#s.actions==0)
+end)
+test('reflecting damage is not treated as a free shot',function()
+    local s=ranged()
+    s.dk.v.modifiers={modifier_item_blade_mail_reflect=true};s.wl.v.immune=true
+    s:act();check(#s.actions==0)
+end)
+test('normal attack mode remains with its existing owner',function()
+    local s=ranged();s.bot.v.mode=2
+    s:act();check(#s.actions==0)
+end)
+test('no ordinary shot while the previous attack is cooling down',function()
+    local s=ranged();s.bot.v.last=s.game
+    s:act();check(#s.actions==0)
+end)
+test('an ordinary ranged attack is observed without waiting for enemy control',function()
+    local s=ranged();s:act();check(#s.actions==1)
+    s:step(.05);s.bot.v.mode,s.bot.v.action,s.bot.v.attackTarget=16,4,s.dk
+    check(s:act()==.9 and #s.actions==1)
+    s:step(.1);s.bot.v.activity,s.bot.v.cycle=1503,.02
+    check(s:act()==.9 and #s.actions==1)
+    s:step(.15);s.bot.v.last=s.game
+    check(s:act()==0 and #s.actions==1)
+end)
+test('ranged target displacement releases the original order',function()
+    local s=ranged();s:act()
+    s:step(.05);s.bot.v.mode,s.bot.v.action,s.bot.v.attackTarget=16,4,s.dk
+    s.dk.v.y=-5000
+    s:act();check(s:issued('clear')==1 and s:issued('move')==0)
+end)
+test('a hidden opponent is not queried for a ranged candidate',function()
+    local s=ranged();s.dk.v.hidden=true;s.wl.v.immune=true
+    function s.dk:GetHealthRegen()error('fog regen')end
+    function s.dk:GetLocation()error('fog position')end
+    s:act();check(#s.actions==0)
+end)
+test('a new last hit still preempts the pending ranged shot',function()
+    local s=ranged();s:act()
+    s:step(.05);s.bot.v.mode,s.bot.v.action,s.bot.v.attackTarget=16,4,s.dk
+    local c=s.unit{team=3,pid=-1,x=6073,y=-5360,hp=32}
+    s.nearby={c};s:act()
+    check(s:issued('attack',c)==1 and s:issued('attack',s.dk)==1)
+end)
+local function tail(s,mp)
+    local kit=dofile('tests/baseline/patch742_fixture.lua')('skeleton_king')
+    local a=kit.ability('dragon_knight_dragon_tail')
+    a.trained=true
+    function a:GetCooldownTimeRemaining()error('private cooldown')end
+    function s.dk:GetAbilityInSlot(i)if i==1 then return a end end
+    function s.dk:GetMana()return mp end
+    return a
+end
+test('a publicly spent lane control does not block the free swing',function()
+    local s=ranged();local a=tail(s,100)
+    s:act();check(#s.actions==0)
+    local obs=s.bot.publicInterruptCasts
+    local key=s.j.GetObservedSourceKey(s.bot,s.dk)
+    obs.sources[key].untilReady[a:GetName()]={at=s.clock+5,level=a:GetLevel(),laneOnly=true}
+    s:step(.033)
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+local function wand(s,n)
+    local item={}
+    function item:GetName()return 'item_magic_wand' end
+    function item:GetCurrentCharges()return n end
+    function item:IsTrained()return true end
+    function item:IsHidden()return false end
+    function item:IsPassive()return false end
+    function item:GetSpecialValueFloat()return 0 end
+    function item:IsFullyCastable()error('private enemy castability')end
+    function s.dk:GetItemInSlot(i)if i==3 then return item end end
+end
+test('a visible charge can make the countercontrol immediate',function()
+    local s=ranged();tail(s,60);wand(s,1)
+    s:act();check(#s.actions==0)
+end)
+test('empty charges and insufficient mana leave the ordinary attack available',function()
+    local s=ranged();tail(s,60);wand(s,0)
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('melee follow-up uses the same publicly witnessed cooldown',function()
+    local s=setup()
+    s.dk.v.name='npc_dota_hero_warlock'
+    s.wl.v.name='npc_dota_hero_dragon_knight'
+    local kit=dofile('tests/baseline/patch742_fixture.lua')('skeleton_king')
+    local a=kit.ability('dragon_knight_dragon_tail');a.trained=true
+    function a:GetCooldownTimeRemaining()error('private cooldown')end
+    function s.wl:GetAbilityInSlot(i)if i==1 then return a end end
+    function s.wl:GetMana()return 200 end
+    s:act();check(#s.actions==0)
+    local key=s.j.GetObservedSourceKey(s.bot,s.wl)
+    s.bot.publicInterruptCasts.sources[key].untilReady[a:GetName()]={at=s.clock+5,level=a:GetLevel(),laneOnly=true}
+    s:step(.033);s:act();check(s:issued('move')==1)
+end)
+test('friendly lane creeps cannot add hostile aggro damage',function()
+    local s=ranged()
+    s.d.v.damage=1000
+    s.attackers={s.d}
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+
 print('Lane paired creep and control: '..passed..' passed, '..#errors..' failed')
 if #errors>0 then error(table.concat(errors,'\n')) end

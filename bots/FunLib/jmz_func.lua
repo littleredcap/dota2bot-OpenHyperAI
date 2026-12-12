@@ -1815,13 +1815,13 @@ local function ownModifierRemaining(bot,name)
     end
     return nil
 end
-local function visibleChannelControl(bot, seconds, boundTarget)
+local function visibleChannelControl(bot, seconds, boundTarget, laneBudget)
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
     local projectiles = bot:GetIncomingTrackingProjectiles() or {}
     registerPublicSources(bot,{enemies})
     observePublicAlias(bot,boundTarget)
     for _,projectile in pairs(projectiles) do observePublicAlias(bot,projectile.caster) end
-    if boundTarget then observeInterruptCasts(bot, enemies, projectiles) end
+    if boundTarget or laneBudget then observeInterruptCasts(bot, enemies, projectiles) end
 
     local function blocks(ability)
         return interruptsChannel(ability)
@@ -1841,7 +1841,7 @@ local function visibleChannelControl(bot, seconds, boundTarget)
     end
     local function arrival(enemy, ability)
         if not blocks(ability) or ability:GetTargetTeam() == 1 then return nil end
-        local eta = visibleControlHitTime(bot, enemy, ability)
+        local eta = visibleControlHitTime(bot, enemy, ability, laneBudget)
         return eta <= seconds and eta or nil
     end
     for _, enemy in pairs(enemies) do
@@ -2671,6 +2671,89 @@ function J.LaneControlHitRemaining(bot,target,needed)
     return left and left>math.max(0,needed) and left<math.huge
 end
 
+-- A ready ranged actor can spend one otherwise idle swing in place.
+-- This planner never moves or promises a kill from an ally target alone.
+local function laneRangedHit(bot,risk)
+    local range=bot:GetAttackRange()
+    if range<=320 or bot:GetTarget() then return end
+    local mode=bot:GetActiveMode()
+    if mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM then return end
+    local point=bot:GetAttackPoint()/math.max(.01,bot:GetAttackSpeed())
+    if GameTime()-bot:GetLastAttackTime()<bot:GetSecondsPerAttack()-point then return end
+    if #bot:GetNearbyTowers(1000,true)>0
+        or J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return end
+    local budget=point+0.2
+    if visibleChannelControl(bot,budget,nil,true) then return end
+    local extra=0
+    local counted={}
+    for _,creep in ipairs(bot:GetNearbyCreeps(1000,true)) do
+        if not counted[creep] and J.IsValid(creep) and creep:CanBeSeen() and creep:GetTeam()==GetOpposingTeam()
+            and isUnownedLaneCreep(creep) and not hasOwnAttackTarget(bot,creep) then
+            counted[creep]=true
+            local walk=math.max(0,GetUnitToUnitDistance(bot,creep)-creep:GetAttackRange()-32)
+                /math.max(1,creep:GetCurrentMovementSpeed())
+            local delay=walk+creep:GetAttackPoint()
+            if delay<3 then
+                local hits=1+math.floor((3-delay)/math.max(.2,creep:GetSecondsPerAttack()))
+                extra=extra+bot:GetActualIncomingDamage(hits*creep:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+            end
+        end
+    end
+    if bot:GetHealth()-risk.damage-extra<bot:GetMaxHealth()*laneTradeHealthReserve then return end
+    local allies={bot}
+    local seen={[bot:GetPlayerID()]=true}
+    for _,ally in ipairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do
+        local key=J.IsValidHero(ally) and ally:GetPlayerID()
+        if key and key>=0 and not seen[key] and ally:GetTeam()==bot:GetTeam()
+            and not J.IsSuspiciousIllusion(ally) and J.GetHP(ally)>=.35
+            and not J.CanNotUseAction(ally) and not ally:IsChanneling()
+            and not ally:HasModifier("modifier_teleporting") and not J.IsRetreating(ally) then
+            seen[key]=true;allies[#allies+1]=ally
+        end
+    end
+    local enemies={};seen={}
+    for _,enemy in ipairs(bot:GetNearbyHeroes(1000,true,BOT_MODE_NONE)) do
+        if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+            local key=J.GetObservedSourceKey(bot,enemy)
+            if not seen[key] then seen[key]=true;enemies[#enemies+1]=enemy end
+        end
+    end
+    if #enemies>#allies then return end
+    local best,focus,score,id
+    for _,enemy in ipairs(enemies) do
+        if GetUnitToUnitDistance(bot,enemy)<=range and not enemy:IsAttackImmune()
+            and not enemy:IsInvulnerable() and not enemy:IsNightmared()
+            and not enemy:HasModifier("modifier_item_blade_mail_reflect") then
+            local wave=false
+            for _,side in ipairs({true,false}) do
+                for _,creep in ipairs(bot:GetNearbyLaneCreeps(800,side)) do
+                    if J.IsValid(creep) and creep:CanBeSeen() and isUnownedLaneCreep(creep)
+                        and GetUnitToUnitDistance(enemy,creep)<=650 then wave=true;break end
+                end
+                if wave then break end
+            end
+            local useful=enemy:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+                -math.max(0,enemy:GetHealthRegen())*budget
+            local busy,following=false,false
+            for _,ally in ipairs(allies) do
+                if ally~=bot then
+                    if ally:GetAttackTarget()==enemy and J.IsAttacking(ally) then following=true
+                    elseif J.HasLaningCreepShot(ally,budget,true) then busy=true end
+                end
+            end
+            local priority=(1-J.GetHP(enemy))*1000+useful
+            local player=enemy:GetPlayerID()
+            if wave and useful>0 and not busy and (not best
+                or (following and not focus) or (following==focus and (priority>score
+                    or (priority==score and player<id)))) then
+                best,focus,score,id=enemy,following,priority,player
+            end
+        end
+    end
+    if best then return best,0,bot:GetSecondsPerAttack(),"ranged" end
+end
+
+
 function J.LaneControlHit(bot,risk)
     if not risk or not risk.sideLaneRetreatRouting or risk.disengage or risk.laneExit
         or risk.unsafe or risk.fieldPresent or risk.unknownField or risk.unknownProjectile
@@ -2679,8 +2762,9 @@ function J.LaneControlHit(bot,risk)
         or bot.publicLaneRetreat or bot:HasModifier("modifier_warlock_fatal_bonds")
         or bot:HasModifier("modifier_flask_healing") or J.GetHP(bot)<0.65 then return end
     local range=bot:GetAttackRange()
-    if range>320 or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()
+    if bot:GetAttackTarget() or bot:GetCurrentActiveAbility()
         or J.IsAttacking(bot) or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsDisarmed() then return end
+    if range>320 then return laneRangedHit(bot,risk) end
     local mode=bot:GetActiveMode()
     if mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_ATTACK then return end
     local action=bot:GetCurrentActionType()
@@ -2724,7 +2808,7 @@ function J.LaneControlHit(bot,risk)
     local budget=math.max(walk,wait)+point+walk+0.2
     if budget>=left or #bot:GetNearbyTowers(1000,true)>0 then return end
     if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack()+math.max(walk,wait),true,J.GetMortalStrikeBonus(bot))
-        or visibleChannelControl(bot,budget,target) then return end
+        or visibleChannelControl(bot,budget,target,true) then return end
     return target,step,left
 end
 
