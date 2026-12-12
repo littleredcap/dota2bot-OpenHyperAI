@@ -589,6 +589,170 @@ test('a sole passable point inside the observed camp is not an executable retrea
     assert(#s.movements()==0,'executor bypassed the only screened destination')
 end)
 
+local function interruptWand(s,charges)
+    s.second.mana=s.stun:GetManaCost()-5
+    s.second.name='npc_dota_hero_dragon_knight'
+    local item=s.ability('item_magic_wand')
+    function item:GetCurrentCharges()return charges end
+    function item:IsFullyCastable()error('private enemy item readiness')end
+    function s.second:GetItemInSlot(i)if i==3 then return item end end
+    return item
+end
+local function startBind(s)
+    s.module.SkillsComplement()
+    return #s.actions
+end
+test('a visible charge can fund the third-party interrupt during Shackles',function()
+    local s=openingShackles();interruptWand(s,1)
+    assert(startBind(s)==0)
+end)
+test('an empty wand does not supply a phantom interrupt',function()
+    local s=openingShackles();interruptWand(s,0)
+    assert(startBind(s)==1)
+end)
+test('backpack charges cannot block a lane bind',function()
+    local s=openingShackles();local item=interruptWand(s,1)
+    function s.second:GetItemInSlot(i)if i==6 then return item end end
+    assert(startBind(s)==1)
+end)
+test('spent lane-only control releases a real stationary spell',function()
+    local s=openingShackles()
+    s.j.CanStartOffensiveLaneChannel(s.bot,s.ability('shadow_shaman_shackles'),s.target)
+    local key=s.j.GetObservedSourceKey(s.bot,s.second)
+    local h=s.bot.publicInterruptCasts.sources[key]
+    h.untilReady[s.stun:GetName()]={at=s.clock+5,level=s.stun:GetLevel(),laneOnly=true}
+    s.clock=s.clock+.033
+    assert(startBind(s)==1)
+end)
+test('a control returning before the channel end still counts',function()
+    local s=openingShackles()
+    s.j.CanStartOffensiveLaneChannel(s.bot,s.ability('shadow_shaman_shackles'),s.target)
+    local key=s.j.GetObservedSourceKey(s.bot,s.second)
+    s.bot.publicInterruptCasts.sources[key].untilReady[s.stun:GetName()]={at=s.clock+1,level=s.stun:GetLevel(),laneOnly=true}
+    s.clock=s.clock+.033
+    assert(startBind(s)==0)
+end)
+test('healthy existing admission survives a possible wand interrupt',function()
+    local s=openingShackles();interruptWand(s,1);s.bot.hp=620
+    assert(startBind(s)==1)
+end)
+test('unknown enemy cooldown is never queried',function()
+    local s=openingShackles();interruptWand(s,1)
+    function s.stun:GetCooldownTimeRemaining()error('private enemy cooldown')end
+    assert(startBind(s)==0)
+end)
+test('future channel risk receives the same lane observation scope',function()
+    local s=openingShackles()
+    local seen=false
+    s.j.GetVisibleThreatBudget=function(_,h,landing,lane)
+        assert(h>2 and not landing and lane==true)
+        seen=true
+        return {damage=276}
+    end
+    assert(startBind(s)==0 and seen)
+end)
+local function selfBind()
+    local s=attackHero('shadow_shaman')
+    s.clock,s.bot.level,s.bot.hp,s.bot.maxhp=237.4,4,584,760
+    s.leaving=true
+    s.env.LANE_TOP,s.env.LANE_MID,s.env.LANE_BOT=1,2,3
+    s.bot.GetAssignedLane=function()return 3 end
+    s:activate('shadow_shaman_shackles',1)
+    s.bot.mana=170
+    s.bot.NumQueuedActions=function()return 0 end
+    s.module.ConsiderW=function()return 0 end
+    s.module.ConsiderR=function()return 0 end
+    s.module.ConsiderQ=function()return 0 end
+    s.j.IsChasingTarget=function(a,b)return a==s.target and b==s.bot end
+    s.target.x,s.target.name,s.target.mana=376,'npc_dota_hero_dragon_knight',121
+    function s.target:IsHexed()return false end
+    s.target.abilities={[1]=s.ability('dragon_knight_dragon_tail')}
+    s.stun=s.target.abilities[1]
+    function s.stun:GetCooldownTimeRemaining()error('private enemy cooldown')end
+    -- Actual own records are produced before the fitted incoming amount
+    -- is substituted. Do not replace the observer with a fake history.
+    s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    s.j.ShouldDisengageLane=function()
+        local risk=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+        return false,risk
+    end
+    s.module.ConsiderE_Original=s.module.ConsiderE
+    return s
+end
+test('R373 237.4 short retreat can use the ready level-one bind before Tail',function()
+    local s=selfBind()
+    s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_shackles')
+end)
+test('no defensive bind can chase to extend cast range',function()
+    local s=selfBind();s.target.x=470
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('keeping movement wins when the enemy cannot release control soon',function()
+    local s=selfBind();s.target.mana=0
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('a released control cannot be recalled by starting a channel',function()
+    local s=selfBind();s.target.x=100
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('the pursuer must actually be following this caster',function()
+    local s=selfBind()
+    s.j.IsChasingTarget=function()return false end
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('a second controller denies the stationary defensive bind',function()
+    local s=selfBind()
+    local other=s.unit(380);other.name='npc_dota_hero_shadow_shaman';other.mana=500
+    local hex=s.ability('shadow_shaman_voodoo')
+    other.abilities={[0]=hex};s.nearby={s.target,other}
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('a defensive bind still needs an independent health reserve',function()
+    local s=selfBind();s.bot.hp=330
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('ongoing salve recovery is not interrupted for a defensive bind',function()
+    local s=selfBind();s.bot.modifiers={modifier_flask_healing=true}
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('unpriced linked damage does not admit another stationary channel',function()
+    local s=selfBind();s.bot.modifiers={modifier_warlock_fatal_bonds=true}
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('an existing spell queue is not cleared to start the defensive bind',function()
+    local s=selfBind();s.bot.NumQueuedActions=function()return 1 end
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('an earlier instant escape spell retains priority',function()
+    local s=selfBind();s:activate('shadow_shaman_ether_shock',2)
+    s.module.ConsiderQ=function()return .9,s.target,'Q-Retreat','escape'end
+    s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock')
+end)
+test('an available earlier hex retains priority',function()
+    local s=selfBind();s:activate('shadow_shaman_voodoo',1)
+    s.module.ConsiderW=function()return .9,s.target,'W-Retreat'end
+    s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_voodoo')
+end)
+test('outside the early lane the previous retreat policy is retained',function()
+    local s=selfBind();s.clock=600
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('lost enemy vision cannot support a defensive channel',function()
+    local s=selfBind();s.target.visible=false
+    function s.target:GetMana()error('fog mana')end
+    function s.target:GetLocation()error('fog location')end
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('a queued zero-point Tail approach is still interceptable',function()
+    local s=selfBind()
+    s.target.activeAbility,s.target.using=s.stun,true
+    s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_shackles')
+end)
+
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)

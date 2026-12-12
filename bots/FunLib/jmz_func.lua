@@ -2204,10 +2204,10 @@ function J.CanStartOffensiveLaneChannel(bot, ability, target)
     local duration = ability:GetChannelTime()
     if duration <= 0 then return true end
     local horizon = math.max(0, ability:GetCastPoint()) + duration
-    local control, arrival = visibleChannelControl(bot, horizon, target)
+    local control, arrival = visibleChannelControl(bot, horizon, target, true)
     if not control then return true end
 
-    local risk = J.GetVisibleThreatBudget(bot, horizon)
+    local risk = J.GetVisibleThreatBudget(bot, horizon, nil, true)
     if not risk.unsafe and not risk.fieldPresent
         and bot:GetHealth() - risk.damage >= bot:GetMaxHealth() * laneTradeHealthReserve then
         return true
@@ -3656,6 +3656,46 @@ local function firstPursuitControl(bot,ally,enemy,history,locked)
     end
     return first
 end
+
+-- A retreating caster may bind a chasing controller before its next
+-- release. This is a stationary defensive action, never an approach.
+function J.GetLaneSelfPeelChannel(bot,ability,enemies)
+    if not eligibleForTradeRetreat(bot,DotaTime()) or not ability
+        or not ability:IsFullyCastable() or bot:GetMana()<ability:GetManaCost()
+        or bot:IsInvisible() or J.CanNotUseAbility(bot) or J.CanNotUseAction(bot) or J.IsAttacking(bot)
+        or bot:GetCurrentActiveAbility() or bot:HasModifier("modifier_flask_healing")
+        or bot:HasModifier("modifier_warlock_fatal_bonds") then return end
+    local point,duration=ability:GetCastPoint(),ability:GetChannelTime()
+    if not (point>=0 and duration>0 and duration<math.huge) then return end
+    local _,risk=J.ShouldDisengageLane(bot)
+    local obs=bot.publicInterruptCasts
+    if not risk or not obs or obs.sampledAt~=DotaTime()
+        or risk.unsafe or risk.fieldPresent or risk.unknownProjectile then return end
+    local full=J.GetVisibleThreatBudget(bot,point+duration,nil,true)
+    if full.unsafe or full.fieldPresent or full.unknownDot
+        or bot:GetHealth()-full.damage<bot:GetMaxHealth()*laneTradeHealthReserve then return end
+    local best,deadline
+    for _,enemy in ipairs(enemies) do
+        if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen()
+            and J.IsValidHero(enemy) and enemy:GetTeam()~=bot:GetTeam()
+            and not J.IsSuspiciousIllusion(enemy) and J.IsChasingTarget(enemy,bot)
+            and not J.HasImminentLaneStun(bot,enemy,ability)
+            and GetUnitToUnitDistance(bot,enemy)<=ability:GetCastRange()
+            and J.CanCastOnNonMagicImmune(enemy) and J.CanCastOnTargetAdvanced(enemy) then
+            local key=J.GetObservedSourceKey(bot,enemy)
+            local h=bot.publicInterruptCasts.sources[key]
+            local first=h and firstPursuitControl(bot,bot,enemy,h,0)
+            if first and point<first and first<point+duration
+                and not visibleChannelControl(bot,point+duration,enemy,true)
+                and (not deadline or first<deadline
+                    or (first==deadline and enemy:GetPlayerID()<best:GetPlayerID())) then
+                best,deadline=enemy,first
+            end
+        end
+    end
+    return best
+end
+
 
 -- The hero coordinator is the only spell writer. Compare how much
 -- damage each visible source could land before an in-range stun ends.

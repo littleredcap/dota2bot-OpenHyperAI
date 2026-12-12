@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "56b94317eb2bf741da1ecf86ac2a672ebd78bb4f",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "49497bac3e83bcb187ea390ae94074f00b4a133060bc817825994f1da63300ab",
+      "resultSha256": "47ebcf0235b8fabe00ba6aa9effb135128090635e723c52fbeda923590481260",
+      "issues": [
+        "LANE-CHANNEL-PUBLIC-STATE",
+        "LANE-CHANNEL-RETREAT-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 2206,
+          "before": [
+            "    local control, arrival = visibleChannelControl(bot, horizon, target)\r\n"
+          ],
+          "after": [
+            "    local control, arrival = visibleChannelControl(bot, horizon, target, true)\r\n"
+          ]
+        },
+        {
+          "startLine": 2209,
+          "before": [
+            "    local risk = J.GetVisibleThreatBudget(bot, horizon)\r\n"
+          ],
+          "after": [
+            "    local risk = J.GetVisibleThreatBudget(bot, horizon, nil, true)\r\n"
+          ]
+        },
+        {
+          "startLine": 3658,
+          "before": [],
+          "after": [
+            "\r\n",
+            "-- A retreating caster may bind a chasing controller before its next\r\n",
+            "-- release. This is a stationary defensive action, never an approach.\r\n",
+            "function J.GetLaneSelfPeelChannel(bot,ability,enemies)\r\n",
+            "    if not eligibleForTradeRetreat(bot,DotaTime()) or not ability\r\n",
+            "        or not ability:IsFullyCastable() or bot:GetMana()<ability:GetManaCost()\r\n",
+            "        or bot:IsInvisible() or J.CanNotUseAbility(bot) or J.CanNotUseAction(bot) or J.IsAttacking(bot)\r\n",
+            "        or bot:GetCurrentActiveAbility() or bot:HasModifier(\"modifier_flask_healing\")\r\n",
+            "        or bot:HasModifier(\"modifier_warlock_fatal_bonds\") then return end\r\n",
+            "    local point,duration=ability:GetCastPoint(),ability:GetChannelTime()\r\n",
+            "    if not (point>=0 and duration>0 and duration<math.huge) then return end\r\n",
+            "    local _,risk=J.ShouldDisengageLane(bot)\r\n",
+            "    local obs=bot.publicInterruptCasts\r\n",
+            "    if not risk or not obs or obs.sampledAt~=DotaTime()\r\n",
+            "        or risk.unsafe or risk.fieldPresent or risk.unknownProjectile then return end\r\n",
+            "    local full=J.GetVisibleThreatBudget(bot,point+duration,nil,true)\r\n",
+            "    if full.unsafe or full.fieldPresent or full.unknownDot\r\n",
+            "        or bot:GetHealth()-full.damage<bot:GetMaxHealth()*laneTradeHealthReserve then return end\r\n",
+            "    local best,deadline\r\n",
+            "    for _,enemy in ipairs(enemies) do\r\n",
+            "        if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen()\r\n",
+            "            and J.IsValidHero(enemy) and enemy:GetTeam()~=bot:GetTeam()\r\n",
+            "            and not J.IsSuspiciousIllusion(enemy) and J.IsChasingTarget(enemy,bot)\r\n",
+            "            and not J.HasImminentLaneStun(bot,enemy,ability)\r\n",
+            "            and GetUnitToUnitDistance(bot,enemy)<=ability:GetCastRange()\r\n",
+            "            and J.CanCastOnNonMagicImmune(enemy) and J.CanCastOnTargetAdvanced(enemy) then\r\n",
+            "            local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "            local h=bot.publicInterruptCasts.sources[key]\r\n",
+            "            local first=h and firstPursuitControl(bot,bot,enemy,h,0)\r\n",
+            "            if first and point<first and first<point+duration\r\n",
+            "                and not visibleChannelControl(bot,point+duration,enemy,true)\r\n",
+            "                and (not deadline or first<deadline\r\n",
+            "                    or (first==deadline and enemy:GetPlayerID()<best:GetPlayerID())) then\r\n",
+            "                best,deadline=enemy,first\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return best\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "763fb3eba7c57b9b8a003667146fbf88e7e58db791873f8df942a7bcb1e4127f",
+      "resultSha256": "95b7e86b62176397418dc45ba8a7fc5be8ae4d8623f3ec03e3859f3175a08d20",
+      "issues": [
+        "LANE-CHANNEL-RETREAT-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 238,
+          "before": [
+            "\tif leaving then return end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 240,
+          "before": [
+            "\tcastEDesire, castETarget, sMotive, offensiveChannel = X.ConsiderE()\r\n"
+          ],
+          "after": [
+            "\tcastEDesire, castETarget, sMotive, offensiveChannel = X.ConsiderE(leaving)\r\n"
+          ]
+        },
+        {
+          "startLine": 590,
+          "before": [
+            "function X.ConsiderE()\r\n"
+          ],
+          "after": [
+            "function X.ConsiderE(leaving)\r\n"
+          ]
+        },
+        {
+          "startLine": 593,
+          "before": [
+            "\tif not abilityE:IsFullyCastable() then return 0 end\r\n"
+          ],
+          "after": [
+            "    if not abilityE:IsFullyCastable() then return 0 end\r\n",
+            "    if leaving then\r\n",
+            "        local target=J.GetLaneSelfPeelChannel(bot,abilityE,hEnemyList)\r\n",
+            "        if target then return BOT_ACTION_DESIRE_HIGH,target,'E-SelfPeel',false end\r\n",
+            "        return BOT_ACTION_DESIRE_NONE\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -236,9 +236,8 @@ function X.SkillsComplement()
 	end
 
 
-	if leaving then return end
 	local offensiveChannel
-	castEDesire, castETarget, sMotive, offensiveChannel = X.ConsiderE()
+	castEDesire, castETarget, sMotive, offensiveChannel = X.ConsiderE(leaving)
 	if castEDesire > 0
 		and (not offensiveChannel or J.CanStartOffensiveLaneChannel(bot, abilityE, castETarget))
 	then
@@ -588,10 +587,15 @@ function X.ConsiderW(leaving)
 
 end
 
-function X.ConsiderE()
+function X.ConsiderE(leaving)
 
 
-	if not abilityE:IsFullyCastable() then return 0 end
+    if not abilityE:IsFullyCastable() then return 0 end
+    if leaving then
+        local target=J.GetLaneSelfPeelChannel(bot,abilityE,hEnemyList)
+        if target then return BOT_ACTION_DESIRE_HIGH,target,'E-SelfPeel',false end
+        return BOT_ACTION_DESIRE_NONE
+    end
 
 	local nSkillLV = abilityE:GetLevel()
 	local nCastRange = abilityE:GetCastRange() + aetherRange
