@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R354: 下路后五分失收与跨线击杀损失；自保锤实际生效; f8e7ac54 loaded R354/7029;bottom-728/-1680/team-407;two actual main-slot gifts;Rune phase and backpack opportunity absent;withdrawal-yield one live opportunity,not enough for acceptance;late speed policy deviation recorded;cohort1valid0pass.",
+  "runtimeStatus": "R355: 下路三死与连续离线失收；共享树背包整理受阻后实用; f8 R355/7029;bottom-1701/-3396/team-1050;backpack promotion not held,one real gift used;two respawn TP sampling artifacts corrected;cohort2valid0pass,do not continue blind live sampling.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "8eac81018f8d84bcba5eca453b3d600edff665f9f5bdd9cdd7d5d8b192a83a3c",
@@ -1432,7 +1432,7 @@
     "liveMatch": true,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R354-same-policy1valid0numericPass;R354/7029-late4x-user-override;two-main-gifts;defensive-Q-proven;cohort1-valid0-pass",
+    "status": "R355-same-policy2valid0numericPass;R355/7029-cohort2-valid0-pass;current-five-cannot-pass;offline-lane-review-next",
     "expectedBehaviorChecks": 1178,
     "lastCompleteVerification": {
       "behaviorCode": "f8e7ac54e5dea30ac45ae0ac27433d1e53eaa82a",
@@ -2581,6 +2581,29 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9136694493.md"
+    },
+    {
+      "round": 355,
+      "matchId": "9136742383",
+      "code": "f8e7ac54e5dea30ac45ae0ac27433d1e53eaa82a",
+      "clientBuild": 7029,
+      "sourceRevision": 11336523,
+      "complete": true,
+      "qualified": true,
+      "qualificationNote": "",
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -55.266666666666666,
+      "formalClock": "10:00.33",
+      "actualEndSeconds": 603.8666666666667,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -1701,
+        "bottomNetWorthDelta": -3396,
+        "teamNetWorthDelta": -1050
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9136742383.md"
     }
   ],
   "temporaryRollbacks": [
