@@ -1,0 +1,263 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "24797fdf7cf2ba142bf05e5bab39b039afaadc40",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "dad6d3feb2b20691e87efbae455f3e81c0efcd0c7ebe530f13ebe53f95573043",
+      "resultSha256": "d4a7d99775c87b10c27a8866aa8d9a9d1319ba45d69835a7fa1f906b05157ea9",
+      "issues": [
+        "LANE-DENY",
+        "SUMMON-REENTRY"
+      ],
+      "operations": [
+        {
+          "startLine": 41,
+          "before": [],
+          "after": [
+            "\r\n",
+            "-- Discard only our Lua selection. An engine attack, queued action or a\r\n",
+            "-- newer target from another owner is not ours to cancel.\r\n",
+            "local function releaseSelection(unit)\r\n",
+            "    if unit == nil then return end\r\n",
+            "    if targetUnit == unit then targetUnit = nil end\r\n",
+            "    if towerCreep == unit then\r\n",
+            "        towerCreep=nil; towerCreepMode=false; towerTime=0; towerCreepTime=0\r\n",
+            "    end\r\n",
+            "    if bot:GetTarget() == unit then bot:SetTarget(nil) end\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 160,
+          "before": [],
+          "after": [
+            "    -- Recheck before the sticky target and tower-preparation bids.\r\n",
+            "    if targetUnit and not X.CanBeAttacked(targetUnit) then releaseSelection(targetUnit) end\r\n",
+            "    if towerCreepMode and towerCreep and not X.CanBeAttacked(towerCreep) then releaseSelection(towerCreep) end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 232,
+          "before": [
+            "    local emergency, risk = J.ShouldDisengageLane(bot)\r\n"
+          ],
+          "after": [
+            "    local emergency, risk = J.ShouldDisengageLane(bot, selectedRetreat)\r\n"
+          ]
+        },
+        {
+          "startLine": 302,
+          "before": [
+            "        if targetUnit==unit then targetUnit=nil end\r\n",
+            "        if towerCreep==unit then\r\n",
+            "            towerCreep=nil; towerCreepMode=false; towerTime=0; towerCreepTime=0\r\n",
+            "        end\r\n",
+            "        if bot:GetTarget()==unit then bot:SetTarget(nil) end\r\n"
+          ],
+          "after": [
+            "        releaseSelection(unit)\r\n"
+          ]
+        },
+        {
+          "startLine": 1070,
+          "before": [],
+          "after": [
+            "-- Do not turn a withdrawal into a walk back for a deny. The selector\r\n",
+            "-- and the writer already sample lane danger through ShouldDisengageLane.\r\n",
+            "-- The native retreat can be active before our reserve is exhausted.\r\n",
+            "local function exposedDenyApproach(unit)\r\n",
+            "    local sample = bot.publicLaneThreat\r\n",
+            "    local risk = sample and sample.at == DotaTime() and sample.risk\r\n",
+            "    if not risk or not risk.sideLaneRetreatRouting or (risk.heroDamage or 0) <= 0\r\n",
+            "        or unit:GetTeam() ~= bot:GetTeam() or unit:IsHero() or unit:IsBuilding()\r\n",
+            "        or not J.IsUnownedLaneCreep(unit) or bot:GetAttackTarget() == unit\r\n",
+            "        or GetUnitToUnitDistance(bot,unit) <= bot:GetAttackRange()+50\r\n",
+            "        or not bot:WasRecentlyDamagedByAnyHero(2.0) then return false end\r\n",
+            "    local exposed = bot:GetActiveMode() == BOT_MODE_RETREAT or risk.linkedHealthLossAge ~= nil\r\n",
+            "        or (risk.dotDamage or 0) > 0 or (risk.possibleDotDamage or 0) > 0\r\n",
+            "    if exposed and bot.xingyiLaneSafetyTrace==true\r\n",
+            "        and (not bot.publicDenyTraceAt or sample.at-bot.publicDenyTraceAt >= 1) then\r\n",
+            "        bot.publicDenyTraceAt=sample.at\r\n",
+            "        print(string.format(\"[XY deny-yield] t=%.3f hero=%s mode=%d creep=%s hp=%d distance=%.1f range=%d threat=%.1f\",\r\n",
+            "            sample.at,bot:GetUnitName(),bot:GetActiveMode(),unit:GetUnitName(),unit:GetHealth(),\r\n",
+            "            GetUnitToUnitDistance(bot,unit),bot:GetAttackRange(),risk.heroDamage))\r\n",
+            "    end\r\n",
+            "    return exposed\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1084,
+          "before": [],
+          "after": [
+            "\t\t\tand not exposedDenyApproach(unit)\r\n"
+          ]
+        }
+      ]
+    },
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "562655dd0a3c9b1dd6fa37e59fa2ea4a31a52da73b50a81f8729ad9d27145b6a",
+      "resultSha256": "7eec3dd708f302d35708b35dc4cb8270ca1ff8d38c4b3aefb7c3cecfa42cd1d1",
+      "issues": [
+        "LANE-DENY",
+        "SUMMON-REENTRY",
+        "FIELD-OBSERVATION"
+      ],
+      "operations": [
+        {
+          "startLine": 405,
+          "before": [],
+          "after": [
+            "\r\n",
+            "J.IsUnownedLaneCreep = isUnownedLaneCreep\r\n"
+          ]
+        },
+        {
+          "startLine": 900,
+          "before": [
+            "                if ability~=nil and ability:IsTrained() then\r\n",
+            "                    local dps=ability:GetSpecialValueFloat(field[3])*(1+source:GetSpellAmp())\r\n"
+          ],
+          "after": [
+            "                local trained=ability~=nil and ability:IsTrained()\r\n",
+            "                local raw,amp,dps\r\n",
+            "                if trained then\r\n",
+            "                    raw,amp=ability:GetSpecialValueFloat(field[3]),source:GetSpellAmp()\r\n",
+            "                    dps=raw*(1+amp)\r\n"
+          ]
+        },
+        {
+          "startLine": 903,
+          "before": [],
+          "after": [
+            "                end\r\n",
+            "                -- Trace the actual public sample, never a second estimate.\r\n",
+            "                if bot.xingyiLaneSafetyTrace==true and (ability or source:GetUnitName()==\"npc_dota_warlock_golem\") then\r\n",
+            "                    local at=DotaTime()\r\n",
+            "                    local key=source:GetUnitName()..\"/\"..field[1]\r\n",
+            "                    bot.publicFieldTraceAt=bot.publicFieldTraceAt or {}\r\n",
+            "                    local last=bot.publicFieldTraceAt[key]\r\n",
+            "                    if not last or at<last or at-last>=1 then\r\n",
+            "                        bot.publicFieldTraceAt[key]=at\r\n",
+            "                        print(string.format(\"[XY field-budget] t=%.3f hero=%s source=%s field=%s found=%s trained=%s raw=%s amp=%s dps=%s cached=%s\",\r\n",
+            "                            at,bot:GetUnitName(),source:GetUnitName(),field[1],tostring(ability~=nil),tostring(trained),\r\n",
+            "                            tostring(raw),tostring(amp),tostring(dps),tostring(observed[field[1]])))\r\n",
+            "                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1873,
+          "before": [
+            "local function laneTradeExit(bot, risk, at)\r\n"
+          ],
+          "after": [
+            "-- The native attack mode can pick up a retreating summon immediately\r\n",
+            "-- after we leave a damaging field. Test only the next approach segment,\r\n",
+            "-- ending at first attack contact (including the usual range allowance).\r\n",
+            "local function summonTowerApproach(bot, selected)\r\n",
+            "    local mode = bot:GetActiveMode()\r\n",
+            "    if (mode ~= BOT_MODE_ATTACK and not (selected and mode == BOT_MODE_TEAM_ROAM))\r\n",
+            "        or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or bot:GetAttackTarget()\r\n",
+            "        or J.IsAttacking(bot) or J.CanNotUseAction(bot) or bot:IsRooted()\r\n",
+            "        or bot:GetCurrentActiveAbility() then return nil end\r\n",
+            "    local target = bot:GetTarget()\r\n",
+            "    if not J.IsValid(target) or target:IsHero() or target:IsCourier()\r\n",
+            "        or target:GetTeam() ~= GetOpposingTeam() then return nil end\r\n",
+            "    local name = target:GetUnitName()\r\n",
+            "    -- A public Golem name is sufficient even on clients lacking IsMinion.\r\n",
+            "    if name ~= \"npc_dota_warlock_golem\" and (type(target.IsMinion) ~= \"function\"\r\n",
+            "        or not target:IsMinion() or name:find(\"npc_dota_creep_\",1,true) == 1\r\n",
+            "        or name:find(\"npc_dota_neutral_\",1,true) == 1) then return nil end\r\n",
+            "    local walk = GetUnitToUnitDistance(bot,target) - bot:GetAttackRange() - 50\r\n",
+            "    if walk <= 0 or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end\r\n",
+            "    local point = J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),math.min(walk,laneTradeStep))\r\n",
+            "    for _, tower in pairs(bot:GetNearbyTowers(1600,true)) do\r\n",
+            "        if J.IsValidBuilding(tower) and tower:GetTeam() == GetOpposingTeam()\r\n",
+            "            and GetUnitToUnitDistance(bot,tower) > tower:GetAttackRange() then\r\n",
+            "            local location = tower:GetLocation()\r\n",
+            "            local hazard = {location=location,reach=tower:GetAttackRange()+32}\r\n",
+            "            if not keepsClearOfCamp(bot:GetLocation(),point,{hazard}) then\r\n",
+            "                -- Rearm on actual combat progress, never on polling, an\r\n",
+            "                -- expired waypoint, or a new wrapper of the same summon.\r\n",
+            "                local old = bot.publicSummonTowerStep\r\n",
+            "                local last = bot:GetLastAttackTime()\r\n",
+            "                if old and old.name == name and old.last == last\r\n",
+            "                    and old.x == location.x and old.y == location.y then return nil end\r\n",
+            "                return {name=name,last=last,x=location.x,y=location.y}\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function laneTradeExit(bot, risk, at, selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 1877,
+          "before": [],
+          "after": [
+            "        bot.publicSummonTowerStep = nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1890,
+          "before": [],
+          "after": [
+            "        end\r\n",
+            "    end\r\n",
+            "    if not previous and not risk.disengage then\r\n",
+            "        local approach = summonTowerApproach(bot, selected)\r\n",
+            "        if approach then\r\n",
+            "            local destination = selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "            if destination then\r\n",
+            "                return {destination=destination,reason=\"summon-tower-approach\",summon=approach}\r\n",
+            "            end\r\n"
+          ]
+        },
+        {
+          "startLine": 1937,
+          "before": [],
+          "after": [
+            "    if risk and risk.laneExit and risk.laneExit.summon then\r\n",
+            "        bot.publicSummonTowerStep = risk.laneExit.summon\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1957,
+          "before": [
+            "function J.ShouldDisengageLane(bot)\r\n"
+          ],
+          "after": [
+            "function J.ShouldDisengageLane(bot, selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 1966,
+          "before": [
+            "        and old.teleporting==teleporting then\r\n"
+          ],
+          "after": [
+            "        and old.teleporting==teleporting\r\n",
+            "        and (not old.risk.laneExit or not old.risk.laneExit.summon or summonTowerApproach(bot,true))\r\n",
+            "        and not (selected and not old.risk.disengage and not old.risk.laneExit\r\n",
+            "            and old.risk.sideLaneRetreatRouting and summonTowerApproach(bot,true)) then\r\n"
+          ]
+        },
+        {
+          "startLine": 1977,
+          "before": [
+            "        risk.laneExit = laneTradeExit(bot, risk, at)\r\n"
+          ],
+          "after": [
+            "        risk.laneExit = laneTradeExit(bot, risk, at, selected)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

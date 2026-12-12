@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R356: 下路线兵领先1015金，小Y两死后净资产仍落后431; R356 bottom +1015/-431 team +3785. Two early exits yielded real movement, no local TP alternative receipts. Review summon pursuit and pressured denies before next trial.",
+  "runtimeStatus": "One contested deny check for bids and commit. A pre-contact tower crossing by a summon pursuit uses the existing lane exit. Field source budget trace is read-only. 1341 checks, 130 syntax files, 45 entries and strict origin passed. Unplayed, new cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "3128c3885dda5784fd4191618bfc42f240c86687814abebf895d74e281c4755b",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "39ef11d14a13098da12e8820f169ef8feb811949261bff6166c63aa4aac7e811",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "dad6d3feb2b20691e87efbae455f3e81c0efcd0c7ebe530f13ebe53f95573043",
+    "mode_team_roam_generic.lua": "d4a7d99775c87b10c27a8866aa8d9a9d1319ba45d69835a7fa1f906b05157ea9",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "562655dd0a3c9b1dd6fa37e59fa2ea4a31a52da73b50a81f8729ad9d27145b6a"
+    "FunLib/jmz_func.lua": "7eec3dd708f302d35708b35dc4cb8270ca1ff8d38c4b3aefb7c3cecfa42cd1d1"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -560,6 +560,15 @@
           "LANE-EXIT-ENTRY"
         ],
         "patchSha256": "7b14c941a2795074b28c512440df3fabee75727e3f42874da71821ac31049f36"
+      },
+      {
+        "kind": "lane-approach",
+        "issues": [
+          "LANE-DENY",
+          "SUMMON-REENTRY",
+          "FIELD-OBSERVATION"
+        ],
+        "patchSha256": "1d0c7f109340c1d5fcb88cfb046672bc0a06066747e4f351363a75f8ba4c1145"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1380,6 +1389,14 @@
           "LANE-EXIT-DESTINATION"
         ],
         "patchSha256": "034f250a9a777554b4344e05ec85ca425202630d6882d27ce5d3a8f23245f93b"
+      },
+      {
+        "kind": "lane-approach",
+        "issues": [
+          "LANE-DENY",
+          "SUMMON-REENTRY"
+        ],
+        "patchSha256": "1d0c7f109340c1d5fcb88cfb046672bc0a06066747e4f351363a75f8ba4c1145"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1440,17 +1457,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 128,
-    "luaTestEntries": 43,
-    "behaviorChecks": 1272,
+    "lua51Syntax": 130,
+    "luaTestEntries": 45,
+    "behaviorChecks": 1341,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R356-same-policy1valid0numericPass;one valid, zero passes, summon reentry review pending",
-    "expectedBehaviorChecks": 1272,
+    "status": "R356 early lane approach;complete1341/130syntax/45entries;strict-origin;unplayed/new-cohort0of5",
+    "expectedBehaviorChecks": 1341,
     "lastCompleteVerification": {
       "behaviorCode": "662d9ac8e91ec2667522d62355cbe3da00025949",
       "lua51Syntax": 128,
@@ -1458,9 +1475,9 @@
       "behaviorChecks": 1272,
       "evidence": "docs/BOT_LANE_WITHDRAWAL_RECOVERY_20261212.md"
     },
-    "targetedBehaviorChecks": 192,
-    "targetedLuaTestEntries": 5,
-    "modifiedLuaSyntaxChecks": 7,
+    "targetedBehaviorChecks": 89,
+    "targetedLuaTestEntries": 3,
+    "modifiedLuaSyntaxChecks": 5,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

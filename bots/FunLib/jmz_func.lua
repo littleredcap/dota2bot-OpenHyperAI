@@ -404,6 +404,8 @@ local function isUnownedLaneCreep(unit)
         and not unit:IsHero() and unit:GetPlayerID()==-1
 end
 
+J.IsUnownedLaneCreep = isUnownedLaneCreep
+
 -- One observation time per actual public source. Updating another source
 -- must neither forget an unseen hazard nor renew its qualification deadline.
 local function rememberTeleportHazards(bot,sources)
@@ -898,9 +900,25 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         for _,field in ipairs(groundDamage) do
             if bot:HasModifier(field[1]) then
                 local ability=source:GetAbilityByName(field[2])
-                if ability~=nil and ability:IsTrained() then
-                    local dps=ability:GetSpecialValueFloat(field[3])*(1+source:GetSpellAmp())
+                local trained=ability~=nil and ability:IsTrained()
+                local raw,amp,dps
+                if trained then
+                    raw,amp=ability:GetSpecialValueFloat(field[3]),source:GetSpellAmp()
+                    dps=raw*(1+amp)
                     if dps>0 then observed[field[1]]=math.max(observed[field[1]] or 0,dps) end
+                end
+                -- Trace the actual public sample, never a second estimate.
+                if bot.xingyiLaneSafetyTrace==true and (ability or source:GetUnitName()=="npc_dota_warlock_golem") then
+                    local at=DotaTime()
+                    local key=source:GetUnitName().."/"..field[1]
+                    bot.publicFieldTraceAt=bot.publicFieldTraceAt or {}
+                    local last=bot.publicFieldTraceAt[key]
+                    if not last or at<last or at-last>=1 then
+                        bot.publicFieldTraceAt[key]=at
+                        print(string.format("[XY field-budget] t=%.3f hero=%s source=%s field=%s found=%s trained=%s raw=%s amp=%s dps=%s cached=%s",
+                            at,bot:GetUnitName(),source:GetUnitName(),field[1],tostring(ability~=nil),tostring(trained),
+                            tostring(raw),tostring(amp),tostring(dps),tostring(observed[field[1]])))
+                    end
                 end
             end
         end
@@ -1871,10 +1889,49 @@ local function laneExitContactBudget(bot, leg, risk, at)
     return damage
 end
 
-local function laneTradeExit(bot, risk, at)
+-- The native attack mode can pick up a retreating summon immediately
+-- after we leave a damaging field. Test only the next approach segment,
+-- ending at first attack contact (including the usual range allowance).
+local function summonTowerApproach(bot, selected)
+    local mode = bot:GetActiveMode()
+    if (mode ~= BOT_MODE_ATTACK and not (selected and mode == BOT_MODE_TEAM_ROAM))
+        or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or bot:GetAttackTarget()
+        or J.IsAttacking(bot) or J.CanNotUseAction(bot) or bot:IsRooted()
+        or bot:GetCurrentActiveAbility() then return nil end
+    local target = bot:GetTarget()
+    if not J.IsValid(target) or target:IsHero() or target:IsCourier()
+        or target:GetTeam() ~= GetOpposingTeam() then return nil end
+    local name = target:GetUnitName()
+    -- A public Golem name is sufficient even on clients lacking IsMinion.
+    if name ~= "npc_dota_warlock_golem" and (type(target.IsMinion) ~= "function"
+        or not target:IsMinion() or name:find("npc_dota_creep_",1,true) == 1
+        or name:find("npc_dota_neutral_",1,true) == 1) then return nil end
+    local walk = GetUnitToUnitDistance(bot,target) - bot:GetAttackRange() - 50
+    if walk <= 0 or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end
+    local point = J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),math.min(walk,laneTradeStep))
+    for _, tower in pairs(bot:GetNearbyTowers(1600,true)) do
+        if J.IsValidBuilding(tower) and tower:GetTeam() == GetOpposingTeam()
+            and GetUnitToUnitDistance(bot,tower) > tower:GetAttackRange() then
+            local location = tower:GetLocation()
+            local hazard = {location=location,reach=tower:GetAttackRange()+32}
+            if not keepsClearOfCamp(bot:GetLocation(),point,{hazard}) then
+                -- Rearm on actual combat progress, never on polling, an
+                -- expired waypoint, or a new wrapper of the same summon.
+                local old = bot.publicSummonTowerStep
+                local last = bot:GetLastAttackTime()
+                if old and old.name == name and old.last == last
+                    and old.x == location.x and old.y == location.y then return nil end
+                return {name=name,last=last,x=location.x,y=location.y}
+            end
+        end
+    end
+end
+
+local function laneTradeExit(bot, risk, at, selected)
     local previous = bot.publicLaneRetreat
     if not eligibleForTradeRetreat(bot, at) or (previous and at < previous.started) then
         bot.publicLaneRetreat = nil
+        bot.publicSummonTowerStep = nil
         return nil
     end
     local remembered = previous and laneExitContactBudget(bot,previous,risk,at) or 0
@@ -1888,6 +1945,15 @@ local function laneTradeExit(bot, risk, at)
                     and "finish-retreat-leg" or "retreat-route-changed"}
             end
             return nil
+        end
+    end
+    if not previous and not risk.disengage then
+        local approach = summonTowerApproach(bot, selected)
+        if approach then
+            local destination = selectLaneRetreatWaypoint(bot,nil,risk)
+            if destination then
+                return {destination=destination,reason="summon-tower-approach",summon=approach}
+            end
         end
     end
     local contact = risk.heroDamage > 0 or remembered > 0 or risk.fieldPresent
@@ -1935,6 +2001,9 @@ end
 function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local at = DotaTime()
     if not eligibleForTradeRetreat(bot, at) or not IsLocationPassable(destination) then return end
+    if risk and risk.laneExit and risk.laneExit.summon then
+        bot.publicSummonTowerStep = risk.laneExit.summon
+    end
     local previous = bot.publicLaneRetreat
     if previous and previous.destination == destination then
         if risk and risk.nextRetreatGoal then
@@ -1955,7 +2024,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
 end
 
 -- Only the selected TeamRoam Think writes the movement command.
-function J.ShouldDisengageLane(bot)
+function J.ShouldDisengageLane(bot, selected)
     if DotaTime() < 0 or DotaTime() > 12*60 then
         bot.publicLaneRetreat = nil
         return false
@@ -1964,7 +2033,10 @@ function J.ShouldDisengageLane(bot)
     local teleporting=bot:HasModifier("modifier_teleporting")
     local old = bot.publicLaneThreat
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
-        and old.teleporting==teleporting then
+        and old.teleporting==teleporting
+        and (not old.risk.laneExit or not old.risk.laneExit.summon or summonTowerApproach(bot,true))
+        and not (selected and not old.risk.disengage and not old.risk.laneExit
+            and old.risk.sideLaneRetreatRouting and summonTowerApproach(bot,true)) then
         return old.risk.disengage,old.risk
     end
     local risk
@@ -1975,7 +2047,7 @@ function J.ShouldDisengageLane(bot)
     else
         risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow)
         risk.disengage=risk.disengage or (bot.publicLaneFieldExit==true and risk.fieldPresent)
-        risk.laneExit = laneTradeExit(bot, risk, at)
+        risk.laneExit = laneTradeExit(bot, risk, at, selected)
     end
     if not risk.fieldPresent then bot.publicLaneFieldExit=nil end
     risk.sideLaneRetreatRouting=eligibleForTradeRetreat(bot,at)

@@ -40,6 +40,17 @@ local cheeseCheck = -90;
 local refShardCheck = -90;
 local pickedItem = nil;
 
+-- Discard only our Lua selection. An engine attack, queued action or a
+-- newer target from another owner is not ours to cancel.
+local function releaseSelection(unit)
+    if unit == nil then return end
+    if targetUnit == unit then targetUnit = nil end
+    if towerCreep == unit then
+        towerCreep=nil; towerCreepMode=false; towerTime=0; towerCreepTime=0
+    end
+    if bot:GetTarget() == unit then bot:SetTarget(nil) end
+end
+
 
 
 --可优化补充捡物品的逻辑在这里,移动换物品的逻辑到物品购买里
@@ -158,6 +169,10 @@ function GetDesire()
 			end	
 	end
 	
+    -- Recheck before the sticky target and tower-preparation bids.
+    if targetUnit and not X.CanBeAttacked(targetUnit) then releaseSelection(targetUnit) end
+    if towerCreepMode and towerCreep and not X.CanBeAttacked(towerCreep) then releaseSelection(towerCreep) end
+
 	if beSpecialSupport
 	then
 		 local npcTarget,targetDesire = X.SupportFindTarget(bot);
@@ -230,7 +245,7 @@ end
 function Think()
     -- Recheck the shared decision before the only escape movement writer.
     if not bot:IsAlive() then return end
-    local emergency, risk = J.ShouldDisengageLane(bot)
+    local emergency, risk = J.ShouldDisengageLane(bot, selectedRetreat)
     local exit = risk and risk.laneExit
     if selectedRetreat or emergency or exit then
         selectedRetreat = false
@@ -300,11 +315,7 @@ function X.SubmitSelectedAttack(unit, source)
     local blocked=bot:IsDisarmed() or bot:IsHexed() or X.WillBreakInvisible(bot)
         or bot:GetCurrentActionType()==BOT_ACTION_TYPE_DELAY
     if blocked or not X.CanBeAttacked(unit) then
-        if targetUnit==unit then targetUnit=nil end
-        if towerCreep==unit then
-            towerCreep=nil; towerCreepMode=false; towerTime=0; towerCreepTime=0
-        end
-        if bot:GetTarget()==unit then bot:SetTarget(nil) end
+        releaseSelection(unit)
         if bot.xingyiLaneSafetyTrace==true then
             local at=DotaTime()
             if bot.publicAttackCommitTraceAt==nil or at-bot.publicAttackCommitTraceAt>=1 then
@@ -1068,6 +1079,29 @@ function X.WillBreakInvisible(bot)
 end
 
 
+-- Do not turn a withdrawal into a walk back for a deny. The selector
+-- and the writer already sample lane danger through ShouldDisengageLane.
+-- The native retreat can be active before our reserve is exhausted.
+local function exposedDenyApproach(unit)
+    local sample = bot.publicLaneThreat
+    local risk = sample and sample.at == DotaTime() and sample.risk
+    if not risk or not risk.sideLaneRetreatRouting or (risk.heroDamage or 0) <= 0
+        or unit:GetTeam() ~= bot:GetTeam() or unit:IsHero() or unit:IsBuilding()
+        or not J.IsUnownedLaneCreep(unit) or bot:GetAttackTarget() == unit
+        or GetUnitToUnitDistance(bot,unit) <= bot:GetAttackRange()+50
+        or not bot:WasRecentlyDamagedByAnyHero(2.0) then return false end
+    local exposed = bot:GetActiveMode() == BOT_MODE_RETREAT or risk.linkedHealthLossAge ~= nil
+        or (risk.dotDamage or 0) > 0 or (risk.possibleDotDamage or 0) > 0
+    if exposed and bot.xingyiLaneSafetyTrace==true
+        and (not bot.publicDenyTraceAt or sample.at-bot.publicDenyTraceAt >= 1) then
+        bot.publicDenyTraceAt=sample.at
+        print(string.format("[XY deny-yield] t=%.3f hero=%s mode=%d creep=%s hp=%d distance=%.1f range=%d threat=%.1f",
+            sample.at,bot:GetUnitName(),bot:GetActiveMode(),unit:GetUnitName(),unit:GetHealth(),
+            GetUnitToUnitDistance(bot,unit),bot:GetAttackRange(),risk.heroDamage))
+    end
+    return exposed
+end
+
 function X.CanBeAttacked(unit)
          
 	return  unit ~= nil
@@ -1082,6 +1116,7 @@ function X.CanBeAttacked(unit)
 			and (unit:GetTeam() ~= GetTeam() 
 			     or ( unit:GetUnitName() ~= "npc_dota_wraith_king_skeleton_warrior" 
 					  and unit:GetHealth()/unit:GetMaxHealth() < 0.5 ) )
+			and not exposedDenyApproach(unit)
 
 end
 

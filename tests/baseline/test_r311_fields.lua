@@ -95,6 +95,32 @@ test('without an active own field the global summoned catalogue is not queried',
     s.env.GetUnitList=function(kind)assert(kind~=8,'unneeded global scan');return kind==1 and s.allies or s.nearby end
     assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
 end)
+test('trace samples a zero multiplier once and does not price unknown damage',function()
+    local s=setup()
+    local seen,reads={},0
+    s.env.print=function(line)seen[#seen+1]=line end
+    s.bot.xingyiLaneSafetyTrace=true
+    s.golem.GetSpellAmp=function()reads=reads+1;return -1 end
+    local risk=s.j.GetVisibleThreatBudget(s.bot,3)
+    assert(risk.unknownField and risk.disengage and risk.fieldDamage==0 and reads==1)
+    assert(#seen==1 and seen[1]:find("raw=30 amp=-1 dps=0 cached=nil",1,true))
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    assert(#seen==1 and reads==2)
+end)
+test('a non-numeric amplification result cannot erase uncertainty',function()
+    local s=setup()
+    s.golem.GetSpellAmp=function()return 0/0 end
+    local risk=s.j.GetVisibleThreatBudget(s.bot,3)
+    assert(risk.unknownField and risk.disengage and risk.fieldDamage==0)
+end)
+test('trace does not manufacture a field value or look through fog',function()
+    local s=setup()
+    s.bot.xingyiLaneSafetyTrace=true
+    s.golem.visible=false
+    s.golem.GetUnitName=function()error('hidden identity')end
+    s.env.print=function()error('hidden source')end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3).unknownField)
+end)
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R311 summoned fields: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R311 summoned field regression')
