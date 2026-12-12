@@ -745,11 +745,13 @@ end
 
 -- Only a delayed gift competes with the donor's own ordinary tree use.
 -- Do not refresh an active heal or assume it will cover the remaining loss.
+local availableTangoTree
 local function donorNeedsTango(item)
     if bot:HasModifier("modifier_tango_heal") or bot:HasModifier("modifier_flask_healing") then
         return bot:GetMaxHealth()-bot:GetHealth()>ordinaryTangoThreshold
     end
-    return X.ConsiderItemDesire.item_tango_single(item)>BOT_ACTION_DESIRE_NONE
+    -- Keep the original donor priority even during a temporary death delay.
+    return availableTangoTree(item)>BOT_ACTION_DESIRE_NONE
 end
 
 -- A 7029 pack has three ordinary charges. It competes for the next
@@ -829,7 +831,7 @@ local function shareTangoAllowed(item,ally)
     local at=DotaTime()
     if ally==nil or ally:IsNull() or not ally:CanBeSeen() or not ally:IsAlive()
         or not ally:IsHero() or ally:GetTeam()~=bot:GetTeam()
-        or ally==bot or ally:GetPlayerID()==bot:GetPlayerID()
+        or ally==bot or ally:GetPlayerID()==bot:GetPlayerID() or J.HasFiniteLife(ally)
         or ally:IsIllusion() or ally:HasModifier("modifier_arc_warden_tempest_double")
         or ally:GetUnitName()=="npc_dota_hero_meepo" then return false end
     if at<=10 or bot:GetLevel()>12 or at<=(J.Role.fLastGiveTangoTime or -90)+40
@@ -1017,9 +1019,13 @@ function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
 
     local itemName = hItem:GetName()
     local risk = nil
+    -- A forced death can start between selection and the item writer.
+    -- Sharing depends on the recipient. Leave combat and mana items alone.
+    if (itemName=="item_faerie_fire" or itemName=="item_essence_ring") and J.HasFiniteLife(bot) then return false end
     if itemName=="item_tango" and sCastType=="unit" and not shareTangoAllowed(hItem,hItemTarget) then return false end
     if itemName=="item_tango_single" and sCastType=="tree" and not readySharedTango(hItem) then return false end
     if (itemName=="item_tango" or itemName=="item_tango_single") and sCastType=="tree" then
+        if J.HasFiniteLife(bot) then return false end
         local loc=hItemTarget and GetTreeLocation(hItemTarget)
         if not loc or not tangoTreeAllowed(hItem,hItemTarget,loc,GetUnitToLocationDistance(bot,loc)) then return false end
     end
@@ -2220,6 +2226,7 @@ end
 
 --心火
 X.ConsiderItemDesire["item_faerie_fire"] = function( hItem )
+    if J.HasFiniteLife(bot) then return BOT_ACTION_DESIRE_NONE end
 
 	if bot:DistanceFromFountain() < 1800 then return BOT_ACTION_DESIRE_NONE end
 
@@ -4447,6 +4454,11 @@ X.ConsiderItemDesire["item_tango"] = function( hItem )
 end
 
 X.ConsiderItemDesire["item_tango_single"] = function( hItem )
+    if J.HasFiniteLife(bot) then return BOT_ACTION_DESIRE_NONE end
+    return availableTangoTree(hItem)
+end
+
+availableTangoTree = function( hItem )
     if bot:DistanceFromFountain()<3300 or bot:HasModifier("modifier_tango_heal") then return 0 end
     local lost=bot:GetMaxHealth()-bot:GetHealth()
     local threshold=hItem:GetName()=="item_tango" and ordinaryTangoThreshold or 160
@@ -5430,6 +5442,7 @@ end
 
 --精华指环
 X.ConsiderItemDesire["item_essence_ring"] = function( hItem )
+    if J.HasFiniteLife(bot) then return BOT_ACTION_DESIRE_NONE end
 
 	if bot:DistanceFromFountain() < 1000 then return 0 end
 

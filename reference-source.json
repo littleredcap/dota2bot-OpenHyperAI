@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R370: 镜像多15正补却只多11资产，龙骑两次阵亡让敌方小Y拿到两杀; 资产 +11、兵金 +844、经验 +293、正补 +15、反补 +7，击杀0比2，全队资产 -408",
+  "runtimeStatus": "R370 approach risk and finite life. 2601 checks, 157 syntax files, 72 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "ee20f1303e83ed29550109651b8b445edebefb85c47c7993db9d553d01e1a1b6",
+    "ability_item_usage_generic.lua": "b52a317050589579af05531a368d5d42d280e2f48f1d077643a7b0556f1aba30",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
@@ -119,7 +119,7 @@
     "BotLib/hero_crystal_maiden.lua": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
     "BotLib/hero_dazzle.lua": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
     "BotLib/hero_death_prophet.lua": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
-    "BotLib/hero_dragon_knight.lua": "bea2ace599ba76b1390cb6826c0fd098ccc4e147a2795d9a630906cff8863523",
+    "BotLib/hero_dragon_knight.lua": "0605488ea3df2a387a87322ae516e865cc4bd16cb8084881d5e3611bb1fbd3c5",
     "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
     "BotLib/hero_huskar.lua": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
     "BotLib/hero_jakiro.lua": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "0930ec496b915b180a7c2ffb98a9bf622a002ec975a34959db7345862be9dabf"
+    "FunLib/jmz_func.lua": "599e70c4d111718dcf848cb29abb32164ea110909b8ccbae6ef741b2b3565511"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -647,6 +647,14 @@
           "LANE-CROSSFIRE-HANDOFF"
         ],
         "patchSha256": "346b2110da2f58c082661c32cf5752323dc2a3ea1b0aeca0051d6c3d9fcc8dfc"
+      },
+      {
+        "kind": "approach-risk",
+        "issues": [
+          "LANE-CROSSFIRE-HANDOFF",
+          "LANE-FINITE-LIFE"
+        ],
+        "patchSha256": "c9202b84e9fe1bbf7f2530746cd1372e059e0c61716c813d68baa188121fbd10"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -795,6 +803,13 @@
           "SHARED-TANGO-HANDOFF"
         ],
         "patchSha256": "946575df376f0714add59a7b4063bb892ebf20685712ed3d7f049948509e76df"
+      },
+      {
+        "kind": "approach-risk",
+        "issues": [
+          "LANE-FINITE-LIFE"
+        ],
+        "patchSha256": "c9202b84e9fe1bbf7f2530746cd1372e059e0c61716c813d68baa188121fbd10"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1365,6 +1380,13 @@
           "LANE-DEFENSIVE-STUN"
         ],
         "patchSha256": "cd3ec72abb53f69393697249b6c8dd1b4ad81714809183e22a42190e8f2926e9"
+      },
+      {
+        "kind": "approach-risk",
+        "issues": [
+          "LANE-TAIL-APPROACH"
+        ],
+        "patchSha256": "c9202b84e9fe1bbf7f2530746cd1372e059e0c61716c813d68baa188121fbd10"
       }
     ],
     "BotLib/hero_skeleton_king.lua": [
@@ -1684,17 +1706,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 155,
-    "luaTestEntries": 70,
-    "behaviorChecks": 2491,
+    "lua51Syntax": 157,
+    "luaTestEntries": 72,
+    "behaviorChecks": 2601,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R370-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 2491,
+    "status": "R370 approach risk and finite life, complete 2601/157syntax/72entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 2601,
     "lastCompleteVerification": {
       "behaviorCode": "7667aab8eed96a744179167027b09bda461115af",
       "lua51Syntax": 155,
@@ -1702,9 +1724,9 @@
       "behaviorChecks": 2491,
       "evidence": "docs/BOT_LANE_HANDOFF_20261212.md"
     },
-    "targetedBehaviorChecks": 137,
+    "targetedBehaviorChecks": 194,
     "targetedLuaTestEntries": 3,
-    "modifiedLuaSyntaxChecks": 5,
+    "modifiedLuaSyntaxChecks": 6,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

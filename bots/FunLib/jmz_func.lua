@@ -1057,6 +1057,11 @@ local function linkedRecoveryLossAge(unit)
     return lossAt and at-lossAt or nil
 end
 
+-- Temporary wraiths can still act, but consumables cannot sustain this life.
+function J.HasFiniteLife(unit)
+    return unit:HasModifier("modifier_skeleton_king_reincarnation_scepter_active")
+end
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
@@ -1498,7 +1503,7 @@ function J.GetTeleportDecision(bot,item)
     -- fabricating a new full-length channel and canceling a possibly safe TP.
     local risk=J.GetVisibleThreatBudget(bot,seconds or 0,true)
     local reason=nil
-    if bot:HasModifier("modifier_skeleton_king_reincarnation_scepter_active") then
+    if J.HasFiniteLife(bot) then
         local life=ownModifierRemaining(bot,"modifier_skeleton_king_reincarnation_scepter_active")
         risk.tpLife=life or -1
         if life==nil or (seconds~=nil and life<=seconds) then
@@ -1577,7 +1582,7 @@ function J.CanSustainRecovery(unit,item)
     local horizon=fragileRecoveryWindow
     local risk=J.GetVisibleThreatBudget(unit,horizon)
     local reason=nil
-    if unit:HasModifier("modifier_skeleton_king_reincarnation_scepter_active") then reason="finite-life"
+    if J.HasFiniteLife(unit) then reason="finite-life"
     elseif risk.fieldPresent or risk.unknownProjectile or risk.unknownDot then reason="active-or-unknown-damage"
     elseif risk.recoveryBreakDamage>0 then reason="breaking-damage"
     elseif risk.linkedHealthLossAge~=nil then reason="linked-health-loss"
@@ -2346,16 +2351,18 @@ local function lowCrossfireReserve(bot,risk)
     return available-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve and crossfire(bot,risk)
 end
 
--- A mark on ourselves is observable even when its caster is not. Do not
--- turn that into guessed damage, an assumed cooldown or a TP prohibition.
--- Only reconsider walking up to a creep, before an attack is committed.
-local function markedCreepApproach(bot,risk,at,picked)
-    if not bot:HasModifier("modifier_sniper_assassinate")
-        or not lowCrossfireReserve(bot,risk) then return nil end
+-- Reconsider an approach before the attack is committed. A public
+-- Assassinate mark on ourselves does not supply hidden damage or a TP rule.
+-- For a deny we instead require actual recent hero damage and focused
+-- minions. Siege creeps use separate names from the ordinary wave.
+local function contestedCreepApproach(bot,risk,at,picked)
+    local marked=bot:HasModifier("modifier_sniper_assassinate")
+    local pressured=(risk.minionDamage or 0)>0 and bot:WasRecentlyDamagedByAnyHero(2.0)
+    if not (marked or pressured) or not lowCrossfireReserve(bot,risk) then return nil end
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local creep=bot:GetTarget()
     if picked then
-        if not picked.marked or not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10
+        if not picked.creepApproach or not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10
             or (creep and creep~=picked.pursuitTarget) then return nil end
         if not creep and mode==BOT_MODE_TEAM_ROAM then creep=picked.pursuitTarget end
     end
@@ -2363,15 +2370,25 @@ local function markedCreepApproach(bot,risk,at,picked)
         or (action~=BOT_ACTION_TYPE_ATTACK
             and not (picked and action==BOT_ACTION_TYPE_NONE))
         or not creep or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()
-        or creep:GetTeam()~=GetOpposingTeam() or not isUnownedLaneCreep(creep)
         or GetUnitToUnitDistance(bot,creep)<=bot:GetAttackRange()+50 then return nil end
+    local reason
+    if marked and creep:GetTeam()==GetOpposingTeam() and isUnownedLaneCreep(creep) then
+        reason="marked-crossfire"
+    elseif pressured and creep:GetTeam()==bot:GetTeam() and creep:GetHealth()<creep:GetMaxHealth()*0.5 then
+        local name=creep:GetUnitName()
+        local siege=name=="npc_dota_goodguys_siege" or name=="npc_dota_badguys_siege"
+        if isUnownedLaneCreep(creep) or (siege and not creep:IsHero() and creep:GetPlayerID()==-1) then
+            reason="deny-crossfire"
+        end
+    end
+    if not reason or (picked and picked.reason~=reason) then return nil end
     local imminent,control,arrival=imminentLaneControl(bot,risk,creep,true)
     if not imminent or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     local destination=selectLaneRetreatWaypoint(bot,nil,risk)
     if not destination then return nil end
     risk.channelControl,risk.channelArrival=control,arrival
-    return {destination=destination,reason="marked-crossfire",controlExposure=true,
-        marked=true,pursuitTarget=creep,pickedAt=at}
+    return {destination=destination,reason=reason,controlExposure=true,
+        creepApproach=true,pursuitTarget=creep,pickedAt=at}
 end
 
 -- One short leg before an avoidable control. This does not change
@@ -2401,8 +2418,8 @@ local function controlExposureExit(bot,risk,at,previous,selected)
     end
     local picked=type(selected)=="table" and selected.controlExposure and selected
     if not openingTradeActors[bot:GetUnitName()] then
-        local marked=markedCreepApproach(bot,risk,at,picked)
-        if marked or (picked and picked.marked) then return marked end
+        local exit=contestedCreepApproach(bot,risk,at,picked)
+        if exit or (picked and picked.creepApproach) then return exit end
     end
     if melee and (bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve
         or (risk.minionDamage or 0)<=0) then return nil end
@@ -2678,7 +2695,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
         midField = midField, towerChase = towerChase, controlExposure = controlExposure or crossfireLeg,
-        crossfireLeg = crossfireLeg or (controlExposure and risk.laneExit.marked),
+        crossfireLeg = crossfireLeg or (controlExposure and risk.laneExit.creepApproach),
         sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,
         checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),
         started = at, deadline = at + walk + 1.0,

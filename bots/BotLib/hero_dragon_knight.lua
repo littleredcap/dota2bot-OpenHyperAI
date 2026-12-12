@@ -162,6 +162,17 @@ local castASDesire, castASTarget
 local nKeepMana, nMP, nHP, nLV, hEnemyHeroList
 
 
+local function traceTail(entry,event,target)
+    if not entry or bot.xingyiLaneSafetyTrace~=true then return end
+    local now=DotaTime()
+    if now<0 or now>=600 then return end
+    local last=bot.xyTailApproachTrace
+    if last and last.event==event and last.entry==entry and now>=last.at and now-last.at<1 then return end
+    bot.xyTailApproachTrace={event=event,entry=entry,at=now}
+    print(string.format("[XY tail-approach] t=%.3f hero=%s mode=%s entry=%s event=%s target=%s distance=%.1f",
+        now,bot:GetUnitName(),tostring(bot:GetActiveMode()),entry,event,target:GetUnitName(),GetUnitToUnitDistance(bot,target)))
+end
+
 function X.SkillsComplement()
 
 
@@ -196,8 +207,8 @@ function X.SkillsComplement()
 		return
 	end
 
-	local defensiveTail
-	castWDesire, castWTarget, defensiveTail = X.ConsiderW()
+	local defensiveTail, tailEntry
+	castWDesire, castWTarget, defensiveTail, tailEntry = X.ConsiderW()
 	if ( castWDesire > 0 )
 	then
 
@@ -209,6 +220,7 @@ function X.SkillsComplement()
         J.SetQueuePtToINT( bot, not defensiveTail )
 
 		bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget )
+		traceTail(tailEntry,"queued",castWTarget)
 		return
 	end
 	
@@ -380,6 +392,50 @@ function X.ConsiderQ()
 
 end
 
+-- An uncommitted Tail order can walk into a tower before casting. Check
+-- the first cast position against the same +32 margin as lane retreats.
+-- Interrupts, finishes and a stationary defensive stun retain priority.
+local function tailWouldDive(target,range)
+    local now,lane=DotaTime(),bot:GetAssignedLane()
+    if now<0 or now>=600 or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end
+    local walk=GetUnitToUnitDistance(bot,target)-range
+    if walk<=0 then return false end
+    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
+        if J.IsValidBuilding(tower) and tower:GetTeam()==GetOpposingTeam()
+            and GetUnitToUnitDistance(target,tower)<=tower:GetAttackRange() then
+            local contact=J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk)
+            local distance=GetUnitToLocationDistance(tower,contact)
+            local radius=tower:GetAttackRange()
+            if distance<=radius+32 and distance<GetUnitToUnitDistance(bot,tower) then
+                local damage=math.max(abilityW:GetAbilityDamage(),abilityW:GetSpecialValueFloat("damage"))
+                if J.CanKillTarget(target,damage,DAMAGE_TYPE_MAGICAL) then return false end
+                local duration=abilityW:GetSpecialValueFloat("stun_duration")
+                for _,ally in pairs(J.GetAlliesNearLoc(target:GetLocation(),radius)) do
+                    if ally~=bot and J.IsValidHero(ally) and not J.IsSuspiciousIllusion(ally)
+                        and not ally:IsStunned() and not J.IsDisabled(ally) and not ally:IsDisarmed()
+                        and not ally:IsChanneling() and ally:GetActiveMode()~=BOT_MODE_RETREAT
+                        and GetUnitToUnitDistance(ally,target)<=ally:GetAttackRange()
+                            +ally:GetCurrentMovementSpeed()*math.max(0,duration-ally:GetAttackPoint()) then return false end
+                end
+                for _,enemy in pairs(bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do
+                    if enemy~=target and J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam()
+                        and enemy:GetPlayerID()~=target:GetPlayerID() and not J.IsSuspiciousIllusion(enemy)
+                        and GetUnitToLocationDistance(enemy,contact)<=radius then return true end
+                end
+            end
+        end
+    end
+    return false
+end
+
+local function ordinaryTail(target,range,entry)
+    if tailWouldDive(target,range) then
+        traceTail(entry,"blocked-tower",target)
+        return BOT_ACTION_DESIRE_NONE,0
+    end
+    return BOT_ACTION_DESIRE_HIGH,target,false,entry
+end
+
 function X.ConsiderW()
 
 	if ( not abilityW:IsFullyCastable() ) then
@@ -404,7 +460,7 @@ function X.ConsiderW()
 			and J.CanCastOnTargetAdvanced( npcEnemy )
 			and ( J.CanKillTarget( npcEnemy, nDamage, DAMAGE_TYPE_MAGICAL ) or npcEnemy:IsChanneling() )
 		then
-			return BOT_ACTION_DESIRE_HIGH, npcEnemy
+			return BOT_ACTION_DESIRE_HIGH, npcEnemy, false, npcEnemy:IsChanneling() and "interrupt" or "finish"
 		end
 	end
 
@@ -417,7 +473,7 @@ function X.ConsiderW()
 				and J.CanCastOnTargetAdvanced( nEnemysHeroesInView[i] )
 				and nEnemysHeroesInView[i]:IsChanneling()
 			then
-				return BOT_ACTION_DESIRE_HIGH, nEnemysHeroesInView[i]
+				return BOT_ACTION_DESIRE_HIGH, nEnemysHeroesInView[i], false, "interrupt"
 			end
 		end
 	end
@@ -446,7 +502,7 @@ function X.ConsiderW()
 
 		if ( npcMostDangerousEnemy ~= nil )
 		then
-			return BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy
+			return ordinaryTail(npcMostDangerousEnemy,nCastRange,"fight")
 		end
 	end
 
@@ -459,7 +515,7 @@ function X.ConsiderW()
 			and J.CanCastOnTargetAdvanced( tableNearbyEnemyHeroes[1] )
 			and not J.IsDisabled( tableNearbyEnemyHeroes[1] )
 		then
-			return BOT_ACTION_DESIRE_HIGH, tableNearbyEnemyHeroes[1]
+			return ordinaryTail(tableNearbyEnemyHeroes[1],nCastRange,"retreat")
 		end
 	end
 
@@ -483,7 +539,7 @@ function X.ConsiderW()
 			and J.IsInRange( npcTarget, bot, nCastRange + 240 )
 			and not J.IsDisabled( npcTarget ) 
 		then
-			return BOT_ACTION_DESIRE_HIGH, npcTarget
+			return ordinaryTail(npcTarget,nCastRange,"attack")
 		end
 	end
 

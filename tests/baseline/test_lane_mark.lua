@@ -335,6 +335,78 @@ for _,case in ipairs({
         assert(not s.bot.publicLaneRetreat and #s.actions==0)
     end)
 end
+-- R370 466.233. WK's earlier stun is not ready. The second visible
+-- opponent can still disable the walker. Hero positions use 466.333,
+-- cart HP is synthetic, and focused minions fit the logged 130 damage.
+local function cart()
+    local s=scene()
+    s.clock,s.game=466.233,613.9
+    local b=s.bot.v
+    b.hp,b.maxhp,b.regen,b.recentDamage=560,1100,9,true
+    b.x,b.y,b.modifiers,b.modifierDurations=-5985,5240,{},{}
+    s.wk.v.x,s.wk.v.y,s.wk.v.mana=-5831,5381,268
+    s.ss.v.x,s.ss.v.y,s.ss.v.mana=-5610,5371,394
+    s.wk.v.damage=70
+    s.blast.level=2
+    s.creep=s.unit{team=2,pid=-1,name='npc_dota_goodguys_siege',x=-5674,y=5568,hp=154,maxhp=935}
+    s.friendly,s.nearby,b.target={s.creep},{},s.creep
+    s.attackers={s.unit{team=3,pid=-1,x=-5889,y=5220,range=150,damage=32,interval=1.6,attackTarget=s.bot},
+        s.unit{team=3,pid=-1,x=-5895,y=5294,range=150,damage=33,interval=1.6,attackTarget=s.bot}}
+    s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    local key=s.j.GetObservedSourceKey(s.bot,s.wk)
+    s.bot.publicInterruptCasts.sources[key].untilReady.skeleton_king_hellfire_blast={at=s.clock+3,level=s.blast.level}
+    return s
+end
+local function denyPick(s)
+    local panic,r=s.j.ShouldDisengageLane(s.bot)
+    assert(not panic and r.minionDamage==130,'budget '..r.damage..' minions '..r.minionDamage)
+    assert(r.laneExit and r.laneExit.reason=='deny-crossfire','missing deny exit at '..r.damage)
+    assert(r.damage==484,'fit '..r.damage..' minions '..r.minionDamage)
+    assert(r.channelControl~='skeleton_king_hellfire_blast')
+    assert(s.roam.GetDesire()==1.10 and not s.bot.publicLaneRetreat)
+end
+for _,name in ipairs({'npc_dota_goodguys_siege','npc_dota_creep_goodguys_melee','npc_dota_creep_goodguys_ranged'})do
+    test('short exit on dangerous walking deny '..name,function()
+        local s=cart()
+        s.creep.v.name=name
+        denyPick(s)
+        step(s,1/30)
+        s.roam.Think()
+        assert(s.bot.publicLaneRetreat and #s.movements()==1)
+        s.bot.v.action=s.env.BOT_ACTION_TYPE_MOVE_TO
+        step(s,1/30)
+        assert(s.roam.GetDesire()==1.10)
+        s.roam.Think()
+        assert(#s.movements()==1)
+    end)
+end
+for _,case in ipairs({
+    {'out of combat',function(s)s.bot.v.recentDamage=false end},
+    {'no focused minions',function(s)s.attackers={} end},
+    {'remaining health',function(s)s.bot.v.hp=1030 end},
+    {'only one attacker',function(s)s.enemies={s.ss} end},
+    {'control unavailable',function(s)s.ss.v.mana=0 end},
+    {'in range',function(s)s.creep.v.x,s.creep.v.y=-5835,5240 end},
+    {'a last hit',function(s)s.creep.v.team=3 end},
+    {'player owned',function(s)s.creep.v.pid=4 end},
+    {'not lane unit',function(s)s.creep.v.name='npc_dota_wraith_king_skeleton_warrior' end},
+    {'no longer alive',function(s)s.creep.v.dead=true end},
+    {'no longer visible',function(s)fog(s.creep) end},
+    {'already attacking',function(s)s.bot.v.attackTarget=s.creep end},
+    {'attack windup',function(s)s.bot.v.activity=1503 end},
+    {'fresh movement',function(s)s.bot.v.action=s.env.BOT_ACTION_TYPE_MOVE_TO end},
+    {'queue',function(s)s.bot.v.queued=1 end},
+    {'mid',function(s)s.bot.GetAssignedLane=function()return 2 end end},
+    {'past opening',function(s)s.clock=600 end},
+})do
+    test('deny yield skips '..case[1],function()
+        local s=cart();case[2](s);noExit(s)
+    end)
+    test('recheck deny '..case[1],function()
+        local s=cart();denyPick(s);case[2](s);s.roam.Think()
+        assert(not s.bot.publicLaneRetreat and #s.movements()==0)
+    end)
+end
 for _,err in ipairs(failed) do print(err) end
 print(string.format('Lane mark: %d passed, %d failed',passed,#failed))
 assert(#failed==0)

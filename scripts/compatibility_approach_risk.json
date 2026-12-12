@@ -1,0 +1,347 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "115125470679f4f9aa6cec40af117b58711c684b",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "0930ec496b915b180a7c2ffb98a9bf622a002ec975a34959db7345862be9dabf",
+      "resultSha256": "599e70c4d111718dcf848cb29abb32164ea110909b8ccbae6ef741b2b3565511",
+      "issues": [
+        "LANE-CROSSFIRE-HANDOFF",
+        "LANE-FINITE-LIFE"
+      ],
+      "operations": [
+        {
+          "startLine": 1059,
+          "before": [],
+          "after": [
+            "-- Temporary wraiths can still act, but consumables cannot sustain this life.\r\n",
+            "function J.HasFiniteLife(unit)\r\n",
+            "    return unit:HasModifier(\"modifier_skeleton_king_reincarnation_scepter_active\")\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1500,
+          "before": [
+            "    if bot:HasModifier(\"modifier_skeleton_king_reincarnation_scepter_active\") then\r\n"
+          ],
+          "after": [
+            "    if J.HasFiniteLife(bot) then\r\n"
+          ]
+        },
+        {
+          "startLine": 1579,
+          "before": [
+            "    if unit:HasModifier(\"modifier_skeleton_king_reincarnation_scepter_active\") then reason=\"finite-life\"\r\n"
+          ],
+          "after": [
+            "    if J.HasFiniteLife(unit) then reason=\"finite-life\"\r\n"
+          ]
+        },
+        {
+          "startLine": 2348,
+          "before": [
+            "-- A mark on ourselves is observable even when its caster is not. Do not\r\n",
+            "-- turn that into guessed damage, an assumed cooldown or a TP prohibition.\r\n",
+            "-- Only reconsider walking up to a creep, before an attack is committed.\r\n",
+            "local function markedCreepApproach(bot,risk,at,picked)\r\n",
+            "    if not bot:HasModifier(\"modifier_sniper_assassinate\")\r\n",
+            "        or not lowCrossfireReserve(bot,risk) then return nil end\r\n"
+          ],
+          "after": [
+            "-- Reconsider an approach before the attack is committed. A public\r\n",
+            "-- Assassinate mark on ourselves does not supply hidden damage or a TP rule.\r\n",
+            "-- For a deny we instead require actual recent hero damage and focused\r\n",
+            "-- minions. Siege creeps use separate names from the ordinary wave.\r\n",
+            "local function contestedCreepApproach(bot,risk,at,picked)\r\n",
+            "    local marked=bot:HasModifier(\"modifier_sniper_assassinate\")\r\n",
+            "    local pressured=(risk.minionDamage or 0)>0 and bot:WasRecentlyDamagedByAnyHero(2.0)\r\n",
+            "    if not (marked or pressured) or not lowCrossfireReserve(bot,risk) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 2357,
+          "before": [
+            "        if not picked.marked or not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10\r\n"
+          ],
+          "after": [
+            "        if not picked.creepApproach or not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10\r\n"
+          ]
+        },
+        {
+          "startLine": 2365,
+          "before": [
+            "        or creep:GetTeam()~=GetOpposingTeam() or not isUnownedLaneCreep(creep)\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 2367,
+          "before": [],
+          "after": [
+            "    local reason\r\n",
+            "    if marked and creep:GetTeam()==GetOpposingTeam() and isUnownedLaneCreep(creep) then\r\n",
+            "        reason=\"marked-crossfire\"\r\n",
+            "    elseif pressured and creep:GetTeam()==bot:GetTeam() and creep:GetHealth()<creep:GetMaxHealth()*0.5 then\r\n",
+            "        local name=creep:GetUnitName()\r\n",
+            "        local siege=name==\"npc_dota_goodguys_siege\" or name==\"npc_dota_badguys_siege\"\r\n",
+            "        if isUnownedLaneCreep(creep) or (siege and not creep:IsHero() and creep:GetPlayerID()==-1) then\r\n",
+            "            reason=\"deny-crossfire\"\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not reason or (picked and picked.reason~=reason) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 2372,
+          "before": [
+            "    return {destination=destination,reason=\"marked-crossfire\",controlExposure=true,\r\n",
+            "        marked=true,pursuitTarget=creep,pickedAt=at}\r\n"
+          ],
+          "after": [
+            "    return {destination=destination,reason=reason,controlExposure=true,\r\n",
+            "        creepApproach=true,pursuitTarget=creep,pickedAt=at}\r\n"
+          ]
+        },
+        {
+          "startLine": 2403,
+          "before": [
+            "        local marked=markedCreepApproach(bot,risk,at,picked)\r\n",
+            "        if marked or (picked and picked.marked) then return marked end\r\n"
+          ],
+          "after": [
+            "        local exit=contestedCreepApproach(bot,risk,at,picked)\r\n",
+            "        if exit or (picked and picked.creepApproach) then return exit end\r\n"
+          ]
+        },
+        {
+          "startLine": 2680,
+          "before": [
+            "        crossfireLeg = crossfireLeg or (controlExposure and risk.laneExit.marked),\r\n"
+          ],
+          "after": [
+            "        crossfireLeg = crossfireLeg or (controlExposure and risk.laneExit.creepApproach),\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "ee20f1303e83ed29550109651b8b445edebefb85c47c7993db9d553d01e1a1b6",
+      "resultSha256": "b52a317050589579af05531a368d5d42d280e2f48f1d077643a7b0556f1aba30",
+      "issues": [
+        "LANE-FINITE-LIFE"
+      ],
+      "operations": [
+        {
+          "startLine": 747,
+          "before": [],
+          "after": [
+            "local availableTangoTree\r\n"
+          ]
+        },
+        {
+          "startLine": 751,
+          "before": [
+            "    return X.ConsiderItemDesire.item_tango_single(item)>BOT_ACTION_DESIRE_NONE\r\n"
+          ],
+          "after": [
+            "    -- Keep the original donor priority even during a temporary death delay.\r\n",
+            "    return availableTangoTree(item)>BOT_ACTION_DESIRE_NONE\r\n"
+          ]
+        },
+        {
+          "startLine": 831,
+          "before": [
+            "        or ally==bot or ally:GetPlayerID()==bot:GetPlayerID()\r\n"
+          ],
+          "after": [
+            "        or ally==bot or ally:GetPlayerID()==bot:GetPlayerID() or J.HasFiniteLife(ally)\r\n"
+          ]
+        },
+        {
+          "startLine": 1019,
+          "before": [],
+          "after": [
+            "    -- A forced death can start between selection and the item writer.\r\n",
+            "    -- Sharing depends on the recipient. Leave combat and mana items alone.\r\n",
+            "    if (itemName==\"item_faerie_fire\" or itemName==\"item_essence_ring\") and J.HasFiniteLife(bot) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 1022,
+          "before": [],
+          "after": [
+            "        if J.HasFiniteLife(bot) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 2222,
+          "before": [],
+          "after": [
+            "    if J.HasFiniteLife(bot) then return BOT_ACTION_DESIRE_NONE end\r\n"
+          ]
+        },
+        {
+          "startLine": 4449,
+          "before": [],
+          "after": [
+            "    if J.HasFiniteLife(bot) then return BOT_ACTION_DESIRE_NONE end\r\n",
+            "    return availableTangoTree(hItem)\r\n",
+            "end\r\n",
+            "\r\n",
+            "availableTangoTree = function( hItem )\r\n"
+          ]
+        },
+        {
+          "startLine": 5432,
+          "before": [],
+          "after": [
+            "    if J.HasFiniteLife(bot) then return BOT_ACTION_DESIRE_NONE end\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_dragon_knight.lua": {
+      "baseSha256": "bea2ace599ba76b1390cb6826c0fd098ccc4e147a2795d9a630906cff8863523",
+      "resultSha256": "0605488ea3df2a387a87322ae516e865cc4bd16cb8084881d5e3611bb1fbd3c5",
+      "issues": [
+        "LANE-TAIL-APPROACH"
+      ],
+      "operations": [
+        {
+          "startLine": 164,
+          "before": [],
+          "after": [
+            "local function traceTail(entry,event,target)\r\n",
+            "    if not entry or bot.xingyiLaneSafetyTrace~=true then return end\r\n",
+            "    local now=DotaTime()\r\n",
+            "    if now<0 or now>=600 then return end\r\n",
+            "    local last=bot.xyTailApproachTrace\r\n",
+            "    if last and last.event==event and last.entry==entry and now>=last.at and now-last.at<1 then return end\r\n",
+            "    bot.xyTailApproachTrace={event=event,entry=entry,at=now}\r\n",
+            "    print(string.format(\"[XY tail-approach] t=%.3f hero=%s mode=%s entry=%s event=%s target=%s distance=%.1f\",\r\n",
+            "        now,bot:GetUnitName(),tostring(bot:GetActiveMode()),entry,event,target:GetUnitName(),GetUnitToUnitDistance(bot,target)))\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 198,
+          "before": [
+            "\tlocal defensiveTail\r\n",
+            "\tcastWDesire, castWTarget, defensiveTail = X.ConsiderW()\r\n"
+          ],
+          "after": [
+            "\tlocal defensiveTail, tailEntry\r\n",
+            "\tcastWDesire, castWTarget, defensiveTail, tailEntry = X.ConsiderW()\r\n"
+          ]
+        },
+        {
+          "startLine": 211,
+          "before": [],
+          "after": [
+            "\t\ttraceTail(tailEntry,\"queued\",castWTarget)\r\n"
+          ]
+        },
+        {
+          "startLine": 382,
+          "before": [],
+          "after": [
+            "-- An uncommitted Tail order can walk into a tower before casting. Check\r\n",
+            "-- the first cast position against the same +32 margin as lane retreats.\r\n",
+            "-- Interrupts, finishes and a stationary defensive stun retain priority.\r\n",
+            "local function tailWouldDive(target,range)\r\n",
+            "    local now,lane=DotaTime(),bot:GetAssignedLane()\r\n",
+            "    if now<0 or now>=600 or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end\r\n",
+            "    local walk=GetUnitToUnitDistance(bot,target)-range\r\n",
+            "    if walk<=0 then return false end\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do\r\n",
+            "        if J.IsValidBuilding(tower) and tower:GetTeam()==GetOpposingTeam()\r\n",
+            "            and GetUnitToUnitDistance(target,tower)<=tower:GetAttackRange() then\r\n",
+            "            local contact=J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk)\r\n",
+            "            local distance=GetUnitToLocationDistance(tower,contact)\r\n",
+            "            local radius=tower:GetAttackRange()\r\n",
+            "            if distance<=radius+32 and distance<GetUnitToUnitDistance(bot,tower) then\r\n",
+            "                local damage=math.max(abilityW:GetAbilityDamage(),abilityW:GetSpecialValueFloat(\"damage\"))\r\n",
+            "                if J.CanKillTarget(target,damage,DAMAGE_TYPE_MAGICAL) then return false end\r\n",
+            "                local duration=abilityW:GetSpecialValueFloat(\"stun_duration\")\r\n",
+            "                for _,ally in pairs(J.GetAlliesNearLoc(target:GetLocation(),radius)) do\r\n",
+            "                    if ally~=bot and J.IsValidHero(ally) and not J.IsSuspiciousIllusion(ally)\r\n",
+            "                        and not ally:IsStunned() and not J.IsDisabled(ally) and not ally:IsDisarmed()\r\n",
+            "                        and not ally:IsChanneling() and ally:GetActiveMode()~=BOT_MODE_RETREAT\r\n",
+            "                        and GetUnitToUnitDistance(ally,target)<=ally:GetAttackRange()\r\n",
+            "                            +ally:GetCurrentMovementSpeed()*math.max(0,duration-ally:GetAttackPoint()) then return false end\r\n",
+            "                end\r\n",
+            "                for _,enemy in pairs(bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do\r\n",
+            "                    if enemy~=target and J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam()\r\n",
+            "                        and enemy:GetPlayerID()~=target:GetPlayerID() and not J.IsSuspiciousIllusion(enemy)\r\n",
+            "                        and GetUnitToLocationDistance(enemy,contact)<=radius then return true end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function ordinaryTail(target,range,entry)\r\n",
+            "    if tailWouldDive(target,range) then\r\n",
+            "        traceTail(entry,\"blocked-tower\",target)\r\n",
+            "        return BOT_ACTION_DESIRE_NONE,0\r\n",
+            "    end\r\n",
+            "    return BOT_ACTION_DESIRE_HIGH,target,false,entry\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 406,
+          "before": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy\r\n"
+          ],
+          "after": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcEnemy, false, npcEnemy:IsChanneling() and \"interrupt\" or \"finish\"\r\n"
+          ]
+        },
+        {
+          "startLine": 419,
+          "before": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, nEnemysHeroesInView[i]\r\n"
+          ],
+          "after": [
+            "\t\t\t\treturn BOT_ACTION_DESIRE_HIGH, nEnemysHeroesInView[i], false, \"interrupt\"\r\n"
+          ]
+        },
+        {
+          "startLine": 448,
+          "before": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcMostDangerousEnemy\r\n"
+          ],
+          "after": [
+            "\t\t\treturn ordinaryTail(npcMostDangerousEnemy,nCastRange,\"fight\")\r\n"
+          ]
+        },
+        {
+          "startLine": 461,
+          "before": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, tableNearbyEnemyHeroes[1]\r\n"
+          ],
+          "after": [
+            "\t\t\treturn ordinaryTail(tableNearbyEnemyHeroes[1],nCastRange,\"retreat\")\r\n"
+          ]
+        },
+        {
+          "startLine": 485,
+          "before": [
+            "\t\t\treturn BOT_ACTION_DESIRE_HIGH, npcTarget\r\n"
+          ],
+          "after": [
+            "\t\t\treturn ordinaryTail(npcTarget,nCastRange,\"attack\")\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
