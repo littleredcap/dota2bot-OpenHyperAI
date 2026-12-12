@@ -234,6 +234,85 @@ local function commitRuneAttempt(candidate)
     end
 end
 
+
+-- One path estimate belongs to one selected acquisition. The callback only
+-- records geometry; only this Rune Think may finalize its fixed deadline.
+-- Never query teammates' private paths or renew a deadline from polling.
+local function runeRouteLength(origin,goal,reported,points)
+    local function finite(n)return type(n)=="number" and n==n and n>=0 and n<math.huge end
+    local function position(p)
+        if type(p)~="table" and type(p)~="userdata" then return false end
+        return type(p.x)=="number" and p.x==p.x and math.abs(p.x)<math.huge
+            and type(p.y)=="number" and p.y==p.y and math.abs(p.y)<math.huge
+    end
+    if not finite(reported) or type(points)~="table" or #points==0 then return end
+    local function distance(a,b)local x,y=a.x-b.x,a.y-b.y;return math.sqrt(x*x+y*y)end
+    local length,previous=0,origin
+    for _,point in ipairs(points)do
+        if not position(point)then return end
+        length=length+distance(previous,point)
+        previous=point
+    end
+    local direct=distance(origin,goal)
+    if not finite(length) or distance(previous,goal)>contactRange
+        or reported+contactRange<direct or reported>length+contactRange then return end
+    return math.max(direct,reported,length)
+end
+
+local function estimateRuneRoute(candidate)
+    local attempt=runeAttempts[candidate.id]
+    if not attempt or attempt.phase~="acquire" or not candidate.available then return end
+    local at=DotaTime()
+    local nav=attempt.navigation
+    if not nav then
+        local speed=bot:GetCurrentMovementSpeed()
+        if type(speed)~="number" or speed~=speed or speed<=0 or speed>=math.huge then return end
+        local loc=bot:GetLocation()
+        nav={at=at,speed=speed,origin=Vector(loc.x,loc.y,loc.z or 0),
+            goal=Vector(candidate.location.x,candidate.location.y,candidate.location.z or 0),untilAt=math.min(at+3,attempt.deadline)}
+        attempt.navigation=nav
+        if type(GeneratePath)=="function" then
+            local ok=pcall(GeneratePath,nav.origin,nav.goal,{},function(length,danger,path)
+                local now=DotaTime()
+                if runeAttempts[candidate.id]~=attempt or attempt.navigation~=nav or nav.received
+                    or now<nav.at or now>nav.untilAt then return end
+                nav.received=true
+                local valid,value=pcall(runeRouteLength,nav.origin,nav.goal,length,path)
+                nav.length=valid and value or nil
+                nav.reason=nav.length and "route-ready" or "route-invalid"
+            end)
+            if not ok then nav.received=true;nav.reason="route-error" end
+        else nav.received=true;nav.reason="route-unavailable" end
+    end
+    if nav.finalized then return end
+    if at<nav.at or at>nav.untilAt then nav.received=true;nav.reason="route-timeout";nav.length=nil end
+    if not nav.received then return end
+    nav.finalized=true
+    -- A teleport or a different task must not turn a stale origin into a
+    -- larger deadline. Normal movement along the initial path is allowed.
+    local moved=GetUnitToLocationDistance(bot,nav.origin)
+    local currentSpeed=bot:GetCurrentMovementSpeed()
+    local usableSpeed=type(currentSpeed)=="number" and currentSpeed==currentSpeed and currentSpeed>0 and currentSpeed<math.huge
+    local possible=usableSpeed and math.max(nav.speed,currentSpeed)*math.max(0,at-nav.at)+contactRange or -1
+    if nav.length and moved<=possible
+        and candidate.location.x==nav.goal.x and candidate.location.y==nav.goal.y then
+        local deadline=math.max(attempt.deadline,nav.at+nav.length/nav.speed+3)
+        if deadline==deadline and deadline<math.huge then
+            attempt.deadline=deadline
+            candidate.deadline=deadline
+            traceRune("route-estimate-applied",candidate)
+            if bot.xingyiLaneSafetyTrace==true then
+                print(string.format("[XY rune-route] t=%.3f hero=%s rune=%d requestAt=%.3f length=%.1f speed=%.1f deadline=%.3f",
+                    at,bot:GetUnitName(),candidate.id,nav.at,nav.length,nav.speed,deadline))
+            end
+            return
+        end
+    end
+    -- Missing/late/invalid API evidence preserves the existing bounded
+    -- direct estimate; it never manufactures an unreachable path or waits.
+    traceRune(nav.length and "route-stale" or nav.reason or "route-invalid",candidate)
+end
+
 function GetDesire()
     if not bot:IsAlive() or GetGameMode()==GAMEMODE_1V1MID
         or (GetGameMode()==GAMEMODE_MO and DotaTime()<=0)
@@ -352,6 +431,7 @@ function Think()
         -- spawn point. Only close contact delegates the actual pickup.
         if candidate.distance>contactRange then
             commitRuneAttempt(candidate)
+            estimateRuneRoute(candidate)
             bot:Action_MoveToLocation(candidate.location)
             traceRune("pickup-approach-submitted",candidate)
         elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then

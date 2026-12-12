@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R376 cd999281/7029: fixed five heroes loaded without Lua errors; mirror NW+968, creepGold+1328, kills0:0, teamNW+3853. Same-code cohort 1 qualified / 1 numeric pass; stage incomplete, older Rune/retreat faults open.",
+  "runtimeStatus": "R376 follow-up: single own path estimate for a rune deadline. 3683 behavior / 178 syntax / 92 entries / strict origin / mirror16 pass; no build; unplayed.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "0897f9f942eb44825b52e2632a4f0a473d76a81e8d0e398e22cadb9d224a6b3a",
+    "mode_rune_generic.lua": "0ab1c0d3c08da1526153f435df5246ab5b8049cf29a24a69515ab0fb3ac88dc3",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "2bf1248d9dd4d9b936e32302f1a2bdab58c7aaefa23d3129c51da043b7d125fd",
@@ -1919,6 +1919,13 @@
           "RUNE-BOUNTY-CYCLE"
         ],
         "patchSha256": "b9c83f796558f12e14946c46f2629b35016f66228f7baa0aacb9dbc6292f32eb"
+      },
+      {
+        "kind": "rune-route-deadline",
+        "issues": [
+          "RUNE-FINAL-WALK"
+        ],
+        "patchSha256": "8a3f8ad54b91ef8179c3cc8de4e9122b05f75054b743ad0caa1cafd3a1f23f62"
       }
     ],
     "item_purchase_generic.lua": [
@@ -1954,17 +1961,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 177,
-    "luaTestEntries": 91,
-    "behaviorChecks": 3650,
+    "lua51Syntax": 178,
+    "luaTestEntries": 92,
+    "behaviorChecks": 3683,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R376 cd999281/7029: mirror NW+968, creepGold+1328, kills0:0, teamNW+3853; current code 1 qualified / 1 numeric pass, five-run stage incomplete. 3650 offline checks; unbuilt.",
-    "expectedBehaviorChecks": 3650,
+    "status": "R376 follow-up: single own path estimate for a rune deadline. 3683 behavior / 178 syntax / 92 entries / strict origin / mirror16 pass; no build; unplayed.",
+    "expectedBehaviorChecks": 3683,
     "lastCompleteVerification": {
       "behaviorCode": "cd9992816342987a7e09fd5fc1ac78793b948b30",
       "lua51Syntax": 177,
@@ -1972,9 +1979,9 @@
       "behaviorChecks": 3650,
       "evidence": "docs/BOT_LANE_ATTACK_CONTACT_R373_R375.md"
     },
-    "targetedBehaviorChecks": 189,
+    "targetedBehaviorChecks": 33,
     "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 5,
+    "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

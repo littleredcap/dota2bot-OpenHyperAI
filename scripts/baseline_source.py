@@ -120,7 +120,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_word_observation.json','lane-word-observation'),
                           ('compatibility_visible_linear_fire.json','visible-linear-fire'),
                           ('compatibility_lane_cast_interrupt.json','lane-cast-interrupt'),
-                          ('compatibility_attack_contact.json','attack-contact')]:
+                          ('compatibility_attack_contact.json','attack-contact'),
+                          ('compatibility_rune_route_deadline.json','rune-route-deadline')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
