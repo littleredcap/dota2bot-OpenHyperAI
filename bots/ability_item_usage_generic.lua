@@ -6229,6 +6229,7 @@ end
 function BuybackUsageThink()
 
     if bot.xingyiControlInputTrace==true then J.TraceControlInputs(bot,"buyback-before-skills") end
+    J.ObserveLaneStunEdge(bot)
 	BotBuild.SkillsComplement()
 
 	ItemUsageComplement()

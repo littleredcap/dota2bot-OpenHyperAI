@@ -91,13 +91,13 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R363: 镜像组合击杀追平，两名辅助在近身控制前丢掉撤离窗口; 资产 -258、兵金 -88、经验 -406、正补 -9、反补 +3，击杀1比1，全队资产 +1685",
+  "runtimeStatus": "R363 ranged control exposure, stun observation and reserve stock. 1898 checks, 146 syntax files, 61 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "89b87bbb8f33e44bc038bbe0bd9a74aaa99dc7beba6c90821df397ec32fcd39a",
+    "ability_item_usage_generic.lua": "a7fa394ede63cd06ee2b578f89eb206597e8cb294e0488663457b2215374660f",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
-    "item_purchase_generic.lua": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
+    "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
     "mode_farm_generic.lua": "c855afb0de6980588432e05c4990af803fe48de908688439908fcc5bb72029c4",
     "mode_item_generic.lua": "cf63dd3781401ee12349fc64f0c8e0b7cb1b851016cd84dfc1f8a5ffbc52ce79",
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "25ae5a69e9c1bd7a18a261c440db7ead106c4310641cabd99cad62bbea418256"
+    "FunLib/jmz_func.lua": "d491997ab8a23b64460fc5beac3264e3deb10b88784f1bdbb19771eb99e09756"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -608,6 +608,14 @@
           "LANE-EXIT-REENTRY"
         ],
         "patchSha256": "641eb2f60f7f40066f01949197f3e7bb5ce510641f58d1345e1cc58da6f45b3f"
+      },
+      {
+        "kind": "lane-control-exposure",
+        "issues": [
+          "LANE-EXIT-REENTRY",
+          "PUBLIC-CONTROL-RECEIPT"
+        ],
+        "patchSha256": "ed00934bc871c35d0d52b8f99237d1c35ada9930388da2bfb75181310222dcab"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -728,6 +736,13 @@
           "SHARED-TANGO-HANDOFF"
         ],
         "patchSha256": "641eb2f60f7f40066f01949197f3e7bb5ce510641f58d1345e1cc58da6f45b3f"
+      },
+      {
+        "kind": "lane-control-exposure",
+        "issues": [
+          "PUBLIC-CONTROL-RECEIPT"
+        ],
+        "patchSha256": "ed00934bc871c35d0d52b8f99237d1c35ada9930388da2bfb75181310222dcab"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1584,21 +1599,28 @@
           "LANE-REGEN-REFILL"
         ],
         "patchSha256": "355765f609b0d06100b0c070c3d09ce09a3c73380c27b6e28c7fa86a7ce35ffa"
+      },
+      {
+        "kind": "lane-control-exposure",
+        "issues": [
+          "LANE-REGEN-REFILL"
+        ],
+        "patchSha256": "ed00934bc871c35d0d52b8f99237d1c35ada9930388da2bfb75181310222dcab"
       }
     ]
   },
   "validation": {
-    "lua51Syntax": 143,
-    "luaTestEntries": 58,
-    "behaviorChecks": 1784,
+    "lua51Syntax": 146,
+    "luaTestEntries": 61,
+    "behaviorChecks": 1898,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R363-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 1784,
+    "status": "R363 ranged control exposure, stun observation and reserve stock, complete 1898/146syntax/61entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 1898,
     "lastCompleteVerification": {
       "behaviorCode": "4301f54fda7c8c49b2b60a7d37cc652bfab7f009",
       "lua51Syntax": 143,
@@ -1606,9 +1628,9 @@
       "behaviorChecks": 1784,
       "evidence": "docs/BOT_LANE_PURSUIT_20261212.md"
     },
-    "targetedBehaviorChecks": 114,
-    "targetedLuaTestEntries": 2,
-    "modifiedLuaSyntaxChecks": 5,
+    "targetedBehaviorChecks": 161,
+    "targetedLuaTestEntries": 4,
+    "modifiedLuaSyntaxChecks": 7,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

@@ -1,0 +1,364 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "d0fe95822215997cdcf2b94fad978fba0fd23686",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "25ae5a69e9c1bd7a18a261c440db7ead106c4310641cabd99cad62bbea418256",
+      "resultSha256": "d491997ab8a23b64460fc5beac3264e3deb10b88784f1bdbb19771eb99e09756",
+      "issues": [
+        "LANE-EXIT-REENTRY",
+        "PUBLIC-CONTROL-RECEIPT"
+      ],
+      "operations": [
+        {
+          "startLine": 467,
+          "before": [
+            "    shadow_shaman_voodoo = \"hex\", lion_voodoo = \"hex\",\r\n"
+          ],
+          "after": [
+            "    shadow_shaman_voodoo = \"hex\", lion_voodoo = \"hex\", shadow_shaman_shackles = \"channel\",\r\n"
+          ]
+        },
+        {
+          "startLine": 619,
+          "before": [],
+          "after": [
+            "    -- Valve 7029 Shadow Shaman, AbilityCooldown. Only witnessed releases count.\r\n",
+            "    shadow_shaman_shackles = {owner=\"npc_dota_hero_shadow_shaman\", ranks={15,14,13,12}, origin=\"public-7029\"},\r\n"
+          ]
+        },
+        {
+          "startLine": 628,
+          "before": [
+            "    if values and enemy:GetUnitName()==values.owner and type(rank)==\"number\" and rank%1==0 then return values.ranks[rank], \"public-7026\" end\r\n"
+          ],
+          "after": [
+            "    if values and enemy:GetUnitName()==values.owner and type(rank)==\"number\" and rank%1==0 then return values.ranks[rank], values.origin or \"public-7026\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 658,
+          "before": [],
+          "after": [
+            "-- A unit-target stun may hit a second hero. Outside direct reach only\r\n",
+            "-- accept a visible primary victim stunned and damaged by this same caster\r\n",
+            "-- in the same window. No inferred area from animation or private state.\r\n",
+            "local function instantStunInReach(bot, enemy, ability, since)\r\n",
+            "    local distance = GetUnitToUnitDistance(bot,enemy)\r\n",
+            "    local direct = ability:GetCastRange() + 32\r\n",
+            "    if distance <= direct then return true end\r\n",
+            "    local at = DotaTime()\r\n",
+            "    if at < 0 or at >= 600 then return false end\r\n",
+            "    local area = ability:GetSpecialValueFloat(\"aoe\")\r\n",
+            "    if type(area) ~= \"number\" or not (area > 0 and area < math.huge)\r\n",
+            "        or distance > direct + area then return false end\r\n",
+            "    for _,ally in pairs(bot:GetNearbyHeroes(math.min(1600,area+32),false,BOT_MODE_NONE)) do\r\n",
+            "        if not samePublicSource(bot,ally,bot) and J.IsValidHero(ally) and ally:GetTeam() == bot:GetTeam()\r\n",
+            "            and not J.IsSuspiciousIllusion(ally) and ally:HasModifier(\"modifier_stunned\")\r\n",
+            "            and GetUnitToUnitDistance(ally,enemy) <= direct\r\n",
+            "            and GetUnitToUnitDistance(ally,bot) <= area + 32\r\n",
+            "            and ally:WasRecentlyDamagedByHero(enemy,since) then return true end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 672,
+          "before": [
+            "        and GetUnitToUnitDistance(bot, enemy) <= matched:GetCastRange() + 32 then\r\n"
+          ],
+          "after": [
+            "        and instantStunInReach(bot, enemy, matched, since) then\r\n"
+          ]
+        },
+        {
+          "startLine": 766,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- Catch the first public stun frame before ability/item gates. A later\r\n",
+            "-- Treads switch can erase the exact mana spend from the next risk sample.\r\n",
+            "-- Feed the existing observer only once, with its own freshness rules.\r\n",
+            "function J.ObserveLaneStunEdge(bot)\r\n",
+            "    local state = bot.publicInterruptCasts\r\n",
+            "    if not state or state.stunned ~= false or not state.sampledAt\r\n",
+            "        or not bot:IsAlive() or not bot:HasModifier(\"modifier_stunned\") then return end\r\n",
+            "    local at = DotaTime()\r\n",
+            "    if at < 0 or at >= 600 or at <= state.sampledAt or at-state.sampledAt > interruptObservationWindow then return end\r\n",
+            "    observeInterruptCasts(bot,GetUnitList(UNIT_LIST_ENEMY_HEROES) or {},bot:GetIncomingTrackingProjectiles() or {})\r\n"
+          ]
+        },
+        {
+          "startLine": 1555,
+          "before": [],
+          "after": [
+            "    if risk.controlWindow then\r\n",
+            "        suffix=suffix..string.format(\" controlWindow=%.3f controlDamage=%.1f\",risk.controlWindow,risk.controlDamage)\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1809,
+          "before": [
+            "local function imminentLaneControl(bot, risk)\r\n",
+            "    if risk.disengage or bot:GetAttackTarget() or bot:GetTarget() or J.IsAttacking(bot)\r\n"
+          ],
+          "after": [
+            "local function imminentLaneControl(bot, risk, pursuing, exposure)\r\n",
+            "    if risk.disengage or bot:GetAttackTarget() or (bot:GetTarget() and not pursuing) or J.IsAttacking(bot)\r\n"
+          ]
+        },
+        {
+          "startLine": 1819,
+          "before": [
+            "        if not enemy:IsNull() and enemy:CanBeSeen() then\r\n"
+          ],
+          "after": [
+            "        if not enemy:IsNull() and enemy:CanBeSeen()\r\n",
+            "            and (not pursuing or not samePublicSource(bot,enemy,pursuing)) then\r\n"
+          ]
+        },
+        {
+          "startLine": 1826,
+          "before": [
+            "                if observedInterruptSkills[name] and history and not history.flying[name]\r\n"
+          ],
+          "after": [
+            "                if observedInterruptSkills[name] and (exposure or observedInterruptSkills[name] ~= \"channel\")\r\n",
+            "                    and history and not history.flying[name]\r\n"
+          ]
+        },
+        {
+          "startLine": 1836,
+          "before": [
+            "                    if arrival >= 0 and arrival < cycle then\r\n",
+            "                        risk.channelControl, risk.channelArrival = name, arrival\r\n",
+            "                        return true\r\n"
+          ],
+          "after": [
+            "                    if arrival >= 0 and arrival < cycle and (not pursuing\r\n",
+            "                        or GetUnitToUnitDistance(bot,enemy) <= spell:GetCastRange()+32) then\r\n",
+            "                        if not exposure then risk.channelControl, risk.channelArrival = name, arrival end\r\n",
+            "                        return true, name, arrival\r\n"
+          ]
+        },
+        {
+          "startLine": 1847,
+          "before": [
+            "local function initialLaneTradeExitReason(bot, risk, health, reserve)\r\n"
+          ],
+          "after": [
+            "local function initialLaneTradeExitReason(bot, risk, health, reserve, exposure)\r\n"
+          ]
+        },
+        {
+          "startLine": 1854,
+          "before": [
+            "    if mode == BOT_MODE_ATTACK and isTowerReentry(bot) then\r\n"
+          ],
+          "after": [
+            "    if exposure then\r\n",
+            "        reason = \"control-exposure\"\r\n",
+            "    elseif mode == BOT_MODE_ATTACK and isTowerReentry(bot) then\r\n"
+          ]
+        },
+        {
+          "startLine": 2121,
+          "before": [],
+          "after": [
+            "-- At most one more attack interval of exposure. This is the cost of\r\n",
+            "-- delaying withdrawal, not a second cast or a new lethal/TP threshold.\r\n",
+            "-- Ordinary short trades keep their existing entry and contact memory.\r\n",
+            "local function rangedControlExit(bot,risk,at,previous,selected)\r\n",
+            "    if bot:GetAttackRange()<326 or not inSideLaneWindow(bot,at)\r\n",
+            "        or risk.disengage or risk.heroDamage<=0 or J.CanNotUseAction(bot)\r\n",
+            "        or J.IsAttacking(bot) or bot:IsRooted() or bot:GetCurrentActiveAbility()\r\n",
+            "        or bot:GetAttackTarget() then return nil end\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    if previous then\r\n",
+            "        if not previous.controlExposure or at<previous.started or at>=previous.deadline\r\n",
+            "            or GetUnitToLocationDistance(bot,previous.destination)<=laneRetreatArrivalDistance\r\n",
+            "            or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO or bot:GetTarget()\r\n",
+            "            or selectLaneRetreatWaypoint(bot,previous,risk,true)~=previous.destination then return nil end\r\n",
+            "        return {destination=previous.destination,reason=\"finish-retreat-leg\",controlExposure=true}\r\n",
+            "    end\r\n",
+            "    local picked=type(selected)==\"table\" and selected.controlExposure and selected\r\n",
+            "    local target=bot:GetTarget()\r\n",
+            "    if picked then\r\n",
+            "        if not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10 or (target and target~=picked.pursuitTarget) then return nil end\r\n",
+            "        if mode==BOT_MODE_TEAM_ROAM and target==nil then target=picked.pursuitTarget end\r\n",
+            "    end\r\n",
+            "    local cycle=bot:GetSecondsPerAttack()\r\n",
+            "    if not (type(cycle)==\"number\" and cycle>0 and cycle<math.huge) then return nil end\r\n",
+            "    local hp,reserve=bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "    if target then\r\n",
+            "        -- A ranged chase has a concrete additional cost when the creep\r\n",
+            "        -- wave is already focusing us. Do not abandon other pursuits\r\n",
+            "        -- merely because a second hero has a disable in range.\r\n",
+            "        if not (risk.minionDamage and risk.minionDamage>0) then return nil end\r\n",
+            "        local action=bot:GetCurrentActionType()\r\n",
+            "        if (mode~=BOT_MODE_ATTACK and not (mode==BOT_MODE_TEAM_ROAM and picked))\r\n",
+            "            or (action~=BOT_ACTION_TYPE_ATTACK and not (picked and action==BOT_ACTION_TYPE_NONE))\r\n",
+            "            or target:IsNull() or not target:CanBeSeen() or not J.IsValidHero(target)\r\n",
+            "            or target:GetTeam()~=GetOpposingTeam() or J.IsSuspiciousIllusion(target)\r\n",
+            "            or GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50\r\n",
+            "            or not bot:WasRecentlyDamagedByAnyHero(2.0)\r\n",
+            "            or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end\r\n",
+            "    elseif not eligibleForTradeRetreat(bot,at) or hp-risk.damage<reserve\r\n",
+            "        or not bot:WasRecentlyDamagedByAnyHero(laneTradeRiskWindow+cycle) then return nil end\r\n",
+            "    local first,crossfire\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "        if type(key)==\"string\" then\r\n",
+            "            if first and first~=key then crossfire=true;break end\r\n",
+            "            first=key\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not crossfire then return nil end\r\n",
+            "    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true)\r\n",
+            "    if not imminent\r\n",
+            "        or not initialLaneTradeExitReason(bot,risk,hp,reserve,true)\r\n",
+            "        or J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "    local window=laneTradeRiskWindow+cycle\r\n",
+            "    local damage=J.GetVisibleThreatBudget(bot,window).damage\r\n",
+            "    if hp-damage>=reserve then return nil end\r\n",
+            "    local destination=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "    if destination then\r\n",
+            "        risk.channelControl,risk.channelArrival=control,arrival\r\n",
+            "        risk.controlWindow,risk.controlDamage=window,damage\r\n",
+            "        return {destination=destination,reason=\"control-exposure\",controlExposure=true,\r\n",
+            "            pursuitTarget=target,pickedAt=at}\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2123,
+          "before": [],
+          "after": [
+            "    if (previous and previous.controlExposure) or (not previous and risk.heroDamage>0 and at>=0 and at<600) then\r\n",
+            "        local exit=rangedControlExit(bot,risk,at,previous,selected)\r\n",
+            "        if exit then return exit end\r\n",
+            "        if previous then previous=nil;bot.publicLaneRetreat=nil end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 2200,
+          "before": [
+            "    if not (midField or towerChase or eligibleForTradeRetreat(bot, at)) or not IsLocationPassable(destination) then return end\r\n"
+          ],
+          "after": [
+            "    -- The two existing trade actors retain their ordinary continuation\r\n",
+            "    -- and contact-memory rules. Other ranged heroes only get this one leg.\r\n",
+            "    local controlExposure = risk and risk.laneExit and risk.laneExit.controlExposure\r\n",
+            "        and not eligibleForTradeRetreat(bot,at)\r\n",
+            "    if not (midField or towerChase or controlExposure or eligibleForTradeRetreat(bot, at)) or not IsLocationPassable(destination) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 2215,
+          "before": [
+            "        midField = midField, towerChase = towerChase,\r\n"
+          ],
+          "after": [
+            "        midField = midField, towerChase = towerChase, controlExposure = controlExposure,\r\n"
+          ]
+        },
+        {
+          "startLine": 2221,
+          "before": [
+            "    if risk and not midField and not towerChase then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end\r\n"
+          ],
+          "after": [
+            "    if risk and not midField and not towerChase and not controlExposure then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end\r\n"
+          ]
+        },
+        {
+          "startLine": 2235,
+          "before": [
+            "        and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase))\r\n",
+            "        and not (type(selected) == \"table\" and selected.towerChase)\r\n"
+          ],
+          "after": [
+            "        and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.controlExposure))\r\n",
+            "        and not (type(selected) == \"table\" and (selected.towerChase or selected.controlExposure))\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "89b87bbb8f33e44bc038bbe0bd9a74aaa99dc7beba6c90821df397ec32fcd39a",
+      "resultSha256": "a7fa394ede63cd06ee2b578f89eb206597e8cb294e0488663457b2215374660f",
+      "issues": [
+        "PUBLIC-CONTROL-RECEIPT"
+      ],
+      "operations": [
+        {
+          "startLine": 6231,
+          "before": [],
+          "after": [
+            "    J.ObserveLaneStunEdge(bot)\r\n"
+          ]
+        }
+      ]
+    },
+    "item_purchase_generic.lua": {
+      "baseSha256": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
+      "resultSha256": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
+      "issues": [
+        "LANE-REGEN-REFILL"
+      ],
+      "operations": [
+        {
+          "startLine": 347,
+          "before": [],
+          "after": [
+            "    local hasMainSlot,backpackTango=false,false\r\n"
+          ]
+        },
+        {
+          "startLine": 352,
+          "before": [
+            "                heldTangoCharges=heldTangoCharges+math.max(0,item:GetCurrentCharges())\r\n"
+          ],
+          "after": [
+            "                local charges=math.max(0,item:GetCurrentCharges())\r\n",
+            "                heldTangoCharges=heldTangoCharges+charges\r\n",
+            "                if slot>=6 and name==\"item_tango\" and charges>0 then backpackTango=true end\r\n"
+          ]
+        },
+        {
+          "startLine": 356,
+          "before": [],
+          "after": [
+            "            if slot<=5 then hasMainSlot=true end\r\n"
+          ]
+        },
+        {
+          "startLine": 359,
+          "before": [
+            "    -- The last held charge is current recovery; stash/courier items are\r\n",
+            "    -- already an actual future delivery. Never duplicate that delivery.\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 362,
+          "before": [],
+          "after": [
+            "    -- Another pack can merge into an unusable ordinary stack. Recheck\r\n",
+            "    -- on the next purchase pass without reserving gold or a delivery.\r\n",
+            "    if backpackTango and not hasMainSlot then return false end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -79,6 +79,64 @@ end)
 test('one held charge is current recovery, not proof of a later reserve',function()
  for _,name in ipairs({'item_tango','item_tango_single'})do local s=setup();s.slots[0]=s:item(name,1);s:buy();assert(s:count('item_tango')==1)end
 end)
+-- R363 5:52.400: one ordinary Tango was already in slot 6 behind six
+-- equipment slots. The three delivered charges merged into that same stack.
+local function blockedStack()
+ local s=setup();s.lane=1;s.clock=352.400;s.bot.hp=858;s.bot.maxhp=1100
+ for i,name in ipairs({'item_belt_of_strength','item_gauntlets','item_quelling_blade','item_magic_wand','item_boots','item_gauntlets'})do
+  s.slots[i-1]=s:item(name,0)
+ end
+ s.slots[6]=s:item('item_tango',1)
+ return s
+end
+test('R363 a stranded last ordinary Tango defers extra stock without a receipt',function()
+ local s=blockedStack();s:buy();s:buy(.1)
+ assert(s:count('item_tango')==0 and not s.bot.laneRegenPurchase and s.gold==149)
+end)
+test('R360 a previously stranded stack returning to main inventory is reconsidered',function()
+ local s=blockedStack();s.clock=376.567;s.bot.hp=857
+ s.slots[0],s.slots[1],s.slots[4]=s.slots[4],s.slots[0],s.slots[1]
+ s:buy();assert(s:count('item_tango')==0)
+ -- The belt and boots combine. Keep the last charge and a real deficit.
+ s.slots[0]=s:item('item_power_treads',0);s.slots[1],s.slots[6]=s.slots[6],nil
+ s:buy(.1);assert(s:count('item_tango')==1 and s.bot.laneRegenPurchase.at==s.clock)
+end)
+test('a free main slot permits refill even before a backpack stack moves',function()
+ for slot=6,8 do
+  local s=blockedStack();s.slots[6]=nil;s.slots[slot]=s:item('item_tango',1)
+  s:buy();assert(s:count('item_tango')==0)
+  s.slots[5]=nil;s:buy(.1);assert(s:count('item_tango')==1)
+ end
+end)
+test('deferred refill leaves ordinary affordable equipment ahead of speculative stock',function()
+ local s=blockedStack();s.gold=600;s.costs.item_gloves=450
+ s.bot.currentComponentToBuy='item_gloves';s.bot.currListItemToBuy={'item_gloves'}
+ s.bot.currentItemToBuy='item_power_treads';s.bot.itemToBuy={'item_power_treads'}
+ s:buy()
+ assert(s:count('item_tango')==0 and s:count('item_gloves')==1 and not s.bot.laneRegenPurchase)
+end)
+test('full main slots alone do not cancel first stock or a distinct shared charge',function()
+ for _,held in ipairs({'none','empty','shared'})do
+  local s=blockedStack()
+  if held=='none'then s.slots[6]=nil
+  elseif held=='empty'then s.slots[6]=s:item('item_tango',0)
+  else s.slots[6]=s:item('item_tango_single',1)end
+  s:buy();assert(s:count('item_tango')==1,held)
+ end
+end)
+test('a requested ordinary Tango remains the sole queued purchase despite the blocked stack',function()
+ local s=blockedStack();s.bot.currentComponentToBuy='item_tango';s.bot.currListItemToBuy={'item_tango'}
+ s:buy();assert(s:count('item_tango')==1 and not s.bot.laneRegenPurchase)
+end)
+test('a newly opened slot still respects actual pending delivery and normal health checks',function()
+ for _,why in ipairs({'courier','healthy','late'})do
+  local s=blockedStack();s:buy();s.slots[2]=nil
+  if why=='courier'then s.courierSlots[0]=s:item('item_tango',3)
+  elseif why=='healthy'then s.bot.hp=s.bot.maxhp
+  else s.clock=600 end
+  s:buy(.1);assert(s:count('item_tango')==0,why)
+ end
+end)
 test('last-charge replenishment cannot duplicate a pack already in own stash',function()
  local s=setup();s.slots[0]=s:item('item_tango',1);s.slots[9]=s:item('item_tango',3);s:buy();assert(s:count('item_tango')==0)
 end)

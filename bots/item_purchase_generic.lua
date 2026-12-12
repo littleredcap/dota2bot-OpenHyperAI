@@ -345,21 +345,26 @@ local function TryLaneRegenRefill(now)
 
     local hasReceiveSlot,hasStashSlot=false,false
     local heldTangoCharges=0
+    local hasMainSlot,backpackTango=false,false
     for slot=0,14 do
         local item=bot:GetItemInSlot(slot)
         if item~=nil and not item:IsNull() then
             local name=item:GetName()
             if slot<=8 and (name=="item_tango" or name=="item_tango_single") then
-                heldTangoCharges=heldTangoCharges+math.max(0,item:GetCurrentCharges())
+                local charges=math.max(0,item:GetCurrentCharges())
+                heldTangoCharges=heldTangoCharges+charges
+                if slot>=6 and name=="item_tango" and charges>0 then backpackTango=true end
             elseif IsHealingStock(item) then return false end
         end
         if item==nil then
+            if slot<=5 then hasMainSlot=true end
             if slot<=8 then hasReceiveSlot=true else hasStashSlot=true end
         end
     end
-    -- The last held charge is current recovery; stash/courier items are
-    -- already an actual future delivery. Never duplicate that delivery.
     if heldTangoCharges>1 or not hasReceiveSlot or not hasStashSlot then return false end
+    -- Another pack can merge into an unusable ordinary stack. Recheck
+    -- on the next purchase pass without reserving gold or a delivery.
+    if backpackTango and not hasMainSlot then return false end
     local carrier=bot.theCourier
     if carrier~=nil and not carrier:IsNull() and carrier:GetPlayerID()==bot:GetPlayerID() then
         for slot=0,8 do if IsHealingStock(carrier:GetItemInSlot(slot)) then return false end end
