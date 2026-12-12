@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "Refresh tower-impact estimates before lane-creep attacks, defer overlapping Salve gifts and keep the early rune confirmation cycle. 1405 checks, 133 syntax files, 48 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
+  "runtimeStatus": "R358: 三路资产领先，镜像组合击杀少两次; Pair kills 0-2, net +280, creep +1177, team +2115. Review open.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "3128c3885dda5784fd4191618bfc42f240c86687814abebf895d74e281c4755b",
@@ -1485,10 +1485,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R357 lane impact;complete1405/133syntax/48entries;strict-origin;unplayed/new-cohort0of5",
+    "status": "R358-same-policy1valid0numericPass;1 reviewed, 0 numeric passes. Mirror kills -2.",
     "expectedBehaviorChecks": 1405,
     "lastCompleteVerification": {
       "behaviorCode": "c4668f720faf1b4ed8c3325545bbcb7368bb96b8",
@@ -2706,6 +2706,118 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9136822621.md"
+    },
+    {
+      "round": 358,
+      "matchId": "9136876152",
+      "code": "c4668f720faf1b4ed8c3325545bbcb7368bb96b8",
+      "clientBuild": 7029,
+      "sourceRevision": 11336523,
+      "complete": true,
+      "qualified": true,
+      "qualificationNote": "",
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -63.86666666666667,
+      "formalClock": "10:00.73",
+      "actualEndSeconds": 603.4666666666667,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": 1011,
+        "bottomNetWorthDelta": 249,
+        "teamNetWorthDelta": 2115
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "mirror": {
+        "standard": "wk-ss-mirror-kills-v1",
+        "round": 358,
+        "matchId": "9136876152",
+        "code": "c4668f720faf1b4ed8c3325545bbcb7368bb96b8",
+        "clientBuild": 7029,
+        "historical": false,
+        "cutoffs": [
+          {
+            "minute": 5,
+            "tick": 13410,
+            "clock": "5:00.73",
+            "xy": {
+              "netWorth": 3171,
+              "earnedXP": 2278,
+              "lastHits": 21,
+              "denies": 10,
+              "m_iCreepKillGold": 1055,
+              "teamNetWorth": 7831,
+              "kills": 0,
+              "teamKills": 1
+            },
+            "tdx": {
+              "netWorth": 2849,
+              "earnedXP": 2452,
+              "lastHits": 20,
+              "denies": 6,
+              "m_iCreepKillGold": 895,
+              "teamNetWorth": 7435,
+              "kills": 0,
+              "teamKills": 0
+            },
+            "delta": {
+              "netWorth": 322,
+              "earnedXP": -174,
+              "lastHits": 1,
+              "denies": 4,
+              "m_iCreepKillGold": 160,
+              "teamNetWorth": 396,
+              "kills": 0,
+              "teamKills": 1
+            }
+          },
+          {
+            "minute": 10,
+            "tick": 22410,
+            "clock": "10:00.73",
+            "xy": {
+              "netWorth": 5060,
+              "earnedXP": 5194,
+              "lastHits": 49,
+              "denies": 28,
+              "m_iCreepKillGold": 2496,
+              "teamNetWorth": 13978,
+              "kills": 0,
+              "teamKills": 4
+            },
+            "tdx": {
+              "netWorth": 4780,
+              "earnedXP": 5314,
+              "lastHits": 30,
+              "denies": 7,
+              "m_iCreepKillGold": 1319,
+              "teamNetWorth": 11863,
+              "kills": 2,
+              "teamKills": 3
+            },
+            "delta": {
+              "netWorth": 280,
+              "earnedXP": -120,
+              "lastHits": 19,
+              "denies": 21,
+              "m_iCreepKillGold": 1177,
+              "teamNetWorth": 2115,
+              "kills": -2,
+              "teamKills": 1
+            }
+          }
+        ],
+        "creepGoldNote": "m_iCreepKillGold may include imps. No other gold field is added.",
+        "numericPass": false,
+        "qualified": true,
+        "unresolvedFaults": [
+          "overlapping allied control",
+          "unprotected close rune acquisition",
+          "defensive stun during ordinary lane",
+          "tower attack under visible counterpressure"
+        ]
+      },
+      "report": "docs/BOT_MATCH_REGRESSION_9136876152.md"
     }
   ],
   "temporaryRollbacks": [
