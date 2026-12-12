@@ -78,19 +78,28 @@ local function follow()
     assert(#s.movements()==1)
     local leg=assert(s.bot.publicLaneRetreat,'592.600 submitted step forgotten')
     local d=leg.destination
-    assert(math.abs(d.x+5599)<2 and math.abs(d.y-4801)<2,tostring(d.x)..','..tostring(d.y))
-    -- Synthetic intervening 30 Hz turn and walk. Include several frames
+    -- The emergency now shares the screened router. Verify its complete
+    -- segment instead of requiring the historical unchecked fountain ray.
+    local origin=s.bot:GetLocation()
+    assert(s.env.GetUnitToLocationDistance(s.bot,d)<=600.001)
+    for _,enemy in ipairs(s.enemies)do
+        local p=enemy:GetLocation();local dx,dy=d.x-origin.x,d.y-origin.y
+        local k=math.max(0,math.min(1,((p.x-origin.x)*dx+(p.y-origin.y)*dy)/(dx*dx+dy*dy)))
+        local x,y=p.x-origin.x-k*dx,p.y-origin.y-k*dy
+        assert(x*x+y*y>(s.env.GetUnitToUnitDistance(s.bot,enemy)-32)^2,'intercepted emergency segment')
+    end
+    -- Counterfactual movement follows the selected safe segment, not the old\n    -- replay endpoint. Synthetic intervening 30 Hz turn/walk includes frames
     -- with an active order but no displacement and the WK still alongside.
     local deadline=leg.deadline
     b.action=s.env.BOT_ACTION_TYPE_MOVE_TO
     for i=1,21 do
-        local p=math.max(0,i-3)/19
-        s.clock,b.x,b.y=592.600+i/30,-5518+36*p,5396-251*p
+        local progress=math.max(0,i-3)/19*.4
+        s.clock,b.x,b.y=592.600+i/30,origin.x+(d.x-origin.x)*progress,origin.y+(d.y-origin.y)*progress
         assert(s.roam.GetDesire()==1.25)
         s.roam.Think()
         assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg and leg.deadline==deadline,'reissued at '..s.clock)
     end
-    s.clock,b.x,b.y,b.hp=593.333,-5482,5145,472
+    s.clock,b.x,b.y,b.hp=593.333,origin.x+(d.x-origin.x)*.4,origin.y+(d.y-origin.y)*.4,472
     s.target.v.x,s.target.v.y,s.target.v.hp=-5185,5496,203
     s.wk.v.x,s.wk.v.y=-5610,5339
     s:budget(483)
@@ -106,7 +115,8 @@ local function testFinish()
         assert(s.roam.GetDesire()==1.10)
         s.roam.Think()
         assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg and leg.deadline==deadline)
-        s.clock,s.bot.v.x,s.bot.v.y,s.bot.v.hp=593.633,-5493,5073,475
+        local d=leg.destination
+        s.clock,s.bot.v.x,s.bot.v.y,s.bot.v.hp=593.633,-5518+(d.x+5518)*.6,5396+(d.y-5396)*.6,475
         s:budget(434)
     end
     s.clock,s.bot.v.x,s.bot.v.y=594,leg.destination.x,leg.destination.y

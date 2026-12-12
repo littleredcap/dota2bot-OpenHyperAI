@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "bfd121f723aaa4c7b7dfd98e0d9b310a55c1d4fd",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "3beb18482b6c26c2ee072bac530da8363e4fe97e37a8248d39a7fc8335109a34",
+      "resultSha256": "8246e922a19ad19810f7286e74aa898daf969a504b47048537995391bc608bb0",
+      "issues": [
+        "LANE-ESCAPE-ROUTE",
+        "LANE-ALLY-EXIT"
+      ],
+      "operations": [
+        {
+          "startLine": 2597,
+          "before": [],
+          "after": [
+            "-- Emergency movement must not bypass the existing route screening merely\r\n",
+            "-- because a hero is outside the two ordinary short-trade pilot actors.\r\n",
+            "-- Admission and the selected writer share this opening side-lane scope.\r\n",
+            "function J.RequiresLaneRetreatRoute(bot)\r\n",
+            "    return inSideLaneWindow(bot,DotaTime())\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2848,
+          "before": [
+            "    if not eligibleForTradeRetreat(bot,DotaTime()) then\r\n"
+          ],
+          "after": [
+            "    if not J.RequiresLaneRetreatRoute(bot) then\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "2bf1248d9dd4d9b936e32302f1a2bdab58c7aaefa23d3129c51da043b7d125fd",
+      "resultSha256": "3f61ad3ed113511a6e9b53ed7941e36f4451a473e48c23aad5eac3b65db2500c",
+      "issues": [
+        "LANE-ESCAPE-ROUTE",
+        "LANE-ALLY-EXIT"
+      ],
+      "operations": [
+        {
+          "startLine": 337,
+          "before": [
+            "            if bot:HasModifier(\"modifier_teleporting\") or not (risk and risk.sideLaneRetreatRouting)\r\n"
+          ],
+          "after": [
+            "            if bot:HasModifier(\"modifier_teleporting\") or not J.RequiresLaneRetreatRoute(bot)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

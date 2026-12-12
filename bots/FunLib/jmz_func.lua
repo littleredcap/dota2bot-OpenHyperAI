@@ -2595,6 +2595,14 @@ local function eligibleForTradeRetreat(bot, at)
     return openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot, at) or false
 end
 
+-- Emergency movement must not bypass the existing route screening merely
+-- because a hero is outside the two ordinary short-trade pilot actors.
+-- Admission and the selected writer share this opening side-lane scope.
+function J.RequiresLaneRetreatRoute(bot)
+    return inSideLaneWindow(bot,DotaTime())
+end
+
+
 -- Only a projectile already tracking this visible enemy can reserve the
 -- next fraction of a second. No cross-tick claim or queued follow-up.
 function J.HasImminentLaneStun(bot, target, spell)
@@ -2846,7 +2854,7 @@ end
 function J.GetLaneRetreatDestination(bot,risk)
     if risk==nil then return nil end
     if risk.laneExit then return risk.laneExit.destination end
-    if not eligibleForTradeRetreat(bot,DotaTime()) then
+    if not J.RequiresLaneRetreatRoute(bot) then
         return J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),laneTradeStep)
     end
     return selectLaneRetreatWaypoint(bot,bot.publicLaneRetreat,risk)
