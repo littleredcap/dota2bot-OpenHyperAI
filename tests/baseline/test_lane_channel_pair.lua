@@ -428,5 +428,156 @@ test('ambiguous identity cannot authorize a short step',function()
     s.dk.v.pid=-1
     s:act();check(#s.actions==0)
 end)
+local function held(kind)
+    local s=setup()
+    s:free()
+    s.d.v.hp=240
+    s.bot.v.mode=2
+    s.bot.v.target=s.dk
+    s.lock=kind or 'modifier_stunned'
+    s.dk.v.modifiers={[s.lock]=true}
+    s.dk.v.modifierDurations={[s.lock]=1.65}
+    s.dk.v.stunned=s.lock=='modifier_stunned'
+    s.dk.v.hexed=not s.dk.v.stunned
+    s:near()
+    return s
+end
+test('one in-range swing after an observed stun, same current target',function()
+    local s=held()
+    s:act()
+    check(s:issued('attack',s.dk)==1 and s:issued('move')==0)
+end)
+test('one in-range swing after hex',function()
+    local s=held('modifier_shadow_shaman_voodoo')
+    s:act()
+    check(s:issued('attack',s.dk)==1)
+end)
+test('attack cooldown and windup can finish within the observed hold',function()
+    local s=setup();s:near()
+    s.bot.v.last=s.game-.8
+    s:act()
+    check(s:issued('attack',s.dk)==1)
+end)
+test('same selected target in attack mode can finish an allied channel',function()
+    local s=setup();s:near()
+    s.bot.v.mode,s.bot.v.target=2,s.dk
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('a confirmed engine attack can wait without resubmission',function()
+    local s=setup();s:near()
+    local b=s.bot.v
+    b.last=s.game-.8
+    s:act();check(s:issued('attack',s.dk)==1)
+    s:step(.1);b.mode,b.action,b.attackTarget=16,4,s.dk
+    check(s:act()==.9 and #s.actions==1)
+    s:step(.15)
+    check(s:act()==.9 and #s.actions==1)
+    s:step(.5);b.last=s.game
+    check(s:act()==0 and #s.actions==1)
+end)
+test('submission alone cannot retain the mode',function()
+    local s=setup();s:near();s.bot.v.last=s.game-.8
+    s:act();s:step(.05);check(s:act()==0 and #s.actions==1)
+end)
+test('a new last hit can preempt the waiting attack',function()
+    local s=setup();s:near();s.bot.v.last=s.game-.8
+    s:act()
+    s:step(.1);s.bot.v.mode,s.bot.v.action,s.bot.v.attackTarget=16,4,s.dk
+    local c=s.unit{team=3,pid=-1,x=6073,y=-5360,hp=32}
+    s.nearby={c}
+    s:act()
+    check(s:issued('attack',c)==1 and s:issued('attack',s.dk)==1)
+end)
+local function waiting()
+    local s=setup();s:near();s.bot.v.last=s.game-.8
+    s:act()
+    check(s:issued('attack',s.dk)==1)
+    s:step(.1);s.bot.v.mode,s.bot.v.action,s.bot.v.attackTarget=16,4,s.dk
+    return s
+end
+test('early channel release cancels only the waiting engine order',function()
+    local s=waiting();s.ss.v.channel=false
+    s:act();check(s:issued('clear')==1 and s:issued('attack')==1)
+    check(s.actions[#s.actions][2]==false,'hard clear')
+    s:step(.05);s:act();check(s:issued('clear')==1)
+end)
+test('unplanned target displacement cannot start a chase',function()
+    local s=waiting();s.dk.v.y=s.dk.v.y+200
+    s:act();check(s:issued('clear')==1 and s:issued('move')==0)
+end)
+test('a begun windup survives early release',function()
+    local s=waiting();s.bot.v.activity,s.bot.v.cycle=1503,.02
+    s.ss.v.channel=false
+    s:act();check(s:issued('clear')==0 and s:issued('attack')==1)
+end)
+test('mode handoff releases the waiting claim',function()
+    local s=waiting();s.roam.OnEnd()
+    check(s:act()==0 and s:issued('clear')==0)
+end)
+test('a different current task cannot be cleared',function()
+    local s=waiting();s.bot.v.target=s.wl
+    s:act();check(s:issued('clear')==0 and s.bot.v.target==s.wl)
+end)
+test('timeout cannot renew the pending swing',function()
+    local s=waiting();s:step(.8)
+    s:act();check(s:issued('clear')==1 and s:issued('attack')==1)
+end)
+test('waiting on a different engine target has no ownership',function()
+    local s=waiting();s.bot.v.attackTarget=s.wl
+    s.ss.v.channel=false
+    s:act();check(s:issued('clear')==0)
+end)
+test('current unseen target can be released without hidden-state queries',function()
+    local s=waiting();s.dk.v.hidden=true
+    function s.dk:GetLocation()error('hidden position')end
+    function s.dk:GetModifierRemainingDuration()error('hidden duration')end
+    s:act();check(s:issued('clear')==1)
+end)
+test('stun with no remaining duration cannot nominate a hit',function()
+    local s=held();s.dk.v.modifierDurations={}
+    s:act();check(#s.actions==0)
+end)
+test('free root alone cannot suppress a caster',function()
+    local s=held();s.dk.v.stunned=false;s.dk.v.rooted=true
+    s.dk.v.modifiers={modifier_rooted=true}
+    s.dk.v.modifierDurations={modifier_rooted=3}
+    s:act();check(#s.actions==0)
+end)
+test('waiting too long still loses the opportunity',function()
+    local s=setup();s:near();s.bot.v.last=s.game+.4
+    s:act();check(#s.actions==0)
+end)
+test('ordinary current target is preserved',function()
+    local s=held();s.bot.v.target=s.wl
+    s:act();check(#s.actions==0 and s.bot.v.target==s.wl)
+end)
+test('a short step must still precede the exact target attack',function()
+    local s=held()
+    s.bot.v.y=s.bot.v.y-60
+    s:act();check(s:issued('move')==1 and s:issued('attack')==0)
+    local point=s.actions[1][2]
+    s:step(.25);s.bot.v.mode,s.bot.v.x,s.bot.v.y=16,point.x,point.y
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('attack mode without a selected hero cannot acquire one',function()
+    local s=held();s.bot.v.target=nil
+    s:act();check(#s.actions==0)
+end)
+test('a new queued spell releases the old waiting claim',function()
+    local s=waiting();s.bot.v.queued=1
+    s:act();check(s:issued('clear')==0)
+    s.bot.v.queued=0;s.ss.v.channel=false
+    s:step(.05);check(s:act()==0 and s:issued('clear')==0)
+end)
+test('same target selected by another attack after a handoff is not reclaimed',function()
+    local s=waiting();s.bot.v.attackTarget=s.wl;s:act()
+    s.bot.v.attackTarget=s.dk;s.ss.v.channel=false
+    s:step(.05);check(s:act()==0 and s:issued('clear')==0)
+end)
+test('repeated public source in the hero scan cannot hide the opportunity',function()
+    local s=held();s.enemies={s.dk,s.wl,s.dk}
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+
 print('Lane paired creep and control: '..passed..' passed, '..#errors..' failed')
 if #errors>0 then error(table.concat(errors,'\n')) end

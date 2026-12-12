@@ -247,7 +247,38 @@ end
 --可优化补充捡物品的逻辑在这里,移动换物品的逻辑到物品购买里
 -- An optional bid after ordinary role, lane and tower work. Never set a
 -- sticky hero target or issue an attack order from outside attack range.
-local channelPick,channelLeg
+local channelPick,channelLeg,channelPending
+-- Retain only our engine-confirmed attack. Cancellation is an intent;
+-- Think owns the single clear, and a begun windup is never cleared here.
+local function retainChannelAttack(risk)
+    local leg=channelLeg
+    if not leg or not leg.attackAt then return end
+    local at=DotaTime()
+    if at<leg.attackAt or bot:GetLastAttackTime()>leg.lastRelease then leg.attackAt=nil;return end
+    if targetUnit or towerCreepMode or pickedItem or coveredPush or not risk
+        or risk.disengage or risk.laneExit or risk.unsafe or risk.fieldPresent
+        or risk.unknownDot or (risk.dotDamage or 0)>0 or (risk.possibleDotDamage or 0)>0
+        or bot:IsRooted() or bot:IsDisarmed() or bot:IsHexed() or J.CanNotUseAction(bot) then
+        leg.attackAt=nil;return
+    end
+    local target=bot:GetAttackTarget()
+    local selected=bot:GetTarget()
+    if selected and selected~=target and J.GetObservedSourceKey(bot,selected)~=leg.key then
+        leg.attackAt=nil;return
+    end
+    if target~=leg.attackUnit and (not J.IsValidHero(target) or J.GetObservedSourceKey(bot,target)~=leg.key) then leg.attackAt=nil;return end
+    if bot:GetCurrentActionType()~=BOT_ACTION_TYPE_ATTACK then leg.attackAt=nil;return end
+    if J.IsAttacking(bot) then
+        if at<leg.attackBy and at<leg.ends then return "hold" end
+        leg.attackAt=nil;return
+    end
+    if at>=leg.attackBy or at>=leg.ends or not J.IsValidHero(target)
+        or GetUnitToUnitDistance(bot,target)>bot:GetAttackRange()
+        or not J.LaneControlHitRemaining(bot,target,leg.attackBy-at-0.2) then return "cancel" end
+    return "hold"
+end
+
+
 local function channelHit(risk)
     if not beSpecialCarry or towerCreepMode or targetUnit or pickedItem or coveredPush or X.CanNotUseAttack(bot) then return end
     local at=DotaTime()
@@ -255,7 +286,7 @@ local function channelHit(risk)
         if at<channelLeg.start or at>=channelLeg.ends then channelLeg=nil
         elseif channelLeg.done or at>=channelLeg.arrive then return end
     end
-    local target,step,left=J.LaneChannelHit(bot,risk)
+    local target,step,left=J.LaneControlHit(bot,risk)
     if not target then return end
     local key=J.GetObservedSourceKey(bot,target)
     if type(key)~="string" or (channelLeg and channelLeg.key~=key) then return end
@@ -280,6 +311,12 @@ local function submitChannelHit(expected,risk)
     else
         channelLeg.done=true
         if not X.SubmitSelectedAttack(unit,"channel-follow") then return end
+        channelLeg.lastRelease=bot:GetLastAttackTime()
+        channelLeg.attackAt=at
+        channelLeg.attackUnit=unit
+        local point=bot:GetAttackPoint()/math.max(.01,bot:GetAttackSpeed())
+        local wait=math.max(0,channelLeg.lastRelease+bot:GetSecondsPerAttack()-GameTime()-point)
+        channelLeg.attackBy=math.min(channelLeg.ends,at+wait+point+0.2)
         stage="attack"
     end
     if bot.xingyiLaneSafetyTrace then
@@ -290,6 +327,7 @@ end
 
 function GetDesire()
     channelPick=nil
+    channelPending=false
     selectedRetreat = false
     if bot:IsAlive() then
         local emergency, risk = J.ShouldDisengageLane(bot)
@@ -466,6 +504,8 @@ function GetDesire()
 	end
     local sample=bot.publicLaneThreat
     if sample and sample.at==DotaTime() then
+        channelPending=retainChannelAttack(sample.risk)
+        if channelPending then return BOT_MODE_DESIRE_VERYHIGH end
         channelPick=channelHit(sample.risk)
         if channelPick then return BOT_MODE_DESIRE_VERYHIGH end
     end
@@ -482,7 +522,7 @@ end
 function OnEnd()
     channelPick=nil
     jointCreep=nil
-    if channelLeg then channelLeg.done=true end
+    if channelLeg then channelLeg.done=true;channelLeg.attackAt=nil end
     selectedRetreat = false
     if bot.publicLaneRetreat then bot.publicLaneRetreat.stationary=nil end
     if coveredPush then noteCover("yield",towerCreep,"mode-end") end
@@ -508,7 +548,7 @@ function Think()
     local alternate = bot.publicLaneRetreat and J.RecheckLaneRetreatProgress(bot,risk)
     if selectedRetreat or emergency or exit then
         channelPick=nil
-        if channelLeg then channelLeg.done=true end
+        if channelLeg then channelLeg.done=true;channelLeg.attackAt=nil end
         if coveredPush then noteCover("yield",towerCreep,"retreat");releaseSelection(towerCreep) end
         selectedRetreat = false
         if not emergency and not exit then return end
@@ -553,6 +593,15 @@ function Think()
     end
 	if J.CanNotUseAction(bot) then return end
 	
+    if channelPending then
+        local still=retainChannelAttack(risk)
+        channelPending=false
+        if still=="cancel" and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and not J.IsAttacking(bot) then
+            bot:Action_ClearActions(false)
+            channelLeg.attackAt=nil
+        end
+        return
+    end
     if channelPick then
         local expected=channelPick
         channelPick=nil

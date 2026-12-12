@@ -1,0 +1,293 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "8d6c2722b54d25bc2a10452d20b343b7785b73d1",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "5bdb2cc6172ef04450a5525ef48008790da63a3c00686e9cf4309f4240eb2a1a",
+      "resultSha256": "2eb1926aa4d49dccf81e75546b0394d0db5b59486c6931e0b5cb440d8cd19b33",
+      "issues": [
+        "LANE-CONTROL-SWING"
+      ],
+      "operations": [
+        {
+          "startLine": 2642,
+          "before": [
+            "-- A nearby teammate maintaining Shackles cannot also supply a creep hit.\r\n",
+            "-- Spend the idle swing only while the visible lock can cover a short step,\r\n",
+            "-- the hit and the time to retrace that step. Never assume the full channel.\r\n",
+            "function J.LaneChannelHit(bot,risk)\r\n"
+          ],
+          "after": [
+            "-- One visible disable supports at most one short approach and one hit.\r\n",
+            "-- Current task and safety ownership is retained by TeamRoam.\r\n",
+            "local function laneHitHold(bot,target)\r\n",
+            "    if target:HasModifier(\"modifier_shadow_shaman_shackles\") and (target:IsStunned() or target:IsRooted()) then\r\n",
+            "        for _,ally in ipairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do\r\n",
+            "            if ally~=bot and J.IsValidHero(ally) and ally:GetTeam()==bot:GetTeam()\r\n",
+            "                and not ally:IsIllusion() and ally:IsChanneling()\r\n",
+            "                and GetUnitToUnitDistance(ally,target)<=900\r\n",
+            "                and J.GetHP(ally)>=0.35 and ally:GetActiveMode()~=BOT_MODE_RETREAT then\r\n",
+            "                local active=ally:GetCurrentActiveAbility()\r\n",
+            "                if active and active:GetName()==\"shadow_shaman_shackles\" then\r\n",
+            "                    return ownModifierRemaining(target,\"modifier_shadow_shaman_shackles\"),\"channel\"\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    local left=0\r\n",
+            "    if target:IsStunned() then left=ownModifierRemaining(target,\"modifier_stunned\") or 0 end\r\n",
+            "    if target:IsHexed() then\r\n",
+            "        left=math.max(left,ownModifierRemaining(target,\"modifier_shadow_shaman_voodoo\") or 0,\r\n",
+            "                           ownModifierRemaining(target,\"modifier_lion_voodoo\") or 0)\r\n",
+            "    end\r\n",
+            "    if left>0 then return left,\"disable\" end\r\n",
+            "end\r\n",
+            "\r\n",
+            "function J.LaneControlHitRemaining(bot,target,needed)\r\n",
+            "    local left=laneHitHold(bot,target)\r\n",
+            "    return left and left>math.max(0,needed) and left<math.huge\r\n",
+            "end\r\n",
+            "\r\n",
+            "function J.LaneControlHit(bot,risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 2653,
+          "before": [
+            "    if range>320 or bot:GetTarget() or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()\r\n"
+          ],
+          "after": [
+            "    if range>320 or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()\r\n"
+          ]
+        },
+        {
+          "startLine": 2656,
+          "before": [
+            "    if mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM then return end\r\n"
+          ],
+          "after": [
+            "    if mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_ATTACK then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 2659,
+          "before": [
+            "    local target,count=nil,0\r\n",
+            "    local hold=\"modifier_shadow_shaman_shackles\"\r\n"
+          ],
+          "after": [
+            "    local selected=bot:GetTarget()\r\n",
+            "    local target,left,kind,count=nil,nil,nil,0\r\n",
+            "    local seen={}\r\n"
+          ]
+        },
+        {
+          "startLine": 2662,
+          "before": [
+            "        if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then\r\n"
+          ],
+          "after": [
+            "        if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy)\r\n",
+            "            and not seen[J.GetObservedSourceKey(bot,enemy)] then\r\n",
+            "            seen[J.GetObservedSourceKey(bot,enemy)]=true\r\n"
+          ]
+        },
+        {
+          "startLine": 2664,
+          "before": [
+            "            if enemy:HasModifier(hold) then\r\n"
+          ],
+          "after": [
+            "            local remaining,source=laneHitHold(bot,enemy)\r\n",
+            "            if remaining and (not selected or samePublicSource(bot,selected,enemy)) then\r\n"
+          ]
+        },
+        {
+          "startLine": 2666,
+          "before": [
+            "                target=enemy\r\n"
+          ],
+          "after": [
+            "                target,left,kind=enemy,remaining,source\r\n"
+          ]
+        },
+        {
+          "startLine": 2672,
+          "before": [
+            "        or not (target:IsStunned() or target:IsRooted()) then return end\r\n"
+          ],
+          "after": [
+            "        or (selected and not samePublicSource(bot,selected,target))\r\n",
+            "        or (mode==BOT_MODE_ATTACK and not selected) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 2682,
+          "before": [
+            "    local left=ownModifierRemaining(target,hold)\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 2685,
+          "before": [
+            "    local caster\r\n",
+            "    for _,ally in ipairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do\r\n",
+            "        if ally~=bot and J.IsValidHero(ally) and ally:GetTeam()==bot:GetTeam() and not ally:IsIllusion()\r\n",
+            "            and ally:IsChanneling() and GetUnitToUnitDistance(ally,target)<=900 then\r\n",
+            "            local active=ally:GetCurrentActiveAbility()\r\n",
+            "            if active and active:GetName()==\"shadow_shaman_shackles\" then caster=ally end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not caster or J.GetHP(caster)<0.35 or caster:GetActiveMode()==BOT_MODE_RETREAT then return end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 2697,
+          "before": [
+            "    local wait=bot:GetLastAttackTime()+bot:GetSecondsPerAttack()-GameTime()-point\r\n",
+            "    if wait>walk then return end\r\n",
+            "    local budget=walk+point+walk+0.2\r\n"
+          ],
+          "after": [
+            "    -- LastAttackTime is the preceding release. A new windup may start\r\n",
+            "    -- once the remaining interval minus this windup has elapsed.\r\n",
+            "    local wait=math.max(0,bot:GetLastAttackTime()+bot:GetSecondsPerAttack()-GameTime()-point)\r\n",
+            "    local budget=math.max(walk,wait)+point+walk+0.2\r\n"
+          ]
+        },
+        {
+          "startLine": 2701,
+          "before": [
+            "    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack()+walk,true,J.GetMortalStrikeBonus(bot))\r\n"
+          ],
+          "after": [
+            "    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack()+math.max(walk,wait),true,J.GetMortalStrikeBonus(bot))\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "7b1deaf39eb63e8bc117b40a55f896ef92c593a2f4ee406c61f7dd315263eb5b",
+      "resultSha256": "72db1675cbed9ef06cfef50c0cf7cba06b44f0108b163c8665a2a762408a1365",
+      "issues": [
+        "LANE-CONTROL-SWING"
+      ],
+      "operations": [
+        {
+          "startLine": 249,
+          "before": [
+            "local channelPick,channelLeg\r\n"
+          ],
+          "after": [
+            "local channelPick,channelLeg,channelPending\r\n",
+            "-- Retain only our engine-confirmed attack. Cancellation is an intent;\r\n",
+            "-- Think owns the single clear, and a begun windup is never cleared here.\r\n",
+            "local function retainChannelAttack(risk)\r\n",
+            "    local leg=channelLeg\r\n",
+            "    if not leg or not leg.attackAt then return end\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if at<leg.attackAt or bot:GetLastAttackTime()>leg.lastRelease then leg.attackAt=nil;return end\r\n",
+            "    if targetUnit or towerCreepMode or pickedItem or coveredPush or not risk\r\n",
+            "        or risk.disengage or risk.laneExit or risk.unsafe or risk.fieldPresent\r\n",
+            "        or risk.unknownDot or (risk.dotDamage or 0)>0 or (risk.possibleDotDamage or 0)>0\r\n",
+            "        or bot:IsRooted() or bot:IsDisarmed() or bot:IsHexed() or J.CanNotUseAction(bot) then\r\n",
+            "        leg.attackAt=nil;return\r\n",
+            "    end\r\n",
+            "    local target=bot:GetAttackTarget()\r\n",
+            "    local selected=bot:GetTarget()\r\n",
+            "    if selected and selected~=target and J.GetObservedSourceKey(bot,selected)~=leg.key then\r\n",
+            "        leg.attackAt=nil;return\r\n",
+            "    end\r\n",
+            "    if target~=leg.attackUnit and (not J.IsValidHero(target) or J.GetObservedSourceKey(bot,target)~=leg.key) then leg.attackAt=nil;return end\r\n",
+            "    if bot:GetCurrentActionType()~=BOT_ACTION_TYPE_ATTACK then leg.attackAt=nil;return end\r\n",
+            "    if J.IsAttacking(bot) then\r\n",
+            "        if at<leg.attackBy and at<leg.ends then return \"hold\" end\r\n",
+            "        leg.attackAt=nil;return\r\n",
+            "    end\r\n",
+            "    if at>=leg.attackBy or at>=leg.ends or not J.IsValidHero(target)\r\n",
+            "        or GetUnitToUnitDistance(bot,target)>bot:GetAttackRange()\r\n",
+            "        or not J.LaneControlHitRemaining(bot,target,leg.attackBy-at-0.2) then return \"cancel\" end\r\n",
+            "    return \"hold\"\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 257,
+          "before": [
+            "    local target,step,left=J.LaneChannelHit(bot,risk)\r\n"
+          ],
+          "after": [
+            "    local target,step,left=J.LaneControlHit(bot,risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 282,
+          "before": [],
+          "after": [
+            "        channelLeg.lastRelease=bot:GetLastAttackTime()\r\n",
+            "        channelLeg.attackAt=at\r\n",
+            "        channelLeg.attackUnit=unit\r\n",
+            "        local point=bot:GetAttackPoint()/math.max(.01,bot:GetAttackSpeed())\r\n",
+            "        local wait=math.max(0,channelLeg.lastRelease+bot:GetSecondsPerAttack()-GameTime()-point)\r\n",
+            "        channelLeg.attackBy=math.min(channelLeg.ends,at+wait+point+0.2)\r\n"
+          ]
+        },
+        {
+          "startLine": 292,
+          "before": [],
+          "after": [
+            "    channelPending=false\r\n"
+          ]
+        },
+        {
+          "startLine": 468,
+          "before": [],
+          "after": [
+            "        channelPending=retainChannelAttack(sample.risk)\r\n",
+            "        if channelPending then return BOT_MODE_DESIRE_VERYHIGH end\r\n"
+          ]
+        },
+        {
+          "startLine": 484,
+          "before": [
+            "    if channelLeg then channelLeg.done=true end\r\n"
+          ],
+          "after": [
+            "    if channelLeg then channelLeg.done=true;channelLeg.attackAt=nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 510,
+          "before": [
+            "        if channelLeg then channelLeg.done=true end\r\n"
+          ],
+          "after": [
+            "        if channelLeg then channelLeg.done=true;channelLeg.attackAt=nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 555,
+          "before": [],
+          "after": [
+            "    if channelPending then\r\n",
+            "        local still=retainChannelAttack(risk)\r\n",
+            "        channelPending=false\r\n",
+            "        if still==\"cancel\" and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and not J.IsAttacking(bot) then\r\n",
+            "            bot:Action_ClearActions(false)\r\n",
+            "            channelLeg.attackAt=nil\r\n",
+            "        end\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

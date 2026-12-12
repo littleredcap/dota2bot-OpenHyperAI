@@ -2640,10 +2640,38 @@ function J.GetMortalStrikeBonus(actor)
     return actor:GetAttackDamage()*(percent-100)/100
 end
 
--- A nearby teammate maintaining Shackles cannot also supply a creep hit.
--- Spend the idle swing only while the visible lock can cover a short step,
--- the hit and the time to retrace that step. Never assume the full channel.
-function J.LaneChannelHit(bot,risk)
+-- One visible disable supports at most one short approach and one hit.
+-- Current task and safety ownership is retained by TeamRoam.
+local function laneHitHold(bot,target)
+    if target:HasModifier("modifier_shadow_shaman_shackles") and (target:IsStunned() or target:IsRooted()) then
+        for _,ally in ipairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do
+            if ally~=bot and J.IsValidHero(ally) and ally:GetTeam()==bot:GetTeam()
+                and not ally:IsIllusion() and ally:IsChanneling()
+                and GetUnitToUnitDistance(ally,target)<=900
+                and J.GetHP(ally)>=0.35 and ally:GetActiveMode()~=BOT_MODE_RETREAT then
+                local active=ally:GetCurrentActiveAbility()
+                if active and active:GetName()=="shadow_shaman_shackles" then
+                    return ownModifierRemaining(target,"modifier_shadow_shaman_shackles"),"channel"
+                end
+            end
+        end
+        return
+    end
+    local left=0
+    if target:IsStunned() then left=ownModifierRemaining(target,"modifier_stunned") or 0 end
+    if target:IsHexed() then
+        left=math.max(left,ownModifierRemaining(target,"modifier_shadow_shaman_voodoo") or 0,
+                           ownModifierRemaining(target,"modifier_lion_voodoo") or 0)
+    end
+    if left>0 then return left,"disable" end
+end
+
+function J.LaneControlHitRemaining(bot,target,needed)
+    local left=laneHitHold(bot,target)
+    return left and left>math.max(0,needed) and left<math.huge
+end
+
+function J.LaneControlHit(bot,risk)
     if not risk or not risk.sideLaneRetreatRouting or risk.disengage or risk.laneExit
         or risk.unsafe or risk.fieldPresent or risk.unknownField or risk.unknownProjectile
         or risk.unknownDot or (risk.dotDamage or 0)>0 or (risk.possibleDotDamage or 0)>0
@@ -2651,26 +2679,31 @@ function J.LaneChannelHit(bot,risk)
         or bot.publicLaneRetreat or bot:HasModifier("modifier_warlock_fatal_bonds")
         or bot:HasModifier("modifier_flask_healing") or J.GetHP(bot)<0.65 then return end
     local range=bot:GetAttackRange()
-    if range>320 or bot:GetTarget() or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()
+    if range>320 or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()
         or J.IsAttacking(bot) or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsDisarmed() then return end
     local mode=bot:GetActiveMode()
-    if mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM then return end
+    if mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_ATTACK then return end
     local action=bot:GetCurrentActionType()
     if action~=BOT_ACTION_TYPE_NONE and action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_IDLE then return end
-    local target,count=nil,0
-    local hold="modifier_shadow_shaman_shackles"
+    local selected=bot:GetTarget()
+    local target,left,kind,count=nil,nil,nil,0
+    local seen={}
     for _,enemy in ipairs(bot:GetNearbyHeroes(1000,true,BOT_MODE_NONE)) do
-        if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+        if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy)
+            and not seen[J.GetObservedSourceKey(bot,enemy)] then
+            seen[J.GetObservedSourceKey(bot,enemy)]=true
             count=count+1
-            if enemy:HasModifier(hold) then
+            local remaining,source=laneHitHold(bot,enemy)
+            if remaining and (not selected or samePublicSource(bot,selected,enemy)) then
                 if target then return end
-                target=enemy
+                target,left,kind=enemy,remaining,source
             end
         end
     end
     if not target or count>2 or target:GetTeam()~=GetOpposingTeam()
         or target:IsInvulnerable() or target:IsAttackImmune() or target:IsNightmared()
-        or not (target:IsStunned() or target:IsRooted()) then return end
+        or (selected and not samePublicSource(bot,selected,target))
+        or (mode==BOT_MODE_ATTACK and not selected) then return end
     local wave=false
     for _,enemySide in ipairs({true,false}) do
         for _,creep in ipairs(bot:GetNearbyLaneCreeps(800,enemySide)) do
@@ -2680,26 +2713,17 @@ function J.LaneChannelHit(bot,risk)
         if wave then break end
     end
     if not wave then return end
-    local left=ownModifierRemaining(target,hold)
     local speed,d=bot:GetCurrentMovementSpeed(),GetUnitToUnitDistance(bot,target)
     if not (left and left>0 and left<math.huge) or speed<=0 or d>range+100 then return end
-    local caster
-    for _,ally in ipairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do
-        if ally~=bot and J.IsValidHero(ally) and ally:GetTeam()==bot:GetTeam() and not ally:IsIllusion()
-            and ally:IsChanneling() and GetUnitToUnitDistance(ally,target)<=900 then
-            local active=ally:GetCurrentActiveAbility()
-            if active and active:GetName()=="shadow_shaman_shackles" then caster=ally end
-        end
-    end
-    if not caster or J.GetHP(caster)<0.35 or caster:GetActiveMode()==BOT_MODE_RETREAT then return end
     local step=d>range and d-range+12 or 0
     local walk=step/speed
     local point=bot:GetAttackPoint()/math.max(.01,bot:GetAttackSpeed())
-    local wait=bot:GetLastAttackTime()+bot:GetSecondsPerAttack()-GameTime()-point
-    if wait>walk then return end
-    local budget=walk+point+walk+0.2
+    -- LastAttackTime is the preceding release. A new windup may start
+    -- once the remaining interval minus this windup has elapsed.
+    local wait=math.max(0,bot:GetLastAttackTime()+bot:GetSecondsPerAttack()-GameTime()-point)
+    local budget=math.max(walk,wait)+point+walk+0.2
     if budget>=left or #bot:GetNearbyTowers(1000,true)>0 then return end
-    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack()+walk,true,J.GetMortalStrikeBonus(bot))
+    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack()+math.max(walk,wait),true,J.GetMortalStrikeBonus(bot))
         or visibleChannelControl(bot,budget,target) then return end
     return target,step,left
 end
