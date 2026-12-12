@@ -118,6 +118,14 @@ local function monitorPickup(candidate)
     traceRune("pickup-in-flight",candidate)
 end
 
+local function visibleRiverType(id,loc)
+    if type(GetRuneType)~="function" or type(IsLocationVisible)~="function" or not IsLocationVisible(loc) then return nil end
+    local kind=GetRuneType(id)
+    if type(kind)=="number" and (kind==RUNE_WATER or kind==RUNE_DOUBLEDAMAGE or kind==RUNE_HASTE
+        or kind==RUNE_ILLUSION or kind==RUNE_INVISIBILITY or kind==RUNE_REGENERATION
+        or kind==RUNE_ARCANE or kind==RUNE_SHIELD) then return kind end
+end
+
 -- Only a visible, identified Water rune can be declined on value. Reuse
 -- the local contest radius and the existing near-full health threshold.
 -- OnStart has not necessarily run yet, so read the live Bottle slot.
@@ -125,15 +133,13 @@ local function lowValueWaterTrip(id,loc,distance)
     return distance>1200 and bot:GetHealth()>bot:GetMaxHealth()*0.96
         and bot:GetMana()>=bot:GetMaxMana()
         and bot:GetItemSlotType(bot:FindItemSlot("item_bottle"))~=ITEM_SLOT_TYPE_MAIN
-        and type(RUNE_WATER)=="number" and type(GetRuneType)=="function"
-        and IsLocationVisible(loc) and GetRuneType(id)==RUNE_WATER
+        and type(RUNE_WATER)=="number" and visibleRiverType(id,loc)==RUNE_WATER
 end
 
 -- Probing an unknown point and acquiring a confirmed rune are distinct
 -- bounded phases. Selection proposes; only the existing executor commits.
-local function selectRuneEpisode(id,cycle,available,at,distance,spawn)
+local function selectRuneEpisode(attempt,cycle,available,at,distance,spawn)
     local phase=available and "acquire" or "probe"
-    local attempt=runeAttempts[id]
     if attempt and attempt.cycle==cycle then
         if attempt.phase=="acquire" then
             if not available or at>attempt.deadline then return nil end
@@ -183,10 +189,18 @@ function X.SelectPostHornRune()
                 cycle=cycle+1
             end
             local eligible=available or (spawn>0 and at-spawn<=3)
+            -- A probe can confirm the previous rune just before the boundary.
+            -- Only a different visible type at this point proves a new rune.
+            local before=available and attempt and attempt.cycle==cycle and attempt.beforeSpawn
+            local replacement=false
+            if before and at>=spawn and loc.x==before.x and loc.y==before.y and not ownsPickup(attempt) then
+                local kind=visibleRiverType(id,loc)
+                if kind and kind~=before.kind then attempt=nil; replacement=true end
+            end
             local phase,deadline
-            if eligible then phase,deadline=selectRuneEpisode(id,cycle,available,at,distance,spawn) end
+            if eligible then phase,deadline=selectRuneEpisode(attempt,cycle,available,at,distance,spawn) end
             if phase~=nil and not (available and not bounty and lowValueWaterTrip(id,loc,distance)) then
-                local candidate={id=id,status=status,distance=distance,location=loc,
+                local candidate={id=id,status=status,distance=distance,location=loc,spawn=spawn,replacement=replacement,
                     cycle=cycle,phase=phase,deadline=deadline,available=available,bounty=bounty,maxDistance=maxDistance}
                 if available and attempt and attempt.cycle==cycle and ownsPickup(attempt) then
                     candidate.inFlight=true
@@ -203,11 +217,18 @@ function X.SelectPostHornRune()
 end
 local function commitRuneAttempt(candidate)
     local attempt=runeAttempts[candidate.id]
-    if attempt==nil or attempt.cycle~=candidate.cycle or attempt.phase~=candidate.phase then
+    if candidate.replacement or not attempt or attempt.cycle~=candidate.cycle or attempt.phase~=candidate.phase then
         local confirmed=attempt and attempt.cycle==candidate.cycle
             and attempt.phase=="probe" and candidate.phase=="acquire"
-        runeAttempts[candidate.id]={cycle=candidate.cycle,phase=candidate.phase,deadline=candidate.deadline}
+        attempt={cycle=candidate.cycle,phase=candidate.phase,deadline=candidate.deadline}
+        runeAttempts[candidate.id]=attempt
         if confirmed then traceRune("probe-confirmed",candidate) end
+        if candidate.replacement then traceRune("rune-replaced",candidate) end
+    end
+    if candidate.available and not candidate.bounty and DotaTime()<candidate.spawn then
+        local loc=candidate.location
+        local kind=visibleRiverType(candidate.id,loc)
+        if kind then attempt.beforeSpawn={kind=kind,x=loc.x,y=loc.y} end
     end
 end
 
@@ -324,14 +345,15 @@ function Think()
         if X.CouldBlink(bot,candidate.location) then
             commitRuneAttempt(candidate);traceRune("blink-submitted",candidate);return
         end
-        commitRuneAttempt(candidate)
         -- R302: far PickUpRune submissions did not produce approach movement.
         -- Approach belongs to this existing executor, at the exact stable
         -- spawn point. Only close contact delegates the actual pickup.
         if candidate.distance>contactRange then
+            commitRuneAttempt(candidate)
             bot:Action_MoveToLocation(candidate.location)
             traceRune("pickup-approach-submitted",candidate)
         elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then
+            commitRuneAttempt(candidate)
             bot:Action_PickUpRune(candidate.id)
             local attempt=runeAttempts[candidate.id]
             attempt.issued=(attempt.issued or 0)+1

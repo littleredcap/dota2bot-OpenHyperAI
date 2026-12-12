@@ -313,6 +313,141 @@ test('bounded log identifies one decision without creating an attack bid',functi
  assert(s.bot.publicTowerHitTrace==nil)
 end)
 
+-- R365. Distances and health are measured. Directions use adjacent
+-- motion samples, since the command did not log exact tree coordinates.
+local function underFire(single)
+ local s=setup(single,'dragon_knight')
+ s.clock,s.bot.hp,s.bot.maxhp,s.bot.recent=58.900,399,720,true
+ s.env.LANE_TOP,s.env.LANE_BOT=1,3
+ function s.bot:GetAssignedLane()return 1 end
+ function s.item:GetCastRange()return 165 end
+ s.j.IsValidHero=s.actualIsValidHero
+ s.j.GetLocationTowardDistanceLocation=function(u,p,walk)
+  local a=u:GetLocation()
+  local k=walk/s.env.GetUnitToLocationDistance(u,p)
+  return {x=a.x+(p.x-a.x)*k,y=a.y+(p.y-a.y)*k}
+ end
+ function s:tree(distance,x,y)
+  local k=distance/math.sqrt(x*x+y*y)
+  self.trees[1].x,self.trees[1].y=x*k,y*k
+ end
+ function s:enemy(x,y)
+  local u=self.unit(x)
+  function u:GetLocation()return {x=self.x,y=y}end
+  self.nearby[#self.nearby+1]=u
+  return u
+ end
+ function s:consider()return self.x.ConsiderItemDesire[self.item:GetName()](self.item)end
+ function s:submit()return self.x.SetUseItem(self.item,1,'tree','test')end
+ s.treeOrder={1}
+ s:tree(683.2,-175,189)
+ return s
+end
+test('R365 58.900 writer rejects a walk back through enemy contact',function()
+ local s=underFire()
+ s:enemy(-40,216);s:enemy(40,603)
+ assert(s:submit()==false and #s.actions==0 and not s.cleared)
+end)
+test('R365 145.733 the safe side remains usable under the same damage',function()
+ local s=underFire()
+ s.clock,s.bot.hp=145.733,333
+ s:tree(514.4,-74,-34)
+ s:enemy(55,284);s:enemy(37,585)
+ s.friendlyTowers={s.unit(570)}
+ assert(s:consider()>0)
+ s:expect(1)
+end)
+test('eligible search also rejects movement toward visible contact',function()
+ local s=underFire()
+ s:enemy(-780,828)
+ assert(s:consider()==0 and #s.actions==0)
+ s:expect(nil)
+end)
+test('tower-side search cannot bypass the approach check',function()
+ local s=underFire()
+ s:enemy(-40,216)
+ s.friendlyTowers={s.unit(390)}
+ assert(s:consider()==0 and s:submit()==false and #s.actions==0)
+end)
+test('the same visible enemy on a safe route permits a long walk',function()
+ local s=underFire()
+ s:tree(683.2,175,-189);s:enemy(-780,828)
+ s:expect(1)
+end)
+test('a short move through the attacker is unsafe even with a farther endpoint',function()
+ local s=underFire(true)
+ s:tree(265,1,0);s:enemy(40,0)
+ s:expect(nil)
+end)
+test('a ready tree under fire never needs a new movement order',function()
+ local s=underFire()
+ s:tree(165,1,0);s:enemy(140,0)
+ s.env.GetUnitList=function()error('no walk')end
+ s:expect(1)
+end)
+test('margin is measured to the first cast position, not to the tree',function()
+ local s=underFire()
+ s:tree(190,1,0);s:enemy(200,0)
+ s:expect(1)
+end)
+test('a safe second candidate remains available',function()
+ local s=underFire()
+ s.treeOrder={1,2};s:tree(222,1,0);s.trees[2].x=-260
+ s:enemy(300,0)
+ s:expect(2)
+end)
+test('do not walk toward the second of two visible enemies',function()
+ local s=underFire()
+ s:tree(270,1,0);s:enemy(-190,0);s:enemy(300,0)
+ s:expect(nil)
+end)
+test('new contact after selection is checked again at the writer',function()
+ local s=underFire()
+ assert(s:consider()>0)
+ s:enemy(-40,216)
+ assert(s:submit()==false and #s.actions==0)
+end)
+test('blocked route can be reconsidered when contact ends',function()
+ local s=underFire()
+ s:enemy(-780,828);s:expect(nil)
+ s.bot.recent=false
+ s:expect(1)
+end)
+test('the nearest tree remains an ordinary order without a recent hit',function()
+ local s=underFire()
+ s:tree(275,1,0);s:enemy(200,0);s.bot.recent=false
+ s:expect(1)
+end)
+test('mid and late game retain existing choice',function()
+ local s=underFire()
+ s:tree(260,1,0);s:enemy(200,0)
+ s.bot.GetAssignedLane=function()return 2 end;s:expect(1)
+ s.actions={};s.bot.GetAssignedLane=function()return 1 end;s.clock=600;s:expect(1)
+end)
+test('hidden contact cannot veto a tree or disclose its location',function()
+ local s=underFire()
+ local hidden=s:enemy(-40,216)
+ hidden.visible=false
+ hidden.GetLocation=function()error('fogged position')end
+ hidden.GetTeam=function()error('fogged team')end
+ s.bot.GetNearbyHeroes=function(_,_,enemy)return enemy and {} or s.allies end
+ s:expect(1)
+end)
+test('false contacts cannot block an otherwise valid retreat-side tree',function()
+ local s=underFire()
+ s:tree(240,1,0)
+ s:enemy(200,0).team=2;s:enemy(210,0).illusion=true;s:enemy(220,0).dead=true
+ s:expect(1)
+end)
+test('trace gives the route veto once across repeated checks',function()
+ local s=underFire()
+ s:enemy(-780,828);s.bot.xingyiLaneSafetyTrace=true
+ local lines={}
+ s.env.print=function(v)if v:find('[XY tango-tree-yield]',1,true)then lines[#lines+1]=v end end
+ s:expect(nil);s:expect(nil)
+ assert(#lines==1 and lines[1]:find('reason=approach-enemy',1,true))
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R315 Tango tree selection: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R315 Tango tree regression')

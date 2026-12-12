@@ -723,8 +723,11 @@ local function observeLaneRelease(bot,enemy,history,active,name,spell,at,elapsed
     local hit
     if flight and at<=flight.expires then
         if not bot:HasModifier(burnModifier) then
-            history.fireFlight=flight
+            if not flight.impactAt then history.fireFlight=flight end
         elseif fresh and bot:WasRecentlyDamagedByHero(enemy,elapsed+0.04) then
+            hit=flight
+        elseif flight.impactAt and not flight.interrupted and at>=flight.impactAt
+            and at-flight.impactAt<=interruptObservationWindow then
             hit=flight
         end
     end
@@ -742,13 +745,26 @@ local function observeLaneRelease(bot,enemy,history,active,name,spell,at,elapsed
         local target=enemy:GetAbilityTarget()
         observePublicAlias(bot,target)
         if not target or samePublicSource(bot,target,bot) then
-            history.laneCast={name=name,level=active:GetLevel(),capacity=capacity}
+            local level=active:GetLevel()
+            -- Require distinct consecutive visible frames of this use.
+            -- Multiple risk queries in a single frame add no evidence.
+            local repeated=prior and prior.name==name and prior.level==level and prior.capacity==capacity
+                and (fresh or (elapsed==0 and prior.repeated))
+            history.laneCast={name=name,level=level,capacity=capacity,repeated=repeated}
         end
         return nil,hit
     end
     if not prior or active or not spell or prior.capacity~=capacity
         or spell:GetName()~=prior.name or spell:GetLevel()~=prior.level then return nil,hit end
     if prior.name==tailName then
+        -- The caller still requires a unique debit, new stun and damage
+        -- by this same hero. This proves a release for the lane estimate,
+        -- never the primary target, extra reach or safety to channel.
+        if prior.repeated then
+            local release=observedSpell(enemy,spell)
+            release.repeated=true
+            return release,hit
+        end
         local area=spell:GetSpecialValueFloat("aoe")
         if type(area)=="number" and area>0 and area<math.huge
             and GetUnitToUnitDistance(bot,enemy)<=spell:GetCastRange()+32+area then
@@ -842,7 +858,8 @@ local function observeInterruptCasts(bot, enemies, projectiles)
                         if instantStunInReach(bot,enemy,matched,elapsed+0.04) then
                             confirmedStun,stunReceipt = observedSpell(enemy,matched),"instant-hit-and-mana"
                         elseif extended then
-                            confirmedStun,stunReceipt,laneOnly = extended,"witnessed-instant-hit",true
+                            confirmedStun,laneOnly = extended,true
+                            stunReceipt = extended.repeated and "repeated-use-hit" or "witnessed-instant-hit"
                         end
                     end
                 end
@@ -864,7 +881,7 @@ local function observeInterruptCasts(bot, enemies, projectiles)
     end
     if fireSource and not fireAmbiguous then
         rememberSpellRelease(bot,fireSource.enemy,fireSource.history,fireSource.spell,
-            fireSource.spell.releasedAt,"phase-mana-impact",true)
+            fireSource.spell.releasedAt,fireSource.spell.impactAt and not fireSource.spell.interrupted and "phase-mana-early-impact" or "phase-mana-impact",true)
     end
     for key in pairs(state.sources) do
         if not seen[key] then state.sources[key] = nil end
@@ -873,15 +890,56 @@ local function observeInterruptCasts(bot, enemies, projectiles)
     bot.publicInterruptCasts = state
 end
 
+-- A full risk poll may miss the hit by one frame. The existing early
+-- callback can witness one already-released Fire between two such polls.
+-- Only keep this supplement while its caster remains visible. Never move
+-- the general observation clock or infer a cooldown in this callback.
+local function sampleFireImpact(bot,state,at)
+    local key,flight
+    for id,h in pairs(state.sources or {}) do
+        if h.fireFlight and at<=h.fireFlight.expires then
+            if flight then return end
+            key,flight=id,h.fireFlight
+        end
+    end
+    if not flight or flight.interrupted then return end
+    local elapsed=at-state.sampledAt
+    if elapsed>interruptObservationWindow and not flight.impactAt then return end
+    local caster
+    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}) do
+        if enemy and not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy)
+            and not J.IsSuspiciousIllusion(enemy) and J.GetObservedSourceKey(bot,enemy)==key then
+            if caster then flight.interrupted=true;return end
+            caster=enemy
+        end
+    end
+    if not caster or hasVisibleControlRefresh(caster) then flight.interrupted=true;return end
+    local active=caster:GetCurrentActiveAbility()
+    if active and active:GetName()==fireName and active:IsInAbilityPhase() then flight.interrupted=true;return end
+    if not bot:HasModifier(burnModifier) then
+        if flight.impactAt then flight.interrupted=true end
+    elseif not flight.impactAt then
+        if bot:WasRecentlyDamagedByHero(caster,elapsed+0.04) then
+            flight.impactAt=at
+        else
+            flight.interrupted=true
+        end
+    end
+end
+
 -- Catch the first public stun frame before ability/item gates. A later
 -- Treads switch can erase the exact mana spend from the next risk sample.
 -- Feed the existing observer only once, with its own freshness rules.
 function J.ObserveLaneStunEdge(bot)
     local state = bot.publicInterruptCasts
-    if not state or state.stunned ~= false or not state.sampledAt
-        or not bot:IsAlive() or not bot:HasModifier("modifier_stunned") then return end
+    if not state or not state.sampledAt or not bot:IsAlive() then return end
     local at = DotaTime()
-    if at < 0 or at >= 600 or at <= state.sampledAt or at-state.sampledAt > interruptObservationWindow then return end
+    if at < 0 or at >= 600 or at <= state.sampledAt then return end
+    if state.stunned ~= false or not bot:HasModifier("modifier_stunned")
+        or at-state.sampledAt > interruptObservationWindow then
+        sampleFireImpact(bot,state,at)
+        return
+    end
     observeInterruptCasts(bot,GetUnitList(UNIT_LIST_ENEMY_HEROES) or {},bot:GetIncomingTrackingProjectiles() or {})
 end
 
@@ -1778,6 +1836,10 @@ local function keepsClearOfCamp(origin, destination, camp)
     return true
 end
 
+local function laneContact(bot, enemy)
+    return {location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32)}
+end
+
 local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
     local origin, fountain = bot:GetLocation(), J.GetTeamFountain()
     risk.nextRetreatAnchor=nil
@@ -1805,7 +1867,7 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
         if enemy~=nil and not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive() then
             -- An escape must not cut through a visible interceptor merely
             -- because its endpoint lies farther from that hero.
-            contacts[#contacts+1]={location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32)}
+            contacts[#contacts+1]=laneContact(bot,enemy)
         end
     end
     local function safe(point, currentLeg)
@@ -2357,8 +2419,51 @@ local function sideFieldHandoff(bot, risk, at, leg)
     end
 end
 
+-- A completed low-health retreat returns movement to the lane immediately.
+-- Keep only the reached location for one forecast window. A fresh visible
+-- threat can make the walk back unsafe even after an entirely clear frame.
+local function checkLaneReturn(bot,risk,at,selected)
+    local leg=bot.publicLaneRelease
+    if not leg then return nil end
+    if at<leg.at or at-leg.at>laneTradeRiskWindow or not eligibleForTradeRetreat(bot,at)
+        or bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve
+        or bot:DistanceFromFountain()<leg.fountain-laneRetreatArrivalDistance then
+        bot.publicLaneRelease=nil
+        return nil
+    end
+    local mode=bot:GetActiveMode()
+    local picked=type(selected)=="table" and selected.laneReturn and selected.release==leg
+        and at>=selected.pickedAt and at-selected.pickedAt<=0.1
+    if risk.disengage or risk.heroDamage<=0
+        or (mode~=BOT_MODE_LANING and not (picked and mode==BOT_MODE_TEAM_ROAM))
+        or bot:GetTarget() or bot:GetAttackTarget()
+        or (bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
+            and not (picked and bot:GetCurrentActionType()==BOT_ACTION_TYPE_NONE))
+        or bot:GetCurrentActiveAbility()
+        or bot:IsRooted() or J.CanNotUseAction(bot) or J.HasLaningCreepShot(bot,0.1,true) then return nil end
+    if GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance then return nil end
+    local closing=false
+    for enemy in pairs(risk.heroThreatSources or {}) do
+        if not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy)
+            and GetUnitToLocationDistance(enemy,leg.destination)-GetUnitToUnitDistance(bot,enemy)>laneRetreatArrivalDistance then
+            closing=true;break
+        end
+    end
+    if not closing then return nil end
+    local window=laneTradeRiskWindow+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
+    local longer=J.GetVisibleThreatBudget(bot,window,nil,true)
+    if not longer.lethal or selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return nil end
+    risk.reentryDamage,risk.reentryWindow=longer.damage,window
+    risk.reentryLeg,risk.reentryOutcome="released","return-to-cover"
+    return {destination=leg.destination,reason="lane-return-exposure",laneReturn=true,release=leg,pickedAt=at}
+end
+
 local function laneTradeExit(bot, risk, at, selected)
     local previous = bot.publicLaneRetreat
+    if not previous and bot.publicLaneRelease then
+        local exit=checkLaneReturn(bot,risk,at,selected)
+        if exit then return exit end
+    end
     if previous and previous.sideField then
         local exit,hold=sideFieldHandoff(bot,risk,at,previous)
         if exit or hold then return exit end
@@ -2404,6 +2509,10 @@ local function laneTradeExit(bot, risk, at, selected)
     local contact = risk.heroDamage > 0 or remembered > 0 or risk.fieldPresent
         or risk.dotDamage > 0 or risk.possibleDotDamage > 0
     if not contact then
+        if previous and previous.completed and not previous.checkedReturn
+            and at<previous.deadline and bot:GetHealth()<bot:GetMaxHealth()*laneTradeHealthReserve then
+            bot.publicLaneRelease={at=at,destination=bot:GetLocation(),fountain=bot:DistanceFromFountain()}
+        end
         bot.publicLaneRetreat = nil
         return nil
     end
@@ -2459,6 +2568,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     if risk and risk.laneExit and risk.laneExit.summon then
         bot.publicSummonTowerStep = risk.laneExit.summon
     end
+    bot.publicLaneRelease=nil
     local previous = bot.publicLaneRetreat
     if previous and previous.destination == destination then
         if risk and risk.nextRetreatGoal then
@@ -2472,6 +2582,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     bot.publicLaneRetreat = {
         midField = midField, towerChase = towerChase, controlExposure = controlExposure,
         sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,
+        checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),
         started = at, deadline = at + walk + 1.0,
         destination = destination, contacts=previous and previous.contacts or {},
         anchorTower = risk and risk.nextRetreatAnchor or nil,
@@ -2485,6 +2596,7 @@ end
 -- Only the selected TeamRoam Think writes the movement command.
 function J.ShouldDisengageLane(bot, selected)
     if DotaTime() < 0 or DotaTime() > 12*60 then
+        bot.publicLaneRelease=nil
         bot.publicLaneRetreat = nil
         return false
     end
@@ -2493,6 +2605,7 @@ function J.ShouldDisengageLane(bot, selected)
     local old = bot.publicLaneThreat
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
         and old.teleporting==teleporting
+        and not bot.publicLaneRelease and not (old.risk.laneExit and old.risk.laneExit.laneReturn)
         and not (bot.publicLaneRetreat and bot.publicLaneRetreat.sideField)
         and not (type(selected)=="table" and selected.sideField)
         and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.controlExposure))
@@ -2506,6 +2619,7 @@ function J.ShouldDisengageLane(bot, selected)
     if teleporting then
         local decision=J.GetTeleportDecision(bot)
         risk=decision.risk;risk.disengage=decision.cancel
+        bot.publicLaneRelease=nil
         bot.publicLaneRetreat = nil
     else
         risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow,nil,true)
@@ -4291,6 +4405,23 @@ local function towerHitDuringWalk(bot,creep,walk)
         if t>eta and t<delayed then
             local hit=J.GetLaneTowerLastHit(bot,creep,damage,t,{})
             if hit and hit.canLastHit then return true end
+        end
+    end
+    return false
+end
+
+-- A tree order walks to cast range. During recent hero damage screen
+-- that segment against every visible nearby enemy with the same contact
+-- allowance used by short retreats. A tree farther away can still be safe.
+function J.TangoApproachesEnemy(bot, tree, distance, range)
+    local walk = distance - math.max(0,range or 0)
+    if walk<=0 or not inSideLaneWindow(bot,DotaTime()) or not bot:WasRecentlyDamagedByAnyHero(2) then return false end
+    local point
+    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}) do
+        if J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam()
+            and GetUnitToUnitDistance(bot,enemy)<=1600 and not J.IsSuspiciousIllusion(enemy) then
+            point = point or J.GetLocationTowardDistanceLocation(bot,tree,walk)
+            if not keepsClearOfCamp(bot:GetLocation(),point,{laneContact(bot,enemy)}) then return true end
         end
     end
     return false

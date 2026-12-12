@@ -1,0 +1,465 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "69cc81513652c9f5e9e407e3aa9502f5d0d4a0b1",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "1eaf9e3a6677b94af93d814ed85b69796baa78042e4acee6acdfbf4ffa4eefd7",
+      "resultSha256": "89dfd42e4d3069cb436cb3773ca8e7ac6ae5951837be6fd16b46f92d1b959cc7",
+      "issues": [
+        "LANE-EXIT-REENTRY",
+        "PUBLIC-CONTROL-RECEIPT",
+        "TANGO-TREE-APPROACH"
+      ],
+      "operations": [
+        {
+          "startLine": 725,
+          "before": [
+            "            history.fireFlight=flight\r\n"
+          ],
+          "after": [
+            "            if not flight.impactAt then history.fireFlight=flight end\r\n"
+          ]
+        },
+        {
+          "startLine": 727,
+          "before": [],
+          "after": [
+            "            hit=flight\r\n",
+            "        elseif flight.impactAt and not flight.interrupted and at>=flight.impactAt\r\n",
+            "            and at-flight.impactAt<=interruptObservationWindow then\r\n"
+          ]
+        },
+        {
+          "startLine": 744,
+          "before": [
+            "            history.laneCast={name=name,level=active:GetLevel(),capacity=capacity}\r\n"
+          ],
+          "after": [
+            "            local level=active:GetLevel()\r\n",
+            "            -- Require distinct consecutive visible frames of this use.\r\n",
+            "            -- Multiple risk queries in a single frame add no evidence.\r\n",
+            "            local repeated=prior and prior.name==name and prior.level==level and prior.capacity==capacity\r\n",
+            "                and (fresh or (elapsed==0 and prior.repeated))\r\n",
+            "            history.laneCast={name=name,level=level,capacity=capacity,repeated=repeated}\r\n"
+          ]
+        },
+        {
+          "startLine": 751,
+          "before": [],
+          "after": [
+            "        -- The caller still requires a unique debit, new stun and damage\r\n",
+            "        -- by this same hero. This proves a release for the lane estimate,\r\n",
+            "        -- never the primary target, extra reach or safety to channel.\r\n",
+            "        if prior.repeated then\r\n",
+            "            local release=observedSpell(enemy,spell)\r\n",
+            "            release.repeated=true\r\n",
+            "            return release,hit\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 844,
+          "before": [
+            "                            confirmedStun,stunReceipt,laneOnly = extended,\"witnessed-instant-hit\",true\r\n"
+          ],
+          "after": [
+            "                            confirmedStun,laneOnly = extended,true\r\n",
+            "                            stunReceipt = extended.repeated and \"repeated-use-hit\" or \"witnessed-instant-hit\"\r\n"
+          ]
+        },
+        {
+          "startLine": 866,
+          "before": [
+            "            fireSource.spell.releasedAt,\"phase-mana-impact\",true)\r\n"
+          ],
+          "after": [
+            "            fireSource.spell.releasedAt,fireSource.spell.impactAt and not fireSource.spell.interrupted and \"phase-mana-early-impact\" or \"phase-mana-impact\",true)\r\n"
+          ]
+        },
+        {
+          "startLine": 875,
+          "before": [],
+          "after": [
+            "-- A full risk poll may miss the hit by one frame. The existing early\r\n",
+            "-- callback can witness one already-released Fire between two such polls.\r\n",
+            "-- Only keep this supplement while its caster remains visible. Never move\r\n",
+            "-- the general observation clock or infer a cooldown in this callback.\r\n",
+            "local function sampleFireImpact(bot,state,at)\r\n",
+            "    local key,flight\r\n",
+            "    for id,h in pairs(state.sources or {}) do\r\n",
+            "        if h.fireFlight and at<=h.fireFlight.expires then\r\n",
+            "            if flight then return end\r\n",
+            "            key,flight=id,h.fireFlight\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not flight or flight.interrupted then return end\r\n",
+            "    local elapsed=at-state.sampledAt\r\n",
+            "    if elapsed>interruptObservationWindow and not flight.impactAt then return end\r\n",
+            "    local caster\r\n",
+            "    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}) do\r\n",
+            "        if enemy and not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy)\r\n",
+            "            and not J.IsSuspiciousIllusion(enemy) and J.GetObservedSourceKey(bot,enemy)==key then\r\n",
+            "            if caster then flight.interrupted=true;return end\r\n",
+            "            caster=enemy\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not caster or hasVisibleControlRefresh(caster) then flight.interrupted=true;return end\r\n",
+            "    local active=caster:GetCurrentActiveAbility()\r\n",
+            "    if active and active:GetName()==fireName and active:IsInAbilityPhase() then flight.interrupted=true;return end\r\n",
+            "    if not bot:HasModifier(burnModifier) then\r\n",
+            "        if flight.impactAt then flight.interrupted=true end\r\n",
+            "    elseif not flight.impactAt then\r\n",
+            "        if bot:WasRecentlyDamagedByHero(caster,elapsed+0.04) then\r\n",
+            "            flight.impactAt=at\r\n",
+            "        else\r\n",
+            "            flight.interrupted=true\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 880,
+          "before": [
+            "    if not state or state.stunned ~= false or not state.sampledAt\r\n",
+            "        or not bot:IsAlive() or not bot:HasModifier(\"modifier_stunned\") then return end\r\n"
+          ],
+          "after": [
+            "    if not state or not state.sampledAt or not bot:IsAlive() then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 883,
+          "before": [
+            "    if at < 0 or at >= 600 or at <= state.sampledAt or at-state.sampledAt > interruptObservationWindow then return end\r\n"
+          ],
+          "after": [
+            "    if at < 0 or at >= 600 or at <= state.sampledAt then return end\r\n",
+            "    if state.stunned ~= false or not bot:HasModifier(\"modifier_stunned\")\r\n",
+            "        or at-state.sampledAt > interruptObservationWindow then\r\n",
+            "        sampleFireImpact(bot,state,at)\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1780,
+          "before": [],
+          "after": [
+            "local function laneContact(bot, enemy)\r\n",
+            "    return {location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32)}\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1807,
+          "before": [
+            "            contacts[#contacts+1]={location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32)}\r\n"
+          ],
+          "after": [
+            "            contacts[#contacts+1]=laneContact(bot,enemy)\r\n"
+          ]
+        },
+        {
+          "startLine": 2359,
+          "before": [],
+          "after": [
+            "-- A completed low-health retreat returns movement to the lane immediately.\r\n",
+            "-- Keep only the reached location for one forecast window. A fresh visible\r\n",
+            "-- threat can make the walk back unsafe even after an entirely clear frame.\r\n",
+            "local function checkLaneReturn(bot,risk,at,selected)\r\n",
+            "    local leg=bot.publicLaneRelease\r\n",
+            "    if not leg then return nil end\r\n",
+            "    if at<leg.at or at-leg.at>laneTradeRiskWindow or not eligibleForTradeRetreat(bot,at)\r\n",
+            "        or bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "        or bot:DistanceFromFountain()<leg.fountain-laneRetreatArrivalDistance then\r\n",
+            "        bot.publicLaneRelease=nil\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    local picked=type(selected)==\"table\" and selected.laneReturn and selected.release==leg\r\n",
+            "        and at>=selected.pickedAt and at-selected.pickedAt<=0.1\r\n",
+            "    if risk.disengage or risk.heroDamage<=0\r\n",
+            "        or (mode~=BOT_MODE_LANING and not (picked and mode==BOT_MODE_TEAM_ROAM))\r\n",
+            "        or bot:GetTarget() or bot:GetAttackTarget()\r\n",
+            "        or (bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "            and not (picked and bot:GetCurrentActionType()==BOT_ACTION_TYPE_NONE))\r\n",
+            "        or bot:GetCurrentActiveAbility()\r\n",
+            "        or bot:IsRooted() or J.CanNotUseAction(bot) or J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "    if GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance then return nil end\r\n",
+            "    local closing=false\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        if not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy)\r\n",
+            "            and GetUnitToLocationDistance(enemy,leg.destination)-GetUnitToUnitDistance(bot,enemy)>laneRetreatArrivalDistance then\r\n",
+            "            closing=true;break\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not closing then return nil end\r\n",
+            "    local window=laneTradeRiskWindow+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())\r\n",
+            "    local longer=J.GetVisibleThreatBudget(bot,window,nil,true)\r\n",
+            "    if not longer.lethal or selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return nil end\r\n",
+            "    risk.reentryDamage,risk.reentryWindow=longer.damage,window\r\n",
+            "    risk.reentryLeg,risk.reentryOutcome=\"released\",\"return-to-cover\"\r\n",
+            "    return {destination=leg.destination,reason=\"lane-return-exposure\",laneReturn=true,release=leg,pickedAt=at}\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2361,
+          "before": [],
+          "after": [
+            "    if not previous and bot.publicLaneRelease then\r\n",
+            "        local exit=checkLaneReturn(bot,risk,at,selected)\r\n",
+            "        if exit then return exit end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 2406,
+          "before": [],
+          "after": [
+            "        if previous and previous.completed and not previous.checkedReturn\r\n",
+            "            and at<previous.deadline and bot:GetHealth()<bot:GetMaxHealth()*laneTradeHealthReserve then\r\n",
+            "            bot.publicLaneRelease={at=at,destination=bot:GetLocation(),fountain=bot:DistanceFromFountain()}\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 2461,
+          "before": [],
+          "after": [
+            "    bot.publicLaneRelease=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 2474,
+          "before": [],
+          "after": [
+            "        checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),\r\n"
+          ]
+        },
+        {
+          "startLine": 2487,
+          "before": [],
+          "after": [
+            "        bot.publicLaneRelease=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 2495,
+          "before": [],
+          "after": [
+            "        and not bot.publicLaneRelease and not (old.risk.laneExit and old.risk.laneExit.laneReturn)\r\n"
+          ]
+        },
+        {
+          "startLine": 2508,
+          "before": [],
+          "after": [
+            "        bot.publicLaneRelease=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 4293,
+          "before": [],
+          "after": [
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- A tree order walks to cast range. During recent hero damage screen\r\n",
+            "-- that segment against every visible nearby enemy with the same contact\r\n",
+            "-- allowance used by short retreats. A tree farther away can still be safe.\r\n",
+            "function J.TangoApproachesEnemy(bot, tree, distance, range)\r\n",
+            "    local walk = distance - math.max(0,range or 0)\r\n",
+            "    if walk<=0 or not inSideLaneWindow(bot,DotaTime()) or not bot:WasRecentlyDamagedByAnyHero(2) then return false end\r\n",
+            "    local point\r\n",
+            "    for _,enemy in pairs(GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}) do\r\n",
+            "        if J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam()\r\n",
+            "            and GetUnitToUnitDistance(bot,enemy)<=1600 and not J.IsSuspiciousIllusion(enemy) then\r\n",
+            "            point = point or J.GetLocationTowardDistanceLocation(bot,tree,walk)\r\n",
+            "            if not keepsClearOfCamp(bot:GetLocation(),point,{laneContact(bot,enemy)}) then return true end\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "0b31c0b97e6e3c2adec8449c584e34475d3b26863490e84517cf299708b75352",
+      "resultSha256": "c3a7c7f9cd75375c641484a051433f4b37833d6fb8cc033bf4490643f03b1dbe",
+      "issues": [
+        "TANGO-TREE-APPROACH"
+      ],
+      "operations": [
+        {
+          "startLine": 780,
+          "before": [
+            "    if not withdrawing then\r\n"
+          ],
+          "after": [
+            "    local reason\r\n",
+            "    if withdrawing then\r\n",
+            "        reason=\"withdrawal\"\r\n",
+            "    elseif J.TangoApproachesEnemy(bot,loc,distance,range) then\r\n",
+            "        reason=\"approach-enemy\"\r\n",
+            "    else\r\n"
+          ]
+        },
+        {
+          "startLine": 784,
+          "before": [],
+          "after": [
+            "        reason=\"tower-hit\"\r\n"
+          ]
+        },
+        {
+          "startLine": 788,
+          "before": [
+            "            at,bot:GetUnitName(),tostring(tree),distance,range or -1,bot:GetHealth(),withdrawing and \"withdrawal\" or \"tower-hit\"))\r\n"
+          ],
+          "after": [
+            "            at,bot:GetUnitName(),tostring(tree),distance,range or -1,bot:GetHealth(),reason))\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_rune_generic.lua": {
+      "baseSha256": "1cd184a4e1370aec02d7c824956eaa5970f1e6c2316f4309e0b249f74467e3cd",
+      "resultSha256": "328e843f98065a759e7e6aa2df67bf849002ce00948a9c48e2496c187f811308",
+      "issues": [
+        "RUNE-CYCLE-PICKUP"
+      ],
+      "operations": [
+        {
+          "startLine": 120,
+          "before": [],
+          "after": [
+            "local function visibleRiverType(id,loc)\r\n",
+            "    if type(GetRuneType)~=\"function\" or type(IsLocationVisible)~=\"function\" or not IsLocationVisible(loc) then return nil end\r\n",
+            "    local kind=GetRuneType(id)\r\n",
+            "    if type(kind)==\"number\" and (kind==RUNE_WATER or kind==RUNE_DOUBLEDAMAGE or kind==RUNE_HASTE\r\n",
+            "        or kind==RUNE_ILLUSION or kind==RUNE_INVISIBILITY or kind==RUNE_REGENERATION\r\n",
+            "        or kind==RUNE_ARCANE or kind==RUNE_SHIELD) then return kind end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 127,
+          "before": [
+            "        and type(RUNE_WATER)==\"number\" and type(GetRuneType)==\"function\"\r\n",
+            "        and IsLocationVisible(loc) and GetRuneType(id)==RUNE_WATER\r\n"
+          ],
+          "after": [
+            "        and type(RUNE_WATER)==\"number\" and visibleRiverType(id,loc)==RUNE_WATER\r\n"
+          ]
+        },
+        {
+          "startLine": 133,
+          "before": [
+            "local function selectRuneEpisode(id,cycle,available,at,distance,spawn)\r\n"
+          ],
+          "after": [
+            "local function selectRuneEpisode(attempt,cycle,available,at,distance,spawn)\r\n"
+          ]
+        },
+        {
+          "startLine": 135,
+          "before": [
+            "    local attempt=runeAttempts[id]\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 185,
+          "before": [],
+          "after": [
+            "            -- A probe can confirm the previous rune just before the boundary.\r\n",
+            "            -- Only a different visible type at this point proves a new rune.\r\n",
+            "            local before=available and attempt and attempt.cycle==cycle and attempt.beforeSpawn\r\n",
+            "            local replacement=false\r\n",
+            "            if before and at>=spawn and loc.x==before.x and loc.y==before.y and not ownsPickup(attempt) then\r\n",
+            "                local kind=visibleRiverType(id,loc)\r\n",
+            "                if kind and kind~=before.kind then attempt=nil; replacement=true end\r\n",
+            "            end\r\n"
+          ]
+        },
+        {
+          "startLine": 186,
+          "before": [
+            "            if eligible then phase,deadline=selectRuneEpisode(id,cycle,available,at,distance,spawn) end\r\n"
+          ],
+          "after": [
+            "            if eligible then phase,deadline=selectRuneEpisode(attempt,cycle,available,at,distance,spawn) end\r\n"
+          ]
+        },
+        {
+          "startLine": 188,
+          "before": [
+            "                local candidate={id=id,status=status,distance=distance,location=loc,\r\n"
+          ],
+          "after": [
+            "                local candidate={id=id,status=status,distance=distance,location=loc,spawn=spawn,replacement=replacement,\r\n"
+          ]
+        },
+        {
+          "startLine": 205,
+          "before": [
+            "    if attempt==nil or attempt.cycle~=candidate.cycle or attempt.phase~=candidate.phase then\r\n"
+          ],
+          "after": [
+            "    if candidate.replacement or not attempt or attempt.cycle~=candidate.cycle or attempt.phase~=candidate.phase then\r\n"
+          ]
+        },
+        {
+          "startLine": 208,
+          "before": [
+            "        runeAttempts[candidate.id]={cycle=candidate.cycle,phase=candidate.phase,deadline=candidate.deadline}\r\n"
+          ],
+          "after": [
+            "        attempt={cycle=candidate.cycle,phase=candidate.phase,deadline=candidate.deadline}\r\n",
+            "        runeAttempts[candidate.id]=attempt\r\n"
+          ]
+        },
+        {
+          "startLine": 210,
+          "before": [],
+          "after": [
+            "        if candidate.replacement then traceRune(\"rune-replaced\",candidate) end\r\n",
+            "    end\r\n",
+            "    if candidate.available and not candidate.bounty and DotaTime()<candidate.spawn then\r\n",
+            "        local loc=candidate.location\r\n",
+            "        local kind=visibleRiverType(candidate.id,loc)\r\n",
+            "        if kind then attempt.beforeSpawn={kind=kind,x=loc.x,y=loc.y} end\r\n"
+          ]
+        },
+        {
+          "startLine": 326,
+          "before": [
+            "        commitRuneAttempt(candidate)\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 331,
+          "before": [],
+          "after": [
+            "            commitRuneAttempt(candidate)\r\n"
+          ]
+        },
+        {
+          "startLine": 334,
+          "before": [],
+          "after": [
+            "            commitRuneAttempt(candidate)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

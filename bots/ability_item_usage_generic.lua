@@ -778,15 +778,21 @@ local function tangoTreeAllowed(item,tree,loc,distance)
     local withdrawing=withdrawalOwnsTangoAction(at)
     local range=item:GetCastRange()
     if range and range>0 and distance<=range then return true end
-    if not withdrawing then
+    local reason
+    if withdrawing then
+        reason="withdrawal"
+    elseif J.TangoApproachesEnemy(bot,loc,distance,range) then
+        reason="approach-enemy"
+    else
         if not range or range<=0 or bot:GetCurrentMovementSpeed()<=0 then return true end
         local walk=(distance-range)/bot:GetCurrentMovementSpeed()
         if not J.TangoWouldMissTowerHit(bot,walk) then return true end
+        reason="tower-hit"
     end
     if bot.xingyiLaneSafetyTrace and at>=(bot.xyTangoYieldAt or -90)+1 then
         bot.xyTangoYieldAt=at
         print(string.format("[XY tango-tree-yield] t=%.3f hero=%s tree=%s distance=%.1f range=%.1f hp=%d reason=%s",
-            at,bot:GetUnitName(),tostring(tree),distance,range or -1,bot:GetHealth(),withdrawing and "withdrawal" or "tower-hit"))
+            at,bot:GetUnitName(),tostring(tree),distance,range or -1,bot:GetHealth(),reason))
     end
     return false
 end

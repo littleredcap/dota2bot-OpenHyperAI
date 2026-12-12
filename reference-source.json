@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R365: 上路龙骑远树受控送出组合唯一击杀，下路第六至八分钟丢掉两波兵; 资产 -123、兵金 +264、经验 +260、正补 -9、反补 +8，击杀0比1，全队资产 +1919",
+  "runtimeStatus": "R365 tree approach, low-health lane return, visible cast evidence and river rune changes. 2097 checks, 149 syntax files, 64 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "0b31c0b97e6e3c2adec8449c584e34475d3b26863490e84517cf299708b75352",
+    "ability_item_usage_generic.lua": "c3a7c7f9cd75375c641484a051433f4b37833d6fb8cc033bf4490643f03b1dbe",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "1cd184a4e1370aec02d7c824956eaa5970f1e6c2316f4309e0b249f74467e3cd",
+    "mode_rune_generic.lua": "328e843f98065a759e7e6aa2df67bf849002ce00948a9c48e2496c187f811308",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "eb590143f1ed824d4d3fe9275ac81b79ec60cd96fdfcc8f77f849e69ba68b967",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "1eaf9e3a6677b94af93d814ed85b69796baa78042e4acee6acdfbf4ffa4eefd7"
+    "FunLib/jmz_func.lua": "89dfd42e4d3069cb436cb3773ca8e7ac6ae5951837be6fd16b46f92d1b959cc7"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -624,6 +624,15 @@
           "PUBLIC-CONTROL-RECEIPT"
         ],
         "patchSha256": "6eccd12b90c825bb87b803932280a961335ab4f88f23c6bca7c4f9631560a439"
+      },
+      {
+        "kind": "lane-return-checks",
+        "issues": [
+          "LANE-EXIT-REENTRY",
+          "PUBLIC-CONTROL-RECEIPT",
+          "TANGO-TREE-APPROACH"
+        ],
+        "patchSha256": "8e042b68ef6bf0f18a15e2b77e4885189306ffc0420547b8dacba93765bf0229"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -758,6 +767,13 @@
           "SHARED-TANGO-HANDOFF"
         ],
         "patchSha256": "6eccd12b90c825bb87b803932280a961335ab4f88f23c6bca7c4f9631560a439"
+      },
+      {
+        "kind": "lane-return-checks",
+        "issues": [
+          "TANGO-TREE-APPROACH"
+        ],
+        "patchSha256": "8e042b68ef6bf0f18a15e2b77e4885189306ffc0420547b8dacba93765bf0229"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1590,6 +1606,13 @@
           "RUNE-ACQUIRE"
         ],
         "patchSha256": "6597bde18f94377ff39aff325473a4c7be1e600440d0e459a2b5d5250e0b0349"
+      },
+      {
+        "kind": "lane-return-checks",
+        "issues": [
+          "RUNE-CYCLE-PICKUP"
+        ],
+        "patchSha256": "8e042b68ef6bf0f18a15e2b77e4885189306ffc0420547b8dacba93765bf0229"
       }
     ],
     "item_purchase_generic.lua": [
@@ -1625,17 +1648,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 148,
-    "luaTestEntries": 63,
-    "behaviorChecks": 2004,
+    "lua51Syntax": 149,
+    "luaTestEntries": 64,
+    "behaviorChecks": 2097,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R365-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 2004,
+    "status": "R365 tree approach, low-health lane return, visible cast evidence and river rune changes, complete 2097/149syntax/64entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 2097,
     "lastCompleteVerification": {
       "behaviorCode": "045535286edc9b803ae776d034e5c9c27b93f1de",
       "lua51Syntax": 148,
@@ -1643,9 +1666,9 @@
       "behaviorChecks": 2004,
       "evidence": "docs/BOT_LANE_FIELD_HANDOFF_20261212.md"
     },
-    "targetedBehaviorChecks": 160,
-    "targetedLuaTestEntries": 3,
-    "modifiedLuaSyntaxChecks": 5,
+    "targetedBehaviorChecks": 212,
+    "targetedLuaTestEntries": 4,
+    "modifiedLuaSyntaxChecks": 7,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

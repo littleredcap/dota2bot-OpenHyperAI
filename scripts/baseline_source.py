@@ -98,7 +98,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_exposure.json','lane-exposure'),
                           ('compatibility_lane_pursuit_exit.json','lane-pursuit-exit'),
                           ('compatibility_lane_control_exposure.json','lane-control-exposure'),
-                          ('compatibility_lane_field_handoff.json','lane-field-handoff')]:
+                          ('compatibility_lane_field_handoff.json','lane-field-handoff'),
+                          ('compatibility_lane_return_checks.json','lane-return-checks')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

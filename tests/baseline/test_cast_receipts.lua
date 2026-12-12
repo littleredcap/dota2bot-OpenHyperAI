@@ -271,6 +271,187 @@ for _,case in ipairs(fireCases) do
         assert(not s:receipt(fire) and #s.actions==0)
     end)
 end
+-- R365 direct victims, observed costs and hit distances. Consecutive
+-- pre-hit samples are explicit inputs; the match trace was throttled.
+local function useTail(s,at)
+    s.clock=at
+    s.dk.activeAbility,s.dk.using=s.tail,true
+    s:sample()
+end
+local function hitTail(s,at)
+    s.clock=at
+    s.dk.activeAbility,s.dk.using,s.dk.mana=nil,false,s.dk.mana-70
+    s.hit,s.bot.modifiers.modifier_stunned=s.dk,true
+    return s:sample()
+end
+for _,row in ipairs({{333.100,316.798,168},{359.333,313.826,79},{375.400,279.986,76}}) do
+    test('R365 consecutive visible Tail uses followed by impact at '..row[1],function()
+        local s=scene()
+        local at=row[1]
+        s.dk.x,s.dk.mana=row[2],row[3]
+        useTail(s,at-.066);useTail(s,at-.033)
+        s:sample() -- repeated poll on the second frame is not a new witness
+        hitTail(s,at)
+        local r=assert(s:receipt(tail),'missing witnessed debit')
+        assert(r.laneOnly and math.abs(r.at-(at-.033+8))<.001 and #s.actions==0)
+        s.clock,s.dk.x,s.dk.mana,s.bot.modifiers=at+.1,120,168,{}
+        assert(s:sample().spellDamage==80,'only the spent stun should be absent')
+        assert(s.j.GetVisibleThreatBudget(s.bot,3).spellDamage==140)
+        local tp=s.j.GetTeleportDecision(s.bot)
+        assert(not tp.canStart and tp.risk.tpControl==tail and tp.risk.spellDamage==140)
+    end)
+end
+local chainCases={
+    {'one frame even with repeated polls',function(s)s.clock=333.034;s:sample()end,true},
+    {'prior ability no longer in use',function(s)s.dk.using=false;s:sample()end},
+    {'other explicit target between frames',function(s)s.dk.abilityTarget=s.unit(30);s:sample();s.dk.abilityTarget=nil end},
+    {'visible source loss',function(s)s.nearby={};s:sample();s.nearby={s.dk}end},
+    {'different caster',function(s)s.dk=s:caster(8);s.tail=s.dk.abilities[1];s.dk.x=315;s.nearby={s.dk}end},
+    {'stale first sample',function(s)s.clock=332.71;s:sample()end},
+    {'new mana pool',function(s)s.dk.capacity=650 end},
+    {'ambiguous spend',function(s)duplicateCost(s,70)end},
+    {'refresh before impact',refresh},
+    {'wrong source of damage',function(s)s.bot.WasRecentlyDamagedByHero=function()return false end end},
+    {'pre-existing stun',function(s)s.bot.modifiers.modifier_stunned=true end},
+}
+for _,case in ipairs(chainCases)do
+    test('distant Tail rejects '..case[1],function()
+        local s=scene()
+        s.dk.x,s.dk.mana=316.798,168
+        useTail(s,333.034)
+        case[2](s)
+        if not case[3] then useTail(s,333.067) end
+        hitTail(s,333.100)
+        assert(not s:receipt(tail) and #s.actions==0)
+    end)
+end
+test('a confirmed distant Tail needs a fresh impact even after continuous approach',function()
+    local s=scene();s.dk.x=313.826
+    useTail(s,359.267);useTail(s,359.300);hitTail(s,359.601)
+    assert(not s:receipt(tail))
+end)
+test('distant Tail must still witness a new matching stun',function()
+    local s=scene();s.dk.x=279.986
+    useTail(s,375.334);useTail(s,375.367)
+    s.clock,s.dk.mana,s.hit,s.dk.activeAbility,s.dk.using=375.4,115,s.dk,nil,false
+    s:sample();assert(not s:receipt(tail))
+end)
+test('two possible distant casters make the release ambiguous',function()
+    local s=scene();local other=s:caster(8)
+    s.nearby[2]=other;other.activeAbility,other.using=other.abilities[1],true
+    useTail(s,333.034);useTail(s,333.067)
+    other.activeAbility,other.using,other.mana=nil,false,115
+    s.bot.WasRecentlyDamagedByHero=function()return true end
+    hitTail(s,333.1)
+    for _,h in pairs(s.bot.publicInterruptCasts.sources)do assert(not h.untilReady[tail])end
+end)
+test('fresh distant cast is superseded by actual visible refresh',function()
+    local s=scene();useTail(s,333.034);useTail(s,333.067);hitTail(s,333.100)
+    assert(assert(s:receipt(tail),'missing prior Tail receipt').laneOnly)
+    refresh(s);s.clock=333.2;s:sample();assert(not s:receipt(tail))
+end)
+-- R365 294.467 to 294.800 had no intermediate full risk sample.
+-- An earlier item hook observing this impact is a counterfactual input.
+local function releasedFire(s)
+    s.clock,s.dk.mana,s.dk.x=294.300,190,488
+    s.dk.activeAbility,s.fire.phase,s.dk.using=s.fire,true,true
+    s:sample()
+    s.clock,s.dk.mana,s.dk.activeAbility,s.fire.phase,s.dk.using=294.333,100,nil,false,false
+    s:sample()
+    s.clock,s.dk.mana=294.467,206 -- visible Wand after the release
+    s:sample()
+end
+local function earlyBurn(s)
+    s.clock,s.hit,s.bot.modifiers[burn]=294.533,s.dk,true
+    s.j.ObserveLaneStunEdge(s.bot)
+end
+local function nextSample(s)
+    s.clock,s.hit,s.bot.modifiers[burn]=294.800,nil,true
+    return s:sample()
+end
+test('R365 a unique in-flight Fire with a witnessed hit survives the delayed risk poll',function()
+    local s=scene();releasedFire(s);earlyBurn(s)
+    assert(s.bot.publicInterruptCasts.sampledAt==294.467 and not s:receipt(fire))
+    local r=nextSample(s)
+    local stamp=assert(s:receipt(fire),'missed early public hit')
+    assert(stamp.laneOnly and math.abs(stamp.at-301.300)<.001 and r.spellDamage==60)
+    assert(s.j.GetTeleportDecision(s.bot).risk.spellDamage==140)
+    assert(#s.actions==0)
+end)
+test('R365 the unobserved gap itself cannot establish a hit',function()
+    local s=scene();releasedFire(s)
+    s.clock,s.hit,s.bot.modifiers[burn]=294.800,s.dk,true
+    s:sample();assert(not s:receipt(fire))
+end)
+test('missing source during a gap forbids bridging even after it returns',function()
+    local s=scene();releasedFire(s)
+    s.clock,s.nearby=294.5,{};s.j.ObserveLaneStunEdge(s.bot)
+    s.nearby={s.dk};earlyBurn(s);nextSample(s)
+    assert(not s:receipt(fire))
+end)
+test('a post-hit visibility interruption cannot bridge into the next risk sample',function()
+    local s=scene();releasedFire(s);earlyBurn(s)
+    s.clock,s.nearby=294.600,{};s.j.ObserveLaneStunEdge(s.bot)
+    s.nearby={s.dk};nextSample(s);assert(not s:receipt(fire))
+end)
+test('a second fire in flight prevents the isolated early receipt',function()
+    local s=scene();local other=s:caster(8);s.nearby[2]=other
+    other.activeAbility,other.abilities[0].phase=other.abilities[0],true
+    local before=s.sample
+    function s:sample()
+        if self.clock==294.333 then other.mana,other.activeAbility,other.abilities[0].phase=95,nil,false end
+        return before(self)
+    end
+    releasedFire(s);earlyBurn(s);nextSample(s)
+    for _,h in pairs(s.bot.publicInterruptCasts.sources)do assert(not h.untilReady[fire])end
+end)
+test('an early Fire sample cannot invent a missing matching hit or modifier',function()
+    for _,proof in ipairs({'modifier','damage','source','stale-first','stale-next','late','refresh','hidden','recast'})do
+        local s=scene();releasedFire(s)
+        s.clock,s.hit,s.bot.modifiers[burn]=294.533,s.dk,true
+        if proof=='modifier'then s.bot.modifiers[burn]=nil
+        elseif proof=='damage'then s.hit=nil
+        elseif proof=='source'then s.hit=s.unit(40)
+        elseif proof=='stale-first'then s.clock=294.768
+        elseif proof=='stale-next'then s.clock=294.47
+        elseif proof=='late'then s.clock=296
+        elseif proof=='refresh'then refresh(s)
+        elseif proof=='hidden'then fog(s)
+        elseif proof=='recast'then s.dk.activeAbility,s.fire.phase=s.fire,true end
+        s.j.ObserveLaneStunEdge(s.bot)
+        if proof~='late'then nextSample(s)end
+        assert(not s:receipt(fire),proof)
+    end
+end)
+test('a visible burn without same-source damage is not completed by a later unrelated attack',function()
+    local s=scene();releasedFire(s)
+    s.clock,s.bot.modifiers[burn]=294.500,true
+    s.j.ObserveLaneStunEdge(s.bot)
+    earlyBurn(s);nextSample(s)
+    assert(not s:receipt(fire))
+end)
+test('a lost early modifier cannot be revived by a later impact',function()
+    local s=scene();releasedFire(s);earlyBurn(s)
+    s.clock,s.bot.modifiers[burn]=294.600,nil
+    s.j.ObserveLaneStunEdge(s.bot)
+    nextSample(s);assert(not s:receipt(fire))
+end)
+test('an expired flight cannot be extended by early observations',function()
+    local s=scene();releasedFire(s)
+    local h=s.bot.publicInterruptCasts.sources[s.j.GetObservedSourceKey(s.bot,s.dk)]
+    assert(h.fireFlight);h.fireFlight.expires=294.620
+    earlyBurn(s);nextSample(s);assert(not s:receipt(fire))
+end)
+test('a newly invisible source cannot be used at the next risk sample',function()
+    local s=scene();releasedFire(s);earlyBurn(s);fog(s)
+    nextSample(s);assert(not s:receipt(fire))
+end)
+test('an early hit must not move the general stun and mana clock',function()
+    local s=scene();releasedFire(s);earlyBurn(s)
+    s.dk.x,s.dk.mana=150,136
+    s.clock,s.bot.modifiers.modifier_stunned=294.800,true
+    s:sample();assert(not s:receipt(tail) and assert(s:receipt(fire),'missing observed early impact').laneOnly)
+end)
 for _,why in ipairs(errors) do io.stderr:write(why,'\n')end
 print('Observed lane cast: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'cast observations')
