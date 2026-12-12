@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R349: 来源重复已实证，下路兵金−12、资产−863; source identity repair pending, economic goal not achieved.",
+  "runtimeStatus": "Lane contact source matching/refresh/clear rewritten from R349 real wrapper evidence;1081/124/39 strict-origin passed,no build,unplayed. Other persistent source cache identity audit remains before new live test.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "817ffa602f91c8df9414a71da8d897f0f6bd899b2213ad2068eaebbf0a52f092",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "f60c8181d5c89b708af8d6ab8372c23ae0977805a9cdabb8b366e55224802153"
+    "FunLib/jmz_func.lua": "4a52301e7004ffcdde16862a3d9a63b0ca5c075ae74e16c3476d23c1ddeac485"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -536,6 +536,13 @@
           "RECOVERY-LINKED-INTERRUPTION"
         ],
         "patchSha256": "44874029022be1392b5989101fbd2e8454cf698c7678aa641312c11e0c31f5ae"
+      },
+      {
+        "kind": "lane-contact-source-identity",
+        "issues": [
+          "LANE-EXIT-SOURCE-IDENTITY"
+        ],
+        "patchSha256": "56c54d699220595895d37c058b78f11fc198880e01e6c0c203307743a52eb395"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1394,17 +1401,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 123,
-    "luaTestEntries": 38,
-    "behaviorChecks": 1059,
+    "lua51Syntax": 124,
+    "luaTestEntries": 39,
+    "behaviorChecks": 1081,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R349-same-policy2valid0numericPass;source-identity-defect-confirmed;scoped-rewrite-pending",
-    "expectedBehaviorChecks": 1059,
+    "status": "lane-contact-source-identity;complete1081-behavior-124syntax-39entries-passed;unplayed;other-source-cache-audit-pending;new-cohort0of5",
+    "expectedBehaviorChecks": 1081,
     "lastCompleteVerification": {
       "behaviorCode": "a8edc6a545c392de458a6259eaf9eecce87aa0fc",
       "lua51Syntax": 123,
@@ -1412,9 +1419,9 @@
       "behaviorChecks": 1059,
       "evidence": "docs/BOT_LINKED_RECOVERY_PRIORITY_20261212.md"
     },
-    "targetedBehaviorChecks": 27,
+    "targetedBehaviorChecks": 22,
     "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 2,
+    "modifiedLuaSyntaxChecks": 1,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

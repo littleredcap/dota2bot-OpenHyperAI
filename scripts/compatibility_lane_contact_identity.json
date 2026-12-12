@@ -1,0 +1,185 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "a6783be86310300016a8c25e1bdb2d5214e36a66",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "f60c8181d5c89b708af8d6ab8372c23ae0977805a9cdabb8b366e55224802153",
+      "resultSha256": "4a52301e7004ffcdde16862a3d9a63b0ca5c075ae74e16c3476d23c1ddeac485",
+      "issues": [
+        "LANE-EXIT-SOURCE-IDENTITY"
+      ],
+      "operations": [
+        {
+          "startLine": 755,
+          "before": [],
+          "after": [
+            "-- API unit tables can be replaced after visibility changes. Only a proved\r\n",
+            "-- primary hero gets a cross-observation key; bodies sharing an owner and\r\n",
+            "-- uncertain identities retain instance keys rather than losing a threat.\r\n",
+            "local function laneContactIdentity(unit, suspicious)\r\n",
+            "    local player,name=unit:GetPlayerID(),unit:GetUnitName()\r\n",
+            "    if type(player)~=\"number\" or player~=player or player%1~=0 then player=nil end\r\n",
+            "    if not suspicious and player~=nil and player>=0\r\n",
+            "        and type(name)==\"string\" and string.find(name,\"^npc_dota_hero_\")\r\n",
+            "        and name~=\"npc_dota_hero_meepo\" and name~=\"npc_dota_hero_monkey_king\"\r\n",
+            "        and not unit:IsIllusion() and not unit:HasModifier(\"modifier_arc_warden_tempest_double\") then\r\n",
+            "        return \"primary:\"..tostring(player)..\":\"..name,player,name\r\n",
+            "    end\r\n",
+            "    return unit,player,name\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 762,
+          "before": [
+            "        visibleHeroSources={},heroThreatSources={},heroObservations={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}\r\n"
+          ],
+          "after": [
+            "        visibleHeroSources={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}\r\n"
+          ]
+        },
+        {
+          "startLine": 808,
+          "before": [
+            "            if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then\r\n"
+          ],
+          "after": [
+            "            local validHero=J.IsValidHero(enemy)\r\n",
+            "            local suspicious=validHero and J.IsSuspiciousIllusion(enemy)\r\n",
+            "            local contactKey,contactPlayer,contactName\r\n",
+            "            if captureLaneContacts then\r\n",
+            "                contactKey,contactPlayer,contactName=laneContactIdentity(enemy,suspicious)\r\n",
+            "                result.laneContactKeys[enemy]=contactKey\r\n",
+            "            end\r\n",
+            "            if validHero and not suspicious then\r\n"
+          ]
+        },
+        {
+          "startLine": 908,
+          "before": [
+            "                        move=enemy:GetCurrentMovementSpeed(),reach=observedReach,player=enemy:GetPlayerID()}\r\n"
+          ],
+          "after": [
+            "                        move=enemy:GetCurrentMovementSpeed(),reach=observedReach,player=contactPlayer,\r\n",
+            "                        identity=contactKey,name=contactName}\r\n"
+          ]
+        },
+        {
+          "startLine": 1357,
+          "before": [],
+          "after": [
+            "    if risk.laneTrackedSources~=nil then\r\n",
+            "        suffix=suffix..string.format(\" laneTracked=%d lanePrimary=%d\",risk.laneTrackedSources,risk.laneTrackedIdentities)\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1597,
+          "before": [
+            "    local contacts = leg.contacts or {}\r\n",
+            "    leg.contacts = contacts\r\n",
+            "    local hasSnapshot = risk.heroObservationHorizon == laneTradeRiskWindow\r\n",
+            "        and type(risk.heroObservations) == \"table\"\r\n",
+            "    local observations = hasSnapshot and risk.heroObservations or {}\r\n",
+            "    for source, observation in pairs(observations) do\r\n",
+            "        if observation.damage > 0 then\r\n",
+            "            local p=observation.location\r\n",
+            "            contacts[source] = {at=at,damage=observation.damage,\r\n",
+            "                location=Vector(p.x,p.y,p.z or 0),move=observation.move,reach=observation.reach,player=observation.player}\r\n",
+            "        else\r\n",
+            "            contacts[source] = nil\r\n"
+          ],
+          "after": [
+            "    local contacts=leg.contacts or {}\r\n",
+            "    leg.contacts=contacts\r\n",
+            "    local hasSnapshot=risk.heroObservationHorizon==laneTradeRiskWindow\r\n",
+            "        and type(risk.heroObservations)==\"table\"\r\n",
+            "    local observations=hasSnapshot and risk.heroObservations or {}\r\n",
+            "    local counts,fresh,visible={},{},{}\r\n",
+            "    for source,observation in pairs(observations) do\r\n",
+            "        local key=observation.identity or source\r\n",
+            "        counts[key]=(counts[key] or 0)+1\r\n",
+            "    end\r\n",
+            "    -- If multiple current bodies claim one primary identity, do not merge\r\n",
+            "    -- them. The old ambiguous snapshot can only age out, never renew unseen.\r\n",
+            "    for source,observation in pairs(observations) do\r\n",
+            "        local key=observation.identity or source\r\n",
+            "        if counts[key]>1 then key=source end\r\n",
+            "        -- A visible exact body leaving an ambiguous group cannot keep both\r\n",
+            "        -- its old instance entry and its newly certified primary entry.\r\n",
+            "        if key~=source then contacts[source]=nil end\r\n",
+            "        fresh[key]=observation\r\n",
+            "    end\r\n",
+            "    if hasSnapshot then\r\n",
+            "        for source in pairs(risk.visibleHeroSources or {}) do\r\n",
+            "            local key=(risk.laneContactKeys or {})[source] or source\r\n",
+            "            if (counts[key] or 0)>1 then key=source end\r\n",
+            "            visible[key]=true\r\n"
+          ]
+        },
+        {
+          "startLine": 1611,
+          "before": [
+            "    local damage,count,age = 0,0,0\r\n",
+            "    for source, contact in pairs(contacts) do\r\n",
+            "        local elapsed = at-contact.at\r\n",
+            "        local publiclyDead = contact.player~=nil and contact.player>=0 and not IsHeroAlive(contact.player)\r\n",
+            "        if elapsed < 0 or elapsed > laneTradeRiskWindow or publiclyDead\r\n",
+            "            or (hasSnapshot and (risk.visibleHeroSources or {})[source] and observations[source]==nil) then\r\n",
+            "            contacts[source] = nil\r\n",
+            "        elseif observations[source]==nil then\r\n",
+            "            -- This uses the saved public point and movement speed. It never\r\n",
+            "            -- queries the hidden unit's current position, mana or abilities.\r\n",
+            "            local reach = contact.reach+contact.move*(elapsed+laneTradeRiskWindow)\r\n",
+            "            if GetUnitToLocationDistance(bot,contact.location) > reach then\r\n",
+            "                contacts[source] = nil\r\n",
+            "            else\r\n",
+            "                damage=damage+contact.damage;count=count+1;age=math.max(age,elapsed)\r\n"
+          ],
+          "after": [
+            "    for key,observation in pairs(fresh) do\r\n",
+            "        if observation.damage>0 then\r\n",
+            "            local p=observation.location\r\n",
+            "            contacts[key]={at=at,damage=observation.damage,\r\n",
+            "                location=Vector(p.x,p.y,p.z or 0),move=observation.move,reach=observation.reach,\r\n",
+            "                player=observation.player,name=observation.name}\r\n",
+            "        else contacts[key]=nil end\r\n",
+            "    end\r\n",
+            "    local damage,count,age,tracked,primary=0,0,0,0,0\r\n",
+            "    for key,contact in pairs(contacts) do\r\n",
+            "        local elapsed=at-contact.at\r\n",
+            "        local publiclyDead=contact.player~=nil and contact.player>=0 and not IsHeroAlive(contact.player)\r\n",
+            "        if elapsed<0 or elapsed>laneTradeRiskWindow or publiclyDead\r\n",
+            "            or (hasSnapshot and visible[key] and fresh[key]==nil) then\r\n",
+            "            contacts[key]=nil\r\n",
+            "        else\r\n",
+            "            tracked=tracked+1\r\n",
+            "            if type(key)==\"string\" then primary=primary+1 end\r\n",
+            "            if fresh[key]==nil then\r\n",
+            "                -- Read only the saved public observation while unseen.\r\n",
+            "                local reach=contact.reach+contact.move*(elapsed+laneTradeRiskWindow)\r\n",
+            "                if GetUnitToLocationDistance(bot,contact.location)>reach then\r\n",
+            "                    contacts[key]=nil;tracked=tracked-1\r\n",
+            "                    if type(key)==\"string\" then primary=primary-1 end\r\n",
+            "                else\r\n",
+            "                    damage=damage+contact.damage;count=count+1;age=math.max(age,elapsed)\r\n",
+            "                end\r\n"
+          ]
+        },
+        {
+          "startLine": 1629,
+          "before": [
+            "    risk.laneUnresolvedDamage,risk.laneUnresolvedSources,risk.laneUnresolvedAge = damage,count,age\r\n"
+          ],
+          "after": [
+            "    risk.laneTrackedSources,risk.laneTrackedIdentities=tracked,primary\r\n",
+            "    risk.laneUnresolvedDamage,risk.laneUnresolvedSources,risk.laneUnresolvedAge=damage,count,age\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

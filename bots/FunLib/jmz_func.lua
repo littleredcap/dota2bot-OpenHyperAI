@@ -753,6 +753,21 @@ local function linkedRecoveryLossAge(unit)
     return lossAt and at-lossAt or nil
 end
 
+-- API unit tables can be replaced after visibility changes. Only a proved
+-- primary hero gets a cross-observation key; bodies sharing an owner and
+-- uncertain identities retain instance keys rather than losing a threat.
+local function laneContactIdentity(unit, suspicious)
+    local player,name=unit:GetPlayerID(),unit:GetUnitName()
+    if type(player)~="number" or player~=player or player%1~=0 then player=nil end
+    if not suspicious and player~=nil and player>=0
+        and type(name)=="string" and string.find(name,"^npc_dota_hero_")
+        and name~="npc_dota_hero_meepo" and name~="npc_dota_hero_monkey_king"
+        and not unit:IsIllusion() and not unit:HasModifier("modifier_arc_warden_tempest_double") then
+        return "primary:"..tostring(player)..":"..name,player,name
+    end
+    return unit,player,name
+end
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
@@ -760,7 +775,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
-        visibleHeroSources={},heroThreatSources={},heroObservations={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
+        visibleHeroSources={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
     if not bot:IsAlive() then bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
     if bot:IsInvulnerable() then return result end
     result.linkedHealthLossAge=linkedRecoveryLossAge(bot)
@@ -806,7 +821,14 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         -- Never query an unseen caster's mana, abilities, position or amp.
         if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() then
             result.visibleHeroSources[enemy]=true
-            if J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
+            local validHero=J.IsValidHero(enemy)
+            local suspicious=validHero and J.IsSuspiciousIllusion(enemy)
+            local contactKey,contactPlayer,contactName
+            if captureLaneContacts then
+                contactKey,contactPlayer,contactName=laneContactIdentity(enemy,suspicious)
+                result.laneContactKeys[enemy]=contactKey
+            end
+            if validHero and not suspicious then
                 local distance=GetUnitToUnitDistance(bot,enemy)
                 local attackRange,point,interval=enemy:GetAttackRange(),enemy:GetAttackPoint(),math.max(0.2,enemy:GetSecondsPerAttack())
                 local move=math.max(1,enemy:GetCurrentMovementSpeed())
@@ -906,7 +928,8 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                 end
                 if captureLaneContacts then
                     result.heroObservations[enemy] = {damage=budget,location=enemy:GetLocation(),
-                        move=enemy:GetCurrentMovementSpeed(),reach=observedReach,player=enemy:GetPlayerID()}
+                        move=enemy:GetCurrentMovementSpeed(),reach=observedReach,player=contactPlayer,
+                        identity=contactKey,name=contactName}
                 end
                 if budget>0 then result.heroThreatSources[enemy]=true end
                 result.heroDamage = result.heroDamage+budget
@@ -1355,6 +1378,9 @@ function J.TraceLaneSafety(bot,event,risk,destination)
             risk.recoveryBreakDamage or 0,risk.recoveryChipDamage or 0)
     end
     if risk.linkedHealthLossAge~=nil then suffix=suffix..string.format(" linkedLossAge=%.3f",risk.linkedHealthLossAge) end
+    if risk.laneTrackedSources~=nil then
+        suffix=suffix..string.format(" laneTracked=%d lanePrimary=%d",risk.laneTrackedSources,risk.laneTrackedIdentities)
+    end
     if risk.aimedImpactSeconds then
         suffix = suffix..string.format(" aimedEta=%.3f aimedDamage=%.1f", risk.aimedImpactSeconds, risk.aimedImpactDamage or 0)
     end
@@ -1595,39 +1621,65 @@ end
 -- refreshed only by fresh visible input, never by polling or a new waypoint.
 -- Its maximum age is the same three-second horizon as the original forecast.
 local function laneExitContactBudget(bot, leg, risk, at)
-    local contacts = leg.contacts or {}
-    leg.contacts = contacts
-    local hasSnapshot = risk.heroObservationHorizon == laneTradeRiskWindow
-        and type(risk.heroObservations) == "table"
-    local observations = hasSnapshot and risk.heroObservations or {}
-    for source, observation in pairs(observations) do
-        if observation.damage > 0 then
-            local p=observation.location
-            contacts[source] = {at=at,damage=observation.damage,
-                location=Vector(p.x,p.y,p.z or 0),move=observation.move,reach=observation.reach,player=observation.player}
-        else
-            contacts[source] = nil
+    local contacts=leg.contacts or {}
+    leg.contacts=contacts
+    local hasSnapshot=risk.heroObservationHorizon==laneTradeRiskWindow
+        and type(risk.heroObservations)=="table"
+    local observations=hasSnapshot and risk.heroObservations or {}
+    local counts,fresh,visible={},{},{}
+    for source,observation in pairs(observations) do
+        local key=observation.identity or source
+        counts[key]=(counts[key] or 0)+1
+    end
+    -- If multiple current bodies claim one primary identity, do not merge
+    -- them. The old ambiguous snapshot can only age out, never renew unseen.
+    for source,observation in pairs(observations) do
+        local key=observation.identity or source
+        if counts[key]>1 then key=source end
+        -- A visible exact body leaving an ambiguous group cannot keep both
+        -- its old instance entry and its newly certified primary entry.
+        if key~=source then contacts[source]=nil end
+        fresh[key]=observation
+    end
+    if hasSnapshot then
+        for source in pairs(risk.visibleHeroSources or {}) do
+            local key=(risk.laneContactKeys or {})[source] or source
+            if (counts[key] or 0)>1 then key=source end
+            visible[key]=true
         end
     end
-    local damage,count,age = 0,0,0
-    for source, contact in pairs(contacts) do
-        local elapsed = at-contact.at
-        local publiclyDead = contact.player~=nil and contact.player>=0 and not IsHeroAlive(contact.player)
-        if elapsed < 0 or elapsed > laneTradeRiskWindow or publiclyDead
-            or (hasSnapshot and (risk.visibleHeroSources or {})[source] and observations[source]==nil) then
-            contacts[source] = nil
-        elseif observations[source]==nil then
-            -- This uses the saved public point and movement speed. It never
-            -- queries the hidden unit's current position, mana or abilities.
-            local reach = contact.reach+contact.move*(elapsed+laneTradeRiskWindow)
-            if GetUnitToLocationDistance(bot,contact.location) > reach then
-                contacts[source] = nil
-            else
-                damage=damage+contact.damage;count=count+1;age=math.max(age,elapsed)
+    for key,observation in pairs(fresh) do
+        if observation.damage>0 then
+            local p=observation.location
+            contacts[key]={at=at,damage=observation.damage,
+                location=Vector(p.x,p.y,p.z or 0),move=observation.move,reach=observation.reach,
+                player=observation.player,name=observation.name}
+        else contacts[key]=nil end
+    end
+    local damage,count,age,tracked,primary=0,0,0,0,0
+    for key,contact in pairs(contacts) do
+        local elapsed=at-contact.at
+        local publiclyDead=contact.player~=nil and contact.player>=0 and not IsHeroAlive(contact.player)
+        if elapsed<0 or elapsed>laneTradeRiskWindow or publiclyDead
+            or (hasSnapshot and visible[key] and fresh[key]==nil) then
+            contacts[key]=nil
+        else
+            tracked=tracked+1
+            if type(key)=="string" then primary=primary+1 end
+            if fresh[key]==nil then
+                -- Read only the saved public observation while unseen.
+                local reach=contact.reach+contact.move*(elapsed+laneTradeRiskWindow)
+                if GetUnitToLocationDistance(bot,contact.location)>reach then
+                    contacts[key]=nil;tracked=tracked-1
+                    if type(key)=="string" then primary=primary-1 end
+                else
+                    damage=damage+contact.damage;count=count+1;age=math.max(age,elapsed)
+                end
             end
         end
     end
-    risk.laneUnresolvedDamage,risk.laneUnresolvedSources,risk.laneUnresolvedAge = damage,count,age
+    risk.laneTrackedSources,risk.laneTrackedIdentities=tracked,primary
+    risk.laneUnresolvedDamage,risk.laneUnresolvedSources,risk.laneUnresolvedAge=damage,count,age
     return damage
 end
 
