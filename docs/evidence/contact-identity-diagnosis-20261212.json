@@ -77,7 +77,7 @@
     "expires": "Remove after handle identity hypothesis is resolved; no strategy changes"
   },
   "observerToolSha256": "7b3bca9e5468e1695c93bab72251d184e2fce4375639164ad2c5d21bd0f9b4f2",
-  "actualDotaWrapperInterningVerified": false,
+  "actualDotaWrapperInterningVerified": true,
   "behaviorChanged": false,
   "nextTrial": 349,
   "normalBoundaries": [
@@ -85,5 +85,142 @@
     "same-player distinct units must not be silently merged",
     "fog only cached public snapshots",
     "existing windups and normal self recovery"
-  ]
+  ],
+  "actualDotaWrappersAreStable": false,
+  "runtimeEvidenceMatch": "9136463052",
+  "runtimeEvidence": {
+    "rows": 45,
+    "equalAliases": 0,
+    "samePlayerPairs": 31,
+    "comparisonErrors": 0,
+    "maximumUnresolved": 5,
+    "physicalEntityHandles230to240": {
+      "SkeletonKing": [
+        "2637980"
+      ],
+      "DragonKnight": [
+        "11534534"
+      ],
+      "Sniper": [
+        "1851631"
+      ],
+      "Warlock": [
+        "3081653"
+      ],
+      "ShadowShaman": [
+        "14943710"
+      ]
+    },
+    "maximumEntitiesPerHeroPerTick": 1,
+    "groups": [
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "start": 234.0,
+        "end": 239.067,
+        "samples": 6,
+        "maxUnresolved": 3
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "start": 385.933,
+        "end": 388.167,
+        "samples": 3,
+        "maxUnresolved": 3
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "start": 512.267,
+        "end": 514.267,
+        "samples": 3,
+        "maxUnresolved": 2
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "start": 523.7,
+        "end": 525.7,
+        "samples": 3,
+        "maxUnresolved": 2
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "start": 535.267,
+        "end": 535.267,
+        "samples": 1,
+        "maxUnresolved": 1
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "start": 538.267,
+        "end": 538.267,
+        "samples": 1,
+        "maxUnresolved": 1
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "start": 551.767,
+        "end": 552.767,
+        "samples": 2,
+        "maxUnresolved": 1
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "start": 523.7,
+        "end": 525.833,
+        "samples": 3,
+        "maxUnresolved": 2
+      }
+    ],
+    "examples": [
+      {
+        "t": "234.000",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "unresolved": "2",
+        "rawContacts": "4",
+        "current": "5",
+        "equalAliases": "0",
+        "samePlayerPairs": "2",
+        "eqErrors": "0",
+        "saved": "6:table:_0x0080fb60:0.300;6:table:_0x018822d8:0.000;9:table:_0x013af9a8:1.033;9:table:_0x015752b8:0.000",
+        "fresh": "5:table:_0x017c6960:0.0;6:table:_0x018822d8:163.0;7:table:_0x00cb26c8:0.0;8:table:_0x01066b48:0.0;9:table:_0x015752b8:134.2"
+      },
+      {
+        "t": "235.000",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "unresolved": "3",
+        "rawContacts": "4",
+        "current": "4",
+        "equalAliases": "0",
+        "samePlayerPairs": "1",
+        "eqErrors": "0",
+        "saved": "6:table:_0x0080fb60:1.300;6:table:_0x018822d8:0.000;9:table:_0x013af9a8:2.033;9:table:_0x015752b8:0.967",
+        "fresh": "5:table:_0x017c6960:0.0;6:table:_0x018822d8:205.0;7:table:_0x00cb26c8:0.0;8:table:_0x01066b48:0.0"
+      },
+      {
+        "t": "236.000",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "unresolved": "2",
+        "rawContacts": "4",
+        "current": "5",
+        "equalAliases": "0",
+        "samePlayerPairs": "2",
+        "eqErrors": "0",
+        "saved": "6:table:_0x0080fb60:2.300;6:table:_0x018822d8:0.000;9:table:_0x01045b40:0.000;9:table:_0x015752b8:1.967",
+        "fresh": "5:table:_0x017c6960:0.0;6:table:_0x018822d8:205.0;7:table:_0x00cb26c8:0.0;8:table:_0x01066b48:0.0;9:table:_0x01045b40:139.4"
+      },
+      {
+        "t": "237.000",
+        "hero": "npc_dota_hero_shadow_shaman",
+        "unresolved": "1",
+        "rawContacts": "3",
+        "current": "5",
+        "equalAliases": "0",
+        "samePlayerPairs": "1",
+        "eqErrors": "0",
+        "saved": "6:table:_0x018822d8:0.000;9:table:_0x01045b40:0.000;9:table:_0x015752b8:2.967",
+        "fresh": "5:table:_0x017c6960:0.0;6:table:_0x018822d8:205.0;7:table:_0x00cb26c8:0.0;8:table:_0x01066b48:0.0;9:table:_0x01045b40:140.3"
+      }
+    ],
+    "scope": "Observed table equality does not identify same main hero across wrappers; multiple actual bodies must remain distinct. Counts are polling, not independent bugs."
+  },
+  "conclusion": "Different ordinary Lua tables for the same selected main hero coexist in persistent contacts; __eq alias probe was conditional only and is not the actual runtime form. Stable proved identity required; do not merge distinct bodies."
 }

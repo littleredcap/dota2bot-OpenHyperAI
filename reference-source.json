@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R348 a8edc6a5/7029:bottomCreep723,bottomNW-92,team3842;1qualified0pass. Valuable solo WK coverage retained; new recovery guard effect awaits qualified opportunities; no claim of stable improvement.",
+  "runtimeStatus": "R349: 来源重复已实证，下路兵金−12、资产−863; source identity repair pending, economic goal not achieved.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "817ffa602f91c8df9414a71da8d897f0f6bd899b2213ad2068eaebbf0a52f092",
@@ -1403,7 +1403,7 @@
     "liveMatch": true,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R348-a8edc6a5-7029;cohort1valid0numericPass;bottomGold723-NWminus92-team3842;new-recovery-opportunity-unverified",
+    "status": "R349-same-policy2valid0numericPass;source-identity-defect-confirmed;scoped-rewrite-pending",
     "expectedBehaviorChecks": 1059,
     "lastCompleteVerification": {
       "behaviorCode": "a8edc6a545c392de458a6259eaf9eecce87aa0fc",
@@ -2415,6 +2415,28 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9136431781.md"
+    },
+    {
+      "round": 349,
+      "matchId": "9136463052",
+      "code": "a8edc6a545c392de458a6259eaf9eecce87aa0fc",
+      "clientBuild": 7029,
+      "sourceRevision": 11336523,
+      "complete": true,
+      "qualified": true,
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -40.93333333333333,
+      "formalClock": "10:00.27",
+      "actualEndSeconds": 604.0666666666667,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -12,
+        "bottomNetWorthDelta": -863,
+        "teamNetWorthDelta": 1124
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9136463052.md"
     }
   ],
   "temporaryRollbacks": [
