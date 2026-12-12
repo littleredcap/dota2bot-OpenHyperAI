@@ -1,3 +1,5 @@
+后续[R350](BOT_MATCH_REGRESSION_9136537594.md)已实际加载9b7b2e5e，来源采样最多2、经济未改善；开局还原偏差已纠正，诊断不累计规范五局。下文记录改动发布时的离线状态。
+
 # 可见来源身份职责复核与重写
 
 行为`9b7b2e5ef2a6e929fdfff05a822e63e97c42d09b`，从`6bc3e8db`继续完成同源审查。完整1124行为/125 Lua5.1语法/40入口、265出装/75加点及严格来源通过，命令`npm run check:offline -- --strict-origin`，未构建、尚未实战，新行为五局0/5。[细分证据](evidence/public-source-identity-rewrite-20261212.json)

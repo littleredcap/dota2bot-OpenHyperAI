@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "Shared visible primary-source identity joins lane, Word, observed control, TP admission, aimed casts and own attack targets; scalar witnessed release receipts;1124/125/40 and strict-origin passed;no build;unplayed/new-cohort0of5.",
+  "runtimeStatus": "R350: 来源重复未再现，补给长延迟与后半段下路失收仍待查; Shared-source identity loaded;no duplicate-source pattern in sampled lane contacts, economic improvement not achieved. Courier delivery/low-yield lane windows under review;opening deviation excluded from strict cohort.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "817ffa602f91c8df9414a71da8d897f0f6bd899b2213ad2068eaebbf0a52f092",
@@ -1415,10 +1415,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "public-source-identity;complete1124/125/40-and-strict-origin-passed;unplayed;new-cohort0of5",
+    "status": "R350-same-policy0valid0numericPass;diagnostic-opening-restore-deviation;shared-identity-max2-observed;lane-delivery-review-pending",
     "expectedBehaviorChecks": 1124,
     "lastCompleteVerification": {
       "behaviorCode": "9b7b2e5ef2a6e929fdfff05a822e63e97c42d09b",
@@ -2452,6 +2452,29 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9136463052.md"
+    },
+    {
+      "round": 350,
+      "matchId": "9136537594",
+      "code": "9b7b2e5ef2a6e929fdfff05a822e63e97c42d09b",
+      "clientBuild": 7029,
+      "sourceRevision": 11336523,
+      "complete": true,
+      "qualified": false,
+      "qualificationNote": "选人后还原备份一度错误、号角前已纠正；本局作诊断，不累计严格五局。",
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": 4.733333333333333,
+      "formalClock": "10:00.67",
+      "actualEndSeconds": 603.8666666666667,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -373,
+        "bottomNetWorthDelta": -1030,
+        "teamNetWorthDelta": 1741
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9136537594.md"
     }
   ],
   "temporaryRollbacks": [
