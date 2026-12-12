@@ -57,7 +57,8 @@ end
 
 
 -- One post-horn rune episode: read-only bids, one selected executor, and a
--- fixed completion deadline. An unseen rune is a short spawn check, not a job.
+-- fixed completion deadline. Unknown points only get a short spawn check;
+-- a submitted acquisition retains its witnessed point while temporarily unseen.
 local runeAttempts = {}
 local contactRange = 64
 local pickup = nil
@@ -136,26 +137,35 @@ local function lowValueWaterTrip(id,loc,distance)
         and type(RUNE_WATER)=="number" and visibleRiverType(id,loc)==RUNE_WATER
 end
 
+-- Only the selected executor can create this memory. Missing/unknown without
+-- current vision is not removal evidence (R377); never acquire from a bid,
+-- borrow another point/cycle, or extend the already fixed completion time.
+local function remembersRune(attempt,cycle,loc,at)
+    return attempt~=nil and attempt.phase=="acquire" and attempt.cycle==cycle
+        and at<=attempt.deadline and attempt.x==loc.x and attempt.y==loc.y
+        and type(IsLocationVisible)=="function" and not IsLocationVisible(loc)
+end
+
 -- Probing an unknown point and acquiring a confirmed rune are distinct
 -- bounded phases. Selection proposes; only the existing executor commits.
-local function selectRuneEpisode(attempt,cycle,available,at,distance,spawn)
-    local phase=available and "acquire" or "probe"
+local function selectRuneEpisode(attempt,cycle,confirmed,at,distance,spawn)
+    local phase=confirmed and "acquire" or "probe"
     if attempt and attempt.cycle==cycle then
         if attempt.phase=="acquire" then
-            if not available or at>attempt.deadline then return nil end
+            if not confirmed or at>attempt.deadline then return nil end
             -- One retry if no handoff was ever seen. Once observed, release
             -- or divergence ends this slot for this cycle, even on re-entry.
             if not ownsPickup(attempt) and (attempt.observed or (attempt.issued or 0)>=2) then return nil end
             return phase,attempt.deadline
         end
-        if not available then
+        if not confirmed then
             if at>attempt.deadline then return nil end
             return phase,attempt.deadline
         end
         -- First actual availability may be proposed after an old probe
         -- expired. It cannot renew an already committed acquisition.
     end
-    return phase,available and at+distance/math.max(1,bot:GetCurrentMovementSpeed())+3 or spawn+3
+    return phase,confirmed and at+distance/math.max(1,bot:GetCurrentMovementSpeed())+3 or spawn+3
 end
 
 function X.SelectPostHornRune()
@@ -184,13 +194,15 @@ function X.SelectPostHornRune()
             local available=status==RUNE_STATUS_AVAILABLE
             local nextSpawn=spawn+period
             local attempt=runeAttempts[id]
+            local remembered=not available and remembersRune(attempt,cycle,loc,at)
             -- Only an executed check owns the upcoming cycle. Carry that
             -- ownership through early confirmation and subsequent bids.
-            if nextSpawn-at<=7 and (not available or (attempt and attempt.cycle==cycle+1)) then
+            if nextSpawn-at<=7 and ((not available and not remembered) or (attempt and attempt.cycle==cycle+1)) then
                 spawn=nextSpawn
                 cycle=cycle+1
+                remembered=not available and remembersRune(attempt,cycle,loc,at)
             end
-            local eligible=available or (spawn>0 and at-spawn<=3)
+            local eligible=available or remembered or (spawn>0 and at-spawn<=3)
             -- A probe can confirm the previous rune just before the boundary.
             -- Only a different visible type at this point proves a new rune.
             local before=available and attempt and attempt.cycle==cycle and attempt.beforeSpawn
@@ -200,18 +212,20 @@ function X.SelectPostHornRune()
                 if kind and kind~=before.kind then attempt=nil; replacement=true end
             end
             local phase,deadline
-            if eligible then phase,deadline=selectRuneEpisode(attempt,cycle,available,at,distance,spawn) end
+            if eligible then phase,deadline=selectRuneEpisode(attempt,cycle,available or remembered,at,distance,spawn) end
             if phase~=nil and not (available and not bounty and lowValueWaterTrip(id,loc,distance)) then
                 local candidate={id=id,status=status,distance=distance,location=loc,spawn=spawn,replacement=replacement,
-                    cycle=cycle,phase=phase,deadline=deadline,available=available,bounty=bounty,maxDistance=maxDistance}
-                if available and attempt and attempt.cycle==cycle and ownsPickup(attempt) then
+                    cycle=cycle,phase=phase,deadline=deadline,available=available,remembered=remembered,bounty=bounty,maxDistance=maxDistance}
+                local priority=available and 2 or remembered and 1 or 0
+                candidate.priority=priority
+                if (available or remembered) and attempt and attempt.cycle==cycle and ownsPickup(attempt) then
                     candidate.inFlight=true
                     return candidate
                 end
                 -- An available bounty must not be hidden by a closer unknown
-                -- river slot. Distance breaks ties only within the same phase.
-                if best==nil or (available and not best.available)
-                    or (available==best.available and distance<best.distance) then best=candidate end
+                -- river slot or remembered acquisition. Distance only breaks equal confidence.
+                if best==nil or priority>best.priority
+                    or (priority==best.priority and distance<best.distance) then best=candidate end
             end
         end
     end
@@ -222,7 +236,8 @@ local function commitRuneAttempt(candidate)
     if candidate.replacement or not attempt or attempt.cycle~=candidate.cycle or attempt.phase~=candidate.phase then
         local confirmed=attempt and attempt.cycle==candidate.cycle
             and attempt.phase=="probe" and candidate.phase=="acquire"
-        attempt={cycle=candidate.cycle,phase=candidate.phase,deadline=candidate.deadline}
+        attempt={cycle=candidate.cycle,phase=candidate.phase,deadline=candidate.deadline,
+            x=candidate.location.x,y=candidate.location.y}
         runeAttempts[candidate.id]=attempt
         if confirmed then traceRune("probe-confirmed",candidate) end
         if candidate.replacement then traceRune("rune-replaced",candidate) end
@@ -259,6 +274,38 @@ local function runeRouteLength(origin,goal,reported,points)
     return math.max(direct,reported,length)
 end
 
+local function traceRuneRouteInput(id,...)
+    if bot.xingyiLaneSafetyTrace~=true then return end
+    local count=select("#",...)
+    local values={...}
+    pcall(function()
+        local fields={}
+        for i=1,math.min(count,4)do
+            local value=values[i]
+            local shape=type(value)
+            if shape=="number" or shape=="boolean" or shape=="string" then
+                shape=shape..":"..tostring(value):sub(1,80)
+            elseif shape=="table" then
+                local keys={}
+                for key,v in pairs(value)do
+                    keys[#keys+1]=tostring(key):sub(1,30)..":"..type(v)
+                    if #keys>=6 then break end
+                end
+                shape=shape.."["..#value.."]{"..table.concat(keys,",").."}"
+                for _,index in ipairs({1,#value})do
+                    local v=value[index]
+                    if type(v)=="table" or type(v)=="userdata" then
+                        shape=shape..";p"..index.."="..tostring(v.x)..","..tostring(v.y)..","..tostring(v.z)
+                    end
+                end
+            end
+            fields[#fields+1]="a"..i.."="..shape
+        end
+        print(string.format("[XY rune-route-input] t=%.3f hero=%s rune=%d argc=%d %s",
+            DotaTime(),bot:GetUnitName(),id,count,table.concat(fields," ")))
+    end)
+end
+
 local function estimateRuneRoute(candidate)
     local attempt=runeAttempts[candidate.id]
     if not attempt or attempt.phase~="acquire" or not candidate.available then return end
@@ -272,11 +319,13 @@ local function estimateRuneRoute(candidate)
             goal=Vector(candidate.location.x,candidate.location.y,candidate.location.z or 0),untilAt=math.min(at+3,attempt.deadline)}
         attempt.navigation=nav
         if type(GeneratePath)=="function" then
-            local ok=pcall(GeneratePath,nav.origin,nav.goal,{},function(length,danger,path)
+            local ok=pcall(GeneratePath,nav.origin,nav.goal,{},function(...)
                 local now=DotaTime()
                 if runeAttempts[candidate.id]~=attempt or attempt.navigation~=nav or nav.received
                     or now<nav.at or now>nav.untilAt then return end
                 nav.received=true
+                local length,danger,path=...
+                traceRuneRouteInput(candidate.id,...)
                 local valid,value=pcall(runeRouteLength,nav.origin,nav.goal,length,path)
                 nav.length=valid and value or nil
                 nav.reason=nav.length and "route-ready" or "route-invalid"
@@ -328,7 +377,7 @@ function GetDesire()
     local candidate=X.SelectPostHornRune()
     traceRune(candidate~=nil and "bid" or "no-task",candidate)
     if candidate==nil then return BOT_MODE_DESIRE_NONE end
-    return X.CountDesire(candidate.available and (candidate.bounty and BOT_MODE_DESIRE_HIGH or BOT_MODE_DESIRE_MODERATE)
+    return X.CountDesire(candidate.phase=="acquire" and (candidate.bounty and BOT_MODE_DESIRE_HIGH or BOT_MODE_DESIRE_MODERATE)
         or BOT_MODE_DESIRE_MODERATE,candidate.distance,candidate.maxDistance)
 end
 
@@ -414,8 +463,8 @@ function Think()
     if candidate and candidate.inFlight then monitorPickup(candidate);return end
     pickup=nil
     if candidate==nil then traceRune("released",nil); return end
-    if candidate.available then
-        if bottle~=nil and candidate.distance<1200 and bottle:IsFullyCastable()
+    if candidate.available or candidate.remembered then
+        if candidate.available and bottle~=nil and candidate.distance<1200 and bottle:IsFullyCastable()
             and bottle:GetCurrentCharges()>0
             and (bot:GetHealth()<bot:GetMaxHealth() or bot:GetMana()<bot:GetMaxMana()) then
             commitRuneAttempt(candidate)
@@ -423,7 +472,7 @@ function Think()
             traceRune("bottle-submitted",candidate)
             return
         end
-        if X.CouldBlink(bot,candidate.location) then
+        if candidate.available and X.CouldBlink(bot,candidate.location) then
             commitRuneAttempt(candidate);traceRune("blink-submitted",candidate);return
         end
         -- R302: far PickUpRune submissions did not produce approach movement.
@@ -434,7 +483,7 @@ function Think()
             estimateRuneRoute(candidate)
             bot:Action_MoveToLocation(candidate.location)
             traceRune("pickup-approach-submitted",candidate)
-        elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then
+        elseif candidate.available and bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then
             commitRuneAttempt(candidate)
             bot:Action_PickUpRune(candidate.id)
             local attempt=runeAttempts[candidate.id]

@@ -94,7 +94,9 @@ for id=2,3 do
             local a=s:run(spawn-1,1,600,'acquire')
             assert(a.deadline==spawn+4 and a.cycle==spawn/240)
             s.rune.OnEnd();s.rune.OnStart()
-            s:run(spawn,0,200)
+            -- The fixture has no vision: retain the submitted point under
+            -- the same deadline, not a fresh UNKNOWN probe or acquisition.
+            assert(s:run(spawn,0,200,'acquire').deadline==a.deadline)
             assert(s:run(spawn+.1,1,150,'acquire').deadline==a.deadline and s.confirmed==1)
             s:run(spawn+4.001,1,48)
         end)

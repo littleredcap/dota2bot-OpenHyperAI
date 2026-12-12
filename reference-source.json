@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R377 722f747d/7029: mirrorNW+530, creepGold+896, kills0:0, teamNW+1482. Same-code cohort1 qualified/1 numeric pass; zero own deaths. Path callbacks invalid2, new estimate not applied; rune status/engine pickup open.",
+  "runtimeStatus": "R377 rune observation: 27 targeted, full Lua5.1 offline and strict provenance pass; no build, unplayed.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "0ab1c0d3c08da1526153f435df5246ab5b8049cf29a24a69515ab0fb3ac88dc3",
+    "mode_rune_generic.lua": "aff3563e3b73fa298ac331d8c9aef41361983cdd474bb650fb45bbe7affb00aa",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "2bf1248d9dd4d9b936e32302f1a2bdab58c7aaefa23d3129c51da043b7d125fd",
@@ -1926,6 +1926,14 @@
           "RUNE-FINAL-WALK"
         ],
         "patchSha256": "8a3f8ad54b91ef8179c3cc8de4e9122b05f75054b743ad0caa1cafd3a1f23f62"
+      },
+      {
+        "kind": "rune-observation-contract",
+        "issues": [
+          "RUNE-STATUS-VISIBILITY",
+          "RUNE-FINAL-WALK"
+        ],
+        "patchSha256": "c06bd31dea39c93e73833db3cb69c80f5b253c193324cf6b86655b0f957277ca"
       }
     ],
     "item_purchase_generic.lua": [
@@ -1961,8 +1969,8 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 178,
-    "luaTestEntries": 92,
+    "lua51Syntax": 179,
+    "luaTestEntries": 93,
     "behaviorChecks": 3683,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
@@ -1970,8 +1978,8 @@
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R377 722f747d/7029: mirrorNW+530, creepGold+896, kills0:0, teamNW+1482. Same-code cohort1 qualified/1 numeric pass; zero own deaths. Path callbacks invalid2, new estimate not applied; rune status/engine pickup open. Offline3683/178 syntax/92 entries/strict origin passed; no build.",
-    "expectedBehaviorChecks": 3683,
+    "status": "R377 rune observation: 27 targeted, full Lua5.1 offline and strict provenance pass; no build, unplayed.",
+    "expectedBehaviorChecks": 3710,
     "lastCompleteVerification": {
       "behaviorCode": "722f747d367837f9c7e25d8a42cef3e20127a5a5",
       "lua51Syntax": 178,
@@ -1979,7 +1987,7 @@
       "behaviorChecks": 3683,
       "evidence": "docs/BOT_R376_CAUSAL_FOLLOWUPS.md"
     },
-    "targetedBehaviorChecks": 33,
+    "targetedBehaviorChecks": 27,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {

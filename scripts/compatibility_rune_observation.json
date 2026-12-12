@@ -1,0 +1,251 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "da2bb277b7d806cb8d23beea2eb8d79ccb11a08a",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "0ab1c0d3c08da1526153f435df5246ab5b8049cf29a24a69515ab0fb3ac88dc3",
+      "resultSha256": "aff3563e3b73fa298ac331d8c9aef41361983cdd474bb650fb45bbe7affb00aa",
+      "issues": [
+        "RUNE-STATUS-VISIBILITY",
+        "RUNE-FINAL-WALK"
+      ],
+      "operations": [
+        {
+          "startLine": 59,
+          "before": [
+            "-- fixed completion deadline. An unseen rune is a short spawn check, not a job.\r\n"
+          ],
+          "after": [
+            "-- fixed completion deadline. Unknown points only get a short spawn check;\r\n",
+            "-- a submitted acquisition retains its witnessed point while temporarily unseen.\r\n"
+          ]
+        },
+        {
+          "startLine": 138,
+          "before": [],
+          "after": [
+            "-- Only the selected executor can create this memory. Missing/unknown without\r\n",
+            "-- current vision is not removal evidence (R377); never acquire from a bid,\r\n",
+            "-- borrow another point/cycle, or extend the already fixed completion time.\r\n",
+            "local function remembersRune(attempt,cycle,loc,at)\r\n",
+            "    return attempt~=nil and attempt.phase==\"acquire\" and attempt.cycle==cycle\r\n",
+            "        and at<=attempt.deadline and attempt.x==loc.x and attempt.y==loc.y\r\n",
+            "        and type(IsLocationVisible)==\"function\" and not IsLocationVisible(loc)\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 140,
+          "before": [
+            "local function selectRuneEpisode(attempt,cycle,available,at,distance,spawn)\r\n",
+            "    local phase=available and \"acquire\" or \"probe\"\r\n"
+          ],
+          "after": [
+            "local function selectRuneEpisode(attempt,cycle,confirmed,at,distance,spawn)\r\n",
+            "    local phase=confirmed and \"acquire\" or \"probe\"\r\n"
+          ]
+        },
+        {
+          "startLine": 144,
+          "before": [
+            "            if not available or at>attempt.deadline then return nil end\r\n"
+          ],
+          "after": [
+            "            if not confirmed or at>attempt.deadline then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 150,
+          "before": [
+            "        if not available then\r\n"
+          ],
+          "after": [
+            "        if not confirmed then\r\n"
+          ]
+        },
+        {
+          "startLine": 157,
+          "before": [
+            "    return phase,available and at+distance/math.max(1,bot:GetCurrentMovementSpeed())+3 or spawn+3\r\n"
+          ],
+          "after": [
+            "    return phase,confirmed and at+distance/math.max(1,bot:GetCurrentMovementSpeed())+3 or spawn+3\r\n"
+          ]
+        },
+        {
+          "startLine": 186,
+          "before": [],
+          "after": [
+            "            local remembered=not available and remembersRune(attempt,cycle,loc,at)\r\n"
+          ]
+        },
+        {
+          "startLine": 188,
+          "before": [
+            "            if nextSpawn-at<=7 and (not available or (attempt and attempt.cycle==cycle+1)) then\r\n"
+          ],
+          "after": [
+            "            if nextSpawn-at<=7 and ((not available and not remembered) or (attempt and attempt.cycle==cycle+1)) then\r\n"
+          ]
+        },
+        {
+          "startLine": 191,
+          "before": [],
+          "after": [
+            "                remembered=not available and remembersRune(attempt,cycle,loc,at)\r\n"
+          ]
+        },
+        {
+          "startLine": 192,
+          "before": [
+            "            local eligible=available or (spawn>0 and at-spawn<=3)\r\n"
+          ],
+          "after": [
+            "            local eligible=available or remembered or (spawn>0 and at-spawn<=3)\r\n"
+          ]
+        },
+        {
+          "startLine": 202,
+          "before": [
+            "            if eligible then phase,deadline=selectRuneEpisode(attempt,cycle,available,at,distance,spawn) end\r\n"
+          ],
+          "after": [
+            "            if eligible then phase,deadline=selectRuneEpisode(attempt,cycle,available or remembered,at,distance,spawn) end\r\n"
+          ]
+        },
+        {
+          "startLine": 205,
+          "before": [
+            "                    cycle=cycle,phase=phase,deadline=deadline,available=available,bounty=bounty,maxDistance=maxDistance}\r\n",
+            "                if available and attempt and attempt.cycle==cycle and ownsPickup(attempt) then\r\n"
+          ],
+          "after": [
+            "                    cycle=cycle,phase=phase,deadline=deadline,available=available,remembered=remembered,bounty=bounty,maxDistance=maxDistance}\r\n",
+            "                local priority=available and 2 or remembered and 1 or 0\r\n",
+            "                candidate.priority=priority\r\n",
+            "                if (available or remembered) and attempt and attempt.cycle==cycle and ownsPickup(attempt) then\r\n"
+          ]
+        },
+        {
+          "startLine": 211,
+          "before": [
+            "                -- river slot. Distance breaks ties only within the same phase.\r\n",
+            "                if best==nil or (available and not best.available)\r\n",
+            "                    or (available==best.available and distance<best.distance) then best=candidate end\r\n"
+          ],
+          "after": [
+            "                -- river slot or remembered acquisition. Distance only breaks equal confidence.\r\n",
+            "                if best==nil or priority>best.priority\r\n",
+            "                    or (priority==best.priority and distance<best.distance) then best=candidate end\r\n"
+          ]
+        },
+        {
+          "startLine": 224,
+          "before": [
+            "        attempt={cycle=candidate.cycle,phase=candidate.phase,deadline=candidate.deadline}\r\n"
+          ],
+          "after": [
+            "        attempt={cycle=candidate.cycle,phase=candidate.phase,deadline=candidate.deadline,\r\n",
+            "            x=candidate.location.x,y=candidate.location.y}\r\n"
+          ]
+        },
+        {
+          "startLine": 261,
+          "before": [],
+          "after": [
+            "local function traceRuneRouteInput(id,...)\r\n",
+            "    if bot.xingyiLaneSafetyTrace~=true then return end\r\n",
+            "    local count=select(\"#\",...)\r\n",
+            "    local values={...}\r\n",
+            "    pcall(function()\r\n",
+            "        local fields={}\r\n",
+            "        for i=1,math.min(count,4)do\r\n",
+            "            local value=values[i]\r\n",
+            "            local shape=type(value)\r\n",
+            "            if shape==\"number\" or shape==\"boolean\" or shape==\"string\" then\r\n",
+            "                shape=shape..\":\"..tostring(value):sub(1,80)\r\n",
+            "            elseif shape==\"table\" then\r\n",
+            "                local keys={}\r\n",
+            "                for key,v in pairs(value)do\r\n",
+            "                    keys[#keys+1]=tostring(key):sub(1,30)..\":\"..type(v)\r\n",
+            "                    if #keys>=6 then break end\r\n",
+            "                end\r\n",
+            "                shape=shape..\"[\"..#value..\"]{\"..table.concat(keys,\",\")..\"}\"\r\n",
+            "                for _,index in ipairs({1,#value})do\r\n",
+            "                    local v=value[index]\r\n",
+            "                    if type(v)==\"table\" or type(v)==\"userdata\" then\r\n",
+            "                        shape=shape..\";p\"..index..\"=\"..tostring(v.x)..\",\"..tostring(v.y)..\",\"..tostring(v.z)\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "            fields[#fields+1]=\"a\"..i..\"=\"..shape\r\n",
+            "        end\r\n",
+            "        print(string.format(\"[XY rune-route-input] t=%.3f hero=%s rune=%d argc=%d %s\",\r\n",
+            "            DotaTime(),bot:GetUnitName(),id,count,table.concat(fields,\" \")))\r\n",
+            "    end)\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 274,
+          "before": [
+            "            local ok=pcall(GeneratePath,nav.origin,nav.goal,{},function(length,danger,path)\r\n"
+          ],
+          "after": [
+            "            local ok=pcall(GeneratePath,nav.origin,nav.goal,{},function(...)\r\n"
+          ]
+        },
+        {
+          "startLine": 279,
+          "before": [],
+          "after": [
+            "                local length,danger,path=...\r\n",
+            "                traceRuneRouteInput(candidate.id,...)\r\n"
+          ]
+        },
+        {
+          "startLine": 330,
+          "before": [
+            "    return X.CountDesire(candidate.available and (candidate.bounty and BOT_MODE_DESIRE_HIGH or BOT_MODE_DESIRE_MODERATE)\r\n"
+          ],
+          "after": [
+            "    return X.CountDesire(candidate.phase==\"acquire\" and (candidate.bounty and BOT_MODE_DESIRE_HIGH or BOT_MODE_DESIRE_MODERATE)\r\n"
+          ]
+        },
+        {
+          "startLine": 416,
+          "before": [
+            "    if candidate.available then\r\n",
+            "        if bottle~=nil and candidate.distance<1200 and bottle:IsFullyCastable()\r\n"
+          ],
+          "after": [
+            "    if candidate.available or candidate.remembered then\r\n",
+            "        if candidate.available and bottle~=nil and candidate.distance<1200 and bottle:IsFullyCastable()\r\n"
+          ]
+        },
+        {
+          "startLine": 425,
+          "before": [
+            "        if X.CouldBlink(bot,candidate.location) then\r\n"
+          ],
+          "after": [
+            "        if candidate.available and X.CouldBlink(bot,candidate.location) then\r\n"
+          ]
+        },
+        {
+          "startLine": 436,
+          "before": [
+            "        elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then\r\n"
+          ],
+          "after": [
+            "        elseif candidate.available and bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
