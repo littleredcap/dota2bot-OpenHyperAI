@@ -73,6 +73,7 @@ return function(hero, choice, outfit)
     for _,name in pairs(assert(data.heroes[hero],hero))do s.abilities[name]=ability(name)end
     local function unit(x)
         local u={x=x or 0,hp=1000,maxhp=1000,hero=true,team=3,visible=true,damage=50,level=10}
+        function u:GetBoundingRadius()if self.boundRadius==nil then return 16 end;return self.boundRadius end
         function u:GetLocation()return vec(self.x)end
         function u:GetHealth()return self.hp end
         function u:GetMaxHealth()return self.maxhp end

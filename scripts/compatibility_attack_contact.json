@@ -1,0 +1,193 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "461614c6eb090b9b214abde4fe0b0db2596ba735",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "6647a63f11afb471beb3a48a546c7d6a3b2628f304404c3baef847f4fafb6e48",
+      "resultSha256": "3beb18482b6c26c2ee072bac530da8363e4fe97e37a8248d39a7fc8335109a34",
+      "issues": [
+        "ATTACK-CONTACT-GEOMETRY"
+      ],
+      "operations": [
+        {
+          "startLine": 1716,
+          "before": [],
+          "after": [
+            "-- 物理攻击接触使用双方公开边界半径，不改法术距离或全局距离函数。\r\n",
+            "-- 缺数据退回面板范围并标记未知；风险调用者不能把未知当成安全。\r\n",
+            "function J.GetAttackContactRange(attacker,target)\r\n",
+            "    if not attacker or attacker:IsNull() or not attacker:CanBeSeen() then return 0,false end\r\n",
+            "    local range=attacker:GetAttackRange()\r\n",
+            "    local function valid(n)return type(n)==\"number\" and n==n and n>=0 and n<math.huge end\r\n",
+            "    if not valid(range) then return 0,false end\r\n",
+            "    if not target or target:IsNull() or not target:CanBeSeen()\r\n",
+            "        or type(attacker.GetBoundingRadius)~=\"function\" or type(target.GetBoundingRadius)~=\"function\" then return range,false end\r\n",
+            "    local a,x=pcall(attacker.GetBoundingRadius,attacker)\r\n",
+            "    local b,y=pcall(target.GetBoundingRadius,target)\r\n",
+            "    if not a or not b or not valid(x) or not valid(y) then return range,false end\r\n",
+            "    local contact=range+x+y\r\n",
+            "    if not valid(contact) then return range,false end\r\n",
+            "    return contact,true,x,y\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1722,
+          "before": [
+            "        fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,\r\n"
+          ],
+          "after": [
+            "        fieldPresent=false, unknownField=false, unknownProjectile=false, unknownPhysicalContact=false, lethal=false, unsafe=false, disengage=false,\r\n"
+          ]
+        },
+        {
+          "startLine": 1765,
+          "before": [
+            "        local reach = math.max(0, distance-source:GetAttackRange()-32)\r\n"
+          ],
+          "after": [
+            "        local contact,known=J.GetAttackContactRange(source,bot)\r\n",
+            "        result.unknownPhysicalContact=result.unknownPhysicalContact or not known\r\n",
+            "        local reach = math.max(0, distance-contact)\r\n"
+          ]
+        },
+        {
+          "startLine": 1805,
+          "before": [
+            "                local attackRange,point,interval=enemy:GetAttackRange(),enemy:GetAttackPoint(),math.max(0.2,enemy:GetSecondsPerAttack())\r\n"
+          ],
+          "after": [
+            "                local attackRange,contactKnown=J.GetAttackContactRange(enemy,bot)\r\n",
+            "                result.unknownPhysicalContact=result.unknownPhysicalContact or not contactKnown\r\n",
+            "                local point,interval=enemy:GetAttackPoint(),math.max(0.2,enemy:GetSecondsPerAttack())\r\n"
+          ]
+        },
+        {
+          "startLine": 1812,
+          "before": [
+            "                    local delay=math.max(0,fromDistance-attackRange-32)/move+point\r\n"
+          ],
+          "after": [
+            "                    local delay=math.max(0,fromDistance-attackRange)/move+point\r\n"
+          ]
+        },
+        {
+          "startLine": 1818,
+          "before": [
+            "                        local walk=math.max(0,fromDistance-attackRange-32)/move\r\n"
+          ],
+          "after": [
+            "                        local walk=math.max(0,fromDistance-attackRange)/move\r\n"
+          ]
+        },
+        {
+          "startLine": 2163,
+          "before": [
+            "    result.unsafe = result.disengage or result.unknownProjectile or result.unknownDot\r\n"
+          ],
+          "after": [
+            "    result.unsafe = result.disengage or result.unknownProjectile or result.unknownDot or result.unknownPhysicalContact\r\n"
+          ]
+        },
+        {
+          "startLine": 2489,
+          "before": [
+            "    local suffix=string.format(\" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d wordArea=%.1f linear=%.1f\",risk.dotDamage or 0,\r\n",
+            "        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0,risk.wordAreaDamage or 0,risk.linearSpellDamage or 0)\r\n"
+          ],
+          "after": [
+            "    local suffix=string.format(\" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d wordArea=%.1f linear=%.1f unknownContact=%s\",risk.dotDamage or 0,\r\n",
+            "        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0,risk.wordAreaDamage or 0,risk.linearSpellDamage or 0,tostring(risk.unknownPhysicalContact==true))\r\n"
+          ]
+        },
+        {
+          "startLine": 2673,
+          "before": [
+            "            local hazard={location=unit:GetLocation(),reach=math.max(radius,unit:GetAttackRange())+32}\r\n"
+          ],
+          "after": [
+            "            local hazard={location=unit:GetLocation(),reach=math.max(math.max(radius,unit:GetAttackRange())+32,(J.GetAttackContactRange(unit,bot)))}\r\n"
+          ]
+        },
+        {
+          "startLine": 2680,
+          "before": [
+            "            obstacles[#obstacles+1]={location=tower:GetLocation(),reach=tower:GetAttackRange()+32}\r\n"
+          ],
+          "after": [
+            "            obstacles[#obstacles+1]={location=tower:GetLocation(),reach=math.max(tower:GetAttackRange()+32,(J.GetAttackContactRange(tower,bot)))}\r\n"
+          ]
+        },
+        {
+          "startLine": 3034,
+          "before": [
+            "            local hazard = {location=location,reach=tower:GetAttackRange()+32}\r\n"
+          ],
+          "after": [
+            "            local hazard = {location=location,reach=math.max(tower:GetAttackRange()+32,(J.GetAttackContactRange(tower,bot)))}\r\n"
+          ]
+        },
+        {
+          "startLine": 3112,
+          "before": [
+            "            local walk=math.max(0,GetUnitToUnitDistance(bot,creep)-creep:GetAttackRange()-32)\r\n"
+          ],
+          "after": [
+            "            local contact,known=J.GetAttackContactRange(creep,bot)\r\n",
+            "            if not known then return end\r\n",
+            "            local walk=math.max(0,GetUnitToUnitDistance(bot,creep)-contact)\r\n"
+          ]
+        },
+        {
+          "startLine": 3143,
+          "before": [
+            "        if GetUnitToUnitDistance(bot,enemy)<=range and not enemy:IsAttackImmune()\r\n"
+          ],
+          "after": [
+            "        if GetUnitToUnitDistance(bot,enemy)<=J.GetAttackContactRange(bot,enemy) and not enemy:IsAttackImmune()\r\n"
+          ]
+        },
+        {
+          "startLine": 3219,
+          "before": [],
+          "after": [
+            "    range=J.GetAttackContactRange(bot,target)\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "11a9c288b2769171a26705192d8dd347439bd15622d3f0d9f781aa08970f3824",
+      "resultSha256": "2bf1248d9dd4d9b936e32302f1a2bdab58c7aaefa23d3129c51da043b7d125fd",
+      "issues": [
+        "ATTACK-CONTACT-GEOMETRY"
+      ],
+      "operations": [
+        {
+          "startLine": 275,
+          "before": [
+            "        or GetUnitToUnitDistance(bot,target)>bot:GetAttackRange()\r\n"
+          ],
+          "after": [
+            "        or GetUnitToUnitDistance(bot,target)>J.GetAttackContactRange(bot,target)\r\n"
+          ]
+        },
+        {
+          "startLine": 323,
+          "before": [
+            "        print(string.format(\"[XY channel-follow] t=%.3f hero=%s stage=%s target=%s distance=%.1f left=%.3f\",\r\n",
+            "            at,botName,stage,unit:GetUnitName(),GetUnitToUnitDistance(bot,unit),left))\r\n"
+          ],
+          "after": [
+            "        local contact,known,ownRadius,targetRadius=J.GetAttackContactRange(bot,unit)\r\n",
+            "        print(string.format(\"[XY channel-follow] t=%.3f hero=%s stage=%s target=%s distance=%.1f left=%.3f contact=%.1f ownRadius=%.1f targetRadius=%.1f contactKnown=%s\",\r\n",
+            "            at,botName,stage,unit:GetUnitName(),GetUnitToUnitDistance(bot,unit),left,contact,ownRadius or -1,targetRadius or -1,tostring(known)))\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

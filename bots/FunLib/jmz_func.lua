@@ -1714,13 +1714,30 @@ function J.HasFiniteLife(unit)
     return unit:HasModifier("modifier_skeleton_king_reincarnation_scepter_active")
 end
 
+-- 物理攻击接触使用双方公开边界半径，不改法术距离或全局距离函数。
+-- 缺数据退回面板范围并标记未知；风险调用者不能把未知当成安全。
+function J.GetAttackContactRange(attacker,target)
+    if not attacker or attacker:IsNull() or not attacker:CanBeSeen() then return 0,false end
+    local range=attacker:GetAttackRange()
+    local function valid(n)return type(n)=="number" and n==n and n>=0 and n<math.huge end
+    if not valid(range) then return 0,false end
+    if not target or target:IsNull() or not target:CanBeSeen()
+        or type(attacker.GetBoundingRadius)~="function" or type(target.GetBoundingRadius)~="function" then return range,false end
+    local a,x=pcall(attacker.GetBoundingRadius,attacker)
+    local b,y=pcall(target.GetBoundingRadius,target)
+    if not a or not b or not valid(x) or not valid(y) then return range,false end
+    local contact=range+x+y
+    if not valid(contact) then return range,false end
+    return contact,true,x,y
+end
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
         minionDamage=0, towerDamage=0, projectileDamage=0,
         dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,wordAreaDamage=0,linearSpellDamage=0,
         recoveryBreakDamage=0,recoveryChipDamage=0,
-        fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
+        fieldPresent=false, unknownField=false, unknownProjectile=false, unknownPhysicalContact=false, lethal=false, unsafe=false, disengage=false,
         visibleHeroSources={},visibleSourceKeys={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
     if not bot:IsAlive() then bot.publicSourceIdentity=nil; bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
     if bot:IsInvulnerable() then return result end
@@ -1763,7 +1780,9 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     local function attackDamage(source, window)
         if source:IsDisarmed() then return 0 end
         local distance = GetUnitToUnitDistance(bot, source)
-        local reach = math.max(0, distance-source:GetAttackRange()-32)
+        local contact,known=J.GetAttackContactRange(source,bot)
+        result.unknownPhysicalContact=result.unknownPhysicalContact or not known
+        local reach = math.max(0, distance-contact)
         local speed = math.max(1, source:GetCurrentMovementSpeed())
         local travel = reach/speed + source:GetAttackPoint()
         local interval = math.max(0.2, source:GetSecondsPerAttack())
@@ -1803,20 +1822,22 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
             end
             if validHero and not suspicious then
                 local distance=GetUnitToUnitDistance(bot,enemy)
-                local attackRange,point,interval=enemy:GetAttackRange(),enemy:GetAttackPoint(),math.max(0.2,enemy:GetSecondsPerAttack())
+                local attackRange,contactKnown=J.GetAttackContactRange(enemy,bot)
+                result.unknownPhysicalContact=result.unknownPhysicalContact or not contactKnown
+                local point,interval=enemy:GetAttackPoint(),math.max(0.2,enemy:GetSecondsPerAttack())
                 local w=laneBudget and not landingDeadline and laneReadiness(bot,enemy)
                 local lock,after,move=afterLaneControl(enemy,w,distance)
                 local armed=not enemy:IsDisarmed() or (lock>0 and w.armed)
                 local attack=armed and enemy:GetAttackDamage() or 0
                 local hitsDamage={}
                 local function plannedAttacks(window,fromDistance,blocked)
-                    local delay=math.max(0,fromDistance-attackRange-32)/move+point
+                    local delay=math.max(0,fromDistance-attackRange)/move+point
                     if attack<=0 or window<delay then return 0 end
                     local hits=1+math.floor((window-delay)/interval)
                     if blocked then
                         local limit=blocked.limit or horizon
                         local start=limit-window
-                        local walk=math.max(0,fromDistance-attackRange-32)/move
+                        local walk=math.max(0,fromDistance-attackRange)/move
                         local reached=start+walk
                         if reached>blocked.at and start<blocked.ends then
                             reached=reached+blocked.ends-math.max(start,blocked.at)
@@ -2161,7 +2182,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     -- Unknown is not fabricated lethal damage: it denies stationary commitments
     -- until the public effect clears or a visible source supplies its value.
     result.disengage = result.lethal or result.unknownField
-    result.unsafe = result.disengage or result.unknownProjectile or result.unknownDot
+    result.unsafe = result.disengage or result.unknownProjectile or result.unknownDot or result.unknownPhysicalContact
     -- Record where the public input is actually observed, including during
     -- retreat/stun frames in which the item selector cannot run. Retain only
     -- identities and observation time, never live private reads of fog units.
@@ -2487,8 +2508,8 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     if target ~= nil and not target:IsNull() and (target:GetTeam()==bot:GetTeam() or target:CanBeSeen()) then
         targetText=target:GetUnitName()..":"..math.floor(GetUnitToUnitDistance(bot,target))
     end
-    local suffix=string.format(" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d wordArea=%.1f linear=%.1f",risk.dotDamage or 0,
-        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0,risk.wordAreaDamage or 0,risk.linearSpellDamage or 0)
+    local suffix=string.format(" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d wordArea=%.1f linear=%.1f unknownContact=%s",risk.dotDamage or 0,
+        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0,risk.wordAreaDamage or 0,risk.linearSpellDamage or 0,tostring(risk.unknownPhysicalContact==true))
     if risk.tpState~=nil then
         suffix=suffix..string.format(" tpState=%s tpSeconds=%.3f tpReason=%s tpControl=%s tpControlArrival=%.3f tpLife=%.3f",
             risk.tpState,risk.tpSeconds,risk.tpReason,tostring(risk.tpControl or "none"),
@@ -2671,14 +2692,14 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing, avoidS
     for _,unit in pairs(bot:GetNearbyNeutralCreeps(1200)) do
         if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive()
             and unit:GetTeam()==TEAM_NEUTRAL and (radius>0 or hasOwnAttackTarget(bot,unit)) then
-            local hazard={location=unit:GetLocation(),reach=math.max(radius,unit:GetAttackRange())+32}
+            local hazard={location=unit:GetLocation(),reach=math.max(math.max(radius,unit:GetAttackRange())+32,(J.GetAttackContactRange(unit,bot)))}
             camp[#camp+1]=hazard;obstacles[#obstacles+1]=hazard
         end
     end
     for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
         if tower~=nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive()
             and tower:GetTeam()~=bot:GetTeam() then
-            obstacles[#obstacles+1]={location=tower:GetLocation(),reach=tower:GetAttackRange()+32}
+            obstacles[#obstacles+1]={location=tower:GetLocation(),reach=math.max(tower:GetAttackRange()+32,(J.GetAttackContactRange(tower,bot)))}
         end
     end
     for enemy in pairs(risk.heroThreatSources or {}) do
@@ -3032,7 +3053,7 @@ local function summonTowerApproach(bot, selected)
         if J.IsValidBuilding(tower) and tower:GetTeam() == GetOpposingTeam()
             and GetUnitToUnitDistance(bot,tower) > tower:GetAttackRange() then
             local location = tower:GetLocation()
-            local hazard = {location=location,reach=tower:GetAttackRange()+32}
+            local hazard = {location=location,reach=math.max(tower:GetAttackRange()+32,(J.GetAttackContactRange(tower,bot)))}
             if not keepsClearOfCamp(bot:GetLocation(),point,{hazard}) then
                 -- Rearm on actual combat progress, never on polling, an
                 -- expired waypoint, or a new wrapper of the same summon.
@@ -3110,7 +3131,9 @@ local function laneRangedHit(bot,risk)
         if not counted[creep] and J.IsValid(creep) and creep:CanBeSeen() and creep:GetTeam()==GetOpposingTeam()
             and isUnownedLaneCreep(creep) and not hasOwnAttackTarget(bot,creep) then
             counted[creep]=true
-            local walk=math.max(0,GetUnitToUnitDistance(bot,creep)-creep:GetAttackRange()-32)
+            local contact,known=J.GetAttackContactRange(creep,bot)
+            if not known then return end
+            local walk=math.max(0,GetUnitToUnitDistance(bot,creep)-contact)
                 /math.max(1,creep:GetCurrentMovementSpeed())
             local delay=walk+creep:GetAttackPoint()
             if delay<3 then
@@ -3141,7 +3164,7 @@ local function laneRangedHit(bot,risk)
     if #enemies>#allies then return end
     local best,focus,score,id
     for _,enemy in ipairs(enemies) do
-        if GetUnitToUnitDistance(bot,enemy)<=range and not enemy:IsAttackImmune()
+        if GetUnitToUnitDistance(bot,enemy)<=J.GetAttackContactRange(bot,enemy) and not enemy:IsAttackImmune()
             and not enemy:IsInvulnerable() and not enemy:IsNightmared()
             and not enemy:HasModifier("modifier_item_blade_mail_reflect") then
             local wave=false
@@ -3217,6 +3240,7 @@ function J.LaneControlHit(bot,risk)
         if wave then break end
     end
     if not wave then return end
+    range=J.GetAttackContactRange(bot,target)
     local speed,d=bot:GetCurrentMovementSpeed(),GetUnitToUnitDistance(bot,target)
     if not (left and left>0 and left<math.huge) or speed<=0 or d>range+100 then return end
     local step=d>range and d-range+12 or 0

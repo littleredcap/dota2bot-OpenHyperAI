@@ -24,6 +24,7 @@ local function setup()
     s.j.GetDistanceFromEnemyFountain=function()return 10000 end
     s.x.GetEnemyCourier=function()return nil end
     s.risk={damage=326,heroDamage=274,minionDamage=52,dotDamage=0,possibleDotDamage=0,disengage=false,fieldPresent=false,unsafe=false}
+    s.realThreatBudget=s.j.GetVisibleThreatBudget
     s.j.GetVisibleThreatBudget=function()return s.risk end
     local function ally(v)
         local a=s.unit(v)
@@ -57,6 +58,9 @@ local function setup()
         local v=self.ss.v
         v.channel,v.active,v.activity,v.last=false,nil,1500,0
     end
+    -- Legacy timing cases isolate raw contact with zero extra radii.
+    -- The explicit public-radius cases below cover actual contact geometry.
+    s.bot.v.boundRadius,s.dk.v.boundRadius=0,0
     s.bot.xingyiLaneSafetyTrace=false
     s.trace={}
     s.env.print=function(v)s.trace[#s.trace+1]=v end
@@ -756,6 +760,170 @@ test('friendly lane creeps cannot add hostile aggro damage',function()
     s.d.v.damage=1000
     s.attackers={s.d}
     s:act();check(s:issued('attack',s.dk)==1)
+end)
+
+local function contactScene(distance)
+    local s=setup()
+    local b,d=s.bot.v,s.dk.v
+    b.x,b.y,b.hp,b.maxhp,b.last,b.boundRadius=0,0,1000,1000,0,24
+    d.x,d.y,d.boundRadius=distance,0,24
+    d.modifierDurations[s.lock]=2.4
+    s.ss.v.x,s.ss.v.y=-120,0
+    s.wl.v.x,s.wl.v.y=2500,0
+    s.enemies={s.dk};s.attackers={}
+    s.d.v.x,s.d.v.y,s.d.v.hp,s.d.v.projectiles=100,100,500,{}
+    s.nearby={};s.friendly={s.d}
+    s.risk.damage,s.risk.heroDamage,s.risk.minionDamage=0,0,0
+    return s
+end
+test('7029 stationary melee contact at188 submits one hit without a move',function()
+    local s=contactScene(188);s:act()
+    check(s:issued('attack',s.dk)==1 and s:issued('move')==0)
+end)
+test('the exact public contact boundary remains in range',function()
+    local s=contactScene(198);s:act()
+    check(s:issued('attack',s.dk)==1 and s:issued('move')==0)
+end)
+test('one unit beyond contact still needs the existing bounded step',function()
+    local s=contactScene(199);s:act()
+    check(s:issued('attack',s.dk)==0 and s:issued('move')==1)
+end)
+test('the sum is read from current bodies instead of a fixed fifty',function()
+    local s=contactScene(180);s.dk.v.boundRadius=8;s:act()
+    check(s:issued('attack',s.dk)==1 and s:issued('move')==0)
+end)
+test('a larger public body has its own contact radius',function()
+    local s=contactScene(210);s.dk.v.boundRadius=48;s:act()
+    check(s:issued('attack',s.dk)==1 and s:issued('move')==0)
+end)
+test('missing target radius falls back to nominal contact without inventing a body',function()
+    local s=contactScene(188);s.dk.GetBoundingRadius=nil
+    local range,known=s.j.GetAttackContactRange(s.bot,s.dk)
+    check(range==150 and not known);s:act()
+    check(s:issued('attack',s.dk)==0 and s:issued('move')==1)
+end)
+for _,bad in ipairs({-1,math.huge,0/0})do
+ test('invalid public radius cannot widen contact '..tostring(bad),function()
+    local s=contactScene(188);s.dk.v.boundRadius=bad
+    local range,known=s.j.GetAttackContactRange(s.bot,s.dk)
+    check(range==150 and not known)
+ end)
+end
+test('a failed getter does not become zero-radius certification',function()
+    local s=contactScene(188);s.dk.GetBoundingRadius=function()error('unavailable radius')end
+    local range,known=s.j.GetAttackContactRange(s.bot,s.dk)
+    check(range==150 and not known)
+end)
+test('a hidden target never discloses its body',function()
+    local s=contactScene(188);s.dk.v.hidden=true
+    s.dk.GetBoundingRadius=function()error('hidden radius')end
+    local range,known=s.j.GetAttackContactRange(s.bot,s.dk)
+    check(range==150 and not known)
+end)
+test('a hidden attacker never discloses either range or body',function()
+    local s=contactScene(188);s.dk.v.hidden=true
+    s.dk.GetAttackRange=function()error('hidden attack range')end
+    local range,known=s.j.GetAttackContactRange(s.dk,s.bot)
+    check(range==0 and not known)
+end)
+test('confirmed waiting attack at188 is retained without an extra move or cancel',function()
+    local s=contactScene(188);s:act();check(s:issued('attack',s.dk)==1)
+    s.bot.v.attackTarget,s.bot.v.action,s.bot.v.activity,s.bot.v.mode=s.dk,4,1500,16
+    s:step(.033);s:act()
+    check(s:issued('attack',s.dk)==1 and s:issued('move')==0 and s:issued('clear')==0)
+end)
+test('leaving actual contact still cancels our unstarted waiting hit once',function()
+    local s=contactScene(188);s:act();check(s:issued('attack',s.dk)==1)
+    s.bot.v.attackTarget,s.bot.v.action,s.bot.v.activity,s.bot.v.mode=s.dk,4,1500,16
+    s.dk.v.x=240;s:step(.033);s:act()
+    check(s:issued('clear')==1 and s:issued('attack',s.dk)==1)
+end)
+test('begun windup at contact is not canceled',function()
+    local s=contactScene(188);s:act()
+    s.bot.v.attackTarget,s.bot.v.action,s.bot.v.activity,s.bot.v.mode=s.dk,4,1503,16
+    s:step(.033);s:act();check(s:issued('clear')==0)
+end)
+test('one short step is measured from contact and then hands off to one hit',function()
+    local s=contactScene(260);s:act()
+    check(s:issued('move')==1 and s:issued('attack',s.dk)==0)
+    local point=s.actions[1][2]
+    check(math.abs(s.env.GetUnitToLocationDistance(s.bot,point)-74)<.001)
+    s:step(.24);s.bot.v.x,s.bot.v.y,s.bot.v.mode=point.x,point.y,16
+    s:act();check(s:issued('attack',s.dk)==1 and s:issued('move')==1)
+end)
+test('beyond the same short-step allowance remains rejected',function()
+    local s=contactScene(310);s:act();check(#s.actions==0)
+end)
+test('contact avoids walking away the last valid control window',function()
+    local s=contactScene(188);s.dk.v.modifierDurations[s.lock]=.7
+    s:act();check(s:issued('attack',s.dk)==1 and s:issued('move')==0)
+end)
+test('insufficient time for a real windup is still rejected',function()
+    local s=contactScene(188);s.dk.v.modifierDurations[s.lock]=.3
+    s:act();check(#s.actions==0)
+end)
+test('a current deny is not displaced by expanded contact',function()
+    local s=contactScene(188);s.d.v.hp=30;s:act()
+    check(s:issued('attack',s.dk)==0)
+end)
+local function rangedContact(distance)
+    local s=ranged();local b=s.bot.v
+    b.x,b.y,b.hp,b.maxhp,b.last,b.boundRadius=0,0,1000,1000,0,24
+    s.dk.v.x,s.dk.v.y,s.dk.v.boundRadius=distance,0,24
+    s.wl.v.x,s.wl.v.y=2500,0
+    s.ss.v.x,s.ss.v.y=-120,0
+    s.enemies={s.dk};s.attackers={};s.nearby={}
+    s.d.v.x,s.d.v.y,s.d.v.hp,s.d.v.projectiles=100,100,500,{}
+    s.risk.damage,s.risk.heroDamage,s.risk.minionDamage=0,0,0
+    return s
+end
+test('idle ranged attack at440 uses real contact and stays in place',function()
+    local s=rangedContact(440);s:act()
+    check(s:issued('attack',s.dk)==1 and s:issued('move')==0)
+end)
+test('a ranged target beyond contact does not create a chase',function()
+    local s=rangedContact(449);s:act()
+    check(s:issued('attack',s.dk)==0 and s:issued('move')==0)
+end)
+local function physicalScene(distance,range,radius,tower)
+    local s=contactScene(distance)
+    s.nearby,s.friendly,s.attackers,s.allies={},{},{},{s.bot}
+    s.bot.v.x,s.bot.v.y,s.bot.v.boundRadius=0,0,24
+    local u=s.dk
+    u.v.x,u.v.y,u.v.range,u.v.boundRadius=distance,0,range,radius
+    u.v.stunned,u.v.modifiers,u.v.damage,u.v.point=false,{},100,.5
+    u.v.team,u.v.attackTarget=3,s.bot
+    if tower then
+        u.v.hero,u.v.building,u.v.tower=false,true,true
+        s.enemies={};s.towers={u}
+    else s.enemies={u};s.towers={}end
+    return s,u
+end
+test('enemy melee damage uses the same public contact at190',function()
+    local s=physicalScene(190,150,24,false)
+    local risk=s.realThreatBudget(s.bot,.51,nil,true)
+    check(risk.heroDamage==100 and risk.damage==100 and not risk.unknownPhysicalContact)
+end)
+test('enemy ranged damage uses the same public contact at640',function()
+    local s=physicalScene(640,600,24,false)
+    local risk=s.realThreatBudget(s.bot,.51,nil,true)
+    check(risk.heroDamage==100 and risk.damage==100)
+end)
+test('a visible tower at800 is not out of range just because panel range is700',function()
+    local s=physicalScene(800,700,144,true)
+    local risk=s.realThreatBudget(s.bot,.51,nil,true)
+    check(risk.towerDamage==100 and risk.damage==100)
+end)
+test('missing physical geometry denies a new stationary commitment without invented lethal damage',function()
+    local s,u=physicalScene(190,150,24,false);u.GetBoundingRadius=nil
+    local risk=s.realThreatBudget(s.bot,.51,nil,true)
+    check(risk.unknownPhysicalContact and risk.unsafe and not risk.disengage)
+end)
+
+test('finite radii that overflow when added do not certify contact',function()
+    local s=contactScene(188);s.bot.v.boundRadius,s.dk.v.boundRadius=1e308,1e308
+    local range,known=s.j.GetAttackContactRange(s.bot,s.dk)
+    check(range==150 and not known)
 end)
 
 print('Lane paired creep and control: '..passed..' passed, '..#errors..' failed')

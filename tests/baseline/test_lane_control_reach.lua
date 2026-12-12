@@ -133,7 +133,11 @@ end)
 test('a fresh approach cannot enlarge remembered contact range',function()
     local s=scene()
     local r=s:lane()
-    assert(r.heroObservations[s.dk].reach==150)
+    -- Synthetic public radii are16+16. Physical contact is182, but
+    -- the instant-control approach allowance must not become remembered reach.
+    assert(r.heroObservations[s.dk].reach==182)
+    s.dk.x=240;s.clock=s.clock+.033
+    assert(s:lane().heroObservations[s.dk].reach==182)
 end)
 test('a hidden caster is not inspected',function()
     local s=scene()

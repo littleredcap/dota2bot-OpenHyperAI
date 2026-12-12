@@ -16,6 +16,7 @@ return function()
         for method,pair in pairs(getters)do
             local k,default=pair[1],pair[2];u[method]=function()local x=v[k];if x==nil then return default end;return x end
         end
+        function u:GetBoundingRadius()local x=v.boundRadius;if x==nil then return 16 end;return x end
         function u:GetLocation()return {x=v.x or 0,y=v.y or 0}end
         function u:IsAlive()return v.dead~=true end
         function u:CanBeSeen()return v.hidden~=true end

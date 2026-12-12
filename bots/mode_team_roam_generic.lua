@@ -273,7 +273,7 @@ local function retainChannelAttack(risk)
         leg.attackAt=nil;return
     end
     if at>=leg.attackBy or at>=leg.ends or not J.IsValidHero(target)
-        or GetUnitToUnitDistance(bot,target)>bot:GetAttackRange()
+        or GetUnitToUnitDistance(bot,target)>J.GetAttackContactRange(bot,target)
         or (not leg.ranged and not J.LaneControlHitRemaining(bot,target,leg.attackBy-at-0.2)) then return "cancel" end
     return "hold"
 end
@@ -321,8 +321,9 @@ local function submitChannelHit(expected,risk)
         stage="attack"
     end
     if bot.xingyiLaneSafetyTrace then
-        print(string.format("[XY channel-follow] t=%.3f hero=%s stage=%s target=%s distance=%.1f left=%.3f",
-            at,botName,stage,unit:GetUnitName(),GetUnitToUnitDistance(bot,unit),left))
+        local contact,known,ownRadius,targetRadius=J.GetAttackContactRange(bot,unit)
+        print(string.format("[XY channel-follow] t=%.3f hero=%s stage=%s target=%s distance=%.1f left=%.3f contact=%.1f ownRadius=%.1f targetRadius=%.1f contactKnown=%s",
+            at,botName,stage,unit:GetUnitName(),GetUnitToUnitDistance(bot,unit),left,contact,ownRadius or -1,targetRadius or -1,tostring(known)))
         if kind then print(string.format("[XY lane-hit] t=%.3f hero=%s kind=%s target=%s",at,botName,kind,unit:GetUnitName())) end
     end
 end
