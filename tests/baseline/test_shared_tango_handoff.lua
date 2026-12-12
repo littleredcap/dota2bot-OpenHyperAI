@@ -35,6 +35,7 @@ local function setup()
   s.actions[#s.actions+1]={'swap',a,b}end
  s.module.SkillsComplement=function()end;s:loadGeneric();s.x=up(up(s.env.BuybackUsageThink,'ItemUsageComplement'),'X')
  up(s.env.BuybackUsageThink,'BuybackUsageComplement',function()end);up(s.env.BuybackUsageThink,'UseGlyph',function()end)
+ s.realStashUpdate=s.x.SetStashItemTimeUpdate;s.realStashCheck=s.x.IsItemInStash
  s.x.SetStashItemTimeUpdate=function()end;s.x.IsItemInStash=function()return false end
  function s:consider()return self.x.ConsiderItemDesire.item_tango(self.item)end
  function s:submit(target)return self.x.SetUseItem(self.item,target or self.ally,'unit','分享队友吃树')end
@@ -75,24 +76,26 @@ test('a healthy donor may share its final charge',function()local s=setup();s.bo
 test('a same-player copied own body is not a recipient',function()local s=setup();s.ally.GetPlayerID=function()return 3 end;assert(s:consider()==0)end)
 test('dead and illusion recipients are rejected',function()for _,why in ipairs({'dead','illusion'})do local s=setup();s.ally[why]=true;assert(s:consider()==0)end end)
 test('full-strength pending supply does not create a second purchase or courier writer',function()local s=setup();s:consider();assert(#s.actions==0)end)
-test('received backpack Tango is promoted over a passive branch',function()
+test('R364 an otherwise edible gift does not displace an equipped branch',function()
  local s=setup();s:receive();s.env.ItemUsageThink();s.env.BuybackUsageThink()
- assert(s.actions[1]and s.actions[1][1]=='swap'and s.botItems[0]==s.gift,'gift stayed unusable in backpack')
+ assert(#s.actions==0 and s.botItems[6]==s.gift and s.botItems[0]:GetName()=='item_branches')
 end)
 test('an empty main slot receives a backpack gift without hiding equipment',function()
  local s=setup();s:receive();s.botItems[2]=nil;s.env.BuybackUsageThink();assert(s.botItems[2]==s.gift)
 end)
-test('promotion preserves an already started tail attack',function()local s=setup();s:receive();s.windup=true;s.env.BuybackUsageThink();assert(not s.actions[1])end)
-test('promotion preserves queued spell work',function()local s=setup();s:receive();s.queued=1;s.env.BuybackUsageThink();assert(not s.actions[1])end)
+test('promotion preserves an already started tail attack',function()local s=setup();s:receive();s.botItems[2]=nil;s.windup=true;s.env.BuybackUsageThink();assert(not s.actions[1])end)
+test('promotion preserves queued spell work',function()local s=setup();s:receive();s.botItems[2]=nil;s.queued=1;s.env.BuybackUsageThink();assert(not s.actions[1])end)
 test('without a branch or free main slot no combat equipment is displaced',function()
  local s=setup();s:receive();s.botItems[0]=s:makeItem('item_magic_stick');s.env.BuybackUsageThink();assert(not s.actions[1])
 end)
-test('the temporary branch returns after the gift is consumed',function()
- local s=setup();s:receive();s.env.BuybackUsageThink();assert(s.botItems[0]==s.gift);s.botItems[0]=nil;s.actions={};s.env.BuybackUsageThink()
- assert(s.botItems[0]and s.botItems[0]:GetName()=='item_branches','passive branch did not return')
+test('a later free slot needs no displaced branch restoration',function()
+ local s=setup();s:receive();local branch=s.botItems[0];s.env.BuybackUsageThink()
+ s.botItems[2]=nil;s.clock=s.clock+2;s.env.BuybackUsageThink()
+ assert(#s.actions==1 and s.botItems[2]==s.gift and s.botItems[0]==branch)
+ s.botItems[2]=nil;s.env.BuybackUsageThink();assert(#s.actions==1)
 end)
 test('the actual backpack cooldown is respected before eating the gift',function()
- local s=setup();s:receive();s.env.BuybackUsageThink();assert(s.botItems[0]==s.gift)
+ local s=setup();s:receive();s.botItems[0]=nil;s.env.BuybackUsageThink();assert(s.botItems[0]==s.gift)
  s.actions={};s.env.BuybackUsageThink();assert(#s.actions==0,'used during backpack cooldown')
  s.clock=s.clock+6.1;s.env.BuybackUsageThink();assert(s.actions[1]and s.actions[1][1]=='tree','ready gift was not eaten')
 end)
@@ -108,32 +111,32 @@ test('hidden recipient statistics are not queried',function()
  for _,name in ipairs({'GetHealth','GetMaxHealth','GetPlayerID','GetUnitName','GetItemInSlot'})do s.ally[name]=function()error('hidden recipient '..name)end end
  assert(s:consider()==0 and s:submit()==false)
 end)
-test('a full main inventory without a movable branch is not given an unusable expiring gift',function()
+test('full main inventory without a branch remains ineligible for the delayed route',function()
  local s=setup();for i=0,5 do s.allyItems[i]=s:makeItem('item_magic_stick')end;assert(s:consider()==0)
 end)
 test('fountain and active recovery preserve the stored received gift',function()
- for _,mod in ipairs({'modifier_flask_healing','modifier_tango_heal'})do local s=setup();s:receive();s.bot.modifiers={[mod]=true};s.env.BuybackUsageThink();assert(#s.actions==0)end
+ for _,mod in ipairs({'modifier_flask_healing','modifier_tango_heal'})do local s=setup();s:receive();s.botItems[2]=nil;s.bot.modifiers={[mod]=true};s.env.BuybackUsageThink();assert(#s.actions==0)end
 end)
 test('a replaced backpack slot cannot displace fresh combat equipment on cleanup',function()
- local s=setup();s:receive();s.env.BuybackUsageThink();s.botItems[0]=nil;s.botItems[6]=s:makeItem('item_magic_stick');s.actions={};s.env.BuybackUsageThink()
+ local s=setup();s:receive();s.botItems[0]=nil;s.env.BuybackUsageThink();s.botItems[0]=nil;s.botItems[6]=s:makeItem('item_magic_stick');s.actions={};s.env.BuybackUsageThink()
  assert(#s.actions==0 and s.botItems[6]:GetName()=='item_magic_stick')
 end)
 test('the expiring gift can still be readied after crossing ten minutes',function()
- local s=setup();s:receive();s.clock=600.1;s.env.BuybackUsageThink();assert(s.botItems[0]==s.gift)
+ local s=setup();s:receive();s.botItems[0]=nil;s.clock=600.1;s.env.BuybackUsageThink();assert(s.botItems[0]==s.gift)
 end)
 test('a Tempest Double does not share or rearrange copied consumables',function()
  local s=setup();s.bot.modifiers={modifier_arc_warden_tempest_double=true};assert(s:consider()==0)
- s:receive();s.env.BuybackUsageThink();assert(#s.actions==0)
+ s:receive();s.botItems[0]=nil;s.env.BuybackUsageThink();assert(#s.actions==0)
 end)
 test('a current ability phase prevents late sharing',function()local s=setup();s.bot.casting=true;assert(s:submit()==false and #s.actions==0)end)
 test('a ready original healing item takes priority over preparing a backpack gift',function()
- local s=setup();s:receive();s.botItems[5]=s:makeItem('item_magic_stick',2)
+ local s=setup();s:receive();s.botItems[2]=nil;s.botItems[5]=s:makeItem('item_magic_stick',2)
  s.x.ConsiderItemDesire.item_magic_stick=function()return .8,s.bot,'none','ready-healing'end
  s.bot.Action_UseAbility=function(_,item)s.actions[#s.actions+1]={'heal',item:GetName()}end
  s.env.BuybackUsageThink();assert(s.actions[1]and s.actions[1][1]=='heal'and s.botItems[6]==s.gift,'inventory preparation stole a ready item action')
 end)
 test('another inventory owner undoing the promotion does not create a per-frame swap loop',function()
- local s=setup();s:receive();s.env.BuybackUsageThink();assert(s.botItems[0]==s.gift)
+ local s=setup();s:receive();s.botItems[0]=nil;s.env.BuybackUsageThink();assert(s.botItems[0]==s.gift)
  s.botItems[0],s.botItems[6]=s.botItems[6],s.botItems[0];s.actions={}
  s.env.BuybackUsageThink();s.env.BuybackUsageThink();assert(#s.actions==0,'fought the observed inventory state')
 end)
@@ -143,8 +146,8 @@ test('a reversed empty-slot promotion also does not loop',function()
  assert(#s.actions==0)
 end)
 
-test('R351 a carried Salve refused near a visible enemy cannot block the received backpack gift',function()
- local s=setup();s:receive();s.botItems[1]=s:makeItem('item_flask',1);s.nearby={s.unit(650)}
+test('R351 a refused Salve cannot block preparation in an actual open slot',function()
+ local s=setup();s:receive();s.botItems[0]=nil;s.botItems[1]=s:makeItem('item_flask',1);s.nearby={s.unit(650)}
  assert(s.x.ConsiderItemDesire.item_flask(s.botItems[1])==0,'fixture did not reproduce the real Salve refusal')
  s.env.BuybackUsageThink()
  assert(s.botItems[0]==s.gift and s.botItems[1]:GetName()=='item_flask','held but unusable Salve stranded the expiring gift')
@@ -245,5 +248,128 @@ test('a branch cannot consume the last healing charge of the hurt donor',functio
  assert(s:consider()==0 and s:submit()==false and #s.actions==0)
 end)
 
+-- Every full-hand case is provisional. Donor selection and final submission
+-- must agree, but a later natural opening can still make a gift useful.
+local function offer()
+ local s=setup();s.clock=333.933;s.bot.hp=427;s.bot.maxhp=800
+ s.ally.hp=341;s.ally.maxhp=880;s.allyItems={}
+ for i,name in ipairs({'gauntlets','branches','quelling_blade','magic_stick','branches','circlet'})do
+  s.allyItems[i-1]=s:makeItem('item_'..name)
+ end
+ s.bot.GetNearbyTrees=function()return{1}end;s.env.GetTreeLocation=function()return{x=90,y=0}end
+ s.env.IsLocationVisible=function()return true end;s.env.IsLocationPassable=function()return true end
+ return s
+end
+test('R364 a healing donor still short of its own normal recovery line keeps the charge',function()
+ local s=offer();s.bot.modifiers={modifier_tango_heal=true};s.nearby={s.unit(656)}
+ assert(s.x.ConsiderItemDesire.item_tango_single(s.item)==0,'active Tango must not be refreshed')
+ assert(s:consider()==0 and s:submit()==false and #s.actions==0 and s.j.Role.fLastGiveTangoTime==-90)
+end)
+test('an actual self-use opportunity wins over an uncertain backpack handoff',function()
+ local s=offer();local d,id,kind=s:consider()
+ assert(d>0 and id==1 and kind=='tree' and s:submit()==false and #s.actions==0)
+end)
+test('a donor without an eligible tree has no immediate self-use priority',function()
+ local s=offer();s.env.IsLocationVisible=function()return false end
+ local d,a,k=s:consider();assert(d>0 and a==s.ally and k=='unit'and s:submit()~=false)
+end)
+test('a feasible proactive Tango is also protected by the original selector',function()
+ local s=offer();s.mode=2;s.bot.hp=700;s.bot.recent=true
+ local d,id,k=s:consider();assert(d>0 and id==1 and k=='tree' and s:submit()==false)
+end)
+test('the donor recovers past the normal threshold while a delayed gift is pending',function()
+ for _,name in ipairs({'modifier_tango_heal','modifier_flask_healing'})do
+  local s=offer();s.bot.modifiers={[name]=true};s.bot.hp=599
+  assert(s:consider()==0 and s:submit()==false)
+  s.bot.hp=600;assert(s:consider()>0 and s:submit()~=false)
+ end
+end)
+test('a newly needed self-use vetoes late submission only for an uncertain slot',function()
+ local s=offer();s.bot.hp=800;assert(s:consider()>0);s.bot.hp=427
+ assert(s:submit()==false and #s.actions==0 and s.j.Role.fLastGiveTangoTime==-90)
+ s.allyItems[5]=nil;assert(s:submit()~=false and #s.actions==1)
+end)
+test('direct gift remains eligible during donor recovery except on the last charge',function()
+ local s=offer();s.bot.modifiers={modifier_tango_heal=true};s.allyItems[3]=nil
+ local d,a,k=s:consider();assert(d>0 and a==s.ally and k=='unit')
+ s.item=s:makeItem('item_tango',1);s.botItems[0]=s.item
+ assert(s:submit()==false and #s.actions==0)
+end)
+test('the favorable recipient stays eligible with no Flask and no donor pressure',function()
+ local s=offer();s.bot.hp=800;assert(s:consider()>0 and s:submit()~=false)
+end)
+test('a changed main slot between proposal and commit rechecks actual donor cost',function()
+ local s=offer();local old=s.allyItems[2];s.allyItems[2]=nil
+ local d,a,k=s:consider();assert(d>0 and a==s.ally and k=='unit')
+ s.allyItems[2]=old;assert(s:submit()==false and #s.actions==0)
+end)
+test('R355 and R356 retain eventual main-slot activation without guessing when slots open',function()
+ for _,slot in ipairs({1,0})do
+  local s=setup();s:receive()
+  s.x.SetStashItemTimeUpdate=s.realStashUpdate;s.x.IsItemInStash=s.realStashCheck
+  s.botItems[1]=s:makeItem('item_flask',1);s.x.ConsiderItemDesire.item_flask=function()return 0 end
+  s.clock=212;s.env.BuybackUsageThink();assert(#s.actions==0)
+  s.clock=231;s.env.BuybackUsageThink();assert(#s.actions==0)
+  s.botItems[slot],s.botItems[6]=s.gift,nil
+  s.clock=232;s.env.BuybackUsageThink();assert(#s.actions==0)
+  s.clock=237.1;s.env.BuybackUsageThink()
+  assert(#s.actions==1 and s.actions[1][1]=='tree'and s.actions[1][2]=='item_tango_single')
+ end
+end)
+test('R364 a cooling main-slot gift cannot mask a ready ordinary Tango',function()
+ local s=setup();s:receive();s.botItems[1]=s.item;s.botItems[4],s.botItems[6]=s.gift,nil
+ s.j.IsItemAvailable=function(name)if name=='item_tango_single'then return s.gift end end
+ s.x.IsItemInStash=function(name)return name=='item_tango_single'end
+ s.env.BuybackUsageThink()
+ assert(#s.actions==1 and s.actions[1][1]=='tree' and s.actions[1][2]=='item_tango')
+end)
+test('a gift moved out or disabled after selection is never committed',function()
+ for _,failure in ipairs({'moved','stash','empty','disabled'})do
+  local s=setup();s:receive();s.botItems[1],s.botItems[6]=s.gift,nil
+  local d,id,k=s.x.ConsiderItemDesire.item_tango_single(s.gift);assert(d>0 and k=='tree')
+  if failure=='moved'then s.botItems[6],s.botItems[1]=s.gift,nil
+  elseif failure=='stash'then s.x.IsItemInStash=function()return true end
+  elseif failure=='empty'then s.gift.GetCurrentCharges=function()return 0 end
+  else s.gift.castable=false end
+  assert(s.x.SetUseItem(s.gift,id,k)==false and #s.actions==0,failure)
+ end
+end)
+test('a rejected empty-slot promotion never chases the same gift across slots',function()
+ local s=setup();s:receive();s.botItems[2]=nil;s.env.BuybackUsageThink()
+ assert(#s.actions==1 and s.botItems[2]==s.gift)
+ s.botItems[2],s.botItems[7]=nil,s.gift
+ for i=1,4 do s.clock=s.clock+1;s.env.BuybackUsageThink()end
+ assert(#s.actions==1 and s.botItems[7]==s.gift)
+end)
+test('a second gift entering an earlier backpack slot cannot trigger another promotion of the first',function()
+ local s=setup();s:receive();s.botItems[2]=nil;s.env.BuybackUsageThink()
+ s.botItems[2],s.botItems[8]=nil,s.gift;s.botItems[6]=s:makeItem('item_tango_single',1)
+ s.clock=s.clock+.2;s.env.BuybackUsageThink()
+ s.botItems[6]=nil;s.clock=s.clock+.2;s.env.BuybackUsageThink()
+ assert(#s.actions==1 and s.botItems[8]==s.gift)
+end)
+test('the next distinct receipt can still use a free slot',function()
+ local s=setup();s:receive();s.botItems[2]=nil;s.env.BuybackUsageThink()
+ s.botItems[2]=nil;local nextGift=s:makeItem('item_tango_single',1);s.botItems[6]=nextGift
+ s.clock=s.clock+41;s.env.BuybackUsageThink()
+ assert(#s.actions==2 and s.botItems[2]==nextGift)
+end)
+test('the ready shared tree retains priority over an earlier scanned ordinary tree',function()
+ local s=setup();s:receive();s.botItems[5]=s.item;s.botItems[1],s.botItems[6]=s.gift,nil
+ s.j.IsItemAvailable=function(name)if name=='item_tango_single'then return s.gift end end
+ s.env.BuybackUsageThink()
+ assert(#s.actions==1 and s.actions[1][1]=='tree'and s.actions[1][2]=='item_tango_single')
+end)
+test('ordinary donor threshold is unchanged for a real tree',function()
+ local s=offer();s.bot.hp=600;local d,a,k=s:consider();assert(d>0 and a==s.ally and k=='unit')
+ s.bot.hp=599;assert(s:submit()==false and s.j.Role.fLastGiveTangoTime==-90)
+end)
+test('observed R355 and R356 donor health examples preserve delayed eligibility',function()
+ for _,hp in ipairs({760,530})do
+  local s=offer();s.bot.hp=hp;s.bot.maxhp=hp==760 and 760 or 720
+  s.allyItems[3]=s:makeItem('item_flask',1);s.nearby={s.unit(650)}
+  local d,a,k=s:consider();assert(d>0 and a==s.ally and k=='unit'and s:submit()~=false)
+ end
+end)
 for _,e in ipairs(errors)do io.stderr:write(e..'\n')end
 print(string.format('Shared Tango handoff: %d passed, %d failed',passed,#errors));if #errors>0 then os.exit(1)end

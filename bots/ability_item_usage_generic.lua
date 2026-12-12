@@ -717,18 +717,45 @@ local hNearbyEnemyHeroList = {}
 local hNearbyEnemyTowerList = {}
 local botTarget = nil
 local nMode = -1
--- Sharing is a candidate until the existing item writer rechecks it.
--- Stash/courier stock is not currently carried healing. An expiring gift
--- needs actual receive space and either a main slot or a movable branch.
-local function sharedTangoMainSlot(unit)
-    local branch
-    for slot=0,5 do
+-- An empty main slot is usable now. A carried branch can disappear in a
+-- later combination, but a proposed swap is not evidence of an opening.
+local ordinaryTangoThreshold=200
+local function sharedTangoRoute(unit)
+    local open,room,branch,competing=false,false,false,false
+    for slot=0,8 do
         local item=unit:GetItemInSlot(slot)
-        if item==nil then return slot end
-        if item:GetName()=="item_branches" and branch==nil then branch=slot end
+        if item==nil then
+            if slot<6 then open=true else room=true end
+        else
+            local name=item:GetName()
+            if (name=="item_tango" or name=="item_tango_single") and item:GetCurrentCharges()>0 then return nil end
+            if name=="item_branches" then
+                if slot<6 then branch=true else competing=true end
+            end
+        end
     end
+    if open then return "direct" end
+    if not room or not branch or unit:GetLevel()>12 then return nil end
     local lane=unit:GetAssignedLane()
-    if DotaTime()>10 and unit:GetLevel()<=12 and (lane==LANE_TOP or lane==LANE_BOT) then return branch end
+    if lane==LANE_TOP or lane==LANE_BOT then return competing and "branch-in-backpack" or "wait" end
+end
+
+-- Only a delayed gift competes with the donor's own ordinary tree use.
+-- Do not refresh an active heal or assume it will cover the remaining loss.
+local function donorNeedsTango(item)
+    if bot:HasModifier("modifier_tango_heal") or bot:HasModifier("modifier_flask_healing") then
+        return bot:GetMaxHealth()-bot:GetHealth()>ordinaryTangoThreshold
+    end
+    return X.ConsiderItemDesire.item_tango_single(item)>BOT_ACTION_DESIRE_NONE
+end
+
+local function readySharedTango(item)
+    if item==nil or (item.IsNull and item:IsNull()) or item:GetCurrentCharges()<1 or not item:IsFullyCastable()
+        or X.IsItemInStash("item_tango_single") then return false end
+    for slot=0,5 do
+        if bot:GetItemInSlot(slot)==item then return true end
+    end
+    return false
 end
 
 -- Only observe the existing withdrawal owner. A gift must not replace a
@@ -783,28 +810,13 @@ local function shareTangoAllowed(item,ally)
     if range<=0 or GetUnitToUnitDistance(bot,ally)>range then return false end
     if ally:GetMaxHealth()-ally:GetHealth()<=200 or ally:HasModifier("modifier_tango_heal")
         or ally:HasModifier("modifier_flask_healing") or ally:HasModifier("modifier_fountain_aura_buff") then return false end
-    local slotForGift=sharedTangoMainSlot(ally)
-    if slotForGift==nil then return false end
-    local replaceBranch=ally:GetItemInSlot(slotForGift)~=nil
-    local empty,competingBranch=false,false
-    for slot=0,8 do
-        local carried=ally:GetItemInSlot(slot)
-        if carried==nil then empty=true
-        else
-            local name=carried:GetName()
-            if (name=="item_tango" or name=="item_tango_single") and carried:GetCurrentCharges()>0 then return false end
-            if slot>=6 and name=="item_branches" then competingBranch=true end
-        end
-    end
-    if not empty then return false end
-    -- Only a displaced branch can make room. An additional carried branch
-    -- can reclaim the opening before the expiring gift becomes usable.
-    -- Recheck on the next ordinary item pass, without starting a cooldown.
-    if replaceBranch and competingBranch then
+    local route=sharedTangoRoute(ally)
+    if route==nil then return false end
+    if route=="branch-in-backpack" or (route=="wait" and donorNeedsTango(item)) then
         if bot.xingyiLaneSafetyTrace and at>=(bot.xyTangoSlotTraceAt or -90)+1 then
             bot.xyTangoSlotTraceAt=at
-            print(string.format("[XY tango-share-defer] t=%.3f donor=%s recipient=%s reason=branch-in-backpack",
-                at,bot:GetUnitName(),ally:GetUnitName()))
+            print(string.format("[XY tango-share-defer] t=%.3f donor=%s recipient=%s reason=%s",
+                at,bot:GetUnitName(),ally:GetUnitName(),route=="wait" and "donor-recovery" or route))
         end
         return false
     end
@@ -821,60 +833,37 @@ local function shareTangoAllowed(item,ally)
     return true
 end
 
--- The same item callback readies a received gift; no extra movement/cast
--- writer. Restore only the exact passive slot we temporarily set aside.
+-- The last step of the existing item pass may fill an empty slot once.
+-- A native reordering may activate a gift later, or undo our submission.
+-- Never move a passive or keep fighting for the same gift.
 local function prepareSharedTango()
     if J.IsAttacking(bot) or bot:IsIllusion() or bot:HasModifier("modifier_arc_warden_tempest_double") then return false end
-    local previous=bot.publicSharedTangoSwap
-    if previous then
-        local passive=bot:GetItemInSlot(previous.backpack)
-        local main=bot:GetItemInSlot(previous.main)
-        local hasGift=false
-        for slot=0,8 do
-            local item=bot:GetItemInSlot(slot)
-            if item and item:GetName()=="item_tango_single" then hasGift=true;break end
-        end
-        if not hasGift then
-            bot.publicSharedTangoSwap=nil
-            if previous.displaced and passive and passive:GetName()=="item_branches" and main==nil then
-                bot:ActionImmediate_SwapItems(previous.main,previous.backpack)
-                if bot.xingyiLaneSafetyTrace then print(string.format("[XY shared-tango-inventory] t=%.3f hero=%s event=restore from=%d to=%d",DotaTime(),bot:GetUnitName(),previous.backpack,previous.main)) end
-                return true
-            end
-        else
-            -- A promotion is one submission, never a frame-by-frame claim
-            -- against another inventory owner or a rejected engine action.
-            if not previous.blocked and (main==nil or main:GetName()~="item_tango_single"
-                or (previous.displaced and (passive==nil or passive:GetName()~="item_branches"))) then
-                previous.blocked=true
-                if bot.xingyiLaneSafetyTrace then print(string.format("[XY shared-tango-inventory] t=%.3f hero=%s event=promotion-not-held",DotaTime(),bot:GetUnitName())) end
-            end
-            return false
-        end
-    end
     local lane=bot:GetAssignedLane()
     if DotaTime()<=10 or bot:GetLevel()>12 or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end
-    for slot=0,5 do
-        local held=bot:GetItemInSlot(slot)
-        if held and (held:GetName()=="item_tango" or held:GetName()=="item_tango_single") then return false end
-    end
-    for slot=6,8 do
-        local gift=bot:GetItemInSlot(slot)
-        if gift and gift:GetName()=="item_tango_single" and gift:GetCurrentCharges()>0 then
-            local main=sharedTangoMainSlot(bot)
-            if main~=nil then
-                local desire=X.ConsiderItemDesire.item_tango_single(gift)
-                if desire>BOT_ACTION_DESIRE_NONE then
-                    local displaced=bot:GetItemInSlot(main)
-                    bot:ActionImmediate_SwapItems(main,slot)
-                    bot.publicSharedTangoSwap={main=main,backpack=slot,displaced=displaced~=nil}
-                    if bot.xingyiLaneSafetyTrace then print(string.format("[XY shared-tango-inventory] t=%.3f hero=%s event=promote from=%d to=%d",DotaTime(),bot:GetUnitName(),slot,main)) end
-                    return true
-                end
-            end
+    local previous=bot.publicSharedTangoSwap
+    local main,slot,gift
+    for i=0,8 do
+        local item=bot:GetItemInSlot(i)
+        if item==nil then
+            if i<6 and main==nil then main=i end
+        elseif item:GetName()=="item_tango_single" and item:GetCurrentCharges()>0 then
+            if i<6 then return false end
+            if gift==nil or (previous and item==previous.gift) then slot,gift=i,item end
         end
     end
-    return false
+    if previous and gift==previous.gift then
+        if not previous.blocked then
+            previous.blocked=true
+            if bot.xingyiLaneSafetyTrace then print(string.format("[XY shared-tango-inventory] t=%.3f hero=%s event=promotion-not-held",DotaTime(),bot:GetUnitName())) end
+        end
+        return false
+    end
+    bot.publicSharedTangoSwap=nil
+    if gift==nil or main==nil or X.ConsiderItemDesire.item_tango_single(gift)<=BOT_ACTION_DESIRE_NONE then return false end
+    bot:ActionImmediate_SwapItems(main,slot)
+    bot.publicSharedTangoSwap={gift=gift}
+    if bot.xingyiLaneSafetyTrace then print(string.format("[XY shared-tango-inventory] t=%.3f hero=%s event=promote from=%d to=%d",DotaTime(),bot:GetUnitName(),slot,main)) end
+    return true
 end
 
 local function ItemUsageComplement()
@@ -990,6 +979,7 @@ function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
     local itemName = hItem:GetName()
     local risk = nil
     if itemName=="item_tango" and sCastType=="unit" and not shareTangoAllowed(hItem,hItemTarget) then return false end
+    if itemName=="item_tango_single" and sCastType=="tree" and not readySharedTango(hItem) then return false end
     if (itemName=="item_tango" or itemName=="item_tango_single") and sCastType=="tree" then
         local loc=hItemTarget and GetTreeLocation(hItemTarget)
         if not loc or not tangoTreeAllowed(hItem,hItemTarget,loc,GetUnitToLocationDistance(bot,loc)) then return false end
@@ -4411,7 +4401,7 @@ X.ConsiderItemDesire["item_tango"] = function( hItem )
     if best then return BOT_ACTION_DESIRE_HIGH,best,'unit','分享队友吃树' end
 
 	local hTangoSingle = J.IsItemAvailable( 'item_tango_single' )
-	if hTangoSingle ~= nil and hTangoSingle:IsFullyCastable() then return 0 end
+	if readySharedTango(hTangoSingle) then return 0 end
 
 	return X.ConsiderItemDesire["item_tango_single"]( hItem )
 
@@ -4420,7 +4410,7 @@ end
 X.ConsiderItemDesire["item_tango_single"] = function( hItem )
     if bot:DistanceFromFountain()<3300 or bot:HasModifier("modifier_tango_heal") then return 0 end
     local lost=bot:GetMaxHealth()-bot:GetHealth()
-    local threshold=hItem:GetName()=="item_tango" and 200 or 160
+    local threshold=hItem:GetName()=="item_tango" and ordinaryTangoThreshold or 160
     if J.IsWithoutTarget(bot) and not bot:HasModifier("modifier_flask_healing")
         and not bot:HasModifier("modifier_juggernaut_healing_ward_heal") then
         local enemies=bot:GetNearbyHeroes(1200,true,BOT_MODE_NONE)

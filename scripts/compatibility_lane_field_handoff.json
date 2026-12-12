@@ -1,0 +1,725 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "5afa3c92139f56628fb8f6a0d622ee7f2c03d643",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "d491997ab8a23b64460fc5beac3264e3deb10b88784f1bdbb19771eb99e09756",
+      "resultSha256": "1eaf9e3a6677b94af93d814ed85b69796baa78042e4acee6acdfbf4ffa4eefd7",
+      "issues": [
+        "LANE-EXIT-REENTRY",
+        "PUBLIC-CONTROL-RECEIPT"
+      ],
+      "operations": [
+        {
+          "startLine": 615,
+          "before": [
+            "local publicControlCooldowns = {\r\n"
+          ],
+          "after": [
+            "local publicSpellCooldowns = {\r\n",
+            "    -- Valve 7029 Breathe Fire. Damage only, never a channel interrupt.\r\n",
+            "    dragon_knight_breathe_fire = {owner=\"npc_dota_hero_dragon_knight\", ranks={14,13,12,11}, origin=\"public-7029\"},\r\n"
+          ]
+        },
+        {
+          "startLine": 623,
+          "before": [
+            "local function observedControlBaseCooldown(enemy, ability)\r\n"
+          ],
+          "after": [
+            "local function observedSpellBaseCooldown(enemy, ability)\r\n"
+          ]
+        },
+        {
+          "startLine": 626,
+          "before": [
+            "    local values = publicControlCooldowns[ability:GetName()]\r\n"
+          ],
+          "after": [
+            "    local values = publicSpellCooldowns[ability:GetName()]\r\n"
+          ]
+        },
+        {
+          "startLine": 636,
+          "before": [
+            "local function observedControlSpell(enemy,ability)\r\n",
+            "    local cooldown,origin=observedControlBaseCooldown(enemy,ability)\r\n"
+          ],
+          "after": [
+            "local function observedSpell(enemy,ability)\r\n",
+            "    local cooldown,origin=observedSpellBaseCooldown(enemy,ability)\r\n"
+          ]
+        },
+        {
+          "startLine": 641,
+          "before": [
+            "local function rememberInterruptRelease(bot, enemy, history, spell, at, receipt)\r\n"
+          ],
+          "after": [
+            "local function rememberSpellRelease(bot, enemy, history, spell, at, receipt, laneOnly)\r\n"
+          ]
+        },
+        {
+          "startLine": 651,
+          "before": [
+            "    history.untilReady[spell.name] = {at=ready, level=spell.level}\r\n"
+          ],
+          "after": [
+            "    local existing = history.untilReady[spell.name]\r\n",
+            "    if laneOnly and existing and not existing.laneOnly and existing.at > at then return end\r\n",
+            "    history.untilReady[spell.name] = {at=ready, level=spell.level, laneOnly=laneOnly}\r\n"
+          ]
+        },
+        {
+          "startLine": 653,
+          "before": [
+            "        print(string.format(\"[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f\",\r\n"
+          ],
+          "after": [
+            "        local format = laneOnly and \"[XY lane-cast] t=%.3f hero=%s spell=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f\"\r\n",
+            "            or \"[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f\"\r\n",
+            "        print(string.format(format,\r\n"
+          ]
+        },
+        {
+          "startLine": 682,
+          "before": [
+            "-- An instant stun has no animation to capture. Match the fresh effect to\r\n",
+            "-- one visible source using the mana cost, reach and same-window damage.\r\n",
+            "local function matchInstantStun(bot, enemy, manaSpent, since)\r\n",
+            "    if manaSpent <= 2 or not bot:WasRecentlyDamagedByHero(enemy, since) then return nil end\r\n"
+          ],
+          "after": [
+            "-- A visible debit must identify one trained spell on this same caster.\r\n",
+            "-- Do not relax the mana tolerance for items, Treads or a second spell.\r\n",
+            "local function uniqueSpentSpell(enemy, history, mana, elapsed)\r\n",
+            "    if type(mana)~=\"number\" or type(history.mana)~=\"number\" then return nil end\r\n",
+            "    local regen = type(enemy.GetManaRegen)==\"function\" and enemy:GetManaRegen() or 0\r\n",
+            "    local spent = history.mana + math.max(0,regen)*elapsed - mana\r\n",
+            "    if spent <= 2 then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 690,
+          "before": [
+            "            and math.abs(manaSpent - ability:GetManaCost()) <= 2 then\r\n"
+          ],
+          "after": [
+            "            and math.abs(spent - ability:GetManaCost()) <= 2 then\r\n"
+          ]
+        },
+        {
+          "startLine": 695,
+          "before": [
+            "    if matched and observedInterruptSkills[matched:GetName()] == \"stun\" and matched:GetCastPoint() == 0\r\n",
+            "        and instantStunInReach(bot, enemy, matched, since) then\r\n",
+            "        return matched\r\n"
+          ],
+          "after": [
+            "    return matched\r\n",
+            "end\r\n",
+            "\r\n",
+            "local fireName = \"dragon_knight_breathe_fire\"\r\n",
+            "local tailName = \"dragon_knight_dragon_tail\"\r\n",
+            "local burnModifier = \"modifier_dragonknight_breathefire_reduction\"\r\n",
+            "\r\n",
+            "-- Retain only values from consecutive visible samples. A zero-point spell\r\n",
+            "-- can show as in use while approaching, with no cast phase or unit target.\r\n",
+            "-- This observation alone cannot certify a cast or a primary victim.\r\n",
+            "local function observeLaneRelease(bot,enemy,history,active,name,spell,at,elapsed,fresh)\r\n",
+            "    local prior,flight = history.laneCast,history.fireFlight\r\n",
+            "    history.laneCast,history.fireFlight = nil,nil\r\n",
+            "    if at < 0 or at >= 600 or (not prior and not flight and name~=tailName and name~=fireName)\r\n",
+            "        or enemy:GetUnitName()~=\"npc_dota_hero_dragon_knight\" or hasVisibleControlRefresh(enemy) then return end\r\n",
+            "\r\n",
+            "    -- Breathe Fire can still be on its way after a visible mana spend.\r\n",
+            "    -- Only a new matching modifier and damage to us confirm its impact.\r\n",
+            "    local hit\r\n",
+            "    if flight and at<=flight.expires then\r\n",
+            "        if not bot:HasModifier(burnModifier) then\r\n",
+            "            history.fireFlight=flight\r\n",
+            "        elseif fresh and bot:WasRecentlyDamagedByHero(enemy,elapsed+0.04) then\r\n",
+            "            hit=flight\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 699,
+          "before": [
+            "    return nil\r\n"
+          ],
+          "after": [
+            "    if not prior and name~=tailName and name~=fireName then return nil,hit end\r\n",
+            "    local ok,capacity=pcall(function()return enemy:GetMaxMana()end)\r\n",
+            "    if not ok or type(capacity)~=\"number\" or not (capacity>0 and capacity<math.huge) then return nil,hit end\r\n",
+            "    if name==fireName and active:IsInAbilityPhase() then\r\n",
+            "        history.untilReady[fireName]=nil\r\n",
+            "        history.fireFlight=nil\r\n",
+            "        if not bot:HasModifier(burnModifier) then\r\n",
+            "            history.laneCast={name=name,level=active:GetLevel(),capacity=capacity}\r\n",
+            "        end\r\n",
+            "        return\r\n",
+            "    elseif name==tailName and enemy:IsUsingAbility() and active:GetCastPoint()==0 then\r\n",
+            "        local target=enemy:GetAbilityTarget()\r\n",
+            "        observePublicAlias(bot,target)\r\n",
+            "        if not target or samePublicSource(bot,target,bot) then\r\n",
+            "            history.laneCast={name=name,level=active:GetLevel(),capacity=capacity}\r\n",
+            "        end\r\n",
+            "        return nil,hit\r\n",
+            "    end\r\n",
+            "    if not prior or active or not spell or prior.capacity~=capacity\r\n",
+            "        or spell:GetName()~=prior.name or spell:GetLevel()~=prior.level then return nil,hit end\r\n",
+            "    if prior.name==tailName then\r\n",
+            "        local area=spell:GetSpecialValueFloat(\"aoe\")\r\n",
+            "        if type(area)==\"number\" and area>0 and area<math.huge\r\n",
+            "            and GetUnitToUnitDistance(bot,enemy)<=spell:GetCastRange()+32+area then\r\n",
+            "            return observedSpell(enemy,spell),hit\r\n",
+            "        end\r\n",
+            "    else\r\n",
+            "        local release=observedSpell(enemy,spell)\r\n",
+            "        release.releasedAt=history.sampledAt\r\n",
+            "        local speed=spell:GetSpecialValueFloat(\"speed\")\r\n",
+            "        local reach=spell:GetSpecialValueFloat(\"range\")+spell:GetSpecialValueFloat(\"end_radius\")\r\n",
+            "        if speed>0 and speed<math.huge and reach>0 and reach/speed<math.huge then\r\n",
+            "            release.expires=at+reach/speed+interruptObservationWindow\r\n",
+            "            if not bot:HasModifier(burnModifier) then\r\n",
+            "                history.fireFlight=release\r\n",
+            "            elseif bot:WasRecentlyDamagedByHero(enemy,elapsed+0.04) then\r\n",
+            "                hit=release\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return nil,hit\r\n"
+          ]
+        },
+        {
+          "startLine": 715,
+          "before": [
+            "    local seen, stunSource, ambiguous = {}, nil, false\r\n"
+          ],
+          "after": [
+            "    local seen, stunSource, ambiguous, fireSource, fireAmbiguous = {}, nil, false\r\n"
+          ]
+        },
+        {
+          "startLine": 734,
+          "before": [
+            "                                rememberInterruptRelease(bot, enemy, history, observedControlSpell(enemy,ability), state.sampledAt, \"projectile\")\r\n"
+          ],
+          "after": [
+            "                                rememberSpellRelease(bot, enemy, history, observedSpell(enemy,ability), state.sampledAt, \"projectile\")\r\n"
+          ]
+        },
+        {
+          "startLine": 741,
+          "before": [
+            "                local confirmedStun, stunReceipt\r\n"
+          ],
+          "after": [
+            "                local checkDebit = fresh and (justStunned or (history.laneCast and not active))\r\n",
+            "                local matched = checkDebit and uniqueSpentSpell(enemy,history,mana,elapsed)\r\n",
+            "                local extended, fire = observeLaneRelease(bot,enemy,history,active,name,matched,at,elapsed,fresh)\r\n",
+            "                if fire then\r\n",
+            "                    fireAmbiguous = fireSource ~= nil\r\n",
+            "                    fireSource = {enemy=enemy,history=history,spell=fire}\r\n",
+            "                end\r\n",
+            "                local confirmedStun, stunReceipt, laneOnly\r\n"
+          ]
+        },
+        {
+          "startLine": 745,
+          "before": [
+            "                    history.pending = observedControlSpell(enemy,active)\r\n"
+          ],
+          "after": [
+            "                    history.pending = observedSpell(enemy,active)\r\n"
+          ]
+        },
+        {
+          "startLine": 756,
+          "before": [
+            "                            rememberInterruptRelease(bot, enemy, history, observedControlSpell(enemy,active), at, \"phase-release\")\r\n"
+          ],
+          "after": [
+            "                            rememberSpellRelease(bot, enemy, history, observedSpell(enemy,active), at, \"phase-release\")\r\n"
+          ]
+        },
+        {
+          "startLine": 761,
+          "before": [
+            "                    elseif justStunned and type(mana)==\"number\" and type(history.mana)==\"number\" then\r\n",
+            "                        local regen = type(enemy.GetManaRegen)==\"function\" and enemy:GetManaRegen() or 0\r\n",
+            "                        local spent = history.mana + math.max(0, regen) * elapsed - mana\r\n",
+            "                        local matched = matchInstantStun(bot, enemy, spent, elapsed + 0.04)\r\n",
+            "                        confirmedStun = matched and observedControlSpell(enemy,matched)\r\n",
+            "                        stunReceipt = \"instant-hit-and-mana\"\r\n"
+          ],
+          "after": [
+            "                    elseif justStunned and matched and observedInterruptSkills[matched:GetName()] == \"stun\"\r\n",
+            "                        and matched:GetCastPoint()==0 and bot:WasRecentlyDamagedByHero(enemy,elapsed+0.04) then\r\n",
+            "                        if instantStunInReach(bot,enemy,matched,elapsed+0.04) then\r\n",
+            "                            confirmedStun,stunReceipt = observedSpell(enemy,matched),\"instant-hit-and-mana\"\r\n",
+            "                        elseif extended then\r\n",
+            "                            confirmedStun,stunReceipt,laneOnly = extended,\"witnessed-instant-hit\",true\r\n",
+            "                        end\r\n"
+          ]
+        },
+        {
+          "startLine": 771,
+          "before": [
+            "                    stunSource = {enemy=enemy, history=history, ability=confirmedStun, receipt=stunReceipt}\r\n"
+          ],
+          "after": [
+            "                    stunSource = {enemy=enemy, history=history, ability=confirmedStun, receipt=stunReceipt, laneOnly=laneOnly}\r\n"
+          ]
+        },
+        {
+          "startLine": 782,
+          "before": [
+            "        rememberInterruptRelease(bot, stunSource.enemy, stunSource.history, stunSource.ability,\r\n",
+            "            state.sampledAt, stunSource.receipt)\r\n"
+          ],
+          "after": [
+            "        rememberSpellRelease(bot, stunSource.enemy, stunSource.history, stunSource.ability,\r\n",
+            "            state.sampledAt, stunSource.receipt, stunSource.laneOnly)\r\n",
+            "    end\r\n",
+            "    if fireSource and not fireAmbiguous then\r\n",
+            "        rememberSpellRelease(bot,fireSource.enemy,fireSource.history,fireSource.spell,\r\n",
+            "            fireSource.spell.releasedAt,\"phase-mana-impact\",true)\r\n"
+          ]
+        },
+        {
+          "startLine": 804,
+          "before": [
+            "local function observedInterruptWait(bot, enemy, ability)\r\n"
+          ],
+          "after": [
+            "local function observedSpellWait(bot, enemy, ability, laneBudget)\r\n"
+          ]
+        },
+        {
+          "startLine": 809,
+          "before": [],
+          "after": [
+            "    -- New evidence is for lane exchanges only. Keep the original channel\r\n",
+            "    -- and teleport safety estimates, including their lethal damage checks.\r\n",
+            "    if estimate.laneOnly and (not laneBudget or DotaTime()>=600) then return 0 end\r\n"
+          ]
+        },
+        {
+          "startLine": 833,
+          "before": [
+            "    return math.max(walk, manaWait, observedInterruptWait(bot, enemy, ability)) + ability:GetCastPoint() + flight\r\n"
+          ],
+          "after": [
+            "    return math.max(walk, manaWait, observedSpellWait(bot, enemy, ability)) + ability:GetCastPoint() + flight\r\n"
+          ]
+        },
+        {
+          "startLine": 915,
+          "before": [
+            "function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)\r\n"
+          ],
+          "after": [
+            "function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)\r\n"
+          ]
+        },
+        {
+          "startLine": 1042,
+          "before": [
+            "                                speed=math.max(0,speed),ready=observedInterruptWait(bot,enemy,a),damage=damage}\r\n"
+          ],
+          "after": [
+            "                                speed=math.max(0,speed),ready=observedSpellWait(bot,enemy,a,laneBudget and not landingDeadline),damage=damage}\r\n"
+          ]
+        },
+        {
+          "startLine": 1875,
+          "before": [
+            "                    and observedInterruptWait(bot,enemy,spell) == 0 then\r\n"
+          ],
+          "after": [
+            "                    and observedSpellWait(bot,enemy,spell,true) == 0 then\r\n"
+          ]
+        },
+        {
+          "startLine": 2219,
+          "before": [
+            "    local damage=J.GetVisibleThreatBudget(bot,window).damage\r\n"
+          ],
+          "after": [
+            "    local damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage\r\n"
+          ]
+        },
+        {
+          "startLine": 2230,
+          "before": [],
+          "after": [
+            "-- A ground modifier ending releases the emergency immediately. It does\r\n",
+            "-- not establish that stepping back into the fight is safe. Only an actual\r\n",
+            "-- side-lane escape order owns its remaining route, and at most one more\r\n",
+            "-- screened step. Never derive field position or enemy state through fog.\r\n",
+            "local function sideFieldHandoff(bot, risk, at, leg)\r\n",
+            "    if not inSideLaneWindow(bot,at) or at<leg.started or at>=leg.deadline then return nil end\r\n",
+            "    local arrived=GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance\r\n",
+            "    if risk.disengage then\r\n",
+            "        -- Preserve the active emergency move, even if the slow flickers.\r\n",
+            "        -- A different emergency or a stopped order needs a fresh decision.\r\n",
+            "        if not arrived and risk.fieldPresent and not bot:GetTarget()\r\n",
+            "            and bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "            and selectLaneRetreatWaypoint(bot,leg,risk,true)==leg.destination then\r\n",
+            "            return {destination=leg.destination,reason=\"finish-retreat-leg\",sideField=true}\r\n",
+            "        end\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    if (arrived and leg.fieldClearance) or bot:GetTarget() or bot:GetAttackTarget()\r\n",
+            "        or risk.heroDamage<=0 or not bot:WasRecentlyDamagedByAnyHero(laneTradeRiskWindow) then return nil end\r\n",
+            "    if J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot)\r\n",
+            "        or bot:GetCurrentActiveAbility() then return nil,true end\r\n",
+            "    local hp,reserve=bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "    if J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "    local window,damage=laneTradeRiskWindow,risk.damage\r\n",
+            "    if hp-damage>=reserve then\r\n",
+            "        window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())\r\n",
+            "        damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage\r\n",
+            "    end\r\n",
+            "    risk.reentryWindow,risk.reentryDamage=window,damage\r\n",
+            "    risk.reentryLeg,risk.reentryOutcome=arrived and \"arrived\" or \"walking\",\"release\"\r\n",
+            "    if hp-damage>=reserve then return nil end\r\n",
+            "    if not arrived then\r\n",
+            "        if selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return nil end\r\n",
+            "        risk.reentryOutcome=\"finish-leg\"\r\n",
+            "        return {destination=leg.destination,reason=\"finish-retreat-leg\",sideField=true}\r\n",
+            "    end\r\n",
+            "    local nextPoint=selectLaneRetreatWaypoint(bot,leg,risk)\r\n",
+            "    risk.reentryOutcome=nextPoint and \"new-waypoint\" or \"no-waypoint\"\r\n",
+            "    if nextPoint then\r\n",
+            "        return {destination=nextPoint,reason=\"field-clearance\",sideField=true,fieldClearance=true}\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2232,
+          "before": [],
+          "after": [
+            "    if previous and previous.sideField then\r\n",
+            "        local exit,hold=sideFieldHandoff(bot,risk,at,previous)\r\n",
+            "        if exit or hold then return exit end\r\n",
+            "        previous=nil\r\n",
+            "        bot.publicLaneRetreat=nil\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 2289,
+          "before": [
+            "            damage=J.GetVisibleThreatBudget(bot,window).damage+remembered\r\n"
+          ],
+          "after": [
+            "            damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage+remembered\r\n"
+          ]
+        },
+        {
+          "startLine": 2318,
+          "before": [
+            "    if not (midField or towerChase or controlExposure or eligibleForTradeRetreat(bot, at)) or not IsLocationPassable(destination) then return end\r\n"
+          ],
+          "after": [
+            "    local sideField=risk and not midField and not towerChase and not controlExposure\r\n",
+            "        and (risk.disengage and risk.fieldPresent or risk.laneExit and risk.laneExit.sideField)\r\n",
+            "        and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)\r\n",
+            "    if not (midField or towerChase or controlExposure or sideField or eligibleForTradeRetreat(bot, at))\r\n",
+            "        or not IsLocationPassable(destination) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 2334,
+          "before": [],
+          "after": [
+            "        sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,\r\n"
+          ]
+        },
+        {
+          "startLine": 2339,
+          "before": [
+            "    if risk and not midField and not towerChase and not controlExposure then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end\r\n"
+          ],
+          "after": [
+            "    if risk and not midField and not towerChase and not controlExposure and not sideField then\r\n",
+            "        laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at)\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 2353,
+          "before": [],
+          "after": [
+            "        and not (bot.publicLaneRetreat and bot.publicLaneRetreat.sideField)\r\n",
+            "        and not (type(selected)==\"table\" and selected.sideField)\r\n"
+          ]
+        },
+        {
+          "startLine": 2366,
+          "before": [
+            "        risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow)\r\n"
+          ],
+          "after": [
+            "        risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow,nil,true)\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "a7fa394ede63cd06ee2b578f89eb206597e8cb294e0488663457b2215374660f",
+      "resultSha256": "0b31c0b97e6e3c2adec8449c584e34475d3b26863490e84517cf299708b75352",
+      "issues": [
+        "SHARED-TANGO-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 719,
+          "before": [
+            "-- Sharing is a candidate until the existing item writer rechecks it.\r\n",
+            "-- Stash/courier stock is not currently carried healing. An expiring gift\r\n",
+            "-- needs actual receive space and either a main slot or a movable branch.\r\n",
+            "local function sharedTangoMainSlot(unit)\r\n",
+            "    local branch\r\n"
+          ],
+          "after": [
+            "-- An empty main slot is usable now. A carried branch can disappear in a\r\n",
+            "-- later combination, but a proposed swap is not evidence of an opening.\r\n",
+            "local ordinaryTangoThreshold=200\r\n",
+            "local function sharedTangoRoute(unit)\r\n",
+            "    local open,room,branch,competing=false,false,false,false\r\n",
+            "    for slot=0,8 do\r\n",
+            "        local item=unit:GetItemInSlot(slot)\r\n",
+            "        if item==nil then\r\n",
+            "            if slot<6 then open=true else room=true end\r\n",
+            "        else\r\n",
+            "            local name=item:GetName()\r\n",
+            "            if (name==\"item_tango\" or name==\"item_tango_single\") and item:GetCurrentCharges()>0 then return nil end\r\n",
+            "            if name==\"item_branches\" then\r\n",
+            "                if slot<6 then branch=true else competing=true end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if open then return \"direct\" end\r\n",
+            "    if not room or not branch or unit:GetLevel()>12 then return nil end\r\n",
+            "    local lane=unit:GetAssignedLane()\r\n",
+            "    if lane==LANE_TOP or lane==LANE_BOT then return competing and \"branch-in-backpack\" or \"wait\" end\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Only a delayed gift competes with the donor's own ordinary tree use.\r\n",
+            "-- Do not refresh an active heal or assume it will cover the remaining loss.\r\n",
+            "local function donorNeedsTango(item)\r\n",
+            "    if bot:HasModifier(\"modifier_tango_heal\") or bot:HasModifier(\"modifier_flask_healing\") then\r\n",
+            "        return bot:GetMaxHealth()-bot:GetHealth()>ordinaryTangoThreshold\r\n",
+            "    end\r\n",
+            "    return X.ConsiderItemDesire.item_tango_single(item)>BOT_ACTION_DESIRE_NONE\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function readySharedTango(item)\r\n",
+            "    if item==nil or (item.IsNull and item:IsNull()) or item:GetCurrentCharges()<1 or not item:IsFullyCastable()\r\n",
+            "        or X.IsItemInStash(\"item_tango_single\") then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 725,
+          "before": [
+            "        local item=unit:GetItemInSlot(slot)\r\n",
+            "        if item==nil then return slot end\r\n",
+            "        if item:GetName()==\"item_branches\" and branch==nil then branch=slot end\r\n"
+          ],
+          "after": [
+            "        if bot:GetItemInSlot(slot)==item then return true end\r\n"
+          ]
+        },
+        {
+          "startLine": 729,
+          "before": [
+            "    local lane=unit:GetAssignedLane()\r\n",
+            "    if DotaTime()>10 and unit:GetLevel()<=12 and (lane==LANE_TOP or lane==LANE_BOT) then return branch end\r\n"
+          ],
+          "after": [
+            "    return false\r\n"
+          ]
+        },
+        {
+          "startLine": 785,
+          "before": [
+            "    local slotForGift=sharedTangoMainSlot(ally)\r\n",
+            "    if slotForGift==nil then return false end\r\n",
+            "    local replaceBranch=ally:GetItemInSlot(slotForGift)~=nil\r\n",
+            "    local empty,competingBranch=false,false\r\n",
+            "    for slot=0,8 do\r\n",
+            "        local carried=ally:GetItemInSlot(slot)\r\n",
+            "        if carried==nil then empty=true\r\n",
+            "        else\r\n",
+            "            local name=carried:GetName()\r\n",
+            "            if (name==\"item_tango\" or name==\"item_tango_single\") and carried:GetCurrentCharges()>0 then return false end\r\n",
+            "            if slot>=6 and name==\"item_branches\" then competingBranch=true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not empty then return false end\r\n",
+            "    -- Only a displaced branch can make room. An additional carried branch\r\n",
+            "    -- can reclaim the opening before the expiring gift becomes usable.\r\n",
+            "    -- Recheck on the next ordinary item pass, without starting a cooldown.\r\n",
+            "    if replaceBranch and competingBranch then\r\n"
+          ],
+          "after": [
+            "    local route=sharedTangoRoute(ally)\r\n",
+            "    if route==nil then return false end\r\n",
+            "    if route==\"branch-in-backpack\" or (route==\"wait\" and donorNeedsTango(item)) then\r\n"
+          ]
+        },
+        {
+          "startLine": 805,
+          "before": [
+            "            print(string.format(\"[XY tango-share-defer] t=%.3f donor=%s recipient=%s reason=branch-in-backpack\",\r\n",
+            "                at,bot:GetUnitName(),ally:GetUnitName()))\r\n"
+          ],
+          "after": [
+            "            print(string.format(\"[XY tango-share-defer] t=%.3f donor=%s recipient=%s reason=%s\",\r\n",
+            "                at,bot:GetUnitName(),ally:GetUnitName(),route==\"wait\" and \"donor-recovery\" or route))\r\n"
+          ]
+        },
+        {
+          "startLine": 823,
+          "before": [
+            "-- The same item callback readies a received gift; no extra movement/cast\r\n",
+            "-- writer. Restore only the exact passive slot we temporarily set aside.\r\n"
+          ],
+          "after": [
+            "-- The last step of the existing item pass may fill an empty slot once.\r\n",
+            "-- A native reordering may activate a gift later, or undo our submission.\r\n",
+            "-- Never move a passive or keep fighting for the same gift.\r\n"
+          ]
+        },
+        {
+          "startLine": 827,
+          "before": [],
+          "after": [
+            "    local lane=bot:GetAssignedLane()\r\n",
+            "    if DotaTime()<=10 or bot:GetLevel()>12 or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 828,
+          "before": [
+            "    if previous then\r\n",
+            "        local passive=bot:GetItemInSlot(previous.backpack)\r\n",
+            "        local main=bot:GetItemInSlot(previous.main)\r\n",
+            "        local hasGift=false\r\n",
+            "        for slot=0,8 do\r\n",
+            "            local item=bot:GetItemInSlot(slot)\r\n",
+            "            if item and item:GetName()==\"item_tango_single\" then hasGift=true;break end\r\n",
+            "        end\r\n",
+            "        if not hasGift then\r\n",
+            "            bot.publicSharedTangoSwap=nil\r\n",
+            "            if previous.displaced and passive and passive:GetName()==\"item_branches\" and main==nil then\r\n",
+            "                bot:ActionImmediate_SwapItems(previous.main,previous.backpack)\r\n",
+            "                if bot.xingyiLaneSafetyTrace then print(string.format(\"[XY shared-tango-inventory] t=%.3f hero=%s event=restore from=%d to=%d\",DotaTime(),bot:GetUnitName(),previous.backpack,previous.main)) end\r\n",
+            "                return true\r\n",
+            "            end\r\n",
+            "        else\r\n",
+            "            -- A promotion is one submission, never a frame-by-frame claim\r\n",
+            "            -- against another inventory owner or a rejected engine action.\r\n",
+            "            if not previous.blocked and (main==nil or main:GetName()~=\"item_tango_single\"\r\n",
+            "                or (previous.displaced and (passive==nil or passive:GetName()~=\"item_branches\"))) then\r\n",
+            "                previous.blocked=true\r\n",
+            "                if bot.xingyiLaneSafetyTrace then print(string.format(\"[XY shared-tango-inventory] t=%.3f hero=%s event=promotion-not-held\",DotaTime(),bot:GetUnitName())) end\r\n",
+            "            end\r\n",
+            "            return false\r\n"
+          ],
+          "after": [
+            "    local main,slot,gift\r\n",
+            "    for i=0,8 do\r\n",
+            "        local item=bot:GetItemInSlot(i)\r\n",
+            "        if item==nil then\r\n",
+            "            if i<6 and main==nil then main=i end\r\n",
+            "        elseif item:GetName()==\"item_tango_single\" and item:GetCurrentCharges()>0 then\r\n",
+            "            if i<6 then return false end\r\n",
+            "            if gift==nil or (previous and item==previous.gift) then slot,gift=i,item end\r\n"
+          ]
+        },
+        {
+          "startLine": 854,
+          "before": [
+            "    local lane=bot:GetAssignedLane()\r\n",
+            "    if DotaTime()<=10 or bot:GetLevel()>12 or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end\r\n",
+            "    for slot=0,5 do\r\n",
+            "        local held=bot:GetItemInSlot(slot)\r\n",
+            "        if held and (held:GetName()==\"item_tango\" or held:GetName()==\"item_tango_single\") then return false end\r\n"
+          ],
+          "after": [
+            "    if previous and gift==previous.gift then\r\n",
+            "        if not previous.blocked then\r\n",
+            "            previous.blocked=true\r\n",
+            "            if bot.xingyiLaneSafetyTrace then print(string.format(\"[XY shared-tango-inventory] t=%.3f hero=%s event=promotion-not-held\",DotaTime(),bot:GetUnitName())) end\r\n",
+            "        end\r\n",
+            "        return false\r\n"
+          ]
+        },
+        {
+          "startLine": 860,
+          "before": [
+            "    for slot=6,8 do\r\n",
+            "        local gift=bot:GetItemInSlot(slot)\r\n",
+            "        if gift and gift:GetName()==\"item_tango_single\" and gift:GetCurrentCharges()>0 then\r\n",
+            "            local main=sharedTangoMainSlot(bot)\r\n",
+            "            if main~=nil then\r\n",
+            "                local desire=X.ConsiderItemDesire.item_tango_single(gift)\r\n",
+            "                if desire>BOT_ACTION_DESIRE_NONE then\r\n",
+            "                    local displaced=bot:GetItemInSlot(main)\r\n",
+            "                    bot:ActionImmediate_SwapItems(main,slot)\r\n",
+            "                    bot.publicSharedTangoSwap={main=main,backpack=slot,displaced=displaced~=nil}\r\n",
+            "                    if bot.xingyiLaneSafetyTrace then print(string.format(\"[XY shared-tango-inventory] t=%.3f hero=%s event=promote from=%d to=%d\",DotaTime(),bot:GetUnitName(),slot,main)) end\r\n",
+            "                    return true\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n"
+          ],
+          "after": [
+            "    bot.publicSharedTangoSwap=nil\r\n",
+            "    if gift==nil or main==nil or X.ConsiderItemDesire.item_tango_single(gift)<=BOT_ACTION_DESIRE_NONE then return false end\r\n",
+            "    bot:ActionImmediate_SwapItems(main,slot)\r\n",
+            "    bot.publicSharedTangoSwap={gift=gift}\r\n",
+            "    if bot.xingyiLaneSafetyTrace then print(string.format(\"[XY shared-tango-inventory] t=%.3f hero=%s event=promote from=%d to=%d\",DotaTime(),bot:GetUnitName(),slot,main)) end\r\n",
+            "    return true\r\n"
+          ]
+        },
+        {
+          "startLine": 992,
+          "before": [],
+          "after": [
+            "    if itemName==\"item_tango_single\" and sCastType==\"tree\" and not readySharedTango(hItem) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 4413,
+          "before": [
+            "\tif hTangoSingle ~= nil and hTangoSingle:IsFullyCastable() then return 0 end\r\n"
+          ],
+          "after": [
+            "\tif readySharedTango(hTangoSingle) then return 0 end\r\n"
+          ]
+        },
+        {
+          "startLine": 4422,
+          "before": [
+            "    local threshold=hItem:GetName()==\"item_tango\" and 200 or 160\r\n"
+          ],
+          "after": [
+            "    local threshold=hItem:GetName()==\"item_tango\" and ordinaryTangoThreshold or 160\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

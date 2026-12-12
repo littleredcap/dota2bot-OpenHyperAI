@@ -613,7 +613,9 @@ end
 -- GetCooldown can return -1 even while every cast observation is valid.
 -- This is static spell data, not a read of enemy cooldown remaining.
 -- CRC/hash provenance: docs/evidence/control-public-definitions-7026.json.
-local publicControlCooldowns = {
+local publicSpellCooldowns = {
+    -- Valve 7029 Breathe Fire. Damage only, never a channel interrupt.
+    dragon_knight_breathe_fire = {owner="npc_dota_hero_dragon_knight", ranks={14,13,12,11}, origin="public-7029"},
     dragon_knight_dragon_tail = {owner="npc_dota_hero_dragon_knight", ranks={16,14,12,10}},
     skeleton_king_hellfire_blast = {owner="npc_dota_hero_skeleton_king", ranks={14,12,10,8}},
     shadow_shaman_voodoo = {owner="npc_dota_hero_shadow_shaman", ranks={24,20,16,12}},
@@ -621,10 +623,10 @@ local publicControlCooldowns = {
     shadow_shaman_shackles = {owner="npc_dota_hero_shadow_shaman", ranks={15,14,13,12}, origin="public-7029"},
     lion_voodoo = {owner="npc_dota_hero_lion", ranks={24,20,16,12}},
 }
-local function observedControlBaseCooldown(enemy, ability)
+local function observedSpellBaseCooldown(enemy, ability)
     local ok, cooldown = pcall(function() return ability:GetCooldown() end)
     if ok and type(cooldown)=="number" and cooldown>0 and cooldown<math.huge then return cooldown, "api-base" end
-    local values = publicControlCooldowns[ability:GetName()]
+    local values = publicSpellCooldowns[ability:GetName()]
     local rank = ability:GetLevel()
     -- Stolen/transformed versions can have different cooldown rules. Keep
     -- treating those as ready when their own API duration is unavailable.
@@ -634,12 +636,12 @@ end
 
 -- Save public spell values at the witnessed phase/projectile. A later
 -- hit must not query an old ability table after its wrapper is replaced.
-local function observedControlSpell(enemy,ability)
-    local cooldown,origin=observedControlBaseCooldown(enemy,ability)
+local function observedSpell(enemy,ability)
+    local cooldown,origin=observedSpellBaseCooldown(enemy,ability)
     return {name=ability:GetName(),level=ability:GetLevel(),cooldown=cooldown,cooldownSource=origin}
 end
 
-local function rememberInterruptRelease(bot, enemy, history, spell, at, receipt)
+local function rememberSpellRelease(bot, enemy, history, spell, at, receipt, laneOnly)
     if hasVisibleControlRefresh(enemy) then
         history.untilReady = {}
         return
@@ -649,9 +651,13 @@ local function rememberInterruptRelease(bot, enemy, history, spell, at, receipt)
     -- Credit only the early part of the listed cooldown. Reduction or a
     -- reset can bring a second cast forward; a visible recast supersedes this.
     local ready = at + cooldown * 0.5
-    history.untilReady[spell.name] = {at=ready, level=spell.level}
+    local existing = history.untilReady[spell.name]
+    if laneOnly and existing and not existing.laneOnly and existing.at > at then return end
+    history.untilReady[spell.name] = {at=ready, level=spell.level, laneOnly=laneOnly}
     if bot.xingyiLaneSafetyTrace then
-        print(string.format("[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f",
+        local format = laneOnly and "[XY lane-cast] t=%.3f hero=%s spell=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f"
+            or "[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f"
+        print(string.format(format,
             DotaTime(), bot:GetUnitName(), spell.name, ready, receipt, spell.cooldownSource, cooldown))
     end
 end
@@ -680,24 +686,89 @@ local function instantStunInReach(bot, enemy, ability, since)
     return false
 end
 
--- An instant stun has no animation to capture. Match the fresh effect to
--- one visible source using the mana cost, reach and same-window damage.
-local function matchInstantStun(bot, enemy, manaSpent, since)
-    if manaSpent <= 2 or not bot:WasRecentlyDamagedByHero(enemy, since) then return nil end
+-- A visible debit must identify one trained spell on this same caster.
+-- Do not relax the mana tolerance for items, Treads or a second spell.
+local function uniqueSpentSpell(enemy, history, mana, elapsed)
+    if type(mana)~="number" or type(history.mana)~="number" then return nil end
+    local regen = type(enemy.GetManaRegen)=="function" and enemy:GetManaRegen() or 0
+    local spent = history.mana + math.max(0,regen)*elapsed - mana
+    if spent <= 2 then return nil end
     local matched
     for slot=0,5 do
         local ability = enemy:GetAbilityInSlot(slot)
         if ability and ability:IsTrained() and not ability:IsPassive() and not ability:IsHidden()
-            and math.abs(manaSpent - ability:GetManaCost()) <= 2 then
+            and math.abs(spent - ability:GetManaCost()) <= 2 then
             if matched then return nil end
             matched = ability
         end
     end
-    if matched and observedInterruptSkills[matched:GetName()] == "stun" and matched:GetCastPoint() == 0
-        and instantStunInReach(bot, enemy, matched, since) then
-        return matched
+    return matched
+end
+
+local fireName = "dragon_knight_breathe_fire"
+local tailName = "dragon_knight_dragon_tail"
+local burnModifier = "modifier_dragonknight_breathefire_reduction"
+
+-- Retain only values from consecutive visible samples. A zero-point spell
+-- can show as in use while approaching, with no cast phase or unit target.
+-- This observation alone cannot certify a cast or a primary victim.
+local function observeLaneRelease(bot,enemy,history,active,name,spell,at,elapsed,fresh)
+    local prior,flight = history.laneCast,history.fireFlight
+    history.laneCast,history.fireFlight = nil,nil
+    if at < 0 or at >= 600 or (not prior and not flight and name~=tailName and name~=fireName)
+        or enemy:GetUnitName()~="npc_dota_hero_dragon_knight" or hasVisibleControlRefresh(enemy) then return end
+
+    -- Breathe Fire can still be on its way after a visible mana spend.
+    -- Only a new matching modifier and damage to us confirm its impact.
+    local hit
+    if flight and at<=flight.expires then
+        if not bot:HasModifier(burnModifier) then
+            history.fireFlight=flight
+        elseif fresh and bot:WasRecentlyDamagedByHero(enemy,elapsed+0.04) then
+            hit=flight
+        end
     end
-    return nil
+    if not prior and name~=tailName and name~=fireName then return nil,hit end
+    local ok,capacity=pcall(function()return enemy:GetMaxMana()end)
+    if not ok or type(capacity)~="number" or not (capacity>0 and capacity<math.huge) then return nil,hit end
+    if name==fireName and active:IsInAbilityPhase() then
+        history.untilReady[fireName]=nil
+        history.fireFlight=nil
+        if not bot:HasModifier(burnModifier) then
+            history.laneCast={name=name,level=active:GetLevel(),capacity=capacity}
+        end
+        return
+    elseif name==tailName and enemy:IsUsingAbility() and active:GetCastPoint()==0 then
+        local target=enemy:GetAbilityTarget()
+        observePublicAlias(bot,target)
+        if not target or samePublicSource(bot,target,bot) then
+            history.laneCast={name=name,level=active:GetLevel(),capacity=capacity}
+        end
+        return nil,hit
+    end
+    if not prior or active or not spell or prior.capacity~=capacity
+        or spell:GetName()~=prior.name or spell:GetLevel()~=prior.level then return nil,hit end
+    if prior.name==tailName then
+        local area=spell:GetSpecialValueFloat("aoe")
+        if type(area)=="number" and area>0 and area<math.huge
+            and GetUnitToUnitDistance(bot,enemy)<=spell:GetCastRange()+32+area then
+            return observedSpell(enemy,spell),hit
+        end
+    else
+        local release=observedSpell(enemy,spell)
+        release.releasedAt=history.sampledAt
+        local speed=spell:GetSpecialValueFloat("speed")
+        local reach=spell:GetSpecialValueFloat("range")+spell:GetSpecialValueFloat("end_radius")
+        if speed>0 and speed<math.huge and reach>0 and reach/speed<math.huge then
+            release.expires=at+reach/speed+interruptObservationWindow
+            if not bot:HasModifier(burnModifier) then
+                history.fireFlight=release
+            elseif bot:WasRecentlyDamagedByHero(enemy,elapsed+0.04) then
+                hit=release
+            end
+        end
+    end
+    return nil,hit
 end
 
 local function observeInterruptCasts(bot, enemies, projectiles)
@@ -713,7 +784,7 @@ local function observeInterruptCasts(bot, enemies, projectiles)
         J.TraceControlInputs(bot,"observer",{state=state,elapsed=elapsed,fresh=fresh,justStunned=justStunned,
             stunned=stunned,enemies=enemies,projectiles=projectiles})
     end
-    local seen, stunSource, ambiguous = {}, nil, false
+    local seen, stunSource, ambiguous, fireSource, fireAmbiguous = {}, nil, false
     for _, enemy in pairs(enemies) do
         if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen()
             and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
@@ -732,18 +803,25 @@ local function observeInterruptCasts(bot, enemies, projectiles)
                         if observedInterruptSkills[name] and not missiles[name] then
                             missiles[name] = true
                             if fresh and history.sampledAt and not history.flying[name] then
-                                rememberInterruptRelease(bot, enemy, history, observedControlSpell(enemy,ability), state.sampledAt, "projectile")
+                                rememberSpellRelease(bot, enemy, history, observedSpell(enemy,ability), state.sampledAt, "projectile")
                             end
                         end
                     end
                 end
                 local active = enemy:GetCurrentActiveAbility()
                 local name = active and active:GetName()
-                local confirmedStun, stunReceipt
+                local checkDebit = fresh and (justStunned or (history.laneCast and not active))
+                local matched = checkDebit and uniqueSpentSpell(enemy,history,mana,elapsed)
+                local extended, fire = observeLaneRelease(bot,enemy,history,active,name,matched,at,elapsed,fresh)
+                if fire then
+                    fireAmbiguous = fireSource ~= nil
+                    fireSource = {enemy=enemy,history=history,spell=fire}
+                end
+                local confirmedStun, stunReceipt, laneOnly
                 if observedInterruptSkills[name] and active:IsInAbilityPhase() then
                     local target = enemy:GetAbilityTarget()
                     observePublicAlias(bot,target)
-                    history.pending = observedControlSpell(enemy,active)
+                    history.pending = observedSpell(enemy,active)
                     history.pending.seenAt=at
                     history.pending.couldStunBot=observedInterruptSkills[name]=="stun" and (samePublicSource(bot,target,bot) or
                         (target==nil and GetUnitToUnitDistance(bot,enemy)<=active:GetCastRange()+32))
@@ -754,22 +832,23 @@ local function observeInterruptCasts(bot, enemies, projectiles)
                     if pending and at - pending.seenAt <= interruptObservationWindow
                         and not missiles[pending.name] then
                         if active~=nil and active:GetName()==pending.name and active:GetLevel()==pending.level and enemy:IsUsingAbility() then
-                            rememberInterruptRelease(bot, enemy, history, observedControlSpell(enemy,active), at, "phase-release")
+                            rememberSpellRelease(bot, enemy, history, observedSpell(enemy,active), at, "phase-release")
                         elseif justStunned and pending.couldStunBot
                             and bot:WasRecentlyDamagedByHero(enemy, 0.15) then
                             confirmedStun, stunReceipt = pending, "phase-and-hit"
                         end
-                    elseif justStunned and type(mana)=="number" and type(history.mana)=="number" then
-                        local regen = type(enemy.GetManaRegen)=="function" and enemy:GetManaRegen() or 0
-                        local spent = history.mana + math.max(0, regen) * elapsed - mana
-                        local matched = matchInstantStun(bot, enemy, spent, elapsed + 0.04)
-                        confirmedStun = matched and observedControlSpell(enemy,matched)
-                        stunReceipt = "instant-hit-and-mana"
+                    elseif justStunned and matched and observedInterruptSkills[matched:GetName()] == "stun"
+                        and matched:GetCastPoint()==0 and bot:WasRecentlyDamagedByHero(enemy,elapsed+0.04) then
+                        if instantStunInReach(bot,enemy,matched,elapsed+0.04) then
+                            confirmedStun,stunReceipt = observedSpell(enemy,matched),"instant-hit-and-mana"
+                        elseif extended then
+                            confirmedStun,stunReceipt,laneOnly = extended,"witnessed-instant-hit",true
+                        end
                     end
                 end
                 if confirmedStun then
                     ambiguous = stunSource ~= nil
-                    stunSource = {enemy=enemy, history=history, ability=confirmedStun, receipt=stunReceipt}
+                    stunSource = {enemy=enemy, history=history, ability=confirmedStun, receipt=stunReceipt, laneOnly=laneOnly}
                 end
                 for spell, estimate in pairs(history.untilReady) do
                     if estimate.at <= at then history.untilReady[spell] = nil end
@@ -780,8 +859,12 @@ local function observeInterruptCasts(bot, enemies, projectiles)
         end
     end
     if stunSource and not ambiguous then
-        rememberInterruptRelease(bot, stunSource.enemy, stunSource.history, stunSource.ability,
-            state.sampledAt, stunSource.receipt)
+        rememberSpellRelease(bot, stunSource.enemy, stunSource.history, stunSource.ability,
+            state.sampledAt, stunSource.receipt, stunSource.laneOnly)
+    end
+    if fireSource and not fireAmbiguous then
+        rememberSpellRelease(bot,fireSource.enemy,fireSource.history,fireSource.spell,
+            fireSource.spell.releasedAt,"phase-mana-impact",true)
     end
     for key in pairs(state.sources) do
         if not seen[key] then state.sources[key] = nil end
@@ -802,11 +885,14 @@ function J.ObserveLaneStunEdge(bot)
     observeInterruptCasts(bot,GetUnitList(UNIT_LIST_ENEMY_HEROES) or {},bot:GetIncomingTrackingProjectiles() or {})
 end
 
-local function observedInterruptWait(bot, enemy, ability)
+local function observedSpellWait(bot, enemy, ability, laneBudget)
     local state = bot.publicInterruptCasts
     local history = state and state.sources[J.GetObservedSourceKey(bot,enemy)]
     local estimate = history and history.untilReady[ability:GetName()]
     if not estimate or estimate.level ~= ability:GetLevel() then return 0 end
+    -- New evidence is for lane exchanges only. Keep the original channel
+    -- and teleport safety estimates, including their lethal damage checks.
+    if estimate.laneOnly and (not laneBudget or DotaTime()>=600) then return 0 end
     return math.max(0, estimate.at - DotaTime())
 end
 
@@ -831,7 +917,7 @@ local function visibleControlHitTime(bot, enemy, ability)
     local walk = math.max(0, distance - range - 32) / math.max(1, enemy:GetCurrentMovementSpeed())
     local speed = controlProjectileSpeed(ability)
     local flight = speed > 0 and math.min(distance, range + 32) / speed or 0
-    return math.max(walk, manaWait, observedInterruptWait(bot, enemy, ability)) + ability:GetCastPoint() + flight
+    return math.max(walk, manaWait, observedSpellWait(bot, enemy, ability)) + ability:GetCastPoint() + flight
 end
 
 local openingTradeActors = {
@@ -913,7 +999,7 @@ local function linkedRecoveryLossAge(unit)
     return lossAt and at-lossAt or nil
 end
 
-function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
+function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
         minionDamage=0, towerDamage=0, projectileDamage=0,
@@ -1040,7 +1126,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                             local damage=bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)
                             local speed=forecastControl and controlProjectileSpeed(a) or a:GetSpecialValueFloat("projectile_speed")
                             local spell={name=a:GetName(),cost=math.max(0,a:GetManaCost()),point=math.max(0,a:GetCastPoint()),range=range,
-                                speed=math.max(0,speed),ready=observedInterruptWait(bot,enemy,a),damage=damage}
+                                speed=math.max(0,speed),ready=observedSpellWait(bot,enemy,a,laneBudget and not landingDeadline),damage=damage}
                             if spell.name=="warlock_shadow_word" then
                                 local duration=a:GetSpecialValueFloat("duration")
                                 if duration>0 then spell.rate=damage;spell.duration=duration end
@@ -1873,7 +1959,7 @@ local function imminentLaneControl(bot, risk, pursuing, exposure)
                     and not bot:IsMagicImmune() and not enemy:IsSilenced()
                     and not enemy:IsStunned() and not enemy:IsHexed() and not enemy:IsChanneling()
                     and spell:GetManaCost() > 0 and enemy:GetMana() >= spell:GetManaCost()
-                    and observedInterruptWait(bot,enemy,spell) == 0 then
+                    and observedSpellWait(bot,enemy,spell,true) == 0 then
                     local arrival = visibleControlHitTime(bot,enemy,spell)
                     if arrival >= 0 and arrival < cycle and (not pursuing
                         or GetUnitToUnitDistance(bot,enemy) <= spell:GetCastRange()+32) then
@@ -2217,7 +2303,7 @@ local function rangedControlExit(bot,risk,at,previous,selected)
         or not initialLaneTradeExitReason(bot,risk,hp,reserve,true)
         or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     local window=laneTradeRiskWindow+cycle
-    local damage=J.GetVisibleThreatBudget(bot,window).damage
+    local damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage
     if hp-damage>=reserve then return nil end
     local destination=selectLaneRetreatWaypoint(bot,nil,risk)
     if destination then
@@ -2228,8 +2314,57 @@ local function rangedControlExit(bot,risk,at,previous,selected)
     end
 end
 
+-- A ground modifier ending releases the emergency immediately. It does
+-- not establish that stepping back into the fight is safe. Only an actual
+-- side-lane escape order owns its remaining route, and at most one more
+-- screened step. Never derive field position or enemy state through fog.
+local function sideFieldHandoff(bot, risk, at, leg)
+    if not inSideLaneWindow(bot,at) or at<leg.started or at>=leg.deadline then return nil end
+    local arrived=GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance
+    if risk.disengage then
+        -- Preserve the active emergency move, even if the slow flickers.
+        -- A different emergency or a stopped order needs a fresh decision.
+        if not arrived and risk.fieldPresent and not bot:GetTarget()
+            and bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO
+            and selectLaneRetreatWaypoint(bot,leg,risk,true)==leg.destination then
+            return {destination=leg.destination,reason="finish-retreat-leg",sideField=true}
+        end
+        return nil
+    end
+    if (arrived and leg.fieldClearance) or bot:GetTarget() or bot:GetAttackTarget()
+        or risk.heroDamage<=0 or not bot:WasRecentlyDamagedByAnyHero(laneTradeRiskWindow) then return nil end
+    if J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot)
+        or bot:GetCurrentActiveAbility() then return nil,true end
+    local hp,reserve=bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
+    if J.HasLaningCreepShot(bot,0.1,true) then return nil end
+    local window,damage=laneTradeRiskWindow,risk.damage
+    if hp-damage>=reserve then
+        window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
+        damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage
+    end
+    risk.reentryWindow,risk.reentryDamage=window,damage
+    risk.reentryLeg,risk.reentryOutcome=arrived and "arrived" or "walking","release"
+    if hp-damage>=reserve then return nil end
+    if not arrived then
+        if selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return nil end
+        risk.reentryOutcome="finish-leg"
+        return {destination=leg.destination,reason="finish-retreat-leg",sideField=true}
+    end
+    local nextPoint=selectLaneRetreatWaypoint(bot,leg,risk)
+    risk.reentryOutcome=nextPoint and "new-waypoint" or "no-waypoint"
+    if nextPoint then
+        return {destination=nextPoint,reason="field-clearance",sideField=true,fieldClearance=true}
+    end
+end
+
 local function laneTradeExit(bot, risk, at, selected)
     local previous = bot.publicLaneRetreat
+    if previous and previous.sideField then
+        local exit,hold=sideFieldHandoff(bot,risk,at,previous)
+        if exit or hold then return exit end
+        previous=nil
+        bot.publicLaneRetreat=nil
+    end
     if (previous and previous.controlExposure) or (not previous and risk.heroDamage>0 and at>=0 and at<600) then
         local exit=rangedControlExit(bot,risk,at,previous,selected)
         if exit then return exit end
@@ -2287,7 +2422,7 @@ local function laneTradeExit(bot, risk, at, selected)
         local window,damage = laneTradeRiskWindow,risk.damage+remembered
         if health-damage >= reserve then
             window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
-            damage=J.GetVisibleThreatBudget(bot,window).damage+remembered
+            damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage+remembered
         end
         risk.reentryDamage,risk.reentryWindow=damage,window
         risk.reentryLeg=previous.completed and "arrived" or "expired"
@@ -2316,7 +2451,11 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     -- and contact-memory rules. Other ranged heroes only get this one leg.
     local controlExposure = risk and risk.laneExit and risk.laneExit.controlExposure
         and not eligibleForTradeRetreat(bot,at)
-    if not (midField or towerChase or controlExposure or eligibleForTradeRetreat(bot, at)) or not IsLocationPassable(destination) then return end
+    local sideField=risk and not midField and not towerChase and not controlExposure
+        and (risk.disengage and risk.fieldPresent or risk.laneExit and risk.laneExit.sideField)
+        and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)
+    if not (midField or towerChase or controlExposure or sideField or eligibleForTradeRetreat(bot, at))
+        or not IsLocationPassable(destination) then return end
     if risk and risk.laneExit and risk.laneExit.summon then
         bot.publicSummonTowerStep = risk.laneExit.summon
     end
@@ -2332,12 +2471,15 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
         midField = midField, towerChase = towerChase, controlExposure = controlExposure,
+        sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,
         started = at, deadline = at + walk + 1.0,
         destination = destination, contacts=previous and previous.contacts or {},
         anchorTower = risk and risk.nextRetreatAnchor or nil,
         goal = risk and risk.nextRetreatGoal or nil,
     }
-    if risk and not midField and not towerChase and not controlExposure then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end
+    if risk and not midField and not towerChase and not controlExposure and not sideField then
+        laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at)
+    end
 end
 
 -- Only the selected TeamRoam Think writes the movement command.
@@ -2351,6 +2493,8 @@ function J.ShouldDisengageLane(bot, selected)
     local old = bot.publicLaneThreat
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
         and old.teleporting==teleporting
+        and not (bot.publicLaneRetreat and bot.publicLaneRetreat.sideField)
+        and not (type(selected)=="table" and selected.sideField)
         and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.controlExposure))
         and not (type(selected) == "table" and (selected.towerChase or selected.controlExposure))
         and (not old.risk.laneExit or not old.risk.laneExit.summon or summonTowerApproach(bot,true))
@@ -2364,7 +2508,7 @@ function J.ShouldDisengageLane(bot, selected)
         risk=decision.risk;risk.disengage=decision.cancel
         bot.publicLaneRetreat = nil
     else
-        risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow)
+        risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow,nil,true)
         risk.disengage=risk.disengage or (bot.publicLaneFieldExit==true and risk.fieldPresent)
         risk.laneExit = laneTradeExit(bot, risk, at, selected)
     end

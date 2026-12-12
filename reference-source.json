@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R364: 同组合正反补各多14，但龙骑阵亡让敌方骷髅王得分; 资产 -210、兵金 +617、经验 +349、正补 +14、反补 +14，击杀0比1，全队资产 +1410",
+  "runtimeStatus": "R364 side field handoff, witnessed lane casts and shared Tango slots. 2004 checks, 148 syntax files, 63 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "a7fa394ede63cd06ee2b578f89eb206597e8cb294e0488663457b2215374660f",
+    "ability_item_usage_generic.lua": "0b31c0b97e6e3c2adec8449c584e34475d3b26863490e84517cf299708b75352",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "d491997ab8a23b64460fc5beac3264e3deb10b88784f1bdbb19771eb99e09756"
+    "FunLib/jmz_func.lua": "1eaf9e3a6677b94af93d814ed85b69796baa78042e4acee6acdfbf4ffa4eefd7"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -616,6 +616,14 @@
           "PUBLIC-CONTROL-RECEIPT"
         ],
         "patchSha256": "ed00934bc871c35d0d52b8f99237d1c35ada9930388da2bfb75181310222dcab"
+      },
+      {
+        "kind": "lane-field-handoff",
+        "issues": [
+          "LANE-EXIT-REENTRY",
+          "PUBLIC-CONTROL-RECEIPT"
+        ],
+        "patchSha256": "6eccd12b90c825bb87b803932280a961335ab4f88f23c6bca7c4f9631560a439"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -743,6 +751,13 @@
           "PUBLIC-CONTROL-RECEIPT"
         ],
         "patchSha256": "ed00934bc871c35d0d52b8f99237d1c35ada9930388da2bfb75181310222dcab"
+      },
+      {
+        "kind": "lane-field-handoff",
+        "issues": [
+          "SHARED-TANGO-HANDOFF"
+        ],
+        "patchSha256": "6eccd12b90c825bb87b803932280a961335ab4f88f23c6bca7c4f9631560a439"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1610,17 +1625,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 146,
-    "luaTestEntries": 61,
-    "behaviorChecks": 1898,
+    "lua51Syntax": 148,
+    "luaTestEntries": 63,
+    "behaviorChecks": 2004,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R364-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 1898,
+    "status": "R364 side field handoff, witnessed lane casts and shared Tango slots, complete 2004/148syntax/63entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 2004,
     "lastCompleteVerification": {
       "behaviorCode": "986bd895387e031183af77cfa53e5d5d8af6b3fd",
       "lua51Syntax": 146,
@@ -1628,9 +1643,9 @@
       "behaviorChecks": 1898,
       "evidence": "docs/BOT_LANE_CONTROL_EXPOSURE_20261212.md"
     },
-    "targetedBehaviorChecks": 161,
-    "targetedLuaTestEntries": 4,
-    "modifiedLuaSyntaxChecks": 7,
+    "targetedBehaviorChecks": 160,
+    "targetedLuaTestEntries": 3,
+    "modifiedLuaSyntaxChecks": 5,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,
