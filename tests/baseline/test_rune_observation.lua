@@ -112,10 +112,17 @@ test('pre-spawn confirmed acquisition retains its committed upcoming cycle under
  assert(s.select().remembered and s.select().cycle==1 and s.select().deadline==deadline)
  s.now=124;assert(s.select().remembered and s.select().deadline==deadline)
 end)
+-- Native callbacks report only internal edges, not the two connectors.
+local function nativePath(s,origin,goal)
+ local direct=math.sqrt((origin.x-goal.x)^2+(origin.y-goal.y)^2)
+ s.nativeDeadline=s.now+(direct+200)/285+3
+ return direct,{s.env.Vector(origin.x,origin.y+100),s.env.Vector(goal.x,goal.y+100)}
+end
+
 test('default-disabled callback diagnostics cannot change the accepted route',function()
  local s=setup();local prints=0;s.env.print=function()prints=prints+1 end
- s.env.GeneratePath=function(origin,goal,zones,cb)cb(1350,0,{goal})end
- s:commit();assert(prints==0 and math.abs(s.select().deadline-(s.now+1350/285+3))<.001)
+ s.env.GeneratePath=function(origin,goal,zones,cb)local length,path=nativePath(s,origin,goal);cb(length,0,path)end
+ s:commit();assert(prints==0 and math.abs(s.select().deadline-s.nativeDeadline)<.001)
 end)
 test('two-argument callback shape is logged once without inventing an accepted path',function()
  local s=setup();s.bot.xingyiLaneSafetyTrace=true;local logs={};s.env.print=function(v)logs[#logs+1]=v end
@@ -128,8 +135,8 @@ end)
 test('a failing diagnostic shape cannot block route acceptance or issue extra orders',function()
  local s=setup();s.bot.xingyiLaneSafetyTrace=true
  local key=setmetatable({},{__tostring=function()error('unreadable diagnostic key')end})
- s.env.GeneratePath=function(origin,goal,zones,cb)cb(1350,{[key]=1},{goal})end
- s:commit();assert(#s.actions==1 and s.actions[1][1]=='move'and math.abs(s.select().deadline-(s.now+1350/285+3))<.001)
+ s.env.GeneratePath=function(origin,goal,zones,cb)local length,path=nativePath(s,origin,goal);cb(length,{[key]=1},path)end
+ s:commit();assert(#s.actions==1 and s.actions[1][1]=='move'and math.abs(s.select().deadline-s.nativeDeadline)<.001)
 end)
 
 for _,e in ipairs(errors)do print(e)end

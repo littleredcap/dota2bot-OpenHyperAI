@@ -1,6 +1,7 @@
 -- R375's straight-distance deadline ended about 300 units before contact.
 -- Synthetic engine paths isolate that contract; they are not a live navmesh
--- measurement. Exercise the real selector and sole Rune executor throughout.
+-- measurement. R379 corrected the native scalar to internal edges only.
+-- Exercise the real selector and sole Rune executor throughout.
 local fixture=dofile('tests/baseline/rune_fixture.lua')
 local passed,errors=0,{}
 local function test(name,fn)
@@ -33,7 +34,7 @@ local function scene(reply)
         local v=self.env.Vector
         return {v(q.a.x,300),v(q.z.x,300),v(q.z.x,q.z.y)}
     end
-    function s:deliver(q,length,path)q=q or self.requests[1];q.callback(length or 2165.8,0,path or self:path(q))end
+    function s:deliver(q,length,path)q=q or self.requests[1];q.callback(length or 1865.8,0,path or self:path(q))end
     s.direct=398.1+1565.8/310+3
     s.routed=398.1+2165.8/310+3
     return s
@@ -153,12 +154,12 @@ test('an already targeted live attack is preserved before navigation',function()
     assert(#s.requests==0 and #s.actions==0)
 end)
 test('a straight certified route does not increase an ordinary deadline',function()
-    local s=scene(function(s,q)q.callback(1565.8,0,{q.z})end)
+    local s=scene(function(s,q)q.callback(0,0,{q.z})end)
     s:think();close(s:deadline(),s.direct)
 end)
 
 test('a prior bottle commitment cannot have its valid deadline shortened',function()
-    local s=scene(function(s,q)q.callback(600,0,{q.z})end)
+    local s=scene(function(s,q)q.callback(0,0,{q.z})end)
     s.locations[3]=s.env.Vector(1000,0);s.bot.hp=600
     local bottle={charges=1}
     function bottle:IsFullyCastable()return true end
@@ -173,8 +174,8 @@ test('a prior bottle commitment cannot have its valid deadline shortened',functi
     s.now,s.bot.x,bottle.charges=399.1,400,0;s:think()
     assert(#s.requests==1);close(s:deadline(),first)
 end)
-test('waypoint detour cost cannot be discarded by a shorter reported chord',function()
-    local s=scene(function(s,q)q.callback(1565.8,0,s:path(q))end)
+test('native internal cost excludes the origin connector without discarding it',function()
+    local s=scene(function(s,q)q.callback(1865.8,0,s:path(q))end)
     s:think();close(s:deadline(),s.routed)
 end)
 

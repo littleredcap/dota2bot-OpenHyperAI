@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R379 78b5c884/7029: mirrorNW-284, creepGold+217, kills0:0, teamNW+2966. One qualified/zero numeric passes; own0death/team7:0. Two nonpilot emergency episodes moved away safely, no R378 interception shape. Path callback scalar equals internal edges only; connectors missing from input contract.",
+  "runtimeStatus": "R379 path input contract:20 new native cases,33 deadline+27 observation; full3757/181 syntax/95 entries/strict source and mirror16 pass; no build; unplayed.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "aff3563e3b73fa298ac331d8c9aef41361983cdd474bb650fb45bbe7affb00aa",
+    "mode_rune_generic.lua": "4a6938c716e72022011a5da1ec4bebe6b8ccf42c2fc6044d3d32fc769ebe3cdf",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "3f61ad3ed113511a6e9b53ed7941e36f4451a473e48c23aad5eac3b65db2500c",
@@ -1950,6 +1950,13 @@
           "RUNE-FINAL-WALK"
         ],
         "patchSha256": "c06bd31dea39c93e73833db3cb69c80f5b253c193324cf6b86655b0f957277ca"
+      },
+      {
+        "kind": "rune-path-connectors",
+        "issues": [
+          "RUNE-FINAL-WALK"
+        ],
+        "patchSha256": "62791e87d1d7996cee8abd252d8a460e691ea6c3b4cc8f151b5f6548f06645c8"
       }
     ],
     "item_purchase_generic.lua": [
@@ -1985,8 +1992,8 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 180,
-    "luaTestEntries": 94,
+    "lua51Syntax": 181,
+    "luaTestEntries": 95,
     "behaviorChecks": 3683,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
@@ -1994,8 +2001,8 @@
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R379 78b5c884/7029: mirrorNW-284, creepGold+217, kills0:0, teamNW+2966. One qualified/zero numeric passes; own0death/team7:0. Two nonpilot emergency episodes moved away safely, no R378 interception shape. Path callback scalar equals internal edges only; connectors missing from input contract. Offline3737/180 syntax/94entries/strict origin and mirror16 pass; no build.",
-    "expectedBehaviorChecks": 3737,
+    "status": "R379 path input contract:20 new native cases,33 deadline+27 observation; full3757/181 syntax/95 entries/strict source and mirror16 pass; no build; unplayed.",
+    "expectedBehaviorChecks": 3757,
     "lastCompleteVerification": {
       "behaviorCode": "722f747d367837f9c7e25d8a42cef3e20127a5a5",
       "lua51Syntax": 178,
@@ -2003,7 +2010,7 @@
       "behaviorChecks": 3683,
       "evidence": "docs/BOT_R376_CAUSAL_FOLLOWUPS.md"
     },
-    "targetedBehaviorChecks": 27,
+    "targetedBehaviorChecks": 20,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {

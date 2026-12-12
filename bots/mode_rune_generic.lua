@@ -254,24 +254,47 @@ end
 -- records geometry; only this Rune Think may finalize its fixed deadline.
 -- Never query teammates' private paths or renew a deadline from polling.
 local function runeRouteLength(origin,goal,reported,points)
-    local function finite(n)return type(n)=="number" and n==n and n>=0 and n<math.huge end
+    local function finite(n)return type(n)=="number" and n==n and math.abs(n)<math.huge end
     local function position(p)
-        if type(p)~="table" and type(p)~="userdata" then return false end
-        return type(p.x)=="number" and p.x==p.x and math.abs(p.x)<math.huge
-            and type(p.y)=="number" and p.y==p.y and math.abs(p.y)<math.huge
+        return (type(p)=="table" or type(p)=="userdata") and finite(p.x) and finite(p.y)
+            and (p.z==nil or finite(p.z))
     end
-    if not finite(reported) or type(points)~="table" or #points==0 then return end
-    local function distance(a,b)local x,y=a.x-b.x,a.y-b.y;return math.sqrt(x*x+y*y)end
-    local length,previous=0,origin
+    if not finite(reported) or reported<0 or type(points)~="table" or #points==0
+        or not position(origin) or not position(goal) then return end
+    local count=0
+    for key in pairs(points)do
+        if type(key)~="number" or key%1~=0 or key<1 or key>#points then return end
+        count=count+1
+    end
+    if count~=#points then return end
+    local function distance(a,b,height)
+        local x,y,z=a.x-b.x,a.y-b.y,height and ((a.z or 0)-(b.z or 0)) or 0
+        return math.sqrt(x*x+y*y+z*z)
+    end
+    local planar,spatial,previous=0,0,nil
     for _,point in ipairs(points)do
         if not position(point)then return end
-        length=length+distance(previous,point)
+        if previous then
+            planar=planar+distance(previous,point,false)
+            spatial=spatial+distance(previous,point,true)
+        end
         previous=point
     end
-    local direct=distance(origin,goal)
-    if not finite(length) or distance(previous,goal)>contactRange
-        or reported+contactRange<direct or reported>length+contactRange then return end
-    return math.max(direct,reported,length)
+    if not finite(planar) or not finite(spatial)then return end
+    -- R379: the native scalar is the node-to-node cost. Validate that
+    -- receipt against its own geometry, not against the requested endpoints.
+    local precision=math.max(1,reported,spatial)*0.00001
+    if reported+precision<planar or reported>spatial+precision then return end
+    local first,last=points[1],points[#points]
+    local direct=distance(origin,goal,false)
+    local startGap,endGap=distance(origin,first,false),distance(last,goal,false)
+    -- Do not lend a coherent but unrelated or reversed route this episode.
+    -- Very short projected paths may conservatively keep the old fallback.
+    if not finite(direct) or startGap>direct+precision or endGap>direct+precision
+        or (#points>1 and (startGap>distance(origin,last,false)+precision
+            or endGap>distance(first,goal,false)+precision)) then return end
+    local length=distance(origin,first,true)+math.max(reported,spatial)+distance(last,goal,true)
+    if finite(length)then return math.max(distance(origin,goal,true),length)end
 end
 
 local function traceRuneRouteInput(id,...)
