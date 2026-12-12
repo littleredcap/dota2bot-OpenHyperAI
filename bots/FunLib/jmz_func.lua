@@ -1102,22 +1102,31 @@ local function laneInstantControlReach(ability, range)
     end
 end
 
-local function visibleControlHitTime(bot, enemy, ability, laneBudget)
+local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked)
     local manaWait = 0
     local deficit = ability:GetManaCost() - enemy:GetMana()
     if deficit > 0 then
         local regen = type(enemy.GetManaRegen) == "function" and enemy:GetManaRegen() or 0
-        if regen <= 0 then return math.huge end
+        if regen <= 0 then return math.huge,math.huge end
         manaWait = deficit / regen
     end
-    local distance = GetUnitToUnitDistance(bot, enemy)
+    local distance = GetUnitToUnitDistance(victim or bot, enemy)
     local range = ability:GetCastRange()
     local reach = laneBudget and laneInstantControlReach(ability, range)
         or math.max(range, ability:GetAOERadius()) + 32
-    local walk = math.max(0, distance - reach) / math.max(1, enemy:GetCurrentMovementSpeed())
+    local pursuitSpeed = enemy:GetCurrentMovementSpeed()
+    -- IsChasingTarget requires the retreating ally to face within 30
+    -- degrees of straight away. Even that minimum outward component can
+    -- beat the pursuer. Never extrapolate a hexed speed past the hex.
+    if victim and victim~=bot and locked==0 and distance>reach
+        and not victim:IsRooted() and not victim:IsStunned() and not victim:IsNightmared()
+        and victim:GetCurrentMovementSpeed()*math.cos(math.rad(30))>pursuitSpeed then
+        return math.huge,math.huge
+    end
+    local walk = math.max(0, distance - reach) / math.max(1, pursuitSpeed)
     local speed = controlProjectileSpeed(ability)
     local flight = speed > 0 and math.min(distance, reach) / speed or 0
-    local release = math.max(walk, manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint()
+    local release = math.max(walk + (locked or 0), manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint()
     return release + flight, release
 end
 
@@ -1967,6 +1976,9 @@ function J.TraceLaneSafety(bot,event,risk,destination)
             risk.channelControl,risk.channelArrival)
     end
     if risk.laneExit then suffix=suffix.." tradeExit="..risk.laneExit.reason end
+    if bot.publicLaneRetreat and bot.publicLaneRetreat.redirectedAt then
+        suffix=suffix..string.format(" redirectAt=%.3f",bot.publicLaneRetreat.redirectedAt)
+    end
     if risk.laneExit and risk.laneExit.walkOrigin then suffix=suffix.." walkIntoCrossfire=true" end
     if destination~=nil then suffix=suffix..string.format(" dest=%.0f,%.0f",destination.x,destination.y) end
     print(string.format("[XY safety] t=%.3f event=%s hero=%s mode=%s pos=%.0f,%.0f target=%s queued=%d hp=%d total=%.1f field=%.1f minion=%.1f projectile=%.1f unknownField=%s unknownProjectile=%s%s",
@@ -2060,15 +2072,17 @@ local function laneContact(bot, enemy)
     return {location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32)}
 end
 
-local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
+local function selectLaneRetreatWaypoint(bot, previous, risk, continuing, avoidStall)
     local origin, fountain = bot:GetLocation(), J.GetTeamFountain()
     risk.nextRetreatAnchor=nil
     risk.nextRetreatGoal=nil
     local function available(point, currentLeg)
         return (currentLeg or not previous or J.GetLocationToLocationDistance(point,previous.destination)>laneRetreatArrivalDistance)
+            and (not avoidStall or GetUnitToLocationDistance(bot,point)>laneRetreatArrivalDistance)
             and IsLocationPassable(point)
     end
     local camp, obstacles, contacts = {}, {}, {}
+    if avoidStall then obstacles[1]={location=previous.destination,reach=32} end
     local radius = risk.carriedDamageRadius or 0
     for _,unit in pairs(bot:GetNearbyNeutralCreeps(1200)) do
         if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive()
@@ -2177,6 +2191,52 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
     return nil,avoidsCamp
 end
 
+-- Only the active retreat writer can observe a failed leg. MOVE_TO alone
+-- proves neither movement nor a blockage. Require a real departure, then
+-- consecutive idle samples under continuing visible lethal pressure.
+function J.RecheckLaneRetreatProgress(bot,risk)
+    local leg=bot.publicLaneRetreat
+    if not leg then return end
+    local old=leg.stationary
+    leg.stationary=nil
+    local at=DotaTime()
+    local exit=risk and risk.laneExit
+    if not exit or exit.reason~="finish-retreat-leg" or exit.destination~=leg.destination
+        or not leg.departure or leg.redirectedAt or leg.completed
+        or at<=leg.started or at>=leg.deadline or not eligibleForTradeRetreat(bot,at)
+        or not risk.lethal or risk.heroDamage<=0 or risk.fieldPresent
+        or bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM
+        or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
+        or not ACTIVITY_IDLE or bot:GetAnimActivity()~=ACTIVITY_IDLE
+        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed()
+        or bot:GetCurrentActiveAbility() or bot:GetTarget() or bot:GetAttackTarget()
+        or bot:HasModifier("modifier_stunned") or not bot:WasRecentlyDamagedByAnyHero(2)
+        or GetUnitToLocationDistance(bot,leg.departure)<laneRetreatArrivalDistance
+        or GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance then return end
+    local speed=bot:GetCurrentMovementSpeed()
+    if not (type(speed)=="number" and speed>0 and speed<math.huge) then return end
+    if not old or at<old.last or at-old.last>0.2 or GetUnitToLocationDistance(bot,old.point)>8 then
+        leg.stationary={first=at,last=at,point=bot:GetLocation(),speed=speed}
+        return
+    end
+    old.last,old.speed=at,math.min(old.speed,speed)
+    leg.stationary=old
+    local duration=at-old.first
+    -- Leave the ordinary expiry recheck in charge when even a nominal
+    -- arrival radius of movement no longer fits inside the original leg.
+    if duration<0.5 or math.min(duration,leg.deadline-at)*old.speed<laneRetreatArrivalDistance then return end
+
+    -- Refresh admission and screen a different segment, never another order
+    -- along the blocked approach. A failed check keeps the current order.
+    leg.stationary=nil
+    local current=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow,nil,true)
+    if not current.lethal or current.heroDamage<=0 or current.fieldPresent then return end
+    local point=selectLaneRetreatWaypoint(bot,leg,current,false,true)
+    if not point then return end
+    risk.nextRetreatGoal,risk.nextRetreatAnchor=current.nextRetreatGoal,current.nextRetreatAnchor
+    return point
+end
+
 -- Read-only destination shared by the existing single movement owner.
 function J.GetLaneRetreatDestination(bot,risk)
     if risk==nil then return nil end
@@ -2214,16 +2274,19 @@ end
 -- Before the first hit, consider only direct controls in the current
 -- public observation. Waiting for mana or walking away after a release
 -- cannot qualify as getting out before the enemy casts.
-local function availableLaneControl(bot,enemy,history,active,target,spell,name,exposure,forecast)
-    return observedInterruptSkills[name] and (exposure or observedInterruptSkills[name] ~= "channel")
+local function visibleLaneControl(enemy,victim,history,spell,name,allowChannel,afterHex)
+    return observedInterruptSkills[name] and (allowChannel or observedInterruptSkills[name] ~= "channel")
         and history and not history.flying[name]
-        and (not active or active:GetName() == name)
-        and (not target or samePublicSource(bot,target,bot))
         and spell:IsTrained() and not spell:IsPassive() and not spell:IsHidden()
-        and spell:GetTargetTeam() == 2 and spell:GetCastRange() > 0
-        and not bot:IsMagicImmune() and not enemy:IsSilenced()
-        and not enemy:IsStunned() and not enemy:IsHexed() and not enemy:IsChanneling()
-        and spell:GetManaCost() > 0
+        and spell:GetTargetTeam() == 2 and spell:GetCastRange() > 0 and spell:GetManaCost() > 0
+        and not victim:IsMagicImmune() and not enemy:IsStunned() and not enemy:IsChanneling()
+        and (afterHex or (not enemy:IsSilenced() and not enemy:IsHexed()))
+end
+
+local function availableLaneControl(bot,enemy,history,active,target,spell,name,exposure,forecast)
+    return (not active or active:GetName() == name)
+        and (not target or samePublicSource(bot,target,bot))
+        and visibleLaneControl(enemy,bot,history,spell,name,exposure,false)
         and (forecast or (enemy:GetMana() >= spell:GetManaCost()
             and observedSpellWait(bot,enemy,spell,true) == 0))
 end
@@ -3003,7 +3066,7 @@ end
 
 -- Remember the destination only from the single movement writer. Later
 -- desire evaluations cannot renew this route or claim that movement happened.
-function J.NoteLaneRetreatSubmission(bot, destination, risk)
+function J.NoteLaneRetreatSubmission(bot, destination, risk, redirect)
     local at = DotaTime()
     local midField = risk and risk.laneExit and risk.laneExit.midField
     local towerChase = risk and risk.laneExit and risk.laneExit.towerChase
@@ -3030,6 +3093,13 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     end
     bot.publicLaneRelease=nil
     local previous = bot.publicLaneRetreat
+    if previous and redirect then
+        -- One correction of the same leg, not a new lease or a fresh pursuit.
+        previous.destination,previous.redirectedAt=destination,at
+        previous.goal,previous.anchorTower=risk.nextRetreatGoal,risk.nextRetreatAnchor
+        risk.laneExit.destination=destination
+        return
+    end
     if previous and previous.destination == destination then
         if risk and risk.nextRetreatGoal then
             previous.goal=risk.nextRetreatGoal
@@ -3044,6 +3114,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
         crossfireLeg = crossfireLeg or (controlExposure and (risk.laneExit.creepApproach or risk.laneExit.walkOrigin~=nil)),
         sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,
         checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),
+        departure = eligibleForTradeRetreat(bot,at) and bot:GetLocation() or nil,
         started = at, deadline = at + walk + 1.0,
         destination = destination, contacts=previous and previous.contacts or {},
         anchorTower = risk and risk.nextRetreatAnchor or nil,
@@ -3154,6 +3225,96 @@ end
 function J.ShouldSaveReincarnationMana(bot,ability,ultimate)
     return bot:GetLevel()>=6 and ultimate~=nil and ultimate:GetCooldownTimeRemaining()<=3.0
         and bot:GetMana()-ability:GetManaCost()<ultimate:GetManaCost()
+end
+
+local function firstPursuitControl(bot,ally,enemy,history,locked)
+    local first
+    for i=0,5 do
+        local control=enemy:GetAbilityInSlot(i)
+        local name=control and control:GetName()
+        if visibleLaneControl(enemy,ally,history,control,name,true,locked>0) then
+            local _,release=visibleControlHitTime(bot,enemy,control,true,ally,locked)
+            if not first or release<first then first=release end
+        end
+    end
+    return first
+end
+
+-- Defensive handoff. Project only a chasing enemy's next control on a
+-- retreating ally. The observer (and the public cooldown record) is ours.
+local function lanePeelDeadline(bot,ally,enemy,ability,history)
+    if not J.IsChasingTarget(enemy,ally) or enemy:GetCurrentActiveAbility()
+        or not bot:IsFacingLocation(enemy:GetLocation(),45)
+        or enemy:IsRooted() or enemy:IsNightmared() or J.HasImminentLaneStun(bot,enemy,ability) then return end
+    local distance=GetUnitToUnitDistance(bot,enemy)
+    local speed=controlProjectileSpeed(ability)
+    local stun=ability:GetSpecialValueFloat("blast_stun_duration")
+    if speed<=0 or stun<=0 or distance>ability:GetCastRange() then return end
+    local impact=ability:GetCastPoint()+distance/speed
+    local locked=0
+    if enemy:IsHexed() then
+        -- Only project through a known, expiring disable. Do not count
+        -- silence caused by that hex as a permanent lockout.
+        locked=math.max(J.GetModifierTime(enemy,"modifier_shadow_shaman_voodoo"),
+                        J.GetModifierTime(enemy,"modifier_lion_voodoo"))
+        if locked<=0 or locked>=impact then return end
+        if enemy:IsSilenced() then
+            for i=0,enemy:NumModifiers()-1 do
+                local name=enemy:GetModifierName(i)
+                if name and string.find(name,"silenc",1,true) then
+                    local remaining=enemy:GetModifierRemainingDuration(i)
+                    if not remaining or remaining<=0 or remaining>locked then return end
+                end
+            end
+        end
+    end
+    local first=firstPursuitControl(bot,ally,enemy,history,locked)
+    -- A stun landing after release cannot recall a projectile. A spell
+    -- which cannot be released before our own control ends needs no peel.
+    if first and impact<first and first<impact+stun then return first end
+end
+
+local function underHeroAttack(ally)
+    if ally:WasRecentlyDamagedByAnyHero(2) then return true end
+    for _,shot in pairs(ally:GetIncomingTrackingProjectiles() or {}) do
+        local source=shot.caster
+        if shot.is_attack and source and not source:IsNull() and source:CanBeSeen()
+            and source:IsHero() and source:GetTeam()~=ally:GetTeam() then return true end
+    end
+    return false
+end
+
+function J.GetLanePeelTarget(bot,ability,allies,enemies)
+    if not eligibleForTradeRetreat(bot,DotaTime()) or not ability:IsFullyCastable()
+        or bot:GetMana()<ability:GetManaCost() or bot:GetCurrentActiveAbility()
+        or J.CanNotUseAbility(bot) or J.IsAttacking(bot) or bot:IsInvisible()
+        or bot:HasModifier("modifier_flask_healing") or J.HasFiniteLife(bot) then return end
+    local best,deadline
+    for _,ally in ipairs(allies) do
+        if ally~=bot and J.IsValidHero(ally) and ally:GetTeam()==bot:GetTeam()
+            and not ally:IsIllusion() and not ally:IsInvulnerable() and not ally:IsChanneling()
+            and ally:GetActiveMode()==BOT_MODE_RETREAT and underHeroAttack(ally)
+            and GetUnitToUnitDistance(bot,ally)<=1200 then
+            local emergency,risk=J.ShouldDisengageLane(bot)
+            local obs=bot.publicInterruptCasts
+            if emergency or not risk or risk.laneExit or risk.fieldPresent or risk.unknownProjectile
+                or not obs or obs.sampledAt~=DotaTime()
+                or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve then return end
+            for _,enemy in ipairs(enemies) do
+                if J.IsValidHero(enemy) and enemy:GetTeam()~=bot:GetTeam()
+                    and J.CanCastOnNonMagicImmune(enemy) and J.CanCastOnTargetAdvanced(enemy)
+                    and not enemy:HasModifier("modifier_teleporting") then
+                    local h=obs.sources[J.GetObservedSourceKey(bot,enemy)]
+                    local at=h and lanePeelDeadline(bot,ally,enemy,ability,h)
+                    if at and (not deadline or at<deadline or
+                        (at==deadline and enemy:GetPlayerID()<best:GetPlayerID())) then
+                        best,deadline=enemy,at
+                    end
+                end
+            end
+        end
+    end
+    if best and not J.HasLaningCreepShot(bot,ability:GetCastPoint(),true) then return best end
 end
 
 -- A selected deny must not consume the only chance to stop an
@@ -3321,6 +3482,54 @@ end
 
 -- Ordinary lane pokes share one read-only admission decision. The existing
 -- hero coordinator owns the single spell action; this planner never moves.
+-- A last-mana blast can join a real attack, not a target selection.
+-- This is only a nomination for normal trade admission, never a solo kill.
+local function laneBurstTarget(bot,ability,target)
+    if not target or ability:GetName()~="skeleton_king_hellfire_blast"
+        or not eligibleForTradeRetreat(bot,DotaTime()) or not J.IsGoingOnSomeone(bot)
+        or not J.IsValidHero(target) or target:GetTeam()==bot:GetTeam() or target:IsAttackImmune()
+        or bot:IsDisarmed() or bot:IsRooted() or bot:GetMana()<ability:GetManaCost()
+        or target:HasModifier("modifier_teleporting") or target:GetCurrentActiveAbility()
+        or J.IsDisabled(target) or J.HasImminentLaneStun(bot,target,ability) then return end
+    local distance=GetUnitToUnitDistance(bot,target)
+    if distance>ability:GetCastRange() or not bot:IsFacingLocation(target:GetLocation(),45) then return end
+    local speed=controlProjectileSpeed(ability)
+    local point,stun=ability:GetCastPoint(),ability:GetSpecialValueFloat("blast_stun_duration")
+    local move=math.max(0,target:GetCurrentMovementSpeed())
+    if speed<=move or stun<=0 or bot:GetCurrentMovementSpeed()<=0 then return end
+    -- Use the longer flight against a fleeing target to budget healing and
+    -- the approach. The attack timer runs during the cast and subsequent walk.
+    local impact=(point*speed+distance)/(speed-move)
+    local walk=math.max(0,distance+move*impact-bot:GetAttackRange())/bot:GetCurrentMovementSpeed()
+    local ready=bot:GetLastAttackTime()+bot:GetSecondsPerAttack()-GameTime()
+    local swing=bot:GetAttackPoint()/math.max(.01,bot:GetAttackSpeed())
+    if math.max(ready,point+walk+swing)>impact+stun then return end
+    local obs=bot.publicInterruptCasts
+    local h=obs and obs.sampledAt==DotaTime() and obs.sources[J.GetObservedSourceKey(bot,target)]
+    if not h then return end
+    local release=firstPursuitControl(bot,bot,target,h,0)
+    if release and release<=impact then return end
+
+    local duration=ability:GetSpecialValueFloat("blast_dot_duration")
+    local magic=ability:GetSpecialValueInt("damage")+duration*ability:GetSpecialValueFloat("blast_dot_damage")
+    local damage=target:GetActualIncomingDamage(magic*(1+bot:GetSpellAmp()),DAMAGE_TYPE_MAGICAL)
+    local life=target:GetHealth()+math.max(0,target:GetHealthRegen())*(impact+stun+duration)
+    local own=target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+    for _,ally in ipairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do
+        if ally~=bot and J.IsValidHero(ally) and ally:GetTeam()==bot:GetTeam()
+            and not ally:IsIllusion() and not ally:IsDisarmed() and not ally:IsStunned()
+            and not ally:IsHexed() and not ally:IsChanneling() and not ally:IsNightmared()
+            and not ally:IsCastingAbility() and not ally:IsUsingAbility()
+            and ally:GetActiveMode()~=BOT_MODE_RETREAT and not J.IsRetreating(ally)
+            and ally:GetAttackTarget()==target and J.IsAttacking(ally)
+            and GetUnitToUnitDistance(ally,target)<=ally:GetAttackRange()
+            and J.GetAttackProDelayTime(ally,target)<=impact+stun
+            and damage+own+target:GetActualIncomingDamage(ally:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)>=life then
+            return target
+        end
+    end
+end
+
 function J.SelectLanePoke(bot,ability,spillDamage,attackTarget)
     local function done(target,reason,risk)
         if bot.xingyiLaneSafetyTrace==true then
@@ -3357,7 +3566,9 @@ function J.SelectLanePoke(bot,ability,spillDamage,attackTarget)
     -- or uncertain applications are distinguished by the shared risk input.
     if bot:HasModifier("modifier_warlock_fatal_bonds") then return done(nil,"active-dot") end
     local cost=ability:GetManaCost()
-    if bot:GetMana()-cost<math.max(cost,bot:GetMaxMana()*0.2) then return done(nil,"mana-reserve") end
+    if bot:GetMana()-cost<math.max(cost,bot:GetMaxMana()*0.2) then
+        if not laneBurstTarget(bot,ability,attackTarget) then return done(nil,"mana-reserve") end
+    end
     local risk=J.GetVisibleThreatBudget(bot,math.max(3,ability:GetCastPoint()+bot:GetSecondsPerAttack()+1))
     if risk.unknownDot or risk.dotDamage>0 or risk.possibleDotDamage>0 then return done(nil,"active-dot") end
     if risk.unsafe or risk.fieldPresent or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve then
@@ -3467,6 +3678,10 @@ function J.CanCommitOpeningSpell(bot, ability, target, spillDamage, purpose)
     end
     if not target:IsHero() then return true, "resource-target" end
     if purpose == "interrupt" or purpose == "kill" then return true, purpose end
+    if purpose == "peel" then
+        local ally=bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE)
+        return J.GetLanePeelTarget(bot,ability,ally,{target})==target, "peel"
+    end
     if purpose == "escape" then
         -- Defensive cover never turns a retreat into an approach command.
         return GetUnitToUnitDistance(bot,target) <= ability:GetCastRange(), "in-range-cover"
@@ -3613,7 +3828,13 @@ function J.GetProperTarget( bot )
 end
 
 
-function J.IsAllyCanKill( target )
+function J.IsAllyCanKill( target, purpose )
+    if purpose=="interrupt" and target:HasModifier("modifier_teleporting") then
+        -- Attacking the TP target is not a promise of several more hits.
+        -- Only a shot already in flight can release this interrupt.
+        local remaining=J.GetModifierTime(target,"modifier_teleporting")
+        return remaining>0 and J.HasLethalShotBefore(target,remaining)
+    end
 
 	if target:GetHealth() / target:GetMaxHealth() > 0.38
 	then
@@ -3955,14 +4176,14 @@ function J.CanCastOnMagicImmune( npcTarget )
 end
 
 
-function J.CanCastOnNonMagicImmune( npcTarget )
+function J.CanCastOnNonMagicImmune( npcTarget, purpose )
 
 	return npcTarget:CanBeSeen()
 			and not npcTarget:IsMagicImmune()
 			and not npcTarget:IsInvulnerable()
 			and not J.IsSuspiciousIllusion( npcTarget )
 			and not J.HasForbiddenModifier( npcTarget )
-			and not J.IsAllyCanKill( npcTarget )
+			and not J.IsAllyCanKill( npcTarget, purpose )
 
 end
 
@@ -4834,6 +5055,26 @@ local function projectileAttackDamage(unit, delay, lane, towerImpacts)
     return damage, towerDamage
 end
 
+function J.HasLethalShotBefore(target,seconds)
+    if target:IsAttackImmune() then return false end
+    local raw,seen=0,{}
+    for _,p in pairs(target:GetIncomingTrackingProjectiles() or {}) do
+        local u=p.caster
+        if p.is_attack and p.location and u and not u:IsNull() and u:CanBeSeen() and u:GetTeam()==GetTeam() then
+            -- A player may be represented by multiple handles. Credit at
+            -- most one visible basic attack per source before the deadline.
+            local id=u:IsHero() and u:GetPlayerID() or u
+            local speed=u:GetAttackProjectileSpeed()
+            if not seen[id] and speed>0 and GetUnitToLocationDistance(target,p.location)<seconds*speed then
+                raw=raw+u:GetAttackDamage()
+                seen[id]=true
+            end
+        end
+    end
+    return raw>0 and target:GetActualIncomingDamage(raw,DAMAGE_TYPE_PHYSICAL)
+        >=target:GetHealth()+math.max(0,target:GetHealthRegen())*seconds
+end
+
 -- The lane path verifies a visible, non-null source and a projectile
 -- location before reading launch speed, attack damage or target distance.
 function J.GetVisibleLaneAttackDamage(unit,delay)
@@ -4983,7 +5224,8 @@ function J.GetAttackProjectileDamageByRange( nUnit, nRadius )
 	local incProj = nUnit:GetIncomingTrackingProjectiles()
 	for _, p in pairs( incProj )
 	do
-		if p.is_attack and p.caster ~= nil
+		if p.is_attack and p.location and p.caster ~= nil
+            and not p.caster:IsNull() and p.caster:CanBeSeen()
 			and GetUnitToLocationDistance( nUnit, p.location ) < nRadius
 		then
 			nDamage = nDamage + p.caster:GetAttackDamage() * 1

@@ -439,6 +439,7 @@ end
 
 function OnEnd()
     selectedRetreat = false
+    if bot.publicLaneRetreat then bot.publicLaneRetreat.stationary=nil end
     if coveredPush then noteCover("yield",towerCreep,"mode-end") end
     coveredPush=nil
 
@@ -459,26 +460,30 @@ function Think()
     if not bot:IsAlive() then return end
     local emergency, risk = J.ShouldDisengageLane(bot, selectedRetreat)
     local exit = risk and risk.laneExit
+    local alternate = bot.publicLaneRetreat and J.RecheckLaneRetreatProgress(bot,risk)
     if selectedRetreat or emergency or exit then
         if coveredPush then noteCover("yield",towerCreep,"retreat");releaseSelection(towerCreep) end
         selectedRetreat = false
         if not emergency and not exit then return end
-        if exit and exit.justSubmitted then return end
+        -- A just-redirected order can still be queued while the engine
+        -- switches action labels, even after a same-frame health refresh.
+        if (exit and exit.justSubmitted)
+            or (bot.publicLaneRetreat and bot.publicLaneRetreat.redirectedAt==DotaTime()) then return end
         if emergency and bot:HasModifier("modifier_teleporting") then
             bot:Action_ClearActions(true)
         end
         if J.CanNotUseAction(bot, emergency) or bot:IsRooted()
             or (not emergency and J.IsAttacking(bot)) then return end
-        if exit and exit.reason == "finish-retreat-leg"
+        if not alternate and exit and exit.reason == "finish-retreat-leg"
             and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then return end
-        local destination = J.GetLaneRetreatDestination(bot,risk)
+        local destination = alternate or J.GetLaneRetreatDestination(bot,risk)
         if destination==nil then return end
         if emergency and bot:NumQueuedActions() > 0 then bot:Action_ClearActions(true) end
         targetUnit = nil
         bot:SetTarget(nil)
         bot.publicLaneFieldExit = risk.fieldPresent and not (exit and exit.midField) or nil
         bot:Action_MoveToLocation(destination)
-        J.NoteLaneRetreatSubmission(bot, destination, risk)
+        J.NoteLaneRetreatSubmission(bot, destination, risk, alternate~=nil)
         J.TraceLaneSafety(bot, "retreat-move-submitted", risk, destination)
         return
     end

@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R375: 镜像资产和兵金领先，组合击杀0比1，下路小Y在撤退中阵亡; 资产 +104、兵金 +742、经验 +63、正补 +19、反补 +5，击杀0比1，全队资产 +691",
+  "runtimeStatus": "After R375: visible lane cover, paired attack timing, TP deadlines and stalled retreats. 3129 checks, 171 syntax files, 85 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "0897f9f942eb44825b52e2632a4f0a473d76a81e8d0e398e22cadb9d224a6b3a",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "86fac9bc467d188a0b064846867bc1714254c43cc0db3e2204c6356c821a11ab",
+    "mode_team_roam_generic.lua": "4d11b9703707c6fb58ba6ddc5a16e5fbf89e159ea73cfac97051b49d7a4a2e60",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -147,7 +147,7 @@
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
     "BotLib/hero_shadow_shaman.lua": "763fb3eba7c57b9b8a003667146fbf88e7e58db791873f8df942a7bcb1e4127f",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
-    "BotLib/hero_skeleton_king.lua": "c01e6f3c40f501bf8fefc3e4e9e316ad9265688968812626a1bcd4ff13b1493d",
+    "BotLib/hero_skeleton_king.lua": "9c90aaba022b78cc7cb4c37c6cc9a4fd9e75b88a26d47a15042d223d7f7e85a5",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
     "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
     "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "b4b4937285c84dc18db5d0e3d50365ab6a07a4fcb749c78e2001795c59434e8a"
+    "FunLib/jmz_func.lua": "7d858369a99b277b40d4e5d7eff5a96e75a89dc897a961f6a112b7243d3fa942"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -680,6 +680,16 @@
           "LANE-UNCOVERED-RETURN"
         ],
         "patchSha256": "22a2a5144cf3bf73aecab37e5176f96d76683c616c1e3160401aaeac470d4ba3"
+      },
+      {
+        "kind": "lane-pair-action",
+        "issues": [
+          "LANE-ALLY-COVER",
+          "LANE-TP-DEADLINE",
+          "LANE-COMBINED-PRESSURE",
+          "LANE-RETREAT-STALL"
+        ],
+        "patchSha256": "9af80233a182dccba7e6f01970ab37c682ece55cf6b9429ee55b0c31287d88ac"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1494,6 +1504,14 @@
           "LANE-DENY-COVER"
         ],
         "patchSha256": "9773fc31b03a62a93eb2007f642ab9bd1aebb5dbef446efdd1a213a21a99b8cb"
+      },
+      {
+        "kind": "lane-pair-action",
+        "issues": [
+          "LANE-ALLY-COVER",
+          "LANE-TP-DEADLINE"
+        ],
+        "patchSha256": "9af80233a182dccba7e6f01970ab37c682ece55cf6b9429ee55b0c31287d88ac"
       }
     ],
     "BotLib/hero_sniper.lua": [
@@ -1678,6 +1696,13 @@
           "LANE-UNCOVERED-RETURN"
         ],
         "patchSha256": "22a2a5144cf3bf73aecab37e5176f96d76683c616c1e3160401aaeac470d4ba3"
+      },
+      {
+        "kind": "lane-pair-action",
+        "issues": [
+          "LANE-RETREAT-STALL"
+        ],
+        "patchSha256": "9af80233a182dccba7e6f01970ab37c682ece55cf6b9429ee55b0c31287d88ac"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1780,17 +1805,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 168,
-    "luaTestEntries": 83,
-    "behaviorChecks": 3011,
+    "lua51Syntax": 171,
+    "luaTestEntries": 85,
+    "behaviorChecks": 3129,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R375-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 3011,
+    "status": "After R375: visible lane cover, paired attack timing, TP deadlines and stalled retreats, complete 3129/171syntax/85entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 3129,
     "lastCompleteVerification": {
       "behaviorCode": "a7136f0fd44e95804a0ff2a040018d6375b26ff1",
       "lua51Syntax": 168,
@@ -1798,9 +1823,9 @@
       "behaviorChecks": 3011,
       "evidence": "docs/BOT_LANE_SHOTS_20261212.md"
     },
-    "targetedBehaviorChecks": 66,
+    "targetedBehaviorChecks": 118,
     "targetedLuaTestEntries": 2,
-    "modifiedLuaSyntaxChecks": 4,
+    "modifiedLuaSyntaxChecks": 7,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

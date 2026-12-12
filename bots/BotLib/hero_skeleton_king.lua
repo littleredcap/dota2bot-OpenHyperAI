@@ -253,12 +253,12 @@ function X.ConsiderQ(leaving)
 	for _, npcEnemy in pairs( nEnemysHerosInBonus )
 	do
 		if J.IsValid( npcEnemy )
-			and J.CanCastOnNonMagicImmune( npcEnemy )
+			and J.CanCastOnNonMagicImmune( npcEnemy, "interrupt" )
 			and J.CanCastOnTargetAdvanced( npcEnemy )
             and (not leaving or J.IsInRange(bot, npcEnemy, nCastRange))
             and J.CanBreakTeleport(bot,npcEnemy,nCastPoint,nProjectileSpeed,abilityQ:GetCastRange())
 		then
-			if npcEnemy:IsChanneling()
+			if npcEnemy:IsChanneling() or npcEnemy:HasModifier("modifier_teleporting")
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy,"interrupt","interrupt"
 			end
@@ -279,6 +279,8 @@ function X.ConsiderQ(leaving)
         local deny=bot:GetTarget() or bot:GetAttackTarget()
         local cover=deny and J.GetLaneDenyCover(bot,abilityQ,deny)
         if cover then return BOT_ACTION_DESIRE_HIGH,cover,"deny-cover","escape" end
+        local peel=J.GetLanePeelTarget(bot,abilityQ,allyList,nEnemysHerosInRange)
+        if peel then return BOT_ACTION_DESIRE_HIGH,peel,"ally-cover","peel" end
     end
 
 	--团战中对战力最高的敌人使用
