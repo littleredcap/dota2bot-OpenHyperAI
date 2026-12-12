@@ -1,0 +1,59 @@
+{
+  "behaviorCode": "6bc3e8db8e62e32b9d3cc437b77764feb6ab891c",
+  "previousBehavior": "a8edc6a545c392de458a6259eaf9eecce87aa0fc",
+  "clientBuild": 7029,
+  "sourceMatch": "9136463052",
+  "failure": "LANE-EXIT-SOURCE-IDENTITY",
+  "scope": "Only the lane public-observation/contact-memory join and derived default-off diagnostics; no new action owner or global damage/TP/Word strategy.",
+  "contract": {
+    "primaryIdentity": "valid public player slot + hero body name",
+    "visibleOnlyMetadata": true,
+    "multipleCurrentBodiesRemainDistinct": true,
+    "meepoMonkeyBodiesRemainInstanceBased": true,
+    "tempestDoubleAndIllusionsNotPrimary": true,
+    "missingOrUnprovedIdentity": "instance fallback with existing fixed expiration",
+    "freshZeroClearsSamePrimary": true,
+    "hiddenSourceUsesSavedNumbersOnly": true,
+    "clockDeathAndHorizonRulesRetained": true,
+    "noNewCommands": true,
+    "noHealthOrDistanceThresholdChanges": true
+  },
+  "checks": {
+    "beforeSame22": {
+      "passed": 15,
+      "failed": 7
+    },
+    "afterSame22": {
+      "passed": 22,
+      "failed": 0
+    },
+    "oldContactMemory22Passed": true,
+    "behavior": 1081,
+    "luaSyntax": 124,
+    "testEntries": 39,
+    "strictOrigin": true,
+    "build": false,
+    "command": "npm run check:offline -- --strict-origin",
+    "logs": {
+      "lane-contact-identity-before-final.log": "adda13b99eb7c400f68f9a68912c4acf70440f4fae730110a22e24d201971fa3",
+      "lane-contact-identity-after-final.log": "33d9ef343039c921044ff2b883cae872c5d59106fc636973376bf76619bc0691",
+      "lane-contact-identity-review-before.log": "96f352c231f2428a90288e2fae93b63348f21ab10d54c2f30ffa2a43b4389cad",
+      "lane-contact-identity-full.log": "21d87d1e762ea33bdae00c564e033764073dca4b419a67194b85a53abcaf2e0f"
+    }
+  },
+  "live": {
+    "verified": false,
+    "qualified": 0,
+    "numericPasses": 0
+  },
+  "remainingSourceIdentityAudit": [
+    "word effect/pending/cast source keys",
+    "observed-control samples and cooldown history",
+    "TP recent-hazard continuity and aimed-cast source equality"
+  ],
+  "limitations": [
+    "Stable entity handles are not exposed by the documented Bot API used here; uncertain/multiple bodies retain conservative instance keys.",
+    "Identity diagnosis establishes the source-join defect, not the whole economic counterfactual.",
+    "The other persistent caches have not yet received wrapper-change input verification; no new match before that audit."
+  ]
+}
