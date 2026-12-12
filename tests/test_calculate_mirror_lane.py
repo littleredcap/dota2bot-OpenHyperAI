@@ -67,7 +67,9 @@ def history(*passes, start=358):
         row.update(round=n, matchId=str(n), historical=n<358, qualified=True,
                    unresolvedFaults=[], numericPass=passed)
         if not passed:
-            row["cutoffs"][-1]["delta"]["m_iCreepKillGold"] = -1
+            ten = row["cutoffs"][-1]
+            ten["tdx"]["m_iCreepKillGold"] = ten["xy"]["m_iCreepKillGold"] + 1
+            ten["delta"]["m_iCreepKillGold"] = -1
         rows.append(row)
     return rows
 
@@ -125,6 +127,19 @@ class MirrorScores(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mirror.calculate(brief, rows, entry, lines)
 
+    def test_first_common_tick_cannot_be_skipped(self):
+        for index in (0, 2):
+            brief, ledgers, entry, lines = trial()
+            pair = ledgers[index:index+2]
+            earlier = [dict(row, tick=row["tick"]-15, seconds=row["seconds"]-.5) for row in pair]
+            # A unilateral sample does not change the first common tick.
+            mirror.calculate(brief, ledgers[::-1] + earlier[:1], entry, lines)
+            # Even with matching PR rows for both ticks, a later cut cannot win.
+            lines.append(lines[index//2].replace(str(pair[0]["tick"]) + "\t",
+                                                str(earlier[0]["tick"]) + "\t", 1))
+            with self.subTest(minute=brief["cutoffs"][index//2]["minute"]), self.assertRaises(ValueError):
+                mirror.calculate(brief, ledgers + earlier, entry, lines)
+
     def test_only_ten_minutes_and_exact_ties(self):
         delta = dict(netWorth=0, m_iCreepKillGold=0, teamNetWorth=1, kills=0)
         self.assertTrue(mirror.numeric_pass(delta))
@@ -154,7 +169,9 @@ class MirrorScores(unittest.TestCase):
 
     def test_four_wins_must_be_the_same_four(self):
         rows = history(True, True, True, True, False)
-        rows[0]["cutoffs"][-1]["delta"]["kills"] = -1
+        ten = rows[0]["cutoffs"][-1]
+        ten["tdx"].update(kills=1, teamKills=1)
+        ten["delta"].update(kills=-1, teamKills=-1)
         rows[0]["numericPass"] = False
         self.assertFalse(mirror.evaluate_batch(rows)["stagePass"])
 
@@ -189,6 +206,24 @@ class MirrorBatch(unittest.TestCase):
         self.assertTrue(mirror.evaluate_batch(rows)["stagePass"])
         del rows[1]
         self.assertFalse(mirror.evaluate_batch(rows)["stagePass"])
+
+    def test_batch_recomputes_deltas_from_both_sides(self):
+        for field in ("netWorth", "m_iCreepKillGold", "kills", "teamNetWorth"):
+            rows = history(True, True, True, True, False)
+            ten = rows[0]["cutoffs"][-1]
+            ten["tdx"][field] = ten["xy"][field] + 1
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                mirror.evaluate_batch(rows)
+
+    def test_batch_rejects_stale_five_minute_data_and_missing_fields(self):
+        rows = history(True, True, True, True, True)
+        rows[-1]["cutoffs"][0]["xy"]["kills"] += 1
+        with self.assertRaises(ValueError):
+            mirror.evaluate_batch(rows)
+        rows = history(True, True, True, True, True)
+        del rows[-1]["cutoffs"][-1]["tdx"]["kills"]
+        with self.assertRaises(ValueError):
+            mirror.evaluate_batch(rows)
 
     def test_duplicate_matches_and_stale_numeric_flags_do_not_count(self):
         rows = history(True, True, True, True, False)

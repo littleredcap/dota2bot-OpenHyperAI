@@ -102,6 +102,23 @@ def score_side(heroes, row, cutoff, kills):
     return result
 
 
+def first_common_tick(ledgers, seconds):
+    """Match the scoreboard's first common sample, regardless of input order."""
+    ticks = {"2": set(), "3": set()}
+    for row in ledgers:
+        side = str(row["team"])
+        if side in ticks and row["seconds"] >= seconds:
+            ticks[side].add(row["tick"])
+    return min(ticks["2"] & ticks["3"], default=None)
+
+
+def score_delta(xy, tdx):
+    keys = (*FIELDS, "teamNetWorth", "kills", "teamKills")
+    require(all(type(side.get(k)) is int for side in (xy, tdx) for k in keys),
+            "missing or invalid mirror score")
+    return {k: xy[k] - tdx[k] for k in keys}
+
+
 def numeric_pass(delta):
     return (delta["netWorth"] >= 0 and delta["m_iCreepKillGold"] >= 0
             and delta["kills"] >= 0 and delta["teamNetWorth"] > 0)
@@ -116,6 +133,8 @@ def calculate(brief, ledgers, entry, player_rows):
         cuts = [c for c in brief["cutoffs"] if c["minute"] == minute]
         require(len(cuts) == 1, f"missing or duplicate {minute}-minute cutoff")
         cutoff = cuts[0]
+        require(cutoff["tick"] == first_common_tick(ledgers, minute * 60),
+                f"expected the first common {minute}-minute ledger tick")
         rows = [r for r in ledgers if r["tick"] == cutoff["tick"]]
         by_side = {str(r["team"]): r for r in rows}
         require(len(rows) == 2 and by_side.keys() == teams.keys(), "need both sides on one tick")
@@ -123,7 +142,7 @@ def calculate(brief, ledgers, entry, player_rows):
         require(seconds == by_side["3"]["seconds"] and minute*60 <= seconds < minute*60 + 1,
                 "mismatched or late cutoff time")
         xy, tdx = (score_side(teams[s], by_side[s], cutoff, kills[cutoff["tick"]]) for s in ("2", "3"))
-        delta = {k: xy[k] - tdx[k] for k in xy}
+        delta = score_delta(xy, tdx)
         scores.append(dict(minute=minute, tick=cutoff["tick"], clock=cutoff["clock"],
                            xy=xy, tdx=tdx, delta=delta))
     return dict(standard=STANDARD, round=brief["round"], matchId=str(brief["matchId"]),
@@ -163,9 +182,12 @@ def evaluate_batch(rows):
                 reviewed = False
                 continue
             if len(window) < 5:
-                cutoff = row["cutoffs"][-1]
-                require(cutoff["minute"] == 10 and numeric_pass(cutoff["delta"]) is row["numericPass"],
-                        "inconsistent 10-minute result")
+                require([c["minute"] for c in row["cutoffs"]] == [5, 10],
+                        "missing or misordered mirror cutoffs")
+                for cutoff in row["cutoffs"]:
+                    delta = score_delta(cutoff["xy"], cutoff["tdx"])
+                    require(delta == cutoff["delta"], "inconsistent mirror delta")
+                require(numeric_pass(delta) is row["numericPass"], "inconsistent 10-minute result")
                 window.append(row)
     passed = sum(r["numericPass"] for r in window)
     return dict(standard=STANDARD, rounds=[r["round"] for r in reversed(window)],
