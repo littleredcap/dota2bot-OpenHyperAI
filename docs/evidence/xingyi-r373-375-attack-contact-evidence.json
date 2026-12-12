@@ -1,0 +1,55 @@
+{
+  "analysisBase": "461614c6eb090b9b214abde4fe0b0db2596ba735",
+  "behaviorCode": "cd9992816342987a7e09fd5fc1ac78793b948b30",
+  "rollbackBehavior": "8634fd7d596d61b1bf0aa65b864f3dcc728bacfe",
+  "fault": "ATTACK-CONTACT-GEOMETRY",
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "noClientAtAnalysis": true,
+  "noBotBuild": true,
+  "liveTrials": 0,
+  "nativeHitCandidates": 73,
+  "heldCandidateDamageEvents": 5,
+  "heldAt188to198": 4,
+  "unexplainedHeldDistance": 300.405406,
+  "radiiObservedInReplay": false,
+  "apiReference": "https://docs.moddota.com/lua_bots/",
+  "verification": {
+    "behaviorChecks": 3650,
+    "lua51Syntax": 177,
+    "luaTestEntries": 91,
+    "strictOrigin": true,
+    "mirrorChecks": 16,
+    "addedChecks": 27,
+    "oldTargetedPassed": 168,
+    "oldTargetedFailed": 21,
+    "targetedPassed": 189,
+    "oldMissingInterfaceFailures": 8,
+    "fullLogSha256": "7d22d2729506a46e4e860f81813b72b9d1deb15ae11c0cd6de3c7509fe2760c9"
+  },
+  "matches": [
+    {
+      "round": 373,
+      "match": "9137472425",
+      "behaviorCode": "44de43abdae6da1064769a7e3353aa348bf81a46",
+      "replaySha256": "7208416e34a27e93b642217848e0c4cebca4afec392f2f26c5292c560bfe3b43",
+      "consoleSha256": "d5f3c9f2baa6669f655734da1c74349ff53f6e4b76405b4af3ec36796348d5ae"
+    },
+    {
+      "round": 374,
+      "match": "9137528625",
+      "behaviorCode": "56c04669980425e3755163c771da322d33097f6b",
+      "replaySha256": "58762a1ae2dd6fe4fa9604b92bbb6fa4466120a85198c165ed17f80642ac6a1b",
+      "consoleSha256": "da8ab5d0c76efcfe09c899434741ac0d377630459a834dfb19dec7e1c6bbc296"
+    },
+    {
+      "round": 375,
+      "match": "9137586139",
+      "behaviorCode": "a7136f0fd44e95804a0ff2a040018d6375b26ff1",
+      "replaySha256": "44de19963b2ba08a89be88c48374d80aaf9a4be6ee926bba1f265cec177b4b23",
+      "consoleSha256": "937f0f59596e4438ce1d2cd26bb956cf3c2d1ee5dd09b69da33178076ff80024"
+    }
+  ],
+  "evidenceTextSha256Policy": "Normalize CRLF to LF for text; replay and console hashes remain raw",
+  "candidateTableSha256": "cc10f5520d1942adf1d8bf4e21881d45a0b9ab007e38d5506ee9bbe94874f338"
+}
