@@ -115,15 +115,18 @@ function X.SelectPostHornRune()
             local status=GetRuneStatus(id)
             local bounty=id==RUNE_BOUNTY_1 or id==RUNE_BOUNTY_2
             local period=bounty and 180 or 120
-            local spawn=math.floor(at/period)*period
             local cycle=math.floor(at/period)
+            local spawn=cycle*period
             local available=status==RUNE_STATUS_AVAILABLE
-            local eligible=available
-            if not available then
-                local nextSpawn=spawn+period
-                if nextSpawn-at<=7 then spawn=nextSpawn;cycle=cycle+1;eligible=true
-                elseif spawn>0 and at-spawn<=3 then eligible=true end
+            local nextSpawn=spawn+period
+            local attempt=runeAttempts[id]
+            -- Only an executed check owns the upcoming cycle. Carry that
+            -- ownership through early confirmation and subsequent bids.
+            if nextSpawn-at<=7 and (not available or (attempt and attempt.cycle==cycle+1)) then
+                spawn=nextSpawn
+                cycle=cycle+1
             end
+            local eligible=available or (spawn>0 and at-spawn<=3)
             local phase,deadline
             if eligible then phase,deadline=selectRuneEpisode(id,cycle,available,at,distance,spawn) end
             if phase~=nil then

@@ -1412,6 +1412,30 @@ function J.CanSustainRecovery(unit,item)
             if unit:HasModifier(modifier) then reason="active-damage:"..modifier;break end
         end
     end
+    -- Defer a nonurgent gift only while safe. Existing regen (including
+    -- Tango) must put the ally below the full-Salve deficit within this
+    -- risk window, and both effects together would cap HP before either ends.
+    if reason==nil and risk.damage==0 and not risk.unsafe
+        and unit~=GetBot() and unit:GetTeam()==GetBot():GetTeam() and unit:CanBeSeen()
+        and unit:HasModifier("modifier_tango_heal") then
+        local remaining=ownModifierRemaining(unit,"modifier_tango_heal")
+        local total,rate=J.GetFlaskHealing(item,unit)
+        local regen=unit:GetHealthRegen()
+        if remaining and remaining>0 and remaining<math.huge and rate>0 and regen>0 and regen<math.huge then
+            local overlap=math.min(remaining,total/rate)
+            local missing=unit:GetMaxHealth()-unit:GetHealth()
+            if missing<=unit:GetHealth() and missing<total+regen*math.min(horizon,overlap)
+                and missing<(regen+rate)*overlap then
+                reason="ally-tango-overlap"
+                local donor=GetBot()
+                if donor.xingyiLaneSafetyTrace==true and (not donor.publicSalveTraceAt or DotaTime()-donor.publicSalveTraceAt>=1) then
+                    donor.publicSalveTraceAt=DotaTime()
+                    print(string.format("[XY salve-yield] t=%.3f donor=%s recipient=%s missing=%.1f regen=%.1f remaining=%.2f heal=%.1f",
+                        DotaTime(),donor:GetUnitName(),unit:GetUnitName(),missing,regen,remaining,total))
+                end
+            end
+        end
+    end
     risk.recoveryReason=reason or "ready"
     return reason==nil,risk
 end
@@ -3691,28 +3715,94 @@ function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime )
 end
 
 
-function J.GetCreepAttackProjectileWillRealDamage( nUnit, nTime )
+-- A lane last hit needs the tower arrival time, not the discounted
+-- projectile window used by the existing spell/hero estimates.
+local function projectileAttackDamage(unit, delay, lane)
+    local damage, towerDamage = 0, 0
+    for _, p in pairs(unit:GetIncomingTrackingProjectiles()) do
+        local caster = p.caster
+        if p.is_attack and caster ~= nil
+            and (not lane or (not caster:IsNull() and caster:CanBeSeen() and p.location ~= nil)) then
+            local speed = caster:GetAttackProjectileSpeed()
+            local distance = GetUnitToLocationDistance(unit, p.location)
+            if lane and caster:IsTower() then
+                if caster:GetTeam() == GetTeam() and speed > 0 and distance / speed <= delay then
+                    local hit = caster:GetAttackDamage()
+                    damage, towerDamage = damage + hit, towerDamage + hit
+                end
+            else
+                if caster:IsTower() then speed = speed * 0.93 end
+                if speed * delay * 0.95 > distance * 1.02 then
+                    damage = damage + caster:GetAttackDamage()
+                end
+            end
+        end
+    end
+    return damage, towerDamage
+end
 
-	local nDamage = 0
-	local incProj = nUnit:GetIncomingTrackingProjectiles()
-	for _, p in pairs( incProj )
-	do
-		if p.is_attack
-			and p.caster ~= nil
-		then
-			local nProjectSpeed = p.caster:GetAttackProjectileSpeed()
-			if p.caster:IsTower() then nProjectSpeed = nProjectSpeed * 0.93 end
-			local nProjectDist = nProjectSpeed * nTime * 0.95
-			local nDistance	 = GetUnitToLocationDistance( nUnit, p.location )
-			if nProjectDist > nDistance * 1.02
-			then
-				nDamage = nDamage + p.caster:GetAttackDamage() * 1
-			end
-		end
-	end
+function J.GetCreepAttackProjectileWillRealDamage(unit, delay)
+    local raw = projectileAttackDamage(unit, delay, false)
+    return unit:GetActualIncomingDamage(raw, DAMAGE_TYPE_PHYSICAL)
+end
 
-	return nUnit:GetActualIncomingDamage( nDamage, DAMAGE_TYPE_PHYSICAL )
+-- Only the currently visible swing, never a future attack inferred from
+-- aggro alone. Reject the release frame and any lingering backswing.
+local function towerWindupDamage(tower, creep, delay)
+    if tower == nil or tower:IsNull() or not tower:CanBeSeen()
+        or not tower:IsAlive() or not tower:IsTower() or tower:GetTeam() ~= GetTeam() or tower:IsDisarmed()
+        or tower:IsStunned() or tower:GetAttackTarget() ~= creep then return 0 end
+    local activity = tower:GetAnimActivity()
+    if not activity or (activity ~= 1503 and activity ~= ACTIVITY_ATTACK and activity ~= ACTIVITY_ATTACK2) then return 0 end
+    local speed, projectile = tower:GetAttackSpeed(), tower:GetAttackProjectileSpeed()
+    local interval, point = tower:GetSecondsPerAttack(), tower:GetAttackPoint()
+    local cycle, last = tower:GetAnimCycle(), tower:GetLastAttackTime()
+    if not (speed > 0 and projectile > 0 and interval > 0 and point > 0 and last >= 0
+        and cycle > 0 and cycle < 1) then return 0 end
+    local windup, elapsed = point / speed, GameTime() - last
+    local remaining = windup - cycle * interval
+    if windup >= interval or remaining <= 0 or elapsed < interval - windup then return 0 end
+    local arrival = math.max(remaining, interval - elapsed) + GetUnitToUnitDistance(tower, creep) / projectile
+    if arrival <= delay then return tower:GetAttackDamage() end
+    return 0
+end
 
+-- nil leaves other roles, targets and callers on their existing estimate.
+-- A retained bid is expired only for a tower-assisted death before impact.
+function J.GetLaneTowerLastHit(bot, creep, damage, delay)
+    if bot ~= GetBot() or not eligibleForTradeRetreat(bot, DotaTime())
+        or creep == nil or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()
+        or creep:GetTeam() ~= GetOpposingTeam() or not isUnownedLaneCreep(creep) then return nil end
+    if not damage and bot:GetAttackTarget() ~= nil and J.IsAttacking(bot) then
+        return {locked=true}
+    end
+    delay = delay or J.GetAttackProDelayTime(bot, creep)
+    local raw, towerDamage = projectileAttackDamage(creep, delay, true)
+    for _, tower in pairs(bot:GetNearbyTowers(1600, false)) do
+        local swing = towerWindupDamage(tower, creep, delay)
+        raw, towerDamage = raw + swing, towerDamage + swing
+    end
+    if not damage and towerDamage == 0 then return nil end
+    local incoming = creep:GetActualIncomingDamage(raw, DAMAGE_TYPE_PHYSICAL)
+        + J.GetCreepAttackActivityWillRealDamage(creep, delay)
+    local hp = creep:GetHealth() + creep:GetHealthRegen() * delay
+    local targetHealth = hp + 0.8 -- Same margin as WillKillTarget for a new bid.
+    if bot.xingyiLaneSafetyTrace==true and towerDamage>0 then
+        local t=DotaTime()
+        local phase=damage and "candidate" or "recheck"
+        local last=bot.publicTowerHitTrace
+        if not last or last.creep~=creep or t-last.t>=0.25 or last.expired~=(incoming>=hp) then
+            bot.publicTowerHitTrace={t=t,creep=creep,expired=incoming>=hp}
+            print(string.format("[XY tower-hit] t=%.3f hero=%s phase=%s creep=%s distance=%.1f delay=%.3f hp=%.1f towerRaw=%.1f incoming=%.1f expires=%s",
+                t,bot:GetUnitName(),phase,creep:GetUnitName(),GetUnitToUnitDistance(bot,creep),
+                delay,hp,towerDamage,incoming,tostring(incoming>=hp)))
+        end
+    end
+    return {
+        expires = towerDamage > 0 and incoming >= hp,
+        canLastHit = damage and incoming < targetHealth - 1
+            and incoming + creep:GetActualIncomingDamage(damage, DAMAGE_TYPE_PHYSICAL) > targetHealth,
+    }
 end
 
 

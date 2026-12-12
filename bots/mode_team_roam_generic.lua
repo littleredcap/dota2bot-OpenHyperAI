@@ -53,6 +53,17 @@ end
 
 
 
+local function towerTakesFirst(unit)
+    local window = J.GetLaneTowerLastHit(bot, unit)
+    return window ~= nil and window.expires == true
+end
+
+local function canLastHit(bot, creep, damage, kind, delay)
+    local window = J.GetLaneTowerLastHit(bot, creep, damage, delay)
+    if window ~= nil then return window.canLastHit end
+    return J.WillKillTarget(creep, damage, kind, delay)
+end
+
 --可优化补充捡物品的逻辑在这里,移动换物品的逻辑到物品购买里
 function GetDesire()
     selectedRetreat = false
@@ -170,13 +181,13 @@ function GetDesire()
 	end
 	
     -- Recheck before the sticky target and tower-preparation bids.
-    if targetUnit and not X.CanBeAttacked(targetUnit) then releaseSelection(targetUnit) end
-    if towerCreepMode and towerCreep and not X.CanBeAttacked(towerCreep) then releaseSelection(towerCreep) end
+    if targetUnit and (not X.CanBeAttacked(targetUnit) or towerTakesFirst(targetUnit)) then releaseSelection(targetUnit) end
+    if towerCreepMode and towerCreep and (not X.CanBeAttacked(towerCreep) or towerTakesFirst(towerCreep)) then releaseSelection(towerCreep) end
 
 	if beSpecialSupport
 	then
 		 local npcTarget,targetDesire = X.SupportFindTarget(bot);
-		 if npcTarget ~= nil
+		 if npcTarget ~= nil and not towerTakesFirst(npcTarget)
 		 then
 			  targetUnit = npcTarget;
 			  bot:SetTarget(npcTarget);
@@ -185,7 +196,7 @@ function GetDesire()
 	elseif beSpecialCarry
 	then
 		 local npcTarget,targetDesire = X.CarryFindTarget(bot);
-		 if npcTarget ~= nil
+		 if npcTarget ~= nil and not towerTakesFirst(npcTarget)
 		 then
 			  targetUnit = npcTarget;
 			  bot:SetTarget(npcTarget);
@@ -205,7 +216,7 @@ function GetDesire()
 		end
 		
 		towerCreepTime,towerCreep = X.ShouldAttackTowerCreep(bot);
-		if towerCreepTime ~= 0 and towerCreep ~= nil
+		if towerCreepTime ~= 0 and towerCreep ~= nil and not towerTakesFirst(towerCreep)
 		then
 			if towerTime == 0 then 
 				towerTime = DotaTime(); 
@@ -325,6 +336,12 @@ function X.SubmitSelectedAttack(unit, source)
                 print(string.format("[XY attack-commit] t=%.3f hero=%s mode=%d source=%s target=%s result=%s",at,bot:GetUnitName(),bot:GetActiveMode(),source,name,blocked and "caster-blocked" or "target-invalid"))
             end
         end
+        return false
+    end
+    local window = J.GetLaneTowerLastHit(bot, unit)
+    if window and window.locked then return false end
+    if window and window.expires then
+        releaseSelection(unit)
         return false
     end
     bot:Action_AttackUnit(unit,true)
@@ -1275,7 +1292,7 @@ function X.GetNearbyLastHitCreep(ignorAlly, bEnemy, nDamage, nRadius, bot)
 			
 			local nRealDamage = nDamage * 1
 				
-			if J.WillKillTarget(nCreep,nRealDamage,nDamageType,nAttackProDelayTime)
+			if canLastHit(bot,nCreep,nRealDamage,nDamageType,nAttackProDelayTime)
 			then
 				return nCreep;
 			end
@@ -1302,7 +1319,7 @@ function X.GetExceptRangeLastHitCreep(bEnemy,nDamage,nRange,nRadius,bot)
 
 		local nAttackProDelayTime = J.GetAttackProDelayTime(bot,nCreep);
 		
-		if J.WillKillTarget(nCreep,nDamage,nDamageType,nAttackProDelayTime)
+		if canLastHit(bot,nCreep,nDamage,nDamageType,nAttackProDelayTime)
 		then		
 			return nCreep;
 		end

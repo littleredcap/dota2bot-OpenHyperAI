@@ -1,0 +1,322 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "895fbe3818c00b87f8ddf8f6ab93b9f0af3f4229",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "d4a7d99775c87b10c27a8866aa8d9a9d1319ba45d69835a7fa1f906b05157ea9",
+      "resultSha256": "fa57b7b48fd520f606f1d0364da51ff58b75037036134a49fbd71061e95117e3",
+      "issues": [
+        "LANE-TOWER-HIT"
+      ],
+      "operations": [
+        {
+          "startLine": 54,
+          "before": [],
+          "after": [
+            "\r\n",
+            "local function towerTakesFirst(unit)\r\n",
+            "    local window = J.GetLaneTowerLastHit(bot, unit)\r\n",
+            "    return window ~= nil and window.expires == true\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function canLastHit(bot, creep, damage, kind, delay)\r\n",
+            "    local window = J.GetLaneTowerLastHit(bot, creep, damage, delay)\r\n",
+            "    if window ~= nil then return window.canLastHit end\r\n",
+            "    return J.WillKillTarget(creep, damage, kind, delay)\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 172,
+          "before": [
+            "    if targetUnit and not X.CanBeAttacked(targetUnit) then releaseSelection(targetUnit) end\r\n",
+            "    if towerCreepMode and towerCreep and not X.CanBeAttacked(towerCreep) then releaseSelection(towerCreep) end\r\n"
+          ],
+          "after": [
+            "    if targetUnit and (not X.CanBeAttacked(targetUnit) or towerTakesFirst(targetUnit)) then releaseSelection(targetUnit) end\r\n",
+            "    if towerCreepMode and towerCreep and (not X.CanBeAttacked(towerCreep) or towerTakesFirst(towerCreep)) then releaseSelection(towerCreep) end\r\n"
+          ]
+        },
+        {
+          "startLine": 178,
+          "before": [
+            "\t\t if npcTarget ~= nil\r\n"
+          ],
+          "after": [
+            "\t\t if npcTarget ~= nil and not towerTakesFirst(npcTarget)\r\n"
+          ]
+        },
+        {
+          "startLine": 187,
+          "before": [
+            "\t\t if npcTarget ~= nil\r\n"
+          ],
+          "after": [
+            "\t\t if npcTarget ~= nil and not towerTakesFirst(npcTarget)\r\n"
+          ]
+        },
+        {
+          "startLine": 207,
+          "before": [
+            "\t\tif towerCreepTime ~= 0 and towerCreep ~= nil\r\n"
+          ],
+          "after": [
+            "\t\tif towerCreepTime ~= 0 and towerCreep ~= nil and not towerTakesFirst(towerCreep)\r\n"
+          ]
+        },
+        {
+          "startLine": 327,
+          "before": [],
+          "after": [
+            "        return false\r\n",
+            "    end\r\n",
+            "    local window = J.GetLaneTowerLastHit(bot, unit)\r\n",
+            "    if window and window.locked then return false end\r\n",
+            "    if window and window.expires then\r\n",
+            "        releaseSelection(unit)\r\n"
+          ]
+        },
+        {
+          "startLine": 1277,
+          "before": [
+            "\t\t\tif J.WillKillTarget(nCreep,nRealDamage,nDamageType,nAttackProDelayTime)\r\n"
+          ],
+          "after": [
+            "\t\t\tif canLastHit(bot,nCreep,nRealDamage,nDamageType,nAttackProDelayTime)\r\n"
+          ]
+        },
+        {
+          "startLine": 1304,
+          "before": [
+            "\t\tif J.WillKillTarget(nCreep,nDamage,nDamageType,nAttackProDelayTime)\r\n"
+          ],
+          "after": [
+            "\t\tif canLastHit(bot,nCreep,nDamage,nDamageType,nAttackProDelayTime)\r\n"
+          ]
+        }
+      ]
+    },
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "7eec3dd708f302d35708b35dc4cb8270ca1ff8d38c4b3aefb7c3cecfa42cd1d1",
+      "resultSha256": "45d7ff118c8ebc15bee4f66e6a459938763f0bb6e6c0708322201edaf85cd300",
+      "issues": [
+        "LANE-TOWER-HIT",
+        "SALVE-OVERLAP"
+      ],
+      "operations": [
+        {
+          "startLine": 1412,
+          "before": [],
+          "after": [
+            "        end\r\n",
+            "    end\r\n",
+            "    -- Defer a nonurgent gift only while safe. Existing regen (including\r\n",
+            "    -- Tango) must put the ally below the full-Salve deficit within this\r\n",
+            "    -- risk window, and both effects together would cap HP before either ends.\r\n",
+            "    if reason==nil and risk.damage==0 and not risk.unsafe\r\n",
+            "        and unit~=GetBot() and unit:GetTeam()==GetBot():GetTeam() and unit:CanBeSeen()\r\n",
+            "        and unit:HasModifier(\"modifier_tango_heal\") then\r\n",
+            "        local remaining=ownModifierRemaining(unit,\"modifier_tango_heal\")\r\n",
+            "        local total,rate=J.GetFlaskHealing(item,unit)\r\n",
+            "        local regen=unit:GetHealthRegen()\r\n",
+            "        if remaining and remaining>0 and remaining<math.huge and rate>0 and regen>0 and regen<math.huge then\r\n",
+            "            local overlap=math.min(remaining,total/rate)\r\n",
+            "            local missing=unit:GetMaxHealth()-unit:GetHealth()\r\n",
+            "            if missing<=unit:GetHealth() and missing<total+regen*math.min(horizon,overlap)\r\n",
+            "                and missing<(regen+rate)*overlap then\r\n",
+            "                reason=\"ally-tango-overlap\"\r\n",
+            "                local donor=GetBot()\r\n",
+            "                if donor.xingyiLaneSafetyTrace==true and (not donor.publicSalveTraceAt or DotaTime()-donor.publicSalveTraceAt>=1) then\r\n",
+            "                    donor.publicSalveTraceAt=DotaTime()\r\n",
+            "                    print(string.format(\"[XY salve-yield] t=%.3f donor=%s recipient=%s missing=%.1f regen=%.1f remaining=%.2f heal=%.1f\",\r\n",
+            "                        DotaTime(),donor:GetUnitName(),unit:GetUnitName(),missing,regen,remaining,total))\r\n",
+            "                end\r\n",
+            "            end\r\n"
+          ]
+        },
+        {
+          "startLine": 3693,
+          "before": [
+            "function J.GetCreepAttackProjectileWillRealDamage( nUnit, nTime )\r\n"
+          ],
+          "after": [
+            "-- A lane last hit needs the tower arrival time, not the discounted\r\n",
+            "-- projectile window used by the existing spell/hero estimates.\r\n",
+            "local function projectileAttackDamage(unit, delay, lane)\r\n",
+            "    local damage, towerDamage = 0, 0\r\n",
+            "    for _, p in pairs(unit:GetIncomingTrackingProjectiles()) do\r\n",
+            "        local caster = p.caster\r\n",
+            "        if p.is_attack and caster ~= nil\r\n",
+            "            and (not lane or (not caster:IsNull() and caster:CanBeSeen() and p.location ~= nil)) then\r\n",
+            "            local speed = caster:GetAttackProjectileSpeed()\r\n",
+            "            local distance = GetUnitToLocationDistance(unit, p.location)\r\n",
+            "            if lane and caster:IsTower() then\r\n",
+            "                if caster:GetTeam() == GetTeam() and speed > 0 and distance / speed <= delay then\r\n",
+            "                    local hit = caster:GetAttackDamage()\r\n",
+            "                    damage, towerDamage = damage + hit, towerDamage + hit\r\n",
+            "                end\r\n",
+            "            else\r\n",
+            "                if caster:IsTower() then speed = speed * 0.93 end\r\n",
+            "                if speed * delay * 0.95 > distance * 1.02 then\r\n",
+            "                    damage = damage + caster:GetAttackDamage()\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return damage, towerDamage\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 3695,
+          "before": [
+            "\tlocal nDamage = 0\r\n",
+            "\tlocal incProj = nUnit:GetIncomingTrackingProjectiles()\r\n",
+            "\tfor _, p in pairs( incProj )\r\n",
+            "\tdo\r\n",
+            "\t\tif p.is_attack\r\n",
+            "\t\t\tand p.caster ~= nil\r\n",
+            "\t\tthen\r\n",
+            "\t\t\tlocal nProjectSpeed = p.caster:GetAttackProjectileSpeed()\r\n",
+            "\t\t\tif p.caster:IsTower() then nProjectSpeed = nProjectSpeed * 0.93 end\r\n",
+            "\t\t\tlocal nProjectDist = nProjectSpeed * nTime * 0.95\r\n",
+            "\t\t\tlocal nDistance\t = GetUnitToLocationDistance( nUnit, p.location )\r\n",
+            "\t\t\tif nProjectDist > nDistance * 1.02\r\n",
+            "\t\t\tthen\r\n",
+            "\t\t\t\tnDamage = nDamage + p.caster:GetAttackDamage() * 1\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n"
+          ],
+          "after": [
+            "function J.GetCreepAttackProjectileWillRealDamage(unit, delay)\r\n",
+            "    local raw = projectileAttackDamage(unit, delay, false)\r\n",
+            "    return unit:GetActualIncomingDamage(raw, DAMAGE_TYPE_PHYSICAL)\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 3713,
+          "before": [
+            "\treturn nUnit:GetActualIncomingDamage( nDamage, DAMAGE_TYPE_PHYSICAL )\r\n"
+          ],
+          "after": [
+            "-- Only the currently visible swing, never a future attack inferred from\r\n",
+            "-- aggro alone. Reject the release frame and any lingering backswing.\r\n",
+            "local function towerWindupDamage(tower, creep, delay)\r\n",
+            "    if tower == nil or tower:IsNull() or not tower:CanBeSeen()\r\n",
+            "        or not tower:IsAlive() or not tower:IsTower() or tower:GetTeam() ~= GetTeam() or tower:IsDisarmed()\r\n",
+            "        or tower:IsStunned() or tower:GetAttackTarget() ~= creep then return 0 end\r\n",
+            "    local activity = tower:GetAnimActivity()\r\n",
+            "    if not activity or (activity ~= 1503 and activity ~= ACTIVITY_ATTACK and activity ~= ACTIVITY_ATTACK2) then return 0 end\r\n",
+            "    local speed, projectile = tower:GetAttackSpeed(), tower:GetAttackProjectileSpeed()\r\n",
+            "    local interval, point = tower:GetSecondsPerAttack(), tower:GetAttackPoint()\r\n",
+            "    local cycle, last = tower:GetAnimCycle(), tower:GetLastAttackTime()\r\n",
+            "    if not (speed > 0 and projectile > 0 and interval > 0 and point > 0 and last >= 0\r\n",
+            "        and cycle > 0 and cycle < 1) then return 0 end\r\n",
+            "    local windup, elapsed = point / speed, GameTime() - last\r\n",
+            "    local remaining = windup - cycle * interval\r\n",
+            "    if windup >= interval or remaining <= 0 or elapsed < interval - windup then return 0 end\r\n",
+            "    local arrival = math.max(remaining, interval - elapsed) + GetUnitToUnitDistance(tower, creep) / projectile\r\n",
+            "    if arrival <= delay then return tower:GetAttackDamage() end\r\n",
+            "    return 0\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 3715,
+          "before": [],
+          "after": [
+            "-- nil leaves other roles, targets and callers on their existing estimate.\r\n",
+            "-- A retained bid is expired only for a tower-assisted death before impact.\r\n",
+            "function J.GetLaneTowerLastHit(bot, creep, damage, delay)\r\n",
+            "    if bot ~= GetBot() or not eligibleForTradeRetreat(bot, DotaTime())\r\n",
+            "        or creep == nil or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()\r\n",
+            "        or creep:GetTeam() ~= GetOpposingTeam() or not isUnownedLaneCreep(creep) then return nil end\r\n",
+            "    if not damage and bot:GetAttackTarget() ~= nil and J.IsAttacking(bot) then\r\n",
+            "        return {locked=true}\r\n",
+            "    end\r\n",
+            "    delay = delay or J.GetAttackProDelayTime(bot, creep)\r\n",
+            "    local raw, towerDamage = projectileAttackDamage(creep, delay, true)\r\n",
+            "    for _, tower in pairs(bot:GetNearbyTowers(1600, false)) do\r\n",
+            "        local swing = towerWindupDamage(tower, creep, delay)\r\n",
+            "        raw, towerDamage = raw + swing, towerDamage + swing\r\n",
+            "    end\r\n",
+            "    if not damage and towerDamage == 0 then return nil end\r\n",
+            "    local incoming = creep:GetActualIncomingDamage(raw, DAMAGE_TYPE_PHYSICAL)\r\n",
+            "        + J.GetCreepAttackActivityWillRealDamage(creep, delay)\r\n",
+            "    local hp = creep:GetHealth() + creep:GetHealthRegen() * delay\r\n",
+            "    local targetHealth = hp + 0.8 -- Same margin as WillKillTarget for a new bid.\r\n",
+            "    if bot.xingyiLaneSafetyTrace==true and towerDamage>0 then\r\n",
+            "        local t=DotaTime()\r\n",
+            "        local phase=damage and \"candidate\" or \"recheck\"\r\n",
+            "        local last=bot.publicTowerHitTrace\r\n",
+            "        if not last or last.creep~=creep or t-last.t>=0.25 or last.expired~=(incoming>=hp) then\r\n",
+            "            bot.publicTowerHitTrace={t=t,creep=creep,expired=incoming>=hp}\r\n",
+            "            print(string.format(\"[XY tower-hit] t=%.3f hero=%s phase=%s creep=%s distance=%.1f delay=%.3f hp=%.1f towerRaw=%.1f incoming=%.1f expires=%s\",\r\n",
+            "                t,bot:GetUnitName(),phase,creep:GetUnitName(),GetUnitToUnitDistance(bot,creep),\r\n",
+            "                delay,hp,towerDamage,incoming,tostring(incoming>=hp)))\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return {\r\n",
+            "        expires = towerDamage > 0 and incoming >= hp,\r\n",
+            "        canLastHit = damage and incoming < targetHealth - 1\r\n",
+            "            and incoming + creep:GetActualIncomingDamage(damage, DAMAGE_TYPE_PHYSICAL) > targetHealth,\r\n",
+            "    }\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_rune_generic.lua": {
+      "baseSha256": "39ef11d14a13098da12e8820f169ef8feb811949261bff6166c63aa4aac7e811",
+      "resultSha256": "403b35ed3c941e7f68a7124e4964550da143a28f2a7bc4f2b4ac5baadd5e87c9",
+      "issues": [
+        "RUNE-PHASE"
+      ],
+      "operations": [
+        {
+          "startLine": 117,
+          "before": [
+            "            local spawn=math.floor(at/period)*period\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 119,
+          "before": [],
+          "after": [
+            "            local spawn=cycle*period\r\n"
+          ]
+        },
+        {
+          "startLine": 120,
+          "before": [
+            "            local eligible=available\r\n",
+            "            if not available then\r\n",
+            "                local nextSpawn=spawn+period\r\n",
+            "                if nextSpawn-at<=7 then spawn=nextSpawn;cycle=cycle+1;eligible=true\r\n",
+            "                elseif spawn>0 and at-spawn<=3 then eligible=true end\r\n"
+          ],
+          "after": [
+            "            local nextSpawn=spawn+period\r\n",
+            "            local attempt=runeAttempts[id]\r\n",
+            "            -- Only an executed check owns the upcoming cycle. Carry that\r\n",
+            "            -- ownership through early confirmation and subsequent bids.\r\n",
+            "            if nextSpawn-at<=7 and (not available or (attempt and attempt.cycle==cycle+1)) then\r\n",
+            "                spawn=nextSpawn\r\n",
+            "                cycle=cycle+1\r\n"
+          ]
+        },
+        {
+          "startLine": 126,
+          "before": [],
+          "after": [
+            "            local eligible=available or (spawn>0 and at-spawn<=3)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
