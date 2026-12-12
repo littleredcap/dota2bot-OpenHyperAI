@@ -270,6 +270,7 @@ function GetDesire()
         end
     else
         bot.publicLaneRetreat = nil
+        bot.publicTowerContact = nil
     end
 
 

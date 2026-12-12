@@ -1464,16 +1464,30 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
         end
     end
     result.damage = result.heroDamage+result.fieldDamage+result.minionDamage
+    -- A launched tower shot can outlive target lock, or even the scan
+    -- radius. Match stationary sources within this sample by their public
+    -- positions, independently of Lua handle refreshes.
+    local laneShots=laneBudget and not landingDeadline and next(projectiles)
+        and DotaTime()>=0 and DotaTime()<600
+    local towerPlans,towerFlights
+    local function towerKey(unit)
+        local loc=unit:GetLocation()
+        return loc.x.."/"..loc.y
+    end
     for _,tower in pairs(bot:GetNearbyTowers(900,true)) do
         if tower ~= nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() and hasOwnAttackTarget(bot,tower) then
             local damage = attackDamage(tower,horizon)
+            if laneShots then
+                towerPlans=towerPlans or {}
+                towerPlans[towerKey(tower)]=damage
+            end
             result.towerDamage = result.towerDamage+damage
             result.damage = result.damage+damage
         end
     end
     local recoveryProjectileChipDamage=0
     local aimedProjectileDamage=0
-    local countedShots=tpAttacks and {}
+    local countedShots=(tpAttacks or laneShots) and {}
     for _,p in pairs(projectiles) do
         local source = p.caster
         if source == nil or source:IsNull() or (landingDeadline and not source:CanBeSeen()) then
@@ -1511,18 +1525,38 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                     result.projectileDamage=result.projectileDamage+damage
                     if countedShots then
                         countedShots[p]=true
-                        if p.is_attack and not p.ability and eta~=nil then
+                        if tpAttacks and p.is_attack and not p.ability and eta~=nil then
                             local entry=tpAttacks[J.GetObservedSourceKey(bot,source)]
                             if entry then entry.incoming=entry.incoming+damage end
                         end
                     end
                     if aimedProjectile then aimedProjectileDamage = aimedProjectileDamage + damage end
-                    if p.is_attack and isUnownedLaneCreep(source) then
+                    if laneShots and p.is_attack and source:IsTower() then
+                        local key=towerKey(source)
+                        towerFlights=towerFlights or {}
+                        towerFlights[key]=(towerFlights[key] or 0)+damage
+                    elseif p.is_attack and isUnownedLaneCreep(source) then
                         recoveryProjectileChipDamage=recoveryProjectileChipDamage+damage
                     end
                 end
             end
         end
+    end
+    -- Only ordinary lane commitments use this partition. A creep volley,
+    -- tower fire and a hero spell are independent. Within each group the
+    -- launched shots are a floor on the plan, never a second copy of it.
+    if laneShots and (towerFlights or recoveryProjectileChipDamage>0) then
+        local planned=result.damage-result.towerDamage-result.recoveryChipDamage
+        local airborne=result.projectileDamage-recoveryProjectileChipDamage
+        local towers=result.towerDamage
+        for key,amount in pairs(towerFlights or {}) do
+            towers=towers+math.max(0,amount-(towerPlans and towerPlans[key] or 0))
+            airborne=airborne-amount
+        end
+        local merged=towers+math.max(result.recoveryChipDamage,recoveryProjectileChipDamage)
+            +math.max(planned,airborne)
+        result.laneShotExtra=merged-math.max(result.damage,result.projectileDamage)
+        result.damage=merged
     end
     -- Recovery separately distinguishes interruption from chip damage.
     result.recoveryBreakDamage=math.max(result.damage-result.recoveryChipDamage,
@@ -1894,6 +1928,9 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     if risk.recoveryReason~=nil then
         suffix=suffix..string.format(" recovery=%s breakDamage=%.1f chipDamage=%.1f",risk.recoveryReason,
             risk.recoveryBreakDamage or 0,risk.recoveryChipDamage or 0)
+    end
+    if (risk.laneShotExtra or 0)>0.01 then
+        suffix=suffix..string.format(" laneShotExtra=%.1f",risk.laneShotExtra)
     end
     if risk.linkedHealthLossAge~=nil then suffix=suffix..string.format(" linkedLossAge=%.3f",risk.linkedHealthLossAge) end
     if risk.laneTrackedSources~=nil then
@@ -2786,6 +2823,89 @@ local function checkLaneReturn(bot,risk,at,selected)
     return {destination=leg.destination,reason="lane-return-exposure",laneReturn=true,release=leg,pickedAt=at}
 end
 
+-- Native lane movement can turn back into the same tower after breaking
+-- aggro. Remember one public contact, not a standing exclusion radius.
+local function uncoveredTowerReturn(bot,risk,at,previous,selected)
+    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
+    local picked=type(selected)=="table" and selected.towerReturn
+    local contact=bot.publicTowerContact
+    local leg=previous and previous.towerReturn
+    local justSent=leg and previous.started==at
+    -- Another callback can observe the mode switch before the selected
+    -- Think. Do not consume its contact or authorize an unselected step.
+    if mode==BOT_MODE_TEAM_ROAM and not (picked or leg) then return nil end
+    if bot:GetAttackRange()>=326 or not inSideLaneWindow(bot,at)
+        or (mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM)
+        or (action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_IDLE
+            and not ((picked or justSent) and action==BOT_ACTION_TYPE_NONE))
+        or risk.disengage or risk.heroDamage>0 or risk.fieldPresent or risk.unknownField or risk.unknownProjectile
+        or bot:GetTarget() or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()
+        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot)
+        or bot:WasRecentlyDamagedByAnyHero(2) then
+        bot.publicTowerContact=nil
+        return nil
+    end
+    -- While the tower is out of sight only our own position can establish
+    -- clearance. Re-entry still needs the same tower visible in this frame.
+    if contact and (at<contact.at or at>contact.expires) then
+        bot.publicTowerContact=nil
+        contact=nil
+    end
+    if contact and contact.sampleAt~=at then
+        local current=GetUnitToLocationDistance(bot,contact.origin)
+        contact.leaving=current>contact.distance
+        contact.distance,contact.sampleAt=current,at
+        if current>=contact.edge+laneRetreatArrivalDistance then contact.cleared=true end
+    end
+    local towers=bot:GetNearbyTowers(1200,true)
+    local tower=towers[1]
+    if not tower or towers[2] or tower:IsNull() or not tower:CanBeSeen() or not tower:IsAlive()
+        or tower:GetTeam()~=GetOpposingTeam() or not tower:IsTower() then return nil end
+    local name=tower:GetUnitName()
+    local focused=hasOwnAttackTarget(bot,tower)
+    if (not focused and tower:GetAttackTarget())
+        or #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0
+        or #bot:GetNearbyLaneCreeps(1600,false)>0 or #bot:GetNearbyLaneCreeps(1600,true)>0 then
+        bot.publicTowerContact=nil
+        return nil
+    end
+    local distance=GetUnitToUnitDistance(bot,tower)
+    if leg then
+        if leg==name and mode==BOT_MODE_TEAM_ROAM and (justSent or action==BOT_ACTION_TYPE_MOVE_TO)
+            and at>=previous.started and at<previous.deadline
+            and GetUnitToLocationDistance(bot,previous.destination)>laneRetreatArrivalDistance
+            and selectLaneRetreatWaypoint(bot,previous,risk,true)==previous.destination then
+            return {reason="finish-retreat-leg",destination=previous.destination,towerReturn=name,justSubmitted=justSent}
+        end
+        return nil
+    end
+    if contact and contact.name~=name then
+        bot.publicTowerContact=nil
+        contact=nil
+    end
+    local exposed=focused or bot:WasRecentlyDamagedByTower(0.25)
+    for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do
+        if p.is_attack and p.caster==tower then exposed=true end
+    end
+    if not contact and exposed then
+        local loc=tower:GetLocation()
+        local edge=tower:GetAttackRange()+laneRetreatArrivalDistance
+        contact={name=name,at=at,expires=at+laneTradeRiskWindow+tower:GetSecondsPerAttack(),
+            origin=Vector(loc.x,loc.y,loc.z),edge=edge,sampleAt=at,distance=distance,
+            cleared=not focused and distance>=edge+laneRetreatArrivalDistance}
+        bot.publicTowerContact=contact
+    end
+    if not contact or (picked and (picked~=name or not selected.pickedAt
+        or at<selected.pickedAt or at-selected.pickedAt>0.1)) then return nil end
+    -- Retreat and re-entry need distinct positions. A target lock can
+    -- begin outside the reported range, before the projectile is released.
+    if not contact.cleared or distance>contact.edge or contact.leaving then return nil end
+    local point=selectLaneRetreatWaypoint(bot,nil,risk)
+    if point and GetUnitToLocationDistance(tower,point)>distance then
+        return {reason="uncovered-tower-return",destination=point,towerReturn=name,pickedAt=at}
+    end
+end
+
 local function laneTradeExit(bot, risk, at, selected)
     local previous = bot.publicLaneRetreat
     if not previous and bot.publicLaneRelease then
@@ -2807,6 +2927,9 @@ local function laneTradeExit(bot, risk, at, selected)
         local exit = midFieldTradeExit(bot,risk,at,previous,selected)
         if not exit then
             exit = towerPursuitExit(bot,risk,at,previous,selected)
+        end
+        if not exit and (not previous or previous.towerReturn) then
+            exit=uncoveredTowerReturn(bot,risk,at,previous,selected)
         end
         if not exit then bot.publicLaneRetreat = nil end
         bot.publicSummonTowerStep = nil
@@ -2884,6 +3007,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local at = DotaTime()
     local midField = risk and risk.laneExit and risk.laneExit.midField
     local towerChase = risk and risk.laneExit and risk.laneExit.towerChase
+    local towerReturn = risk and risk.laneExit and risk.laneExit.towerReturn
     -- The two existing trade actors retain their ordinary continuation
     -- and contact-memory rules. Other heroes only get this one leg.
     local controlExposure = risk and risk.laneExit and risk.laneExit.controlExposure
@@ -2898,8 +3022,9 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
         and not midField and not towerChase and not controlExposure
         and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)
         and bot:GetAttackRange()>=326 and crossfire(bot,risk)
-    if not (midField or towerChase or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))
+    if not (midField or towerChase or towerReturn or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))
         or not IsLocationPassable(destination) then return end
+    if towerReturn then bot.publicTowerContact=nil end
     if risk and risk.laneExit and risk.laneExit.summon then
         bot.publicSummonTowerStep = risk.laneExit.summon
     end
@@ -2915,7 +3040,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local distance = GetUnitToLocationDistance(bot, destination)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
-        midField = midField, towerChase = towerChase, controlExposure = controlExposure or crossfireLeg,
+        midField = midField, towerChase = towerChase, towerReturn = towerReturn, controlExposure = controlExposure or crossfireLeg,
         crossfireLeg = crossfireLeg or (controlExposure and (risk.laneExit.creepApproach or risk.laneExit.walkOrigin~=nil)),
         sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,
         checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),
@@ -2924,14 +3049,15 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
         anchorTower = risk and risk.nextRetreatAnchor or nil,
         goal = risk and risk.nextRetreatGoal or nil,
     }
-    if risk and not midField and not towerChase and not controlExposure and not crossfireLeg and not sideField then
+    if risk and not midField and not towerChase and not towerReturn and not controlExposure and not crossfireLeg and not sideField then
         laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at)
     end
 end
 
 -- Only the selected TeamRoam Think writes the movement command.
 function J.ShouldDisengageLane(bot, selected)
-    if DotaTime() < 0 or DotaTime() > 12*60 then
+    if DotaTime() < 0 or DotaTime() > 12*60 or (bot.publicTowerContact and not bot:IsAlive()) then
+        bot.publicTowerContact=nil
         bot.publicLaneRelease=nil
         bot.publicLaneRetreat = nil
         return false
@@ -2945,8 +3071,8 @@ function J.ShouldDisengageLane(bot, selected)
         and not bot.publicLaneRelease and not (old.risk.laneExit and old.risk.laneExit.laneReturn)
         and not (bot.publicLaneRetreat and (bot.publicLaneRetreat.sideField or bot.publicLaneRetreat.crossfireLeg))
         and not (type(selected)=="table" and selected.sideField)
-        and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.controlExposure))
-        and not (type(selected) == "table" and (selected.towerChase or selected.controlExposure))
+        and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))
+        and not (type(selected) == "table" and (selected.towerChase or selected.towerReturn or selected.controlExposure))
         and (not old.risk.laneExit or not old.risk.laneExit.summon or summonTowerApproach(bot,true))
         and not (selected and not old.risk.disengage and not old.risk.laneExit
             and old.risk.sideLaneRetreatRouting and summonTowerApproach(bot,true)) then

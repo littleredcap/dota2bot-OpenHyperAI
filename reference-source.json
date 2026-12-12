@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R374: 镜像四项数值过线，骷髅王两死，龙骑无掩护反复接近敌塔; 资产 +1297、兵金 +1665、经验 +1217、正补 +27、反补 +12，击杀0比0，全队资产 +1018",
+  "runtimeStatus": "R374 lane shot sources and uncovered tower approaches. 3011 checks, 168 syntax files, 83 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "0897f9f942eb44825b52e2632a4f0a473d76a81e8d0e398e22cadb9d224a6b3a",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "97d0eb378ee505150c2726711fe640c0c372a880d2d247f0e21460563956b5ff",
+    "mode_team_roam_generic.lua": "86fac9bc467d188a0b064846867bc1714254c43cc0db3e2204c6356c821a11ab",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "23744177596930ce68c56e9fbdda467c25fabf63513f0d543b30a77278da8886"
+    "FunLib/jmz_func.lua": "b4b4937285c84dc18db5d0e3d50365ab6a07a4fcb749c78e2001795c59434e8a"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -672,6 +672,14 @@
           "LANE-CONTROL-WITNESS"
         ],
         "patchSha256": "9773fc31b03a62a93eb2007f642ab9bd1aebb5dbef446efdd1a213a21a99b8cb"
+      },
+      {
+        "kind": "lane-shots",
+        "issues": [
+          "LANE-TOWER-SHOTS",
+          "LANE-UNCOVERED-RETURN"
+        ],
+        "patchSha256": "22a2a5144cf3bf73aecab37e5176f96d76683c616c1e3160401aaeac470d4ba3"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1663,6 +1671,13 @@
           "LANE-CRIT-LAST-HIT"
         ],
         "patchSha256": "b9c83f796558f12e14946c46f2629b35016f66228f7baa0aacb9dbc6292f32eb"
+      },
+      {
+        "kind": "lane-shots",
+        "issues": [
+          "LANE-UNCOVERED-RETURN"
+        ],
+        "patchSha256": "22a2a5144cf3bf73aecab37e5176f96d76683c616c1e3160401aaeac470d4ba3"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1765,17 +1780,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 166,
-    "luaTestEntries": 81,
-    "behaviorChecks": 2945,
+    "lua51Syntax": 168,
+    "luaTestEntries": 83,
+    "behaviorChecks": 3011,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R374-same-policy1valid1numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 2945,
+    "status": "R374 lane shot sources and uncovered tower approaches, complete 3011/168syntax/83entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 3011,
     "lastCompleteVerification": {
       "behaviorCode": "56c04669980425e3755163c771da322d33097f6b",
       "lua51Syntax": 166,
@@ -1783,9 +1798,9 @@
       "behaviorChecks": 2945,
       "evidence": "docs/BOT_BOUNTY_CRIT_20261212.md"
     },
-    "targetedBehaviorChecks": 71,
+    "targetedBehaviorChecks": 66,
     "targetedLuaTestEntries": 2,
-    "modifiedLuaSyntaxChecks": 6,
+    "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

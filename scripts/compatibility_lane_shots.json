@@ -1,0 +1,282 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "4ca0d2214d0e85c960ab761b0a86b21ea06584d9",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "23744177596930ce68c56e9fbdda467c25fabf63513f0d543b30a77278da8886",
+      "resultSha256": "b4b4937285c84dc18db5d0e3d50365ab6a07a4fcb749c78e2001795c59434e8a",
+      "issues": [
+        "LANE-TOWER-SHOTS",
+        "LANE-UNCOVERED-RETURN"
+      ],
+      "operations": [
+        {
+          "startLine": 1466,
+          "before": [],
+          "after": [
+            "    -- A launched tower shot can outlive target lock, or even the scan\r\n",
+            "    -- radius. Match stationary sources within this sample by their public\r\n",
+            "    -- positions, independently of Lua handle refreshes.\r\n",
+            "    local laneShots=laneBudget and not landingDeadline and next(projectiles)\r\n",
+            "        and DotaTime()>=0 and DotaTime()<600\r\n",
+            "    local towerPlans,towerFlights\r\n",
+            "    local function towerKey(unit)\r\n",
+            "        local loc=unit:GetLocation()\r\n",
+            "        return loc.x..\"/\"..loc.y\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1469,
+          "before": [],
+          "after": [
+            "            if laneShots then\r\n",
+            "                towerPlans=towerPlans or {}\r\n",
+            "                towerPlans[towerKey(tower)]=damage\r\n",
+            "            end\r\n"
+          ]
+        },
+        {
+          "startLine": 1475,
+          "before": [
+            "    local countedShots=tpAttacks and {}\r\n"
+          ],
+          "after": [
+            "    local countedShots=(tpAttacks or laneShots) and {}\r\n"
+          ]
+        },
+        {
+          "startLine": 1513,
+          "before": [
+            "                        if p.is_attack and not p.ability and eta~=nil then\r\n"
+          ],
+          "after": [
+            "                        if tpAttacks and p.is_attack and not p.ability and eta~=nil then\r\n"
+          ]
+        },
+        {
+          "startLine": 1519,
+          "before": [
+            "                    if p.is_attack and isUnownedLaneCreep(source) then\r\n"
+          ],
+          "after": [
+            "                    if laneShots and p.is_attack and source:IsTower() then\r\n",
+            "                        local key=towerKey(source)\r\n",
+            "                        towerFlights=towerFlights or {}\r\n",
+            "                        towerFlights[key]=(towerFlights[key] or 0)+damage\r\n",
+            "                    elseif p.is_attack and isUnownedLaneCreep(source) then\r\n"
+          ]
+        },
+        {
+          "startLine": 1525,
+          "before": [],
+          "after": [
+            "    end\r\n",
+            "    -- Only ordinary lane commitments use this partition. A creep volley,\r\n",
+            "    -- tower fire and a hero spell are independent. Within each group the\r\n",
+            "    -- launched shots are a floor on the plan, never a second copy of it.\r\n",
+            "    if laneShots and (towerFlights or recoveryProjectileChipDamage>0) then\r\n",
+            "        local planned=result.damage-result.towerDamage-result.recoveryChipDamage\r\n",
+            "        local airborne=result.projectileDamage-recoveryProjectileChipDamage\r\n",
+            "        local towers=result.towerDamage\r\n",
+            "        for key,amount in pairs(towerFlights or {}) do\r\n",
+            "            towers=towers+math.max(0,amount-(towerPlans and towerPlans[key] or 0))\r\n",
+            "            airborne=airborne-amount\r\n",
+            "        end\r\n",
+            "        local merged=towers+math.max(result.recoveryChipDamage,recoveryProjectileChipDamage)\r\n",
+            "            +math.max(planned,airborne)\r\n",
+            "        result.laneShotExtra=merged-math.max(result.damage,result.projectileDamage)\r\n",
+            "        result.damage=merged\r\n"
+          ]
+        },
+        {
+          "startLine": 1896,
+          "before": [],
+          "after": [
+            "    end\r\n",
+            "    if (risk.laneShotExtra or 0)>0.01 then\r\n",
+            "        suffix=suffix..string.format(\" laneShotExtra=%.1f\",risk.laneShotExtra)\r\n"
+          ]
+        },
+        {
+          "startLine": 2788,
+          "before": [],
+          "after": [
+            "-- Native lane movement can turn back into the same tower after breaking\r\n",
+            "-- aggro. Remember one public contact, not a standing exclusion radius.\r\n",
+            "local function uncoveredTowerReturn(bot,risk,at,previous,selected)\r\n",
+            "    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()\r\n",
+            "    local picked=type(selected)==\"table\" and selected.towerReturn\r\n",
+            "    local contact=bot.publicTowerContact\r\n",
+            "    local leg=previous and previous.towerReturn\r\n",
+            "    local justSent=leg and previous.started==at\r\n",
+            "    -- Another callback can observe the mode switch before the selected\r\n",
+            "    -- Think. Do not consume its contact or authorize an unselected step.\r\n",
+            "    if mode==BOT_MODE_TEAM_ROAM and not (picked or leg) then return nil end\r\n",
+            "    if bot:GetAttackRange()>=326 or not inSideLaneWindow(bot,at)\r\n",
+            "        or (mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM)\r\n",
+            "        or (action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_IDLE\r\n",
+            "            and not ((picked or justSent) and action==BOT_ACTION_TYPE_NONE))\r\n",
+            "        or risk.disengage or risk.heroDamage>0 or risk.fieldPresent or risk.unknownField or risk.unknownProjectile\r\n",
+            "        or bot:GetTarget() or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()\r\n",
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot)\r\n",
+            "        or bot:WasRecentlyDamagedByAnyHero(2) then\r\n",
+            "        bot.publicTowerContact=nil\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    -- While the tower is out of sight only our own position can establish\r\n",
+            "    -- clearance. Re-entry still needs the same tower visible in this frame.\r\n",
+            "    if contact and (at<contact.at or at>contact.expires) then\r\n",
+            "        bot.publicTowerContact=nil\r\n",
+            "        contact=nil\r\n",
+            "    end\r\n",
+            "    if contact and contact.sampleAt~=at then\r\n",
+            "        local current=GetUnitToLocationDistance(bot,contact.origin)\r\n",
+            "        contact.leaving=current>contact.distance\r\n",
+            "        contact.distance,contact.sampleAt=current,at\r\n",
+            "        if current>=contact.edge+laneRetreatArrivalDistance then contact.cleared=true end\r\n",
+            "    end\r\n",
+            "    local towers=bot:GetNearbyTowers(1200,true)\r\n",
+            "    local tower=towers[1]\r\n",
+            "    if not tower or towers[2] or tower:IsNull() or not tower:CanBeSeen() or not tower:IsAlive()\r\n",
+            "        or tower:GetTeam()~=GetOpposingTeam() or not tower:IsTower() then return nil end\r\n",
+            "    local name=tower:GetUnitName()\r\n",
+            "    local focused=hasOwnAttackTarget(bot,tower)\r\n",
+            "    if (not focused and tower:GetAttackTarget())\r\n",
+            "        or #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0\r\n",
+            "        or #bot:GetNearbyLaneCreeps(1600,false)>0 or #bot:GetNearbyLaneCreeps(1600,true)>0 then\r\n",
+            "        bot.publicTowerContact=nil\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    local distance=GetUnitToUnitDistance(bot,tower)\r\n",
+            "    if leg then\r\n",
+            "        if leg==name and mode==BOT_MODE_TEAM_ROAM and (justSent or action==BOT_ACTION_TYPE_MOVE_TO)\r\n",
+            "            and at>=previous.started and at<previous.deadline\r\n",
+            "            and GetUnitToLocationDistance(bot,previous.destination)>laneRetreatArrivalDistance\r\n",
+            "            and selectLaneRetreatWaypoint(bot,previous,risk,true)==previous.destination then\r\n",
+            "            return {reason=\"finish-retreat-leg\",destination=previous.destination,towerReturn=name,justSubmitted=justSent}\r\n",
+            "        end\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    if contact and contact.name~=name then\r\n",
+            "        bot.publicTowerContact=nil\r\n",
+            "        contact=nil\r\n",
+            "    end\r\n",
+            "    local exposed=focused or bot:WasRecentlyDamagedByTower(0.25)\r\n",
+            "    for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do\r\n",
+            "        if p.is_attack and p.caster==tower then exposed=true end\r\n",
+            "    end\r\n",
+            "    if not contact and exposed then\r\n",
+            "        local loc=tower:GetLocation()\r\n",
+            "        local edge=tower:GetAttackRange()+laneRetreatArrivalDistance\r\n",
+            "        contact={name=name,at=at,expires=at+laneTradeRiskWindow+tower:GetSecondsPerAttack(),\r\n",
+            "            origin=Vector(loc.x,loc.y,loc.z),edge=edge,sampleAt=at,distance=distance,\r\n",
+            "            cleared=not focused and distance>=edge+laneRetreatArrivalDistance}\r\n",
+            "        bot.publicTowerContact=contact\r\n",
+            "    end\r\n",
+            "    if not contact or (picked and (picked~=name or not selected.pickedAt\r\n",
+            "        or at<selected.pickedAt or at-selected.pickedAt>0.1)) then return nil end\r\n",
+            "    -- Retreat and re-entry need distinct positions. A target lock can\r\n",
+            "    -- begin outside the reported range, before the projectile is released.\r\n",
+            "    if not contact.cleared or distance>contact.edge or contact.leaving then return nil end\r\n",
+            "    local point=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "    if point and GetUnitToLocationDistance(tower,point)>distance then\r\n",
+            "        return {reason=\"uncovered-tower-return\",destination=point,towerReturn=name,pickedAt=at}\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2809,
+          "before": [],
+          "after": [
+            "        end\r\n",
+            "        if not exit and (not previous or previous.towerReturn) then\r\n",
+            "            exit=uncoveredTowerReturn(bot,risk,at,previous,selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 2886,
+          "before": [],
+          "after": [
+            "    local towerReturn = risk and risk.laneExit and risk.laneExit.towerReturn\r\n"
+          ]
+        },
+        {
+          "startLine": 2900,
+          "before": [
+            "    if not (midField or towerChase or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))\r\n"
+          ],
+          "after": [
+            "    if not (midField or towerChase or towerReturn or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))\r\n"
+          ]
+        },
+        {
+          "startLine": 2902,
+          "before": [],
+          "after": [
+            "    if towerReturn then bot.publicTowerContact=nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 2917,
+          "before": [
+            "        midField = midField, towerChase = towerChase, controlExposure = controlExposure or crossfireLeg,\r\n"
+          ],
+          "after": [
+            "        midField = midField, towerChase = towerChase, towerReturn = towerReturn, controlExposure = controlExposure or crossfireLeg,\r\n"
+          ]
+        },
+        {
+          "startLine": 2926,
+          "before": [
+            "    if risk and not midField and not towerChase and not controlExposure and not crossfireLeg and not sideField then\r\n"
+          ],
+          "after": [
+            "    if risk and not midField and not towerChase and not towerReturn and not controlExposure and not crossfireLeg and not sideField then\r\n"
+          ]
+        },
+        {
+          "startLine": 2933,
+          "before": [
+            "    if DotaTime() < 0 or DotaTime() > 12*60 then\r\n"
+          ],
+          "after": [
+            "    if DotaTime() < 0 or DotaTime() > 12*60 or (bot.publicTowerContact and not bot:IsAlive()) then\r\n",
+            "        bot.publicTowerContact=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 2947,
+          "before": [
+            "        and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.controlExposure))\r\n",
+            "        and not (type(selected) == \"table\" and (selected.towerChase or selected.controlExposure))\r\n"
+          ],
+          "after": [
+            "        and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))\r\n",
+            "        and not (type(selected) == \"table\" and (selected.towerChase or selected.towerReturn or selected.controlExposure))\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "97d0eb378ee505150c2726711fe640c0c372a880d2d247f0e21460563956b5ff",
+      "resultSha256": "86fac9bc467d188a0b064846867bc1714254c43cc0db3e2204c6356c821a11ab",
+      "issues": [
+        "LANE-UNCOVERED-RETURN"
+      ],
+      "operations": [
+        {
+          "startLine": 272,
+          "before": [],
+          "after": [
+            "        bot.publicTowerContact = nil\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
