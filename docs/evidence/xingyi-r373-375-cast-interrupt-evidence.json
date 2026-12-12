@@ -1,0 +1,70 @@
+{
+  "analysisBase": "8e61eb4e67f2943745e58192c1e16f2e8e2de0b6",
+  "behaviorCode": "8634fd7d596d61b1bf0aa65b864f3dcc728bacfe",
+  "rollbackBehavior": "6f9a469540f12e66ed11c125ac9f951a9e9095ae",
+  "fault": "LANE-CAST-INTERRUPT-DEADLINE",
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "noClient": true,
+  "noBotBuild": true,
+  "liveTrials": 0,
+  "actualBinds": 5,
+  "intentLogs": 7,
+  "controlWindows": {
+    "ourHex": 15,
+    "ourBind": 11,
+    "opponentHex": 10,
+    "opponentBind": 15,
+    "ourHexWithWKNormalAttack": 4,
+    "ourBindWithWKNormalAttack": 0,
+    "opponentHexWithWKNormalAttack": 2,
+    "opponentBindWithWKNormalAttack": 4
+  },
+  "verification": {
+    "newChecks": 24,
+    "oldPassed": 15,
+    "oldFailed": 9,
+    "oldMissingInterfaceFailures": 4,
+    "behaviorChecks": 3623,
+    "lua51Syntax": 177,
+    "luaTestEntries": 91,
+    "strictOrigin": true,
+    "mirrorChecks": 16,
+    "fullLogSha256": "d3575baecc1bd0a207fca5c73bc87302f27f3e7e4ebe9d4e3c92975b6f2f74e4"
+  },
+  "APIReference": "https://docs.moddota.com/lua_bots/",
+  "matches": [
+    {
+      "round": 373,
+      "match": "9137472425",
+      "behaviorCode": "44de43abdae6da1064769a7e3353aa348bf81a46",
+      "replaySha256": "7208416e34a27e93b642217848e0c4cebca4afec392f2f26c5292c560bfe3b43",
+      "consoleSha256": "d5f3c9f2baa6669f655734da1c74349ff53f6e4b76405b4af3ec36796348d5ae"
+    },
+    {
+      "round": 374,
+      "match": "9137528625",
+      "behaviorCode": "56c04669980425e3755163c771da322d33097f6b",
+      "replaySha256": "58762a1ae2dd6fe4fa9604b92bbb6fa4466120a85198c165ed17f80642ac6a1b",
+      "consoleSha256": "da8ab5d0c76efcfe09c899434741ac0d377630459a834dfb19dec7e1c6bbc296"
+    },
+    {
+      "round": 375,
+      "match": "9137586139",
+      "behaviorCode": "a7136f0fd44e95804a0ff2a040018d6375b26ff1",
+      "replaySha256": "44de19963b2ba08a89be88c48374d80aaf9a4be6ee926bba1f265cec177b4b23",
+      "consoleSha256": "937f0f59596e4438ce1d2cd26bb956cf3c2d1ee5dd09b69da33178076ff80024"
+    }
+  ],
+  "textSha256Policy": "Normalize CRLF to LF before hashing UTF-8 text; match replay/console hashes remain raw.",
+  "artifacts": {
+    "docs/evidence/xingyi-r373-375-late-interrupt.csv": "a5ca3ed9ddb24b5d6983258f3a3ff4d9a87f6fb7523dcd54862b182d701cd3c5",
+    "docs/evidence/xingyi-r373-375-control-effects.csv": "d9563db3adbe028f7003bcbe340c457eae393ea8fbe72caf2c2c54e2480eb268",
+    "docs/evidence/xingyi-r373-375-control-effects.py": "3e4551c2cacac49c320f5429d4dde0adba7f7fdb20954bbdce06943ddc7ab070"
+  },
+  "nativeDefinitions": {
+    "npc_dota_hero_shadow_shaman.txt": "33bcbbc33bc2419c04ed10601a641949b4d389a92abfa0f1c7d48699d871b802",
+    "npc_dota_hero_warlock.txt": "d5271715739d6ce586cac956ca63c5ce8b62103efd29bd85b879673a39c5e392",
+    "npc_dota_hero_dragon_knight.txt": "c0ee1253a4d86c0d1e1ad591ae8a56c656ac809364860eb88e457def62d3b986"
+  }
+}
