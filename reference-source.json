@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R367: 三路资产领先，敌塔锁兵时远程原地等线; 资产 +477、兵金 +822、经验 +917、正补 +15、反补 +7，击杀0比0，全队资产 +3980",
+  "runtimeStatus": "R367 covered ranged tower approach. 2230 checks, 150 syntax files, 65 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "ee20f1303e83ed29550109651b8b445edebefb85c47c7993db9d553d01e1a1b6",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "328e843f98065a759e7e6aa2df67bf849002ce00948a9c48e2496c187f811308",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "eb590143f1ed824d4d3fe9275ac81b79ec60cd96fdfcc8f77f849e69ba68b967",
+    "mode_team_roam_generic.lua": "3a27e3aaf9bfcca61422ad5aff83bd467c057124e5a8aaa5f0823f6a689613a4",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -1560,6 +1560,13 @@
           "LANE-EXIT-REENTRY"
         ],
         "patchSha256": "641eb2f60f7f40066f01949197f3e7bb5ce510641f58d1345e1cc58da6f45b3f"
+      },
+      {
+        "kind": "covered-tower",
+        "issues": [
+          "LANE-COVERED-TOWER"
+        ],
+        "patchSha256": "8299b97bd7c0cfdd2ae738daf356236eef8bac42c4f23e06132393388688bb1b"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1655,17 +1662,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 149,
-    "luaTestEntries": 64,
-    "behaviorChecks": 2114,
+    "lua51Syntax": 150,
+    "luaTestEntries": 65,
+    "behaviorChecks": 2230,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R367-same-policy1valid1numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 2114,
+    "status": "R367 covered ranged tower approach, complete 2230/150syntax/65entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 2230,
     "lastCompleteVerification": {
       "behaviorCode": "a2d3ebf1bd53ea4fef5f3cf1f2ee6f755b2e764b",
       "lua51Syntax": 149,
@@ -1673,7 +1680,7 @@
       "behaviorChecks": 2114,
       "evidence": "docs/BOT_PENDING_TANGO_20261212.md"
     },
-    "targetedBehaviorChecks": 89,
+    "targetedBehaviorChecks": 116,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {

@@ -1,0 +1,271 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "a1bb4991a4c74e7527cea6c8bf125d95446abffc",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "eb590143f1ed824d4d3fe9275ac81b79ec60cd96fdfcc8f77f849e69ba68b967",
+      "resultSha256": "3a27e3aaf9bfcca61422ad5aff83bd467c057124e5a8aaa5f0823f6a689613a4",
+      "issues": [
+        "LANE-COVERED-TOWER"
+      ],
+      "operations": [
+        {
+          "startLine": 29,
+          "before": [],
+          "after": [
+            "local coveredPush, coveredUntil\r\n"
+          ]
+        },
+        {
+          "startLine": 48,
+          "before": [],
+          "after": [
+            "        coveredPush=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 68,
+          "before": [
+            "    if not risk or (risk.heroDamage or 0)<=0 or not openingEnemyTower(unit) then return false end\r\n"
+          ],
+          "after": [
+            "    if not risk or not openingEnemyTower(unit) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 71,
+          "before": [
+            "    if (risk.projectileDamage or 0)>0 then\r\n",
+            "        for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do\r\n",
+            "            if p.is_attack and p.caster==unit then return true end\r\n",
+            "        end\r\n"
+          ],
+          "after": [
+            "    for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do\r\n",
+            "        if p.is_attack and p.caster==unit then return true end\r\n"
+          ]
+        },
+        {
+          "startLine": 76,
+          "before": [],
+          "after": [
+            "    if (risk.heroDamage or 0)<=0 then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 99,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- Only offer a short approach when the ordinary lane pickers yielded.\r\n",
+            "-- Each move ends at a bounded waypoint. Losing sight or cover cannot leave\r\n",
+            "-- an engine attack order running towards a tower from outside attack range.\r\n",
+            "local function coveredWindow(tower, plan)\r\n",
+            "    local at=DotaTime()\r\n",
+            "    local sample=bot.publicLaneThreat\r\n",
+            "    local risk=sample and sample.at==at and sample.risk\r\n",
+            "    if not risk or risk.damage~=0 or risk.disengage or risk.laneExit or risk.fieldPresent\r\n",
+            "        or risk.unknownField or risk.unknownProjectile or X.CanNotUseAttack(bot)\r\n",
+            "        or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() or bot:GetAttackTarget()\r\n",
+            "        or bot:WasRecentlyDamagedByAnyHero(2) or J.GetHP(bot)<0.8 then return false end\r\n",
+            "    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()\r\n",
+            "    if mode~=BOT_MODE_LANING and not (plan and mode==BOT_MODE_TEAM_ROAM) then return false end\r\n",
+            "    if plan then\r\n",
+            "        if bot:GetTarget()~=tower or at>=plan.untilTime\r\n",
+            "            or (plan.dest and at>=plan.arriveBy and GetUnitToLocationDistance(bot,plan.dest)>35)\r\n",
+            "            or (action~=BOT_ACTION_TYPE_IDLE and not (plan.dest and action==BOT_ACTION_TYPE_MOVE_TO)) then return false end\r\n",
+            "    elseif bot:GetTarget() or action~=BOT_ACTION_TYPE_IDLE or bot:GetAnimActivity()~=1500 then return false end\r\n",
+            "    if not X.CanBeAttacked(tower) or not openingEnemyTower(tower)\r\n",
+            "        or tower:HasModifier(\"modifier_backdoor_protection\") then return false end\r\n",
+            "    local range=bot:GetAttackRange()\r\n",
+            "    local distance=GetUnitToUnitDistance(bot,tower)\r\n",
+            "    local speed=bot:GetCurrentMovementSpeed()\r\n",
+            "    if range<=320 or speed<=0 or distance>1200\r\n",
+            "        or #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0 then return false end\r\n",
+            "    local focus=tower:GetAttackTarget()\r\n",
+            "    if not focus or focus:IsNull() or not focus:CanBeSeen() or not focus:IsAlive()\r\n",
+            "        or focus:GetTeam()~=bot:GetTeam() or not J.IsUnownedLaneCreep(focus)\r\n",
+            "        or GetUnitToUnitDistance(focus,tower)>tower:GetAttackRange() then return false end\r\n",
+            "    local cover,healthy=0,0\r\n",
+            "    for _,c in pairs(bot:GetNearbyLaneCreeps(1600,false)) do\r\n",
+            "        if not c:IsNull() and c:CanBeSeen() and c:IsAlive()\r\n",
+            "            and J.IsUnownedLaneCreep(c) and c:GetTeam()==bot:GetTeam()\r\n",
+            "            and GetUnitToUnitDistance(c,tower)<=tower:GetAttackRange() then\r\n",
+            "            cover=cover+1\r\n",
+            "            if c:GetHealth()>=c:GetMaxHealth()*0.5 then healthy=healthy+1 end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if cover<3 or healthy<2 or J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return false end\r\n",
+            "    return true,distance,range,speed\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function noteCover(event,tower)\r\n",
+            "    if bot.xingyiLaneSafetyTrace then\r\n",
+            "        local distance=-1\r\n",
+            "        if tower and not tower:IsNull() and tower:CanBeSeen() then distance=GetUnitToUnitDistance(bot,tower) end\r\n",
+            "        print(string.format(\"[XY covered-tower] t=%.3f hero=%s event=%s distance=%.1f\",\r\n",
+            "            DotaTime(),bot:GetUnitName(),event,distance))\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function roleTarget()\r\n",
+            "    if beSpecialSupport then return X.SupportFindTarget(bot) end\r\n",
+            "    if beSpecialCarry then return X.CarryFindTarget(bot) end\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function stepToCoveredTower(tower,plan)\r\n",
+            "    local ok,distance,range,speed=coveredWindow(tower,plan)\r\n",
+            "    if not ok then\r\n",
+            "        noteCover(\"yield\",tower)\r\n",
+            "        releaseSelection(tower)\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    if distance>range and plan.dest and (plan.final or GetUnitToLocationDistance(bot,plan.dest)>35) then return end\r\n",
+            "    -- A walking last hit may become viable between GetDesire and Think.\r\n",
+            "    local other=roleTarget()\r\n",
+            "    if other and other~=tower and not towerTakesFirst(other) then\r\n",
+            "        noteCover(\"priority\",tower)\r\n",
+            "        releaseSelection(tower)\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    if distance<=range then\r\n",
+            "        coveredUntil=DotaTime()+bot:GetSecondsPerAttack()\r\n",
+            "        if X.SubmitSelectedAttack(tower,\"tower-creep\") then noteCover(\"attack\",tower) end\r\n",
+            "        releaseSelection(tower)\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    local step=math.min(300,distance-range+25)\r\n",
+            "    local point=J.GetUnitTowardDistanceLocation(bot,tower,step)\r\n",
+            "    if not IsLocationPassable(point) then\r\n",
+            "        noteCover(\"blocked\",tower)\r\n",
+            "        releaseSelection(tower)\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    plan.dest=point\r\n",
+            "    plan.final=step>=distance-range+25\r\n",
+            "    plan.arriveBy=DotaTime()+step/speed+0.5\r\n",
+            "    bot:Action_MoveToLocation(plan.dest)\r\n",
+            "    noteCover(\"step\",tower)\r\n"
+          ]
+        },
+        {
+          "startLine": 219,
+          "before": [
+            "    if towerCreepMode and towerCreep and (not X.CanBeAttacked(towerCreep) or towerTakesFirst(towerCreep)) then releaseSelection(towerCreep) end\r\n"
+          ],
+          "after": [
+            "    if towerCreepMode and not coveredPush and towerCreep and (not X.CanBeAttacked(towerCreep) or towerTakesFirst(towerCreep)) then releaseSelection(towerCreep) end\r\n"
+          ]
+        },
+        {
+          "startLine": 221,
+          "before": [
+            "\tif beSpecialSupport\r\n",
+            "\tthen\r\n",
+            "\t\t local npcTarget,targetDesire = X.SupportFindTarget(bot);\r\n",
+            "\t\t if npcTarget ~= nil and not towerTakesFirst(npcTarget)\r\n",
+            "\t\t then\r\n",
+            "\t\t\t  targetUnit = npcTarget;\r\n",
+            "\t\t\t  bot:SetTarget(npcTarget);\r\n",
+            "\t\t\t  return targetDesire;\r\n",
+            "\t\t end\r\n",
+            "\telseif beSpecialCarry\r\n",
+            "\tthen\r\n",
+            "\t\t local npcTarget,targetDesire = X.CarryFindTarget(bot);\r\n",
+            "\t\t if npcTarget ~= nil and not towerTakesFirst(npcTarget)\r\n",
+            "\t\t then\r\n",
+            "\t\t\t  targetUnit = npcTarget;\r\n",
+            "\t\t\t  bot:SetTarget(npcTarget);\r\n",
+            "\t\t\t  return targetDesire;\r\n",
+            "\t\t end\r\n",
+            "\tend\r\n",
+            "\t\r\n"
+          ],
+          "after": [
+            "    local npcTarget,targetDesire=roleTarget()\r\n",
+            "    if npcTarget and not towerTakesFirst(npcTarget) then\r\n",
+            "        if coveredPush then releaseSelection(towerCreep) end\r\n",
+            "        targetUnit=npcTarget\r\n",
+            "        bot:SetTarget(npcTarget)\r\n",
+            "        return targetDesire\r\n",
+            "    end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 243,
+          "before": [],
+          "after": [
+            "        if coveredPush then\r\n",
+            "            if coveredWindow(towerCreep,coveredPush) then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end\r\n",
+            "            noteCover(\"yield\",towerCreep)\r\n",
+            "            releaseSelection(towerCreep)\r\n",
+            "            return BOT_MODE_DESIRE_NONE\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 252,
+          "before": [],
+          "after": [
+            "        if (not coveredUntil or DotaTime()>=coveredUntil)\r\n",
+            "            and BOT_ACTION_TYPE_IDLE and bot:GetCurrentActionType()==BOT_ACTION_TYPE_IDLE\r\n",
+            "            and bot:GetLevel()>2 and bot:GetAttackRange()>320 and bot:GetActiveMode()==BOT_MODE_LANING\r\n",
+            "            and DotaTime()>=0 and DotaTime()<600 and bot:GetAssignedLane()~=LANE_MID then\r\n",
+            "            local candidate=bot:GetNearbyTowers(1200,true)[1]\r\n",
+            "            if candidate then\r\n",
+            "                local ok,distance,range,speed=coveredWindow(candidate)\r\n",
+            "                if ok then\r\n",
+            "                    towerCreep,towerCreepMode=candidate,true\r\n",
+            "                    coveredPush={untilTime=DotaTime()+math.max(0,distance-range+25)/speed+bot:GetSecondsPerAttack()}\r\n",
+            "                    coveredUntil=coveredPush.untilTime\r\n",
+            "                    bot:SetTarget(candidate)\r\n",
+            "                    noteCover(\"selected\",candidate)\r\n",
+            "                    return BOT_MODE_DESIRE_ABSOLUTE*0.9\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 277,
+          "before": [],
+          "after": [
+            "    coveredPush=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 296,
+          "before": [],
+          "after": [
+            "        if coveredPush then releaseSelection(towerCreep) end\r\n"
+          ]
+        },
+        {
+          "startLine": 328,
+          "before": [],
+          "after": [
+            "    if coveredPush then\r\n",
+            "        if J.CanNotUseAction(bot) then releaseSelection(towerCreep); return end\r\n",
+            "        stepToCoveredTower(towerCreep,coveredPush)\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1833,
+          "before": [
+            "\t\tif X.CanBeAttacked(nEnemyTowers[1]) \r\n"
+          ],
+          "after": [
+            "\t\tif X.CanBeAttacked(nEnemyTowers[1])\r\n",
+            "            and (not coveredUntil or DotaTime()>=coveredUntil)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

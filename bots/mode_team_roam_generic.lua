@@ -27,6 +27,7 @@ local towerCreepMode = false;
 local towerCreep = nil;
 local towerTime =  0;
 local towerCreepTime = 0;
+local coveredPush, coveredUntil
 
 local beInitDone = false;
 local beSpecialSupport = false;
@@ -46,6 +47,7 @@ local function releaseSelection(unit)
     if unit == nil then return end
     if targetUnit == unit then targetUnit = nil end
     if towerCreep == unit then
+        coveredPush=nil
         towerCreep=nil; towerCreepMode=false; towerTime=0; towerCreepTime=0
     end
     if bot:GetTarget() == unit then bot:SetTarget(nil) end
@@ -66,14 +68,13 @@ end
 local function exposedTowerAttack(unit)
     local sample=bot.publicLaneThreat
     local risk=sample and sample.at==DotaTime() and sample.risk
-    if not risk or (risk.heroDamage or 0)<=0 or not openingEnemyTower(unit) then return false end
+    if not risk or not openingEnemyTower(unit) then return false end
     if bot:GetAttackTarget()==unit and J.IsAttacking(bot) then return false end
     if (risk.towerDamage or 0)>0 or unit:GetAttackTarget()==bot then return true end
-    if (risk.projectileDamage or 0)>0 then
-        for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do
-            if p.is_attack and p.caster==unit then return true end
-        end
+    for _,p in pairs(bot:GetIncomingTrackingProjectiles() or {}) do
+        if p.is_attack and p.caster==unit then return true end
     end
+    if (risk.heroDamage or 0)<=0 then return false end
     -- Do not walk into tower range against two visible spell plans.
     -- An attack-only fallback is not a spell, including when mana is short.
     local reach=bot:GetAttackRange()
@@ -97,6 +98,97 @@ local function canLastHit(bot, creep, damage, kind, delay)
     local window = J.GetLaneTowerLastHit(bot, creep, damage, delay)
     if window ~= nil then return window.canLastHit end
     return J.WillKillTarget(creep, damage, kind, delay)
+end
+
+-- Only offer a short approach when the ordinary lane pickers yielded.
+-- Each move ends at a bounded waypoint. Losing sight or cover cannot leave
+-- an engine attack order running towards a tower from outside attack range.
+local function coveredWindow(tower, plan)
+    local at=DotaTime()
+    local sample=bot.publicLaneThreat
+    local risk=sample and sample.at==at and sample.risk
+    if not risk or risk.damage~=0 or risk.disengage or risk.laneExit or risk.fieldPresent
+        or risk.unknownField or risk.unknownProjectile or X.CanNotUseAttack(bot)
+        or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() or bot:GetAttackTarget()
+        or bot:WasRecentlyDamagedByAnyHero(2) or J.GetHP(bot)<0.8 then return false end
+    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
+    if mode~=BOT_MODE_LANING and not (plan and mode==BOT_MODE_TEAM_ROAM) then return false end
+    if plan then
+        if bot:GetTarget()~=tower or at>=plan.untilTime
+            or (plan.dest and at>=plan.arriveBy and GetUnitToLocationDistance(bot,plan.dest)>35)
+            or (action~=BOT_ACTION_TYPE_IDLE and not (plan.dest and action==BOT_ACTION_TYPE_MOVE_TO)) then return false end
+    elseif bot:GetTarget() or action~=BOT_ACTION_TYPE_IDLE or bot:GetAnimActivity()~=1500 then return false end
+    if not X.CanBeAttacked(tower) or not openingEnemyTower(tower)
+        or tower:HasModifier("modifier_backdoor_protection") then return false end
+    local range=bot:GetAttackRange()
+    local distance=GetUnitToUnitDistance(bot,tower)
+    local speed=bot:GetCurrentMovementSpeed()
+    if range<=320 or speed<=0 or distance>1200
+        or #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0 then return false end
+    local focus=tower:GetAttackTarget()
+    if not focus or focus:IsNull() or not focus:CanBeSeen() or not focus:IsAlive()
+        or focus:GetTeam()~=bot:GetTeam() or not J.IsUnownedLaneCreep(focus)
+        or GetUnitToUnitDistance(focus,tower)>tower:GetAttackRange() then return false end
+    local cover,healthy=0,0
+    for _,c in pairs(bot:GetNearbyLaneCreeps(1600,false)) do
+        if not c:IsNull() and c:CanBeSeen() and c:IsAlive()
+            and J.IsUnownedLaneCreep(c) and c:GetTeam()==bot:GetTeam()
+            and GetUnitToUnitDistance(c,tower)<=tower:GetAttackRange() then
+            cover=cover+1
+            if c:GetHealth()>=c:GetMaxHealth()*0.5 then healthy=healthy+1 end
+        end
+    end
+    if cover<3 or healthy<2 or J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return false end
+    return true,distance,range,speed
+end
+
+local function noteCover(event,tower)
+    if bot.xingyiLaneSafetyTrace then
+        local distance=-1
+        if tower and not tower:IsNull() and tower:CanBeSeen() then distance=GetUnitToUnitDistance(bot,tower) end
+        print(string.format("[XY covered-tower] t=%.3f hero=%s event=%s distance=%.1f",
+            DotaTime(),bot:GetUnitName(),event,distance))
+    end
+end
+
+local function roleTarget()
+    if beSpecialSupport then return X.SupportFindTarget(bot) end
+    if beSpecialCarry then return X.CarryFindTarget(bot) end
+end
+
+local function stepToCoveredTower(tower,plan)
+    local ok,distance,range,speed=coveredWindow(tower,plan)
+    if not ok then
+        noteCover("yield",tower)
+        releaseSelection(tower)
+        return
+    end
+    if distance>range and plan.dest and (plan.final or GetUnitToLocationDistance(bot,plan.dest)>35) then return end
+    -- A walking last hit may become viable between GetDesire and Think.
+    local other=roleTarget()
+    if other and other~=tower and not towerTakesFirst(other) then
+        noteCover("priority",tower)
+        releaseSelection(tower)
+        return
+    end
+    if distance<=range then
+        coveredUntil=DotaTime()+bot:GetSecondsPerAttack()
+        if X.SubmitSelectedAttack(tower,"tower-creep") then noteCover("attack",tower) end
+        releaseSelection(tower)
+        return
+    end
+    local step=math.min(300,distance-range+25)
+    local point=J.GetUnitTowardDistanceLocation(bot,tower,step)
+    if not IsLocationPassable(point) then
+        noteCover("blocked",tower)
+        releaseSelection(tower)
+        return
+    end
+    plan.dest=point
+    plan.final=step>=distance-range+25
+    plan.arriveBy=DotaTime()+step/speed+0.5
+    bot:Action_MoveToLocation(plan.dest)
+    noteCover("step",tower)
 end
 
 --可优化补充捡物品的逻辑在这里,移动换物品的逻辑到物品购买里
@@ -217,30 +309,24 @@ function GetDesire()
 	
     -- Recheck before the sticky target and tower-preparation bids.
     if targetUnit and (not X.CanBeAttacked(targetUnit) or towerTakesFirst(targetUnit)) then releaseSelection(targetUnit) end
-    if towerCreepMode and towerCreep and (not X.CanBeAttacked(towerCreep) or towerTakesFirst(towerCreep)) then releaseSelection(towerCreep) end
+    if towerCreepMode and not coveredPush and towerCreep and (not X.CanBeAttacked(towerCreep) or towerTakesFirst(towerCreep)) then releaseSelection(towerCreep) end
 
-	if beSpecialSupport
-	then
-		 local npcTarget,targetDesire = X.SupportFindTarget(bot);
-		 if npcTarget ~= nil and not towerTakesFirst(npcTarget)
-		 then
-			  targetUnit = npcTarget;
-			  bot:SetTarget(npcTarget);
-			  return targetDesire;
-		 end
-	elseif beSpecialCarry
-	then
-		 local npcTarget,targetDesire = X.CarryFindTarget(bot);
-		 if npcTarget ~= nil and not towerTakesFirst(npcTarget)
-		 then
-			  targetUnit = npcTarget;
-			  bot:SetTarget(npcTarget);
-			  return targetDesire;
-		 end
-	end
-	
+    local npcTarget,targetDesire=roleTarget()
+    if npcTarget and not towerTakesFirst(npcTarget) then
+        if coveredPush then releaseSelection(towerCreep) end
+        targetUnit=npcTarget
+        bot:SetTarget(npcTarget)
+        return targetDesire
+    end
+
 	if bot:IsAlive() and bot:DistanceFromFountain() > 4600
 	then
+        if coveredPush then
+            if coveredWindow(towerCreep,coveredPush) then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end
+            noteCover("yield",towerCreep)
+            releaseSelection(towerCreep)
+            return BOT_MODE_DESIRE_NONE
+        end
 		if towerTime ~= 0 and X.IsValid(towerCreep)
 			and DotaTime() < towerTime + towerCreepTime
 		then
@@ -250,6 +336,23 @@ function GetDesire()
 			towerCreepMode = false;
 		end
 		
+        if (not coveredUntil or DotaTime()>=coveredUntil)
+            and BOT_ACTION_TYPE_IDLE and bot:GetCurrentActionType()==BOT_ACTION_TYPE_IDLE
+            and bot:GetLevel()>2 and bot:GetAttackRange()>320 and bot:GetActiveMode()==BOT_MODE_LANING
+            and DotaTime()>=0 and DotaTime()<600 and bot:GetAssignedLane()~=LANE_MID then
+            local candidate=bot:GetNearbyTowers(1200,true)[1]
+            if candidate then
+                local ok,distance,range,speed=coveredWindow(candidate)
+                if ok then
+                    towerCreep,towerCreepMode=candidate,true
+                    coveredPush={untilTime=DotaTime()+math.max(0,distance-range+25)/speed+bot:GetSecondsPerAttack()}
+                    coveredUntil=coveredPush.untilTime
+                    bot:SetTarget(candidate)
+                    noteCover("selected",candidate)
+                    return BOT_MODE_DESIRE_ABSOLUTE*0.9
+                end
+            end
+        end
 		towerCreepTime,towerCreep = X.ShouldAttackTowerCreep(bot);
 		if towerCreepTime ~= 0 and towerCreep ~= nil and not towerTakesFirst(towerCreep)
 		then
@@ -275,6 +378,7 @@ end
 
 function OnEnd()
     selectedRetreat = false
+    coveredPush=nil
 
 	pickedItem = nil;
     local current=bot:GetTarget()
@@ -294,6 +398,7 @@ function Think()
     local emergency, risk = J.ShouldDisengageLane(bot, selectedRetreat)
     local exit = risk and risk.laneExit
     if selectedRetreat or emergency or exit then
+        if coveredPush then releaseSelection(towerCreep) end
         selectedRetreat = false
         if not emergency and not exit then return end
         if emergency and bot:HasModifier("modifier_teleporting") then
@@ -326,6 +431,11 @@ function Think()
 		return
 	end
 	
+    if coveredPush then
+        if J.CanNotUseAction(bot) then releaseSelection(towerCreep); return end
+        stepToCoveredTower(towerCreep,coveredPush)
+        return
+    end
 	if J.CanNotUseAction(bot) then return end
 	
 	if towerCreepMode 
@@ -1831,7 +1941,8 @@ function X.ShouldAttackTowerCreep(bot)
 		local nEnemyHeroes = bot:GetNearbyHeroes(800,true,BOT_MODE_NONE);
 		local nEnemyTowers = bot:GetNearbyTowers(nRange,true);
 		local botMoveSpeed = bot:GetCurrentMovementSpeed();
-		if X.CanBeAttacked(nEnemyTowers[1]) 
+		if X.CanBeAttacked(nEnemyTowers[1])
+            and (not coveredUntil or DotaTime()>=coveredUntil)
 			and ( nEnemyTowers[1]:GetAttackTarget() ~= bot or J.GetHP(bot) > 0.8 )
 			and not nEnemyTowers[1]:HasModifier('modifier_backdoor_protection')
 			and #allyCreeps > 0
