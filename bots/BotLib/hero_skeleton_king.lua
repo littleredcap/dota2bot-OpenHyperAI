@@ -275,6 +275,12 @@ function X.ConsiderQ(leaving)
 		end
 	end
 
+    if not leaving then
+        local deny=bot:GetTarget() or bot:GetAttackTarget()
+        local cover=deny and J.GetLaneDenyCover(bot,abilityQ,deny)
+        if cover then return BOT_ACTION_DESIRE_HIGH,cover,"deny-cover","escape" end
+    end
+
 	--团战中对战力最高的敌人使用
 	if not leaving and J.IsInTeamFight( bot, 1200 )
 	then
@@ -470,17 +476,7 @@ function X.IsNearLaneFront( bot )
 end
 
 function X.ShouldSaveMana( nAbility )
-
---	if talent5:IsTrained() then return false end
-
-	if nLV >= 6
-		and abilityR:GetCooldownTimeRemaining() <= 3.0
-		and ( bot:GetMana() - nAbility:GetManaCost() < abilityR:GetManaCost() )
-	then
-		return true
-	end
-
-	return false
+    return J.ShouldSaveReincarnationMana(bot,nAbility,abilityR)
 end
 
 

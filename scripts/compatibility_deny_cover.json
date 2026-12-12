@@ -1,0 +1,452 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "f949fcd041873b7cb9d81ee21a75319b3be09deb",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "66eba7f106b543ba5d95d71815dd74f3981d64b4ddf83dbd596498eb9f108ee3",
+      "resultSha256": "23744177596930ce68c56e9fbdda467c25fabf63513f0d543b30a77278da8886",
+      "issues": [
+        "LANE-DENY-COVER",
+        "LANE-CONTROL-REACH",
+        "LANE-CONTROL-WITNESS"
+      ],
+      "operations": [
+        {
+          "startLine": 711,
+          "before": [],
+          "after": [
+            "-- The witness must never register identities on a supplemental frame.\r\n",
+            "-- Reuse the public primary-body rules and reject local duplicates.\r\n",
+            "local function witnessKey(bot,unit)\r\n",
+            "    local visible=readVisibleSource(unit)\r\n",
+            "    local key=visible and visible.identity\r\n",
+            "    if key and not bot.publicSourceIdentity.ambiguous[key] then return key end\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function witnessAllies(bot)\r\n",
+            "    local allies={}\r\n",
+            "    for _,ally in pairs(GetUnitList(UNIT_LIST_ALLIED_HEROES) or {}) do\r\n",
+            "        local key=witnessKey(bot,ally)\r\n",
+            "        if key and J.IsValidHero(ally) and ally:GetTeam()==bot:GetTeam()\r\n",
+            "            and GetUnitToUnitDistance(bot,ally)<=1600 then\r\n",
+            "            if allies[key]~=nil then allies[key]=false else allies[key]=ally end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return allies\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- For an instant melee Tail, remember only the visible, unstunned\r\n",
+            "-- primary bodies from this particular use. The release still needs a\r\n",
+            "-- unique public spend and simultaneous damage to a newly stunned victim.\r\n",
+            "local function tailWitness(bot,enemy,active,at,prior)\r\n",
+            "    if not active or active:GetName()~=tailName or active:GetCastPoint()~=0\r\n",
+            "        or active:GetCastRange()~=150 or not enemy:IsUsingAbility()\r\n",
+            "        or not active:IsTrained() or active:IsHidden() or active:IsPassive()\r\n",
+            "        or hasVisibleControlRefresh(enemy) or not witnessKey(bot,enemy)\r\n",
+            "        or GetUnitToUnitDistance(bot,enemy)>1600 then return nil end\r\n",
+            "    local ok,capacity=pcall(function()return enemy:GetMaxMana()end)\r\n",
+            "    local mana=type(enemy.GetMana)==\"function\" and enemy:GetMana()\r\n",
+            "    local cost=active:GetManaCost()\r\n",
+            "    if not ok or type(capacity)~=\"number\" or type(mana)~=\"number\" or type(cost)~=\"number\"\r\n",
+            "        or not (capacity<math.huge and capacity>=mana and mana>=cost and cost>0) then return nil end\r\n",
+            "    local target=enemy:GetAbilityTarget()\r\n",
+            "    local intended=target and witnessKey(bot,target)\r\n",
+            "    if target and not intended then return nil end\r\n",
+            "    local level=active:GetLevel()\r\n",
+            "    local elapsed=prior and at-prior.at\r\n",
+            "    local continued=prior and elapsed>=0 and elapsed<=interruptObservationWindow\r\n",
+            "        and capacity==prior.capacity and cost==prior.cost and level==prior.level\r\n",
+            "        and math.abs(mana-prior.mana)<=2 and intended==prior.intended\r\n",
+            "    local w={at=at,level=level,cost=cost,mana=mana,capacity=capacity,intended=intended,clear={}}\r\n",
+            "    for key,ally in pairs(witnessAllies(bot)) do\r\n",
+            "        if ally and (not intended or intended==key)\r\n",
+            "            and not ally:HasModifier(\"modifier_stunned\") then\r\n",
+            "            local before=continued and prior.clear[key]\r\n",
+            "            w.clear[key]=before and (elapsed>0 or before==2) and 2 or 1\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if next(w.clear) then return w end\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function witnessedTail(bot,enemy,w,at,stunned,mana)\r\n",
+            "    if type(mana)~='number' or at<=w.at or at-w.at>interruptObservationWindow or at>=600 or at<0\r\n",
+            "        or hasVisibleControlRefresh(enemy) or GetUnitToUnitDistance(bot,enemy)>1600 then return end\r\n",
+            "    local ok,capacity=pcall(function()return enemy:GetMaxMana()end)\r\n",
+            "    if not ok or capacity~=w.capacity then return end\r\n",
+            "    local elapsed=at-w.at\r\n",
+            "    local spell=uniqueSpentSpell(enemy,w,mana,elapsed)\r\n",
+            "    if not spell or spell:GetName()~=tailName or spell:GetLevel()~=w.level\r\n",
+            "        or spell:GetCastRange()~=150 or spell:GetCastPoint()~=0 or spell:GetManaCost()~=w.cost then return end\r\n",
+            "    local victim\r\n",
+            "    for key,ally in pairs(witnessAllies(bot)) do\r\n",
+            "        if ally and w.clear[key]==2\r\n",
+            "            and GetUnitToUnitDistance(ally,enemy)<=spell:GetCastRange()+32\r\n",
+            "            and ally:HasModifier(\"modifier_stunned\") and ally:WasRecentlyDamagedByHero(enemy,elapsed+0.04) then\r\n",
+            "            if victim then return end\r\n",
+            "            victim=ally\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not victim then return end\r\n",
+            "    local own=witnessKey(bot,victim)==J.GetObservedSourceKey(bot,bot)\r\n",
+            "    if own~=stunned or (own and not w.duringCast) then return end\r\n",
+            "    return observedSpell(enemy,spell),own and \"own-cast-witness\" or \"ally-hit-and-mana\"\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 750,
+          "before": [
+            "            local repeated=prior and prior.name==name and prior.level==level and prior.capacity==capacity\r\n"
+          ],
+          "after": [
+            "            local repeated=prior and not prior.allyOnly and prior.name==name and prior.level==level and prior.capacity==capacity\r\n"
+          ]
+        },
+        {
+          "startLine": 754,
+          "before": [],
+          "after": [
+            "        local w=tailWitness(bot,enemy,active,at,prior and prior.witness)\r\n",
+            "        if w then\r\n",
+            "            history.laneCast=history.laneCast or {name=name,level=w.level,capacity=capacity,allyOnly=true}\r\n",
+            "            history.laneCast.witness=w\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 756,
+          "before": [
+            "    if not prior or active or not spell or prior.capacity~=capacity\r\n"
+          ],
+          "after": [
+            "    if not prior or prior.allyOnly or active or not spell or prior.capacity~=capacity\r\n"
+          ]
+        },
+        {
+          "startLine": 830,
+          "before": [],
+          "after": [
+            "                local witness=history.laneCast and history.laneCast.witness\r\n"
+          ]
+        },
+        {
+          "startLine": 864,
+          "before": [],
+          "after": [
+            "                end\r\n",
+            "                if not justStunned and not active and witness then\r\n",
+            "                    confirmedStun,stunReceipt=witnessedTail(bot,enemy,witness,at,stunned,mana)\r\n",
+            "                    laneOnly=true\r\n"
+          ]
+        },
+        {
+          "startLine": 929,
+          "before": [],
+          "after": [
+            "-- The normal risk pass may be skipped while our own spell winds up.\r\n",
+            "-- A still visible, uninterrupted use can advance its own evidence only.\r\n",
+            "-- No general sample, projectile, channel, cooldown or TP clock is advanced.\r\n",
+            "local function sampleTailDuringCast(bot,state,at)\r\n",
+            "    local pending,ambiguous\r\n",
+            "    for key,h in pairs(state.sources) do\r\n",
+            "        local cast=h.laneCast\r\n",
+            "        if cast and cast.witness then\r\n",
+            "            if pending then\r\n",
+            "                pending.cast.witness=nil\r\n",
+            "                cast.witness=nil\r\n",
+            "                ambiguous=true\r\n",
+            "            else pending={key=key,cast=cast} end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if ambiguous or not pending then return end\r\n",
+            "    local cast=pending.cast\r\n",
+            "    local w=cast.witness\r\n",
+            "    cast.witness=nil\r\n",
+            "    if at<w.at or at-w.at>interruptObservationWindow then return end\r\n",
+            "    local enemies=GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}\r\n",
+            "    local caster\r\n",
+            "    for _,enemy in pairs(enemies) do\r\n",
+            "        if witnessKey(bot,enemy)==pending.key and J.IsValidHero(enemy) then\r\n",
+            "            if caster then return end\r\n",
+            "            caster=enemy\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not caster then return end\r\n",
+            "    local active=caster:GetCurrentActiveAbility()\r\n",
+            "    local sample=tailWitness(bot,caster,active,at,w)\r\n",
+            "    local own=J.GetObservedSourceKey(bot,bot)\r\n",
+            "    if sample and sample.clear[own]==2 then\r\n",
+            "        sample.duringCast=true\r\n",
+            "        cast.witness=sample\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 939,
+          "before": [],
+          "after": [
+            "        if state.stunned==false and not bot:HasModifier(\"modifier_stunned\")\r\n",
+            "            and (bot:IsCastingAbility() or bot:IsUsingAbility()) then\r\n",
+            "            sampleTailDuringCast(bot,state,at)\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 964,
+          "before": [],
+          "after": [
+            "-- A zero-point unit disable can land from the same direct reach used\r\n",
+            "-- to confirm a stun. Splash radius is not extra unit-target cast range.\r\n",
+            "local function laneInstantControlReach(ability, range)\r\n",
+            "    local kind = observedInterruptSkills[ability:GetName()]\r\n",
+            "    if (kind == \"stun\" or kind == \"hex\") and range > 0 and ability:GetCastPoint() == 0\r\n",
+            "        and ability:GetTargetTeam() == 2\r\n",
+            "        and (not ability.GetChannelTime or ability:GetChannelTime() <= 0) then\r\n",
+            "        return range + 32\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 973,
+          "before": [
+            "    local range = math.max(ability:GetCastRange(), ability:GetAOERadius())\r\n",
+            "    local walk = math.max(0, distance - range - 32) / math.max(1, enemy:GetCurrentMovementSpeed())\r\n"
+          ],
+          "after": [
+            "    local range = ability:GetCastRange()\r\n",
+            "    local reach = laneBudget and laneInstantControlReach(ability, range)\r\n",
+            "        or math.max(range, ability:GetAOERadius()) + 32\r\n",
+            "    local walk = math.max(0, distance - reach) / math.max(1, enemy:GetCurrentMovementSpeed())\r\n"
+          ]
+        },
+        {
+          "startLine": 976,
+          "before": [
+            "    local flight = speed > 0 and math.min(distance, range + 32) / speed or 0\r\n",
+            "    return math.max(walk, manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint() + flight\r\n"
+          ],
+          "after": [
+            "    local flight = speed > 0 and math.min(distance, reach) / speed or 0\r\n",
+            "    local release = math.max(walk, manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint()\r\n",
+            "    return release + flight, release\r\n"
+          ]
+        },
+        {
+          "startLine": 1183,
+          "before": [
+            "                            local range=a:GetCastRange()\r\n"
+          ],
+          "after": [
+            "                            local castRange=a:GetCastRange()\r\n",
+            "                            local range=castRange\r\n"
+          ]
+        },
+        {
+          "startLine": 1188,
+          "before": [],
+          "after": [
+            "                            if laneBudget and not landingDeadline then\r\n",
+            "                                -- Keep the direct approach allowance out of unseen-contact memory.\r\n",
+            "                                range=laneInstantControlReach(a,castRange) or range\r\n",
+            "                            end\r\n"
+          ]
+        },
+        {
+          "startLine": 2031,
+          "before": [],
+          "after": [
+            "local function availableLaneControl(bot,enemy,history,active,target,spell,name,exposure,forecast)\r\n",
+            "    return observedInterruptSkills[name] and (exposure or observedInterruptSkills[name] ~= \"channel\")\r\n",
+            "        and history and not history.flying[name]\r\n",
+            "        and (not active or active:GetName() == name)\r\n",
+            "        and (not target or samePublicSource(bot,target,bot))\r\n",
+            "        and spell:IsTrained() and not spell:IsPassive() and not spell:IsHidden()\r\n",
+            "        and spell:GetTargetTeam() == 2 and spell:GetCastRange() > 0\r\n",
+            "        and not bot:IsMagicImmune() and not enemy:IsSilenced()\r\n",
+            "        and not enemy:IsStunned() and not enemy:IsHexed() and not enemy:IsChanneling()\r\n",
+            "        and spell:GetManaCost() > 0\r\n",
+            "        and (forecast or (enemy:GetMana() >= spell:GetManaCost()\r\n",
+            "            and observedSpellWait(bot,enemy,spell,true) == 0))\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2049,
+          "before": [
+            "                if observedInterruptSkills[name] and (exposure or observedInterruptSkills[name] ~= \"channel\")\r\n",
+            "                    and history and not history.flying[name]\r\n",
+            "                    and (not active or active:GetName() == name)\r\n",
+            "                    and (not target or samePublicSource(bot,target,bot))\r\n",
+            "                    and spell:IsTrained() and not spell:IsPassive() and not spell:IsHidden()\r\n",
+            "                    and spell:GetTargetTeam() == 2 and spell:GetCastRange() > 0\r\n",
+            "                    and not bot:IsMagicImmune() and not enemy:IsSilenced()\r\n",
+            "                    and not enemy:IsStunned() and not enemy:IsHexed() and not enemy:IsChanneling()\r\n",
+            "                    and spell:GetManaCost() > 0\r\n",
+            "                    and (forecast or (enemy:GetMana() >= spell:GetManaCost()\r\n",
+            "                        and observedSpellWait(bot,enemy,spell,true) == 0)) then\r\n"
+          ],
+          "after": [
+            "                if availableLaneControl(bot,enemy,history,active,target,spell,name,exposure,forecast) then\r\n"
+          ]
+        },
+        {
+          "startLine": 2875,
+          "before": [],
+          "after": [
+            "function J.ShouldSaveReincarnationMana(bot,ability,ultimate)\r\n",
+            "    return bot:GetLevel()>=6 and ultimate~=nil and ultimate:GetCooldownTimeRemaining()<=3.0\r\n",
+            "        and bot:GetMana()-ability:GetManaCost()<ultimate:GetManaCost()\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- A selected deny must not consume the only chance to stop an\r\n",
+            "-- approaching disable. Compare our impact to their release, not to the\r\n",
+            "-- later arrival of a projectile that can no longer be interrupted.\r\n",
+            "function J.GetLaneDenyCover(bot,ability,deny)\r\n",
+            "    if not deny or deny:IsNull() or not deny:CanBeSeen() or not deny:IsAlive()\r\n",
+            "        or deny:GetTeam()~=bot:GetTeam() or not isUnownedLaneCreep(deny)\r\n",
+            "        or deny:GetHealth()>=deny:GetMaxHealth()*0.5 or deny:IsAttackImmune() or deny:IsInvulnerable()\r\n",
+            "        or not eligibleForTradeRetreat(bot,DotaTime()) or bot:GetAttackRange()>=326\r\n",
+            "        or not ability or not ability:IsFullyCastable() or bot:IsInvisible() or bot:IsDisarmed()\r\n",
+            "        or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')\r\n",
+            "        or bot:GetMana()<ability:GetManaCost() or J.CanNotUseAbility(bot) or J.IsAttacking(bot) or bot:GetCurrentActiveAbility()\r\n",
+            "        or not bot:WasRecentlyDamagedByAnyHero(2.0) then return end\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    if mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_LANING then return end\r\n",
+            "    local chosen,attacking=bot:GetTarget(),bot:GetAttackTarget()\r\n",
+            "    if (chosen or attacking)~=deny or (attacking and attacking~=deny)\r\n",
+            "        or GetUnitToUnitDistance(bot,deny)>bot:GetAttackRange()+50 then return end\r\n",
+            "    local speed,point=ability:GetSpecialValueFloat(\"blast_speed\"),ability:GetCastPoint()\r\n",
+            "    if not (speed>0 and speed<math.huge and point>=0) then return end\r\n",
+            "    local delay=J.GetAttackProDelayTime(bot,deny)\r\n",
+            "    if not (delay>0 and delay<=bot:GetSecondsPerAttack())\r\n",
+            "        or not J.WillKillTarget(deny,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay,true) then return end\r\n",
+            "    local emergency,risk=J.ShouldDisengageLane(bot)\r\n",
+            "    if emergency or not risk or risk.laneExit or not crossfire(bot,risk) then return end\r\n",
+            "    local observed=bot.publicInterruptCasts\r\n",
+            "    if not observed or observed.sampledAt~=DotaTime() then return end\r\n",
+            "    local first,caster\r\n",
+            "    for enemy in pairs(risk.heroThreatSources) do\r\n",
+            "        if not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy) then\r\n",
+            "            local history=observed.sources[J.GetObservedSourceKey(bot,enemy)]\r\n",
+            "            local active=enemy:GetCurrentActiveAbility()\r\n",
+            "            local target=active and enemy:GetAbilityTarget()\r\n",
+            "            for slot=0,5 do\r\n",
+            "                local control=enemy:GetAbilityInSlot(slot)\r\n",
+            "                local name=control and control:GetName()\r\n",
+            "                if availableLaneControl(bot,enemy,history,active,target,control,name,false,false) then\r\n",
+            "                    local _,release=visibleControlHitTime(bot,enemy,control,true)\r\n",
+            "                    if not first or release<first then first,caster=release,enemy end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not caster or not bot:WasRecentlyDamagedByHero(caster,2.0)\r\n",
+            "        or not J.CanCastOnNonMagicImmune(caster) or not J.CanCastOnTargetAdvanced(caster)\r\n",
+            "        or J.IsDisabled(caster) then return end\r\n",
+            "    local distance=GetUnitToUnitDistance(bot,caster)\r\n",
+            "    if distance>ability:GetCastRange() then return end\r\n",
+            "    -- Require immediate cover to win even at current distance, and\r\n",
+            "    -- delayed cover to lose even with the pursuer closing at full speed.\r\n",
+            "    local now=point+distance/speed\r\n",
+            "    local after=point+delay\r\n",
+            "    local move=math.max(0,caster:GetCurrentMovementSpeed())\r\n",
+            "    local late=after+math.max(0,distance-move*after)/(speed+move)\r\n",
+            "    if now>=first or late<=first then return end\r\n",
+            "    local longer=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow+bot:GetSecondsPerAttack(),nil,true)\r\n",
+            "    if bot:GetHealth()-longer.damage>=bot:GetMaxHealth()*laneTradeHealthReserve then return end\r\n",
+            "    return caster\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "44840b8de7ac18c31a558bfc8c42310d92eabdb0a238cf4e525e6bd834d2e2f8",
+      "resultSha256": "c01e6f3c40f501bf8fefc3e4e9e316ad9265688968812626a1bcd4ff13b1493d",
+      "issues": [
+        "LANE-DENY-COVER"
+      ],
+      "operations": [
+        {
+          "startLine": 277,
+          "before": [],
+          "after": [
+            "    if not leaving then\r\n",
+            "        local deny=bot:GetTarget() or bot:GetAttackTarget()\r\n",
+            "        local cover=deny and J.GetLaneDenyCover(bot,abilityQ,deny)\r\n",
+            "        if cover then return BOT_ACTION_DESIRE_HIGH,cover,\"deny-cover\",\"escape\" end\r\n",
+            "    end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 472,
+          "before": [
+            "\r\n",
+            "--\tif talent5:IsTrained() then return false end\r\n",
+            "\r\n",
+            "\tif nLV >= 6\r\n",
+            "\t\tand abilityR:GetCooldownTimeRemaining() <= 3.0\r\n",
+            "\t\tand ( bot:GetMana() - nAbility:GetManaCost() < abilityR:GetManaCost() )\r\n",
+            "\tthen\r\n",
+            "\t\treturn true\r\n",
+            "\tend\r\n",
+            "\r\n",
+            "\treturn false\r\n"
+          ],
+          "after": [
+            "    return J.ShouldSaveReincarnationMana(bot,nAbility,abilityR)\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "2f485d1a258e5a2bcf4caa17831cca2abc8ce88a229835a5a6a7b9ef090d7363",
+      "resultSha256": "a04de2adb9d1b94146120722bbddaed4f2103da55837380b8c8ef2f7168c22d2",
+      "issues": [
+        "LANE-DENY-COVER"
+      ],
+      "operations": [
+        {
+          "startLine": 545,
+          "before": [],
+          "after": [
+            "-- Let SkillsComplement run first for one tick only. The selected\r\n",
+            "-- creep stays explicit for its fresh check. Never cast or queue here.\r\n",
+            "local deferredDeny\r\n",
+            "local function reserveCoverTick(unit)\r\n",
+            "    if botName~=\"npc_dota_hero_skeleton_king\" or unit:GetTeam()~=bot:GetTeam()\r\n",
+            "        or not J.IsUnownedLaneCreep(unit) or bot:GetTarget()~=unit then return false end\r\n",
+            "    if deferredDeny and deferredDeny.unit==unit then return deferredDeny.at==DotaTime() end\r\n",
+            "    local blast=bot:GetAbilityByName(\"skeleton_king_hellfire_blast\")\r\n",
+            "    if not blast or J.ShouldSaveReincarnationMana(bot,blast,bot:GetAbilityByName(\"skeleton_king_reincarnation\"))\r\n",
+            "        or not J.GetLaneDenyCover(bot,blast,unit) then return false end\r\n",
+            "    deferredDeny={at=DotaTime(),unit=unit}\r\n",
+            "    if bot.xingyiLaneSafetyTrace then\r\n",
+            "        print(string.format(\"[XY deny-cover] t=%.3f hero=%s stage=wait creep=%s\",DotaTime(),botName,unit:GetUnitName()))\r\n",
+            "    end\r\n",
+            "    return true\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 584,
+          "before": [],
+          "after": [
+            "    if reserveCoverTick(unit) then return false end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

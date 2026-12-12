@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R372: 同组合击杀持平、全队领先1975，9分27秒反补后防身锤被打断; 资产 +262、兵金 +550、经验 +873、正补 +6、反补 +9，击杀0比0，全队资产 +1975",
+  "runtimeStatus": "R372 control witnesses and pre-deny cover. 2874 checks, 164 syntax files, 79 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "328e843f98065a759e7e6aa2df67bf849002ce00948a9c48e2496c187f811308",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "2f485d1a258e5a2bcf4caa17831cca2abc8ce88a229835a5a6a7b9ef090d7363",
+    "mode_team_roam_generic.lua": "a04de2adb9d1b94146120722bbddaed4f2103da55837380b8c8ef2f7168c22d2",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -147,7 +147,7 @@
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
     "BotLib/hero_shadow_shaman.lua": "763fb3eba7c57b9b8a003667146fbf88e7e58db791873f8df942a7bcb1e4127f",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
-    "BotLib/hero_skeleton_king.lua": "44840b8de7ac18c31a558bfc8c42310d92eabdb0a238cf4e525e6bd834d2e2f8",
+    "BotLib/hero_skeleton_king.lua": "c01e6f3c40f501bf8fefc3e4e9e316ad9265688968812626a1bcd4ff13b1493d",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
     "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
     "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "66eba7f106b543ba5d95d71815dd74f3981d64b4ddf83dbd596498eb9f108ee3"
+    "FunLib/jmz_func.lua": "23744177596930ce68c56e9fbdda467c25fabf63513f0d543b30a77278da8886"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -663,6 +663,15 @@
           "LANE-CROSSFIRE-HANDOFF"
         ],
         "patchSha256": "0e1034f5db13113a33fba6dfd2ea40175fdce48dbf92d6efb946438cde4b3361"
+      },
+      {
+        "kind": "deny-cover",
+        "issues": [
+          "LANE-DENY-COVER",
+          "LANE-CONTROL-REACH",
+          "LANE-CONTROL-WITNESS"
+        ],
+        "patchSha256": "9773fc31b03a62a93eb2007f642ab9bd1aebb5dbef446efdd1a213a21a99b8cb"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1470,6 +1479,13 @@
           "LANE-OFFENSE-Q-COMMIT"
         ],
         "patchSha256": "333b06648c02d47cc5e91fba992a91fc78c42d1cd3952de369948750cebe7f9a"
+      },
+      {
+        "kind": "deny-cover",
+        "issues": [
+          "LANE-DENY-COVER"
+        ],
+        "patchSha256": "9773fc31b03a62a93eb2007f642ab9bd1aebb5dbef446efdd1a213a21a99b8cb"
       }
     ],
     "BotLib/hero_sniper.lua": [
@@ -1633,6 +1649,13 @@
           "LANE-COVERED-TOWER"
         ],
         "patchSha256": "346b2110da2f58c082661c32cf5752323dc2a3ea1b0aeca0051d6c3d9fcc8dfc"
+      },
+      {
+        "kind": "deny-cover",
+        "issues": [
+          "LANE-DENY-COVER"
+        ],
+        "patchSha256": "9773fc31b03a62a93eb2007f642ab9bd1aebb5dbef446efdd1a213a21a99b8cb"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1728,17 +1751,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 161,
-    "luaTestEntries": 76,
-    "behaviorChecks": 2754,
+    "lua51Syntax": 164,
+    "luaTestEntries": 79,
+    "behaviorChecks": 2874,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R372-same-policy1valid1numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 2754,
+    "status": "R372 control witnesses and pre-deny cover, complete 2874/164syntax/79entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 2874,
     "lastCompleteVerification": {
       "behaviorCode": "b510303830f7aeaa6108167604dec29ec7541e09",
       "lua51Syntax": 161,
@@ -1746,8 +1769,8 @@
       "behaviorChecks": 2754,
       "evidence": "docs/BOT_CROSSFIRE_TP_20261212.md"
     },
-    "targetedBehaviorChecks": 153,
-    "targetedLuaTestEntries": 4,
+    "targetedBehaviorChecks": 120,
+    "targetedLuaTestEntries": 3,
     "modifiedLuaSyntaxChecks": 8,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",

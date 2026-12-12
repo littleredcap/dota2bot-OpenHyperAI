@@ -109,6 +109,7 @@ return function(hero, choice, outfit)
         function u:GetSecondsPerAttack()return 1.5 end
         function u:GetMovementDirectionStability()return 1 end
         function u:GetAnimActivity()return 0 end
+        function u:GetTarget()return self.selectedTarget end
         function u:GetAttackTarget()return self.target end
         function u:GetActiveMode()return 1 end
         function u:GetNetWorth()return 6000 end

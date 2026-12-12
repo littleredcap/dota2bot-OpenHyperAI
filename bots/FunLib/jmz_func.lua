@@ -709,6 +709,83 @@ local fireName = "dragon_knight_breathe_fire"
 local tailName = "dragon_knight_dragon_tail"
 local burnModifier = "modifier_dragonknight_breathefire_reduction"
 
+-- The witness must never register identities on a supplemental frame.
+-- Reuse the public primary-body rules and reject local duplicates.
+local function witnessKey(bot,unit)
+    local visible=readVisibleSource(unit)
+    local key=visible and visible.identity
+    if key and not bot.publicSourceIdentity.ambiguous[key] then return key end
+end
+
+local function witnessAllies(bot)
+    local allies={}
+    for _,ally in pairs(GetUnitList(UNIT_LIST_ALLIED_HEROES) or {}) do
+        local key=witnessKey(bot,ally)
+        if key and J.IsValidHero(ally) and ally:GetTeam()==bot:GetTeam()
+            and GetUnitToUnitDistance(bot,ally)<=1600 then
+            if allies[key]~=nil then allies[key]=false else allies[key]=ally end
+        end
+    end
+    return allies
+end
+
+-- For an instant melee Tail, remember only the visible, unstunned
+-- primary bodies from this particular use. The release still needs a
+-- unique public spend and simultaneous damage to a newly stunned victim.
+local function tailWitness(bot,enemy,active,at,prior)
+    if not active or active:GetName()~=tailName or active:GetCastPoint()~=0
+        or active:GetCastRange()~=150 or not enemy:IsUsingAbility()
+        or not active:IsTrained() or active:IsHidden() or active:IsPassive()
+        or hasVisibleControlRefresh(enemy) or not witnessKey(bot,enemy)
+        or GetUnitToUnitDistance(bot,enemy)>1600 then return nil end
+    local ok,capacity=pcall(function()return enemy:GetMaxMana()end)
+    local mana=type(enemy.GetMana)=="function" and enemy:GetMana()
+    local cost=active:GetManaCost()
+    if not ok or type(capacity)~="number" or type(mana)~="number" or type(cost)~="number"
+        or not (capacity<math.huge and capacity>=mana and mana>=cost and cost>0) then return nil end
+    local target=enemy:GetAbilityTarget()
+    local intended=target and witnessKey(bot,target)
+    if target and not intended then return nil end
+    local level=active:GetLevel()
+    local elapsed=prior and at-prior.at
+    local continued=prior and elapsed>=0 and elapsed<=interruptObservationWindow
+        and capacity==prior.capacity and cost==prior.cost and level==prior.level
+        and math.abs(mana-prior.mana)<=2 and intended==prior.intended
+    local w={at=at,level=level,cost=cost,mana=mana,capacity=capacity,intended=intended,clear={}}
+    for key,ally in pairs(witnessAllies(bot)) do
+        if ally and (not intended or intended==key)
+            and not ally:HasModifier("modifier_stunned") then
+            local before=continued and prior.clear[key]
+            w.clear[key]=before and (elapsed>0 or before==2) and 2 or 1
+        end
+    end
+    if next(w.clear) then return w end
+end
+
+local function witnessedTail(bot,enemy,w,at,stunned,mana)
+    if type(mana)~='number' or at<=w.at or at-w.at>interruptObservationWindow or at>=600 or at<0
+        or hasVisibleControlRefresh(enemy) or GetUnitToUnitDistance(bot,enemy)>1600 then return end
+    local ok,capacity=pcall(function()return enemy:GetMaxMana()end)
+    if not ok or capacity~=w.capacity then return end
+    local elapsed=at-w.at
+    local spell=uniqueSpentSpell(enemy,w,mana,elapsed)
+    if not spell or spell:GetName()~=tailName or spell:GetLevel()~=w.level
+        or spell:GetCastRange()~=150 or spell:GetCastPoint()~=0 or spell:GetManaCost()~=w.cost then return end
+    local victim
+    for key,ally in pairs(witnessAllies(bot)) do
+        if ally and w.clear[key]==2
+            and GetUnitToUnitDistance(ally,enemy)<=spell:GetCastRange()+32
+            and ally:HasModifier("modifier_stunned") and ally:WasRecentlyDamagedByHero(enemy,elapsed+0.04) then
+            if victim then return end
+            victim=ally
+        end
+    end
+    if not victim then return end
+    local own=witnessKey(bot,victim)==J.GetObservedSourceKey(bot,bot)
+    if own~=stunned or (own and not w.duringCast) then return end
+    return observedSpell(enemy,spell),own and "own-cast-witness" or "ally-hit-and-mana"
+end
+
 -- Retain only values from consecutive visible samples. A zero-point spell
 -- can show as in use while approaching, with no cast phase or unit target.
 -- This observation alone cannot certify a cast or a primary victim.
@@ -748,13 +825,18 @@ local function observeLaneRelease(bot,enemy,history,active,name,spell,at,elapsed
             local level=active:GetLevel()
             -- Require distinct consecutive visible frames of this use.
             -- Multiple risk queries in a single frame add no evidence.
-            local repeated=prior and prior.name==name and prior.level==level and prior.capacity==capacity
+            local repeated=prior and not prior.allyOnly and prior.name==name and prior.level==level and prior.capacity==capacity
                 and (fresh or (elapsed==0 and prior.repeated))
             history.laneCast={name=name,level=level,capacity=capacity,repeated=repeated}
         end
+        local w=tailWitness(bot,enemy,active,at,prior and prior.witness)
+        if w then
+            history.laneCast=history.laneCast or {name=name,level=w.level,capacity=capacity,allyOnly=true}
+            history.laneCast.witness=w
+        end
         return nil,hit
     end
-    if not prior or active or not spell or prior.capacity~=capacity
+    if not prior or prior.allyOnly or active or not spell or prior.capacity~=capacity
         or spell:GetName()~=prior.name or spell:GetLevel()~=prior.level then return nil,hit end
     if prior.name==tailName then
         -- The caller still requires a unique debit, new stun and damage
@@ -828,6 +910,7 @@ local function observeInterruptCasts(bot, enemies, projectiles)
                 local name = active and active:GetName()
                 local checkDebit = fresh and (justStunned or (history.laneCast and not active))
                 local matched = checkDebit and uniqueSpentSpell(enemy,history,mana,elapsed)
+                local witness=history.laneCast and history.laneCast.witness
                 local extended, fire = observeLaneRelease(bot,enemy,history,active,name,matched,at,elapsed,fresh)
                 if fire then
                     fireAmbiguous = fireSource ~= nil
@@ -862,6 +945,10 @@ local function observeInterruptCasts(bot, enemies, projectiles)
                             stunReceipt = extended.repeated and "repeated-use-hit" or "witnessed-instant-hit"
                         end
                     end
+                end
+                if not justStunned and not active and witness then
+                    confirmedStun,stunReceipt=witnessedTail(bot,enemy,witness,at,stunned,mana)
+                    laneOnly=true
                 end
                 if confirmedStun then
                     ambiguous = stunSource ~= nil
@@ -927,6 +1014,44 @@ local function sampleFireImpact(bot,state,at)
     end
 end
 
+-- The normal risk pass may be skipped while our own spell winds up.
+-- A still visible, uninterrupted use can advance its own evidence only.
+-- No general sample, projectile, channel, cooldown or TP clock is advanced.
+local function sampleTailDuringCast(bot,state,at)
+    local pending,ambiguous
+    for key,h in pairs(state.sources) do
+        local cast=h.laneCast
+        if cast and cast.witness then
+            if pending then
+                pending.cast.witness=nil
+                cast.witness=nil
+                ambiguous=true
+            else pending={key=key,cast=cast} end
+        end
+    end
+    if ambiguous or not pending then return end
+    local cast=pending.cast
+    local w=cast.witness
+    cast.witness=nil
+    if at<w.at or at-w.at>interruptObservationWindow then return end
+    local enemies=GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
+    local caster
+    for _,enemy in pairs(enemies) do
+        if witnessKey(bot,enemy)==pending.key and J.IsValidHero(enemy) then
+            if caster then return end
+            caster=enemy
+        end
+    end
+    if not caster then return end
+    local active=caster:GetCurrentActiveAbility()
+    local sample=tailWitness(bot,caster,active,at,w)
+    local own=J.GetObservedSourceKey(bot,bot)
+    if sample and sample.clear[own]==2 then
+        sample.duringCast=true
+        cast.witness=sample
+    end
+end
+
 -- Catch the first public stun frame before ability/item gates. A later
 -- Treads switch can erase the exact mana spend from the next risk sample.
 -- Feed the existing observer only once, with its own freshness rules.
@@ -937,6 +1062,10 @@ function J.ObserveLaneStunEdge(bot)
     if at < 0 or at >= 600 or at <= state.sampledAt then return end
     if state.stunned ~= false or not bot:HasModifier("modifier_stunned")
         or at-state.sampledAt > interruptObservationWindow then
+        if state.stunned==false and not bot:HasModifier("modifier_stunned")
+            and (bot:IsCastingAbility() or bot:IsUsingAbility()) then
+            sampleTailDuringCast(bot,state,at)
+        end
         sampleFireImpact(bot,state,at)
         return
     end
@@ -962,6 +1091,17 @@ local function controlProjectileSpeed(ability)
     return speed
 end
 
+-- A zero-point unit disable can land from the same direct reach used
+-- to confirm a stun. Splash radius is not extra unit-target cast range.
+local function laneInstantControlReach(ability, range)
+    local kind = observedInterruptSkills[ability:GetName()]
+    if (kind == "stun" or kind == "hex") and range > 0 and ability:GetCastPoint() == 0
+        and ability:GetTargetTeam() == 2
+        and (not ability.GetChannelTime or ability:GetChannelTime() <= 0) then
+        return range + 32
+    end
+end
+
 local function visibleControlHitTime(bot, enemy, ability, laneBudget)
     local manaWait = 0
     local deficit = ability:GetManaCost() - enemy:GetMana()
@@ -971,11 +1111,14 @@ local function visibleControlHitTime(bot, enemy, ability, laneBudget)
         manaWait = deficit / regen
     end
     local distance = GetUnitToUnitDistance(bot, enemy)
-    local range = math.max(ability:GetCastRange(), ability:GetAOERadius())
-    local walk = math.max(0, distance - range - 32) / math.max(1, enemy:GetCurrentMovementSpeed())
+    local range = ability:GetCastRange()
+    local reach = laneBudget and laneInstantControlReach(ability, range)
+        or math.max(range, ability:GetAOERadius()) + 32
+    local walk = math.max(0, distance - reach) / math.max(1, enemy:GetCurrentMovementSpeed())
     local speed = controlProjectileSpeed(ability)
-    local flight = speed > 0 and math.min(distance, range + 32) / speed or 0
-    return math.max(walk, manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint() + flight
+    local flight = speed > 0 and math.min(distance, reach) / speed or 0
+    local release = math.max(walk, manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint()
+    return release + flight, release
 end
 
 local openingTradeActors = {
@@ -1181,11 +1324,16 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                         end
                         local raw=math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))
                         if raw>0 then
-                            local range=a:GetCastRange()
+                            local castRange=a:GetCastRange()
+                            local range=castRange
                             if range<=0 then range=a:GetAOERadius() end
                             local forecastControl=estimateFreshControl and observedInterruptSkills[a:GetName()]
                             if forecastControl then range=math.max(range,a:GetAOERadius())+32 end
                             range=math.max(0,range);observedReach=math.max(observedReach,range)
+                            if laneBudget and not landingDeadline then
+                                -- Keep the direct approach allowance out of unseen-contact memory.
+                                range=laneInstantControlReach(a,castRange) or range
+                            end
                             local kind=a:GetDamageType()
                             if kind~=DAMAGE_TYPE_PHYSICAL and kind~=DAMAGE_TYPE_PURE then kind=DAMAGE_TYPE_MAGICAL end
                             local damage=bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)
@@ -2029,6 +2177,20 @@ end
 -- Before the first hit, consider only direct controls in the current
 -- public observation. Waiting for mana or walking away after a release
 -- cannot qualify as getting out before the enemy casts.
+local function availableLaneControl(bot,enemy,history,active,target,spell,name,exposure,forecast)
+    return observedInterruptSkills[name] and (exposure or observedInterruptSkills[name] ~= "channel")
+        and history and not history.flying[name]
+        and (not active or active:GetName() == name)
+        and (not target or samePublicSource(bot,target,bot))
+        and spell:IsTrained() and not spell:IsPassive() and not spell:IsHidden()
+        and spell:GetTargetTeam() == 2 and spell:GetCastRange() > 0
+        and not bot:IsMagicImmune() and not enemy:IsSilenced()
+        and not enemy:IsStunned() and not enemy:IsHexed() and not enemy:IsChanneling()
+        and spell:GetManaCost() > 0
+        and (forecast or (enemy:GetMana() >= spell:GetManaCost()
+            and observedSpellWait(bot,enemy,spell,true) == 0))
+end
+
 local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast)
     if risk.disengage or bot:GetAttackTarget() or (bot:GetTarget() and not pursuing) or J.IsAttacking(bot)
         or J.CanNotUseAction(bot) or bot:IsRooted() or bot:GetCurrentActiveAbility() then
@@ -2047,17 +2209,7 @@ local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline
             for slot=0,5 do
                 local spell = enemy:GetAbilityInSlot(slot)
                 local name = spell and spell:GetName()
-                if observedInterruptSkills[name] and (exposure or observedInterruptSkills[name] ~= "channel")
-                    and history and not history.flying[name]
-                    and (not active or active:GetName() == name)
-                    and (not target or samePublicSource(bot,target,bot))
-                    and spell:IsTrained() and not spell:IsPassive() and not spell:IsHidden()
-                    and spell:GetTargetTeam() == 2 and spell:GetCastRange() > 0
-                    and not bot:IsMagicImmune() and not enemy:IsSilenced()
-                    and not enemy:IsStunned() and not enemy:IsHexed() and not enemy:IsChanneling()
-                    and spell:GetManaCost() > 0
-                    and (forecast or (enemy:GetMana() >= spell:GetManaCost()
-                        and observedSpellWait(bot,enemy,spell,true) == 0)) then
+                if availableLaneControl(bot,enemy,history,active,target,spell,name,exposure,forecast) then
                     local arrival = visibleControlHitTime(bot,enemy,spell,true)
                     if arrival >= 0 and arrival < (attackDeadline or cycle) and (forecast or not pursuing
                         or GetUnitToUnitDistance(bot,enemy) <= spell:GetCastRange()+32) then
@@ -2873,6 +3025,70 @@ function J.LaneRecoveryCover(bot,channel,count)
 end
 
 -- Skill selection shares the movement owner's current exit decision.
+function J.ShouldSaveReincarnationMana(bot,ability,ultimate)
+    return bot:GetLevel()>=6 and ultimate~=nil and ultimate:GetCooldownTimeRemaining()<=3.0
+        and bot:GetMana()-ability:GetManaCost()<ultimate:GetManaCost()
+end
+
+-- A selected deny must not consume the only chance to stop an
+-- approaching disable. Compare our impact to their release, not to the
+-- later arrival of a projectile that can no longer be interrupted.
+function J.GetLaneDenyCover(bot,ability,deny)
+    if not deny or deny:IsNull() or not deny:CanBeSeen() or not deny:IsAlive()
+        or deny:GetTeam()~=bot:GetTeam() or not isUnownedLaneCreep(deny)
+        or deny:GetHealth()>=deny:GetMaxHealth()*0.5 or deny:IsAttackImmune() or deny:IsInvulnerable()
+        or not eligibleForTradeRetreat(bot,DotaTime()) or bot:GetAttackRange()>=326
+        or not ability or not ability:IsFullyCastable() or bot:IsInvisible() or bot:IsDisarmed()
+        or bot:HasModifier('modifier_skeleton_king_reincarnation_scepter_active')
+        or bot:GetMana()<ability:GetManaCost() or J.CanNotUseAbility(bot) or J.IsAttacking(bot) or bot:GetCurrentActiveAbility()
+        or not bot:WasRecentlyDamagedByAnyHero(2.0) then return end
+    local mode=bot:GetActiveMode()
+    if mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_LANING then return end
+    local chosen,attacking=bot:GetTarget(),bot:GetAttackTarget()
+    if (chosen or attacking)~=deny or (attacking and attacking~=deny)
+        or GetUnitToUnitDistance(bot,deny)>bot:GetAttackRange()+50 then return end
+    local speed,point=ability:GetSpecialValueFloat("blast_speed"),ability:GetCastPoint()
+    if not (speed>0 and speed<math.huge and point>=0) then return end
+    local delay=J.GetAttackProDelayTime(bot,deny)
+    if not (delay>0 and delay<=bot:GetSecondsPerAttack())
+        or not J.WillKillTarget(deny,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay,true) then return end
+    local emergency,risk=J.ShouldDisengageLane(bot)
+    if emergency or not risk or risk.laneExit or not crossfire(bot,risk) then return end
+    local observed=bot.publicInterruptCasts
+    if not observed or observed.sampledAt~=DotaTime() then return end
+    local first,caster
+    for enemy in pairs(risk.heroThreatSources) do
+        if not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy) then
+            local history=observed.sources[J.GetObservedSourceKey(bot,enemy)]
+            local active=enemy:GetCurrentActiveAbility()
+            local target=active and enemy:GetAbilityTarget()
+            for slot=0,5 do
+                local control=enemy:GetAbilityInSlot(slot)
+                local name=control and control:GetName()
+                if availableLaneControl(bot,enemy,history,active,target,control,name,false,false) then
+                    local _,release=visibleControlHitTime(bot,enemy,control,true)
+                    if not first or release<first then first,caster=release,enemy end
+                end
+            end
+        end
+    end
+    if not caster or not bot:WasRecentlyDamagedByHero(caster,2.0)
+        or not J.CanCastOnNonMagicImmune(caster) or not J.CanCastOnTargetAdvanced(caster)
+        or J.IsDisabled(caster) then return end
+    local distance=GetUnitToUnitDistance(bot,caster)
+    if distance>ability:GetCastRange() then return end
+    -- Require immediate cover to win even at current distance, and
+    -- delayed cover to lose even with the pursuer closing at full speed.
+    local now=point+distance/speed
+    local after=point+delay
+    local move=math.max(0,caster:GetCurrentMovementSpeed())
+    local late=after+math.max(0,distance-move*after)/(speed+move)
+    if now>=first or late<=first then return end
+    local longer=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow+bot:GetSecondsPerAttack(),nil,true)
+    if bot:GetHealth()-longer.damage>=bot:GetMaxHealth()*laneTradeHealthReserve then return end
+    return caster
+end
+
 function J.IsEndingLaneTrade(bot)
     if not eligibleForTradeRetreat(bot, DotaTime()) then return false end
     local _, risk = J.ShouldDisengageLane(bot)

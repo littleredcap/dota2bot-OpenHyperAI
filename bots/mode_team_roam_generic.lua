@@ -543,6 +543,23 @@ end
 
 -- Both existing Think attack paths share the same final public eligibility
 -- check. A discarded Lua selection never cancels an engine swing or a queue.
+-- Let SkillsComplement run first for one tick only. The selected
+-- creep stays explicit for its fresh check. Never cast or queue here.
+local deferredDeny
+local function reserveCoverTick(unit)
+    if botName~="npc_dota_hero_skeleton_king" or unit:GetTeam()~=bot:GetTeam()
+        or not J.IsUnownedLaneCreep(unit) or bot:GetTarget()~=unit then return false end
+    if deferredDeny and deferredDeny.unit==unit then return deferredDeny.at==DotaTime() end
+    local blast=bot:GetAbilityByName("skeleton_king_hellfire_blast")
+    if not blast or J.ShouldSaveReincarnationMana(bot,blast,bot:GetAbilityByName("skeleton_king_reincarnation"))
+        or not J.GetLaneDenyCover(bot,blast,unit) then return false end
+    deferredDeny={at=DotaTime(),unit=unit}
+    if bot.xingyiLaneSafetyTrace then
+        print(string.format("[XY deny-cover] t=%.3f hero=%s stage=wait creep=%s",DotaTime(),botName,unit:GetUnitName()))
+    end
+    return true
+end
+
 function X.SubmitSelectedAttack(unit, source)
     local blocked=bot:IsDisarmed() or bot:IsHexed() or X.WillBreakInvisible(bot)
         or bot:GetCurrentActionType()==BOT_ACTION_TYPE_DELAY
@@ -582,6 +599,7 @@ function X.SubmitSelectedAttack(unit, source)
             bot:SetTarget(unit)
         end
     end
+    if reserveCoverTick(unit) then return false end
     bot:Action_AttackUnit(unit,true)
     return true
 end
