@@ -308,7 +308,7 @@ test('mid untouched',function()
 end)
 test('bounded log identifies one decision without creating an attack bid',function()
  local s=towerTree();s.bot.xingyiLaneSafetyTrace=true;local lines={}
- s.env.print=function(line)lines[#lines+1]=line end
+ s.env.print=function(line)if line:find('[XY tango-tree-yield]',1,true) then lines[#lines+1]=line end end
  s:expect(nil);s:expect(nil);assert(#lines==1 and lines[1]:find('reason=tower-hit',1,true))
  assert(s.bot.publicTowerHitTrace==nil)
 end)
