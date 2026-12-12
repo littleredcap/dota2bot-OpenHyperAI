@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "After R375: retreat cast handoff and flagbearer timing. 3232 checks, 173 syntax files, 87 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
+  "runtimeStatus": "After R375: paired creep eligibility and in-channel follow-up. 3347 checks, 174 syntax files, 88 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "0897f9f942eb44825b52e2632a4f0a473d76a81e8d0e398e22cadb9d224a6b3a",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "cfc25950b60af6a0868ed7c60d70428c0d2b48f07494b59501b709db0128b4f0",
+    "mode_team_roam_generic.lua": "7b1deaf39eb63e8bc117b40a55f896ef92c593a2f4ee406c61f7dd315263eb5b",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "a6e305f4898b05455c50ec466a265b72b0f3e840c1d5feac6e138a5577c34f1e"
+    "FunLib/jmz_func.lua": "78d9765270fd9e96da914eae23bc118d1fcd28cdddf88a6214e76abe8434762a"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -698,6 +698,13 @@
           "LANE-FLAG-WINDUP"
         ],
         "patchSha256": "373041213328fcb1a9bb895dee996ca69e94ff40c339bd8db4fd728129ef2bab"
+      },
+      {
+        "kind": "lane-channel-pair",
+        "issues": [
+          "LANE-CHANNEL-FOLLOW"
+        ],
+        "patchSha256": "04def846908b9f1418ac39efaca0e791eb6683c6e78201bac02f90aba8215399"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1726,6 +1733,14 @@
           "LANE-CONTESTED-FLAG"
         ],
         "patchSha256": "373041213328fcb1a9bb895dee996ca69e94ff40c339bd8db4fd728129ef2bab"
+      },
+      {
+        "kind": "lane-channel-pair",
+        "issues": [
+          "LANE-JOINT-CREEP",
+          "LANE-CHANNEL-FOLLOW"
+        ],
+        "patchSha256": "04def846908b9f1418ac39efaca0e791eb6683c6e78201bac02f90aba8215399"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1828,17 +1843,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 173,
-    "luaTestEntries": 87,
-    "behaviorChecks": 3232,
+    "lua51Syntax": 174,
+    "luaTestEntries": 88,
+    "behaviorChecks": 3347,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "After R375: retreat cast handoff and flagbearer timing, complete 3232/173syntax/87entries, strict origin, unplayed",
-    "expectedBehaviorChecks": 3232,
+    "status": "After R375: paired creep eligibility and in-channel follow-up, complete 3347/174syntax/88entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 3347,
     "lastCompleteVerification": {
       "behaviorCode": "b93a6260f48ac754e071d0a1f842b7197faaeb15",
       "lua51Syntax": 173,
@@ -1846,9 +1861,9 @@
       "behaviorChecks": 3232,
       "evidence": "docs/BOT_LANE_ESCAPE_FLAG_20261212.md"
     },
-    "targetedBehaviorChecks": 103,
-    "targetedLuaTestEntries": 2,
-    "modifiedLuaSyntaxChecks": 5,
+    "targetedBehaviorChecks": 115,
+    "targetedLuaTestEntries": 1,
+    "modifiedLuaSyntaxChecks": 3,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

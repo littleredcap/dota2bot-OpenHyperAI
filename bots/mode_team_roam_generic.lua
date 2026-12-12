@@ -21,6 +21,7 @@ local botName = bot:GetUnitName();
 local cAbility = nil;
 
 local targetUnit = nil;
+local jointCreep
 local selectedRetreat = false;
 
 local towerCreepMode = false;
@@ -49,6 +50,7 @@ local pickedItem = nil;
 local function releaseSelection(unit)
     if unit == nil then return end
     if targetUnit == unit then targetUnit = nil end
+    if jointCreep == unit then jointCreep = nil end
     if towerCreep == unit then
         coveredPush=nil
         towerCreep=nil; towerCreepMode=false; towerTime=0; towerCreepTime=0
@@ -243,7 +245,51 @@ local function stepToCoveredTower(tower,plan)
 end
 
 --可优化补充捡物品的逻辑在这里,移动换物品的逻辑到物品购买里
+-- An optional bid after ordinary role, lane and tower work. Never set a
+-- sticky hero target or issue an attack order from outside attack range.
+local channelPick,channelLeg
+local function channelHit(risk)
+    if not beSpecialCarry or towerCreepMode or targetUnit or pickedItem or coveredPush or X.CanNotUseAttack(bot) then return end
+    local at=DotaTime()
+    if channelLeg then
+        if at<channelLeg.start or at>=channelLeg.ends then channelLeg=nil
+        elseif channelLeg.done or at>=channelLeg.arrive then return end
+    end
+    local target,step,left=J.LaneChannelHit(bot,risk)
+    if not target then return end
+    local key=J.GetObservedSourceKey(bot,target)
+    if type(key)~="string" or (channelLeg and channelLeg.key~=key) then return end
+    return key,target,step,left
+end
+
+local function submitChannelHit(expected,risk)
+    local key,unit,step,left=channelHit(risk)
+    if key~=expected then return end
+    local at=DotaTime()
+    if not channelLeg then
+        channelLeg={key=key,start=at,ends=at+left,arrive=at+step/bot:GetCurrentMovementSpeed()+0.2}
+    end
+    local stage
+    if step>0 then
+        if channelLeg.stepped then return end
+        local point=J.GetUnitTowardDistanceLocation(bot,unit,step)
+        if not IsLocationPassable(point) then channelLeg.done=true;return end
+        channelLeg.stepped=true
+        bot:Action_MoveToLocation(point)
+        stage="step"
+    else
+        channelLeg.done=true
+        if not X.SubmitSelectedAttack(unit,"channel-follow") then return end
+        stage="attack"
+    end
+    if bot.xingyiLaneSafetyTrace then
+        print(string.format("[XY channel-follow] t=%.3f hero=%s stage=%s target=%s distance=%.1f left=%.3f",
+            at,botName,stage,unit:GetUnitName(),GetUnitToUnitDistance(bot,unit),left))
+    end
+end
+
 function GetDesire()
+    channelPick=nil
     selectedRetreat = false
     if bot:IsAlive() then
         local emergency, risk = J.ShouldDisengageLane(bot)
@@ -360,12 +406,13 @@ function GetDesire()
 	end
 	
     -- Recheck before the sticky target and tower-preparation bids.
-    if targetUnit and (not X.CanBeAttacked(targetUnit) or towerTakesFirst(targetUnit)) then releaseSelection(targetUnit) end
+    if targetUnit and (not X.CanBeAttacked(targetUnit) or towerTakesFirst(targetUnit) or not X.StillHasJointHit(targetUnit)) then releaseSelection(targetUnit) end
     if towerCreepMode and not coveredPush and towerCreep and (not X.CanBeAttacked(towerCreep) or towerTakesFirst(towerCreep)) then releaseSelection(towerCreep) end
 
-    local npcTarget,targetDesire=roleTarget()
+    local npcTarget,targetDesire,joint=roleTarget()
     if npcTarget and not towerTakesFirst(npcTarget) then
         if coveredPush then noteCover("priority",towerCreep,"role-target");releaseSelection(towerCreep) end
+        if joint or jointCreep~=npcTarget then jointCreep=joint and npcTarget or nil end
         targetUnit=npcTarget
         bot:SetTarget(npcTarget)
         return targetDesire
@@ -417,9 +464,12 @@ function GetDesire()
 			return BOT_MODE_DESIRE_ABSOLUTE *0.9;
 		end
 	end
-	
-	
-	return 0.0;
+    local sample=bot.publicLaneThreat
+    if sample and sample.at==DotaTime() then
+        channelPick=channelHit(sample.risk)
+        if channelPick then return BOT_MODE_DESIRE_VERYHIGH end
+    end
+    return 0.0;
 	
 end
 
@@ -430,6 +480,9 @@ function OnStart()
 end
 
 function OnEnd()
+    channelPick=nil
+    jointCreep=nil
+    if channelLeg then channelLeg.done=true end
     selectedRetreat = false
     if bot.publicLaneRetreat then bot.publicLaneRetreat.stationary=nil end
     if coveredPush then noteCover("yield",towerCreep,"mode-end") end
@@ -454,6 +507,8 @@ function Think()
     local exit = risk and risk.laneExit
     local alternate = bot.publicLaneRetreat and J.RecheckLaneRetreatProgress(bot,risk)
     if selectedRetreat or emergency or exit then
+        channelPick=nil
+        if channelLeg then channelLeg.done=true end
         if coveredPush then noteCover("yield",towerCreep,"retreat");releaseSelection(towerCreep) end
         selectedRetreat = false
         if not emergency and not exit then return end
@@ -498,8 +553,14 @@ function Think()
     end
 	if J.CanNotUseAction(bot) then return end
 	
-	if towerCreepMode 
-	then
+    if channelPick then
+        local expected=channelPick
+        channelPick=nil
+        submitChannelHit(expected,risk)
+        return
+    end
+    if towerCreepMode
+    then
 		X.SubmitSelectedAttack(towerCreep,"tower-creep");
 		return;	
 	end
@@ -649,9 +710,14 @@ function X.SubmitSelectedAttack(unit, source)
                     DotaTime(),bot:GetUnitName(),unit:GetUnitName(),replacement:GetUnitName(),replacement:GetHealth()))
             end
             unit=replacement
+            jointCreep=nil
             targetUnit=unit
             bot:SetTarget(unit)
         end
+    end
+    if source=="selected" and unit==jointCreep and not X.StillHasJointHit(unit) then
+        releaseSelection(unit)
+        return false
     end
     if reserveCoverTick(unit) then return false end
     bot:Action_AttackUnit(unit,true)
@@ -824,82 +890,11 @@ function X.SupportFindTarget( bot )
 		and bot:DistanceFromFountain() > 3800
 		and J.GetDistanceFromEnemyFountain(bot) > 5000
 	 then
-	     local nAllies = bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE);
-		 local nNum = X.GetCanTogetherCount(nAllies)
-		 local centerAlly = X.GetMostDamageUnit(nAllies);
-		 if centerAlly ~= nil and nNum >= 2
-		 then
-			 
-			local nTowerCreeps = centerAlly:GetNearbyLaneCreeps(1600,true);
-			local nAllyTower = bot:GetNearbyTowers(1400,false);
-			if(nAllyTower[1] ~= nil and nAllyTower[1]:GetAttackTarget() ~= nil)
-			then
-				local nTowerDamage = nAllyTower[1]:GetAttackDamage();
-				local nTowerTarget = nAllyTower[1]:GetAttackTarget();
-				for _,creep in pairs(nTowerCreeps)
-				do
-					if  nTowerTarget == creep
-						and X.CanBeAttacked(creep)
-						and creep:GetHealth() < X.GetLastHitHealth(nAllyTower[1],creep)
-						and creep:GetHealth() > X.GetLastHitHealth(bot,creep)
-					then
-						local togetherDamage = 0;
-						local togetherCount = 0;
-						for _,ally in pairs(nAllies)
-						do
-							if X.CanAttackTogether(ally)
-								and GetUnitToUnitDistance(ally,creep) <= ally:GetAttackRange() +50
-							then
-								togetherDamage = ally:GetAttackDamage() + togetherDamage;
-								togetherCount =  togetherCount +1;
-							end
-						end
-						if X.IsLastHitCreep(creep,togetherDamage)
-						   and togetherCount >= 2
-						   and GetUnitToUnitDistance(bot,creep) <= bot:GetAttackRange() +50
-						then
-							return creep,BOT_MODE_DESIRE_ABSOLUTE;
-						end
-					end
-				end
-		    end
-			
-			local nWillAttackCreeps = X.GetExceptRangeLastHitCreep(true, centerAlly:GetAttackDamage() * 1.2, 0, 800, centerAlly);
-			if nWillAttackCreeps == nil 
-				or not X.IsOthersTarget(nWillAttackCreeps)
-			then				
-				local nDenyCreeps = centerAlly:GetNearbyCreeps(1600,false);
-				for _,creep in pairs(nDenyCreeps)
-				do
-					if X.CanBeAttacked(creep)
-						and creep:GetHealth()/creep:GetMaxHealth() < 0.5
-						and not X.IsLastHitCreep(creep,denyDamage)
-					then
-						local togetherDamage = 0;
-						local togetherCount = 0;
-						for _,ally in pairs(nAllies)
-						do
-							if X.CanAttackTogether(ally)
-								and GetUnitToUnitDistance(ally,creep) <= ally:GetAttackRange() + 150 
-							then
-								togetherDamage = ally:GetAttackDamage() + togetherDamage;
-								togetherCount = togetherCount +1;
-							end
-						end
-						if X.IsLastHitCreep(creep,togetherDamage)
-						   and togetherCount >= 2
-						   and GetUnitToUnitDistance(bot,creep) <= bot:GetAttackRange() + 150
-						then
-							return creep,BOT_MODE_DESIRE_HIGH;
-						end
-					end
-				end
-			end
-		end
-		
-	end
-	
-	local nNearbyEnemyHeroes = bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE);
+        local creep,desire,joint=X.GetJointCreepTarget(denyDamage)
+        if creep then return creep,desire,joint end
+    end
+
+    local nNearbyEnemyHeroes = bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE);
 	local nEnemyLaneCreep = bot:GetNearbyLaneCreeps(1200, true);
 	local nWillAttackCreeps = X.GetExceptRangeLastHitCreep(true, attackDamage *1.2, 0, nAttackRange + 120, bot);
 	if  IsModeSuitHit
@@ -1142,83 +1137,11 @@ function X.CarryFindTarget( bot )
 		and bot:DistanceFromFountain() > 3800
 		and J.GetDistanceFromEnemyFountain(bot) > 5000
 	 then
-	     local nAllies = bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE);
-		 local nNum = X.GetCanTogetherCount(nAllies)
-		 local centerAlly = X.GetMostDamageUnit(nAllies);
-		 if centerAlly ~= nil and nNum >= 2
-		 then
-			 
-			local nTowerCreeps = centerAlly:GetNearbyLaneCreeps(1600,true);
-			local nAllyTower = bot:GetNearbyTowers(1400,false);
-			if(nAllyTower[1] ~= nil and nAllyTower[1]:GetAttackTarget() ~= nil)
-			then
-				local nTowerDamage = nAllyTower[1]:GetAttackDamage();
-				local nTowerTarget = nAllyTower[1]:GetAttackTarget();
-				for _,creep in pairs(nTowerCreeps)
-				do
-					if  nTowerTarget == creep
-						and X.CanBeAttacked(creep)
-						and creep:GetHealth() < X.GetLastHitHealth(nAllyTower[1],creep)
-						and creep:GetHealth() > X.GetLastHitHealth(bot,creep)
-					then
-						local togetherDamage = 0;
-						local togetherCount = 0;
-						for _,ally in pairs(nAllies)
-						do
-							if X.CanAttackTogether(ally)
-								and GetUnitToUnitDistance(ally,creep) <= ally:GetAttackRange() +50
-							then
-								togetherDamage = ally:GetAttackDamage() + togetherDamage;
-								togetherCount =  togetherCount +1;
-							end
-						end
-						if X.IsLastHitCreep(creep,togetherDamage)
-						   and togetherCount >= 2
-						   and GetUnitToUnitDistance(bot,creep) <= bot:GetAttackRange() +50
-						then
-							return creep,BOT_MODE_DESIRE_ABSOLUTE;
-						end
-					end
-				end
-		    end
-			
-			local nWillAttackCreeps = X.GetExceptRangeLastHitCreep(true, centerAlly:GetAttackDamage() *1.2, 0, 800, centerAlly);
-			if nWillAttackCreeps == nil 
-				or not X.IsOthersTarget(nWillAttackCreeps)
-			then				
-				local nDenyCreeps = centerAlly:GetNearbyCreeps(1600,false);
-				for _,creep in pairs(nDenyCreeps)
-				do
-					if X.CanBeAttacked(creep)
-						and creep:GetHealth()/creep:GetMaxHealth() < 0.5
-						and not X.IsLastHitCreep(creep,denyDamage)
-					then
-						local togetherDamage = 0;
-						local togetherCount = 0;
-						for _,ally in pairs(nAllies)
-						do
-							if X.CanAttackTogether(ally)
-								and GetUnitToUnitDistance(ally,creep) <= ally:GetAttackRange() + 150 
-							then
-								togetherDamage = ally:GetAttackDamage() + togetherDamage;
-								togetherCount = togetherCount +1;
-							end
-						end
-						if X.IsLastHitCreep(creep,togetherDamage)
-						   and togetherCount >= 2
-						   and GetUnitToUnitDistance(bot,creep) <= bot:GetAttackRange() + 150
-						then
-							return creep,BOT_MODE_DESIRE_HIGH;
-						end
-					end
-				end
-			end
-		end
-		
-	end
-	
-	
-	local nNearbyEnemyHeroes = bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE);
+        local creep,desire,joint=X.GetJointCreepTarget(denyDamage)
+        if creep then return creep,desire,joint end
+    end
+
+    local nNearbyEnemyHeroes = bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE);
 	local nEnemyLaneCreep = bot:GetNearbyLaneCreeps(1200, true);
 	local nWillAttackCreeps = X.GetExceptRangeLastHitCreep(true, attackDamage *1.2, 0, nAttackRange + 120, bot);
 	if  IsModeSuitHit
@@ -1738,55 +1661,123 @@ function X.IsEnemysTarget(unit)
 end
 
 
-function X.CanAttackTogether(bot)
-   
-   local allies = bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE);
-   local nNearbyEnemyHeroes = bot:GetNearbyHeroes(600,true,BOT_MODE_NONE);
-   
-   return bot ~= nil and bot:IsAlive()
-		  and not bot:IsIllusion()
-		  and J.GetProperTarget(bot) == nil
-	      and #allies >= 2
-		  and (nNearbyEnemyHeroes[1] == nil or nNearbyEnemyHeroes[1]:GetLevel() < 10)
-   
+-- Of the heroes free to share a creep, count only ones who can start
+-- their own swing. An empty target during a channel is not an idle ally.
+local function openingPair()
+    local at=DotaTime()
+    if at<0 or at>=600 then return false end
+    local lane=bot:GetAssignedLane()
+    return lane==LANE_TOP or lane==LANE_BOT
 end
 
-
-function X.GetMostDamageUnit(nUnits)
-	
-	local mostAttackDamage = 0;
-	local mostUnit = nil;
-	for _,unit in pairs(nUnits)
-	do
-		if unit ~= nil and unit:IsAlive()
-			and J.GetProperTarget(unit) == nil
-			and unit:GetAttackDamage() > mostAttackDamage
-		then
-			mostAttackDamage = unit:GetAttackDamage();
-			mostUnit = unit;
-		end
-	end
-	
-	return mostUnit;
-
+function X.CanAttackTogether(actor,committed)
+    if not actor or actor:IsNull() or not actor:IsAlive() or actor:IsIllusion() then return false end
+    local target=J.GetProperTarget(actor)
+    if target and target~=committed then return false end
+    if openingPair() then
+        if not actor:CanBeSeen() or actor:GetTeam()~=bot:GetTeam() or not actor:IsHero() or not actor:IsBot()
+            or X.CanNotUseAttack(actor) or actor:IsNightmared() or actor:GetCurrentActiveAbility()
+            or actor:GetActiveMode()==BOT_MODE_RETREAT or actor:HasModifier("modifier_teleporting")
+            or (actor:GetAttackTarget() and actor:GetAttackTarget()~=committed) then return false end
+        local point=actor:GetAttackPoint()/math.max(.01,actor:GetAttackSpeed())
+        if GameTime()-actor:GetLastAttackTime()<actor:GetSecondsPerAttack()-point then return false end
+    end
+    local allies=actor:GetNearbyHeroes(1200,false,BOT_MODE_NONE)
+    local enemies=actor:GetNearbyHeroes(600,true,BOT_MODE_NONE)
+    return #allies>=2 and (not enemies[1] or enemies[1]:GetLevel()<10)
 end
 
-
-function X.GetCanTogetherCount(nAllies)
-	
-	local nNum = 0;
-	for _,ally in pairs(nAllies)
-	do
-		if X.IsValid(ally) and X.CanAttackTogether(ally)
-		then
-			nNum = nNum +1;
-		end
-	end
-	
-	return nNum;
-
+-- Both roles use the same snapshot. A channeler is neither a source of
+-- physical damage nor the hero around which the pair looks for creeps.
+local function pairRoster(recheck)
+    local actors,seen,center={},{},nil
+    local early=openingPair()
+    for _,ally in pairs(bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE)) do
+        if X.IsValid(ally) then
+            local target=J.GetProperTarget(ally)
+            local same=early and (ally~=bot or recheck) and target and X.IsValid(target)
+                and J.IsUnownedLaneCreep(target) and target or nil
+            local key=early and ally:GetPlayerID() or ally
+            if not seen[key] and X.CanAttackTogether(ally,same) then
+                actors[#actors+1]={hero=ally,claim=same}
+                seen[key]=true
+                if not center or ally:GetAttackDamage()>center:GetAttackDamage() then center=ally end
+            end
+        end
+    end
+    return actors,center
 end
 
+-- A second actor may join the first claim only if it is the same creep
+-- and the first hit cannot already secure it. Never count a released shot
+-- again as a ready hero. Each side still submits only its own attack.
+local function jointHit(creep,actors,extra)
+    if GetUnitToUnitDistance(bot,creep)>bot:GetAttackRange()+extra then return false end
+    local early=openingPair()
+    local damage,count,selfReady,latest=0,0,false,0
+    for _,entry in ipairs(actors) do
+        local ally=entry.hero
+        if (not entry.claim or entry.claim==creep)
+            and GetUnitToUnitDistance(ally,creep)<=ally:GetAttackRange()+extra then
+            local delay=early and J.GetAttackProDelayTime(ally,creep) or 0
+            latest=math.max(latest,delay)
+            if ally==bot then
+                selfReady=true
+            elseif entry.claim and J.WillKillTarget(creep,ally:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,
+                delay,true) then
+                return false
+            end
+            damage,count=damage+ally:GetAttackDamage(),count+1
+        end
+    end
+    if count<2 or (early and not selfReady) then return false end
+    if early then
+        local hit=J.GetLaneTowerLastHit(bot,creep,damage,latest)
+        if hit then return hit.canLastHit end
+        return J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,latest,true)
+    end
+    return X.IsLastHitCreep(creep,damage)
+end
+
+function X.GetJointCreepTarget(denyDamage)
+    local actors,center=pairRoster(false)
+    if #actors<2 or not center then return end
+    local tower=bot:GetNearbyTowers(1400,false)[1]
+    local focus=tower and tower:GetAttackTarget()
+    if focus then
+        for _,creep in pairs(center:GetNearbyLaneCreeps(1600,true)) do
+            if focus==creep and X.CanBeAttacked(creep)
+                and creep:GetHealth()<X.GetLastHitHealth(tower,creep)
+                and creep:GetHealth()>X.GetLastHitHealth(bot,creep)
+                and jointHit(creep,actors,50) then
+                return creep,BOT_MODE_DESIRE_ABSOLUTE,true
+            end
+        end
+    end
+    local pending=X.GetExceptRangeLastHitCreep(true,center:GetAttackDamage()*1.2,0,800,center)
+    if pending and X.IsOthersTarget(pending) then return end
+    for _,creep in pairs(center:GetNearbyCreeps(1600,false)) do
+        if X.CanBeAttacked(creep) and creep:GetHealth()/creep:GetMaxHealth()<0.5
+            and not X.IsLastHitCreep(creep,denyDamage) and jointHit(creep,actors,150) then
+            return creep,BOT_MODE_DESIRE_HIGH,true
+        end
+    end
+end
+
+function X.StillHasJointHit(unit)
+    if unit~=jointCreep or not openingPair() or J.IsAttacking(bot) then return true end
+    if bot:GetTarget()~=unit then return false end
+    -- Losing the partner does not invalidate an independent last hit.
+    local enemy=unit:GetTeam()~=bot:GetTeam()
+    local damage=enemy and singleLaneDamage(bot,unit,X.GetAttackDamageToCreep(bot)) or bot:GetAttackDamage()
+    local delay=J.GetAttackProDelayTime(bot,unit)
+    local hit=J.GetLaneTowerLastHit(bot,unit,damage,delay)
+    if hit and hit.expires then return false end
+    if (hit and hit.canLastHit) or (not hit and J.WillKillTarget(unit,damage,DAMAGE_TYPE_PHYSICAL,delay,true)) then
+        return true
+    end
+    return jointHit(unit,pairRoster(true),enemy and 50 or 150)
+end
 
 function X.IsModeSuitToHitCreep(bot)
 	
