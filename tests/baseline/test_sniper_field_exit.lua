@@ -188,6 +188,102 @@ test('known lethal and unknown field retain legacy emergency priority',function(
         assert(#s.movements()==1 and s.bot.publicLaneFieldExit and not s.bot.publicLaneRetreat)
     end
 end)
+-- R361 9:43.233, after a 9:42.900 shot at DK. Enemy damage is
+-- reconstructed to match the observed 649 budget, not per-hero estimates.
+-- Nearby hits and attack targets are varied separately below.
+local function group()
+    local s=scene()
+    s.clock,s.game=583.233,733.96634
+    local b=s.bot.v
+    b.hp,b.maxhp,b.x,b.y,b.last,b.cycle=670,960,-326,-67,733.63334,.30
+    function s.bot:GetActualIncomingDamage(value,kind)
+        return kind==2 and math.floor(value*7/10) or value
+    end
+    s.enemy.v.x,s.enemy.v.y,s.enemy.v.damage=378,225,100
+    s.dk=s.unit{hero=true,team=3,pid=6,name='npc_dota_hero_dragon_knight',
+        hp=1000,maxhp=1220,x=6,y=172,range=150,damage=80,point=.20,interval=1.10}
+    s.wl=s.unit{hero=true,team=3,pid=9,name='npc_dota_hero_warlock',
+        hp=880,maxhp=880,x=241,y=296,range=600,damage=42,point=.20,interval=1.10,attackTarget=s.bot}
+    s.dk.GetAbilityByName=function()return nil end;s.wl.GetAbilityByName=s.dk.GetAbilityByName
+    s.attackers={};s.enemies={s.dk,s.enemy,s.wl};b.attackTarget=s.dk
+    s.hits={[s.dk]=580,[s.enemy]=582.667,[s.wl]=582.567}
+    function s.bot:WasRecentlyDamagedByHero(enemy,seconds)
+        assert(enemy:CanBeSeen(),'fogged damage query')
+        local last=s.hits[enemy]
+        return last and last<=s.clock and s.clock-last<=seconds or false
+    end
+    return s
+end
+test('R361 a different recent attacker still matters between shots',function()
+    local s=group()
+    local lethal,r=s.j.ShouldDisengageLane(s.bot)
+    assert(not lethal and r.damage==649 and r.fieldDamage==63,'reconstructed budget '..r.damage)
+    assert(r.laneExit and r.laneExit.reason=='mid-field-crossfire','held the group trade')
+    assert(s.roam.GetDesire()==1.10 and not s.bot.publicLaneRetreat)
+    s.bot.v.mode=16;s.roam.Think()
+    assert(#s.movements()==1 and s.bot.publicLaneRetreat and not s.bot.publicLaneFieldExit)
+    local leg=s.bot.publicLaneRetreat
+    s.clock=583.33;s.bot.v.action=2;s.bot.v.attackTarget=nil
+    assert(s.roam.GetDesire()==1.10);s.roam.Think()
+    assert(#s.movements()==1 and leg==s.bot.publicLaneRetreat)
+    s.clock=leg.deadline;noExit(s)
+    for _,call in ipairs(s.actions)do assert(call[1]~='clear' and call[1]~='attack')end
+end)
+test('one other confirmed source suffices, regardless of iteration order',function()
+    for _,order in ipairs({1,2})do
+        local s=group();s.hits[s.enemy]=nil
+        if order==2 then s.enemies={s.wl,s.enemy,s.dk} end
+        assert(s.roam.GetDesire()==1.10)
+    end
+end)
+test('direct trade preserves its own reason',function()
+    local s=group();s.hits[s.dk]=583.0
+    local _,risk=s.j.ShouldDisengageLane(s.bot)
+    assert(risk.laneExit.reason=='mid-field-trade')
+end)
+test('a fresh target wrapper can still match a current source',function()
+    local s=group();s.bot.v.attackTarget=s.unit{hero=true,team=3,pid=6,name=s.dk.v.name,x=6,y=172,hp=1000}
+    assert(s.roam.GetDesire()==1.10)
+end)
+local groupCases={
+    {'only an unverified team-wide damage flag',function(s)s.hits={} end},
+    {'old contact',function(s)s.hits={[s.wl]=581.2} end},
+    {'target absent from current threats',function(s)s.dk.v.damage=0 end},
+    {'only a bystander hit us',function(s)s.hits[s.enemy]=nil;s.wl.v.damage=0 end},
+    {'other attacker switched to a creep',function(s)s.hits[s.enemy]=nil;s.wl.v.attackTarget=s.nearby[1] end},
+    {'target visibly switched away',function(s)s.dk.v.attackTarget=s.nearby[1] end},
+    {'same player is not independent',function(s)s.hits[s.enemy]=nil;s.wl.v.pid=6 end},
+    {'missing identity',function(s)s.hits[s.enemy]=nil;s.wl.v.pid=-1 end},
+    {'no pressure from fog',function(s)
+        s.hits[s.enemy]=nil;s.wl.v.hidden=true;s.wl.GetAttackTarget=function()error('fog target')end
+    end},
+    {'winning after a normal shot',function(s)s.dk.v.hp=700 end},
+    {'winning after a released shot',function(s)
+        s.dk.v.projectiles={{is_attack=true,caster=s.unit{team=2,damage=320},location={x=6,y=172}}}
+    end},
+    {'enough health',function(s)s.bot.v.hp=940 end},
+    {'no active field',function(s)s.bot.v.modifiers={} end},
+    {'windup protected',function(s)s.bot.v.cycle=.05 end},
+    {'ready last hit',function(s)s.nearby[1].v.hp=20 end},
+    {'ready deny',function(s)s.friendly={s.unit{team=2,x=-300,y=-70,hp=20}}end},
+    {'spell busy',function(s)s.bot.v.using=true end},
+    {'already walking',function(s)s.bot.v.action=2 end},
+    {'queue owned',function(s)s.bot.v.queued=1 end},
+}
+for _,case in ipairs(groupCases)do
+    test('group: '..case[1],function()local s=group();case[2](s);noExit(s)end)
+end
+test('the handoff rechecks visibility, contact, target and action locks',function()
+    for _,change in ipairs({
+        function(s)s.wl.v.hidden=true end,function(s)s.hits={} end,
+        function(s)s.bot.v.attackTarget=nil end,function(s)s.bot.v.cycle=.04 end,
+        function(s)s.bot.v.channel=true end,function(s)s.nearby[1].v.hp=20 end,
+    })do
+        local s=group();s.hits[s.enemy]=nil
+        assert(s.roam.GetDesire()==1.10);change(s);s.roam.Think()
+        assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+    end
+end)
 for _,e in ipairs(errors)do print(e) end
 print('Sniper mid field retreat: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'Sniper mid field retreat regression')

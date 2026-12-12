@@ -1997,6 +1997,32 @@ function J.HasLaningCreepShot(bot,occupied,visibleOnly)
     return false
 end
 
+-- The hero we are shooting must be a current visible threat. In a group
+-- the recent hit can come from a different, independently identified threat.
+-- No generic recent-damage flag, duplicated handle or past contact qualifies.
+local function midFieldTradeReason(bot,target,sources)
+    observePublicAlias(bot,target)
+    local engaged
+    for enemy in pairs(sources) do
+        if samePublicSource(bot,enemy,target) and J.IsValidHero(enemy) then
+            engaged=enemy
+            break
+        end
+    end
+    if not engaged or (engaged:GetAttackTarget() and not hasOwnAttackTarget(bot,engaged)) then return nil end
+    if bot:WasRecentlyDamagedByHero(target,2.0) then return "mid-field-trade" end
+    if type(J.GetObservedSourceKey(bot,engaged))~="string" then return nil end
+    for enemy in pairs(sources) do
+        if enemy~=engaged and type(J.GetObservedSourceKey(bot,enemy))=="string"
+            and J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam()
+            and enemy:GetPlayerID()~=engaged:GetPlayerID()
+            and bot:WasRecentlyDamagedByHero(enemy,2.0)
+            and (not enemy:GetAttackTarget() or hasOwnAttackTarget(bot,enemy)) then
+            return "mid-field-crossfire"
+        end
+    end
+end
+
 -- Yield one losing lane exchange inside a valued hostile field. This is
 -- not a lethal admission, an instruction to TP or a forecast of a proc.
 local function midFieldTradeExit(bot, risk, at, previous, selected)
@@ -2017,19 +2043,14 @@ local function midFieldTradeExit(bot, risk, at, previous, selected)
     local along = GetAmountAlongLane(LANE_MID,bot:GetLocation())
     if not along or type(along.distance) ~= "number" or along.distance > 600 then return nil end
     local target = bot:GetAttackTarget()
-    if not J.IsValidHero(target) or target:GetTeam() == bot:GetTeam()
-        or not bot:WasRecentlyDamagedByHero(target,2.0) then return nil end
-    observePublicAlias(bot,target)
-    for enemy in pairs(risk.heroThreatSources or {}) do
-        if samePublicSource(bot,enemy,target) then
-            if enemy:GetAttackTarget() and not hasOwnAttackTarget(bot,enemy) then return nil end
-            local shot = target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
-            local incoming = J.GetVisibleLaneAttackDamage(target,J.GetAttackProDelayTime(bot,target))
-            if target:GetHealth()-incoming-shot <= bot:GetHealth() or J.HasLaningCreepShot(bot,0.1,true) then return nil end
-            local destination = selectLaneRetreatWaypoint(bot,nil,risk)
-            if destination then return {destination=destination,reason="mid-field-trade",midField=true} end
-        end
-    end
+    if not J.IsValidHero(target) or target:GetTeam() ~= GetOpposingTeam() then return nil end
+    local reason = midFieldTradeReason(bot,target,risk.heroThreatSources or {})
+    if not reason then return nil end
+    local shot = target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+    local incoming = J.GetVisibleLaneAttackDamage(target,J.GetAttackProDelayTime(bot,target))
+    if target:GetHealth()-incoming-shot <= bot:GetHealth() or J.HasLaningCreepShot(bot,0.1,true) then return nil end
+    local destination = selectLaneRetreatWaypoint(bot,nil,risk)
+    if destination then return {destination=destination,reason=reason,midField=true} end
 end
 
 local function laneTradeExit(bot, risk, at, selected)

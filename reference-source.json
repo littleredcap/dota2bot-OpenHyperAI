@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R361: 同组合击杀持平，资产仅多27，复核塔前反补和中路回身; Pair kills 0-0, net +27, creep +370, team +1921. Review open.",
+  "runtimeStatus": "R361 mid field retreat and tower deny exposure. 1717 checks, 142 syntax files, 57 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "1f68315975f24b3859fc4b5383a4552ae104b0ba77c709bbf1b7f497d23e0d70",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "1cd184a4e1370aec02d7c824956eaa5970f1e6c2316f4309e0b249f74467e3cd",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "30044a5dbdb4dde8f8702059d92c8db010f27fcff05274450c91f17adf91c5b2",
+    "mode_team_roam_generic.lua": "3e102be33116f81de3d8f0efc6051221421ddbb06a894d16e4ccd3e169ba7097",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "d02f8b27c99ca25652fe1336bbd407e3c56ab7c32db68b990908cb954837d636"
+    "FunLib/jmz_func.lua": "931c19d465b8d6832b79d3ac3a80baa1757c43e5d9496689bdae541c1471bfaf"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -594,6 +594,13 @@
           "MID-FIELD-TRADE"
         ],
         "patchSha256": "e826b3a3c70d80b90973bd6890c5fcbcd56f76f875b3edb89ae7c80eea4fc22f"
+      },
+      {
+        "kind": "lane-exposure",
+        "issues": [
+          "MID-FIELD-TRADE"
+        ],
+        "patchSha256": "936666d3bf82233e3a09cbfd69fab48ba95b8770bbca496fddcccc693517d5cd"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1472,6 +1479,13 @@
           "MID-FIELD-TRADE"
         ],
         "patchSha256": "e826b3a3c70d80b90973bd6890c5fcbcd56f76f875b3edb89ae7c80eea4fc22f"
+      },
+      {
+        "kind": "lane-exposure",
+        "issues": [
+          "TOWER-DENY-EXPOSURE"
+        ],
+        "patchSha256": "936666d3bf82233e3a09cbfd69fab48ba95b8770bbca496fddcccc693517d5cd"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1553,17 +1567,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 141,
-    "luaTestEntries": 56,
-    "behaviorChecks": 1662,
+    "lua51Syntax": 142,
+    "luaTestEntries": 57,
+    "behaviorChecks": 1717,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R361-same-policy1valid1numericPass;1 reviewed, 1 numeric pass, judgment faults open.",
-    "expectedBehaviorChecks": 1662,
+    "status": "R361 crossfire and walking denies, complete 1717/142syntax/57entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 1717,
     "lastCompleteVerification": {
       "behaviorCode": "2ba9ab70d9fdf2d214df75be86f360e5030e31bb",
       "lua51Syntax": 141,
@@ -1571,9 +1585,9 @@
       "behaviorChecks": 1662,
       "evidence": "docs/BOT_RUNE_PROGRESS_20261212.md"
     },
-    "targetedBehaviorChecks": 31,
-    "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 2,
+    "targetedBehaviorChecks": 92,
+    "targetedLuaTestEntries": 2,
+    "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

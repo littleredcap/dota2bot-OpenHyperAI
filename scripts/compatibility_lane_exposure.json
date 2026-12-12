@@ -1,0 +1,158 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "f95880f2d93a28ff8dd107f3d17e2f0182a9f976",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "d02f8b27c99ca25652fe1336bbd407e3c56ab7c32db68b990908cb954837d636",
+      "resultSha256": "931c19d465b8d6832b79d3ac3a80baa1757c43e5d9496689bdae541c1471bfaf",
+      "issues": [
+        "MID-FIELD-TRADE"
+      ],
+      "operations": [
+        {
+          "startLine": 1999,
+          "before": [],
+          "after": [
+            "-- The hero we are shooting must be a current visible threat. In a group\r\n",
+            "-- the recent hit can come from a different, independently identified threat.\r\n",
+            "-- No generic recent-damage flag, duplicated handle or past contact qualifies.\r\n",
+            "local function midFieldTradeReason(bot,target,sources)\r\n",
+            "    observePublicAlias(bot,target)\r\n",
+            "    local engaged\r\n",
+            "    for enemy in pairs(sources) do\r\n",
+            "        if samePublicSource(bot,enemy,target) and J.IsValidHero(enemy) then\r\n",
+            "            engaged=enemy\r\n",
+            "            break\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not engaged or (engaged:GetAttackTarget() and not hasOwnAttackTarget(bot,engaged)) then return nil end\r\n",
+            "    if bot:WasRecentlyDamagedByHero(target,2.0) then return \"mid-field-trade\" end\r\n",
+            "    if type(J.GetObservedSourceKey(bot,engaged))~=\"string\" then return nil end\r\n",
+            "    for enemy in pairs(sources) do\r\n",
+            "        if enemy~=engaged and type(J.GetObservedSourceKey(bot,enemy))==\"string\"\r\n",
+            "            and J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam()\r\n",
+            "            and enemy:GetPlayerID()~=engaged:GetPlayerID()\r\n",
+            "            and bot:WasRecentlyDamagedByHero(enemy,2.0)\r\n",
+            "            and (not enemy:GetAttackTarget() or hasOwnAttackTarget(bot,enemy)) then\r\n",
+            "            return \"mid-field-crossfire\"\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2019,
+          "before": [
+            "    if not J.IsValidHero(target) or target:GetTeam() == bot:GetTeam()\r\n",
+            "        or not bot:WasRecentlyDamagedByHero(target,2.0) then return nil end\r\n",
+            "    observePublicAlias(bot,target)\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        if samePublicSource(bot,enemy,target) then\r\n",
+            "            if enemy:GetAttackTarget() and not hasOwnAttackTarget(bot,enemy) then return nil end\r\n",
+            "            local shot = target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "            local incoming = J.GetVisibleLaneAttackDamage(target,J.GetAttackProDelayTime(bot,target))\r\n",
+            "            if target:GetHealth()-incoming-shot <= bot:GetHealth() or J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "            local destination = selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "            if destination then return {destination=destination,reason=\"mid-field-trade\",midField=true} end\r\n",
+            "        end\r\n",
+            "    end\r\n"
+          ],
+          "after": [
+            "    if not J.IsValidHero(target) or target:GetTeam() ~= GetOpposingTeam() then return nil end\r\n",
+            "    local reason = midFieldTradeReason(bot,target,risk.heroThreatSources or {})\r\n",
+            "    if not reason then return nil end\r\n",
+            "    local shot = target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "    local incoming = J.GetVisibleLaneAttackDamage(target,J.GetAttackProDelayTime(bot,target))\r\n",
+            "    if target:GetHealth()-incoming-shot <= bot:GetHealth() or J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "    local destination = selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "    if destination then return {destination=destination,reason=reason,midField=true} end\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "30044a5dbdb4dde8f8702059d92c8db010f27fcff05274450c91f17adf91c5b2",
+      "resultSha256": "3e102be33116f81de3d8f0efc6051221421ddbb06a894d16e4ccd3e169ba7097",
+      "issues": [
+        "TOWER-DENY-EXPOSURE"
+      ],
+      "operations": [
+        {
+          "startLine": 1183,
+          "before": [],
+          "after": [
+            "local function towerPressuresDeny(tower,unit)\r\n",
+            "    local target=tower:GetAttackTarget()\r\n",
+            "    if (target==unit or target==bot) and not tower:IsDisarmed() and not tower:IsStunned() then\r\n",
+            "        return true\r\n",
+            "    end\r\n",
+            "    for _,victim in ipairs({unit,bot}) do\r\n",
+            "        for _,p in pairs(victim:GetIncomingTrackingProjectiles() or {}) do\r\n",
+            "            if p.is_attack and p.caster==tower then return true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Test the direct approach to attack range. Another ally holding the\r\n",
+            "-- tower is still cover if neither the deny nor we have a shot incoming.\r\n",
+            "local function entersFocusedTowerRange(unit,distance)\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do\r\n",
+            "        if J.IsValidBuilding(tower) and openingEnemyTower(tower) then\r\n",
+            "            local range=tower:GetAttackRange()\r\n",
+            "            if GetUnitToUnitDistance(bot,tower)>range and GetUnitToUnitDistance(unit,tower)<=range\r\n",
+            "                and towerPressuresDeny(tower,unit) then\r\n",
+            "                local position=J.GetLocationTowardDistanceLocation(bot,unit:GetLocation(),distance-bot:GetAttackRange())\r\n",
+            "                if GetUnitToLocationDistance(tower,position)<=range then return true end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1191,
+          "before": [
+            "        or not J.IsUnownedLaneCreep(unit) or bot:GetAttackTarget() == unit\r\n",
+            "        or GetUnitToUnitDistance(bot,unit) <= bot:GetAttackRange()+50\r\n",
+            "        or not bot:WasRecentlyDamagedByAnyHero(2.0) then return false end\r\n",
+            "    local exposed = bot:GetActiveMode() == BOT_MODE_RETREAT or risk.linkedHealthLossAge ~= nil\r\n",
+            "        or (risk.dotDamage or 0) > 0 or (risk.possibleDotDamage or 0) > 0\r\n"
+          ],
+          "after": [
+            "        or not J.IsUnownedLaneCreep(unit) or bot:GetAttackTarget() == unit then return false end\r\n",
+            "    local distance=GetUnitToUnitDistance(bot,unit)\r\n",
+            "    if distance <= bot:GetAttackRange()+50 then return false end\r\n",
+            "    local tower=entersFocusedTowerRange(unit,distance)\r\n",
+            "    local exposed = tower or (bot:WasRecentlyDamagedByAnyHero(2.0)\r\n",
+            "        and (bot:GetActiveMode() == BOT_MODE_RETREAT or risk.linkedHealthLossAge ~= nil\r\n",
+            "            or (risk.dotDamage or 0) > 0 or (risk.possibleDotDamage or 0) > 0))\r\n"
+          ]
+        },
+        {
+          "startLine": 1199,
+          "before": [
+            "        print(string.format(\"[XY deny-yield] t=%.3f hero=%s mode=%d creep=%s hp=%d distance=%.1f range=%d threat=%.1f\",\r\n"
+          ],
+          "after": [
+            "        print(string.format(\"[XY deny-yield] t=%.3f hero=%s mode=%d creep=%s hp=%d distance=%.1f range=%d threat=%.1f tower=%s\",\r\n"
+          ]
+        },
+        {
+          "startLine": 1201,
+          "before": [
+            "            GetUnitToUnitDistance(bot,unit),bot:GetAttackRange(),risk.heroDamage))\r\n"
+          ],
+          "after": [
+            "            distance,bot:GetAttackRange(),risk.heroDamage,tostring(tower)))\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

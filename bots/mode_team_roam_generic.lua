@@ -1181,6 +1181,35 @@ function X.WillBreakInvisible(bot)
 end
 
 
+local function towerPressuresDeny(tower,unit)
+    local target=tower:GetAttackTarget()
+    if (target==unit or target==bot) and not tower:IsDisarmed() and not tower:IsStunned() then
+        return true
+    end
+    for _,victim in ipairs({unit,bot}) do
+        for _,p in pairs(victim:GetIncomingTrackingProjectiles() or {}) do
+            if p.is_attack and p.caster==tower then return true end
+        end
+    end
+    return false
+end
+
+-- Test the direct approach to attack range. Another ally holding the
+-- tower is still cover if neither the deny nor we have a shot incoming.
+local function entersFocusedTowerRange(unit,distance)
+    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
+        if J.IsValidBuilding(tower) and openingEnemyTower(tower) then
+            local range=tower:GetAttackRange()
+            if GetUnitToUnitDistance(bot,tower)>range and GetUnitToUnitDistance(unit,tower)<=range
+                and towerPressuresDeny(tower,unit) then
+                local position=J.GetLocationTowardDistanceLocation(bot,unit:GetLocation(),distance-bot:GetAttackRange())
+                if GetUnitToLocationDistance(tower,position)<=range then return true end
+            end
+        end
+    end
+    return false
+end
+
 -- Do not turn a withdrawal into a walk back for a deny. The selector
 -- and the writer already sample lane danger through ShouldDisengageLane.
 -- The native retreat can be active before our reserve is exhausted.
@@ -1189,17 +1218,19 @@ local function exposedDenyApproach(unit)
     local risk = sample and sample.at == DotaTime() and sample.risk
     if not risk or not risk.sideLaneRetreatRouting or (risk.heroDamage or 0) <= 0
         or unit:GetTeam() ~= bot:GetTeam() or unit:IsHero() or unit:IsBuilding()
-        or not J.IsUnownedLaneCreep(unit) or bot:GetAttackTarget() == unit
-        or GetUnitToUnitDistance(bot,unit) <= bot:GetAttackRange()+50
-        or not bot:WasRecentlyDamagedByAnyHero(2.0) then return false end
-    local exposed = bot:GetActiveMode() == BOT_MODE_RETREAT or risk.linkedHealthLossAge ~= nil
-        or (risk.dotDamage or 0) > 0 or (risk.possibleDotDamage or 0) > 0
+        or not J.IsUnownedLaneCreep(unit) or bot:GetAttackTarget() == unit then return false end
+    local distance=GetUnitToUnitDistance(bot,unit)
+    if distance <= bot:GetAttackRange()+50 then return false end
+    local tower=entersFocusedTowerRange(unit,distance)
+    local exposed = tower or (bot:WasRecentlyDamagedByAnyHero(2.0)
+        and (bot:GetActiveMode() == BOT_MODE_RETREAT or risk.linkedHealthLossAge ~= nil
+            or (risk.dotDamage or 0) > 0 or (risk.possibleDotDamage or 0) > 0))
     if exposed and bot.xingyiLaneSafetyTrace==true
         and (not bot.publicDenyTraceAt or sample.at-bot.publicDenyTraceAt >= 1) then
         bot.publicDenyTraceAt=sample.at
-        print(string.format("[XY deny-yield] t=%.3f hero=%s mode=%d creep=%s hp=%d distance=%.1f range=%d threat=%.1f",
+        print(string.format("[XY deny-yield] t=%.3f hero=%s mode=%d creep=%s hp=%d distance=%.1f range=%d threat=%.1f tower=%s",
             sample.at,bot:GetUnitName(),bot:GetActiveMode(),unit:GetUnitName(),unit:GetHealth(),
-            GetUnitToUnitDistance(bot,unit),bot:GetAttackRange(),risk.heroDamage))
+            distance,bot:GetAttackRange(),risk.heroDamage,tostring(tower)))
     end
     return exposed
 end
