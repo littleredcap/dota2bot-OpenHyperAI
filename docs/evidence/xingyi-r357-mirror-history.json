@@ -1,0 +1,8015 @@
+{
+  "scope": "R300 to R357; reference-source.json matches complete=true and qualified=true. Audit checks both hero10 rosters against laneMap or opening vote, ledger totals against 10m lanes, and both cutoff NW and ordinary lane gold against incomeBridges. R300-R313 lack formal qualification, excluded. R314,R316 have cohortQualified false.",
+  "definitions": {
+    "xy": "XY bottom WK+SS minus TDX bottom DK+WL",
+    "tdx": "TDX top WK+SS minus XY top DK+WL",
+    "gap": "xy minus tdx; wkNW gap directly compares the same two heroes across sides. NW gap equals XY top and bottom combined lead.",
+    "keys": "nw=net worth, cg=ordinary lane creep gold, xp=earned XP, lh=last hits, deny=denies, dmg=hero damage differential, deaths=group deaths differential, earned=total earned, kills=hero gold (not a count), bounty=bounty gold, loss=gold lost on death, ret=retentionAdjustment; wk and dk prefixes denote unsigned pair totals unless measuring gap.",
+    "time": "5/10 use first cutoff snapshots, including official death times (not wraith onset) through sample +.005s rounding tolerance. R349 death at 600.067 included before 600.27; R343 event 601 excluded.",
+    "caveats": "Descriptive. Same match and fixed hero matchups but never swapped side, code versions, cross-lane events, bounty income and spending. Opening hero group is not a geographic filter. Source identities from local record; no new file freeze or fresh client test."
+  },
+  "inputs": {
+    "source": "Steam Workshop 1627071163; installed Lua release",
+    "sourceTreeSha256": "93ab4e32aacfb19b79474b58d2edec1da6b65001b02de99d005282fa37a0cf14",
+    "referenceHash": "ef5f85b69c411232a64652611f81aa00d42196b5c4efccd9849c4fb1f6d2bfbb",
+    "evidence": {
+      "315": {
+        "file": "xingyi-9131967834.json",
+        "sha256": "bf013fb3d8ec59e0738c06eb2cc084a3345aa05d2861c89e1797d7de746c0779",
+        "clock": [
+          "5:00.27",
+          "10:00.27"
+        ]
+      },
+      "317": {
+        "file": "xingyi-9132091623.json",
+        "sha256": "14e29850f7814b63fb8826f73e8ef71c4ed502e336c31cf11f33392d98ef9284",
+        "clock": [
+          "5:00.40",
+          "10:00.40"
+        ]
+      },
+      "318": {
+        "file": "xingyi-9132145563.json",
+        "sha256": "398c175e33549c74696a9a2f4c91d4bd9ad732d4ec85e553c8b1c5fbcd430662",
+        "clock": [
+          "5:00.47",
+          "10:00.47"
+        ]
+      },
+      "319": {
+        "file": "xingyi-9132178283.json",
+        "sha256": "f555f5b6a214779d168e83408b72fd599641f9d8f5dade582f92505fdff34e20",
+        "clock": [
+          "5:00.13",
+          "10:00.13"
+        ]
+      },
+      "320": {
+        "file": "xingyi-9132221693.json",
+        "sha256": "cd4a5f7f45770abc9320fbc2ecad8ce5369de5986bcc39dc734584e3f7692e6f",
+        "clock": [
+          "5:00.73",
+          "10:00.73"
+        ]
+      },
+      "321": {
+        "file": "xingyi-9132254621.json",
+        "sha256": "ea7fc452f1da076d816f12f3e3298b6ebe6b0a9284e9fe1928072827c1ed35cb",
+        "clock": [
+          "5:00.00",
+          "10:00.00"
+        ]
+      },
+      "322": {
+        "file": "xingyi-9132301017.json",
+        "sha256": "9ab7fbf38b0ad3d2780bcb9d84e86cc585994109c3790696440a0bdd7d8611ef",
+        "clock": [
+          "5:00.47",
+          "10:00.47"
+        ]
+      },
+      "323": {
+        "file": "xingyi-9132353533.json",
+        "sha256": "3d3b32e3f2cc8e7b11f248b634a7a99941bd2e82653a1b7b5e9ffd44881502c3",
+        "clock": [
+          "5:00.47",
+          "10:00.47"
+        ]
+      },
+      "324": {
+        "file": "xingyi-9132554327.json",
+        "sha256": "d39860432d5d503781314cfde5cb5cc98a3c4a2c2893eb3236b8a8e82ecfc797",
+        "clock": [
+          "5:00.73",
+          "10:00.73"
+        ]
+      },
+      "325": {
+        "file": "xingyi-9132594695.json",
+        "sha256": "7a104de1d0552c370c1a36ecde241346e52fb31ad57c8d28686ed716a93b6311",
+        "clock": [
+          "5:00.13",
+          "10:00.13"
+        ]
+      },
+      "328": {
+        "file": "xingyi-9132787260.json",
+        "sha256": "4ecc4670944cea7214bbc0721245306931136e1e3c48e183428f6fe80323e010",
+        "clock": [
+          "5:00.80",
+          "10:00.80"
+        ]
+      },
+      "329": {
+        "file": "xingyi-9132863804.json",
+        "sha256": "d84a01328067bb6a3cd2fc083321a67c39396ab75a687d961f0a00edacf4327e",
+        "clock": [
+          "5:00.60",
+          "10:00.60"
+        ]
+      },
+      "330": {
+        "file": "xingyi-9132921025.json",
+        "sha256": "c3fe8a9b6346d65350a805815cd060713cd3acf065b1c70f184e9a9d567224c7",
+        "clock": [
+          "5:00.40",
+          "10:00.40"
+        ]
+      },
+      "331": {
+        "file": "xingyi-9132996392.json",
+        "sha256": "7ccac347e15c401cf0bc5446fdd56c404b688448dc45482bfa07a370d1a1ec32",
+        "clock": [
+          "5:00.33",
+          "10:00.33"
+        ]
+      },
+      "333": {
+        "file": "xingyi-9133191262.json",
+        "sha256": "2eab7f186baf6a140cb3743e64342448f7b156544efd0bc9a6ec8b8546f25cfc",
+        "clock": [
+          "5:00.67",
+          "10:00.67"
+        ]
+      },
+      "334": {
+        "file": "xingyi-9134631626.json",
+        "sha256": "52709f438ccd20a002035f448e7ec91e94e940fa460a7baff278041cc699e1e9",
+        "clock": [
+          "5:00.40",
+          "10:00.40"
+        ]
+      },
+      "335": {
+        "file": "xingyi-9134668368.json",
+        "sha256": "e7b1327b13f207e236b81a5c8650b283a7aa628d305bd478e7aa2c51d1bcfcd8",
+        "clock": [
+          "5:00.00",
+          "10:00.00"
+        ]
+      },
+      "336": {
+        "file": "xingyi-9135058899.json",
+        "sha256": "bc6826c3466964d480fe7584f6c19f883907dbd6b45a50f93ac510891d0173c5",
+        "clock": [
+          "5:00.33",
+          "10:00.33"
+        ]
+      },
+      "338": {
+        "file": "xingyi-9135385344.json",
+        "sha256": "2d897350fa035526fdec5921b97f076064aaf9f5efbd975e10989c2faae4b62a",
+        "clock": [
+          "5:00.07",
+          "10:00.07"
+        ]
+      },
+      "340": {
+        "file": "xingyi-9135558614.json",
+        "sha256": "dd3589ba250b5d331411da02a52e4f0cbd9f48d01eb9e0bad6d5f0a80f48e61f",
+        "clock": [
+          "5:00.13",
+          "10:00.13"
+        ]
+      },
+      "341": {
+        "file": "xingyi-9135742554.json",
+        "sha256": "fd200f6d7795d577ec4255528bb36a5c20aaaaf7d626f03b1c2c0eefecf15b5b",
+        "clock": [
+          "5:00.73",
+          "10:00.73"
+        ]
+      },
+      "342": {
+        "file": "xingyi-9135806162.json",
+        "sha256": "756682f4b8518e3bcecd54592f64b0f427ae1f1baea30683fa8372e8b0711cea",
+        "clock": [
+          "5:00.53",
+          "10:00.53"
+        ]
+      },
+      "343": {
+        "file": "xingyi-9135908653.json",
+        "sha256": "1e8b7d7adcf3794f5ce72f786c2e7c88a00a29dfd7c8ce6f0bda84eede3797fe",
+        "clock": [
+          "5:00.93",
+          "10:00.93"
+        ]
+      },
+      "344": {
+        "file": "xingyi-9136110276.json",
+        "sha256": "1e9315e29deff81e7ef7a2cf237253d8ce20497bbc07cb3e3134f8a30e3da158",
+        "clock": [
+          "5:00.87",
+          "10:00.87"
+        ]
+      },
+      "345": {
+        "file": "xingyi-9136285148.json",
+        "sha256": "d586b893baab3f9d552407e42bc1393ac53dce3c9990d4bae3dc6e422b1c20da",
+        "clock": [
+          "5:00.13",
+          "10:00.13"
+        ]
+      },
+      "347": {
+        "file": "xingyi-9136367186.json",
+        "sha256": "29c41406e1c50cb193aaaf6e145766018e6648cb3b0208e8aaa43157785cebf0",
+        "clock": [
+          "5:00.93",
+          "10:00.93"
+        ]
+      },
+      "348": {
+        "file": "xingyi-9136431781.json",
+        "sha256": "2eccf0f52de7d4c8d10bbd7bbfad3718d8f9007da0aa9e9640fef03feffdb53b",
+        "clock": [
+          "5:00.00",
+          "10:00.00"
+        ]
+      },
+      "349": {
+        "file": "xingyi-9136463052.json",
+        "sha256": "450cd0b032c4e007fbae648edf80eaba3df430893af6fab7201f645524078a85",
+        "clock": [
+          "5:00.27",
+          "10:00.27"
+        ]
+      },
+      "351": {
+        "file": "xingyi-9136602859.json",
+        "sha256": "a6df8d5058c68dc5dede61e04e7c138d0d96e441d685e95d1242c43e374e4923",
+        "clock": [
+          "5:00.87",
+          "10:00.87"
+        ]
+      },
+      "352": {
+        "file": "xingyi-9136626896.json",
+        "sha256": "3689aead06a7f58355cd019e5b364c5f9578254c97df02f16015d705c4f34eb1",
+        "clock": [
+          "5:00.53",
+          "10:00.53"
+        ]
+      },
+      "353": {
+        "file": "xingyi-9136660116.json",
+        "sha256": "3ca84da6c643e7c1bbe83650cf345f1a77cbb4f4bad846b9f65d277725d4bf6c",
+        "clock": [
+          "5:00.20",
+          "10:00.20"
+        ]
+      },
+      "354": {
+        "file": "xingyi-9136694493.json",
+        "sha256": "f426ea62d0002a22a5ea893e812a08f82fdc5faea80c43eeb53561e1dd440743",
+        "clock": [
+          "5:00.87",
+          "10:00.87"
+        ]
+      },
+      "355": {
+        "file": "xingyi-9136742383.json",
+        "sha256": "2bba1452b18a4161f1dde534fe1f99a8ba6c68437122479f641e516bc777c9f8",
+        "clock": [
+          "5:00.33",
+          "10:00.33"
+        ]
+      },
+      "356": {
+        "file": "xingyi-9136788489.json",
+        "sha256": "f0ea9ca85f94ec48345345a4504662a4cc03feef96ff3e93447c5d36a1860542",
+        "clock": [
+          "5:00.60",
+          "10:00.60"
+        ]
+      },
+      "357": {
+        "file": "xingyi-9136822621.json",
+        "sha256": "f8ea3811276553cbd8d95441c710044bb1c295ffee97b90d7357b16453f626ae",
+        "clock": [
+          "5:00.73",
+          "10:00.73"
+        ]
+      }
+    }
+  },
+  "groups": {
+    "all": {
+      "rounds": [
+        315,
+        317,
+        318,
+        319,
+        320,
+        321,
+        322,
+        323,
+        324,
+        325,
+        328,
+        329,
+        330,
+        331,
+        333,
+        334,
+        335,
+        336,
+        338,
+        340,
+        341,
+        342,
+        343,
+        344,
+        345,
+        347,
+        348,
+        349,
+        351,
+        352,
+        353,
+        354,
+        355,
+        356,
+        357
+      ],
+      "builds": [
+        7023,
+        7026,
+        7028,
+        7029
+      ],
+      "behaviorCount": 29,
+      "n": 35,
+      "data": {
+        "5": {
+          "bothLose": 26,
+          "xy": {
+            "nw": {
+              "mean": -336.51,
+              "median": -312,
+              "plus": 4,
+              "minus": 31,
+              "sum": -11778
+            },
+            "cg": {
+              "mean": 89.63,
+              "median": 146,
+              "plus": 24,
+              "minus": 11,
+              "sum": 3137
+            },
+            "xp": {
+              "mean": 9,
+              "median": 66,
+              "plus": 21,
+              "minus": 14,
+              "sum": 315
+            },
+            "lh": {
+              "mean": 3.6,
+              "median": 3,
+              "plus": 29,
+              "minus": 5,
+              "sum": 126
+            },
+            "deny": {
+              "mean": 0.43,
+              "median": 0,
+              "plus": 15,
+              "minus": 12,
+              "sum": 15
+            },
+            "dmg": {
+              "mean": -502.14,
+              "median": -683,
+              "plus": 9,
+              "minus": 26,
+              "sum": -17575
+            },
+            "wkDmg": {
+              "mean": 2632.26,
+              "median": 2693,
+              "plus": 35,
+              "minus": 0,
+              "sum": 92129
+            },
+            "dkDmg": {
+              "mean": 3134.4,
+              "median": 3220,
+              "plus": 35,
+              "minus": 0,
+              "sum": 109704
+            },
+            "deaths": {
+              "mean": 0.57,
+              "median": 0,
+              "plus": 16,
+              "minus": 0,
+              "sum": 20
+            },
+            "wkDeaths": {
+              "mean": 0.6,
+              "median": 0,
+              "plus": 17,
+              "minus": 0,
+              "sum": 21
+            },
+            "dkDeaths": {
+              "mean": 0.03,
+              "median": 0,
+              "plus": 1,
+              "minus": 0,
+              "sum": 1
+            },
+            "earned": {
+              "mean": -148.17,
+              "median": -100,
+              "plus": 13,
+              "minus": 22,
+              "sum": -5186
+            },
+            "kills": {
+              "mean": -159.29,
+              "median": 0,
+              "plus": 0,
+              "minus": 17,
+              "sum": -5575
+            },
+            "bounty": {
+              "mean": -76.91,
+              "median": -92,
+              "plus": 1,
+              "minus": 31,
+              "sum": -2692
+            },
+            "loss": {
+              "mean": 7.49,
+              "median": 0,
+              "plus": 9,
+              "minus": 1,
+              "sum": 262
+            },
+            "ret": {
+              "mean": -180.86,
+              "median": -180,
+              "plus": 0,
+              "minus": 34,
+              "sum": -6330
+            },
+            "wkNW": {
+              "mean": 2725.23,
+              "median": 2719,
+              "plus": 35,
+              "minus": 0,
+              "sum": 95383
+            },
+            "dkNW": {
+              "mean": 3061.74,
+              "median": 3084,
+              "plus": 35,
+              "minus": 0,
+              "sum": 107161
+            }
+          },
+          "tdx": {
+            "nw": {
+              "mean": -431.34,
+              "median": -385,
+              "plus": 6,
+              "minus": 29,
+              "sum": -15097
+            },
+            "cg": {
+              "mean": -161.43,
+              "median": -106,
+              "plus": 11,
+              "minus": 24,
+              "sum": -5650
+            },
+            "xp": {
+              "mean": -200.97,
+              "median": -223,
+              "plus": 9,
+              "minus": 26,
+              "sum": -7034
+            },
+            "lh": {
+              "mean": -1.63,
+              "median": 0,
+              "plus": 15,
+              "minus": 17,
+              "sum": -57
+            },
+            "deny": {
+              "mean": -1.8,
+              "median": -3,
+              "plus": 12,
+              "minus": 21,
+              "sum": -63
+            },
+            "dmg": {
+              "mean": -832.57,
+              "median": -776,
+              "plus": 6,
+              "minus": 29,
+              "sum": -29140
+            },
+            "wkDmg": {
+              "mean": 2503.86,
+              "median": 2488,
+              "plus": 35,
+              "minus": 0,
+              "sum": 87635
+            },
+            "dkDmg": {
+              "mean": 3336.43,
+              "median": 3291,
+              "plus": 35,
+              "minus": 0,
+              "sum": 116775
+            },
+            "deaths": {
+              "mean": 0.8,
+              "median": 1,
+              "plus": 21,
+              "minus": 0,
+              "sum": 28
+            },
+            "wkDeaths": {
+              "mean": 0.86,
+              "median": 1,
+              "plus": 22,
+              "minus": 0,
+              "sum": 30
+            },
+            "dkDeaths": {
+              "mean": 0.06,
+              "median": 0,
+              "plus": 2,
+              "minus": 0,
+              "sum": 2
+            },
+            "earned": {
+              "mean": -313.94,
+              "median": -302,
+              "plus": 9,
+              "minus": 26,
+              "sum": -10988
+            },
+            "kills": {
+              "mean": -228.4,
+              "median": -341,
+              "plus": 2,
+              "minus": 20,
+              "sum": -7994
+            },
+            "bounty": {
+              "mean": 76.91,
+              "median": 92,
+              "plus": 31,
+              "minus": 1,
+              "sum": 2692
+            },
+            "loss": {
+              "mean": 12.83,
+              "median": 0,
+              "plus": 16,
+              "minus": 1,
+              "sum": 449
+            },
+            "ret": {
+              "mean": -104.57,
+              "median": -90,
+              "plus": 1,
+              "minus": 30,
+              "sum": -3660
+            },
+            "wkNW": {
+              "mean": 2673.23,
+              "median": 2682,
+              "plus": 35,
+              "minus": 0,
+              "sum": 93563
+            },
+            "dkNW": {
+              "mean": 3104.57,
+              "median": 3072,
+              "plus": 35,
+              "minus": 0,
+              "sum": 108660
+            }
+          },
+          "gap": {
+            "nw": {
+              "mean": 94.83,
+              "median": 187,
+              "plus": 24,
+              "minus": 11,
+              "sum": 3319
+            },
+            "cg": {
+              "mean": 251.06,
+              "median": 293,
+              "plus": 28,
+              "minus": 7,
+              "sum": 8787
+            },
+            "xp": {
+              "mean": 209.97,
+              "median": 219,
+              "plus": 26,
+              "minus": 9,
+              "sum": 7349
+            },
+            "lh": {
+              "mean": 5.23,
+              "median": 6,
+              "plus": 27,
+              "minus": 7,
+              "sum": 183
+            },
+            "deny": {
+              "mean": 2.23,
+              "median": 2,
+              "plus": 23,
+              "minus": 10,
+              "sum": 78
+            },
+            "dmg": {
+              "mean": 330.43,
+              "median": 282,
+              "plus": 24,
+              "minus": 11,
+              "sum": 11565
+            },
+            "wkDmg": {
+              "mean": 128.4,
+              "median": 87,
+              "plus": 20,
+              "minus": 15,
+              "sum": 4494
+            },
+            "dkDmg": {
+              "mean": -202.03,
+              "median": 17,
+              "plus": 18,
+              "minus": 17,
+              "sum": -7071
+            },
+            "deaths": {
+              "mean": -0.23,
+              "median": 0,
+              "plus": 5,
+              "minus": 14,
+              "sum": -8
+            },
+            "wkDeaths": {
+              "mean": -0.26,
+              "median": 0,
+              "plus": 6,
+              "minus": 15,
+              "sum": -9
+            },
+            "dkDeaths": {
+              "mean": -0.03,
+              "median": 0,
+              "plus": 1,
+              "minus": 2,
+              "sum": -1
+            },
+            "earned": {
+              "mean": 165.77,
+              "median": 204,
+              "plus": 26,
+              "minus": 9,
+              "sum": 5802
+            },
+            "kills": {
+              "mean": 69.11,
+              "median": 53,
+              "plus": 19,
+              "minus": 7,
+              "sum": 2419
+            },
+            "bounty": {
+              "mean": -153.83,
+              "median": -184,
+              "plus": 1,
+              "minus": 31,
+              "sum": -5384
+            },
+            "loss": {
+              "mean": -5.34,
+              "median": 0,
+              "plus": 9,
+              "minus": 14,
+              "sum": -187
+            },
+            "ret": {
+              "mean": -76.29,
+              "median": -90,
+              "plus": 10,
+              "minus": 22,
+              "sum": -2670
+            },
+            "wkNW": {
+              "mean": 52,
+              "median": -11,
+              "plus": 17,
+              "minus": 18,
+              "sum": 1820
+            },
+            "dkNW": {
+              "mean": -42.83,
+              "median": -135,
+              "plus": 15,
+              "minus": 20,
+              "sum": -1499
+            }
+          }
+        },
+        "10": {
+          "bothLose": 29,
+          "xy": {
+            "nw": {
+              "mean": -953.77,
+              "median": -911,
+              "plus": 4,
+              "minus": 31,
+              "sum": -33382
+            },
+            "cg": {
+              "mean": 80.69,
+              "median": 121,
+              "plus": 19,
+              "minus": 16,
+              "sum": 2824
+            },
+            "xp": {
+              "mean": -484.2,
+              "median": -443,
+              "plus": 8,
+              "minus": 27,
+              "sum": -16947
+            },
+            "lh": {
+              "mean": 1.63,
+              "median": 3,
+              "plus": 21,
+              "minus": 13,
+              "sum": 57
+            },
+            "deny": {
+              "mean": 3.74,
+              "median": 3,
+              "plus": 26,
+              "minus": 7,
+              "sum": 131
+            },
+            "dmg": {
+              "mean": -2571.49,
+              "median": -2449,
+              "plus": 1,
+              "minus": 34,
+              "sum": -90002
+            },
+            "wkDmg": {
+              "mean": 5632.71,
+              "median": 5418,
+              "plus": 35,
+              "minus": 0,
+              "sum": 197145
+            },
+            "dkDmg": {
+              "mean": 8204.2,
+              "median": 7852,
+              "plus": 35,
+              "minus": 0,
+              "sum": 287147
+            },
+            "deaths": {
+              "mean": 1.66,
+              "median": 1,
+              "plus": 23,
+              "minus": 0,
+              "sum": 58
+            },
+            "wkDeaths": {
+              "mean": 1.94,
+              "median": 2,
+              "plus": 23,
+              "minus": 0,
+              "sum": 68
+            },
+            "dkDeaths": {
+              "mean": 0.29,
+              "median": 0,
+              "plus": 10,
+              "minus": 0,
+              "sum": 10
+            },
+            "earned": {
+              "mean": -641.09,
+              "median": -526,
+              "plus": 9,
+              "minus": 26,
+              "sum": -22438
+            },
+            "kills": {
+              "mean": -589.31,
+              "median": -540,
+              "plus": 0,
+              "minus": 29,
+              "sum": -20626
+            },
+            "bounty": {
+              "mean": -120.91,
+              "median": -196,
+              "plus": 2,
+              "minus": 26,
+              "sum": -4232
+            },
+            "loss": {
+              "mean": 29.26,
+              "median": 28,
+              "plus": 19,
+              "minus": 2,
+              "sum": 1024
+            },
+            "ret": {
+              "mean": -283.43,
+              "median": -280,
+              "plus": 1,
+              "minus": 33,
+              "sum": -9920
+            },
+            "wkNW": {
+              "mean": 4440.17,
+              "median": 4423,
+              "plus": 35,
+              "minus": 0,
+              "sum": 155406
+            },
+            "dkNW": {
+              "mean": 5393.94,
+              "median": 5387,
+              "plus": 35,
+              "minus": 0,
+              "sum": 188788
+            }
+          },
+          "tdx": {
+            "nw": {
+              "mean": -1221.23,
+              "median": -1140,
+              "plus": 2,
+              "minus": 33,
+              "sum": -42743
+            },
+            "cg": {
+              "mean": -662.51,
+              "median": -678,
+              "plus": 3,
+              "minus": 32,
+              "sum": -23188
+            },
+            "xp": {
+              "mean": -1043.77,
+              "median": -872,
+              "plus": 5,
+              "minus": 30,
+              "sum": -36532
+            },
+            "lh": {
+              "mean": -12.46,
+              "median": -11,
+              "plus": 3,
+              "minus": 32,
+              "sum": -436
+            },
+            "deny": {
+              "mean": -3.83,
+              "median": -4,
+              "plus": 10,
+              "minus": 24,
+              "sum": -134
+            },
+            "dmg": {
+              "mean": -3079.69,
+              "median": -2977,
+              "plus": 1,
+              "minus": 34,
+              "sum": -107789
+            },
+            "wkDmg": {
+              "mean": 6001.34,
+              "median": 6167,
+              "plus": 35,
+              "minus": 0,
+              "sum": 210047
+            },
+            "dkDmg": {
+              "mean": 9081.03,
+              "median": 9061,
+              "plus": 35,
+              "minus": 0,
+              "sum": 317836
+            },
+            "deaths": {
+              "mean": 1.51,
+              "median": 2,
+              "plus": 21,
+              "minus": 5,
+              "sum": 53
+            },
+            "wkDeaths": {
+              "mean": 2.31,
+              "median": 2,
+              "plus": 32,
+              "minus": 0,
+              "sum": 81
+            },
+            "dkDeaths": {
+              "mean": 0.8,
+              "median": 1,
+              "plus": 21,
+              "minus": 0,
+              "sum": 28
+            },
+            "earned": {
+              "mean": -1021.2,
+              "median": -819,
+              "plus": 5,
+              "minus": 30,
+              "sum": -35742
+            },
+            "kills": {
+              "mean": -466.34,
+              "median": -316,
+              "plus": 9,
+              "minus": 25,
+              "sum": -16322
+            },
+            "bounty": {
+              "mean": 120.91,
+              "median": 196,
+              "plus": 26,
+              "minus": 2,
+              "sum": 4232
+            },
+            "loss": {
+              "mean": 20.03,
+              "median": 19,
+              "plus": 20,
+              "minus": 9,
+              "sum": 701
+            },
+            "ret": {
+              "mean": -180,
+              "median": -180,
+              "plus": 3,
+              "minus": 29,
+              "sum": -6300
+            },
+            "wkNW": {
+              "mean": 4208.94,
+              "median": 4229,
+              "plus": 35,
+              "minus": 0,
+              "sum": 147313
+            },
+            "dkNW": {
+              "mean": 5430.17,
+              "median": 5303,
+              "plus": 35,
+              "minus": 0,
+              "sum": 190056
+            }
+          },
+          "gap": {
+            "nw": {
+              "mean": 267.46,
+              "median": 139,
+              "plus": 19,
+              "minus": 16,
+              "sum": 9361
+            },
+            "cg": {
+              "mean": 743.2,
+              "median": 732,
+              "plus": 31,
+              "minus": 4,
+              "sum": 26012
+            },
+            "xp": {
+              "mean": 559.57,
+              "median": 577,
+              "plus": 22,
+              "minus": 13,
+              "sum": 19585
+            },
+            "lh": {
+              "mean": 14.09,
+              "median": 16,
+              "plus": 28,
+              "minus": 6,
+              "sum": 493
+            },
+            "deny": {
+              "mean": 7.57,
+              "median": 6,
+              "plus": 28,
+              "minus": 4,
+              "sum": 265
+            },
+            "dmg": {
+              "mean": 508.2,
+              "median": 636,
+              "plus": 23,
+              "minus": 12,
+              "sum": 17787
+            },
+            "wkDmg": {
+              "mean": -368.63,
+              "median": -621,
+              "plus": 13,
+              "minus": 22,
+              "sum": -12902
+            },
+            "dkDmg": {
+              "mean": -876.83,
+              "median": -1014,
+              "plus": 12,
+              "minus": 23,
+              "sum": -30689
+            },
+            "deaths": {
+              "mean": 0.14,
+              "median": 1,
+              "plus": 18,
+              "minus": 15,
+              "sum": 5
+            },
+            "wkDeaths": {
+              "mean": -0.37,
+              "median": -1,
+              "plus": 13,
+              "minus": 18,
+              "sum": -13
+            },
+            "dkDeaths": {
+              "mean": -0.51,
+              "median": 0,
+              "plus": 4,
+              "minus": 16,
+              "sum": -18
+            },
+            "earned": {
+              "mean": 380.11,
+              "median": 391,
+              "plus": 21,
+              "minus": 14,
+              "sum": 13304
+            },
+            "kills": {
+              "mean": -122.97,
+              "median": -300,
+              "plus": 16,
+              "minus": 19,
+              "sum": -4304
+            },
+            "bounty": {
+              "mean": -241.83,
+              "median": -392,
+              "plus": 2,
+              "minus": 26,
+              "sum": -8464
+            },
+            "loss": {
+              "mean": 9.23,
+              "median": 1,
+              "plus": 18,
+              "minus": 14,
+              "sum": 323
+            },
+            "ret": {
+              "mean": -103.43,
+              "median": -10,
+              "plus": 17,
+              "minus": 18,
+              "sum": -3620
+            },
+            "wkNW": {
+              "mean": 231.23,
+              "median": 214,
+              "plus": 23,
+              "minus": 12,
+              "sum": 8093
+            },
+            "dkNW": {
+              "mean": -36.23,
+              "median": 120,
+              "plus": 19,
+              "minus": 16,
+              "sum": -1268
+            }
+          }
+        }
+      }
+    },
+    "build7029": {
+      "rounds": [
+        348,
+        349,
+        351,
+        352,
+        353,
+        354,
+        355,
+        356,
+        357
+      ],
+      "builds": [
+        7029
+      ],
+      "behaviorCount": 7,
+      "n": 9,
+      "data": {
+        "5": {
+          "bothLose": 8,
+          "xy": {
+            "nw": {
+              "mean": -367.78,
+              "median": -312,
+              "plus": 0,
+              "minus": 9,
+              "sum": -3310
+            },
+            "cg": {
+              "mean": -42.56,
+              "median": -103,
+              "plus": 4,
+              "minus": 5,
+              "sum": -383
+            },
+            "xp": {
+              "mean": 74.33,
+              "median": 67,
+              "plus": 7,
+              "minus": 2,
+              "sum": 669
+            },
+            "lh": {
+              "mean": 1.11,
+              "median": 1,
+              "plus": 7,
+              "minus": 1,
+              "sum": 10
+            },
+            "deny": {
+              "mean": 0,
+              "median": 0,
+              "plus": 3,
+              "minus": 4,
+              "sum": 0
+            },
+            "dmg": {
+              "mean": -357,
+              "median": -688,
+              "plus": 2,
+              "minus": 7,
+              "sum": -3213
+            },
+            "wkDmg": {
+              "mean": 2492.78,
+              "median": 2343,
+              "plus": 9,
+              "minus": 0,
+              "sum": 22435
+            },
+            "dkDmg": {
+              "mean": 2849.78,
+              "median": 3038,
+              "plus": 9,
+              "minus": 0,
+              "sum": 25648
+            },
+            "deaths": {
+              "mean": 0.11,
+              "median": 0,
+              "plus": 1,
+              "minus": 0,
+              "sum": 1
+            },
+            "wkDeaths": {
+              "mean": 0.11,
+              "median": 0,
+              "plus": 1,
+              "minus": 0,
+              "sum": 1
+            },
+            "dkDeaths": {
+              "mean": 0,
+              "median": 0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "earned": {
+              "mean": -166.89,
+              "median": -103,
+              "plus": 4,
+              "minus": 5,
+              "sum": -1502
+            },
+            "kills": {
+              "mean": -42.56,
+              "median": 0,
+              "plus": 0,
+              "minus": 1,
+              "sum": -383
+            },
+            "bounty": {
+              "mean": -81.78,
+              "median": -92,
+              "plus": 0,
+              "minus": 8,
+              "sum": -736
+            },
+            "loss": {
+              "mean": 3.11,
+              "median": 0,
+              "plus": 1,
+              "minus": 0,
+              "sum": 28
+            },
+            "ret": {
+              "mean": -197.78,
+              "median": -250,
+              "plus": 0,
+              "minus": 9,
+              "sum": -1780
+            },
+            "wkNW": {
+              "mean": 2711.44,
+              "median": 2748,
+              "plus": 9,
+              "minus": 0,
+              "sum": 24403
+            },
+            "dkNW": {
+              "mean": 3079.22,
+              "median": 3084,
+              "plus": 9,
+              "minus": 0,
+              "sum": 27713
+            }
+          },
+          "tdx": {
+            "nw": {
+              "mean": -399,
+              "median": -428,
+              "plus": 1,
+              "minus": 8,
+              "sum": -3591
+            },
+            "cg": {
+              "mean": -177.11,
+              "median": -242,
+              "plus": 3,
+              "minus": 6,
+              "sum": -1594
+            },
+            "xp": {
+              "mean": -190,
+              "median": -159,
+              "plus": 1,
+              "minus": 8,
+              "sum": -1710
+            },
+            "lh": {
+              "mean": -2.22,
+              "median": -3,
+              "plus": 3,
+              "minus": 6,
+              "sum": -20
+            },
+            "deny": {
+              "mean": -1.78,
+              "median": -3,
+              "plus": 3,
+              "minus": 6,
+              "sum": -16
+            },
+            "dmg": {
+              "mean": -764.44,
+              "median": -776,
+              "plus": 1,
+              "minus": 8,
+              "sum": -6880
+            },
+            "wkDmg": {
+              "mean": 2449.67,
+              "median": 2611,
+              "plus": 9,
+              "minus": 0,
+              "sum": 22047
+            },
+            "dkDmg": {
+              "mean": 3214.11,
+              "median": 3081,
+              "plus": 9,
+              "minus": 0,
+              "sum": 28927
+            },
+            "deaths": {
+              "mean": 0.56,
+              "median": 1,
+              "plus": 5,
+              "minus": 0,
+              "sum": 5
+            },
+            "wkDeaths": {
+              "mean": 0.56,
+              "median": 1,
+              "plus": 5,
+              "minus": 0,
+              "sum": 5
+            },
+            "dkDeaths": {
+              "mean": 0,
+              "median": 0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "earned": {
+              "mean": -302.33,
+              "median": -268,
+              "plus": 2,
+              "minus": 7,
+              "sum": -2721
+            },
+            "kills": {
+              "mean": -205.22,
+              "median": -355,
+              "plus": 0,
+              "minus": 5,
+              "sum": -1847
+            },
+            "bounty": {
+              "mean": 81.78,
+              "median": 92,
+              "plus": 8,
+              "minus": 0,
+              "sum": 736
+            },
+            "loss": {
+              "mean": 6.67,
+              "median": 0,
+              "plus": 3,
+              "minus": 0,
+              "sum": 60
+            },
+            "ret": {
+              "mean": -90,
+              "median": -60,
+              "plus": 0,
+              "minus": 8,
+              "sum": -810
+            },
+            "wkNW": {
+              "mean": 2688.44,
+              "median": 2683,
+              "plus": 9,
+              "minus": 0,
+              "sum": 24196
+            },
+            "dkNW": {
+              "mean": 3087.44,
+              "median": 3064,
+              "plus": 9,
+              "minus": 0,
+              "sum": 27787
+            }
+          },
+          "gap": {
+            "nw": {
+              "mean": 31.22,
+              "median": 54,
+              "plus": 6,
+              "minus": 3,
+              "sum": 281
+            },
+            "cg": {
+              "mean": 134.56,
+              "median": 82,
+              "plus": 5,
+              "minus": 4,
+              "sum": 1211
+            },
+            "xp": {
+              "mean": 264.33,
+              "median": 201,
+              "plus": 8,
+              "minus": 1,
+              "sum": 2379
+            },
+            "lh": {
+              "mean": 3.33,
+              "median": 4,
+              "plus": 5,
+              "minus": 4,
+              "sum": 30
+            },
+            "deny": {
+              "mean": 1.78,
+              "median": 2,
+              "plus": 7,
+              "minus": 2,
+              "sum": 16
+            },
+            "dmg": {
+              "mean": 407.44,
+              "median": 150,
+              "plus": 7,
+              "minus": 2,
+              "sum": 3667
+            },
+            "wkDmg": {
+              "mean": 43.11,
+              "median": -162,
+              "plus": 4,
+              "minus": 5,
+              "sum": 388
+            },
+            "dkDmg": {
+              "mean": -364.33,
+              "median": -125,
+              "plus": 4,
+              "minus": 5,
+              "sum": -3279
+            },
+            "deaths": {
+              "mean": -0.44,
+              "median": -1,
+              "plus": 1,
+              "minus": 5,
+              "sum": -4
+            },
+            "wkDeaths": {
+              "mean": -0.44,
+              "median": -1,
+              "plus": 1,
+              "minus": 5,
+              "sum": -4
+            },
+            "dkDeaths": {
+              "mean": 0,
+              "median": 0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "earned": {
+              "mean": 135.44,
+              "median": 166,
+              "plus": 6,
+              "minus": 3,
+              "sum": 1219
+            },
+            "kills": {
+              "mean": 162.67,
+              "median": 355,
+              "plus": 5,
+              "minus": 1,
+              "sum": 1464
+            },
+            "bounty": {
+              "mean": -163.56,
+              "median": -184,
+              "plus": 0,
+              "minus": 8,
+              "sum": -1472
+            },
+            "loss": {
+              "mean": -3.56,
+              "median": 0,
+              "plus": 1,
+              "minus": 3,
+              "sum": -32
+            },
+            "ret": {
+              "mean": -107.78,
+              "median": -120,
+              "plus": 2,
+              "minus": 7,
+              "sum": -970
+            },
+            "wkNW": {
+              "mean": 23,
+              "median": 65,
+              "plus": 5,
+              "minus": 4,
+              "sum": 207
+            },
+            "dkNW": {
+              "mean": -8.22,
+              "median": 118,
+              "plus": 5,
+              "minus": 4,
+              "sum": -74
+            }
+          }
+        },
+        "10": {
+          "bothLose": 9,
+          "xy": {
+            "nw": {
+              "mean": -1180.78,
+              "median": -966,
+              "plus": 0,
+              "minus": 9,
+              "sum": -10627
+            },
+            "cg": {
+              "mean": -132.11,
+              "median": -44,
+              "plus": 2,
+              "minus": 7,
+              "sum": -1189
+            },
+            "xp": {
+              "mean": -375.89,
+              "median": -255,
+              "plus": 3,
+              "minus": 6,
+              "sum": -3383
+            },
+            "lh": {
+              "mean": -2.89,
+              "median": -3,
+              "plus": 4,
+              "minus": 5,
+              "sum": -26
+            },
+            "deny": {
+              "mean": 3.67,
+              "median": 3,
+              "plus": 5,
+              "minus": 2,
+              "sum": 33
+            },
+            "dmg": {
+              "mean": -2780.67,
+              "median": -2446,
+              "plus": 0,
+              "minus": 9,
+              "sum": -25026
+            },
+            "wkDmg": {
+              "mean": 4942.67,
+              "median": 4858,
+              "plus": 9,
+              "minus": 0,
+              "sum": 44484
+            },
+            "dkDmg": {
+              "mean": 7723.33,
+              "median": 7681,
+              "plus": 9,
+              "minus": 0,
+              "sum": 69510
+            },
+            "deaths": {
+              "mean": 0.56,
+              "median": 0,
+              "plus": 3,
+              "minus": 0,
+              "sum": 5
+            },
+            "wkDeaths": {
+              "mean": 0.67,
+              "median": 0,
+              "plus": 3,
+              "minus": 0,
+              "sum": 6
+            },
+            "dkDeaths": {
+              "mean": 0.11,
+              "median": 0,
+              "plus": 1,
+              "minus": 0,
+              "sum": 1
+            },
+            "earned": {
+              "mean": -666.22,
+              "median": -526,
+              "plus": 2,
+              "minus": 7,
+              "sum": -5996
+            },
+            "kills": {
+              "mean": -360.33,
+              "median": -304,
+              "plus": 0,
+              "minus": 7,
+              "sum": -3243
+            },
+            "bounty": {
+              "mean": -164,
+              "median": -196,
+              "plus": 0,
+              "minus": 9,
+              "sum": -1476
+            },
+            "loss": {
+              "mean": 19,
+              "median": 0,
+              "plus": 3,
+              "minus": 0,
+              "sum": 171
+            },
+            "ret": {
+              "mean": -495.56,
+              "median": -550,
+              "plus": 0,
+              "minus": 9,
+              "sum": -4460
+            },
+            "wkNW": {
+              "mean": 4208.78,
+              "median": 4178,
+              "plus": 9,
+              "minus": 0,
+              "sum": 37879
+            },
+            "dkNW": {
+              "mean": 5389.56,
+              "median": 5233,
+              "plus": 9,
+              "minus": 0,
+              "sum": 48506
+            }
+          },
+          "tdx": {
+            "nw": {
+              "mean": -1270.56,
+              "median": -1050,
+              "plus": 0,
+              "minus": 9,
+              "sum": -11435
+            },
+            "cg": {
+              "mean": -715.78,
+              "median": -668,
+              "plus": 0,
+              "minus": 9,
+              "sum": -6442
+            },
+            "xp": {
+              "mean": -1239.33,
+              "median": -872,
+              "plus": 0,
+              "minus": 9,
+              "sum": -11154
+            },
+            "lh": {
+              "mean": -13.11,
+              "median": -13,
+              "plus": 0,
+              "minus": 9,
+              "sum": -118
+            },
+            "deny": {
+              "mean": -4.56,
+              "median": -5,
+              "plus": 1,
+              "minus": 8,
+              "sum": -41
+            },
+            "dmg": {
+              "mean": -3279.89,
+              "median": -2449,
+              "plus": 0,
+              "minus": 9,
+              "sum": -29519
+            },
+            "wkDmg": {
+              "mean": 5843.44,
+              "median": 6338,
+              "plus": 9,
+              "minus": 0,
+              "sum": 52591
+            },
+            "dkDmg": {
+              "mean": 9123.33,
+              "median": 9083,
+              "plus": 9,
+              "minus": 0,
+              "sum": 82110
+            },
+            "deaths": {
+              "mean": 1.67,
+              "median": 2,
+              "plus": 6,
+              "minus": 1,
+              "sum": 15
+            },
+            "wkDeaths": {
+              "mean": 2.33,
+              "median": 2,
+              "plus": 9,
+              "minus": 0,
+              "sum": 21
+            },
+            "dkDeaths": {
+              "mean": 0.67,
+              "median": 0,
+              "plus": 4,
+              "minus": 0,
+              "sum": 6
+            },
+            "earned": {
+              "mean": -1185.11,
+              "median": -917,
+              "plus": 0,
+              "minus": 9,
+              "sum": -10666
+            },
+            "kills": {
+              "mean": -620.11,
+              "median": -683,
+              "plus": 1,
+              "minus": 8,
+              "sum": -5581
+            },
+            "bounty": {
+              "mean": 164,
+              "median": 196,
+              "plus": 9,
+              "minus": 0,
+              "sum": 1476
+            },
+            "loss": {
+              "mean": 29.89,
+              "median": 8,
+              "plus": 6,
+              "minus": 2,
+              "sum": 269
+            },
+            "ret": {
+              "mean": -55.56,
+              "median": -50,
+              "plus": 2,
+              "minus": 7,
+              "sum": -500
+            },
+            "wkNW": {
+              "mean": 4145.44,
+              "median": 4148,
+              "plus": 9,
+              "minus": 0,
+              "sum": 37309
+            },
+            "dkNW": {
+              "mean": 5416,
+              "median": 5276,
+              "plus": 9,
+              "minus": 0,
+              "sum": 48744
+            }
+          },
+          "gap": {
+            "nw": {
+              "mean": 89.78,
+              "median": 116,
+              "plus": 5,
+              "minus": 4,
+              "sum": 808
+            },
+            "cg": {
+              "mean": 583.67,
+              "median": 221,
+              "plus": 7,
+              "minus": 2,
+              "sum": 5253
+            },
+            "xp": {
+              "mean": 863.44,
+              "median": 577,
+              "plus": 7,
+              "minus": 2,
+              "sum": 7771
+            },
+            "lh": {
+              "mean": 10.22,
+              "median": 10,
+              "plus": 5,
+              "minus": 3,
+              "sum": 92
+            },
+            "deny": {
+              "mean": 8.22,
+              "median": 8,
+              "plus": 8,
+              "minus": 1,
+              "sum": 74
+            },
+            "dmg": {
+              "mean": 499.22,
+              "median": 477,
+              "plus": 6,
+              "minus": 3,
+              "sum": 4493
+            },
+            "wkDmg": {
+              "mean": -900.78,
+              "median": -1317,
+              "plus": 2,
+              "minus": 7,
+              "sum": -8107
+            },
+            "dkDmg": {
+              "mean": -1400,
+              "median": -1673,
+              "plus": 1,
+              "minus": 8,
+              "sum": -12600
+            },
+            "deaths": {
+              "mean": -1.11,
+              "median": -2,
+              "plus": 3,
+              "minus": 5,
+              "sum": -10
+            },
+            "wkDeaths": {
+              "mean": -1.67,
+              "median": -2,
+              "plus": 1,
+              "minus": 8,
+              "sum": -15
+            },
+            "dkDeaths": {
+              "mean": -0.56,
+              "median": 0,
+              "plus": 1,
+              "minus": 4,
+              "sum": -5
+            },
+            "earned": {
+              "mean": 518.89,
+              "median": 391,
+              "plus": 6,
+              "minus": 3,
+              "sum": 4670
+            },
+            "kills": {
+              "mean": 259.78,
+              "median": 301,
+              "plus": 6,
+              "minus": 3,
+              "sum": 2338
+            },
+            "bounty": {
+              "mean": -328,
+              "median": -392,
+              "plus": 0,
+              "minus": 9,
+              "sum": -2952
+            },
+            "loss": {
+              "mean": -10.89,
+              "median": -6,
+              "plus": 4,
+              "minus": 5,
+              "sum": -98
+            },
+            "ret": {
+              "mean": -440,
+              "median": -410,
+              "plus": 0,
+              "minus": 9,
+              "sum": -3960
+            },
+            "wkNW": {
+              "mean": 63.33,
+              "median": -25,
+              "plus": 4,
+              "minus": 5,
+              "sum": 570
+            },
+            "dkNW": {
+              "mean": -26.44,
+              "median": 70,
+              "plus": 5,
+              "minus": 4,
+              "sum": -238
+            }
+          }
+        }
+      }
+    },
+    "lastFive": {
+      "rounds": [
+        353,
+        354,
+        355,
+        356,
+        357
+      ],
+      "builds": [
+        7029
+      ],
+      "behaviorCount": 4,
+      "n": 5,
+      "data": {
+        "5": {
+          "bothLose": 4,
+          "xy": {
+            "nw": {
+              "mean": -444,
+              "median": -312,
+              "plus": 0,
+              "minus": 5,
+              "sum": -2220
+            },
+            "cg": {
+              "mean": -63.8,
+              "median": -160,
+              "plus": 2,
+              "minus": 3,
+              "sum": -319
+            },
+            "xp": {
+              "mean": 59.6,
+              "median": 138,
+              "plus": 4,
+              "minus": 1,
+              "sum": 298
+            },
+            "lh": {
+              "mean": 0,
+              "median": 1,
+              "plus": 4,
+              "minus": 1,
+              "sum": 0
+            },
+            "deny": {
+              "mean": -0.2,
+              "median": 0,
+              "plus": 1,
+              "minus": 2,
+              "sum": -1
+            },
+            "dmg": {
+              "mean": -361.6,
+              "median": -750,
+              "plus": 1,
+              "minus": 4,
+              "sum": -1808
+            },
+            "wkDmg": {
+              "mean": 2396.6,
+              "median": 2343,
+              "plus": 5,
+              "minus": 0,
+              "sum": 11983
+            },
+            "dkDmg": {
+              "mean": 2758.2,
+              "median": 3093,
+              "plus": 5,
+              "minus": 0,
+              "sum": 13791
+            },
+            "deaths": {
+              "mean": 0.2,
+              "median": 0,
+              "plus": 1,
+              "minus": 0,
+              "sum": 1
+            },
+            "wkDeaths": {
+              "mean": 0.2,
+              "median": 0,
+              "plus": 1,
+              "minus": 0,
+              "sum": 1
+            },
+            "dkDeaths": {
+              "mean": 0,
+              "median": 0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "earned": {
+              "mean": -232.4,
+              "median": -252,
+              "plus": 2,
+              "minus": 3,
+              "sum": -1162
+            },
+            "kills": {
+              "mean": -76.6,
+              "median": 0,
+              "plus": 0,
+              "minus": 1,
+              "sum": -383
+            },
+            "bounty": {
+              "mean": -92,
+              "median": -92,
+              "plus": 0,
+              "minus": 5,
+              "sum": -460
+            },
+            "loss": {
+              "mean": 5.6,
+              "median": 0,
+              "plus": 1,
+              "minus": 0,
+              "sum": 28
+            },
+            "ret": {
+              "mean": -206,
+              "median": -250,
+              "plus": 0,
+              "minus": 5,
+              "sum": -1030
+            },
+            "wkNW": {
+              "mean": 2704.4,
+              "median": 2738,
+              "plus": 5,
+              "minus": 0,
+              "sum": 13522
+            },
+            "dkNW": {
+              "mean": 3148.4,
+              "median": 3091,
+              "plus": 5,
+              "minus": 0,
+              "sum": 15742
+            }
+          },
+          "tdx": {
+            "nw": {
+              "mean": -396.4,
+              "median": -428,
+              "plus": 1,
+              "minus": 4,
+              "sum": -1982
+            },
+            "cg": {
+              "mean": -181.4,
+              "median": -242,
+              "plus": 1,
+              "minus": 4,
+              "sum": -907
+            },
+            "xp": {
+              "mean": -215.6,
+              "median": -143,
+              "plus": 0,
+              "minus": 5,
+              "sum": -1078
+            },
+            "lh": {
+              "mean": -2.2,
+              "median": -3,
+              "plus": 1,
+              "minus": 4,
+              "sum": -11
+            },
+            "deny": {
+              "mean": -2.4,
+              "median": -3,
+              "plus": 1,
+              "minus": 4,
+              "sum": -12
+            },
+            "dmg": {
+              "mean": -648.4,
+              "median": -470,
+              "plus": 1,
+              "minus": 4,
+              "sum": -3242
+            },
+            "wkDmg": {
+              "mean": 2417.4,
+              "median": 2611,
+              "plus": 5,
+              "minus": 0,
+              "sum": 12087
+            },
+            "dkDmg": {
+              "mean": 3065.8,
+              "median": 3071,
+              "plus": 5,
+              "minus": 0,
+              "sum": 15329
+            },
+            "deaths": {
+              "mean": 0.6,
+              "median": 1,
+              "plus": 3,
+              "minus": 0,
+              "sum": 3
+            },
+            "wkDeaths": {
+              "mean": 0.6,
+              "median": 1,
+              "plus": 3,
+              "minus": 0,
+              "sum": 3
+            },
+            "dkDeaths": {
+              "mean": 0,
+              "median": 0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "earned": {
+              "mean": -312.8,
+              "median": -248,
+              "plus": 1,
+              "minus": 4,
+              "sum": -1564
+            },
+            "kills": {
+              "mean": -222.6,
+              "median": -365,
+              "plus": 0,
+              "minus": 3,
+              "sum": -1113
+            },
+            "bounty": {
+              "mean": 92,
+              "median": 92,
+              "plus": 5,
+              "minus": 0,
+              "sum": 460
+            },
+            "loss": {
+              "mean": 1.6,
+              "median": 0,
+              "plus": 1,
+              "minus": 0,
+              "sum": 8
+            },
+            "ret": {
+              "mean": -82,
+              "median": -30,
+              "plus": 0,
+              "minus": 5,
+              "sum": -410
+            },
+            "wkNW": {
+              "mean": 2754.6,
+              "median": 2818,
+              "plus": 5,
+              "minus": 0,
+              "sum": 13773
+            },
+            "dkNW": {
+              "mean": 3151,
+              "median": 3206,
+              "plus": 5,
+              "minus": 0,
+              "sum": 15755
+            }
+          },
+          "gap": {
+            "nw": {
+              "mean": -47.6,
+              "median": 54,
+              "plus": 3,
+              "minus": 2,
+              "sum": -238
+            },
+            "cg": {
+              "mean": 117.6,
+              "median": 82,
+              "plus": 3,
+              "minus": 2,
+              "sum": 588
+            },
+            "xp": {
+              "mean": 275.2,
+              "median": 201,
+              "plus": 4,
+              "minus": 1,
+              "sum": 1376
+            },
+            "lh": {
+              "mean": 2.2,
+              "median": 4,
+              "plus": 3,
+              "minus": 2,
+              "sum": 11
+            },
+            "deny": {
+              "mean": 2.2,
+              "median": 2,
+              "plus": 5,
+              "minus": 0,
+              "sum": 11
+            },
+            "dmg": {
+              "mean": 286.8,
+              "median": 149,
+              "plus": 3,
+              "minus": 2,
+              "sum": 1434
+            },
+            "wkDmg": {
+              "mean": -20.8,
+              "median": -162,
+              "plus": 2,
+              "minus": 3,
+              "sum": -104
+            },
+            "dkDmg": {
+              "mean": -307.6,
+              "median": -125,
+              "plus": 2,
+              "minus": 3,
+              "sum": -1538
+            },
+            "deaths": {
+              "mean": -0.4,
+              "median": -1,
+              "plus": 1,
+              "minus": 3,
+              "sum": -2
+            },
+            "wkDeaths": {
+              "mean": -0.4,
+              "median": -1,
+              "plus": 1,
+              "minus": 3,
+              "sum": -2
+            },
+            "dkDeaths": {
+              "mean": 0,
+              "median": 0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "earned": {
+              "mean": 80.4,
+              "median": 166,
+              "plus": 3,
+              "minus": 2,
+              "sum": 402
+            },
+            "kills": {
+              "mean": 146,
+              "median": 365,
+              "plus": 3,
+              "minus": 1,
+              "sum": 730
+            },
+            "bounty": {
+              "mean": -184,
+              "median": -184,
+              "plus": 0,
+              "minus": 5,
+              "sum": -920
+            },
+            "loss": {
+              "mean": 4,
+              "median": 0,
+              "plus": 1,
+              "minus": 1,
+              "sum": 20
+            },
+            "ret": {
+              "mean": -124,
+              "median": -120,
+              "plus": 0,
+              "minus": 5,
+              "sum": -620
+            },
+            "wkNW": {
+              "mean": -50.2,
+              "median": -123,
+              "plus": 2,
+              "minus": 3,
+              "sum": -251
+            },
+            "dkNW": {
+              "mean": -2.6,
+              "median": -289,
+              "plus": 2,
+              "minus": 3,
+              "sum": -13
+            }
+          }
+        },
+        "10": {
+          "bothLose": 5,
+          "xy": {
+            "nw": {
+              "mean": -1476.8,
+              "median": -966,
+              "plus": 0,
+              "minus": 5,
+              "sum": -7384
+            },
+            "cg": {
+              "mean": -297,
+              "median": -44,
+              "plus": 1,
+              "minus": 4,
+              "sum": -1485
+            },
+            "xp": {
+              "mean": -619.4,
+              "median": -519,
+              "plus": 1,
+              "minus": 4,
+              "sum": -3097
+            },
+            "lh": {
+              "mean": -5.4,
+              "median": -4,
+              "plus": 2,
+              "minus": 3,
+              "sum": -27
+            },
+            "deny": {
+              "mean": 1.6,
+              "median": 3,
+              "plus": 3,
+              "minus": 1,
+              "sum": 8
+            },
+            "dmg": {
+              "mean": -3286.8,
+              "median": -3142,
+              "plus": 0,
+              "minus": 5,
+              "sum": -16434
+            },
+            "wkDmg": {
+              "mean": 4689,
+              "median": 4604,
+              "plus": 5,
+              "minus": 0,
+              "sum": 23445
+            },
+            "dkDmg": {
+              "mean": 7975.8,
+              "median": 7799,
+              "plus": 5,
+              "minus": 0,
+              "sum": 39879
+            },
+            "deaths": {
+              "mean": 1,
+              "median": 1,
+              "plus": 3,
+              "minus": 0,
+              "sum": 5
+            },
+            "wkDeaths": {
+              "mean": 1.2,
+              "median": 1,
+              "plus": 3,
+              "minus": 0,
+              "sum": 6
+            },
+            "dkDeaths": {
+              "mean": 0.2,
+              "median": 0,
+              "plus": 1,
+              "minus": 0,
+              "sum": 1
+            },
+            "earned": {
+              "mean": -918.6,
+              "median": -526,
+              "plus": 1,
+              "minus": 4,
+              "sum": -4593
+            },
+            "kills": {
+              "mean": -456.2,
+              "median": -474,
+              "plus": 0,
+              "minus": 4,
+              "sum": -2281
+            },
+            "bounty": {
+              "mean": -156.8,
+              "median": -196,
+              "plus": 0,
+              "minus": 5,
+              "sum": -784
+            },
+            "loss": {
+              "mean": 34.2,
+              "median": 37,
+              "plus": 3,
+              "minus": 0,
+              "sum": 171
+            },
+            "ret": {
+              "mean": -524,
+              "median": -580,
+              "plus": 0,
+              "minus": 5,
+              "sum": -2620
+            },
+            "wkNW": {
+              "mean": 4105.6,
+              "median": 4123,
+              "plus": 5,
+              "minus": 0,
+              "sum": 20528
+            },
+            "dkNW": {
+              "mean": 5582.4,
+              "median": 5089,
+              "plus": 5,
+              "minus": 0,
+              "sum": 27912
+            }
+          },
+          "tdx": {
+            "nw": {
+              "mean": -1323.6,
+              "median": -1050,
+              "plus": 0,
+              "minus": 5,
+              "sum": -6618
+            },
+            "cg": {
+              "mean": -801,
+              "median": -668,
+              "plus": 0,
+              "minus": 5,
+              "sum": -4005
+            },
+            "xp": {
+              "mean": -1272.6,
+              "median": -872,
+              "plus": 0,
+              "minus": 5,
+              "sum": -6363
+            },
+            "lh": {
+              "mean": -15,
+              "median": -13,
+              "plus": 0,
+              "minus": 5,
+              "sum": -75
+            },
+            "deny": {
+              "mean": -4.8,
+              "median": -5,
+              "plus": 0,
+              "minus": 5,
+              "sum": -24
+            },
+            "dmg": {
+              "mean": -3174.2,
+              "median": -2397,
+              "plus": 0,
+              "minus": 5,
+              "sum": -15871
+            },
+            "wkDmg": {
+              "mean": 5823.8,
+              "median": 6338,
+              "plus": 5,
+              "minus": 0,
+              "sum": 29119
+            },
+            "dkDmg": {
+              "mean": 8998,
+              "median": 8965,
+              "plus": 5,
+              "minus": 0,
+              "sum": 44990
+            },
+            "deaths": {
+              "mean": 1.6,
+              "median": 1,
+              "plus": 3,
+              "minus": 0,
+              "sum": 8
+            },
+            "wkDeaths": {
+              "mean": 2.2,
+              "median": 2,
+              "plus": 5,
+              "minus": 0,
+              "sum": 11
+            },
+            "dkDeaths": {
+              "mean": 0.6,
+              "median": 0,
+              "plus": 2,
+              "minus": 0,
+              "sum": 3
+            },
+            "earned": {
+              "mean": -1275.4,
+              "median": -917,
+              "plus": 0,
+              "minus": 5,
+              "sum": -6377
+            },
+            "kills": {
+              "mean": -617.8,
+              "median": -316,
+              "plus": 0,
+              "minus": 5,
+              "sum": -3089
+            },
+            "bounty": {
+              "mean": 156.8,
+              "median": 196,
+              "plus": 5,
+              "minus": 0,
+              "sum": 784
+            },
+            "loss": {
+              "mean": 24.2,
+              "median": 8,
+              "plus": 4,
+              "minus": 0,
+              "sum": 121
+            },
+            "ret": {
+              "mean": -24,
+              "median": -20,
+              "plus": 2,
+              "minus": 3,
+              "sum": -120
+            },
+            "wkNW": {
+              "mean": 4097.6,
+              "median": 4148,
+              "plus": 5,
+              "minus": 0,
+              "sum": 20488
+            },
+            "dkNW": {
+              "mean": 5421.2,
+              "median": 5230,
+              "plus": 5,
+              "minus": 0,
+              "sum": 27106
+            }
+          },
+          "gap": {
+            "nw": {
+              "mean": -153.2,
+              "median": 116,
+              "plus": 3,
+              "minus": 2,
+              "sum": -766
+            },
+            "cg": {
+              "mean": 504,
+              "median": 221,
+              "plus": 3,
+              "minus": 2,
+              "sum": 2520
+            },
+            "xp": {
+              "mean": 653.2,
+              "median": 577,
+              "plus": 4,
+              "minus": 1,
+              "sum": 3266
+            },
+            "lh": {
+              "mean": 9.6,
+              "median": 10,
+              "plus": 3,
+              "minus": 2,
+              "sum": 48
+            },
+            "deny": {
+              "mean": 6.4,
+              "median": 8,
+              "plus": 4,
+              "minus": 1,
+              "sum": 32
+            },
+            "dmg": {
+              "mean": -112.6,
+              "median": 477,
+              "plus": 3,
+              "minus": 2,
+              "sum": -563
+            },
+            "wkDmg": {
+              "mean": -1134.8,
+              "median": -1317,
+              "plus": 1,
+              "minus": 4,
+              "sum": -5674
+            },
+            "dkDmg": {
+              "mean": -1022.2,
+              "median": -1673,
+              "plus": 1,
+              "minus": 4,
+              "sum": -5111
+            },
+            "deaths": {
+              "mean": -0.6,
+              "median": 0,
+              "plus": 2,
+              "minus": 2,
+              "sum": -3
+            },
+            "wkDeaths": {
+              "mean": -1,
+              "median": -1,
+              "plus": 1,
+              "minus": 4,
+              "sum": -5
+            },
+            "dkDeaths": {
+              "mean": -0.4,
+              "median": 0,
+              "plus": 1,
+              "minus": 2,
+              "sum": -2
+            },
+            "earned": {
+              "mean": 356.8,
+              "median": 391,
+              "plus": 3,
+              "minus": 2,
+              "sum": 1784
+            },
+            "kills": {
+              "mean": 161.6,
+              "median": 28,
+              "plus": 3,
+              "minus": 2,
+              "sum": 808
+            },
+            "bounty": {
+              "mean": -313.6,
+              "median": -392,
+              "plus": 0,
+              "minus": 5,
+              "sum": -1568
+            },
+            "loss": {
+              "mean": 10,
+              "median": -6,
+              "plus": 2,
+              "minus": 3,
+              "sum": 50
+            },
+            "ret": {
+              "mean": -500,
+              "median": -410,
+              "plus": 0,
+              "minus": 5,
+              "sum": -2500
+            },
+            "wkNW": {
+              "mean": 8,
+              "median": -25,
+              "plus": 2,
+              "minus": 3,
+              "sum": 40
+            },
+            "dkNW": {
+              "mean": 161.2,
+              "median": 167,
+              "plus": 3,
+              "minus": 2,
+              "sum": 806
+            }
+          }
+        }
+      }
+    },
+    "build7029ZeroBottomDeaths": {
+      "rounds": [
+        348,
+        349,
+        351,
+        352,
+        353,
+        357
+      ],
+      "builds": [
+        7029
+      ],
+      "behaviorCount": 5,
+      "n": 6,
+      "data": {
+        "5": {
+          "bothLose": 6,
+          "xy": {
+            "nw": {
+              "mean": -309.33,
+              "median": -298.5,
+              "plus": 0,
+              "minus": 6,
+              "sum": -1856
+            },
+            "cg": {
+              "mean": -14.33,
+              "median": 12.5,
+              "plus": 3,
+              "minus": 3,
+              "sum": -86
+            },
+            "xp": {
+              "mean": 101.33,
+              "median": 66.5,
+              "plus": 5,
+              "minus": 1,
+              "sum": 608
+            },
+            "lh": {
+              "mean": 2.33,
+              "median": 2.0,
+              "plus": 5,
+              "minus": 0,
+              "sum": 14
+            },
+            "deny": {
+              "mean": 0.17,
+              "median": 0.0,
+              "plus": 3,
+              "minus": 3,
+              "sum": 1
+            },
+            "dmg": {
+              "mean": -418.5,
+              "median": -522.0,
+              "plus": 1,
+              "minus": 5,
+              "sum": -2511
+            },
+            "wkDmg": {
+              "mean": 2598.17,
+              "median": 2568.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 15589
+            },
+            "dkDmg": {
+              "mean": 3016.67,
+              "median": 3065.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 18100
+            },
+            "deaths": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "wkDeaths": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "dkDeaths": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "earned": {
+              "mean": -91,
+              "median": -33.5,
+              "plus": 3,
+              "minus": 3,
+              "sum": -546
+            },
+            "kills": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "bounty": {
+              "mean": -76.67,
+              "median": -92.0,
+              "plus": 0,
+              "minus": 5,
+              "sum": -460
+            },
+            "loss": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "ret": {
+              "mean": -218.33,
+              "median": -265.0,
+              "plus": 0,
+              "minus": 6,
+              "sum": -1310
+            },
+            "wkNW": {
+              "mean": 2693.83,
+              "median": 2788.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 16163
+            },
+            "dkNW": {
+              "mean": 3003.17,
+              "median": 3020.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 18019
+            }
+          },
+          "tdx": {
+            "nw": {
+              "mean": -377.5,
+              "median": -392.5,
+              "plus": 0,
+              "minus": 6,
+              "sum": -2265
+            },
+            "cg": {
+              "mean": -134.67,
+              "median": -138.0,
+              "plus": 3,
+              "minus": 3,
+              "sum": -808
+            },
+            "xp": {
+              "mean": -120.5,
+              "median": -109.5,
+              "plus": 1,
+              "minus": 5,
+              "sum": -723
+            },
+            "lh": {
+              "mean": -1.17,
+              "median": -0.5,
+              "plus": 3,
+              "minus": 3,
+              "sum": -7
+            },
+            "deny": {
+              "mean": -1,
+              "median": -1.5,
+              "plus": 3,
+              "minus": 3,
+              "sum": -6
+            },
+            "dmg": {
+              "mean": -764.33,
+              "median": -777.5,
+              "plus": 0,
+              "minus": 6,
+              "sum": -4586
+            },
+            "wkDmg": {
+              "mean": 2524,
+              "median": 2750.0,
+              "plus": 6,
+              "minus": 0,
+              "sum": 15144
+            },
+            "dkDmg": {
+              "mean": 3288.33,
+              "median": 3164.0,
+              "plus": 6,
+              "minus": 0,
+              "sum": 19730
+            },
+            "deaths": {
+              "mean": 0.5,
+              "median": 0.5,
+              "plus": 3,
+              "minus": 0,
+              "sum": 3
+            },
+            "wkDeaths": {
+              "mean": 0.5,
+              "median": 0.5,
+              "plus": 3,
+              "minus": 0,
+              "sum": 3
+            },
+            "dkDeaths": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "earned": {
+              "mean": -244.17,
+              "median": -258.0,
+              "plus": 1,
+              "minus": 5,
+              "sum": -1465
+            },
+            "kills": {
+              "mean": -184.17,
+              "median": -177.5,
+              "plus": 0,
+              "minus": 3,
+              "sum": -1105
+            },
+            "bounty": {
+              "mean": 76.67,
+              "median": 92.0,
+              "plus": 5,
+              "minus": 0,
+              "sum": 460
+            },
+            "loss": {
+              "mean": 10,
+              "median": 4.0,
+              "plus": 3,
+              "minus": 0,
+              "sum": 60
+            },
+            "ret": {
+              "mean": -123.33,
+              "median": -160.0,
+              "plus": 0,
+              "minus": 5,
+              "sum": -740
+            },
+            "wkNW": {
+              "mean": 2652.5,
+              "median": 2678.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 15915
+            },
+            "dkNW": {
+              "mean": 3030,
+              "median": 2983.0,
+              "plus": 6,
+              "minus": 0,
+              "sum": 18180
+            }
+          },
+          "gap": {
+            "nw": {
+              "mean": 68.17,
+              "median": 29.0,
+              "plus": 4,
+              "minus": 2,
+              "sum": 409
+            },
+            "cg": {
+              "mean": 120.33,
+              "median": 49.5,
+              "plus": 3,
+              "minus": 3,
+              "sum": 722
+            },
+            "xp": {
+              "mean": 221.83,
+              "median": 197.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 1331
+            },
+            "lh": {
+              "mean": 3.5,
+              "median": 2.5,
+              "plus": 3,
+              "minus": 3,
+              "sum": 21
+            },
+            "deny": {
+              "mean": 1.17,
+              "median": 1.0,
+              "plus": 4,
+              "minus": 2,
+              "sum": 7
+            },
+            "dmg": {
+              "mean": 345.83,
+              "median": 149.5,
+              "plus": 5,
+              "minus": 1,
+              "sum": 2075
+            },
+            "wkDmg": {
+              "mean": 74.17,
+              "median": -23.5,
+              "plus": 3,
+              "minus": 3,
+              "sum": 445
+            },
+            "dkDmg": {
+              "mean": -271.67,
+              "median": 36.0,
+              "plus": 4,
+              "minus": 2,
+              "sum": -1630
+            },
+            "deaths": {
+              "mean": -0.5,
+              "median": -0.5,
+              "plus": 0,
+              "minus": 3,
+              "sum": -3
+            },
+            "wkDeaths": {
+              "mean": -0.5,
+              "median": -0.5,
+              "plus": 0,
+              "minus": 3,
+              "sum": -3
+            },
+            "dkDeaths": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "earned": {
+              "mean": 153.17,
+              "median": 165.5,
+              "plus": 4,
+              "minus": 2,
+              "sum": 919
+            },
+            "kills": {
+              "mean": 184.17,
+              "median": 177.5,
+              "plus": 3,
+              "minus": 0,
+              "sum": 1105
+            },
+            "bounty": {
+              "mean": -153.33,
+              "median": -184.0,
+              "plus": 0,
+              "minus": 5,
+              "sum": -920
+            },
+            "loss": {
+              "mean": -10,
+              "median": -4.0,
+              "plus": 0,
+              "minus": 3,
+              "sum": -60
+            },
+            "ret": {
+              "mean": -95,
+              "median": -110.0,
+              "plus": 2,
+              "minus": 4,
+              "sum": -570
+            },
+            "wkNW": {
+              "mean": 41.33,
+              "median": 93.5,
+              "plus": 4,
+              "minus": 2,
+              "sum": 248
+            },
+            "dkNW": {
+              "mean": -26.83,
+              "median": 153.5,
+              "plus": 4,
+              "minus": 2,
+              "sum": -161
+            }
+          }
+        },
+        "10": {
+          "bothLose": 6,
+          "xy": {
+            "nw": {
+              "mean": -853.33,
+              "median": -938.5,
+              "plus": 0,
+              "minus": 6,
+              "sum": -5120
+            },
+            "cg": {
+              "mean": 37.5,
+              "median": -35.5,
+              "plus": 1,
+              "minus": 5,
+              "sum": 225
+            },
+            "xp": {
+              "mean": -36.17,
+              "median": 34.5,
+              "plus": 3,
+              "minus": 3,
+              "sum": -217
+            },
+            "lh": {
+              "mean": -0.33,
+              "median": 0.0,
+              "plus": 3,
+              "minus": 3,
+              "sum": -2
+            },
+            "deny": {
+              "mean": 6,
+              "median": 5.5,
+              "plus": 3,
+              "minus": 1,
+              "sum": 36
+            },
+            "dmg": {
+              "mean": -2250,
+              "median": -2394.5,
+              "plus": 0,
+              "minus": 6,
+              "sum": -13500
+            },
+            "wkDmg": {
+              "mean": 5211.67,
+              "median": 5232.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 31270
+            },
+            "dkDmg": {
+              "mean": 7461.67,
+              "median": 7672.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 44770
+            },
+            "deaths": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "wkDeaths": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "dkDeaths": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "earned": {
+              "mean": -345,
+              "median": -519.5,
+              "plus": 1,
+              "minus": 5,
+              "sum": -2070
+            },
+            "kills": {
+              "mean": -208.33,
+              "median": -282.0,
+              "plus": 0,
+              "minus": 4,
+              "sum": -1250
+            },
+            "bounty": {
+              "mean": -163.33,
+              "median": -196.0,
+              "plus": 0,
+              "minus": 6,
+              "sum": -980
+            },
+            "loss": {
+              "mean": 0,
+              "median": 0.0,
+              "plus": 0,
+              "minus": 0,
+              "sum": 0
+            },
+            "ret": {
+              "mean": -508.33,
+              "median": -495.0,
+              "plus": 0,
+              "minus": 6,
+              "sum": -3050
+            },
+            "wkNW": {
+              "mean": 4275.33,
+              "median": 4220.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 25652
+            },
+            "dkNW": {
+              "mean": 5128.67,
+              "median": 5161.0,
+              "plus": 6,
+              "minus": 0,
+              "sum": 30772
+            }
+          },
+          "tdx": {
+            "nw": {
+              "mean": -1158.17,
+              "median": -1066.0,
+              "plus": 0,
+              "minus": 6,
+              "sum": -6949
+            },
+            "cg": {
+              "mean": -579.83,
+              "median": -557.5,
+              "plus": 0,
+              "minus": 6,
+              "sum": -3479
+            },
+            "xp": {
+              "mean": -1125.67,
+              "median": -981.5,
+              "plus": 0,
+              "minus": 6,
+              "sum": -6754
+            },
+            "lh": {
+              "mean": -9.67,
+              "median": -8.0,
+              "plus": 0,
+              "minus": 6,
+              "sum": -58
+            },
+            "deny": {
+              "mean": -4,
+              "median": -5.0,
+              "plus": 1,
+              "minus": 5,
+              "sum": -24
+            },
+            "dmg": {
+              "mean": -3304.83,
+              "median": -3116.5,
+              "plus": 0,
+              "minus": 6,
+              "sum": -19829
+            },
+            "wkDmg": {
+              "mean": 5982.83,
+              "median": 6212.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 35897
+            },
+            "dkDmg": {
+              "mean": 9287.67,
+              "median": 9236.0,
+              "plus": 6,
+              "minus": 0,
+              "sum": 55726
+            },
+            "deaths": {
+              "mean": 1.67,
+              "median": 2.5,
+              "plus": 4,
+              "minus": 1,
+              "sum": 10
+            },
+            "wkDeaths": {
+              "mean": 2.33,
+              "median": 2.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 14
+            },
+            "dkDeaths": {
+              "mean": 0.67,
+              "median": 0.5,
+              "plus": 3,
+              "minus": 0,
+              "sum": 4
+            },
+            "earned": {
+              "mean": -1058,
+              "median": -1018.0,
+              "plus": 0,
+              "minus": 6,
+              "sum": -6348
+            },
+            "kills": {
+              "mean": -622.17,
+              "median": -804.0,
+              "plus": 1,
+              "minus": 5,
+              "sum": -3733
+            },
+            "bounty": {
+              "mean": 163.33,
+              "median": 196.0,
+              "plus": 6,
+              "minus": 0,
+              "sum": 980
+            },
+            "loss": {
+              "mean": 31.83,
+              "median": 21.5,
+              "plus": 4,
+              "minus": 2,
+              "sum": 191
+            },
+            "ret": {
+              "mean": -68.33,
+              "median": -65.0,
+              "plus": 1,
+              "minus": 5,
+              "sum": -410
+            },
+            "wkNW": {
+              "mean": 4124.67,
+              "median": 4078.0,
+              "plus": 6,
+              "minus": 0,
+              "sum": 24748
+            },
+            "dkNW": {
+              "mean": 5282.83,
+              "median": 5253.0,
+              "plus": 6,
+              "minus": 0,
+              "sum": 31697
+            }
+          },
+          "gap": {
+            "nw": {
+              "mean": 304.83,
+              "median": 127.5,
+              "plus": 4,
+              "minus": 2,
+              "sum": 1829
+            },
+            "cg": {
+              "mean": 617.33,
+              "median": 476.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 3704
+            },
+            "xp": {
+              "mean": 1089.5,
+              "median": 1016.0,
+              "plus": 5,
+              "minus": 1,
+              "sum": 6537
+            },
+            "lh": {
+              "mean": 9.33,
+              "median": 8.0,
+              "plus": 3,
+              "minus": 2,
+              "sum": 56
+            },
+            "deny": {
+              "mean": 10,
+              "median": 8.5,
+              "plus": 6,
+              "minus": 0,
+              "sum": 60
+            },
+            "dmg": {
+              "mean": 1054.83,
+              "median": 636.5,
+              "plus": 5,
+              "minus": 1,
+              "sum": 6329
+            },
+            "wkDmg": {
+              "mean": -771.17,
+              "median": -1097.0,
+              "plus": 1,
+              "minus": 5,
+              "sum": -4627
+            },
+            "dkDmg": {
+              "mean": -1826,
+              "median": -1699.0,
+              "plus": 0,
+              "minus": 6,
+              "sum": -10956
+            },
+            "deaths": {
+              "mean": -1.67,
+              "median": -2.5,
+              "plus": 1,
+              "minus": 4,
+              "sum": -10
+            },
+            "wkDeaths": {
+              "mean": -2.33,
+              "median": -2.5,
+              "plus": 0,
+              "minus": 6,
+              "sum": -14
+            },
+            "dkDeaths": {
+              "mean": -0.67,
+              "median": -0.5,
+              "plus": 0,
+              "minus": 3,
+              "sum": -4
+            },
+            "earned": {
+              "mean": 713,
+              "median": 488.5,
+              "plus": 5,
+              "minus": 1,
+              "sum": 4278
+            },
+            "kills": {
+              "mean": 413.83,
+              "median": 504.5,
+              "plus": 5,
+              "minus": 1,
+              "sum": 2483
+            },
+            "bounty": {
+              "mean": -326.67,
+              "median": -392.0,
+              "plus": 0,
+              "minus": 6,
+              "sum": -1960
+            },
+            "loss": {
+              "mean": -31.83,
+              "median": -21.5,
+              "plus": 2,
+              "minus": 4,
+              "sum": -191
+            },
+            "ret": {
+              "mean": -440,
+              "median": -400.0,
+              "plus": 0,
+              "minus": 6,
+              "sum": -2640
+            },
+            "wkNW": {
+              "mean": 150.67,
+              "median": 115.0,
+              "plus": 3,
+              "minus": 3,
+              "sum": 904
+            },
+            "dkNW": {
+              "mean": -154.17,
+              "median": -35.5,
+              "plus": 3,
+              "minus": 3,
+              "sum": -925
+            }
+          }
+        }
+      }
+    }
+  },
+  "matches": {
+    "315": {
+      "code": "48b64e252497d9770ba241678fb175939f1ec53a",
+      "matchId": "9131967834",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -621,
+          "cg": -409,
+          "xp": 224,
+          "lh": -6,
+          "deny": 2,
+          "dmg": -7,
+          "wkDmg": 3459,
+          "dkDmg": 3466,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -501,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -120,
+          "wkNW": 2356,
+          "dkNW": 2977
+        },
+        "tdx": {
+          "nw": 191,
+          "cg": 189,
+          "xp": -124,
+          "lh": -1,
+          "deny": 2,
+          "dmg": 11,
+          "wkDmg": 2766,
+          "dkDmg": 2755,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 281,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -90,
+          "wkNW": 2773,
+          "dkNW": 2582
+        },
+        "gap": {
+          "nw": -812,
+          "cg": -598,
+          "xp": 348,
+          "lh": -5,
+          "deny": 0,
+          "dmg": -18,
+          "wkDmg": 693,
+          "dkDmg": 711,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -782,
+          "kills": 0,
+          "bounty": -184,
+          "loss": 0,
+          "ret": -30,
+          "wkNW": -417,
+          "dkNW": 395
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -2176,
+          "cg": -675,
+          "xp": -1530,
+          "lh": -22,
+          "deny": 1,
+          "dmg": -1679,
+          "wkDmg": 7959,
+          "dkDmg": 9638,
+          "deaths": 4,
+          "wkDeaths": 4,
+          "dkDeaths": 0,
+          "earned": -2078,
+          "kills": -1179,
+          "bounty": -196,
+          "loss": 68,
+          "ret": -30,
+          "wkNW": 3915,
+          "dkNW": 6091
+        },
+        "tdx": {
+          "nw": 874,
+          "cg": 644,
+          "xp": 261,
+          "lh": 5,
+          "deny": 1,
+          "dmg": -59,
+          "wkDmg": 9227,
+          "dkDmg": 9286,
+          "deaths": -1,
+          "wkDeaths": 1,
+          "dkDeaths": 2,
+          "earned": 1043,
+          "kills": 208,
+          "bounty": 196,
+          "loss": -31,
+          "ret": -200,
+          "wkNW": 5052,
+          "dkNW": 4178
+        },
+        "gap": {
+          "nw": -3050,
+          "cg": -1319,
+          "xp": -1791,
+          "lh": -27,
+          "deny": 0,
+          "dmg": -1620,
+          "wkDmg": -1268,
+          "dkDmg": 352,
+          "deaths": 5,
+          "wkDeaths": 3,
+          "dkDeaths": -2,
+          "earned": -3121,
+          "kills": -1387,
+          "bounty": -392,
+          "loss": 99,
+          "ret": 170,
+          "wkNW": -1137,
+          "dkNW": 1913
+        }
+      }
+    },
+    "317": {
+      "code": "2ac5830f1d9752e2ef54b525c83146ca47a9aa21",
+      "matchId": "9132091623",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -54,
+          "cg": 68,
+          "xp": -18,
+          "lh": 4,
+          "deny": 4,
+          "dmg": 1002,
+          "wkDmg": 3571,
+          "dkDmg": 2569,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -24,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -30,
+          "wkNW": 2588,
+          "dkNW": 2642
+        },
+        "tdx": {
+          "nw": -302,
+          "cg": -394,
+          "xp": 63,
+          "lh": -7,
+          "deny": -2,
+          "dmg": -1555,
+          "wkDmg": 1156,
+          "dkDmg": 2711,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -302,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": 0,
+          "wkNW": 2910,
+          "dkNW": 3212
+        },
+        "gap": {
+          "nw": 248,
+          "cg": 462,
+          "xp": -81,
+          "lh": 11,
+          "deny": 6,
+          "dmg": 2557,
+          "wkDmg": 2415,
+          "dkDmg": -142,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 278,
+          "kills": 0,
+          "bounty": -184,
+          "loss": 0,
+          "ret": -30,
+          "wkNW": -322,
+          "dkNW": -570
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -1245,
+          "cg": 121,
+          "xp": -1513,
+          "lh": 5,
+          "deny": 6,
+          "dmg": -3582,
+          "wkDmg": 6374,
+          "dkDmg": 9956,
+          "deaths": 4,
+          "wkDeaths": 4,
+          "dkDeaths": 0,
+          "earned": -1109,
+          "kills": -1214,
+          "bounty": 0,
+          "loss": 76,
+          "ret": -60,
+          "wkNW": 4243,
+          "dkNW": 5488
+        },
+        "tdx": {
+          "nw": -465,
+          "cg": -788,
+          "xp": 652,
+          "lh": -23,
+          "deny": 2,
+          "dmg": -2516,
+          "wkDmg": 6255,
+          "dkDmg": 8771,
+          "deaths": -2,
+          "wkDeaths": 0,
+          "dkDeaths": 2,
+          "earned": -199,
+          "kills": 614,
+          "bounty": 0,
+          "loss": -54,
+          "ret": -320,
+          "wkNW": 4838,
+          "dkNW": 5303
+        },
+        "gap": {
+          "nw": -780,
+          "cg": 909,
+          "xp": -2165,
+          "lh": 28,
+          "deny": 4,
+          "dmg": -1066,
+          "wkDmg": 119,
+          "dkDmg": 1185,
+          "deaths": 6,
+          "wkDeaths": 4,
+          "dkDeaths": -2,
+          "earned": -910,
+          "kills": -1828,
+          "bounty": 0,
+          "loss": 130,
+          "ret": 260,
+          "wkNW": -595,
+          "dkNW": 185
+        }
+      }
+    },
+    "318": {
+      "code": "2f062db9ea453b444d80447a3f499e6764e11761",
+      "matchId": "9132145563",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -8,
+          "cg": 488,
+          "xp": 245,
+          "lh": 11,
+          "deny": 5,
+          "dmg": -452,
+          "wkDmg": 3247,
+          "dkDmg": 3699,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": 114,
+          "kills": -282,
+          "bounty": -92,
+          "loss": 62,
+          "ret": -60,
+          "wkNW": 2704,
+          "dkNW": 2712
+        },
+        "tdx": {
+          "nw": -1096,
+          "cg": -606,
+          "xp": -384,
+          "lh": -8,
+          "deny": -9,
+          "dmg": -664,
+          "wkDmg": 2356,
+          "dkDmg": 3020,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -855,
+          "kills": -341,
+          "bounty": 92,
+          "loss": 21,
+          "ret": -220,
+          "wkNW": 2532,
+          "dkNW": 3628
+        },
+        "gap": {
+          "nw": 1088,
+          "cg": 1094,
+          "xp": 629,
+          "lh": 19,
+          "deny": 14,
+          "dmg": 212,
+          "wkDmg": 891,
+          "dkDmg": 679,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": 969,
+          "kills": 59,
+          "bounty": -184,
+          "loss": 41,
+          "ret": 160,
+          "wkNW": 172,
+          "dkNW": -916
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": 203,
+          "cg": 591,
+          "xp": 598,
+          "lh": 5,
+          "deny": 10,
+          "dmg": -193,
+          "wkDmg": 6766,
+          "dkDmg": 6959,
+          "deaths": 1,
+          "wkDeaths": 2,
+          "dkDeaths": 1,
+          "earned": 365,
+          "kills": -20,
+          "bounty": -196,
+          "loss": 62,
+          "ret": -100,
+          "wkNW": 4892,
+          "dkNW": 4689
+        },
+        "tdx": {
+          "nw": -2707,
+          "cg": -1642,
+          "xp": -2211,
+          "lh": -29,
+          "deny": -9,
+          "dmg": -4479,
+          "wkDmg": 5969,
+          "dkDmg": 10448,
+          "deaths": 4,
+          "wkDeaths": 4,
+          "dkDeaths": 0,
+          "earned": -2544,
+          "kills": -1083,
+          "bounty": 196,
+          "loss": 33,
+          "ret": -130,
+          "wkNW": 3749,
+          "dkNW": 6456
+        },
+        "gap": {
+          "nw": 2910,
+          "cg": 2233,
+          "xp": 2809,
+          "lh": 34,
+          "deny": 19,
+          "dmg": 4286,
+          "wkDmg": 797,
+          "dkDmg": -3489,
+          "deaths": -3,
+          "wkDeaths": -2,
+          "dkDeaths": 1,
+          "earned": 2909,
+          "kills": 1063,
+          "bounty": -392,
+          "loss": 29,
+          "ret": 30,
+          "wkNW": 1143,
+          "dkNW": -1767
+        }
+      }
+    },
+    "319": {
+      "code": "2f062db9ea453b444d80447a3f499e6764e11761",
+      "matchId": "9132178283",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -502,
+          "cg": 292,
+          "xp": 175,
+          "lh": 9,
+          "deny": 4,
+          "dmg": -1042,
+          "wkDmg": 2114,
+          "dkDmg": 3156,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -226,
+          "kills": -512,
+          "bounty": 0,
+          "loss": 26,
+          "ret": -250,
+          "wkNW": 2865,
+          "dkNW": 3367
+        },
+        "tdx": {
+          "nw": 13,
+          "cg": 3,
+          "xp": -259,
+          "lh": 2,
+          "deny": -5,
+          "dmg": -344,
+          "wkDmg": 2772,
+          "dkDmg": 3116,
+          "deaths": 0,
+          "wkDeaths": 1,
+          "dkDeaths": 1,
+          "earned": 92,
+          "kills": 89,
+          "bounty": 0,
+          "loss": 19,
+          "ret": -60,
+          "wkNW": 2945,
+          "dkNW": 2932
+        },
+        "gap": {
+          "nw": -515,
+          "cg": 289,
+          "xp": 434,
+          "lh": 7,
+          "deny": 9,
+          "dmg": -698,
+          "wkDmg": -658,
+          "dkDmg": 40,
+          "deaths": 2,
+          "wkDeaths": 1,
+          "dkDeaths": -1,
+          "earned": -318,
+          "kills": -601,
+          "bounty": 0,
+          "loss": 7,
+          "ret": -190,
+          "wkNW": -80,
+          "dkNW": 435
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -1153,
+          "cg": 132,
+          "xp": -1004,
+          "lh": 0,
+          "deny": 3,
+          "dmg": -1904,
+          "wkDmg": 8432,
+          "dkDmg": 10336,
+          "deaths": 4,
+          "wkDeaths": 5,
+          "dkDeaths": 1,
+          "earned": -1032,
+          "kills": -1153,
+          "bounty": 0,
+          "loss": 61,
+          "ret": -60,
+          "wkNW": 4514,
+          "dkNW": 5667
+        },
+        "tdx": {
+          "nw": -412,
+          "cg": -195,
+          "xp": -730,
+          "lh": -5,
+          "deny": -12,
+          "dmg": -1161,
+          "wkDmg": 6966,
+          "dkDmg": 8127,
+          "deaths": 0,
+          "wkDeaths": 1,
+          "dkDeaths": 1,
+          "earned": -193,
+          "kills": 7,
+          "bounty": 0,
+          "loss": 19,
+          "ret": -200,
+          "wkNW": 4616,
+          "dkNW": 5028
+        },
+        "gap": {
+          "nw": -741,
+          "cg": 327,
+          "xp": -274,
+          "lh": 5,
+          "deny": 15,
+          "dmg": -743,
+          "wkDmg": 1466,
+          "dkDmg": 2209,
+          "deaths": 4,
+          "wkDeaths": 4,
+          "dkDeaths": 0,
+          "earned": -839,
+          "kills": -1160,
+          "bounty": 0,
+          "loss": 42,
+          "ret": 140,
+          "wkNW": -102,
+          "dkNW": 639
+        }
+      }
+    },
+    "320": {
+      "code": "00def7d2ea6c6e5b2c217ffccac0dfa5ccea8743",
+      "matchId": "9132221693",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -560,
+          "cg": 28,
+          "xp": -136,
+          "lh": 2,
+          "deny": 3,
+          "dmg": -756,
+          "wkDmg": 2693,
+          "dkDmg": 3449,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -366,
+          "kills": -302,
+          "bounty": -92,
+          "loss": 34,
+          "ret": -160,
+          "wkNW": 2691,
+          "dkNW": 3251
+        },
+        "tdx": {
+          "nw": -911,
+          "cg": -462,
+          "xp": -471,
+          "lh": -10,
+          "deny": -3,
+          "dmg": -1761,
+          "wkDmg": 1800,
+          "dkDmg": 3561,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -727,
+          "kills": -357,
+          "bounty": 92,
+          "loss": 24,
+          "ret": -160,
+          "wkNW": 2480,
+          "dkNW": 3391
+        },
+        "gap": {
+          "nw": 351,
+          "cg": 490,
+          "xp": 335,
+          "lh": 12,
+          "deny": 6,
+          "dmg": 1005,
+          "wkDmg": 893,
+          "dkDmg": -112,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 361,
+          "kills": 55,
+          "bounty": -184,
+          "loss": 10,
+          "ret": 0,
+          "wkNW": 211,
+          "dkNW": -140
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -854,
+          "cg": 348,
+          "xp": -626,
+          "lh": 10,
+          "deny": 6,
+          "dmg": -3068,
+          "wkDmg": 5108,
+          "dkDmg": 8176,
+          "deaths": 2,
+          "wkDeaths": 3,
+          "dkDeaths": 1,
+          "earned": -739,
+          "kills": -1087,
+          "bounty": 0,
+          "loss": -15,
+          "ret": -130,
+          "wkNW": 4603,
+          "dkNW": 5457
+        },
+        "tdx": {
+          "nw": -1911,
+          "cg": -986,
+          "xp": -1585,
+          "lh": -19,
+          "deny": -7,
+          "dmg": -4452,
+          "wkDmg": 6167,
+          "dkDmg": 10619,
+          "deaths": 3,
+          "wkDeaths": 4,
+          "dkDeaths": 1,
+          "earned": -1755,
+          "kills": -769,
+          "bounty": 0,
+          "loss": -4,
+          "ret": -160,
+          "wkNW": 4522,
+          "dkNW": 6433
+        },
+        "gap": {
+          "nw": 1057,
+          "cg": 1334,
+          "xp": 959,
+          "lh": 29,
+          "deny": 13,
+          "dmg": 1384,
+          "wkDmg": -1059,
+          "dkDmg": -2443,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 1016,
+          "kills": -318,
+          "bounty": 0,
+          "loss": -11,
+          "ret": 30,
+          "wkNW": 81,
+          "dkNW": -976
+        }
+      }
+    },
+    "321": {
+      "code": "00def7d2ea6c6e5b2c217ffccac0dfa5ccea8743",
+      "matchId": "9132254621",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -393,
+          "cg": 146,
+          "xp": -86,
+          "lh": 4,
+          "deny": -3,
+          "dmg": 443,
+          "wkDmg": 3127,
+          "dkDmg": 2684,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -234,
+          "kills": -288,
+          "bounty": -92,
+          "loss": 39,
+          "ret": -120,
+          "wkNW": 2962,
+          "dkNW": 3355
+        },
+        "tdx": {
+          "nw": -255,
+          "cg": -287,
+          "xp": 69,
+          "lh": -2,
+          "deny": 0,
+          "dmg": -566,
+          "wkDmg": 1937,
+          "dkDmg": 2503,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -195,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -60,
+          "wkNW": 2644,
+          "dkNW": 2899
+        },
+        "gap": {
+          "nw": -138,
+          "cg": 433,
+          "xp": -155,
+          "lh": 6,
+          "deny": -3,
+          "dmg": 1009,
+          "wkDmg": 1190,
+          "dkDmg": 181,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -39,
+          "kills": -288,
+          "bounty": -184,
+          "loss": 39,
+          "ret": -60,
+          "wkNW": 318,
+          "dkNW": 456
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -444,
+          "cg": 101,
+          "xp": -70,
+          "lh": 2,
+          "deny": -4,
+          "dmg": -399,
+          "wkDmg": 7116,
+          "dkDmg": 7515,
+          "deaths": 1,
+          "wkDeaths": 2,
+          "dkDeaths": 1,
+          "earned": -405,
+          "kills": -300,
+          "bounty": -196,
+          "loss": 39,
+          "ret": 0,
+          "wkNW": 4856,
+          "dkNW": 5300
+        },
+        "tdx": {
+          "nw": -211,
+          "cg": -147,
+          "xp": -458,
+          "lh": 4,
+          "deny": 5,
+          "dmg": -2787,
+          "wkDmg": 3962,
+          "dkDmg": 6749,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 49,
+          "kills": 0,
+          "bounty": 196,
+          "loss": 0,
+          "ret": -260,
+          "wkNW": 4229,
+          "dkNW": 4440
+        },
+        "gap": {
+          "nw": -233,
+          "cg": 248,
+          "xp": 388,
+          "lh": -2,
+          "deny": -9,
+          "dmg": 2388,
+          "wkDmg": 3154,
+          "dkDmg": 766,
+          "deaths": 1,
+          "wkDeaths": 2,
+          "dkDeaths": 1,
+          "earned": -454,
+          "kills": -300,
+          "bounty": -392,
+          "loss": 39,
+          "ret": 260,
+          "wkNW": 627,
+          "dkNW": 860
+        }
+      }
+    },
+    "322": {
+      "code": "99696ce622ed2e7b02a99c2c3628eb1a81dc0501",
+      "matchId": "9132301017",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": 103,
+          "cg": 489,
+          "xp": 348,
+          "lh": 10,
+          "deny": 3,
+          "dmg": -932,
+          "wkDmg": 2906,
+          "dkDmg": 3838,
+          "deaths": 0,
+          "wkDeaths": 1,
+          "dkDeaths": 1,
+          "earned": 280,
+          "kills": -117,
+          "bounty": -92,
+          "loss": -43,
+          "ret": -220,
+          "wkNW": 3254,
+          "dkNW": 3151
+        },
+        "tdx": {
+          "nw": 76,
+          "cg": -16,
+          "xp": 347,
+          "lh": 1,
+          "deny": 1,
+          "dmg": 503,
+          "wkDmg": 3023,
+          "dkDmg": 2520,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 76,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": 0,
+          "wkNW": 2518,
+          "dkNW": 2442
+        },
+        "gap": {
+          "nw": 27,
+          "cg": 505,
+          "xp": 1,
+          "lh": 9,
+          "deny": 2,
+          "dmg": -1435,
+          "wkDmg": -117,
+          "dkDmg": 1318,
+          "deaths": 0,
+          "wkDeaths": 1,
+          "dkDeaths": 1,
+          "earned": 204,
+          "kills": -117,
+          "bounty": -184,
+          "loss": -43,
+          "ret": -220,
+          "wkNW": 736,
+          "dkNW": 709
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -1794,
+          "cg": -2,
+          "xp": -1364,
+          "lh": 1,
+          "deny": 5,
+          "dmg": -5516,
+          "wkDmg": 5764,
+          "dkDmg": 11280,
+          "deaths": 4,
+          "wkDeaths": 5,
+          "dkDeaths": 1,
+          "earned": -1415,
+          "kills": -1311,
+          "bounty": -92,
+          "loss": 59,
+          "ret": -320,
+          "wkNW": 4473,
+          "dkNW": 6267
+        },
+        "tdx": {
+          "nw": 67,
+          "cg": -44,
+          "xp": 307,
+          "lh": -5,
+          "deny": 1,
+          "dmg": 702,
+          "wkDmg": 7281,
+          "dkDmg": 6579,
+          "deaths": 0,
+          "wkDeaths": 1,
+          "dkDeaths": 1,
+          "earned": 61,
+          "kills": 28,
+          "bounty": 92,
+          "loss": -6,
+          "ret": 0,
+          "wkNW": 4593,
+          "dkNW": 4526
+        },
+        "gap": {
+          "nw": -1861,
+          "cg": 42,
+          "xp": -1671,
+          "lh": 6,
+          "deny": 4,
+          "dmg": -6218,
+          "wkDmg": -1517,
+          "dkDmg": 4701,
+          "deaths": 4,
+          "wkDeaths": 4,
+          "dkDeaths": 0,
+          "earned": -1476,
+          "kills": -1339,
+          "bounty": -184,
+          "loss": 65,
+          "ret": -320,
+          "wkNW": -120,
+          "dkNW": 1741
+        }
+      }
+    },
+    "323": {
+      "code": "e5961097ced9f30949fc1277e586da7e5fa5592c",
+      "matchId": "9132353533",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -182,
+          "cg": 344,
+          "xp": -289,
+          "lh": 8,
+          "deny": -5,
+          "dmg": 255,
+          "wkDmg": 3140,
+          "dkDmg": 2885,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": 8,
+          "kills": -244,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -190,
+          "wkNW": 2841,
+          "dkNW": 3023
+        },
+        "tdx": {
+          "nw": 50,
+          "cg": 6,
+          "xp": 65,
+          "lh": 0,
+          "deny": -3,
+          "dmg": -1647,
+          "wkDmg": 3007,
+          "dkDmg": 4654,
+          "deaths": 1,
+          "wkDeaths": 2,
+          "dkDeaths": 1,
+          "earned": 219,
+          "kills": 121,
+          "bounty": 92,
+          "loss": -21,
+          "ret": -190,
+          "wkNW": 3232,
+          "dkNW": 3182
+        },
+        "gap": {
+          "nw": -232,
+          "cg": 338,
+          "xp": -354,
+          "lh": 8,
+          "deny": -2,
+          "dmg": 1902,
+          "wkDmg": 133,
+          "dkDmg": -1769,
+          "deaths": 0,
+          "wkDeaths": -1,
+          "dkDeaths": -1,
+          "earned": -211,
+          "kills": -365,
+          "bounty": -184,
+          "loss": 21,
+          "ret": 0,
+          "wkNW": -391,
+          "dkNW": -159
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -2154,
+          "cg": -413,
+          "xp": -2346,
+          "lh": -5,
+          "deny": -8,
+          "dmg": -3005,
+          "wkDmg": 4847,
+          "dkDmg": 7852,
+          "deaths": 5,
+          "wkDeaths": 5,
+          "dkDeaths": 0,
+          "earned": -1948,
+          "kills": -1431,
+          "bounty": -92,
+          "loss": 116,
+          "ret": -90,
+          "wkNW": 4206,
+          "dkNW": 6360
+        },
+        "tdx": {
+          "nw": -1377,
+          "cg": -973,
+          "xp": -1071,
+          "lh": -21,
+          "deny": -2,
+          "dmg": -4525,
+          "wkDmg": 6198,
+          "dkDmg": 10723,
+          "deaths": 2,
+          "wkDeaths": 3,
+          "dkDeaths": 1,
+          "earned": -1088,
+          "kills": -169,
+          "bounty": 92,
+          "loss": -21,
+          "ret": -310,
+          "wkNW": 4201,
+          "dkNW": 5578
+        },
+        "gap": {
+          "nw": -777,
+          "cg": 560,
+          "xp": -1275,
+          "lh": 16,
+          "deny": -6,
+          "dmg": 1520,
+          "wkDmg": -1351,
+          "dkDmg": -2871,
+          "deaths": 3,
+          "wkDeaths": 2,
+          "dkDeaths": -1,
+          "earned": -860,
+          "kills": -1262,
+          "bounty": -184,
+          "loss": 137,
+          "ret": 220,
+          "wkNW": 5,
+          "dkNW": 782
+        }
+      }
+    },
+    "324": {
+      "code": "8711eece09f1dc545936faa78e14e8512518e3a2",
+      "matchId": "9132554327",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -34,
+          "cg": 525,
+          "xp": 104,
+          "lh": 10,
+          "deny": 3,
+          "dmg": 58,
+          "wkDmg": 2703,
+          "dkDmg": 2645,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": 156,
+          "kills": -258,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -190,
+          "wkNW": 2972,
+          "dkNW": 3006
+        },
+        "tdx": {
+          "nw": -490,
+          "cg": -106,
+          "xp": -319,
+          "lh": -3,
+          "deny": -4,
+          "dmg": -112,
+          "wkDmg": 3263,
+          "dkDmg": 3375,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -377,
+          "kills": -359,
+          "bounty": 92,
+          "loss": 23,
+          "ret": -90,
+          "wkNW": 2412,
+          "dkNW": 2902
+        },
+        "gap": {
+          "nw": 456,
+          "cg": 631,
+          "xp": 423,
+          "lh": 13,
+          "deny": 7,
+          "dmg": 170,
+          "wkDmg": -560,
+          "dkDmg": -730,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 533,
+          "kills": 101,
+          "bounty": -184,
+          "loss": -23,
+          "ret": -100,
+          "wkNW": 560,
+          "dkNW": 104
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -222,
+          "cg": 952,
+          "xp": -157,
+          "lh": 19,
+          "deny": 10,
+          "dmg": -3018,
+          "wkDmg": 6108,
+          "dkDmg": 9126,
+          "deaths": 3,
+          "wkDeaths": 3,
+          "dkDeaths": 0,
+          "earned": 68,
+          "kills": -969,
+          "bounty": 104,
+          "loss": 0,
+          "ret": -290,
+          "wkNW": 5275,
+          "dkNW": 5497
+        },
+        "tdx": {
+          "nw": -1514,
+          "cg": -795,
+          "xp": -946,
+          "lh": -13,
+          "deny": -8,
+          "dmg": -2104,
+          "wkDmg": 6982,
+          "dkDmg": 9086,
+          "deaths": 2,
+          "wkDeaths": 3,
+          "dkDeaths": 1,
+          "earned": -1234,
+          "kills": -331,
+          "bounty": -104,
+          "loss": -20,
+          "ret": -300,
+          "wkNW": 3863,
+          "dkNW": 5377
+        },
+        "gap": {
+          "nw": 1292,
+          "cg": 1747,
+          "xp": 789,
+          "lh": 32,
+          "deny": 18,
+          "dmg": -914,
+          "wkDmg": -874,
+          "dkDmg": 40,
+          "deaths": 1,
+          "wkDeaths": 0,
+          "dkDeaths": -1,
+          "earned": 1302,
+          "kills": -638,
+          "bounty": 208,
+          "loss": 20,
+          "ret": 10,
+          "wkNW": 1412,
+          "dkNW": 120
+        }
+      }
+    },
+    "325": {
+      "code": "8711eece09f1dc545936faa78e14e8512518e3a2",
+      "matchId": "9132594695",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -391,
+          "cg": 241,
+          "xp": -419,
+          "lh": 7,
+          "deny": 3,
+          "dmg": -854,
+          "wkDmg": 2630,
+          "dkDmg": 3484,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -118,
+          "kills": -254,
+          "bounty": -92,
+          "loss": 33,
+          "ret": -240,
+          "wkNW": 2500,
+          "dkNW": 2891
+        },
+        "tdx": {
+          "nw": -493,
+          "cg": -84,
+          "xp": -424,
+          "lh": 1,
+          "deny": 1,
+          "dmg": 969,
+          "wkDmg": 4212,
+          "dkDmg": 3243,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -593,
+          "kills": -601,
+          "bounty": 92,
+          "loss": 0,
+          "ret": 100,
+          "wkNW": 2639,
+          "dkNW": 3132
+        },
+        "gap": {
+          "nw": 102,
+          "cg": 325,
+          "xp": 5,
+          "lh": 6,
+          "deny": 2,
+          "dmg": -1823,
+          "wkDmg": -1582,
+          "dkDmg": 241,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 475,
+          "kills": 347,
+          "bounty": -184,
+          "loss": 33,
+          "ret": -340,
+          "wkNW": -139,
+          "dkNW": -241
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -392,
+          "cg": 534,
+          "xp": -262,
+          "lh": 11,
+          "deny": 9,
+          "dmg": -1382,
+          "wkDmg": 6220,
+          "dkDmg": 7602,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": 61,
+          "kills": -254,
+          "bounty": -196,
+          "loss": 33,
+          "ret": -420,
+          "wkNW": 4006,
+          "dkNW": 4398
+        },
+        "tdx": {
+          "nw": -1989,
+          "cg": -758,
+          "xp": -1972,
+          "lh": -9,
+          "deny": 5,
+          "dmg": -2018,
+          "wkDmg": 6956,
+          "dkDmg": 8974,
+          "deaths": 5,
+          "wkDeaths": 5,
+          "dkDeaths": 0,
+          "earned": -1957,
+          "kills": -1407,
+          "bounty": 196,
+          "loss": 32,
+          "ret": 0,
+          "wkNW": 3799,
+          "dkNW": 5788
+        },
+        "gap": {
+          "nw": 1597,
+          "cg": 1292,
+          "xp": 1710,
+          "lh": 20,
+          "deny": 4,
+          "dmg": 636,
+          "wkDmg": -736,
+          "dkDmg": -1372,
+          "deaths": -4,
+          "wkDeaths": -4,
+          "dkDeaths": 0,
+          "earned": 2018,
+          "kills": 1153,
+          "bounty": -392,
+          "loss": 1,
+          "ret": -420,
+          "wkNW": 207,
+          "dkNW": -1390
+        }
+      }
+    },
+    "328": {
+      "code": "cc88842a09910c5e7588dd1e2babc8e11aa98f29",
+      "matchId": "9132787260",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -973,
+          "cg": -326,
+          "xp": -269,
+          "lh": -5,
+          "deny": 0,
+          "dmg": -1560,
+          "wkDmg": 2209,
+          "dkDmg": 3769,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -666,
+          "kills": -248,
+          "bounty": -92,
+          "loss": 27,
+          "ret": -280,
+          "wkNW": 2282,
+          "dkNW": 3255
+        },
+        "tdx": {
+          "nw": -1096,
+          "cg": -675,
+          "xp": -260,
+          "lh": -12,
+          "deny": -4,
+          "dmg": -2416,
+          "wkDmg": 1024,
+          "dkDmg": 3440,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -936,
+          "kills": -353,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -160,
+          "wkNW": 2362,
+          "dkNW": 3458
+        },
+        "gap": {
+          "nw": 123,
+          "cg": 349,
+          "xp": -9,
+          "lh": 7,
+          "deny": 4,
+          "dmg": 856,
+          "wkDmg": 1185,
+          "dkDmg": 329,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 270,
+          "kills": 105,
+          "bounty": -184,
+          "loss": 27,
+          "ret": -120,
+          "wkNW": -80,
+          "dkNW": -203
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -2440,
+          "cg": -1364,
+          "xp": -133,
+          "lh": -24,
+          "deny": -1,
+          "dmg": -3688,
+          "wkDmg": 5630,
+          "dkDmg": 9318,
+          "deaths": 2,
+          "wkDeaths": 3,
+          "dkDeaths": 1,
+          "earned": -2126,
+          "kills": -551,
+          "bounty": -196,
+          "loss": 34,
+          "ret": -280,
+          "wkNW": 4125,
+          "dkNW": 6565
+        },
+        "tdx": {
+          "nw": -2334,
+          "cg": -1452,
+          "xp": -1711,
+          "lh": -27,
+          "deny": -9,
+          "dmg": -4572,
+          "wkDmg": 5213,
+          "dkDmg": 9785,
+          "deaths": 3,
+          "wkDeaths": 3,
+          "dkDeaths": 0,
+          "earned": -2147,
+          "kills": -891,
+          "bounty": 196,
+          "loss": 37,
+          "ret": -150,
+          "wkNW": 3308,
+          "dkNW": 5642
+        },
+        "gap": {
+          "nw": -106,
+          "cg": 88,
+          "xp": 1578,
+          "lh": 3,
+          "deny": 8,
+          "dmg": 884,
+          "wkDmg": 417,
+          "dkDmg": -467,
+          "deaths": -1,
+          "wkDeaths": 0,
+          "dkDeaths": 1,
+          "earned": 21,
+          "kills": 340,
+          "bounty": -392,
+          "loss": -3,
+          "ret": -130,
+          "wkNW": 817,
+          "dkNW": 923
+        }
+      }
+    },
+    "329": {
+      "code": "1c2202be894db767d653809f503e81f74a3dd2f0",
+      "matchId": "9132863804",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -705,
+          "cg": 260,
+          "xp": -368,
+          "lh": 8,
+          "deny": 0,
+          "dmg": -1765,
+          "wkDmg": 1917,
+          "dkDmg": 3682,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -457,
+          "kills": -619,
+          "bounty": -92,
+          "loss": 28,
+          "ret": -220,
+          "wkNW": 2410,
+          "dkNW": 3115
+        },
+        "tdx": {
+          "nw": 187,
+          "cg": 155,
+          "xp": 78,
+          "lh": 4,
+          "deny": 3,
+          "dmg": 89,
+          "wkDmg": 3380,
+          "dkDmg": 3291,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 247,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -60,
+          "wkNW": 2682,
+          "dkNW": 2495
+        },
+        "gap": {
+          "nw": -892,
+          "cg": 105,
+          "xp": -446,
+          "lh": 4,
+          "deny": -3,
+          "dmg": -1854,
+          "wkDmg": -1463,
+          "dkDmg": 391,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -704,
+          "kills": -619,
+          "bounty": -184,
+          "loss": 28,
+          "ret": -160,
+          "wkNW": -272,
+          "dkNW": 620
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -63,
+          "cg": 1018,
+          "xp": -313,
+          "lh": 13,
+          "deny": 13,
+          "dmg": -2449,
+          "wkDmg": 5295,
+          "dkDmg": 7744,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": 65,
+          "kills": -731,
+          "bounty": -196,
+          "loss": 28,
+          "ret": -100,
+          "wkNW": 4766,
+          "dkNW": 4829
+        },
+        "tdx": {
+          "nw": -780,
+          "cg": -669,
+          "xp": -668,
+          "lh": -7,
+          "deny": -2,
+          "dmg": -2828,
+          "wkDmg": 5930,
+          "dkDmg": 8758,
+          "deaths": 0,
+          "wkDeaths": 1,
+          "dkDeaths": 1,
+          "earned": -480,
+          "kills": 8,
+          "bounty": 196,
+          "loss": 0,
+          "ret": -300,
+          "wkNW": 4239,
+          "dkNW": 5019
+        },
+        "gap": {
+          "nw": 717,
+          "cg": 1687,
+          "xp": 355,
+          "lh": 20,
+          "deny": 15,
+          "dmg": 379,
+          "wkDmg": -635,
+          "dkDmg": -1014,
+          "deaths": 2,
+          "wkDeaths": 1,
+          "dkDeaths": -1,
+          "earned": 545,
+          "kills": -739,
+          "bounty": -392,
+          "loss": 28,
+          "ret": 200,
+          "wkNW": 527,
+          "dkNW": -190
+        }
+      }
+    },
+    "330": {
+      "code": "a41a3a2a2322bce1d01f97d8b3b5fb021b05cdd1",
+      "matchId": "9132921025",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -451,
+          "cg": 73,
+          "xp": 134,
+          "lh": 5,
+          "deny": 0,
+          "dmg": -1187,
+          "wkDmg": 2320,
+          "dkDmg": 3507,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -271,
+          "kills": -252,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -180,
+          "wkNW": 2669,
+          "dkNW": 3120
+        },
+        "tdx": {
+          "nw": -918,
+          "cg": -325,
+          "xp": -454,
+          "lh": -4,
+          "deny": -4,
+          "dmg": -2396,
+          "wkDmg": 1807,
+          "dkDmg": 4203,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -610,
+          "kills": -377,
+          "bounty": 92,
+          "loss": 28,
+          "ret": -280,
+          "wkNW": 2680,
+          "dkNW": 3598
+        },
+        "gap": {
+          "nw": 467,
+          "cg": 398,
+          "xp": 588,
+          "lh": 9,
+          "deny": 4,
+          "dmg": 1209,
+          "wkDmg": 513,
+          "dkDmg": -696,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 339,
+          "kills": 125,
+          "bounty": -184,
+          "loss": -28,
+          "ret": 100,
+          "wkNW": -11,
+          "dkNW": -478
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -332,
+          "cg": 423,
+          "xp": -668,
+          "lh": 8,
+          "deny": 6,
+          "dmg": -2686,
+          "wkDmg": 5374,
+          "dkDmg": 8060,
+          "deaths": 2,
+          "wkDeaths": 3,
+          "dkDeaths": 1,
+          "earned": -203,
+          "kills": -606,
+          "bounty": 0,
+          "loss": 9,
+          "ret": -120,
+          "wkNW": 5055,
+          "dkNW": 5387
+        },
+        "tdx": {
+          "nw": -31,
+          "cg": -59,
+          "xp": -234,
+          "lh": -5,
+          "deny": -10,
+          "dmg": -2977,
+          "wkDmg": 6307,
+          "dkDmg": 9284,
+          "deaths": -1,
+          "wkDeaths": 1,
+          "dkDeaths": 2,
+          "earned": 177,
+          "kills": 241,
+          "bounty": 0,
+          "loss": 28,
+          "ret": -180,
+          "wkNW": 5137,
+          "dkNW": 5168
+        },
+        "gap": {
+          "nw": -301,
+          "cg": 482,
+          "xp": -434,
+          "lh": 13,
+          "deny": 16,
+          "dmg": 291,
+          "wkDmg": -933,
+          "dkDmg": -1224,
+          "deaths": 3,
+          "wkDeaths": 2,
+          "dkDeaths": -1,
+          "earned": -380,
+          "kills": -847,
+          "bounty": 0,
+          "loss": -19,
+          "ret": 60,
+          "wkNW": -82,
+          "dkNW": 219
+        }
+      }
+    },
+    "331": {
+      "code": "c17d4cd6b3bc3fa585a90381ce46201450f012df",
+      "matchId": "9132996392",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -185,
+          "cg": 75,
+          "xp": -257,
+          "lh": 3,
+          "deny": -3,
+          "dmg": -1419,
+          "wkDmg": 2170,
+          "dkDmg": 3589,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -55,
+          "kills": -284,
+          "bounty": 160,
+          "loss": 0,
+          "ret": -130,
+          "wkNW": 2719,
+          "dkNW": 2904
+        },
+        "tdx": {
+          "nw": -677,
+          "cg": -29,
+          "xp": -151,
+          "lh": 2,
+          "deny": -5,
+          "dmg": -188,
+          "wkDmg": 3384,
+          "dkDmg": 3572,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -526,
+          "kills": -337,
+          "bounty": -160,
+          "loss": 21,
+          "ret": -130,
+          "wkNW": 2514,
+          "dkNW": 3191
+        },
+        "gap": {
+          "nw": 492,
+          "cg": 104,
+          "xp": -106,
+          "lh": 1,
+          "deny": 2,
+          "dmg": -1231,
+          "wkDmg": -1214,
+          "dkDmg": 17,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 471,
+          "kills": 53,
+          "bounty": 320,
+          "loss": -21,
+          "ret": 0,
+          "wkNW": 205,
+          "dkNW": -287
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -1301,
+          "cg": -178,
+          "xp": -1006,
+          "lh": 2,
+          "deny": 1,
+          "dmg": -2380,
+          "wkDmg": 6743,
+          "dkDmg": 9123,
+          "deaths": 3,
+          "wkDeaths": 3,
+          "dkDeaths": 0,
+          "earned": -956,
+          "kills": -932,
+          "bounty": 160,
+          "loss": 85,
+          "ret": -260,
+          "wkNW": 4181,
+          "dkNW": 5482
+        },
+        "tdx": {
+          "nw": -1140,
+          "cg": -338,
+          "xp": -328,
+          "lh": -6,
+          "deny": -7,
+          "dmg": -3961,
+          "wkDmg": 5103,
+          "dkDmg": 9064,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -819,
+          "kills": -337,
+          "bounty": -160,
+          "loss": 21,
+          "ret": -300,
+          "wkNW": 3954,
+          "dkNW": 5094
+        },
+        "gap": {
+          "nw": -161,
+          "cg": 160,
+          "xp": -678,
+          "lh": 8,
+          "deny": 8,
+          "dmg": 1581,
+          "wkDmg": 1640,
+          "dkDmg": 59,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -137,
+          "kills": -595,
+          "bounty": 320,
+          "loss": 64,
+          "ret": 40,
+          "wkNW": 227,
+          "dkNW": 388
+        }
+      }
+    },
+    "333": {
+      "code": "26f61b1de817cd68e71c54882faf48f89072654f",
+      "matchId": "9133191262",
+      "build": 7023,
+      "5": {
+        "xy": {
+          "nw": -739,
+          "cg": -43,
+          "xp": -715,
+          "lh": 2,
+          "deny": 0,
+          "dmg": -683,
+          "wkDmg": 2828,
+          "dkDmg": 3511,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -681,
+          "kills": -540,
+          "bounty": -92,
+          "loss": 28,
+          "ret": -30,
+          "wkNW": 2747,
+          "dkNW": 3486
+        },
+        "tdx": {
+          "nw": -1304,
+          "cg": -703,
+          "xp": -628,
+          "lh": -13,
+          "deny": -3,
+          "dmg": -1229,
+          "wkDmg": 2918,
+          "dkDmg": 4147,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -1196,
+          "kills": -585,
+          "bounty": 92,
+          "loss": 48,
+          "ret": -60,
+          "wkNW": 2240,
+          "dkNW": 3544
+        },
+        "gap": {
+          "nw": 565,
+          "cg": 660,
+          "xp": -87,
+          "lh": 15,
+          "deny": 3,
+          "dmg": 546,
+          "wkDmg": -90,
+          "dkDmg": -636,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 515,
+          "kills": 45,
+          "bounty": -184,
+          "loss": -20,
+          "ret": 30,
+          "wkNW": 507,
+          "dkNW": -58
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -1941,
+          "cg": -417,
+          "xp": -1859,
+          "lh": -12,
+          "deny": -3,
+          "dmg": -5200,
+          "wkDmg": 5149,
+          "dkDmg": 10349,
+          "deaths": 4,
+          "wkDeaths": 4,
+          "dkDeaths": 0,
+          "earned": -1676,
+          "kills": -1138,
+          "bounty": -92,
+          "loss": 75,
+          "ret": -190,
+          "wkNW": 4185,
+          "dkNW": 6126
+        },
+        "tdx": {
+          "nw": -2306,
+          "cg": -1365,
+          "xp": -1342,
+          "lh": -28,
+          "deny": -7,
+          "dmg": -3902,
+          "wkDmg": 5429,
+          "dkDmg": 9331,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -1858,
+          "kills": -585,
+          "bounty": 92,
+          "loss": 48,
+          "ret": -400,
+          "wkNW": 3536,
+          "dkNW": 5842
+        },
+        "gap": {
+          "nw": 365,
+          "cg": 948,
+          "xp": -517,
+          "lh": 16,
+          "deny": 4,
+          "dmg": -1298,
+          "wkDmg": -280,
+          "dkDmg": 1018,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": 182,
+          "kills": -553,
+          "bounty": -184,
+          "loss": 27,
+          "ret": 210,
+          "wkNW": 649,
+          "dkNW": 284
+        }
+      }
+    },
+    "334": {
+      "code": "31a5d5f6f75516b3feb87fa1bad7748f0d4532cd",
+      "matchId": "9134631626",
+      "build": 7026,
+      "5": {
+        "xy": {
+          "nw": -200,
+          "cg": 287,
+          "xp": 166,
+          "lh": 5,
+          "deny": -1,
+          "dmg": 39,
+          "wkDmg": 3878,
+          "dkDmg": 3839,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -100,
+          "kills": -387,
+          "bounty": 0,
+          "loss": 0,
+          "ret": -100,
+          "wkNW": 2948,
+          "dkNW": 3148
+        },
+        "tdx": {
+          "nw": -385,
+          "cg": 162,
+          "xp": -130,
+          "lh": 4,
+          "deny": 4,
+          "dmg": -1527,
+          "wkDmg": 1882,
+          "dkDmg": 3409,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -96,
+          "kills": -258,
+          "bounty": 0,
+          "loss": 69,
+          "ret": -220,
+          "wkNW": 2898,
+          "dkNW": 3283
+        },
+        "gap": {
+          "nw": 185,
+          "cg": 125,
+          "xp": 296,
+          "lh": 1,
+          "deny": -5,
+          "dmg": 1566,
+          "wkDmg": 1996,
+          "dkDmg": 430,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": -4,
+          "kills": -129,
+          "bounty": 0,
+          "loss": -69,
+          "ret": 120,
+          "wkNW": 50,
+          "dkNW": -135
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -561,
+          "cg": 420,
+          "xp": -773,
+          "lh": 12,
+          "deny": 6,
+          "dmg": -3475,
+          "wkDmg": 6398,
+          "dkDmg": 9873,
+          "deaths": 3,
+          "wkDeaths": 4,
+          "dkDeaths": 1,
+          "earned": -397,
+          "kills": -775,
+          "bounty": 0,
+          "loss": 64,
+          "ret": -100,
+          "wkNW": 5034,
+          "dkNW": 5595
+        },
+        "tdx": {
+          "nw": -252,
+          "cg": 117,
+          "xp": 755,
+          "lh": 1,
+          "deny": 6,
+          "dmg": -2453,
+          "wkDmg": 6336,
+          "dkDmg": 8789,
+          "deaths": 2,
+          "wkDeaths": 3,
+          "dkDeaths": 1,
+          "earned": 187,
+          "kills": 70,
+          "bounty": 0,
+          "loss": 69,
+          "ret": -370,
+          "wkNW": 4710,
+          "dkNW": 4962
+        },
+        "gap": {
+          "nw": -309,
+          "cg": 303,
+          "xp": -1528,
+          "lh": 11,
+          "deny": 0,
+          "dmg": -1022,
+          "wkDmg": 62,
+          "dkDmg": 1084,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -584,
+          "kills": -845,
+          "bounty": 0,
+          "loss": -5,
+          "ret": 270,
+          "wkNW": 324,
+          "dkNW": 633
+        }
+      }
+    },
+    "335": {
+      "code": "a6066836a7bb168a03dec7ab0c82ad77a7329346",
+      "matchId": "9134668368",
+      "build": 7026,
+      "5": {
+        "xy": {
+          "nw": -93,
+          "cg": 149,
+          "xp": 17,
+          "lh": 6,
+          "deny": 0,
+          "dmg": -536,
+          "wkDmg": 2747,
+          "dkDmg": 3283,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 57,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -150,
+          "wkNW": 2719,
+          "dkNW": 2812
+        },
+        "tdx": {
+          "nw": -296,
+          "cg": -138,
+          "xp": 202,
+          "lh": 2,
+          "deny": 1,
+          "dmg": -842,
+          "wkDmg": 2022,
+          "dkDmg": 2864,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -46,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -250,
+          "wkNW": 2776,
+          "dkNW": 3072
+        },
+        "gap": {
+          "nw": 203,
+          "cg": 287,
+          "xp": -185,
+          "lh": 4,
+          "deny": -1,
+          "dmg": 306,
+          "wkDmg": 725,
+          "dkDmg": 419,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 103,
+          "kills": 0,
+          "bounty": -184,
+          "loss": 0,
+          "ret": 100,
+          "wkNW": -57,
+          "dkNW": -260
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -964,
+          "cg": 358,
+          "xp": -797,
+          "lh": 13,
+          "deny": 5,
+          "dmg": -3051,
+          "wkDmg": 4994,
+          "dkDmg": 8045,
+          "deaths": 3,
+          "wkDeaths": 3,
+          "dkDeaths": 0,
+          "earned": -889,
+          "kills": -1237,
+          "bounty": 0,
+          "loss": 45,
+          "ret": -30,
+          "wkNW": 4748,
+          "dkNW": 5712
+        },
+        "tdx": {
+          "nw": -454,
+          "cg": 149,
+          "xp": -69,
+          "lh": -1,
+          "deny": 4,
+          "dmg": -3594,
+          "wkDmg": 4681,
+          "dkDmg": 8275,
+          "deaths": 0,
+          "wkDeaths": 1,
+          "dkDeaths": 1,
+          "earned": -54,
+          "kills": -188,
+          "bounty": 0,
+          "loss": 40,
+          "ret": -360,
+          "wkNW": 4699,
+          "dkNW": 5153
+        },
+        "gap": {
+          "nw": -510,
+          "cg": 209,
+          "xp": -728,
+          "lh": 14,
+          "deny": 1,
+          "dmg": 543,
+          "wkDmg": 313,
+          "dkDmg": -230,
+          "deaths": 3,
+          "wkDeaths": 2,
+          "dkDeaths": -1,
+          "earned": -835,
+          "kills": -1049,
+          "bounty": 0,
+          "loss": 5,
+          "ret": 330,
+          "wkNW": 49,
+          "dkNW": 559
+        }
+      }
+    },
+    "336": {
+      "code": "4314735372b27745e64120f39efbbb30038a2a51",
+      "matchId": "9135058899",
+      "build": 7026,
+      "5": {
+        "xy": {
+          "nw": 151,
+          "cg": 423,
+          "xp": 374,
+          "lh": 11,
+          "deny": 3,
+          "dmg": 135,
+          "wkDmg": 3863,
+          "dkDmg": 3728,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 331,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -180,
+          "wkNW": 2680,
+          "dkNW": 2529
+        },
+        "tdx": {
+          "nw": -52,
+          "cg": 287,
+          "xp": 348,
+          "lh": 6,
+          "deny": 2,
+          "dmg": 726,
+          "wkDmg": 3804,
+          "dkDmg": 3078,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": 30,
+          "kills": -349,
+          "bounty": 92,
+          "loss": 22,
+          "ret": -60,
+          "wkNW": 2860,
+          "dkNW": 2912
+        },
+        "gap": {
+          "nw": 203,
+          "cg": 136,
+          "xp": 26,
+          "lh": 5,
+          "deny": 1,
+          "dmg": -591,
+          "wkDmg": 59,
+          "dkDmg": 650,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 301,
+          "kills": 349,
+          "bounty": -184,
+          "loss": -22,
+          "ret": -120,
+          "wkNW": -180,
+          "dkNW": -383
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": 725,
+          "cg": 900,
+          "xp": 953,
+          "lh": 20,
+          "deny": 6,
+          "dmg": 518,
+          "wkDmg": 7477,
+          "dkDmg": 6959,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 755,
+          "kills": -145,
+          "bounty": 0,
+          "loss": 0,
+          "ret": -30,
+          "wkNW": 4803,
+          "dkNW": 4078
+        },
+        "tdx": {
+          "nw": -612,
+          "cg": -310,
+          "xp": 249,
+          "lh": -7,
+          "deny": 5,
+          "dmg": -130,
+          "wkDmg": 7266,
+          "dkDmg": 7396,
+          "deaths": 0,
+          "wkDeaths": 2,
+          "dkDeaths": 2,
+          "earned": -491,
+          "kills": -171,
+          "bounty": 0,
+          "loss": 71,
+          "ret": -50,
+          "wkNW": 4691,
+          "dkNW": 5303
+        },
+        "gap": {
+          "nw": 1337,
+          "cg": 1210,
+          "xp": 704,
+          "lh": 27,
+          "deny": 1,
+          "dmg": 648,
+          "wkDmg": 211,
+          "dkDmg": -437,
+          "deaths": 0,
+          "wkDeaths": -2,
+          "dkDeaths": -2,
+          "earned": 1246,
+          "kills": 26,
+          "bounty": 0,
+          "loss": -71,
+          "ret": 20,
+          "wkNW": 112,
+          "dkNW": -1225
+        }
+      }
+    },
+    "338": {
+      "code": "10f7e9b52b001380fa3e304307402dc411ca61b5",
+      "matchId": "9135385344",
+      "build": 7026,
+      "5": {
+        "xy": {
+          "nw": -316,
+          "cg": 375,
+          "xp": 241,
+          "lh": 11,
+          "deny": 3,
+          "dmg": -63,
+          "wkDmg": 3078,
+          "dkDmg": 3141,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -66,
+          "kills": -349,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -250,
+          "wkNW": 2907,
+          "dkNW": 3223
+        },
+        "tdx": {
+          "nw": -583,
+          "cg": -157,
+          "xp": -337,
+          "lh": 0,
+          "deny": -5,
+          "dmg": -294,
+          "wkDmg": 3252,
+          "dkDmg": 3546,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -561,
+          "kills": -490,
+          "bounty": 92,
+          "loss": 22,
+          "ret": 0,
+          "wkNW": 2702,
+          "dkNW": 3285
+        },
+        "gap": {
+          "nw": 267,
+          "cg": 532,
+          "xp": 578,
+          "lh": 11,
+          "deny": 8,
+          "dmg": 231,
+          "wkDmg": -174,
+          "dkDmg": -405,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 495,
+          "kills": 141,
+          "bounty": -184,
+          "loss": -22,
+          "ret": -250,
+          "wkNW": 205,
+          "dkNW": -62
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -955,
+          "cg": 562,
+          "xp": -320,
+          "lh": 13,
+          "deny": 7,
+          "dmg": -930,
+          "wkDmg": 6078,
+          "dkDmg": 7008,
+          "deaths": 2,
+          "wkDeaths": 3,
+          "dkDeaths": 1,
+          "earned": -770,
+          "kills": -1126,
+          "bounty": -196,
+          "loss": -25,
+          "ret": -210,
+          "wkNW": 4724,
+          "dkNW": 5679
+        },
+        "tdx": {
+          "nw": -1960,
+          "cg": -678,
+          "xp": -2306,
+          "lh": -8,
+          "deny": -10,
+          "dmg": -3506,
+          "wkDmg": 5886,
+          "dkDmg": 9392,
+          "deaths": 3,
+          "wkDeaths": 4,
+          "dkDeaths": 1,
+          "earned": -1938,
+          "kills": -1450,
+          "bounty": 196,
+          "loss": 22,
+          "ret": 0,
+          "wkNW": 4306,
+          "dkNW": 6266
+        },
+        "gap": {
+          "nw": 1005,
+          "cg": 1240,
+          "xp": 1986,
+          "lh": 21,
+          "deny": 17,
+          "dmg": 2576,
+          "wkDmg": 192,
+          "dkDmg": -2384,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 1168,
+          "kills": 324,
+          "bounty": -392,
+          "loss": -47,
+          "ret": -210,
+          "wkNW": 418,
+          "dkNW": -587
+        }
+      }
+    },
+    "340": {
+      "code": "f2572d3d07bca4f7cf03f6936b269261b7f691cf",
+      "matchId": "9135558614",
+      "build": 7026,
+      "5": {
+        "xy": {
+          "nw": -315,
+          "cg": 27,
+          "xp": 20,
+          "lh": 4,
+          "deny": -3,
+          "dmg": -463,
+          "wkDmg": 2817,
+          "dkDmg": 3280,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -65,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -250,
+          "wkNW": 2626,
+          "dkNW": 2941
+        },
+        "tdx": {
+          "nw": -256,
+          "cg": -318,
+          "xp": -285,
+          "lh": -8,
+          "deny": -3,
+          "dmg": -745,
+          "wkDmg": 2760,
+          "dkDmg": 3505,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -226,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -30,
+          "wkNW": 2661,
+          "dkNW": 2917
+        },
+        "gap": {
+          "nw": -59,
+          "cg": 345,
+          "xp": 305,
+          "lh": 12,
+          "deny": 0,
+          "dmg": 282,
+          "wkDmg": 57,
+          "dkDmg": -225,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 161,
+          "kills": 0,
+          "bounty": -184,
+          "loss": 0,
+          "ret": -220,
+          "wkNW": -35,
+          "dkNW": 24
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -407,
+          "cg": -301,
+          "xp": -148,
+          "lh": -4,
+          "deny": 1,
+          "dmg": -1336,
+          "wkDmg": 6871,
+          "dkDmg": 8207,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -507,
+          "kills": 0,
+          "bounty": -196,
+          "loss": 0,
+          "ret": 100,
+          "wkNW": 4582,
+          "dkNW": 4989
+        },
+        "tdx": {
+          "nw": -1992,
+          "cg": -1279,
+          "xp": -1864,
+          "lh": -25,
+          "deny": -4,
+          "dmg": -3267,
+          "wkDmg": 5578,
+          "dkDmg": 8845,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -1792,
+          "kills": -709,
+          "bounty": 196,
+          "loss": 0,
+          "ret": -200,
+          "wkNW": 3801,
+          "dkNW": 5793
+        },
+        "gap": {
+          "nw": 1585,
+          "cg": 978,
+          "xp": 1716,
+          "lh": 21,
+          "deny": 5,
+          "dmg": 1931,
+          "wkDmg": 1293,
+          "dkDmg": -638,
+          "deaths": -2,
+          "wkDeaths": -2,
+          "dkDeaths": 0,
+          "earned": 1285,
+          "kills": 709,
+          "bounty": -392,
+          "loss": 0,
+          "ret": 300,
+          "wkNW": 781,
+          "dkNW": -804
+        }
+      }
+    },
+    "341": {
+      "code": "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+      "matchId": "9135742554",
+      "build": 7026,
+      "5": {
+        "xy": {
+          "nw": -130,
+          "cg": -38,
+          "xp": 79,
+          "lh": 1,
+          "deny": -1,
+          "dmg": -903,
+          "wkDmg": 1289,
+          "dkDmg": 2192,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -130,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": 0,
+          "wkNW": 3035,
+          "dkNW": 3165
+        },
+        "tdx": {
+          "nw": -375,
+          "cg": -54,
+          "xp": -632,
+          "lh": 0,
+          "deny": -8,
+          "dmg": -2013,
+          "wkDmg": 2379,
+          "dkDmg": 4392,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -315,
+          "kills": -353,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -60,
+          "wkNW": 2393,
+          "dkNW": 2768
+        },
+        "gap": {
+          "nw": 245,
+          "cg": 16,
+          "xp": 711,
+          "lh": 1,
+          "deny": 7,
+          "dmg": 1110,
+          "wkDmg": -1090,
+          "dkDmg": -2200,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 185,
+          "kills": 353,
+          "bounty": -184,
+          "loss": 0,
+          "ret": 60,
+          "wkNW": 642,
+          "dkNW": 397
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": 262,
+          "cg": 763,
+          "xp": 637,
+          "lh": 14,
+          "deny": 3,
+          "dmg": -950,
+          "wkDmg": 4500,
+          "dkDmg": 5450,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 562,
+          "kills": 0,
+          "bounty": -196,
+          "loss": 0,
+          "ret": -300,
+          "wkNW": 4893,
+          "dkNW": 4631
+        },
+        "tdx": {
+          "nw": -2575,
+          "cg": -1103,
+          "xp": -3468,
+          "lh": -20,
+          "deny": -19,
+          "dmg": -5672,
+          "wkDmg": 5656,
+          "dkDmg": 11328,
+          "deaths": 6,
+          "wkDeaths": 6,
+          "dkDeaths": 0,
+          "earned": -2524,
+          "kills": -1595,
+          "bounty": 196,
+          "loss": 71,
+          "ret": 20,
+          "wkNW": 3456,
+          "dkNW": 6031
+        },
+        "gap": {
+          "nw": 2837,
+          "cg": 1866,
+          "xp": 4105,
+          "lh": 34,
+          "deny": 22,
+          "dmg": 4722,
+          "wkDmg": -1156,
+          "dkDmg": -5878,
+          "deaths": -6,
+          "wkDeaths": -6,
+          "dkDeaths": 0,
+          "earned": 3086,
+          "kills": 1595,
+          "bounty": -392,
+          "loss": -71,
+          "ret": -320,
+          "wkNW": 1437,
+          "dkNW": -1400
+        }
+      }
+    },
+    "342": {
+      "code": "82c713706bc72cfa8ccfa1ae83e38f630be6b56f",
+      "matchId": "9135806162",
+      "build": 7026,
+      "5": {
+        "xy": {
+          "nw": -947,
+          "cg": -515,
+          "xp": -211,
+          "lh": -5,
+          "deny": 0,
+          "dmg": -1660,
+          "wkDmg": 1895,
+          "dkDmg": 3555,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -607,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -340,
+          "wkNW": 2211,
+          "dkNW": 3158
+        },
+        "tdx": {
+          "nw": -755,
+          "cg": -410,
+          "xp": -430,
+          "lh": -2,
+          "deny": 1,
+          "dmg": -634,
+          "wkDmg": 2488,
+          "dkDmg": 3122,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -699,
+          "kills": -381,
+          "bounty": 92,
+          "loss": 26,
+          "ret": -30,
+          "wkNW": 2283,
+          "dkNW": 3038
+        },
+        "gap": {
+          "nw": -192,
+          "cg": -105,
+          "xp": 219,
+          "lh": -3,
+          "deny": -1,
+          "dmg": -1026,
+          "wkDmg": -593,
+          "dkDmg": 433,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 92,
+          "kills": 381,
+          "bounty": -184,
+          "loss": -26,
+          "ret": -310,
+          "wkNW": -72,
+          "dkNW": 120
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -2127,
+          "cg": -1021,
+          "xp": -544,
+          "lh": -15,
+          "deny": 1,
+          "dmg": -5267,
+          "wkDmg": 3723,
+          "dkDmg": 8990,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -1537,
+          "kills": -310,
+          "bounty": -196,
+          "loss": 0,
+          "ret": -590,
+          "wkNW": 3633,
+          "dkNW": 5760
+        },
+        "tdx": {
+          "nw": -398,
+          "cg": -259,
+          "xp": -395,
+          "lh": -1,
+          "deny": 1,
+          "dmg": -3024,
+          "wkDmg": 5318,
+          "dkDmg": 8342,
+          "deaths": 0,
+          "wkDeaths": 1,
+          "dkDeaths": 1,
+          "earned": -138,
+          "kills": -75,
+          "bounty": 196,
+          "loss": -20,
+          "ret": -280,
+          "wkNW": 4263,
+          "dkNW": 4661
+        },
+        "gap": {
+          "nw": -1729,
+          "cg": -762,
+          "xp": -149,
+          "lh": -14,
+          "deny": 0,
+          "dmg": -2243,
+          "wkDmg": -1595,
+          "dkDmg": 648,
+          "deaths": 1,
+          "wkDeaths": 0,
+          "dkDeaths": -1,
+          "earned": -1399,
+          "kills": -235,
+          "bounty": -392,
+          "loss": 20,
+          "ret": -310,
+          "wkNW": -630,
+          "dkNW": 1099
+        }
+      }
+    },
+    "343": {
+      "code": "6939206a83c71aceca3b869701413dce1033881b",
+      "matchId": "9135908653",
+      "build": 7026,
+      "5": {
+        "xy": {
+          "nw": -894,
+          "cg": -146,
+          "xp": -67,
+          "lh": -3,
+          "deny": -2,
+          "dmg": -1534,
+          "wkDmg": 2107,
+          "dkDmg": 3641,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -494,
+          "kills": -256,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -400,
+          "wkNW": 2554,
+          "dkNW": 3448
+        },
+        "tdx": {
+          "nw": -748,
+          "cg": 44,
+          "xp": -695,
+          "lh": 3,
+          "deny": 0,
+          "dmg": -1158,
+          "wkDmg": 1950,
+          "dkDmg": 3108,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -505,
+          "kills": -641,
+          "bounty": 92,
+          "loss": 63,
+          "ret": -180,
+          "wkNW": 2839,
+          "dkNW": 3587
+        },
+        "gap": {
+          "nw": -146,
+          "cg": -190,
+          "xp": 628,
+          "lh": -6,
+          "deny": -2,
+          "dmg": -376,
+          "wkDmg": 157,
+          "dkDmg": 533,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 11,
+          "kills": 385,
+          "bounty": -184,
+          "loss": -63,
+          "ret": -220,
+          "wkNW": -285,
+          "dkNW": -139
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -1624,
+          "cg": -325,
+          "xp": -598,
+          "lh": -5,
+          "deny": 1,
+          "dmg": -5428,
+          "wkDmg": 3879,
+          "dkDmg": 9307,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -935,
+          "kills": -540,
+          "bounty": -196,
+          "loss": 39,
+          "ret": -650,
+          "wkNW": 4423,
+          "dkNW": 6047
+        },
+        "tdx": {
+          "nw": -2259,
+          "cg": -943,
+          "xp": -2576,
+          "lh": -21,
+          "deny": -4,
+          "dmg": -4405,
+          "wkDmg": 4500,
+          "dkDmg": 8905,
+          "deaths": 4,
+          "wkDeaths": 5,
+          "dkDeaths": 1,
+          "earned": -2106,
+          "kills": -1191,
+          "bounty": 196,
+          "loss": 63,
+          "ret": -90,
+          "wkNW": 4209,
+          "dkNW": 6468
+        },
+        "gap": {
+          "nw": 635,
+          "cg": 618,
+          "xp": 1978,
+          "lh": 16,
+          "deny": 5,
+          "dmg": -1023,
+          "wkDmg": -621,
+          "dkDmg": 402,
+          "deaths": -2,
+          "wkDeaths": -3,
+          "dkDeaths": -1,
+          "earned": 1171,
+          "kills": 651,
+          "bounty": -392,
+          "loss": -24,
+          "ret": -560,
+          "wkNW": 214,
+          "dkNW": -421
+        }
+      }
+    },
+    "344": {
+      "code": "553b2a98a82812e59e3cfd9453ececf50315ddff",
+      "matchId": "9136110276",
+      "build": 7026,
+      "5": {
+        "xy": {
+          "nw": -225,
+          "cg": 147,
+          "xp": -29,
+          "lh": 3,
+          "deny": -4,
+          "dmg": -836,
+          "wkDmg": 2384,
+          "dkDmg": 3220,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 55,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -280,
+          "wkNW": 2656,
+          "dkNW": 2881
+        },
+        "tdx": {
+          "nw": -645,
+          "cg": 56,
+          "xp": -223,
+          "lh": 3,
+          "deny": -1,
+          "dmg": -1905,
+          "wkDmg": 1866,
+          "dkDmg": 3771,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -431,
+          "kills": -575,
+          "bounty": 92,
+          "loss": 24,
+          "ret": -190,
+          "wkNW": 2750,
+          "dkNW": 3395
+        },
+        "gap": {
+          "nw": 420,
+          "cg": 91,
+          "xp": 194,
+          "lh": 0,
+          "deny": -3,
+          "dmg": 1069,
+          "wkDmg": 518,
+          "dkDmg": -551,
+          "deaths": -2,
+          "wkDeaths": -2,
+          "dkDeaths": 0,
+          "earned": 486,
+          "kills": 575,
+          "bounty": -184,
+          "loss": -24,
+          "ret": -90,
+          "wkNW": -94,
+          "dkNW": -514
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -672,
+          "cg": 348,
+          "xp": -443,
+          "lh": 6,
+          "deny": -4,
+          "dmg": -2627,
+          "wkDmg": 4860,
+          "dkDmg": 7487,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -322,
+          "kills": -374,
+          "bounty": -196,
+          "loss": 0,
+          "ret": -350,
+          "wkNW": 4154,
+          "dkNW": 4826
+        },
+        "tdx": {
+          "nw": -1983,
+          "cg": -933,
+          "xp": -1470,
+          "lh": -18,
+          "deny": -3,
+          "dmg": -5663,
+          "wkDmg": 5465,
+          "dkDmg": 11128,
+          "deaths": 3,
+          "wkDeaths": 5,
+          "dkDeaths": 2,
+          "earned": -1849,
+          "kills": -1103,
+          "bounty": 196,
+          "loss": 34,
+          "ret": -100,
+          "wkNW": 4253,
+          "dkNW": 6236
+        },
+        "gap": {
+          "nw": 1311,
+          "cg": 1281,
+          "xp": 1027,
+          "lh": 24,
+          "deny": -1,
+          "dmg": 3036,
+          "wkDmg": -605,
+          "dkDmg": -3641,
+          "deaths": -3,
+          "wkDeaths": -5,
+          "dkDeaths": -2,
+          "earned": 1527,
+          "kills": 729,
+          "bounty": -392,
+          "loss": -34,
+          "ret": -250,
+          "wkNW": -99,
+          "dkNW": -1410
+        }
+      }
+    },
+    "345": {
+      "code": "e7aa08d87f3c99822d50a40e559895cb3182b517",
+      "matchId": "9136285148",
+      "build": 7028,
+      "5": {
+        "xy": {
+          "nw": 4,
+          "cg": 186,
+          "xp": 93,
+          "lh": 3,
+          "deny": 2,
+          "dmg": -579,
+          "wkDmg": 2151,
+          "dkDmg": 2730,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 94,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -90,
+          "wkNW": 2897,
+          "dkNW": 2893
+        },
+        "tdx": {
+          "nw": -241,
+          "cg": -107,
+          "xp": -322,
+          "lh": 1,
+          "deny": -4,
+          "dmg": -1398,
+          "wkDmg": 2016,
+          "dkDmg": 3414,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -21,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -220,
+          "wkNW": 2823,
+          "dkNW": 3064
+        },
+        "gap": {
+          "nw": 245,
+          "cg": 293,
+          "xp": 415,
+          "lh": 2,
+          "deny": 6,
+          "dmg": 819,
+          "wkDmg": 135,
+          "dkDmg": -684,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 115,
+          "kills": 0,
+          "bounty": -184,
+          "loss": 0,
+          "ret": 130,
+          "wkNW": 74,
+          "dkNW": -171
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -628,
+          "cg": 128,
+          "xp": 160,
+          "lh": -2,
+          "deny": 8,
+          "dmg": -1830,
+          "wkDmg": 5578,
+          "dkDmg": 7408,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -88,
+          "kills": 0,
+          "bounty": -196,
+          "loss": 0,
+          "ret": -540,
+          "wkNW": 4327,
+          "dkNW": 4955
+        },
+        "tdx": {
+          "nw": -1336,
+          "cg": -670,
+          "xp": -1420,
+          "lh": -11,
+          "deny": -10,
+          "dmg": -2483,
+          "wkDmg": 6198,
+          "dkDmg": 8681,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -806,
+          "kills": -316,
+          "bounty": 196,
+          "loss": 0,
+          "ret": -530,
+          "wkNW": 3897,
+          "dkNW": 5233
+        },
+        "gap": {
+          "nw": 708,
+          "cg": 798,
+          "xp": 1580,
+          "lh": 9,
+          "deny": 18,
+          "dmg": 653,
+          "wkDmg": -620,
+          "dkDmg": -1273,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 718,
+          "kills": 316,
+          "bounty": -392,
+          "loss": 0,
+          "ret": -10,
+          "wkNW": 430,
+          "dkNW": -278
+        }
+      }
+    },
+    "347": {
+      "code": "2fe8f0c88c8c3db8c68cdcd468abf0576b38dc07",
+      "matchId": "9136367186",
+      "build": 7028,
+      "5": {
+        "xy": {
+          "nw": 192,
+          "cg": 374,
+          "xp": 290,
+          "lh": 8,
+          "deny": 2,
+          "dmg": 937,
+          "wkDmg": 2451,
+          "dkDmg": 1514,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 282,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -90,
+          "wkNW": 3187,
+          "dkNW": 2995
+        },
+        "tdx": {
+          "nw": -145,
+          "cg": -87,
+          "xp": 32,
+          "lh": 4,
+          "deny": 1,
+          "dmg": -1164,
+          "wkDmg": 2364,
+          "dkDmg": 3528,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 5,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -150,
+          "wkNW": 2819,
+          "dkNW": 2964
+        },
+        "gap": {
+          "nw": 337,
+          "cg": 461,
+          "xp": 258,
+          "lh": 4,
+          "deny": 1,
+          "dmg": 2101,
+          "wkDmg": 87,
+          "dkDmg": -2014,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 277,
+          "kills": 0,
+          "bounty": -184,
+          "loss": 0,
+          "ret": 60,
+          "wkNW": 368,
+          "dkNW": 31
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": 504,
+          "cg": 1010,
+          "xp": 562,
+          "lh": 18,
+          "deny": 10,
+          "dmg": -451,
+          "wkDmg": 5418,
+          "dkDmg": 5869,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 814,
+          "kills": 0,
+          "bounty": -196,
+          "loss": 0,
+          "ret": -310,
+          "wkNW": 4911,
+          "dkNW": 4407
+        },
+        "tdx": {
+          "nw": -1251,
+          "cg": -1270,
+          "xp": -778,
+          "lh": -19,
+          "deny": 0,
+          "dmg": -2434,
+          "wkDmg": 6627,
+          "dkDmg": 9061,
+          "deaths": -1,
+          "wkDeaths": 0,
+          "dkDeaths": 1,
+          "earned": -621,
+          "kills": 453,
+          "bounty": 196,
+          "loss": 0,
+          "ret": -630,
+          "wkNW": 4083,
+          "dkNW": 5334
+        },
+        "gap": {
+          "nw": 1755,
+          "cg": 2280,
+          "xp": 1340,
+          "lh": 37,
+          "deny": 10,
+          "dmg": 1983,
+          "wkDmg": -1209,
+          "dkDmg": -3192,
+          "deaths": 1,
+          "wkDeaths": 0,
+          "dkDeaths": -1,
+          "earned": 1435,
+          "kills": -453,
+          "bounty": -392,
+          "loss": 0,
+          "ret": 320,
+          "wkNW": 828,
+          "dkNW": -927
+        }
+      }
+    },
+    "348": {
+      "code": "a8edc6a545c392de458a6259eaf9eecce87aa0fc",
+      "matchId": "9136431781",
+      "build": 7029,
+      "5": {
+        "xy": {
+          "nw": -33,
+          "cg": 149,
+          "xp": 66,
+          "lh": 6,
+          "deny": 2,
+          "dmg": -688,
+          "wkDmg": 2219,
+          "dkDmg": 2907,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 57,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -90,
+          "wkNW": 2748,
+          "dkNW": 2781
+        },
+        "tdx": {
+          "nw": -797,
+          "cg": -351,
+          "xp": -210,
+          "lh": -4,
+          "deny": -5,
+          "dmg": -1815,
+          "wkDmg": 742,
+          "dkDmg": 2557,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -614,
+          "kills": -355,
+          "bounty": 92,
+          "loss": 23,
+          "ret": -160,
+          "wkNW": 2683,
+          "dkNW": 3480
+        },
+        "gap": {
+          "nw": 764,
+          "cg": 500,
+          "xp": 276,
+          "lh": 10,
+          "deny": 7,
+          "dmg": 1127,
+          "wkDmg": 1477,
+          "dkDmg": 350,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 671,
+          "kills": 355,
+          "bounty": -184,
+          "loss": -23,
+          "ret": 70,
+          "wkNW": 65,
+          "dkNW": -699
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -92,
+          "cg": 723,
+          "xp": 184,
+          "lh": 8,
+          "deny": 12,
+          "dmg": -980,
+          "wkDmg": 5243,
+          "dkDmg": 6223,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 208,
+          "kills": -304,
+          "bounty": -196,
+          "loss": 0,
+          "ret": -300,
+          "wkNW": 4609,
+          "dkNW": 4701
+        },
+        "tdx": {
+          "nw": -2193,
+          "cg": -1138,
+          "xp": -2241,
+          "lh": -17,
+          "deny": -11,
+          "dmg": -4811,
+          "wkDmg": 5281,
+          "dkDmg": 10092,
+          "deaths": 3,
+          "wkDeaths": 4,
+          "dkDeaths": 1,
+          "earned": -1964,
+          "kills": -1012,
+          "bounty": 196,
+          "loss": -1,
+          "ret": -230,
+          "wkNW": 3760,
+          "dkNW": 5953
+        },
+        "gap": {
+          "nw": 2101,
+          "cg": 1861,
+          "xp": 2425,
+          "lh": 25,
+          "deny": 23,
+          "dmg": 3831,
+          "wkDmg": -38,
+          "dkDmg": -3869,
+          "deaths": -3,
+          "wkDeaths": -4,
+          "dkDeaths": -1,
+          "earned": 2172,
+          "kills": 708,
+          "bounty": -392,
+          "loss": 1,
+          "ret": -70,
+          "wkNW": 849,
+          "dkNW": -1252
+        }
+      }
+    },
+    "349": {
+      "code": "a8edc6a545c392de458a6259eaf9eecce87aa0fc",
+      "matchId": "9136463052",
+      "build": 7029,
+      "5": {
+        "xy": {
+          "nw": -353,
+          "cg": -103,
+          "xp": -11,
+          "lh": 0,
+          "deny": 3,
+          "dmg": -734,
+          "wkDmg": 1881,
+          "dkDmg": 2615,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -103,
+          "kills": 0,
+          "bounty": 0,
+          "loss": 0,
+          "ret": -250,
+          "wkNW": 2829,
+          "dkNW": 3182
+        },
+        "tdx": {
+          "nw": -357,
+          "cg": 123,
+          "xp": -159,
+          "lh": 3,
+          "deny": 4,
+          "dmg": -776,
+          "wkDmg": 3097,
+          "dkDmg": 3873,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -268,
+          "kills": -379,
+          "bounty": 0,
+          "loss": 29,
+          "ret": -60,
+          "wkNW": 2707,
+          "dkNW": 3064
+        },
+        "gap": {
+          "nw": 4,
+          "cg": -226,
+          "xp": 148,
+          "lh": -3,
+          "deny": -1,
+          "dmg": 42,
+          "wkDmg": -1216,
+          "dkDmg": -1258,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 165,
+          "kills": 379,
+          "bounty": 0,
+          "loss": -29,
+          "ret": -190,
+          "wkNW": 122,
+          "dkNW": 118
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -863,
+          "cg": -12,
+          "xp": -509,
+          "lh": -3,
+          "deny": 15,
+          "dmg": -2442,
+          "wkDmg": 5222,
+          "dkDmg": 7664,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -513,
+          "kills": -382,
+          "bounty": -104,
+          "loss": 0,
+          "ret": -350,
+          "wkNW": 4370,
+          "dkNW": 5233
+        },
+        "tdx": {
+          "nw": -850,
+          "cg": -136,
+          "xp": -500,
+          "lh": -3,
+          "deny": 4,
+          "dmg": -2449,
+          "wkDmg": 6940,
+          "dkDmg": 9389,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -747,
+          "kills": -683,
+          "bounty": 104,
+          "loss": 83,
+          "ret": -20,
+          "wkNW": 4618,
+          "dkNW": 5468
+        },
+        "gap": {
+          "nw": -13,
+          "cg": 124,
+          "xp": -9,
+          "lh": 0,
+          "deny": 11,
+          "dmg": 7,
+          "wkDmg": -1718,
+          "dkDmg": -1725,
+          "deaths": -2,
+          "wkDeaths": -2,
+          "dkDeaths": 0,
+          "earned": 234,
+          "kills": 301,
+          "bounty": -208,
+          "loss": -83,
+          "ret": -330,
+          "wkNW": -248,
+          "dkNW": -235
+        }
+      }
+    },
+    "351": {
+      "code": "6603143e679f2acb149fca710e023b5871afc812",
+      "matchId": "9136602859",
+      "build": 7029,
+      "5": {
+        "xy": {
+          "nw": -244,
+          "cg": 128,
+          "xp": 50,
+          "lh": 3,
+          "deny": -2,
+          "dmg": -118,
+          "wkDmg": 2920,
+          "dkDmg": 3038,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 36,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -280,
+          "wkNW": 2840,
+          "dkNW": 3084
+        },
+        "tdx": {
+          "nw": -431,
+          "cg": -523,
+          "xp": -335,
+          "lh": -11,
+          "deny": -4,
+          "dmg": -268,
+          "wkDmg": 3643,
+          "dkDmg": 3911,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -431,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": 0,
+          "wkNW": 2454,
+          "dkNW": 2885
+        },
+        "gap": {
+          "nw": 187,
+          "cg": 651,
+          "xp": 385,
+          "lh": 14,
+          "deny": 2,
+          "dmg": 150,
+          "wkDmg": -723,
+          "dkDmg": -873,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 467,
+          "kills": 0,
+          "bounty": -184,
+          "loss": 0,
+          "ret": -280,
+          "wkNW": 386,
+          "dkNW": 199
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -1205,
+          "cg": -93,
+          "xp": -255,
+          "lh": 3,
+          "deny": -2,
+          "dmg": -2823,
+          "wkDmg": 4858,
+          "dkDmg": 7681,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -565,
+          "kills": -276,
+          "bounty": -196,
+          "loss": 0,
+          "ret": -640,
+          "wkNW": 4109,
+          "dkNW": 5314
+        },
+        "tdx": {
+          "nw": -506,
+          "cg": -825,
+          "xp": -539,
+          "lh": -21,
+          "deny": -4,
+          "dmg": -1967,
+          "wkDmg": 6589,
+          "dkDmg": 8556,
+          "deaths": -1,
+          "wkDeaths": 1,
+          "dkDeaths": 2,
+          "earned": -459,
+          "kills": 180,
+          "bounty": 196,
+          "loss": -3,
+          "ret": -50,
+          "wkNW": 4435,
+          "dkNW": 4941
+        },
+        "gap": {
+          "nw": -699,
+          "cg": 732,
+          "xp": 284,
+          "lh": 24,
+          "deny": 2,
+          "dmg": -856,
+          "wkDmg": -1731,
+          "dkDmg": -875,
+          "deaths": 1,
+          "wkDeaths": -1,
+          "dkDeaths": -2,
+          "earned": -106,
+          "kills": -456,
+          "bounty": -392,
+          "loss": 3,
+          "ret": -590,
+          "wkNW": -326,
+          "dkNW": 373
+        }
+      }
+    },
+    "352": {
+      "code": "49489f2d101af270c79a60be5e5a9490aedba558",
+      "matchId": "9136626896",
+      "build": 7029,
+      "5": {
+        "xy": {
+          "nw": -460,
+          "cg": -238,
+          "xp": 266,
+          "lh": 1,
+          "deny": -2,
+          "dmg": 135,
+          "wkDmg": 3432,
+          "dkDmg": 3297,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -330,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -130,
+          "wkNW": 2464,
+          "dkNW": 2924
+        },
+        "tdx": {
+          "nw": -24,
+          "cg": 64,
+          "xp": 72,
+          "lh": 3,
+          "deny": 1,
+          "dmg": -779,
+          "wkDmg": 2478,
+          "dkDmg": 3257,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 156,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -180,
+          "wkNW": 2579,
+          "dkNW": 2603
+        },
+        "gap": {
+          "nw": -436,
+          "cg": -302,
+          "xp": 194,
+          "lh": -2,
+          "deny": -3,
+          "dmg": 914,
+          "wkDmg": 954,
+          "dkDmg": 40,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -486,
+          "kills": 0,
+          "bounty": -184,
+          "loss": 0,
+          "ret": 50,
+          "wkNW": -115,
+          "dkNW": 321
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -1083,
+          "cg": -322,
+          "xp": 294,
+          "lh": -7,
+          "deny": 0,
+          "dmg": -2347,
+          "wkDmg": 5716,
+          "dkDmg": 8063,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -533,
+          "kills": 0,
+          "bounty": -196,
+          "loss": 0,
+          "ret": -550,
+          "wkNW": 4263,
+          "dkNW": 5346
+        },
+        "tdx": {
+          "nw": -1268,
+          "cg": -338,
+          "xp": -1511,
+          "lh": -2,
+          "deny": -6,
+          "dmg": -4421,
+          "wkDmg": 4662,
+          "dkDmg": 9083,
+          "deaths": 3,
+          "wkDeaths": 3,
+          "dkDeaths": 0,
+          "earned": -1119,
+          "kills": -977,
+          "bounty": 196,
+          "loss": 69,
+          "ret": -80,
+          "wkNW": 4008,
+          "dkNW": 5276
+        },
+        "gap": {
+          "nw": 185,
+          "cg": 16,
+          "xp": 1805,
+          "lh": -5,
+          "deny": 6,
+          "dmg": 2074,
+          "wkDmg": 1054,
+          "dkDmg": -1020,
+          "deaths": -3,
+          "wkDeaths": -3,
+          "dkDeaths": 0,
+          "earned": 586,
+          "kills": 977,
+          "bounty": -392,
+          "loss": -69,
+          "ret": -470,
+          "wkNW": 255,
+          "dkNW": 70
+        }
+      }
+    },
+    "353": {
+      "code": "0ee03cdaf2da5a38e82811f8539e099c03eab476",
+      "matchId": "9136660116",
+      "build": 7029,
+      "5": {
+        "xy": {
+          "nw": -592,
+          "cg": -220,
+          "xp": 67,
+          "lh": 3,
+          "deny": -3,
+          "dmg": -750,
+          "wkDmg": 2343,
+          "dkDmg": 3093,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -312,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -280,
+          "wkNW": 2365,
+          "dkNW": 2957
+        },
+        "tdx": {
+          "nw": -428,
+          "cg": -340,
+          "xp": -60,
+          "lh": -4,
+          "deny": -4,
+          "dmg": -899,
+          "wkDmg": 2162,
+          "dkDmg": 3061,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -248,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -180,
+          "wkNW": 2818,
+          "dkNW": 3246
+        },
+        "gap": {
+          "nw": -164,
+          "cg": 120,
+          "xp": 127,
+          "lh": 7,
+          "deny": 1,
+          "dmg": 149,
+          "wkDmg": 181,
+          "dkDmg": 32,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -64,
+          "kills": 0,
+          "bounty": -184,
+          "loss": 0,
+          "ret": -100,
+          "wkNW": -453,
+          "dkNW": -289
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -966,
+          "cg": -27,
+          "xp": -46,
+          "lh": 3,
+          "deny": 0,
+          "dmg": -3307,
+          "wkDmg": 4540,
+          "dkDmg": 7847,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -526,
+          "kills": -288,
+          "bounty": -196,
+          "loss": 0,
+          "ret": -440,
+          "wkNW": 4123,
+          "dkNW": 5089
+        },
+        "tdx": {
+          "nw": -1082,
+          "cg": -777,
+          "xp": -623,
+          "lh": -13,
+          "deny": -6,
+          "dmg": -3784,
+          "wkDmg": 5857,
+          "dkDmg": 9641,
+          "deaths": 0,
+          "wkDeaths": 1,
+          "dkDeaths": 1,
+          "earned": -917,
+          "kills": -316,
+          "bounty": 196,
+          "loss": 35,
+          "ret": -130,
+          "wkNW": 4148,
+          "dkNW": 5230
+        },
+        "gap": {
+          "nw": 116,
+          "cg": 750,
+          "xp": 577,
+          "lh": 16,
+          "deny": 6,
+          "dmg": 477,
+          "wkDmg": -1317,
+          "dkDmg": -1794,
+          "deaths": 0,
+          "wkDeaths": -1,
+          "dkDeaths": -1,
+          "earned": 391,
+          "kills": 28,
+          "bounty": -392,
+          "loss": -35,
+          "ret": -310,
+          "wkNW": -25,
+          "dkNW": -141
+        }
+      }
+    },
+    "354": {
+      "code": "f8e7ac54e5dea30ac45ae0ac27433d1e53eaa82a",
+      "matchId": "9136694493",
+      "build": 7029,
+      "5": {
+        "xy": {
+          "nw": -312,
+          "cg": -160,
+          "xp": 138,
+          "lh": 1,
+          "deny": 0,
+          "dmg": 1369,
+          "wkDmg": 2875,
+          "dkDmg": 1506,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -252,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -60,
+          "wkNW": 2838,
+          "dkNW": 3150
+        },
+        "tdx": {
+          "nw": -557,
+          "cg": -242,
+          "xp": -359,
+          "lh": -3,
+          "deny": -3,
+          "dmg": 232,
+          "wkDmg": 3037,
+          "dkDmg": 2805,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -527,
+          "kills": -377,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -30,
+          "wkNW": 2961,
+          "dkNW": 3518
+        },
+        "gap": {
+          "nw": 245,
+          "cg": 82,
+          "xp": 497,
+          "lh": 4,
+          "deny": 3,
+          "dmg": 1137,
+          "wkDmg": -162,
+          "dkDmg": -1299,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 275,
+          "kills": 377,
+          "bounty": -184,
+          "loss": 0,
+          "ret": -30,
+          "wkNW": -123,
+          "dkNW": -368
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -1680,
+          "cg": -728,
+          "xp": -519,
+          "lh": -4,
+          "deny": 3,
+          "dmg": -2446,
+          "wkDmg": 4604,
+          "dkDmg": 7050,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -1403,
+          "kills": -474,
+          "bounty": -196,
+          "loss": 37,
+          "ret": -240,
+          "wkNW": 3964,
+          "dkNW": 5644
+        },
+        "tdx": {
+          "nw": -616,
+          "cg": -668,
+          "xp": -559,
+          "lh": -14,
+          "deny": -5,
+          "dmg": -2279,
+          "wkDmg": 6338,
+          "dkDmg": 8617,
+          "deaths": 0,
+          "wkDeaths": 2,
+          "dkDeaths": 2,
+          "earned": -596,
+          "kills": -151,
+          "bounty": 196,
+          "loss": 0,
+          "ret": -20,
+          "wkNW": 4861,
+          "dkNW": 5477
+        },
+        "gap": {
+          "nw": -1064,
+          "cg": -60,
+          "xp": 40,
+          "lh": 10,
+          "deny": 8,
+          "dmg": -167,
+          "wkDmg": -1734,
+          "dkDmg": -1567,
+          "deaths": 1,
+          "wkDeaths": -1,
+          "dkDeaths": -2,
+          "earned": -807,
+          "kills": -323,
+          "bounty": -392,
+          "loss": 37,
+          "ret": -220,
+          "wkNW": -897,
+          "dkNW": 167
+        }
+      }
+    },
+    "355": {
+      "code": "f8e7ac54e5dea30ac45ae0ac27433d1e53eaa82a",
+      "matchId": "9136742383",
+      "build": 7029,
+      "5": {
+        "xy": {
+          "nw": -1021,
+          "cg": -358,
+          "xp": -223,
+          "lh": -6,
+          "deny": -1,
+          "dmg": -789,
+          "wkDmg": 2067,
+          "dkDmg": 2856,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -833,
+          "kills": -383,
+          "bounty": -92,
+          "loss": 28,
+          "ret": -160,
+          "wkNW": 2664,
+          "dkNW": 3685
+        },
+        "tdx": {
+          "nw": 43,
+          "cg": -19,
+          "xp": -143,
+          "lh": -2,
+          "deny": -3,
+          "dmg": -470,
+          "wkDmg": 2611,
+          "dkDmg": 3081,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 73,
+          "kills": 0,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -30,
+          "wkNW": 2926,
+          "dkNW": 2883
+        },
+        "gap": {
+          "nw": -1064,
+          "cg": -339,
+          "xp": -80,
+          "lh": -4,
+          "deny": 2,
+          "dmg": -319,
+          "wkDmg": -544,
+          "dkDmg": -225,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -906,
+          "kills": -383,
+          "bounty": -184,
+          "loss": 28,
+          "ret": -130,
+          "wkNW": -262,
+          "dkNW": 802
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -3396,
+          "cg": -1701,
+          "xp": -1862,
+          "lh": -27,
+          "deny": -9,
+          "dmg": -5938,
+          "wkDmg": 3953,
+          "dkDmg": 9891,
+          "deaths": 3,
+          "wkDeaths": 3,
+          "dkDeaths": 0,
+          "earned": -2742,
+          "kills": -937,
+          "bounty": -104,
+          "loss": 64,
+          "ret": -590,
+          "wkNW": 3692,
+          "dkNW": 7088
+        },
+        "tdx": {
+          "nw": -946,
+          "cg": -578,
+          "xp": -872,
+          "lh": -9,
+          "deny": -1,
+          "dmg": -1170,
+          "wkDmg": 7040,
+          "dkDmg": 8210,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -764,
+          "kills": -290,
+          "bounty": 104,
+          "loss": 2,
+          "ret": -180,
+          "wkNW": 4262,
+          "dkNW": 5208
+        },
+        "gap": {
+          "nw": -2450,
+          "cg": -1123,
+          "xp": -990,
+          "lh": -18,
+          "deny": -8,
+          "dmg": -4768,
+          "wkDmg": -3087,
+          "dkDmg": 1681,
+          "deaths": 2,
+          "wkDeaths": 2,
+          "dkDeaths": 0,
+          "earned": -1978,
+          "kills": -647,
+          "bounty": -208,
+          "loss": 62,
+          "ret": -410,
+          "wkNW": -570,
+          "dkNW": 1880
+        }
+      }
+    },
+    "356": {
+      "code": "662d9ac8e91ec2667522d62355cbe3da00025949",
+      "matchId": "9136788489",
+      "build": 7029,
+      "5": {
+        "xy": {
+          "nw": -121,
+          "cg": 221,
+          "xp": 146,
+          "lh": 1,
+          "deny": 0,
+          "dmg": -1282,
+          "wkDmg": 1904,
+          "dkDmg": 3186,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 129,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -250,
+          "wkNW": 2738,
+          "dkNW": 2859
+        },
+        "tdx": {
+          "nw": -812,
+          "cg": -525,
+          "xp": -485,
+          "lh": -8,
+          "deny": -4,
+          "dmg": -2056,
+          "wkDmg": 1255,
+          "dkDmg": 3311,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -802,
+          "kills": -365,
+          "bounty": 92,
+          "loss": 0,
+          "ret": -10,
+          "wkNW": 2394,
+          "dkNW": 3206
+        },
+        "gap": {
+          "nw": 691,
+          "cg": 746,
+          "xp": 631,
+          "lh": 9,
+          "deny": 4,
+          "dmg": 774,
+          "wkDmg": 649,
+          "dkDmg": -125,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 931,
+          "kills": 365,
+          "bounty": -184,
+          "loss": 0,
+          "ret": -240,
+          "wkNW": 344,
+          "dkNW": -347
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -431,
+          "cg": 1015,
+          "xp": -785,
+          "lh": 7,
+          "deny": 3,
+          "dmg": -3142,
+          "wkDmg": 4657,
+          "dkDmg": 7799,
+          "deaths": 1,
+          "wkDeaths": 2,
+          "dkDeaths": 1,
+          "earned": 219,
+          "kills": -582,
+          "bounty": -196,
+          "loss": 70,
+          "ret": -580,
+          "wkNW": 4571,
+          "dkNW": 5002
+        },
+        "tdx": {
+          "nw": -2924,
+          "cg": -1717,
+          "xp": -2969,
+          "lh": -37,
+          "deny": -11,
+          "dmg": -6241,
+          "wkDmg": 3316,
+          "dkDmg": 9557,
+          "deaths": 4,
+          "wkDeaths": 4,
+          "dkDeaths": 0,
+          "earned": -2958,
+          "kills": -1407,
+          "bounty": 196,
+          "loss": 76,
+          "ret": 110,
+          "wkNW": 3438,
+          "dkNW": 6362
+        },
+        "gap": {
+          "nw": 2493,
+          "cg": 2732,
+          "xp": 2184,
+          "lh": 44,
+          "deny": 14,
+          "dmg": 3099,
+          "wkDmg": 1341,
+          "dkDmg": -1758,
+          "deaths": -3,
+          "wkDeaths": -2,
+          "dkDeaths": 1,
+          "earned": 3177,
+          "kills": 825,
+          "bounty": -392,
+          "loss": -6,
+          "ret": -690,
+          "wkNW": 1133,
+          "dkNW": -1360
+        }
+      }
+    },
+    "357": {
+      "code": "a131c5b7f1bbb159563712e0774f4647ba57ca36",
+      "matchId": "9136822621",
+      "build": 7029,
+      "5": {
+        "xy": {
+          "nw": -174,
+          "cg": 198,
+          "xp": 170,
+          "lh": 1,
+          "deny": 3,
+          "dmg": -356,
+          "wkDmg": 2794,
+          "dkDmg": 3150,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": 106,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -280,
+          "wkNW": 2917,
+          "dkNW": 3091
+        },
+        "tdx": {
+          "nw": -228,
+          "cg": 219,
+          "xp": -31,
+          "lh": 6,
+          "deny": 2,
+          "dmg": -49,
+          "wkDmg": 3022,
+          "dkDmg": 3071,
+          "deaths": 1,
+          "wkDeaths": 1,
+          "dkDeaths": 0,
+          "earned": -60,
+          "kills": -371,
+          "bounty": 92,
+          "loss": 8,
+          "ret": -160,
+          "wkNW": 2674,
+          "dkNW": 2902
+        },
+        "gap": {
+          "nw": 54,
+          "cg": -21,
+          "xp": 201,
+          "lh": -5,
+          "deny": 1,
+          "dmg": -307,
+          "wkDmg": -228,
+          "dkDmg": 79,
+          "deaths": -1,
+          "wkDeaths": -1,
+          "dkDeaths": 0,
+          "earned": 166,
+          "kills": 371,
+          "bounty": -184,
+          "loss": -8,
+          "ret": -120,
+          "wkNW": 243,
+          "dkNW": 189
+        }
+      },
+      "10": {
+        "xy": {
+          "nw": -911,
+          "cg": -44,
+          "xp": 115,
+          "lh": -6,
+          "deny": 11,
+          "dmg": -1601,
+          "wkDmg": 5691,
+          "dkDmg": 7292,
+          "deaths": 0,
+          "wkDeaths": 0,
+          "dkDeaths": 0,
+          "earned": -141,
+          "kills": 0,
+          "bounty": -92,
+          "loss": 0,
+          "ret": -770,
+          "wkNW": 4178,
+          "dkNW": 5089
+        },
+        "tdx": {
+          "nw": -1050,
+          "cg": -265,
+          "xp": -1340,
+          "lh": -2,
+          "deny": -1,
+          "dmg": -2397,
+          "wkDmg": 6568,
+          "dkDmg": 8965,
+          "deaths": 3,
+          "wkDeaths": 3,
+          "dkDeaths": 0,
+          "earned": -1142,
+          "kills": -925,
+          "bounty": 92,
+          "loss": 8,
+          "ret": 100,
+          "wkNW": 3779,
+          "dkNW": 4829
+        },
+        "gap": {
+          "nw": 139,
+          "cg": 221,
+          "xp": 1455,
+          "lh": -4,
+          "deny": 12,
+          "dmg": 796,
+          "wkDmg": -877,
+          "dkDmg": -1673,
+          "deaths": -3,
+          "wkDeaths": -3,
+          "dkDeaths": 0,
+          "earned": 1001,
+          "kills": 925,
+          "bounty": -184,
+          "loss": -8,
+          "ret": -870,
+          "wkNW": 399,
+          "dkNW": 260
+        }
+      }
+    }
+  }
+}

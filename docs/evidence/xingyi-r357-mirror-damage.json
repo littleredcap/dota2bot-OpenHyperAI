@@ -1,0 +1,2907 @@
+{
+  "scope": "10-minute opening-lane pairs, 0 <= time < 600. Verified against both 5-minute sums of report-lane-harass.py. Includes explicitly owned units. Environment and cross-lane damage separate. Hero actors without a named inflictor grouped as attacks. Heal events exclude unlogged regeneration. Side 2 is Xingyi. Gold/XP at first ledger snapshot on or after each boundary.",
+  "matches": {
+    "355": {
+      "matchId": "9136742383",
+      "behavior": "f8e7ac54e5dea30ac45ae0ac27433d1e53eaa82a",
+      "clientBuild": 7029,
+      "replaySha256": "1f47ccd20726c9455a1c32d4fb343c3dd207d20cdfb7e38f2236bdddb7faca63",
+      "sourceSha256": "6f5dd1ebeda1eca340b6470398d2f041755fe90f7779d42a973c1a4817dc3910",
+      "slots": {
+        "5": {
+          "lane": "mid",
+          "hero": "sniper",
+          "team": "3",
+          "bySource": {
+            "sniper_attack": 1792,
+            "sniper_shrapnel": 1958,
+            "sniper_assassinate": 94
+          },
+          "byHero": {
+            "0": 3844
+          },
+          "to": {
+            "0": 3183
+          },
+          "byPeriod": {
+            "0-5": 1412,
+            "5-10": 2432
+          },
+          "dealt": {
+            "0-5": 1062,
+            "5-10": 2121
+          },
+          "directHits": {
+            "0": 27
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 490,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 139,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 159,
+            "npc_dota_goodguys_tower1_mid/dota_unknown": 163
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 3713,
+            "item_magic_wand": 135
+          },
+          "deaths": [
+            570.2
+          ],
+          "teleports": [
+            [
+              310.233,
+              313.233,
+              8764.0
+            ],
+            [
+              458.5,
+              461.5,
+              8757.1
+            ],
+            [
+              567.833,
+              570.2,
+              0.0
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1589,
+              "TotalEarnedGold": 1149,
+              "CreepKillGold": 585,
+              "TotalEarnedXP": 2085,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 15,
+              "DenyCount": 13,
+              "GoldSpentOnConsumables": 365
+            },
+            "10": {
+              "NetWorth": 2435,
+              "TotalEarnedGold": 2184,
+              "CreepKillGold": 1129,
+              "TotalEarnedXP": 3756,
+              "GoldLostToDeath": 59,
+              "LastHitCount": 28,
+              "DenyCount": 19,
+              "GoldSpentOnConsumables": 665
+            }
+          },
+          "heroReceived": 3844,
+          "heroDealt": 3183,
+          "environmentReceived": 951
+        },
+        "0": {
+          "lane": "mid",
+          "hero": "sniper",
+          "team": "2",
+          "bySource": {
+            "sniper_attack": 1381,
+            "sniper_shrapnel": 1802
+          },
+          "byHero": {
+            "5": 3183
+          },
+          "to": {
+            "5": 3844
+          },
+          "byPeriod": {
+            "0-5": 1062,
+            "5-10": 2121
+          },
+          "dealt": {
+            "0-5": 1412,
+            "5-10": 2432
+          },
+          "directHits": {
+            "5": 27
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 524,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 168,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 24
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 3126,
+            "item_magic_wand": 135,
+            "item_faerie_fire": 85
+          },
+          "deaths": [],
+          "teleports": [
+            [
+              413.367,
+              416.367,
+              9036.2
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1794,
+              "TotalEarnedGold": 1384,
+              "CreepKillGold": 866,
+              "TotalEarnedXP": 1986,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 18,
+              "DenyCount": 10,
+              "GoldSpentOnConsumables": 365
+            },
+            "10": {
+              "NetWorth": 3835,
+              "TotalEarnedGold": 3490,
+              "CreepKillGold": 2148,
+              "TotalEarnedXP": 4959,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 44,
+              "DenyCount": 24,
+              "GoldSpentOnConsumables": 465
+            }
+          },
+          "heroReceived": 3183,
+          "heroDealt": 3844,
+          "environmentReceived": 716
+        },
+        "6": {
+          "lane": "bottom",
+          "hero": "dragon_knight",
+          "team": "3",
+          "bySource": {
+            "skeleton_king_hellfire_blast": 1086,
+            "shadow_shaman_shackles": 192,
+            "shadow_shaman_ether_shock": 319,
+            "shadow_shaman_attack": 376,
+            "skeleton_king_attack": 223
+          },
+          "byHero": {
+            "2": 1309,
+            "3": 887
+          },
+          "to": {
+            "2": 1633,
+            "3": 1764
+          },
+          "byPeriod": {
+            "0-5": 1334,
+            "5-10": 862
+          },
+          "dealt": {
+            "0-5": 866,
+            "5-10": 2531
+          },
+          "directHits": {
+            "3": 7,
+            "2": 3
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 239,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 140,
+            "npc_dota_goodguys_tower1_bot/dota_unknown": 678,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 56
+          },
+          "crossGroup": {
+            "0": 132
+          },
+          "healEvents": {
+            "warlock_shadow_word": 745,
+            "dota_unknown": 2545,
+            "item_magic_stick": 15,
+            "item_magic_wand": 150
+          },
+          "deaths": [],
+          "teleports": [
+            [
+              492.567,
+              495.567,
+              15200.6
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1847,
+              "TotalEarnedGold": 1307,
+              "CreepKillGold": 684,
+              "TotalEarnedXP": 1333,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 15,
+              "DenyCount": 2,
+              "GoldSpentOnConsumables": 300
+            },
+            "10": {
+              "NetWorth": 3971,
+              "TotalEarnedGold": 3431,
+              "CreepKillGold": 1890,
+              "TotalEarnedXP": 3493,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 38,
+              "DenyCount": 5,
+              "GoldSpentOnConsumables": 400
+            }
+          },
+          "heroReceived": 2196,
+          "heroDealt": 3397,
+          "environmentReceived": 1113
+        },
+        "1": {
+          "lane": "top",
+          "hero": "dragon_knight",
+          "team": "2",
+          "bySource": {
+            "shadow_shaman_ether_shock": 1279,
+            "shadow_shaman_shackles": 177,
+            "skeleton_king_hellfire_blast": 1550,
+            "shadow_shaman_attack": 1226,
+            "skeleton_king_attack": 649
+          },
+          "byHero": {
+            "8": 2682,
+            "7": 2199
+          },
+          "to": {
+            "7": 1658,
+            "8": 914
+          },
+          "byPeriod": {
+            "0-5": 1873,
+            "5-10": 3008
+          },
+          "dealt": {
+            "0-5": 740,
+            "5-10": 1832
+          },
+          "directHits": {
+            "8": 24,
+            "7": 10
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 275,
+            "npc_dota_badguys_tower1_top/dota_unknown": 1113,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 273,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 63,
+            "npc_dota_badguys_siege/dota_unknown": 27
+          },
+          "crossGroup": {
+            "6": 172
+          },
+          "healEvents": {
+            "dota_unknown": 4003,
+            "item_magic_stick": 30,
+            "warlock_shadow_word": 1587,
+            "item_magic_wand": 330
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1390,
+              "TotalEarnedGold": 980,
+              "CreepKillGold": 462,
+              "TotalEarnedXP": 1187,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 11,
+              "DenyCount": 2,
+              "GoldSpentOnConsumables": 390
+            },
+            "10": {
+              "NetWorth": 2502,
+              "TotalEarnedGold": 2272,
+              "CreepKillGold": 1194,
+              "TotalEarnedXP": 2547,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 25,
+              "DenyCount": 4,
+              "GoldSpentOnConsumables": 570
+            }
+          },
+          "heroReceived": 4881,
+          "heroDealt": 2572,
+          "environmentReceived": 1751
+        },
+        "7": {
+          "lane": "top",
+          "hero": "skeleton_king",
+          "team": "3",
+          "bySource": {
+            "warlock_attack": 1617,
+            "warlock_fatal_bonds": 1072,
+            "warlock_imp_explode": 292,
+            "dragon_knight_dragon_tail": 264,
+            "warlock_shadow_word": 746,
+            "dragon_knight_breathe_fire": 866,
+            "dragon_knight_wyrms_wrath": 72,
+            "dragon_knight_attack": 456,
+            "skeleton_king_vampiric_spirit": 130
+          },
+          "byHero": {
+            "4": 3857,
+            "1": 1658
+          },
+          "to": {
+            "1": 2199,
+            "4": 814
+          },
+          "byPeriod": {
+            "0-5": 2231,
+            "5-10": 3284
+          },
+          "dealt": {
+            "0-5": 1064,
+            "5-10": 1949
+          },
+          "directHits": {
+            "4": 37,
+            "1": 9
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 283,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 143,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 50
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 3878,
+            "skeleton_king_vampiric_spirit": 309,
+            "item_magic_stick": 240,
+            "item_magic_wand": 240
+          },
+          "deaths": [
+            497.4
+          ],
+          "teleports": [
+            [
+              206.533,
+              209.533,
+              11518.2
+            ],
+            [
+              365.033,
+              368.033,
+              12288.1
+            ],
+            [
+              492.133,
+              495.133,
+              11925.4
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1337,
+              "TotalEarnedGold": 927,
+              "CreepKillGold": 363,
+              "TotalEarnedXP": 926,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 7,
+              "DenyCount": 3,
+              "GoldSpentOnConsumables": 400
+            },
+            "10": {
+              "NetWorth": 1711,
+              "TotalEarnedGold": 1503,
+              "CreepKillGold": 448,
+              "TotalEarnedXP": 1657,
+              "GoldLostToDeath": 2,
+              "LastHitCount": 8,
+              "DenyCount": 4,
+              "GoldSpentOnConsumables": 600
+            }
+          },
+          "heroReceived": 5515,
+          "heroDealt": 3013,
+          "environmentReceived": 476
+        },
+        "2": {
+          "lane": "bottom",
+          "hero": "skeleton_king",
+          "team": "2",
+          "bySource": {
+            "warlock_attack": 1498,
+            "dragon_knight_dragon_tail": 264,
+            "warlock_shadow_word": 1063,
+            "warlock_fatal_bonds": 476,
+            "warlock_imp_explode": 233,
+            "dragon_knight_breathe_fire": 552,
+            "dragon_knight_wyrms_wrath": 96,
+            "dragon_knight_attack": 667,
+            "skeleton_king_vampiric_spirit": 54
+          },
+          "byHero": {
+            "9": 3270,
+            "6": 1633
+          },
+          "to": {
+            "6": 1309,
+            "9": 433
+          },
+          "byPeriod": {
+            "0-5": 1458,
+            "5-10": 3445
+          },
+          "dealt": {
+            "0-5": 647,
+            "5-10": 1095
+          },
+          "directHits": {
+            "9": 33,
+            "6": 12
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 299,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 168,
+            "npc_dota_badguys_tower1_bot/dota_unknown": 374,
+            "npc_dota_badguys_siege/dota_unknown": 50
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "skeleton_king_vampiric_spirit": 252,
+            "dota_unknown": 4090,
+            "item_magic_stick": 150,
+            "item_magic_wand": 255
+          },
+          "deaths": [
+            560.667
+          ],
+          "teleports": [
+            [
+              270.4,
+              273.4,
+              13569.2
+            ],
+            [
+              462.5,
+              465.5,
+              11922.1
+            ],
+            [
+              580.867,
+              583.867,
+              11519.0
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1280,
+              "TotalEarnedGold": 870,
+              "CreepKillGold": 352,
+              "TotalEarnedXP": 1206,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 9,
+              "DenyCount": 4,
+              "GoldSpentOnConsumables": 490
+            },
+            "10": {
+              "NetWorth": 1560,
+              "TotalEarnedGold": 1496,
+              "CreepKillGold": 493,
+              "TotalEarnedXP": 2295,
+              "GoldLostToDeath": 36,
+              "LastHitCount": 13,
+              "DenyCount": 5,
+              "GoldSpentOnConsumables": 770
+            }
+          },
+          "heroReceived": 4903,
+          "heroDealt": 1742,
+          "environmentReceived": 891
+        },
+        "8": {
+          "lane": "top",
+          "hero": "shadow_shaman",
+          "team": "3",
+          "bySource": {
+            "warlock_fatal_bonds": 806,
+            "warlock_imp_explode": 317,
+            "warlock_shadow_word": 69,
+            "dragon_knight_dragon_tail": 128,
+            "dragon_knight_breathe_fire": 394,
+            "warlock_attack": 589,
+            "dragon_knight_wyrms_wrath": 43,
+            "dragon_knight_attack": 349
+          },
+          "byHero": {
+            "4": 1781,
+            "1": 914
+          },
+          "to": {
+            "1": 2682,
+            "4": 1345
+          },
+          "byPeriod": {
+            "0-5": 850,
+            "5-10": 1845
+          },
+          "dealt": {
+            "0-5": 1547,
+            "5-10": 2480
+          },
+          "directHits": {
+            "4": 12,
+            "1": 6
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 663,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 359,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 316,
+            "npc_dota_goodguys_siege/dota_unknown": 26
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 3176,
+            "shadow_shaman_shackles": 257,
+            "item_magic_stick": 240,
+            "item_magic_wand": 128
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1589,
+              "TotalEarnedGold": 1109,
+              "CreepKillGold": 545,
+              "TotalEarnedXP": 1305,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 13,
+              "DenyCount": 5,
+              "GoldSpentOnConsumables": 350
+            },
+            "10": {
+              "NetWorth": 2551,
+              "TotalEarnedGold": 2291,
+              "CreepKillGold": 1236,
+              "TotalEarnedXP": 2858,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 29,
+              "DenyCount": 11,
+              "GoldSpentOnConsumables": 450
+            }
+          },
+          "heroReceived": 2695,
+          "heroDealt": 4027,
+          "environmentReceived": 1364
+        },
+        "3": {
+          "lane": "bottom",
+          "hero": "shadow_shaman",
+          "team": "2",
+          "bySource": {
+            "warlock_attack": 1073,
+            "warlock_fatal_bonds": 811,
+            "warlock_imp_explode": 215,
+            "dragon_knight_breathe_fire": 564,
+            "warlock_shadow_word": 1125,
+            "dragon_knight_dragon_tail": 171,
+            "dragon_knight_wyrms_wrath": 113,
+            "dragon_knight_attack": 790,
+            "dragon_knight_elder_dragon_form": 126
+          },
+          "byHero": {
+            "9": 3224,
+            "6": 1764
+          },
+          "to": {
+            "6": 887,
+            "9": 1324
+          },
+          "byPeriod": {
+            "0-5": 1398,
+            "5-10": 3590
+          },
+          "dealt": {
+            "0-5": 1420,
+            "5-10": 791
+          },
+          "directHits": {
+            "9": 23,
+            "6": 15
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 542,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 145,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 75,
+            "npc_dota_badguys_siege/dota_unknown": 23
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 3157,
+            "shadow_shaman_shackles": 177,
+            "item_magic_stick": 420
+          },
+          "deaths": [
+            188.6,
+            470.467
+          ],
+          "teleports": [
+            [
+              207.267,
+              210.267,
+              11326.0
+            ],
+            [
+              583.5,
+              586.5,
+              12482.0
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1384,
+              "TotalEarnedGold": 962,
+              "CreepKillGold": 444,
+              "TotalEarnedXP": 1237,
+              "GoldLostToDeath": 28,
+              "LastHitCount": 10,
+              "DenyCount": 1,
+              "GoldSpentOnConsumables": 350
+            },
+            "10": {
+              "NetWorth": 2132,
+              "TotalEarnedGold": 1890,
+              "CreepKillGold": 887,
+              "TotalEarnedXP": 2322,
+              "GoldLostToDeath": 28,
+              "LastHitCount": 20,
+              "DenyCount": 3,
+              "GoldSpentOnConsumables": 730
+            }
+          },
+          "heroReceived": 4988,
+          "heroDealt": 2211,
+          "environmentReceived": 785
+        },
+        "9": {
+          "lane": "bottom",
+          "hero": "warlock",
+          "team": "3",
+          "bySource": {
+            "shadow_shaman_ether_shock": 942,
+            "skeleton_king_hellfire_blast": 242,
+            "shadow_shaman_attack": 238,
+            "shadow_shaman_shackles": 144,
+            "skeleton_king_attack": 191
+          },
+          "byHero": {
+            "3": 1324,
+            "2": 433
+          },
+          "to": {
+            "3": 3224,
+            "2": 3270
+          },
+          "byPeriod": {
+            "0-5": 733,
+            "5-10": 1024
+          },
+          "dealt": {
+            "0-5": 1990,
+            "5-10": 4504
+          },
+          "directHits": {
+            "3": 4,
+            "2": 3
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 448,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 157,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 109,
+            "npc_dota_goodguys_tower1_bot/dota_unknown": 448
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "warlock_shadow_word": 652,
+            "dota_unknown": 1742,
+            "item_magic_stick": 186,
+            "item_magic_wand": 100
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1838,
+              "TotalEarnedGold": 1358,
+              "CreepKillGold": 470,
+              "TotalEarnedXP": 1333,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 10,
+              "DenyCount": 4,
+              "GoldSpentOnConsumables": 350
+            },
+            "10": {
+              "NetWorth": 3117,
+              "TotalEarnedGold": 2697,
+              "CreepKillGold": 1191,
+              "TotalEarnedXP": 2986,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 22,
+              "DenyCount": 12,
+              "GoldSpentOnConsumables": 450
+            }
+          },
+          "heroReceived": 1757,
+          "heroDealt": 6494,
+          "environmentReceived": 1162
+        },
+        "4": {
+          "lane": "top",
+          "hero": "warlock",
+          "team": "2",
+          "bySource": {
+            "shadow_shaman_ether_shock": 808,
+            "skeleton_king_hellfire_blast": 287,
+            "shadow_shaman_attack": 495,
+            "skeleton_king_attack": 527,
+            "shadow_shaman_shackles": 42
+          },
+          "byHero": {
+            "8": 1345,
+            "7": 814
+          },
+          "to": {
+            "7": 3857,
+            "8": 1781
+          },
+          "byPeriod": {
+            "0-5": 738,
+            "5-10": 1421
+          },
+          "dealt": {
+            "0-5": 2341,
+            "5-10": 3297
+          },
+          "directHits": {
+            "8": 7,
+            "7": 7
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 251,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 78,
+            "npc_dota_badguys_tower1_top/dota_unknown": 712,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 40
+          },
+          "crossGroup": {
+            "6": 169
+          },
+          "healEvents": {
+            "dota_unknown": 1266,
+            "item_magic_stick": 225,
+            "warlock_shadow_word": 1498,
+            "item_magic_wand": 90
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1493,
+              "TotalEarnedGold": 983,
+              "CreepKillGold": 465,
+              "TotalEarnedXP": 1187,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 11,
+              "DenyCount": 9,
+              "GoldSpentOnConsumables": 350
+            },
+            "10": {
+              "NetWorth": 2706,
+              "TotalEarnedGold": 2286,
+              "CreepKillGold": 1068,
+              "TotalEarnedXP": 2840,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 21,
+              "DenyCount": 12,
+              "GoldSpentOnConsumables": 450
+            }
+          },
+          "heroReceived": 2159,
+          "heroDealt": 5638,
+          "environmentReceived": 1081
+        }
+      }
+    },
+    "356": {
+      "matchId": "9136788489",
+      "behavior": "662d9ac8e91ec2667522d62355cbe3da00025949",
+      "clientBuild": 7029,
+      "replaySha256": "a4aa28844613354c5240ff50be43c1ada680f11bbe6a5dea8f66c5968cbfc734",
+      "sourceSha256": "df8312e2874281ea144034db411089d91521348e396fab2d69527810a8f7519a",
+      "slots": {
+        "5": {
+          "lane": "mid",
+          "hero": "sniper",
+          "team": "3",
+          "bySource": {
+            "sniper_attack": 2480,
+            "sniper_shrapnel": 1694
+          },
+          "byHero": {
+            "0": 4174
+          },
+          "to": {
+            "0": 2813
+          },
+          "byPeriod": {
+            "0-5": 1838,
+            "5-10": 2336
+          },
+          "dealt": {
+            "0-5": 1531,
+            "5-10": 1282
+          },
+          "directHits": {
+            "0": 37
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 460,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 180
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 3977,
+            "item_magic_stick": 45,
+            "item_faerie_fire": 85,
+            "item_magic_wand": 120
+          },
+          "deaths": [],
+          "teleports": [
+            [
+              236.467,
+              239.467,
+              9116.4
+            ],
+            [
+              417.1,
+              420.1,
+              9031.0
+            ],
+            [
+              497.6,
+              500.6,
+              8053.3
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1218,
+              "TotalEarnedGold": 873,
+              "CreepKillGold": 309,
+              "TotalEarnedXP": 1553,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 8,
+              "DenyCount": 9,
+              "GoldSpentOnConsumables": 465
+            },
+            "10": {
+              "NetWorth": 2101,
+              "TotalEarnedGold": 1956,
+              "CreepKillGold": 901,
+              "TotalEarnedXP": 3192,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 21,
+              "DenyCount": 14,
+              "GoldSpentOnConsumables": 665
+            }
+          },
+          "heroReceived": 4174,
+          "heroDealt": 2813,
+          "environmentReceived": 640
+        },
+        "0": {
+          "lane": "mid",
+          "hero": "sniper",
+          "team": "2",
+          "bySource": {
+            "sniper_attack": 1427,
+            "sniper_shrapnel": 1386
+          },
+          "byHero": {
+            "5": 2813
+          },
+          "to": {
+            "5": 4174
+          },
+          "byPeriod": {
+            "0-5": 1531,
+            "5-10": 1282
+          },
+          "dealt": {
+            "0-5": 1838,
+            "5-10": 2336
+          },
+          "directHits": {
+            "5": 25
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 562,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 130,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 55,
+            "npc_dota_badguys_tower1_mid/dota_unknown": 53
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 3037,
+            "item_faerie_fire": 85,
+            "item_magic_wand": 120
+          },
+          "deaths": [],
+          "teleports": [
+            [
+              355.5,
+              358.5,
+              8455.1
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1704,
+              "TotalEarnedGold": 1359,
+              "CreepKillGold": 841,
+              "TotalEarnedXP": 2181,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 19,
+              "DenyCount": 17,
+              "GoldSpentOnConsumables": 365
+            },
+            "10": {
+              "NetWorth": 3393,
+              "TotalEarnedGold": 3048,
+              "CreepKillGold": 2091,
+              "TotalEarnedXP": 4523,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 45,
+              "DenyCount": 34,
+              "GoldSpentOnConsumables": 465
+            }
+          },
+          "heroReceived": 2813,
+          "heroDealt": 4174,
+          "environmentReceived": 800
+        },
+        "1": {
+          "lane": "top",
+          "hero": "dragon_knight",
+          "team": "2",
+          "bySource": {
+            "skeleton_king_hellfire_blast": 1286,
+            "shadow_shaman_attack": 183,
+            "shadow_shaman_ether_shock": 591,
+            "shadow_shaman_shackles": 72,
+            "skeleton_king_attack": 116,
+            "skeleton_king_bone_guard": 90
+          },
+          "byHero": {
+            "7": 1492,
+            "8": 846
+          },
+          "to": {
+            "7": 1743,
+            "8": 1612
+          },
+          "byPeriod": {
+            "0-5": 875,
+            "5-10": 1463
+          },
+          "dealt": {
+            "0-5": 515,
+            "5-10": 2840
+          },
+          "directHits": {
+            "8": 4,
+            "7": 2
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 414,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 39,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 151,
+            "npc_dota_badguys_tower1_top/dota_unknown": 1726,
+            "npc_dota_badguys_siege/dota_unknown": 15,
+            "npc_dota_neutral_dark_troll_warlord/dota_unknown": 75,
+            "npc_dota_neutral_dark_troll/dota_unknown": 41
+          },
+          "crossGroup": {
+            "6": 235
+          },
+          "healEvents": {
+            "warlock_shadow_word": 650,
+            "dota_unknown": 4004,
+            "item_magic_stick": 75,
+            "item_magic_wand": 180
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1549,
+              "TotalEarnedGold": 1139,
+              "CreepKillGold": 562,
+              "TotalEarnedXP": 1187,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 13,
+              "DenyCount": 4,
+              "GoldSpentOnConsumables": 390
+            },
+            "10": {
+              "NetWorth": 3173,
+              "TotalEarnedGold": 2913,
+              "CreepKillGold": 1526,
+              "TotalEarnedXP": 3289,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 37,
+              "DenyCount": 8,
+              "GoldSpentOnConsumables": 480
+            }
+          },
+          "heroReceived": 2338,
+          "heroDealt": 3355,
+          "environmentReceived": 2461
+        },
+        "6": {
+          "lane": "bottom",
+          "hero": "dragon_knight",
+          "team": "3",
+          "bySource": {
+            "skeleton_king_hellfire_blast": 857,
+            "shadow_shaman_ether_shock": 729,
+            "shadow_shaman_shackles": 168,
+            "shadow_shaman_attack": 726,
+            "skeleton_king_bone_guard": 95
+          },
+          "byHero": {
+            "2": 952,
+            "3": 1623
+          },
+          "to": {
+            "3": 1523,
+            "2": 1304
+          },
+          "byPeriod": {
+            "0-5": 1548,
+            "5-10": 1027
+          },
+          "dealt": {
+            "0-5": 896,
+            "5-10": 1931
+          },
+          "directHits": {
+            "3": 16
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 375,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 316,
+            "npc_dota_goodguys_tower1_bot/dota_unknown": 395,
+            "npc_dota_goodguys_siege/dota_unknown": 92,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 56
+          },
+          "crossGroup": {
+            "4": 992,
+            "1": 589
+          },
+          "healEvents": {
+            "dota_unknown": 3461,
+            "warlock_shadow_word": 460,
+            "item_magic_wand": 213
+          },
+          "deaths": [
+            587.067
+          ],
+          "teleports": [
+            [
+              522.267,
+              525.267,
+              13821.3
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1668,
+              "TotalEarnedGold": 1128,
+              "CreepKillGold": 564,
+              "TotalEarnedXP": 1096,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 15,
+              "DenyCount": 2,
+              "GoldSpentOnConsumables": 300
+            },
+            "10": {
+              "NetWorth": 2925,
+              "TotalEarnedGold": 2385,
+              "CreepKillGold": 891,
+              "TotalEarnedXP": 2724,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 24,
+              "DenyCount": 6,
+              "GoldSpentOnConsumables": 500
+            }
+          },
+          "heroReceived": 2575,
+          "heroDealt": 2827,
+          "environmentReceived": 1234
+        },
+        "2": {
+          "lane": "bottom",
+          "hero": "skeleton_king",
+          "team": "2",
+          "bySource": {
+            "warlock_attack": 863,
+            "warlock_shadow_word": 754,
+            "warlock_imp_explode": 190,
+            "dragon_knight_dragon_tail": 132,
+            "dragon_knight_wyrms_wrath": 112,
+            "dragon_knight_attack": 828,
+            "dragon_knight_breathe_fire": 232,
+            "warlock_fatal_bonds": 275,
+            "warlock_golem_permanent_immolation": 88,
+            "warlock_golem_flaming_fists": 40
+          },
+          "byHero": {
+            "9": 2210,
+            "6": 1304
+          },
+          "to": {
+            "6": 952,
+            "9": 1103
+          },
+          "byPeriod": {
+            "0-5": 1783,
+            "5-10": 1731
+          },
+          "dealt": {
+            "0-5": 555,
+            "5-10": 1500
+          },
+          "directHits": {
+            "9": 20,
+            "6": 14
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 552,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 118,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 37,
+            "npc_dota_badguys_siege/dota_unknown": 61,
+            "npc_dota_badguys_tower1_bot/dota_unknown": 70
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 3402,
+            "skeleton_king_vampiric_spirit": 404,
+            "item_magic_stick": 75,
+            "item_magic_wand": 210
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1512,
+              "TotalEarnedGold": 1102,
+              "CreepKillGold": 584,
+              "TotalEarnedXP": 1270,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 13,
+              "DenyCount": 4,
+              "GoldSpentOnConsumables": 390
+            },
+            "10": {
+              "NetWorth": 2479,
+              "TotalEarnedGold": 2249,
+              "CreepKillGold": 1292,
+              "TotalEarnedXP": 2620,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 27,
+              "DenyCount": 10,
+              "GoldSpentOnConsumables": 570
+            }
+          },
+          "heroReceived": 3514,
+          "heroDealt": 2055,
+          "environmentReceived": 838
+        },
+        "7": {
+          "lane": "top",
+          "hero": "skeleton_king",
+          "team": "3",
+          "bySource": {
+            "warlock_attack": 1087,
+            "warlock_fatal_bonds": 1347,
+            "warlock_imp_explode": 452,
+            "dragon_knight_dragon_tail": 220,
+            "warlock_shadow_word": 580,
+            "dragon_knight_wyrms_wrath": 152,
+            "dragon_knight_attack": 1025,
+            "dragon_knight_breathe_fire": 346,
+            "warlock_golem_permanent_immolation": 57,
+            "warlock_golem_flaming_fists": 80,
+            "npc_dota_warlock_golem": 14,
+            "skeleton_king_vampiric_spirit": 2
+          },
+          "byHero": {
+            "4": 3619,
+            "1": 1743
+          },
+          "to": {
+            "1": 1492,
+            "4": 66
+          },
+          "byPeriod": {
+            "0-5": 2063,
+            "5-10": 3299
+          },
+          "dealt": {
+            "0-5": 439,
+            "5-10": 1119
+          },
+          "directHits": {
+            "4": 25,
+            "1": 19
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 230,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 37,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 77
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 4362,
+            "skeleton_king_vampiric_spirit": 140,
+            "item_magic_stick": 195,
+            "item_magic_wand": 165
+          },
+          "deaths": [
+            585.2
+          ],
+          "teleports": [
+            [
+              179.267,
+              180.6,
+              144.6
+            ],
+            [
+              285.333,
+              288.333,
+              11648.6
+            ],
+            [
+              376.8,
+              379.8,
+              9601.0
+            ],
+            [
+              583.367,
+              585.233,
+              329.3
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1015,
+              "TotalEarnedGold": 705,
+              "CreepKillGold": 141,
+              "TotalEarnedXP": 1368,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 4,
+              "DenyCount": 5,
+              "GoldSpentOnConsumables": 400
+            },
+            "10": {
+              "NetWorth": 1571,
+              "TotalEarnedGold": 1400,
+              "CreepKillGold": 345,
+              "TotalEarnedXP": 2403,
+              "GoldLostToDeath": 39,
+              "LastHitCount": 8,
+              "DenyCount": 7,
+              "GoldSpentOnConsumables": 700
+            }
+          },
+          "heroReceived": 5362,
+          "heroDealt": 1558,
+          "environmentReceived": 344
+        },
+        "3": {
+          "lane": "bottom",
+          "hero": "shadow_shaman",
+          "team": "2",
+          "bySource": {
+            "warlock_attack": 1459,
+            "dragon_knight_dragon_tail": 172,
+            "dragon_knight_wyrms_wrath": 159,
+            "dragon_knight_attack": 1078,
+            "warlock_fatal_bonds": 612,
+            "dragon_knight_breathe_fire": 114,
+            "warlock_shadow_word": 523,
+            "warlock_golem_permanent_immolation": 55,
+            "warlock_golem_flaming_fists": 40,
+            "npc_dota_warlock_golem": 73
+          },
+          "byHero": {
+            "9": 2762,
+            "6": 1523
+          },
+          "to": {
+            "6": 1623,
+            "9": 979
+          },
+          "byPeriod": {
+            "0-5": 1403,
+            "5-10": 2882
+          },
+          "dealt": {
+            "0-5": 1349,
+            "5-10": 1253
+          },
+          "directHits": {
+            "9": 31,
+            "6": 19
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 301,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 65,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 36,
+            "npc_dota_badguys_siege/dota_unknown": 28
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 2519,
+            "shadow_shaman_shackles": 200,
+            "item_magic_stick": 210
+          },
+          "deaths": [
+            334.067,
+            434.933
+          ],
+          "teleports": [
+            [
+              352.633,
+              355.633,
+              11181.0
+            ],
+            [
+              456.233,
+              459.233,
+              11344.4
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1226,
+              "TotalEarnedGold": 836,
+              "CreepKillGold": 318,
+              "TotalEarnedXP": 1068,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 6,
+              "DenyCount": 4,
+              "GoldSpentOnConsumables": 440
+            },
+            "10": {
+              "NetWorth": 2092,
+              "TotalEarnedGold": 1982,
+              "CreepKillGold": 1025,
+              "TotalEarnedXP": 2248,
+              "GoldLostToDeath": 70,
+              "LastHitCount": 18,
+              "DenyCount": 7,
+              "GoldSpentOnConsumables": 720
+            }
+          },
+          "heroReceived": 4285,
+          "heroDealt": 2602,
+          "environmentReceived": 430
+        },
+        "8": {
+          "lane": "top",
+          "hero": "shadow_shaman",
+          "team": "3",
+          "bySource": {
+            "warlock_attack": 1083,
+            "warlock_fatal_bonds": 692,
+            "warlock_imp_explode": 262,
+            "warlock_shadow_word": 541,
+            "dragon_knight_dragon_tail": 136,
+            "dragon_knight_wyrms_wrath": 104,
+            "dragon_knight_attack": 695,
+            "dragon_knight_breathe_fire": 677,
+            "warlock_golem_permanent_immolation": 5
+          },
+          "byHero": {
+            "4": 2583,
+            "1": 1612
+          },
+          "to": {
+            "1": 846,
+            "4": 912
+          },
+          "byPeriod": {
+            "0-5": 1248,
+            "5-10": 2947
+          },
+          "dealt": {
+            "0-5": 816,
+            "5-10": 942
+          },
+          "directHits": {
+            "4": 25,
+            "1": 13
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 352,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 264,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 65
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 2292,
+            "shadow_shaman_shackles": 118,
+            "item_magic_stick": 210
+          },
+          "deaths": [
+            159.067,
+            354.667,
+            580.267
+          ],
+          "teleports": [
+            [
+              155.667,
+              157.3,
+              181.6
+            ],
+            [
+              318.7,
+              321.7,
+              8020.7
+            ],
+            [
+              441.033,
+              444.033,
+              12350.4
+            ],
+            [
+              602.2,
+              603.667,
+              31.8
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1379,
+              "TotalEarnedGold": 839,
+              "CreepKillGold": 275,
+              "TotalEarnedXP": 704,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 8,
+              "DenyCount": 3,
+              "GoldSpentOnConsumables": 350
+            },
+            "10": {
+              "NetWorth": 1867,
+              "TotalEarnedGold": 1484,
+              "CreepKillGold": 429,
+              "TotalEarnedXP": 1477,
+              "GoldLostToDeath": 37,
+              "LastHitCount": 12,
+              "DenyCount": 5,
+              "GoldSpentOnConsumables": 550
+            }
+          },
+          "heroReceived": 4195,
+          "heroDealt": 1758,
+          "environmentReceived": 681
+        },
+        "4": {
+          "lane": "top",
+          "hero": "warlock",
+          "team": "2",
+          "bySource": {
+            "shadow_shaman_ether_shock": 580,
+            "shadow_shaman_shackles": 72,
+            "shadow_shaman_attack": 260,
+            "skeleton_king_attack": 66
+          },
+          "byHero": {
+            "8": 912,
+            "7": 66
+          },
+          "to": {
+            "7": 3619,
+            "8": 2583
+          },
+          "byPeriod": {
+            "0-5": 380,
+            "5-10": 598
+          },
+          "dealt": {
+            "0-5": 2796,
+            "5-10": 3406
+          },
+          "directHits": {
+            "8": 4,
+            "7": 1
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 384,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 50,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 152,
+            "npc_dota_badguys_tower1_top/dota_unknown": 1412
+          },
+          "crossGroup": {
+            "6": 438
+          },
+          "healEvents": {
+            "dota_unknown": 1957,
+            "item_magic_stick": 150,
+            "warlock_shadow_word": 1020,
+            "item_magic_wand": 90
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1657,
+              "TotalEarnedGold": 1207,
+              "CreepKillGold": 379,
+              "TotalEarnedXP": 1370,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 7,
+              "DenyCount": 8,
+              "GoldSpentOnConsumables": 350
+            },
+            "10": {
+              "NetWorth": 3189,
+              "TotalEarnedGold": 2929,
+              "CreepKillGold": 965,
+              "TotalEarnedXP": 3560,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 20,
+              "DenyCount": 15,
+              "GoldSpentOnConsumables": 450
+            }
+          },
+          "heroReceived": 978,
+          "heroDealt": 6202,
+          "environmentReceived": 1998
+        },
+        "9": {
+          "lane": "bottom",
+          "hero": "warlock",
+          "team": "3",
+          "bySource": {
+            "shadow_shaman_ether_shock": 716,
+            "shadow_shaman_attack": 191,
+            "shadow_shaman_shackles": 72,
+            "skeleton_king_hellfire_blast": 287,
+            "skeleton_king_attack": 428,
+            "skeleton_king_bone_guard": 388
+          },
+          "byHero": {
+            "3": 979,
+            "2": 1103
+          },
+          "to": {
+            "2": 2210,
+            "3": 2762
+          },
+          "byPeriod": {
+            "0-5": 356,
+            "5-10": 1726
+          },
+          "dealt": {
+            "0-5": 2290,
+            "5-10": 2682
+          },
+          "directHits": {
+            "3": 3,
+            "2": 6
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 443,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 316,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 12,
+            "npc_dota_goodguys_tower1_bot/dota_unknown": 454,
+            "npc_dota_goodguys_siege/dota_unknown": 31
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 1609,
+            "warlock_shadow_word": 1352,
+            "item_magic_stick": 317
+          },
+          "deaths": [],
+          "teleports": [
+            [
+              600.467,
+              603.467,
+              10577.1
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1191,
+              "TotalEarnedGold": 681,
+              "CreepKillGold": 117,
+              "TotalEarnedXP": 1096,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 3,
+              "DenyCount": 6,
+              "GoldSpentOnConsumables": 350
+            },
+            "10": {
+              "NetWorth": 2077,
+              "TotalEarnedGold": 1627,
+              "CreepKillGold": 411,
+              "TotalEarnedXP": 2929,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 14,
+              "DenyCount": 8,
+              "GoldSpentOnConsumables": 350
+            }
+          },
+          "heroReceived": 2082,
+          "heroDealt": 4972,
+          "environmentReceived": 1256
+        }
+      }
+    },
+    "357": {
+      "matchId": "9136822621",
+      "behavior": "a131c5b7f1bbb159563712e0774f4647ba57ca36",
+      "clientBuild": 7029,
+      "replaySha256": "9a31293733c95a538de7e87058fd46c265c707334227bcb9432bc14709bee792",
+      "sourceSha256": "6e87117890c00fed91ec6f17ed2335376d0cc48cc4ac6108443ac73522d57e37",
+      "slots": {
+        "0": {
+          "lane": "mid",
+          "hero": "sniper",
+          "team": "2",
+          "bySource": {
+            "sniper_attack": 858,
+            "sniper_shrapnel": 1650
+          },
+          "byHero": {
+            "5": 2508
+          },
+          "to": {
+            "5": 3540
+          },
+          "byPeriod": {
+            "0-5": 1060,
+            "5-10": 1448
+          },
+          "dealt": {
+            "0-5": 1546,
+            "5-10": 1994
+          },
+          "directHits": {
+            "5": 15
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 658,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 30,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 73,
+            "npc_dota_badguys_siege/dota_unknown": 24,
+            "npc_dota_badguys_tower1_mid/dota_unknown": 47
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 2427,
+            "item_faerie_fire": 85,
+            "item_magic_wand": 120
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 2077,
+              "TotalEarnedGold": 1637,
+              "CreepKillGold": 1119,
+              "TotalEarnedXP": 2321,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 25,
+              "DenyCount": 10,
+              "GoldSpentOnConsumables": 365
+            },
+            "10": {
+              "NetWorth": 3770,
+              "TotalEarnedGold": 3425,
+              "CreepKillGold": 2171,
+              "TotalEarnedXP": 5094,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 49,
+              "DenyCount": 27,
+              "GoldSpentOnConsumables": 365
+            }
+          },
+          "heroReceived": 2508,
+          "heroDealt": 3540,
+          "environmentReceived": 832
+        },
+        "5": {
+          "lane": "mid",
+          "hero": "sniper",
+          "team": "3",
+          "bySource": {
+            "sniper_attack": 1413,
+            "sniper_shrapnel": 1937,
+            "sniper_assassinate": 190
+          },
+          "byHero": {
+            "0": 3540
+          },
+          "to": {
+            "0": 2508
+          },
+          "byPeriod": {
+            "0-5": 1546,
+            "5-10": 1994
+          },
+          "dealt": {
+            "0-5": 1060,
+            "5-10": 1448
+          },
+          "directHits": {
+            "0": 23
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 475,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 148,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 30,
+            "npc_dota_goodguys_siege/dota_unknown": 51
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 2735,
+            "item_magic_wand": 90
+          },
+          "deaths": [
+            473.933
+          ],
+          "teleports": [
+            [
+              333.933,
+              336.933,
+              8928.2
+            ],
+            [
+              471.267,
+              473.933,
+              153.9
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1547,
+              "TotalEarnedGold": 1037,
+              "CreepKillGold": 473,
+              "TotalEarnedXP": 2084,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 10,
+              "DenyCount": 5,
+              "GoldSpentOnConsumables": 365
+            },
+            "10": {
+              "NetWorth": 2553,
+              "TotalEarnedGold": 2181,
+              "CreepKillGold": 1178,
+              "TotalEarnedXP": 3663,
+              "GoldLostToDeath": 38,
+              "LastHitCount": 24,
+              "DenyCount": 14,
+              "GoldSpentOnConsumables": 465
+            }
+          },
+          "heroReceived": 3540,
+          "heroDealt": 2508,
+          "environmentReceived": 704
+        },
+        "6": {
+          "lane": "bottom",
+          "hero": "dragon_knight",
+          "team": "3",
+          "bySource": {
+            "skeleton_king_hellfire_blast": 1306,
+            "shadow_shaman_ether_shock": 1188,
+            "shadow_shaman_shackles": 96,
+            "shadow_shaman_attack": 808,
+            "skeleton_king_attack": 370
+          },
+          "byHero": {
+            "2": 1676,
+            "3": 2092
+          },
+          "to": {
+            "2": 1490,
+            "3": 828
+          },
+          "byPeriod": {
+            "0-5": 2524,
+            "5-10": 1244
+          },
+          "dealt": {
+            "0-5": 487,
+            "5-10": 1831
+          },
+          "directHits": {
+            "3": 16,
+            "2": 5
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 156,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 126,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 36,
+            "npc_dota_goodguys_siege/dota_unknown": 61,
+            "npc_dota_goodguys_tower1_bot/dota_unknown": 337
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 3274,
+            "warlock_shadow_word": 792,
+            "item_magic_wand": 328
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1529,
+              "TotalEarnedGold": 989,
+              "CreepKillGold": 425,
+              "TotalEarnedXP": 1116,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 10,
+              "DenyCount": 2,
+              "GoldSpentOnConsumables": 300
+            },
+            "10": {
+              "NetWorth": 2639,
+              "TotalEarnedGold": 2099,
+              "CreepKillGold": 1096,
+              "TotalEarnedXP": 2365,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 25,
+              "DenyCount": 4,
+              "GoldSpentOnConsumables": 300
+            }
+          },
+          "heroReceived": 3768,
+          "heroDealt": 2318,
+          "environmentReceived": 716
+        },
+        "1": {
+          "lane": "top",
+          "hero": "dragon_knight",
+          "team": "2",
+          "bySource": {
+            "skeleton_king_hellfire_blast": 1542,
+            "skeleton_king_attack": 483,
+            "shadow_shaman_attack": 1172,
+            "shadow_shaman_shackles": 336,
+            "shadow_shaman_ether_shock": 1142,
+            "npc_dota_shadow_shaman_ward_1": 306
+          },
+          "byHero": {
+            "7": 2025,
+            "8": 2956
+          },
+          "to": {
+            "7": 1369,
+            "8": 816
+          },
+          "byPeriod": {
+            "0-5": 2756,
+            "5-10": 2225
+          },
+          "dealt": {
+            "0-5": 441,
+            "5-10": 1744
+          },
+          "directHits": {
+            "7": 8,
+            "8": 24
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 449,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 340,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 48,
+            "npc_dota_badguys_tower1_top/dota_unknown": 1093,
+            "npc_dota_badguys_siege/dota_unknown": 19
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "warlock_shadow_word": 811,
+            "dota_unknown": 4830,
+            "item_magic_wand": 311
+          },
+          "deaths": [],
+          "teleports": [
+            [
+              262.167,
+              265.167,
+              8911.4
+            ],
+            [
+              417.7,
+              420.7,
+              9001.1
+            ],
+            [
+              586.667,
+              589.667,
+              11586.4
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1358,
+              "TotalEarnedGold": 848,
+              "CreepKillGold": 277,
+              "TotalEarnedXP": 1034,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 6,
+              "DenyCount": 4,
+              "GoldSpentOnConsumables": 400
+            },
+            "10": {
+              "NetWorth": 2135,
+              "TotalEarnedGold": 1955,
+              "CreepKillGold": 663,
+              "TotalEarnedXP": 2555,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 15,
+              "DenyCount": 10,
+              "GoldSpentOnConsumables": 690
+            }
+          },
+          "heroReceived": 4981,
+          "heroDealt": 2185,
+          "environmentReceived": 1949
+        },
+        "2": {
+          "lane": "bottom",
+          "hero": "skeleton_king",
+          "team": "2",
+          "bySource": {
+            "warlock_attack": 1532,
+            "warlock_shadow_word": 683,
+            "warlock_fatal_bonds": 561,
+            "warlock_imp_explode": 189,
+            "dragon_knight_dragon_tail": 132,
+            "dragon_knight_wyrms_wrath": 64,
+            "dragon_knight_attack": 428,
+            "dragon_knight_breathe_fire": 866
+          },
+          "byHero": {
+            "9": 2965,
+            "6": 1490
+          },
+          "to": {
+            "6": 1676,
+            "9": 595
+          },
+          "byPeriod": {
+            "0-5": 2017,
+            "5-10": 2438
+          },
+          "dealt": {
+            "0-5": 958,
+            "5-10": 1313
+          },
+          "directHits": {
+            "9": 35,
+            "6": 8
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 521,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 143,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 19,
+            "npc_dota_badguys_siege/dota_unknown": 21
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 4462,
+            "skeleton_king_vampiric_spirit": 363,
+            "item_magic_stick": 180,
+            "item_magic_wand": 210
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1480,
+              "TotalEarnedGold": 1070,
+              "CreepKillGold": 552,
+              "TotalEarnedXP": 1201,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 11,
+              "DenyCount": 3,
+              "GoldSpentOnConsumables": 390
+            },
+            "10": {
+              "NetWorth": 1969,
+              "TotalEarnedGold": 1829,
+              "CreepKillGold": 872,
+              "TotalEarnedXP": 2528,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 17,
+              "DenyCount": 8,
+              "GoldSpentOnConsumables": 570
+            }
+          },
+          "heroReceived": 4455,
+          "heroDealt": 2271,
+          "environmentReceived": 704
+        },
+        "7": {
+          "lane": "top",
+          "hero": "skeleton_king",
+          "team": "3",
+          "bySource": {
+            "warlock_attack": 1602,
+            "warlock_shadow_word": 950,
+            "warlock_fatal_bonds": 583,
+            "warlock_imp_explode": 277,
+            "dragon_knight_dragon_tail": 220,
+            "dragon_knight_wyrms_wrath": 104,
+            "dragon_knight_attack": 698,
+            "npc_dota_warlock_minor_imp": 16,
+            "dragon_knight_breathe_fire": 347,
+            "skeleton_king_vampiric_spirit": 125,
+            "warlock_golem_flaming_fists": 69,
+            "npc_dota_warlock_golem": 85,
+            "warlock_golem_permanent_immolation": 36
+          },
+          "byHero": {
+            "4": 3743,
+            "1": 1369
+          },
+          "to": {
+            "1": 2025
+          },
+          "byPeriod": {
+            "0-5": 2414,
+            "5-10": 2698
+          },
+          "dealt": {
+            "0-5": 953,
+            "5-10": 1072
+          },
+          "directHits": {
+            "4": 36,
+            "1": 13
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 400,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 200,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 123
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "skeleton_king_vampiric_spirit": 207,
+            "dota_unknown": 3447,
+            "item_magic_stick": 165,
+            "item_magic_wand": 210
+          },
+          "deaths": [
+            264.8,
+            572.2
+          ],
+          "teleports": [
+            [
+              257.767,
+              260.767,
+              10770.0
+            ],
+            [
+              409.7,
+              412.7,
+              11304.2
+            ],
+            [
+              564.7,
+              566.333,
+              258.3
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1247,
+              "TotalEarnedGold": 845,
+              "CreepKillGold": 281,
+              "TotalEarnedXP": 940,
+              "GoldLostToDeath": 8,
+              "LastHitCount": 7,
+              "DenyCount": 3,
+              "GoldSpentOnConsumables": 300
+            },
+            "10": {
+              "NetWorth": 1658,
+              "TotalEarnedGold": 1356,
+              "CreepKillGold": 353,
+              "TotalEarnedXP": 1644,
+              "GoldLostToDeath": 8,
+              "LastHitCount": 9,
+              "DenyCount": 4,
+              "GoldSpentOnConsumables": 400
+            }
+          },
+          "heroReceived": 5112,
+          "heroDealt": 2025,
+          "environmentReceived": 723
+        },
+        "8": {
+          "lane": "top",
+          "hero": "shadow_shaman",
+          "team": "3",
+          "bySource": {
+            "warlock_attack": 959,
+            "warlock_fatal_bonds": 793,
+            "warlock_imp_explode": 453,
+            "warlock_shadow_word": 336,
+            "dragon_knight_breathe_fire": 493,
+            "dragon_knight_dragon_tail": 85,
+            "dragon_knight_wyrms_wrath": 30,
+            "dragon_knight_attack": 208,
+            "warlock_golem_flaming_fists": 160,
+            "npc_dota_warlock_golem": 248,
+            "warlock_golem_permanent_immolation": 88
+          },
+          "byHero": {
+            "4": 3037,
+            "1": 816
+          },
+          "to": {
+            "1": 2956,
+            "4": 1587
+          },
+          "byPeriod": {
+            "0-5": 657,
+            "5-10": 3196
+          },
+          "dealt": {
+            "0-5": 2069,
+            "5-10": 2474
+          },
+          "directHits": {
+            "4": 20,
+            "1": 4
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 848,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 242,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 171
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "shadow_shaman_shackles": 211,
+            "dota_unknown": 3203,
+            "item_magic_stick": 150,
+            "item_magic_wand": 60
+          },
+          "deaths": [
+            539.8
+          ],
+          "teleports": [
+            [
+              351.533,
+              354.533,
+              9354.7
+            ],
+            [
+              569.667,
+              572.667,
+              11651.5
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1427,
+              "TotalEarnedGold": 977,
+              "CreepKillGold": 413,
+              "TotalEarnedXP": 1354,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 9,
+              "DenyCount": 10,
+              "GoldSpentOnConsumables": 350
+            },
+            "10": {
+              "NetWorth": 2121,
+              "TotalEarnedGold": 1861,
+              "CreepKillGold": 858,
+              "TotalEarnedXP": 3004,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 22,
+              "DenyCount": 17,
+              "GoldSpentOnConsumables": 650
+            }
+          },
+          "heroReceived": 3853,
+          "heroDealt": 4543,
+          "environmentReceived": 1261
+        },
+        "3": {
+          "lane": "bottom",
+          "hero": "shadow_shaman",
+          "team": "2",
+          "bySource": {
+            "warlock_attack": 1183,
+            "warlock_fatal_bonds": 653,
+            "warlock_imp_explode": 117,
+            "warlock_shadow_word": 56,
+            "dragon_knight_breathe_fire": 170,
+            "dragon_knight_dragon_tail": 129,
+            "dragon_knight_wyrms_wrath": 64,
+            "dragon_knight_attack": 465
+          },
+          "byHero": {
+            "9": 2009,
+            "6": 828
+          },
+          "to": {
+            "9": 1328,
+            "6": 2092
+          },
+          "byPeriod": {
+            "0-5": 1133,
+            "5-10": 1704
+          },
+          "dealt": {
+            "0-5": 1836,
+            "5-10": 1584
+          },
+          "directHits": {
+            "9": 25,
+            "6": 8
+          },
+          "environment": {
+            "npc_dota_creep_badguys_ranged/dota_unknown": 356,
+            "npc_dota_creep_badguys_melee/dota_unknown": 516,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 23,
+            "npc_dota_badguys_tower1_bot/dota_unknown": 67
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 3322,
+            "shadow_shaman_shackles": 183,
+            "item_magic_stick": 287
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1437,
+              "TotalEarnedGold": 1047,
+              "CreepKillGold": 529,
+              "TotalEarnedXP": 1201,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 10,
+              "DenyCount": 8,
+              "GoldSpentOnConsumables": 440
+            },
+            "10": {
+              "NetWorth": 2209,
+              "TotalEarnedGold": 2159,
+              "CreepKillGold": 1202,
+              "TotalEarnedXP": 2500,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 23,
+              "DenyCount": 17,
+              "GoldSpentOnConsumables": 720
+            }
+          },
+          "heroReceived": 2837,
+          "heroDealt": 3420,
+          "environmentReceived": 962
+        },
+        "4": {
+          "lane": "top",
+          "hero": "warlock",
+          "team": "2",
+          "bySource": {
+            "shadow_shaman_attack": 131,
+            "shadow_shaman_ether_shock": 448,
+            "npc_dota_shadow_shaman_ward_1": 1008
+          },
+          "byHero": {
+            "8": 1587
+          },
+          "to": {
+            "7": 3743,
+            "8": 3037
+          },
+          "byPeriod": {
+            "0-5": 266,
+            "5-10": 1321
+          },
+          "dealt": {
+            "0-5": 2630,
+            "5-10": 4150
+          },
+          "directHits": {
+            "8": 2
+          },
+          "environment": {
+            "npc_dota_creep_badguys_melee/dota_unknown": 378,
+            "npc_dota_creep_badguys_ranged/dota_unknown": 184,
+            "npc_dota_creep_badguys_flagbearer/dota_unknown": 191,
+            "npc_dota_badguys_tower1_top/dota_unknown": 228,
+            "npc_dota_badguys_siege/dota_unknown": 66
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 1539,
+            "item_magic_stick": 176,
+            "warlock_shadow_word": 357,
+            "item_magic_wand": 75
+          },
+          "deaths": [],
+          "teleports": [],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1544,
+              "TotalEarnedGold": 1034,
+              "CreepKillGold": 198,
+              "TotalEarnedXP": 1291,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 4,
+              "DenyCount": 7,
+              "GoldSpentOnConsumables": 350
+            },
+            "10": {
+              "NetWorth": 2694,
+              "TotalEarnedGold": 2404,
+              "CreepKillGold": 813,
+              "TotalEarnedXP": 3433,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 18,
+              "DenyCount": 12,
+              "GoldSpentOnConsumables": 540
+            }
+          },
+          "heroReceived": 1587,
+          "heroDealt": 6780,
+          "environmentReceived": 1047
+        },
+        "9": {
+          "lane": "bottom",
+          "hero": "warlock",
+          "team": "3",
+          "bySource": {
+            "shadow_shaman_ether_shock": 808,
+            "shadow_shaman_shackles": 93,
+            "skeleton_king_hellfire_blast": 158,
+            "skeleton_king_attack": 437,
+            "shadow_shaman_attack": 427
+          },
+          "byHero": {
+            "3": 1328,
+            "2": 595
+          },
+          "to": {
+            "2": 2965,
+            "3": 2009
+          },
+          "byPeriod": {
+            "0-5": 270,
+            "5-10": 1653
+          },
+          "dealt": {
+            "0-5": 2663,
+            "5-10": 2311
+          },
+          "directHits": {
+            "2": 6,
+            "3": 6
+          },
+          "environment": {
+            "npc_dota_creep_goodguys_melee/dota_unknown": 639,
+            "npc_dota_creep_goodguys_ranged/dota_unknown": 198,
+            "npc_dota_creep_goodguys_flagbearer/dota_unknown": 277,
+            "npc_dota_goodguys_siege/dota_unknown": 27
+          },
+          "crossGroup": {},
+          "healEvents": {
+            "dota_unknown": 1446,
+            "warlock_shadow_word": 901,
+            "item_magic_stick": 191
+          },
+          "deaths": [],
+          "teleports": [
+            [
+              549.1,
+              552.1,
+              6552.2
+            ]
+          ],
+          "periodStats": {
+            "5": {
+              "NetWorth": 1562,
+              "TotalEarnedGold": 1022,
+              "CreepKillGold": 458,
+              "TotalEarnedXP": 1116,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 10,
+              "DenyCount": 6,
+              "GoldSpentOnConsumables": 350
+            },
+            "10": {
+              "NetWorth": 2450,
+              "TotalEarnedGold": 2030,
+              "CreepKillGold": 1022,
+              "TotalEarnedXP": 2548,
+              "GoldLostToDeath": 0,
+              "LastHitCount": 21,
+              "DenyCount": 10,
+              "GoldSpentOnConsumables": 550
+            }
+          },
+          "heroReceived": 1923,
+          "heroDealt": 4974,
+          "environmentReceived": 1141
+        }
+      },
+      "minutes": [
+        {
+          "start": 0,
+          "lane": "bottom",
+          "attackerTeam": "2",
+          "sources": {
+            "skeleton_king_hellfire_blast": 191
+          }
+        },
+        {
+          "start": 60,
+          "lane": "bottom",
+          "attackerTeam": "2",
+          "sources": {
+            "shadow_shaman_ether_shock": 181,
+            "skeleton_king_hellfire_blast": 103
+          }
+        },
+        {
+          "start": 120,
+          "lane": "bottom",
+          "attackerTeam": "2",
+          "sources": {
+            "shadow_shaman_shackles": 96,
+            "shadow_shaman_attack": 362,
+            "skeleton_king_attack": 68,
+            "skeleton_king_hellfire_blast": 103,
+            "shadow_shaman_ether_shock": 229
+          }
+        },
+        {
+          "start": 180,
+          "lane": "bottom",
+          "attackerTeam": "2",
+          "sources": {
+            "shadow_shaman_attack": 103,
+            "shadow_shaman_ether_shock": 137
+          }
+        },
+        {
+          "start": 240,
+          "lane": "bottom",
+          "attackerTeam": "2",
+          "sources": {
+            "skeleton_king_hellfire_blast": 419,
+            "skeleton_king_attack": 74,
+            "shadow_shaman_attack": 137,
+            "shadow_shaman_ether_shock": 546,
+            "shadow_shaman_shackles": 45
+          }
+        },
+        {
+          "start": 300,
+          "lane": "bottom",
+          "attackerTeam": "2",
+          "sources": {}
+        },
+        {
+          "start": 360,
+          "lane": "bottom",
+          "attackerTeam": "2",
+          "sources": {
+            "shadow_shaman_attack": 270,
+            "skeleton_king_attack": 286,
+            "skeleton_king_hellfire_blast": 317,
+            "shadow_shaman_shackles": 48,
+            "shadow_shaman_ether_shock": 135
+          }
+        },
+        {
+          "start": 420,
+          "lane": "bottom",
+          "attackerTeam": "2",
+          "sources": {
+            "skeleton_king_attack": 140,
+            "shadow_shaman_attack": 103,
+            "shadow_shaman_ether_shock": 406
+          }
+        },
+        {
+          "start": 480,
+          "lane": "bottom",
+          "attackerTeam": "2",
+          "sources": {
+            "skeleton_king_hellfire_blast": 159,
+            "shadow_shaman_attack": 44,
+            "shadow_shaman_ether_shock": 362
+          }
+        },
+        {
+          "start": 540,
+          "lane": "bottom",
+          "attackerTeam": "2",
+          "sources": {
+            "skeleton_king_hellfire_blast": 172,
+            "skeleton_king_attack": 239,
+            "shadow_shaman_attack": 216
+          }
+        },
+        {
+          "start": 0,
+          "lane": "bottom",
+          "attackerTeam": "3",
+          "sources": {
+            "warlock_attack": 162
+          }
+        },
+        {
+          "start": 60,
+          "lane": "bottom",
+          "attackerTeam": "3",
+          "sources": {
+            "warlock_attack": 348
+          }
+        },
+        {
+          "start": 120,
+          "lane": "bottom",
+          "attackerTeam": "3",
+          "sources": {
+            "warlock_fatal_bonds": 224,
+            "warlock_shadow_word": 252,
+            "warlock_attack": 435,
+            "warlock_imp_explode": 45,
+            "dragon_knight_dragon_tail": 44,
+            "dragon_knight_wyrms_wrath": 24,
+            "dragon_knight_attack": 148
+          }
+        },
+        {
+          "start": 180,
+          "lane": "bottom",
+          "attackerTeam": "3",
+          "sources": {
+            "warlock_attack": 327,
+            "dragon_knight_breathe_fire": 58,
+            "warlock_fatal_bonds": 206,
+            "warlock_imp_explode": 58
+          }
+        },
+        {
+          "start": 240,
+          "lane": "bottom",
+          "attackerTeam": "3",
+          "sources": {
+            "warlock_fatal_bonds": 139,
+            "warlock_imp_explode": 58,
+            "dragon_knight_breathe_fire": 115,
+            "warlock_attack": 361,
+            "warlock_shadow_word": 48,
+            "dragon_knight_dragon_tail": 43,
+            "dragon_knight_wyrms_wrath": 8,
+            "dragon_knight_attack": 47
+          }
+        },
+        {
+          "start": 300,
+          "lane": "bottom",
+          "attackerTeam": "3",
+          "sources": {
+            "warlock_attack": 174,
+            "dragon_knight_breathe_fire": 174
+          }
+        },
+        {
+          "start": 360,
+          "lane": "bottom",
+          "attackerTeam": "3",
+          "sources": {
+            "warlock_attack": 225,
+            "warlock_shadow_word": 27,
+            "dragon_knight_dragon_tail": 43,
+            "warlock_fatal_bonds": 350,
+            "dragon_knight_wyrms_wrath": 40,
+            "dragon_knight_attack": 279,
+            "warlock_imp_explode": 29,
+            "dragon_knight_breathe_fire": 115
+          }
+        },
+        {
+          "start": 420,
+          "lane": "bottom",
+          "attackerTeam": "3",
+          "sources": {
+            "dragon_knight_breathe_fire": 115,
+            "warlock_fatal_bonds": 208,
+            "warlock_imp_explode": 116,
+            "warlock_attack": 278,
+            "warlock_shadow_word": 180,
+            "dragon_knight_dragon_tail": 43,
+            "dragon_knight_wyrms_wrath": 24,
+            "dragon_knight_attack": 181
+          }
+        },
+        {
+          "start": 480,
+          "lane": "bottom",
+          "attackerTeam": "3",
+          "sources": {
+            "warlock_fatal_bonds": 87,
+            "dragon_knight_breathe_fire": 286,
+            "dragon_knight_dragon_tail": 44,
+            "warlock_shadow_word": 180,
+            "dragon_knight_wyrms_wrath": 16,
+            "dragon_knight_attack": 114,
+            "warlock_attack": 213
+          }
+        },
+        {
+          "start": 540,
+          "lane": "bottom",
+          "attackerTeam": "3",
+          "sources": {
+            "warlock_attack": 192,
+            "dragon_knight_dragon_tail": 44,
+            "dragon_knight_wyrms_wrath": 16,
+            "dragon_knight_attack": 124,
+            "dragon_knight_breathe_fire": 173,
+            "warlock_shadow_word": 52
+          }
+        },
+        {
+          "start": 0,
+          "lane": "top",
+          "attackerTeam": "2",
+          "sources": {
+            "warlock_attack": 223
+          }
+        },
+        {
+          "start": 60,
+          "lane": "top",
+          "attackerTeam": "2",
+          "sources": {
+            "warlock_shadow_word": 24,
+            "warlock_attack": 456
+          }
+        },
+        {
+          "start": 120,
+          "lane": "top",
+          "attackerTeam": "2",
+          "sources": {
+            "warlock_fatal_bonds": 357,
+            "warlock_imp_explode": 60,
+            "dragon_knight_dragon_tail": 44,
+            "warlock_shadow_word": 144,
+            "dragon_knight_wyrms_wrath": 16,
+            "dragon_knight_attack": 113,
+            "warlock_attack": 144,
+            "dragon_knight_breathe_fire": 57
+          }
+        },
+        {
+          "start": 180,
+          "lane": "top",
+          "attackerTeam": "2",
+          "sources": {
+            "warlock_fatal_bonds": 304,
+            "npc_dota_warlock_minor_imp": 16,
+            "warlock_imp_explode": 146,
+            "warlock_attack": 177
+          }
+        },
+        {
+          "start": 240,
+          "lane": "top",
+          "attackerTeam": "2",
+          "sources": {
+            "warlock_imp_explode": 29,
+            "dragon_knight_breathe_fire": 115,
+            "warlock_attack": 281,
+            "dragon_knight_dragon_tail": 44,
+            "dragon_knight_wyrms_wrath": 8,
+            "dragon_knight_attack": 44,
+            "warlock_shadow_word": 146,
+            "skeleton_king_vampiric_spirit": 123
+          }
+        },
+        {
+          "start": 300,
+          "lane": "top",
+          "attackerTeam": "2",
+          "sources": {
+            "warlock_attack": 329,
+            "warlock_fatal_bonds": 220,
+            "warlock_imp_explode": 29,
+            "dragon_knight_breathe_fire": 342,
+            "dragon_knight_dragon_tail": 43,
+            "dragon_knight_wyrms_wrath": 16,
+            "dragon_knight_attack": 113,
+            "warlock_shadow_word": 200
+          }
+        },
+        {
+          "start": 360,
+          "lane": "top",
+          "attackerTeam": "2",
+          "sources": {
+            "warlock_attack": 397,
+            "dragon_knight_dragon_tail": 88,
+            "dragon_knight_wyrms_wrath": 40,
+            "dragon_knight_attack": 247,
+            "warlock_shadow_word": 200,
+            "warlock_fatal_bonds": 215
+          }
+        },
+        {
+          "start": 420,
+          "lane": "top",
+          "attackerTeam": "2",
+          "sources": {
+            "warlock_fatal_bonds": 89,
+            "warlock_imp_explode": 28
+          }
+        },
+        {
+          "start": 480,
+          "lane": "top",
+          "attackerTeam": "2",
+          "sources": {
+            "warlock_fatal_bonds": 173,
+            "warlock_attack": 256,
+            "dragon_knight_breathe_fire": 153,
+            "warlock_imp_explode": 312,
+            "warlock_shadow_word": 312,
+            "dragon_knight_dragon_tail": 42,
+            "dragon_knight_wyrms_wrath": 14,
+            "dragon_knight_attack": 95
+          }
+        },
+        {
+          "start": 540,
+          "lane": "top",
+          "attackerTeam": "2",
+          "sources": {
+            "dragon_knight_breathe_fire": 173,
+            "dragon_knight_dragon_tail": 44,
+            "warlock_shadow_word": 260,
+            "dragon_knight_wyrms_wrath": 40,
+            "dragon_knight_attack": 294,
+            "warlock_attack": 298,
+            "warlock_golem_flaming_fists": 229,
+            "npc_dota_warlock_golem": 333,
+            "warlock_golem_permanent_immolation": 124,
+            "warlock_fatal_bonds": 18,
+            "skeleton_king_vampiric_spirit": 2,
+            "warlock_imp_explode": 126
+          }
+        },
+        {
+          "start": 0,
+          "lane": "top",
+          "attackerTeam": "3",
+          "sources": {
+            "skeleton_king_hellfire_blast": 88,
+            "skeleton_king_attack": 91,
+            "shadow_shaman_attack": 93,
+            "shadow_shaman_shackles": 96
+          }
+        },
+        {
+          "start": 60,
+          "lane": "top",
+          "attackerTeam": "3",
+          "sources": {
+            "shadow_shaman_attack": 243,
+            "shadow_shaman_shackles": 96,
+            "skeleton_king_hellfire_blast": 193,
+            "skeleton_king_attack": 86
+          }
+        },
+        {
+          "start": 120,
+          "lane": "top",
+          "attackerTeam": "3",
+          "sources": {
+            "skeleton_king_hellfire_blast": 206,
+            "shadow_shaman_attack": 288,
+            "shadow_shaman_ether_shock": 91
+          }
+        },
+        {
+          "start": 180,
+          "lane": "top",
+          "attackerTeam": "3",
+          "sources": {
+            "shadow_shaman_ether_shock": 409,
+            "skeleton_king_hellfire_blast": 130,
+            "shadow_shaman_attack": 110,
+            "skeleton_king_attack": 159
+          }
+        },
+        {
+          "start": 240,
+          "lane": "top",
+          "attackerTeam": "3",
+          "sources": {
+            "shadow_shaman_attack": 297,
+            "shadow_shaman_ether_shock": 274,
+            "shadow_shaman_shackles": 72
+          }
+        },
+        {
+          "start": 300,
+          "lane": "top",
+          "attackerTeam": "3",
+          "sources": {
+            "shadow_shaman_ether_shock": 134,
+            "shadow_shaman_attack": 33,
+            "skeleton_king_hellfire_blast": 130,
+            "skeleton_king_attack": 147
+          }
+        },
+        {
+          "start": 360,
+          "lane": "top",
+          "attackerTeam": "3",
+          "sources": {
+            "skeleton_king_hellfire_blast": 477,
+            "shadow_shaman_ether_shock": 137,
+            "shadow_shaman_attack": 135
+          }
+        },
+        {
+          "start": 420,
+          "lane": "top",
+          "attackerTeam": "3",
+          "sources": {}
+        },
+        {
+          "start": 480,
+          "lane": "top",
+          "attackerTeam": "3",
+          "sources": {
+            "shadow_shaman_ether_shock": 362,
+            "shadow_shaman_attack": 104,
+            "shadow_shaman_shackles": 72,
+            "skeleton_king_hellfire_blast": 159
+          }
+        },
+        {
+          "start": 540,
+          "lane": "top",
+          "attackerTeam": "3",
+          "sources": {
+            "skeleton_king_hellfire_blast": 159,
+            "shadow_shaman_ether_shock": 183,
+            "npc_dota_shadow_shaman_ward_1": 1314
+          }
+        }
+      ]
+    }
+  }
+}
