@@ -1,0 +1,32 @@
+{
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "nativeFile": "scripts/npc/heroes/npc_dota_hero_warlock.txt",
+  "nativeFileSha256": "d5271715739d6ce586cac956ca63c5ce8b62103efd29bd85b879673a39c5e392",
+  "nativeFileBytes": 25896,
+  "spell": "warlock_shadow_word",
+  "owner": "npc_dota_hero_warlock",
+  "cooldownByRank": [
+    15,
+    14,
+    13,
+    12
+  ],
+  "manaByRank": [
+    110,
+    120,
+    130,
+    140
+  ],
+  "castPoint": 0.2,
+  "damagePerSecond": [
+    15,
+    25,
+    35,
+    45
+  ],
+  "duration": 10,
+  "tickInterval": 0.5,
+  "spellAoe": 250,
+  "note": "Public base definitions from retained build7029 extraction. Enemy current cooldown is never queried. Runtime uses observed special values for effects and API base cooldown when available; listed cooldown only as exact-owner/rank fallback."
+}

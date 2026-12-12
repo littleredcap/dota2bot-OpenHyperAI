@@ -200,6 +200,7 @@ return function(hero, choice, outfit)
     j.Item.GetOutfitType=function()return outfit or 'outfit_carry'end
     j.Role.IsPvNMode=function()return false end;j.Role.IsAllShadow=function()return false end
     j.SetUserHeroInit=function(...)return ...end
+    s.actualWillMagicKillTarget=j.WillMagicKillTarget
     s.actualCanNotUseAbility=j.CanNotUseAbility
     s.actualSetQueuePtToINT=j.SetQueuePtToINT
     j.CanNotUseAbility=function()return false end;j.SetQueuePtToINT=function()end;j.SetReportMotive=function()end

@@ -116,7 +116,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_escape_target.json','lane-escape-target'),
                           ('compatibility_lane_control_swing.json','lane-control-swing'),
                           ('compatibility_lane_idle_ranged.json','lane-idle-ranged'),
-                          ('compatibility_lane_channel_state.json','lane-channel-state')]:
+                          ('compatibility_lane_channel_state.json','lane-channel-state'),
+                          ('compatibility_lane_word_observation.json','lane-word-observation')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

@@ -616,6 +616,7 @@ end
 local publicSpellCooldowns = {
     -- Valve 7029 Breathe Fire. Damage only, never a channel interrupt.
     dragon_knight_breathe_fire = {owner="npc_dota_hero_dragon_knight", ranks={14,13,12,11}, origin="public-7029"},
+    warlock_shadow_word = {owner="npc_dota_hero_warlock", ranks={15,14,13,12}, origin="public-7029"},
     dragon_knight_dragon_tail = {owner="npc_dota_hero_dragon_knight", ranks={16,14,12,10}},
     skeleton_king_hellfire_blast = {owner="npc_dota_hero_skeleton_king", ranks={14,12,10,8}},
     shadow_shaman_voodoo = {owner="npc_dota_hero_shadow_shaman", ranks={24,20,16,12}},
@@ -876,6 +877,168 @@ local openingTradeActors = {
 
 -- Visible readiness is separate from actual mana and witnessed spell debits.
 -- Build 7029 items.txt: one shared magicwand cooldown, 15 per charge.
+-- Shadow Word can be spent on another visible hero, including healing.
+-- It is not a disable. Keep its release receipt in the existing observer,
+-- using only a witnessed phase, unique mana debit and new/renewed effect.
+local wordName = "warlock_shadow_word"
+local function wordWitnesses(bot)
+    local units, result = {}, {}
+    for _, list in ipairs({{bot},GetUnitList(UNIT_LIST_ENEMY_HEROES) or {},GetUnitList(UNIT_LIST_ALLIED_HEROES) or {}}) do
+        for _, unit in pairs(list) do
+            local key=witnessKey(bot,unit)
+            if key and (J.IsValidHero(unit) or not unit:IsAlive()) and not J.IsSuspiciousIllusion(unit) then
+                if units[key] and units[key]~=unit then units[key]=false
+                elseif units[key]==nil then units[key]=unit end
+            end
+        end
+    end
+    for key, unit in pairs(units) do
+        if unit and not unit:IsAlive() then result[key]={count=0}
+        elseif unit then
+            local count,remaining=readWordModifiers(unit)
+            result[key]={count=count,expires=remaining and DotaTime()+remaining,
+                location=unit:GetLocation(),speed=unit:GetCurrentMovementSpeed(),own=samePublicSource(bot,unit,bot),player=unit:GetPlayerID()}
+        end
+    end
+    return result
+end
+local function wordCapacity(enemy)
+    local ok,n=pcall(function()return enemy:GetMaxMana()end)
+    if ok and type(n)=="number" and n>0 and n<math.huge then return n end
+end
+local function renewedWord(before,after)
+    local changed={}
+    for key, prior in pairs(before) do
+        local current=after[key]
+        if current and (current.count>prior.count or
+            (current.count>0 and current.expires and prior.expires and current.expires>prior.expires+0.2)) then changed[key]=current end
+    end
+    if next(changed) then return changed end
+end
+local function observeWordRelease(bot,enemy,history,active,name,matched,at,elapsed,fresh,laneWindow)
+    if not laneWindow or enemy:GetUnitName()~="npc_dota_hero_warlock" then history.wordCast=nil;return end
+    if name==wordName and active:IsTrained() and active:IsInAbilityPhase() then
+        -- A newly observed cast overrides every earlier cooldown estimate.
+        history.untilReady[wordName]=nil
+        local pending=history.wordCast
+        if not pending or pending.debitAt or at-pending.seenAt>interruptObservationWindow
+            or pending.level~=active:GetLevel() then
+            pending=observedSpell(enemy,active)
+            pending.recipients=wordWitnesses(bot)
+            pending.capacity=wordCapacity(enemy)
+            pending.dps=active:GetSpecialValueFloat("damage")*(1+enemy:GetSpellAmp())
+            pending.duration=active:GetSpecialValueFloat("duration")
+            pending.radius=active:GetSpecialValueFloat("spell_aoe")
+        end
+        pending.seenAt=at
+        history.wordCast=pending
+        return nil,true
+    end
+    local pending=history.wordCast
+    if not pending then return end
+    if at-pending.seenAt>interruptObservationWindow or elapsed>interruptObservationWindow
+        or (name and name~=wordName) then history.wordCast=nil;return end
+    if elapsed==0 then return nil,true end
+    if not fresh or not pending.capacity or pending.capacity~=wordCapacity(enemy)
+        or (active and active:GetLevel()~=pending.level) then history.wordCast=nil;return end
+    if matched then
+        if matched:GetName()~=wordName or matched:GetLevel()~=pending.level then history.wordCast=nil;return end
+        if pending.debitAt then history.wordCast=nil;return end
+        pending.debitAt=at
+    end
+    local changed=pending.debitAt and renewedWord(pending.recipients,wordWitnesses(bot))
+    if changed and pending.dps>0 and pending.duration>0 and pending.radius>0 then
+        history.wordCast=nil
+        pending.releasedAt=pending.seenAt
+        pending.carriers=changed
+        return pending,true
+    end
+    return nil,true
+end
+
+-- Effect state outlives the source's cooldown witness. A revealed carrier
+-- can still hurt us after its caster disappears or runs out of mana.
+local function rememberWordAreas(bot,source,spell)
+    local state=bot.publicWordEffects or {effects={},pending={},casts={}}
+    bot.publicWordEffects=state
+    state.areas=state.areas or {}
+    local areas=state.areas[source] or {}
+    state.areas[source]=areas
+    for key,carrier in pairs(spell.carriers) do
+        local p=carrier.location
+        areas[key]={dps=spell.dps,radius=spell.radius,
+            expires=math.min(carrier.expires or math.huge,spell.debitAt+spell.duration),
+            location={x=p.x,y=p.y,z=p.z},speed=math.max(1,carrier.speed),
+            sampledAt=DotaTime(),own=carrier.own,player=carrier.player}
+    end
+end
+local function wordAreaBudget(bot,horizon)
+    local state=bot.publicWordEffects
+    local result={damage=0,unknown=false}
+    if not state or not state.areas or not next(state.areas) then return result end
+    local at,current=DotaTime(),wordWitnesses(bot)
+    local origin=bot:GetLocation()
+    for source,areas in pairs(state.areas) do
+        local budget=0
+        for key,area in pairs(areas) do
+            local body=current[key]
+            local dead=area.player and type(IsHeroAlive)=="function" and not IsHeroAlive(area.player)
+            if dead or at>=area.expires or (body and body.count==0) then areas[key]=nil
+            else
+                if body then
+                    local p=body.location
+                    area.location={x=p.x,y=p.y,z=p.z}
+                    area.speed=math.max(area.speed,body.speed)
+                    area.sampledAt=at
+                    if body.expires then area.expires=math.min(area.expires,body.expires) end
+                end
+                -- The primary victim is already owned by wordEffectBudget.
+                if not area.own then
+                    local p=area.location
+                    local distance=math.sqrt((origin.x-p.x)^2+(origin.y-p.y)^2)
+                    local age=math.max(0,at-area.sampledAt)
+                    local delay=math.max(0,(distance-area.radius-area.speed*age)/area.speed)
+                    local exposure=math.max(0,math.min(horizon,area.expires-at)-delay)
+                    local damage=bot:GetActualIncomingDamage(area.dps*exposure,DAMAGE_TYPE_MAGICAL)
+                    budget=budget+damage
+                    if not body and damage>0 then result.unknown=true end
+                end
+            end
+        end
+        if not next(areas) then state.areas[source]=nil end
+        result.damage=result.damage+budget
+    end
+    return result
+end
+
+-- The same witnessed effect also heals an enemy primary or nearby enemy
+-- hero. Keep that recovery separate from natural regen and charged items.
+local function wordTargetHealing(bot,target,delay)
+    if DotaTime()<0 or DotaTime()>=600 or not openingTradeActors[bot:GetUnitName()]
+        or delay<=0 or not target or target:IsNull() or not target:CanBeSeen()
+        or not J.IsValidHero(target) or target:GetTeam()==bot:GetTeam() then return 0 end
+    local state=bot.publicWordEffects
+    if not state or not state.areas or not next(state.areas) then return 0 end
+    local at,current=DotaTime(),wordWitnesses(bot)
+    local origin=target:GetLocation()
+    local heal=0
+    for _,areas in pairs(state.areas) do
+        for key,area in pairs(areas) do
+            local body=current[key]
+            if body and body.count>0 then
+                local p=body.location
+                local distance=math.sqrt((origin.x-p.x)^2+(origin.y-p.y)^2)
+                if distance<=area.radius then
+                    local duration=math.max(0,math.min(delay,area.expires-at,(body.expires or area.expires)-at))
+                    heal=heal+area.dps*duration
+                end
+            end
+        end
+    end
+    return heal
+end
+
+
 local laneChargeItems = {item_magic_stick=17,item_magic_wand=15}
 local function observeLaneReadiness(enemy,history,at)
     local old=history.laneReadiness
@@ -937,8 +1100,9 @@ end
 
 local function laneHealing(bot,target,delay)
     local w=laneReadiness(bot,target)
-    if not w or w.restore==0 or w.lock>=delay then return 0 end
-    return math.min(w.restore,math.max(0,target:GetMaxHealth()-target:GetHealth()))
+    local heal=wordTargetHealing(bot,target,delay)
+    if w and w.restore>0 and w.lock<delay then heal=heal+w.restore end
+    return math.min(heal,math.max(0,target:GetMaxHealth()-target:GetHealth()))
 end
 
 local function laneControlMana(bot,enemy)
@@ -976,6 +1140,7 @@ local function observeInterruptCasts(bot, enemies, projectiles)
             stunned=stunned,enemies=enemies,projectiles=projectiles})
     end
     local seen, stunSource, ambiguous, fireSource, fireAmbiguous = {}, nil, false
+    local wordSource, wordContenders = nil, 0
     for _, enemy in pairs(enemies) do
         if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen()
             and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
@@ -1001,10 +1166,13 @@ local function observeInterruptCasts(bot, enemies, projectiles)
                 end
                 local active = enemy:GetCurrentActiveAbility()
                 local name = active and active:GetName()
-                local checkDebit = fresh and (justStunned or (history.laneCast and not active))
+                local checkDebit = fresh and (justStunned or (history.laneCast and not active) or history.wordCast)
                 local matched = checkDebit and uniqueSpentSpell(enemy,history,mana,elapsed)
                 local witness=history.laneCast and history.laneCast.witness
                 local extended, fire = observeLaneRelease(bot,enemy,history,active,name,matched,at,elapsed,fresh)
+                local word,contender=observeWordRelease(bot,enemy,history,active,name,matched,at,elapsed,fresh,laneWindow)
+                if contender then wordContenders=wordContenders+1 end
+                if word then wordSource={enemy=enemy,history=history,spell=word} end
                 if fire then
                     fireAmbiguous = fireSource ~= nil
                     fireSource = {enemy=enemy,history=history,spell=fire}
@@ -1063,6 +1231,11 @@ local function observeInterruptCasts(bot, enemies, projectiles)
     if fireSource and not fireAmbiguous then
         rememberSpellRelease(bot,fireSource.enemy,fireSource.history,fireSource.spell,
             fireSource.spell.releasedAt,fireSource.spell.impactAt and not fireSource.spell.interrupted and "phase-mana-early-impact" or "phase-mana-impact",true)
+    end
+    if wordSource and wordContenders==1 then
+        rememberSpellRelease(bot,wordSource.enemy,wordSource.history,wordSource.spell,
+            wordSource.spell.releasedAt,"phase-mana-modifier",true)
+        rememberWordAreas(bot,J.GetObservedSourceKey(bot,wordSource.enemy),wordSource.spell)
     end
     for key in pairs(state.sources) do
         if not seen[key] then state.sources[key] = nil end
@@ -1379,6 +1552,9 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
     local projectiles = bot:GetIncomingTrackingProjectiles() or {}
     observeInterruptCasts(bot, enemies, projectiles)
+    local area=wordAreaBudget(bot,horizon)
+    result.possibleDotDamage=result.possibleDotDamage+area.damage
+    result.unknownDot=result.unknownDot or area.unknown
     local estimateFreshControl = landingDeadline and not bot:HasModifier("modifier_teleporting")
     local aim = landingDeadline and observeAssassinateAim(bot, enemies) or nil
     local aimAdditionalDamage = 0
