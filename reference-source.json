@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R379 path input contract:20 new native cases,33 deadline+27 observation; full3757/181 syntax/95 entries/strict source and mirror16 pass; no build; unplayed.",
+  "runtimeStatus": "R380/7030: native path estimate adopted once, actual near pickup still diverged with rune entity retained. Mirror+254/+778/0:0,team+3750,8:0,own0 deaths; current cohort1 valid1 numeric pass, not complete; offline3757/181/95 and strict source/mirror16 passed; no build.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -1994,21 +1994,23 @@
   "validation": {
     "lua51Syntax": 181,
     "luaTestEntries": 95,
-    "behaviorChecks": 3683,
+    "behaviorChecks": 3757,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R379 path input contract:20 new native cases,33 deadline+27 observation; full3757/181 syntax/95 entries/strict source and mirror16 pass; no build; unplayed.",
+    "status": "R380/7030: native path estimate adopted once, actual near pickup still diverged with rune entity retained. Mirror+254/+778/0:0,team+3750,8:0,own0 deaths; current cohort1 valid1 numeric pass, not complete; offline3757/181/95 and strict source/mirror16 passed; no build.",
     "expectedBehaviorChecks": 3757,
     "lastCompleteVerification": {
-      "behaviorCode": "722f747d367837f9c7e25d8a42cef3e20127a5a5",
-      "lua51Syntax": 178,
-      "luaTestEntries": 92,
-      "behaviorChecks": 3683,
-      "evidence": "docs/BOT_R376_CAUSAL_FOLLOWUPS.md"
+      "behaviorCode": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
+      "lua51Syntax": 181,
+      "luaTestEntries": 95,
+      "behaviorChecks": 3757,
+      "evidence": "docs/BOT_R379_RUNE_PATH_CONTRACT.md",
+      "fullLogSha256": "6684151af31e6148133d282f9b2aaa58669453083c2e29cf8dec143f9c323faa",
+      "noBuild": true
     },
     "targetedBehaviorChecks": 20,
     "targetedLuaTestEntries": 1,
@@ -5655,6 +5657,129 @@
         ]
       },
       "report": "docs/BOT_MATCH_REGRESSION_9139148157.md"
+    },
+    {
+      "round": 380,
+      "matchId": "9139203666",
+      "behaviorCode": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
+      "documentationHead": "086f6467a6d17e40ac9b236a138e0acc654f7574",
+      "clientBuild": 7030,
+      "sourceRevision": 11337872,
+      "steamAppBuild": 27348936,
+      "result": "manual10min diagnostic; no win/loss;8:0,own0 deaths",
+      "durationSeconds": 602.8,
+      "manualStopGameSeconds": 602.1,
+      "replaySha256": "c3c34483e2e07eee73bba1daa1ddfa66bb419c26df258e929cd18abe8746eb82",
+      "mirrorScore": {
+        "standard": "wk-ss-mirror-kills-v1",
+        "round": 380,
+        "matchId": "9139203666",
+        "code": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
+        "clientBuild": 7030,
+        "historical": false,
+        "cutoffs": [
+          {
+            "minute": 5,
+            "tick": 13500,
+            "clock": "5:00.87",
+            "xy": {
+              "netWorth": 2771,
+              "earnedXP": 2255,
+              "lastHits": 20,
+              "denies": 11,
+              "m_iCreepKillGold": 935,
+              "teamNetWorth": 8418,
+              "kills": 0,
+              "teamKills": 3
+            },
+            "tdx": {
+              "netWorth": 2576,
+              "earnedXP": 2048,
+              "lastHits": 13,
+              "denies": 5,
+              "m_iCreepKillGold": 618,
+              "teamNetWorth": 6665,
+              "kills": 0,
+              "teamKills": 0
+            },
+            "delta": {
+              "netWorth": 195,
+              "earnedXP": 207,
+              "lastHits": 7,
+              "denies": 6,
+              "m_iCreepKillGold": 317,
+              "teamNetWorth": 1753,
+              "kills": 0,
+              "teamKills": 3
+            }
+          },
+          {
+            "minute": 10,
+            "tick": 22500,
+            "clock": "10:00.87",
+            "xy": {
+              "netWorth": 4337,
+              "earnedXP": 4895,
+              "lastHits": 45,
+              "denies": 22,
+              "m_iCreepKillGold": 2011,
+              "teamNetWorth": 14849,
+              "kills": 0,
+              "teamKills": 8
+            },
+            "tdx": {
+              "netWorth": 4083,
+              "earnedXP": 4149,
+              "lastHits": 27,
+              "denies": 9,
+              "m_iCreepKillGold": 1233,
+              "teamNetWorth": 11099,
+              "kills": 0,
+              "teamKills": 0
+            },
+            "delta": {
+              "netWorth": 254,
+              "earnedXP": 746,
+              "lastHits": 18,
+              "denies": 13,
+              "m_iCreepKillGold": 778,
+              "teamNetWorth": 3750,
+              "kills": 0,
+              "teamKills": 8
+            }
+          }
+        ],
+        "creepGoldNote": "m_iCreepKillGold may include imps. No other gold field is added.",
+        "numericPass": true,
+        "qualified": true,
+        "unresolvedFaults": [
+          "RUNE-FINAL-WALK",
+          "RUNE-PICKUP-DIVERGENCE",
+          "LANE-NATIVE-IDLE",
+          "LANE-RETREAT-STALL",
+          "LANE-ALLY-EXIT",
+          "LANE-ESCAPE-ROUTE"
+        ]
+      },
+      "report": "docs/BOT_MATCH_REGRESSION_9139203666.md",
+      "cohortAfterMatch": {
+        "standard": "wk-ss-mirror-kills-v1",
+        "rounds": [
+          380
+        ],
+        "qualified": 1,
+        "numericPasses": 1,
+        "reviewed": true,
+        "unresolvedFaults": [
+          "RUNE-FINAL-WALK",
+          "RUNE-PICKUP-DIVERGENCE",
+          "LANE-NATIVE-IDLE",
+          "LANE-RETREAT-STALL",
+          "LANE-ALLY-EXIT",
+          "LANE-ESCAPE-ROUTE"
+        ],
+        "stagePass": false
+      }
     }
   ],
   "temporaryRollbacks": [
