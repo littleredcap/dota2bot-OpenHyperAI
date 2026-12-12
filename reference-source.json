@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "After R375: public Word observation. 3536 checks, 175 syntax files, 89 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
+  "runtimeStatus": "After R375: public Word observation with current and prospective carrier risk separated. 3542 checks, 175 syntax files, 89 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "c7d76be125851b06de060a647de1b8006a1c504ecea45b8965636f21391ee347"
+    "FunLib/jmz_func.lua": "a2b899b5bee2e8ef2bfcd2c72a5688796c867844cb90564db0730a1d828c8aa7"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -751,7 +751,7 @@
           "LANE-WORD-CARRIER",
           "LANE-WORD-RECOVERY"
         ],
-        "patchSha256": "decb85f47847e991b1e77c19a8ebb648b288d1e34b1039763ff07d87dbb01990"
+        "patchSha256": "cef933d5aed629ec7688048b79ebbe0664a64f5ac81efbd3a84c1b885bcceded"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1921,15 +1921,15 @@
   "validation": {
     "lua51Syntax": 175,
     "luaTestEntries": 89,
-    "behaviorChecks": 3536,
+    "behaviorChecks": 3542,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "After R375: public Word release, carrier damage and enemy recovery; 3536 behavior checks / 175 syntax / 89 entries / strict origin passed; unplayed",
-    "expectedBehaviorChecks": 3536,
+    "status": "After R375: Word observation with active vs reachable area; 3542 behavior checks / 175 syntax / 89 entries / strict origin passed; unplayed",
+    "expectedBehaviorChecks": 3542,
     "lastCompleteVerification": {
       "behaviorCode": "0a20789ad0ca48851bbaeb0c65d76efde734d24c",
       "lua51Syntax": 174,
@@ -1937,8 +1937,8 @@
       "behaviorChecks": 3472,
       "evidence": "docs/BOT_LANE_CHANNEL_DEFENSE_R373_R375.md"
     },
-    "targetedBehaviorChecks": 64,
-    "targetedLuaTestEntries": 1,
+    "targetedBehaviorChecks": 158,
+    "targetedLuaTestEntries": 2,
     "modifiedLuaSyntaxChecks": 3,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",

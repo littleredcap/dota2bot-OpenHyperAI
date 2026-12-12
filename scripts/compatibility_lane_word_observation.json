@@ -10,7 +10,7 @@
   "files": {
     "FunLib/jmz_func.lua": {
       "baseSha256": "47ebcf0235b8fabe00ba6aa9effb135128090635e723c52fbeda923590481260",
-      "resultSha256": "c7d76be125851b06de060a647de1b8006a1c504ecea45b8965636f21391ee347",
+      "resultSha256": "a2b899b5bee2e8ef2bfcd2c72a5688796c867844cb90564db0730a1d828c8aa7",
       "issues": [
         "LANE-WORD-RELEASE",
         "LANE-WORD-CARRIER",
@@ -125,7 +125,7 @@
             "end\r\n",
             "local function wordAreaBudget(bot,horizon)\r\n",
             "    local state=bot.publicWordEffects\r\n",
-            "    local result={damage=0,unknown=false}\r\n",
+            "    local result={damage=0,currentDamage=0,unknown=false}\r\n",
             "    if not state or not state.areas or not next(state.areas) then return result end\r\n",
             "    local at,current=DotaTime(),wordWitnesses(bot)\r\n",
             "    local origin=bot:GetLocation()\r\n",
@@ -152,6 +152,7 @@
             "                    local exposure=math.max(0,math.min(horizon,area.expires-at)-delay)\r\n",
             "                    local damage=bot:GetActualIncomingDamage(area.dps*exposure,DAMAGE_TYPE_MAGICAL)\r\n",
             "                    budget=budget+damage\r\n",
+            "                    if body and distance<=area.radius then result.currentDamage=result.currentDamage+damage end\r\n",
             "                    if not body and damage>0 then result.unknown=true end\r\n",
             "                end\r\n",
             "            end\r\n",
@@ -193,13 +194,22 @@
           ]
         },
         {
+          "startLine": 937,
+          "before": [
+            "local function laneHealing(bot,target,delay)\r\n"
+          ],
+          "after": [
+            "local function laneHealing(bot,target,delay,window)\r\n"
+          ]
+        },
+        {
           "startLine": 939,
           "before": [
             "    if not w or w.restore==0 or w.lock>=delay then return 0 end\r\n",
             "    return math.min(w.restore,math.max(0,target:GetMaxHealth()-target:GetHealth()))\r\n"
           ],
           "after": [
-            "    local heal=wordTargetHealing(bot,target,delay)\r\n",
+            "    local heal=wordTargetHealing(bot,target,window or delay)\r\n",
             "    if w and w.restore>0 and w.lock<delay then heal=heal+w.restore end\r\n",
             "    return math.min(heal,math.max(0,target:GetMaxHealth()-target:GetHealth()))\r\n"
           ]
@@ -241,15 +251,64 @@
           ]
         },
         {
+          "startLine": 1323,
+          "before": [
+            "        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,\r\n"
+          ],
+          "after": [
+            "        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,wordAreaDamage=0,\r\n"
+          ]
+        },
+        {
           "startLine": 1381,
           "before": [],
           "after": [
             "    local area=wordAreaBudget(bot,horizon)\r\n",
-            "    result.possibleDotDamage=result.possibleDotDamage+area.damage\r\n",
+            "    result.possibleDotDamage=result.possibleDotDamage+area.currentDamage\r\n",
+            "    result.wordAreaDamage=area.damage-area.currentDamage\r\n",
             "    result.unknownDot=result.unknownDot or area.unknown\r\n"
+          ]
+        },
+        {
+          "startLine": 1732,
+          "before": [
+            "        result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage\r\n"
+          ],
+          "after": [
+            "        result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage+result.wordAreaDamage\r\n"
+          ]
+        },
+        {
+          "startLine": 1749,
+          "before": [
+            "    local dots = result.dotDamage + result.possibleDotDamage\r\n"
+          ],
+          "after": [
+            "    local dots = result.dotDamage + result.possibleDotDamage + result.wordAreaDamage\r\n"
+          ]
+        },
+        {
+          "startLine": 2086,
+          "before": [
+            "    local suffix=string.format(\" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d\",risk.dotDamage or 0,\r\n",
+            "        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0)\r\n"
+          ],
+          "after": [
+            "    local suffix=string.format(\" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d wordArea=%.1f\",risk.dotDamage or 0,\r\n",
+            "        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0,risk.wordAreaDamage or 0)\r\n"
+          ]
+        },
+        {
+          "startLine": 4018,
+          "before": [
+            "    local life=target:GetHealth()+laneHealing(bot,target,impact)\r\n"
+          ],
+          "after": [
+            "    local life=target:GetHealth()+laneHealing(bot,target,impact,impact+stun+duration)\r\n"
           ]
         }
       ]
     }
-  }
+  },
+  "reviewedAfterCommit": "91237df7b0a845409461db210aedab6d301fc8f5"
 }

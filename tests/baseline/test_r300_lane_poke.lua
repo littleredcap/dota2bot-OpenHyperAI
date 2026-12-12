@@ -381,6 +381,59 @@ test('WK reactive self-cover without an active exit remains ordinary harassment'
     assert(#s.actions==0 and s.preparations==0,'a recent light hit laundered ordinary Q into an escape exception')
 end)
 
+-- Already witnessed Word on another hero. The existing release observer
+-- supplies this state; the real poke planner and coordinator consume it.
+local function wordLane(distance)
+    local s=setup()
+    s.enemy.name,s.enemy.damage='npc_dota_hero_warlock',0
+    s.enemy.GetPlayerID=function()return 8 end
+    local carrier=s.unit(distance)
+    carrier.name,carrier.damage='npc_dota_hero_dragon_knight',0
+    carrier.GetPlayerID=function()return 7 end
+    local a=s.ability('warlock_shadow_word')
+    a.level,a.trained=1,true
+    a.GetCooldown=function()return -1 end
+    a.GetCooldownTimeRemaining=function()error('private cooldown')end
+    a.GetManaCost=function()return 110 end
+    a.GetCastPoint=function()return .2 end
+    a.special={damage=15,duration=10,spell_aoe=250}
+    s.enemy.abilities={[0]=a};carrier.abilities={}
+    s.nearby={s.enemy,carrier}
+    s.enemy.mana,s.enemy.activeAbility,s.enemy.using,s.enemy.casting=399,a,true,true
+    a.phase=true
+    s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    s.clock=s.clock+.2
+    s.enemy.mana,s.enemy.activeAbility,s.enemy.using,s.enemy.casting=289,nil,false,false
+    a.phase=false;carrier.modifiers={modifier_warlock_shadow_word=true}
+    carrier.modifierDurations={modifier_warlock_shadow_word=10}
+    local r=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    s.carrier,s.wordRisk=carrier,r
+    return s
+end
+test('future Word pursuit is included without claiming a current DOT',function()
+    local s=wordLane(1000);local r=s.wordRisk
+    assert(r.possibleDotDamage==0 and (r.wordAreaDamage or 0)>0 and r.damage>=r.wordAreaDamage)
+    assert(pick(s)==s.enemy,'safe current poke rejected as an already active DOT')
+end)
+test('real coordinator can cast once while the distant Word carrier cannot currently hurt',function()
+    local s=wordLane(1000);s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][3]==s.enemy,'ordinary spell lost after public hazard observation')
+end)
+test('a currently overlapping Word area keeps the ordinary poke blocked',function()
+    local s=wordLane(200);assert(s.wordRisk.possibleDotDamage>0 and (s.wordRisk.wordAreaDamage or 0)==0)
+    denied(s,'active-dot')
+end)
+test('future Word pursuit still respects the existing last-hit window',function()
+    local s=wordLane(1000);s.creep.hp=40;denied(s,'last-hit-window')
+end)
+test('future Word pursuit cannot hide other lethal damage',function()
+    local s=wordLane(1000);s.enemy.damage=500;denied(s,'trade-risk')
+end)
+test('future Word pursuit cannot interrupt an existing attack windup',function()
+    local s=wordLane(1000);s.activity,s.cycle=1503,.1;denied(s,'committed-action')
+end)
+
+
 for _,err in ipairs(errors)do io.stderr:write(err,'\n')end
 assert(#errors==0,tostring(#errors)..' lane-poke failures')
 print('PASS R300 lane-poke admission: '..passed..' behavior checks')

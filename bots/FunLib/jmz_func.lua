@@ -974,7 +974,7 @@ local function rememberWordAreas(bot,source,spell)
 end
 local function wordAreaBudget(bot,horizon)
     local state=bot.publicWordEffects
-    local result={damage=0,unknown=false}
+    local result={damage=0,currentDamage=0,unknown=false}
     if not state or not state.areas or not next(state.areas) then return result end
     local at,current=DotaTime(),wordWitnesses(bot)
     local origin=bot:GetLocation()
@@ -1001,6 +1001,7 @@ local function wordAreaBudget(bot,horizon)
                     local exposure=math.max(0,math.min(horizon,area.expires-at)-delay)
                     local damage=bot:GetActualIncomingDamage(area.dps*exposure,DAMAGE_TYPE_MAGICAL)
                     budget=budget+damage
+                    if body and distance<=area.radius then result.currentDamage=result.currentDamage+damage end
                     if not body and damage>0 then result.unknown=true end
                 end
             end
@@ -1098,9 +1099,9 @@ local function laneReadiness(bot,enemy)
     if w and w.at==DotaTime() then return w end
 end
 
-local function laneHealing(bot,target,delay)
+local function laneHealing(bot,target,delay,window)
     local w=laneReadiness(bot,target)
-    local heal=wordTargetHealing(bot,target,delay)
+    local heal=wordTargetHealing(bot,target,window or delay)
     if w and w.restore>0 and w.lock<delay then heal=heal+w.restore end
     return math.min(heal,math.max(0,target:GetMaxHealth()-target:GetHealth()))
 end
@@ -1494,7 +1495,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
         minionDamage=0, towerDamage=0, projectileDamage=0,
-        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,
+        dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,wordAreaDamage=0,
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
         visibleHeroSources={},visibleSourceKeys={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
@@ -1553,7 +1554,8 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     local projectiles = bot:GetIncomingTrackingProjectiles() or {}
     observeInterruptCasts(bot, enemies, projectiles)
     local area=wordAreaBudget(bot,horizon)
-    result.possibleDotDamage=result.possibleDotDamage+area.damage
+    result.possibleDotDamage=result.possibleDotDamage+area.currentDamage
+    result.wordAreaDamage=area.damage-area.currentDamage
     result.unknownDot=result.unknownDot or area.unknown
     local estimateFreshControl = landingDeadline and not bot:HasModifier("modifier_teleporting")
     local aim = landingDeadline and observeAssassinateAim(bot, enemies) or nil
@@ -1906,7 +1908,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     end
     -- Recovery separately distinguishes interruption from chip damage.
     result.recoveryBreakDamage=math.max(result.damage-result.recoveryChipDamage,
-        result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage
+        result.projectileDamage-recoveryProjectileChipDamage)+result.dotDamage+result.possibleDotDamage+result.wordAreaDamage
     result.recoveryChipDamage=math.max(result.recoveryChipDamage,recoveryProjectileChipDamage)
     -- For TP, the same hero's reachable attacks, spell/attack plan and
     -- predicted aim overlap. Raise only its own floor, once per sample.
@@ -1923,7 +1925,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
             end
         end
     end
-    local dots = result.dotDamage + result.possibleDotDamage
+    local dots = result.dotDamage + result.possibleDotDamage + result.wordAreaDamage
     local withoutAimedDamage = math.max(result.damage, result.projectileDamage - aimedProjectileDamage) + dots
     result.damage = math.max(result.damage + aimAdditionalDamage, result.projectileDamage) + dots
     result.lethal = result.damage >= survival
@@ -2260,8 +2262,8 @@ function J.TraceLaneSafety(bot,event,risk,destination)
     if target ~= nil and not target:IsNull() and (target:GetTeam()==bot:GetTeam() or target:CanBeSeen()) then
         targetText=target:GetUnitName()..":"..math.floor(GetUnitToUnitDistance(bot,target))
     end
-    local suffix=string.format(" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d",risk.dotDamage or 0,
-        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0)
+    local suffix=string.format(" dotKnown=%.1f dotPossible=%.1f dotUnknown=%s wordCount=%d wordArea=%.1f",risk.dotDamage or 0,
+        risk.possibleDotDamage or 0,tostring(risk.unknownDot==true),risk.wordCount or 0,risk.wordAreaDamage or 0)
     if risk.tpState~=nil then
         suffix=suffix..string.format(" tpState=%s tpSeconds=%.3f tpReason=%s tpControl=%s tpControlArrival=%.3f tpLife=%.3f",
             risk.tpState,risk.tpSeconds,risk.tpReason,tostring(risk.tpControl or "none"),
@@ -4192,7 +4194,7 @@ local function laneBurstTarget(bot,ability,target)
     local duration=ability:GetSpecialValueFloat("blast_dot_duration")
     local magic=ability:GetSpecialValueInt("damage")+duration*ability:GetSpecialValueFloat("blast_dot_damage")
     local damage=target:GetActualIncomingDamage(magic*(1+bot:GetSpellAmp()),DAMAGE_TYPE_MAGICAL)
-    local life=target:GetHealth()+laneHealing(bot,target,impact)
+    local life=target:GetHealth()+laneHealing(bot,target,impact,impact+stun+duration)
         +math.max(0,target:GetHealthRegen())*(impact+stun+duration)
     local own=target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
     for _,ally in ipairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do
