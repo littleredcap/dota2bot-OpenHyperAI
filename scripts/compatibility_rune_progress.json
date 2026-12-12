@@ -1,0 +1,149 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "7a8ed10643683e12fc9892e2f22e2e5bd763d49d",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "f4985fd8f1cb8457a2b3e2d7c8c2e41e423599a4174a733fec8cd0af8c6d86ec",
+      "resultSha256": "1cd184a4e1370aec02d7c824956eaa5970f1e6c2316f4309e0b249f74467e3cd",
+      "issues": [
+        "RUNE-ACQUIRE"
+      ],
+      "operations": [
+        {
+          "startLine": 61,
+          "before": [
+            "local pendingPickup = nil\r\n"
+          ],
+          "after": [
+            "local contactRange = 64\r\n",
+            "local pickup = nil\r\n"
+          ]
+        },
+        {
+          "startLine": 78,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- A bid never acquires ownership or advances a distance observation.\r\n",
+            "local function ownsPickup(attempt)\r\n",
+            "    return pickup and pickup.attempt==attempt and bot:GetCurrentActionType()==BOT_ACTION_TYPE_PICK_UP_RUNE\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Called only from the selected Rune Think, after admission and queue checks.\r\n",
+            "-- A turn just outside contact is inconclusive. Require a second outward\r\n",
+            "-- observation, one more contact radius and at least its walking time.\r\n",
+            "local function monitorPickup(candidate)\r\n",
+            "    local at,distance=DotaTime(),candidate.distance\r\n",
+            "    if at<=pickup.at then return end\r\n",
+            "    if bot:GetActiveMode()~=BOT_MODE_RUNE or J.CanNotUseAction(bot) or bot:IsRooted()\r\n",
+            "        or J.IsAttacking(bot) then pickup.outside=nil;return end\r\n",
+            "    local danger,risk=J.ShouldDisengageLane(bot)\r\n",
+            "    if danger or (risk and risk.laneExit) then pickup.outside=nil;return end\r\n",
+            "    local prior=pickup.distance\r\n",
+            "    pickup.at,pickup.distance=at,distance\r\n",
+            "    pickup.attempt.observed=true\r\n",
+            "    if candidate.location.x~=pickup.x or candidate.location.y~=pickup.y then pickup=nil;return end\r\n",
+            "    if distance<=contactRange or distance<=prior then\r\n",
+            "        pickup.outside=nil\r\n",
+            "    else\r\n",
+            "        if not pickup.outside then\r\n",
+            "            pickup.outside={at=at,distance=distance}\r\n",
+            "        elseif distance-pickup.outside.distance>=contactRange\r\n",
+            "            and at-pickup.outside.at>=contactRange/math.max(1,bot:GetCurrentMovementSpeed()) then\r\n",
+            "            if not ownsPickup(pickup.attempt) then pickup=nil;return end\r\n",
+            "            traceRune(\"pickup-diverged\",candidate)\r\n",
+            "            -- Replace only our still-running pickup. Do not clear a queue,\r\n",
+            "            -- chase the point again, or guess another engine rune index.\r\n",
+            "            pickup=nil\r\n",
+            "            bot:Action_MoveToLocation(bot:GetLocation())\r\n",
+            "            traceRune(\"pickup-stop-submitted\",candidate)\r\n",
+            "            return\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    traceRune(\"pickup-in-flight\",candidate)\r\n"
+          ]
+        },
+        {
+          "startLine": 99,
+          "before": [],
+          "after": [
+            "            -- One retry if no handoff was ever seen. Once observed, release\r\n",
+            "            -- or divergence ends this slot for this cycle, even on re-entry.\r\n",
+            "            if not ownsPickup(attempt) and (attempt.observed or (attempt.issued or 0)>=2) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 123,
+          "before": [
+            "        if distance<=maxDistance and (distance<=64 or not bot:IsRooted())\r\n"
+          ],
+          "after": [
+            "        if distance<=maxDistance and (distance<=contactRange or not bot:IsRooted())\r\n"
+          ]
+        },
+        {
+          "startLine": 147,
+          "before": [
+            "                -- R358: a live, locally submitted pickup can step outside\r\n",
+            "                -- 64 while completing. Keep its original deadline and never\r\n",
+            "                -- infer ownership from a stale action type alone (R302).\r\n",
+            "                if available and attempt and attempt.cycle==cycle and pendingPickup==attempt\r\n",
+            "                    and bot:GetCurrentActionType()==BOT_ACTION_TYPE_PICK_UP_RUNE then\r\n"
+          ],
+          "after": [
+            "                if available and attempt and attempt.cycle==cycle and ownsPickup(attempt) then\r\n"
+          ]
+        },
+        {
+          "startLine": 201,
+          "before": [],
+          "after": [
+            "    pickup=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 220,
+          "before": [],
+          "after": [
+            "        if pickup then pickup.outside=nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 270,
+          "before": [
+            "    if candidate and candidate.inFlight then traceRune(\"pickup-in-flight\",candidate);return end\r\n",
+            "    pendingPickup=nil\r\n"
+          ],
+          "after": [
+            "    if candidate and candidate.inFlight then monitorPickup(candidate);return end\r\n",
+            "    pickup=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 289,
+          "before": [
+            "        if candidate.distance>64 then\r\n"
+          ],
+          "after": [
+            "        if candidate.distance>contactRange then\r\n"
+          ]
+        },
+        {
+          "startLine": 294,
+          "before": [
+            "            pendingPickup=runeAttempts[candidate.id]\r\n"
+          ],
+          "after": [
+            "            local attempt=runeAttempts[candidate.id]\r\n",
+            "            attempt.issued=(attempt.issued or 0)+1\r\n",
+            "            pickup={attempt=attempt,at=DotaTime(),distance=candidate.distance,\r\n",
+            "                x=candidate.location.x,y=candidate.location.y}\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

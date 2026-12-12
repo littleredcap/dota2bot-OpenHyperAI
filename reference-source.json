@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R360: 同组合击杀持平，四项数字同局通过，拾取仍需修正; Pair kills 0-0, net +483, creep +766, team +1759. Review open.",
+  "runtimeStatus": "R360 rune pickup progress. 1662 checks, 141 syntax files, 56 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "1f68315975f24b3859fc4b5383a4552ae104b0ba77c709bbf1b7f497d23e0d70",
@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "f4985fd8f1cb8457a2b3e2d7c8c2e41e423599a4174a733fec8cd0af8c6d86ec",
+    "mode_rune_generic.lua": "1cd184a4e1370aec02d7c824956eaa5970f1e6c2316f4309e0b249f74467e3cd",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "30044a5dbdb4dde8f8702059d92c8db010f27fcff05274450c91f17adf91c5b2",
@@ -1518,6 +1518,13 @@
           "RUNE-ACQUIRE"
         ],
         "patchSha256": "cd3ec72abb53f69393697249b6c8dd1b4ad81714809183e22a42190e8f2926e9"
+      },
+      {
+        "kind": "rune-progress",
+        "issues": [
+          "RUNE-ACQUIRE"
+        ],
+        "patchSha256": "6597bde18f94377ff39aff325473a4c7be1e600440d0e459a2b5d5250e0b0349"
       }
     ],
     "item_purchase_generic.lua": [
@@ -1546,17 +1553,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 140,
-    "luaTestEntries": 55,
-    "behaviorChecks": 1631,
+    "lua51Syntax": 141,
+    "luaTestEntries": 56,
+    "behaviorChecks": 1662,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R360-same-policy1valid1numericPass;1 reviewed, 1 numeric pass, unresolved faults.",
-    "expectedBehaviorChecks": 1631,
+    "status": "R360 rune pickup progress, complete 1662/141syntax/56entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 1662,
     "lastCompleteVerification": {
       "behaviorCode": "2ca3503c99331d38695a8c17d4fd133fad32249e",
       "lua51Syntax": 140,
@@ -1564,9 +1571,9 @@
       "behaviorChecks": 1631,
       "evidence": "docs/BOT_LANE_RECOVERY_WINDOW_20261212.md"
     },
-    "targetedBehaviorChecks": 100,
-    "targetedLuaTestEntries": 2,
-    "modifiedLuaSyntaxChecks": 6,
+    "targetedBehaviorChecks": 31,
+    "targetedLuaTestEntries": 1,
+    "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

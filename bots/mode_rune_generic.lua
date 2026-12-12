@@ -59,7 +59,8 @@ end
 -- One post-horn rune episode: read-only bids, one selected executor, and a
 -- fixed completion deadline. An unseen rune is a short spawn check, not a job.
 local runeAttempts = {}
-local pendingPickup = nil
+local contactRange = 64
+local pickup = nil
 local runeTraceTimes = {}
 local function traceRune(event,candidate)
     if bot.xingyiLaneSafetyTrace ~= true then return end
@@ -76,6 +77,45 @@ local function protectingAttack()
     if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK then return false end
     local target=bot:GetAttackTarget()
     return target ~= nil and not target:IsNull() and target:CanBeSeen() and target:IsAlive()
+end
+
+-- A bid never acquires ownership or advances a distance observation.
+local function ownsPickup(attempt)
+    return pickup and pickup.attempt==attempt and bot:GetCurrentActionType()==BOT_ACTION_TYPE_PICK_UP_RUNE
+end
+
+-- Called only from the selected Rune Think, after admission and queue checks.
+-- A turn just outside contact is inconclusive. Require a second outward
+-- observation, one more contact radius and at least its walking time.
+local function monitorPickup(candidate)
+    local at,distance=DotaTime(),candidate.distance
+    if at<=pickup.at then return end
+    if bot:GetActiveMode()~=BOT_MODE_RUNE or J.CanNotUseAction(bot) or bot:IsRooted()
+        or J.IsAttacking(bot) then pickup.outside=nil;return end
+    local danger,risk=J.ShouldDisengageLane(bot)
+    if danger or (risk and risk.laneExit) then pickup.outside=nil;return end
+    local prior=pickup.distance
+    pickup.at,pickup.distance=at,distance
+    pickup.attempt.observed=true
+    if candidate.location.x~=pickup.x or candidate.location.y~=pickup.y then pickup=nil;return end
+    if distance<=contactRange or distance<=prior then
+        pickup.outside=nil
+    else
+        if not pickup.outside then
+            pickup.outside={at=at,distance=distance}
+        elseif distance-pickup.outside.distance>=contactRange
+            and at-pickup.outside.at>=contactRange/math.max(1,bot:GetCurrentMovementSpeed()) then
+            if not ownsPickup(pickup.attempt) then pickup=nil;return end
+            traceRune("pickup-diverged",candidate)
+            -- Replace only our still-running pickup. Do not clear a queue,
+            -- chase the point again, or guess another engine rune index.
+            pickup=nil
+            bot:Action_MoveToLocation(bot:GetLocation())
+            traceRune("pickup-stop-submitted",candidate)
+            return
+        end
+    end
+    traceRune("pickup-in-flight",candidate)
 end
 
 -- Only a visible, identified Water rune can be declined on value. Reuse
@@ -97,6 +137,9 @@ local function selectRuneEpisode(id,cycle,available,at,distance,spawn)
     if attempt and attempt.cycle==cycle then
         if attempt.phase=="acquire" then
             if not available or at>attempt.deadline then return nil end
+            -- One retry if no handoff was ever seen. Once observed, release
+            -- or divergence ends this slot for this cycle, even on re-entry.
+            if not ownsPickup(attempt) and (attempt.observed or (attempt.issued or 0)>=2) then return nil end
             return phase,attempt.deadline
         end
         if not available then
@@ -121,7 +164,7 @@ function X.SelectPostHornRune()
     for _,id in ipairs(nRuneList) do
         local loc=GetRuneSpawnLocation(id)
         local distance=GetUnitToLocationDistance(bot,loc)
-        if distance<=maxDistance and (distance<=64 or not bot:IsRooted())
+        if distance<=maxDistance and (distance<=contactRange or not bot:IsRooted())
             and not X.IsHumanPlayerNearby(loc)
             and not X.IsPingedByHumanPlayer(loc) and not X.IsThereMidlaner(loc)
             and not X.IsThereCarry(loc) and X.IsTheClosestOne(loc) then
@@ -145,11 +188,7 @@ function X.SelectPostHornRune()
             if phase~=nil and not (available and not bounty and lowValueWaterTrip(id,loc,distance)) then
                 local candidate={id=id,status=status,distance=distance,location=loc,
                     cycle=cycle,phase=phase,deadline=deadline,available=available,bounty=bounty,maxDistance=maxDistance}
-                -- R358: a live, locally submitted pickup can step outside
-                -- 64 while completing. Keep its original deadline and never
-                -- infer ownership from a stale action type alone (R302).
-                if available and attempt and attempt.cycle==cycle and pendingPickup==attempt
-                    and bot:GetCurrentActionType()==BOT_ACTION_TYPE_PICK_UP_RUNE then
+                if available and attempt and attempt.cycle==cycle and ownsPickup(attempt) then
                     candidate.inFlight=true
                     return candidate
                 end
@@ -199,6 +238,7 @@ function OnStart()
 end
 
 function OnEnd()
+    pickup=nil
 	bottle = nil
 end
 
@@ -218,6 +258,7 @@ function Think()
 		or bot:IsUsingAbility()
 		or ( GetGameState() ~= GAME_STATE_PRE_GAME and GetGameState() ~= GAME_STATE_GAME_IN_PROGRESS ) 
 	then 
+        if pickup then pickup.outside=nil end
 		return
 	end
 	
@@ -268,8 +309,8 @@ function Think()
     -- Recompute the actual opportunity after selection; cached proposals never
     -- make a missing rune or an expired wait into an active command.
     local candidate=X.SelectPostHornRune()
-    if candidate and candidate.inFlight then traceRune("pickup-in-flight",candidate);return end
-    pendingPickup=nil
+    if candidate and candidate.inFlight then monitorPickup(candidate);return end
+    pickup=nil
     if candidate==nil then traceRune("released",nil); return end
     if candidate.available then
         if bottle~=nil and candidate.distance<1200 and bottle:IsFullyCastable()
@@ -287,12 +328,15 @@ function Think()
         -- R302: far PickUpRune submissions did not produce approach movement.
         -- Approach belongs to this existing executor, at the exact stable
         -- spawn point. Only close contact delegates the actual pickup.
-        if candidate.distance>64 then
+        if candidate.distance>contactRange then
             bot:Action_MoveToLocation(candidate.location)
             traceRune("pickup-approach-submitted",candidate)
         elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then
             bot:Action_PickUpRune(candidate.id)
-            pendingPickup=runeAttempts[candidate.id]
+            local attempt=runeAttempts[candidate.id]
+            attempt.issued=(attempt.issued or 0)+1
+            pickup={attempt=attempt,at=DotaTime(),distance=candidate.distance,
+                x=candidate.location.x,y=candidate.location.y}
             traceRune("pickup-submitted",candidate)
         end
     else
