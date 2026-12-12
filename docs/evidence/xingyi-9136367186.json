@@ -7246,7 +7246,8 @@
     "decisionReason": "ready",
     "riskBreakDamage": 0,
     "cause": "Conditional linked damage is excluded from deterministic DOT budgets; current fragile-recovery admission has no recent-damage-while-linked evidence boundary. Existing held-Flask TP denial must be reviewed together.",
-    "fixed": false
+    "fixed": false,
+    "fixedScope": "Historical played2fe8f0c8;followup offline repair is recorded separately"
   },
   "pending": [
     "Fragile recovery and held-but-unusable Flask TP priority:confirmed interruption;fix minimum complete responsibility before new test",
@@ -7266,5 +7267,44 @@
       347
     ],
     "finishedUtc": "2026-12-11T23:54:43.7747136Z"
+  },
+  "followupRecoveryRepair": {
+    "behaviorCode": "a8edc6a545c392de458a6259eaf9eecce87aa0fc",
+    "evidence": "docs/evidence/linked-recovery-priority-20261212.json",
+    "offlineVerified": true,
+    "liveVerified": false,
+    "fixedInPlayedCode": false
+  },
+  "soloLaneValueReview": {
+    "windowSeconds": [
+      406.767,
+      449.933
+    ],
+    "hero": "shadow_shaman",
+    "ordinaryCreepGold": 217,
+    "lastHits": 4,
+    "denies": 1,
+    "totalXP": 433,
+    "estimatedNonPassiveXP": 397.167,
+    "minimumSampledHP": 601,
+    "actualIncoming": {
+      "creeps": 79,
+      "dragonKnightFire": 113,
+      "total": 192
+    },
+    "ownTangoOrSalveModifiersInWindow": false,
+    "publicRiskExample": {
+      "seconds": 424.967,
+      "hp": 709,
+      "shortHorizonDamageEstimate": 291
+    },
+    "conclusion": "Positive solo coverage; do not reject merely because partner is absent. Short risk horizon does not guarantee survival through a complete future chase.",
+    "pullAndAggro": "Tactical options require actual camp, wave timing, aggro and action-boundary evidence; not certified for this window.",
+    "behaviorChangedByThisReview": false,
+    "rawSourceHashes": {
+      "value-audit.json": "39c33bd302d6e6768babfd4a80eddbe3e48ef5ed3a056990dc8d68cfc3c2d181",
+      "safety-traces.json": "bdb9a1a5773102b16afdc610d9ff1be2b02410bb55a12fb4e3b7d8166beb2214",
+      "hero-frames.json": "97689e938f3520a1b967d72277243bb665ceb11485e5c8a4fffe8a59ae471c59"
+    }
   }
 }

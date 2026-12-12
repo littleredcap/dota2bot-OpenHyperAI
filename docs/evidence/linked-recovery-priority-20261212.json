@@ -1,0 +1,97 @@
+{
+  "behaviorCode": "a8edc6a545c392de458a6259eaf9eecce87aa0fc",
+  "previousBehavior": "2fe8f0c88c8c3db8c68cdcd468abf0576b38dc07",
+  "sourceMatch": "9136367186",
+  "clientBuild": 7028,
+  "sourceRevision": 11335367,
+  "actualWindow": {
+    "prior": {
+      "seconds": 387.5,
+      "hp": 184,
+      "maxhp": 1010,
+      "wordActive": true,
+      "bondsActive": true
+    },
+    "flaskSubmit": {
+      "seconds": 388.067,
+      "hp": 167,
+      "maxhp": 1010,
+      "wordActive": false,
+      "bondsActive": true,
+      "riskDamage": 0,
+      "recoveryReason": "ready"
+    },
+    "flaskStart": 388.1,
+    "interrupt": {
+      "seconds": 389.067,
+      "ability": "warlock_fatal_bonds",
+      "damage": 3
+    },
+    "bondsEnd": 395.8
+  },
+  "codeCause": [
+    "Original self-Salve selection already rejects recentHero3.2; repeat of that API check cannot fill the observed gap.",
+    "Four TP recovery motives, including mode-independent recovery, vetoed on mere Salve possession.",
+    "Fragile recovery observes own HP losses while linked; it does not attribute a damage source or fabricate global DOT."
+  ],
+  "contract": {
+    "ownObservationWindow": 3.2,
+    "windowReusesExistingRecoveryHorizon": true,
+    "continuityRequired": true,
+    "maximumHPChangesNotDamage": true,
+    "unchangedPollingDoesNotRenew": true,
+    "quietOrRemovedLinkPermitsRecovery": true,
+    "sharedAvailability": "Actual existing self-Salve candidate plus active inventory and IsFullyCastable; does not count an allied heal candidate as self recovery",
+    "recoveryTpMotives": [
+      "撤退:1",
+      "撤退:2",
+      "撤退:3",
+      "回复状态"
+    ],
+    "candidateAndSubmitRechecked": true,
+    "newActionOwner": false,
+    "newMovement": false,
+    "purchaseChanged": false,
+    "globalDamageBudgetChanged": false
+  },
+  "checks": {
+    "oldSame27": {
+      "passed": 16,
+      "failed": 11
+    },
+    "newSame27": {
+      "passed": 27,
+      "failed": 0
+    },
+    "reviewExposedDestroyedItem": {
+      "passed": 26,
+      "failed": 1,
+      "corrected": true
+    },
+    "completeBehavior": 1059,
+    "lua51Syntax": 123,
+    "luaTestEntries": 38,
+    "roleBuilds": 265,
+    "levelPlans": 75,
+    "strictOrigin": true,
+    "build": false,
+    "command": "npm run check:offline -- --strict-origin",
+    "logs": {
+      "linked-recovery-before-final.log": "a3efbe97730b6c6440893ae7964da6376f6cece6f99734610fc699e0a04bc344",
+      "linked-recovery-after-final.log": "24db154000695474e595afdc7e7a5694959901c1e67b293e8d43f95f4e5110cf",
+      "linked-recovery-null-review-before.log": "f6c899a3661cf6b484b64b47a8b5be7edf63991c3e8126f84a6f23ecaf4196ad",
+      "linked-recovery-full-final.log": "06b28400f88a2ce1465e8e8eb957adf10944bb3d8e87ef275b776233f22d9ee4"
+    }
+  },
+  "live": {
+    "verified": false,
+    "qualified": 0,
+    "numericPasses": 0
+  },
+  "rollback": "2fe8f0c88c8c3db8c68cdcd468abf0576b38dc07",
+  "limitations": [
+    "Own HP loss is evidence of unresolved interruption risk while linked, not identification of the damage ability.",
+    "At least two continuous observations are needed; a link icon alone is not treated as periodic damage.",
+    "Offline inputs prove decisions, not survival, reduced downtime or stable lane economy; those remain match acceptance."
+  ]
+}
