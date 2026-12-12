@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R372 control witnesses and pre-deny cover. 2874 checks, 164 syntax files, 79 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
+  "runtimeStatus": "R373: 同组合击杀持平，赏金与消耗差未能弥补，四次队友受控记录吻合; 资产 -375、兵金 +62、经验 +705、正补 +2、反补 -6，击杀0比0，全队资产 +991",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -1757,10 +1757,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R372 control witnesses and pre-deny cover, complete 2874/164syntax/79entries, strict origin, unplayed",
+    "status": "R373-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
     "expectedBehaviorChecks": 2874,
     "lastCompleteVerification": {
       "behaviorCode": "44de43abdae6da1064769a7e3353aa348bf81a46",
@@ -4632,6 +4632,116 @@
         ]
       },
       "report": "docs/BOT_MATCH_REGRESSION_9137420572.md"
+    },
+    {
+      "round": 373,
+      "matchId": "9137472425",
+      "code": "44de43abdae6da1064769a7e3353aa348bf81a46",
+      "clientBuild": 7029,
+      "sourceRevision": 11336523,
+      "complete": true,
+      "qualified": true,
+      "qualificationNote": "",
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -63.86666666666667,
+      "formalClock": "10:00.53",
+      "actualEndSeconds": 603.4,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -1161,
+        "bottomNetWorthDelta": -1858,
+        "teamNetWorthDelta": 991
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "mirror": {
+        "standard": "wk-ss-mirror-kills-v1",
+        "round": 373,
+        "matchId": "9137472425",
+        "code": "44de43abdae6da1064769a7e3353aa348bf81a46",
+        "clientBuild": 7029,
+        "historical": false,
+        "cutoffs": [
+          {
+            "minute": 5,
+            "tick": 13440,
+            "clock": "5:00.53",
+            "xy": {
+              "netWorth": 2394,
+              "earnedXP": 2131,
+              "lastHits": 16,
+              "denies": 3,
+              "m_iCreepKillGold": 618,
+              "teamNetWorth": 7445,
+              "kills": 0,
+              "teamKills": 1
+            },
+            "tdx": {
+              "netWorth": 2436,
+              "earnedXP": 2023,
+              "lastHits": 13,
+              "denies": 4,
+              "m_iCreepKillGold": 478,
+              "teamNetWorth": 7047,
+              "kills": 0,
+              "teamKills": 0
+            },
+            "delta": {
+              "netWorth": -42,
+              "earnedXP": 108,
+              "lastHits": 3,
+              "denies": -1,
+              "m_iCreepKillGold": 140,
+              "teamNetWorth": 398,
+              "kills": 0,
+              "teamKills": 1
+            }
+          },
+          {
+            "minute": 10,
+            "tick": 22440,
+            "clock": "10:00.53",
+            "xy": {
+              "netWorth": 3612,
+              "earnedXP": 4627,
+              "lastHits": 34,
+              "denies": 10,
+              "m_iCreepKillGold": 1369,
+              "teamNetWorth": 12831,
+              "kills": 0,
+              "teamKills": 3
+            },
+            "tdx": {
+              "netWorth": 3987,
+              "earnedXP": 3922,
+              "lastHits": 32,
+              "denies": 16,
+              "m_iCreepKillGold": 1307,
+              "teamNetWorth": 11840,
+              "kills": 0,
+              "teamKills": 0
+            },
+            "delta": {
+              "netWorth": -375,
+              "earnedXP": 705,
+              "lastHits": 2,
+              "denies": -6,
+              "m_iCreepKillGold": 62,
+              "teamNetWorth": 991,
+              "kills": 0,
+              "teamKills": 3
+            }
+          }
+        ],
+        "creepGoldNote": "m_iCreepKillGold may include imps. No other gold field is added.",
+        "numericPass": false,
+        "qualified": true,
+        "unresolvedFaults": [
+          "RUNE-BOUNTY-CYCLE",
+          "LANE-CRIT-LAST-HIT"
+        ]
+      },
+      "report": "docs/BOT_MATCH_REGRESSION_9137472425.md"
     }
   ],
   "temporaryRollbacks": [
