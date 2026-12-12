@@ -1,0 +1,261 @@
+-- R362 top lane 9:51.6-9:53.633. Positions, HP, 3s totals and the two
+-- visible spell choices follow samples. Attacks, regen and damage split
+-- are synthetic. No private cooldown or exact engine path is assumed.
+local opening = dofile('tests/baseline/opening_trade_fixture.lua')
+local ability = dofile('tests/baseline/patch742_fixture.lua')('dragon_knight').ability
+local function scene()
+    local s = opening()
+    s.clock,s.game=591.600,742
+    s.env.BOT_MODE_ATTACK,s.env.BOT_MODE_RETREAT=2,4
+    s.env.BOT_ACTION_TYPE_ATTACK,s.env.DAMAGE_TYPE_MAGICAL,s.env.BOT_ACTION_TYPE_NONE=4,2,0
+    local b = s.bot.v
+    b.name,b.pid='npc_dota_hero_dragon_knight',3
+    b.x,b.y,b.hp,b.maxhp,b.range,b.damage,b.regen=-5765,5267,585,1240,150,85,5
+    b.mode,b.action,b.activity=2,4,1502
+    function s.bot:GetAssignedLane()return 1 end
+    function s.bot:WasRecentlyDamagedByTower()return false end
+    s.tower=s.unit{team=3,tower=true,building=true,x=-5275,y=6036,range=700}
+    s.towers={s.tower}
+    s.nearby={s.unit{pid=-1,team=3,x=-5714,y=5272,hp=251}}
+    s.j.GetTeamFountain=function()return {x=-7175,y=-6670}end
+    s.j.GetLocationTowardDistanceLocation=function(bot,point,step)
+        local loc=bot:GetLocation()
+        local k=step/s.env.GetUnitToLocationDistance(bot,point)
+        return {x=loc.x+k*(point.x-loc.x),y=loc.y+k*(point.y-loc.y)}
+    end
+    local function caster(pid,name,x,y,hp,range,spell,cost,damage)
+        local u=s.unit{hero=true,team=3,pid=pid,x=x,y=y,hp=hp,range=range,interval=4,
+            damage=60,point=.3,name='npc_dota_hero_'..name,mana=270}
+        local a=ability(spell)
+        a.special={damage=damage,AbilityDamage=damage,AbilityManaCost=cost,AbilityCastRange=700,
+            AbilityCastPoint=.3,projectile_speed=range==150 and 1000 or 0}
+        function a:GetCooldownTimeRemaining()error('private cooldown')end
+        function u:GetMana()return self.v.mana end
+        function u:GetAbilityInSlot(slot)if slot==0 then return a end end
+        return u
+    end
+    s.wk=caster(7,'skeleton_king',-5818,5289,1044,150,'skeleton_king_hellfire_blast',125,155)
+    s.target=caster(8,'shadow_shaman',-5377,5464,302,400,'shadow_shaman_ether_shock',105,140)
+    s.enemies={s.wk,s.target}
+    b.target=s.target
+    function s:budget(total)self.wk.v.damage=total-295-self.target.v.damage end
+    s:budget(457)
+    return s
+end
+local function late()
+    local s=scene()
+    local b=s.bot.v
+    s.clock=592.567
+    b.x,b.y,b.hp=-5518,5396,469
+    s.target.v.x,s.target.v.y,s.target.v.hp=-5344,5467,250
+    s:budget(606)
+    return s
+end
+
+local function testFirst()
+    local s=scene()
+    local emergency,risk=s.j.ShouldDisengageLane(s.bot)
+    assert(not emergency and risk.damage==457 and risk.towerDamage==0 and #risk.heroPlans==2, risk.damage)
+    assert(s.roam.GetDesire()==1.10,'591.600 no retreat before first tower release')
+    assert(not s.bot.publicLaneRetreat and #s.actions==0 and not risk.sideLaneRetreatRouting)
+    s.clock,s.bot.v.mode,s.bot.v.target=591.633,16,nil
+    s.roam.Think()
+    local leg=assert(s.bot.publicLaneRetreat)
+    assert(#s.movements()==1 and s.movements()[1]==leg.destination and s.bot:GetTarget()==nil)
+    assert(s.env.GetUnitToLocationDistance(s.tower,leg.destination)>s.env.GetUnitToUnitDistance(s.tower,s.bot))
+    assert(not s.j.LaneWithdrawalActive(s.bot),'ordinary trade pilot expanded')
+end
+
+local function follow()
+    local s=late()
+    local b=s.bot.v
+    assert(s.roam.GetDesire()==1.25 and not s.bot.publicLaneRetreat)
+    s.clock,b.mode,b.target=592.600,16,nil
+    -- A separate callback can sample the targetless frame before Think.
+    local emergency,pre=s.j.ShouldDisengageLane(s.bot)
+    assert(emergency and not pre.laneExit and not s.bot.publicLaneRetreat)
+    s.roam.Think()
+    assert(#s.movements()==1)
+    local leg=assert(s.bot.publicLaneRetreat,'592.600 submitted step forgotten')
+    local d=leg.destination
+    assert(math.abs(d.x+5599)<2 and math.abs(d.y-4801)<2,tostring(d.x)..','..tostring(d.y))
+    -- Synthetic intervening 30 Hz turn and walk. Include several frames
+    -- with an active order but no displacement and the WK still alongside.
+    local deadline=leg.deadline
+    b.action=s.env.BOT_ACTION_TYPE_MOVE_TO
+    for i=1,21 do
+        local p=math.max(0,i-3)/19
+        s.clock,b.x,b.y=592.600+i/30,-5518+36*p,5396-251*p
+        assert(s.roam.GetDesire()==1.25)
+        s.roam.Think()
+        assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg and leg.deadline==deadline,'reissued at '..s.clock)
+    end
+    s.clock,b.x,b.y,b.hp=593.333,-5482,5145,472
+    s.target.v.x,s.target.v.y,s.target.v.hp=-5185,5496,203
+    s.wk.v.x,s.wk.v.y=-5610,5339
+    s:budget(483)
+    return s,leg
+end
+
+local function testFinish()
+    local s,leg=follow()
+    local deadline=leg.deadline
+    local emergency,risk=s.j.ShouldDisengageLane(s.bot)
+    assert(not emergency and risk.damage==483 and risk.laneExit and risk.laneExit.reason=='finish-retreat-leg')
+    for i=1,3 do
+        assert(s.roam.GetDesire()==1.10)
+        s.roam.Think()
+        assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg and leg.deadline==deadline)
+        s.clock,s.bot.v.x,s.bot.v.y,s.bot.v.hp=593.633,-5493,5073,475
+        s:budget(434)
+    end
+    s.clock,s.bot.v.x,s.bot.v.y=594,leg.destination.x,leg.destination.y
+    assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+end
+local passed,failures=0,{}
+local function test(name,fn)
+    local ok,err=pcall(fn)
+    if ok then passed=passed+1 else failures[#failures+1]=name..': '..tostring(err) end
+end
+test('early break',testFirst)
+test('late move preserved',testFinish)
+test('592.033 confirmed uncommitted approach',function()
+    local s=scene()
+    s.clock,s.bot.v.x,s.bot.v.y=592.033,-5666,5334
+    assert(s.roam.GetDesire()==1.10)
+    s.roam.Think()
+    assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+end)
+test('fresh mode switch with cleared action',function()
+    local s=scene()
+    assert(s.roam.GetDesire()==1.10)
+    s.clock,s.bot.v.mode,s.bot.v.action,s.bot.v.target=591.633,16,0,nil
+    local _,pre=s.j.ShouldDisengageLane(s.bot)
+    assert(not pre.laneExit and not s.bot.publicLaneRetreat)
+    s.roam.Think()
+    assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+end)
+test('other side and hero',function()
+    local s=scene()
+    s.bot.GetAssignedLane=function()return 3 end
+    s.bot.v.name='npc_dota_hero_axe'
+    assert(s.roam.GetDesire()==1.10)
+end)
+test('projected attack exactly in range',function()
+    local s=scene()
+    local point=s.j.GetLocationTowardDistanceLocation(s.bot,s.target:GetLocation(),
+        s.env.GetUnitToUnitDistance(s.bot,s.target)-s.bot:GetAttackRange())
+    s.tower.v.range=s.env.GetUnitToLocationDistance(s.tower,point)
+    assert(s.roam.GetDesire()==1.10)
+end)
+test('observed missile cooldown removes spell from risk',function()
+    local s=scene()
+    s.bot.v.hp=750
+    assert(s.roam.GetDesire()==1.10)
+    s.clock=591.633
+    s.bot.v.projectiles={{caster=s.wk,ability=s.wk:GetAbilityInSlot(0),is_attack=false,location=s.wk:GetLocation()}}
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    s.clock,s.bot.v.projectiles=591.667,{}
+    local _,risk=s.j.ShouldDisengageLane(s.bot)
+    local src=s.bot.publicInterruptCasts.sources[s.j.GetObservedSourceKey(s.bot,s.wk)]
+    assert(src.untilReady.skeleton_king_hellfire_blast and risk.damage==302 and risk.spellDamage==140 and not risk.laneExit)
+end)
+local function forbidden()error('hidden or private input')end
+local function fogTarget(s)
+    s.target.v.hidden=true
+    s.target.GetTeam,s.target.GetHealth,s.target.GetLocation,s.target.GetMana=forbidden,forbidden,forbidden,forbidden
+end
+local function fogTower(s)
+    s.tower.v.hidden=true
+    s.tower.GetTeam,s.tower.GetLocation,s.tower.GetAttackRange=forbidden,forbidden,forbidden
+end
+local negatives={
+    {'no tower',function(s)s.towers={}end},
+    {'unseen tower',fogTower},
+    {'ruined tower',function(s)s.tower.v.dead=true end},
+    {'friendly tower',function(s)s.tower.v.team=2 end},
+    {'tower protects target only',function(s)s.tower.v.range=650 end},
+    {'target outside tower',function(s)s.target.v.y=5300 end},
+    {'no creep wave',function(s)s.nearby={}end},
+    {'displaced wave',function(s)s.env.GetAmountAlongLane=function()return {distance=601}end end},
+    {'no safe point',function(s)s.env.IsLocationPassable=function()return false end end},
+    {'mid',function(s)s.bot.GetAssignedLane=function()return 2 end end},
+    {'600 seconds',function(s)s.clock=600 end},
+    {'ranged form',function(s)s.bot.v.range=326 end},
+    {'no recent hit',function(s)s.bot.v.recentDamage=false end},
+    {'reserve boundary',function(s)s.bot.v.hp=829 end},
+    {'no spell mana',function(s)s.bot.v.hp,s.wk.v.mana=750,124 end},
+    {'safe one-shot',function(s)s.target.v.hp=85 end},
+    {'already in reach',function(s)s.bot.v.x,s.bot.v.y=-5550,5400 end},
+    {'no hostile target',function(s)s.bot.v.target=nil end},
+    {'hidden target',fogTarget},
+    {'suspected illusion',function(s)s.target.v.modifiers={modifier_illusion=true}end},
+    {'laning',function(s)s.bot.v.mode=1 end},
+    {'unrelated roam',function(s)s.bot.v.mode=16 end},
+    {'ordinary walk',function(s)s.bot.v.action=2 end},
+    {'actual attack target',function(s)s.bot.v.attackTarget=s.target end},
+    {'hero windup',function(s)s.bot.v.activity=1503 end},
+    {'creep attack',function(s)s.bot.v.attackTarget=s.nearby[1]end},
+    {'visible imminent last hit',function(s)s.nearby[1].v.hp=40 end},
+    {'creep target',function(s)s.bot.v.target=s.nearby[1] end},
+    {'spell',function(s)s.bot.v.casting=true end},
+    {'pre-cast',function(s)s.bot.GetCurrentActiveAbility=function()return {}end end},
+    {'channel',function(s)s.bot.v.channel=true end},
+    {'using',function(s)s.bot.v.using=true end},
+    {'queue',function(s)s.bot.v.queued=1 end},
+    {'rooted',function(s)s.bot.v.rooted=true end},
+}
+for _,case in ipairs(negatives)do
+    test(case[1],function()
+        local s=scene()
+        case[2](s)
+        local emergency,risk=s.j.ShouldDisengageLane(s.bot)
+        assert(not emergency and not risk.laneExit and not s.bot.publicLaneRetreat and #s.actions==0)
+    end)
+end
+for _,case in ipairs({
+    {'same-frame hero windup',function(s)s.bot.v.activity=1503 end},
+    {'same-frame new spell',function(s)s.bot.v.casting=true end},
+    {'same-frame queue',function(s)s.bot.v.queued=1 end},
+    {'same-frame low target',function(s)s.target.v.hp=50 end},
+    {'same-frame tower lost',fogTower},
+    {'same-frame target lost',fogTarget},
+    {'different target',function(s)s.bot.v.target=s.wk end},
+    {'unrelated order',function(s)s.bot.v.action=2 end},
+    {'expired selection',function(s)s.clock=591.900 end},
+    {'time reversal',function(s)s.clock=591.567 end},
+})do
+    test(case[1],function()
+        local s=scene()
+        assert(s.roam.GetDesire()==1.10)
+        s.bot.v.mode,s.bot.v.target=16,nil
+        case[2](s)
+        s.roam.Think()
+        assert(#s.actions==0 and not s.bot.publicLaneRetreat)
+    end)
+end
+for _,case in ipairs({
+    {'deadline',function(s,leg)s.clock=leg.deadline end},
+    {'completion radius',function(s,leg)s.bot.v.x,s.bot.v.y=leg.destination.x+96,leg.destination.y end},
+    {'loss of movement',function(s)s.bot.v.action=0 end},
+    {'new target',function(s)s.bot.v.target=s.target end},
+    {'safe again',function(s)s.bot.v.hp=900 end},
+    {'contact gone',function(s)s.enemies={}end},
+    {'blocked route',function(s)s.env.IsLocationPassable=function()return false end end},
+    {'new spell',function(s)s.bot.v.casting=true end},
+}) do
+    test(case[1],function()
+        local s,leg=follow()
+        case[2](s,leg)
+        assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat and #s.movements()==1)
+    end)
+end
+test('emergency with no eligible pursuit stays unchanged',function()
+    local s=late()
+    s.bot.v.target=nil
+    assert(s.roam.GetDesire()==1.25)
+    s.roam.Think()
+    assert(#s.movements()==1 and not s.bot.publicLaneRetreat)
+end)
+print(string.format('Melee tower exit: %d passed, %d failed',passed,#failures))
+assert(#failures==0,table.concat(failures,' / '))

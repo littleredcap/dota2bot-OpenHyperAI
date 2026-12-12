@@ -1578,14 +1578,18 @@ local laneTradeHealthReserve = 0.30
 local laneTradeRiskWindow = 3.0
 local laneTradeStep = 600
 local laneRetreatArrivalDistance = 96
-local function eligibleForTradeRetreat(bot, at)
-    if at < 0 or at >= 600 or not openingTradeActors[bot:GetUnitName()]
+local function inSideLaneWindow(bot, at)
+    if at < 0 or at >= 600
         or not bot:IsAlive() or bot:IsInvulnerable() then
         return false
     end
     local lane = bot:GetAssignedLane()
     return lane ~= nil and (lane == LANE_TOP or lane == LANE_BOT)
         and bot:DistanceFromFountain() > 750
+end
+
+local function eligibleForTradeRetreat(bot, at)
+    return openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot, at) or false
 end
 
 -- Only a projectile already tracking this visible enemy can reserve the
@@ -2053,10 +2057,75 @@ local function midFieldTradeExit(bot, risk, at, previous, selected)
     if destination then return {destination=destination,reason=reason,midField=true} end
 end
 
+-- A threatened melee approach can spend the last reserve before a tower
+-- fires. Use actual attack range for the projected contact point. The 50
+-- walk allowance only distinguishes an approach from an in-range attack.
+local function protectedMeleeApproach(bot,target,emergency)
+    if not J.IsValidHero(target) or target:GetTeam() ~= GetOpposingTeam()
+        or J.IsSuspiciousIllusion(target) or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return false end
+    local walk = GetUnitToUnitDistance(bot,target) - bot:GetAttackRange()
+    if walk <= 50 and not emergency then return false end
+    local contact = walk > 50 and J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk) or bot:GetLocation()
+    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
+        if J.IsValidBuilding(tower) and tower:GetTeam() == GetOpposingTeam()
+            and GetUnitToUnitDistance(target,tower) <= tower:GetAttackRange()
+            and GetUnitToLocationDistance(tower,contact) <= tower:GetAttackRange() then return true end
+    end
+    return false
+end
+
+-- A single short leg for other side-lane melee heroes. No general trade,
+-- remembered contacts, extra attack, or renewal after this leg.
+local function towerPursuitExit(bot,risk,at,previous,selected)
+    local mode = bot:GetActiveMode()
+    local picked = type(selected) == "table" and selected.pursuitTarget
+    if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and (picked or previous)))
+        or not inSideLaneWindow(bot,at) or bot:GetAttackRange() >= 326
+        or risk.heroDamage <= 0 or not bot:WasRecentlyDamagedByAnyHero(2.0)
+        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or bot:GetCurrentActiveAbility()
+        or bot:GetAttackTarget() ~= nil then return nil end
+    local hp,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
+    if hp-risk.damage >= reserve then return nil end
+    local action,target = bot:GetCurrentActionType(),bot:GetTarget()
+    if previous then
+        if not previous.towerChase or at < previous.started or at >= previous.deadline
+            or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance
+            or action ~= BOT_ACTION_TYPE_MOVE_TO or target ~= nil
+            or not IsLocationPassable(previous.destination) then return nil end
+        -- Do not replace an active emergency order merely because an
+        -- interceptor is still alongside during the first turn. Once lethal
+        -- danger clears, continuation is voluntary and needs a safe route.
+        if not risk.disengage and (J.HasLaningCreepShot(bot,0.1,true)
+            or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination) then return nil end
+        return {destination=previous.destination,reason="finish-retreat-leg",towerChase=true}
+    end
+    -- Mode selection can clear the raw target before Think. Only the
+    -- selected approach may bridge that switch, with live checks again.
+    if picked and (at < selected.pickedAt or at-selected.pickedAt > 0.10 or (target and target ~= picked)) then return nil end
+    if picked and mode == BOT_MODE_TEAM_ROAM and not target then
+        if action ~= BOT_ACTION_TYPE_ATTACK and action ~= BOT_ACTION_TYPE_NONE then return nil end
+        target = picked
+    elseif action ~= BOT_ACTION_TYPE_ATTACK then return nil end
+    if not protectedMeleeApproach(bot,target,risk.disengage)
+        or not initialLaneTradeExitReason(bot,risk,hp,reserve)
+        or J.HasLaningCreepShot(bot,0.1,true) then return nil end
+    -- Preserve the existing emergency order. Only the earlier voluntary
+    -- break needs a new screened destination.
+    local destination
+    if risk.disengage then destination = J.GetLaneRetreatDestination(bot,risk)
+    else destination = selectLaneRetreatWaypoint(bot,nil,risk) end
+    if destination then
+        return {destination=destination,reason="tower-pursuit",towerChase=true,pursuitTarget=target,pickedAt=at}
+    end
+end
+
 local function laneTradeExit(bot, risk, at, selected)
     local previous = bot.publicLaneRetreat
     if not eligibleForTradeRetreat(bot, at) or (previous and at < previous.started) then
         local exit = midFieldTradeExit(bot,risk,at,previous,selected)
+        if not exit then
+            exit = towerPursuitExit(bot,risk,at,previous,selected)
+        end
         if not exit then bot.publicLaneRetreat = nil end
         bot.publicSummonTowerStep = nil
         return exit
@@ -2128,7 +2197,8 @@ end
 function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local at = DotaTime()
     local midField = risk and risk.laneExit and risk.laneExit.midField
-    if not (midField or eligibleForTradeRetreat(bot, at)) or not IsLocationPassable(destination) then return end
+    local towerChase = risk and risk.laneExit and risk.laneExit.towerChase
+    if not (midField or towerChase or eligibleForTradeRetreat(bot, at)) or not IsLocationPassable(destination) then return end
     if risk and risk.laneExit and risk.laneExit.summon then
         bot.publicSummonTowerStep = risk.laneExit.summon
     end
@@ -2143,13 +2213,13 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local distance = GetUnitToLocationDistance(bot, destination)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
-        midField = midField,
+        midField = midField, towerChase = towerChase,
         started = at, deadline = at + walk + 1.0,
         destination = destination, contacts=previous and previous.contacts or {},
         anchorTower = risk and risk.nextRetreatAnchor or nil,
         goal = risk and risk.nextRetreatGoal or nil,
     }
-    if risk and not midField then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end
+    if risk and not midField and not towerChase then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end
 end
 
 -- Only the selected TeamRoam Think writes the movement command.
@@ -2163,7 +2233,8 @@ function J.ShouldDisengageLane(bot, selected)
     local old = bot.publicLaneThreat
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
         and old.teleporting==teleporting
-        and not (old.risk.laneExit and old.risk.laneExit.midField)
+        and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase))
+        and not (type(selected) == "table" and selected.towerChase)
         and (not old.risk.laneExit or not old.risk.laneExit.summon or summonTowerApproach(bot,true))
         and not (selected and not old.risk.disengage and not old.risk.laneExit
             and old.risk.sideLaneRetreatRouting and summonTowerApproach(bot,true)) then

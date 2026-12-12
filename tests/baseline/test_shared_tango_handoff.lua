@@ -201,5 +201,49 @@ test('newly evaluated withdrawal before the next leg blocks a gift',function()
  assert(s:consider()==0 and s:submit()==false and #s.actions==0)
 end)
 
+-- R362: the spare branch occupied the next free main slot. A second
+-- spare branch in the stash is not an immediate inventory competitor.
+local function crowded()
+ local s=setup();s.clock=199.567;s.bot.hp=390;s.bot.maxhp=740
+ s.ally.hp=533;s.ally.maxhp=860;s.allyItems={}
+ for n,name in ipairs({'branches','flask','quelling_blade','magic_stick','gauntlets','circlet'})do
+  s.allyItems[n-1]=s:makeItem('item_'..name,name=='flask' and 1 or 0)
+ end
+ s.allyItems[7]=s:makeItem('item_branches')
+ return s
+end
+test('R362 full hand with another branch in backpack preserves the gift',function()
+ local s=crowded()
+ assert(s:consider()==0)
+ assert(s:submit()==false and #s.actions==0 and s.j.Role.fLastGiveTangoTime==-90)
+end)
+test('late competition between selection and submission does not spend a charge',function()
+ local s=crowded();s.allyItems[7]=nil;assert(s:consider()>0)
+ s.allyItems[8]=s:makeItem('item_branches')
+ assert(s:submit()==false and #s.actions==0 and s.j.Role.fLastGiveTangoTime==-90)
+end)
+test('a newly free main slot permits the normal handoff immediately',function()
+ local s=crowded();assert(s:consider()==0);s.clock=200;s.allyItems[5]=nil
+ assert(s:consider()>0 and s:submit()~=false and #s.actions==1)
+end)
+test('a filled opening still defers until the competing branch is gone',function()
+ local s=crowded()
+ for i=1,4 do s.clock=s.clock+.1;assert(s:consider()==0 and s:submit()==false)end
+ s.allyItems[9],s.allyItems[7]=s.allyItems[7],nil
+ assert(s:consider()>0 and s:submit()~=false and #s.actions==1)
+end)
+test('unrelated backpack contents are not treated as spare branches',function()
+ local s=crowded();s.allyItems[7]=s:makeItem('item_clarity',1)
+ assert(s:consider()>0)
+end)
+test('existing R355 R356 full hand and empty backpack are still eligible',function()
+ local s=crowded();s.allyItems[7]=nil
+ assert(s:consider()>0 and s:submit()~=false and #s.actions==1)
+end)
+test('a branch cannot consume the last healing charge of the hurt donor',function()
+ local s=crowded();s.allyItems[5]=nil;s.item=s:makeItem('item_tango',1)
+ assert(s:consider()==0 and s:submit()==false and #s.actions==0)
+end)
+
 for _,e in ipairs(errors)do io.stderr:write(e..'\n')end
 print(string.format('Shared Tango handoff: %d passed, %d failed',passed,#errors));if #errors>0 then os.exit(1)end

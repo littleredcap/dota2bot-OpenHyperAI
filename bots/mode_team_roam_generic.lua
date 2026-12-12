@@ -107,14 +107,14 @@ function GetDesire()
         if emergency then
             if bot:HasModifier("modifier_teleporting") or not (risk and risk.sideLaneRetreatRouting)
                 or J.GetLaneRetreatDestination(bot,risk)~=nil then
-                selectedRetreat = true
+                selectedRetreat = risk and risk.laneExit or true
                 return BOT_MODE_DESIRE_ABSOLUTE * 1.25
             end
             return BOT_MODE_DESIRE_NONE
         end
         if risk and risk.laneExit and not J.CanNotUseAction(bot)
             and not bot:IsRooted() and not J.IsAttacking(bot) then
-            selectedRetreat = true
+            selectedRetreat = risk and risk.laneExit or true
             return BOT_MODE_DESIRE_ABSOLUTE * 1.10
         end
     else

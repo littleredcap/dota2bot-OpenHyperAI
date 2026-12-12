@@ -782,18 +782,32 @@ local function shareTangoAllowed(item,ally)
     local range=item:GetCastRange()
     if range<=0 or GetUnitToUnitDistance(bot,ally)>range then return false end
     if ally:GetMaxHealth()-ally:GetHealth()<=200 or ally:HasModifier("modifier_tango_heal")
-        or ally:HasModifier("modifier_flask_healing") or ally:HasModifier("modifier_fountain_aura_buff")
-        or sharedTangoMainSlot(ally)==nil then return false end
-    local empty=false
+        or ally:HasModifier("modifier_flask_healing") or ally:HasModifier("modifier_fountain_aura_buff") then return false end
+    local slotForGift=sharedTangoMainSlot(ally)
+    if slotForGift==nil then return false end
+    local replaceBranch=ally:GetItemInSlot(slotForGift)~=nil
+    local empty,competingBranch=false,false
     for slot=0,8 do
         local carried=ally:GetItemInSlot(slot)
         if carried==nil then empty=true
         else
             local name=carried:GetName()
             if (name=="item_tango" or name=="item_tango_single") and carried:GetCurrentCharges()>0 then return false end
+            if slot>=6 and name=="item_branches" then competingBranch=true end
         end
     end
     if not empty then return false end
+    -- Only a displaced branch can make room. An additional carried branch
+    -- can reclaim the opening before the expiring gift becomes usable.
+    -- Recheck on the next ordinary item pass, without starting a cooldown.
+    if replaceBranch and competingBranch then
+        if bot.xingyiLaneSafetyTrace and at>=(bot.xyTangoSlotTraceAt or -90)+1 then
+            bot.xyTangoSlotTraceAt=at
+            print(string.format("[XY tango-share-defer] t=%.3f donor=%s recipient=%s reason=branch-in-backpack",
+                at,bot:GetUnitName(),ally:GetUnitName()))
+        end
+        return false
+    end
     if withdrawalOwnsTangoAction(at) then
         -- Otherwise-qualified candidates only; this is a throttled trace,
         -- never an opportunity count or another ownership timer.

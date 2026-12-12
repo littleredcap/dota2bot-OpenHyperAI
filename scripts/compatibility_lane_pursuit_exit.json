@@ -1,0 +1,228 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "9e0a5925debdaa5efe75d8c858b9f69280b37aad",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "931c19d465b8d6832b79d3ac3a80baa1757c43e5d9496689bdae541c1471bfaf",
+      "resultSha256": "25ae5a69e9c1bd7a18a261c440db7ead106c4310641cabd99cad62bbea418256",
+      "issues": [
+        "LANE-EXIT-REENTRY"
+      ],
+      "operations": [
+        {
+          "startLine": 1580,
+          "before": [
+            "local function eligibleForTradeRetreat(bot, at)\r\n",
+            "    if at < 0 or at >= 600 or not openingTradeActors[bot:GetUnitName()]\r\n"
+          ],
+          "after": [
+            "local function inSideLaneWindow(bot, at)\r\n",
+            "    if at < 0 or at >= 600\r\n"
+          ]
+        },
+        {
+          "startLine": 1588,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "local function eligibleForTradeRetreat(bot, at)\r\n",
+            "    return openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot, at) or false\r\n"
+          ]
+        },
+        {
+          "startLine": 2055,
+          "before": [],
+          "after": [
+            "-- A threatened melee approach can spend the last reserve before a tower\r\n",
+            "-- fires. Use actual attack range for the projected contact point. The 50\r\n",
+            "-- walk allowance only distinguishes an approach from an in-range attack.\r\n",
+            "local function protectedMeleeApproach(bot,target,emergency)\r\n",
+            "    if not J.IsValidHero(target) or target:GetTeam() ~= GetOpposingTeam()\r\n",
+            "        or J.IsSuspiciousIllusion(target) or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return false end\r\n",
+            "    local walk = GetUnitToUnitDistance(bot,target) - bot:GetAttackRange()\r\n",
+            "    if walk <= 50 and not emergency then return false end\r\n",
+            "    local contact = walk > 50 and J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk) or bot:GetLocation()\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do\r\n",
+            "        if J.IsValidBuilding(tower) and tower:GetTeam() == GetOpposingTeam()\r\n",
+            "            and GetUnitToUnitDistance(target,tower) <= tower:GetAttackRange()\r\n",
+            "            and GetUnitToLocationDistance(tower,contact) <= tower:GetAttackRange() then return true end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- A single short leg for other side-lane melee heroes. No general trade,\r\n",
+            "-- remembered contacts, extra attack, or renewal after this leg.\r\n",
+            "local function towerPursuitExit(bot,risk,at,previous,selected)\r\n",
+            "    local mode = bot:GetActiveMode()\r\n",
+            "    local picked = type(selected) == \"table\" and selected.pursuitTarget\r\n",
+            "    if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and (picked or previous)))\r\n",
+            "        or not inSideLaneWindow(bot,at) or bot:GetAttackRange() >= 326\r\n",
+            "        or risk.heroDamage <= 0 or not bot:WasRecentlyDamagedByAnyHero(2.0)\r\n",
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or bot:GetCurrentActiveAbility()\r\n",
+            "        or bot:GetAttackTarget() ~= nil then return nil end\r\n",
+            "    local hp,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "    if hp-risk.damage >= reserve then return nil end\r\n",
+            "    local action,target = bot:GetCurrentActionType(),bot:GetTarget()\r\n",
+            "    if previous then\r\n",
+            "        if not previous.towerChase or at < previous.started or at >= previous.deadline\r\n",
+            "            or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance\r\n",
+            "            or action ~= BOT_ACTION_TYPE_MOVE_TO or target ~= nil\r\n",
+            "            or not IsLocationPassable(previous.destination) then return nil end\r\n",
+            "        -- Do not replace an active emergency order merely because an\r\n",
+            "        -- interceptor is still alongside during the first turn. Once lethal\r\n",
+            "        -- danger clears, continuation is voluntary and needs a safe route.\r\n",
+            "        if not risk.disengage and (J.HasLaningCreepShot(bot,0.1,true)\r\n",
+            "            or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination) then return nil end\r\n",
+            "        return {destination=previous.destination,reason=\"finish-retreat-leg\",towerChase=true}\r\n",
+            "    end\r\n",
+            "    -- Mode selection can clear the raw target before Think. Only the\r\n",
+            "    -- selected approach may bridge that switch, with live checks again.\r\n",
+            "    if picked and (at < selected.pickedAt or at-selected.pickedAt > 0.10 or (target and target ~= picked)) then return nil end\r\n",
+            "    if picked and mode == BOT_MODE_TEAM_ROAM and not target then\r\n",
+            "        if action ~= BOT_ACTION_TYPE_ATTACK and action ~= BOT_ACTION_TYPE_NONE then return nil end\r\n",
+            "        target = picked\r\n",
+            "    elseif action ~= BOT_ACTION_TYPE_ATTACK then return nil end\r\n",
+            "    if not protectedMeleeApproach(bot,target,risk.disengage)\r\n",
+            "        or not initialLaneTradeExitReason(bot,risk,hp,reserve)\r\n",
+            "        or J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "    -- Preserve the existing emergency order. Only the earlier voluntary\r\n",
+            "    -- break needs a new screened destination.\r\n",
+            "    local destination\r\n",
+            "    if risk.disengage then destination = J.GetLaneRetreatDestination(bot,risk)\r\n",
+            "    else destination = selectLaneRetreatWaypoint(bot,nil,risk) end\r\n",
+            "    if destination then\r\n",
+            "        return {destination=destination,reason=\"tower-pursuit\",towerChase=true,pursuitTarget=target,pickedAt=at}\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2059,
+          "before": [],
+          "after": [
+            "        if not exit then\r\n",
+            "            exit = towerPursuitExit(bot,risk,at,previous,selected)\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 2130,
+          "before": [
+            "    if not (midField or eligibleForTradeRetreat(bot, at)) or not IsLocationPassable(destination) then return end\r\n"
+          ],
+          "after": [
+            "    local towerChase = risk and risk.laneExit and risk.laneExit.towerChase\r\n",
+            "    if not (midField or towerChase or eligibleForTradeRetreat(bot, at)) or not IsLocationPassable(destination) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 2145,
+          "before": [
+            "        midField = midField,\r\n"
+          ],
+          "after": [
+            "        midField = midField, towerChase = towerChase,\r\n"
+          ]
+        },
+        {
+          "startLine": 2151,
+          "before": [
+            "    if risk and not midField then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end\r\n"
+          ],
+          "after": [
+            "    if risk and not midField and not towerChase then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end\r\n"
+          ]
+        },
+        {
+          "startLine": 2165,
+          "before": [
+            "        and not (old.risk.laneExit and old.risk.laneExit.midField)\r\n"
+          ],
+          "after": [
+            "        and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase))\r\n",
+            "        and not (type(selected) == \"table\" and selected.towerChase)\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "3e102be33116f81de3d8f0efc6051221421ddbb06a894d16e4ccd3e169ba7097",
+      "resultSha256": "eb590143f1ed824d4d3fe9275ac81b79ec60cd96fdfcc8f77f849e69ba68b967",
+      "issues": [
+        "LANE-EXIT-REENTRY"
+      ],
+      "operations": [
+        {
+          "startLine": 109,
+          "before": [
+            "                selectedRetreat = true\r\n"
+          ],
+          "after": [
+            "                selectedRetreat = risk and risk.laneExit or true\r\n"
+          ]
+        },
+        {
+          "startLine": 116,
+          "before": [
+            "            selectedRetreat = true\r\n"
+          ],
+          "after": [
+            "            selectedRetreat = risk and risk.laneExit or true\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "1f68315975f24b3859fc4b5383a4552ae104b0ba77c709bbf1b7f497d23e0d70",
+      "resultSha256": "89b87bbb8f33e44bc038bbe0bd9a74aaa99dc7beba6c90821df397ec32fcd39a",
+      "issues": [
+        "SHARED-TANGO-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 784,
+          "before": [
+            "        or ally:HasModifier(\"modifier_flask_healing\") or ally:HasModifier(\"modifier_fountain_aura_buff\")\r\n",
+            "        or sharedTangoMainSlot(ally)==nil then return false end\r\n",
+            "    local empty=false\r\n"
+          ],
+          "after": [
+            "        or ally:HasModifier(\"modifier_flask_healing\") or ally:HasModifier(\"modifier_fountain_aura_buff\") then return false end\r\n",
+            "    local slotForGift=sharedTangoMainSlot(ally)\r\n",
+            "    if slotForGift==nil then return false end\r\n",
+            "    local replaceBranch=ally:GetItemInSlot(slotForGift)~=nil\r\n",
+            "    local empty,competingBranch=false,false\r\n"
+          ]
+        },
+        {
+          "startLine": 793,
+          "before": [],
+          "after": [
+            "            if slot>=6 and name==\"item_branches\" then competingBranch=true end\r\n"
+          ]
+        },
+        {
+          "startLine": 796,
+          "before": [],
+          "after": [
+            "    -- Only a displaced branch can make room. An additional carried branch\r\n",
+            "    -- can reclaim the opening before the expiring gift becomes usable.\r\n",
+            "    -- Recheck on the next ordinary item pass, without starting a cooldown.\r\n",
+            "    if replaceBranch and competingBranch then\r\n",
+            "        if bot.xingyiLaneSafetyTrace and at>=(bot.xyTangoSlotTraceAt or -90)+1 then\r\n",
+            "            bot.xyTangoSlotTraceAt=at\r\n",
+            "            print(string.format(\"[XY tango-share-defer] t=%.3f donor=%s recipient=%s reason=branch-in-backpack\",\r\n",
+            "                at,bot:GetUnitName(),ally:GetUnitName()))\r\n",
+            "        end\r\n",
+            "        return false\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

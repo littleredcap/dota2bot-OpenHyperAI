@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R362: 组合击杀1比1，龙骑中途折返被击杀; 资产 +268、兵金 +712、经验 +509、正补 +14、反补 +2，击杀1比1，全队资产 +2150",
+  "runtimeStatus": "R362 tower pursuit and shared Tango. 1784 checks, 143 syntax files, 58 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "1f68315975f24b3859fc4b5383a4552ae104b0ba77c709bbf1b7f497d23e0d70",
+    "ability_item_usage_generic.lua": "89b87bbb8f33e44bc038bbe0bd9a74aaa99dc7beba6c90821df397ec32fcd39a",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "1cd184a4e1370aec02d7c824956eaa5970f1e6c2316f4309e0b249f74467e3cd",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "3e102be33116f81de3d8f0efc6051221421ddbb06a894d16e4ccd3e169ba7097",
+    "mode_team_roam_generic.lua": "eb590143f1ed824d4d3fe9275ac81b79ec60cd96fdfcc8f77f849e69ba68b967",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "931c19d465b8d6832b79d3ac3a80baa1757c43e5d9496689bdae541c1471bfaf"
+    "FunLib/jmz_func.lua": "25ae5a69e9c1bd7a18a261c440db7ead106c4310641cabd99cad62bbea418256"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -601,6 +601,13 @@
           "MID-FIELD-TRADE"
         ],
         "patchSha256": "936666d3bf82233e3a09cbfd69fab48ba95b8770bbca496fddcccc693517d5cd"
+      },
+      {
+        "kind": "lane-pursuit-exit",
+        "issues": [
+          "LANE-EXIT-REENTRY"
+        ],
+        "patchSha256": "641eb2f60f7f40066f01949197f3e7bb5ce510641f58d1345e1cc58da6f45b3f"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -714,6 +721,13 @@
           "FAR-TANGO-TOWER"
         ],
         "patchSha256": "e826b3a3c70d80b90973bd6890c5fcbcd56f76f875b3edb89ae7c80eea4fc22f"
+      },
+      {
+        "kind": "lane-pursuit-exit",
+        "issues": [
+          "SHARED-TANGO-HANDOFF"
+        ],
+        "patchSha256": "641eb2f60f7f40066f01949197f3e7bb5ce510641f58d1345e1cc58da6f45b3f"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1486,6 +1500,13 @@
           "TOWER-DENY-EXPOSURE"
         ],
         "patchSha256": "936666d3bf82233e3a09cbfd69fab48ba95b8770bbca496fddcccc693517d5cd"
+      },
+      {
+        "kind": "lane-pursuit-exit",
+        "issues": [
+          "LANE-EXIT-REENTRY"
+        ],
+        "patchSha256": "641eb2f60f7f40066f01949197f3e7bb5ce510641f58d1345e1cc58da6f45b3f"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1567,17 +1588,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 142,
-    "luaTestEntries": 57,
-    "behaviorChecks": 1717,
+    "lua51Syntax": 143,
+    "luaTestEntries": 58,
+    "behaviorChecks": 1784,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R362-same-policy1valid1numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 1717,
+    "status": "R362 tower pursuit and shared Tango, complete 1784/143syntax/58entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 1784,
     "lastCompleteVerification": {
       "behaviorCode": "3cd90971968d0156102a1310666ea53c11f4e81b",
       "lua51Syntax": 142,
@@ -1585,9 +1606,9 @@
       "behaviorChecks": 1717,
       "evidence": "docs/BOT_LANE_EXPOSURE_20261212.md"
     },
-    "targetedBehaviorChecks": 92,
+    "targetedBehaviorChecks": 114,
     "targetedLuaTestEntries": 2,
-    "modifiedLuaSyntaxChecks": 4,
+    "modifiedLuaSyntaxChecks": 5,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,
