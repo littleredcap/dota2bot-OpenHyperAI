@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "One contested deny check for bids and commit. A pre-contact tower crossing by a summon pursuit uses the existing lane exit. Field source budget trace is read-only. 1341 checks, 130 syntax files, 45 entries and strict origin passed. Unplayed, new cohort 0 of 5.",
+  "runtimeStatus": "R357: 下路零死亡，兵金少44，已消耗物品价值多770; R357 bottom -44/-911 team +1356. Zero deaths, 770 extra consumed item value. Inspect tower loss, allied recovery and rune cycle boundaries.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "3128c3885dda5784fd4191618bfc42f240c86687814abebf895d74e281c4755b",
@@ -1463,10 +1463,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R356 early lane approach;complete1341/130syntax/45entries;strict-origin;unplayed/new-cohort0of5",
+    "status": "R357-same-policy1valid0numericPass;one valid, zero passes, tower and salve review pending",
     "expectedBehaviorChecks": 1341,
     "lastCompleteVerification": {
       "behaviorCode": "a131c5b7f1bbb159563712e0774f4647ba57ca36",
@@ -2661,6 +2661,29 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9136788489.md"
+    },
+    {
+      "round": 357,
+      "matchId": "9136822621",
+      "code": "a131c5b7f1bbb159563712e0774f4647ba57ca36",
+      "clientBuild": 7029,
+      "sourceRevision": 11336523,
+      "complete": true,
+      "qualified": true,
+      "qualificationNote": "",
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -59.4,
+      "formalClock": "10:00.73",
+      "actualEndSeconds": 603.5333333333333,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -44,
+        "bottomNetWorthDelta": -911,
+        "teamNetWorthDelta": 1356
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9136822621.md"
     }
   ],
   "temporaryRollbacks": [
