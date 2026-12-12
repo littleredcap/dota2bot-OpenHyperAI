@@ -6,8 +6,8 @@ local function up(fn,key,replace)
   if k==key then if replace then debug.setupvalue(fn,i,replace)end;return v end
  end;error('missing actual callback '..key)
 end
-local function setup(single)
- local s=fixture('shadow_shaman');s.clock=120;s.bot.hp=400;s.bot.maxhp=800;s.treeOrder={1,2}
+local function setup(single,hero)
+ local s=fixture(hero or 'shadow_shaman');s.clock=120;s.bot.hp=400;s.bot.maxhp=800;s.treeOrder={1,2}
  s.env.BOT_MODE_LANING=1;s.env.BOT_MODE_ATTACK=2;s.env.BOT_MODE_RETREAT=3
  s.j.Role.fLastGiveTangoTime=-90;s.bot.GetTarget=function()return s.target end
  s.bot.GetAttackTarget=function()return s.attackTarget end;s.bot.DistanceFromFountain=function()return s.base or 7000 end
@@ -191,6 +191,126 @@ end)
 test('a late attack windup keeps its target over a tree',function()
  local s=exiting(120);assert(s:considerTree()>0);s.j.IsAttacking=function()return true end
  assert(s:issueTree()==false and #s.actions==0)
+end)
+
+-- R359 462.533-462.600. The two projectile positions are a reconstruction,
+-- not unlogged combat facts. Vary both arrivals and the submit-time state.
+local function towerTree(single)
+ local s=setup(single,'skeleton_king')
+ local b=s.bot
+ s.clock=462.600;s.env.GameTime=function()return s.clock+152.06668 end
+ s.env.LANE_BOT=3;s.env.LANE_TOP=1;s.env.BOT_MODE_TEAM_ROAM=16
+ b.GetAssignedLane=function()return 3 end
+ b.hp=808;b.maxhp=1010;b.damage=78;b.range=150;b.level=4
+ b.GetAttackPoint=function()return .446 end
+ b.GetCurrentMovementSpeed=function()return 310 end
+ s.treeOrder={1};s.trees[1].x=-699.2
+ s.item.GetCastRange=function()return 165 end
+ local c,t=s.unit(89.3),s.unit(-600)
+ c.name='npc_dota_creep_badguys_melee';c.hp=218;c.maxhp=550;c.regen=1.5;c.hero=false
+ c.GetPlayerID=function()return -1 end
+ c.GetActualIncomingDamage=function(_,raw)return raw*8/9 end
+ t.team=2;t.hero=false;t.damage=90;t.target=c
+ t.IsTower=function()return true end;t.IsBuilding=t.IsTower
+ t.IsStunned=function()return false end;t.GetAttackProjectileSpeed=function()return 750 end
+ s.friendlyTowers={t};s.tower=t;s.creep=c
+ function s:shots(...)
+  c.projectiles={}
+  for _,eta in ipairs({...})do c.projectiles[#c.projectiles+1]={caster=t,is_attack=true,location={x=c.x-eta*750,y=0}}end
+ end
+ s:shots(.20,1.02)
+ s.risk={damage=43,unsafe=false,disengage=false}
+ function s:sample()
+  b.publicLaneThreat={at=s.clock,hp=b.hp,x=0,y=0,teleporting=false,risk=self.risk}
+ end
+ s:sample()
+ function s:considerTree()return self.x.ConsiderItemDesire[self.item:GetName()](self.item)end
+ function s:issueTree()return self.x.SetUseItem(self.item,1,'tree','test')end
+ return s
+end
+test('R359 a later public tower projectile makes a long Tango approach costly',function()
+ local s=towerTree()
+ local hit=s.j.GetLaneTowerLastHit(s.bot,s.creep,s.bot.damage)
+ assert(hit.towerDamage==90 and not hit.canLastHit and not hit.expires)
+ assert(s:considerTree()==0,'distant tree selected despite tower window')
+ assert(s:issueTree()==false and #s.actions==0,'distant Tango reached the writer')
+ s:expect(nil)
+end)
+test('a second tower projectile appearing before item submission wins',function()
+ local s=towerTree();s:shots(.2);assert(s:considerTree()>0)
+ s:shots(.2,1.02);assert(s:issueTree()==false and #s.actions==0)
+end)
+test('the current tower-assisted last hit also takes precedence',function()
+ local s=towerTree();s.creep.hp=139;s:expect(nil)
+end)
+test('first impact enters the window before the second one kills',function()
+ local s=towerTree();s.creep.hp=139;s:shots(.60,1.42);s:expect(nil)
+end)
+test('a short Tango walk entirely covered by attack cooldown needs no wait',function()
+ local s=towerTree();s.trees[1].x=200;s.creep.hp=139
+ s.bot.GetLastAttackTime=function()return s.env.GameTime()-.2 end
+ s:shots(.20);s:expect(1)
+end)
+test('received Tango uses the same tree boundary',function()towerTree(true):expect(nil)end)
+test('retry stays read only and releases when the opportunity disappears',function()
+ local s=towerTree();s:expect(nil);s:expect(nil);assert(not s.cleared and s.bot:GetTarget()==nil)
+ s:shots();s:expect(1)
+end)
+test('a tree in cast range remains available',function()
+ local s=towerTree();s.treeOrder={1,2};s.trees[2].x=165;s:expect(2)
+end)
+test('a short approach that finishes before the window is fine',function()
+ local s=towerTree();s.trees[1].x=200;s:expect(1)
+end)
+test('an unlaunched future tower shot is not invented',function()
+ local s=towerTree();s:shots(.2);s:expect(1)
+end)
+test('tower kills before the earliest attack',function()
+ local s=towerTree();s.creep.hp=60;s:expect(1)
+end)
+test('too healthy to last hit after both shots',function()
+ local s=towerTree();s.creep.hp=s.creep.maxhp;s:expect(1)
+end)
+test('never move into danger to reserve a tower hit',function()
+ local s=towerTree();s.creep.x=151;s:shots(.2,1.02);s:expect(1)
+end)
+test('no visible tower',function()
+ local s=towerTree();s.tower.visible=false
+ s.tower.GetAttackTarget=function()error('fogged tower')end;s:expect(1)
+end)
+test('no vision of target',function()
+ local s=towerTree();s.creep.visible=false
+ s.creep.GetTeam=function()error('fogged creep')end;s:expect(1)
+end)
+test('no selected tower target',function()
+ local s=towerTree();s.tower.target=nil;s:expect(1)
+end)
+test('summons do not claim a tower window',function()
+ local s=towerTree();s.creep.name='npc_dota_warlock_golem';s:expect(1)
+end)
+test('urgent recovery remains available',function()
+ local s=towerTree();s.bot.hp=210;s:sample();s:expect(1)
+end)
+test('danger before the next trade takes priority over farm',function()
+ local s=towerTree();s.risk.damage=550;s:expect(1)
+end)
+test('active retreat retains its original no-walk rule',function()
+ local s=towerTree();s.risk.laneExit={};s.creep.hp=550;s:expect(nil)
+end)
+test('disarmed hero has no tower last hit',function()
+ local s=towerTree();s.bot.IsDisarmed=function()return true end;s:expect(1)
+end)
+test('ordinary late game untouched',function()
+ local s=towerTree();s.clock=600;s:expect(1)
+end)
+test('mid untouched',function()
+ local s=towerTree();s.bot.GetAssignedLane=function()return 2 end;s:expect(1)
+end)
+test('bounded log identifies one decision without creating an attack bid',function()
+ local s=towerTree();s.bot.xingyiLaneSafetyTrace=true;local lines={}
+ s.env.print=function(line)lines[#lines+1]=line end
+ s:expect(nil);s:expect(nil);assert(#lines==1 and lines[1]:find('reason=tower-hit',1,true))
+ assert(s.bot.publicTowerHitTrace==nil)
 end)
 
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end

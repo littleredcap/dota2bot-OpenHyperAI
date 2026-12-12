@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R359: 同组合击杀持平，塔下远树和火枪换血需修正; Pair kills 0-0, net -289, creep -22, team +722. Review open.",
+  "runtimeStatus": "R359 distant tree and Sniper field trade. 1631 checks, 140 syntax files, 55 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "3128c3885dda5784fd4191618bfc42f240c86687814abebf895d74e281c4755b",
+    "ability_item_usage_generic.lua": "1f68315975f24b3859fc4b5383a4552ae104b0ba77c709bbf1b7f497d23e0d70",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "f4985fd8f1cb8457a2b3e2d7c8c2e41e423599a4174a733fec8cd0af8c6d86ec",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "7887da664fa13002d1c94a0bbb1c96a4c2c1fc062b178602dbe6eeab62d964c3",
+    "mode_team_roam_generic.lua": "30044a5dbdb4dde8f8702059d92c8db010f27fcff05274450c91f17adf91c5b2",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -151,7 +151,7 @@
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
     "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
     "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
-    "BotLib/hero_sniper.lua": "b38b8eec16ede6d780eb475075ee252cd536cc779de1101ba74cead311271c5a",
+    "BotLib/hero_sniper.lua": "e4d503f79536626f087efa00ed5ee88d056fbef1db17daba7a98d754eb452a96",
     "BotLib/hero_spectre.lua": "79b41f5f7388abf3c521422fbfe169d4875e8a21399bb1e413124a258b6ba712",
     "BotLib/hero_sven.lua": "acec98ef3e8dc22bfe377d3468cf960411eef1e5e59d8bba6bc087b7ada16023",
     "BotLib/hero_templar_assassin.lua": "8da1d37befb37874af2a06d88c13f56d70845d25ff72a132df6cf453d92c63ee",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "0d75b80afa0da1e9415e9ca9028b92c5d78137ccec38ce549b9928e1983dd0c2"
+    "FunLib/jmz_func.lua": "d02f8b27c99ca25652fe1336bbd407e3c56ab7c32db68b990908cb954837d636"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -586,6 +586,14 @@
           "DENY-SELECTION"
         ],
         "patchSha256": "cd3ec72abb53f69393697249b6c8dd1b4ad81714809183e22a42190e8f2926e9"
+      },
+      {
+        "kind": "lane-recovery-window",
+        "issues": [
+          "FAR-TANGO-TOWER",
+          "MID-FIELD-TRADE"
+        ],
+        "patchSha256": "e826b3a3c70d80b90973bd6890c5fcbcd56f76f875b3edb89ae7c80eea4fc22f"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -692,6 +700,13 @@
           "TP-LOCAL-RECOVERY"
         ],
         "patchSha256": "7b14c941a2795074b28c512440df3fabee75727e3f42874da71821ac31049f36"
+      },
+      {
+        "kind": "lane-recovery-window",
+        "issues": [
+          "FAR-TANGO-TOWER"
+        ],
+        "patchSha256": "e826b3a3c70d80b90973bd6890c5fcbcd56f76f875b3edb89ae7c80eea4fc22f"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1350,6 +1365,13 @@
           "XY-SNIPER-FIELD-LIFECYCLE"
         ],
         "patchSha256": "155f830c4e6bd4932f048d3019d6068ce3ae9495a9d9be00bec1a0149841331a"
+      },
+      {
+        "kind": "lane-recovery-window",
+        "issues": [
+          "MID-FIELD-TRADE"
+        ],
+        "patchSha256": "e826b3a3c70d80b90973bd6890c5fcbcd56f76f875b3edb89ae7c80eea4fc22f"
       }
     ],
     "BotLib/hero_kunkka.lua": [
@@ -1443,6 +1465,13 @@
           "DENY-SELECTION"
         ],
         "patchSha256": "cd3ec72abb53f69393697249b6c8dd1b4ad81714809183e22a42190e8f2926e9"
+      },
+      {
+        "kind": "lane-recovery-window",
+        "issues": [
+          "MID-FIELD-TRADE"
+        ],
+        "patchSha256": "e826b3a3c70d80b90973bd6890c5fcbcd56f76f875b3edb89ae7c80eea4fc22f"
       }
     ],
     "mode_rune_generic.lua": [
@@ -1517,17 +1546,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 139,
-    "luaTestEntries": 54,
-    "behaviorChecks": 1570,
+    "lua51Syntax": 140,
+    "luaTestEntries": 55,
+    "behaviorChecks": 1631,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R359-same-policy1valid0numericPass;1 reviewed, 0 numeric passes. Mirror kills tied.",
-    "expectedBehaviorChecks": 1570,
+    "status": "R359 recovery windows, complete 1631/140syntax/55entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 1631,
     "lastCompleteVerification": {
       "behaviorCode": "31f492f854e910478145b03cb598c5b904f585ae",
       "lua51Syntax": 139,
@@ -1535,9 +1564,9 @@
       "behaviorChecks": 1570,
       "evidence": "docs/BOT_LANE_CONTROL_TIMING_20261212.md"
     },
-    "targetedBehaviorChecks": 165,
-    "targetedLuaTestEntries": 6,
-    "modifiedLuaSyntaxChecks": 11,
+    "targetedBehaviorChecks": 100,
+    "targetedLuaTestEntries": 2,
+    "modifiedLuaSyntaxChecks": 6,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

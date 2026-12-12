@@ -1978,12 +1978,67 @@ local function summonTowerApproach(bot, selected)
     end
 end
 
+function J.HasLaningCreepShot(bot,occupied,visibleOnly)
+    if J.IsAttacking(bot) then return true end
+    local range = math.min(1600,bot:GetAttackRange()+50)
+    for _,enemy in ipairs({true,false}) do
+        for _,creep in ipairs(bot:GetNearbyLaneCreeps(range,enemy)) do
+            if creep:CanBeSeen() and J.IsValid(creep) and not creep:IsAttackImmune()
+                and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)
+                and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then
+                local delay = J.GetAttackProDelayTime(bot,creep)
+                if J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay,visibleOnly)
+                    or J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1,visibleOnly) then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- Yield one losing lane exchange inside a valued hostile field. This is
+-- not a lethal admission, an instruction to TP or a forecast of a proc.
+local function midFieldTradeExit(bot, risk, at, previous, selected)
+    if risk.disengage or not risk.fieldPresent or (risk.fieldDamage or 0) <= 0
+        or at < 0 or at >= 600 or bot:GetUnitName() ~= "npc_dota_hero_sniper"
+        or bot:GetAssignedLane() ~= LANE_MID or J.CanNotUseAction(bot) or bot:IsRooted()
+        or bot:GetHealth()-risk.damage >= bot:GetMaxHealth()*laneTradeHealthReserve then return nil end
+    local mode = bot:GetActiveMode()
+    if mode ~= BOT_MODE_LANING and not (mode == BOT_MODE_TEAM_ROAM and (selected or previous)) then return nil end
+    if previous then
+        if not previous.midField or at < previous.started or at >= previous.deadline
+            or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance
+            or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or J.HasLaningCreepShot(bot,0.1,true)
+            or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination then return nil end
+        return {destination=previous.destination,reason="finish-retreat-leg",midField=true}
+    end
+    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or J.IsAttacking(bot) then return nil end
+    local along = GetAmountAlongLane(LANE_MID,bot:GetLocation())
+    if not along or type(along.distance) ~= "number" or along.distance > 600 then return nil end
+    local target = bot:GetAttackTarget()
+    if not J.IsValidHero(target) or target:GetTeam() == bot:GetTeam()
+        or not bot:WasRecentlyDamagedByHero(target,2.0) then return nil end
+    observePublicAlias(bot,target)
+    for enemy in pairs(risk.heroThreatSources or {}) do
+        if samePublicSource(bot,enemy,target) then
+            if enemy:GetAttackTarget() and not hasOwnAttackTarget(bot,enemy) then return nil end
+            local shot = target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+            local incoming = J.GetVisibleLaneAttackDamage(target,J.GetAttackProDelayTime(bot,target))
+            if target:GetHealth()-incoming-shot <= bot:GetHealth() or J.HasLaningCreepShot(bot,0.1,true) then return nil end
+            local destination = selectLaneRetreatWaypoint(bot,nil,risk)
+            if destination then return {destination=destination,reason="mid-field-trade",midField=true} end
+        end
+    end
+end
+
 local function laneTradeExit(bot, risk, at, selected)
     local previous = bot.publicLaneRetreat
     if not eligibleForTradeRetreat(bot, at) or (previous and at < previous.started) then
-        bot.publicLaneRetreat = nil
+        local exit = midFieldTradeExit(bot,risk,at,previous,selected)
+        if not exit then bot.publicLaneRetreat = nil end
         bot.publicSummonTowerStep = nil
-        return nil
+        return exit
     end
     local remembered = previous and laneExitContactBudget(bot,previous,risk,at) or 0
     if previous and not previous.completed then
@@ -2051,7 +2106,8 @@ end
 -- desire evaluations cannot renew this route or claim that movement happened.
 function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local at = DotaTime()
-    if not eligibleForTradeRetreat(bot, at) or not IsLocationPassable(destination) then return end
+    local midField = risk and risk.laneExit and risk.laneExit.midField
+    if not (midField or eligibleForTradeRetreat(bot, at)) or not IsLocationPassable(destination) then return end
     if risk and risk.laneExit and risk.laneExit.summon then
         bot.publicSummonTowerStep = risk.laneExit.summon
     end
@@ -2066,12 +2122,13 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local distance = GetUnitToLocationDistance(bot, destination)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
+        midField = midField,
         started = at, deadline = at + walk + 1.0,
         destination = destination, contacts=previous and previous.contacts or {},
         anchorTower = risk and risk.nextRetreatAnchor or nil,
         goal = risk and risk.nextRetreatGoal or nil,
     }
-    if risk then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end
+    if risk and not midField then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end
 end
 
 -- Only the selected TeamRoam Think writes the movement command.
@@ -2085,6 +2142,7 @@ function J.ShouldDisengageLane(bot, selected)
     local old = bot.publicLaneThreat
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
         and old.teleporting==teleporting
+        and not (old.risk.laneExit and old.risk.laneExit.midField)
         and (not old.risk.laneExit or not old.risk.laneExit.summon or summonTowerApproach(bot,true))
         and not (selected and not old.risk.disengage and not old.risk.laneExit
             and old.risk.sideLaneRetreatRouting and summonTowerApproach(bot,true)) then
@@ -2981,11 +3039,12 @@ end
 
 
 --未计算技能增强
-function J.WillKillTarget( npcTarget, dmg, dmgType, nDelay )
+function J.WillKillTarget( npcTarget, dmg, dmgType, nDelay, visibleOnly )
 
 	local targetHealth = npcTarget:GetHealth() + npcTarget:GetHealthRegen() * nDelay + 0.8
 
-	local nRealBonus = J.GetTotalAttackWillRealDamage( npcTarget, nDelay )
+	local nRealBonus = visibleOnly == true and J.GetVisibleLaneAttackDamage(npcTarget,nDelay)
+		or J.GetTotalAttackWillRealDamage( npcTarget, nDelay )
 
 	local nTotalDamage = npcTarget:GetActualIncomingDamage( dmg, dmgType ) + nRealBonus
 
@@ -3619,7 +3678,7 @@ end
 
 
 --以下可少算但不可多算
-function J.GetAttackProDelayTime( bot, nCreep )
+function J.GetAttackProDelayTime( bot, nCreep, priorWalk )
 
 	local botName = bot:GetUnitName()
 	local botAttackRange = bot:GetAttackRange()
@@ -3637,7 +3696,7 @@ function J.GetAttackProDelayTime( bot, nCreep )
 	end
 
 	local nAttackDamageDelayTime = botAttackPointTime + nLastAttackRemainIdleTime * 0.98
-    local walkTime = 0
+    local walkTime = priorWalk or 0
     local inWindup = false
 	local nDist = GetUnitToUnitDistance( bot, nCreep )
 
@@ -3755,7 +3814,7 @@ end
 
 -- A lane last hit needs the tower arrival time, not the discounted
 -- projectile window used by the existing spell/hero estimates.
-local function projectileAttackDamage(unit, delay, lane)
+local function projectileAttackDamage(unit, delay, lane, towerImpacts)
     local damage, towerDamage = 0, 0
     for _, p in pairs(unit:GetIncomingTrackingProjectiles()) do
         local caster = p.caster
@@ -3764,9 +3823,10 @@ local function projectileAttackDamage(unit, delay, lane)
             local speed = caster:GetAttackProjectileSpeed()
             local distance = GetUnitToLocationDistance(unit, p.location)
             if lane and caster:IsTower() then
-                if caster:GetTeam() == GetTeam() and speed > 0 and distance / speed <= delay then
+                if caster:GetTeam() ~= unit:GetTeam() and speed > 0 and distance / speed <= delay then
                     local hit = caster:GetAttackDamage()
                     damage, towerDamage = damage + hit, towerDamage + hit
+                    if towerImpacts then towerImpacts[#towerImpacts+1]=distance/speed end
                 end
             else
                 if caster:IsTower() then speed = speed * 0.93 end
@@ -3777,6 +3837,14 @@ local function projectileAttackDamage(unit, delay, lane)
         end
     end
     return damage, towerDamage
+end
+
+-- The lane path verifies a visible, non-null source and a projectile
+-- location before reading launch speed, attack damage or target distance.
+function J.GetVisibleLaneAttackDamage(unit,delay)
+    local raw = projectileAttackDamage(unit,delay,true)
+    return unit:GetActualIncomingDamage(raw,DAMAGE_TYPE_PHYSICAL)
+        + J.GetCreepAttackActivityWillRealDamage(unit,delay)
 end
 
 function J.GetCreepAttackProjectileWillRealDamage(unit, delay)
@@ -3801,13 +3869,14 @@ local function towerWindupDamage(tower, creep, delay)
     local remaining = windup - cycle * interval
     if windup >= interval or remaining <= 0 or elapsed < interval - windup then return 0 end
     local arrival = math.max(remaining, interval - elapsed) + GetUnitToUnitDistance(tower, creep) / projectile
-    if arrival <= delay then return tower:GetAttackDamage() end
+    if arrival <= delay then return tower:GetAttackDamage(),arrival end
     return 0
 end
 
 -- nil leaves other roles, targets and callers on their existing estimate.
 -- A retained bid is expired only for a tower-assisted death before impact.
-function J.GetLaneTowerLastHit(bot, creep, damage, delay)
+-- Supplying an impact list is a read-only forecast, not an attack bid.
+function J.GetLaneTowerLastHit(bot, creep, damage, delay, towerImpacts)
     if bot ~= GetBot() or not eligibleForTradeRetreat(bot, DotaTime())
         or creep == nil or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()
         or creep:GetTeam() ~= GetOpposingTeam() or not isUnownedLaneCreep(creep) then return nil end
@@ -3815,9 +3884,10 @@ function J.GetLaneTowerLastHit(bot, creep, damage, delay)
         return {locked=true}
     end
     delay = delay or J.GetAttackProDelayTime(bot, creep)
-    local raw, towerDamage = projectileAttackDamage(creep, delay, true)
+    local raw, towerDamage = projectileAttackDamage(creep, delay, true, towerImpacts)
     for _, tower in pairs(bot:GetNearbyTowers(1600, false)) do
-        local swing = towerWindupDamage(tower, creep, delay)
+        local swing, arrival = towerWindupDamage(tower, creep, delay)
+        if arrival and towerImpacts then towerImpacts[#towerImpacts+1]=arrival end
         raw, towerDamage = raw + swing, towerDamage + swing
     end
     if not damage and towerDamage == 0 then return nil end
@@ -3825,7 +3895,7 @@ function J.GetLaneTowerLastHit(bot, creep, damage, delay)
         + J.GetCreepAttackActivityWillRealDamage(creep, delay)
     local hp = creep:GetHealth() + creep:GetHealthRegen() * delay
     local targetHealth = hp + 0.8 -- Same margin as WillKillTarget for a new bid.
-    if bot.xingyiLaneSafetyTrace==true and towerDamage>0 then
+    if not towerImpacts and bot.xingyiLaneSafetyTrace==true and towerDamage>0 then
         local t=DotaTime()
         local phase=damage and "candidate" or "recheck"
         local last=bot.publicTowerHitTrace
@@ -3844,6 +3914,49 @@ function J.GetLaneTowerLastHit(bot, creep, damage, delay)
     }
 end
 
+-- A Tango approach occupies at least the walk to cast range. Compare the
+-- existing attack forecast now and after that delay, without bidding for
+-- the creep, predicting another tower release or retaining a target.
+local function towerHitDuringWalk(bot,creep,walk)
+    if not creep or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()
+        or creep:GetTeam()~=GetOpposingTeam() or not isUnownedLaneCreep(creep)
+        or creep:IsInvulnerable() or creep:IsAttackImmune()
+        or GetUnitToUnitDistance(bot,creep)>bot:GetAttackRange() then return false end
+    local eta=J.GetAttackProDelayTime(bot,creep)
+    local delayed=J.GetAttackProDelayTime(bot,creep,walk)
+    if delayed<=eta then return false end
+    local damage=bot:GetAttackDamage()
+    local first=J.GetLaneTowerLastHit(bot,creep,damage,eta,{})
+    if not first or first.expires then return false end
+    local impacts={}
+    local later=J.GetLaneTowerLastHit(bot,creep,damage,delayed,impacts)
+    if not later or later.towerDamage<=0 then return false end
+    if first.canLastHit or later.canLastHit then return true end
+    -- The window may both open and close during the walk.
+    for _,t in ipairs(impacts) do
+        if t>eta and t<delayed then
+            local hit=J.GetLaneTowerLastHit(bot,creep,damage,t,{})
+            if hit and hit.canLastHit then return true end
+        end
+    end
+    return false
+end
+
+function J.TangoWouldMissTowerHit(bot, walk)
+    if walk<=0 or bot~=GetBot() or not eligibleForTradeRetreat(bot,DotaTime())
+        or (not J.IsLaning(bot) and bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM)
+        or bot:IsDisarmed() or bot:IsRooted() or bot:IsInvisible()
+        or J.GetHP(bot)<=0.5 or bot:WasRecentlyDamagedByAnyHero(2) then return false end
+    local emergency,risk=J.ShouldDisengageLane(bot)
+    if emergency or not risk or risk.laneExit or risk.unsafe or risk.fieldPresent
+        or not risk.damage or bot:GetHealth()-risk.damage<=bot:GetMaxHealth()*laneTradeHealthReserve then return false end
+    for _,tower in pairs(bot:GetNearbyTowers(1600,false)) do
+        if not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive()
+            and tower:IsTower() and tower:GetTeam()==bot:GetTeam()
+            and towerHitDuringWalk(bot,tower:GetAttackTarget(),walk) then return true end
+    end
+    return false
+end
 
 function J.GetTotalAttackWillRealDamage( nUnit, nTime )
 

@@ -1,0 +1,393 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "17172cdb94c07d799e26e884120914aeac041aea",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "0d75b80afa0da1e9415e9ca9028b92c5d78137ccec38ce549b9928e1983dd0c2",
+      "resultSha256": "d02f8b27c99ca25652fe1336bbd407e3c56ab7c32db68b990908cb954837d636",
+      "issues": [
+        "FAR-TANGO-TOWER",
+        "MID-FIELD-TRADE"
+      ],
+      "operations": [
+        {
+          "startLine": 1980,
+          "before": [],
+          "after": [
+            "function J.HasLaningCreepShot(bot,occupied,visibleOnly)\r\n",
+            "    if J.IsAttacking(bot) then return true end\r\n",
+            "    local range = math.min(1600,bot:GetAttackRange()+50)\r\n",
+            "    for _,enemy in ipairs({true,false}) do\r\n",
+            "        for _,creep in ipairs(bot:GetNearbyLaneCreeps(range,enemy)) do\r\n",
+            "            if creep:CanBeSeen() and J.IsValid(creep) and not creep:IsAttackImmune()\r\n",
+            "                and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)\r\n",
+            "                and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then\r\n",
+            "                local delay = J.GetAttackProDelayTime(bot,creep)\r\n",
+            "                if J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay,visibleOnly)\r\n",
+            "                    or J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1,visibleOnly) then\r\n",
+            "                    return true\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Yield one losing lane exchange inside a valued hostile field. This is\r\n",
+            "-- not a lethal admission, an instruction to TP or a forecast of a proc.\r\n",
+            "local function midFieldTradeExit(bot, risk, at, previous, selected)\r\n",
+            "    if risk.disengage or not risk.fieldPresent or (risk.fieldDamage or 0) <= 0\r\n",
+            "        or at < 0 or at >= 600 or bot:GetUnitName() ~= \"npc_dota_hero_sniper\"\r\n",
+            "        or bot:GetAssignedLane() ~= LANE_MID or J.CanNotUseAction(bot) or bot:IsRooted()\r\n",
+            "        or bot:GetHealth()-risk.damage >= bot:GetMaxHealth()*laneTradeHealthReserve then return nil end\r\n",
+            "    local mode = bot:GetActiveMode()\r\n",
+            "    if mode ~= BOT_MODE_LANING and not (mode == BOT_MODE_TEAM_ROAM and (selected or previous)) then return nil end\r\n",
+            "    if previous then\r\n",
+            "        if not previous.midField or at < previous.started or at >= previous.deadline\r\n",
+            "            or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance\r\n",
+            "            or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or J.HasLaningCreepShot(bot,0.1,true)\r\n",
+            "            or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination then return nil end\r\n",
+            "        return {destination=previous.destination,reason=\"finish-retreat-leg\",midField=true}\r\n",
+            "    end\r\n",
+            "    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or J.IsAttacking(bot) then return nil end\r\n",
+            "    local along = GetAmountAlongLane(LANE_MID,bot:GetLocation())\r\n",
+            "    if not along or type(along.distance) ~= \"number\" or along.distance > 600 then return nil end\r\n",
+            "    local target = bot:GetAttackTarget()\r\n",
+            "    if not J.IsValidHero(target) or target:GetTeam() == bot:GetTeam()\r\n",
+            "        or not bot:WasRecentlyDamagedByHero(target,2.0) then return nil end\r\n",
+            "    observePublicAlias(bot,target)\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        if samePublicSource(bot,enemy,target) then\r\n",
+            "            if enemy:GetAttackTarget() and not hasOwnAttackTarget(bot,enemy) then return nil end\r\n",
+            "            local shot = target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "            local incoming = J.GetVisibleLaneAttackDamage(target,J.GetAttackProDelayTime(bot,target))\r\n",
+            "            if target:GetHealth()-incoming-shot <= bot:GetHealth() or J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "            local destination = selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "            if destination then return {destination=destination,reason=\"mid-field-trade\",midField=true} end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1983,
+          "before": [
+            "        bot.publicLaneRetreat = nil\r\n"
+          ],
+          "after": [
+            "        local exit = midFieldTradeExit(bot,risk,at,previous,selected)\r\n",
+            "        if not exit then bot.publicLaneRetreat = nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 1985,
+          "before": [
+            "        return nil\r\n"
+          ],
+          "after": [
+            "        return exit\r\n"
+          ]
+        },
+        {
+          "startLine": 2053,
+          "before": [
+            "    if not eligibleForTradeRetreat(bot, at) or not IsLocationPassable(destination) then return end\r\n"
+          ],
+          "after": [
+            "    local midField = risk and risk.laneExit and risk.laneExit.midField\r\n",
+            "    if not (midField or eligibleForTradeRetreat(bot, at)) or not IsLocationPassable(destination) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 2068,
+          "before": [],
+          "after": [
+            "        midField = midField,\r\n"
+          ]
+        },
+        {
+          "startLine": 2073,
+          "before": [
+            "    if risk then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end\r\n"
+          ],
+          "after": [
+            "    if risk and not midField then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end\r\n"
+          ]
+        },
+        {
+          "startLine": 2087,
+          "before": [],
+          "after": [
+            "        and not (old.risk.laneExit and old.risk.laneExit.midField)\r\n"
+          ]
+        },
+        {
+          "startLine": 2983,
+          "before": [
+            "function J.WillKillTarget( npcTarget, dmg, dmgType, nDelay )\r\n"
+          ],
+          "after": [
+            "function J.WillKillTarget( npcTarget, dmg, dmgType, nDelay, visibleOnly )\r\n"
+          ]
+        },
+        {
+          "startLine": 2987,
+          "before": [
+            "\tlocal nRealBonus = J.GetTotalAttackWillRealDamage( npcTarget, nDelay )\r\n"
+          ],
+          "after": [
+            "\tlocal nRealBonus = visibleOnly == true and J.GetVisibleLaneAttackDamage(npcTarget,nDelay)\r\n",
+            "\t\tor J.GetTotalAttackWillRealDamage( npcTarget, nDelay )\r\n"
+          ]
+        },
+        {
+          "startLine": 3621,
+          "before": [
+            "function J.GetAttackProDelayTime( bot, nCreep )\r\n"
+          ],
+          "after": [
+            "function J.GetAttackProDelayTime( bot, nCreep, priorWalk )\r\n"
+          ]
+        },
+        {
+          "startLine": 3639,
+          "before": [
+            "    local walkTime = 0\r\n"
+          ],
+          "after": [
+            "    local walkTime = priorWalk or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 3757,
+          "before": [
+            "local function projectileAttackDamage(unit, delay, lane)\r\n"
+          ],
+          "after": [
+            "local function projectileAttackDamage(unit, delay, lane, towerImpacts)\r\n"
+          ]
+        },
+        {
+          "startLine": 3766,
+          "before": [
+            "                if caster:GetTeam() == GetTeam() and speed > 0 and distance / speed <= delay then\r\n"
+          ],
+          "after": [
+            "                if caster:GetTeam() ~= unit:GetTeam() and speed > 0 and distance / speed <= delay then\r\n"
+          ]
+        },
+        {
+          "startLine": 3769,
+          "before": [],
+          "after": [
+            "                    if towerImpacts then towerImpacts[#towerImpacts+1]=distance/speed end\r\n"
+          ]
+        },
+        {
+          "startLine": 3779,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- The lane path verifies a visible, non-null source and a projectile\r\n",
+            "-- location before reading launch speed, attack damage or target distance.\r\n",
+            "function J.GetVisibleLaneAttackDamage(unit,delay)\r\n",
+            "    local raw = projectileAttackDamage(unit,delay,true)\r\n",
+            "    return unit:GetActualIncomingDamage(raw,DAMAGE_TYPE_PHYSICAL)\r\n",
+            "        + J.GetCreepAttackActivityWillRealDamage(unit,delay)\r\n"
+          ]
+        },
+        {
+          "startLine": 3803,
+          "before": [
+            "    if arrival <= delay then return tower:GetAttackDamage() end\r\n"
+          ],
+          "after": [
+            "    if arrival <= delay then return tower:GetAttackDamage(),arrival end\r\n"
+          ]
+        },
+        {
+          "startLine": 3809,
+          "before": [
+            "function J.GetLaneTowerLastHit(bot, creep, damage, delay)\r\n"
+          ],
+          "after": [
+            "-- Supplying an impact list is a read-only forecast, not an attack bid.\r\n",
+            "function J.GetLaneTowerLastHit(bot, creep, damage, delay, towerImpacts)\r\n"
+          ]
+        },
+        {
+          "startLine": 3817,
+          "before": [
+            "    local raw, towerDamage = projectileAttackDamage(creep, delay, true)\r\n"
+          ],
+          "after": [
+            "    local raw, towerDamage = projectileAttackDamage(creep, delay, true, towerImpacts)\r\n"
+          ]
+        },
+        {
+          "startLine": 3819,
+          "before": [
+            "        local swing = towerWindupDamage(tower, creep, delay)\r\n"
+          ],
+          "after": [
+            "        local swing, arrival = towerWindupDamage(tower, creep, delay)\r\n",
+            "        if arrival and towerImpacts then towerImpacts[#towerImpacts+1]=arrival end\r\n"
+          ]
+        },
+        {
+          "startLine": 3827,
+          "before": [
+            "    if bot.xingyiLaneSafetyTrace==true and towerDamage>0 then\r\n"
+          ],
+          "after": [
+            "    if not towerImpacts and bot.xingyiLaneSafetyTrace==true and towerDamage>0 then\r\n"
+          ]
+        },
+        {
+          "startLine": 3846,
+          "before": [],
+          "after": [
+            "-- A Tango approach occupies at least the walk to cast range. Compare the\r\n",
+            "-- existing attack forecast now and after that delay, without bidding for\r\n",
+            "-- the creep, predicting another tower release or retaining a target.\r\n",
+            "local function towerHitDuringWalk(bot,creep,walk)\r\n",
+            "    if not creep or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()\r\n",
+            "        or creep:GetTeam()~=GetOpposingTeam() or not isUnownedLaneCreep(creep)\r\n",
+            "        or creep:IsInvulnerable() or creep:IsAttackImmune()\r\n",
+            "        or GetUnitToUnitDistance(bot,creep)>bot:GetAttackRange() then return false end\r\n",
+            "    local eta=J.GetAttackProDelayTime(bot,creep)\r\n",
+            "    local delayed=J.GetAttackProDelayTime(bot,creep,walk)\r\n",
+            "    if delayed<=eta then return false end\r\n",
+            "    local damage=bot:GetAttackDamage()\r\n",
+            "    local first=J.GetLaneTowerLastHit(bot,creep,damage,eta,{})\r\n",
+            "    if not first or first.expires then return false end\r\n",
+            "    local impacts={}\r\n",
+            "    local later=J.GetLaneTowerLastHit(bot,creep,damage,delayed,impacts)\r\n",
+            "    if not later or later.towerDamage<=0 then return false end\r\n",
+            "    if first.canLastHit or later.canLastHit then return true end\r\n",
+            "    -- The window may both open and close during the walk.\r\n",
+            "    for _,t in ipairs(impacts) do\r\n",
+            "        if t>eta and t<delayed then\r\n",
+            "            local hit=J.GetLaneTowerLastHit(bot,creep,damage,t,{})\r\n",
+            "            if hit and hit.canLastHit then return true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "function J.TangoWouldMissTowerHit(bot, walk)\r\n",
+            "    if walk<=0 or bot~=GetBot() or not eligibleForTradeRetreat(bot,DotaTime())\r\n",
+            "        or (not J.IsLaning(bot) and bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM)\r\n",
+            "        or bot:IsDisarmed() or bot:IsRooted() or bot:IsInvisible()\r\n",
+            "        or J.GetHP(bot)<=0.5 or bot:WasRecentlyDamagedByAnyHero(2) then return false end\r\n",
+            "    local emergency,risk=J.ShouldDisengageLane(bot)\r\n",
+            "    if emergency or not risk or risk.laneExit or risk.unsafe or risk.fieldPresent\r\n",
+            "        or not risk.damage or bot:GetHealth()-risk.damage<=bot:GetMaxHealth()*laneTradeHealthReserve then return false end\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(1600,false)) do\r\n",
+            "        if not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive()\r\n",
+            "            and tower:IsTower() and tower:GetTeam()==bot:GetTeam()\r\n",
+            "            and towerHitDuringWalk(bot,tower:GetAttackTarget(),walk) then return true end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_sniper.lua": {
+      "baseSha256": "b38b8eec16ede6d780eb475075ee252cd536cc779de1101ba74cead311271c5a",
+      "resultSha256": "e4d503f79536626f087efa00ed5ee88d056fbef1db17daba7a98d754eb452a96",
+      "issues": [
+        "MID-FIELD-TRADE"
+      ],
+      "operations": [
+        {
+          "startLine": 343,
+          "before": [
+            "    if J.IsAttacking(bot) then return true end\r\n",
+            "    local range = math.min(1600,bot:GetAttackRange()+50)\r\n",
+            "    for _,enemy in ipairs({true,false}) do\r\n",
+            "        for _,creep in ipairs(bot:GetNearbyLaneCreeps(range,enemy)) do\r\n",
+            "            if creep:CanBeSeen() and J.IsValid(creep) and not creep:IsAttackImmune()\r\n",
+            "                and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)\r\n",
+            "                and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then\r\n",
+            "                local delay = J.GetAttackProDelayTime(bot,creep)\r\n",
+            "                if J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay)\r\n",
+            "                    or J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1) then\r\n",
+            "                    return true\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n"
+          ],
+          "after": [
+            "    return J.HasLaningCreepShot(bot,occupied)\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "7887da664fa13002d1c94a0bbb1c96a4c2c1fc062b178602dbe6eeab62d964c3",
+      "resultSha256": "30044a5dbdb4dde8f8702059d92c8db010f27fcff05274450c91f17adf91c5b2",
+      "issues": [
+        "MID-FIELD-TRADE"
+      ],
+      "operations": [
+        {
+          "startLine": 310,
+          "before": [
+            "        bot.publicLaneFieldExit = risk.fieldPresent and true or nil\r\n"
+          ],
+          "after": [
+            "        bot.publicLaneFieldExit = risk.fieldPresent and not (exit and exit.midField) or nil\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "3128c3885dda5784fd4191618bfc42f240c86687814abebf895d74e281c4755b",
+      "resultSha256": "1f68315975f24b3859fc4b5383a4552ae104b0ba77c709bbf1b7f497d23e0d70",
+      "issues": [
+        "FAR-TANGO-TOWER"
+      ],
+      "operations": [
+        {
+          "startLine": 750,
+          "before": [
+            "    if not withdrawalOwnsTangoAction(at) then return true end\r\n"
+          ],
+          "after": [
+            "    local withdrawing=withdrawalOwnsTangoAction(at)\r\n"
+          ]
+        },
+        {
+          "startLine": 753,
+          "before": [],
+          "after": [
+            "    if not withdrawing then\r\n",
+            "        if not range or range<=0 or bot:GetCurrentMovementSpeed()<=0 then return true end\r\n",
+            "        local walk=(distance-range)/bot:GetCurrentMovementSpeed()\r\n",
+            "        if not J.TangoWouldMissTowerHit(bot,walk) then return true end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 755,
+          "before": [
+            "        print(string.format(\"[XY tango-tree-yield] t=%.3f hero=%s tree=%s distance=%.1f range=%.1f hp=%d\",\r\n",
+            "            at,bot:GetUnitName(),tostring(tree),distance,range or -1,bot:GetHealth()))\r\n"
+          ],
+          "after": [
+            "        print(string.format(\"[XY tango-tree-yield] t=%.3f hero=%s tree=%s distance=%.1f range=%.1f hp=%d reason=%s\",\r\n",
+            "            at,bot:GetUnitName(),tostring(tree),distance,range or -1,bot:GetHealth(),withdrawing and \"withdrawal\" or \"tower-hit\"))\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

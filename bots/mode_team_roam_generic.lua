@@ -308,7 +308,7 @@ function Think()
         if emergency and bot:NumQueuedActions() > 0 then bot:Action_ClearActions(true) end
         targetUnit = nil
         bot:SetTarget(nil)
-        bot.publicLaneFieldExit = risk.fieldPresent and true or nil
+        bot.publicLaneFieldExit = risk.fieldPresent and not (exit and exit.midField) or nil
         bot:Action_MoveToLocation(destination)
         J.NoteLaneRetreatSubmission(bot, destination, risk)
         J.TraceLaneSafety(bot, "retreat-move-submitted", risk, destination)

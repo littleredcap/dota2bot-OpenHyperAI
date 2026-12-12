@@ -748,13 +748,18 @@ local function tangoTreeAllowed(item,tree,loc,distance)
     if loc==nil or not IsLocationVisible(loc) or not IsLocationPassable(loc)
         or J.IsAttacking(bot) or bot:NumQueuedActions()>0 then return false end
     local at=DotaTime()
-    if not withdrawalOwnsTangoAction(at) then return true end
+    local withdrawing=withdrawalOwnsTangoAction(at)
     local range=item:GetCastRange()
     if range and range>0 and distance<=range then return true end
+    if not withdrawing then
+        if not range or range<=0 or bot:GetCurrentMovementSpeed()<=0 then return true end
+        local walk=(distance-range)/bot:GetCurrentMovementSpeed()
+        if not J.TangoWouldMissTowerHit(bot,walk) then return true end
+    end
     if bot.xingyiLaneSafetyTrace and at>=(bot.xyTangoYieldAt or -90)+1 then
         bot.xyTangoYieldAt=at
-        print(string.format("[XY tango-tree-yield] t=%.3f hero=%s tree=%s distance=%.1f range=%.1f hp=%d",
-            at,bot:GetUnitName(),tostring(tree),distance,range or -1,bot:GetHealth()))
+        print(string.format("[XY tango-tree-yield] t=%.3f hero=%s tree=%s distance=%.1f range=%.1f hp=%d reason=%s",
+            at,bot:GetUnitName(),tostring(tree),distance,range or -1,bot:GetHealth(),withdrawing and "withdrawal" or "tower-hit"))
     end
     return false
 end

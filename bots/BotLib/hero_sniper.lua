@@ -341,22 +341,7 @@ local function IsMidLaning()
 end
 
 function X.HasLaningCreepShot(occupied)
-    if J.IsAttacking(bot) then return true end
-    local range = math.min(1600,bot:GetAttackRange()+50)
-    for _,enemy in ipairs({true,false}) do
-        for _,creep in ipairs(bot:GetNearbyLaneCreeps(range,enemy)) do
-            if creep:CanBeSeen() and J.IsValid(creep) and not creep:IsAttackImmune()
-                and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)
-                and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then
-                local delay = J.GetAttackProDelayTime(bot,creep)
-                if J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay)
-                    or J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1) then
-                    return true
-                end
-            end
-        end
-    end
-    return false
+    return J.HasLaningCreepShot(bot,occupied)
 end
 
 -- A target already in range, with creep cover and either a reach advantage
