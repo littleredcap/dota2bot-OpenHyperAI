@@ -143,5 +143,12 @@ test('a reversed empty-slot promotion also does not loop',function()
  assert(#s.actions==0)
 end)
 
+test('R351 a carried Salve refused near a visible enemy cannot block the received backpack gift',function()
+ local s=setup();s:receive();s.botItems[1]=s:makeItem('item_flask',1);s.nearby={s.unit(650)}
+ assert(s.x.ConsiderItemDesire.item_flask(s.botItems[1])==0,'fixture did not reproduce the real Salve refusal')
+ s.env.BuybackUsageThink()
+ assert(s.botItems[0]==s.gift and s.botItems[1]:GetName()=='item_flask','held but unusable Salve stranded the expiring gift')
+end)
+
 for _,e in ipairs(errors)do io.stderr:write(e..'\n')end
 print(string.format('Shared Tango handoff: %d passed, %d failed',passed,#errors));if #errors>0 then os.exit(1)end

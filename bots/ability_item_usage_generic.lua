@@ -798,7 +798,7 @@ local function prepareSharedTango()
     if DotaTime()<=10 or bot:GetLevel()>12 or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end
     for slot=0,5 do
         local held=bot:GetItemInSlot(slot)
-        if held and (held:GetName()=="item_tango" or held:GetName()=="item_tango_single" or held:GetName()=="item_flask") then return false end
+        if held and (held:GetName()=="item_tango" or held:GetName()=="item_tango_single") then return false end
     end
     for slot=6,8 do
         local gift=bot:GetItemInSlot(slot)

@@ -6,7 +6,7 @@
   "files": {
     "ability_item_usage_generic.lua": {
       "baseSha256": "817ffa602f91c8df9414a71da8d897f0f6bd899b2213ad2068eaebbf0a52f092",
-      "resultSha256": "25739bdbed8a6c7efb14d22f9b6e5b01eb0da1a8dc9e02d6c517dbb84f195a61",
+      "resultSha256": "25ac221912a239b0fbe55bd56933a9cf20e3ab576941067263c758dd90c5eda2",
       "issues": [
         "SHARED-TANGO-HANDOFF"
       ],
@@ -96,7 +96,7 @@
             "    if DotaTime()<=10 or bot:GetLevel()>12 or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end\r\n",
             "    for slot=0,5 do\r\n",
             "        local held=bot:GetItemInSlot(slot)\r\n",
-            "        if held and (held:GetName()==\"item_tango\" or held:GetName()==\"item_tango_single\" or held:GetName()==\"item_flask\") then return false end\r\n",
+            "        if held and (held:GetName()==\"item_tango\" or held:GetName()==\"item_tango_single\") then return false end\r\n",
             "    end\r\n",
             "    for slot=6,8 do\r\n",
             "        local gift=bot:GetItemInSlot(slot)\r\n",
@@ -208,5 +208,6 @@
         }
       ]
     }
-  }
+  },
+  "followupEvidence": "R351/9136602859: carried Salve is not active recovery; original ready-item priority retained."
 }

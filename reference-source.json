@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R351: 分享3颗两颗实用，背包大药阻断一颗；兵金接近仍资产落后; 6603143e loaded R351/7029;3 shared gifts received,2 used,1 expired in backpack behind a held Salve;bottom-93/-1205/team+883;cohort1valid0pass;handoff not closed.",
+  "runtimeStatus": "R351 held but unused Salve no longer vetoes shared Tango readiness;ready original healing/active recovery retained;1162 behavior/126 syntax/41 entries and strict origin passed;unplayed/new-cohort0of5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "25739bdbed8a6c7efb14d22f9b6e5b01eb0da1a8dc9e02d6c517dbb84f195a61",
+    "ability_item_usage_generic.lua": "25ac221912a239b0fbe55bd56933a9cf20e3ab576941067263c758dd90c5eda2",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
@@ -648,7 +648,7 @@
         "issues": [
           "SHARED-TANGO-HANDOFF"
         ],
-        "patchSha256": "ee875654e01bdb6f3f268f6636eb558107fd82f2702efc9eef833a581baa0831"
+        "patchSha256": "84b82dbb9be9c1520a82af963585b2ec59eeb41e18a4ad7c52c4e092bed7bdff"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1418,15 +1418,15 @@
   "validation": {
     "lua51Syntax": 126,
     "luaTestEntries": 41,
-    "behaviorChecks": 1161,
+    "behaviorChecks": 1162,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R351-same-policy1valid0numericPass;shared-tango-live-three-receipts-two-use-one-backpack-expiry;bottom-economy-unmet;cohort1-valid0-pass",
-    "expectedBehaviorChecks": 1161,
+    "status": "R351 held-Salve handoff;complete1162/126syntax/41entries;strict-origin;unplayed/new-cohort0of5",
+    "expectedBehaviorChecks": 1162,
     "lastCompleteVerification": {
       "behaviorCode": "6603143e679f2acb149fca710e023b5871afc812",
       "lua51Syntax": 126,
@@ -1434,7 +1434,7 @@
       "behaviorChecks": 1161,
       "evidence": "docs/BOT_SHARED_TANGO_HANDOFF_20261212.md"
     },
-    "targetedBehaviorChecks": 37,
+    "targetedBehaviorChecks": 38,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
