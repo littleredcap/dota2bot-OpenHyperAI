@@ -309,6 +309,166 @@ test('a ready strike is not added to a deny',function()
     s.c.v.hp,s.c.v.x,s.c.v.y=104,6010,-3890
     pick(s)
 end)
+-- Actual hero dispatch with two visible enemies. The raw list is deliberately
+-- reversed. Replay geometry is retained, while activity and damage are varied.
+local function defend(n)
+    local s=scene()
+    local b,d,l=s.bot.v,s.dk.v,s.wl.v
+    b.x,b.y,b.mode,b.action,b.activity,b.target,b.attackTarget=0,0,4,0,1500,nil,nil
+    b.hp,b.maxhp,b.mana,b.level,b.last=608,1070,250,5,0
+    d.x,d.y,d.mana,d.damage,d.interval,d.range=159.444,0,194,68,1.25,150
+    l.x,l.y,l.mana,l.damage,l.interval,l.range=475,0,431,53,1.46,600
+    s.clock=449.633
+    s.stun.trained,s.word.trained=true,true
+    s.stun.level,s.word.level=1,3
+    s.allies,s.nearby,s.friendly={s.bot},{},{}
+    s.enemies={s.wl,s.dk}
+    function s.dk:GetManaRegen()return 1.305 end
+    function s.wl:GetManaRegen()return 1.3 end
+    function s.bot:WasRecentlyDamagedByHero(u)return u==s.dk or u==s.wl end
+    function s.dk:GetEstimatedDamageToTarget()error('opaque threat estimate')end
+    function s.wl:GetEstimatedDamageToTarget()error('opaque threat estimate')end
+    if n==375 then
+        s.clock=327.867
+        b.hp,b.maxhp,b.mana,b.level=597,1010,129.38,4
+        s.q.level=2
+        d.x,d.mana,d.damage=370,6,76
+        l.x,l.mana,l.damage=334,88,65
+    end
+    return s
+end
+local function chosen(s,want)
+    s.module.SkillsComplement()
+    local casts=0
+    for _,a in ipairs(s.actions)do
+        if a[1]=='cast' then casts=casts+1;assert(a[2]==s.q and a[3]==want,'wrong escape target')end
+    end
+    assert(casts==(want and 1 or 0),'cast count '..casts)
+    assert(count(s,'move')==0 and count(s,'attack')==0,'selector changed action owner')
+end
+test('R374 449.633 geometry picks the closer melee threat',function()
+    local s=defend();chosen(s,s.dk)
+end)
+test('R375 327.867 geometry does not prefer Warlock by array order',function()
+    local s=defend(375);chosen(s,s.dk)
+end)
+test('reversing both public lists keeps the choice',function()
+    local s=defend(375);s.enemies={s.dk,s.wl};chosen(s,s.dk)
+end)
+test('the larger preventable source wins instead of the nearer hero',function()
+    local s=defend();s.dk.v.damage,s.wl.v.damage=5,180
+    s.wl.v.interval=1.1
+    s.stun.trained,s.word.trained=false,false
+    chosen(s,s.wl)
+end)
+test('a harmless nearest hero does not consume the spell',function()
+    local s=defend();s.dk.v.damage=0;s.stun.trained=false
+    chosen(s,s.wl)
+end)
+test('already released instantaneous spell stays in the damage budget',function()
+    local s=defend()
+    s.dk.v.damage,s.wl.v.damage=0,0
+    s.word.trained=false
+    local r=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    assert(r.heroObservations[s.dk].controlBudget(.5,1.9)==0)
+end)
+test('a slow new cast can actually be prevented before its release',function()
+    local s=defend();s.dk.v.damage=0;s.wl.v.damage=0;s.word.trained=false
+    s.stun.GetCastPoint=function()return 1.8 end
+    local r=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    local p=r.heroObservations[s.dk]
+    assert(p.controlBudget(.5,2.1)>0 and p.controlBudget(2,2.5)==0)
+end)
+test('one interruption does not reuse its restored mana pool',function()
+    local s=defend();s.dk.v.damage=0;s.word.trained=false;s.wl.v.damage=0
+    s.dk.v.mana=70
+    local a=s.stun
+    function s.dk:GetAbilityInSlot(i)if i==0 or i==1 then return a end end
+    local r=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    assert(r.heroObservations[s.dk].controlBudget(.5,1.8)==0)
+end)
+test('private enemy cooldown remains unavailable during ranking',function()
+    local s=defend(375)
+    function s.dk:GetManaRegen()return 1.305 end
+    function s.stun:GetCooldownTimeRemaining()error('private cooldown')end
+    function s.word:GetCooldownTimeRemaining()error('private cooldown')end
+    chosen(s,s.dk)
+end)
+test('an already stunned source yields to the other damage source',function()
+    local s=defend();s.dk.v.stunned=true
+    s.dk.v.modifiers={modifier_stunned=true}
+    s.dk.v.modifierDurations={modifier_stunned=2}
+    chosen(s,s.wl)
+end)
+test('disarmed caster may still need an interrupt',function()
+    local s=defend()
+    s.dk.v.disarmed,s.dk.v.damage,s.wl.v.damage=true,0,0
+    s.word.trained=false
+    s.stun.GetCastPoint=function()return 1.8 end
+    chosen(s,s.dk)
+end)
+test('hidden source data is never queried for ranking',function()
+    local s=defend();s.dk.v.hidden=true
+    function s.dk:GetLocation()error('fog location')end
+    function s.dk:GetMana()error('fog mana')end
+    function s.dk:GetAbilityInSlot()error('fog spells')end
+    chosen(s,s.wl)
+end)
+test('no automatic approach to extend defensive cast range',function()
+    local s=defend()
+    s.dk.v.x,s.wl.v.x=540,550
+    chosen(s)
+end)
+test('the same score uses impact time as the tie breaker',function()
+    local s=defend()
+    s.stun.trained,s.word.trained=false,false
+    s.dk.v.range,s.wl.v.range=600,600
+    s.dk.v.damage,s.wl.v.damage=50,50
+    s.dk.v.point,s.wl.v.point=0,0
+    s.dk.v.interval,s.wl.v.interval=1,1
+    s.dk.v.x,s.wl.v.x=200,300
+    chosen(s,s.dk)
+end)
+test('a disarmed attacker with no spell is not a threat to stun',function()
+    local s=defend()
+    s.stun.trained,s.word.trained=false,false
+    s.dk.v.disarmed,s.wl.v.disarmed=true,true
+    chosen(s)
+end)
+test('available ordinary mana is not preserved at the cost of escape',function()
+    local s=defend();s.bot.v.mana=s.q:GetManaCost()+1
+    chosen(s,s.dk)
+end)
+test('casting selection cannot cancel a real last hit windup',function()
+    local s=defend();s.bot.v.activity,s.bot.v.cycle=1503,.01
+    chosen(s)
+end)
+test('repeated planning does not mutate the observed cooldown receipt',function()
+    local s=defend()
+    local r=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    local p=r.heroObservations[s.dk]
+    local h=s.bot.publicInterruptCasts.sources[s.j.GetObservedSourceKey(s.bot,s.dk)]
+    local mana=h.mana
+    local damage=r.damage
+    local first=p.controlBudget(.4,1.8)
+    assert(p.controlBudget(.4,1.8)==first and mana==h.mana and damage==r.damage and #s.actions==0)
+end)
+test('unknown control duration cannot fabricate a benefit',function()
+    local s=defend();s.q.special={blast_stun_duration=0}
+    local result,managed=s.j.GetLaneEscapeTarget(s.bot,s.q,s.enemies)
+    assert(managed and not result and #s.actions==0)
+end)
+test('outside early side lanes the existing owner remains in charge',function()
+    local s=defend();s.bot.v.lane=2
+    local result,managed=s.j.GetLaneEscapeTarget(s.bot,s.q,s.enemies)
+    assert(not result and not managed and #s.actions==0)
+end)
+test('invisible self does not break invisibility to rank the heroes',function()
+    local s=defend();s.bot.v.invisible=true
+    local result,managed=s.j.GetLaneEscapeTarget(s.bot,s.q,s.enemies)
+    assert(managed and not result)
+end)
+
 print(string.format('Escape spell handoff: %d passed, %d failed',passed,#errors))
 for _,err in ipairs(errors)do print(err)end
 assert(#errors==0)

@@ -1,0 +1,191 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "cb40b275397a6c156c95f27aea6f3a8cf809535e",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "874a8fa4cde6ee07ad4bfb007d525520643c76371ad12b28c07ee0a319d5f31b",
+      "resultSha256": "5bdb2cc6172ef04450a5525ef48008790da63a3c00686e9cf4309f4240eb2a1a",
+      "issues": [
+        "LANE-ESCAPE-TARGET"
+      ],
+      "operations": [
+        {
+          "startLine": 1235,
+          "before": [
+            "local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks, lock)\r\n",
+            "    local best, bestSpell, bestPath, bestCost = attacks(horizon-lock,distance),0,\"attack\",0\r\n"
+          ],
+          "after": [
+            "local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks, lock, blocked)\r\n",
+            "    local best, bestSpell, bestPath, bestCost = attacks(horizon-lock,distance,blocked),0,\"attack\",0\r\n"
+          ]
+        },
+        {
+          "startLine": 1250,
+          "before": [
+            "                    local start=math.max(state.at+walk,spell.ready)\r\n"
+          ],
+          "after": [
+            "                    local reached=state.at+walk\r\n",
+            "                    if blocked and reached>blocked.at and state.at<blocked.ends then\r\n",
+            "                        reached=reached+blocked.ends-math.max(state.at,blocked.at)\r\n",
+            "                    end\r\n",
+            "                    local start=math.max(reached,spell.ready)\r\n"
+          ]
+        },
+        {
+          "startLine": 1254,
+          "before": [],
+          "after": [
+            "                    end\r\n",
+            "                    if blocked and start<blocked.ends and start+spell.point>=blocked.at then\r\n",
+            "                        start=blocked.ends\r\n"
+          ]
+        },
+        {
+          "startLine": 1268,
+          "before": [
+            "                        local total=nextState.damage+attacks(horizon-release,near)\r\n"
+          ],
+          "after": [
+            "                        local total=nextState.damage+attacks(horizon-release,near,blocked)\r\n"
+          ]
+        },
+        {
+          "startLine": 1401,
+          "before": [
+            "                local function plannedAttacks(window,fromDistance)\r\n"
+          ],
+          "after": [
+            "                local function plannedAttacks(window,fromDistance,blocked)\r\n"
+          ]
+        },
+        {
+          "startLine": 1405,
+          "before": [],
+          "after": [
+            "                    if blocked then\r\n",
+            "                        local limit=blocked.limit or horizon\r\n",
+            "                        local start=limit-window\r\n",
+            "                        local walk=math.max(0,fromDistance-attackRange-32)/move\r\n",
+            "                        local reached=start+walk\r\n",
+            "                        if reached>blocked.at and start<blocked.ends then\r\n",
+            "                            reached=reached+blocked.ends-math.max(start,blocked.at)\r\n",
+            "                        end\r\n",
+            "                        local swing=reached\r\n",
+            "                        hits=0\r\n",
+            "                        while swing+point<=limit do\r\n",
+            "                            if swing<blocked.ends and swing+point>=blocked.at then swing=blocked.ends end\r\n",
+            "                            if swing+point>limit then break end\r\n",
+            "                            hits=hits+1\r\n",
+            "                            swing=swing+interval\r\n",
+            "                        end\r\n",
+            "                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1520,
+          "before": [],
+          "after": [
+            "                    -- Numeric counterfactual only. Do not mutate the actual\r\n",
+            "                    -- public state, spend mana, cancel an order or suppress DOT.\r\n",
+            "                    if horizon==3 and not landingDeadline then\r\n",
+            "                        result.heroObservations[enemy].controlBudget=function(at,ends)\r\n",
+            "                            if not (at>=0 and ends>at) or at>=horizon then return 0 end\r\n",
+            "                            if legacyChannelBudget>0 then return 0 end\r\n",
+            "                            local limit=math.min(horizon,ends)\r\n",
+            "                            local function projection(block)\r\n",
+            "                                local damage=plannedAttacks(limit-lock,after,block)\r\n",
+            "                                if #spells>0 and lock<=limit then\r\n",
+            "                                    local pool=math.min(maxMana,mana+regen*lock)\r\n",
+            "                                    damage=visibleCasterPlan(limit,after,pool,maxMana,regen,move,spells,plannedAttacks,lock,block)\r\n",
+            "                                    if w and w.restore>0 and pool<maxMana then\r\n",
+            "                                        local more=visibleCasterPlan(limit,after,math.min(maxMana,pool+w.restore),maxMana,regen,move,spells,plannedAttacks,lock,block)\r\n",
+            "                                        damage=math.max(damage,more)\r\n",
+            "                                    end\r\n",
+            "                                end\r\n",
+            "                                return damage\r\n",
+            "                            end\r\n",
+            "                            return math.max(0,projection(nil)-projection({at=at,ends=ends,limit=limit}))\r\n",
+            "                        end\r\n",
+            "                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 3503,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- The hero coordinator is the only spell writer. Compare how much\r\n",
+            "-- damage each visible source could land before an in-range stun ends.\r\n",
+            "function J.GetLaneEscapeTarget(bot,ability,enemies)\r\n",
+            "    if not eligibleForTradeRetreat(bot,DotaTime()) then return nil,false end\r\n",
+            "    if not ability or not ability:IsFullyCastable() or bot:GetMana()<ability:GetManaCost()\r\n",
+            "        or bot:IsInvisible() or J.CanNotUseAbility(bot) or J.IsAttacking(bot) then return nil,true end\r\n",
+            "    local _,risk=J.ShouldDisengageLane(bot)\r\n",
+            "    local observed=bot.publicInterruptCasts\r\n",
+            "    if not risk or not observed or observed.sampledAt~=DotaTime() then return nil,true end\r\n",
+            "    local speed,point=controlProjectileSpeed(ability),ability:GetCastPoint()\r\n",
+            "    local stun=ability:GetSpecialValueFloat(\"blast_stun_duration\")\r\n",
+            "    if speed<=0 or point<0 or stun<=0 then return nil,true end\r\n",
+            "    local best,bestSaved,bestImpact,bestId\r\n",
+            "    for _,enemy in ipairs(enemies) do\r\n",
+            "        if J.IsValidHero(enemy) and enemy:GetTeam()~=bot:GetTeam()\r\n",
+            "            and not J.IsSuspiciousIllusion(enemy) and not J.IsDisabled(enemy)\r\n",
+            "            and J.CanCastOnNonMagicImmune(enemy) and J.CanCastOnTargetAdvanced(enemy)\r\n",
+            "            and GetUnitToUnitDistance(bot,enemy)<=ability:GetCastRange() then\r\n",
+            "            local source=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "            local contact\r\n",
+            "            for unit,o in pairs(risk.heroObservations or {}) do\r\n",
+            "                if unit==enemy or o.identity==source then contact=o;break end\r\n",
+            "            end\r\n",
+            "            local h=observed.sources[source]\r\n",
+            "            local first=h and firstPursuitControl(bot,bot,enemy,h,0)\r\n",
+            "            local threatened=enemy:GetAttackTarget()==bot or J.IsChasingTarget(enemy,bot)\r\n",
+            "                or bot:WasRecentlyDamagedByHero(enemy,5)\r\n",
+            "                or (first and first<=laneTradeRiskWindow)\r\n",
+            "            if contact and contact.controlBudget and threatened then\r\n",
+            "                local impact=point+GetUnitToUnitDistance(bot,enemy)/speed\r\n",
+            "                local saved=contact.controlBudget(impact,impact+stun)\r\n",
+            "                local id=enemy:GetPlayerID()\r\n",
+            "                if saved>0 and (not best or saved>bestSaved\r\n",
+            "                    or (saved==bestSaved and (impact<bestImpact or (impact==bestImpact and id<bestId)))) then\r\n",
+            "                    best,bestSaved,bestImpact,bestId=enemy,saved,impact,id\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if best and bot.xingyiLaneSafetyTrace then\r\n",
+            "        print(string.format(\"[XY escape-target] t=%.3f hero=%s target=%s delayedBeforeEnd=%.1f impact=%.3f\",\r\n",
+            "            DotaTime(),bot:GetUnitName(),best:GetUnitName(),bestSaved,bestImpact))\r\n",
+            "    end\r\n",
+            "    return best,true\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "077e07217e9d3c2a50a3736d22b5f743ba643cc604796cb2658670ec66432770",
+      "resultSha256": "fb66fc1bdab329677a8ff038fcfd771ccac4adae3bf85569ec04f428b4e679ab",
+      "issues": [
+        "LANE-ESCAPE-TARGET"
+      ],
+      "operations": [
+        {
+          "startLine": 343,
+          "before": [],
+          "after": [
+            "        local escape,managed=J.GetLaneEscapeTarget(bot,abilityQ,nEnemysHerosInRange)\r\n",
+            "        if managed then\r\n",
+            "            if escape then return BOT_ACTION_DESIRE_HIGH,escape,\"retreat\",\"escape\" end\r\n",
+            "            return BOT_ACTION_DESIRE_NONE,0\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

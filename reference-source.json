@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "After R375: visible recovery and control release timing. 3381 checks, 174 syntax files, 88 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
+  "runtimeStatus": "After R375: defensive stun target arbitration. 3402 checks, 174 syntax files, 88 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "cbb81a493ecbce2137000399752cfa4aaf3c990166c37fb4254ce5c3f4d97076",
@@ -147,7 +147,7 @@
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
     "BotLib/hero_shadow_shaman.lua": "763fb3eba7c57b9b8a003667146fbf88e7e58db791873f8df942a7bcb1e4127f",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
-    "BotLib/hero_skeleton_king.lua": "077e07217e9d3c2a50a3736d22b5f743ba643cc604796cb2658670ec66432770",
+    "BotLib/hero_skeleton_king.lua": "fb66fc1bdab329677a8ff038fcfd771ccac4adae3bf85569ec04f428b4e679ab",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
     "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
     "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "874a8fa4cde6ee07ad4bfb007d525520643c76371ad12b28c07ee0a319d5f31b"
+    "FunLib/jmz_func.lua": "5bdb2cc6172ef04450a5525ef48008790da63a3c00686e9cf4309f4240eb2a1a"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -713,6 +713,13 @@
           "LANE-VISIBLE-RESTORE"
         ],
         "patchSha256": "921fd97c9b494e8003b8b7f3aa5a3ef1addbab2a8d4ad3e26164c2e67febf4d8"
+      },
+      {
+        "kind": "lane-escape-target",
+        "issues": [
+          "LANE-ESCAPE-TARGET"
+        ],
+        "patchSha256": "8b41a01dcaaebc0a2c5a1cce17c6269e9a59eeaf4a2369f8da282aac85804a5b"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1542,6 +1549,13 @@
           "LANE-ESCAPE-HANDOFF"
         ],
         "patchSha256": "373041213328fcb1a9bb895dee996ca69e94ff40c339bd8db4fd728129ef2bab"
+      },
+      {
+        "kind": "lane-escape-target",
+        "issues": [
+          "LANE-ESCAPE-TARGET"
+        ],
+        "patchSha256": "8b41a01dcaaebc0a2c5a1cce17c6269e9a59eeaf4a2369f8da282aac85804a5b"
       }
     ],
     "BotLib/hero_sniper.lua": [
@@ -1853,15 +1867,15 @@
   "validation": {
     "lua51Syntax": 174,
     "luaTestEntries": 88,
-    "behaviorChecks": 3381,
+    "behaviorChecks": 3402,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "After R375: visible recovery and control release timing, complete 3381/174syntax/88entries, strict origin, unplayed",
-    "expectedBehaviorChecks": 3381,
+    "status": "After R375: defensive stun target arbitration, complete 3402/174syntax/88entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 3402,
     "lastCompleteVerification": {
       "behaviorCode": "fb93e8cb7cbfbb8802838fe2494b88e74df8c6ea",
       "lua51Syntax": 174,
@@ -1869,9 +1883,9 @@
       "behaviorChecks": 3381,
       "evidence": "docs/BOT_LANE_READINESS_R373_R375.md"
     },
-    "targetedBehaviorChecks": 34,
+    "targetedBehaviorChecks": 21,
     "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 2,
+    "modifiedLuaSyntaxChecks": 3,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

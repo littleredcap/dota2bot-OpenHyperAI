@@ -341,6 +341,11 @@ function X.ConsiderQ(leaving)
 	--撤退时保护自己
 	if leaving or J.IsRetreating( bot )
 	then
+        local escape,managed=J.GetLaneEscapeTarget(bot,abilityQ,nEnemysHerosInRange)
+        if managed then
+            if escape then return BOT_ACTION_DESIRE_HIGH,escape,"retreat","escape" end
+            return BOT_ACTION_DESIRE_NONE,0
+        end
 		for _, npcEnemy in pairs( nEnemysHerosInRange )
 		do
 			if J.IsValid( npcEnemy )

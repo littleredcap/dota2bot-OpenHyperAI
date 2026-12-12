@@ -1233,8 +1233,8 @@ end
 
 -- Only numeric snapshots enter this search. No cast/order, hidden-state read,
 -- duplicate slot cast or reuse of the same mana pool can occur in a plan.
-local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks, lock)
-    local best, bestSpell, bestPath, bestCost = attacks(horizon-lock,distance),0,"attack",0
+local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks, lock, blocked)
+    local best, bestSpell, bestPath, bestCost = attacks(horizon-lock,distance,blocked),0,"attack",0
     local states={[0]={{at=lock,distance=distance,mana=mana,damage=0,path="",cost=0}}}
     local function dominates(a,b)
         return a.at<=b.at and a.damage>=b.damage
@@ -1248,10 +1248,17 @@ local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, 
                 local flag=2^(index-1)
                 if math.floor(mask/flag)%2==0 and spell.cost<=maxMana then
                     local walk=math.max(0,state.distance-spell.range)/move
-                    local start=math.max(state.at+walk,spell.ready)
+                    local reached=state.at+walk
+                    if blocked and reached>blocked.at and state.at<blocked.ends then
+                        reached=reached+blocked.ends-math.max(state.at,blocked.at)
+                    end
+                    local start=math.max(reached,spell.ready)
                     if state.mana+regen*(start-state.at)<spell.cost then
                         if regen>0 then start=math.max(start,state.at+(spell.cost-state.mana)/regen)
                         else start=math.huge end
+                    end
+                    if blocked and start<blocked.ends and start+spell.point>=blocked.at then
+                        start=blocked.ends
                     end
                     local release=start+spell.point
                     local near=math.min(state.distance,spell.range)
@@ -1266,7 +1273,7 @@ local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, 
                         local remaining=math.min(maxMana,state.mana+regen*(release-state.at))-spell.cost
                         local nextState={at=release,distance=near,mana=remaining,damage=state.damage+damage,
                             path=state.path=="" and spell.name or state.path.."+"..spell.name,cost=state.cost+spell.cost}
-                        local total=nextState.damage+attacks(horizon-release,near)
+                        local total=nextState.damage+attacks(horizon-release,near,blocked)
                         if total>best then best,bestSpell,bestPath,bestCost=total,nextState.damage,nextState.path,nextState.cost end
                         local nextMask=mask+flag
                         local list=states[nextMask] or {};states[nextMask]=list
@@ -1399,10 +1406,27 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                 local armed=not enemy:IsDisarmed() or (lock>0 and w.armed)
                 local attack=armed and enemy:GetAttackDamage() or 0
                 local hitsDamage={}
-                local function plannedAttacks(window,fromDistance)
+                local function plannedAttacks(window,fromDistance,blocked)
                     local delay=math.max(0,fromDistance-attackRange-32)/move+point
                     if attack<=0 or window<delay then return 0 end
                     local hits=1+math.floor((window-delay)/interval)
+                    if blocked then
+                        local limit=blocked.limit or horizon
+                        local start=limit-window
+                        local walk=math.max(0,fromDistance-attackRange-32)/move
+                        local reached=start+walk
+                        if reached>blocked.at and start<blocked.ends then
+                            reached=reached+blocked.ends-math.max(start,blocked.at)
+                        end
+                        local swing=reached
+                        hits=0
+                        while swing+point<=limit do
+                            if swing<blocked.ends and swing+point>=blocked.at then swing=blocked.ends end
+                            if swing+point>limit then break end
+                            hits=hits+1
+                            swing=swing+interval
+                        end
+                    end
                     if hitsDamage[hits]==nil then hitsDamage[hits]=bot:GetActualIncomingDamage(hits*attack,DAMAGE_TYPE_PHYSICAL) end
                     return hitsDamage[hits]
                 end
@@ -1518,6 +1542,28 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                     result.heroObservations[enemy] = {damage=budget,location=enemy:GetLocation(),
                         move=enemy:GetCurrentMovementSpeed(),reach=observedReach,player=contactPlayer,
                         identity=contactKey,name=contactName}
+                    -- Numeric counterfactual only. Do not mutate the actual
+                    -- public state, spend mana, cancel an order or suppress DOT.
+                    if horizon==3 and not landingDeadline then
+                        result.heroObservations[enemy].controlBudget=function(at,ends)
+                            if not (at>=0 and ends>at) or at>=horizon then return 0 end
+                            if legacyChannelBudget>0 then return 0 end
+                            local limit=math.min(horizon,ends)
+                            local function projection(block)
+                                local damage=plannedAttacks(limit-lock,after,block)
+                                if #spells>0 and lock<=limit then
+                                    local pool=math.min(maxMana,mana+regen*lock)
+                                    damage=visibleCasterPlan(limit,after,pool,maxMana,regen,move,spells,plannedAttacks,lock,block)
+                                    if w and w.restore>0 and pool<maxMana then
+                                        local more=visibleCasterPlan(limit,after,math.min(maxMana,pool+w.restore),maxMana,regen,move,spells,plannedAttacks,lock,block)
+                                        damage=math.max(damage,more)
+                                    end
+                                end
+                                return damage
+                            end
+                            return math.max(0,projection(nil)-projection({at=at,ends=ends,limit=limit}))
+                        end
+                    end
                 end
                 if tpAttacks then
                     -- Only a unique current primary can match a refreshed projectile wrapper.
@@ -3501,6 +3547,52 @@ local function firstPursuitControl(bot,ally,enemy,history,locked)
         end
     end
     return first
+end
+
+-- The hero coordinator is the only spell writer. Compare how much
+-- damage each visible source could land before an in-range stun ends.
+function J.GetLaneEscapeTarget(bot,ability,enemies)
+    if not eligibleForTradeRetreat(bot,DotaTime()) then return nil,false end
+    if not ability or not ability:IsFullyCastable() or bot:GetMana()<ability:GetManaCost()
+        or bot:IsInvisible() or J.CanNotUseAbility(bot) or J.IsAttacking(bot) then return nil,true end
+    local _,risk=J.ShouldDisengageLane(bot)
+    local observed=bot.publicInterruptCasts
+    if not risk or not observed or observed.sampledAt~=DotaTime() then return nil,true end
+    local speed,point=controlProjectileSpeed(ability),ability:GetCastPoint()
+    local stun=ability:GetSpecialValueFloat("blast_stun_duration")
+    if speed<=0 or point<0 or stun<=0 then return nil,true end
+    local best,bestSaved,bestImpact,bestId
+    for _,enemy in ipairs(enemies) do
+        if J.IsValidHero(enemy) and enemy:GetTeam()~=bot:GetTeam()
+            and not J.IsSuspiciousIllusion(enemy) and not J.IsDisabled(enemy)
+            and J.CanCastOnNonMagicImmune(enemy) and J.CanCastOnTargetAdvanced(enemy)
+            and GetUnitToUnitDistance(bot,enemy)<=ability:GetCastRange() then
+            local source=J.GetObservedSourceKey(bot,enemy)
+            local contact
+            for unit,o in pairs(risk.heroObservations or {}) do
+                if unit==enemy or o.identity==source then contact=o;break end
+            end
+            local h=observed.sources[source]
+            local first=h and firstPursuitControl(bot,bot,enemy,h,0)
+            local threatened=enemy:GetAttackTarget()==bot or J.IsChasingTarget(enemy,bot)
+                or bot:WasRecentlyDamagedByHero(enemy,5)
+                or (first and first<=laneTradeRiskWindow)
+            if contact and contact.controlBudget and threatened then
+                local impact=point+GetUnitToUnitDistance(bot,enemy)/speed
+                local saved=contact.controlBudget(impact,impact+stun)
+                local id=enemy:GetPlayerID()
+                if saved>0 and (not best or saved>bestSaved
+                    or (saved==bestSaved and (impact<bestImpact or (impact==bestImpact and id<bestId)))) then
+                    best,bestSaved,bestImpact,bestId=enemy,saved,impact,id
+                end
+            end
+        end
+    end
+    if best and bot.xingyiLaneSafetyTrace then
+        print(string.format("[XY escape-target] t=%.3f hero=%s target=%s delayedBeforeEnd=%.1f impact=%.3f",
+            DotaTime(),bot:GetUnitName(),best:GetUnitName(),bestSaved,bestImpact))
+    end
+    return best,true
 end
 
 -- Defensive handoff. Project only a chasing enemy's next control on a
