@@ -1,0 +1,623 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "cb66be092e13b2fc959ba9ed1d90627d0fa79ae2",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "4a52301e7004ffcdde16862a3d9a63b0ca5c075ae74e16c3476d23c1ddeac485",
+      "resultSha256": "d03ed5a8a58d5a6a4fbefd26d71990027fc16e030a4dbe64e6b33c25f678e62c",
+      "issues": [
+        "PUBLIC-SOURCE-IDENTITY",
+        "LANE-EXIT-SOURCE-IDENTITY"
+      ],
+      "operations": [
+        {
+          "startLine": 175,
+          "before": [],
+          "after": [
+            "-- Cross-observation source identity. API tables can change even for one\r\n",
+            "-- unchanged visible entity. Only proved primary bodies share a key;\r\n",
+            "-- multiple/unknown bodies remain instances. Cached lookups read no unit data.\r\n",
+            "local function visibleSourceIdentity(unit,suspicious)\r\n",
+            "    local player,name,team=unit:GetPlayerID(),unit:GetUnitName(),unit:GetTeam()\r\n",
+            "    if type(player)~=\"number\" or player~=player or player%1~=0 then player=nil end\r\n",
+            "    if not suspicious and player~=nil and player>=0\r\n",
+            "        and type(team)==\"number\" and team>=0 and team%1==0\r\n",
+            "        and type(name)==\"string\" and string.find(name,\"^npc_dota_hero_\")\r\n",
+            "        and name~=\"npc_dota_hero_meepo\" and name~=\"npc_dota_hero_monkey_king\"\r\n",
+            "        and not unit:IsIllusion() and not unit:HasModifier(\"modifier_arc_warden_tempest_double\") then\r\n",
+            "        return \"primary:\"..tostring(team)..\":\"..tostring(player)..\":\"..name,player,name\r\n",
+            "    end\r\n",
+            "    return unit,player,name\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function publicSourceState(bot)\r\n",
+            "    local at=DotaTime()\r\n",
+            "    local state=bot.publicSourceIdentity\r\n",
+            "    if not state or at<state.at then\r\n",
+            "        state={at=at,units=setmetatable({},{__mode=\"k\"}),known={},ambiguous={}}\r\n",
+            "        bot.publicSourceIdentity=state\r\n",
+            "    end\r\n",
+            "    state.at=at\r\n",
+            "    return state\r\n",
+            "end\r\n",
+            "\r\n",
+            "function J.GetObservedSourceKey(bot,source)\r\n",
+            "    local state=bot and bot.publicSourceIdentity\r\n",
+            "    local observation=state and state.units[source]\r\n",
+            "    local identity=observation and observation.identity\r\n",
+            "    if identity~=nil and not state.ambiguous[identity] then return identity end\r\n",
+            "    return source\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function readVisibleSource(source)\r\n",
+            "    if source==nil or source:IsNull() or not source:CanBeSeen() or not source:IsHero() then return nil end\r\n",
+            "    local suspicious=source:IsAlive() and J.IsSuspiciousIllusion(source) or false\r\n",
+            "    local identity,player,name=visibleSourceIdentity(source,suspicious)\r\n",
+            "    return {identity=type(identity)==\"string\" and identity or nil,player=player,name=name}\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function registerPublicSources(bot,lists)\r\n",
+            "    local state=publicSourceState(bot)\r\n",
+            "    local entries,counts={},{}\r\n",
+            "    for _,list in ipairs(lists) do\r\n",
+            "        for _,source in pairs(list) do\r\n",
+            "            if entries[source]==nil then\r\n",
+            "                local observation=readVisibleSource(source)\r\n",
+            "                if observation then\r\n",
+            "                    entries[source]=observation\r\n",
+            "                    local identity=observation.identity\r\n",
+            "                    if identity then counts[identity]=(counts[identity] or 0)+1 end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    for identity,n in pairs(counts) do\r\n",
+            "        if n>1 then state.ambiguous[identity]=true end\r\n",
+            "        if not state.ambiguous[identity] then state.known[identity]=true end\r\n",
+            "    end\r\n",
+            "    for source,observation in pairs(entries) do state.units[source]=observation end\r\n",
+            "    -- GetBot is the known own body, not an additional catalogue entry.\r\n",
+            "    local own=readVisibleSource(bot)\r\n",
+            "    if own then\r\n",
+            "        state.units[bot]=own\r\n",
+            "        if own.identity and not state.ambiguous[own.identity] then state.known[own.identity]=true end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- A target/projectile can expose another wrapper of an already witnessed\r\n",
+            "-- body. It may join a proved identity, never certify a new missing source.\r\n",
+            "local function observePublicAlias(bot,source)\r\n",
+            "    local state=bot.publicSourceIdentity\r\n",
+            "    if state then\r\n",
+            "        local observation=readVisibleSource(source)\r\n",
+            "        if observation then\r\n",
+            "            if not observation.identity or not state.known[observation.identity]\r\n",
+            "                or state.ambiguous[observation.identity] then observation.identity=nil end\r\n",
+            "            state.units[source]=observation\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return J.GetObservedSourceKey(bot,source)\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function samePublicSource(bot,a,b)\r\n",
+            "    return a==b or (a~=nil and b~=nil\r\n",
+            "        and J.GetObservedSourceKey(bot,a)==J.GetObservedSourceKey(bot,b))\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function hasOwnAttackTarget(bot,source)\r\n",
+            "    local target=source:GetAttackTarget()\r\n",
+            "    if target==bot then return true end\r\n",
+            "    if target==nil then return false end\r\n",
+            "    if not bot.publicSourceIdentity then registerPublicSources(bot,{}) end\r\n",
+            "    observePublicAlias(bot,target)\r\n",
+            "    return samePublicSource(bot,target,bot)\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 181,
+          "before": [],
+          "after": [
+            "    if previous and at<previous.at then\r\n",
+            "        state={effects={},pending={},casts={}};bot.publicWordEffects=state;previous=nil\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 191,
+          "before": [
+            "    for _,list in ipairs({GetUnitList(UNIT_LIST_ENEMY_HEROES) or {},GetUnitList(UNIT_LIST_ALLIED_HEROES) or {}}) do\r\n"
+          ],
+          "after": [
+            "    local lists={GetUnitList(UNIT_LIST_ENEMY_HEROES) or {},GetUnitList(UNIT_LIST_ALLIED_HEROES) or {}}\r\n",
+            "    registerPublicSources(bot,lists)\r\n",
+            "    for _,list in ipairs(lists) do\r\n"
+          ]
+        },
+        {
+          "startLine": 193,
+          "before": [
+            "            if source~=nil and not seen[source] and not source:IsNull() and source:CanBeSeen()\r\n"
+          ],
+          "after": [
+            "            local key=J.GetObservedSourceKey(bot,source)\r\n",
+            "            if source~=nil and not seen[key] and not source:IsNull() and source:CanBeSeen()\r\n"
+          ]
+        },
+        {
+          "startLine": 195,
+          "before": [
+            "                seen[source]=true\r\n"
+          ],
+          "after": [
+            "                seen[key]=true\r\n"
+          ]
+        },
+        {
+          "startLine": 199,
+          "before": [
+            "                local last=state.casts[source]\r\n"
+          ],
+          "after": [
+            "                local last=state.casts[key]\r\n"
+          ]
+        },
+        {
+          "startLine": 202,
+          "before": [],
+          "after": [
+            "                    observePublicAlias(bot,target)\r\n"
+          ]
+        },
+        {
+          "startLine": 205,
+          "before": [
+            "                    if target==bot or possible then\r\n"
+          ],
+          "after": [
+            "                    if samePublicSource(bot,target,bot) or possible then\r\n"
+          ]
+        },
+        {
+          "startLine": 209,
+          "before": [
+            "                            state.pending[source]={at=at,ready=at+(phase and ability:GetCastPoint() or 0),\r\n"
+          ],
+          "after": [
+            "                            state.pending[key]={at=at,ready=at+(phase and ability:GetCastPoint() or 0),\r\n"
+          ]
+        },
+        {
+          "startLine": 217,
+          "before": [
+            "                        elseif state.pending[source]~=nil and not phase then state.pending[source].finished=true end\r\n",
+            "                        local effect=state.effects[source]\r\n",
+            "                        if effect~=nil and target==bot and not phase and at-effect.castAt<=1 then effect.possible=false end\r\n"
+          ],
+          "after": [
+            "                        elseif state.pending[key]~=nil and not phase then state.pending[key].finished=true end\r\n",
+            "                        local effect=state.effects[key]\r\n",
+            "                        if effect~=nil and samePublicSource(bot,target,bot) and not phase and at-effect.castAt<=1 then effect.possible=false end\r\n"
+          ]
+        },
+        {
+          "startLine": 222,
+          "before": [
+            "                state.casts[source]={active=casting,at=at}\r\n"
+          ],
+          "after": [
+            "                state.casts[key]={active=casting,at=at}\r\n"
+          ]
+        },
+        {
+          "startLine": 308,
+          "before": [
+            "    for source in pairs(sources) do observations[source]=at end\r\n"
+          ],
+          "after": [
+            "    for source in pairs(sources) do observations[J.GetObservedSourceKey(bot,source)]=at end\r\n"
+          ]
+        },
+        {
+          "startLine": 324,
+          "before": [
+            "                    if target == bot then\r\n"
+          ],
+          "after": [
+            "                    observePublicAlias(bot,target)\r\n",
+            "                    if samePublicSource(bot,target,bot) then\r\n"
+          ]
+        },
+        {
+          "startLine": 340,
+          "before": [],
+          "after": [
+            "    found.abilityName,found.abilityLevel=found.ability:GetName(),found.ability:GetLevel()\r\n"
+          ]
+        },
+        {
+          "startLine": 343,
+          "before": [
+            "    if previous and previous.source == found.source and previous.ability == found.ability\r\n"
+          ],
+          "after": [
+            "    if previous and samePublicSource(bot,previous.source,found.source)\r\n",
+            "        and previous.abilityName==found.abilityName and previous.abilityLevel==found.abilityLevel\r\n"
+          ]
+        },
+        {
+          "startLine": 424,
+          "before": [
+            "                local previous=ss.sources[enemy] or {}\r\n"
+          ],
+          "after": [
+            "                local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "                local previous=ss.sources[key] or {}\r\n"
+          ]
+        },
+        {
+          "startLine": 431,
+          "before": [
+            "                    if p.caster==enemy and not p.is_attack and p.ability~=nil then\r\n"
+          ],
+          "after": [
+            "                    if samePublicSource(bot,p.caster,enemy) and not p.is_attack and p.ability~=nil then\r\n"
+          ]
+        },
+        {
+          "startLine": 442,
+          "before": [
+            "                ss.sources[enemy]=previous\r\n"
+          ],
+          "after": [
+            "                ss.sources[key]=previous\r\n"
+          ]
+        },
+        {
+          "startLine": 445,
+          "before": [
+            "                    local history=(model.sources or {})[enemy] or {}\r\n"
+          ],
+          "after": [
+            "                    local history=(model.sources or {})[key] or {}\r\n"
+          ]
+        },
+        {
+          "startLine": 449,
+          "before": [
+            "                    local targetKind=target==\"error\" and \"error\" or (target==bot and \"self\" or (target==nil and \"none\" or \"other\"))\r\n"
+          ],
+          "after": [
+            "                    local targetKind=target==\"error\" and \"error\" or (samePublicSource(bot,target,bot) and \"self\" or (target==nil and \"none\" or \"other\"))\r\n"
+          ]
+        },
+        {
+          "startLine": 520,
+          "before": [
+            "local function rememberInterruptRelease(bot, enemy, history, ability, at, receipt)\r\n"
+          ],
+          "after": [
+            "-- Save public spell values at the witnessed phase/projectile. A later\r\n",
+            "-- hit must not query an old ability table after its wrapper is replaced.\r\n",
+            "local function observedControlSpell(enemy,ability)\r\n",
+            "    local cooldown,origin=observedControlBaseCooldown(enemy,ability)\r\n",
+            "    return {name=ability:GetName(),level=ability:GetLevel(),cooldown=cooldown,cooldownSource=origin}\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function rememberInterruptRelease(bot, enemy, history, spell, at, receipt)\r\n"
+          ]
+        },
+        {
+          "startLine": 525,
+          "before": [
+            "    local cooldown, cooldownSource = observedControlBaseCooldown(enemy, ability)\r\n"
+          ],
+          "after": [
+            "    local cooldown = spell.cooldown\r\n"
+          ]
+        },
+        {
+          "startLine": 527,
+          "before": [
+            "    local name = ability:GetName()\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 531,
+          "before": [
+            "    history.untilReady[name] = {at=ready, level=ability:GetLevel()}\r\n"
+          ],
+          "after": [
+            "    history.untilReady[spell.name] = {at=ready, level=spell.level}\r\n"
+          ]
+        },
+        {
+          "startLine": 534,
+          "before": [
+            "            DotaTime(), bot:GetUnitName(), name, ready, receipt, cooldownSource, cooldown))\r\n"
+          ],
+          "after": [
+            "            DotaTime(), bot:GetUnitName(), spell.name, ready, receipt, spell.cooldownSource, cooldown))\r\n"
+          ]
+        },
+        {
+          "startLine": 561,
+          "before": [],
+          "after": [
+            "    registerPublicSources(bot,{enemies})\r\n",
+            "    for _,projectile in pairs(projectiles) do observePublicAlias(bot,projectile.caster) end\r\n"
+          ]
+        },
+        {
+          "startLine": 575,
+          "before": [
+            "            seen[enemy] = true\r\n",
+            "            local history = state.sources[enemy] or {untilReady={}, flying={}}\r\n"
+          ],
+          "after": [
+            "            local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "            seen[key] = true\r\n",
+            "            local history = state.sources[key] or {untilReady={}, flying={}}\r\n"
+          ]
+        },
+        {
+          "startLine": 578,
+          "before": [
+            "                state.sources[enemy] = nil\r\n"
+          ],
+          "after": [
+            "                state.sources[key] = nil\r\n"
+          ]
+        },
+        {
+          "startLine": 584,
+          "before": [
+            "                    if projectile.caster == enemy and not projectile.is_attack and ability then\r\n"
+          ],
+          "after": [
+            "                    if samePublicSource(bot,projectile.caster,enemy) and not projectile.is_attack and ability then\r\n"
+          ]
+        },
+        {
+          "startLine": 589,
+          "before": [
+            "                                rememberInterruptRelease(bot, enemy, history, ability, state.sampledAt, \"projectile\")\r\n"
+          ],
+          "after": [
+            "                                rememberInterruptRelease(bot, enemy, history, observedControlSpell(enemy,ability), state.sampledAt, \"projectile\")\r\n"
+          ]
+        },
+        {
+          "startLine": 599,
+          "before": [
+            "                    history.pending = {ability=active, seenAt=at,\r\n",
+            "                        couldStunBot=observedInterruptSkills[name]==\"stun\" and (target==bot or\r\n",
+            "                            (target==nil and GetUnitToUnitDistance(bot,enemy)<=active:GetCastRange()+32))}\r\n"
+          ],
+          "after": [
+            "                    observePublicAlias(bot,target)\r\n",
+            "                    history.pending = observedControlSpell(enemy,active)\r\n",
+            "                    history.pending.seenAt=at\r\n",
+            "                    history.pending.couldStunBot=observedInterruptSkills[name]==\"stun\" and (samePublicSource(bot,target,bot) or\r\n",
+            "                        (target==nil and GetUnitToUnitDistance(bot,enemy)<=active:GetCastRange()+32))\r\n"
+          ]
+        },
+        {
+          "startLine": 607,
+          "before": [
+            "                        and not missiles[pending.ability:GetName()] then\r\n",
+            "                        if active == pending.ability and enemy:IsUsingAbility() then\r\n",
+            "                            rememberInterruptRelease(bot, enemy, history, active, at, \"phase-release\")\r\n"
+          ],
+          "after": [
+            "                        and not missiles[pending.name] then\r\n",
+            "                        if active~=nil and active:GetName()==pending.name and active:GetLevel()==pending.level and enemy:IsUsingAbility() then\r\n",
+            "                            rememberInterruptRelease(bot, enemy, history, observedControlSpell(enemy,active), at, \"phase-release\")\r\n"
+          ]
+        },
+        {
+          "startLine": 612,
+          "before": [
+            "                            confirmedStun, stunReceipt = pending.ability, \"phase-and-hit\"\r\n"
+          ],
+          "after": [
+            "                            confirmedStun, stunReceipt = pending, \"phase-and-hit\"\r\n"
+          ]
+        },
+        {
+          "startLine": 617,
+          "before": [
+            "                        confirmedStun = matchInstantStun(bot, enemy, spent, elapsed + 0.04)\r\n"
+          ],
+          "after": [
+            "                        local matched = matchInstantStun(bot, enemy, spent, elapsed + 0.04)\r\n",
+            "                        confirmedStun = matched and observedControlSpell(enemy,matched)\r\n"
+          ]
+        },
+        {
+          "startLine": 629,
+          "before": [
+            "                state.sources[enemy] = history\r\n"
+          ],
+          "after": [
+            "                state.sources[key] = history\r\n"
+          ]
+        },
+        {
+          "startLine": 637,
+          "before": [
+            "    for enemy in pairs(state.sources) do\r\n",
+            "        if not seen[enemy] then state.sources[enemy] = nil end\r\n"
+          ],
+          "after": [
+            "    for key in pairs(state.sources) do\r\n",
+            "        if not seen[key] then state.sources[key] = nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 646,
+          "before": [
+            "    local history = state and state.sources[enemy]\r\n"
+          ],
+          "after": [
+            "    local history = state and state.sources[J.GetObservedSourceKey(bot,enemy)]\r\n"
+          ]
+        },
+        {
+          "startLine": 755,
+          "before": [
+            "-- API unit tables can be replaced after visibility changes. Only a proved\r\n",
+            "-- primary hero gets a cross-observation key; bodies sharing an owner and\r\n",
+            "-- uncertain identities retain instance keys rather than losing a threat.\r\n",
+            "local function laneContactIdentity(unit, suspicious)\r\n",
+            "    local player,name=unit:GetPlayerID(),unit:GetUnitName()\r\n",
+            "    if type(player)~=\"number\" or player~=player or player%1~=0 then player=nil end\r\n",
+            "    if not suspicious and player~=nil and player>=0\r\n",
+            "        and type(name)==\"string\" and string.find(name,\"^npc_dota_hero_\")\r\n",
+            "        and name~=\"npc_dota_hero_meepo\" and name~=\"npc_dota_hero_monkey_king\"\r\n",
+            "        and not unit:IsIllusion() and not unit:HasModifier(\"modifier_arc_warden_tempest_double\") then\r\n",
+            "        return \"primary:\"..tostring(player)..\":\"..name,player,name\r\n",
+            "    end\r\n",
+            "    return unit,player,name\r\n",
+            "end\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 777,
+          "before": [
+            "        visibleHeroSources={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}\r\n",
+            "    if not bot:IsAlive() then bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end\r\n"
+          ],
+          "after": [
+            "        visibleHeroSources={},visibleSourceKeys={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}\r\n",
+            "    if not bot:IsAlive() then bot.publicSourceIdentity=nil; bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end\r\n"
+          ]
+        },
+        {
+          "startLine": 823,
+          "before": [],
+          "after": [
+            "            result.visibleSourceKeys[J.GetObservedSourceKey(bot,enemy)]=true\r\n"
+          ]
+        },
+        {
+          "startLine": 827,
+          "before": [
+            "                contactKey,contactPlayer,contactName=laneContactIdentity(enemy,suspicious)\r\n"
+          ],
+          "after": [
+            "                local observation=bot.publicSourceIdentity.units[enemy]\r\n",
+            "                contactKey=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "                contactPlayer,contactName=observation and observation.player,observation and observation.name\r\n"
+          ]
+        },
+        {
+          "startLine": 851,
+          "before": [
+            "                        and not (aim and aim.source==enemy and a==aim.ability) and a:GetTargetTeam()~=1 then\r\n"
+          ],
+          "after": [
+            "                        and not (aim and samePublicSource(bot,aim.source,enemy)\r\n",
+            "                            and a:GetName()==aim.abilityName and a:GetLevel()==aim.abilityLevel) and a:GetTargetTeam()~=1 then\r\n"
+          ]
+        },
+        {
+          "startLine": 881,
+          "before": [
+            "                                local effect=bot.publicWordEffects.effects[enemy]\r\n"
+          ],
+          "after": [
+            "                                local effect=bot.publicWordEffects.effects[J.GetObservedSourceKey(bot,enemy)]\r\n"
+          ]
+        },
+        {
+          "startLine": 912,
+          "before": [
+            "                if aim and aim.source == enemy then\r\n"
+          ],
+          "after": [
+            "                if aim and samePublicSource(bot,aim.source,enemy) then\r\n"
+          ]
+        },
+        {
+          "startLine": 952,
+          "before": [
+            "                local focused = unit:GetAttackTarget() == bot\r\n"
+          ],
+          "after": [
+            "                local focused = hasOwnAttackTarget(bot,unit)\r\n"
+          ]
+        },
+        {
+          "startLine": 998,
+          "before": [
+            "        if tower ~= nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() and tower:GetAttackTarget() == bot then\r\n"
+          ],
+          "after": [
+            "        if tower ~= nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() and hasOwnAttackTarget(bot,tower) then\r\n"
+          ]
+        },
+        {
+          "startLine": 1031,
+          "before": [
+            "                if aimedProjectile and aim and aim.source == source then\r\n"
+          ],
+          "after": [
+            "                if aimedProjectile and aim and samePublicSource(bot,aim.source,source) then\r\n"
+          ]
+        },
+        {
+          "startLine": 1125,
+          "before": [],
+          "after": [
+            "    registerPublicSources(bot,{enemies})\r\n",
+            "    observePublicAlias(bot,boundTarget)\r\n",
+            "    for _,projectile in pairs(projectiles) do observePublicAlias(bot,projectile.caster) end\r\n"
+          ]
+        },
+        {
+          "startLine": 1149,
+          "before": [
+            "        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() and enemy ~= boundTarget\r\n"
+          ],
+          "after": [
+            "        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() and not samePublicSource(bot,enemy,boundTarget)\r\n"
+          ]
+        },
+        {
+          "startLine": 1172,
+          "before": [
+            "            bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil\r\n"
+          ],
+          "after": [
+            "            bot.publicSourceIdentity=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1220,
+          "before": [
+            "                    or risk.visibleHeroSources[source] or risk.clearedMinionSources[source] then\r\n"
+          ],
+          "after": [
+            "                    or risk.visibleSourceKeys[source] or risk.visibleHeroSources[source] or risk.clearedMinionSources[source] then\r\n"
+          ]
+        },
+        {
+          "startLine": 1480,
+          "before": [
+            "            and unit:GetTeam()==TEAM_NEUTRAL and (radius>0 or unit:GetAttackTarget()==bot) then\r\n"
+          ],
+          "after": [
+            "            and unit:GetTeam()==TEAM_NEUTRAL and (radius>0 or hasOwnAttackTarget(bot,unit)) then\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

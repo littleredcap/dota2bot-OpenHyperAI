@@ -11,7 +11,7 @@ local function setup(name,level)
  s.enemy.abilities={[0]=s.a};s.nearby={s.enemy}
  function s:sample()return self.j.GetVisibleThreatBudget(self.bot,3)end
  function s:receipt()
-  local state=self.bot.publicInterruptCasts;local h=state and state.sources[self.enemy]
+  local state=self.bot.publicInterruptCasts;local h=state and state.sources[self.j.GetObservedSourceKey(self.bot,self.enemy)]
   return h and h.untilReady[self.a:GetName()]
  end
  function s:phase()

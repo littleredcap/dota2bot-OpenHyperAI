@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "Lane contact source matching/refresh/clear rewritten from R349 real wrapper evidence;1081/124/39 strict-origin passed,no build,unplayed. Other persistent source cache identity audit remains before new live test.",
+  "runtimeStatus": "Shared visible primary-source identity joins lane, Word, observed control, TP admission, aimed casts and own attack targets; scalar witnessed release receipts;1124/125/40 and strict-origin passed;no build;unplayed/new-cohort0of5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "817ffa602f91c8df9414a71da8d897f0f6bd899b2213ad2068eaebbf0a52f092",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "4a52301e7004ffcdde16862a3d9a63b0ca5c075ae74e16c3476d23c1ddeac485"
+    "FunLib/jmz_func.lua": "d03ed5a8a58d5a6a4fbefd26d71990027fc16e030a4dbe64e6b33c25f678e62c"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -543,6 +543,14 @@
           "LANE-EXIT-SOURCE-IDENTITY"
         ],
         "patchSha256": "56c54d699220595895d37c058b78f11fc198880e01e6c0c203307743a52eb395"
+      },
+      {
+        "kind": "public-source-identity",
+        "issues": [
+          "PUBLIC-SOURCE-IDENTITY",
+          "LANE-EXIT-SOURCE-IDENTITY"
+        ],
+        "patchSha256": "a4e271aa64954d8f94293ac5fd4a6d54f26200aa0166d9d03e046154685570ab"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1401,17 +1409,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 124,
-    "luaTestEntries": 39,
-    "behaviorChecks": 1081,
+    "lua51Syntax": 125,
+    "luaTestEntries": 40,
+    "behaviorChecks": 1124,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "lane-contact-source-identity;complete1081-behavior-124syntax-39entries-passed;unplayed;other-source-cache-audit-pending;new-cohort0of5",
-    "expectedBehaviorChecks": 1081,
+    "status": "public-source-identity;complete1124/125/40-and-strict-origin-passed;unplayed;new-cohort0of5",
+    "expectedBehaviorChecks": 1124,
     "lastCompleteVerification": {
       "behaviorCode": "6bc3e8db8e62e32b9d3cc437b77764feb6ab891c",
       "lua51Syntax": 124,
@@ -1419,9 +1427,9 @@
       "behaviorChecks": 1081,
       "evidence": "docs/BOT_LANE_CONTACT_IDENTITY_REWRITE_20261212.md"
     },
-    "targetedBehaviorChecks": 22,
-    "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 1,
+    "targetedBehaviorChecks": 43,
+    "targetedLuaTestEntries": 2,
+    "modifiedLuaSyntaxChecks": 8,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

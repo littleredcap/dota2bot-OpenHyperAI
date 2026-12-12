@@ -135,6 +135,12 @@ test('already aggressive neutral is considered without a carried area effect',fu
  local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},carriedDamageRadius=0})
  assert(p and distance(p,neutral:GetLocation())>232,'walked through a focused neutral')
 end)
+test('focused neutral with a copied own target remains a route obstacle',function()
+ local s=setup();local neutral=s.unit{team=4,x=5980,y=-4470,range=200}
+ neutral.v.attackTarget=s.unit(s.bot.v);s.neutrals={neutral}
+ local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},carriedDamageRadius=0})
+ assert(p and distance(p,neutral:GetLocation())>232,'copied target hid an aggressive neutral')
+end)
 test('a passive neutral with no carried area does not ban ordinary retreat',function()
  local s=setup();s.neutrals={s.unit{team=4,x=5980,y=-4470,range=200}}
  local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},carriedDamageRadius=0});towardsCover(s,p)

@@ -85,7 +85,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_supply_courier.json','lane-supply-return-collection'),
                           ('compatibility_tp_sniper_ministun.json','tp-assassinate-base-interrupt'),
                           ('compatibility_linked_recovery_priority.json','linked-fragile-recovery-priority'),
-                          ('compatibility_lane_contact_identity.json','lane-contact-source-identity')]:
+                          ('compatibility_lane_contact_identity.json','lane-contact-source-identity'),
+                          ('compatibility_public_source_identity.json','public-source-identity')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

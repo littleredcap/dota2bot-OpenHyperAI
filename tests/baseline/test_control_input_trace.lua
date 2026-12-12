@@ -99,7 +99,7 @@ test('normal control observation decisions are identical with diagnostics enable
         local s=setup();s.bot.xingyiControlInputTrace=enabled;s.clock=93.4;s.j.GetVisibleThreatBudget(s.bot,3)
         s.clock=93.467;s.enemy.mana=245;s.bot.modifiers={modifier_stunned=true}
         s.bot.WasRecentlyDamagedByHero=function()return true end;s.j.GetVisibleThreatBudget(s.bot,3)
-        local h=s.bot.publicInterruptCasts.sources[s.enemy];local receipt=h.untilReady.dragon_knight_dragon_tail
+        local h=s.bot.publicInterruptCasts.sources[s.j.GetObservedSourceKey(s.bot,s.enemy)];local receipt=h.untilReady.dragon_knight_dragon_tail
         values[#values+1]=receipt and receipt.at or 0
     end
     assert(values[1]>0 and values[1]==values[2])

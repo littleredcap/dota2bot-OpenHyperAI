@@ -93,8 +93,8 @@ test('a stale own modifier cannot renew the observed cast forever',function()
     near(r.possibleDotDamage,0);assert(r.unknownDot)
 end)
 test('repeated budgets do not extend an applications fixed expiry',function()
-    local s=setup();local u=applied(s,3,false);risk(s);local expiry=s.bot.publicWordEffects.effects[u].expires
-    s.clock=s.clock+.4;risk(s);assert(s.bot.publicWordEffects.effects[u].expires==expiry)
+    local s=setup();local u=applied(s,3,false);risk(s);local expiry=s.bot.publicWordEffects.effects[s.j.GetObservedSourceKey(s.bot,u)].expires
+    s.clock=s.clock+.4;risk(s);assert(s.bot.publicWordEffects.effects[s.j.GetObservedSourceKey(s.bot,u)].expires==expiry)
 end)
 test('supported possible damage can make low health unsafe without inventing a target',function()
     local s=setup();applied(s,3,false);s.bot.hp=30;local withdraw,r=s.j.ShouldDisengageLane(s.bot)
@@ -140,7 +140,7 @@ test('a possible refresh extends its own bounded lifetime without a modifier cou
     local s=setup();local u,a=applied(s,3,false);risk(s);s.clock=s.clock+4.5;s.bot.modifierDurations={modifier_warlock_shadow_word=5.5};risk(s)
     u.activeAbility=a;u.using=true;u.mana=200;risk(s);s.clock=s.clock+.234;s.bot.modifierDurations.modifier_warlock_shadow_word=10
     u.activeAbility=nil;u.using=false;u.mana=0;local r=risk(s);near(r.possibleDotDamage,45)
-    assert(s.bot.publicWordEffects.effects[u].expires>s.clock+9)
+    assert(s.bot.publicWordEffects.effects[s.j.GetObservedSourceKey(s.bot,u)].expires>s.clock+9)
 end)
 test('an ambiguous refresh cannot use an old healing record to certify safety',function()
     local s=setup();applied(s,2,true);risk(s);s.clock=s.clock+4.5;s.bot.modifierDurations={modifier_warlock_shadow_word=5.5};risk(s)

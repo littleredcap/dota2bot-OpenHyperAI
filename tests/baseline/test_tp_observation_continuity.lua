@@ -104,11 +104,11 @@ test('positive visible evidence of a source too far away releases immediately',f
  local s=setup();observe(s);s.enemy.x=5000;s.clock=559.1;assert(s:decide().canStart)
 end)
 test('one unobserved source cannot be cleared by another visible harmless source',function()
- local s=setup();local other=s.unit(200);other.damage=83;other.mana=0;s.nearby={s.enemy,other};observe(s)
+ local s=setup();local other=s.unit(200);other.GetPlayerID=function()return 9 end;other.damage=83;other.mana=0;s.nearby={s.enemy,other};observe(s)
  s:hide();other.x=5000;s.clock=559.1;assert(not s:decide().canStart)
 end)
 test('observing all prior sources safely far away releases immediately',function()
- local s=setup();local other=s.unit(200);other.damage=83;other.mana=0;s.nearby={s.enemy,other};observe(s)
+ local s=setup();local other=s.unit(200);other.GetPlayerID=function()return 9 end;other.damage=83;other.mana=0;s.nearby={s.enemy,other};observe(s)
  s.enemy.x=5000;other.x=6000;s.clock=559.1;assert(s:decide().canStart)
 end)
 test('an actual later unsafe visible position replaces the old observation',function()
@@ -124,14 +124,14 @@ test('a source now visibly dead is positive clearance without extra waiting',fun
 end)
 test('a later different attacker cannot overwrite an earlier unseen hazard',function()
  local s=setup();observe(s);s:hide();s.clock=559.1
- local other=s.unit(200);other.damage=83;other.mana=0;s.nearby={s.enemy,other}
+ local other=s.unit(200);other.GetPlayerID=function()return 9 end;other.damage=83;other.mana=0;s.nearby={s.enemy,other}
  assert(s.j.GetVisibleThreatBudget(s.bot,3).unsafe)
  other.x=5000;s.clock=559.2;assert(not s:decide().canStart)
  s.clock=562;assert(s:decide().canStart)
 end)
 test('separately observed sources expire at their own times',function()
  local s=setup();observe(s);s:hide();s.clock=560
- local other=s.unit(200);other.damage=83;other.mana=0;s.nearby={s.enemy,other}
+ local other=s.unit(200);other.GetPlayerID=function()return 9 end;other.damage=83;other.mana=0;s.nearby={s.enemy,other}
  assert(s.j.GetVisibleThreatBudget(s.bot,3).unsafe);other.visible=false
  s.clock=562;assert(not s:decide().canStart)
  s.clock=563;assert(s:decide().canStart)

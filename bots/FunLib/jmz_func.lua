@@ -173,12 +173,114 @@ local function readWordModifiers(unit)
     return count,remaining
 end
 
+-- Cross-observation source identity. API tables can change even for one
+-- unchanged visible entity. Only proved primary bodies share a key;
+-- multiple/unknown bodies remain instances. Cached lookups read no unit data.
+local function visibleSourceIdentity(unit,suspicious)
+    local player,name,team=unit:GetPlayerID(),unit:GetUnitName(),unit:GetTeam()
+    if type(player)~="number" or player~=player or player%1~=0 then player=nil end
+    if not suspicious and player~=nil and player>=0
+        and type(team)=="number" and team>=0 and team%1==0
+        and type(name)=="string" and string.find(name,"^npc_dota_hero_")
+        and name~="npc_dota_hero_meepo" and name~="npc_dota_hero_monkey_king"
+        and not unit:IsIllusion() and not unit:HasModifier("modifier_arc_warden_tempest_double") then
+        return "primary:"..tostring(team)..":"..tostring(player)..":"..name,player,name
+    end
+    return unit,player,name
+end
+
+local function publicSourceState(bot)
+    local at=DotaTime()
+    local state=bot.publicSourceIdentity
+    if not state or at<state.at then
+        state={at=at,units=setmetatable({},{__mode="k"}),known={},ambiguous={}}
+        bot.publicSourceIdentity=state
+    end
+    state.at=at
+    return state
+end
+
+function J.GetObservedSourceKey(bot,source)
+    local state=bot and bot.publicSourceIdentity
+    local observation=state and state.units[source]
+    local identity=observation and observation.identity
+    if identity~=nil and not state.ambiguous[identity] then return identity end
+    return source
+end
+
+local function readVisibleSource(source)
+    if source==nil or source:IsNull() or not source:CanBeSeen() or not source:IsHero() then return nil end
+    local suspicious=source:IsAlive() and J.IsSuspiciousIllusion(source) or false
+    local identity,player,name=visibleSourceIdentity(source,suspicious)
+    return {identity=type(identity)=="string" and identity or nil,player=player,name=name}
+end
+
+local function registerPublicSources(bot,lists)
+    local state=publicSourceState(bot)
+    local entries,counts={},{}
+    for _,list in ipairs(lists) do
+        for _,source in pairs(list) do
+            if entries[source]==nil then
+                local observation=readVisibleSource(source)
+                if observation then
+                    entries[source]=observation
+                    local identity=observation.identity
+                    if identity then counts[identity]=(counts[identity] or 0)+1 end
+                end
+            end
+        end
+    end
+    for identity,n in pairs(counts) do
+        if n>1 then state.ambiguous[identity]=true end
+        if not state.ambiguous[identity] then state.known[identity]=true end
+    end
+    for source,observation in pairs(entries) do state.units[source]=observation end
+    -- GetBot is the known own body, not an additional catalogue entry.
+    local own=readVisibleSource(bot)
+    if own then
+        state.units[bot]=own
+        if own.identity and not state.ambiguous[own.identity] then state.known[own.identity]=true end
+    end
+end
+
+-- A target/projectile can expose another wrapper of an already witnessed
+-- body. It may join a proved identity, never certify a new missing source.
+local function observePublicAlias(bot,source)
+    local state=bot.publicSourceIdentity
+    if state then
+        local observation=readVisibleSource(source)
+        if observation then
+            if not observation.identity or not state.known[observation.identity]
+                or state.ambiguous[observation.identity] then observation.identity=nil end
+            state.units[source]=observation
+        end
+    end
+    return J.GetObservedSourceKey(bot,source)
+end
+
+local function samePublicSource(bot,a,b)
+    return a==b or (a~=nil and b~=nil
+        and J.GetObservedSourceKey(bot,a)==J.GetObservedSourceKey(bot,b))
+end
+
+local function hasOwnAttackTarget(bot,source)
+    local target=source:GetAttackTarget()
+    if target==bot then return true end
+    if target==nil then return false end
+    if not bot.publicSourceIdentity then registerPublicSources(bot,{}) end
+    observePublicAlias(bot,target)
+    return samePublicSource(bot,target,bot)
+end
+
 local function wordEffectBudget(bot,horizon)
     local at=DotaTime()
     local count,remaining=readWordModifiers(bot)
     local state=bot.publicWordEffects or {effects={},pending={},casts={}}
     bot.publicWordEffects=state
     local previous=state.observation
+    if previous and at<previous.at then
+        state={effects={},pending={},casts={}};bot.publicWordEffects=state;previous=nil
+    end
     for source,effect in pairs(state.effects) do
         effect.budgeted=false;effect.budgetedDamage=0
         if count==0 or at>=effect.expires then state.effects[source]=nil
@@ -189,25 +291,29 @@ local function wordEffectBudget(bot,horizon)
         end
     end
     local seen={}
-    for _,list in ipairs({GetUnitList(UNIT_LIST_ENEMY_HEROES) or {},GetUnitList(UNIT_LIST_ALLIED_HEROES) or {}}) do
+    local lists={GetUnitList(UNIT_LIST_ENEMY_HEROES) or {},GetUnitList(UNIT_LIST_ALLIED_HEROES) or {}}
+    registerPublicSources(bot,lists)
+    for _,list in ipairs(lists) do
         for _,source in pairs(list) do
-            if source~=nil and not seen[source] and not source:IsNull() and source:CanBeSeen()
+            local key=J.GetObservedSourceKey(bot,source)
+            if source~=nil and not seen[key] and not source:IsNull() and source:CanBeSeen()
                 and source:IsAlive() and source:IsHero() and not source:IsIllusion() then
-                seen[source]=true
+                seen[key]=true
                 local ability=source:GetCurrentActiveAbility()
                 local casting=ability~=nil and ability:GetName()=="warlock_shadow_word" and ability:IsTrained()
                     and (source:IsUsingAbility() or source:IsCastingAbility())
-                local last=state.casts[source]
+                local last=state.casts[key]
                 if casting then
                     local target=source:GetAbilityTarget()
+                    observePublicAlias(bot,target)
                     local hostile=source:GetTeam()~=bot:GetTeam()
                     local possible=target==nil and hostile
                         and GetUnitToUnitDistance(source,bot)<=ability:GetCastRange()+ability:GetAOERadius()+32
-                    if target==bot or possible then
+                    if samePublicSource(bot,target,bot) or possible then
                         local phase=ability:IsInAbilityPhase()
                         if last==nil or not last.active or at-last.at>0.75 then
                             local fresh=previous~=nil and at-previous.at<=0.75
-                            state.pending[source]={at=at,ready=at+(phase and ability:GetCastPoint() or 0),
+                            state.pending[key]={at=at,ready=at+(phase and ability:GetCastPoint() or 0),
                                 deadline=at+ability:GetCastPoint()+0.75,hostile=hostile,possible=possible,
                                 finished=not phase,
                                 dps=ability:GetSpecialValueFloat("damage")*(1+source:GetSpellAmp()),
@@ -215,12 +321,12 @@ local function wordEffectBudget(bot,horizon)
                                 radius=math.max(0,ability:GetSpecialValueFloat("spell_aoe")),
                                 baseCount=fresh and previous.count or count,
                                 baseExpiry=fresh and previous.expiry or (remaining~=nil and at+remaining or nil)}
-                        elseif state.pending[source]~=nil and not phase then state.pending[source].finished=true end
-                        local effect=state.effects[source]
-                        if effect~=nil and target==bot and not phase and at-effect.castAt<=1 then effect.possible=false end
+                        elseif state.pending[key]~=nil and not phase then state.pending[key].finished=true end
+                        local effect=state.effects[key]
+                        if effect~=nil and samePublicSource(bot,target,bot) and not phase and at-effect.castAt<=1 then effect.possible=false end
                     end
                 end
-                state.casts[source]={active=casting,at=at}
+                state.casts[key]={active=casting,at=at}
             end
         end
     end
@@ -306,7 +412,7 @@ local function rememberTeleportHazards(bot,sources)
     for source,observedAt in pairs(observations) do
         if observedAt>at then observations[source]=nil end
     end
-    for source in pairs(sources) do observations[source]=at end
+    for source in pairs(sources) do observations[J.GetObservedSourceKey(bot,source)]=at end
     bot.publicTeleportAdmission=next(observations)~=nil and observations or nil
 end
 
@@ -322,7 +428,8 @@ local function observeAssassinateAim(bot, enemies)
                 local ability = source:GetCurrentActiveAbility()
                 if ability and ability:GetName() == "sniper_assassinate" and ability:IsInAbilityPhase() then
                     local target = source:GetAbilityTarget()
-                    if target == bot then
+                    observePublicAlias(bot,target)
+                    if samePublicSource(bot,target,bot) then
                         -- Prefer the explicit target when the engine supplies it.
                         found, exact = {source=source, ability=ability}, true
                         break
@@ -338,10 +445,12 @@ local function observeAssassinateAim(bot, enemies)
         bot.publicAimedCast = nil
         return nil
     end
+    found.abilityName,found.abilityLevel=found.ability:GetName(),found.ability:GetLevel()
     local at = DotaTime()
     local firstSeen = at
     local previous = bot.publicAimedCast
-    if previous and previous.source == found.source and previous.ability == found.ability
+    if previous and samePublicSource(bot,previous.source,found.source)
+        and previous.abilityName==found.abilityName and previous.abilityLevel==found.abilityLevel
         and at >= previous.seenAt and at - previous.seenAt <= 0.5 then
         firstSeen = previous.firstSeen
     end
@@ -422,14 +531,15 @@ function J.TraceControlInputs(bot,stage,context)
             local distance=controlInputProbe(function()return GetUnitToUnitDistance(bot,enemy)end)
             if type(distance)=="number" and distance<=1600 then
                 relevantSource=true
-                local previous=ss.sources[enemy] or {}
+                local key=J.GetObservedSourceKey(bot,enemy)
+                local previous=ss.sources[key] or {}
                 local mana=controlInputProbe(function()return enemy:GetMana()end)
                 local active=controlInputProbe(function()return enemy:GetCurrentActiveAbility()end)
                 local activeName=active and controlInputProbe(function()return active:GetName()end) or "none"
                 local phase=active and controlInputProbe(function()return active:IsInAbilityPhase()end) or false
                 local missiles={}
                 for _,p in pairs(projectiles)do
-                    if p.caster==enemy and not p.is_attack and p.ability~=nil then
+                    if samePublicSource(bot,p.caster,enemy) and not p.is_attack and p.ability~=nil then
                         missiles[#missiles+1]=controlInputText(controlInputProbe(function()return p.ability:GetName()end))
                     end
                 end
@@ -440,14 +550,14 @@ function J.TraceControlInputs(bot,stage,context)
                 local need=not previous.printedAt or at-previous.printedAt>=heartbeat or changed or manaChanged
                     or edge or (gap and gap>.3) or context.justStunned==true
                 previous.mana,previous.active,previous.phase,previous.flying=mana,activeName,phase,flying
-                ss.sources[enemy]=previous
+                ss.sources[key]=previous
                 if need then
                     previous.printedAt=at
-                    local history=(model.sources or {})[enemy] or {}
+                    local history=(model.sources or {})[key] or {}
                     local span=type(context.elapsed)=="number" and context.elapsed>0 and context.elapsed<=.3
                         and context.elapsed+.04 or .35
                     local target=controlInputProbe(function()return enemy:GetAbilityTarget()end)
-                    local targetKind=target=="error" and "error" or (target==bot and "self" or (target==nil and "none" or "other"))
+                    local targetKind=target=="error" and "error" or (samePublicSource(bot,target,bot) and "self" or (target==nil and "none" or "other"))
                     local common={
                         {"source",controlInputProbe(function()return enemy:GetUnitName()end)},{"distanceProbe",distance},
                         {"manaMethodType",type(enemy.GetMana)},{"manaProbe",mana},{"historyMana",history.mana},
@@ -518,21 +628,27 @@ local function observedControlBaseCooldown(enemy, ability)
     return nil
 end
 
-local function rememberInterruptRelease(bot, enemy, history, ability, at, receipt)
+-- Save public spell values at the witnessed phase/projectile. A later
+-- hit must not query an old ability table after its wrapper is replaced.
+local function observedControlSpell(enemy,ability)
+    local cooldown,origin=observedControlBaseCooldown(enemy,ability)
+    return {name=ability:GetName(),level=ability:GetLevel(),cooldown=cooldown,cooldownSource=origin}
+end
+
+local function rememberInterruptRelease(bot, enemy, history, spell, at, receipt)
     if hasVisibleControlRefresh(enemy) then
         history.untilReady = {}
         return
     end
-    local cooldown, cooldownSource = observedControlBaseCooldown(enemy, ability)
+    local cooldown = spell.cooldown
     if not (type(cooldown) == "number" and cooldown > 0 and cooldown < math.huge) then return end
-    local name = ability:GetName()
     -- Credit only the early part of the listed cooldown. Reduction or a
     -- reset can bring a second cast forward; a visible recast supersedes this.
     local ready = at + cooldown * 0.5
-    history.untilReady[name] = {at=ready, level=ability:GetLevel()}
+    history.untilReady[spell.name] = {at=ready, level=spell.level}
     if bot.xingyiLaneSafetyTrace then
         print(string.format("[XY interrupt] t=%.3f hero=%s control=%s publiclySpentUntil=%.3f releaseReceipt=%s cooldownSource=%s baseCooldown=%.3f",
-            DotaTime(), bot:GetUnitName(), name, ready, receipt, cooldownSource, cooldown))
+            DotaTime(), bot:GetUnitName(), spell.name, ready, receipt, spell.cooldownSource, cooldown))
     end
 end
 
@@ -559,6 +675,8 @@ local function matchInstantStun(bot, enemy, manaSpent, since)
 end
 
 local function observeInterruptCasts(bot, enemies, projectiles)
+    registerPublicSources(bot,{enemies})
+    for _,projectile in pairs(projectiles) do observePublicAlias(bot,projectile.caster) end
     local at, stunned = DotaTime(), bot:HasModifier("modifier_stunned")
     local state = bot.publicInterruptCasts
     if not state or at < state.sampledAt then state = {sources={}} end
@@ -573,21 +691,22 @@ local function observeInterruptCasts(bot, enemies, projectiles)
     for _, enemy in pairs(enemies) do
         if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen()
             and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
-            seen[enemy] = true
-            local history = state.sources[enemy] or {untilReady={}, flying={}}
+            local key=J.GetObservedSourceKey(bot,enemy)
+            seen[key] = true
+            local history = state.sources[key] or {untilReady={}, flying={}}
             if next(history.untilReady) and hasVisibleControlRefresh(enemy) then
-                state.sources[enemy] = nil
+                state.sources[key] = nil
             else
                 local mana = type(enemy.GetMana)=="function" and enemy:GetMana() or nil
                 local missiles = {}
                 for _, projectile in pairs(projectiles) do
                     local ability = projectile.ability
-                    if projectile.caster == enemy and not projectile.is_attack and ability then
+                    if samePublicSource(bot,projectile.caster,enemy) and not projectile.is_attack and ability then
                         local name = ability:GetName()
                         if observedInterruptSkills[name] and not missiles[name] then
                             missiles[name] = true
                             if fresh and history.sampledAt and not history.flying[name] then
-                                rememberInterruptRelease(bot, enemy, history, ability, state.sampledAt, "projectile")
+                                rememberInterruptRelease(bot, enemy, history, observedControlSpell(enemy,ability), state.sampledAt, "projectile")
                             end
                         end
                     end
@@ -597,25 +716,28 @@ local function observeInterruptCasts(bot, enemies, projectiles)
                 local confirmedStun, stunReceipt
                 if observedInterruptSkills[name] and active:IsInAbilityPhase() then
                     local target = enemy:GetAbilityTarget()
-                    history.pending = {ability=active, seenAt=at,
-                        couldStunBot=observedInterruptSkills[name]=="stun" and (target==bot or
-                            (target==nil and GetUnitToUnitDistance(bot,enemy)<=active:GetCastRange()+32))}
+                    observePublicAlias(bot,target)
+                    history.pending = observedControlSpell(enemy,active)
+                    history.pending.seenAt=at
+                    history.pending.couldStunBot=observedInterruptSkills[name]=="stun" and (samePublicSource(bot,target,bot) or
+                        (target==nil and GetUnitToUnitDistance(bot,enemy)<=active:GetCastRange()+32))
                     if not missiles[name] then history.untilReady[name] = nil end
                 else
                     local pending = history.pending
                     history.pending = nil
                     if pending and at - pending.seenAt <= interruptObservationWindow
-                        and not missiles[pending.ability:GetName()] then
-                        if active == pending.ability and enemy:IsUsingAbility() then
-                            rememberInterruptRelease(bot, enemy, history, active, at, "phase-release")
+                        and not missiles[pending.name] then
+                        if active~=nil and active:GetName()==pending.name and active:GetLevel()==pending.level and enemy:IsUsingAbility() then
+                            rememberInterruptRelease(bot, enemy, history, observedControlSpell(enemy,active), at, "phase-release")
                         elseif justStunned and pending.couldStunBot
                             and bot:WasRecentlyDamagedByHero(enemy, 0.15) then
-                            confirmedStun, stunReceipt = pending.ability, "phase-and-hit"
+                            confirmedStun, stunReceipt = pending, "phase-and-hit"
                         end
                     elseif justStunned and type(mana)=="number" and type(history.mana)=="number" then
                         local regen = type(enemy.GetManaRegen)=="function" and enemy:GetManaRegen() or 0
                         local spent = history.mana + math.max(0, regen) * elapsed - mana
-                        confirmedStun = matchInstantStun(bot, enemy, spent, elapsed + 0.04)
+                        local matched = matchInstantStun(bot, enemy, spent, elapsed + 0.04)
+                        confirmedStun = matched and observedControlSpell(enemy,matched)
                         stunReceipt = "instant-hit-and-mana"
                     end
                 end
@@ -627,7 +749,7 @@ local function observeInterruptCasts(bot, enemies, projectiles)
                     if estimate.at <= at then history.untilReady[spell] = nil end
                 end
                 history.sampledAt, history.mana, history.flying = at, mana, missiles
-                state.sources[enemy] = history
+                state.sources[key] = history
             end
         end
     end
@@ -635,8 +757,8 @@ local function observeInterruptCasts(bot, enemies, projectiles)
         rememberInterruptRelease(bot, stunSource.enemy, stunSource.history, stunSource.ability,
             state.sampledAt, stunSource.receipt)
     end
-    for enemy in pairs(state.sources) do
-        if not seen[enemy] then state.sources[enemy] = nil end
+    for key in pairs(state.sources) do
+        if not seen[key] then state.sources[key] = nil end
     end
     state.sampledAt, state.stunned = at, stunned
     bot.publicInterruptCasts = state
@@ -644,7 +766,7 @@ end
 
 local function observedInterruptWait(bot, enemy, ability)
     local state = bot.publicInterruptCasts
-    local history = state and state.sources[enemy]
+    local history = state and state.sources[J.GetObservedSourceKey(bot,enemy)]
     local estimate = history and history.untilReady[ability:GetName()]
     if not estimate or estimate.level ~= ability:GetLevel() then return 0 end
     return math.max(0, estimate.at - DotaTime())
@@ -753,21 +875,6 @@ local function linkedRecoveryLossAge(unit)
     return lossAt and at-lossAt or nil
 end
 
--- API unit tables can be replaced after visibility changes. Only a proved
--- primary hero gets a cross-observation key; bodies sharing an owner and
--- uncertain identities retain instance keys rather than losing a threat.
-local function laneContactIdentity(unit, suspicious)
-    local player,name=unit:GetPlayerID(),unit:GetUnitName()
-    if type(player)~="number" or player~=player or player%1~=0 then player=nil end
-    if not suspicious and player~=nil and player>=0
-        and type(name)=="string" and string.find(name,"^npc_dota_hero_")
-        and name~="npc_dota_hero_meepo" and name~="npc_dota_hero_monkey_king"
-        and not unit:IsIllusion() and not unit:HasModifier("modifier_arc_warden_tempest_double") then
-        return "primary:"..tostring(player)..":"..name,player,name
-    end
-    return unit,player,name
-end
-
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
@@ -775,8 +882,8 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         dotDamage=0,possibleDotDamage=0,unknownDot=false,wordCount=0,carriedDamageRadius=0,
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
-        visibleHeroSources={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
-    if not bot:IsAlive() then bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
+        visibleHeroSources={},visibleSourceKeys={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
+    if not bot:IsAlive() then bot.publicSourceIdentity=nil; bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
     if bot:IsInvulnerable() then return result end
     result.linkedHealthLossAge=linkedRecoveryLossAge(bot)
     local word=wordEffectBudget(bot,horizon)
@@ -821,11 +928,14 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         -- Never query an unseen caster's mana, abilities, position or amp.
         if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() then
             result.visibleHeroSources[enemy]=true
+            result.visibleSourceKeys[J.GetObservedSourceKey(bot,enemy)]=true
             local validHero=J.IsValidHero(enemy)
             local suspicious=validHero and J.IsSuspiciousIllusion(enemy)
             local contactKey,contactPlayer,contactName
             if captureLaneContacts then
-                contactKey,contactPlayer,contactName=laneContactIdentity(enemy,suspicious)
+                local observation=bot.publicSourceIdentity.units[enemy]
+                contactKey=J.GetObservedSourceKey(bot,enemy)
+                contactPlayer,contactName=observation and observation.player,observation and observation.name
                 result.laneContactKeys[enemy]=contactKey
             end
             if validHero and not suspicious then
@@ -849,7 +959,8 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                 for slot=0,5 do
                     local a=enemy:GetAbilityInSlot(slot)
                     if a~=nil and not seen[a] and a:IsTrained() and not a:IsPassive() and not a:IsHidden()
-                        and not (aim and aim.source==enemy and a==aim.ability) and a:GetTargetTeam()~=1 then
+                        and not (aim and samePublicSource(bot,aim.source,enemy)
+                            and a:GetName()==aim.abilityName and a:GetLevel()==aim.abilityLevel) and a:GetTargetTeam()~=1 then
                         seen[a]=true
                         if mana==nil then
                             mana=math.max(0,enemy:GetMana())
@@ -879,7 +990,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                             if spell.name=="warlock_shadow_word" then
                                 local duration=a:GetSpecialValueFloat("duration")
                                 if duration>0 then spell.rate=damage;spell.duration=duration end
-                                local effect=bot.publicWordEffects.effects[enemy]
+                                local effect=bot.publicWordEffects.effects[J.GetObservedSourceKey(bot,enemy)]
                                 spell.budgeted=effect and (effect.budgetedDamage or 0) or 0
                                 if not spell.rate then spell.damage=math.max(0,spell.damage-spell.budgeted) end
                             end
@@ -910,7 +1021,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                     plan={path="channel:"..legacyChannelName,cost=legacyChannelCost,states=0}
                 end
                 if plan then result.heroPlans[#result.heroPlans+1]={source=enemy:GetUnitName(),path=plan.path,cost=plan.cost,states=plan.states,damage=budget} end
-                if aim and aim.source == enemy then
+                if aim and samePublicSource(bot,aim.source,enemy) then
                     local ability = aim.ability
                     local speed = ability:GetSpecialValueFloat("projectile_speed")
                     if speed > 0 then
@@ -950,7 +1061,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                 -- An active aura can hurt us while its visible source attacks
                 -- somebody else. Observe it before the physical-focus filter.
                 observeFieldSource(unit)
-                local focused = unit:GetAttackTarget() == bot
+                local focused = hasOwnAttackTarget(bot,unit)
                 local previouslyObserved = admission and admission[unit] ~= nil
                 if focused or previouslyObserved then
                     local damage = attackDamage(unit,horizon)
@@ -996,7 +1107,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     end
     result.damage = result.heroDamage+result.fieldDamage+result.minionDamage
     for _,tower in pairs(bot:GetNearbyTowers(900,true)) do
-        if tower ~= nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() and tower:GetAttackTarget() == bot then
+        if tower ~= nil and not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive() and hasOwnAttackTarget(bot,tower) then
             local damage = attackDamage(tower,horizon)
             result.towerDamage = result.towerDamage+damage
             result.damage = result.damage+damage
@@ -1029,7 +1140,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
                 end
                 local aimedProjectile = landingDeadline and not p.is_attack and p.ability ~= nil
                     and p.ability:GetName() == "sniper_assassinate"
-                if aimedProjectile and aim and aim.source == source then
+                if aimedProjectile and aim and samePublicSource(bot,aim.source,source) then
                     -- Actual flight supersedes the estimated windup of this
                     -- shot, including when it will land after the TP.
                     aimAdditionalDamage = 0
@@ -1123,6 +1234,9 @@ end
 local function visibleChannelControl(bot, seconds, boundTarget)
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
     local projectiles = bot:GetIncomingTrackingProjectiles() or {}
+    registerPublicSources(bot,{enemies})
+    observePublicAlias(bot,boundTarget)
+    for _,projectile in pairs(projectiles) do observePublicAlias(bot,projectile.caster) end
     if boundTarget then observeInterruptCasts(bot, enemies, projectiles) end
 
     local function blocks(ability)
@@ -1147,7 +1261,7 @@ local function visibleChannelControl(bot, seconds, boundTarget)
         return eta <= seconds and eta or nil
     end
     for _, enemy in pairs(enemies) do
-        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() and enemy ~= boundTarget
+        if enemy ~= nil and not enemy:IsNull() and enemy:CanBeSeen() and not samePublicSource(bot,enemy,boundTarget)
             and J.IsValidHero(enemy) and not J.IsSuspiciousIllusion(enemy) then
             for slot=0,5 do
                 local ability = enemy:GetAbilityInSlot(slot)
@@ -1170,7 +1284,7 @@ end
 function J.GetTeleportDecision(bot,item)
     if bot==nil or bot:IsNull() or not bot:IsAlive() then
         if bot~=nil and not bot:IsNull() then
-            bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil
+            bot.publicSourceIdentity=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil
         end
         return {state="deny",reason="invalid-actor",canStart=false,cancel=false,risk={}}
     end
@@ -1218,7 +1332,7 @@ function J.GetTeleportDecision(bot,item)
                 -- Positive current evidence may clear this source. A different
                 -- visible source cannot clear or extend an unseen source.
                 if observedAt>at or at>=observedAt+seconds
-                    or risk.visibleHeroSources[source] or risk.clearedMinionSources[source] then
+                    or risk.visibleSourceKeys[source] or risk.visibleHeroSources[source] or risk.clearedMinionSources[source] then
                     observations[source]=nil
                 else
                     latest=math.max(latest or observedAt,observedAt)
@@ -1478,7 +1592,7 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing)
     local radius = risk.carriedDamageRadius or 0
     for _,unit in pairs(bot:GetNearbyNeutralCreeps(1200)) do
         if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and unit:IsAlive()
-            and unit:GetTeam()==TEAM_NEUTRAL and (radius>0 or unit:GetAttackTarget()==bot) then
+            and unit:GetTeam()==TEAM_NEUTRAL and (radius>0 or hasOwnAttackTarget(bot,unit)) then
             local hazard={location=unit:GetLocation(),reach=math.max(radius,unit:GetAttackRange())+32}
             camp[#camp+1]=hazard;obstacles[#obstacles+1]=hazard
         end

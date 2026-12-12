@@ -64,12 +64,14 @@ test('mana regen cannot bank above the actual max mana',function()
 end)
 test('an observed spent control cannot enter the combination before ready',function()
  local s=setup(200);s:spell(0,100,70);local a=s:spell(1,80,50,0,150,'dragon_knight_dragon_tail')
- s.bot.publicInterruptCasts={sampledAt=100,stunned=false,sources={[s.enemy]={untilReady={[a:GetName()]={at=104,level=1}},flying={},sampledAt=100,mana=200}}}
+ s:sample(0);local source=s.j.GetObservedSourceKey(s.bot,s.enemy)
+ s.bot.publicInterruptCasts={sampledAt=100,stunned=false,sources={[source]={untilReady={[a:GetName()]={at=104,level=1}},flying={},sampledAt=100,mana=200}}}
  assert(s:sample().heroDamage==100)
 end)
 test('waiting for an observed control still permits another spell beforehand',function()
  local s=setup(200);s:spell(0,100,70);local a=s:spell(1,80,50,0,150,'dragon_knight_dragon_tail')
- s.bot.publicInterruptCasts={sampledAt=100,stunned=false,sources={[s.enemy]={untilReady={[a:GetName()]={at=101.5,level=1}},flying={},sampledAt=100,mana=200}}}
+ s:sample(0);local source=s.j.GetObservedSourceKey(s.bot,s.enemy)
+ s.bot.publicInterruptCasts={sampledAt=100,stunned=false,sources={[source]={untilReady={[a:GetName()]={at=101.5,level=1}},flying={},sampledAt=100,mana=200}}}
  assert(s:sample().heroDamage==180)
 end)
 test('prospective Shadow Word counts only the ticks inside the horizon',function()
@@ -83,7 +85,8 @@ end)
 test('a known active hostile Word is not budgeted again as a fresh copy',function()
  local s=setup(200);local a=s:spell(0,0,70,1,600,'warlock_shadow_word');a.special={damage=20,duration=10}
  s.bot.modifiers={modifier_warlock_shadow_word=true};s.bot.modifierDurations={modifier_warlock_shadow_word=10}
- s.bot.publicWordEffects={effects={[s.enemy]={hostile=true,possible=false,dps=20,expires=110,castAt=99}},pending={},casts={}}
+ s:sample(0);local source=s.j.GetObservedSourceKey(s.bot,s.enemy)
+ s.bot.publicWordEffects={effects={[source]={hostile=true,possible=false,dps=20,expires=110,castAt=99}},pending={},casts={}}
  local r=s:sample();assert(r.dotDamage==60 and r.heroDamage==0 and r.damage==60)
 end)
 test('one feasible two-spell burst can change lethal classification',function()
