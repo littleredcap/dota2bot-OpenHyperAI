@@ -1,3 +1,5 @@
+后续：同源缓存及自身受击目标已在9b7b2e5e完成共享职责修复，完整1124/125/40通过、未实战。[继续复核](BOT_PUBLIC_SOURCE_IDENTITY_REWRITE_20261212.md)。下文保留6bc当时的范围与剩余事项。
+
 # 短退来源匹配职责重写
 
 行为`6bc3e8db8e62e32b9d3cc437b77764feb6ab891c`，完整1081行为/124 Lua5.1语法/39入口、265出装/75加点及严格来源通过，实际命令`npm run check:offline -- --strict-origin`，未构建。相同22场景旧15通过/7失败、新22通过；不是7个独立实战bug。尚未实战、新五局0/5。[验证证据](evidence/lane-contact-identity-rewrite-20261212.json)
