@@ -717,6 +717,108 @@ local hNearbyEnemyHeroList = {}
 local hNearbyEnemyTowerList = {}
 local botTarget = nil
 local nMode = -1
+-- Sharing is a candidate until the existing item writer rechecks it.
+-- Stash/courier stock is not currently carried healing. An expiring gift
+-- needs actual receive space and either a main slot or a movable branch.
+local function sharedTangoMainSlot(unit)
+    local branch
+    for slot=0,5 do
+        local item=unit:GetItemInSlot(slot)
+        if item==nil then return slot end
+        if item:GetName()=="item_branches" and branch==nil then branch=slot end
+    end
+    local lane=unit:GetAssignedLane()
+    if DotaTime()>10 and unit:GetLevel()<=12 and (lane==LANE_TOP or lane==LANE_BOT) then return branch end
+end
+
+local function shareTangoAllowed(item,ally)
+    local at=DotaTime()
+    if ally==nil or ally:IsNull() or not ally:CanBeSeen() or not ally:IsAlive()
+        or not ally:IsHero() or ally:GetTeam()~=bot:GetTeam()
+        or ally==bot or ally:GetPlayerID()==bot:GetPlayerID()
+        or ally:IsIllusion() or ally:HasModifier("modifier_arc_warden_tempest_double")
+        or ally:GetUnitName()=="npc_dota_hero_meepo" then return false end
+    if at<=10 or bot:GetLevel()>12 or at<=(J.Role.fLastGiveTangoTime or -90)+40
+        or not bot:IsAlive() or bot:IsIllusion() or bot:HasModifier("modifier_arc_warden_tempest_double")
+        or bot:IsMuted() or bot:IsHexed() or bot:IsStunned()
+        or bot:IsChanneling() or bot:IsUsingAbility() or bot:IsCastingAbility()
+        or bot:NumQueuedActions()>0 or J.IsAttacking(bot) then return false end
+    if item==nil or item:IsNull() or not item:IsFullyCastable() or item:GetCurrentCharges()<1 then return false end
+    if item:GetCurrentCharges()==1 and bot:GetHealth()<bot:GetMaxHealth() then return false end
+    if bot:GetActiveMode()~=BOT_MODE_LANING and #bot:GetNearbyHeroes(1000,true,BOT_MODE_NONE)>0 then return false end
+    local range=item:GetCastRange()
+    if range<=0 or GetUnitToUnitDistance(bot,ally)>range then return false end
+    if ally:GetMaxHealth()-ally:GetHealth()<=200 or ally:HasModifier("modifier_tango_heal")
+        or ally:HasModifier("modifier_flask_healing") or ally:HasModifier("modifier_fountain_aura_buff")
+        or sharedTangoMainSlot(ally)==nil then return false end
+    local empty=false
+    for slot=0,8 do
+        local carried=ally:GetItemInSlot(slot)
+        if carried==nil then empty=true
+        else
+            local name=carried:GetName()
+            if (name=="item_tango" or name=="item_tango_single") and carried:GetCurrentCharges()>0 then return false end
+        end
+    end
+    return empty
+end
+
+-- The same item callback readies a received gift; no extra movement/cast
+-- writer. Restore only the exact passive slot we temporarily set aside.
+local function prepareSharedTango()
+    if J.IsAttacking(bot) or bot:IsIllusion() or bot:HasModifier("modifier_arc_warden_tempest_double") then return false end
+    local previous=bot.publicSharedTangoSwap
+    if previous then
+        local passive=bot:GetItemInSlot(previous.backpack)
+        local main=bot:GetItemInSlot(previous.main)
+        local hasGift=false
+        for slot=0,8 do
+            local item=bot:GetItemInSlot(slot)
+            if item and item:GetName()=="item_tango_single" then hasGift=true;break end
+        end
+        if not hasGift then
+            bot.publicSharedTangoSwap=nil
+            if previous.displaced and passive and passive:GetName()=="item_branches" and main==nil then
+                bot:ActionImmediate_SwapItems(previous.main,previous.backpack)
+                if bot.xingyiLaneSafetyTrace then print(string.format("[XY shared-tango-inventory] t=%.3f hero=%s event=restore from=%d to=%d",DotaTime(),bot:GetUnitName(),previous.backpack,previous.main)) end
+                return true
+            end
+        else
+            -- A promotion is one submission, never a frame-by-frame claim
+            -- against another inventory owner or a rejected engine action.
+            if not previous.blocked and (main==nil or main:GetName()~="item_tango_single"
+                or (previous.displaced and (passive==nil or passive:GetName()~="item_branches"))) then
+                previous.blocked=true
+                if bot.xingyiLaneSafetyTrace then print(string.format("[XY shared-tango-inventory] t=%.3f hero=%s event=promotion-not-held",DotaTime(),bot:GetUnitName())) end
+            end
+            return false
+        end
+    end
+    local lane=bot:GetAssignedLane()
+    if DotaTime()<=10 or bot:GetLevel()>12 or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end
+    for slot=0,5 do
+        local held=bot:GetItemInSlot(slot)
+        if held and (held:GetName()=="item_tango" or held:GetName()=="item_tango_single" or held:GetName()=="item_flask") then return false end
+    end
+    for slot=6,8 do
+        local gift=bot:GetItemInSlot(slot)
+        if gift and gift:GetName()=="item_tango_single" and gift:GetCurrentCharges()>0 then
+            local main=sharedTangoMainSlot(bot)
+            if main~=nil then
+                local desire=X.ConsiderItemDesire.item_tango_single(gift)
+                if desire>BOT_ACTION_DESIRE_NONE then
+                    local displaced=bot:GetItemInSlot(main)
+                    bot:ActionImmediate_SwapItems(main,slot)
+                    bot.publicSharedTangoSwap={main=main,backpack=slot,displaced=displaced~=nil}
+                    if bot.xingyiLaneSafetyTrace then print(string.format("[XY shared-tango-inventory] t=%.3f hero=%s event=promote from=%d to=%d",DotaTime(),bot:GetUnitName(),slot,main)) end
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
 local function ItemUsageComplement()
 
 	X.SetStashItemTimeUpdate()
@@ -743,6 +845,7 @@ local function ItemUsageComplement()
 
 	local aether = J.IsItemAvailable( "item_aether_lens" )
 	aetherRange = aether ~= nil and aether:GetSpecialValueInt( "cast_range_bonus" ) or 0
+
 
 	local nItemSlot = { 5, 4, 3, 2, 1, 0, 15, 16 }
 
@@ -777,6 +880,9 @@ local function ItemUsageComplement()
 		end
 	end
 
+    -- Real ready items retain priority over inventory housekeeping.
+    if prepareSharedTango() then return BOT_ACTION_DESIRE_NONE end
+
 	return BOT_ACTION_DESIRE_NONE
 
 end
@@ -795,6 +901,7 @@ function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
 
     local itemName = hItem:GetName()
     local risk = nil
+    if itemName=="item_tango" and sCastType=="unit" and not shareTangoAllowed(hItem,hItemTarget) then return false end
     if itemName == "item_flask" then
         if J.IsAttacking(bot) then return false end
         local allowed
@@ -837,8 +944,12 @@ function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
 		return
 	elseif sCastType == 'unit'
 	then
-		bot:Action_UseAbilityOnEntity( hItem, hItemTarget )
-		return
+        bot:Action_UseAbilityOnEntity( hItem, hItemTarget )
+        if itemName=="item_tango" then
+            J.Role.fLastGiveTangoTime=DotaTime()
+            if bot.xingyiLaneSafetyTrace then print(string.format("[XY tango-share] t=%.3f donor=%s recipient=%s result=submitted",DotaTime(),bot:GetUnitName(),hItemTarget:GetUnitName())) end
+        end
+        return
 	elseif sCastType == 'ground'
 	then
 		bot:Action_UseAbilityOnLocation( hItem, hItemTarget )
@@ -4191,37 +4302,17 @@ X.ConsiderItemDesire["item_tango"] = function( hItem )
 	local sCastMotive = nil
 
 
-	--share tango
-	local tCharge = hItem:GetCurrentCharges()
-	if	bot:GetLevel() <= 12
-			and ( #hNearbyEnemyHeroList == 0 or nMode == BOT_MODE_LANING )
-			and tCharge >= 1
-			and DotaTime() > 10
-			and DotaTime() > J.Role['fLastGiveTangoTime'] + 40.0
-		then
-			local hAllyList = bot:GetNearbyHeroes( 800, false, BOT_MODE_NONE )
-			for _, npcAlly in pairs( hAllyList )
-			do
-				if npcAlly ~= bot
-				then
-					local tangoSlot = npcAlly:FindItemSlot( 'item_tango' )
-					if tangoSlot == -1
-						and not npcAlly:IsIllusion()
-						and npcAlly:GetMaxHealth() - npcAlly:GetHealth() > 200
-						and not npcAlly:HasModifier( "modifier_tango_heal" )
-						and not npcAlly:HasModifier( "modifier_arc_warden_tempest_double" )
-						and npcAlly:GetUnitName() ~= "npc_dota_hero_meepo"
-						and J.Item.GetItemCount( npcAlly, "item_tango_single" ) == 0
-						and J.Item.GetEmptyInventoryAmount( npcAlly ) >= 4
-					then
-						J.Role['fLastGiveTangoTime'] = DotaTime()
-						hEffectTarget = npcAlly
-						sCastMotive = '分享队友吃树'
-						return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive
-					end
-				end
-			end
-	end
+    local best,bestFraction,bestDistance
+    for _,ally in pairs(bot:GetNearbyHeroes(800,false,BOT_MODE_NONE)) do
+        if shareTangoAllowed(hItem,ally) then
+            local fraction=ally:GetHealth()/ally:GetMaxHealth()
+            local distance=GetUnitToUnitDistance(bot,ally)
+            if best==nil or fraction<bestFraction or (fraction==bestFraction and distance<bestDistance) then
+                best,bestFraction,bestDistance=ally,fraction,distance
+            end
+        end
+    end
+    if best then return BOT_ACTION_DESIRE_HIGH,best,'unit','分享队友吃树' end
 
 	local hTangoSingle = J.IsItemAvailable( 'item_tango_single' )
 	if hTangoSingle ~= nil and hTangoSingle:IsFullyCastable() then return 0 end

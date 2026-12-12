@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R350: 来源重复未再现，补给长延迟与后半段下路失收仍待查; Shared-source identity loaded;no duplicate-source pattern in sampled lane contacts, economic improvement not achieved. Courier delivery/low-yield lane windows under review;opening deviation excluded from strict cohort.",
+  "runtimeStatus": "Shared Tango carried-stock/receive-space, late commit and passive-branch gift readiness repaired;1161 behavior/126 syntax/41 entries and strict origin passed; original ready-item priority/no swap retry loop; no new courier or purchase writer; unplayed/new-cohort0of5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "817ffa602f91c8df9414a71da8d897f0f6bd899b2213ad2068eaebbf0a52f092",
+    "ability_item_usage_generic.lua": "25739bdbed8a6c7efb14d22f9b6e5b01eb0da1a8dc9e02d6c517dbb84f195a61",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
@@ -642,6 +642,13 @@
           "RECOVERY-LINKED-INTERRUPTION"
         ],
         "patchSha256": "44874029022be1392b5989101fbd2e8454cf698c7678aa641312c11e0c31f5ae"
+      },
+      {
+        "kind": "shared-tango-handoff",
+        "issues": [
+          "SHARED-TANGO-HANDOFF"
+        ],
+        "patchSha256": "ee875654e01bdb6f3f268f6636eb558107fd82f2702efc9eef833a581baa0831"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1409,17 +1416,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 125,
-    "luaTestEntries": 40,
-    "behaviorChecks": 1124,
+    "lua51Syntax": 126,
+    "luaTestEntries": 41,
+    "behaviorChecks": 1161,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R350-same-policy0valid0numericPass;diagnostic-opening-restore-deviation;shared-identity-max2-observed;lane-delivery-review-pending",
-    "expectedBehaviorChecks": 1124,
+    "status": "shared-tango-handoff;complete1161/126syntax/41entries;strict-origin;unplayed/new-cohort0of5",
+    "expectedBehaviorChecks": 1161,
     "lastCompleteVerification": {
       "behaviorCode": "9b7b2e5ef2a6e929fdfff05a822e63e97c42d09b",
       "lua51Syntax": 125,
@@ -1427,9 +1434,9 @@
       "behaviorChecks": 1124,
       "evidence": "docs/BOT_PUBLIC_SOURCE_IDENTITY_REWRITE_20261212.md"
     },
-    "targetedBehaviorChecks": 43,
-    "targetedLuaTestEntries": 2,
-    "modifiedLuaSyntaxChecks": 8,
+    "targetedBehaviorChecks": 37,
+    "targetedLuaTestEntries": 1,
+    "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,
