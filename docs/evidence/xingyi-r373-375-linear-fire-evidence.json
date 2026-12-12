@@ -1,0 +1,55 @@
+{
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "analysisBase": "c38e70515b0ab4151f86084f52f8a97615469504",
+  "behaviorCode": "6f9a469540f12e66ed11c125ac9f951a9e9095ae",
+  "fault": "LANE-RELEASED-LINEAR-SPELL",
+  "windows": 13,
+  "distinctPhysicalCasts": 10,
+  "regularLifeWindows": 12,
+  "finiteLifeWindows": 1,
+  "packetsCreatedByLogCutoff": 12,
+  "cutoffBeforeFirstPacket": 1,
+  "snapshotLagMaximumTicks": 2,
+  "noClient": true,
+  "noBotBuild": true,
+  "liveTrials": 0,
+  "verification": {
+    "behaviorChecks": 3599,
+    "lua51Syntax": 176,
+    "luaTestEntries": 90,
+    "strictOrigin": true,
+    "mirrorChecks": 16,
+    "addedChecks": 57,
+    "targetedSuiteChecks": 151,
+    "linearFireChecks": 52,
+    "pokeSuiteChecks": 99,
+    "oldLinearFirePassed": 5,
+    "oldLinearFireFailed": 47,
+    "fullLogSha256": "5a0f4350532fadd2f1150b066f0130a87f9165233af7a0a3c2eae6cd20d32822"
+  },
+  "APIReference": "https://docs.moddota.com/lua_bots/",
+  "matches": [
+    {
+      "round": 373,
+      "match": "9137472425",
+      "behaviorCode": "44de43abdae6da1064769a7e3353aa348bf81a46",
+      "replaySha256": "7208416e34a27e93b642217848e0c4cebca4afec392f2f26c5292c560bfe3b43",
+      "consoleSha256": "d5f3c9f2baa6669f655734da1c74349ff53f6e4b76405b4af3ec36796348d5ae"
+    },
+    {
+      "round": 374,
+      "match": "9137528625",
+      "behaviorCode": "56c04669980425e3755163c771da322d33097f6b",
+      "replaySha256": "58762a1ae2dd6fe4fa9604b92bbb6fa4466120a85198c165ed17f80642ac6a1b",
+      "consoleSha256": "da8ab5d0c76efcfe09c899434741ac0d377630459a834dfb19dec7e1c6bbc296"
+    },
+    {
+      "round": 375,
+      "match": "9137586139",
+      "behaviorCode": "a7136f0fd44e95804a0ff2a040018d6375b26ff1",
+      "replaySha256": "44de19963b2ba08a89be88c48374d80aaf9a4be6ee926bba1f265cec177b4b23",
+      "consoleSha256": "937f0f59596e4438ce1d2cd26bb956cf3c2d1ee5dd09b69da33178076ff80024"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-当前行为 9cda5c8e 补齐[暗言术释放、范围威胁与敌方治疗](BOT_LANE_WORD_OBSERVATION_R373_R375.md)，保留[短退捆绑交接](BOT_LANE_CHANNEL_DEFENSE_R373_R375.md)。离线3542项、175份语法及89个入口通过，尚未实战，新版本0/5。
+当前行为 6f9a4695 补齐[已释放喷火的独立伤害与可见弹道状态](BOT_LANE_LINEAR_FIRE_R373_R375.md)，保留[暗言术与正常消耗边界](BOT_LANE_WORD_OBSERVATION_R373_R375.md)。离线3599项、176份语法及90个入口通过，尚未实战，新版本0/5。
 
 上一实战 a7136f0f 完成[第375局](BOT_MATCH_REGRESSION_9137586139.md)。同组合资产 +104、兵金 +742、击杀 0 比 1，全队资产 +691。旧版本最近1局，0局数值达标。已复核22个窗口，阶段未过。[验收口径](BOT_LANE_TOWER_IMPACT_20261212.md)
 

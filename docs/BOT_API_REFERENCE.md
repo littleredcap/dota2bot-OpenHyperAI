@@ -673,14 +673,15 @@ end
 
 ### `GetLinearProjectiles()`
 
-**Returns:** `{table...}` -- All active linear (skillshot) projectiles, each containing:
+**Returns:** `{table...}` -- Currently visible linear projectiles. The documented minimum contains:
+- `ability` (hAbility): Source ability.
 - `location` (vector): Current projectile position.
-- `caster` (hUnit): Who fired it.
-- `playerid` (int): Caster's player ID.
-- `ability` (hAbility): Source ability handle.
-- `velocity` (vector): Direction and speed.
-- `radius` (float): Projectile collision radius.
-- `handle` (int): Unique projectile handle.
+- `velocity` (vector): Velocity, including direction and speed.
+- `radius` (float): Current projectile radius.
+
+Obtain the source handle with `ability:GetCaster()`. Check visibility before reading its current stats. A visible projectile does not expose the unseen caster's mana, level or cooldown.
+
+`caster`, `playerid` and `handle` are optional extensions, not required fields in the documented minimum. Do not depend on them being present; a missing or invalid identifier cannot establish that two entries are the same projectile. See the [generated Bot API documentation](https://docs.moddota.com/lua_bots/).
 
 ### `GetAvoidanceZones()`
 
