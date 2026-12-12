@@ -1,0 +1,168 @@
+{
+  "format": 1,
+  "clientBuild": 7028,
+  "sourceRevision": 11335367,
+  "baselineCommit": "57f7426352d761bb08dad0a5f3341637b7ed396d",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "f1bce99449bc0f94d21a22a538de134f22d2c99437761553b95155de5720adef",
+      "resultSha256": "f60c8181d5c89b708af8d6ab8372c23ae0977805a9cdabb8b366e55224802153",
+      "issues": [
+        "RECOVERY-LINKED-INTERRUPTION"
+      ],
+      "operations": [
+        {
+          "startLine": 734,
+          "before": [],
+          "after": [
+            "-- Conditional links are not priced as periodic damage. A public own-HP\r\n",
+            "-- decline while linked can still prevent certifying a fragile recovery.\r\n",
+            "local fragileRecoveryWindow=3.2\r\n",
+            "local function linkedRecoveryLossAge(unit)\r\n",
+            "    if not unit:HasModifier(\"modifier_warlock_fatal_bonds\") then\r\n",
+            "        unit.publicLinkedRecoveryLoss=nil\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    local at,hp,maximum=DotaTime(),unit:GetHealth(),unit:GetMaxHealth()\r\n",
+            "    local previous=unit.publicLinkedRecoveryLoss\r\n",
+            "    local lossAt=nil\r\n",
+            "    if previous and at>=previous.at and at-previous.at<=fragileRecoveryWindow then\r\n",
+            "        lossAt=previous.lossAt\r\n",
+            "        -- Stat changes do not prove damage and cannot erase a recent loss.\r\n",
+            "        if maximum==previous.maximum and hp<previous.hp then lossAt=at end\r\n",
+            "    end\r\n",
+            "    if lossAt and (lossAt>at or at-lossAt>fragileRecoveryWindow) then lossAt=nil end\r\n",
+            "    unit.publicLinkedRecoveryLoss={at=at,hp=hp,maximum=maximum,lossAt=lossAt}\r\n",
+            "    return lossAt and at-lossAt or nil\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 742,
+          "before": [
+            "    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end\r\n"
+          ],
+          "after": [
+            "    if not bot:IsAlive() then bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end\r\n"
+          ]
+        },
+        {
+          "startLine": 744,
+          "before": [],
+          "after": [
+            "    result.linkedHealthLossAge=linkedRecoveryLossAge(bot)\r\n"
+          ]
+        },
+        {
+          "startLine": 1219,
+          "before": [
+            "    local horizon=3.2\r\n"
+          ],
+          "after": [
+            "    local horizon=fragileRecoveryWindow\r\n"
+          ]
+        },
+        {
+          "startLine": 1225,
+          "before": [],
+          "after": [
+            "    elseif risk.linkedHealthLossAge~=nil then reason=\"linked-health-loss\"\r\n"
+          ]
+        },
+        {
+          "startLine": 1333,
+          "before": [],
+          "after": [
+            "    if risk.linkedHealthLossAge~=nil then suffix=suffix..string.format(\" linkedLossAge=%.3f\",risk.linkedHealthLossAge) end\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "4bb82ed3aee10cba01a88c4c617ebd3b1adfa2a93c6fe34260ce6e3424424844",
+      "resultSha256": "817ffa602f91c8df9414a71da8d897f0f6bd899b2213ad2068eaebbf0a52f092",
+      "issues": [
+        "RECOVERY-LINKED-INTERRUPTION"
+      ],
+      "operations": [
+        {
+          "startLine": 783,
+          "before": [],
+          "after": [
+            "-- Share the existing self-Salve candidate, including its quiet-time,\r\n",
+            "-- range and deficit checks. Possession alone is not usable recovery.\r\n",
+            "local flaskRecoveryTpMotives={[\"撤退:1\"]=true,[\"撤退:2\"]=true,[\"撤退:3\"]=true,[\"回复状态\"]=true}\r\n",
+            "function X.HasUsableSelfFlaskRecovery()\r\n",
+            "    local flask=J.IsItemAvailable(\"item_flask\")\r\n",
+            "    if flask==nil or (type(flask.IsNull)==\"function\" and flask:IsNull()) or not flask:IsFullyCastable() then return false end\r\n",
+            "    local desire,target=X.ConsiderItemDesire[\"item_flask\"](flask)\r\n",
+            "    return desire~=nil and desire>BOT_ACTION_DESIRE_NONE and target==bot\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 801,
+          "before": [],
+          "after": [
+            "        if flaskRecoveryTpMotives[sMotive] and X.HasUsableSelfFlaskRecovery() then\r\n",
+            "            risk.recoveryReason=\"self-flask-available\"\r\n",
+            "            J.TraceLaneSafety(bot,\"tp-yield-to-self-flask\",risk)\r\n",
+            "            return false\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 4496,
+          "before": [
+            "\tlocal itemFlask = J.IsItemAvailable( \"item_flask\" )\r\n"
+          ],
+          "after": [
+            "    local selfFlaskAvailable=nil\r\n",
+            "    local function canRecoverWithFlask()\r\n",
+            "        if selfFlaskAvailable==nil then selfFlaskAvailable=X.HasUsableSelfFlaskRecovery() end\r\n",
+            "        return selfFlaskAvailable\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 4603,
+          "before": [
+            "\t\t\tand itemFlask == nil\r\n"
+          ],
+          "after": [
+            "\t\t\tand not canRecoverWithFlask()\r\n"
+          ]
+        },
+        {
+          "startLine": 4625,
+          "before": [
+            "\t\t\tand itemFlask == nil\r\n"
+          ],
+          "after": [
+            "\t\t\tand not canRecoverWithFlask()\r\n"
+          ]
+        },
+        {
+          "startLine": 4646,
+          "before": [
+            "\t\t\tand itemFlask == nil\r\n"
+          ],
+          "after": [
+            "\t\t\tand not canRecoverWithFlask()\r\n"
+          ]
+        },
+        {
+          "startLine": 4846,
+          "before": [
+            "\t\t\tand itemFlask == nil\r\n"
+          ],
+          "after": [
+            "\t\t\tand not canRecoverWithFlask()\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

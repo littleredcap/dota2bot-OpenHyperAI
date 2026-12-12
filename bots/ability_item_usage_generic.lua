@@ -781,6 +781,16 @@ local function ItemUsageComplement()
 
 end
 
+-- Share the existing self-Salve candidate, including its quiet-time,
+-- range and deficit checks. Possession alone is not usable recovery.
+local flaskRecoveryTpMotives={["撤退:1"]=true,["撤退:2"]=true,["撤退:3"]=true,["回复状态"]=true}
+function X.HasUsableSelfFlaskRecovery()
+    local flask=J.IsItemAvailable("item_flask")
+    if flask==nil or (type(flask.IsNull)=="function" and flask:IsNull()) or not flask:IsFullyCastable() then return false end
+    local desire,target=X.ConsiderItemDesire["item_flask"](flask)
+    return desire~=nil and desire>BOT_ACTION_DESIRE_NONE and target==bot
+end
+
 function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
 
     local itemName = hItem:GetName()
@@ -799,6 +809,11 @@ function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
         local decision=J.GetTeleportDecision(bot,hItem)
         risk=decision.risk
         if not decision.canStart then J.TraceLaneSafety(bot,"tp-rejected-at-submit",risk); return false end
+        if flaskRecoveryTpMotives[sMotive] and X.HasUsableSelfFlaskRecovery() then
+            risk.recoveryReason="self-flask-available"
+            J.TraceLaneSafety(bot,"tp-yield-to-self-flask",risk)
+            return false
+        end
         if sMotive=="LANE-RETURN" then J.TraceLaneSafety(bot,"lane-return-submitted",risk,hItemTarget) end
     end
     if risk ~= nil then J.TraceLaneSafety(bot,itemName.."-submitted",risk) end
@@ -4494,7 +4509,11 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 	local botMP = J.GetMP( bot )
 	local nEnemyCount = X.GetNumHeroWithinRange( 1600 )
 	local nAllyCount = J.GetAllyCount( bot, 1600 )
-	local itemFlask = J.IsItemAvailable( "item_flask" )
+    local selfFlaskAvailable=nil
+    local function canRecoverWithFlask()
+        if selfFlaskAvailable==nil then selfFlaskAvailable=X.HasUsableSelfFlaskRecovery() end
+        return selfFlaskAvailable
+    end
 
 	if bot:GetLevel() > 12 and bot:DistanceFromFountain() < 600 then nMinTPDistance = nMinTPDistance + 600 end
 
@@ -4601,7 +4620,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			and bot:GetUnitName() ~= 'npc_dota_hero_huskar'
 			and ( bot:GetUnitName() ~= 'npc_dota_hero_slark' or bot:GetLevel() <= 5 )
 			and nEnemyCount == 0
-			and itemFlask == nil
+			and not canRecoverWithFlask()
 			and not bot:HasModifier( "modifier_tango_heal" )
 			and not bot:HasModifier( "modifier_flask_healing" )
 			and not bot:HasModifier( "modifier_juggernaut_healing_ward_heal" )
@@ -4623,7 +4642,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			and X.CanJuke()
 			and nEnemyCount <= ( botHP < 0.4 and 2 or 3 )
 			and nAllyCount <= 2
-			and itemFlask == nil
+			and not canRecoverWithFlask()
 			and not bot:HasModifier( "modifier_tango_heal" )
 			and not bot:HasModifier( "modifier_flask_healing" )
 			and not bot:HasModifier( "modifier_item_urn_heal" )
@@ -4644,7 +4663,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			and X.CanJuke()
 			and nEnemyCount <= 1
 			and nAllyCount <= 2
-			and itemFlask == nil
+			and not canRecoverWithFlask()
 			and bot:GetAttackTarget() == nil
 			and bot:GetUnitName() ~= 'npc_dota_hero_huskar'
 			and bot:GetUnitName() ~= 'npc_dota_hero_slark'
@@ -4844,7 +4863,7 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 			and bot:DistanceFromFountain() > nMinTPDistance + 200
 			and nEnemyCount <= 1 and nAllyCount <= 1
 			and J.GetProperTarget( bot ) == nil
-			and itemFlask == nil
+			and not canRecoverWithFlask()
 			and bot:GetAttackTarget() == nil
 			and not bot:HasModifier( "modifier_flask_healing" )
 			and not bot:HasModifier( "modifier_clarity_potion" )

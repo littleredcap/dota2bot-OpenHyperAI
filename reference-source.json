@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "2fe8f0c8 standard R347/7028 first numeric pass:bottomGold+1010,NW+504,team+3485;cohort1valid1pass,not accepted. Linked damage interrupted Salve; fragile recovery and held-Flask TP priority require offline repair before further games.",
+  "runtimeStatus": "Linked own-health-loss and four recovery TP Flask-availability priorities corrected in sole item dispatcher;complete1059/123syntax/38entries strict origin passed,no build,unplayed/new cohort0of5. R347 remains historical2fe8f0c8 numeric1valid1pass.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "4bb82ed3aee10cba01a88c4c617ebd3b1adfa2a93c6fe34260ce6e3424424844",
+    "ability_item_usage_generic.lua": "817ffa602f91c8df9414a71da8d897f0f6bd899b2213ad2068eaebbf0a52f092",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "f1bce99449bc0f94d21a22a538de134f22d2c99437761553b95155de5720adef"
+    "FunLib/jmz_func.lua": "f60c8181d5c89b708af8d6ab8372c23ae0977805a9cdabb8b366e55224802153"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -529,6 +529,13 @@
           "TP-ASSASSINATE-BASE-INTERRUPT"
         ],
         "patchSha256": "69953d3a5ffd7bf8dc8b4f84938dd1e3a15b88b0a0ffaa5604b7608116af8310"
+      },
+      {
+        "kind": "linked-fragile-recovery-priority",
+        "issues": [
+          "RECOVERY-LINKED-INTERRUPTION"
+        ],
+        "patchSha256": "44874029022be1392b5989101fbd2e8454cf698c7678aa641312c11e0c31f5ae"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -613,6 +620,13 @@
           "LANE-SUPPLY-RETURN-COLLECTION"
         ],
         "patchSha256": "fb6569a0c37a8d6393cf32ed0dc33820ae498668d33cd8985a432227872b6b25"
+      },
+      {
+        "kind": "linked-fragile-recovery-priority",
+        "issues": [
+          "RECOVERY-LINKED-INTERRUPTION"
+        ],
+        "patchSha256": "44874029022be1392b5989101fbd2e8454cf698c7678aa641312c11e0c31f5ae"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1380,17 +1394,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 122,
-    "luaTestEntries": 37,
-    "behaviorChecks": 1032,
+    "lua51Syntax": 123,
+    "luaTestEntries": 38,
+    "behaviorChecks": 1059,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R347-standard10minute-numeric-pass;2fe8f0c8-7028-cohort1of5-pass1;linked-salve-interruption-confirmed-offline-fix-pending",
-    "expectedBehaviorChecks": 1032,
+    "status": "linked-fragile-recovery-priority;complete1059-behavior-123syntax-38entries-passed;unplayed;new-cohort0of5",
+    "expectedBehaviorChecks": 1059,
     "lastCompleteVerification": {
       "behaviorCode": "2fe8f0c88c8c3db8c68cdcd468abf0576b38dc07",
       "lua51Syntax": 122,
@@ -1398,9 +1412,9 @@
       "behaviorChecks": 1032,
       "evidence": "docs/BOT_TP_SNIPER_MINISTUN_20261212.md"
     },
-    "targetedBehaviorChecks": 83,
-    "targetedLuaTestEntries": 2,
-    "modifiedLuaSyntaxChecks": 1,
+    "targetedBehaviorChecks": 27,
+    "targetedLuaTestEntries": 1,
+    "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

@@ -732,6 +732,27 @@ local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, 
     return best,bestSpell,{path=bestPath,cost=bestCost,states=expanded}
 end
 
+-- Conditional links are not priced as periodic damage. A public own-HP
+-- decline while linked can still prevent certifying a fragile recovery.
+local fragileRecoveryWindow=3.2
+local function linkedRecoveryLossAge(unit)
+    if not unit:HasModifier("modifier_warlock_fatal_bonds") then
+        unit.publicLinkedRecoveryLoss=nil
+        return nil
+    end
+    local at,hp,maximum=DotaTime(),unit:GetHealth(),unit:GetMaxHealth()
+    local previous=unit.publicLinkedRecoveryLoss
+    local lossAt=nil
+    if previous and at>=previous.at and at-previous.at<=fragileRecoveryWindow then
+        lossAt=previous.lossAt
+        -- Stat changes do not prove damage and cannot erase a recent loss.
+        if maximum==previous.maximum and hp<previous.hp then lossAt=at end
+    end
+    if lossAt and (lossAt>at or at-lossAt>fragileRecoveryWindow) then lossAt=nil end
+    unit.publicLinkedRecoveryLoss={at=at,hp=hp,maximum=maximum,lossAt=lossAt}
+    return lossAt and at-lossAt or nil
+end
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
@@ -740,8 +761,9 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline)
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, lethal=false, unsafe=false, disengage=false,
         visibleHeroSources={},heroThreatSources={},heroObservations={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
-    if not bot:IsAlive() then bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
+    if not bot:IsAlive() then bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
     if bot:IsInvulnerable() then return result end
+    result.linkedHealthLossAge=linkedRecoveryLossAge(bot)
     local word=wordEffectBudget(bot,horizon)
     result.dotDamage=word.known;result.possibleDotDamage=word.possible
     result.unknownDot=word.unknown;result.wordCount=word.count;result.carriedDamageRadius=word.radius
@@ -1217,12 +1239,13 @@ local recoveryDamageModifiers={
 }
 function J.CanSustainRecovery(unit,item)
     if unit == nil or unit:IsNull() or not unit:IsAlive() then return false,nil end
-    local horizon=3.2
+    local horizon=fragileRecoveryWindow
     local risk=J.GetVisibleThreatBudget(unit,horizon)
     local reason=nil
     if unit:HasModifier("modifier_skeleton_king_reincarnation_scepter_active") then reason="finite-life"
     elseif risk.fieldPresent or risk.unknownProjectile or risk.unknownDot then reason="active-or-unknown-damage"
     elseif risk.recoveryBreakDamage>0 then reason="breaking-damage"
+    elseif risk.linkedHealthLossAge~=nil then reason="linked-health-loss"
     elseif risk.recoveryChipDamage>0 then
         local _,rate=J.GetFlaskHealing(item,unit)
         if risk.lethal or rate+math.max(0,unit:GetHealthRegen())<=risk.recoveryChipDamage/horizon then
@@ -1331,6 +1354,7 @@ function J.TraceLaneSafety(bot,event,risk,destination)
         suffix=suffix..string.format(" recovery=%s breakDamage=%.1f chipDamage=%.1f",risk.recoveryReason,
             risk.recoveryBreakDamage or 0,risk.recoveryChipDamage or 0)
     end
+    if risk.linkedHealthLossAge~=nil then suffix=suffix..string.format(" linkedLossAge=%.3f",risk.linkedHealthLossAge) end
     if risk.aimedImpactSeconds then
         suffix = suffix..string.format(" aimedEta=%.3f aimedDamage=%.1f", risk.aimedImpactSeconds, risk.aimedImpactDamage or 0)
     end
