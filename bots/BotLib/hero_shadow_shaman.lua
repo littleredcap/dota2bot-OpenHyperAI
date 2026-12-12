@@ -471,6 +471,7 @@ function X.ConsiderW(leaving)
 			end
 
 			if npcEnemy:IsCastingAbility()
+				and J.IsCastInterruptStillPossible(bot,npcEnemy,abilityW)
 				and J.IsInRange( bot, npcEnemy, leaving and nCastRange or nCastRange + 50 )
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'W-Check2:'..J.Chat.GetNormName( npcEnemy )
@@ -620,6 +621,7 @@ function X.ConsiderE(leaving)
 
 			if #hAllyList >= 2
 				and npcEnemy:IsCastingAbility()
+				and J.IsCastInterruptStillPossible(bot,npcEnemy,abilityE)
 				and J.IsInRange( bot, npcEnemy, nCastRange + 30 )
 			then
 				return BOT_ACTION_DESIRE_HIGH, npcEnemy, 'E-Check2:'..J.Chat.GetNormName( npcEnemy )

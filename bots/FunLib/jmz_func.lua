@@ -2601,6 +2601,23 @@ function J.HasImminentLaneStun(bot, target, spell)
     return false
 end
 
+-- 这里只排除即使立刻出手也赶不上的打断理由，不承诺余下候选一定能打断。
+-- 继续进攻仍须走普通分支；已开始持续施法的目标不走这个前摇判断。
+function J.IsCastInterruptStillPossible(bot,target,ability)
+    if not inSideLaneWindow(bot,DotaTime()) then return true end
+    if not target or target:IsNull() or not target:CanBeSeen() or not ability
+        or not target:IsCastingAbility() then return false end
+    local active=target:GetCurrentActiveAbility()
+    -- 现场的正在施法与phase标志不总一致。缺数据只保留原候选，不伪造截止。
+    if not active then return true end
+    local own,other=ability:GetCastPoint(),active:GetCastPoint()
+    local function valid(n)return type(n)=="number" and n==n and n>=0 and n<math.huge end
+    if not valid(own) or not valid(other) then return true end
+    -- 忽略走近、转身和已经耗掉的敌方前摇，只会让自己更乐观。
+    -- 连这个下界都赶不上对方完整前摇，就不能再用“打断”跳过普通准入。
+    return own<other
+end
+
 -- In early side lanes an offensive bind can expose the caster to another controller.
 function J.CanStartOffensiveLaneChannel(bot, ability, target)
     if not eligibleForTradeRetreat(bot, DotaTime()) or not target:CanBeSeen() then return true end

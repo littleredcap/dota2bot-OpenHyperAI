@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "8e61eb4e67f2943745e58192c1e16f2e8e2de0b6",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "d5777bf146ded2d2becdf269ad30fb6cc64927e62a098d7f56e9b7b10dc0e279",
+      "resultSha256": "6647a63f11afb471beb3a48a546c7d6a3b2628f304404c3baef847f4fafb6e48",
+      "issues": [
+        "LANE-CAST-INTERRUPT-DEADLINE"
+      ],
+      "operations": [
+        {
+          "startLine": 2601,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- 这里只排除即使立刻出手也赶不上的打断理由，不承诺余下候选一定能打断。\r\n",
+            "-- 继续进攻仍须走普通分支；已开始持续施法的目标不走这个前摇判断。\r\n",
+            "function J.IsCastInterruptStillPossible(bot,target,ability)\r\n",
+            "    if not inSideLaneWindow(bot,DotaTime()) then return true end\r\n",
+            "    if not target or target:IsNull() or not target:CanBeSeen() or not ability\r\n",
+            "        or not target:IsCastingAbility() then return false end\r\n",
+            "    local active=target:GetCurrentActiveAbility()\r\n",
+            "    -- 现场的正在施法与phase标志不总一致。缺数据只保留原候选，不伪造截止。\r\n",
+            "    if not active then return true end\r\n",
+            "    local own,other=ability:GetCastPoint(),active:GetCastPoint()\r\n",
+            "    local function valid(n)return type(n)==\"number\" and n==n and n>=0 and n<math.huge end\r\n",
+            "    if not valid(own) or not valid(other) then return true end\r\n",
+            "    -- 忽略走近、转身和已经耗掉的敌方前摇，只会让自己更乐观。\r\n",
+            "    -- 连这个下界都赶不上对方完整前摇，就不能再用“打断”跳过普通准入。\r\n",
+            "    return own<other\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "95b7e86b62176397418dc45ba8a7fc5be8ae4d8623f3ec03e3859f3175a08d20",
+      "resultSha256": "b24d59c898f2d4595a6ed5134473d60e24641f64c35b57f718c4b4d77eaa0605",
+      "issues": [
+        "LANE-CAST-INTERRUPT-DEADLINE"
+      ],
+      "operations": [
+        {
+          "startLine": 473,
+          "before": [],
+          "after": [
+            "\t\t\t\tand J.IsCastInterruptStillPossible(bot,npcEnemy,abilityW)\r\n"
+          ]
+        },
+        {
+          "startLine": 622,
+          "before": [],
+          "after": [
+            "\t\t\t\tand J.IsCastInterruptStillPossible(bot,npcEnemy,abilityE)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
