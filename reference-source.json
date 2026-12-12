@@ -91,10 +91,10 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R352: 下路经验领先仍少资产；分享与已持有撤退争令已定位; 49489f2d loaded R352/7029;bottom-322/-1083/XP+294/team+997;one shared gift used,one not received while donor held retreat;cohort1valid0pass;backpack-Salve boundary remains live-unverified.",
+  "runtimeStatus": "Nonurgent shared Tango proposal/commit observe existing submitted/current winning withdrawal;ordinary walking and arrived/expired/stale release preserved;default-off otherwise-qualified yield trace;1170 behavior/126 syntax/41 entries and strict origin passed;unplayed/new-cohort0of5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "25ac221912a239b0fbe55bd56933a9cf20e3ab576941067263c758dd90c5eda2",
+    "ability_item_usage_generic.lua": "8eac81018f8d84bcba5eca453b3d600edff665f9f5bdd9cdd7d5d8b192a83a3c",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "dd475101e59a365acc1622d4bccdfdc30fe6e1a6aa950a48e6f61595656581a3",
@@ -648,7 +648,7 @@
         "issues": [
           "SHARED-TANGO-HANDOFF"
         ],
-        "patchSha256": "84b82dbb9be9c1520a82af963585b2ec59eeb41e18a4ad7c52c4e092bed7bdff"
+        "patchSha256": "a98139007167048b6120bf1bcf4b3d710585801106a328b52278963f2be3093a"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -1418,15 +1418,15 @@
   "validation": {
     "lua51Syntax": 126,
     "luaTestEntries": 41,
-    "behaviorChecks": 1162,
+    "behaviorChecks": 1170,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R352-same-policy1valid0numericPass;R352/7029-shared-receipt-one-used-one-not-observed;retreat-share-ownership-gap;cohort1-valid0-pass",
-    "expectedBehaviorChecks": 1162,
+    "status": "R352 sharing-withdrawal-arbitration;complete1170/126syntax/41entries;strict-origin;unplayed/new-cohort0of5",
+    "expectedBehaviorChecks": 1170,
     "lastCompleteVerification": {
       "behaviorCode": "49489f2d101af270c79a60be5e5a9490aedba558",
       "lua51Syntax": 126,
@@ -1434,7 +1434,7 @@
       "behaviorChecks": 1162,
       "evidence": "docs/BOT_SHARED_TANGO_SALVE_FOLLOWUP_20261212.md"
     },
-    "targetedBehaviorChecks": 38,
+    "targetedBehaviorChecks": 46,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {

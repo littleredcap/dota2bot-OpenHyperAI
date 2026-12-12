@@ -731,6 +731,17 @@ local function sharedTangoMainSlot(unit)
     if DotaTime()>10 and unit:GetLevel()<=12 and (lane==LANE_TOP or lane==LANE_BOT) then return branch end
 end
 
+-- Only observe the existing withdrawal owner. Sharing must not replace a
+-- submitted step or a current winning retreat decision; an old observation
+-- and an arrived/expired step cannot claim the next ordinary action.
+local function withdrawalOwnsShareAction(at)
+    local leg=bot.publicLaneRetreat
+    if leg and leg.started<=at and at<leg.deadline and not leg.completed then return true end
+    local observation=bot.publicLaneThreat
+    local risk=observation and observation.at==at and observation.risk or nil
+    return risk~=nil and (risk.disengage==true or risk.laneExit~=nil)
+end
+
 local function shareTangoAllowed(item,ally)
     local at=DotaTime()
     if ally==nil or ally:IsNull() or not ally:CanBeSeen() or not ally:IsAlive()
@@ -760,7 +771,18 @@ local function shareTangoAllowed(item,ally)
             if (name=="item_tango" or name=="item_tango_single") and carried:GetCurrentCharges()>0 then return false end
         end
     end
-    return empty
+    if not empty then return false end
+    if withdrawalOwnsShareAction(at) then
+        -- Otherwise-qualified candidates only; this is a throttled trace,
+        -- never an opportunity count or another ownership timer.
+        if bot.xingyiLaneSafetyTrace and at>=(bot.xyShareYieldTraceAt or -90)+1 then
+            bot.xyShareYieldTraceAt=at
+            local leg=bot.publicLaneRetreat
+            print(string.format("[XY tango-share-yield] t=%.3f donor=%s recipient=%s reason=withdrawal-owned legStarted=%.3f legDeadline=%.3f",at,bot:GetUnitName(),ally:GetUnitName(),leg and leg.started or -1,leg and leg.deadline or -1))
+        end
+        return false
+    end
+    return true
 end
 
 -- The same item callback readies a received gift; no extra movement/cast

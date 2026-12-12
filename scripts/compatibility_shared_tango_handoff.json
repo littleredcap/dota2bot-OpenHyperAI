@@ -6,7 +6,7 @@
   "files": {
     "ability_item_usage_generic.lua": {
       "baseSha256": "817ffa602f91c8df9414a71da8d897f0f6bd899b2213ad2068eaebbf0a52f092",
-      "resultSha256": "25ac221912a239b0fbe55bd56933a9cf20e3ab576941067263c758dd90c5eda2",
+      "resultSha256": "8eac81018f8d84bcba5eca453b3d600edff665f9f5bdd9cdd7d5d8b192a83a3c",
       "issues": [
         "SHARED-TANGO-HANDOFF"
       ],
@@ -27,6 +27,17 @@
             "    end\r\n",
             "    local lane=unit:GetAssignedLane()\r\n",
             "    if DotaTime()>10 and unit:GetLevel()<=12 and (lane==LANE_TOP or lane==LANE_BOT) then return branch end\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Only observe the existing withdrawal owner. Sharing must not replace a\r\n",
+            "-- submitted step or a current winning retreat decision; an old observation\r\n",
+            "-- and an arrived/expired step cannot claim the next ordinary action.\r\n",
+            "local function withdrawalOwnsShareAction(at)\r\n",
+            "    local leg=bot.publicLaneRetreat\r\n",
+            "    if leg and leg.started<=at and at<leg.deadline and not leg.completed then return true end\r\n",
+            "    local observation=bot.publicLaneThreat\r\n",
+            "    local risk=observation and observation.at==at and observation.risk or nil\r\n",
+            "    return risk~=nil and (risk.disengage==true or risk.laneExit~=nil)\r\n",
             "end\r\n",
             "\r\n",
             "local function shareTangoAllowed(item,ally)\r\n",
@@ -58,7 +69,18 @@
             "            if (name==\"item_tango\" or name==\"item_tango_single\") and carried:GetCurrentCharges()>0 then return false end\r\n",
             "        end\r\n",
             "    end\r\n",
-            "    return empty\r\n",
+            "    if not empty then return false end\r\n",
+            "    if withdrawalOwnsShareAction(at) then\r\n",
+            "        -- Otherwise-qualified candidates only; this is a throttled trace,\r\n",
+            "        -- never an opportunity count or another ownership timer.\r\n",
+            "        if bot.xingyiLaneSafetyTrace and at>=(bot.xyShareYieldTraceAt or -90)+1 then\r\n",
+            "            bot.xyShareYieldTraceAt=at\r\n",
+            "            local leg=bot.publicLaneRetreat\r\n",
+            "            print(string.format(\"[XY tango-share-yield] t=%.3f donor=%s recipient=%s reason=withdrawal-owned legStarted=%.3f legDeadline=%.3f\",at,bot:GetUnitName(),ally:GetUnitName(),leg and leg.started or -1,leg and leg.deadline or -1))\r\n",
+            "        end\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    return true\r\n",
             "end\r\n",
             "\r\n",
             "-- The same item callback readies a received gift; no extra movement/cast\r\n",
@@ -209,5 +231,8 @@
       ]
     }
   },
-  "followupEvidence": "R351/9136602859: carried Salve is not active recovery; original ready-item priority retained."
+  "followupEvidence": [
+    "R351/9136602859: carried Salve is not active recovery; original ready-item priority retained.",
+    "R352/9136626896: nonurgent sharing must yield to the existing submitted/current winning withdrawal; no new planner or movement writer."
+  ]
 }

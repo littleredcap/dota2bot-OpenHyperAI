@@ -150,5 +150,49 @@ test('R351 a carried Salve refused near a visible enemy cannot block the receive
  assert(s.botItems[0]==s.gift and s.botItems[1]:GetName()=='item_flask','held but unusable Salve stranded the expiring gift')
 end)
 
+test('R352 submitted withdrawal owns the action ahead of nonurgent sharing',function()
+ local s=setup();s.clock=506.5;s.mode=16;s.bot.hp=388;s.ally.hp=217;s.ally.maxhp=1010
+ s.bot.publicLaneRetreat={started=505.467,deadline=508.313,completed=false,destination={x=3245,y=-6344}}
+ assert(s:consider()==0,'sharing competed with the actual submitted withdrawal')
+ assert(s:submit()==false and #s.actions==0 and s.j.Role.fLastGiveTangoTime==-90)
+end)
+
+test('a withdrawal acquired after the proposal vetoes the late share submission',function()
+ local s=setup();assert(s:consider()>0)
+ s.bot.publicLaneRetreat={started=s.clock,deadline=s.clock+2,completed=false}
+ assert(s:submit()==false and #s.actions==0 and s.j.Role.fLastGiveTangoTime==-90)
+end)
+
+test('an expired withdrawal cannot hold a new ordinary share',function()
+ local s=setup();s.bot.publicLaneRetreat={started=s.clock-4,deadline=s.clock-1,completed=false}
+ assert(s:consider()>0 and s:submit()~=false and #s.actions==1)
+end)
+
+test('a completed withdrawal releases ordinary sharing',function()
+ local s=setup();s.bot.publicLaneRetreat={started=s.clock-1,deadline=s.clock+1,completed=true}
+ assert(s:consider()>0)
+end)
+
+test('a stale safety decision cannot reject an ordinary current share',function()
+ local s=setup();s.bot.publicLaneThreat={at=s.clock-.1,risk={disengage=true,laneExit={}}}
+ assert(s:consider()>0)
+end)
+
+test('the current emergency retreat decision takes priority before its movement is submitted',function()
+ local s=setup();s.bot.publicLaneThreat={at=s.clock,risk={disengage=true}}
+ assert(s:consider()==0 and s:submit()==false and #s.actions==0)
+end)
+
+test('the current selected short withdrawal takes priority before its movement is submitted',function()
+ local s=setup();s.bot.publicLaneThreat={at=s.clock,risk={disengage=false,laneExit={reason='trade-survival-reserve'}}}
+ assert(s:consider()==0 and s:submit()==false and #s.actions==0)
+end)
+
+test('ordinary walking without an owned withdrawal remains eligible for useful sharing',function()
+ local s=setup();s.mode=16;s.bot.GetCurrentActionType=function()return 2 end
+ s.bot.publicLaneThreat={at=s.clock,risk={disengage=false}}
+ assert(s:consider()>0 and s:submit()~=false and #s.actions==1)
+end)
+
 for _,e in ipairs(errors)do io.stderr:write(e..'\n')end
 print(string.format('Shared Tango handoff: %d passed, %d failed',passed,#errors));if #errors>0 then os.exit(1)end
