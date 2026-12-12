@@ -13,6 +13,8 @@ $selector = Join-Path $workshop 'hero_selection.lua'
 $mirror = Join-Path $trialRoot 'opponent-mirror.lua'
 function Sha([string]$path) { (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() }
 if ((Sha $mirror) -ne $plan.opponentMirror) { throw 'Frozen mirror differs' }
+$original = Join-Path $trialRoot 'opponent-original.lua'
+if ((Sha $original) -ne $plan.opponentOriginal -or $plan.opponentRuntime.'hero_selection.lua' -ne $plan.opponentOriginal) { throw 'Opponent restore snapshot differs' }
 if (@($plan.opponentRuntime.PSObject.Properties).Count -ne 76) { throw 'Expected76 original opponent files' }
 foreach ($property in $plan.opponentRuntime.PSObject.Properties) {
     $actual = Sha (Join-Path $workshop $property.Name)
