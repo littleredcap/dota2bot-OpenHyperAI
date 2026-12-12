@@ -1,0 +1,108 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "6d92dd886a863ba63c8cfaefdb5985c81a88eaef",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "d38d6e5df440c8ec881059bc4f9be6f0d51d23b070fe4a96450a385457d80517",
+      "resultSha256": "39ef11d14a13098da12e8820f169ef8feb811949261bff6166c63aa4aac7e811",
+      "issues": [
+        "RUNE-EPISODE-PHASE"
+      ],
+      "operations": [
+        {
+          "startLine": 68,
+          "before": [
+            "    print(string.format(\"[XY rune] t=%.3f event=%s hero=%s mode=%s rune=%d status=%d distance=%.1f deadline=%.3f action=%s queued=%d pos=%.0f,%.0f\",\r\n"
+          ],
+          "after": [
+            "    print(string.format(\"[XY rune] t=%.3f event=%s hero=%s mode=%s rune=%d status=%d distance=%.1f deadline=%.3f phase=%s action=%s queued=%d pos=%.0f,%.0f\",\r\n"
+          ]
+        },
+        {
+          "startLine": 71,
+          "before": [
+            "        candidate and candidate.deadline or -1,tostring(bot:GetCurrentActionType()),bot:NumQueuedActions(),position.x,position.y))\r\n"
+          ],
+          "after": [
+            "        candidate and candidate.deadline or -1,candidate and candidate.phase or \"none\",tostring(bot:GetCurrentActionType()),bot:NumQueuedActions(),position.x,position.y))\r\n"
+          ]
+        },
+        {
+          "startLine": 78,
+          "before": [],
+          "after": [
+            "-- Probing an unknown point and acquiring a confirmed rune are distinct\r\n",
+            "-- bounded phases. Selection proposes; only the existing executor commits.\r\n",
+            "local function selectRuneEpisode(id,cycle,available,at,distance,spawn)\r\n",
+            "    local phase=available and \"acquire\" or \"probe\"\r\n",
+            "    local attempt=runeAttempts[id]\r\n",
+            "    if attempt and attempt.cycle==cycle then\r\n",
+            "        if attempt.phase==\"acquire\" then\r\n",
+            "            if not available or at>attempt.deadline then return nil end\r\n",
+            "            return phase,attempt.deadline\r\n",
+            "        end\r\n",
+            "        if not available then\r\n",
+            "            if at>attempt.deadline then return nil end\r\n",
+            "            return phase,attempt.deadline\r\n",
+            "        end\r\n",
+            "        -- First actual availability may be proposed after an old probe\r\n",
+            "        -- expired. It cannot renew an already committed acquisition.\r\n",
+            "    end\r\n",
+            "    return phase,available and at+distance/math.max(1,bot:GetCurrentMovementSpeed())+3 or spawn+3\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 106,
+          "before": [
+            "            local attempt=runeAttempts[id]\r\n",
+            "            if attempt~=nil and attempt.cycle==cycle\r\n",
+            "                and (at>attempt.deadline or (attempt.sawAvailable and not available)) then eligible=false end\r\n",
+            "            if eligible then\r\n",
+            "                local deadline=attempt~=nil and attempt.cycle==cycle and attempt.deadline\r\n",
+            "                    or (available and at+distance/math.max(1,bot:GetCurrentMovementSpeed())+3 or spawn+3)\r\n"
+          ],
+          "after": [
+            "            local phase,deadline\r\n",
+            "            if eligible then phase,deadline=selectRuneEpisode(id,cycle,available,at,distance,spawn) end\r\n",
+            "            if phase~=nil then\r\n"
+          ]
+        },
+        {
+          "startLine": 113,
+          "before": [
+            "                    cycle=cycle,deadline=deadline,available=available,bounty=bounty,maxDistance=maxDistance}\r\n"
+          ],
+          "after": [
+            "                    cycle=cycle,phase=phase,deadline=deadline,available=available,bounty=bounty,maxDistance=maxDistance}\r\n"
+          ]
+        },
+        {
+          "startLine": 125,
+          "before": [
+            "    if attempt==nil or attempt.cycle~=candidate.cycle then\r\n",
+            "        attempt={cycle=candidate.cycle,deadline=candidate.deadline,sawAvailable=false}\r\n",
+            "        runeAttempts[candidate.id]=attempt\r\n"
+          ],
+          "after": [
+            "    if attempt==nil or attempt.cycle~=candidate.cycle or attempt.phase~=candidate.phase then\r\n",
+            "        local confirmed=attempt and attempt.cycle==candidate.cycle\r\n",
+            "            and attempt.phase==\"probe\" and candidate.phase==\"acquire\"\r\n",
+            "        runeAttempts[candidate.id]={cycle=candidate.cycle,phase=candidate.phase,deadline=candidate.deadline}\r\n",
+            "        if confirmed then traceRune(\"probe-confirmed\",candidate) end\r\n"
+          ]
+        },
+        {
+          "startLine": 129,
+          "before": [
+            "    if candidate.available then attempt.sawAvailable=true end\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}

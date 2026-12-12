@@ -66,16 +66,36 @@ local function traceRune(event,candidate)
     if runeTraceTimes[event] ~= nil and at-runeTraceTimes[event]<1 then return end
     runeTraceTimes[event]=at
     local position=bot:GetLocation()
-    print(string.format("[XY rune] t=%.3f event=%s hero=%s mode=%s rune=%d status=%d distance=%.1f deadline=%.3f action=%s queued=%d pos=%.0f,%.0f",
+    print(string.format("[XY rune] t=%.3f event=%s hero=%s mode=%s rune=%d status=%d distance=%.1f deadline=%.3f phase=%s action=%s queued=%d pos=%.0f,%.0f",
         at,event,bot:GetUnitName(),tostring(bot:GetActiveMode()),candidate and candidate.id or -1,
         candidate and candidate.status or -1,candidate and candidate.distance or -1,
-        candidate and candidate.deadline or -1,tostring(bot:GetCurrentActionType()),bot:NumQueuedActions(),position.x,position.y))
+        candidate and candidate.deadline or -1,candidate and candidate.phase or "none",tostring(bot:GetCurrentActionType()),bot:NumQueuedActions(),position.x,position.y))
 end
 local function protectingAttack()
     if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK then return false end
     local target=bot:GetAttackTarget()
     return target ~= nil and not target:IsNull() and target:CanBeSeen() and target:IsAlive()
 end
+-- Probing an unknown point and acquiring a confirmed rune are distinct
+-- bounded phases. Selection proposes; only the existing executor commits.
+local function selectRuneEpisode(id,cycle,available,at,distance,spawn)
+    local phase=available and "acquire" or "probe"
+    local attempt=runeAttempts[id]
+    if attempt and attempt.cycle==cycle then
+        if attempt.phase=="acquire" then
+            if not available or at>attempt.deadline then return nil end
+            return phase,attempt.deadline
+        end
+        if not available then
+            if at>attempt.deadline then return nil end
+            return phase,attempt.deadline
+        end
+        -- First actual availability may be proposed after an old probe
+        -- expired. It cannot renew an already committed acquisition.
+    end
+    return phase,available and at+distance/math.max(1,bot:GetCurrentMovementSpeed())+3 or spawn+3
+end
+
 function X.SelectPostHornRune()
     if bFWQ and DotaTime()>10 then return nil end
     if not bot:IsAlive() or J.ShouldDisengageLane(bot) or protectingAttack()
@@ -104,14 +124,11 @@ function X.SelectPostHornRune()
                 if nextSpawn-at<=7 then spawn=nextSpawn;cycle=cycle+1;eligible=true
                 elseif spawn>0 and at-spawn<=3 then eligible=true end
             end
-            local attempt=runeAttempts[id]
-            if attempt~=nil and attempt.cycle==cycle
-                and (at>attempt.deadline or (attempt.sawAvailable and not available)) then eligible=false end
-            if eligible then
-                local deadline=attempt~=nil and attempt.cycle==cycle and attempt.deadline
-                    or (available and at+distance/math.max(1,bot:GetCurrentMovementSpeed())+3 or spawn+3)
+            local phase,deadline
+            if eligible then phase,deadline=selectRuneEpisode(id,cycle,available,at,distance,spawn) end
+            if phase~=nil then
                 local candidate={id=id,status=status,distance=distance,location=loc,
-                    cycle=cycle,deadline=deadline,available=available,bounty=bounty,maxDistance=maxDistance}
+                    cycle=cycle,phase=phase,deadline=deadline,available=available,bounty=bounty,maxDistance=maxDistance}
                 -- An available bounty must not be hidden by a closer unknown
                 -- river slot. Distance breaks ties only within the same phase.
                 if best==nil or (available and not best.available)
@@ -123,11 +140,12 @@ function X.SelectPostHornRune()
 end
 local function commitRuneAttempt(candidate)
     local attempt=runeAttempts[candidate.id]
-    if attempt==nil or attempt.cycle~=candidate.cycle then
-        attempt={cycle=candidate.cycle,deadline=candidate.deadline,sawAvailable=false}
-        runeAttempts[candidate.id]=attempt
+    if attempt==nil or attempt.cycle~=candidate.cycle or attempt.phase~=candidate.phase then
+        local confirmed=attempt and attempt.cycle==candidate.cycle
+            and attempt.phase=="probe" and candidate.phase=="acquire"
+        runeAttempts[candidate.id]={cycle=candidate.cycle,phase=candidate.phase,deadline=candidate.deadline}
+        if confirmed then traceRune("probe-confirmed",candidate) end
     end
-    if candidate.available then attempt.sawAvailable=true end
 end
 
 function GetDesire()

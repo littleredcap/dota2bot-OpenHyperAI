@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R353: 兵金接近仍资产落后；两次共享树实用，控符阶段缺口待修; 0ee03cda loaded R353/7029;bottom-27/-966/team+958;two gifts received/used;backpack and withdrawal-yield branches no live opportunity;Rune probe-to-available deadline gap under review;cohort1valid0pass.",
+  "runtimeStatus": "Rune unknown probe and confirmed acquisition have distinct immutable deadlines, original selected Think alone commits the one-way transition;no deadline renewal/new movement owner/eligibility-radius change;1178 behavior/126 syntax/41 entries and strict origin passed;unplayed/new-cohort0of5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "8eac81018f8d84bcba5eca453b3d600edff665f9f5bdd9cdd7d5d8b192a83a3c",
@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "d38d6e5df440c8ec881059bc4f9be6f0d51d23b070fe4a96450a385457d80517",
+    "mode_rune_generic.lua": "39ef11d14a13098da12e8820f169ef8feb811949261bff6166c63aa4aac7e811",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "dad6d3feb2b20691e87efbae455f3e81c0efcd0c7ebe530f13ebe53f95573043",
@@ -1388,6 +1388,13 @@
           "R305-RUNE-CONTACT-OBSERVATION"
         ],
         "patchSha256": "dc77b329ac5b48cd6bccd6639614ea36b9345133c798e84f9ea48be2fe715e35"
+      },
+      {
+        "kind": "rune-episode-phases",
+        "issues": [
+          "RUNE-EPISODE-PHASE"
+        ],
+        "patchSha256": "3547a2992b69a339a9089a480d2ecd4b2a8f4acfe77d598a8d1080c311d2e3f4"
       }
     ],
     "item_purchase_generic.lua": [
@@ -1418,15 +1425,15 @@
   "validation": {
     "lua51Syntax": 126,
     "luaTestEntries": 41,
-    "behaviorChecks": 1170,
+    "behaviorChecks": 1178,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R353-same-policy1valid0numericPass;R353/7029-two-shared-main-items-used;episode-phase-gap;cohort1-valid0-pass",
-    "expectedBehaviorChecks": 1170,
+    "status": "R353 rune-episode-phases;complete1178/126syntax/41entries;strict-origin;unplayed/new-cohort0of5",
+    "expectedBehaviorChecks": 1178,
     "lastCompleteVerification": {
       "behaviorCode": "0ee03cdaf2da5a38e82811f8539e099c03eab476",
       "lua51Syntax": 126,
@@ -1434,7 +1441,7 @@
       "behaviorChecks": 1170,
       "evidence": "docs/BOT_SHARED_TANGO_WITHDRAWAL_ARBITRATION_20261212.md"
     },
-    "targetedBehaviorChecks": 46,
+    "targetedBehaviorChecks": 34,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {

@@ -105,6 +105,56 @@ test('rooted contact pickup remains possible without a movement order',function(
  assert(s.actions[#s.actions][1]=='pickup')
 end)
 
+test('R353 a confirmed rune acquisition outlives its earlier short probe',function()
+ local s=fixture();s.now=357.6;s.bot.x=1587;run(s)
+ s.now=360.267;s.bot.x=990;available(s);run(s)
+ s.now=363.2;s.bot.x=60;s.bot.action=2;assert(s.rune.GetDesire()>0);s.rune.Think()
+ assert(s.actions[#s.actions][1]=='pickup'and s.actions[#s.actions][2]==0)
+end)
+
+test('an expired unknown probe does not forbid a newly real available rune',function()
+ local s=fixture();s.now=113;run(s);s.now=124;available(s);run(s)
+ assert(s.actions[#s.actions][1]=='move')
+end)
+
+test('availability proposals alone cannot start the acquisition deadline',function()
+ local s=fixture();s.now=113;run(s);s.now=120;available(s);assert(s.rune.GetDesire()>0)
+ s.now=130;assert(s.rune.GetDesire()>0);s.rune.Think()
+ s.now=131;s.bot.x=32;s.rune.Think();assert(s.actions[#s.actions][1]=='pickup')
+end)
+
+test('a committed acquisition keeps one fixed deadline despite repeated bids',function()
+ local s=fixture();s.now=113;s.bot.x=600;run(s);s.now=120;available(s);run(s)
+ for _,t in ipairs({121,122,123,124.9})do s.now=t;assert(s.rune.GetDesire()>0)end
+ s.now=125.1;assert(s.rune.GetDesire()==0);local n=#s.actions;s.rune.Think();assert(#s.actions==n)
+end)
+
+test('a confirmed rune disappearing cannot fall back into a new probing episode',function()
+ local s=fixture();s.now=113;run(s);s.now=120;available(s);run(s)
+ s.statuses[0]=2;s.now=120.1;assert(s.rune.GetDesire()==0)
+end)
+
+test('a queued spell prevents phase acquisition until an actual rune command',function()
+ local s=fixture();s.now=113;run(s);s.now=120;available(s);s.bot.queued=1
+ assert(s.rune.GetDesire()>0);local n=#s.actions;s.rune.Think();assert(#s.actions==n)
+ s.now=130;s.bot.queued=0;run(s);s.now=131;s.bot.x=32;s.rune.Think()
+ assert(s.actions[#s.actions][1]=='pickup')
+end)
+
+test('executing another rune cannot claim an unselected acquisition phase',function()
+ local s=fixture();s.now=113;run(s);s.now=120;available(s,0);available(s,3);s.bot.x=0;s.bot.y=650
+ run(s);assert(s.actions[#s.actions][1]=='move'and s.actions[#s.actions][2]==s.locations[3])
+ s.now=130;s.bot.x=100;s.bot.y=0;run(s);s.now=131;s.bot.x=32;s.rune.Think()
+ assert(s.actions[#s.actions][1]=='pickup'and s.actions[#s.actions][2]==0)
+end)
+
+test('a failed real acquisition cannot be reopened by unknown and available toggles',function()
+ local s=fixture();s.now=30;s.bot.x=600;available(s);run(s)
+ s.now=31;s.statuses[0]=2;assert(s.rune.GetDesire()==0)
+ s.now=36;s.statuses[0]=0;assert(s.rune.GetDesire()==0)
+ s.now=37;available(s);assert(s.rune.GetDesire()==0)
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R299 rune lifecycle: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R299 rune regression')
