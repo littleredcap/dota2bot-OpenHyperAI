@@ -104,16 +104,8 @@ local function singleLaneDamage(actor, creep, damage)
         or creep:GetTeam()~=GetOpposingTeam() or not J.IsUnownedLaneCreep(creep) then return damage end
     local at,lane=DotaTime(),actor:GetAssignedLane()
     if at<0 or at>=600 or (lane~=LANE_TOP and lane~=LANE_BOT)
-        or actor:IsIllusion() or actor:GetAttackTarget()~=nil or X.CanNotUseAttack(actor)
-        or (actor.PassivesDisabled and actor:PassivesDisabled()) then return damage end
-    local strike=actor:GetAbilityByName("skeleton_king_mortal_strike")
-    if not strike or strike:GetCooldownTimeRemaining()~=0 or not strike:IsTrained()
-        or strike:IsHidden() then return damage end
-    local percent=strike:GetSpecialValueInt("crit_mult")
-    if not percent or percent<=100 then return damage end
-    -- Add the panel bonus once. The blade bonus and safety margin already
-    -- present in damage stay flat. Physical mitigation remains downstream.
-    return damage+actor:GetAttackDamage()*(percent-100)/100
+        or X.CanNotUseAttack(actor) then return damage end
+    return damage+J.GetMortalStrikeBonus(actor)
 end
 
 local function canLastHit(bot, creep, damage, kind, delay)
@@ -548,23 +540,59 @@ local function alreadyCovered(creep)
     return false
 end
 
-local function towerHitBeforeWalkingDeny(deny,risk)
+-- A previously selected deny is rechecked only by its existing writer.
+-- A contested flagbearer can become a one-hit last hit during the approach.
+local function contestedFlag(creep,deny,distance,range,damage,risk)
+    if not J.IsKeyWordUnit("flagbearer",creep) or J.IsKeyWordUnit("flagbearer",deny)
+        or not risk.damage or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*0.30
+        or not J.CanKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL) then return false end
+    local point=bot:GetAttackPoint()/math.max(0.01,bot:GetAttackSpeed())
+    if GameTime()-bot:GetLastAttackTime()<bot:GetSecondsPerAttack()-point then return false end
+    if distance>range then
+        -- Never extend a walk or head elsewhere. Allow only a ready melee
+        -- swing on the same short approach, outside enemy tower reach.
+        if range>=326 or distance>GetUnitToUnitDistance(bot,deny)
+            or GetUnitToUnitDistance(creep,deny)>range then return false end
+        for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
+            if J.IsValidBuilding(tower) and GetUnitToUnitDistance(tower,bot)<=
+                tower:GetAttackRange()+distance-range+32 then return false end
+        end
+    end
+    for _,enemy in pairs(bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do
+        if J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam() and not J.IsSuspiciousIllusion(enemy)
+            and not enemy:IsDisarmed() and not enemy:IsStunned() and not enemy:IsHexed()
+            and GetUnitToUnitDistance(enemy,creep)<=enemy:GetAttackRange()+50 then return true end
+    end
+    return false
+end
+
+local function lastHitBeforeDeny(deny,risk)
     local range=bot:GetAttackRange()
     if risk.unsafe or risk.fieldPresent or risk.laneExit or risk.disengage
         or bot:GetActiveMode()==BOT_MODE_RETREAT or bot:GetAttackTarget()~=nil
-        or GetUnitToUnitDistance(bot,deny)<=range+50 or X.CanNotUseAttack(bot)
-        or (J.GetHP(bot)<=0.5 and bot:WasRecentlyDamagedByAnyHero(2.0))
+        or X.CanNotUseAttack(bot) or (J.GetHP(bot)<=0.5 and bot:WasRecentlyDamagedByAnyHero(2.0))
         or not X.IsModeSuitToHitCreep(bot) or X.HasHumanAlly(bot) then return nil end
     local damage=X.GetAttackDamageToCreep(bot)-(beSpecialSupport and 2 or 1.2)
-    for _,creep in pairs(bot:GetNearbyLaneCreeps(range,true)) do
-        if X.CanBeAttacked(creep) and GetUnitToUnitDistance(bot,creep)<=range then
-            local hit=J.GetLaneTowerLastHit(bot,creep,singleLaneDamage(bot,creep,damage))
-            if hit and hit.canLastHit and hit.towerDamage>0 and not alreadyCovered(creep) then
-                return creep
+    local walking=GetUnitToUnitDistance(bot,deny)>range+50
+    local radius=range<326 and range+50+0.10*bot:GetCurrentMovementSpeed() or range
+    local towerHit
+    for _,creep in pairs(bot:GetNearbyLaneCreeps(radius,true)) do
+        if X.CanBeAttacked(creep) and J.IsUnownedLaneCreep(creep) and creep:GetTeam()==GetOpposingTeam() then
+            local distance=GetUnitToUnitDistance(bot,creep)
+            if distance<=radius and (J.IsKeyWordUnit("flagbearer",creep) or (walking and distance<=range)) then
+                local strike=singleLaneDamage(bot,creep,damage)
+                local hit=J.GetLaneTowerLastHit(bot,creep,strike)
+                if hit and hit.canLastHit and not alreadyCovered(creep) then
+                    if contestedFlag(creep,deny,distance,range,strike,risk) then return creep,"flag" end
+                    if not towerHit and walking and distance<=range and hit.towerDamage>0 then towerHit=creep end
+                end
             end
         end
     end
+    return towerHit,"tower"
 end
+
+
 
 -- Both existing Think attack paths share the same final public eligibility
 -- check. A discarded Lua selection never cancels an engine swing or a queue.
@@ -613,10 +641,11 @@ function X.SubmitSelectedAttack(unit, source)
     if source=="selected" and unit==targetUnit and risk and risk.sideLaneRetreatRouting
         and unit:GetTeam()==bot:GetTeam() and J.IsUnownedLaneCreep(unit) then
         if J.IsAttacking(bot) or bot:GetTarget()~=unit then return false end
-        local replacement=towerHitBeforeWalkingDeny(unit,risk)
+        local replacement,why=lastHitBeforeDeny(unit,risk)
         if replacement then
             if bot.xingyiLaneSafetyTrace==true then
-                print(string.format("[XY tower-switch] t=%.3f hero=%s deny=%s target=%s hp=%d",
+                local event=why=="flag" and "flag-switch" or "tower-switch"
+                print(string.format("[XY %s] t=%.3f hero=%s deny=%s target=%s hp=%d",event,
                     DotaTime(),bot:GetUnitName(),unit:GetUnitName(),replacement:GetUnitName(),replacement:GetHealth()))
             end
             unit=replacement

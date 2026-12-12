@@ -1,0 +1,329 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "06f9f476eb472ee901dc3378e3c4ee979536611a",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "7d858369a99b277b40d4e5d7eff5a96e75a89dc897a961f6a112b7243d3fa942",
+      "resultSha256": "a6e305f4898b05455c50ec466a265b72b0f3e840c1d5feac6e138a5577c34f1e",
+      "issues": [
+        "LANE-ESCAPE-HANDOFF",
+        "LANE-FLAG-WINDUP"
+      ],
+      "operations": [
+        {
+          "startLine": 2464,
+          "before": [
+            "function J.HasLaningCreepShot(bot,occupied,visibleOnly)\r\n"
+          ],
+          "after": [
+            "-- One unspent, currently ready strike. No future cooldown prediction or\r\n",
+            "-- multiplier on flat creep bonuses, denies or multi-hit combinations.\r\n",
+            "function J.GetMortalStrikeBonus(actor)\r\n",
+            "    if actor:GetUnitName()~=\"npc_dota_hero_skeleton_king\" or actor:IsIllusion()\r\n",
+            "        or actor:IsDisarmed() or actor:GetAttackTarget()~=nil\r\n",
+            "        or (actor.PassivesDisabled and actor:PassivesDisabled()) then return 0 end\r\n",
+            "    local strike=actor:GetAbilityByName(\"skeleton_king_mortal_strike\")\r\n",
+            "    if not strike or strike:GetCooldownTimeRemaining()~=0 or not strike:IsTrained()\r\n",
+            "        or strike:IsHidden() then return 0 end\r\n",
+            "    local percent=strike:GetSpecialValueInt(\"crit_mult\")\r\n",
+            "    if not percent or percent<=100 then return 0 end\r\n",
+            "    return actor:GetAttackDamage()*(percent-100)/100\r\n",
+            "end\r\n",
+            "\r\n",
+            "function J.HasLaningCreepShot(bot,occupied,visibleOnly,strike)\r\n"
+          ]
+        },
+        {
+          "startLine": 2473,
+          "before": [
+            "                if J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay,visibleOnly)\r\n",
+            "                    or J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1,visibleOnly) then\r\n"
+          ],
+          "after": [
+            "                local damage=bot:GetAttackDamage()+(enemy and strike or 0)\r\n",
+            "                if J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay,visibleOnly)\r\n",
+            "                    or J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1,visibleOnly) then\r\n"
+          ]
+        },
+        {
+          "startLine": 2971,
+          "before": [],
+          "after": [
+            "-- A defensive cast can consume the last fraction of the recent-hit window.\r\n",
+            "-- Keep the reason for one attack cycle after the cast point, never its old\r\n",
+            "-- waypoint. A submitted cast is not evidence of a release or a move.\r\n",
+            "function J.NoteLaneEscapeSpell(bot,ability,enemy)\r\n",
+            "    local at,seen=DotaTime(),bot.publicLaneThreat\r\n",
+            "    local exit=seen and seen.at==at and seen.risk.laneExit\r\n",
+            "    if not exit or exit.reason~=\"trade-survival-reserve\" or bot.publicLaneRetreat\r\n",
+            "        or not eligibleForTradeRetreat(bot,at) or bot:GetActiveMode()~=BOT_MODE_ATTACK then return end\r\n",
+            "    local source=observePublicAlias(bot,enemy)\r\n",
+            "    local cycle=bot:GetSecondsPerAttack()\r\n",
+            "    if type(source)~=\"string\" or not (cycle>0 and cycle<math.huge) then return end\r\n",
+            "    bot.publicLaneEscapeSpell={at=at,untilAt=at+ability:GetCastPoint()+cycle,\r\n",
+            "        ability=ability:GetName(),source=source}\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function resumedLanePursuit(bot,risk,at,selected)\r\n",
+            "    local cast=bot.publicLaneEscapeSpell\r\n",
+            "    if not cast or at<=cast.at or at>=cast.untilAt or risk.disengage\r\n",
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed() or bot:GetCurrentActiveAbility()\r\n",
+            "        or J.IsAttacking(bot) or bot:GetAttackTarget() or not lowCrossfireReserve(bot,risk) then return end\r\n",
+            "    local pick=type(selected)==\"table\" and selected.afterEscape and selected\r\n",
+            "    local action,mode=bot:GetCurrentActionType(),bot:GetActiveMode()\r\n",
+            "    local switching=pick and mode==BOT_MODE_TEAM_ROAM and at>=pick.pickedAt and at-pick.pickedAt<=0.10\r\n",
+            "    if (not switching and mode~=BOT_MODE_ATTACK)\r\n",
+            "        or (action~=BOT_ACTION_TYPE_ATTACK and not (switching and action==BOT_ACTION_TYPE_NONE)) then return end\r\n",
+            "    local own=bot:GetAbilityByName(cast.ability)\r\n",
+            "    if not own or not (own:GetCooldownTimeRemaining()>0) then return end\r\n",
+            "    local target=bot:GetTarget()\r\n",
+            "    if target and not J.IsValidHero(target) then return end\r\n",
+            "    local key=target and observePublicAlias(bot,target) or (switching and pick.afterEscape)\r\n",
+            "    if type(key)~=\"string\" or key==cast.source or (pick and key~=pick.afterEscape) then return end\r\n",
+            "    local first,other\r\n",
+            "    for enemy in pairs(risk.heroThreatSources) do\r\n",
+            "        local id=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "        if id==cast.source then first=enemy elseif id==key then other=enemy end\r\n",
+            "    end\r\n",
+            "    if not first or not other or not first:CanBeSeen() or not other:CanBeSeen()\r\n",
+            "        or GetUnitToUnitDistance(bot,other)<=bot:GetAttackRange()+50 then return end\r\n",
+            "    local strike=J.GetMortalStrikeBonus(bot)\r\n",
+            "    if J.HasLaningCreepShot(bot,0.1,true,strike)\r\n",
+            "        or J.WillKillTarget(other,bot:GetAttackDamage()+strike,DAMAGE_TYPE_PHYSICAL,\r\n",
+            "            J.GetAttackProDelayTime(bot,other),true) then return end\r\n",
+            "    return key\r\n",
+            "end\r\n",
+            "\r\n",
+            "\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 3002,
+          "before": [],
+          "after": [
+            "        if previous.afterEscape and previous.started==at then\r\n",
+            "            return {destination=previous.destination,reason=\"finish-retreat-leg\",justSubmitted=true}\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 3042,
+          "before": [],
+          "after": [
+            "        if not reason and bot.publicLaneEscapeSpell then\r\n",
+            "            local key=resumedLanePursuit(bot,risk,at,selected)\r\n",
+            "            if key then\r\n",
+            "                local point=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "                if point then\r\n",
+            "                    return {destination=point,reason=\"escape-spell-handoff\",afterEscape=key,pickedAt=at}\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 3094,
+          "before": [],
+          "after": [
+            "    bot.publicLaneEscapeSpell=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 3116,
+          "before": [],
+          "after": [
+            "        afterEscape = risk and risk.laneExit and risk.laneExit.afterEscape,\r\n"
+          ]
+        },
+        {
+          "startLine": 3129,
+          "before": [],
+          "after": [
+            "    local cast=bot.publicLaneEscapeSpell\r\n",
+            "    if cast and (DotaTime()<cast.at or DotaTime()>=cast.untilAt or not bot:IsAlive()\r\n",
+            "        or bot:HasModifier(\"modifier_teleporting\") or bot.publicLaneRetreat) then\r\n",
+            "        bot.publicLaneEscapeSpell=nil\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 3143,
+          "before": [
+            "        and not (type(selected)==\"table\" and selected.sideField)\r\n",
+            "        and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))\r\n"
+          ],
+          "after": [
+            "        and not (type(selected)==\"table\" and (selected.sideField or selected.afterEscape))\r\n",
+            "        and not (old.risk.laneExit and (old.risk.laneExit.afterEscape or old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))\r\n"
+          ]
+        },
+        {
+          "startLine": 4991,
+          "before": [
+            "\t\t\tif J.IsKeyWordUnit( 'melee', creep )\r\n",
+            "\t\t\t\tand animCycle < attackPoint\r\n"
+          ],
+          "after": [
+            "\t\t\tif ( J.IsKeyWordUnit( 'melee', creep )\r\n",
+            "                or (J.IsKeyWordUnit('flagbearer',creep) and isUnownedLaneCreep(creep)\r\n",
+            "                    and eligibleForTradeRetreat(bot,DotaTime()) and isUnownedLaneCreep(nUnit)\r\n",
+            "                    and creep:IsAlive() and not creep:IsDisarmed() and not creep:IsStunned()) )\r\n",
+            "                and animCycle < attackPoint\r\n"
+          ]
+        }
+      ]
+    },
+    "BotLib/hero_skeleton_king.lua": {
+      "baseSha256": "9c90aaba022b78cc7cb4c37c6cc9a4fd9e75b88a26d47a15042d223d7f7e85a5",
+      "resultSha256": "077e07217e9d3c2a50a3736d22b5f743ba643cc604796cb2658670ec66432770",
+      "issues": [
+        "LANE-ESCAPE-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 196,
+          "before": [],
+          "after": [
+            "        if castQMotive==\"retreat\" then J.NoteLaneEscapeSpell(bot,abilityQ,castQTarget) end\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "4d11b9703707c6fb58ba6ddc5a16e5fbf89e159ea73cfac97051b49d7a4a2e60",
+      "resultSha256": "cfc25950b60af6a0868ed7c60d70428c0d2b48f07494b59501b709db0128b4f0",
+      "issues": [
+        "LANE-ESCAPE-HANDOFF",
+        "LANE-CONTESTED-FLAG"
+      ],
+      "operations": [
+        {
+          "startLine": 106,
+          "before": [
+            "        or actor:IsIllusion() or actor:GetAttackTarget()~=nil or X.CanNotUseAttack(actor)\r\n",
+            "        or (actor.PassivesDisabled and actor:PassivesDisabled()) then return damage end\r\n",
+            "    local strike=actor:GetAbilityByName(\"skeleton_king_mortal_strike\")\r\n",
+            "    if not strike or strike:GetCooldownTimeRemaining()~=0 or not strike:IsTrained()\r\n",
+            "        or strike:IsHidden() then return damage end\r\n",
+            "    local percent=strike:GetSpecialValueInt(\"crit_mult\")\r\n",
+            "    if not percent or percent<=100 then return damage end\r\n",
+            "    -- Add the panel bonus once. The blade bonus and safety margin already\r\n",
+            "    -- present in damage stay flat. Physical mitigation remains downstream.\r\n",
+            "    return damage+actor:GetAttackDamage()*(percent-100)/100\r\n"
+          ],
+          "after": [
+            "        or X.CanNotUseAttack(actor) then return damage end\r\n",
+            "    return damage+J.GetMortalStrikeBonus(actor)\r\n"
+          ]
+        },
+        {
+          "startLine": 550,
+          "before": [
+            "local function towerHitBeforeWalkingDeny(deny,risk)\r\n"
+          ],
+          "after": [
+            "-- A previously selected deny is rechecked only by its existing writer.\r\n",
+            "-- A contested flagbearer can become a one-hit last hit during the approach.\r\n",
+            "local function contestedFlag(creep,deny,distance,range,damage,risk)\r\n",
+            "    if not J.IsKeyWordUnit(\"flagbearer\",creep) or J.IsKeyWordUnit(\"flagbearer\",deny)\r\n",
+            "        or not risk.damage or bot:GetHealth()-risk.damage<bot:GetMaxHealth()*0.30\r\n",
+            "        or not J.CanKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL) then return false end\r\n",
+            "    local point=bot:GetAttackPoint()/math.max(0.01,bot:GetAttackSpeed())\r\n",
+            "    if GameTime()-bot:GetLastAttackTime()<bot:GetSecondsPerAttack()-point then return false end\r\n",
+            "    if distance>range then\r\n",
+            "        -- Never extend a walk or head elsewhere. Allow only a ready melee\r\n",
+            "        -- swing on the same short approach, outside enemy tower reach.\r\n",
+            "        if range>=326 or distance>GetUnitToUnitDistance(bot,deny)\r\n",
+            "            or GetUnitToUnitDistance(creep,deny)>range then return false end\r\n",
+            "        for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do\r\n",
+            "            if J.IsValidBuilding(tower) and GetUnitToUnitDistance(tower,bot)<=\r\n",
+            "                tower:GetAttackRange()+distance-range+32 then return false end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    for _,enemy in pairs(bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do\r\n",
+            "        if J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam() and not J.IsSuspiciousIllusion(enemy)\r\n",
+            "            and not enemy:IsDisarmed() and not enemy:IsStunned() and not enemy:IsHexed()\r\n",
+            "            and GetUnitToUnitDistance(enemy,creep)<=enemy:GetAttackRange()+50 then return true end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function lastHitBeforeDeny(deny,risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 554,
+          "before": [
+            "        or GetUnitToUnitDistance(bot,deny)<=range+50 or X.CanNotUseAttack(bot)\r\n",
+            "        or (J.GetHP(bot)<=0.5 and bot:WasRecentlyDamagedByAnyHero(2.0))\r\n"
+          ],
+          "after": [
+            "        or X.CanNotUseAttack(bot) or (J.GetHP(bot)<=0.5 and bot:WasRecentlyDamagedByAnyHero(2.0))\r\n"
+          ]
+        },
+        {
+          "startLine": 558,
+          "before": [
+            "    for _,creep in pairs(bot:GetNearbyLaneCreeps(range,true)) do\r\n",
+            "        if X.CanBeAttacked(creep) and GetUnitToUnitDistance(bot,creep)<=range then\r\n",
+            "            local hit=J.GetLaneTowerLastHit(bot,creep,singleLaneDamage(bot,creep,damage))\r\n",
+            "            if hit and hit.canLastHit and hit.towerDamage>0 and not alreadyCovered(creep) then\r\n",
+            "                return creep\r\n"
+          ],
+          "after": [
+            "    local walking=GetUnitToUnitDistance(bot,deny)>range+50\r\n",
+            "    local radius=range<326 and range+50+0.10*bot:GetCurrentMovementSpeed() or range\r\n",
+            "    local towerHit\r\n",
+            "    for _,creep in pairs(bot:GetNearbyLaneCreeps(radius,true)) do\r\n",
+            "        if X.CanBeAttacked(creep) and J.IsUnownedLaneCreep(creep) and creep:GetTeam()==GetOpposingTeam() then\r\n",
+            "            local distance=GetUnitToUnitDistance(bot,creep)\r\n",
+            "            if distance<=radius and (J.IsKeyWordUnit(\"flagbearer\",creep) or (walking and distance<=range)) then\r\n",
+            "                local strike=singleLaneDamage(bot,creep,damage)\r\n",
+            "                local hit=J.GetLaneTowerLastHit(bot,creep,strike)\r\n",
+            "                if hit and hit.canLastHit and not alreadyCovered(creep) then\r\n",
+            "                    if contestedFlag(creep,deny,distance,range,strike,risk) then return creep,\"flag\" end\r\n",
+            "                    if not towerHit and walking and distance<=range and hit.towerDamage>0 then towerHit=creep end\r\n",
+            "                end\r\n"
+          ]
+        },
+        {
+          "startLine": 566,
+          "before": [],
+          "after": [
+            "    return towerHit,\"tower\"\r\n"
+          ]
+        },
+        {
+          "startLine": 567,
+          "before": [],
+          "after": [
+            "\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 615,
+          "before": [
+            "        local replacement=towerHitBeforeWalkingDeny(unit,risk)\r\n"
+          ],
+          "after": [
+            "        local replacement,why=lastHitBeforeDeny(unit,risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 618,
+          "before": [
+            "                print(string.format(\"[XY tower-switch] t=%.3f hero=%s deny=%s target=%s hp=%d\",\r\n"
+          ],
+          "after": [
+            "                local event=why==\"flag\" and \"flag-switch\" or \"tower-switch\"\r\n",
+            "                print(string.format(\"[XY %s] t=%.3f hero=%s deny=%s target=%s hp=%d\",event,\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

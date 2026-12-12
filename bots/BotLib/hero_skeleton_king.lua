@@ -194,6 +194,7 @@ function X.SkillsComplement()
             print(string.format("[XY WK-cast] t=%.3f ability=%s mode=%d hp=%d mana=%.1f queued=%d target=%s distance=%.1f castRange=%.1f tpRemaining=%.3f motive=%s",DotaTime(),abilityQ:GetName(),bot:GetActiveMode(),bot:GetHealth(),bot:GetMana(),bot:NumQueuedActions(),castQTarget:GetUnitName(),GetUnitToUnitDistance(bot,castQTarget),abilityQ:GetCastRange(),J.GetModifierTime(castQTarget,"modifier_teleporting"),tostring(castQMotive or "unknown")))
         end
 		bot:ActionQueue_UseAbilityOnEntity( abilityQ, castQTarget )
+        if castQMotive=="retreat" then J.NoteLaneEscapeSpell(bot,abilityQ,castQTarget) end
 		return
 	end
 

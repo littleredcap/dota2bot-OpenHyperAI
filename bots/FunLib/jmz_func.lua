@@ -2462,7 +2462,21 @@ local function summonTowerApproach(bot, selected)
     end
 end
 
-function J.HasLaningCreepShot(bot,occupied,visibleOnly)
+-- One unspent, currently ready strike. No future cooldown prediction or
+-- multiplier on flat creep bonuses, denies or multi-hit combinations.
+function J.GetMortalStrikeBonus(actor)
+    if actor:GetUnitName()~="npc_dota_hero_skeleton_king" or actor:IsIllusion()
+        or actor:IsDisarmed() or actor:GetAttackTarget()~=nil
+        or (actor.PassivesDisabled and actor:PassivesDisabled()) then return 0 end
+    local strike=actor:GetAbilityByName("skeleton_king_mortal_strike")
+    if not strike or strike:GetCooldownTimeRemaining()~=0 or not strike:IsTrained()
+        or strike:IsHidden() then return 0 end
+    local percent=strike:GetSpecialValueInt("crit_mult")
+    if not percent or percent<=100 then return 0 end
+    return actor:GetAttackDamage()*(percent-100)/100
+end
+
+function J.HasLaningCreepShot(bot,occupied,visibleOnly,strike)
     if J.IsAttacking(bot) then return true end
     local range = math.min(1600,bot:GetAttackRange()+50)
     for _,enemy in ipairs({true,false}) do
@@ -2471,8 +2485,9 @@ function J.HasLaningCreepShot(bot,occupied,visibleOnly)
                 and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)
                 and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then
                 local delay = J.GetAttackProDelayTime(bot,creep)
-                if J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay,visibleOnly)
-                    or J.WillKillTarget(creep,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1,visibleOnly) then
+                local damage=bot:GetAttackDamage()+(enemy and strike or 0)
+                if J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay,visibleOnly)
+                    or J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1,visibleOnly) then
                     return true
                 end
             end
@@ -2969,6 +2984,53 @@ local function uncoveredTowerReturn(bot,risk,at,previous,selected)
     end
 end
 
+-- A defensive cast can consume the last fraction of the recent-hit window.
+-- Keep the reason for one attack cycle after the cast point, never its old
+-- waypoint. A submitted cast is not evidence of a release or a move.
+function J.NoteLaneEscapeSpell(bot,ability,enemy)
+    local at,seen=DotaTime(),bot.publicLaneThreat
+    local exit=seen and seen.at==at and seen.risk.laneExit
+    if not exit or exit.reason~="trade-survival-reserve" or bot.publicLaneRetreat
+        or not eligibleForTradeRetreat(bot,at) or bot:GetActiveMode()~=BOT_MODE_ATTACK then return end
+    local source=observePublicAlias(bot,enemy)
+    local cycle=bot:GetSecondsPerAttack()
+    if type(source)~="string" or not (cycle>0 and cycle<math.huge) then return end
+    bot.publicLaneEscapeSpell={at=at,untilAt=at+ability:GetCastPoint()+cycle,
+        ability=ability:GetName(),source=source}
+end
+
+local function resumedLanePursuit(bot,risk,at,selected)
+    local cast=bot.publicLaneEscapeSpell
+    if not cast or at<=cast.at or at>=cast.untilAt or risk.disengage
+        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed() or bot:GetCurrentActiveAbility()
+        or J.IsAttacking(bot) or bot:GetAttackTarget() or not lowCrossfireReserve(bot,risk) then return end
+    local pick=type(selected)=="table" and selected.afterEscape and selected
+    local action,mode=bot:GetCurrentActionType(),bot:GetActiveMode()
+    local switching=pick and mode==BOT_MODE_TEAM_ROAM and at>=pick.pickedAt and at-pick.pickedAt<=0.10
+    if (not switching and mode~=BOT_MODE_ATTACK)
+        or (action~=BOT_ACTION_TYPE_ATTACK and not (switching and action==BOT_ACTION_TYPE_NONE)) then return end
+    local own=bot:GetAbilityByName(cast.ability)
+    if not own or not (own:GetCooldownTimeRemaining()>0) then return end
+    local target=bot:GetTarget()
+    if target and not J.IsValidHero(target) then return end
+    local key=target and observePublicAlias(bot,target) or (switching and pick.afterEscape)
+    if type(key)~="string" or key==cast.source or (pick and key~=pick.afterEscape) then return end
+    local first,other
+    for enemy in pairs(risk.heroThreatSources) do
+        local id=J.GetObservedSourceKey(bot,enemy)
+        if id==cast.source then first=enemy elseif id==key then other=enemy end
+    end
+    if not first or not other or not first:CanBeSeen() or not other:CanBeSeen()
+        or GetUnitToUnitDistance(bot,other)<=bot:GetAttackRange()+50 then return end
+    local strike=J.GetMortalStrikeBonus(bot)
+    if J.HasLaningCreepShot(bot,0.1,true,strike)
+        or J.WillKillTarget(other,bot:GetAttackDamage()+strike,DAMAGE_TYPE_PHYSICAL,
+            J.GetAttackProDelayTime(bot,other),true) then return end
+    return key
+end
+
+
+
 local function laneTradeExit(bot, risk, at, selected)
     local previous = bot.publicLaneRetreat
     if not previous and bot.publicLaneRelease then
@@ -3000,6 +3062,9 @@ local function laneTradeExit(bot, risk, at, selected)
     end
     local remembered = previous and laneExitContactBudget(bot,previous,risk,at) or 0
     if previous and not previous.completed then
+        if previous.afterEscape and previous.started==at then
+            return {destination=previous.destination,reason="finish-retreat-leg",justSubmitted=true}
+        end
         if GetUnitToLocationDistance(bot, previous.destination) <= laneRetreatArrivalDistance then
             previous.completed = true
         elseif at < previous.deadline then
@@ -3040,6 +3105,15 @@ local function laneTradeExit(bot, risk, at, selected)
     local reason
     if not previous then
         reason = initialLaneTradeExitReason(bot,risk,health,reserve)
+        if not reason and bot.publicLaneEscapeSpell then
+            local key=resumedLanePursuit(bot,risk,at,selected)
+            if key then
+                local point=selectLaneRetreatWaypoint(bot,nil,risk)
+                if point then
+                    return {destination=point,reason="escape-spell-handoff",afterEscape=key,pickedAt=at}
+                end
+            end
+        end
         if not reason then return nil end
     else
         local window,damage = laneTradeRiskWindow,risk.damage+remembered
@@ -3092,6 +3166,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk, redirect)
         bot.publicSummonTowerStep = risk.laneExit.summon
     end
     bot.publicLaneRelease=nil
+    bot.publicLaneEscapeSpell=nil
     local previous = bot.publicLaneRetreat
     if previous and redirect then
         -- One correction of the same leg, not a new lease or a fresh pursuit.
@@ -3114,6 +3189,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk, redirect)
         crossfireLeg = crossfireLeg or (controlExposure and (risk.laneExit.creepApproach or risk.laneExit.walkOrigin~=nil)),
         sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,
         checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),
+        afterEscape = risk and risk.laneExit and risk.laneExit.afterEscape,
         departure = eligibleForTradeRetreat(bot,at) and bot:GetLocation() or nil,
         started = at, deadline = at + walk + 1.0,
         destination = destination, contacts=previous and previous.contacts or {},
@@ -3127,6 +3203,11 @@ end
 
 -- Only the selected TeamRoam Think writes the movement command.
 function J.ShouldDisengageLane(bot, selected)
+    local cast=bot.publicLaneEscapeSpell
+    if cast and (DotaTime()<cast.at or DotaTime()>=cast.untilAt or not bot:IsAlive()
+        or bot:HasModifier("modifier_teleporting") or bot.publicLaneRetreat) then
+        bot.publicLaneEscapeSpell=nil
+    end
     if DotaTime() < 0 or DotaTime() > 12*60 or (bot.publicTowerContact and not bot:IsAlive()) then
         bot.publicTowerContact=nil
         bot.publicLaneRelease=nil
@@ -3141,8 +3222,8 @@ function J.ShouldDisengageLane(bot, selected)
         and not bot:HasModifier("modifier_sniper_assassinate")
         and not bot.publicLaneRelease and not (old.risk.laneExit and old.risk.laneExit.laneReturn)
         and not (bot.publicLaneRetreat and (bot.publicLaneRetreat.sideField or bot.publicLaneRetreat.crossfireLeg))
-        and not (type(selected)=="table" and selected.sideField)
-        and not (old.risk.laneExit and (old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))
+        and not (type(selected)=="table" and (selected.sideField or selected.afterEscape))
+        and not (old.risk.laneExit and (old.risk.laneExit.afterEscape or old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))
         and not (type(selected) == "table" and (selected.towerChase or selected.towerReturn or selected.controlExposure))
         and (not old.risk.laneExit or not old.risk.laneExit.summon or summonTowerApproach(bot,true))
         and not (selected and not old.risk.disengage and not old.risk.laneExit
@@ -4989,8 +5070,11 @@ function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime )
 			local animCycle	 = creep:GetAnimCycle()
 			local attackPerTime = creep:GetSecondsPerAttack()
 
-			if J.IsKeyWordUnit( 'melee', creep )
-				and animCycle < attackPoint
+			if ( J.IsKeyWordUnit( 'melee', creep )
+                or (J.IsKeyWordUnit('flagbearer',creep) and isUnownedLaneCreep(creep)
+                    and eligibleForTradeRetreat(bot,DotaTime()) and isUnownedLaneCreep(nUnit)
+                    and creep:IsAlive() and not creep:IsDisarmed() and not creep:IsStunned()) )
+                and animCycle < attackPoint
 				and ( attackPoint - animCycle ) * attackPerTime < nTime * ( 0.99 - botLV / 300 )
 			then
 				nDamage = nDamage + creep:GetAttackDamage() * 1
