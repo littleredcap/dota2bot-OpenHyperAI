@@ -1,0 +1,89 @@
+{
+  "sourceMatch": "9136431781",
+  "behaviorCode": "a8edc6a545c392de458a6259eaf9eecce87aa0fc",
+  "clientBuild": 7029,
+  "phaseLedger": [
+    {
+      "start": 340,
+      "end": 344,
+      "gold": 0,
+      "totalXP": 4,
+      "lastHits": 0,
+      "denies": 0
+    },
+    {
+      "start": 344,
+      "end": 349,
+      "gold": 0,
+      "totalXP": 34,
+      "lastHits": 0,
+      "denies": 1
+    },
+    {
+      "start": 349,
+      "end": 353,
+      "gold": 0,
+      "totalXP": 11,
+      "lastHits": 0,
+      "denies": 0
+    },
+    {
+      "start": 353,
+      "end": 357,
+      "gold": 38,
+      "totalXP": 31,
+      "lastHits": 1,
+      "denies": 0
+    }
+  ],
+  "actualDenySeconds": 348.7,
+  "actualCreepGoldFinishSeconds": 356.133,
+  "identityObservation": {
+    "seconds": 332.6,
+    "unresolvedSources": 4,
+    "unresolvedDamage": 466,
+    "currentDamage": 140,
+    "otherHeroMinimumDistance329to333": {
+      "sniper": 7893,
+      "skeleton_king": 11257,
+      "shadow_shaman": 13942
+    },
+    "causeVerified": false
+  },
+  "conditionalLua51Probe": {
+    "baseline": {
+      "decision": "CONDITIONAL equal=true rawEqual=false currentHeroDamage=0.0 remembered=300.0 sources=1 stillExit=true",
+      "sha256": "a6b4c9384c9299e3099f696e463f349c3041423c42bf4f76f6ffcb6cf400a194",
+      "identityLines": []
+    },
+    "observed": {
+      "decision": "CONDITIONAL equal=true rawEqual=false currentHeroDamage=0.0 remembered=300.0 sources=1 stillExit=true",
+      "sha256": "ded187b33a8b08ae8651efc94d7a4fd167c9d66fc30ab1f21f417ce584db73c2",
+      "identityLines": [
+        "[XY contact-id] t=234.367 hero=npc_dota_hero_skeleton_king unresolved=1 rawContacts=1 current=1 equalAliases=1 samePlayerPairs=1 eqErrors=0 saved=5:userdata:_00000000010AF1A8:1.667 fresh=5:userdata:_00000000010AEDE8:0.0"
+      ]
+    }
+  },
+  "probeSource": "local opening=dofile('tests/baseline/opening_trade_fixture.lua')\nlocal function wrapped(u)\n    local first=newproxy(true);local mt=getmetatable(first)\n    mt.__index=u\n    mt.__eq=function(a,b)return getmetatable(a)==getmetatable(b)end\n    return first,function()return newproxy(first)end\nend\nlocal s=opening();s.clock=232.7;s.bot.v.hp=448;s.bot.v.maxhp=930;s.bot.v.move=310\nif os.getenv('CONTACT_PROBE_TRACE')=='1' then\n    s.bot.xingyiLaneSafetyTrace=true\n    s.env.print=function(text)if string.find(text,'[XY contact-id]',1,true)then print(text)end end\nend\ns.enemies[1].v.damage=100;s.enemies[1].v.interval=1.1;s.enemies[1].v.pid=5\nlocal data=s.enemies[1];local first,again=wrapped(data);s.enemies[1]=first\nassert(s.roam.GetDesire()==1.10);s.roam.Think();assert(s.bot.publicLaneRetreat)\nlocal leg=s.bot.publicLaneRetreat;local alias=again()\nassert(first==alias and not rawequal(first,alias))\nassert(leg.contacts[first]~=nil and leg.contacts[alias]==nil)\ns.clock=234.367;s.bot.v.x=leg.destination.x+87;s.bot.v.y=leg.destination.y;s.bot.v.hp=407\ndata.v.x=4000;s.enemies[1]=alias\nlocal _,risk=s.j.ShouldDisengageLane(s.bot)\nprint(string.format('CONDITIONAL equal=true rawEqual=false currentHeroDamage=%.1f remembered=%.1f sources=%d stillExit=%s',risk.heroDamage,risk.laneUnresolvedDamage,risk.laneUnresolvedSources,tostring(risk.laneExit~=nil)))\nprint('This proves the same-input wrapper-alias failure only; current Dota handle interning is not yet verified.')\n",
+  "observerDelta": {
+    "file": "FunLib/jmz_func.lua",
+    "beforeSha256": "6cfab3b6fe60bdf34e04c49618cbda79928d5b4ad5f96b65c2a4d68d2456862e",
+    "afterSha256": "e6ccb465a8f79735a85ae78adef7d92ac8b64fb96bb1a8bd68f62051f8745a7d",
+    "anchor": "    risk.laneUnresolvedDamage,risk.laneUnresolvedSources,risk.laneUnresolvedAge = damage,count,age\r\n",
+    "inserted": "    -- Read-only trial probe: only already-public snapshots and handle identity.\r\n    -- No source method calls, risk evaluation, movement or admission changes.\r\n    if bot.xingyiLaneSafetyTrace==true and count>0\r\n        and (bot.xyContactIdentityTraceAt==nil or at<bot.xyContactIdentityTraceAt or at>=bot.xyContactIdentityTraceAt+1) then\r\n        bot.xyContactIdentityTraceAt=at\r\n        local rawCount,seenCount,aliases,samePlayer,errors=0,0,0,0,0\r\n        local saved,fresh={},{}\r\n        local function label(source)\r\n            local ok,value=pcall(tostring,source)\r\n            return ok and string.gsub(value,\"%s+\",\"_\") or \"unprintable\"\r\n        end\r\n        for source,contact in pairs(contacts) do\r\n            rawCount=rawCount+1\r\n            saved[#saved+1]=tostring(contact.player)..\":\"..label(source)..\":\"..string.format(\"%.3f\",at-contact.at)\r\n            for current,observation in pairs(observations) do\r\n                if not rawequal(source,current) then\r\n                    local ok,equal=pcall(function()return source==current end)\r\n                    if not ok then errors=errors+1 elseif equal then aliases=aliases+1 end\r\n                    if contact.player~=nil and contact.player==observation.player then samePlayer=samePlayer+1 end\r\n                end\r\n            end\r\n        end\r\n        for source,observation in pairs(observations) do\r\n            seenCount=seenCount+1\r\n            fresh[#fresh+1]=tostring(observation.player)..\":\"..label(source)..\":\"..string.format(\"%.1f\",observation.damage)\r\n        end\r\n        table.sort(saved);table.sort(fresh)\r\n        print(string.format(\"[XY contact-id] t=%.3f hero=%s unresolved=%d rawContacts=%d current=%d equalAliases=%d samePlayerPairs=%d eqErrors=%d saved=%s fresh=%s\",\r\n            at,bot:GetUnitName(),count,rawCount,seenCount,aliases,samePlayer,errors,table.concat(saved,\";\"),table.concat(fresh,\";\")))\r\n    end\r\n",
+    "behaviorCallsUnchanged": true,
+    "sourceMethodsAdded": false,
+    "onlyExistingPublicSnapshots": true,
+    "expires": "Remove after handle identity hypothesis is resolved; no strategy changes"
+  },
+  "observerToolSha256": "7b3bca9e5468e1695c93bab72251d184e2fce4375639164ad2c5d21bd0f9b4f2",
+  "actualDotaWrapperInterningVerified": false,
+  "behaviorChanged": false,
+  "nextTrial": 349,
+  "normalBoundaries": [
+    "valuable solo XP/gold",
+    "same-player distinct units must not be silently merged",
+    "fog only cached public snapshots",
+    "existing windups and normal self recovery"
+  ]
+}
