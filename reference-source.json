@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "Shared Tango carried-stock/receive-space, late commit and passive-branch gift readiness repaired;1161 behavior/126 syntax/41 entries and strict origin passed; original ready-item priority/no swap retry loop; no new courier or purchase writer; unplayed/new-cohort0of5.",
+  "runtimeStatus": "R351: 分享3颗两颗实用，背包大药阻断一颗；兵金接近仍资产落后; 6603143e loaded R351/7029;3 shared gifts received,2 used,1 expired in backpack behind a held Salve;bottom-93/-1205/team+883;cohort1valid0pass;handoff not closed.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "25739bdbed8a6c7efb14d22f9b6e5b01eb0da1a8dc9e02d6c517dbb84f195a61",
@@ -1422,10 +1422,10 @@
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": false,
-    "liveMatchHeroCount": 0,
+    "liveMatch": true,
+    "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "shared-tango-handoff;complete1161/126syntax/41entries;strict-origin;unplayed/new-cohort0of5",
+    "status": "R351-same-policy1valid0numericPass;shared-tango-live-three-receipts-two-use-one-backpack-expiry;bottom-economy-unmet;cohort1-valid0-pass",
     "expectedBehaviorChecks": 1161,
     "lastCompleteVerification": {
       "behaviorCode": "6603143e679f2acb149fca710e023b5871afc812",
@@ -2482,6 +2482,29 @@
       "numericPass": false,
       "stagePass": false,
       "report": "docs/BOT_MATCH_REGRESSION_9136537594.md"
+    },
+    {
+      "round": 351,
+      "matchId": "9136602859",
+      "code": "6603143e679f2acb149fca710e023b5871afc812",
+      "clientBuild": 7029,
+      "sourceRevision": 11336523,
+      "complete": true,
+      "qualified": true,
+      "qualificationNote": "",
+      "timingCompliant": true,
+      "speedCVar": 4,
+      "speedEffectiveAt": -45.333333333333336,
+      "formalClock": "10:00.87",
+      "actualEndSeconds": 603.4666666666667,
+      "metrics": {
+        "bottomOrdinaryCreepGoldDelta": -93,
+        "bottomNetWorthDelta": -1205,
+        "teamNetWorthDelta": 883
+      },
+      "numericPass": false,
+      "stagePass": false,
+      "report": "docs/BOT_MATCH_REGRESSION_9136602859.md"
     }
   ],
   "temporaryRollbacks": [
