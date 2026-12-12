@@ -1,0 +1,861 @@
+{
+  "match": "9136994385",
+  "round": 361,
+  "behavior": "2ba9ab70d9fdf2d214df75be86f360e5030e31bb",
+  "replaySha256": "6e6e48c5fbaf7ce3fe9b7cebb4b80f84fa23897900645b8b5314c4d9fb1fcfde",
+  "hornTick": 4388,
+  "clock": "Packet time = (tick-hornTick)/30, rounded. launchTick is a separate server clock. Activity and damage events are quantized.",
+  "schema": "Clarity protobuf 7.1 TE_Projectile 518, DotaBloodImpact 520, UnitAnimation 521, UnitAnimationEnd 522. Full entity handles.",
+  "packets": [
+    {
+      "tick": 19982,
+      "t": 519.8,
+      "type": 521,
+      "entity": 6521375,
+      "playback": 1.0,
+      "castpoint": 0.467,
+      "activity": 1503
+    },
+    {
+      "tick": 19986,
+      "t": 519.933,
+      "type": 518,
+      "source": 5244795,
+      "target": 6521375,
+      "speed": 750,
+      "attack": 1,
+      "launchTick": 20120,
+      "projectile": 1073745225
+    },
+    {
+      "tick": 19988,
+      "t": 520.0,
+      "type": 521,
+      "entity": 11256381,
+      "playback": 1.264,
+      "castpoint": 0.237342,
+      "activity": 1503
+    },
+    {
+      "tick": 19988,
+      "t": 520.0,
+      "type": 520,
+      "entity": 6521375,
+      "scale": 0.02,
+      "normal": [
+        -0.98277,
+        -0.18485
+      ]
+    },
+    {
+      "tick": 19994,
+      "t": 520.2,
+      "type": 522,
+      "entity": 5244795
+    },
+    {
+      "tick": 19996,
+      "t": 520.267,
+      "type": 518,
+      "source": 11256381,
+      "target": 15614618,
+      "speed": 900,
+      "attack": 1,
+      "launchTick": 20129,
+      "projectile": 1073745228
+    },
+    {
+      "tick": 19996,
+      "t": 520.267,
+      "type": 521,
+      "entity": 5244795,
+      "playback": 1.1,
+      "castpoint": 0.545455,
+      "activity": 1503
+    },
+    {
+      "tick": 20010,
+      "t": 520.733,
+      "type": 522,
+      "entity": 6521375
+    },
+    {
+      "tick": 20012,
+      "t": 520.8,
+      "type": 518,
+      "source": 5244795,
+      "target": 6521375,
+      "speed": 750,
+      "attack": 1,
+      "launchTick": 20145,
+      "projectile": 1073745232
+    },
+    {
+      "tick": 20018,
+      "t": 521.0,
+      "type": 522,
+      "entity": 5244795
+    },
+    {
+      "tick": 20018,
+      "t": 521.0,
+      "type": 520,
+      "entity": 6521375,
+      "scale": 0.464286,
+      "normal": [
+        0.81695,
+        0.5767
+      ]
+    },
+    {
+      "tick": 20020,
+      "t": 521.067,
+      "type": 521,
+      "entity": 5244795,
+      "playback": 1.1,
+      "castpoint": 0.545455,
+      "activity": 1503
+    },
+    {
+      "tick": 20022,
+      "t": 521.133,
+      "type": 522,
+      "entity": 11256381
+    },
+    {
+      "tick": 20024,
+      "t": 521.2,
+      "type": 522,
+      "entity": 6521375
+    },
+    {
+      "tick": 20030,
+      "t": 521.4,
+      "type": 521,
+      "entity": 11256381,
+      "playback": 1.264,
+      "castpoint": 0.237342,
+      "activity": 1504
+    },
+    {
+      "tick": 20030,
+      "t": 521.4,
+      "type": 521,
+      "entity": 6521375,
+      "playback": 1.0,
+      "castpoint": 0.467,
+      "activity": 1503
+    },
+    {
+      "tick": 20036,
+      "t": 521.6,
+      "type": 518,
+      "source": 11256381,
+      "target": 15614618,
+      "speed": 900,
+      "attack": 1,
+      "launchTick": 20170,
+      "projectile": 1073745236
+    },
+    {
+      "tick": 20036,
+      "t": 521.6,
+      "type": 518,
+      "source": 5244795,
+      "target": 6521375,
+      "speed": 750,
+      "attack": 1,
+      "launchTick": 20170,
+      "projectile": 1073745237
+    },
+    {
+      "tick": 20042,
+      "t": 521.8,
+      "type": 522,
+      "entity": 5244795
+    },
+    {
+      "tick": 20044,
+      "t": 521.867,
+      "type": 521,
+      "entity": 5244795,
+      "playback": 1.1,
+      "castpoint": 0.545455,
+      "activity": 1503
+    },
+    {
+      "tick": 20044,
+      "t": 521.867,
+      "type": 522,
+      "entity": 6521375
+    },
+    {
+      "tick": 20044,
+      "t": 521.867,
+      "type": 520,
+      "entity": 6521375,
+      "scale": 0.459184,
+      "normal": [
+        0.83554,
+        0.54942
+      ]
+    },
+    {
+      "tick": 20046,
+      "t": 521.933,
+      "type": 522,
+      "entity": 5244795
+    },
+    {
+      "tick": 20066,
+      "t": 522.6,
+      "type": 522,
+      "entity": 11256381
+    }
+  ],
+  "snapshots": [
+    {
+      "t": 520.733,
+      "kind": "wave",
+      "entity": 6521375,
+      "team": 3,
+      "x": 5481,
+      "y": -5864,
+      "hp": 136,
+      "distanceSS": 203
+    },
+    {
+      "t": 520.733,
+      "kind": "ShadowShaman",
+      "entity": 11256381,
+      "team": 2,
+      "x": 5664,
+      "y": -5775,
+      "hp": 785,
+      "distanceSS": 0
+    },
+    {
+      "t": 520.733,
+      "kind": "tower",
+      "entity": 5244795,
+      "team": 2,
+      "x": 4860,
+      "y": -6379,
+      "hp": 1289,
+      "distanceSS": 1006
+    },
+    {
+      "t": 520.733,
+      "kind": "Warlock",
+      "entity": 15614618,
+      "team": 3,
+      "x": 5977,
+      "y": -5463,
+      "hp": 608,
+      "distanceSS": 442
+    },
+    {
+      "t": 520.733,
+      "kind": "DragonKnight",
+      "entity": 6193724,
+      "team": 3,
+      "x": 5750,
+      "y": -5664,
+      "hp": 1083,
+      "distanceSS": 140
+    },
+    {
+      "t": 520.733,
+      "kind": "SkeletonKing",
+      "entity": 8668846,
+      "team": 2,
+      "x": 5465,
+      "y": -5944,
+      "hp": 832,
+      "distanceSS": 261
+    },
+    {
+      "t": 521.733,
+      "kind": "wave",
+      "entity": 6521375,
+      "team": 3,
+      "x": 5578,
+      "y": -5907,
+      "hp": 38,
+      "distanceSS": 158
+    },
+    {
+      "t": 521.733,
+      "kind": "ShadowShaman",
+      "entity": 11256381,
+      "team": 2,
+      "x": 5664,
+      "y": -5775,
+      "hp": 776,
+      "distanceSS": 0
+    },
+    {
+      "t": 521.733,
+      "kind": "tower",
+      "entity": 5244795,
+      "team": 2,
+      "x": 4860,
+      "y": -6379,
+      "hp": 1289,
+      "distanceSS": 1006
+    },
+    {
+      "t": 521.733,
+      "kind": "Warlock",
+      "entity": 15614618,
+      "team": 3,
+      "x": 6056,
+      "y": -5284,
+      "hp": 598,
+      "distanceSS": 628
+    },
+    {
+      "t": 521.733,
+      "kind": "DragonKnight",
+      "entity": 6193724,
+      "team": 3,
+      "x": 5842,
+      "y": -5639,
+      "hp": 1050,
+      "distanceSS": 224
+    },
+    {
+      "t": 521.733,
+      "kind": "SkeletonKing",
+      "entity": 8668846,
+      "team": 2,
+      "x": 5146,
+      "y": -6100,
+      "hp": 845,
+      "distanceSS": 612
+    }
+  ],
+  "console": [
+    {
+      "trace": "actor-input",
+      "t": "520.033",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": "2",
+      "action": "4",
+      "activity": "1503",
+      "rawTarget": "npc_dota_hero_warlock",
+      "attackTarget": "npc_dota_hero_warlock",
+      "withoutTarget": "false",
+      "queued": "0",
+      "active": "none",
+      "casting": "false",
+      "using": "false",
+      "channel": "false",
+      "pos": "5664,-5775"
+    },
+    {
+      "trace": "safety",
+      "t": "520.100",
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": "2",
+      "pos": "5664,-5775",
+      "target": "npc_dota_hero_warlock:441",
+      "queued": "0",
+      "hp": "796",
+      "total": "559.2",
+      "field": "0.0",
+      "minion": "84.0",
+      "projectile": "0.0",
+      "unknownField": "false",
+      "unknownProjectile": "false",
+      "dotKnown": "0.0",
+      "dotPossible": "0.0",
+      "dotUnknown": "false",
+      "wordCount": "0",
+      "heroPlans": "npc_dota_hero_dragon_knight:dragon_knight_breathe_fire+dragon_knight_dragon_tail:170;npc_dota_hero_warlock:warlock_shadow_word:130",
+      "pilotRoute": "true",
+      "coverAnchor": "false"
+    },
+    {
+      "trace": "poke",
+      "t": "520.133",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": "2",
+      "result": "committed-action",
+      "target": "none",
+      "distance": "-1.0",
+      "hp": "796",
+      "mana": "372",
+      "risk": "-1.0"
+    },
+    {
+      "trace": "tower-hit",
+      "t": "520.267",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "candidate",
+      "creep": "npc_dota_creep_badguys_flagbearer",
+      "distance": "203.3",
+      "delay": "1.450",
+      "hp": "140.1",
+      "towerRaw": "90.0",
+      "incoming": "80.0",
+      "expires": "false"
+    },
+    {
+      "trace": "tower-hit",
+      "t": "520.600",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "candidate",
+      "creep": "npc_dota_creep_badguys_flagbearer",
+      "distance": "203.3",
+      "delay": "1.124",
+      "hp": "139.9",
+      "towerRaw": "90.0",
+      "incoming": "99.0",
+      "expires": "false"
+    },
+    {
+      "trace": "safety",
+      "t": "520.833",
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": "16",
+      "pos": "5433,-5959",
+      "target": "none",
+      "queued": "0",
+      "hp": "833",
+      "total": "501.0",
+      "field": "0.0",
+      "minion": "0.0",
+      "projectile": "0.0",
+      "unknownField": "false",
+      "unknownProjectile": "false",
+      "dotKnown": "0.0",
+      "dotPossible": "0.0",
+      "dotUnknown": "false",
+      "wordCount": "0",
+      "laneTracked": "2",
+      "lanePrimary": "2",
+      "retreatGoal": "cover",
+      "goalPoint": "4560,-6387",
+      "heroPlans": "npc_dota_hero_dragon_knight:dragon_knight_breathe_fire+dragon_knight_dragon_tail:170;npc_dota_hero_warlock:warlock_shadow_word:130",
+      "tradeExit": "finish-retreat-leg",
+      "retreatStarted": "519.867",
+      "retreatDeadline": "522.557",
+      "retreatDone": "false",
+      "retreatTarget": "5138,-6103",
+      "pilotRoute": "true",
+      "coverAnchor": "true"
+    },
+    {
+      "trace": "rune",
+      "t": "520.900",
+      "event": "no-task",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": "2",
+      "rune": "-1",
+      "status": "-1",
+      "distance": "-1.0",
+      "deadline": "-1.000",
+      "phase": "none",
+      "action": "4",
+      "queued": "0",
+      "pos": "5664,-5775"
+    },
+    {
+      "trace": "tower-hit",
+      "t": "520.900",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "candidate",
+      "creep": "npc_dota_creep_badguys_flagbearer",
+      "distance": "201.2",
+      "delay": "0.827",
+      "hp": "139.9",
+      "towerRaw": "90.0",
+      "incoming": "99.0",
+      "expires": "false"
+    },
+    {
+      "trace": "safety",
+      "t": "521.100",
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": "2",
+      "pos": "5664,-5775",
+      "target": "npc_dota_hero_warlock:441",
+      "queued": "0",
+      "hp": "787",
+      "total": "548.2",
+      "field": "0.0",
+      "minion": "47.0",
+      "projectile": "0.0",
+      "unknownField": "false",
+      "unknownProjectile": "false",
+      "dotKnown": "0.0",
+      "dotPossible": "0.0",
+      "dotUnknown": "false",
+      "wordCount": "0",
+      "heroPlans": "npc_dota_hero_dragon_knight:dragon_knight_breathe_fire+dragon_knight_dragon_tail:170;npc_dota_hero_warlock:warlock_shadow_word:130",
+      "pilotRoute": "true",
+      "coverAnchor": "false"
+    },
+    {
+      "trace": "poke",
+      "t": "521.133",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": "2",
+      "result": "trade-risk",
+      "target": "none",
+      "distance": "-1.0",
+      "hp": "787",
+      "mana": "376",
+      "risk": "548.2"
+    },
+    {
+      "trace": "safety",
+      "t": "521.833",
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_skeleton_king",
+      "mode": "16",
+      "pos": "5138,-6103",
+      "target": "none",
+      "queued": "0",
+      "hp": "847",
+      "total": "297.4",
+      "field": "0.0",
+      "minion": "0.0",
+      "projectile": "0.0",
+      "unknownField": "false",
+      "unknownProjectile": "false",
+      "dotKnown": "0.0",
+      "dotPossible": "0.0",
+      "dotUnknown": "false",
+      "wordCount": "0",
+      "heroPlans": "npc_dota_hero_dragon_knight:dragon_knight_breathe_fire+dragon_knight_dragon_tail:170;npc_dota_hero_warlock:warlock_shadow_word:130",
+      "pilotRoute": "true",
+      "coverAnchor": "false"
+    },
+    {
+      "trace": "rune",
+      "t": "521.900",
+      "event": "no-task",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": "2",
+      "rune": "-1",
+      "status": "-1",
+      "distance": "-1.0",
+      "deadline": "-1.000",
+      "phase": "none",
+      "action": "4",
+      "queued": "0",
+      "pos": "5664,-5775"
+    },
+    {
+      "trace": "actor-input",
+      "t": "522.033",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": "2",
+      "action": "4",
+      "activity": "1503",
+      "rawTarget": "npc_dota_hero_warlock",
+      "attackTarget": "npc_dota_hero_warlock",
+      "withoutTarget": "false",
+      "queued": "0",
+      "active": "none",
+      "casting": "false",
+      "using": "false",
+      "channel": "false",
+      "pos": "5664,-5775"
+    },
+    {
+      "trace": "safety",
+      "t": "522.100",
+      "event": "risk-observation",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": "2",
+      "pos": "5664,-5775",
+      "target": "npc_dota_hero_warlock:751",
+      "queued": "0",
+      "hp": "778",
+      "total": "548.1",
+      "field": "0.0",
+      "minion": "47.0",
+      "projectile": "0.0",
+      "unknownField": "false",
+      "unknownProjectile": "false",
+      "dotKnown": "0.0",
+      "dotPossible": "0.0",
+      "dotUnknown": "false",
+      "wordCount": "0",
+      "heroPlans": "npc_dota_hero_dragon_knight:dragon_knight_breathe_fire+dragon_knight_dragon_tail:170;npc_dota_hero_warlock:warlock_shadow_word:130",
+      "pilotRoute": "true",
+      "coverAnchor": "false"
+    },
+    {
+      "trace": "poke",
+      "t": "522.133",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "mode": "2",
+      "result": "trade-risk",
+      "target": "none",
+      "distance": "-1.0",
+      "hp": "778",
+      "mana": "379",
+      "risk": "547.4"
+    }
+  ],
+  "combat": [
+    {
+      "tick": 19980,
+      "t": 519.733,
+      "event": "MODIFIER_ADD",
+      "source": "npc_dota_hero_skeleton_king",
+      "victim": "npc_dota_hero_dragon_knight",
+      "action": "modifier_stunned",
+      "amount": 1,
+      "hp": 1074
+    },
+    {
+      "tick": 20008,
+      "t": 520.667,
+      "event": "DAMAGE",
+      "source": "npc_dota_hero_shadow_shaman",
+      "victim": "npc_dota_hero_warlock",
+      "action": "dota_unknown",
+      "amount": 68,
+      "hp": 607
+    },
+    {
+      "tick": 20028,
+      "t": 521.333,
+      "event": "MODIFIER_REMOVE",
+      "source": "npc_dota_hero_skeleton_king",
+      "victim": "npc_dota_hero_dragon_knight",
+      "action": "modifier_stunned",
+      "amount": 1,
+      "hp": 1046
+    },
+    {
+      "tick": 20044,
+      "t": 521.867,
+      "event": "DEATH",
+      "source": "npc_dota_goodguys_tower1_bot",
+      "victim": "npc_dota_creep_badguys_flagbearer",
+      "action": "dota_unknown",
+      "amount": 39,
+      "hp": 0
+    },
+    {
+      "tick": 20064,
+      "t": 522.533,
+      "event": "DAMAGE",
+      "source": "npc_dota_hero_shadow_shaman",
+      "victim": "npc_dota_hero_warlock",
+      "action": "dota_unknown",
+      "amount": 69,
+      "hp": 532
+    },
+    {
+      "tick": 20082,
+      "t": 523.133,
+      "event": "DAMAGE",
+      "source": "npc_dota_hero_shadow_shaman",
+      "victim": "npc_dota_creep_badguys_ranged",
+      "action": "shadow_shaman_ether_shock",
+      "amount": 255,
+      "hp": 57
+    },
+    {
+      "tick": 20082,
+      "t": 523.133,
+      "event": "DAMAGE",
+      "source": "npc_dota_hero_shadow_shaman",
+      "victim": "npc_dota_hero_warlock",
+      "action": "shadow_shaman_ether_shock",
+      "amount": 179,
+      "hp": 356
+    },
+    {
+      "tick": 20082,
+      "t": 523.133,
+      "event": "DAMAGE",
+      "source": "npc_dota_hero_shadow_shaman",
+      "victim": "npc_dota_hero_dragon_knight",
+      "action": "shadow_shaman_ether_shock",
+      "amount": 183,
+      "hp": 827
+    }
+  ],
+  "timing": {
+    "estimatedImpact": 521.727,
+    "death": 521.867,
+    "recordedLaunchAtOtherTarget": 521.6,
+    "estimatedTurnDegrees": 161.0,
+    "ifLaunchedAtSameTime": [
+      {
+        "distance": 158,
+        "travel": 0.1756,
+        "tickCost": 6,
+        "ticksRemaining": 2
+      },
+      {
+        "distance": 201.2,
+        "travel": 0.2236,
+        "tickCost": 7,
+        "ticksRemaining": 1
+      }
+    ]
+  },
+  "boundaries": [
+    "The mode was directly logged at 520.900. The attack was still on cooldown, with no next windup until 521.4.",
+    "The 520.900 tower trace is a candidate forecast, not a positive bid. The ability poke trace is not a command to cancel engine attacks.",
+    "The tower projectile at 520.800 kills at 521.867. The older one at 519.933 is the one that already lowers health before the predicted strike.",
+    "Same-launch travel assumes unchanged position, no turn or decision penalty. With an estimated 161-degree turn, concurrent cooldown is plausible but unverified.",
+    "At 521.100 the recorded HP minus risk was 238.8, below the 258 reserve for new spell trades. The prior trade was not a demonstrated kill. Safety at 520.900 was not logged."
+  ],
+  "timeControl": {
+    "target": 476421,
+    "console": "[XY tower-hit] t=584.833 hero=npc_dota_hero_shadow_shaman phase=candidate creep=npc_dota_creep_badguys_flagbearer distance=391.3 delay=0.607 hp=175.1 towerRaw=90.0 incoming=102.0 expires=false",
+    "packets": [
+      {
+        "tick": 21938,
+        "t": 585.0,
+        "type": 521,
+        "entity": 11256381,
+        "activity": 1503,
+        "castpoint": 0.237342
+      },
+      {
+        "tick": 21946,
+        "t": 585.267,
+        "type": 518,
+        "source": 11256381,
+        "target": 476421,
+        "speed": 900,
+        "projectile": 1073745635
+      },
+      {
+        "tick": 21954,
+        "t": 585.533,
+        "type": 520,
+        "entity": 476421,
+        "scale": 0.02,
+        "normal": [
+          0.980936,
+          -0.194331
+        ]
+      },
+      {
+        "tick": 21954,
+        "t": 585.533,
+        "type": 520,
+        "entity": 476421,
+        "scale": 0.02,
+        "normal": [
+          0.859603,
+          0.510962
+        ]
+      },
+      {
+        "tick": 21960,
+        "t": 585.733,
+        "type": 520,
+        "entity": 476421,
+        "scale": 0.443878,
+        "normal": [
+          0.562136,
+          0.827045
+        ]
+      }
+    ],
+    "snapshots": [
+      {
+        "t": 584.733,
+        "ss": [
+          4659,
+          -6443,
+          768
+        ],
+        "enemy": [
+          4879,
+          -6119,
+          173
+        ]
+      },
+      {
+        "t": 585.733,
+        "ss": [
+          4659,
+          -6443,
+          773
+        ],
+        "enemy": [
+          4879,
+          -6119,
+          0
+        ]
+      }
+    ],
+    "death": {
+      "tick": 21954,
+      "t": 585.533,
+      "killer": "npc_dota_creep_goodguys_melee",
+      "damage": 16
+    },
+    "note": "Both positions unchanged in the surrounding frames. Prediction at 584.833 + 0.607 = 585.440, but attack animation starts 585.000 and projectile launches 585.267. Allied melee gets the kill at 585.533. The impact particle at 585.733 is consistent with direction from Shadow Shaman, but is not a combat damage record."
+  },
+  "towerDeny": {
+    "columns": [
+      "tick",
+      "time",
+      "shooter",
+      "target",
+      "speed"
+    ],
+    "packets": [
+      [
+        17748,
+        445.333,
+        11584300,
+        1263858,
+        750
+      ],
+      [
+        17772,
+        446.133,
+        11584300,
+        1263858,
+        750
+      ],
+      [
+        17798,
+        447.0,
+        11584300,
+        1263858,
+        750
+      ],
+      [
+        17832,
+        448.133,
+        11584300,
+        11256381,
+        750
+      ],
+      [
+        17856,
+        448.933,
+        11584300,
+        263016,
+        750
+      ]
+    ],
+    "targets": [
+      "ranged",
+      "ranged",
+      "ranged",
+      "ShadowShaman",
+      "siege"
+    ]
+  }
+}
