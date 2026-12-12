@@ -1,0 +1,560 @@
+{
+  "match": "9136958842",
+  "round": 360,
+  "behavior": "2ca3503c99331d38695a8c17d4fd133fad32249e",
+  "replaySha256": "9c9948f04ef370545f46f24e4f0d923cb1d08d4ce7533f33f67a45333375bd66",
+  "schema": "Clarity protobuf 7.1 S2 DOTA_UM_TE_Projectile 518, DotaBloodImpact 520, UnitAnimation 521. Full entity handles. Impact particles only corroborate location/direction, not damage.",
+  "clock": "t=(demo packet tick - hornTick)/30. launchTick is a separate server clock. lastAttack and eventTime use hornTimestamp. Packet timing is quantized.",
+  "hornTick": 4404,
+  "hornTimestamp": 151.1333465576172,
+  "snapshot": "units.tsv at 249.2 and 250.2, DEATH via events.tsv",
+  "window": [
+    247.8,
+    250.4
+  ],
+  "scope": "Relevant bottom-lane attacks only. No direct Lua selection or ally claims inferred.",
+  "conclusion": "Tower projectile 1073743313 was aimed at 3326422, not 116943. The first shot in this window at 116943 was 1073743319, launched after the 249.2 snapshot. The denial attack animation was first sent at 249.467. No prior tower projectile at 116943 justifies a redirect.",
+  "packets": [
+    {
+      "tick": 11838,
+      "t": 247.8,
+      "type": 521,
+      "entity": 9242259,
+      "activity": 1503,
+      "castpoint": 0.467,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11840,
+      "t": 247.867,
+      "type": 518,
+      "source": 14386080,
+      "target": 3326422,
+      "speed": 750,
+      "isAttack": true,
+      "launchTick": 11970,
+      "projectile": 1073743307
+    },
+    {
+      "tick": 11844,
+      "t": 248.0,
+      "type": 521,
+      "entity": 16712495,
+      "activity": 1503,
+      "castpoint": 0.2435065,
+      "playbackRate": 1.2320001
+    },
+    {
+      "tick": 11844,
+      "t": 248.0,
+      "type": 521,
+      "entity": 10748985,
+      "activity": 1503,
+      "castpoint": 0.5,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11844,
+      "t": 248.0,
+      "type": 521,
+      "entity": 13828604,
+      "activity": 1503,
+      "castpoint": 0.467,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11848,
+      "t": 248.133,
+      "type": 521,
+      "entity": 14386080,
+      "activity": 1503,
+      "castpoint": 0.5454546,
+      "playbackRate": 1.1
+    },
+    {
+      "tick": 11852,
+      "t": 248.267,
+      "type": 518,
+      "source": 16712495,
+      "target": 3326422,
+      "speed": 900,
+      "isAttack": true,
+      "launchTick": 11982,
+      "projectile": 1073743310
+    },
+    {
+      "tick": 11858,
+      "t": 248.467,
+      "type": 521,
+      "entity": 13812800,
+      "activity": 1503,
+      "castpoint": 0.467,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11860,
+      "t": 248.533,
+      "type": 518,
+      "source": 10748985,
+      "target": 116943,
+      "speed": 900,
+      "isAttack": true,
+      "launchTick": 11989,
+      "projectile": 1073743311
+    },
+    {
+      "tick": 11860,
+      "t": 248.533,
+      "type": 518,
+      "source": 3982970,
+      "target": 13828604,
+      "speed": 900,
+      "isAttack": true,
+      "launchTick": 11989,
+      "projectile": 1073743312
+    },
+    {
+      "tick": 11864,
+      "t": 248.667,
+      "type": 518,
+      "source": 14386080,
+      "target": 3326422,
+      "speed": 750,
+      "isAttack": true,
+      "launchTick": 11994,
+      "projectile": 1073743313
+    },
+    {
+      "tick": 11868,
+      "t": 248.8,
+      "type": 521,
+      "entity": 9242259,
+      "activity": 1503,
+      "castpoint": 0.467,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11872,
+      "t": 248.933,
+      "type": 521,
+      "entity": 14386080,
+      "activity": 1503,
+      "castpoint": 0.5454546,
+      "playbackRate": 1.1
+    },
+    {
+      "tick": 11874,
+      "t": 249.0,
+      "type": 521,
+      "entity": 10748985,
+      "activity": 1503,
+      "castpoint": 0.5,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11874,
+      "t": 249.0,
+      "type": 521,
+      "entity": 13828604,
+      "activity": 1503,
+      "castpoint": 0.467,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11886,
+      "t": 249.4,
+      "type": 521,
+      "entity": 9242259,
+      "activity": 1503,
+      "castpoint": 0.467,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11888,
+      "t": 249.467,
+      "type": 521,
+      "entity": 16712495,
+      "activity": 1504,
+      "castpoint": 0.2435065,
+      "playbackRate": 1.2320001
+    },
+    {
+      "tick": 11888,
+      "t": 249.467,
+      "type": 518,
+      "source": 14386080,
+      "target": 116943,
+      "speed": 750,
+      "isAttack": true,
+      "launchTick": 12018,
+      "projectile": 1073743319
+    },
+    {
+      "tick": 11888,
+      "t": 249.467,
+      "type": 521,
+      "entity": 13812800,
+      "activity": 1503,
+      "castpoint": 0.467,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11890,
+      "t": 249.533,
+      "type": 518,
+      "source": 10748985,
+      "target": 116943,
+      "speed": 900,
+      "isAttack": true,
+      "launchTick": 12019,
+      "projectile": 1073743322
+    },
+    {
+      "tick": 11890,
+      "t": 249.533,
+      "type": 518,
+      "source": 3982970,
+      "target": 13828604,
+      "speed": 900,
+      "isAttack": true,
+      "launchTick": 12019,
+      "projectile": 1073743323
+    },
+    {
+      "tick": 11892,
+      "t": 249.6,
+      "type": 520,
+      "entity": 3326422,
+      "scale": 0.4489796,
+      "xnormal": 0.8483912,
+      "ynormal": 0.5293697
+    },
+    {
+      "tick": 11894,
+      "t": 249.667,
+      "type": 518,
+      "source": 16712495,
+      "target": 13828604,
+      "speed": 900,
+      "isAttack": true,
+      "launchTick": 12024,
+      "projectile": 1073743324
+    },
+    {
+      "tick": 11898,
+      "t": 249.8,
+      "type": 521,
+      "entity": 14386080,
+      "activity": 1503,
+      "castpoint": 0.5454546,
+      "playbackRate": 1.1
+    },
+    {
+      "tick": 11898,
+      "t": 249.8,
+      "type": 520,
+      "entity": 116943,
+      "scale": 0.02,
+      "xnormal": 0.9511233,
+      "ynormal": 0.3088115
+    },
+    {
+      "tick": 11904,
+      "t": 250.0,
+      "type": 520,
+      "entity": 13828604,
+      "scale": 0.02,
+      "xnormal": -0.840508,
+      "ynormal": -0.5417991
+    },
+    {
+      "tick": 11904,
+      "t": 250.0,
+      "type": 521,
+      "entity": 10748985,
+      "activity": 1503,
+      "castpoint": 0.5,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11904,
+      "t": 250.0,
+      "type": 521,
+      "entity": 13828604,
+      "activity": 1503,
+      "castpoint": 0.467,
+      "playbackRate": 1.0
+    },
+    {
+      "tick": 11904,
+      "t": 250.0,
+      "type": 520,
+      "entity": 13828604,
+      "scale": 0.3877551,
+      "xnormal": 0.9775115,
+      "ynormal": -0.2108819
+    },
+    {
+      "tick": 11914,
+      "t": 250.333,
+      "type": 520,
+      "entity": 116943,
+      "scale": 0.4642857,
+      "xnormal": 0.6656623,
+      "ynormal": 0.746253
+    },
+    {
+      "tick": 11916,
+      "t": 250.4,
+      "type": 521,
+      "entity": 14386080,
+      "activity": 1503,
+      "castpoint": 0.5454546,
+      "playbackRate": 1.1
+    }
+  ],
+  "units": [
+    {
+      "tick": 11880,
+      "t": 249.2,
+      "team": 3,
+      "kind": "wave",
+      "entity": 3326422,
+      "x": 5370,
+      "y": -6061,
+      "hp": 0,
+      "attackRange": 100,
+      "lastAttack": 248.2667
+    },
+    {
+      "tick": 11880,
+      "t": 249.2,
+      "team": 2,
+      "kind": "wave",
+      "entity": 13828604,
+      "x": 5285,
+      "y": -5950,
+      "hp": 54,
+      "attackRange": 100,
+      "lastAttack": 248.4667
+    },
+    {
+      "tick": 11880,
+      "t": 249.2,
+      "team": 2,
+      "kind": "ShadowShaman",
+      "entity": 16712495,
+      "x": 5015,
+      "y": -5892,
+      "hp": 606,
+      "attackRange": 400,
+      "lastAttack": 248.2667
+    },
+    {
+      "tick": 11880,
+      "t": 249.2,
+      "team": 2,
+      "kind": "tower",
+      "entity": 14386080,
+      "x": 4860,
+      "y": -6379,
+      "hp": 1571,
+      "attackRange": 700,
+      "lastAttack": 248.6545
+    },
+    {
+      "tick": 11880,
+      "t": 249.2,
+      "team": 2,
+      "kind": "wave",
+      "entity": 10748985,
+      "x": 4875,
+      "y": -6009,
+      "hp": 300,
+      "attackRange": 500,
+      "lastAttack": 248.5
+    },
+    {
+      "tick": 11880,
+      "t": 249.2,
+      "team": 2,
+      "kind": "wave",
+      "entity": 13812800,
+      "x": 5216,
+      "y": -5929,
+      "hp": 406,
+      "attackRange": 100,
+      "lastAttack": 248.9333
+    },
+    {
+      "tick": 11880,
+      "t": 249.2,
+      "team": 3,
+      "kind": "wave",
+      "entity": 3982970,
+      "x": 5674,
+      "y": -5699,
+      "hp": 300,
+      "attackRange": 500,
+      "lastAttack": 248.5
+    },
+    {
+      "tick": 11880,
+      "t": 249.2,
+      "team": 2,
+      "kind": "wave",
+      "entity": 9242259,
+      "x": 5354,
+      "y": -5970,
+      "hp": 292,
+      "attackRange": 100,
+      "lastAttack": 248.2334
+    },
+    {
+      "tick": 11880,
+      "t": 249.2,
+      "team": 3,
+      "kind": "wave",
+      "entity": 116943,
+      "x": 5298,
+      "y": -5872,
+      "hp": 115,
+      "attackRange": 100,
+      "lastAttack": 248.4
+    },
+    {
+      "tick": 11910,
+      "t": 250.2,
+      "team": 3,
+      "kind": "wave",
+      "entity": 3326422,
+      "x": 5370,
+      "y": -6061,
+      "hp": 0,
+      "attackRange": 100,
+      "lastAttack": 248.2667
+    },
+    {
+      "tick": 11910,
+      "t": 250.2,
+      "team": 2,
+      "kind": "wave",
+      "entity": 13828604,
+      "x": 5285,
+      "y": -5950,
+      "hp": 0,
+      "attackRange": 100,
+      "lastAttack": 249.4667
+    },
+    {
+      "tick": 11910,
+      "t": 250.2,
+      "team": 2,
+      "kind": "ShadowShaman",
+      "entity": 16712495,
+      "x": 5034,
+      "y": -5892,
+      "hp": 618,
+      "attackRange": 400,
+      "lastAttack": 249.6466
+    },
+    {
+      "tick": 11910,
+      "t": 250.2,
+      "team": 2,
+      "kind": "tower",
+      "entity": 14386080,
+      "x": 4860,
+      "y": -6379,
+      "hp": 1571,
+      "attackRange": 700,
+      "lastAttack": 249.4727
+    },
+    {
+      "tick": 11910,
+      "t": 250.2,
+      "team": 2,
+      "kind": "wave",
+      "entity": 10748985,
+      "x": 4875,
+      "y": -6009,
+      "hp": 300,
+      "attackRange": 500,
+      "lastAttack": 249.5
+    },
+    {
+      "tick": 11910,
+      "t": 250.2,
+      "team": 2,
+      "kind": "wave",
+      "entity": 13812800,
+      "x": 5216,
+      "y": -5929,
+      "hp": 407,
+      "attackRange": 100,
+      "lastAttack": 249.9333
+    },
+    {
+      "tick": 11910,
+      "t": 250.2,
+      "team": 3,
+      "kind": "wave",
+      "entity": 3982970,
+      "x": 5674,
+      "y": -5699,
+      "hp": 300,
+      "attackRange": 500,
+      "lastAttack": 249.5
+    },
+    {
+      "tick": 11910,
+      "t": 250.2,
+      "team": 2,
+      "kind": "wave",
+      "entity": 9242259,
+      "x": 5356,
+      "y": -5943,
+      "hp": 293,
+      "attackRange": 100,
+      "lastAttack": 249.8667
+    },
+    {
+      "tick": 11910,
+      "t": 250.2,
+      "team": 3,
+      "kind": "wave",
+      "entity": 116943,
+      "x": 5305,
+      "y": -5880,
+      "hp": 33,
+      "attackRange": 100,
+      "lastAttack": 249.4
+    }
+  ],
+  "deaths": [
+    {
+      "tick": 11868,
+      "t": 248.8,
+      "eventTime": 248.767,
+      "attacker": "npc_dota_hero_shadow_shaman",
+      "victim": "npc_dota_creep_badguys_melee",
+      "damage": 20
+    },
+    {
+      "tick": 11904,
+      "t": 250.0,
+      "eventTime": 250.0,
+      "attacker": "npc_dota_hero_shadow_shaman",
+      "victim": "npc_dota_creep_goodguys_melee",
+      "damage": 6
+    },
+    {
+      "tick": 11914,
+      "t": 250.333,
+      "eventTime": 250.3,
+      "attacker": "npc_dota_goodguys_tower1_bot",
+      "victim": "npc_dota_creep_badguys_melee",
+      "damage": 33
+    }
+  ]
+}
