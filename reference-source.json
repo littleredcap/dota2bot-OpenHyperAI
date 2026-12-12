@@ -91,7 +91,7 @@
     "Lua 5.1 nonexecuting comment compatibility",
     "retain prior deferred default Aghanim purchase policy"
   ],
-  "runtimeStatus": "R368: 上路两次丢人头，骷髅王与小Y兵金领先却输在击杀与消耗; 资产 -543、兵金 +543、经验 +245、正补 +7、反补 +13，击杀0比2，全队资产 +188",
+  "runtimeStatus": "R368 pre-attack control exposure. 2354 checks, 152 syntax files, 67 entries and strict origin passed. Unplayed, new mirror cohort 0 of 5.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
     "ability_item_usage_generic.lua": "ee20f1303e83ed29550109651b8b445edebefb85c47c7993db9d553d01e1a1b6",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "89dfd42e4d3069cb436cb3773ca8e7ac6ae5951837be6fd16b46f92d1b959cc7"
+    "FunLib/jmz_func.lua": "d4694a162112baa1e568137ea3df67904ea9115e68f48315ace3814dce69d2bd"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -633,6 +633,13 @@
           "TANGO-TREE-APPROACH"
         ],
         "patchSha256": "8e042b68ef6bf0f18a15e2b77e4885189306ffc0420547b8dacba93765bf0229"
+      },
+      {
+        "kind": "control-exits",
+        "issues": [
+          "LANE-CONTROL-EXPOSURE"
+        ],
+        "patchSha256": "a4dd7ef02cda2cf7a2da16d49071f85942e4440b56b47c786ab2ec290a6d5e20"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1662,17 +1669,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 150,
-    "luaTestEntries": 65,
-    "behaviorChecks": 2230,
+    "lua51Syntax": 152,
+    "luaTestEntries": 67,
+    "behaviorChecks": 2354,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R368-same-policy1valid0numericPass;reviewed with mirror kills; judgment checks recorded",
-    "expectedBehaviorChecks": 2230,
+    "status": "R368 pre-attack control exposure, complete 2354/152syntax/67entries, strict origin, unplayed",
+    "expectedBehaviorChecks": 2354,
     "lastCompleteVerification": {
       "behaviorCode": "52662d10913676ffe591e89fe4d2367ce276e239",
       "lua51Syntax": 150,
@@ -1680,9 +1687,9 @@
       "behaviorChecks": 2230,
       "evidence": "docs/BOT_COVERED_TOWER_20261212.md"
     },
-    "targetedBehaviorChecks": 116,
-    "targetedLuaTestEntries": 1,
-    "modifiedLuaSyntaxChecks": 2,
+    "targetedBehaviorChecks": 124,
+    "targetedLuaTestEntries": 2,
+    "modifiedLuaSyntaxChecks": 3,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,

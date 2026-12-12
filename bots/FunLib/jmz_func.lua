@@ -962,7 +962,7 @@ local function controlProjectileSpeed(ability)
     return speed
 end
 
-local function visibleControlHitTime(bot, enemy, ability)
+local function visibleControlHitTime(bot, enemy, ability, laneBudget)
     local manaWait = 0
     local deficit = ability:GetManaCost() - enemy:GetMana()
     if deficit > 0 then
@@ -975,7 +975,7 @@ local function visibleControlHitTime(bot, enemy, ability)
     local walk = math.max(0, distance - range - 32) / math.max(1, enemy:GetCurrentMovementSpeed())
     local speed = controlProjectileSpeed(ability)
     local flight = speed > 0 and math.min(distance, range + 32) / speed or 0
-    return math.max(walk, manaWait, observedSpellWait(bot, enemy, ability)) + ability:GetCastPoint() + flight
+    return math.max(walk, manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint() + flight
 end
 
 local openingTradeActors = {
@@ -1994,7 +1994,7 @@ end
 -- Before the first hit, consider only direct controls in the current
 -- public observation. Waiting for mana or walking away after a release
 -- cannot qualify as getting out before the enemy casts.
-local function imminentLaneControl(bot, risk, pursuing, exposure)
+local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast)
     if risk.disengage or bot:GetAttackTarget() or (bot:GetTarget() and not pursuing) or J.IsAttacking(bot)
         or J.CanNotUseAction(bot) or bot:IsRooted() or bot:GetCurrentActiveAbility() then
         return false
@@ -2020,10 +2020,11 @@ local function imminentLaneControl(bot, risk, pursuing, exposure)
                     and spell:GetTargetTeam() == 2 and spell:GetCastRange() > 0
                     and not bot:IsMagicImmune() and not enemy:IsSilenced()
                     and not enemy:IsStunned() and not enemy:IsHexed() and not enemy:IsChanneling()
-                    and spell:GetManaCost() > 0 and enemy:GetMana() >= spell:GetManaCost()
-                    and observedSpellWait(bot,enemy,spell,true) == 0 then
-                    local arrival = visibleControlHitTime(bot,enemy,spell)
-                    if arrival >= 0 and arrival < cycle and (not pursuing
+                    and spell:GetManaCost() > 0
+                    and (forecast or (enemy:GetMana() >= spell:GetManaCost()
+                        and observedSpellWait(bot,enemy,spell,true) == 0)) then
+                    local arrival = visibleControlHitTime(bot,enemy,spell,true)
+                    if arrival >= 0 and arrival < (attackDeadline or cycle) and (forecast or not pursuing
                         or GetUnitToUnitDistance(bot,enemy) <= spell:GetCastRange()+32) then
                         if not exposure then risk.channelControl, risk.channelArrival = name, arrival end
                         return true, name, arrival
@@ -2311,14 +2312,44 @@ local function towerPursuitExit(bot,risk,at,previous,selected)
     end
 end
 
--- At most one more attack interval of exposure. This is the cost of
--- delaying withdrawal, not a second cast or a new lethal/TP threshold.
--- Ordinary short trades keep their existing entry and contact memory.
-local function rangedControlExit(bot,risk,at,previous,selected)
-    if bot:GetAttackRange()<326 or not inSideLaneWindow(bot,at)
-        or risk.disengage or risk.heroDamage<=0 or J.CanNotUseAction(bot)
-        or J.IsAttacking(bot) or bot:IsRooted() or bot:GetCurrentActiveAbility()
-        or bot:GetAttackTarget() then return nil end
+-- Earliest possible uncommitted melee hit. The attack recovery and
+-- approach run concurrently. Do not assume the victim keeps fleeing.
+local function pursuitDeadline(bot,target,cycle)
+    local speed,rate=bot:GetCurrentMovementSpeed(),bot:GetAttackSpeed()
+    if speed<=0 or rate<=0 then return nil end
+    local point=bot:GetAttackPoint()/rate
+    local remaining=math.max(0,cycle-point-(GameTime()-bot:GetLastAttackTime()))
+    local walk=(GetUnitToUnitDistance(bot,target)-bot:GetAttackRange()-50)/speed
+    if walk<=0 then return nil end
+    local hit=math.max(remaining,walk)+point
+    -- A visible full damage block outlasting the swing makes this
+    -- particular attempt fruitless, even against a one-HP target.
+    local protected=J.GetModifierTime(target,"modifier_shadow_shaman_fowl_play_damage_reduction")
+    if protected>hit then return laneTradeRiskWindow,true end
+    return math.min(hit,cycle),false
+end
+
+local function crossfire(bot,risk)
+    local first
+    for enemy in pairs(risk.heroThreatSources or {}) do
+        local key=J.GetObservedSourceKey(bot,enemy)
+        if type(key)=="string" then
+            if first and first~=key then return true end
+            first=key
+        end
+    end
+    return false
+end
+
+-- One short leg before an avoidable control. This does not change
+-- emergency, TP, interrupt or lane economy eligibility.
+local function controlExposureExit(bot,risk,at,previous,selected)
+    local melee=bot:GetAttackRange()<326
+    if melee and (openingTradeActors[bot:GetUnitName()] or (not previous and
+        (bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve or (risk.minionDamage or 0)<=0))) then return nil end
+    if not inSideLaneWindow(bot,at) or risk.disengage or risk.heroDamage<=0
+        or J.CanNotUseAction(bot) or J.IsAttacking(bot) or bot:IsRooted()
+        or bot:GetCurrentActiveAbility() or bot:GetAttackTarget() then return nil end
     local mode=bot:GetActiveMode()
     if previous then
         if not previous.controlExposure or at<previous.started or at>=previous.deadline
@@ -2336,43 +2367,55 @@ local function rangedControlExit(bot,risk,at,previous,selected)
     local cycle=bot:GetSecondsPerAttack()
     if not (type(cycle)=="number" and cycle>0 and cycle<math.huge) then return nil end
     local hp,reserve=bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
-    if target then
-        -- A ranged chase has a concrete additional cost when the creep
-        -- wave is already focusing us. Do not abandon other pursuits
-        -- merely because a second hero has a disable in range.
+    local ordinary=eligibleForTradeRetreat(bot,at)
+    local harass=not ordinary and not melee and (not target or mode==BOT_MODE_LANING
+        or (picked and picked.harass and mode==BOT_MODE_TEAM_ROAM))
+    local deadline,forecast
+    if harass then
+        if (mode~=BOT_MODE_LANING and not (picked and picked.harass and mode==BOT_MODE_TEAM_ROAM))
+            or not bot:WasRecentlyDamagedByAnyHero(2.0)
+            or hp+math.max(0,bot:GetHealthRegen())*laneTradeRiskWindow-risk.damage>=reserve then return nil end
+        if target then
+            local action=bot:GetCurrentActionType()
+            if (action~=BOT_ACTION_TYPE_ATTACK and not (picked and action==BOT_ACTION_TYPE_NONE))
+                or target:IsNull() or not target:CanBeSeen() or not J.IsValidHero(target)
+                or target:GetTeam()~=GetOpposingTeam() or J.IsSuspiciousIllusion(target)
+                or GetUnitToUnitDistance(bot,target)>bot:GetAttackRange()+50
+                or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end
+        end
+    elseif target then
+        -- While walking, the other enemy must actually threaten this hero.
+        -- Keep the original ranged pursuit rules and the normal melee trade.
         if not (risk.minionDamage and risk.minionDamage>0) then return nil end
         local action=bot:GetCurrentActionType()
         if (mode~=BOT_MODE_ATTACK and not (mode==BOT_MODE_TEAM_ROAM and picked))
             or (action~=BOT_ACTION_TYPE_ATTACK and not (picked and action==BOT_ACTION_TYPE_NONE))
             or target:IsNull() or not target:CanBeSeen() or not J.IsValidHero(target)
             or target:GetTeam()~=GetOpposingTeam() or J.IsSuspiciousIllusion(target)
-            or GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50
-            or not bot:WasRecentlyDamagedByAnyHero(2.0)
+            or GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50 then return nil end
+        if melee then
+            if ordinary or hp>=reserve then return nil end
+            deadline,forecast=pursuitDeadline(bot,target,cycle)
+            if not deadline then return nil end
+        elseif not bot:WasRecentlyDamagedByAnyHero(2.0)
             or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end
-    elseif not eligibleForTradeRetreat(bot,at) or hp-risk.damage<reserve
+    elseif melee then return nil
+    elseif hp-risk.damage<reserve
         or not bot:WasRecentlyDamagedByAnyHero(laneTradeRiskWindow+cycle) then return nil end
-    local first,crossfire
-    for enemy in pairs(risk.heroThreatSources or {}) do
-        local key=J.GetObservedSourceKey(bot,enemy)
-        if type(key)=="string" then
-            if first and first~=key then crossfire=true;break end
-            first=key
-        end
-    end
-    if not crossfire then return nil end
-    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true)
-    if not imminent
-        or not initialLaneTradeExitReason(bot,risk,hp,reserve,true)
+    if not melee and not crossfire(bot,risk) then return nil end
+    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast)
+    if not imminent or not initialLaneTradeExitReason(bot,risk,hp,reserve,true)
         or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     local window=laneTradeRiskWindow+cycle
-    local damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage
-    if hp-damage>=reserve then return nil end
+    local longer=J.GetVisibleThreatBudget(bot,window,nil,true)
+    local damage=longer.damage
+    if hp-damage>=reserve or (harass and not longer.lethal) then return nil end
     local destination=selectLaneRetreatWaypoint(bot,nil,risk)
     if destination then
         risk.channelControl,risk.channelArrival=control,arrival
         risk.controlWindow,risk.controlDamage=window,damage
         return {destination=destination,reason="control-exposure",controlExposure=true,
-            pursuitTarget=target,pickedAt=at}
+            pursuitTarget=target,pickedAt=at,harass=harass}
     end
 end
 
@@ -2471,7 +2514,7 @@ local function laneTradeExit(bot, risk, at, selected)
         bot.publicLaneRetreat=nil
     end
     if (previous and previous.controlExposure) or (not previous and risk.heroDamage>0 and at>=0 and at<600) then
-        local exit=rangedControlExit(bot,risk,at,previous,selected)
+        local exit=controlExposureExit(bot,risk,at,previous,selected)
         if exit then return exit end
         if previous then previous=nil;bot.publicLaneRetreat=nil end
     end
@@ -2557,7 +2600,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk)
     local midField = risk and risk.laneExit and risk.laneExit.midField
     local towerChase = risk and risk.laneExit and risk.laneExit.towerChase
     -- The two existing trade actors retain their ordinary continuation
-    -- and contact-memory rules. Other ranged heroes only get this one leg.
+    -- and contact-memory rules. Other heroes only get this one leg.
     local controlExposure = risk and risk.laneExit and risk.laneExit.controlExposure
         and not eligibleForTradeRetreat(bot,at)
     local sideField=risk and not midField and not towerChase and not controlExposure

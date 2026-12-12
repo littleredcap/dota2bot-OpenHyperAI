@@ -1,0 +1,229 @@
+{
+  "format": 1,
+  "clientBuild": 7029,
+  "sourceRevision": 11336523,
+  "baselineCommit": "897c2fd9fba4b42d8fadbf34ddd072606f3ac476",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "89dfd42e4d3069cb436cb3773ca8e7ac6ae5951837be6fd16b46f92d1b959cc7",
+      "resultSha256": "d4694a162112baa1e568137ea3df67904ea9115e68f48315ace3814dce69d2bd",
+      "issues": [
+        "LANE-CONTROL-EXPOSURE"
+      ],
+      "operations": [
+        {
+          "startLine": 964,
+          "before": [
+            "local function visibleControlHitTime(bot, enemy, ability)\r\n"
+          ],
+          "after": [
+            "local function visibleControlHitTime(bot, enemy, ability, laneBudget)\r\n"
+          ]
+        },
+        {
+          "startLine": 977,
+          "before": [
+            "    return math.max(walk, manaWait, observedSpellWait(bot, enemy, ability)) + ability:GetCastPoint() + flight\r\n"
+          ],
+          "after": [
+            "    return math.max(walk, manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint() + flight\r\n"
+          ]
+        },
+        {
+          "startLine": 1996,
+          "before": [
+            "local function imminentLaneControl(bot, risk, pursuing, exposure)\r\n"
+          ],
+          "after": [
+            "local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast)\r\n"
+          ]
+        },
+        {
+          "startLine": 2022,
+          "before": [
+            "                    and spell:GetManaCost() > 0 and enemy:GetMana() >= spell:GetManaCost()\r\n",
+            "                    and observedSpellWait(bot,enemy,spell,true) == 0 then\r\n",
+            "                    local arrival = visibleControlHitTime(bot,enemy,spell)\r\n",
+            "                    if arrival >= 0 and arrival < cycle and (not pursuing\r\n"
+          ],
+          "after": [
+            "                    and spell:GetManaCost() > 0\r\n",
+            "                    and (forecast or (enemy:GetMana() >= spell:GetManaCost()\r\n",
+            "                        and observedSpellWait(bot,enemy,spell,true) == 0)) then\r\n",
+            "                    local arrival = visibleControlHitTime(bot,enemy,spell,true)\r\n",
+            "                    if arrival >= 0 and arrival < (attackDeadline or cycle) and (forecast or not pursuing\r\n"
+          ]
+        },
+        {
+          "startLine": 2313,
+          "before": [
+            "-- At most one more attack interval of exposure. This is the cost of\r\n",
+            "-- delaying withdrawal, not a second cast or a new lethal/TP threshold.\r\n",
+            "-- Ordinary short trades keep their existing entry and contact memory.\r\n",
+            "local function rangedControlExit(bot,risk,at,previous,selected)\r\n",
+            "    if bot:GetAttackRange()<326 or not inSideLaneWindow(bot,at)\r\n",
+            "        or risk.disengage or risk.heroDamage<=0 or J.CanNotUseAction(bot)\r\n",
+            "        or J.IsAttacking(bot) or bot:IsRooted() or bot:GetCurrentActiveAbility()\r\n",
+            "        or bot:GetAttackTarget() then return nil end\r\n"
+          ],
+          "after": [
+            "-- Earliest possible uncommitted melee hit. The attack recovery and\r\n",
+            "-- approach run concurrently. Do not assume the victim keeps fleeing.\r\n",
+            "local function pursuitDeadline(bot,target,cycle)\r\n",
+            "    local speed,rate=bot:GetCurrentMovementSpeed(),bot:GetAttackSpeed()\r\n",
+            "    if speed<=0 or rate<=0 then return nil end\r\n",
+            "    local point=bot:GetAttackPoint()/rate\r\n",
+            "    local remaining=math.max(0,cycle-point-(GameTime()-bot:GetLastAttackTime()))\r\n",
+            "    local walk=(GetUnitToUnitDistance(bot,target)-bot:GetAttackRange()-50)/speed\r\n",
+            "    if walk<=0 then return nil end\r\n",
+            "    local hit=math.max(remaining,walk)+point\r\n",
+            "    -- A visible full damage block outlasting the swing makes this\r\n",
+            "    -- particular attempt fruitless, even against a one-HP target.\r\n",
+            "    local protected=J.GetModifierTime(target,\"modifier_shadow_shaman_fowl_play_damage_reduction\")\r\n",
+            "    if protected>hit then return laneTradeRiskWindow,true end\r\n",
+            "    return math.min(hit,cycle),false\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function crossfire(bot,risk)\r\n",
+            "    local first\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "        if type(key)==\"string\" then\r\n",
+            "            if first and first~=key then return true end\r\n",
+            "            first=key\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- One short leg before an avoidable control. This does not change\r\n",
+            "-- emergency, TP, interrupt or lane economy eligibility.\r\n",
+            "local function controlExposureExit(bot,risk,at,previous,selected)\r\n",
+            "    local melee=bot:GetAttackRange()<326\r\n",
+            "    if melee and (openingTradeActors[bot:GetUnitName()] or (not previous and\r\n",
+            "        (bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve or (risk.minionDamage or 0)<=0))) then return nil end\r\n",
+            "    if not inSideLaneWindow(bot,at) or risk.disengage or risk.heroDamage<=0\r\n",
+            "        or J.CanNotUseAction(bot) or J.IsAttacking(bot) or bot:IsRooted()\r\n",
+            "        or bot:GetCurrentActiveAbility() or bot:GetAttackTarget() then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 2338,
+          "before": [
+            "    if target then\r\n",
+            "        -- A ranged chase has a concrete additional cost when the creep\r\n",
+            "        -- wave is already focusing us. Do not abandon other pursuits\r\n",
+            "        -- merely because a second hero has a disable in range.\r\n"
+          ],
+          "after": [
+            "    local ordinary=eligibleForTradeRetreat(bot,at)\r\n",
+            "    local harass=not ordinary and not melee and (not target or mode==BOT_MODE_LANING\r\n",
+            "        or (picked and picked.harass and mode==BOT_MODE_TEAM_ROAM))\r\n",
+            "    local deadline,forecast\r\n",
+            "    if harass then\r\n",
+            "        if (mode~=BOT_MODE_LANING and not (picked and picked.harass and mode==BOT_MODE_TEAM_ROAM))\r\n",
+            "            or not bot:WasRecentlyDamagedByAnyHero(2.0)\r\n",
+            "            or hp+math.max(0,bot:GetHealthRegen())*laneTradeRiskWindow-risk.damage>=reserve then return nil end\r\n",
+            "        if target then\r\n",
+            "            local action=bot:GetCurrentActionType()\r\n",
+            "            if (action~=BOT_ACTION_TYPE_ATTACK and not (picked and action==BOT_ACTION_TYPE_NONE))\r\n",
+            "                or target:IsNull() or not target:CanBeSeen() or not J.IsValidHero(target)\r\n",
+            "                or target:GetTeam()~=GetOpposingTeam() or J.IsSuspiciousIllusion(target)\r\n",
+            "                or GetUnitToUnitDistance(bot,target)>bot:GetAttackRange()+50\r\n",
+            "                or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end\r\n",
+            "        end\r\n",
+            "    elseif target then\r\n",
+            "        -- While walking, the other enemy must actually threaten this hero.\r\n",
+            "        -- Keep the original ranged pursuit rules and the normal melee trade.\r\n"
+          ]
+        },
+        {
+          "startLine": 2348,
+          "before": [
+            "            or GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50\r\n",
+            "            or not bot:WasRecentlyDamagedByAnyHero(2.0)\r\n"
+          ],
+          "after": [
+            "            or GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50 then return nil end\r\n",
+            "        if melee then\r\n",
+            "            if ordinary or hp>=reserve then return nil end\r\n",
+            "            deadline,forecast=pursuitDeadline(bot,target,cycle)\r\n",
+            "            if not deadline then return nil end\r\n",
+            "        elseif not bot:WasRecentlyDamagedByAnyHero(2.0)\r\n"
+          ]
+        },
+        {
+          "startLine": 2351,
+          "before": [
+            "    elseif not eligibleForTradeRetreat(bot,at) or hp-risk.damage<reserve\r\n"
+          ],
+          "after": [
+            "    elseif melee then return nil\r\n",
+            "    elseif hp-risk.damage<reserve\r\n"
+          ]
+        },
+        {
+          "startLine": 2353,
+          "before": [
+            "    local first,crossfire\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "        if type(key)==\"string\" then\r\n",
+            "            if first and first~=key then crossfire=true;break end\r\n",
+            "            first=key\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not crossfire then return nil end\r\n",
+            "    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true)\r\n",
+            "    if not imminent\r\n",
+            "        or not initialLaneTradeExitReason(bot,risk,hp,reserve,true)\r\n"
+          ],
+          "after": [
+            "    if not melee and not crossfire(bot,risk) then return nil end\r\n",
+            "    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast)\r\n",
+            "    if not imminent or not initialLaneTradeExitReason(bot,risk,hp,reserve,true)\r\n"
+          ]
+        },
+        {
+          "startLine": 2367,
+          "before": [
+            "    local damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage\r\n",
+            "    if hp-damage>=reserve then return nil end\r\n"
+          ],
+          "after": [
+            "    local longer=J.GetVisibleThreatBudget(bot,window,nil,true)\r\n",
+            "    local damage=longer.damage\r\n",
+            "    if hp-damage>=reserve or (harass and not longer.lethal) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 2374,
+          "before": [
+            "            pursuitTarget=target,pickedAt=at}\r\n"
+          ],
+          "after": [
+            "            pursuitTarget=target,pickedAt=at,harass=harass}\r\n"
+          ]
+        },
+        {
+          "startLine": 2473,
+          "before": [
+            "        local exit=rangedControlExit(bot,risk,at,previous,selected)\r\n"
+          ],
+          "after": [
+            "        local exit=controlExposureExit(bot,risk,at,previous,selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 2559,
+          "before": [
+            "    -- and contact-memory rules. Other ranged heroes only get this one leg.\r\n"
+          ],
+          "after": [
+            "    -- and contact-memory rules. Other heroes only get this one leg.\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
