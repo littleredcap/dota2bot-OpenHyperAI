@@ -1,0 +1,20 @@
+{
+  "name": "native-rune-argument0-negative-control",
+  "baseDiagnosticSourceCommit": "d2a4757f897fe69b1aeb19e95af8d1027c140abf",
+  "baselineBehaviorCode": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
+  "literalParameter": "RUNE_POWERUP_1",
+  "expectedInteger": 0,
+  "actorSetup": "Same actual South position, public current availability and vision at both water points, no GetRuneType, only one command and no later primary orders until175",
+  "changes": [
+    "One call parameter RUNE_POWERUP_2 -> RUNE_POWERUP_1",
+    "Logged argument follows the exact call",
+    "R384 loaded label only"
+  ],
+  "predictions": {
+    "nativeNorth": "input0 and input1 both leadNorth: does not support a simple reversed0/1 map",
+    "nativeSouth": "input0 reachesSouth while input1 wentNorth: candidate mismapping, still do not ship a production swap without repeat",
+    "noTakeover": "input0 fails to adopt: another native parameter boundary; retain measured result"
+  },
+  "qualified": false,
+  "noEconomicAcceptance": true
+}

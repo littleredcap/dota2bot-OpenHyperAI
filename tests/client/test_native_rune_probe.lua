@@ -1,5 +1,6 @@
 local fixture=dofile('tests/baseline/rune_fixture.lua')
 local passed=0
+local expectedArgument=tonumber(os.getenv('XY_PROBE_EXPECTED_ARG')or'1')
 local function test(name,fn)local ok,e=pcall(fn);assert(ok,name..": "..tostring(e));passed=passed+1 end
 local function scene()
  local s=fixture();s.bot.GetPlayerID=function()return 0 end;s.now=121.1
@@ -17,7 +18,7 @@ test('public preposition walks before the test without picking an opening rune',
  assert(#s.actions==1 and s.actions[1][1]=='move'and s.actions[1][2].x==1180)
 end)
 test('one South call only after both points publicly visible and available',function()
- local s=scene();s.rune.GetDesire();s.rune.Think();assert(#s.actions==1 and s.actions[1][1]=='pickup'and s.actions[1][2]==1)
+ local s=scene();s.rune.GetDesire();s.rune.Think();assert(#s.actions==1 and s.actions[1][1]=='pickup'and s.actions[1][2]==expectedArgument)
 end)
 test('native outward path is not stopped, repositioned or retried',function()
  local s=scene();s.rune.GetDesire();s.rune.Think()
