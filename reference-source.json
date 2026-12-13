@@ -2009,15 +2009,15 @@
     "liveMatch": false,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "South Water contact handoff:full3780/182/96 and strict source verified,23 new cases; no build; normal production effect pending. R387 controlled success is not economic acceptance.",
+    "status": "daf76d4d South Water contact handoff: full3780/182/96, strict source and mirror16 passed; normal production games0. R387 controlled contact1/success1 belongs to2ee+d010; goal paused by user before R388, no client action pending.",
     "expectedBehaviorChecks": 3780,
     "lastCompleteVerification": {
-      "behaviorCode": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
-      "lua51Syntax": 181,
-      "luaTestEntries": 95,
-      "behaviorChecks": 3757,
-      "evidence": "docs/BOT_R379_RUNE_PATH_CONTRACT.md",
-      "fullLogSha256": "6684151af31e6148133d282f9b2aaa58669453083c2e29cf8dec143f9c323faa",
+      "behaviorCode": "daf76d4dfdbeeafd1e2bbf49a88d2a38363d4dfe",
+      "lua51Syntax": 182,
+      "luaTestEntries": 96,
+      "behaviorChecks": 3780,
+      "evidence": "docs/BOT_NATIVE_RUNE_ITEM_HANDOFF_20261213.md",
+      "fullLogSha256": "bfb0542b34b53f45fa6865d573c0be8b14faf390a96dec6c6686578370379a9d",
       "noBuild": true
     },
     "targetedBehaviorChecks": 23,
@@ -5870,6 +5870,20 @@
       "manualStopGameSeconds": 182.2,
       "localBehaviorOverride": true,
       "report": "docs/BOT_MATCH_REGRESSION_9139317827.md"
+    },
+    {
+      "round": 387,
+      "matchId": "9139324466",
+      "behaviorCode": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
+      "diagnosticSourceCommit": "d010298c8b3add446b638b0934dd08541ca550b0",
+      "clientBuild": 7030,
+      "result": "Qualified South contact at121.100 with both waters current visible/AVAILABLE; Rune bid0 and0 Lua pickup commands. Own primary water+1 by121.267, South entity last121.067; North entity remains through165 sample end. Native Item mode21 observed121.500 and Lane movement122.000.",
+      "qualified": false,
+      "interfaceOpportunities": 1,
+      "durationSeconds": 183.0,
+      "manualStopGameSeconds": 182.167,
+      "localBehaviorOverride": true,
+      "report": "docs/BOT_MATCH_REGRESSION_9139324466.md"
     }
   ],
   "temporaryRollbacks": [
