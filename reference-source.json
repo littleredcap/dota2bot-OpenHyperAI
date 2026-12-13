@@ -5832,6 +5832,20 @@
       "manualStopGameSeconds": 182.2,
       "localBehaviorOverride": true,
       "report": "docs/BOT_MATCH_REGRESSION_9139297535.md"
+    },
+    {
+      "round": 385,
+      "matchId": "9139307925",
+      "behaviorCode": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
+      "diagnosticSourceCommit": "3e8e7742f7a08c1998783c7a4c9af2b62b4d4420",
+      "clientBuild": 7030,
+      "result": "After scout removes North, primary South1 at South0m returns idle1/queue0 and remains stationary with South AVAILABLE through174.700; does not acquire during isolated window. Ordinary code resumes175, submits1 twice, then water+1/observed mode21. Do not assign late acquisition to the isolated call.",
+      "qualified": false,
+      "interfaceOpportunities": 1,
+      "durationSeconds": 183.26666666666668,
+      "manualStopGameSeconds": 182.2,
+      "localBehaviorOverride": true,
+      "report": "docs/BOT_MATCH_REGRESSION_9139307925.md"
     }
   ],
   "temporaryRollbacks": [
