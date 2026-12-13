@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "clientBuild": 7030,
+  "sourceRevision": 11337872,
+  "baselineCommit": "d73efee1b1f251f2aae42e5bacc19b2134ad5b4d",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "4a6938c716e72022011a5da1ec4bebe6b8ccf42c2fc6044d3d32fc769ebe3cdf",
+      "resultSha256": "e04d9a9318e8bd8e1982734c0f08b64a6e0e172a24c7db62b7c205b940f6a84b",
+      "issues": [
+        "RUNE-PICKUP-DIVERGENCE",
+        "RUNE-NATIVE-ITEM-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 64,
+          "before": [],
+          "after": [
+            "local itemHandoff = nil\r\n"
+          ]
+        },
+        {
+          "startLine": 127,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- R387: direct South Water pickup did not address the requested point;\r\n",
+            "-- yielding at contact let the original native Item mode take it in place.\r\n",
+            "-- Think alone creates this handoff. Queries neither renew nor issue orders.\r\n",
+            "local function yieldsToNativeItem()\r\n",
+            "    local handoff=itemHandoff\r\n",
+            "    if not handoff or runeAttempts[handoff.id]~=handoff.attempt\r\n",
+            "        or DotaTime()>handoff.attempt.deadline then return false end\r\n",
+            "    local point=GetRuneSpawnLocation(handoff.id)\r\n",
+            "    if point.x~=handoff.location.x or point.y~=handoff.location.y then return false end\r\n",
+            "    if type(IsLocationVisible)==\"function\" and IsLocationVisible(point) then\r\n",
+            "        if GetRuneStatus(handoff.id)==RUNE_STATUS_MISSING then return false end\r\n",
+            "        local kind=visibleRiverType(handoff.id,point)\r\n",
+            "        if kind~=nil and kind~=RUNE_WATER then return false end\r\n",
+            "    end\r\n",
+            "    return true\r\n"
+          ]
+        },
+        {
+          "startLine": 399,
+          "before": [],
+          "after": [
+            "    if yieldsToNativeItem() then return BOT_MODE_DESIRE_NONE end\r\n"
+          ]
+        },
+        {
+          "startLine": 484,
+          "before": [],
+          "after": [
+            "    if yieldsToNativeItem() then return end\r\n",
+            "    itemHandoff=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 508,
+          "before": [],
+          "after": [
+            "        elseif candidate.available and candidate.id==RUNE_POWERUP_2\r\n",
+            "            and bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE\r\n",
+            "            and type(RUNE_WATER)==\"number\"\r\n",
+            "            and visibleRiverType(candidate.id,candidate.location)==RUNE_WATER then\r\n",
+            "            commitRuneAttempt(candidate)\r\n",
+            "            itemHandoff={id=candidate.id,attempt=runeAttempts[candidate.id],\r\n",
+            "                location=Vector(candidate.location.x,candidate.location.y,candidate.location.z or 0)}\r\n",
+            "            traceRune(\"item-handoff-selected\",candidate)\r\n",
+            "            -- No Lua pickup, move, stop or queue clear. The next bid yields\r\n",
+            "            -- to the original engine arbiter, including its native Item mode.\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

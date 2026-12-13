@@ -141,8 +141,11 @@ local function river(id)
     local s=setup(id)
     local e=s.env
     e.BOT_MODE_RUNE=7
-    e.RUNE_WATER,e.RUNE_DOUBLEDAMAGE,e.RUNE_HASTE,e.RUNE_INVALID=89,0,90,-1
-    s.kind=e.RUNE_WATER
+    e.RUNE_WATER,e.RUNE_DOUBLEDAMAGE,e.RUNE_HASTE,e.RUNE_REGENERATION,e.RUNE_INVALID=89,0,90,91,-1
+    -- South Water has an explicit native Item handoff; retain this generic
+    -- native Rune-cycle suite on a different old type for the South slot.
+    s.oldKind=s.id==1 and e.RUNE_REGENERATION or e.RUNE_WATER
+    s.kind=s.oldKind
     function s.bot:GetActiveMode()return e.BOT_MODE_RUNE end
     function s.bot:GetMana()return 200 end
     function s.bot:GetMaxMana()return 435 end
@@ -194,7 +197,7 @@ test('replacement needs a public change across the boundary on the same spot',fu
     s.fog=true; reject(s,360.2,1,595)
     s.fog=false; s.kind=s.env.RUNE_INVALID; reject(s,360.3,1,595)
     s.kind=999; reject(s,360.4,1,595)
-    s.kind=s.env.RUNE_WATER; reject(s,360.5,1,595)
+    s.kind=s.oldKind; reject(s,360.5,1,595)
     s.kind=s.env.RUNE_HASTE; s.locations[1]=s.env.Vector(20,0,0)
     reject(s,360.6,1,595)
     s.locations[1]=s.env.Vector(0,0,0)
@@ -215,7 +218,7 @@ test('bids and blocked execution cannot spend the one replacement or extend its 
     s.kind=s.env.RUNE_HASTE
     local proposed=assert(sample(s,360,1,595))
     s.bot.channel=true; s.rune.Think(); s.bot.channel=false
-    s.kind=s.env.RUNE_WATER; reject(s,360.1,1,595)
+    s.kind=s.oldKind; reject(s,360.1,1,595)
     s.kind=s.env.RUNE_HASTE
     local fresh=submit(s,362,1,595)
     assert(fresh.deadline>proposed.deadline)
@@ -247,7 +250,7 @@ test('a no-op at contact cannot commit a proposed replacement',function()
     s.rune.Think()
     assert(#s.actions==n)
     s.bot.action=s.env.BOT_ACTION_TYPE_IDLE
-    s.kind=s.env.RUNE_WATER; reject(s,360.1,1,44)
+    s.kind=s.oldKind; reject(s,360.1,1,44)
     s.kind=s.env.RUNE_HASTE
     assert(submit(s,361,1,44).deadline>364)
 end)

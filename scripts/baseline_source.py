@@ -124,7 +124,8 @@ def adapt(relative,raw):
                           ('compatibility_rune_route_deadline.json','rune-route-deadline'),
                           ('compatibility_rune_observation.json','rune-observation-contract'),
                           ('compatibility_side_emergency_route.json','side-emergency-route'),
-                          ('compatibility_rune_path_connectors.json','rune-path-connectors')]:
+                          ('compatibility_rune_path_connectors.json','rune-path-connectors'),
+                          ('compatibility_rune_native_item_handoff.json','rune-native-item-handoff')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

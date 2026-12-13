@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "4a6938c716e72022011a5da1ec4bebe6b8ccf42c2fc6044d3d32fc769ebe3cdf",
+    "mode_rune_generic.lua": "e04d9a9318e8bd8e1982734c0f08b64a6e0e172a24c7db62b7c205b940f6a84b",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "3f61ad3ed113511a6e9b53ed7941e36f4451a473e48c23aad5eac3b65db2500c",
@@ -1957,6 +1957,14 @@
           "RUNE-FINAL-WALK"
         ],
         "patchSha256": "62791e87d1d7996cee8abd252d8a460e691ea6c3b4cc8f151b5f6548f06645c8"
+      },
+      {
+        "kind": "rune-native-item-handoff",
+        "issues": [
+          "RUNE-PICKUP-DIVERGENCE",
+          "RUNE-NATIVE-ITEM-HANDOFF"
+        ],
+        "patchSha256": "308ee84d3438f7afb867dd37a82ccd018d132d10c7340ed4a486acc0f9a2ec9d"
       }
     ],
     "item_purchase_generic.lua": [
@@ -1992,17 +2000,17 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 181,
-    "luaTestEntries": 95,
-    "behaviorChecks": 3757,
+    "lua51Syntax": 182,
+    "luaTestEntries": 96,
+    "behaviorChecks": 3780,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
+    "liveMatch": false,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R380/7030: native path estimate adopted once, actual near pickup still diverged with rune entity retained. Mirror+254/+778/0:0,team+3750,8:0,own0 deaths; current cohort1 valid1 numeric pass, not complete; offline3757/181/95 and strict source/mirror16 passed; no build.",
-    "expectedBehaviorChecks": 3757,
+    "status": "South Water contact handoff:full3780/182/96 and strict source verified,23 new cases; no build; normal production effect pending. R387 controlled success is not economic acceptance.",
+    "expectedBehaviorChecks": 3780,
     "lastCompleteVerification": {
       "behaviorCode": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
       "lua51Syntax": 181,
@@ -2012,7 +2020,7 @@
       "fullLogSha256": "6684151af31e6148133d282f9b2aaa58669453083c2e29cf8dec143f9c323faa",
       "noBuild": true
     },
-    "targetedBehaviorChecks": 20,
+    "targetedBehaviorChecks": 23,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
@@ -2032,7 +2040,9 @@
       "liveVerified": true,
       "matchId": "9136431781",
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
-    }
+    },
+    "completeSuitePassed": true,
+    "fullLogSha256": "bfb0542b34b53f45fa6865d573c0be8b14faf390a96dec6c6686578370379a9d"
   },
   "liveMatches": [
     {

@@ -62,6 +62,7 @@ end
 local runeAttempts = {}
 local contactRange = 64
 local pickup = nil
+local itemHandoff = nil
 local runeTraceTimes = {}
 local function traceRune(event,candidate)
     if bot.xingyiLaneSafetyTrace ~= true then return end
@@ -125,6 +126,23 @@ local function visibleRiverType(id,loc)
     if type(kind)=="number" and (kind==RUNE_WATER or kind==RUNE_DOUBLEDAMAGE or kind==RUNE_HASTE
         or kind==RUNE_ILLUSION or kind==RUNE_INVISIBILITY or kind==RUNE_REGENERATION
         or kind==RUNE_ARCANE or kind==RUNE_SHIELD) then return kind end
+end
+
+-- R387: direct South Water pickup did not address the requested point;
+-- yielding at contact let the original native Item mode take it in place.
+-- Think alone creates this handoff. Queries neither renew nor issue orders.
+local function yieldsToNativeItem()
+    local handoff=itemHandoff
+    if not handoff or runeAttempts[handoff.id]~=handoff.attempt
+        or DotaTime()>handoff.attempt.deadline then return false end
+    local point=GetRuneSpawnLocation(handoff.id)
+    if point.x~=handoff.location.x or point.y~=handoff.location.y then return false end
+    if type(IsLocationVisible)=="function" and IsLocationVisible(point) then
+        if GetRuneStatus(handoff.id)==RUNE_STATUS_MISSING then return false end
+        local kind=visibleRiverType(handoff.id,point)
+        if kind~=nil and kind~=RUNE_WATER then return false end
+    end
+    return true
 end
 
 -- Only a visible, identified Water rune can be declined on value. Reuse
@@ -397,6 +415,7 @@ function GetDesire()
         end
         return BOT_MODE_DESIRE_NONE
     end
+    if yieldsToNativeItem() then return BOT_MODE_DESIRE_NONE end
     local candidate=X.SelectPostHornRune()
     traceRune(candidate~=nil and "bid" or "no-task",candidate)
     if candidate==nil then return BOT_MODE_DESIRE_NONE end
@@ -482,6 +501,8 @@ function Think()
 	
     -- Recompute the actual opportunity after selection; cached proposals never
     -- make a missing rune or an expired wait into an active command.
+    if yieldsToNativeItem() then return end
+    itemHandoff=nil
     local candidate=X.SelectPostHornRune()
     if candidate and candidate.inFlight then monitorPickup(candidate);return end
     pickup=nil
@@ -506,6 +527,16 @@ function Think()
             estimateRuneRoute(candidate)
             bot:Action_MoveToLocation(candidate.location)
             traceRune("pickup-approach-submitted",candidate)
+        elseif candidate.available and candidate.id==RUNE_POWERUP_2
+            and bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE
+            and type(RUNE_WATER)=="number"
+            and visibleRiverType(candidate.id,candidate.location)==RUNE_WATER then
+            commitRuneAttempt(candidate)
+            itemHandoff={id=candidate.id,attempt=runeAttempts[candidate.id],
+                location=Vector(candidate.location.x,candidate.location.y,candidate.location.z or 0)}
+            traceRune("item-handoff-selected",candidate)
+            -- No Lua pickup, move, stop or queue clear. The next bid yields
+            -- to the original engine arbiter, including its native Item mode.
         elseif candidate.available and bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE then
             commitRuneAttempt(candidate)
             bot:Action_PickUpRune(candidate.id)
