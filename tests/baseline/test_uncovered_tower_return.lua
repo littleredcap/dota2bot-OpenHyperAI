@@ -69,7 +69,7 @@ for _,source in ipairs({'lock','shot','damage'})do
         local leg=assert(s.bot.publicLaneRetreat)
         assert(#s.movements()==1 and s.movements()[1]==leg.destination)
         assert(s.env.GetUnitToLocationDistance(s.t,leg.destination)>s.env.GetUnitToUnitDistance(s.bot,s.t))
-        assert(not s.j.LaneWithdrawalActive(s.bot),'expanded opening trade pilot')
+        assert(s.j.LaneWithdrawalActive(s.bot),'active withdrawal lost item claim'); assert(not s.bot.publicLaneThreat.risk.sideLaneRetreatRouting,'expanded opening trade pilot')
         s:at(497.8,-5630,5322)
         assert(s.roam.GetDesire()==1.10)
         s:submit();assert(#s.movements()==1,'duplicate step')

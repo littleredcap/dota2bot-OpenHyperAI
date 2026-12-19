@@ -94,7 +94,7 @@
   "runtimeStatus": "R380/7030: native path estimate adopted once, actual near pickup still diverged with rune entity retained. Mirror+254/+778/0:0,team+3750,8:0,own0 deaths; current cohort1 valid1 numeric pass, not complete; offline3757/181/95 and strict source/mirror16 passed; no build.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "ef1543480f2254421b36b76c0e1a4538b99cbbeee1ac531b8585b665873eff61",
+    "ability_item_usage_generic.lua": "6789d290fa84feaba560512337385849dc6d43b9a3342e1c34944e0a469e7ff2",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "3f3794325efa4a13e9f5206bf19c1c734efad24c286a73855373b3b99c499119"
+    "FunLib/jmz_func.lua": "26d36af37a6c738b957037000a0ab693529e9e4845646fa461ed34658752c423"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -823,6 +823,13 @@
           "VISIBLE-GUARANTEED-ATTACK-BUFF"
         ],
         "patchSha256": "1f7a995b7faabe24e53203558ef2c0ad2f10351136bce83c7efe2194cf1187ba"
+      },
+      {
+        "kind": "withdrawal-item-action-claim",
+        "issues": [
+          "WITHDRAWAL-ITEM-OWNER-NONPILOT"
+        ],
+        "patchSha256": "ee59eca0202d423a89242dd26fbf66c675e4f0f7f6491c6f57ccf49355149d3c"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -993,6 +1000,13 @@
           "COURIER-PRIMARY-BODY"
         ],
         "patchSha256": "af86768cd0f86aa1c37e2733c36848b725edca954a5a5f96adf937d5c7e0a760"
+      },
+      {
+        "kind": "withdrawal-item-action-claim",
+        "issues": [
+          "WITHDRAWAL-ITEM-OWNER-NONPILOT"
+        ],
+        "patchSha256": "ee59eca0202d423a89242dd26fbf66c675e4f0f7f6491c6f57ccf49355149d3c"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -2076,19 +2090,19 @@
   "validation": {
     "lua51Syntax": 186,
     "luaTestEntries": 100,
-    "behaviorChecks": 4211,
+    "behaviorChecks": 4231,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "69c6R403/7045:1normal0numeric;mirror-782/-649/0:1,team-7;originalHeadshotbudget1episode;Tango withdrawal nonpilot refresh omission reproduced,unfixed;4211/186/100strict,no build.",
-    "expectedBehaviorChecks": 4211,
+    "status": "One controlled actor withdrawal item claim:4231behavior/186Lua5.1syntax/100entries and strictorigin passed;100targeted20new;old80+2samefile82passed;no build,0new behavior matches.",
+    "expectedBehaviorChecks": 4231,
     "lastCompleteVerification": {
-      "behaviorParent": "c1cf430308c490307b9008c93b3c1738ea718e92",
+      "behaviorParent": "69c6eefeaf54024cfeb561d4f51f0ec039a897b2",
       "verifiedSourceSHA256": {
-        "ability_item_usage_generic.lua": "ef1543480f2254421b36b76c0e1a4538b99cbbeee1ac531b8585b665873eff61",
+        "ability_item_usage_generic.lua": "6789d290fa84feaba560512337385849dc6d43b9a3342e1c34944e0a469e7ff2",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
         "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
         "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
@@ -2163,15 +2177,14 @@
         "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
         "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-        "FunLib/jmz_func.lua": "3f3794325efa4a13e9f5206bf19c1c734efad24c286a73855373b3b99c499119"
+        "FunLib/jmz_func.lua": "26d36af37a6c738b957037000a0ab693529e9e4845646fa461ed34658752c423"
       },
       "lua51Syntax": 186,
       "luaTestEntries": 100,
-      "behaviorChecks": 4211,
-      "fullLogSha256": "7fa673dfa95e815095a017ef975b5037241c1ab82e8057110528eb2aa73ea492",
+      "behaviorChecks": 4231,
+      "fullLogSha256": "617732f3d0bdd11438a92562733a971d33c659a485518e1cf6e43036eac74ace",
       "noBuild": true,
-      "newBehaviorLiveMatches": 0,
-      "verifiedBehavior": "69c6eefeaf54024cfeb561d4f51f0ec039a897b2"
+      "newBehaviorLiveMatches": 0
     },
     "targetedBehaviorChecks": 304,
     "targetedLuaTestEntries": 10,
@@ -2195,7 +2208,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "7fa673dfa95e815095a017ef975b5037241c1ab82e8057110528eb2aa73ea492",
+    "fullLogSha256": "617732f3d0bdd11438a92562733a971d33c659a485518e1cf6e43036eac74ace",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2242,6 +2255,13 @@
       "qualifiedCatalogueOnlyFocus": 0
     },
     "currentBehaviorRuntimeEvidence": {
+      "behavior": "pending-behavior-commit",
+      "normalGames": 0,
+      "numericPasses": 0,
+      "stageComplete": false,
+      "scope": "One live controlled-actor withdrawal item claim;69c6R4031normal0numeric historical."
+    },
+    "priorBehaviorRuntimeEvidence": {
       "behavior": "69c6eefeaf54024cfeb561d4f51f0ec039a897b2",
       "normalGames": 1,
       "numericPasses": 0,
@@ -2249,15 +2269,6 @@
       "scope": "R403normal fails allfour gates;visible active Headshot original numeric budget1qualifiedepisode observed;Warlock withdrawal/Tango nonpilot refresh omission offline80passed2failed pending fix.",
       "matchId": "9155463811",
       "round": 403
-    },
-    "priorBehaviorRuntimeEvidence": {
-      "behavior": "c1cf430308c490307b9008c93b3c1738ea718e92",
-      "normalGames": 1,
-      "numericPasses": 1,
-      "stageComplete": false,
-      "scope": "Newc1cf first normal numeric pass;oldde5464/4not inherited. First raw0 own timing resolved special2.4 and full effect;one opportunity below acceptance. OwnSN death needs offline causal review.",
-      "matchId": "9155381907",
-      "round": 402
     },
     "ownChannelDuration": {
       "issue": "OWN-CHANNEL-DURATION-COLD-ZERO",
@@ -2304,6 +2315,24 @@
       "qualifiedEpisodes": 1,
       "observedBudgetEpisodes": 1,
       "featureAcceptanceComplete": false
+    },
+    "withdrawalItemClaim": {
+      "issue": "WITHDRAWAL-ITEM-OWNER-NONPILOT",
+      "replay": "9155463811",
+      "playedBehavior": "69c6eefeaf54024cfeb561d4f51f0ec039a897b2",
+      "newCases": 20,
+      "targetedChecks": 100,
+      "completeSuitePassed": true,
+      "newBehaviorLiveMatches": 0,
+      "buildRun": false,
+      "scope": "Remove duplicate item snapshot/leg arbitration;one existing own actor query covers current global emergency and original voluntary exits;no new action writer,timer or pilot strategy.",
+      "strictOrigin": true,
+      "fullBehaviorChecks": 4231,
+      "lua51Syntax": 186,
+      "luaTestEntries": 100,
+      "fullLogSha256": "617732f3d0bdd11438a92562733a971d33c659a485518e1cf6e43036eac74ace",
+      "oldCounterexampleResult": "80passed,2failed",
+      "afterSameFrozenCounterexamples": "82passed,0failed"
     }
   },
   "liveMatches": [

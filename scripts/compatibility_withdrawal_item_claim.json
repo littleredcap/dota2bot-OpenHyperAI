@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "69c6eefeaf54024cfeb561d4f51f0ec039a897b2",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "3f3794325efa4a13e9f5206bf19c1c734efad24c286a73855373b3b99c499119",
+      "resultSha256": "26d36af37a6c738b957037000a0ab693529e9e4845646fa461ed34658752c423",
+      "issues": [
+        "WITHDRAWAL-ITEM-OWNER-NONPILOT"
+      ],
+      "operations": [
+        {
+          "startLine": 4169,
+          "before": [
+            "-- Item callbacks can precede TeamRoam on the frame a previous step ends.\r\n",
+            "-- Refresh the same cached decision and leave all movement to that mode.\r\n"
+          ],
+          "after": [
+            "-- One claim query for the controlled actor's item selection and writer.\r\n",
+            "-- Generic emergency movement is not limited to the ordinary trade pilots.\r\n",
+            "-- Keep an existing fixed leg; otherwise refresh the same live decision,\r\n",
+            "-- even when the item callback follows the movement on another game tick.\r\n",
+            "-- This query neither creates a lease nor writes a replacement action.\r\n"
+          ]
+        },
+        {
+          "startLine": 4172,
+          "before": [
+            "    if not eligibleForTradeRetreat(bot,DotaTime()) then return false end\r\n"
+          ],
+          "after": [
+            "    if bot~=GetBot() or not bot:IsAlive() then return false end\r\n",
+            "    local at=DotaTime()\r\n",
+            "    local leg=bot.publicLaneRetreat\r\n",
+            "    if leg and leg.started<=at and at<leg.deadline and not leg.completed then return true end\r\n",
+            "    local observation=bot.publicLaneThreat\r\n",
+            "    local current=observation and observation.at==at and observation.risk or nil\r\n",
+            "    if current and (current.disengage==true or current.laneExit~=nil) then return true end\r\n"
+          ]
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "ef1543480f2254421b36b76c0e1a4538b99cbbeee1ac531b8585b665873eff61",
+      "resultSha256": "6789d290fa84feaba560512337385849dc6d43b9a3342e1c34944e0a469e7ff2",
+      "issues": [
+        "WITHDRAWAL-ITEM-OWNER-NONPILOT"
+      ],
+      "operations": [
+        {
+          "startLine": 766,
+          "before": [
+            "local function withdrawalOwnsTangoAction(at)\r\n",
+            "    local leg=bot.publicLaneRetreat\r\n",
+            "    if leg and leg.started<=at and at<leg.deadline and not leg.completed then return true end\r\n",
+            "    local observation=bot.publicLaneThreat\r\n",
+            "    local risk=observation and observation.at==at and observation.risk or nil\r\n",
+            "    return (risk~=nil and (risk.disengage==true or risk.laneExit~=nil)) or J.LaneWithdrawalActive(bot)\r\n",
+            "end\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 780,
+          "before": [
+            "    local withdrawing=withdrawalOwnsTangoAction(at)\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 783,
+          "before": [],
+          "after": [
+            "    local withdrawing=J.LaneWithdrawalActive(bot)\r\n"
+          ]
+        },
+        {
+          "startLine": 836,
+          "before": [
+            "    if withdrawalOwnsTangoAction(at) then\r\n"
+          ],
+          "after": [
+            "    if J.LaneWithdrawalActive(bot) then\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

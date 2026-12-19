@@ -4167,10 +4167,19 @@ function J.ShouldDisengageLane(bot, selected)
 end
 
 
--- Item callbacks can precede TeamRoam on the frame a previous step ends.
--- Refresh the same cached decision and leave all movement to that mode.
+-- One claim query for the controlled actor's item selection and writer.
+-- Generic emergency movement is not limited to the ordinary trade pilots.
+-- Keep an existing fixed leg; otherwise refresh the same live decision,
+-- even when the item callback follows the movement on another game tick.
+-- This query neither creates a lease nor writes a replacement action.
 function J.LaneWithdrawalActive(bot)
-    if not eligibleForTradeRetreat(bot,DotaTime()) then return false end
+    if bot~=GetBot() or not bot:IsAlive() then return false end
+    local at=DotaTime()
+    local leg=bot.publicLaneRetreat
+    if leg and leg.started<=at and at<leg.deadline and not leg.completed then return true end
+    local observation=bot.publicLaneThreat
+    local current=observation and observation.at==at and observation.risk or nil
+    if current and (current.disengage==true or current.laneExit~=nil) then return true end
     local emergency,risk=J.ShouldDisengageLane(bot)
     return emergency or (risk~=nil and risk.laneExit~=nil)
 end

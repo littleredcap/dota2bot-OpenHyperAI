@@ -764,23 +764,15 @@ end
 -- Only observe the existing withdrawal owner. A gift must not replace a
 -- submitted step or a current winning retreat decision; an old observation
 -- and an arrived/expired step cannot claim the next ordinary action.
-local function withdrawalOwnsTangoAction(at)
-    local leg=bot.publicLaneRetreat
-    if leg and leg.started<=at and at<leg.deadline and not leg.completed then return true end
-    local observation=bot.publicLaneThreat
-    local risk=observation and observation.at==at and observation.risk or nil
-    return (risk~=nil and (risk.disengage==true or risk.laneExit~=nil)) or J.LaneWithdrawalActive(bot)
-end
-
 -- Self-use may heal during withdrawal, but a tree outside actual cast
 -- range would issue a new approach. Check again when the item writer runs.
 local function tangoTreeAllowed(item,tree,loc,distance)
     if loc==nil or not IsLocationVisible(loc) or not IsLocationPassable(loc)
         or J.IsAttacking(bot) or bot:NumQueuedActions()>0 then return false end
     local at=DotaTime()
-    local withdrawing=withdrawalOwnsTangoAction(at)
     local range=item:GetCastRange()
     if range and range>0 and distance<=range then return true end
+    local withdrawing=J.LaneWithdrawalActive(bot)
     local reason
     if withdrawing then
         reason="withdrawal"
@@ -834,7 +826,7 @@ local function shareTangoAllowed(item,ally)
         end
         return false
     end
-    if withdrawalOwnsTangoAction(at) then
+    if J.LaneWithdrawalActive(bot) then
         -- Otherwise-qualified candidates only; this is a throttled trace,
         -- never an opportunity count or another ownership timer.
         if bot.xingyiLaneSafetyTrace and at>=(bot.xyShareYieldTraceAt or -90)+1 then

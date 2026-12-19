@@ -448,6 +448,109 @@ test('trace gives the route veto once across repeated checks',function()
  assert(#lines==1 and lines[1]:find('reason=approach-enemy',1,true))
 end)
 
+-- R403: Warlock emergency owns movement without an ordinary pilot leg.
+local function emergencyNonPilot()
+ local s=setup(false,'warlock');s.clock=505.533;s.bot.hp=93;s.bot.maxhp=840;s.mode=16
+ s.env.LANE_TOP=1;s.env.LANE_BOT=3;s.bot.GetAssignedLane=function()return 1 end
+ s.item.GetCastRange=function()return 165 end;s.treeOrder={1};s.trees[1].x=523.6
+ s.friendlyTowers={s.unit(200)};s.nearby={s.unit(-700)};s.bot.recent=true
+ s.j.GetLocationTowardDistanceLocation=function(_,_,distance)return{x=distance,y=0}end
+ s.bot.publicLaneRetreat=nil
+ s.bot.publicLaneThreat={at=505.4,hp=199,x=0,y=0,teleporting=false,risk={disengage=true,damage=468}}
+ s.queryCount=0;s.j.ShouldDisengageLane=function()
+  s.queryCount=s.queryCount+1;return true,{disengage=true,damage=468}
+ end
+ return s
+end
+test('nonpilot emergency must be refreshed before selecting a walking Tango',function()
+ local s=emergencyNonPilot();local d=s.x.ConsiderItemDesire.item_tango(s.item)
+ assert(d==0,'earlier emergency was ignored after the callback clock advanced')
+ assert(s.queryCount>0,'own current decision never refreshed')
+end)
+test('nonpilot emergency must be refreshed again by the original Tango writer',function()
+ local s=emergencyNonPilot();assert(s.x.SetUseItem(s.item,1,'tree','near tower')==false and #s.actions==0,
+  'Tango native approach replaced the active emergency move')
+ assert(s.queryCount>0,'submit gate ignored own current emergency')
+end)
+
+test('DragonKnight emergency uses the same item action claim',function()
+ local s=emergencyNonPilot();s.bot.name='npc_dota_hero_dragon_knight'
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')==false and #s.actions==0 and s.queryCount>0)
+end)
+test('mid Sniper emergency uses the same item action claim',function()
+ local s=emergencyNonPilot();s.bot.name='npc_dota_hero_sniper';s.bot.GetAssignedLane=function()return 2 end
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')==false and #s.actions==0 and s.queryCount>0)
+end)
+test('a valid existing leg is not renewed or re-estimated by an item query',function()
+ local s=emergencyNonPilot();local leg={started=505,deadline=507,destination={x=-500,y=0}};s.bot.publicLaneRetreat=leg
+ s.j.ShouldDisengageLane=function()error('active fixed leg resampled')end
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')==false and s.bot.publicLaneRetreat==leg and leg.deadline==507)
+end)
+test('an old unsafe snapshot cannot hold movement after the live danger clears',function()
+ local s=emergencyNonPilot();s.j.ShouldDisengageLane=function()s.queryCount=s.queryCount+1;return false,{}end
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')~=false and #s.actions==1 and s.queryCount>0)
+end)
+test('a newly dangerous submit rejects a previously valid long tree',function()
+ local s=emergencyNonPilot();local danger=false
+ s.j.ShouldDisengageLane=function()return danger,{disengage=danger}end
+ assert(s.x.ConsiderItemDesire.item_tango(s.item)>0);danger=true
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')==false and #s.actions==0)
+end)
+test('cleared danger may release the original item writer without a new timer',function()
+ local s=emergencyNonPilot();assert(s.x.ConsiderItemDesire.item_tango(s.item)==0)
+ s.j.ShouldDisengageLane=function()return false,{}end
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')~=false and #s.actions==1)
+end)
+test('in-place healing still works during a nonpilot emergency',function()
+ local s=emergencyNonPilot();s.trees[1].x=165
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')~=false and #s.actions==1 and s.actions[1][1]=='tree')
+end)
+test('an unknown range cannot certify in-place healing during emergency',function()
+ local s=emergencyNonPilot();s.trees[1].x=100;s.item.GetCastRange=function()return 0 end
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')==false and #s.actions==0)
+end)
+test('a committed queue remains protected before claim refresh',function()
+ local s=emergencyNonPilot();s.queued=1
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')==false and #s.actions==0 and s.queryCount==0)
+end)
+test('a committed attack remains protected before claim refresh',function()
+ local s=emergencyNonPilot();s.j.IsAttacking=function()return true end
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')==false and #s.actions==0 and s.queryCount==0)
+end)
+test('an ongoing spell still prevents the real item hooks from casting Tango',function()
+ local s=emergencyNonPilot();s.bot.IsUsingAbility=function()return true end;s:tick()
+ assert(#s.actions==0)
+end)
+test('foreign actor queries cannot mutate another actors withdrawal state',function()
+ local s=emergencyNonPilot();local ally=s.unit(100);s.j.ShouldDisengageLane=function()error('foreign actor refreshed')end
+ assert(not s.j.LaneWithdrawalActive(ally) and ally.publicLaneThreat==nil)
+end)
+test('dead actor cannot retain an item claim',function()
+ local s=emergencyNonPilot();s.bot.dead=true;s.bot.publicLaneRetreat={started=505,deadline=507}
+ s.j.ShouldDisengageLane=function()error('dead actor refreshed')end;assert(not s.j.LaneWithdrawalActive(s.bot))
+end)
+test('a leg expiring now must use the live decision',function()
+ local s=emergencyNonPilot();s.bot.publicLaneRetreat={started=504,deadline=s.clock}
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')==false and s.queryCount>0)
+end)
+test('completed legs cannot block a live safe approach',function()
+ local s=emergencyNonPilot();s.bot.publicLaneRetreat={started=505,deadline=507,completed=true}
+ s.j.ShouldDisengageLane=function()return false,{}end
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')~=false and #s.actions==1)
+end)
+test('a clock rollback does not activate a future leg',function()
+ local s=emergencyNonPilot();s.bot.publicLaneRetreat={started=506,deadline=507}
+ s.j.ShouldDisengageLane=function()return false,{}end
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')~=false and #s.actions==1)
+end)
+test('ordinary safe Warlock walking recovery remains available',function()
+ local s=emergencyNonPilot();s.bot.publicLaneThreat=nil;s.j.ShouldDisengageLane=function()return false,{}end;s:expect(1)
+end)
+test('original short-exit reason alone is still a real current claim',function()
+ local s=emergencyNonPilot();s.j.ShouldDisengageLane=function()return false,{laneExit={reason='control-exposure'}}end
+ assert(s.x.SetUseItem(s.item,1,'tree','tree')==false and #s.actions==0)
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R315 Tango tree selection: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R315 Tango tree regression')

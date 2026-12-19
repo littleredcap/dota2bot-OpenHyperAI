@@ -63,7 +63,7 @@ local function testFirst()
     local leg=assert(s.bot.publicLaneRetreat)
     assert(#s.movements()==1 and s.movements()[1]==leg.destination and s.bot:GetTarget()==nil)
     assert(s.env.GetUnitToLocationDistance(s.tower,leg.destination)>s.env.GetUnitToUnitDistance(s.tower,s.bot))
-    assert(not s.j.LaneWithdrawalActive(s.bot),'ordinary trade pilot expanded')
+    assert(s.j.LaneWithdrawalActive(s.bot),'active withdrawal lost item claim'); assert(not s.bot.publicLaneThreat.risk.sideLaneRetreatRouting,'ordinary trade pilot expanded')
 end
 
 local function follow()
@@ -146,7 +146,7 @@ test('R388 visible crossfire reserves a short exit outside tower protection',fun
  assert(#s.actions==0 and not s.bot.publicLaneRetreat)
  s.clock=s.clock+.033;s.bot.v.mode,s.bot.v.target=16,nil;s.roam.Think()
  assert(#s.movements()==1 and s.bot.publicLaneRetreat)
- assert(not s.j.LaneWithdrawalActive(s.bot),'ordinary trade pilot expanded')
+ assert(s.j.LaneWithdrawalActive(s.bot),'active withdrawal lost item claim'); assert(not s.bot.publicLaneThreat.risk.sideLaneRetreatRouting,'ordinary trade pilot expanded')
 end)
 
 test('early break',testFirst)
