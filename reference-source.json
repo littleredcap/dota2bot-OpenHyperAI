@@ -94,7 +94,7 @@
   "runtimeStatus": "R380/7030: native path estimate adopted once, actual near pickup still diverged with rune entity retained. Mirror+254/+778/0:0,team+3750,8:0,own0 deaths; current cohort1 valid1 numeric pass, not complete; offline3757/181/95 and strict source/mirror16 passed; no build.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "2ee36fe66cf5a61dbcbbd0b75293fe4e0a77353c05461ebb95279d21eb9f6692",
+    "ability_item_usage_generic.lua": "ef1543480f2254421b36b76c0e1a4538b99cbbeee1ac531b8585b665873eff61",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "67cce04775eaa51e3020436c30619cd0c54f9482f0a907be830794ab833c22b5"
+    "FunLib/jmz_func.lua": "277e68e3fb4e1d301ab431f2bc6b712dfadeb7049b60cc0789bd43b25a63e75b"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -787,6 +787,14 @@
           "MID-FIELD-SELECTED-RECEIPT"
         ],
         "patchSha256": "306ea5f2dc23568c30d3ba66f6bd26f4281472d60a16663b7d38f61dd8eaba5d"
+      },
+      {
+        "kind": "courier-observation-precedence",
+        "issues": [
+          "COURIER-OBSERVATION-PRECEDENCE",
+          "COURIER-PRIMARY-BODY"
+        ],
+        "patchSha256": "af86768cd0f86aa1c37e2733c36848b725edca954a5a5f96adf937d5c7e0a760"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -953,9 +961,10 @@
       {
         "kind": "courier-observation-precedence",
         "issues": [
-          "COURIER-OBSERVATION-PRECEDENCE"
+          "COURIER-OBSERVATION-PRECEDENCE",
+          "COURIER-PRIMARY-BODY"
         ],
-        "patchSha256": "d77dac776241cd7784ee0684a77463bd961ee4e317be153a76550e760b0d2736"
+        "patchSha256": "af86768cd0f86aa1c37e2733c36848b725edca954a5a5f96adf937d5c7e0a760"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -2018,31 +2027,32 @@
   "validation": {
     "lua51Syntax": 183,
     "luaTestEntries": 97,
-    "behaviorChecks": 3937,
+    "behaviorChecks": 3940,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R393 courier observation:3937 behaviors/183Lua5.1syntax/97entries and strict76source/53heroes pass;no build,new behavior unplayed.",
-    "expectedBehaviorChecks": 3937,
+    "status": "Courier observation with shared primary-body identity:3940 behaviors/183Lua5.1syntax/97entries,strict76source/53heroes pass;no build,new behavior unplayed.",
+    "expectedBehaviorChecks": 3940,
     "lastCompleteVerification": {
-      "behaviorParent": "f343096073a3c322ad25f694621fe09e74360821",
+      "behaviorParent": "541d4df60d1d234ab8a1881124907e4daf28b511",
       "verifiedSourceSHA256": {
-        "ability_item_usage_generic.lua": "2ee36fe66cf5a61dbcbbd0b75293fe4e0a77353c05461ebb95279d21eb9f6692"
+        "ability_item_usage_generic.lua": "ef1543480f2254421b36b76c0e1a4538b99cbbeee1ac531b8585b665873eff61",
+        "FunLib/jmz_func.lua": "277e68e3fb4e1d301ab431f2bc6b712dfadeb7049b60cc0789bd43b25a63e75b"
       },
       "lua51Syntax": 183,
       "luaTestEntries": 97,
-      "behaviorChecks": 3937,
+      "behaviorChecks": 3940,
       "evidence": "docs/BOT_R393_COURIER_OBSERVATION_REVIEW.md",
-      "fullLogSha256": "8bda547a2b4acf5a5ece99ddf9eb28cad679cd45fea6cfdbc71025621bfe3e57",
+      "fullLogSha256": "c29d1c7bda7ed09d4ff59d2da656f1b57ee13d0c0d4b1a2fbe624ed21b2a340d",
       "noBuild": true,
       "newBehaviorLiveMatches": 0
     },
-    "targetedBehaviorChecks": 773,
+    "targetedBehaviorChecks": 776,
     "targetedLuaTestEntries": 11,
-    "modifiedLuaSyntaxChecks": 2,
+    "modifiedLuaSyntaxChecks": 3,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,
@@ -2062,7 +2072,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "8bda547a2b4acf5a5ece99ddf9eb28cad679cd45fea6cfdbc71025621bfe3e57"
+    "fullLogSha256": "c29d1c7bda7ed09d4ff59d2da656f1b57ee13d0c0d4b1a2fbe624ed21b2a340d"
   },
   "liveMatches": [
     {

@@ -21,6 +21,9 @@ local function scene()
  s.j.GetAlliesNearLoc=function()return s.escort and{s.bot}or{}end
  s.j.IsValidHero=function(u)return u and not u:IsNull()and u:CanBeSeen()and u:IsAlive()and u:IsHero()end
  s.j.IsSuspiciousIllusion=function(u)return u.illusion==true end
+ local real=dofile('tests/baseline/opening_trade_fixture.lua')().j
+ real.IsSuspiciousIllusion=function(u)return s.j.IsSuspiciousIllusion(u)end
+ s.j.GetVisiblePrimaryPlayerID=function(u)return real.GetVisiblePrimaryPlayerID(u)end
  s.x.IsEnemyHeroAroundSecretShop=function()return false end
  function s:enemy(x,id)
   local u=self.unit(x);u.range=150;u.name='npc_dota_hero_dragon_knight'
@@ -107,6 +110,14 @@ test('the sole courier callback still orders one return for actual range danger'
  local s=scene();s.visible={s:enemy(200)};s.courierState=5;s.env.COURIER_STATE_DELIVERING_ITEMS=5
  s.env.CourierUsageThink();assert(#s.orders==1 and s.orders[1].action==s.env.COURIER_ACTION_RETURN_STASH_ITEMS)
 end)
+test('a visible Tempest Double cannot erase the unseen main hero',function()
+ local s=scene();local e=s:enemy(1200);e.modifiers={modifier_arc_warden_tempest_double=true};s.visible={e};s:memory(5,700);assert(s:danger())
+end)
+for _,name in ipairs({'npc_dota_hero_meepo','npc_dota_hero_monkey_king'})do
+ test('non-unique hero bodies retain public history '..name,function()
+  local s=scene();local e=s:enemy(1200);e.name=name;s.visible={e};s:memory(5,700);assert(s:danger())
+ end)
+end
 for _,e in ipairs(errors)do print(e)end
 print('Courier observation: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,table.concat(errors,' / '))

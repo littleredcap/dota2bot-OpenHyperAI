@@ -189,6 +189,15 @@ local function visibleSourceIdentity(unit,suspicious)
     return unit,player,name
 end
 
+-- Only an unambiguous visible primary body may supersede its player's
+-- unseen-location hint. Reuse the same identity rules as other observers;
+-- clones and multiple-body heroes must not hide an unobserved main body.
+function J.GetVisiblePrimaryPlayerID(unit)
+    if not J.IsValidHero(unit) then return nil end
+    local identity,player=visibleSourceIdentity(unit,J.IsSuspiciousIllusion(unit))
+    if type(identity)=="string" then return player end
+end
+
 local function publicSourceState(bot)
     local at=DotaTime()
     local state=bot.publicSourceIdentity

@@ -590,10 +590,8 @@ function X.IsCourierTargetedByUnit( courier )
         for _,enemy in pairs(pool) do
             -- A known illusion may still attack, but cannot replace the
             -- last public location of the unobserved real player.
-            if J.IsValidHero(enemy) and not enemy:IsIllusion() and not J.IsSuspiciousIllusion(enemy) then
-                local id=enemy:GetPlayerID()
-                if type(id)=="number" and id>=0 then currentlyVisible[id]=true end
-            end
+            local id=J.GetVisiblePrimaryPlayerID(enemy)
+            if id~=nil then currentlyVisible[id]=true end
         end
     end
     for _,id in pairs(GetTeamPlayers(GetOpposingTeam())) do
