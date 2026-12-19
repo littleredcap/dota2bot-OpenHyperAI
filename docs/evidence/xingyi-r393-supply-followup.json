@@ -1,0 +1,725 @@
+{
+  "round": 393,
+  "matchId": "9154190666",
+  "supply": {
+    "round": 393,
+    "matchId": "9154190666",
+    "shipments": [
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "purchase": 179.433,
+        "received": 253.2,
+        "phaseTimes": [
+          {
+            "phase": "firstObservedNewPack",
+            "seconds": 180.2,
+            "container": "SkeletonKing",
+            "slot": 10,
+            "charges": 3,
+            "heroHP": 435,
+            "heroMaxHP": 820
+          },
+          {
+            "phase": "firstStash",
+            "seconds": 180.2,
+            "container": "SkeletonKing",
+            "slot": 10,
+            "charges": 3,
+            "heroHP": 435,
+            "heroMaxHP": 820
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 219.2,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 762,
+            "heroMaxHP": 820
+          },
+          {
+            "phase": "firstReceivedSameHandle",
+            "seconds": 253.2,
+            "container": "SkeletonKing",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 573,
+            "heroMaxHP": 950
+          }
+        ],
+        "orders": [
+          {
+            "t": "178.333",
+            "state": "3",
+            "danger": "true",
+            "reason": "recent-enemy",
+            "pos": "5541,-3923",
+            "stash": "item_recipe_magic_wand",
+            "cargo": "item_gauntlets,item_recipe_bracer"
+          },
+          {
+            "t": "218.900",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6414,-6290",
+            "stash": "item_recipe_magic_wand,item_tango,item_gauntlets,item_recipe_bracer",
+            "cargo": "none"
+          }
+        ],
+        "transitions": [
+          {
+            "t": "173.667",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "4187,-4237",
+            "stash": "item_recipe_magic_wand",
+            "cargo": "item_gauntlets,item_recipe_bracer"
+          },
+          {
+            "t": "178.333",
+            "state": "3",
+            "danger": "true",
+            "reason": "recent-enemy",
+            "pos": "5541,-3923",
+            "stash": "item_recipe_magic_wand",
+            "cargo": "item_gauntlets,item_recipe_bracer"
+          },
+          {
+            "t": "183.333",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "4093,-4357",
+            "stash": "item_recipe_magic_wand,item_tango",
+            "cargo": "item_gauntlets,item_recipe_bracer"
+          },
+          {
+            "t": "218.900",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6414,-6290",
+            "stash": "item_recipe_magic_wand,item_tango,item_gauntlets,item_recipe_bracer",
+            "cargo": "none"
+          },
+          {
+            "t": "218.933",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6414,-6290",
+            "stash": "none",
+            "cargo": "item_tango,item_gauntlets,item_recipe_magic_wand,item_recipe_bracer"
+          },
+          {
+            "t": "252.400",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "4606,-6223",
+            "stash": "none",
+            "cargo": "none"
+          }
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "purchase": 226.467,
+        "received": 306.2,
+        "phaseTimes": [
+          {
+            "phase": "firstObservedNewPack",
+            "seconds": 227.2,
+            "container": "ShadowShaman",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 562,
+            "heroMaxHP": 720
+          },
+          {
+            "phase": "firstStash",
+            "seconds": 227.2,
+            "container": "ShadowShaman",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 562,
+            "heroMaxHP": 720
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 274.2,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 250,
+            "heroMaxHP": 760
+          },
+          {
+            "phase": "firstReceivedSameHandle",
+            "seconds": 306.2,
+            "container": "ShadowShaman",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 300,
+            "heroMaxHP": 760
+          }
+        ],
+        "orders": [
+          {
+            "t": "236.233",
+            "state": "3",
+            "danger": "true",
+            "reason": "recent-enemy",
+            "pos": "5056,-5916",
+            "stash": "item_tango",
+            "cargo": "item_recipe_null_talisman"
+          },
+          {
+            "t": "273.633",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6397,-6319",
+            "stash": "item_tango,item_recipe_null_talisman",
+            "cargo": "none"
+          }
+        ],
+        "transitions": [
+          {
+            "t": "222.433",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "911,-6425",
+            "stash": "none",
+            "cargo": "item_recipe_null_talisman"
+          },
+          {
+            "t": "228.433",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "2711,-6427",
+            "stash": "item_tango",
+            "cargo": "item_recipe_null_talisman"
+          },
+          {
+            "t": "236.233",
+            "state": "3",
+            "danger": "true",
+            "reason": "recent-enemy",
+            "pos": "5056,-5916",
+            "stash": "item_tango",
+            "cargo": "item_recipe_null_talisman"
+          },
+          {
+            "t": "241.233",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "3577,-6166",
+            "stash": "item_tango",
+            "cargo": "item_recipe_null_talisman"
+          },
+          {
+            "t": "273.633",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6397,-6319",
+            "stash": "item_tango,item_recipe_null_talisman",
+            "cargo": "none"
+          },
+          {
+            "t": "273.667",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6397,-6319",
+            "stash": "none",
+            "cargo": "item_tango,item_recipe_null_talisman"
+          },
+          {
+            "t": "305.900",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "4238,-6441",
+            "stash": "none",
+            "cargo": "none"
+          }
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "purchase": 296.433,
+        "received": 331.2,
+        "phaseTimes": [
+          {
+            "phase": "firstObservedNewPack",
+            "seconds": 297.2,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 816,
+            "heroMaxHP": 1010
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 297.2,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 816,
+            "heroMaxHP": 1010
+          },
+          {
+            "phase": "firstReceivedSameHandle",
+            "seconds": 331.2,
+            "container": "SkeletonKing",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 609,
+            "heroMaxHP": 1010
+          }
+        ],
+        "orders": [
+          {
+            "t": "296.433",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6928,-6416",
+            "stash": "item_tango",
+            "cargo": "none"
+          }
+        ],
+        "transitions": [
+          {
+            "t": "291.133",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6928,-6416",
+            "stash": "none",
+            "cargo": "none"
+          },
+          {
+            "t": "296.433",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6928,-6416",
+            "stash": "item_tango",
+            "cargo": "none"
+          },
+          {
+            "t": "296.467",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6928,-6416",
+            "stash": "none",
+            "cargo": "item_tango"
+          },
+          {
+            "t": "328.467",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "4258,-6148",
+            "stash": "item_boots",
+            "cargo": "item_tango"
+          },
+          {
+            "t": "330.400",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "4863,-6211",
+            "stash": "item_boots",
+            "cargo": "none"
+          }
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "purchase": 453.533,
+        "received": 517.2,
+        "phaseTimes": [
+          {
+            "phase": "firstObservedNewPack",
+            "seconds": 454.2,
+            "container": "ShadowShaman",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 427,
+            "heroMaxHP": 800
+          },
+          {
+            "phase": "firstStash",
+            "seconds": 454.2,
+            "container": "ShadowShaman",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 427,
+            "heroMaxHP": 800
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 484.2,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 343,
+            "heroMaxHP": 800
+          },
+          {
+            "phase": "firstReceivedSameHandle",
+            "seconds": 517.2,
+            "container": "ShadowShaman",
+            "slot": 4,
+            "charges": 3,
+            "heroHP": 447,
+            "heroMaxHP": 800
+          }
+        ],
+        "orders": [
+          {
+            "t": "449.400",
+            "state": "3",
+            "danger": "true",
+            "reason": "recent-enemy",
+            "pos": "4666,-5283",
+            "stash": "none",
+            "cargo": "item_boots"
+          },
+          {
+            "t": "483.900",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6300,-6447",
+            "stash": "item_tango,item_boots",
+            "cargo": "none"
+          }
+        ],
+        "transitions": [
+          {
+            "t": "448.133",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "4271,-5204",
+            "stash": "none",
+            "cargo": "item_boots"
+          },
+          {
+            "t": "449.400",
+            "state": "3",
+            "danger": "true",
+            "reason": "recent-enemy",
+            "pos": "4666,-5283",
+            "stash": "none",
+            "cargo": "item_boots"
+          },
+          {
+            "t": "454.400",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "3106,-5448",
+            "stash": "item_tango",
+            "cargo": "item_boots"
+          },
+          {
+            "t": "483.900",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6300,-6447",
+            "stash": "item_tango,item_boots",
+            "cargo": "none"
+          },
+          {
+            "t": "483.933",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6300,-6447",
+            "stash": "none",
+            "cargo": "item_tango,item_boots"
+          },
+          {
+            "t": "516.600",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "4719,-5832",
+            "stash": "none",
+            "cargo": "none"
+          }
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_skeleton_king",
+        "purchase": 455.8,
+        "received": 528.2,
+        "phaseTimes": [
+          {
+            "phase": "firstObservedNewPack",
+            "seconds": 456.2,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 651,
+            "heroMaxHP": 1010
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 456.2,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 651,
+            "heroMaxHP": 1010
+          },
+          {
+            "phase": "firstReceivedSameHandle",
+            "seconds": 528.2,
+            "container": "SkeletonKing",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 330,
+            "heroMaxHP": 1070
+          }
+        ],
+        "orders": [
+          {
+            "t": "455.800",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6928,-6416",
+            "stash": "item_tango",
+            "cargo": "none"
+          },
+          {
+            "t": "490.067",
+            "state": "3",
+            "danger": "true",
+            "reason": "recent-enemy",
+            "pos": "5236,-4858",
+            "stash": "none",
+            "cargo": "item_tango"
+          },
+          {
+            "t": "510.567",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-1429,-5712",
+            "stash": "none",
+            "cargo": "item_tango"
+          }
+        ],
+        "transitions": [
+          {
+            "t": "451.700",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-5926,-6377",
+            "stash": "none",
+            "cargo": "none"
+          },
+          {
+            "t": "452.900",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6318,-6392",
+            "stash": "none",
+            "cargo": "none"
+          },
+          {
+            "t": "455.800",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6928,-6416",
+            "stash": "item_tango",
+            "cargo": "none"
+          },
+          {
+            "t": "455.833",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6928,-6416",
+            "stash": "none",
+            "cargo": "item_tango"
+          },
+          {
+            "t": "490.067",
+            "state": "3",
+            "danger": "true",
+            "reason": "recent-enemy",
+            "pos": "5236,-4858",
+            "stash": "none",
+            "cargo": "item_tango"
+          },
+          {
+            "t": "495.067",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "3643,-5062",
+            "stash": "none",
+            "cargo": "item_tango"
+          },
+          {
+            "t": "510.600",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-1429,-5712",
+            "stash": "none",
+            "cargo": "item_tango"
+          },
+          {
+            "t": "527.700",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "4048,-6291",
+            "stash": "none",
+            "cargo": "none"
+          }
+        ]
+      },
+      {
+        "hero": "npc_dota_hero_shadow_shaman",
+        "purchase": 524.933,
+        "received": 584.2,
+        "phaseTimes": [
+          {
+            "phase": "firstObservedNewPack",
+            "seconds": 525.2,
+            "container": "ShadowShaman",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 475,
+            "heroMaxHP": 800
+          },
+          {
+            "phase": "firstStash",
+            "seconds": 525.2,
+            "container": "ShadowShaman",
+            "slot": 9,
+            "charges": 3,
+            "heroHP": 475,
+            "heroMaxHP": 800
+          },
+          {
+            "phase": "firstCourier",
+            "seconds": 551.2,
+            "container": "courier",
+            "slot": 0,
+            "charges": 3,
+            "heroHP": 637,
+            "heroMaxHP": 860
+          },
+          {
+            "phase": "firstReceivedSameHandle",
+            "seconds": 584.2,
+            "container": "ShadowShaman",
+            "slot": 2,
+            "charges": 3,
+            "heroHP": 241,
+            "heroMaxHP": 840
+          }
+        ],
+        "orders": [
+          {
+            "t": "550.700",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6288,-6468",
+            "stash": "item_tango,item_wind_lace",
+            "cargo": "none"
+          }
+        ],
+        "transitions": [
+          {
+            "t": "520.600",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "3441,-5906",
+            "stash": "none",
+            "cargo": "none"
+          },
+          {
+            "t": "526.600",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "1524,-6017",
+            "stash": "item_tango",
+            "cargo": "none"
+          },
+          {
+            "t": "548.600",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-5589,-6428",
+            "stash": "item_tango,item_wind_lace",
+            "cargo": "none"
+          },
+          {
+            "t": "550.700",
+            "state": "AT_BASE",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6288,-6468",
+            "stash": "item_tango,item_wind_lace",
+            "cargo": "none"
+          },
+          {
+            "t": "550.733",
+            "state": "3",
+            "danger": "false",
+            "reason": "none",
+            "pos": "-6288,-6468",
+            "stash": "none",
+            "cargo": "item_tango,item_wind_lace"
+          },
+          {
+            "t": "583.400",
+            "state": "RETURNING",
+            "danger": "false",
+            "reason": "none",
+            "pos": "5051,-5579",
+            "stash": "none",
+            "cargo": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "firstDeny": {
+    "actor": "ownDragonKnight",
+    "gameClock": 104.533,
+    "damage": 60,
+    "target": "friendlyMeleeCreep",
+    "lastHitCredit": "enemyMeleeCreep",
+    "otherDamageOnFinalEvent": 6,
+    "actionSourceEvidence": "104.000actualTeamRoam16/Attack4/friendlycreep;104.533originalselectedsubmitseesexpiredtarget",
+    "unknown": "exact prediction at admission,damage roll and same-tick arrival ordering;do not attribute to one numeric threshold"
+  }
+}
