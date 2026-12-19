@@ -753,6 +753,104 @@ test('a queued zero-point Tail approach is still interceptable',function()
     assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_shackles')
 end)
 
+-- R401: native own channel time was zero before the first real 2.4s bind.
+local function coldBind(s,native,special)
+    local ability=s.abilities['shadow_shaman_shackles']
+    ability.GetChannelTime=function()return native end
+    if special~=nil then
+        local old=ability.GetSpecialValueFloat
+        ability.GetSpecialValueFloat=function(self,key)
+            if key=='channel_time' then return special end
+            return old(self,key)
+        end
+    end
+    return ability
+end
+test('cold own native zero resolves the current fractional special',function()
+    local s=openingShackles();local e=coldBind(s,0)
+    local duration,source=s.j.GetOwnChannelDuration(e)
+    assert(duration==2.4 and source=='special')
+end)
+test('negative own native timing uses the current special',function()
+    local s=openingShackles();assert(s.j.GetOwnChannelDuration(coldBind(s,-1))==2.4)
+end)
+test('nonfinite own native timing uses the current special',function()
+    local s=openingShackles();assert(s.j.GetOwnChannelDuration(coldBind(s,math.huge))==2.4)
+end)
+test('NaN own native timing uses the current special',function()
+    local s=openingShackles();assert(s.j.GetOwnChannelDuration(coldBind(s,0/0))==2.4)
+end)
+test('a missing native method can use an owned special',function()
+    local s=openingShackles();local e=coldBind(s,0);e.GetChannelTime=nil
+    assert(s.j.GetOwnChannelDuration(e)==2.4)
+end)
+test('a valid native duration keeps authority without a new special read',function()
+    local s=openingShackles();local e=coldBind(s,3.6)
+    e.GetSpecialValueFloat=function()error('unexpected fallback read')end
+    local duration,source=s.j.GetOwnChannelDuration(e);assert(duration==3.6 and source=='native')
+end)
+test('zero timing from both inputs stays unknown',function()
+    local s=openingShackles();local duration,source=s.j.GetOwnChannelDuration(coldBind(s,0,0))
+    assert(duration==nil and source=='unknown')
+end)
+test('nonfinite special cannot fabricate a channel duration',function()
+    local s=openingShackles();assert(s.j.GetOwnChannelDuration(coldBind(s,0,math.huge))==nil)
+end)
+test('NaN special cannot fabricate a channel duration',function()
+    local s=openingShackles();assert(s.j.GetOwnChannelDuration(coldBind(s,0,0/0))==nil)
+end)
+test('the owned special remains level dependent and fractional',function()
+    local s=openingShackles();local e=coldBind(s,0);e.level=2
+    assert(s.j.GetOwnChannelDuration(e)==3.0)
+end)
+test('cold native zero no longer bypasses unsafe offensive admission',function()
+    local s=openingShackles();coldBind(s,0);s.module.SkillsComplement()
+    assert(#s.actions==0,'cold channel bypassed the independent control gate')
+end)
+test('cold native zero no longer removes a valid defensive bind',function()
+    local s=selfBind();coldBind(s,0);s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_shackles')
+end)
+test('unknown own duration does not authorize an offensive stationary cast',function()
+    local s=openingShackles();coldBind(s,0,0);s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('unknown own duration does not fabricate a defensive time window',function()
+    local s=selfBind();coldBind(s,0,0);s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('cold duration does not override an already queued action',function()
+    local s=selfBind();local e=coldBind(s,0);s.bot.NumQueuedActions=function()return 1 end
+    e.GetChannelTime=function()error('timing queried before action protection')end
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('cold duration does not replace the earlier escape spell',function()
+    local s=selfBind();coldBind(s,0);s:activate('shadow_shaman_ether_shock',2)
+    s.module.ConsiderQ=function()return .9,s.target,'Q-Retreat','escape'end
+    s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock')
+end)
+test('a healthy cold offensive bind remains possible',function()
+    local s=openingShackles();coldBind(s,0);s.bot.hp=620
+    s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_shackles')
+end)
+test('cold admission retains public information and never reads enemy private cooldown',function()
+    local s=openingShackles();coldBind(s,0)
+    function s.stun:GetCooldownTimeRemaining()error('private enemy cooldown')end
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('resolved first-channel time reaches the actual risk horizon',function()
+    local s=openingShackles();coldBind(s,0);local seen=false
+    s.j.GetVisibleThreatBudget=function(_,h,landing,lane)
+        assert(math.abs(h-2.7)<0.0001 and not landing and lane==true)
+        seen=true;return {damage=276}
+    end
+    s.module.SkillsComplement();assert(#s.actions==0 and seen)
+end)
+test('outside early lanes the original offensive policy reads no new timing',function()
+    local s=openingShackles();s.clock=600;local e=coldBind(s,0)
+    e.GetChannelTime=function()error('out-of-scope timing read')end
+    e.GetSpecialValueFloat=function()error('out-of-scope special read')end
+    assert(s.j.CanStartOffensiveLaneChannel(s.bot,e,s.target)==true)
+end)
+
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)

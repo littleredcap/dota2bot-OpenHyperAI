@@ -2650,11 +2650,27 @@ function J.IsCastInterruptStillPossible(bot,target,ability)
     return own<other
 end
 
+-- Own queued channel timing can be zero before the first cast (R401).
+-- A missing timing is not proof that a known stationary channel is instant.
+-- Prefer a valid native value; otherwise use the owned ability's current
+-- special value. This does not inspect enemy readiness or submit an action.
+function J.GetOwnChannelDuration(ability)
+    if ability==nil then return nil,"missing" end
+    local function positive(value)
+        return type(value)=="number" and value==value and value>0 and value<math.huge
+    end
+    local duration=type(ability.GetChannelTime)=="function" and ability:GetChannelTime() or nil
+    if positive(duration) then return duration,"native" end
+    local special=type(ability.GetSpecialValueFloat)=="function" and ability:GetSpecialValueFloat("channel_time") or nil
+    if positive(special) then return special,"special" end
+    return nil,"unknown"
+end
+
 -- In early side lanes an offensive bind can expose the caster to another controller.
 function J.CanStartOffensiveLaneChannel(bot, ability, target)
     if not eligibleForTradeRetreat(bot, DotaTime()) or not target:CanBeSeen() then return true end
-    local duration = ability:GetChannelTime()
-    if duration <= 0 then return true end
+    local duration = J.GetOwnChannelDuration(ability)
+    if duration==nil then return false end
     local horizon = math.max(0, ability:GetCastPoint()) + duration
     local control, arrival = visibleChannelControl(bot, horizon, target, true)
     if not control then return true end
@@ -4201,8 +4217,8 @@ function J.GetLaneSelfPeelChannel(bot,ability,enemies)
         or bot:IsInvisible() or J.CanNotUseAbility(bot) or J.CanNotUseAction(bot) or J.IsAttacking(bot)
         or bot:GetCurrentActiveAbility() or bot:HasModifier("modifier_flask_healing")
         or bot:HasModifier("modifier_warlock_fatal_bonds") then return end
-    local point,duration=ability:GetCastPoint(),ability:GetChannelTime()
-    if not (point>=0 and duration>0 and duration<math.huge) then return end
+    local point,duration=ability:GetCastPoint(),J.GetOwnChannelDuration(ability)
+    if duration==nil or not (point>=0 and duration<math.huge) then return end
     local _,risk=J.ShouldDisengageLane(bot)
     local obs=bot.publicInterruptCasts
     if not risk or not obs or obs.sampledAt~=DotaTime()

@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "de5460faad08b7395a411312e3d0d7851d1b97af",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "5f40ec54c2edafa1fcd45002158df82e424e5b6148e556efc600467541377afd",
+      "resultSha256": "b1bfc4c52cf28cf95c2ad74416e64e0c0f02975613e8e1b54b54718de01653c5",
+      "issues": [
+        "OWN-CHANNEL-DURATION-COLD-ZERO"
+      ],
+      "operations": [
+        {
+          "startLine": 2652,
+          "before": [],
+          "after": [
+            "-- Own queued channel timing can be zero before the first cast (R401).\r\n",
+            "-- A missing timing is not proof that a known stationary channel is instant.\r\n",
+            "-- Prefer a valid native value; otherwise use the owned ability's current\r\n",
+            "-- special value. This does not inspect enemy readiness or submit an action.\r\n",
+            "function J.GetOwnChannelDuration(ability)\r\n",
+            "    if ability==nil then return nil,\"missing\" end\r\n",
+            "    local function positive(value)\r\n",
+            "        return type(value)==\"number\" and value==value and value>0 and value<math.huge\r\n",
+            "    end\r\n",
+            "    local duration=type(ability.GetChannelTime)==\"function\" and ability:GetChannelTime() or nil\r\n",
+            "    if positive(duration) then return duration,\"native\" end\r\n",
+            "    local special=type(ability.GetSpecialValueFloat)==\"function\" and ability:GetSpecialValueFloat(\"channel_time\") or nil\r\n",
+            "    if positive(special) then return special,\"special\" end\r\n",
+            "    return nil,\"unknown\"\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2655,
+          "before": [
+            "    local duration = ability:GetChannelTime()\r\n",
+            "    if duration <= 0 then return true end\r\n"
+          ],
+          "after": [
+            "    local duration = J.GetOwnChannelDuration(ability)\r\n",
+            "    if duration==nil then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 4203,
+          "before": [
+            "    local point,duration=ability:GetCastPoint(),ability:GetChannelTime()\r\n",
+            "    if not (point>=0 and duration>0 and duration<math.huge) then return end\r\n"
+          ],
+          "after": [
+            "    local point,duration=ability:GetCastPoint(),J.GetOwnChannelDuration(ability)\r\n",
+            "    if duration==nil or not (point>=0 and duration<math.huge) then return end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
