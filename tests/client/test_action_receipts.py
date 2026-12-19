@@ -184,6 +184,10 @@ local ability={GetChannelTime=function()reads=reads+1;return 2.4 end,GetCastPoin
  def test_no_channel_means_no_window(self):self.run_sink(extra="env.__XYFrozenActionReceipt_20261220('before',actor,'move:1','Action_MoveToLocation',{});assert(#logs==0)")
  def test_zero_channel_api_is_explicit_not_silent(self):
   self.run_sink(extra="ability.GetChannelTime=function()return 0 end;env.__XYFrozenActionReceipt_20261220('before',actor,'cast:1','Action_UseAbility',ability);assert(#logs==1 and logs[1]:find('action%-window%-filter')and logs[1]:find('channelTime=0'))")
+ def test_cold_zero_uses_the_actual_owned_duration_resolver(self):
+  self.run_sink(extra="local s=dofile('tests/baseline/patch742_fixture.lua')('shadow_shaman');env.J=s.j;ability.GetChannelTime=function()return 0 end;ability.GetSpecialValueFloat=function(_,key)assert(key=='channel_time');return 2.4 end;env.__XYFrozenActionReceipt_20261220('before',actor,'cast:1','Action_UseAbility',ability);assert(#logs==2 and logs[1]:find('action%-window]')and logs[1]:find('nativeChannelTime=0')and logs[1]:find('resolution=special')and logs[1]:find('duration=2.400'))")
+ def test_valid_native_window_does_not_call_the_fallback(self):
+  self.run_sink(extra="env.J={GetOwnChannelDuration=function()error('unexpected fallback')end};env.__XYFrozenActionReceipt_20261220('before',actor,'cast:1','Action_UseAbility',ability);assert(#logs==2 and logs[1]:find('resolution=native'))")
  def test_after_window_cannot_claim_live_state(self):
   self.run_sink(extra='''local note=env.__XYFrozenActionReceipt_20261220
  note('before',actor,'skill:1','Action_UseAbility',ability);local count=#logs

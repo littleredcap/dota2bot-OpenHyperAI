@@ -27,13 +27,18 @@ if bot.xingyiActionReceiptTrace==true then
                 and type(ability.GetChannelTime)=="function" then
                 local duration=ability:GetChannelTime()
                 observedDuration=duration
+                local resolution="native"
+                if not (type(duration)=="number"and duration==duration and duration>0 and duration<math.huge)
+                    and J and type(J.GetOwnChannelDuration)=="function" then
+                    duration,resolution=J.GetOwnChannelDuration(ability)
+                end
                 if type(duration)=="number"and duration==duration and duration>0 and duration<math.huge then
                     local point=ability:GetCastPoint()
                     if type(point)~="number"or point~=point or point<0 then point=0 end
                     ends=at+math.min(12,duration+point+1)
                     starts=true
                     local name=type(ability.GetName)=="function" and ability:GetName() or "unavailable"
-                    print(string.format("[XY action-window] t=%.6f event=original-channel-call site=%s actor=%s ability=%s duration=%.3f point=%.3f until=%.6f",at,site,row.actor,name,duration,point,ends))
+                    print(string.format("[XY action-window] t=%.6f event=original-channel-call site=%s actor=%s ability=%s nativeChannelTime=%s resolution=%s duration=%.3f point=%.3f until=%.6f",at,site,row.actor,name,tostring(observedDuration),tostring(resolution),duration,point,ends))
                 end
             end
             if not starts then
