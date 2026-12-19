@@ -521,11 +521,23 @@ end
 
 
 function OnStart()
-	
-	
+    -- Native R392 admitted at the bid's time, but first Think followed
+    --0.133s later. Receive once here; do not renew the original pickedAt.
+    if bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and type(selectedRetreat)=="table"
+        and type(selectedRetreat.pickedAt)=="number" and selectedRetreat.selectionHandoff==nil then
+        local at=DotaTime()
+        if at>=selectedRetreat.pickedAt and at-selectedRetreat.pickedAt<=0.10 then
+            local picked={}
+            for key,value in pairs(selectedRetreat) do picked[key]=value end
+            picked.selectionHandoff={actor=bot,pickedAt=picked.pickedAt,enteredAt=at,used=false}
+            selectedRetreat=picked
+        end
+    end
 end
 
 function OnEnd()
+    local receipt=type(selectedRetreat)=="table" and selectedRetreat.selectionHandoff
+    if type(receipt)=="table" then receipt.used=true end
     channelPick=nil
     jointCreep=nil
     if channelLeg then channelLeg.done=true;channelLeg.attackAt=nil end
@@ -548,8 +560,14 @@ end
 
 function Think()
     -- Recheck the shared decision before the only escape movement writer.
-    if not bot:IsAlive() then return end
+    local receipt=type(selectedRetreat)=="table" and selectedRetreat.selectionHandoff
+    if not bot:IsAlive() then
+        if type(receipt)=="table" then receipt.used=true end
+        selectedRetreat=false
+        return
+    end
     local emergency, risk = J.ShouldDisengageLane(bot, selectedRetreat)
+    if type(receipt)=="table" then receipt.used=true end
     local exit = risk and risk.laneExit
     local alternate = bot.publicLaneRetreat and J.RecheckLaneRetreatProgress(bot,risk)
     if selectedRetreat or emergency or exit then

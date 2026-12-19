@@ -226,5 +226,11 @@ test('target disappeared between callbacks',function()
     s.roam.Think()
     assert(#s.actions==0 and not s.bot.publicLaneRetreat)
 end)
+
+test('R392 admitted ranged pursuit survives firstThink133ms',function()
+ local s=scene();pick(s);s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil;s.roam.OnStart()
+ s.clock,s.game=s.clock+.133333,s.game+.133333;assert(s.roam.GetDesire()==1.1);s.roam.Think();assert(#s.movements()==1)
+end)
+
 print(string.format('Ranged pursuit: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))

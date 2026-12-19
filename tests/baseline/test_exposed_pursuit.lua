@@ -289,5 +289,11 @@ test('enemy actually starts targeted cast',function()
     pick(s)
 end)
 for _,err in ipairs(failed) do print(err) end
+
+test('R392 admitted melee control exposure survives firstThink133ms',function()
+ local s=scene();pick(s);s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil;s.roam.OnStart()
+ step(s,.133333);assert(s.roam.GetDesire()==1.1);s.roam.Think();assert(#s.movements()==1)
+end)
+
 print(string.format('Exposed pursuit: %d passed, %d failed',passed,#failed))
 assert(#failed==0)

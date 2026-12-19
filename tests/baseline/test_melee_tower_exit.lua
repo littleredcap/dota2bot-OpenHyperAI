@@ -410,5 +410,80 @@ test('R389 another active mode cannot borrow the fresh pursuit selection',functi
  assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
 end)
 
+
+-- R392 native evidence: selection and OnStart share a game clock,
+-- first selected Think may follow0.133s later. No timeout increase.
+local function receivedR392()
+ local s=r388();s.env.BOT_ACTION_TYPE_IDLE=1;assert(s.roam.GetDesire()==1.10)
+ s.receivedAt=s.clock;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil
+ s.roam.OnStart();return s
+end
+test('R392 receipt survives actual firstThink133ms without changing selection time',function()
+ local s=receivedR392();s.clock=s.receivedAt+.133333;s.roam.Think()
+ assert(#s.movements()==1 and s.bot.publicLaneRetreat,'native firstThink lost the received selection')
+end)
+test('R392 receipt survives extra bid before firstThink at133ms',function()
+ local s=receivedR392();s.clock=s.receivedAt+.133333;assert(s.roam.GetDesire()==1.10)
+ assert(s.bot.publicLaneThreat.risk.laneExit.pickedAt==s.receivedAt)
+ s.roam.Think();assert(#s.movements()==1)
+end)
+test('R392 receipt cannot be fabricated by calling OnStart after old freshness expired',function()
+ local s=r388();s.env.BOT_ACTION_TYPE_IDLE=1;assert(s.roam.GetDesire()==1.10)
+ s.clock=s.clock+.133333;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil
+ s.roam.OnStart();s.roam.Think();assert(#s.actions==0)
+end)
+test('R392 receipt missing actual OnStart retains old stale rejection',function()
+ local s=r388();assert(s.roam.GetDesire()==1.10);s.clock=s.clock+.133333
+ s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil;s.roam.Think();assert(#s.actions==0)
+end)
+test('R392 receipt consumed by blocked firstThink cannot retry after queue clears',function()
+ local s=receivedR392();s.clock=s.receivedAt+.133333;s.bot.v.queued=1;s.roam.Think();assert(#s.actions==0)
+ s.bot.v.queued=0;s.clock=s.clock+.033333;s.roam.Think();assert(#s.actions==0 and not s.bot.publicLaneRetreat)
+end)
+test('R392 receipt cannot survive mode end',function()
+ local s=receivedR392();s.roam.OnEnd();s.clock=s.receivedAt+.133333;s.roam.Think()
+ for _,a in ipairs(s.actions)do assert(a[1]~='move'and a[1]~='clear')end
+end)
+for _,entry in ipairs({
+ {'new target',function(s)s.bot.v.target=s.wk end},
+ {'new move',function(s)s.bot.v.action=2 end},
+ {'new cast',function(s)s.bot.v.casting=true end},
+ {'attack windup',function(s)s.bot.v.activity=1503 end},
+ {'hidden second source',function(s)s.wk.v.hidden=true;s.wk.GetLocation,s.wk.GetHealth=forbidden,forbidden end},
+ {'unsafe route',function(s)s.env.IsLocationPassable=function()return false end end},
+})do
+ test('R392 receipt still rechecks '..entry[1],function()
+  local s=receivedR392();s.clock=s.receivedAt+.133333;entry[2](s);s.roam.Think();assert(#s.actions==0 and not s.bot.publicLaneRetreat)
+ end)
+end
+
+
+test('R392 receipt stays consumed after blocked firstThink and a fresh bid query',function()
+ local s=receivedR392();s.clock=s.receivedAt+.133333;s.bot.v.queued=1;s.roam.Think();s.bot.v.queued=0
+ s.clock=s.clock+.033333;assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
+end)
+test('R392 OnStart outside actual selected mode cannot mint receipt',function()
+ local s=r388();assert(s.roam.GetDesire()==1.1);s.roam.OnStart();s.clock=s.clock+.133333
+ s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil;s.roam.Think();assert(#s.actions==0)
+end)
+test('R392 OnStart receives a private copy and cannot renew it by repeated entry',function()
+ local s=r388();assert(s.roam.GetDesire()==1.1);local original=s.bot.publicLaneThreat.risk.laneExit;local at=s.clock
+ s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil;s.roam.OnStart()
+ assert(original.selectionHandoff==nil and original.pickedAt==at)
+ s.clock=at+.133333;s.roam.OnStart();assert(s.roam.GetDesire()==1.1)
+ local token=s.bot.publicLaneThreat.risk.laneExit.selectionHandoff
+ assert(token.enteredAt==at and token.pickedAt==at and not token.used)
+ s.roam.Think();assert(token.used and #s.movements()==1)
+end)
+test('R392 admitted tower pursuit also survives firstThink133ms',function()
+ local s=scene();assert(s.roam.GetDesire()==1.1);s.env.BOT_ACTION_TYPE_IDLE=1
+ s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil;s.roam.OnStart();s.clock=s.clock+.133333;s.roam.Think();assert(#s.movements()==1)
+end)
+
+test('R392 dead firstThink consumes admission before any later live callback',function()
+ local s=receivedR392();s.clock=s.receivedAt+.133333;s.bot.v.dead=true;s.roam.Think();assert(#s.actions==0)
+ s.bot.v.dead=false;s.clock=s.clock+.033333;s.roam.Think();assert(#s.actions==0 and not s.bot.publicLaneRetreat)
+end)
+
 print(string.format('Melee pursuit exit: %d passed, %d failed',passed,#failures))
 assert(#failures==0,table.concat(failures,' / '))

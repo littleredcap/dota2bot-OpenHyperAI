@@ -6,12 +6,13 @@
   "files": {
     "FunLib/jmz_func.lua": {
       "baseSha256": "3beb18482b6c26c2ee072bac530da8363e4fe97e37a8248d39a7fc8335109a34",
-      "resultSha256": "40ac3bfbc5166b1eab39862ece04de0d90e15a33f9071ad6ba18335056fa128c",
+      "resultSha256": "7765012b2d9688cc6f5d9f62abdd1044c5668a04d3bc9874fadb68274e882997",
       "issues": [
         "LANE-ESCAPE-ROUTE",
         "LANE-ALLY-EXIT",
         "MELEE-PURSUIT-RESERVE",
-        "RETREAT-SELECTED-HANDOFF"
+        "RETREAT-SELECTED-HANDOFF",
+        "RETREAT-FIRST-THINK-RECEIPT"
       ],
       "operations": [
         {
@@ -65,6 +66,23 @@
             "    return picked and mode==BOT_MODE_TEAM_ROAM and type(action)==\"number\"\r\n",
             "        and (action==BOT_ACTION_TYPE_NONE\r\n",
             "            or (type(BOT_ACTION_TYPE_IDLE)==\"number\" and action==BOT_ACTION_TYPE_IDLE))\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- The original short freshness still applies before mode admission. A\r\n",
+            "-- receipt minted by the actual OnStart may instead bridge exactly its\r\n",
+            "-- pending first Think. All threat/target/lock/path observations stay live;\r\n",
+            "-- the receiver consumes the shared receipt even when revalidation fails.\r\n",
+            "local function freshRetreatSelection(bot,pick,at)\r\n",
+            "    if type(pick)~=\"table\" or type(pick.pickedAt)~=\"number\" or at<pick.pickedAt then return false end\r\n",
+            "    local receipt=pick.selectionHandoff\r\n",
+            "    if receipt~=nil then\r\n",
+            "        return type(receipt)==\"table\" and receipt.used==false and receipt.actor==bot\r\n",
+            "            and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM\r\n",
+            "            and receipt.pickedAt==pick.pickedAt and type(receipt.enteredAt)==\"number\"\r\n",
+            "            and receipt.enteredAt>=pick.pickedAt and receipt.enteredAt-pick.pickedAt<=0.10\r\n",
+            "            and at>=receipt.enteredAt\r\n",
+            "    end\r\n",
+            "    return at-pick.pickedAt<=0.10\r\n",
             "end\r\n",
             "\r\n",
             "-- A threatened uncommitted melee approach can spend the last reserve\r\n",
@@ -130,6 +148,15 @@
           ]
         },
         {
+          "startLine": 3378,
+          "before": [
+            "    if picked and (at < selected.pickedAt or at-selected.pickedAt > 0.10 or (target and target ~= picked)) then return nil end\r\n"
+          ],
+          "after": [
+            "    if picked and (not freshRetreatSelection(bot,selected,at) or (target and target ~= picked)) then return nil end\r\n"
+          ]
+        },
+        {
           "startLine": 3380,
           "before": [
             "        if action ~= BOT_ACTION_TYPE_ATTACK and action ~= BOT_ACTION_TYPE_NONE then return nil end\r\n"
@@ -158,10 +185,8 @@
           ]
         },
         {
-          "startLine": 3411,
+          "startLine": 3413,
           "before": [
-            "end\r\n",
-            "\r\n",
             "local function crossfire(bot,risk)\r\n",
             "    local first\r\n",
             "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
@@ -171,9 +196,20 @@
             "            first=key\r\n",
             "        end\r\n",
             "    end\r\n",
-            "    return false\r\n"
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n"
           ],
           "after": []
+        },
+        {
+          "startLine": 3441,
+          "before": [
+            "        if not picked.creepApproach or not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10\r\n"
+          ],
+          "after": [
+            "        if not picked.creepApproach or not freshRetreatSelection(bot,picked,at)\r\n"
+          ]
         },
         {
           "startLine": 3447,
@@ -205,6 +241,15 @@
           ]
         },
         {
+          "startLine": 3540,
+          "before": [
+            "        if not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10 or (target and target~=picked.pursuitTarget) then return nil end\r\n"
+          ],
+          "after": [
+            "        if not freshRetreatSelection(bot,picked,at) or (target and target~=picked.pursuitTarget) then return nil end\r\n"
+          ]
+        },
+        {
           "startLine": 3559,
           "before": [
             "            if (action~=BOT_ACTION_TYPE_ATTACK and not (picked and action==BOT_ACTION_TYPE_NONE))\r\n"
@@ -223,12 +268,40 @@
           ]
         },
         {
+          "startLine": 3658,
+          "before": [
+            "        and at>=selected.pickedAt and at-selected.pickedAt<=0.1\r\n"
+          ],
+          "after": [
+            "        and freshRetreatSelection(bot,selected,at)\r\n"
+          ]
+        },
+        {
           "startLine": 3663,
           "before": [
             "            and not (picked and bot:GetCurrentActionType()==BOT_ACTION_TYPE_NONE))\r\n"
           ],
           "after": [
             "            and not clearedRetreatHandoff(mode,bot:GetCurrentActionType(),picked))\r\n"
+          ]
+        },
+        {
+          "startLine": 3755,
+          "before": [
+            "    if not contact or (picked and (picked~=name or not selected.pickedAt\r\n",
+            "        or at<selected.pickedAt or at-selected.pickedAt>0.1)) then return nil end\r\n"
+          ],
+          "after": [
+            "    if not contact or (picked and (picked~=name or not freshRetreatSelection(bot,selected,at))) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3788,
+          "before": [
+            "    local switching=pick and mode==BOT_MODE_TEAM_ROAM and at>=pick.pickedAt and at-pick.pickedAt<=0.10\r\n"
+          ],
+          "after": [
+            "    local switching=pick and mode==BOT_MODE_TEAM_ROAM and freshRetreatSelection(bot,pick,at)\r\n"
           ]
         },
         {
@@ -324,6 +397,9 @@
             "            and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM\r\n",
             "            and risk.laneExit and risk.laneExit.pickedAt then\r\n",
             "            risk.laneExit.pickedAt=selected.pickedAt\r\n",
+            "            if freshRetreatSelection(bot,selected,at) then\r\n",
+            "                risk.laneExit.selectionHandoff=selected.selectionHandoff\r\n",
+            "            end\r\n",
             "        end\r\n"
           ]
         }
@@ -331,11 +407,12 @@
     },
     "mode_team_roam_generic.lua": {
       "baseSha256": "2bf1248d9dd4d9b936e32302f1a2bdab58c7aaefa23d3129c51da043b7d125fd",
-      "resultSha256": "97869fb5afe1082a0a87409d72d78b613e391959a43c41034e118546881a305a",
+      "resultSha256": "72023bbeb977d412eb66f5c1f6c025c8cf7d2ecc520178b4f0a6e1e0f12e2beb",
       "issues": [
         "LANE-ESCAPE-ROUTE",
         "LANE-ALLY-EXIT",
-        "RETREAT-SELECTED-HANDOFF"
+        "RETREAT-SELECTED-HANDOFF",
+        "RETREAT-FIRST-THINK-RECEIPT"
       ],
       "operations": [
         {
@@ -363,6 +440,56 @@
           ],
           "after": [
             "            if bot:HasModifier(\"modifier_teleporting\") or not J.RequiresLaneRetreatRoute(bot)\r\n"
+          ]
+        },
+        {
+          "startLine": 520,
+          "before": [
+            "\t\r\n",
+            "\t\r\n"
+          ],
+          "after": [
+            "    -- Native R392 admitted at the bid's time, but first Think followed\r\n",
+            "    --0.133s later. Receive once here; do not renew the original pickedAt.\r\n",
+            "    if bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and type(selectedRetreat)==\"table\"\r\n",
+            "        and type(selectedRetreat.pickedAt)==\"number\" and selectedRetreat.selectionHandoff==nil then\r\n",
+            "        local at=DotaTime()\r\n",
+            "        if at>=selectedRetreat.pickedAt and at-selectedRetreat.pickedAt<=0.10 then\r\n",
+            "            local picked={}\r\n",
+            "            for key,value in pairs(selectedRetreat) do picked[key]=value end\r\n",
+            "            picked.selectionHandoff={actor=bot,pickedAt=picked.pickedAt,enteredAt=at,used=false}\r\n",
+            "            selectedRetreat=picked\r\n",
+            "        end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 525,
+          "before": [],
+          "after": [
+            "    local receipt=type(selectedRetreat)==\"table\" and selectedRetreat.selectionHandoff\r\n",
+            "    if type(receipt)==\"table\" then receipt.used=true end\r\n"
+          ]
+        },
+        {
+          "startLine": 547,
+          "before": [
+            "    if not bot:IsAlive() then return end\r\n"
+          ],
+          "after": [
+            "    local receipt=type(selectedRetreat)==\"table\" and selectedRetreat.selectionHandoff\r\n",
+            "    if not bot:IsAlive() then\r\n",
+            "        if type(receipt)==\"table\" then receipt.used=true end\r\n",
+            "        selectedRetreat=false\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 549,
+          "before": [],
+          "after": [
+            "    if type(receipt)==\"table\" then receipt.used=true end\r\n"
           ]
         }
       ]

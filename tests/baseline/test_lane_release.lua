@@ -285,5 +285,12 @@ test('R389 selected return-to-cover bridges native Idle and a new bid query',fun
  s.roam.Think();assert(#s.movements()==2)
 end)
 
+
+test('R392 admitted return to cover survives firstThink133ms',function()
+ local s=released();exposed(s);check(s);s.env.BOT_ACTION_TYPE_IDLE=1
+ s.bot.v.mode,s.bot.v.action=16,1;s.roam.OnStart();s.clock,s.game=s.clock+.133333,s.game+.133333
+ assert(s.roam.GetDesire()==1.1);s.roam.Think();assert(#s.movements()==2)
+end)
+
 print(string.format('Lane release: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))

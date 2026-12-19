@@ -233,5 +233,15 @@ test('R389 walked-exposure queries retain original observation and cannot renew 
  s.game=s.game+.011;s.clock=at+.101;assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
 end)
 
+
+test('R392 admitted walked exposure survives native133ms with original motion',function()
+ local s=scene();pick(s);s.bot.v.mode,s.bot.v.action=16,1;s.roam.OnStart()
+ s.clock,s.game=s.clock+.133333,s.game+.133333;assert(s.roam.GetDesire()==1.1);submit(s)
+end)
+test('R392 admission cannot extend the original half-second motion observation',function()
+ local s=scene();pick(s);s.bot.v.mode,s.bot.v.action=16,1;s.roam.OnStart()
+ s.clock,s.game=s.clock+.167,s.game+.167;assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
+end)
+
 print(string.format('Crossfire walk: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))

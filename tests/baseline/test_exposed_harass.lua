@@ -285,5 +285,11 @@ test('R389 selected harass exposure bridges native Idle and a new bid query',fun
  assert(s.roam.GetDesire()==1.1 and #s.actions==0);submit(s)
 end)
 
+
+test('R392 admitted ordinary ranged harass survives firstThink133ms',function()
+ local s=scene();observedBlast(s);danger(s);pick(s);s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil;s.roam.OnStart()
+ s.clock,s.game=s.clock+.133333,s.game+.133333;assert(s.roam.GetDesire()==1.1);submit(s)
+end)
+
 print(string.format('Exposed harass: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))

@@ -474,6 +474,12 @@ test('R389 selected escape-spell handoff bridges native Idle and a new bid query
  assert(s.roam.GetDesire()==1.10);finish(s)
 end)
 
+
+test('R392 admitted spell release survives firstThink133ms',function()
+ local s=ready();pick(s);s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil
+ s.roam.OnStart();s:step(s.clock+.133333);assert(s.roam.GetDesire()==1.1);finish(s)
+end)
+
 print(string.format('Escape spell handoff: %d passed, %d failed',passed,#errors))
 for _,err in ipairs(errors)do print(err)end
 assert(#errors==0)

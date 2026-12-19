@@ -3361,6 +3361,23 @@ local function clearedRetreatHandoff(mode,action,picked)
             or (type(BOT_ACTION_TYPE_IDLE)=="number" and action==BOT_ACTION_TYPE_IDLE))
 end
 
+-- The original short freshness still applies before mode admission. A
+-- receipt minted by the actual OnStart may instead bridge exactly its
+-- pending first Think. All threat/target/lock/path observations stay live;
+-- the receiver consumes the shared receipt even when revalidation fails.
+local function freshRetreatSelection(bot,pick,at)
+    if type(pick)~="table" or type(pick.pickedAt)~="number" or at<pick.pickedAt then return false end
+    local receipt=pick.selectionHandoff
+    if receipt~=nil then
+        return type(receipt)=="table" and receipt.used==false and receipt.actor==bot
+            and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM
+            and receipt.pickedAt==pick.pickedAt and type(receipt.enteredAt)=="number"
+            and receipt.enteredAt>=pick.pickedAt and receipt.enteredAt-pick.pickedAt<=0.10
+            and at>=receipt.enteredAt
+    end
+    return at-pick.pickedAt<=0.10
+end
+
 -- A threatened uncommitted melee approach can spend the last reserve
 -- before contact. Tower protection and currently visible crossfire are
 -- exposures of the same pursuit, not independent movement controllers.
@@ -3415,7 +3432,7 @@ local function meleePursuitExit(bot,risk,at,previous,selected)
     end
     -- Mode selection can clear the raw target before Think. Only the
     -- selected approach may bridge that switch, with live checks again.
-    if picked and (at < selected.pickedAt or at-selected.pickedAt > 0.10 or (target and target ~= picked)) then return nil end
+    if picked and (not freshRetreatSelection(bot,selected,at) or (target and target ~= picked)) then return nil end
     if picked and mode == BOT_MODE_TEAM_ROAM and not target then
         if action ~= BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked) then return nil end
         target = picked
@@ -3467,7 +3484,7 @@ local function contestedCreepApproach(bot,risk,at,picked)
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local creep=bot:GetTarget()
     if picked then
-        if not picked.creepApproach or not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10
+        if not picked.creepApproach or not freshRetreatSelection(bot,picked,at)
             or (creep and creep~=picked.pursuitTarget) then return nil end
         if not creep and mode==BOT_MODE_TEAM_ROAM then creep=picked.pursuitTarget end
     end
@@ -3568,7 +3585,7 @@ local function controlExposureExit(bot,risk,at,previous,selected)
         or (risk.minionDamage or 0)<=0) then return nil end
     local target=bot:GetTarget()
     if picked then
-        if not picked.pickedAt or at<picked.pickedAt or at-picked.pickedAt>0.10 or (target and target~=picked.pursuitTarget) then return nil end
+        if not freshRetreatSelection(bot,picked,at) or (target and target~=picked.pursuitTarget) then return nil end
         if mode==BOT_MODE_TEAM_ROAM and target==nil then target=picked.pursuitTarget end
     end
     local cycle=bot:GetSecondsPerAttack()
@@ -3686,7 +3703,7 @@ local function checkLaneReturn(bot,risk,at,selected)
     end
     local mode=bot:GetActiveMode()
     local picked=type(selected)=="table" and selected.laneReturn and selected.release==leg
-        and at>=selected.pickedAt and at-selected.pickedAt<=0.1
+        and freshRetreatSelection(bot,selected,at)
     if risk.disengage or risk.heroDamage<=0
         or (mode~=BOT_MODE_LANING and not (picked and mode==BOT_MODE_TEAM_ROAM))
         or bot:GetTarget() or bot:GetAttackTarget()
@@ -3783,8 +3800,7 @@ local function uncoveredTowerReturn(bot,risk,at,previous,selected)
             cleared=not focused and distance>=edge+laneRetreatArrivalDistance}
         bot.publicTowerContact=contact
     end
-    if not contact or (picked and (picked~=name or not selected.pickedAt
-        or at<selected.pickedAt or at-selected.pickedAt>0.1)) then return nil end
+    if not contact or (picked and (picked~=name or not freshRetreatSelection(bot,selected,at))) then return nil end
     -- Retreat and re-entry need distinct positions. A target lock can
     -- begin outside the reported range, before the projectile is released.
     if not contact.cleared or distance>contact.edge or contact.leaving then return nil end
@@ -3816,7 +3832,7 @@ local function resumedLanePursuit(bot,risk,at,selected)
         or J.IsAttacking(bot) or bot:GetAttackTarget() or not lowCrossfireReserve(bot,risk) then return end
     local pick=type(selected)=="table" and selected.afterEscape and selected
     local action,mode=bot:GetCurrentActionType(),bot:GetActiveMode()
-    local switching=pick and mode==BOT_MODE_TEAM_ROAM and at>=pick.pickedAt and at-pick.pickedAt<=0.10
+    local switching=pick and mode==BOT_MODE_TEAM_ROAM and freshRetreatSelection(bot,pick,at)
     if (not switching and mode~=BOT_MODE_ATTACK)
         or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,switching)) then return end
     local own=bot:GetAbilityByName(cast.ability)
@@ -4056,6 +4072,9 @@ function J.ShouldDisengageLane(bot, selected)
             and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM
             and risk.laneExit and risk.laneExit.pickedAt then
             risk.laneExit.pickedAt=selected.pickedAt
+            if freshRetreatSelection(bot,selected,at) then
+                risk.laneExit.selectionHandoff=selected.selectionHandoff
+            end
         end
     end
     if not risk.fieldPresent then bot.publicLaneFieldExit=nil end

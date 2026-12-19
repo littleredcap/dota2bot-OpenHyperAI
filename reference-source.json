@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "af1e18c34161e3494c07caab9fa2459c34b8df59d5b25fa7685f35e90eaf2d60",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "97869fb5afe1082a0a87409d72d78b613e391959a43c41034e118546881a305a",
+    "mode_team_roam_generic.lua": "72023bbeb977d412eb66f5c1f6c025c8cf7d2ecc520178b4f0a6e1e0f12e2beb",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "40ac3bfbc5166b1eab39862ece04de0d90e15a33f9071ad6ba18335056fa128c"
+    "FunLib/jmz_func.lua": "7765012b2d9688cc6f5d9f62abdd1044c5668a04d3bc9874fadb68274e882997"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -780,9 +780,10 @@
           "LANE-ESCAPE-ROUTE",
           "LANE-ALLY-EXIT",
           "MELEE-PURSUIT-RESERVE",
-          "RETREAT-SELECTED-HANDOFF"
+          "RETREAT-SELECTED-HANDOFF",
+          "RETREAT-FIRST-THINK-RECEIPT"
         ],
-        "patchSha256": "437ff71fb7224fb06143c6454b0fb2a05d26601c87d12f8cf453d92d784a7a24"
+        "patchSha256": "ac3a8c82a394abf513114c69f25f0bc0421fd40683ef0d2535256965960744b0"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1868,9 +1869,10 @@
         "issues": [
           "LANE-ESCAPE-ROUTE",
           "LANE-ALLY-EXIT",
-          "RETREAT-SELECTED-HANDOFF"
+          "RETREAT-SELECTED-HANDOFF",
+          "RETREAT-FIRST-THINK-RECEIPT"
         ],
-        "patchSha256": "437ff71fb7224fb06143c6454b0fb2a05d26601c87d12f8cf453d92d784a7a24"
+        "patchSha256": "ac3a8c82a394abf513114c69f25f0bc0421fd40683ef0d2535256965960744b0"
       }
     ],
     "mode_rune_generic.lua": [
@@ -2005,15 +2007,15 @@
   "validation": {
     "lua51Syntax": 182,
     "luaTestEntries": 96,
-    "behaviorChecks": 3830,
+    "behaviorChecks": 3856,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "Selected-retreat handoff accepts actual native Idle after mode election,retains pending proposal and original selection/observation timestamps across re-query.562 targeted/full3830/182/96/strict76source53heroes passed,no build,current behavior0 live matches. South acquisition remains unresolved after R389.",
-    "expectedBehaviorChecks": 3830,
+    "status": "R392 first-native-Think receipt lifecycle:631targeted;3856behavior/182Lua51syntax/96entries+strict76source/53heroes passed;no time threshold increase,no build,0 new live matches.",
+    "expectedBehaviorChecks": 3856,
     "lastCompleteVerification": {
       "behaviorCode": "daf76d4dfdbeeafd1e2bbf49a88d2a38363d4dfe",
       "lua51Syntax": 182,

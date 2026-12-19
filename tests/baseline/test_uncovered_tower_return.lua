@@ -214,5 +214,11 @@ for _,reason in ipairs({'wave','target','queued','route','stale'})do
     end)
 end
 for _,msg in ipairs(failed)do io.stderr:write(msg..'\n')end
+
+check('R392 admitted uncovered tower return survives firstThink133ms',function(s)
+ s:out('damage');s:pick();s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.mode,s.bot.v.action=16,1;s.roam.OnStart()
+ s.clock,s.game=s.clock+.133333,s.game+.133333;assert(s.roam.GetDesire()==1.1);s:submit();assert(#s.movements()==1)
+end)
+
 print('Uncovered tower return: '..passed..' passed, '..#failed..' failed')
 assert(#failed==0)
