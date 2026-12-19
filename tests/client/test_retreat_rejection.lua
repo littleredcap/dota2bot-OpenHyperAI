@@ -46,11 +46,14 @@ local function scene(path,trace,change)
 end
 local cases={
  {'accepted',nil,'accepted'},
+ {'ranged tower',function(s)s.bot.v.range=600;s.env.meleePursuitExposure=function()return 'tower-pursuit'end end,'accepted'},
+ {'no hero tower',function(s)s.risk.heroDamage=0;s.env.meleePursuitExposure=function()return 'tower-pursuit'end end,'accepted'},
+ {'not recently hit tower',function(s)s.bot.v.recentDamage=false;s.env.meleePursuitExposure=function()return 'tower-pursuit'end end,'accepted'},
  {'mode',function(s)s.bot.v.mode=1 end,'mode'},
  {'side window',function(s)s.flags.side=false end,'side-lane-window'},
- {'ranged',function(s)s.bot.v.range=600 end,'ranged-actor'},
- {'no hero damage',function(s)s.risk.heroDamage=0 end,'no-hero-budget'},
- {'not recently hit',function(s)s.bot.v.recentDamage=false end,'no-recent-hero-damage'},
+ {'ranged',function(s)s.bot.v.range=600 end,'non-tower-pursuit-ineligible'},
+ {'no hero damage',function(s)s.risk.heroDamage=0 end,'non-tower-pursuit-ineligible'},
+ {'not recently hit',function(s)s.bot.v.recentDamage=false end,'non-tower-pursuit-ineligible'},
  {'queued action',function(s)s.bot.v.queued=1 end,'action-locked'},
  {'rooted',function(s)s.bot.v.rooted=true end,'rooted'},
  {'windup',function(s)s.bot.v.activity=1503;s.bot.v.cycle=0 end,'committed-windup'},

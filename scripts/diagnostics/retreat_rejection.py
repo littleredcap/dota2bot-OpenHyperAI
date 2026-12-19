@@ -56,6 +56,11 @@ def instrument(text):
       ('not exposure','no-live-exposure'),
       ('not initialLaneTradeExitReason(bot,risk,hp,reserve)','lane-economy-admission'),
     ]
+    if 'local meleeTrade=' in original:
+        gates=[q for q in gates if q[1] not in {'ranged-actor','no-hero-budget','no-recent-hero-damage'}]
+        gates=[('not initialLaneTradeExitReason(bot,risk,hp,reserve,exposure=="tower-pursuit" and "tower-pursuit" or nil)',reason)
+               if reason=='lane-economy-admission' else (expression,reason) for expression,reason in gates]
+        gates.append(('exposure~="tower-pursuit" and not meleeTrade','non-tower-pursuit-ineligible'))
     for expression,reason in gates:
         if expression.startswith('elseif '):
             swap(expression,'elseif xyGate('+expression[7:]+',"'+reason+'")')
