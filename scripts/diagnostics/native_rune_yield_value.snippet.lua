@@ -17,14 +17,21 @@ local function xyProbeThink()
         or (type(J.IsAttacking)=="function" and J.IsAttacking(bot)) then return end
     if role=="pickup" and t>=116 and not xyProbeSpendAttempted then
         xyProbeSpendAttempted=true
-        local spell=type(bot.GetAbilityByName)=="function" and bot:GetAbilityByName("sniper_shrapnel")
-        if spell and spell:IsTrained() and not spell:IsHidden() and spell:IsFullyCastable() then
-            print(string.format("[XY native-yield-spend] t=%.3f event=submitted ability=sniper_shrapnel hp=%d mana=%.1f maxmana=%.1f",
-                t,bot:GetHealth(),bot:GetMana(),bot:GetMaxMana()))
-            bot:Action_UseAbilityOnLocation(spell,bot:GetLocation())
+        local spell=type(bot.GetAbilityByName)=="function" and bot:GetAbilityByName("sniper_take_aim")
+        local trained=spell and spell:IsTrained() or false
+        local hidden=spell and spell:IsHidden() or false
+        local ready=spell and spell:IsFullyCastable() or false
+        local passive=spell and spell:IsPassive() or false
+        local cost=spell and spell:GetManaCost() or 0
+        local level=spell and spell:GetLevel() or -1
+        if trained and not hidden and ready and not passive and cost>0 then
+            print(string.format("[XY native-yield-spend] t=%.3f event=submitted ability=sniper_take_aim level=%d manaCost=%.1f hp=%d mana=%.1f maxmana=%.1f",
+                t,level,cost,bot:GetHealth(),bot:GetMana(),bot:GetMaxMana()))
+            bot:Action_UseAbility(spell)
             return
         end
-        print(string.format("[XY native-yield-spend] t=%.3f event=unavailable",t))
+        print(string.format("[XY native-yield-spend] t=%.3f event=unavailable ability=sniper_take_aim level=%d trained=%s hidden=%s ready=%s passive=%s manaCost=%.1f",
+            t,level,tostring(trained),tostring(hidden),tostring(ready),tostring(passive),cost))
     end
     local south=GetRuneSpawnLocation(RUNE_POWERUP_2)
     local north=GetRuneSpawnLocation(RUNE_POWERUP_1)
