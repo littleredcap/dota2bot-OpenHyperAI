@@ -1,0 +1,62 @@
+{
+  "issue": "TOWER-PURSUIT-SURVIVAL-SCOPE",
+  "behavior": "1874641d9b75ea29a3803dd78bc5a684dc2bbb8b",
+  "parentBehavior": "50b021070aa8db348c9ce77500c98356538699b7",
+  "matchId": "9155463811",
+  "playedBehavior": "69c6eefeaf54024cfeb561d4f51f0ec039a897b2",
+  "newBehaviorLiveMatches": 0,
+  "build": false,
+  "fullBehaviorChecks": 4269,
+  "lua51Syntax": 186,
+  "testEntries": 100,
+  "targeted": 150,
+  "newCases": 38,
+  "strictOrigin": true,
+  "fullLogSha256": "33eca1550d7d7637343e4716dfa2acb931c8e3a9baa1a3b4e04a4a1d82896442",
+  "sourceSHA256": "dac361a03afc6f8f0a2192f6b211dfe80fe7b18c98047f42a726ef892c91835e",
+  "oldIsolatedLog": "D:\\workspace\\OpenHyperAI\\temp_build\\tools\\lua-5.1.5\\lua5.1.exe: ...OpenHyperAI\\temp_build\\offline404\\tower-isolated.lua:91: R403 ranged tower pressure exits before first hero hit: ...OpenHyperAI\\temp_build\\offline404\\tower-isolated.lua:80: ranged in-range tower pursuit spent survival reserve / R403 melee tower pressure also ignores victim protection and recent hero hit: ...OpenHyperAI\\temp_build\\offline404\\tower-isolated.lua:85: melee tower pursuit waited for a hero hit\nMelee pursuit exit: 0 passed, 2 failed\nstack traceback:\n\t[C]: in function 'assert'\n\t...OpenHyperAI\\temp_build\\offline404\\tower-isolated.lua:91: in main chunk\n\t[C]: ?\n",
+  "afterSameFileLog": "Melee pursuit exit: 2 passed, 0 failed\n",
+  "recorded": {
+    "t": 502.633,
+    "ownPosition": [
+      -5025,
+      5551
+    ],
+    "hp": 594,
+    "maxhp": 840,
+    "attackRange": 600,
+    "targetDistance": 507,
+    "totalRisk": 409,
+    "reserve": 252,
+    "towerPosition": [
+      -5275,
+      6036
+    ],
+    "towerPanelRange": 700,
+    "actor498and500": {
+      "action": 4,
+      "rawTarget": "skeleton_king",
+      "attackTarget": "none",
+      "casting": false,
+      "using": false,
+      "channel": false,
+      "queued": 0
+    }
+  },
+  "limits": [
+    "Exact502.633 action/attackTarget/queued state unlogged; counterexample supplies uncommitted attack consistent with earlier frames.",
+    "Target eastward position at507.235 is synthetic; adjacent replay endpoints both put victim outside tower.",
+    "Risk injected from recorded total; no full replay, engine path or private cooldown reconstruction.",
+    "38 new cases are offline boundaries, not38 live opportunities or38 separate bugs.",
+    "Three prior assertion expectations intentionally changed:physical hull contact,in-range uncommitted tower exposure,pre-first-hero-hit approach. All commitment assertions retained."
+  ],
+  "auditPasses": [
+    "Trace original candidate,arbitration,received handoff,MarkLaneRetreatIssued and sole TeamRoam Think writer.",
+    "Test visibility/hull/full segment/reserve/one-hit kill/wave and original windup/queue/cast/last-hit boundaries.",
+    "Check OnStart and delayed firstThink,repeat desire/Think,fixed deadline,strict verbatim source chain and complete suite."
+  ],
+  "remaining": [
+    "R403 two SS upstream deaths:resource admission,control/escape timing still under review.",
+    "R400 instant shackles end remains unlocalized; R401-R403 full channels do not establish a fix."
+  ]
+}
