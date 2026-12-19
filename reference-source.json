@@ -2224,7 +2224,8 @@
       "fullLogSha256": "78498eb7e80442eb3d1574cb21bfee7739aa1b84fd12b3c9799d6cf23bada418",
       "verificationInputsSha256": "7b16fc884fedc191c339a8a73042cb465b7a77d188faaf451cfb6979558a26ee",
       "noBuild": true,
-      "newBehaviorLiveMatches": 0
+      "newBehaviorLiveMatches": 0,
+      "behaviorCommit": "e120c0d1dbbc4ff4960a8580640fff0fb4dadb99"
     },
     "targetedBehaviorChecks": 55,
     "targetedLuaTestEntries": 1,
@@ -2295,7 +2296,7 @@
       "qualifiedCatalogueOnlyFocus": 0
     },
     "currentBehaviorRuntimeEvidence": {
-      "behaviorCommit": "pending final behavior commit",
+      "behaviorCommit": "e120c0d1dbbc4ff4960a8580640fff0fb4dadb99",
       "behaviorParent": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
       "sourceFilesSHA256": {
         "FunLib/jmz_func.lua": "c80c5756e93f787cea40941620ab3706aa570adc55ae1d96af9d01b3a6c68445",
@@ -2303,7 +2304,7 @@
       },
       "normalMatches": 0,
       "numericPasses": 0,
-      "status": "unplayed"
+      "status": "unplayed;latest3 replay review still has two upstream windows to resolve before next client match"
     },
     "priorBehaviorRuntimeEvidence": {
       "code": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
@@ -2546,7 +2547,7 @@
         "frozenSyntax": 76,
         "logSHA256": "608b778281610a9e8086a2c0dac7c03e5de23906b0afba1725505c85eda3678e"
       },
-      "windowsByteProvenanceSha256": "875512d2e7f7f7efa18fb8e1a788877edb6e64bb5efbb6ab4eb343624d6fcd54",
+      "windowsByteProvenanceSha256": "62b25f2ebdb32c4a6acb27c292935e8029ed594db1cf768e0bee52f45a0e47c3",
       "canonicalReceiptCount": 103,
       "precastPairSha256": "9f1fa82956a85ae890db4303ac58eb40ec50d18a6f1ddeb91e15485936081a0f",
       "precastOld": {
@@ -2566,7 +2567,8 @@
         "passed": 2,
         "failed": 0
       },
-      "previousUnplayedRevision": "a726c2661939442c3a276cb2bb06de9eade9e929"
+      "previousUnplayedRevision": "a726c2661939442c3a276cb2bb06de9eade9e929",
+      "behaviorCommit": "e120c0d1dbbc4ff4960a8580640fff0fb4dadb99"
     }
   },
   "liveMatches": [

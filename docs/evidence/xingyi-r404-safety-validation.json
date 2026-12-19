@@ -1,0 +1,728 @@
+{
+  "behavior": "e120c0d1dbbc4ff4960a8580640fff0fb4dadb99",
+  "rollback": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
+  "newLiveMatches": 0,
+  "noBuild": true,
+  "sourceFilesSHA256": {
+    "ability_item_usage_generic.lua": "6789d290fa84feaba560512337385849dc6d43b9a3342e1c34944e0a469e7ff2",
+    "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
+    "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
+    "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
+    "mode_farm_generic.lua": "c855afb0de6980588432e05c4990af803fe48de908688439908fcc5bb72029c4",
+    "mode_item_generic.lua": "cf63dd3781401ee12349fc64f0c8e0b7cb1b851016cd84dfc1f8a5ffbc52ce79",
+    "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
+    "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
+    "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
+    "mode_rune_generic.lua": "33ae8bfd643db7a6a80bbf69b61ba0b3767de4bcaebdd992cc1ddfae2f392932",
+    "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
+    "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
+    "mode_team_roam_generic.lua": "7092bade620026ba5cae33439a8bd779ffc8347677099d123ee83c2e8a92cce1",
+    "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
+    "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
+    "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
+    "BotLib/hero_axe.lua": "865d28897b40de5e89413ce36368eafaca066dfc4a84f460cf6b2d3a751ca194",
+    "BotLib/hero_bane.lua": "d080b94f223ce2229f91fccaa2a71c2dae0b8250f61e81e9bcc1bf8adaf412a0",
+    "BotLib/hero_bloodseeker.lua": "7760bf727d95a4a916bd705a32d1ab682332349f863047fbe45eea26163157b9",
+    "BotLib/hero_bounty_hunter.lua": "30aac41cf13942e3d6257a97369c00a378de36ad2fc621ffa7a2f405c2ca9b52",
+    "BotLib/hero_bristleback.lua": "f9d83d1599cdf9130f3f7cf62f3672a1eefbe8e2b3a1459dc8ad5146819c6781",
+    "BotLib/hero_chaos_knight.lua": "a04b49b28b5917625b8ff532616ff48aae9a47bdfb1b4016a8bf2b5fb1ce5034",
+    "BotLib/hero_crystal_maiden.lua": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
+    "BotLib/hero_dazzle.lua": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
+    "BotLib/hero_death_prophet.lua": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
+    "BotLib/hero_dragon_knight.lua": "1c198db48d66420ca33a7350962c079335d81973d554a7ee84047639b2dd437b",
+    "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
+    "BotLib/hero_huskar.lua": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
+    "BotLib/hero_jakiro.lua": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
+    "BotLib/hero_juggernaut.lua": "3f70a824779f7836a2ff3999e7e5c27e8d65cc79ce34f268a8876e9c86c18e91",
+    "BotLib/hero_kunkka.lua": "d0a0788e59b550fe488596501b1b59185054145ba1623368eae07e172fec6734",
+    "BotLib/hero_legion_commander.lua": "57e034939beec0aeb17afaf73f2e4acac00fa18303cc74c540c40c16c1cb80fa",
+    "BotLib/hero_lich.lua": "0f6a6542782efbae5403a7c7b72cd6bb333637f3fb8a0975cfc26c8ffa7a3a11",
+    "BotLib/hero_lina.lua": "c8bcd0f30a8f2992d5c4833ac841bf7e532e1ab8a0cce44f98d119aa04df895c",
+    "BotLib/hero_lion.lua": "77d28078370d0b750abb182929c0797a8dd3ff5d7aeae3bfd74732d2832357af",
+    "BotLib/hero_luna.lua": "72fc289d3bdae1e080fd090766b189d7c208393245d05fd92df3f684ca3d7451",
+    "BotLib/hero_medusa.lua": "ea4d97bc38180450536242d46f604ed159c2932c24220ff649d49243e938b17d",
+    "BotLib/hero_mirana.lua": "16235003c016c4d6d7453709f82652b43787c1eb0711a3713c7673e46f665944",
+    "BotLib/hero_naga_siren.lua": "0c4ddb2421c0d5ace52406cf673a2aac5e7aef643652e47b070bcea69072dd08",
+    "BotLib/hero_necrolyte.lua": "aa762a566cff11a9f4b45d0d6d31c0d8a17fd291e42cf19517f7928ece61e2a3",
+    "BotLib/hero_nevermore.lua": "0b94776d84d51f5a39639ff3a16f41420e9782a8b926ae7dcfdeb91e11dd5847",
+    "BotLib/hero_ogre_magi.lua": "02e2e72c5a0cfad3228ebb1de086735c286147a269f1f73ead7b03e650977cf9",
+    "BotLib/hero_omniknight.lua": "15dbbe0c17c3c8e5517de3fec4e26582b2100ee01a63718bb4c5750e3abc6ab3",
+    "BotLib/hero_oracle.lua": "510113f13530797ae62496add3e79a73d845fdd41cfaa7bb5e5712462493befd",
+    "BotLib/hero_phantom_assassin.lua": "a8f14b3dda71d0b23a67096d65957f0628ce0701c809d57d12732da8321cf88a",
+    "BotLib/hero_phantom_lancer.lua": "bf57d9f813f7be28d9e7edbb50c5687fdd90c95bbb9c0e97b5be1f4c7cad4a42",
+    "BotLib/hero_pugna.lua": "28653ed9eda8f8dc437e4ac2f688bd0c7d6f34e576c4830e2cdcc39f4c4de041",
+    "BotLib/hero_queenofpain.lua": "3f194d2725683e135d6b50ba68c8ac9891afc1b842b5180fb21915a0074c619a",
+    "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
+    "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
+    "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
+    "BotLib/hero_shadow_shaman.lua": "b24d59c898f2d4595a6ed5134473d60e24641f64c35b57f718c4b4d77eaa0605",
+    "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
+    "BotLib/hero_skeleton_king.lua": "fb66fc1bdab329677a8ff038fcfd771ccac4adae3bf85569ec04f428b4e679ab",
+    "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
+    "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
+    "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
+    "BotLib/hero_sniper.lua": "e4d503f79536626f087efa00ed5ee88d056fbef1db17daba7a98d754eb452a96",
+    "BotLib/hero_spectre.lua": "79b41f5f7388abf3c521422fbfe169d4875e8a21399bb1e413124a258b6ba712",
+    "BotLib/hero_sven.lua": "acec98ef3e8dc22bfe377d3468cf960411eef1e5e59d8bba6bc087b7ada16023",
+    "BotLib/hero_templar_assassin.lua": "8da1d37befb37874af2a06d88c13f56d70845d25ff72a132df6cf453d92c63ee",
+    "BotLib/hero_tidehunter.lua": "183f69b1beeccee35ef6645245d75b7f1c21c740bd20a62548c0bebbe74252b0",
+    "BotLib/hero_tiny.lua": "981f016aa8ae4c59f2e8fbe3e3db7db1dd0ed91bab0d556d34f56b64fe14cc00",
+    "BotLib/hero_viper.lua": "d92390fc390db4e1c5dde0dc52fb8353bfc7a154a77d3fd59f176df87571625a",
+    "BotLib/hero_warlock.lua": "d9d517331f3cac6fe50ffc6e66478c346718696c7200ef490cb1cd314ae9820b",
+    "BotLib/hero_witch_doctor.lua": "142ea19a0665ace9c9f40c9bb6f9a5d8d0628e46567dfae48ff75e300f5e5355",
+    "BotLib/hero_zuus.lua": "09e8113fa3500628c37c7e567e9b6a42ed9fb40edd2e09b5e2b2e81a21f065eb",
+    "FunLib/aba_buff.lua": "49c68ab56c0d008c7256c649d0e2f85986cde19572eaab6421fc391bec3d7a06",
+    "FunLib/aba_chat.lua": "1ebdbc22895d29eae72d29c52392078b0e8ca8b65ff30db60b70395b160f5e7e",
+    "FunLib/aba_chat_table.lua": "91932542207f16f0c2adb05eb143037a11d2384e8b047b4008d918130c979ab6",
+    "FunLib/aba_item.lua": "6922011a10309d8b7494f038f837e1549977112463b493f86ffa327785fe7154",
+    "FunLib/aba_minion.lua": "086b90c1ffc55df8e15102c5b37738b8ed0c3d10531726cbd20e7793478f4803",
+    "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
+    "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
+    "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
+    "FunLib/jmz_func.lua": "c80c5756e93f787cea40941620ab3706aa570adc55ae1d96af9d01b3a6c68445"
+  },
+  "verification": {
+    "behaviorParent": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
+    "implementation": "shared safety admission,issued leg,continuation/reentry;proactive pilot policy preserved",
+    "targetedNewCases": 55,
+    "newBehaviorLiveMatches": 0,
+    "completeSuitePassed": true,
+    "noBuild": true,
+    "rollback": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
+    "strictOrigin": true,
+    "fullBehaviorChecks": 4368,
+    "lua51Syntax": 188,
+    "luaTestEntries": 101,
+    "fullLogSha256": "78498eb7e80442eb3d1574cb21bfee7739aa1b84fd12b3c9799d6cf23bada418",
+    "verificationInputsSha256": "7b16fc884fedc191c339a8a73042cb465b7a77d188faaf451cfb6979558a26ee",
+    "samePairSha256": "78cadbe0dccf7b3f96c5e0081e368b11ebfd7cfc0fa5ca0e9479123e3c67929d",
+    "oldPair": {
+      "passed": 0,
+      "failed": 2
+    },
+    "newPair": {
+      "passed": 2,
+      "failed": 0
+    },
+    "diagnosticProof": {
+      "originalBodySha256": "ec14b64ec9097c8542aa33beba58b0f52f792bdd21fd7bf62deb6ba73e120121",
+      "instrumentedBodySha256": "11ffd402f6ec011981883334af2562c96e6de300398c7f5487ab66e51beddbd3",
+      "inverseEqualsSource": true,
+      "predicateWrappers": 17,
+      "scope": "pursuit-admission-only",
+      "sourceFileSHA256": "c80c5756e93f787cea40941620ab3706aa570adc55ae1d96af9d01b3a6c68445",
+      "nativeActionSites": 422,
+      "actionReceiptTests": 37,
+      "pursuitEquivalenceChecks": 51,
+      "frozenSyntax": 76,
+      "logSHA256": "608b778281610a9e8086a2c0dac7c03e5de23906b0afba1725505c85eda3678e"
+    },
+    "windowsByteProvenanceSha256": "62b25f2ebdb32c4a6acb27c292935e8029ed594db1cf768e0bee52f45a0e47c3",
+    "canonicalReceiptCount": 103,
+    "precastPairSha256": "9f1fa82956a85ae890db4303ac58eb40ec50d18a6f1ddeb91e15485936081a0f",
+    "precastOld": {
+      "passed": 0,
+      "failed": 1
+    },
+    "precastNew": {
+      "passed": 1,
+      "failed": 0
+    },
+    "releasedPhasePairSha256": "a27053a0ba1ec7fb6ce25d93569a07a2556d9e2848e787a012afbdfa26573a7e",
+    "releasedPhaseOld": {
+      "passed": 0,
+      "failed": 2
+    },
+    "releasedPhaseNew": {
+      "passed": 2,
+      "failed": 0
+    },
+    "previousUnplayedRevision": "a726c2661939442c3a276cb2bb06de9eade9e929",
+    "behaviorCommit": "e120c0d1dbbc4ff4960a8580640fff0fb4dadb99"
+  },
+  "fullLogSHA256": "78498eb7e80442eb3d1574cb21bfee7739aa1b84fd12b3c9799d6cf23bada418",
+  "inputsSHA256": "7b16fc884fedc191c339a8a73042cb465b7a77d188faaf451cfb6979558a26ee",
+  "sourceInputsStableAcrossFinalFullRun": true,
+  "diagnostic": {
+    "originalBodySha256": "ec14b64ec9097c8542aa33beba58b0f52f792bdd21fd7bf62deb6ba73e120121",
+    "instrumentedBodySha256": "11ffd402f6ec011981883334af2562c96e6de300398c7f5487ab66e51beddbd3",
+    "inverseEqualsSource": true,
+    "predicateWrappers": 17,
+    "scope": "pursuit-admission-only",
+    "sourceFileSHA256": "c80c5756e93f787cea40941620ab3706aa570adc55ae1d96af9d01b3a6c68445",
+    "nativeActionSites": 422,
+    "actionReceiptTests": 37,
+    "pursuitEquivalenceChecks": 51,
+    "frozenSyntax": 76,
+    "logSHA256": "608b778281610a9e8086a2c0dac7c03e5de23906b0afba1725505c85eda3678e"
+  },
+  "windowsByteProvenance": {
+    "sourceFiles": 76,
+    "sourceAndRecordedAdaptationsMatch": true,
+    "behaviorUnchanged": true,
+    "checkoutFilter": "core.autocrlf=true",
+    "canonicalizedOuterJSONOnly": [],
+    "compatibilityReceipts": [
+      {
+        "file": "scripts/compatibility_742a.json",
+        "sha256": "d3bd8d0c673e46f4877cefe41f5e66bef9ff5eca459291d1d481d876483a3b4a",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_approach_risk.json",
+        "sha256": "6ad07faf96a3174a6c7413c7a2de76e983629c995134ac51b47cc2416e09da19",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_attack_commit.json",
+        "sha256": "7391b5433628cef0a0495136b23c06854fb4a3facc637eb17816366cf9668cc9",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_attack_contact.json",
+        "sha256": "3bcd4122c9eeadd0c0c814c8b00736a9451a6b97e634f369ec932466b867af18",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_bounty_crit.json",
+        "sha256": "a3d1e42f051c56a6c3afb00b0e9c1f9cc96d0fb2b27cd5a0be7311dd9cdef3b6",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_control_exits.json",
+        "sha256": "c1ad79f7f035d8d6146c56cc192dbc52e29d44dc493dec953600c422dde33901",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_control_input_diagnostics.json",
+        "sha256": "929143098d11eef364611d26799f0f48f253ee16d48465ba2d1646f79a33e5f1",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_control_public_cooldown.json",
+        "sha256": "98136f555bd76c8d6010f4e7498bc93a7cba29fb1007badd945fb37a21c1ca54",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_courier_observation.json",
+        "sha256": "661d13eeccf4d3bc860365957529ae6d4df3217d9bc8721f711cb9f5e789601d",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_covered_tower.json",
+        "sha256": "b5e6178f75d6230541a9db6ca49321392c2953d956d90d80dea00d5e2ed2f4f3",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_deny_cover.json",
+        "sha256": "96c5bb9cf595e132967045251e8c589f7563d8a9a27888d21db89747479736c9",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_focused_minion_catalogue.json",
+        "sha256": "b6775390a5b35a3ce311bc41fef167941966df1701c16ef64e17d8c98b11396c",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_followups.json",
+        "sha256": "a2839a85ad22e66f3677197f7bbf88851b4c83b702bdaf56b2d7c5a7f630163c",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_home_bounty_core_cover.json",
+        "sha256": "fa0f59201743010076f8faf53e08778f2376a9dcee333db823717814e9a640c5",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_home_bounty_coverage.json",
+        "sha256": "ef6d2663ff738f7ea49c7829ceca55c275566e10e638715624df1ab02c01ceef",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_interrupt_deadline.json",
+        "sha256": "1a2bda0353bf5a87c620f2847c913ae4420d21464fc2e014f6b6d0b83807e111",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_interrupt_release_receipts.json",
+        "sha256": "5db154f6616f5aabf246e2f2370c31fe8f55452422350a37ec784ea118920e89",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_approach.json",
+        "sha256": "42c68abc2ba8f37a7865e6e1d0ef04985aa63799b70f2557d3cec4c7a28e114c",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_camp_retreat.json",
+        "sha256": "e96e595e9ee9ee205160f6bf96e710ba5c8ac45a2d67284483760e88919cfb5a",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_cast_interrupt.json",
+        "sha256": "9f4da635f41bdc57f6ba2013ace3899c6a4a547da2a246b2cd060cc0e61eb2b5",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_channel.json",
+        "sha256": "a7902f977cbd5a0bec32c7755cf34f6cb9c0981a719cf0817e116d6178823c4f",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_channel_pair.json",
+        "sha256": "547ffc4360e59808748ca8c4c0f99a8ec74608999f21edc3235f2f61168c33cb",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_channel_state.json",
+        "sha256": "f58e72af52d091f55edfb47f029cab55347a6026d941a69d209a6d627071e63f",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_combat.json",
+        "sha256": "efea88d89ddbf4776f77158878e8c1a9cddefd6b37bd694809b20f18676c9036",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_contact_identity.json",
+        "sha256": "709deb1124fd8d29724cddc87450030a5066b6be3d5e9eb1170087663cf0c71b",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_control_exposure.json",
+        "sha256": "859f283a1a66e9757e8ba6ba1539140460076ffa49c9a995c1a835e932f651be",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_control_swing.json",
+        "sha256": "bde7d74a11bd92292a5ff98bd113b4a57af09dacdb73dfb976941175bdb05a4a",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_control_timing.json",
+        "sha256": "26d3707ed6b83f15b72fb159e438497841d4060659ad8d38bbbaac0c2c0f32bd",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_escape_flag.json",
+        "sha256": "38826da0ab2ec81d3d24e13f0a07a4076c89e9d8a14cebbfbe19a4af031eaf25",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_escape_target.json",
+        "sha256": "c3d5512f94018bb8c49b1064bf7361009e287e898b09e5210cf0a429861cac40",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_exit_contact_memory.json",
+        "sha256": "ec421793b235afcb8eef8d66d6c756e401753f457a177f500fdfffb6fb742704",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_exit_reentry.json",
+        "sha256": "d7f68b4cff520b49cde54dec0b63059e86c7f325f1e5a9278f6205474ff88d2f",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_exposure.json",
+        "sha256": "3733a9018923ecd420af84911446103b06b8eafcee46a72155a1b2f3c6e084ab",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_field_handoff.json",
+        "sha256": "e9e55bcc6fe3a68a0936129734b50f6496cc58b2be86c8f0c62954341c657605",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_handoff.json",
+        "sha256": "0ec9a686ae6f611ef8757350d4d6192b6fee35b1bb43e552bebf0c4b8cbf98ee",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_idle_ranged.json",
+        "sha256": "400363f7891bbb6786a82034de6f3053dcd684991e6fc9fb45a1ca9d9f36dde8",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_pair_action.json",
+        "sha256": "5dd4dbcbeff01dab96aa4a66516797098967ef42f414cc82b2f0ef38f6132708",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_poke.json",
+        "sha256": "62a7f0263fdf4e1c5f85cfa781261efe47c177d17eac4fe75a31a11407900617",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_poke_attack_admission.json",
+        "sha256": "bf7a497e27fc4784d48368ffdfdeaf4572a4f00b6fed381a966a82eb4a87b83a",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_poke_observation.json",
+        "sha256": "a7c7bac6a9d5bf1d87c934c548a1ea3124c6ce9e81fc285e45c007ebf4bf1498",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_pursuit_exit.json",
+        "sha256": "cc5acb4b38ac161c456c0d59b408e79e7d093092c8ef9d7a2e32ad33629e8ba2",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_readiness.json",
+        "sha256": "2702907918b46d71e5e6ffed2ea82656187e142eb576c2a408e3cb5b3879a19f",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_recovery_window.json",
+        "sha256": "bcbe3e0af3e3f981700f00e557ab4820fe475ac4a22fc579a5017299bfd0cac1",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_regen_refill.json",
+        "sha256": "1cb6939303bbd4fd42a320dc863244f2ebc68e2f1bb035e28a6eb43687d227a7",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_resource_approach.json",
+        "sha256": "48d67ff067069a4beafe8051e3a2d6748cdfd5a5a5d5ae0c77e67931c417df61",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_retreat_admission.json",
+        "sha256": "ad6fb80454b2722ac828c64457edb4297c6ea90b7f03e43b56f03e25953fc56b",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_retreat_completion.json",
+        "sha256": "48d67f49a2ea7a360325e3b00488c9595dc4ea7f2472ce415623d5d4dc8262a4",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_retreat_goals.json",
+        "sha256": "b7ebae3d9c10c56bb416b5b46b453782fe6afd85de445e80945f994adce72707",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_retreat_route.json",
+        "sha256": "4cbc529ba3d08f87fab64b221d21aa70e7005a98710a6cab17b89d989640690e",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_return.json",
+        "sha256": "c39feef87a01b9a864cd39babfa1e687103d4b043c4b54439e210076bee5a5c4",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_return_checks.json",
+        "sha256": "eef4c33f85ba17d5fb7044a4436cf33564143e20beb7cff9aeb599a12091cdde",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_safety.json",
+        "sha256": "964bb801e509f85b93738d0b134ae04d08f13679b51fcb5b44e7ecd4e4fd2185",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_shots.json",
+        "sha256": "c3b603b6a05b884a43502b61336a3c64b500939739ea4b5e399edeb229a8c43b",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_supply_courier.json",
+        "sha256": "f1460068d3824779ec91b2b314e5bbaa8bbfd1c8b9a130219b792cffc764acb6",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_tower_impact.json",
+        "sha256": "05ad7de9f7bd87024b33c3d84bdd8e2b703502f2f9ea34c06ddd675047b97ad2",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_trade_exit.json",
+        "sha256": "9e3f98c8d5d7552e3c8c71f22221a268fc1051cd37721926953167c82656503d",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_withdrawal_recovery.json",
+        "sha256": "555e9ef84938ff2c3ef65710be5f0a151c21f885ecc090f6c15693596d4ae876",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_lane_word_observation.json",
+        "sha256": "2b46d8bc517039b2ec58a71cc84997ccdb8462a8c1ab6a7f896b63d867e24f02",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_linked_recovery_priority.json",
+        "sha256": "73601c142edefb3fe05aaf00dce86c858817df0634f40a6f1947703405ac8ace",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_magical_attack_component.json",
+        "sha256": "21246f7af4e711b215a2e54e09665f76e44e630eb483c6ec9a1bb3736c57c10a",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_opening_q_commit.json",
+        "sha256": "333b06648c02d47cc5e91fba992a91fc78c42d1cd3952de369948750cebe7f9a",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_own_channel_duration.json",
+        "sha256": "e54b12434236353f416b0dc222aa40b1a293c5f567d502d0d3acfe50ecd61720",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_pending_tango.json",
+        "sha256": "f1f1388101073460299653a55c74a5fd2dc274e975b0939c8b719f41317b10b0",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_poke_last_hit_deadline.json",
+        "sha256": "a63594010a6f4de768af6fccc8bbe3bf45fdfbea69c5c38f718d12895cb4e321",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_public_source_identity.json",
+        "sha256": "1975e927961b74166cf710ba87b7d56ea8e567d116a0f8326e4277d72bce2ff7",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_purchase_receipts.json",
+        "sha256": "6f33991d5cbc8d8979b0a2834dcb5ddae55b20843fdd41ed3283ac07030fdc63",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_r297_safety.json",
+        "sha256": "e2d28e8880f8dced1010e5e7e30043964a805dd26332539b890b92be5eb9b3f8",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_recovery.json",
+        "sha256": "d222d00157f824363b9005d300e0b9cc3edca2387611094157b4d4950164a79f",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_refill_geometry_followup.json",
+        "sha256": "40e3141fbf4221e90969f8576d52913875b396ad96cea60385e9beeefa1afd46",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_retreat_destination.json",
+        "sha256": "33b722aaa4a67692aab3eae1d6be64bd1638db8ca282929015c65a459461578c",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_retreat_handoff.json",
+        "sha256": "cc8b20bff5f53e8014c86638255f3e441d036f8077d831fd0ce7e90281cf1bc2",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_rune_actor_ownership.json",
+        "sha256": "b7338ae5b0546ab8791dfc34343b5d41e0a04225e095b0be379162779a4d6c66",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_rune_approach.json",
+        "sha256": "9357274619a6bbf015b9cec7c804123c3ad2fdb71f3d75130600a8c2aaf41ea7",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_rune_episode_phases.json",
+        "sha256": "a6d843e32c80bee5bba73c77492223135838670e105c5262412fb4144c04d1bc",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_rune_lifecycle.json",
+        "sha256": "5b94a110796fe60a194e702abd0aec5a3223a82629e69ee39879b67f566b5d8d",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_rune_native_item_handoff.json",
+        "sha256": "fea41bf0a753f50f082b436f6a59fd461f7d39c213ca2ad49c81f29b7c60a2db",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_rune_observation.json",
+        "sha256": "5545b47ba7455e5bfad7abdd8eb1380b771ef2684e7894a32fe1d401f9ae53e3",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_rune_path_connectors.json",
+        "sha256": "c1b276a31101fefb9d9a3ac36a8f78318e6c46c0c71861fe88b0fdd51e6130be",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_rune_progress.json",
+        "sha256": "396f17de07c07c14f302bb60c9259752527a06bc26a387fb2f9c51a39ce5d79d",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_rune_route_deadline.json",
+        "sha256": "83c74c05d0d9b83c8679e33c42a21c865a6f8dfb62c79f825b4d3140e12d4133",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_self_peel_motion.json",
+        "sha256": "9acb6fbaae334f12d769b3b6cdb36a2d36e3eefbf8cbca807d0a837020d20fcb",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_shared_tango_handoff.json",
+        "sha256": "2045dd54e52b6fe95618d15360db565e4153653eb6794c1162b4d53c6b9ee556",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_side_emergency_route.json",
+        "sha256": "d26787172746ae459a543d939b7868fb2781749b6d4eb90a955233e36c935273",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_side_lane_safety.json",
+        "sha256": "2ae61888a3e1af4347244a1e49a0b68c40e6f342cd4ed5366c8f6742cfd2dbc8",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_sniper_lane.json",
+        "sha256": "155f830c4e6bd4932f048d3019d6068ce3ae9495a9d9be00bec1a0149841331a",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_summon_fields.json",
+        "sha256": "c57a9b20867fe1e9670cbc39aca1909449afae030bac95ec8cb4e1e3981c6067",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_support_items.json",
+        "sha256": "73303d5443f486a41aa9253863ddac2b266dcbad2c45d6e5be01e991033f5ca5",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_tango_trees.json",
+        "sha256": "c51d7d91630873ab8878037da70121cee0664e48eb3ea0e7247ae93714c86a6f",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_tower_pursuit_exit.json",
+        "sha256": "e729170e34767dde758d6645aa7806a9f9cc8a030b00f467ff4b4e98c99098ff",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_tp_aimed_cast.json",
+        "sha256": "72c9e2e58be2fc45cea3b89c45e197dae6bb66b52fcb5aa3e5bcda849e3d002d",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_tp_finite_life_start.json",
+        "sha256": "994c7a7bbcef3dd630d6d23cee89550358ec13419e9b0ac5c122a341c31f9864",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_tp_lifecycle.json",
+        "sha256": "3e0a6844d0f9c76c1d51572e7313c4dc0a46717d06582e8e6ded7fafae2a6076",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_tp_observation_continuity.json",
+        "sha256": "cb5b6eacb437038e4fd791796e1182d03897f2e073929d5630b44d8f8e9ba301",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_tp_sniper_ministun.json",
+        "sha256": "3a58a6abdc05837937ce8164cccc4d8cc1e312d2e39eb4795b222c1369dba5d7",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_tp_sources.json",
+        "sha256": "130cca66bc86c815e10ec5e36a762243deeeac08fe4e0dc8e3eba3808fea472d",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_tp_summon_continuity.json",
+        "sha256": "72e98d0237ee201d3265d6aba61596c66dca7fdd583056ae163cc84e58449d45",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_visible_attack_buffs.json",
+        "sha256": "e1fabecc8403ec1b7f06b1c0903fd8ab196a24c47993b845b502a025b11d24fc",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_visible_caster_plan.json",
+        "sha256": "ba5c6af92406c2f0a921edb252bfa419094412aa109105db1d78cd4d6946b1b1",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_visible_interrupt_timing.json",
+        "sha256": "8571c12e0af0bdc8c94184e8bd182822096d4cf2a0313d06681fdb5a32969dd2",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_visible_linear_fire.json",
+        "sha256": "3869848697db23d68f73b4c9d88cc902f21b0696d0af358fe3fc3da9e8e8dedd",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_withdrawal_item_claim.json",
+        "sha256": "d8ac9b244fecee14ed392b3fa719a1d5f7c79892ec138936ab63c859c82e518f",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_wk_retreat_spell.json",
+        "sha256": "77394c72c73d71c84ccd0d9dddd6ee42caba3d80eef1de87b6a6f3ad729f69ff",
+        "windowsCheckoutEqualsCommitted": true
+      },
+      {
+        "file": "scripts/compatibility_word_effects.json",
+        "sha256": "e5cb8733c346031fa1c4cef9856a3c37a9041c2ce7035818423bd611fc2acd06",
+        "windowsCheckoutEqualsCommitted": true
+      }
+    ]
+  },
+  "contrasts": [
+    {
+      "case": "R404 recorded HP/total isolated pair",
+      "sameFileSHA256": "78cadbe0dccf7b3f96c5e0081e368b11ebfd7cfc0fa5ca0e9479123e3c67929d",
+      "before": [
+        0,
+        2
+      ],
+      "after": [
+        2,
+        0
+      ],
+      "beforeLogSHA256": "b2b98f8de1f048fcd9e3aaa451b012bf72ede0ab3067a0612d4f9eb44b9c9dd3",
+      "afterLogSHA256": "8bddf622d1986ea97ae36d893b106b5628f736fbc403c36fc4021150efed1ef0",
+      "notAWholeDeathReconstruction": true
+    },
+    {
+      "case": "positive own phase before mode admission",
+      "sameFileSHA256": "9f1fa82956a85ae890db4303ac58eb40ec50d18a6f1ddeb91e15485936081a0f",
+      "before": [
+        0,
+        1
+      ],
+      "after": [
+        1,
+        0
+      ],
+      "beforeLogSHA256": "aff31db62a289203369384b7645921c7b2e59fe8b9d5c561b07bb0418d70c882",
+      "afterLogSHA256": "a68a49a30c125b30ec6b534bd0939a10dac603d8b74e97a3a9194c5a36d0fe01"
+    },
+    {
+      "case": "known released phase handle",
+      "sameFileSHA256": "a27053a0ba1ec7fb6ce25d93569a07a2556d9e2848e787a012afbdfa26573a7e",
+      "before": [
+        0,
+        2
+      ],
+      "after": [
+        2,
+        0
+      ],
+      "beforeLogSHA256": "49c53afc5e4091db5511b7635d044146cb74b3aa12f00e38fdb444b6e4193519",
+      "afterLogSHA256": "8bddf622d1986ea97ae36d893b106b5628f736fbc403c36fc4021150efed1ef0"
+    }
+  ]
+}
