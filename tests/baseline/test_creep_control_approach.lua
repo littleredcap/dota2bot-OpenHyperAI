@@ -11,8 +11,8 @@ local function scene()
  e.BOT_MODE_ATTACK,e.BOT_MODE_RETREAT=2,4
  e.BOT_ACTION_TYPE_IDLE,e.BOT_ACTION_TYPE_ATTACK,e.BOT_ACTION_TYPE_NONE=1,4,0
  e.DAMAGE_TYPE_MAGICAL=2
- e.GetHeroLevel=function(pid)return pid==6 and 6 or 5 end
- b.name,b.pid,b.level='npc_dota_hero_skeleton_king',2,5
+ e.GetHeroLevel=function(pid)return pid==6 and 6 or (pid==2 and 4 or 5) end
+ b.name,b.pid,b.level='npc_dota_hero_skeleton_king',2,4
  b.x,b.y,b.hp,b.maxhp,b.regen,b.range,b.damage=5331,-5966,297,1010,13,150,67
  b.point,b.interval,b.speed,b.move,b.last=.46,1.68,1,310,636
  b.mode,b.action,b.activity,b.recentDamage=16,4,1502,false
