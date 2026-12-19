@@ -1,0 +1,30 @@
+{
+  "playedCode": "8de4b2976cba0866f5429e28f4affad9bce868cf",
+  "newBehavior": "65b0b45fb5c24fa91298b9e0c2dd0c3ace69fef8",
+  "matchId": "9153980653",
+  "actualObservations": [
+    "DK risk candidates crossfire-pursuit557.667 and558.933",
+    "Window contains native mode16/Idle1 and resumed Attack; no associated voluntary retreat-move submission",
+    "Exact GetDesire/OnStart/Think sequence is not logged in this match"
+  ],
+  "offlineBefore": "Melee pursuit exit: 89 passed, 6 failed\nD:\\workspace\\OpenHyperAI\\temp_build\\tools\\lua-5.1.5\\lua5.1.exe: tests/baseline/test_melee_tower_exit.lua:414: R389 selected engine Idle action reaches the original retreat writer: tests/baseline/test_melee_tower_exit.lua:368: selected native Idle1 discarded retreat / an extra bid query after cleared target cannot erase a fresh selected retreat: tests/baseline/test_melee_tower_exit.lua:375: query erased the fresh selection / fresh selected queries never renew the original handoff age: tests/baseline/test_melee_tower_exit.lua:382: assertion failed! / R389 re-queried Idle handoff protects new queue: tests/baseline/test_melee_tower_exit.lua:404: assertion failed! / R389 re-queried Idle handoff protects new cast: tests/baseline/test_melee_tower_exit.lua:404: assertion failed! / R389 re-queried Idle handoff protects new windup: tests/baseline/test_melee_tower_exit.lua:404: assertion failed!\nstack traceback:\n\t[C]: in function 'assert'\n\ttests/baseline/test_melee_tower_exit.lua:414: in main chunk\n\t[C]: ?\n",
+  "beforeCounts": {
+    "passed": 89,
+    "failed": 6,
+    "independentDefectsNotEqualToFailures": true
+  },
+  "afterTargeted": 562,
+  "afterTargetedEntries": 8,
+  "fullBehavior": 3830,
+  "luaSyntax": 182,
+  "luaTestEntries": 96,
+  "strictSource": 76,
+  "heroScripts": 53,
+  "noBuild": true,
+  "newLiveMatches": 0,
+  "fullLogSha256": "b339fe5163c3d66ad82a83cb08a1b54e5ca19d357bea42ebd78b3a51e9235681",
+  "sourceFiles": {
+    "FunLib/jmz_func.lua": "40ac3bfbc5166b1eab39862ece04de0d90e15a33f9071ad6ba18335056fa128c",
+    "mode_team_roam_generic.lua": "97869fb5afe1082a0a87409d72d78b613e391959a43c41034e118546881a305a"
+  }
+}
