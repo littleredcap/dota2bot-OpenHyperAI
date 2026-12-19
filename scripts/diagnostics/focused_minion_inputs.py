@@ -3,7 +3,7 @@ Only diagnostic output reads unit/ability names; no extra stats or cooldowns.
 """
 import hashlib
 
-def instrument(text):
+def instrument(text, include_edits=False):
     text=text.replace('\r\n','\n');original=text;edits=[]
     assert 'xyPhysicalRows' not in text,'diagnostic already applied'
     def swap(before,after,count=1):
@@ -28,14 +28,21 @@ def instrument(text):
     end
 """
     swap(start,start+helper)
-    swap('local function attackDamage(source, window)','local function attackDamage(source, window, xyPhysicalRow)')
+    timed='local function attackDamage(source, window, startsAt)' in text
+    if timed:
+        swap('local function attackDamage(source, window, startsAt)','local function attackDamage(source, window, startsAt, xyPhysicalRow)')
+    else:
+        swap('local function attackDamage(source, window)','local function attackDamage(source, window, xyPhysicalRow)')
     swap('if source:IsDisarmed() then return 0 end','if xyValue(source:IsDisarmed(),xyPhysicalRow,"disarmed") then return 0 end')
     swap('local distance = GetUnitToUnitDistance(bot, source)','local distance = xyValue(GetUnitToUnitDistance(bot, source),xyPhysicalRow,"distance")')
     swap('local contact,known=J.GetAttackContactRange(source,bot)','local contact,known=J.GetAttackContactRange(source,bot)\n        if xyPhysicalRow then xyPhysicalRow.contact=contact;xyPhysicalRow.knownContact=known end')
     swap('local speed = math.max(1, source:GetCurrentMovementSpeed())','local speed = math.max(1, xyValue(source:GetCurrentMovementSpeed(),xyPhysicalRow,"move"))')
     swap('local travel = reach/speed + source:GetAttackPoint()','local travel = reach/speed + xyValue(source:GetAttackPoint(),xyPhysicalRow,"point")')
     swap('local interval = math.max(0.2, source:GetSecondsPerAttack())','local interval = math.max(0.2, xyValue(source:GetSecondsPerAttack(),xyPhysicalRow,"interval"))')
-    swap('return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)','return bot:GetActualIncomingDamage(hits*xyValue(source:GetAttackDamage(),xyPhysicalRow,"attack"), DAMAGE_TYPE_PHYSICAL)')
+    if timed:
+        swap('hits*source:GetAttackDamage()+guaranteed*extra','hits*xyValue(source:GetAttackDamage(),xyPhysicalRow,"attack")+guaranteed*extra')
+    else:
+        swap('return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)','return bot:GetActualIncomingDamage(hits*xyValue(source:GetAttackDamage(),xyPhysicalRow,"attack"), DAMAGE_TYPE_PHYSICAL)')
     before='local projectiles = bot:GetIncomingTrackingProjectiles() or {}\n    local linear=linearFireBudget'
     extra='\n    local xyIncoming={}\n    if xyPhysicalRows then for _,shot in pairs(projectiles) do if shot.caster then xyIncoming[shot.caster]=true end end end'
     swap(before,before.replace('\n    local linear=',extra+'\n    local linear='))
@@ -52,7 +59,8 @@ def instrument(text):
                 if xyRow then xyRow.accepted=true end'''
     swap(before,after)
     swap('local focused = hasOwnAttackTarget(bot,unit)','local focused = hasOwnAttackTarget(bot,unit)\n                if xyRow then xyRow.focused=focused end')
-    swap('local damage = attackDamage(unit,horizon)','local damage = attackDamage(unit,horizon,xyRow)\n                    if xyRow then xyRow.damage=damage end')
+    call='local damage = attackDamage(unit,horizon,nil,xyRow)' if timed else 'local damage = attackDamage(unit,horizon,xyRow)'
+    swap('local damage = attackDamage(unit,horizon)',call+'\n                    if xyRow then xyRow.damage=damage end')
     before='''                end
             end
         end
@@ -118,4 +126,14 @@ end''';z=text.index(tail,a)
         assert restored.count(after)==count,(after,restored.count(after))
         restored=restored.replace(after,before)
     assert restored==original,'diagnostic inverse differs'
-    return text,{'inverseEqualsSource':True,'sourceSha256':hashlib.sha256(original.encode()).hexdigest(),'diagnosticSha256':hashlib.sha256(text.encode()).hexdigest(),'auxiliaryReads':'unit/ability names only,after numeric decisions,on original visible objects,no extra stats,cooldown,orders or forecast'}
+    proof={'inverseEqualsSource':True,'sourceSha256':hashlib.sha256(original.encode()).hexdigest(),'diagnosticSha256':hashlib.sha256(text.encode()).hexdigest(),'auxiliaryReads':'unit/ability names only,after numeric decisions,on original visible objects,no extra stats,cooldown,orders or forecast'}
+    proof['timedAttackWindow']=timed
+    return (text,proof,edits) if include_edits else (text,proof)
+
+
+def remove(text,edits):
+    text=text.replace('\r\n','\n')
+    for before,after,count in reversed(edits):
+        assert text.count(after)==count,('inverse anchor',after,text.count(after),count)
+        text=text.replace(after,before)
+    return text
