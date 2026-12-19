@@ -2019,7 +2019,8 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     local function addFocusedMinions(list)
         for _,unit in pairs(list) do
             if unit ~= nil and not counted[unit] and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)
-                and not unit:IsHero() then
+                and not unit:IsHero() and unit:GetTeam()~=bot:GetTeam()
+                and GetUnitToUnitDistance(bot,unit)<=1200 then
                 counted[unit]=true
                 -- An active aura can hurt us while its visible source attacks
                 -- somebody else. Observe it before the physical-focus filter.
@@ -2046,20 +2047,11 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     end
     addFocusedMinions(bot:GetNearbyCreeps(1200,true))
     addFocusedMinions(bot:GetNearbyNeutralCreeps(1200))
-    -- Some summoned-unit categories need the all-enemies catalogue. Only
-    -- seek an unvalued effect already on us, never prospective fog threats.
-    local missingFieldSource=false
-    for _,field in ipairs(groundDamage) do
-        if bot:HasModifier(field[1]) and observed[field[1]]==nil then missingFieldSource=true end
-    end
-    if missingFieldSource then
-        for _,unit in pairs(GetUnitList(UNIT_LIST_ENEMIES) or {}) do
-            if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)
-                and not unit:IsHero() and GetUnitToUnitDistance(bot,unit)<=1200 then
-                observeFieldSource(unit)
-            end
-        end
-    end
+    -- R397: focused non-creep summons can be absent from both nearby
+    -- creep catalogues. Their attacks do not require an active ground
+    -- effect. Merge the visible catalogue through the same bounded,
+    -- de-duplicated physical/aura observer; it owns no actions.
+    addFocusedMinions(GetUnitList(UNIT_LIST_ENEMIES) or {})
     for _,field in ipairs(groundDamage) do
         if bot:HasModifier(field[1]) then
             result.fieldPresent = true

@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "67f1cf0ee73bd893ce16e07f6fff89df908bf3ad",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "ee24b1f54bd63fd535cfadd6db6480b6ed0cf87d2ac66f37463cf4494fa54c98",
+      "resultSha256": "5f40ec54c2edafa1fcd45002158df82e424e5b6148e556efc600467541377afd",
+      "issues": [
+        "VISIBLE-FOCUSED-NONCREEP-CATALOGUE"
+      ],
+      "operations": [
+        {
+          "startLine": 2021,
+          "before": [
+            "                and not unit:IsHero() then\r\n"
+          ],
+          "after": [
+            "                and not unit:IsHero() and unit:GetTeam()~=bot:GetTeam()\r\n",
+            "                and GetUnitToUnitDistance(bot,unit)<=1200 then\r\n"
+          ]
+        },
+        {
+          "startLine": 2048,
+          "before": [
+            "    -- Some summoned-unit categories need the all-enemies catalogue. Only\r\n",
+            "    -- seek an unvalued effect already on us, never prospective fog threats.\r\n",
+            "    local missingFieldSource=false\r\n",
+            "    for _,field in ipairs(groundDamage) do\r\n",
+            "        if bot:HasModifier(field[1]) and observed[field[1]]==nil then missingFieldSource=true end\r\n",
+            "    end\r\n",
+            "    if missingFieldSource then\r\n",
+            "        for _,unit in pairs(GetUnitList(UNIT_LIST_ENEMIES) or {}) do\r\n",
+            "            if unit~=nil and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)\r\n",
+            "                and not unit:IsHero() and GetUnitToUnitDistance(bot,unit)<=1200 then\r\n",
+            "                observeFieldSource(unit)\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n"
+          ],
+          "after": [
+            "    -- R397: focused non-creep summons can be absent from both nearby\r\n",
+            "    -- creep catalogues. Their attacks do not require an active ground\r\n",
+            "    -- effect. Merge the visible catalogue through the same bounded,\r\n",
+            "    -- de-duplicated physical/aura observer; it owns no actions.\r\n",
+            "    addFocusedMinions(GetUnitList(UNIT_LIST_ENEMIES) or {})\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "ee24b1f54bd63fd535cfadd6db6480b6ed0cf87d2ac66f37463cf4494fa54c98"
+    "FunLib/jmz_func.lua": "5f40ec54c2edafa1fcd45002158df82e424e5b6148e556efc600467541377afd"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -802,6 +802,13 @@
           "LANE-RESOURCE-CONTROL-APPROACH"
         ],
         "patchSha256": "bb10405b13a9825b7b8b2571b6718a8a4e0cc5de1afcd75bc2a0b9cbbd170db6"
+      },
+      {
+        "kind": "focused-minion-catalogue",
+        "issues": [
+          "VISIBLE-FOCUSED-NONCREEP-CATALOGUE"
+        ],
+        "patchSha256": "df2d793994daada7b0cac296cb280ca06053c7af03fe47f3bf1800b30a1eddba"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -2055,15 +2062,15 @@
   "validation": {
     "lua51Syntax": 186,
     "luaTestEntries": 100,
-    "behaviorChecks": 4061,
+    "behaviorChecks": 4162,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "Rune actual actor arbitration:4061behaviors/185Lua5.1syntax/99entries,strict76source/53heroes pass;no build,new behavior unplayed.",
-    "expectedBehaviorChecks": 4061,
+    "status": "Focused non-creep catalogue:4162behavior/186Lua5.1syntax/100entries,strict76source/53heroes pass;no build,new behavior unplayed.",
+    "expectedBehaviorChecks": 4162,
     "lastCompleteVerification": {
       "behaviorParent": "ad8292fa08e1fb4a6b6fc480d3f8159b8e1612a5",
       "verifiedSourceSHA256": {
@@ -2100,7 +2107,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "4747dd5b8062f43a3f095e02f304103e08781f7fdad3d928f27e09cc20b251a6",
+    "fullLogSha256": "cd92e1cc36f64ca158d14c72afa0d7eeb5d4e8474a3239817731a1a3e3721283",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2128,6 +2135,22 @@
       "buildRun": false,
       "liveMatchesOfFix": 0,
       "scope": "Only the original nearby same-lane core cover predicate: recent hero damage plus public control/evasion; ordinary local rune pickup and isolated HP unchanged; no extra writer."
+    },
+    "focusedMinionCatalogue": {
+      "issue": "VISIBLE-FOCUSED-NONCREEP-CATALOGUE",
+      "playedBehavior": "67f1cf0ee73bd893ce16e07f6fff89df908bf3ad",
+      "matchId": "9154926820",
+      "evidenceWindow": "DK584.8ward cast;587.233risk minion0;594.8death,ward786inlast12s",
+      "scope": "Merge visible enemy nonhero catalogue into original bounded focus/aura observer; no new writer, no name whitelist, no fabricated fog damage. Static missing source proven; old match API membership/focus and physical blockage not fully observable.",
+      "newCases": 20,
+      "focusedSafetyCases": 66,
+      "fullBehaviorChecks": 4162,
+      "lua51Syntax": 186,
+      "luaTestEntries": 100,
+      "strictOrigin": true,
+      "completeSuitePassed": true,
+      "liveMatchesOfFix": 0,
+      "buildRun": false
     }
   },
   "liveMatches": [

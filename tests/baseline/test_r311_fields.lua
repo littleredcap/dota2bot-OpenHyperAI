@@ -90,10 +90,13 @@ test('visible summoned source available only in enemy-unit catalogue is observed
     s.env.GetUnitList=function(kind)if kind==8 then return{s.golem}elseif kind==1 then return s.allies else return s.nearby end end
     assert(s.j.GetVisibleThreatBudget(s.bot,3).fieldDamage==90)
 end)
-test('without an active own field the global summoned catalogue is not queried',function()
-    local s=setup();s.bot.modifiers={};s.env.UNIT_LIST_ENEMIES=8
-    s.env.GetUnitList=function(kind)assert(kind~=8,'unneeded global scan');return kind==1 and s.allies or s.nearby end
-    assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+test('without an active field a nonfocused catalogue source has no aura lookup',function()
+    local s=setup();s.bot.modifiers={};s.creeps={};s.env.UNIT_LIST_ENEMIES=8
+    local reads=0
+    s.golem.GetAbilityByName=function()error('no prospective aura lookup')end
+    s.env.GetUnitList=function(kind)if kind==8 then reads=reads+1;return{s.golem}end;return kind==1 and s.allies or s.nearby end
+    local r=s.j.GetVisibleThreatBudget(s.bot,3)
+    assert(reads==1 and r.damage==0 and not r.fieldPresent)
 end)
 test('trace samples a zero multiplier once and does not price unknown damage',function()
     local s=setup()

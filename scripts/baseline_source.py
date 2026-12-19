@@ -130,7 +130,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_resource_approach.json','lane-resource-control-approach'),
                           ('compatibility_rune_actor_ownership.json','rune-actor-ownership'),
                           ('compatibility_home_bounty_coverage.json','home-bounty-coverage'),
-                          ('compatibility_home_bounty_core_cover.json','home-bounty-core-cover')]:
+                          ('compatibility_home_bounty_core_cover.json','home-bounty-core-cover'),
+                          ('compatibility_focused_minion_catalogue.json','focused-minion-catalogue')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

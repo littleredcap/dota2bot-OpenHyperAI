@@ -25,7 +25,7 @@ local function field(s)
     s.nearby={e};s.bot.modifiers={modifier_sniper_shrapnel_slow=true};return e
 end
 local function minion(s)
-    local u=s.unit(100);u.hero=false;u.damage=60;u.range=150;u.target=s.bot;return u
+    local u=s.unit(100);u.hero=false;u.damage=60;u.range=150;u.target=s.bot;u.IsBuilding=function()return false end;return u
 end
 local function retreat(s)
     s.bot.v.hp=10;s.enemies={s.unit{hero=true,team=3,x=100,range=600,damage=100}}
@@ -259,6 +259,89 @@ test('a safety proposal that was never executed does not acquire field-exit owne
         if name=='sniper_shrapnel'then return{IsTrained=function()return true end,GetSpecialValueFloat=function()return 30 end}end
     end
     s.enemies={e};s.bot.v.hp=700;s.clock=s.clock+.1;assert(not s.j.ShouldDisengageLane(s.bot))
+end)
+-- R397: the original physical observer must cover the visible catalogue,
+-- independently of the nearby creep categories or a ground-effect modifier.
+local function catalogueScene()
+ local s=setup();s.j.IsValid=s.actualIsValid;s.j.IsValidHero=s.actualIsValidHero
+ s.env.UNIT_LIST_ENEMIES=3;local original=s.env.GetUnitList
+ s.catalogue={};s.env.GetUnitList=function(kind)if kind==3 then return s.catalogue end;return original(kind)end
+ local u=minion(s);s.catalogue={u};return s,u
+end
+test('catalogue-only focused attacker counts without a ground effect',function()
+ local s,u=catalogueScene();assert(s.j.GetVisibleThreatBudget(s.bot,3).minionDamage==120)
+end)
+test('same visible source in three catalogues is counted once',function()
+ local s,u=catalogueScene();s.bot.GetNearbyCreeps=function()return{u}end;s.bot.GetNearbyNeutralCreeps=function()return{u}end
+ assert(s.j.GetVisibleThreatBudget(s.bot,3).minionDamage==120)
+end)
+test('two identical summoned bodies remain two independent sources',function()
+ local s,u=catalogueScene();local v=minion(s);s.catalogue={u,v}
+ assert(s.j.GetVisibleThreatBudget(s.bot,3).minionDamage==240)
+end)
+test('hidden catalogue body is rejected before private input reads',function()
+ local s,u=catalogueScene();u.visible=false
+ for _,k in ipairs({'GetTeam','GetLocation','GetAttackTarget','GetAttackDamage'})do u[k]=function()error('hidden source '..k)end end
+ assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('far visible catalogue body has no focus or damage query',function()
+ local s,u=catalogueScene();u.x=1201;u.GetAttackTarget=function()error('far focus')end;u.GetAttackDamage=function()error('far damage')end
+ assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('dead catalogue body does not add attacks',function()
+ local s,u=catalogueScene();u.dead=true;assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('buildings stay in their original tower observer',function()
+ local s,u=catalogueScene();u.IsBuilding=function()return true end
+ assert(s.j.GetVisibleThreatBudget(s.bot,3).minionDamage==0)
+end)
+test('allied body cannot become hostile through catalogue overlap',function()
+ local s,u=catalogueScene();u.team=2;assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('summon firing at someone else does not fabricate focus',function()
+ local s,u=catalogueScene();u.target=s.unit(0);assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('disarmed focused catalogue body has no physical budget',function()
+ local s,u=catalogueScene();u.IsDisarmed=function()return true end;assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('focused neutral remains hostile independently of ownership',function()
+ local s,u=catalogueScene();u.team=4;assert(s.j.GetVisibleThreatBudget(s.bot,3).minionDamage==120)
+end)
+test('first attack after the horizon does not create damage now',function()
+ local s,u=catalogueScene();u.GetAttackPoint=function()return 4 end;assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('catalogue attack and its existing shot use the original floor once',function()
+ local s,u=catalogueScene();s.bot.projectiles={{caster=u,is_attack=true}}
+ local r=s.j.GetVisibleThreatBudget(s.bot,3,nil,true);assert(r.minionDamage==120 and r.projectileDamage==60 and r.damage==120)
+end)
+test('target change releases physical focus on the next observation',function()
+ local s,u=catalogueScene();assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==120)
+ s.clock=s.clock+.1;u.target=s.unit(0);assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('lost vision never retains private live summon stats',function()
+ local s,u=catalogueScene();assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==120)
+ s.clock=s.clock+.1;u.visible=false;u.GetAttackDamage=function()error('fog damage')end;u.GetLocation=function()error('fog location')end
+ assert(s.j.GetVisibleThreatBudget(s.bot,3).damage==0)
+end)
+test('original observer radius includes a visible boundary source',function()
+ local s,u=catalogueScene();u.x=1200;u.range=1400
+ assert(s.j.GetVisibleThreatBudget(s.bot,3).minionDamage==120)
+end)
+test('zero damage catalogue units do not create a lethal warning',function()
+ local s,u=catalogueScene();u.damage=0;local r=s.j.GetVisibleThreatBudget(s.bot,3);assert(r.damage==0 and not r.lethal)
+end)
+test('nonfocused catalogue aura still supplies the original active field',function()
+ local s,u=catalogueScene();u.target=s.unit(0);u.damage=0;u.abilities={[0]=s.ability('sniper_shrapnel')}
+ s.bot.modifiers={modifier_sniper_shrapnel_slow=true};local r=s.j.GetVisibleThreatBudget(s.bot,3)
+ assert(r.fieldDamage==90 and r.minionDamage==0)
+end)
+test('heroes in the full catalogue are not recounted as minions',function()
+ local s,u=catalogueScene();u.hero=true;u.mana=0;s.nearby={u}
+ local r=s.j.GetVisibleThreatBudget(s.bot,3);assert(r.heroDamage==120 and r.minionDamage==0 and r.damage==120)
+end)
+test('catalogue-only lethal focus reaches the original stationary admission',function()
+ local s,u=catalogueScene();s.bot.hp=100
+ local r=s.j.GetVisibleThreatBudget(s.bot,3,3);assert(r.lethal and r.unsafe and r.lethalMinionSources[u])
 end)
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R297 safety: '..passed..' passed, '..#errors..' failed')
