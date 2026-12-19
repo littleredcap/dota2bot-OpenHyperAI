@@ -1,0 +1,36 @@
+{
+  "retreat": {
+    "originalBodySha256": "330fe2b0ca716c22626026b6d362c54d2a43b71f060af61203c86cae7fa74a28",
+    "instrumentedBodySha256": "be9d63026d5ba9464710391113ad4f1ed8861e980d28894f3a264e4b1ac1792e",
+    "inverseEqualsSource": true,
+    "predicateWrappers": 26
+  },
+  "courier": {
+    "originalBodySha256": "7a5c62e2a8c2669869ed1af95813d43523387324116a7aab9ff976ad350186ea",
+    "instrumentedBodySha256": "cde2389a38926fb390231187757700350f00fcb987c6e91b45d653f4bf25e42f",
+    "inverseEqualsSource": true
+  },
+  "frozenLuaSyntax": 76,
+  "sourceBotPolicyUnchanged": true,
+  "buildRun": false,
+  "tests": [
+    "tests/client/test_retreat_rejection.lua",
+    "tests/client/test_courier_inputs.lua",
+    "tests/client/test_courier_state.lua",
+    "tests/client/test_retreat_handoff_trace.lua",
+    "tests/client/test_courier_observation_trace.lua",
+    "tests/baseline/test_melee_tower_exit.lua",
+    "tests/baseline/test_exposed_pursuit.lua",
+    "tests/baseline/test_courier_observation.lua",
+    "tests/baseline/test_home_bounty_coverage.lua",
+    "tests/baseline/test_rune_actor_ownership.lua"
+  ],
+  "diagnosticCommit": "1b322cd23c78aa3b9f851a332ae9b5d17ad76576",
+  "behavior": "7fd013d8ab8d299fcacbaecd0f5297452d068040",
+  "diagnosticChecks": 117,
+  "existingBehaviorChecksOnComposedOverlay": 352,
+  "totalChecks": 469,
+  "logSha256": "8389adc6643e6ffecd8716226e2dc9291eedf0d2b0fcd3359f9aa06c0d596e55",
+  "normalGamesPlayed": 0,
+  "semanticEquivalenceBoundary": "63 extracted-body controlled-dependency scenarios compare original decision and ordered reads;28courier scenarios compare real classifier outcomes and ordered reads; existing whole-module regressions run separately; not reconstruction of missing R395 inputs."
+}

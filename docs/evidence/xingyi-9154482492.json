@@ -3779,7 +3779,10 @@
           }
         ],
         "consumed": 1,
-        "writes": 0
+        "writes": 1,
+        "timedTraceWrites": 0,
+        "emergencyUpgrade": true,
+        "writeSource": "same-tick [XY safety] retreat-move-submitted at555.100; see emergency-upgrade-correction evidence"
       }
     ],
     "DKWindow": [
@@ -7271,6 +7274,27 @@
         "mana": 263.75024
       },
       "displacement": 161.0
+    },
+    {
+      "hero": "npc_dota_hero_shadow_shaman",
+      "submittedAt": 555.1,
+      "submissionKind": "emergency-upgrade",
+      "originAtThink": [
+        -6035.907,
+        1298.407
+      ],
+      "after": {
+        "t": 555.6666666666666,
+        "x": -6061,
+        "y": 1122,
+        "hp": 767,
+        "maxhp": 860,
+        "lastAttack": 705.9667,
+        "range": 400,
+        "mana": 99.56259
+      },
+      "displacementFromThink": 178.2,
+      "boundary": "First subsequent snapshot is consistent with actual move; do not attribute every intervening unit of movement to this one command."
     }
   ],
   "focused": {
@@ -8661,5 +8685,15 @@
       }
     ],
     "sourceAfterMatchPlayed": false
+  },
+  "receiptSummaryCorrection": {
+    "selected": 5,
+    "received": 5,
+    "consumed": 5,
+    "voluntaryApprovedWithMove": 3,
+    "emergencyUpgradeWithMove": 1,
+    "actualRetreatMovesForTimedChoices": 4,
+    "unresolvedNoMove": 1,
+    "evidence": "docs/evidence/xingyi-r395-emergency-upgrade-correction.json"
   }
 }
