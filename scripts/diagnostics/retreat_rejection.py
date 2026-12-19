@@ -71,6 +71,9 @@ def instrument(text):
                for expression,reason in gates
                if not reason.startswith('leg-') and reason!='different-retreat-leg']
         gates.insert(0,('eligibleForTradeRetreat(bot,at)','proactive-pilot-policy'))
+    if 'J.HasAbilityCommitment(bot)' in original:
+        gates=[('J.HasAbilityCommitment(bot)' if reason=='active-ability' else expression,reason)
+               for expression,reason in gates]
     for expression,reason in gates:
         if expression.startswith('elseif '):
             swap(expression,'elseif xyGate('+expression[7:]+',"'+reason+'")')

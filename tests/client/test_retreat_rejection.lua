@@ -60,7 +60,7 @@ local cases={
  {'queued action',function(s)s.bot.v.queued=1 end,'action-locked'},
  {'rooted',function(s)s.bot.v.rooted=true end,'rooted'},
  {'windup',function(s)s.bot.v.activity=1503;s.bot.v.cycle=0 end,'committed-windup'},
- {'ability',function(s)s.bot.v.active={} end,'active-ability'},
+ {'ability',function(s)s.bot.v.active={IsInAbilityPhase=function()return true end} end,'active-ability'},
  {'committed attack target',function(s)s.bot.v.attackTarget=s.target end,'committed-attack-target'},
  {'reserve restored',function(s)s.bot.v.hp=900 end,'reserve-restored'},
  {'freshness',function(s)s.flags.fresh=false end,'selection-not-fresh'},
