@@ -6,12 +6,15 @@ The inverse transformation must reproduce the input exactly.
 import hashlib
 
 START = 'local function meleePursuitExit(bot,risk,at,previous,selected)'
+NEW_START = 'local function pursuitSafetyCandidate(bot,risk,at,selected)'
 END = '-- Earliest possible uncommitted melee hit.'
 
 def instrument(text):
     normalized=text.replace('\r\n','\n')
-    assert normalized.count(START)==1 and normalized.count(END)==1
-    a=normalized.index(START);z=normalized.index(END,a)
+    start=NEW_START if NEW_START in normalized else START
+    modern=start==NEW_START
+    assert normalized.count(start)==1 and normalized.count(END)==1
+    a=normalized.index(start);z=normalized.index(END,a)
     body=normalized[a:z];original=body;replacements=[]
     assert 'local function xyGate(' not in body,"diagnostic already applied"
     def swap(before,after,count=1):
@@ -27,7 +30,7 @@ def instrument(text):
         return value
     end
 '''
-    swap(START+'\n',START+'\n'+helper)
+    swap(start+'\n',start+'\n'+helper)
     gates=[
       ('(mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and (picked or previous)))','mode'),
       ('not inSideLaneWindow(bot,at)','side-lane-window'),
@@ -61,15 +64,23 @@ def instrument(text):
         gates=[('not initialLaneTradeExitReason(bot,risk,hp,reserve,exposure=="tower-pursuit" and "tower-pursuit" or nil)',reason)
                if reason=='lane-economy-admission' else (expression,reason) for expression,reason in gates]
         gates.append(('exposure~="tower-pursuit" and not meleeTrade','non-tower-pursuit-ineligible'))
+    if modern:
+        # Continuation moved to the shared side safety owner. Observe only
+        # the surviving pursuit admission; do not preserve dead policy code.
+        gates=[(expression.replace('(picked or previous)','picked'),reason)
+               for expression,reason in gates
+               if not reason.startswith('leg-') and reason!='different-retreat-leg']
+        gates.insert(0,('eligibleForTradeRetreat(bot,at)','proactive-pilot-policy'))
     for expression,reason in gates:
         if expression.startswith('elseif '):
             swap(expression,'elseif xyGate('+expression[7:]+',"'+reason+'")')
         else:
-            swap(expression,'xyGate('+expression+',"'+reason+'")',2 if reason=='imminent-creep-hit' else 1)
+            swap(expression,'xyGate('+expression+',"'+reason+'")',2 if reason=='imminent-creep-hit' and not modern else 1)
     swap('local hp,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve',
          'local hp,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve\n    if xyAudit then risk.xyPursuitHP=hp;risk.xyPursuitReserve=reserve end')
-    swap('return {destination=previous.destination,reason="finish-retreat-leg",meleePursuit=true}',
-         'if xyAudit then risk.xyPursuitGate="accepted-leg" end\n        return {destination=previous.destination,reason="finish-retreat-leg",meleePursuit=true}')
+    if not modern:
+        swap('return {destination=previous.destination,reason="finish-retreat-leg",meleePursuit=true}',
+             'if xyAudit then risk.xyPursuitGate="accepted-leg" end\n        return {destination=previous.destination,reason="finish-retreat-leg",meleePursuit=true}')
     swap('return {destination=destination,reason=exposure,meleePursuit=true,pursuitTarget=target,pickedAt=at}',
          'if xyAudit then risk.xyPursuitGate="accepted" end\n        return {destination=destination,reason=exposure,meleePursuit=true,pursuitTarget=target,pickedAt=at}')
     swap("""    end
@@ -88,7 +99,8 @@ end
     after=normalized[:a]+body+normalized[z:]
     return after,{'originalBodySha256':hashlib.sha256(original.encode()).hexdigest(),
                   'instrumentedBodySha256':hashlib.sha256(body.encode()).hexdigest(),
-                  'inverseEqualsSource':True,'predicateWrappers':len(gates)}
+                  'inverseEqualsSource':True,'predicateWrappers':len(gates),
+                  'scope':'pursuit-admission-only' if modern else 'legacy-pursuit-leg'}
 
 
 def retain_writer_choice(text):

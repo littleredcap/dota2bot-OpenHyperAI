@@ -6,9 +6,10 @@ local originalGetenv=os.getenv
 local root=assert(arg[1],'instrumented Bot directory required')
 local function actualBody(path)
  local f=assert(io.open(path..'/FunLib/jmz_func.lua','r'));local text=f:read('*a');f:close()
- local a=assert(text:find('local function meleePursuitExit(bot,risk,at,previous,selected)',1,true))
+ local modern=text:find('local function pursuitSafetyCandidate(bot,risk,at,selected)',1,true)
+ local a=modern or assert(text:find('local function meleePursuitExit(bot,risk,at,previous,selected)',1,true))
  local z=assert(text:find('-- Earliest possible uncommitted melee hit.',a,true))
- return text:sub(a,z-1)..'\nreturn meleePursuitExit'
+ return text:sub(a,z-1)..'\nreturn '..(modern and 'pursuitSafetyCandidate' or 'meleePursuitExit'),modern~=nil
 end
 local function scene(path,trace,change)
  os.getenv=function(k)if k=='COMPAT_BOTS'then return path end;return originalGetenv(k)end
@@ -25,13 +26,15 @@ local function scene(path,trace,change)
  s.selected={meleePursuit=true,pursuitTarget=s.target,pickedAt=s.clock-.033}
  s.destination={x=-600,y=0}
  e.J=s.j;e.laneTradeHealthReserve=.3;e.laneRetreatArrivalDistance=96
+ e.eligibleForTradeRetreat=function()return s.flags.pilot==true end
  e.inSideLaneWindow=function()return s.flags.side end
  e.freshRetreatSelection=function()return s.flags.fresh end
  e.meleePursuitExposure=function()return s.flags.exposure and 'crossfire-pursuit'or false end
  e.initialLaneTradeExitReason=function()return s.flags.lane and 'trade-survival-reserve'or nil end
  e.selectLaneRetreatWaypoint=function()s.reads[#s.reads+1]='route-query';return s.flags.route and s.destination or nil end
  e.clearedRetreatHandoff=function(mode,action,picked)return picked and mode==16 and(action==0 or action==1)end
- s.fn=setfenv(assert(loadstring(actualBody(path),'@isolated-actual-melee-exit')),e)()
+ local body,modern=actualBody(path);s.modern=modern
+ s.fn=setfenv(assert(loadstring(body,'@isolated-actual-pursuit-admission')),e)()
  s.j.HasLaningCreepShot=function()s.reads[#s.reads+1]='creep-query';return s.flags.creep end
  e.IsLocationPassable=function()s.reads[#s.reads+1]='passability-query';return s.flags.passable end
  s.reads={}
@@ -86,13 +89,20 @@ local legs={
  {'leg tail hit',function(s)s.flags.creep=true end,'imminent-creep-hit'},
  {'leg route changed',function(s)s.flags.route=false end,'leg-route-recheck'},
 }
-for _,q in ipairs(legs)do
+local _,modern=actualBody('bots')
+if modern then
+ cases[#cases+1]={'proactive pilot policy',function(s)s.flags.pilot=true end,'proactive-pilot-policy'}
+end
+for _,q in ipairs(modern and {} or legs)do
  local change=q[2];cases[#cases+1]={q[1],function(s)leg(s);if change then change(s)end end,q[3]}
 end
 local function check(q,trace)
  local a,b=scene('bots',trace,q[2]),scene(root,trace,q[2])
- local x=a.fn(a.bot,a.risk,a.clock,a.previous,a.selected)
- local y=b.fn(b.bot,b.risk,b.clock,b.previous,b.selected)
+ local function run(s)
+  if s.modern then return s.fn(s.bot,s.risk,s.clock,s.selected) end
+  return s.fn(s.bot,s.risk,s.clock,s.previous,s.selected)
+ end
+ local x,y=run(a),run(b)
  assert((x==nil)==(y==nil),q[1]..' decision changed')
  if x then
   assert(x.reason==y.reason and x.pickedAt==y.pickedAt and x.meleePursuit==y.meleePursuit)

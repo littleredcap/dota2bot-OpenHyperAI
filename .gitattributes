@@ -8,3 +8,6 @@ bots/*.lua -text whitespace=cr-at-eol
 /scripts/compatibility_followups.json -text whitespace=cr-at-eol
 /scripts/compatibility_lane_safety.json -text whitespace=cr-at-eol
 /scripts/compatibility_sniper_lane.json -text whitespace=cr-at-eol
+
+# Compatibility receipts hash raw bytes, including embedded CRLF payloads.
+/scripts/compatibility_*.json -text whitespace=cr-at-eol
