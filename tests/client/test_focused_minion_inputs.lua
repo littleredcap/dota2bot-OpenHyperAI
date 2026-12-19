@@ -42,6 +42,21 @@ local cases={
   a.GetCooldownTimeRemaining=function()error('enemy private cooldown query')end
   u.abilities={[5]=a};s.nearby={u};s.catalogue={u}
  end},
+ {'untrained R',function(s)
+  local u=s.unit(200);u.name='npc_dota_hero_shadow_shaman';u.mana=400;u.damage=20
+  local a=s.ability('shadow_shaman_mass_serpent_ward');a.trained=false;a.level=0
+  a.GetAbilityDamage=function()error('untrained damage query')end
+  u.abilities={[5]=a};s.nearby={u};s.catalogue={u}
+ end},
+ {'friendly-filtered R',function(s)
+  local u=s.unit(200);u.name='npc_dota_hero_shadow_shaman';u.mana=400;u.damage=20
+  local a=s.ability('shadow_shaman_mass_serpent_ward');a.trained=true;a.GetTargetTeam=function()return 1 end
+  a.GetAbilityDamage=function()error('filtered damage query')end
+  u.abilities={[5]=a};s.nearby={u};s.catalogue={u}
+ end},
+ {'incoming rejected source',function(s)
+  local u=s:source();u.IsBuilding=function()return true end;s.catalogue={u};s.bot.projectiles={{caster=u,is_attack=true}}
+ end},
 }
 local function spy(s)
  s.reads={};local function wrap(obj,label)
@@ -68,7 +83,10 @@ for _,case in ipairs(cases)do for _,trace in ipairs({false,true})do
  elseif case[1]=='catalogue focus'then
   assert(#b.logs==1 and b.logs[1]:find('catalogue=all%-visible')and b.logs[1]:find('focus=true')and b.logs[1]:find('damage=180'))
  elseif case[1]=='no focus'then assert(b.logs[1]:find('focus=false')and b.logs[1]:find('damage=nil'),'invented skipped damage')
- elseif case[1]=='zero direct R'then assert(#b.logs==1 and b.logs[1]:find('zero%-spell%-input')and b.logs[1]:find('raw=0')and b.logs[1]:find('mana=400'))end
+ elseif case[1]=='untrained R'then assert(#b.logs==1 and b.logs[1]:find('trained=false')and b.logs[1]:find('raw=nil'))
+ elseif case[1]=='friendly-filtered R'then assert(#b.logs==1 and b.logs[1]:find('targetTeam=1')and b.logs[1]:find('raw=nil'))
+ elseif case[1]=='incoming rejected source'then assert(#b.logs==1 and b.logs[1]:find('valid=false')and b.logs[1]:find('damage=nil'))
+ elseif case[1]=='zero direct R'then assert(#b.logs==1 and b.logs[1]:find('spell%-filter%-input')and b.logs[1]:find('raw=0')and b.logs[1]:find('mana=400'))end
  passed=passed+1
 end end
 do

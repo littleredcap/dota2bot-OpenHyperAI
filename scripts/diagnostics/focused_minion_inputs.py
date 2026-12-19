@@ -36,6 +36,9 @@ def instrument(text):
     swap('local travel = reach/speed + source:GetAttackPoint()','local travel = reach/speed + xyValue(source:GetAttackPoint(),xyPhysicalRow,"point")')
     swap('local interval = math.max(0.2, source:GetSecondsPerAttack())','local interval = math.max(0.2, xyValue(source:GetSecondsPerAttack(),xyPhysicalRow,"interval"))')
     swap('return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)','return bot:GetActualIncomingDamage(hits*xyValue(source:GetAttackDamage(),xyPhysicalRow,"attack"), DAMAGE_TYPE_PHYSICAL)')
+    before='local projectiles = bot:GetIncomingTrackingProjectiles() or {}\n    local linear=linearFireBudget'
+    extra='\n    local xyIncoming={}\n    if xyPhysicalRows then for _,shot in pairs(projectiles) do if shot.caster then xyIncoming[shot.caster]=true end end end'
+    swap(before,before.replace('\n    local linear=',extra+'\n    local linear='))
     swap('local function addFocusedMinions(list)','local function addFocusedMinions(list, xyCatalogue)')
     before='''        for _,unit in pairs(list) do
             if unit ~= nil and not counted[unit] and not unit:IsNull() and unit:CanBeSeen() and J.IsValid(unit)
@@ -57,7 +60,7 @@ def instrument(text):
     addFocusedMinions(bot:GetNearbyCreeps(1200,true))'''
     after='''                end
             end
-            if xyRow and xyRow.visible and xyRow.hero~=true and #xyPhysicalRows<64 then
+            if xyRow and xyRow.visible and xyRow.hero~=true and (xyRow.accepted or xyIncoming[unit]) and #xyPhysicalRows<64 then
                 xyPhysicalRows[#xyPhysicalRows+1]=xyRow
             end
         end
@@ -66,11 +69,14 @@ def instrument(text):
     swap(before,after)
     swap('addFocusedMinions(bot:GetNearbyNeutralCreeps(1200))','addFocusedMinions(bot:GetNearbyNeutralCreeps(1200),"neutral")')
     swap('addFocusedMinions(GetUnitList(UNIT_LIST_ENEMIES) or {})','addFocusedMinions(GetUnitList(UNIT_LIST_ENEMIES) or {},"all-visible")')
+    swap("""                    local a=enemy:GetAbilityInSlot(slot)
+                    if a~=nil and not seen[a] and a:IsTrained() and not a:IsPassive() and not a:IsHidden()""", """                    local a=enemy:GetAbilityInSlot(slot)
+                    local xySpellRow=xyZeroSpells and a~=nil and not seen[a] and {source=enemy,ability=a}
+                    if xySpellRow and #xyZeroSpells<16 then xyZeroSpells[#xyZeroSpells+1]=xySpellRow end
+                    if a~=nil and not seen[a] and xyValue(a:IsTrained(),xySpellRow,"trained") and not xyValue(a:IsPassive(),xySpellRow,"passive") and not xyValue(a:IsHidden(),xySpellRow,"hidden")""")
+    swap('and a:GetTargetTeam()~=1 then','and xyValue(a:GetTargetTeam(),xySpellRow,"targetTeam")~=1 then')
     before='local raw=math.max(a:GetAbilityDamage(),a:GetSpecialValueFloat("damage"))'
-    after=before+'''\n                        if xyZeroSpells and raw<=0 and #xyZeroSpells<16 then
-                            xyZeroSpells[#xyZeroSpells+1]={source=enemy,ability=a,raw=raw,mana=mana}
-                        end'''
-    swap(before,after)
+    swap(before,before+'\n                        if xySpellRow then xySpellRow.raw=raw;xySpellRow.mana=mana end')
     before='''    return result
 end
 
@@ -99,7 +105,7 @@ end''';z=text.index(tail,a)
         for _,row in ipairs(xyZeroSpells) do
             local name=row.ability:GetName() -- auxiliary identity, no extra stats
             if name=="shadow_shaman_mass_serpent_ward" then
-                print(string.format("[XY zero-spell-input] t=%.3f hero=%s source=%s ability=%s raw=%s mana=%s",xyAt,actor,row.source:GetUnitName(),name,tostring(row.raw),tostring(row.mana)))
+                print(string.format("[XY spell-filter-input] t=%.3f hero=%s source=%s ability=%s trained=%s passive=%s hidden=%s targetTeam=%s raw=%s mana=%s",xyAt,actor,row.source:GetUnitName(),name,tostring(row.trained),tostring(row.passive),tostring(row.hidden),tostring(row.targetTeam),tostring(row.raw),tostring(row.mana)))
             end
         end
     end
