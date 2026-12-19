@@ -214,3 +214,5 @@ R341归档后已保留R339–R341最近三局，清理R338的20份过期大文�
 当前大型产物仅保留R386/R387/R388。已归档R388后移除R385的22份明确旧产物、257116968字节，保留六份最近录像前后SHA一致；源码、工具、轻量报告与复核证据保留。清单在本机temp_build/r388-xingyi-rune-item-handoff/retention-result.json。
 
 R389归档并推送后，已按明确清单删除退出保留范围的R386共22个原始录像/解析/日志文件，释放256,187,313字节（约244MiB）；当前保留R387/R388/R389及其六份录像副本，删除前后SHA均核对。正式源码、通用工具、回归、轻量报告和索引保留。本机清单temp_build/r389-xingyi-pursuit-handoff/retention-result.json。
+
+R390归档推送后，滚动保留R388/R389/R390；已按明确清单删除R387的22份旧录像/完整解析/日志，释放258,757,857字节（约247MiB），六份最近录像SHA前后均通过。源码、工具、回归和轻量证据保留。清单在temp_build/r390-xingyi-native-arrival-normal-dispatch/retention-result.json。
