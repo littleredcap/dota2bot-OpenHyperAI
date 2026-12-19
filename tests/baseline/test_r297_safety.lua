@@ -482,6 +482,105 @@ test('legacy channel alternative starts its physical window after the cast point
     e.abilities[2]=a;assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==370)
 end)
 
+-- Current7045 Wyrm's Wrath magic_damage is a deterministic, breakable
+-- magical component. R403 SS damage events show8 per rank1 proc; these
+-- isolated two-hit fixtures are not a reconstruction of either whole death.
+local function wrathDK()
+ local s=setup();s.bot.hp=1000
+ local e=s.unit(100);e.name='npc_dota_hero_dragon_knight';e.damage=60;e.range=150;e.mana=0
+ local a=s.ability('dragon_knight_wyrms_wrath');a.special={magic_damage=10};a.level=1
+ e.abilities={[0]=a};e.PassivesDisabled=function()return false end;s.nearby={e}
+ s.bot.GetActualIncomingDamage=function(_,n,kind)if kind==2 then return n*.75 else return n end end
+ return s,e,a
+end
+test('trained Wyrms Wrath adds magical damage to reachable lane attacks',function()
+ local s=wrathDK();local risk=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+ assert(risk.heroDamage==135,'two physical120 plus magical15,got '..risk.heroDamage)
+end)
+test('trained Wyrms Wrath also reaches original stationary TP admission',function()
+ local s=wrathDK();assert(s.j.GetVisibleThreatBudget(s.bot,3,3).heroDamage==135)
+end)
+
+for _,value in ipairs({10,20,30,40})do
+ test('Wyrms current API damage '..value..' retains magical type',function()
+  local s,e,a=wrathDK();a.special.magic_damage=value
+  assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120+value*1.5)
+ end)
+end
+for _,case in ipairs({
+ {'untrained',function(s,e,a)a.level=0;a.trained=false;a.GetSpecialValueFloat=function()error('untrained level read')end end},
+ {'missing',function(s,e)e.abilities={}end},
+ {'zero',function(s,e,a)a.special.magic_damage=0 end},
+ {'negative',function(s,e,a)a.special.magic_damage=-10 end},
+ {'infinite',function(s,e,a)a.special.magic_damage=math.huge end},
+ {'NaN',function(s,e,a)a.special.magic_damage=0/0 end},
+ {'broken',function(s,e)e.PassivesDisabled=function()return true end end},
+ {'other owner',function(s,e)e.name='npc_dota_hero_axe' end},
+})do
+ test('Wyrms excludes '..case[1],function()
+  local s,e,a=wrathDK();case[2](s,e,a)
+  assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+ end)
+end
+test('Wyrms hidden attacker cannot expose passive level or special value',function()
+ local s,e=wrathDK();e.visible=false;e.GetUnitName=function()error('hidden name')end;e.GetAbilityByName=function()error('hidden passive')end
+ assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==0)
+end)
+test('Wyrms suspicious illusion never supplies a hero attack plan',function()
+ local s,e=wrathDK();e.illusion=true;assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==0)
+end)
+test('Wyrms disarmed source cannot deal either component',function()
+ local s,e=wrathDK();e.IsDisarmed=function()return true end
+ assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==0)
+end)
+test('Wyrms zero physical base still retains magical attacks',function()
+ local s,e=wrathDK();e.damage=0;assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==15)
+end)
+test('Wyrms physical armor and magic resistance are applied separately once',function()
+ local s=wrathDK();s.bot.GetActualIncomingDamage=function(_,n,kind)if kind==2 then return n*.75 else return n*.5 end end
+ assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==75)
+end)
+test('Wyrms magical immunity does not remove physical base',function()
+ local s=wrathDK();s.bot.GetActualIncomingDamage=function(_,n,kind)if kind==2 then return 0 else return n end end
+ assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('Wyrms magical attack component cannot inherit spell amplification',function()
+ local s,e=wrathDK();e.GetSpellAmp=function()error('passive attack is not a cast')end
+ assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==135)
+end)
+test('Wyrms only current special value controls the damage,not hardcoded rank',function()
+ local s,e,a=wrathDK();a.special.magic_damage=17
+ assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==145.5)
+end)
+test('Wyrms walk requiring longer than the whole horizon has no hit',function()
+ local s,e=wrathDK();e.x=1300
+ assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==0)
+end)
+test('Wyrms late contact counts only the one reachable release',function()
+ local s,e=wrathDK();e.x=600
+ assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==67.5)
+end)
+test('Wyrms control counterfactual shares original scheduled hit count',function()
+ local s,e,a=wrathDK();s.bot.name='npc_dota_hero_skeleton_king'
+ local risk=s.j.GetVisibleThreatBudget(s.bot,3,nil,true);local with=risk.heroObservations[e].controlBudget(.2,1.5)
+ a.level=0;a.trained=false;local base=s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroObservations[e].controlBudget(.2,1.5)
+ assert(base>0 and with==base/60*67.5)
+end)
+test('Wyrms alternate channel cast uses the same post-cast attack components',function()
+ local s,e=wrathDK();e.mana=125
+ local a=s.ability('shadow_shaman_shackles');a.GetAbilityDamage=function()return 200 end
+ a.GetSpecialValueFloat=function(_,k)if k=='channel_time'then return 2.4 elseif k=='damage'then return 200 else return 0 end end
+ a.GetChannelTime=function()return 2.4 end;a.GetCastPoint=function()return .3 end;a.GetCastRange=function()return 450 end;a.GetManaCost=function()return 125 end
+ e.abilities[1]=a;local r=s.j.GetVisibleThreatBudget(s.bot,3,nil,true);assert(r.heroDamage==285,'150spell plus120physical plus15magical,got '..r.heroDamage)
+end)
+test('Wyrms lethal admission changes only when current passive is present',function()
+ local s,e,a=wrathDK();s.bot.hp=130;assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).lethal)
+ a.level=0;a.trained=false;assert(not s.j.GetVisibleThreatBudget(s.bot,3,nil,true).lethal)
+end)
+test('Wyrms never reads private cooldown and cannot emit commands',function()
+ local s,e,a=wrathDK();a.GetCooldownTimeRemaining=function()error('private cooldown')end
+ local risk=s.j.GetVisibleThreatBudget(s.bot,3,nil,true);assert(risk.heroDamage==135 and #s.actions==0 and not s.cleared)
+end)
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R297 safety: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R297 safety regression')

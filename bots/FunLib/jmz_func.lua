@@ -1742,19 +1742,28 @@ function J.GetAttackContactRange(attacker,target)
     return contact,true,x,y
 end
 
--- Only a currently visible, finite-duration 100% attack effect is certain.
--- Random Headshot and a possible future Take Aim cast are not priced here.
+-- Current deterministic attack components retain their own damage type.
+-- Wyrm's Wrath is magical attack damage, not amplified as a spell. Random
+-- procs, future Take Aim casts and unobserved passive levels are not priced.
 local function observedGuaranteedAttackBonus(source)
-    if not source:HasModifier("modifier_sniper_take_aim_bonus")
-        or (source.PassivesDisabled and source:PassivesDisabled()) then return 0,0 end
+    if source.PassivesDisabled and source:PassivesDisabled() then return 0,0,0 end
+    local magic=0
+    if source:GetUnitName()=="npc_dota_hero_dragon_knight" and not source:IsIllusion() then
+        local wrath=source:GetAbilityByName("dragon_knight_wyrms_wrath")
+        if wrath and type(wrath.IsTrained)=="function" and wrath:IsTrained() then
+            local value=wrath:GetSpecialValueFloat("magic_damage")
+            if type(value)=="number" and value>0 and value<math.huge then magic=value end
+        end
+    end
+    if not source:HasModifier("modifier_sniper_take_aim_bonus") then return 0,0,magic end
     local passive=source:GetAbilityByName("sniper_headshot")
     local active=source:GetAbilityByName("sniper_take_aim")
-    if not passive or not active or not passive:IsTrained() or not active:IsTrained() then return 0,0 end
+    if not passive or not active or not passive:IsTrained() or not active:IsTrained() then return 0,0,magic end
     local chance=active:GetSpecialValueFloat("headshot_chance")
-    if not (chance>=100 and chance<math.huge) then return 0,0 end
+    if not (chance>=100 and chance<math.huge) then return 0,0,magic end
     local extra,remaining=passive:GetSpecialValueFloat("damage"),J.GetModifierTime(source,"modifier_sniper_take_aim_bonus")
-    if not (extra>0 and extra<math.huge and remaining>0 and remaining<math.huge) then return 0,0 end
-    return extra,remaining
+    if not (extra>0 and extra<math.huge and remaining>0 and remaining<math.huge) then return 0,0,magic end
+    return extra,remaining,magic
 end
 
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
@@ -1814,10 +1823,12 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
         local interval = math.max(0.2, source:GetSecondsPerAttack())
         if window < travel then return 0 end
         local hits = 1 + math.floor((window-travel)/interval)
-        local extra,remaining=observedGuaranteedAttackBonus(source)
+        local extra,remaining,magic=observedGuaranteedAttackBonus(source)
         local first=(startsAt or 0)+travel
         local guaranteed=extra>0 and math.max(0,math.min(hits,math.ceil((remaining-first)/interval))) or 0
-        return bot:GetActualIncomingDamage(hits*source:GetAttackDamage()+guaranteed*extra, DAMAGE_TYPE_PHYSICAL)
+        local damage=bot:GetActualIncomingDamage(hits*source:GetAttackDamage()+guaranteed*extra, DAMAGE_TYPE_PHYSICAL)
+        if magic>0 then damage=damage+bot:GetActualIncomingDamage(hits*magic,DAMAGE_TYPE_MAGICAL) end
+        return damage
     end
     local captureLaneContacts = DotaTime() >= 0 and DotaTime() < 600
         and openingTradeActors[bot:GetUnitName()]
@@ -1858,11 +1869,12 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                 local lock,after,move=afterLaneControl(enemy,w,distance)
                 local armed=not enemy:IsDisarmed() or (lock>0 and w.armed)
                 local attack=armed and enemy:GetAttackDamage() or 0
-                local extra,remaining=observedGuaranteedAttackBonus(enemy)
+                local extra,remaining,magic=observedGuaranteedAttackBonus(enemy)
+                if not armed then extra,magic=0,0 end
                 local hitsDamage={}
                 local function plannedAttacks(window,fromDistance,blocked,planLimit)
                     local delay=math.max(0,fromDistance-attackRange)/move+point
-                    if attack<=0 or window<delay then return 0 end
+                    if (attack<=0 and extra<=0 and magic<=0) or window<delay then return 0 end
                     local hits=1+math.floor((window-delay)/interval)
                     local limit=planLimit or (blocked and blocked.limit) or horizon
                     local start=limit-window
@@ -1884,7 +1896,11 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                         end
                     end
                     local key=hits..":"..guaranteed
-                    if hitsDamage[key]==nil then hitsDamage[key]=bot:GetActualIncomingDamage(hits*attack+guaranteed*extra,DAMAGE_TYPE_PHYSICAL) end
+                    if hitsDamage[key]==nil then
+                        local damage=bot:GetActualIncomingDamage(hits*attack+guaranteed*extra,DAMAGE_TYPE_PHYSICAL)
+                        if magic>0 then damage=damage+bot:GetActualIncomingDamage(hits*magic,DAMAGE_TYPE_MAGICAL) end
+                        hitsDamage[key]=damage
+                    end
                     return hitsDamage[key]
                 end
                 local budget,bestSpell=plannedAttacks(horizon-lock,after),0

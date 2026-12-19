@@ -1,0 +1,129 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "1874641d9b75ea29a3803dd78bc5a684dc2bbb8b",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "dac361a03afc6f8f0a2192f6b211dfe80fe7b18c98047f42a726ef892c91835e",
+      "resultSha256": "ccd517191d1bc7ce73eea7ea4be3c8bda6113f18f9b5cce9cc1edb138fe18f47",
+      "issues": [
+        "VISIBLE-WYRMS-WRATH-ATTACK-COMPONENT"
+      ],
+      "operations": [
+        {
+          "startLine": 1744,
+          "before": [
+            "-- Only a currently visible, finite-duration 100% attack effect is certain.\r\n",
+            "-- Random Headshot and a possible future Take Aim cast are not priced here.\r\n"
+          ],
+          "after": [
+            "-- Current deterministic attack components retain their own damage type.\r\n",
+            "-- Wyrm's Wrath is magical attack damage, not amplified as a spell. Random\r\n",
+            "-- procs, future Take Aim casts and unobserved passive levels are not priced.\r\n"
+          ]
+        },
+        {
+          "startLine": 1747,
+          "before": [
+            "    if not source:HasModifier(\"modifier_sniper_take_aim_bonus\")\r\n",
+            "        or (source.PassivesDisabled and source:PassivesDisabled()) then return 0,0 end\r\n"
+          ],
+          "after": [
+            "    if source.PassivesDisabled and source:PassivesDisabled() then return 0,0,0 end\r\n",
+            "    local magic=0\r\n",
+            "    if source:GetUnitName()==\"npc_dota_hero_dragon_knight\" and not source:IsIllusion() then\r\n",
+            "        local wrath=source:GetAbilityByName(\"dragon_knight_wyrms_wrath\")\r\n",
+            "        if wrath and type(wrath.IsTrained)==\"function\" and wrath:IsTrained() then\r\n",
+            "            local value=wrath:GetSpecialValueFloat(\"magic_damage\")\r\n",
+            "            if type(value)==\"number\" and value>0 and value<math.huge then magic=value end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not source:HasModifier(\"modifier_sniper_take_aim_bonus\") then return 0,0,magic end\r\n"
+          ]
+        },
+        {
+          "startLine": 1751,
+          "before": [
+            "    if not passive or not active or not passive:IsTrained() or not active:IsTrained() then return 0,0 end\r\n"
+          ],
+          "after": [
+            "    if not passive or not active or not passive:IsTrained() or not active:IsTrained() then return 0,0,magic end\r\n"
+          ]
+        },
+        {
+          "startLine": 1753,
+          "before": [
+            "    if not (chance>=100 and chance<math.huge) then return 0,0 end\r\n"
+          ],
+          "after": [
+            "    if not (chance>=100 and chance<math.huge) then return 0,0,magic end\r\n"
+          ]
+        },
+        {
+          "startLine": 1755,
+          "before": [
+            "    if not (extra>0 and extra<math.huge and remaining>0 and remaining<math.huge) then return 0,0 end\r\n",
+            "    return extra,remaining\r\n"
+          ],
+          "after": [
+            "    if not (extra>0 and extra<math.huge and remaining>0 and remaining<math.huge) then return 0,0,magic end\r\n",
+            "    return extra,remaining,magic\r\n"
+          ]
+        },
+        {
+          "startLine": 1816,
+          "before": [
+            "        local extra,remaining=observedGuaranteedAttackBonus(source)\r\n"
+          ],
+          "after": [
+            "        local extra,remaining,magic=observedGuaranteedAttackBonus(source)\r\n"
+          ]
+        },
+        {
+          "startLine": 1819,
+          "before": [
+            "        return bot:GetActualIncomingDamage(hits*source:GetAttackDamage()+guaranteed*extra, DAMAGE_TYPE_PHYSICAL)\r\n"
+          ],
+          "after": [
+            "        local damage=bot:GetActualIncomingDamage(hits*source:GetAttackDamage()+guaranteed*extra, DAMAGE_TYPE_PHYSICAL)\r\n",
+            "        if magic>0 then damage=damage+bot:GetActualIncomingDamage(hits*magic,DAMAGE_TYPE_MAGICAL) end\r\n",
+            "        return damage\r\n"
+          ]
+        },
+        {
+          "startLine": 1860,
+          "before": [
+            "                local extra,remaining=observedGuaranteedAttackBonus(enemy)\r\n"
+          ],
+          "after": [
+            "                local extra,remaining,magic=observedGuaranteedAttackBonus(enemy)\r\n",
+            "                if not armed then extra,magic=0,0 end\r\n"
+          ]
+        },
+        {
+          "startLine": 1864,
+          "before": [
+            "                    if attack<=0 or window<delay then return 0 end\r\n"
+          ],
+          "after": [
+            "                    if (attack<=0 and extra<=0 and magic<=0) or window<delay then return 0 end\r\n"
+          ]
+        },
+        {
+          "startLine": 1886,
+          "before": [
+            "                    if hitsDamage[key]==nil then hitsDamage[key]=bot:GetActualIncomingDamage(hits*attack+guaranteed*extra,DAMAGE_TYPE_PHYSICAL) end\r\n"
+          ],
+          "after": [
+            "                    if hitsDamage[key]==nil then\r\n",
+            "                        local damage=bot:GetActualIncomingDamage(hits*attack+guaranteed*extra,DAMAGE_TYPE_PHYSICAL)\r\n",
+            "                        if magic>0 then damage=damage+bot:GetActualIncomingDamage(hits*magic,DAMAGE_TYPE_MAGICAL) end\r\n",
+            "                        hitsDamage[key]=damage\r\n",
+            "                    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
