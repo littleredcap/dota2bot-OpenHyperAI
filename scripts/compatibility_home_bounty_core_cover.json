@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "7fd013d8ab8d299fcacbaecd0f5297452d068040",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "a3da2b1cb701c664e6f533a075da6b46d55c3585502a33206d70c4766d0cf105",
+      "resultSha256": "33ae8bfd643db7a6a80bbf69b61ba0b3767de4bcaebdd992cc1ddfae2f392932",
+      "issues": [
+        "HOME-BOUNTY-CONTROLLED-CORE-COVER"
+      ],
+      "operations": [
+        {
+          "startLine": 191,
+          "before": [
+            "            if (mode==BOT_MODE_ATTACK or mode==BOT_MODE_RETREAT or retreatLeg)\r\n"
+          ],
+          "after": [
+            "            -- A stunned core can remain in native Lane (R396,240.267).\r\n",
+            "            -- Public control plus recent hero damage is already occupied\r\n",
+            "            -- cover work; it does not wait for a later retreat-mode switch.\r\n",
+            "            local controlled=ally:IsStunned() or ally:IsHexed() or ally:IsNightmared() or ally:IsRooted()\r\n",
+            "            if (mode==BOT_MODE_ATTACK or mode==BOT_MODE_RETREAT\r\n",
+            "                or mode==BOT_MODE_EVASIVE_MANEUVERS or retreatLeg or controlled)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

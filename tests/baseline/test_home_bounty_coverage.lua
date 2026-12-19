@@ -11,6 +11,9 @@ local function scene()
   function u:GetAssignedLane()return 3 end
   function u:GetActiveMode()return self.mode or 1 end
   function u:GetTarget()return self.target end
+  function u:IsStunned()return self.stunned==true end
+  function u:IsHexed()return self.hexed==true end
+  function u:IsNightmared()return self.nightmared==true end
   function u:WasRecentlyDamagedByAnyHero()return self.recent==true end
   function u:GetCurrentMovementSpeed()return self.speed or 310 end
  end
@@ -247,6 +250,49 @@ test('no foreign path or safety invocation is needed for public actor ranking',f
  s.env.GeneratePath=function()error('proposal path request')end
  assert(bid(s)and #s.actions==0)
 end)
+-- R396 support starts at240.267 while its native-Lane core remains
+-- stunned239.733--241.533 and has current hero damage. No HP veto.
+test('R396 controlled native-Lane core blocks the real far-bounty geometry',function()
+ local s=scene();s.now=240.267;s.bot.x,s.bot.y,s.bot.speed=5970,-4079,285
+ s.core.x,s.core.y,s.core.mode,s.core.recent,s.core.stunned=6277,-3516,1,true,true;s.statuses[3]=1
+ assert(not bid(s));quiet(s)
+end)
+for _,control in ipairs({'stunned','hexed','nightmared','rooted'})do
+ test('recently hit Lane core needs cover while '..control,function()
+  local s=scene();s.core.recent=true;s.core[control]=true;assert(not bid(s));quiet(s)
+ end)
+ test('control without recent hero pressure does not veto far coverage: '..control,function()
+  local s=scene();s.core[control]=true;assert(bid(s))
+ end)
+ test('new core control after proposal is rechecked before any command: '..control,function()
+  local s=scene();assert(bid(s));s.core.recent=true;s.core[control]=true;quiet(s)
+  s.core[control]=false;assert(bid(s),'proposal rejection must not spend a lease')
+ end)
+end
+for _,recent in ipairs({false,true})do
+ test('native evasive core uses actual hero pressure: '..tostring(recent),function()
+  local s=scene();s.env.BOT_MODE_EVASIVE_MANEUVERS=17;s.core.mode=17;s.core.recent=recent
+  assert(bid(s)==not recent)
+ end)
+end
+test('control arising during a trip closes this cycle without another Rune move',function()
+ local s=scene();s.rune.Think();s.core.recent,s.core.stunned=true,true
+ quiet(s);s.core.stunned=false;assert(not bid(s));quiet(s)
+end)
+test('controlled core does not disable ordinary contact pickup',function()
+ local s=scene();s.now=240;s.statuses[3]=1;s.bot.x,s.bot.y=620,-4660
+ s.core.x,s.core.y,s.core.recent,s.core.stunned=1100,-4660,true,true
+ assert(bid(s));s.rune.Think();assert(s.actions[1][1]=='pickup')
+end)
+for _,where in ipairs({'different-lane','far-away','fountain'})do
+ test('controlled core outside this cover obligation: '..where,function()
+  local s=scene();s.core.recent,s.core.stunned=true,true
+  if where=='different-lane'then function s.core:GetAssignedLane()return 1 end
+  elseif where=='far-away'then s.core.x,s.core.y=-4000,4000
+  else function s.core:DistanceFromFountain()return 20 end end
+  assert(bid(s))
+ end)
+end
 for _,e in ipairs(errors)do print(e)end
 print('Home bounty bounded coverage: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'bounded home-bounty coverage regression')

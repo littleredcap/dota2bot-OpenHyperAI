@@ -189,7 +189,12 @@ local function coreNeedsCover(actor)
             local mode=ally:GetActiveMode()
             local retreatLeg=mode==BOT_MODE_TEAM_ROAM and ally:GetTarget()==nil
                 and ally:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO
-            if (mode==BOT_MODE_ATTACK or mode==BOT_MODE_RETREAT or retreatLeg)
+            -- A stunned core can remain in native Lane (R396,240.267).
+            -- Public control plus recent hero damage is already occupied
+            -- cover work; it does not wait for a later retreat-mode switch.
+            local controlled=ally:IsStunned() or ally:IsHexed() or ally:IsNightmared() or ally:IsRooted()
+            if (mode==BOT_MODE_ATTACK or mode==BOT_MODE_RETREAT
+                or mode==BOT_MODE_EVASIVE_MANEUVERS or retreatLeg or controlled)
                 and ally:WasRecentlyDamagedByAnyHero(3.0) then return true end
         end
     end
