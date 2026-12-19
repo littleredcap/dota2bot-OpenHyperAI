@@ -1,0 +1,42 @@
+{
+  "issue": "SELF-PEEL-MOTION-FEASIBILITY",
+  "behavior": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
+  "parentBehavior": "4669514078dae6f7cb7cfa276d7ae3b419d4c18b",
+  "newBehaviorLiveMatches": 0,
+  "build": false,
+  "fullBehaviorChecks": 4313,
+  "lua51Syntax": 186,
+  "testEntries": 100,
+  "targeted": 95,
+  "newCases": 16,
+  "strictOrigin": true,
+  "fullLogSha256": "ebd1b0261bfe5b6d344410938d55fbab32a5fead1f7a1e786dbb68e28850c0f4",
+  "oldActualFunctions": "FAIL a walking self that outruns the outside-range controller keeps escaping: ...enHyperAI\\temp_build\\offline404\\self-peel\\before.lua:861: stopped a guaranteed faster retreat for a stationary bind\nD:\\workspace\\OpenHyperAI\\temp_build\\tools\\lua-5.1.5\\lua5.1.exe: ...enHyperAI\\temp_build\\offline404\\self-peel\\before.lua:872: assertion failed!\nstack traceback:\n\t[C]: in function 'assert'\nFAIL the real self-peel candidate also rejects the unreachable pursuer: ...enHyperAI\\temp_build\\offline404\\self-peel\\before.lua:867: self candidate used the stationary victim profile\n\t...enHyperAI\\temp_build\\offline404\\self-peel\\before.lua:872: in main chunk\nOpening trade exit: 79 passed, 2 failed\n\t[C]: ?\n",
+  "sameCasesAfter": "Opening trade exit: 81 passed, 0 failed\n",
+  "observerEquivalence": "Self peel original-input equivalence: 37 passed, 0 failed\n",
+  "observerMeta": {
+    "inverseEqualsSource": true,
+    "sourceSha256": "89b2329c26b5df496ead1ab6daf13a6aa666c04a93b5661fb1c8784b4acda8b0",
+    "diagnosticSha256": "74241c28d9c8fe193083f737f21302e36abb46bb8cc07262cfff022e77016fdb",
+    "originals": "point,duration,full and first/selected from original admission;no second prediction",
+    "extraReads": "opt-in DotaTime,own health/maxhp/mana/movement/name;visible source name/movement/distance/null/visibility;print",
+    "failure": "pcall flags observer failure without changing original decision",
+    "actions": "none",
+    "state": "trace failure flag only",
+    "window": "original eligible self-peel call only,before600"
+  },
+  "hexObserverMeta": {
+    "inverseEqualsSource": true,
+    "sourceSha256": "57297f0e40a6cedbbccaa780405614c909e5dc993efa1295df7e71629f3d2a6d",
+    "diagnosticSha256": "62cd8c1ff98ca13f6ba0da18fcced9fd1cd95abfb95230dcbad453937ba3997a",
+    "observation": "original positive W desire,target and motive before original queue preparer",
+    "failure": "pcall preserves original hex action when observer fails",
+    "actions": "none"
+  },
+  "causalLimit": "Current same-clock own speed atR403271.267 was not recorded. This proof isolates a real own-vs-ally pursuit feasibility asymmetry,not the wholeR403 death. Do not count two counterexamples or16boundaries as live opportunities.",
+  "remainingUnknowns": [
+    "R403271.267 original full channel horizon budget/own speed and risk gate.",
+    "R403406.567 original Hex motive not recorded;do not declare mana waste.",
+    "R400 instant-end:original action-window still required,not closed by later complete channels."
+  ]
+}
