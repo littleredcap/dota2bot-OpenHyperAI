@@ -1,0 +1,1252 @@
+{
+  "policyDraft": {
+    "onlySupport": true,
+    "homeBountyOnly": true,
+    "directWalkBudgetSeconds": 20,
+    "totalOutboundBoundSeconds": 23,
+    "periodSeconds": 240,
+    "startLead": "max(7,directWalk); no extra pre-spawn3 seconds",
+    "coreGuard": "nearby core in actual Attack/Retreat or targetless moving TeamRoam with recent hero damage; no isolated HP rejection",
+    "uniqueNearestRuneRequired": true
+  },
+  "cases": [
+    {
+      "round": 393,
+      "spawn": 240,
+      "controlledMoveSpeed": 285,
+      "partialFirst": {
+        "t": 224.033,
+        "distance": 4883,
+        "walk": 17.13,
+        "ownMode": "16",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 634,
+        "coreHP": 785,
+        "raw": "[XY actor-input] t=224.033 hero=npc_dota_hero_shadow_shaman mode=16 action=4 activity=1502 rawTarget=npc_dota_creep_goodguys_melee attackTarget=none withoutTarget=false queued=0 active=none casting=false using=false channel=false pos=5339,-5817",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 35,
+            "m_iTotalEarnedXP": 44,
+            "m_iLastHitCount": 1,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 0,
+            "m_iTotalEarnedXP": 44,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 224.033,
+          "distance": 4883,
+          "walk": 17.13,
+          "ownMode": "16",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 634,
+          "coreHP": 785,
+          "raw": "[XY actor-input] t=224.033 hero=npc_dota_hero_shadow_shaman mode=16 action=4 activity=1502 rawTarget=npc_dota_creep_goodguys_melee attackTarget=none withoutTarget=false queued=0 active=none casting=false using=false channel=false pos=5339,-5817",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 35,
+              "m_iTotalEarnedXP": 44,
+              "m_iLastHitCount": 1,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 0,
+              "m_iTotalEarnedXP": 44,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            }
+          }
+        },
+        {
+          "t": 226.033,
+          "distance": 4649,
+          "walk": 16.31,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 604,
+          "coreHP": 795,
+          "raw": "[XY actor-input] t=226.033 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5071,-5917",
+          "partialAdmission": true
+        }
+      ]
+    },
+    {
+      "round": 393,
+      "spawn": 240,
+      "controlledMoveSpeed": 310,
+      "partialFirst": {
+        "t": 226.033,
+        "distance": 4649,
+        "walk": 15.0,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 604,
+        "coreHP": 795,
+        "raw": "[XY actor-input] t=226.033 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5071,-5917",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 35,
+            "m_iTotalEarnedXP": 42,
+            "m_iLastHitCount": 1,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 0,
+            "m_iTotalEarnedXP": 42,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 226.033,
+          "distance": 4649,
+          "walk": 15.0,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 604,
+          "coreHP": 795,
+          "raw": "[XY actor-input] t=226.033 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5071,-5917",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 35,
+              "m_iTotalEarnedXP": 42,
+              "m_iLastHitCount": 1,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 0,
+              "m_iTotalEarnedXP": 42,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 393,
+      "spawn": 240,
+      "controlledMoveSpeed": 335,
+      "partialFirst": null,
+      "samples": []
+    },
+    {
+      "round": 393,
+      "spawn": 480,
+      "controlledMoveSpeed": 285,
+      "partialFirst": {
+        "t": 462.067,
+        "distance": 5249,
+        "walk": 18.42,
+        "ownMode": "2",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 362,
+        "coreHP": 735,
+        "raw": "[XY actor-input] t=462.067 hero=npc_dota_hero_shadow_shaman mode=2 action=4 activity=1502 rawTarget=npc_dota_hero_warlock attackTarget=none withoutTarget=false queued=0 active=none casting=false using=false channel=false pos=5809,-5265",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 0,
+            "m_iTotalEarnedXP": 89,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 0,
+            "m_iTotalEarnedXP": 192,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 462.067,
+          "distance": 5249,
+          "walk": 18.42,
+          "ownMode": "2",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 362,
+          "coreHP": 735,
+          "raw": "[XY actor-input] t=462.067 hero=npc_dota_hero_shadow_shaman mode=2 action=4 activity=1502 rawTarget=npc_dota_hero_warlock attackTarget=none withoutTarget=false queued=0 active=none casting=false using=false channel=false pos=5809,-5265",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 0,
+              "m_iTotalEarnedXP": 89,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 0,
+              "m_iTotalEarnedXP": 192,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            }
+          }
+        },
+        {
+          "t": 464.067,
+          "distance": 5395,
+          "walk": 18.93,
+          "ownMode": "2",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": true,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 365,
+          "coreHP": 720,
+          "raw": "[XY actor-input] t=464.067 hero=npc_dota_hero_shadow_shaman mode=2 action=4 activity=1502 rawTarget=npc_dota_hero_warlock attackTarget=none withoutTarget=false queued=0 active=none casting=false using=false channel=false pos=5990,-4726",
+          "partialAdmission": false
+        }
+      ]
+    },
+    {
+      "round": 393,
+      "spawn": 480,
+      "controlledMoveSpeed": 310,
+      "partialFirst": null,
+      "samples": [
+        {
+          "t": 464.067,
+          "distance": 5395,
+          "walk": 17.4,
+          "ownMode": "2",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": true,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 365,
+          "coreHP": 720,
+          "raw": "[XY actor-input] t=464.067 hero=npc_dota_hero_shadow_shaman mode=2 action=4 activity=1502 rawTarget=npc_dota_hero_warlock attackTarget=none withoutTarget=false queued=0 active=none casting=false using=false channel=false pos=5990,-4726",
+          "partialAdmission": false
+        }
+      ]
+    },
+    {
+      "round": 393,
+      "spawn": 480,
+      "controlledMoveSpeed": 335,
+      "partialFirst": null,
+      "samples": [
+        {
+          "t": 464.067,
+          "distance": 5395,
+          "walk": 16.11,
+          "ownMode": "2",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": true,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 365,
+          "coreHP": 720,
+          "raw": "[XY actor-input] t=464.067 hero=npc_dota_hero_shadow_shaman mode=2 action=4 activity=1502 rawTarget=npc_dota_hero_warlock attackTarget=none withoutTarget=false queued=0 active=none casting=false using=false channel=false pos=5990,-4726",
+          "partialAdmission": false
+        },
+        {
+          "t": 466.067,
+          "distance": 5324,
+          "walk": 15.89,
+          "ownMode": "16",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": true,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 322,
+          "coreHP": 747,
+          "raw": "[XY actor-input] t=466.067 hero=npc_dota_hero_shadow_shaman mode=16 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5905,-5046",
+          "partialAdmission": false
+        }
+      ]
+    },
+    {
+      "round": 394,
+      "spawn": 240,
+      "controlledMoveSpeed": 285,
+      "partialFirst": {
+        "t": 222.0,
+        "distance": 5366,
+        "walk": 18.83,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 684,
+        "coreHP": 597,
+        "raw": "[XY actor-input] t=222.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5944,-5083",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 88,
+            "m_iTotalEarnedXP": 92,
+            "m_iLastHitCount": 1,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 49,
+            "m_iTotalEarnedXP": 92,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 222.0,
+          "distance": 5366,
+          "walk": 18.83,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 684,
+          "coreHP": 597,
+          "raw": "[XY actor-input] t=222.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5944,-5083",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 88,
+              "m_iTotalEarnedXP": 92,
+              "m_iLastHitCount": 1,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 49,
+              "m_iTotalEarnedXP": 92,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            }
+          }
+        },
+        {
+          "t": 224.0,
+          "distance": 5309,
+          "walk": 18.63,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 692,
+          "coreHP": 618,
+          "raw": "[XY actor-input] t=224.000 hero=npc_dota_hero_shadow_shaman mode=1 action=4 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5892,-5012",
+          "partialAdmission": true
+        }
+      ]
+    },
+    {
+      "round": 394,
+      "spawn": 240,
+      "controlledMoveSpeed": 310,
+      "partialFirst": {
+        "t": 224.0,
+        "distance": 5309,
+        "walk": 17.12,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 692,
+        "coreHP": 618,
+        "raw": "[XY actor-input] t=224.000 hero=npc_dota_hero_shadow_shaman mode=1 action=4 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5892,-5012",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 88,
+            "m_iTotalEarnedXP": 90,
+            "m_iLastHitCount": 1,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 49,
+            "m_iTotalEarnedXP": 90,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 224.0,
+          "distance": 5309,
+          "walk": 17.12,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 692,
+          "coreHP": 618,
+          "raw": "[XY actor-input] t=224.000 hero=npc_dota_hero_shadow_shaman mode=1 action=4 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5892,-5012",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 88,
+              "m_iTotalEarnedXP": 90,
+              "m_iLastHitCount": 1,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 49,
+              "m_iTotalEarnedXP": 90,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 394,
+      "spawn": 240,
+      "controlledMoveSpeed": 335,
+      "partialFirst": {
+        "t": 226.0,
+        "distance": 5328,
+        "walk": 15.91,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 700,
+        "coreHP": 702,
+        "raw": "[XY actor-input] t=226.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5914,-4977",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 0,
+            "m_iTotalEarnedXP": 59,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 0,
+            "m_iTotalEarnedXP": 59,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 226.0,
+          "distance": 5328,
+          "walk": 15.91,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 700,
+          "coreHP": 702,
+          "raw": "[XY actor-input] t=226.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5914,-4977",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 0,
+              "m_iTotalEarnedXP": 59,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 0,
+              "m_iTotalEarnedXP": 59,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 394,
+      "spawn": 480,
+      "controlledMoveSpeed": 285,
+      "partialFirst": {
+        "t": 466.0,
+        "distance": 4776,
+        "walk": 16.76,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 664,
+        "coreHP": 305,
+        "raw": "[XY actor-input] t=466.000 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5265,-5659",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 49,
+            "m_iTotalEarnedXP": 68,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 91,
+            "m_iTotalEarnedXP": 68,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 1
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 464.0,
+          "distance": 4592,
+          "walk": 16.11,
+          "ownMode": "1",
+          "ownFree": false,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 642,
+          "coreHP": 279,
+          "raw": "[XY actor-input] t=464.000 hero=npc_dota_hero_shadow_shaman mode=1 action=6 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=item_tango casting=false using=true channel=false pos=5034,-5835",
+          "partialAdmission": false
+        },
+        {
+          "t": 466.0,
+          "distance": 4776,
+          "walk": 16.76,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 664,
+          "coreHP": 305,
+          "raw": "[XY actor-input] t=466.000 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5265,-5659",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 49,
+              "m_iTotalEarnedXP": 68,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 91,
+              "m_iTotalEarnedXP": 68,
+              "m_iLastHitCount": 2,
+              "m_iDenyCount": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 394,
+      "spawn": 480,
+      "controlledMoveSpeed": 310,
+      "partialFirst": {
+        "t": 466.0,
+        "distance": 4776,
+        "walk": 15.41,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 664,
+        "coreHP": 305,
+        "raw": "[XY actor-input] t=466.000 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5265,-5659",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 49,
+            "m_iTotalEarnedXP": 68,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 91,
+            "m_iTotalEarnedXP": 68,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 1
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 466.0,
+          "distance": 4776,
+          "walk": 15.41,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 664,
+          "coreHP": 305,
+          "raw": "[XY actor-input] t=466.000 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5265,-5659",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 49,
+              "m_iTotalEarnedXP": 68,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 91,
+              "m_iTotalEarnedXP": 68,
+              "m_iLastHitCount": 2,
+              "m_iDenyCount": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 394,
+      "spawn": 480,
+      "controlledMoveSpeed": 335,
+      "partialFirst": {
+        "t": 466.0,
+        "distance": 4776,
+        "walk": 14.26,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 664,
+        "coreHP": 305,
+        "raw": "[XY actor-input] t=466.000 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5265,-5659",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 49,
+            "m_iTotalEarnedXP": 68,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 91,
+            "m_iTotalEarnedXP": 68,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 1
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 466.0,
+          "distance": 4776,
+          "walk": 14.26,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 664,
+          "coreHP": 305,
+          "raw": "[XY actor-input] t=466.000 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5265,-5659",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 49,
+              "m_iTotalEarnedXP": 68,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 91,
+              "m_iTotalEarnedXP": 68,
+              "m_iLastHitCount": 2,
+              "m_iDenyCount": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 395,
+      "spawn": 240,
+      "controlledMoveSpeed": 285,
+      "partialFirst": {
+        "t": 226.0,
+        "distance": 4504,
+        "walk": 15.8,
+        "ownMode": "16",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 332,
+        "coreHP": 729,
+        "raw": "[XY actor-input] t=226.000 hero=npc_dota_hero_shadow_shaman mode=16 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4824,-6209",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 124,
+            "m_iTotalEarnedXP": 166,
+            "m_iLastHitCount": 3,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 0,
+            "m_iTotalEarnedXP": 166,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 224.0,
+          "distance": 4740,
+          "walk": 16.63,
+          "ownMode": "1",
+          "ownFree": false,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 365,
+          "coreHP": 763,
+          "raw": "[XY actor-input] t=224.000 hero=npc_dota_hero_shadow_shaman mode=1 action=4 activity=1500 rawTarget=none attackTarget=npc_dota_creep_goodguys_ranged withoutTarget=false queued=0 active=none casting=false using=false channel=false pos=5104,-6122",
+          "partialAdmission": false
+        },
+        {
+          "t": 226.0,
+          "distance": 4504,
+          "walk": 15.8,
+          "ownMode": "16",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 332,
+          "coreHP": 729,
+          "raw": "[XY actor-input] t=226.000 hero=npc_dota_hero_shadow_shaman mode=16 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4824,-6209",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 124,
+              "m_iTotalEarnedXP": 166,
+              "m_iLastHitCount": 3,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 0,
+              "m_iTotalEarnedXP": 166,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 395,
+      "spawn": 240,
+      "controlledMoveSpeed": 310,
+      "partialFirst": {
+        "t": 226.0,
+        "distance": 4504,
+        "walk": 14.53,
+        "ownMode": "16",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 332,
+        "coreHP": 729,
+        "raw": "[XY actor-input] t=226.000 hero=npc_dota_hero_shadow_shaman mode=16 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4824,-6209",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 124,
+            "m_iTotalEarnedXP": 166,
+            "m_iLastHitCount": 3,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 0,
+            "m_iTotalEarnedXP": 166,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 226.0,
+          "distance": 4504,
+          "walk": 14.53,
+          "ownMode": "16",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 332,
+          "coreHP": 729,
+          "raw": "[XY actor-input] t=226.000 hero=npc_dota_hero_shadow_shaman mode=16 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4824,-6209",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 124,
+              "m_iTotalEarnedXP": 166,
+              "m_iLastHitCount": 3,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 0,
+              "m_iTotalEarnedXP": 166,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            }
+          }
+        },
+        {
+          "t": 228.0,
+          "distance": 4331,
+          "walk": 13.97,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 356,
+          "coreHP": 717,
+          "raw": "[XY actor-input] t=228.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4569,-6382",
+          "partialAdmission": true
+        }
+      ]
+    },
+    {
+      "round": 395,
+      "spawn": 240,
+      "controlledMoveSpeed": 335,
+      "partialFirst": {
+        "t": 228.0,
+        "distance": 4331,
+        "walk": 12.93,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 356,
+        "coreHP": 717,
+        "raw": "[XY actor-input] t=228.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4569,-6382",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 88,
+            "m_iTotalEarnedXP": 136,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 0
+          },
+          "3": {
+            "m_iCreepKillGold": 0,
+            "m_iTotalEarnedXP": 136,
+            "m_iLastHitCount": 0,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 228.0,
+          "distance": 4331,
+          "walk": 12.93,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 356,
+          "coreHP": 717,
+          "raw": "[XY actor-input] t=228.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4569,-6382",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 88,
+              "m_iTotalEarnedXP": 136,
+              "m_iLastHitCount": 2,
+              "m_iDenyCount": 0
+            },
+            "3": {
+              "m_iCreepKillGold": 0,
+              "m_iTotalEarnedXP": 136,
+              "m_iLastHitCount": 0,
+              "m_iDenyCount": 0
+            }
+          }
+        },
+        {
+          "t": 230.0,
+          "distance": 4293,
+          "walk": 12.81,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 379,
+          "coreHP": 681,
+          "raw": "[XY actor-input] t=230.000 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4531,-6373",
+          "partialAdmission": true
+        }
+      ]
+    },
+    {
+      "round": 395,
+      "spawn": 480,
+      "controlledMoveSpeed": 285,
+      "partialFirst": {
+        "t": 464.0,
+        "distance": 5095,
+        "walk": 17.88,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 272,
+        "coreHP": 861,
+        "raw": "[XY actor-input] t=464.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5595,-5639",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 120,
+            "m_iTotalEarnedXP": 142,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 4
+          },
+          "3": {
+            "m_iCreepKillGold": 140,
+            "m_iTotalEarnedXP": 142,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 464.0,
+          "distance": 5095,
+          "walk": 17.88,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 272,
+          "coreHP": 861,
+          "raw": "[XY actor-input] t=464.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5595,-5639",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 120,
+              "m_iTotalEarnedXP": 142,
+              "m_iLastHitCount": 2,
+              "m_iDenyCount": 4
+            },
+            "3": {
+              "m_iCreepKillGold": 140,
+              "m_iTotalEarnedXP": 142,
+              "m_iLastHitCount": 2,
+              "m_iDenyCount": 0
+            }
+          }
+        },
+        {
+          "t": 466.0,
+          "distance": 4679,
+          "walk": 16.42,
+          "ownMode": "4",
+          "ownFree": false,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 281,
+          "coreHP": 901,
+          "raw": "[XY actor-input] t=466.000 hero=npc_dota_hero_shadow_shaman mode=4 action=6 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=item_tango casting=false using=true channel=false pos=5151,-5727",
+          "partialAdmission": false
+        }
+      ]
+    },
+    {
+      "round": 395,
+      "spawn": 480,
+      "controlledMoveSpeed": 310,
+      "partialFirst": {
+        "t": 464.0,
+        "distance": 5095,
+        "walk": 16.44,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 272,
+        "coreHP": 861,
+        "raw": "[XY actor-input] t=464.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5595,-5639",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 120,
+            "m_iTotalEarnedXP": 142,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 4
+          },
+          "3": {
+            "m_iCreepKillGold": 140,
+            "m_iTotalEarnedXP": 142,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 464.0,
+          "distance": 5095,
+          "walk": 16.44,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 272,
+          "coreHP": 861,
+          "raw": "[XY actor-input] t=464.000 hero=npc_dota_hero_shadow_shaman mode=1 action=1 activity=1500 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=5595,-5639",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 120,
+              "m_iTotalEarnedXP": 142,
+              "m_iLastHitCount": 2,
+              "m_iDenyCount": 4
+            },
+            "3": {
+              "m_iCreepKillGold": 140,
+              "m_iTotalEarnedXP": 142,
+              "m_iLastHitCount": 2,
+              "m_iDenyCount": 0
+            }
+          }
+        },
+        {
+          "t": 466.0,
+          "distance": 4679,
+          "walk": 15.09,
+          "ownMode": "4",
+          "ownFree": false,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 281,
+          "coreHP": 901,
+          "raw": "[XY actor-input] t=466.000 hero=npc_dota_hero_shadow_shaman mode=4 action=6 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=item_tango casting=false using=true channel=false pos=5151,-5727",
+          "partialAdmission": false
+        },
+        {
+          "t": 468.0,
+          "distance": 4425,
+          "walk": 14.28,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 293,
+          "coreHP": 925,
+          "raw": "[XY actor-input] t=468.000 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4878,-5773",
+          "partialAdmission": true
+        }
+      ]
+    },
+    {
+      "round": 395,
+      "spawn": 480,
+      "controlledMoveSpeed": 335,
+      "partialFirst": {
+        "t": 468.0,
+        "distance": 4425,
+        "walk": 13.21,
+        "ownMode": "1",
+        "ownFree": true,
+        "sampledSafe": true,
+        "coreNear": true,
+        "coreBusy": false,
+        "ownRetreat": false,
+        "homeCloserThanKnownRivers": true,
+        "ownHP": 293,
+        "coreHP": 925,
+        "raw": "[XY actor-input] t=468.000 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4878,-5773",
+        "partialAdmission": true,
+        "baselineWindowIncome": {
+          "2": {
+            "m_iCreepKillGold": 120,
+            "m_iTotalEarnedXP": 139,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 2
+          },
+          "3": {
+            "m_iCreepKillGold": 140,
+            "m_iTotalEarnedXP": 139,
+            "m_iLastHitCount": 2,
+            "m_iDenyCount": 0
+          }
+        }
+      },
+      "samples": [
+        {
+          "t": 468.0,
+          "distance": 4425,
+          "walk": 13.21,
+          "ownMode": "1",
+          "ownFree": true,
+          "sampledSafe": true,
+          "coreNear": true,
+          "coreBusy": false,
+          "ownRetreat": false,
+          "homeCloserThanKnownRivers": true,
+          "ownHP": 293,
+          "coreHP": 925,
+          "raw": "[XY actor-input] t=468.000 hero=npc_dota_hero_shadow_shaman mode=1 action=2 activity=1502 rawTarget=none attackTarget=none withoutTarget=true queued=0 active=none casting=false using=false channel=false pos=4878,-5773",
+          "partialAdmission": true,
+          "baselineWindowIncome": {
+            "2": {
+              "m_iCreepKillGold": 120,
+              "m_iTotalEarnedXP": 139,
+              "m_iLastHitCount": 2,
+              "m_iDenyCount": 2
+            },
+            "3": {
+              "m_iCreepKillGold": 140,
+              "m_iTotalEarnedXP": 139,
+              "m_iLastHitCount": 2,
+              "m_iDenyCount": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "knownRiverPointSource": "R395/9154482492 actual rune-pick-call coordinates;all three runs build7045",
+  "boundary": "Controlled speed scenarios and partial public action admission,not certified executable opportunities. The opposite bounty point was not present in those receipts,so full nearest-point qualification remains unproven. Rune availability,path length,enemy targeting1300,root/slow and private episode state remain unproven. Baseline income is actual overlap,not predicted lost income;return travel is not included in the23second outbound budget."
+}
