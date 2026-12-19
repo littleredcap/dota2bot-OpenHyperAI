@@ -1,0 +1,71 @@
+{
+  "utc": "2026-12-19T10:53:49.368079+00:00",
+  "rounds": [
+    {
+      "round": 390,
+      "matchId": "9154057422",
+      "type": "controlled-native-yield-normal-dispatch",
+      "behavior": "65b0b45fb5c24fa91298b9e0c2dd0c3ace69fef8",
+      "twoReplayHashesVerified": true,
+      "consoleHashVerified": true,
+      "manualDisconnectVerified": true,
+      "sourceTVComplete": true,
+      "noScriptErrors": true
+    },
+    {
+      "round": 391,
+      "matchId": "9154079064",
+      "type": "controlled-native-yield-mana-value",
+      "behavior": "65b0b45fb5c24fa91298b9e0c2dd0c3ace69fef8",
+      "twoReplayHashesVerified": true,
+      "consoleHashVerified": true,
+      "manualDisconnectVerified": true,
+      "sourceTVComplete": true,
+      "noScriptErrors": true
+    },
+    {
+      "round": 392,
+      "matchId": "9154103276",
+      "type": "normal10m",
+      "behavior": "65b0b45fb5c24fa91298b9e0c2dd0c3ace69fef8",
+      "twoReplayHashesVerified": true,
+      "consoleHashVerified": true,
+      "manualDisconnectVerified": true,
+      "sourceTVComplete": true,
+      "noScriptErrors": true
+    }
+  ],
+  "findings": [
+    "R390near1.001/fullresources and R391planned mana0/contested0distance do not prove nativeSouth capability; strategy frozen.",
+    "R392 actual callback gaps0.133 exceed old0.1; priordbc mode-entry receipt fixed offline. ActiveTeamRoam fresh marked/deny choice in code need not receive another OnStart; new static6cases/4oldfailures found before any new match.",
+    "R392 three alternative short-gap submissions and SS372reservefallback prevent counting all selected-but-unmatched groups as zero movements. Own0deaths and mirrorpass are one65b result,not new behavior evidence."
+  ],
+  "normalNewBehaviorMatches": 0,
+  "nextNormalRound": 393,
+  "newFix": "ff3d52b28f9d8725301609f7e21161ecaa0f878b",
+  "fullValidation": {
+    "behaviorChecks": 3862,
+    "targetedChecks": 637,
+    "luaSyntax": 182,
+    "testEntries": 96,
+    "strictOriginPassed": true,
+    "sourceFiles": 76,
+    "heroScripts": 53,
+    "buildRun": false,
+    "fullLogSHA256": "14e888b8c00de6f9825b090d269bd628ffa94433ff8de4ab856d5e8b2e20a155",
+    "liveMatches": 0
+  },
+  "oldRedRegression": {
+    "total": 129,
+    "passed": 125,
+    "failed": 4,
+    "caseFamilies": [
+      "active marked approach",
+      "extra bid before firstThink",
+      "private receipt/original times",
+      "active pressured deny"
+    ],
+    "scope": "four failing input combinations for one missing active-owner admission,not four independent bugs",
+    "sha256": "a8f5bf83eff1f96008b154070ea2be6830e3e1cdadb575cd027970a754531d32"
+  }
+}
