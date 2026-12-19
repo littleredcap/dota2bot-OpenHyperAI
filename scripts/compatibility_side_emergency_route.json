@@ -6,11 +6,12 @@
   "files": {
     "FunLib/jmz_func.lua": {
       "baseSha256": "3beb18482b6c26c2ee072bac530da8363e4fe97e37a8248d39a7fc8335109a34",
-      "resultSha256": "23a545a75c77defad7247e1e7db37e0e5e4ac0ccd88e7c991e87da48361b1161",
+      "resultSha256": "40ac3bfbc5166b1eab39862ece04de0d90e15a33f9071ad6ba18335056fa128c",
       "issues": [
         "LANE-ESCAPE-ROUTE",
         "LANE-ALLY-EXIT",
-        "MELEE-PURSUIT-RESERVE"
+        "MELEE-PURSUIT-RESERVE",
+        "RETREAT-SELECTED-HANDOFF"
       ],
       "operations": [
         {
@@ -55,6 +56,15 @@
             "        end\r\n",
             "    end\r\n",
             "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- A fresh, already selected mode may clear the old attack/move to either\r\n",
+            "-- native NONE or IDLE. This is not permission to replace an unrelated action.\r\n",
+            "-- Callers still verify selection age, target, locks and actual mode.\r\n",
+            "local function clearedRetreatHandoff(mode,action,picked)\r\n",
+            "    return picked and mode==BOT_MODE_TEAM_ROAM and type(action)==\"number\"\r\n",
+            "        and (action==BOT_ACTION_TYPE_NONE\r\n",
+            "            or (type(BOT_ACTION_TYPE_IDLE)==\"number\" and action==BOT_ACTION_TYPE_IDLE))\r\n",
             "end\r\n",
             "\r\n",
             "-- A threatened uncommitted melee approach can spend the last reserve\r\n",
@@ -120,6 +130,15 @@
           ]
         },
         {
+          "startLine": 3380,
+          "before": [
+            "        if action ~= BOT_ACTION_TYPE_ATTACK and action ~= BOT_ACTION_TYPE_NONE then return nil end\r\n"
+          ],
+          "after": [
+            "        if action ~= BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked) then return nil end\r\n"
+          ]
+        },
+        {
           "startLine": 3383,
           "before": [
             "    if not protectedMeleeApproach(bot,target,risk.disengage)\r\n"
@@ -155,6 +174,71 @@
             "    return false\r\n"
           ],
           "after": []
+        },
+        {
+          "startLine": 3447,
+          "before": [
+            "            and not (picked and action==BOT_ACTION_TYPE_NONE))\r\n"
+          ],
+          "after": [
+            "            and not clearedRetreatHandoff(mode,action,picked))\r\n"
+          ]
+        },
+        {
+          "startLine": 3475,
+          "before": [
+            "    if bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO or bot:GetTarget()\r\n"
+          ],
+          "after": [
+            "    if (bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "            and not clearedRetreatHandoff(mode,bot:GetCurrentActionType(),picked and picked.walkOrigin))\r\n",
+            "        or bot:GetTarget()\r\n"
+          ]
+        },
+        {
+          "startLine": 3478,
+          "before": [
+            "    local old=bot.publicLaneThreat\r\n"
+          ],
+          "after": [
+            "    local old=(picked and picked.walkOrigin) or bot.publicLaneThreat\r\n"
+          ]
+        },
+        {
+          "startLine": 3559,
+          "before": [
+            "            if (action~=BOT_ACTION_TYPE_ATTACK and not (picked and action==BOT_ACTION_TYPE_NONE))\r\n"
+          ],
+          "after": [
+            "            if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked))\r\n"
+          ]
+        },
+        {
+          "startLine": 3571,
+          "before": [
+            "            or (action~=BOT_ACTION_TYPE_ATTACK and not (picked and action==BOT_ACTION_TYPE_NONE))\r\n"
+          ],
+          "after": [
+            "            or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked))\r\n"
+          ]
+        },
+        {
+          "startLine": 3663,
+          "before": [
+            "            and not (picked and bot:GetCurrentActionType()==BOT_ACTION_TYPE_NONE))\r\n"
+          ],
+          "after": [
+            "            and not clearedRetreatHandoff(mode,bot:GetCurrentActionType(),picked))\r\n"
+          ]
+        },
+        {
+          "startLine": 3790,
+          "before": [
+            "        or (action~=BOT_ACTION_TYPE_ATTACK and not (switching and action==BOT_ACTION_TYPE_NONE)) then return end\r\n"
+          ],
+          "after": [
+            "        or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,switching)) then return end\r\n"
+          ]
         },
         {
           "startLine": 3833,
@@ -229,17 +313,49 @@
             "        and not (old.risk.laneExit and (old.risk.laneExit.afterEscape or old.risk.laneExit.midField or old.risk.laneExit.meleePursuit or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))\r\n",
             "        and not (type(selected) == \"table\" and (selected.meleePursuit or selected.towerReturn or selected.controlExposure))\r\n"
           ]
+        },
+        {
+          "startLine": 4022,
+          "before": [],
+          "after": [
+            "        -- Revalidation may change a safe waypoint, never the original\r\n",
+            "        -- selection's age. Polling cannot keep an unexecuted handoff alive.\r\n",
+            "        if type(selected)==\"table\" and type(selected.pickedAt)==\"number\"\r\n",
+            "            and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM\r\n",
+            "            and risk.laneExit and risk.laneExit.pickedAt then\r\n",
+            "            risk.laneExit.pickedAt=selected.pickedAt\r\n",
+            "        end\r\n"
+          ]
         }
       ]
     },
     "mode_team_roam_generic.lua": {
       "baseSha256": "2bf1248d9dd4d9b936e32302f1a2bdab58c7aaefa23d3129c51da043b7d125fd",
-      "resultSha256": "3f61ad3ed113511a6e9b53ed7941e36f4451a473e48c23aad5eac3b65db2500c",
+      "resultSha256": "97869fb5afe1082a0a87409d72d78b613e391959a43c41034e118546881a305a",
       "issues": [
         "LANE-ESCAPE-ROUTE",
-        "LANE-ALLY-EXIT"
+        "LANE-ALLY-EXIT",
+        "RETREAT-SELECTED-HANDOFF"
       ],
       "operations": [
+        {
+          "startLine": 333,
+          "before": [],
+          "after": [
+            "    -- A query during the actual mode switch must not discard its fresh\r\n",
+            "    -- pending selection. Outside this mode, read a new live proposal.\r\n",
+            "    local handoff=bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and selectedRetreat or false\r\n"
+          ]
+        },
+        {
+          "startLine": 335,
+          "before": [
+            "        local emergency, risk = J.ShouldDisengageLane(bot)\r\n"
+          ],
+          "after": [
+            "        local emergency, risk = J.ShouldDisengageLane(bot,handoff)\r\n"
+          ]
+        },
         {
           "startLine": 337,
           "before": [

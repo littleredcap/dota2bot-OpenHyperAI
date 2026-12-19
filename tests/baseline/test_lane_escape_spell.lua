@@ -469,6 +469,11 @@ test('invisible self does not break invisibility to rank the heroes',function()
     assert(managed and not result)
 end)
 
+test('R389 selected escape-spell handoff bridges native Idle and a new bid query',function()
+ local s=ready();pick(s);switch(s);s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.action=1
+ assert(s.roam.GetDesire()==1.10);finish(s)
+end)
+
 print(string.format('Escape spell handoff: %d passed, %d failed',passed,#errors))
 for _,err in ipairs(errors)do print(err)end
 assert(#errors==0)

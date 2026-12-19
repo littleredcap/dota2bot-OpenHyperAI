@@ -331,9 +331,12 @@ end
 function GetDesire()
     channelPick=nil
     channelPending=false
+    -- A query during the actual mode switch must not discard its fresh
+    -- pending selection. Outside this mode, read a new live proposal.
+    local handoff=bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and selectedRetreat or false
     selectedRetreat = false
     if bot:IsAlive() then
-        local emergency, risk = J.ShouldDisengageLane(bot)
+        local emergency, risk = J.ShouldDisengageLane(bot,handoff)
         if emergency then
             if bot:HasModifier("modifier_teleporting") or not J.RequiresLaneRetreatRoute(bot)
                 or J.GetLaneRetreatDestination(bot,risk)~=nil then

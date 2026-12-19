@@ -9,6 +9,7 @@ local function scene()
     local s=opening()
     s.clock,s.game=347,502.86667
     local e,b=s.env,s.bot.v
+    e.BOT_ACTION_TYPE_IDLE=1
     e.GetHeroLevel=function() return 5 end
     e.BOT_MODE_ATTACK,e.BOT_MODE_RETREAT=2,4
     e.BOT_ACTION_TYPE_ATTACK,e.BOT_ACTION_TYPE_NONE,e.DAMAGE_TYPE_MAGICAL=4,0,2
@@ -82,7 +83,7 @@ local function switch(s,action)
     step(s,.033)
     s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,action,nil
 end
-for _,action in ipairs({4,0}) do
+for _,action in ipairs({4,0,1}) do
     test('handoff action '..action,function()
         local s=scene()
         pick(s)

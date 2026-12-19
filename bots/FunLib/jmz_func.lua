@@ -3352,6 +3352,15 @@ local function crossfire(bot,risk)
     return false
 end
 
+-- A fresh, already selected mode may clear the old attack/move to either
+-- native NONE or IDLE. This is not permission to replace an unrelated action.
+-- Callers still verify selection age, target, locks and actual mode.
+local function clearedRetreatHandoff(mode,action,picked)
+    return picked and mode==BOT_MODE_TEAM_ROAM and type(action)=="number"
+        and (action==BOT_ACTION_TYPE_NONE
+            or (type(BOT_ACTION_TYPE_IDLE)=="number" and action==BOT_ACTION_TYPE_IDLE))
+end
+
 -- A threatened uncommitted melee approach can spend the last reserve
 -- before contact. Tower protection and currently visible crossfire are
 -- exposures of the same pursuit, not independent movement controllers.
@@ -3408,7 +3417,7 @@ local function meleePursuitExit(bot,risk,at,previous,selected)
     -- selected approach may bridge that switch, with live checks again.
     if picked and (at < selected.pickedAt or at-selected.pickedAt > 0.10 or (target and target ~= picked)) then return nil end
     if picked and mode == BOT_MODE_TEAM_ROAM and not target then
-        if action ~= BOT_ACTION_TYPE_ATTACK and action ~= BOT_ACTION_TYPE_NONE then return nil end
+        if action ~= BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked) then return nil end
         target = picked
     elseif action ~= BOT_ACTION_TYPE_ATTACK then return nil end
     local exposure=meleePursuitExposure(bot,target,risk.disengage,risk)
@@ -3464,7 +3473,7 @@ local function contestedCreepApproach(bot,risk,at,picked)
     end
     if (mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM)
         or (action~=BOT_ACTION_TYPE_ATTACK
-            and not (picked and action==BOT_ACTION_TYPE_NONE))
+            and not clearedRetreatHandoff(mode,action,picked))
         or not creep or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()
         or GetUnitToUnitDistance(bot,creep)<=bot:GetAttackRange()+50 then return nil end
     local reason
@@ -3492,10 +3501,12 @@ end
 -- Reuse the same origin for the selection/writer handoff in one frame.
 local function approachingCrossfire(bot,risk,at,picked)
     local mode=bot:GetActiveMode()
-    if bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO or bot:GetTarget()
+    if (bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
+            and not clearedRetreatHandoff(mode,bot:GetCurrentActionType(),picked and picked.walkOrigin))
+        or bot:GetTarget()
         or (mode~=BOT_MODE_LANING and not (picked and picked.walkOrigin and mode==BOT_MODE_TEAM_ROAM))
         or not lowCrossfireReserve(bot,risk) then return nil end
-    local old=bot.publicLaneThreat
+    local old=(picked and picked.walkOrigin) or bot.publicLaneThreat
     if not old or old.teleporting then return nil end
     if old.at==at then
         local exit=old.risk and old.risk.laneExit
@@ -3576,7 +3587,7 @@ local function controlExposureExit(bot,risk,at,previous,selected)
             or hp+math.max(0,bot:GetHealthRegen())*laneTradeRiskWindow-risk.damage>=reserve then return nil end
         if target then
             local action=bot:GetCurrentActionType()
-            if (action~=BOT_ACTION_TYPE_ATTACK and not (picked and action==BOT_ACTION_TYPE_NONE))
+            if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked))
                 or target:IsNull() or not target:CanBeSeen() or not J.IsValidHero(target)
                 or target:GetTeam()~=GetOpposingTeam() or J.IsSuspiciousIllusion(target)
                 or GetUnitToUnitDistance(bot,target)>bot:GetAttackRange()+50
@@ -3588,7 +3599,7 @@ local function controlExposureExit(bot,risk,at,previous,selected)
         if not (risk.minionDamage and risk.minionDamage>0) then return nil end
         local action=bot:GetCurrentActionType()
         if (mode~=BOT_MODE_ATTACK and not (mode==BOT_MODE_TEAM_ROAM and picked))
-            or (action~=BOT_ACTION_TYPE_ATTACK and not (picked and action==BOT_ACTION_TYPE_NONE))
+            or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked))
             or target:IsNull() or not target:CanBeSeen() or not J.IsValidHero(target)
             or target:GetTeam()~=GetOpposingTeam() or J.IsSuspiciousIllusion(target)
             or GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50 then return nil end
@@ -3680,7 +3691,7 @@ local function checkLaneReturn(bot,risk,at,selected)
         or (mode~=BOT_MODE_LANING and not (picked and mode==BOT_MODE_TEAM_ROAM))
         or bot:GetTarget() or bot:GetAttackTarget()
         or (bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
-            and not (picked and bot:GetCurrentActionType()==BOT_ACTION_TYPE_NONE))
+            and not clearedRetreatHandoff(mode,bot:GetCurrentActionType(),picked))
         or bot:GetCurrentActiveAbility()
         or bot:IsRooted() or J.CanNotUseAction(bot) or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     if GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance then return nil end
@@ -3807,7 +3818,7 @@ local function resumedLanePursuit(bot,risk,at,selected)
     local action,mode=bot:GetCurrentActionType(),bot:GetActiveMode()
     local switching=pick and mode==BOT_MODE_TEAM_ROAM and at>=pick.pickedAt and at-pick.pickedAt<=0.10
     if (not switching and mode~=BOT_MODE_ATTACK)
-        or (action~=BOT_ACTION_TYPE_ATTACK and not (switching and action==BOT_ACTION_TYPE_NONE)) then return end
+        or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,switching)) then return end
     local own=bot:GetAbilityByName(cast.ability)
     if not own or not (own:GetCooldownTimeRemaining()>0) then return end
     local target=bot:GetTarget()
@@ -4039,6 +4050,13 @@ function J.ShouldDisengageLane(bot, selected)
         risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow,nil,true)
         risk.disengage=risk.disengage or (bot.publicLaneFieldExit==true and risk.fieldPresent)
         risk.laneExit = laneTradeExit(bot, risk, at, selected)
+        -- Revalidation may change a safe waypoint, never the original
+        -- selection's age. Polling cannot keep an unexecuted handoff alive.
+        if type(selected)=="table" and type(selected.pickedAt)=="number"
+            and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM
+            and risk.laneExit and risk.laneExit.pickedAt then
+            risk.laneExit.pickedAt=selected.pickedAt
+        end
     end
     if not risk.fieldPresent then bot.publicLaneFieldExit=nil end
     risk.sideLaneRetreatRouting=eligibleForTradeRetreat(bot,at)

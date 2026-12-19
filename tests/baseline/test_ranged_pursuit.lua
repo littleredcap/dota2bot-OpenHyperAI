@@ -10,6 +10,7 @@ local function scene()
     local s=opening()
     s.clock,s.game=126.467,278.967
     local e,b=s.env,s.bot.v
+    e.BOT_ACTION_TYPE_IDLE=1
     e.GetHeroLevel=function() return 2 end
     e.BOT_MODE_ATTACK,e.BOT_MODE_RETREAT=2,4
     e.BOT_ACTION_TYPE_ATTACK,e.BOT_ACTION_TYPE_NONE,e.DAMAGE_TYPE_MAGICAL=4,0,2
@@ -82,7 +83,7 @@ end
 local function switch(s,action)
     s.clock,s.bot.v.mode,s.bot.v.action,s.bot.v.target=126.500,16,action,nil
 end
-for _,action in ipairs({4,0}) do
+for _,action in ipairs({4,0,1}) do
     test('cleared target, action '..action,function()
         local s=scene()
         pick(s)

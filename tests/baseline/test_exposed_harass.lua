@@ -279,5 +279,11 @@ for _,case in ipairs({
         assert(#s.actions==0)
     end)
 end
+test('R389 selected harass exposure bridges native Idle and a new bid query',function()
+ local s=scene();observedBlast(s);danger(s);pick(s)
+ s.clock,s.game=s.clock+.033,s.game+.033;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil
+ assert(s.roam.GetDesire()==1.1 and #s.actions==0);submit(s)
+end)
+
 print(string.format('Exposed harass: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))

@@ -361,5 +361,54 @@ test('R388 bounded pursuit leg releases after real arrival',function()
  assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat and #s.movements()==1)
 end)
 
+test('R389 selected engine Idle action reaches the original retreat writer',function()
+ local s=r388();s.env.BOT_ACTION_TYPE_IDLE=1;assert(s.roam.GetDesire()==1.10)
+ s.clock=s.clock+.033;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil
+ if s.roam.OnStart then s.roam.OnStart()end
+ s.roam.Think();assert(#s.movements()==1,'selected native Idle1 discarded retreat')
+end)
+
+test('an extra bid query after cleared target cannot erase a fresh selected retreat',function()
+ local s=r388();assert(s.roam.GetDesire()==1.10)
+ s.clock=s.clock+.033;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,0,nil
+ if s.roam.OnStart then s.roam.OnStart()end
+ assert(s.roam.GetDesire()==1.10,'query erased the fresh selection')
+ assert(#s.actions==0);s.roam.Think();assert(#s.movements()==1)
+end)
+
+test('fresh selected queries never renew the original handoff age',function()
+ local s=r388();local at=s.clock;assert(s.roam.GetDesire()==1.10)
+ s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,0,nil
+ for _,dt in ipairs({.02,.05,.09})do s.clock=at+dt;assert(s.roam.GetDesire()==1.10)end
+ s.clock=at+.101;assert(s.roam.GetDesire()==0,'handoff age renewed by queries')
+ s.roam.Think();assert(#s.actions==0)
+end)
+
+test('R389 cold Idle has no borrowed pursuit selection',function()
+ local s=r388();s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil
+ assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
+end)
+test('R389 unrelated movement cannot be replaced by a pending handoff',function()
+ local s=r388();assert(s.roam.GetDesire()==1.10)
+ s.clock=s.clock+.033;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,2,nil
+ assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
+end)
+for _,change in ipairs({
+ {'queue',function(s)s.bot.v.queued=1 end},
+ {'cast',function(s)s.bot.v.casting=true end},
+ {'windup',function(s)s.bot.v.activity=1503 end},
+})do
+ test('R389 re-queried Idle handoff protects new '..change[1],function()
+  local s=r388();s.env.BOT_ACTION_TYPE_IDLE=1;assert(s.roam.GetDesire()==1.10)
+  s.clock=s.clock+.033;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil
+  assert(s.roam.GetDesire()==1.10);change[2](s);s.roam.Think();assert(#s.actions==0)
+ end)
+end
+test('R389 another active mode cannot borrow the fresh pursuit selection',function()
+ local s=r388();assert(s.roam.GetDesire()==1.10)
+ s.clock=s.clock+.033;s.bot.v.mode,s.bot.v.action,s.bot.v.target=4,0,nil
+ assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
+end)
+
 print(string.format('Melee pursuit exit: %d passed, %d failed',passed,#failures))
 assert(#failures==0,table.concat(failures,' / '))

@@ -278,5 +278,12 @@ for _,case in ipairs({
         assert(#s.actions==before)
     end)
 end
+test('R389 selected return-to-cover bridges native Idle and a new bid query',function()
+ local s=released();exposed(s);check(s);s.env.BOT_ACTION_TYPE_IDLE=1
+ s.clock,s.game=s.clock+.033,s.game+.033;s.bot.v.mode,s.bot.v.action=16,1
+ assert(s.roam.GetDesire()==1.1 and #s.movements()==1)
+ s.roam.Think();assert(#s.movements()==2)
+end)
+
 print(string.format('Lane release: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))

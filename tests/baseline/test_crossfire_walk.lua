@@ -92,6 +92,8 @@ local function submit(s)
         local clearance=math.sqrt((x-along*dx)^2+(y-along*dy)^2)
         assert(clearance>s.env.GetUnitToUnitDistance(s.bot,u)-32,'route cuts through '..u:GetUnitName())
     end
+    -- Explicit engine acknowledgement of the submitted move before continuation.
+    s.bot.v.action=s.env.BOT_ACTION_TYPE_MOVE_TO
     local deadline=leg.deadline
     for i=1,3 do
         s.clock=s.clock+1/30
@@ -206,7 +208,7 @@ for _,case in ipairs({
     {'new deny',function(s)shot(s,true)end},
     {'new target',function(s)s.bot.v.target=s.ss end},
     {'windup',function(s)s.bot.v.activity=1503 end},
-    {'movement stopped',function(s)s.bot.v.action=1 end},
+    {'movement stopped outside selected mode',function(s)s.bot.v.mode,s.bot.v.action=1,1 end},
     {'queued',function(s)s.bot.v.queued=1 end},
     {'control lost',lowMana},
     {'fog',fog},
@@ -219,5 +221,17 @@ for _,case in ipairs({
         assert(#s.actions==0 and not s.bot.publicLaneRetreat)
     end)
 end
+test('R389 selected walked exposure bridges native Idle and a new bid query',function()
+ local s=scene();pick(s);s.clock,s.game=s.clock+.033,s.game+.033
+ s.bot.v.mode,s.bot.v.action=16,1
+ assert(s.roam.GetDesire()==1.1 and #s.actions==0);submit(s)
+end)
+
+test('R389 walked-exposure queries retain original observation and cannot renew selection age',function()
+ local s=scene();pick(s);local at=s.clock;s.bot.v.mode,s.bot.v.action=16,1
+ for _,dt in ipairs({.02,.05,.09})do s.game=s.game+(at+dt-s.clock);s.clock=at+dt;assert(s.roam.GetDesire()==1.1)end
+ s.game=s.game+.011;s.clock=at+.101;assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
+end)
+
 print(string.format('Crossfire walk: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))
