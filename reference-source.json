@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "b1bfc4c52cf28cf95c2ad74416e64e0c0f02975613e8e1b54b54718de01653c5"
+    "FunLib/jmz_func.lua": "3f3794325efa4a13e9f5206bf19c1c734efad24c286a73855373b3b99c499119"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -816,6 +816,13 @@
           "OWN-CHANNEL-DURATION-COLD-ZERO"
         ],
         "patchSha256": "37ad108726e9811cd4031a9df566bafc8be50ec3c271fb33fab925a3978e51ee"
+      },
+      {
+        "kind": "visible-guaranteed-attack-buff",
+        "issues": [
+          "VISIBLE-GUARANTEED-ATTACK-BUFF"
+        ],
+        "patchSha256": "1f7a995b7faabe24e53203558ef2c0ad2f10351136bce83c7efe2194cf1187ba"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -2069,17 +2076,17 @@
   "validation": {
     "lua51Syntax": 186,
     "luaTestEntries": 100,
-    "behaviorChecks": 4182,
+    "behaviorChecks": 4211,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "Currentc1cfR402/7045:1normal/1numericPass;one owned raw-zero channel resolved special2.4/full effect;mid group exit before stun pending offline;4182/186/100strict,no build.",
-    "expectedBehaviorChecks": 4182,
+    "status": "Visible guaranteed active attack input:4211behavior/186Lua5.1syntax/100entries and strictorigin passed;95targeted,29new;old66+2samefile68passed;no build,0new behavior matches.",
+    "expectedBehaviorChecks": 4211,
     "lastCompleteVerification": {
-      "behaviorParent": "de5460faad08b7395a411312e3d0d7851d1b97af",
+      "behaviorParent": "c1cf430308c490307b9008c93b3c1738ea718e92",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "ef1543480f2254421b36b76c0e1a4538b99cbbeee1ac531b8585b665873eff61",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2156,15 +2163,14 @@
         "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
         "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-        "FunLib/jmz_func.lua": "b1bfc4c52cf28cf95c2ad74416e64e0c0f02975613e8e1b54b54718de01653c5"
+        "FunLib/jmz_func.lua": "3f3794325efa4a13e9f5206bf19c1c734efad24c286a73855373b3b99c499119"
       },
       "lua51Syntax": 186,
       "luaTestEntries": 100,
-      "behaviorChecks": 4182,
-      "fullLogSha256": "4c0ee10831bea0ede2fcc979bf7fd0b5cb6edfdadec8b17faf8b94fae2fbb96d",
+      "behaviorChecks": 4211,
+      "fullLogSha256": "7fa673dfa95e815095a017ef975b5037241c1ab82e8057110528eb2aa73ea492",
       "noBuild": true,
-      "newBehaviorLiveMatches": 0,
-      "verifiedBehavior": "c1cf430308c490307b9008c93b3c1738ea718e92"
+      "newBehaviorLiveMatches": 0
     },
     "targetedBehaviorChecks": 304,
     "targetedLuaTestEntries": 10,
@@ -2188,7 +2194,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "4c0ee10831bea0ede2fcc979bf7fd0b5cb6edfdadec8b17faf8b94fae2fbb96d",
+    "fullLogSha256": "7fa673dfa95e815095a017ef975b5037241c1ab82e8057110528eb2aa73ea492",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2235,6 +2241,13 @@
       "qualifiedCatalogueOnlyFocus": 0
     },
     "currentBehaviorRuntimeEvidence": {
+      "behavior": "pending-behavior-commit",
+      "normalGames": 0,
+      "numericPasses": 0,
+      "stageComplete": false,
+      "scope": "Visible guaranteed attack damage input changed;priorc1cf R4021/1 historical."
+    },
+    "priorBehaviorRuntimeEvidence": {
       "behavior": "c1cf430308c490307b9008c93b3c1738ea718e92",
       "normalGames": 1,
       "numericPasses": 1,
@@ -2242,19 +2255,6 @@
       "scope": "Newc1cf first normal numeric pass;oldde5464/4not inherited. First raw0 own timing resolved special2.4 and full effect;one opportunity below acceptance. OwnSN death needs offline causal review.",
       "matchId": "9155381907",
       "round": 402
-    },
-    "priorBehaviorRuntimeEvidence": {
-      "behavior": "de5460faad08b7395a411312e3d0d7851d1b97af",
-      "matchId": "9155280430",
-      "round": 401,
-      "clientBuild": 7045,
-      "normalGames": 4,
-      "numericPasses": 4,
-      "stageComplete": false,
-      "heroCount": 5,
-      "noScriptErrors": true,
-      "newCatalogueOnlyFocusedRows": 0,
-      "scope": "Four same-behavior normal numeric passes;not five-game acceptance. New own channel duration input omission reproduced offline;R400 instant end unlocalized."
     },
     "ownChannelDuration": {
       "issue": "OWN-CHANNEL-DURATION-COLD-ZERO",
@@ -2279,6 +2279,24 @@
       "resolvedCalls": 1,
       "fullEffects": 1,
       "featureAcceptanceComplete": false
+    },
+    "guaranteedAttackBuff": {
+      "issue": "VISIBLE-GUARANTEED-ATTACK-BUFF",
+      "replay": "9155381907",
+      "playedBehavior": "c1cf430308c490307b9008c93b3c1738ea718e92",
+      "newCases": 29,
+      "targetedChecks": 95,
+      "completeSuitePassed": true,
+      "newBehaviorLiveMatches": 0,
+      "buildRun": false,
+      "scope": "Current visible active100percent Headshot effect within finite remaining duration;original attack schedule and risk callers,no new writer. Not a full causal replay of R402 death.",
+      "strictOrigin": true,
+      "fullBehaviorChecks": 4211,
+      "lua51Syntax": 186,
+      "luaTestEntries": 100,
+      "fullLogSha256": "7fa673dfa95e815095a017ef975b5037241c1ab82e8057110528eb2aa73ea492",
+      "oldCounterexampleResult": "66passed,2failed",
+      "afterSameFrozenCounterexamples": "68passed,0failed"
     }
   },
   "liveMatches": [

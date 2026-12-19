@@ -343,6 +343,145 @@ test('catalogue-only lethal focus reaches the original stationary admission',fun
  local s,u=catalogueScene();s.bot.hp=100
  local r=s.j.GetVisibleThreatBudget(s.bot,3,3);assert(r.lethal and r.unsafe and r.lethalMinionSources[u])
 end)
+local function aimedSniper()
+    local s=setup();s.bot.hp=1000
+    local e=s.unit(100);e.name='npc_dota_hero_sniper';e.damage=60;e.range=600;e.mana=0
+    local h,a=s.ability('sniper_headshot'),s.ability('sniper_take_aim')
+    h.level=2;h.special={damage=50};a.special={headshot_chance=100}
+    e.abilities={[0]=h,[1]=a};e.modifiers={modifier_sniper_take_aim_bonus=true}
+    e.modifierDurations={modifier_sniper_take_aim_bonus=3}
+    e.PassivesDisabled=function()return false end;s.nearby={e}
+    return s,e,h,a
+end
+
+test('visible active Take Aim includes guaranteed Headshot on both reachable attacks',function()
+    local s=aimedSniper();local risk=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    assert(risk.heroDamage==220,'expected2*(60+50),got '..risk.heroDamage)
+end)
+
+test('expiring Take Aim includes only attacks released before expiry',function()
+    local s,e=aimedSniper();e.modifierDurations.modifier_sniper_take_aim_bonus=.9
+    local risk=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    assert(risk.heroDamage==170,'expected2*60+50,got '..risk.heroDamage)
+end)
+
+test('no active modifier preserves random-proc uncertainty and avoids ability reads',function()
+    local s,e=aimedSniper();e.modifiers={};e.GetAbilityByName=function()error('no effect read')end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('expired effect is not renewed by its nominal duration',function()
+    local s,e=aimedSniper();e.modifierDurations.modifier_sniper_take_aim_bonus=0
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('unknown remaining duration does not certify future guaranteed hits',function()
+    local s,e=aimedSniper();e.modifierDurations={}
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('an attack released exactly when the effect ends has no guaranteed bonus',function()
+    local s,e=aimedSniper();e.modifierDurations.modifier_sniper_take_aim_bonus=.3
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('untrained passive supplies no guaranteed damage',function()
+    local s,e,h=aimedSniper();h.level=0;h.trained=false
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('a broken passive supplies no guaranteed damage',function()
+    local s,e=aimedSniper();e.PassivesDisabled=function()return true end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('disarmed attacker still has no physical budget',function()
+    local s,e=aimedSniper();e.IsDisarmed=function()return true end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==0)
+end)
+test('a chance below100 is not deterministic',function()
+    local s,e,h,a=aimedSniper();a.special.headshot_chance=99
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('hidden caster is discarded before reading its buff or abilities',function()
+    local s,e=aimedSniper();e.visible=false;e.HasModifier=function()error('hidden modifier')end;e.GetAbilityByName=function()error('hidden ability')end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==0)
+end)
+test('walking past effect expiry keeps ordinary physical hits',function()
+    local s,e=aimedSniper();e.x=1100;e.modifierDurations.modifier_sniper_take_aim_bonus=1
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==60)
+end)
+test('walking contact before expiry counts only that release',function()
+    local s,e=aimedSniper();e.x=1100;e.modifierDurations.modifier_sniper_take_aim_bonus=2
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==110)
+end)
+test('resistance applies once to ordinary and guaranteed physical damage',function()
+    local s=aimedSniper();s.bot.GetActualIncomingDamage=function(_,n)return n*.5 end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==110)
+end)
+test('only observed active effect changes lethal admission',function()
+    local s,e=aimedSniper();s.bot.hp=200
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).lethal)
+    e.modifiers={};assert(not s.j.GetVisibleThreatBudget(s.bot,3,nil,true).lethal)
+end)
+test('spell occupation cannot move expiring guaranteed attacks back to now',function()
+    local s,e=aimedSniper();e.modifierDurations.modifier_sniper_take_aim_bonus=1
+    local a=s.ability('sniper_shrapnel');a.special={damage=100,AbilityCastPoint=.8,AbilityManaCost=0,AbilityCastRange=700}
+    a.GetAbilityDamage=function()return 100 end;e.abilities[2]=a
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==220)
+end)
+test('validating a visible attack effect never reads private enemy cooldown',function()
+    local s,e,h,a=aimedSniper();h.GetCooldownTimeRemaining=function()error('private')end;a.GetCooldownTimeRemaining=function()error('private')end
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==220)
+end)
+test('risk calculation never emits a corrective attack or movement',function()
+    local s,e=aimedSniper();s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    assert(#s.actions==0 and not s.cleared)
+end)
+test('missing visible passive does not fabricate a damage value',function()
+    local s,e=aimedSniper();e.abilities[0]=nil
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('missing visible active does not assume unchanged mechanics',function()
+    local s,e=aimedSniper();e.abilities[1]=nil
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('nonfinite effect damage is rejected',function()
+    local s,e,h=aimedSniper();h.special.damage=math.huge
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('NaN effect damage is rejected',function()
+    local s,e,h=aimedSniper();h.special.damage=0/0
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('nonfinite modifier duration is rejected',function()
+    local s,e=aimedSniper();e.modifierDurations.modifier_sniper_take_aim_bonus=math.huge
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('TP risk also includes already-active guaranteed physical hits',function()
+    local s=aimedSniper();assert(s.j.GetVisibleThreatBudget(s.bot,3,3).heroDamage==220)
+end)
+
+test('NaN proc chance cannot certify a guaranteed effect',function()
+    local s,e,h,a=aimedSniper();a.special.headshot_chance=0/0
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('infinite proc chance cannot certify a guaranteed effect',function()
+    local s,e,h,a=aimedSniper();a.special.headshot_chance=math.huge
+    assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==120)
+end)
+test('short control counterfactual retains its own now-based time origin',function()
+    local s,e=aimedSniper();s.bot.name='npc_dota_hero_skeleton_king';e.modifierDurations.modifier_sniper_take_aim_bonus=1
+    local risk=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    assert(risk.heroObservations[e].controlBudget(.2,1.5)==110)
+end)
+test('control postponing the second hit does not erase the earlier guaranteed release',function()
+    local s,e=aimedSniper();s.bot.name='npc_dota_hero_skeleton_king';e.modifierDurations.modifier_sniper_take_aim_bonus=1
+    local risk=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    assert(risk.heroObservations[e].controlBudget(1.2,2.5)==60)
+end)
+test('legacy channel alternative starts its physical window after the cast point',function()
+    local s,e=aimedSniper();e.mana=125;e.modifierDurations.modifier_sniper_take_aim_bonus=.9
+    local a=s.ability('shadow_shaman_shackles');a.GetAbilityDamage=function()return 200 end
+    a.GetSpecialValueFloat=function(_,k)if k=='channel_time'then return 2.4 elseif k=='damage'then return 200 else return 0 end end
+    a.GetChannelTime=function()return 2.4 end;a.GetCastPoint=function()return .3 end;a.GetCastRange=function()return 450 end;a.GetManaCost=function()return 125 end
+    e.abilities[2]=a;assert(s.j.GetVisibleThreatBudget(s.bot,3,nil,true).heroDamage==370)
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R297 safety: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R297 safety regression')

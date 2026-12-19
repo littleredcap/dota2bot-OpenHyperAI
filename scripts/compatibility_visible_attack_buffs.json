@@ -1,0 +1,161 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "c1cf430308c490307b9008c93b3c1738ea718e92",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "b1bfc4c52cf28cf95c2ad74416e64e0c0f02975613e8e1b54b54718de01653c5",
+      "resultSha256": "3f3794325efa4a13e9f5206bf19c1c734efad24c286a73855373b3b99c499119",
+      "issues": [
+        "VISIBLE-GUARANTEED-ATTACK-BUFF"
+      ],
+      "operations": [
+        {
+          "startLine": 1744,
+          "before": [],
+          "after": [
+            "-- Only a currently visible, finite-duration 100% attack effect is certain.\r\n",
+            "-- Random Headshot and a possible future Take Aim cast are not priced here.\r\n",
+            "local function observedGuaranteedAttackBonus(source)\r\n",
+            "    if not source:HasModifier(\"modifier_sniper_take_aim_bonus\")\r\n",
+            "        or (source.PassivesDisabled and source:PassivesDisabled()) then return 0,0 end\r\n",
+            "    local passive=source:GetAbilityByName(\"sniper_headshot\")\r\n",
+            "    local active=source:GetAbilityByName(\"sniper_take_aim\")\r\n",
+            "    if not passive or not active or not passive:IsTrained() or not active:IsTrained() then return 0,0 end\r\n",
+            "    local chance=active:GetSpecialValueFloat(\"headshot_chance\")\r\n",
+            "    if not (chance>=100 and chance<math.huge) then return 0,0 end\r\n",
+            "    local extra,remaining=passive:GetSpecialValueFloat(\"damage\"),J.GetModifierTime(source,\"modifier_sniper_take_aim_bonus\")\r\n",
+            "    if not (extra>0 and extra<math.huge and remaining>0 and remaining<math.huge) then return 0,0 end\r\n",
+            "    return extra,remaining\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1790,
+          "before": [
+            "    local function attackDamage(source, window)\r\n"
+          ],
+          "after": [
+            "    local function attackDamage(source, window, startsAt)\r\n"
+          ]
+        },
+        {
+          "startLine": 1801,
+          "before": [
+            "        return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)\r\n"
+          ],
+          "after": [
+            "        local extra,remaining=observedGuaranteedAttackBonus(source)\r\n",
+            "        local first=(startsAt or 0)+travel\r\n",
+            "        local guaranteed=extra>0 and math.max(0,math.min(hits,math.ceil((remaining-first)/interval))) or 0\r\n",
+            "        return bot:GetActualIncomingDamage(hits*source:GetAttackDamage()+guaranteed*extra, DAMAGE_TYPE_PHYSICAL)\r\n"
+          ]
+        },
+        {
+          "startLine": 1842,
+          "before": [],
+          "after": [
+            "                local extra,remaining=observedGuaranteedAttackBonus(enemy)\r\n"
+          ]
+        },
+        {
+          "startLine": 1843,
+          "before": [
+            "                local function plannedAttacks(window,fromDistance,blocked)\r\n"
+          ],
+          "after": [
+            "                local function plannedAttacks(window,fromDistance,blocked,planLimit)\r\n"
+          ]
+        },
+        {
+          "startLine": 1847,
+          "before": [],
+          "after": [
+            "                    local limit=planLimit or (blocked and blocked.limit) or horizon\r\n",
+            "                    local start=limit-window\r\n",
+            "                    local guaranteed=extra>0 and math.max(0,math.min(hits,math.ceil((remaining-start-delay)/interval))) or 0\r\n"
+          ]
+        },
+        {
+          "startLine": 1848,
+          "before": [
+            "                        local limit=blocked.limit or horizon\r\n",
+            "                        local start=limit-window\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 1856,
+          "before": [
+            "                        hits=0\r\n"
+          ],
+          "after": [
+            "                        hits,guaranteed=0,0\r\n"
+          ]
+        },
+        {
+          "startLine": 1861,
+          "before": [],
+          "after": [
+            "                            if extra>0 and swing+point<remaining then guaranteed=guaranteed+1 end\r\n"
+          ]
+        },
+        {
+          "startLine": 1864,
+          "before": [
+            "                    if hitsDamage[hits]==nil then hitsDamage[hits]=bot:GetActualIncomingDamage(hits*attack,DAMAGE_TYPE_PHYSICAL) end\r\n",
+            "                    return hitsDamage[hits]\r\n"
+          ],
+          "after": [
+            "                    local key=hits..\":\"..guaranteed\r\n",
+            "                    if hitsDamage[key]==nil then hitsDamage[key]=bot:GetActualIncomingDamage(hits*attack+guaranteed*extra,DAMAGE_TYPE_PHYSICAL) end\r\n",
+            "                    return hitsDamage[key]\r\n"
+          ]
+        },
+        {
+          "startLine": 1924,
+          "before": [
+            "                                    local total=damage+attackDamage(enemy,horizon-delay)\r\n"
+          ],
+          "after": [
+            "                                    local total=damage+attackDamage(enemy,horizon-delay,delay)\r\n"
+          ]
+        },
+        {
+          "startLine": 1987,
+          "before": [
+            "                                local damage=plannedAttacks(limit-lock,after,block)\r\n"
+          ],
+          "after": [
+            "                                -- This projection ends before the outer horizon;\r\n",
+            "                                -- all buff release times still start at now.\r\n",
+            "                                local function attacks(window,distance,blocked)\r\n",
+            "                                    return plannedAttacks(window,distance,blocked,limit)\r\n",
+            "                                end\r\n",
+            "                                local damage=attacks(limit-lock,after,block)\r\n"
+          ]
+        },
+        {
+          "startLine": 1990,
+          "before": [
+            "                                    damage=visibleCasterPlan(limit,after,pool,maxMana,regen,move,spells,plannedAttacks,lock,block)\r\n"
+          ],
+          "after": [
+            "                                    damage=visibleCasterPlan(limit,after,pool,maxMana,regen,move,spells,attacks,lock,block)\r\n"
+          ]
+        },
+        {
+          "startLine": 1992,
+          "before": [
+            "                                        local more=visibleCasterPlan(limit,after,math.min(maxMana,pool+w.restore),maxMana,regen,move,spells,plannedAttacks,lock,block)\r\n"
+          ],
+          "after": [
+            "                                        local more=visibleCasterPlan(limit,after,math.min(maxMana,pool+w.restore),maxMana,regen,move,spells,attacks,lock,block)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

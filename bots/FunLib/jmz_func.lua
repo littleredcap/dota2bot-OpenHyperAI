@@ -1742,6 +1742,21 @@ function J.GetAttackContactRange(attacker,target)
     return contact,true,x,y
 end
 
+-- Only a currently visible, finite-duration 100% attack effect is certain.
+-- Random Headshot and a possible future Take Aim cast are not priced here.
+local function observedGuaranteedAttackBonus(source)
+    if not source:HasModifier("modifier_sniper_take_aim_bonus")
+        or (source.PassivesDisabled and source:PassivesDisabled()) then return 0,0 end
+    local passive=source:GetAbilityByName("sniper_headshot")
+    local active=source:GetAbilityByName("sniper_take_aim")
+    if not passive or not active or not passive:IsTrained() or not active:IsTrained() then return 0,0 end
+    local chance=active:GetSpecialValueFloat("headshot_chance")
+    if not (chance>=100 and chance<math.huge) then return 0,0 end
+    local extra,remaining=passive:GetSpecialValueFloat("damage"),J.GetModifierTime(source,"modifier_sniper_take_aim_bonus")
+    if not (extra>0 and extra<math.huge and remaining>0 and remaining<math.huge) then return 0,0 end
+    return extra,remaining
+end
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
@@ -1788,7 +1803,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
             end
         end
     end
-    local function attackDamage(source, window)
+    local function attackDamage(source, window, startsAt)
         if source:IsDisarmed() then return 0 end
         local distance = GetUnitToUnitDistance(bot, source)
         local contact,known=J.GetAttackContactRange(source,bot)
@@ -1799,7 +1814,10 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
         local interval = math.max(0.2, source:GetSecondsPerAttack())
         if window < travel then return 0 end
         local hits = 1 + math.floor((window-travel)/interval)
-        return bot:GetActualIncomingDamage(hits*source:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL)
+        local extra,remaining=observedGuaranteedAttackBonus(source)
+        local first=(startsAt or 0)+travel
+        local guaranteed=extra>0 and math.max(0,math.min(hits,math.ceil((remaining-first)/interval))) or 0
+        return bot:GetActualIncomingDamage(hits*source:GetAttackDamage()+guaranteed*extra, DAMAGE_TYPE_PHYSICAL)
     end
     local captureLaneContacts = DotaTime() >= 0 and DotaTime() < 600
         and openingTradeActors[bot:GetUnitName()]
@@ -1840,30 +1858,34 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                 local lock,after,move=afterLaneControl(enemy,w,distance)
                 local armed=not enemy:IsDisarmed() or (lock>0 and w.armed)
                 local attack=armed and enemy:GetAttackDamage() or 0
+                local extra,remaining=observedGuaranteedAttackBonus(enemy)
                 local hitsDamage={}
-                local function plannedAttacks(window,fromDistance,blocked)
+                local function plannedAttacks(window,fromDistance,blocked,planLimit)
                     local delay=math.max(0,fromDistance-attackRange)/move+point
                     if attack<=0 or window<delay then return 0 end
                     local hits=1+math.floor((window-delay)/interval)
+                    local limit=planLimit or (blocked and blocked.limit) or horizon
+                    local start=limit-window
+                    local guaranteed=extra>0 and math.max(0,math.min(hits,math.ceil((remaining-start-delay)/interval))) or 0
                     if blocked then
-                        local limit=blocked.limit or horizon
-                        local start=limit-window
                         local walk=math.max(0,fromDistance-attackRange)/move
                         local reached=start+walk
                         if reached>blocked.at and start<blocked.ends then
                             reached=reached+blocked.ends-math.max(start,blocked.at)
                         end
                         local swing=reached
-                        hits=0
+                        hits,guaranteed=0,0
                         while swing+point<=limit do
                             if swing<blocked.ends and swing+point>=blocked.at then swing=blocked.ends end
                             if swing+point>limit then break end
                             hits=hits+1
+                            if extra>0 and swing+point<remaining then guaranteed=guaranteed+1 end
                             swing=swing+interval
                         end
                     end
-                    if hitsDamage[hits]==nil then hitsDamage[hits]=bot:GetActualIncomingDamage(hits*attack,DAMAGE_TYPE_PHYSICAL) end
-                    return hitsDamage[hits]
+                    local key=hits..":"..guaranteed
+                    if hitsDamage[key]==nil then hitsDamage[key]=bot:GetActualIncomingDamage(hits*attack+guaranteed*extra,DAMAGE_TYPE_PHYSICAL) end
+                    return hitsDamage[key]
                 end
                 local budget,bestSpell=plannedAttacks(horizon-lock,after),0
                 local observedReach=attackRange
@@ -1922,7 +1944,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                                 local delay=forecastControl and visibleControlHitTime(bot,enemy,a)
                                     or lock+math.max(0,after-range)/move+spell.point+(speed>0 and after/speed or 0)
                                 if mana>=spell.cost and delay<=horizon then
-                                    local total=damage+attackDamage(enemy,horizon-delay)
+                                    local total=damage+attackDamage(enemy,horizon-delay,delay)
                                     if total>legacyChannelBudget then
                                         legacyChannelBudget,legacyChannelSpell,legacyChannelName,legacyChannelCost=total,damage,spell.name,spell.cost
                                     end
@@ -1985,12 +2007,17 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                             if legacyChannelBudget>0 then return 0 end
                             local limit=math.min(horizon,ends)
                             local function projection(block)
-                                local damage=plannedAttacks(limit-lock,after,block)
+                                -- This projection ends before the outer horizon;
+                                -- all buff release times still start at now.
+                                local function attacks(window,distance,blocked)
+                                    return plannedAttacks(window,distance,blocked,limit)
+                                end
+                                local damage=attacks(limit-lock,after,block)
                                 if #spells>0 and lock<=limit then
                                     local pool=math.min(maxMana,mana+regen*lock)
-                                    damage=visibleCasterPlan(limit,after,pool,maxMana,regen,move,spells,plannedAttacks,lock,block)
+                                    damage=visibleCasterPlan(limit,after,pool,maxMana,regen,move,spells,attacks,lock,block)
                                     if w and w.restore>0 and pool<maxMana then
-                                        local more=visibleCasterPlan(limit,after,math.min(maxMana,pool+w.restore),maxMana,regen,move,spells,plannedAttacks,lock,block)
+                                        local more=visibleCasterPlan(limit,after,math.min(maxMana,pool+w.restore),maxMana,regen,move,spells,attacks,lock,block)
                                         damage=math.max(damage,more)
                                     end
                                 end

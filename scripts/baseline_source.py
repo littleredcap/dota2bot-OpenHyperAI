@@ -132,7 +132,8 @@ def adapt(relative,raw):
                           ('compatibility_home_bounty_coverage.json','home-bounty-coverage'),
                           ('compatibility_home_bounty_core_cover.json','home-bounty-core-cover'),
                           ('compatibility_focused_minion_catalogue.json','focused-minion-catalogue'),
-                          ('compatibility_own_channel_duration.json','own-channel-duration')]:
+                          ('compatibility_own_channel_duration.json','own-channel-duration'),
+                          ('compatibility_visible_attack_buffs.json','visible-guaranteed-attack-buff')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
