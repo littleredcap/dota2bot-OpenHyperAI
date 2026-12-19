@@ -1,0 +1,45 @@
+{
+  "round": 388,
+  "matchId": "9153911764",
+  "newBehavior": "8de4b2976cba0866f5429e28f4affad9bce868cf",
+  "previousBehavior": "1c137cb1",
+  "playedBehavior": "daf76d4dfdbeeafd1e2bbf49a88d2a38363d4dfe",
+  "observed": {
+    "t": 565.467,
+    "hp": 878,
+    "maxhp": 1240,
+    "threeSecondDamage": 510,
+    "reserve": 372,
+    "ownLocation": [
+      -4965,
+      5114
+    ],
+    "rawTarget": "npc_dota_hero_shadow_shaman",
+    "rawTargetDistance": 291,
+    "mode": 2,
+    "committedAttackTarget": null
+  },
+  "nearestReplayTarget": {
+    "x": -4951,
+    "y": 5406,
+    "hp": 352,
+    "seconds": 565.9333333333333,
+    "exactLiveSample": false
+  },
+  "admissionDiagnosisLog": "R388 nearby uncommitted pursuit outside tower protection | desire=0.00 | hp=878 | damage=510.0 | reserve=372.0 | towerRange=700.0 | targetTower=708.4 | contactTower=841.7 | exit=none | commands=0\nOnly expand tower protection as a causal comparison | desire=1.10 | hp=878 | damage=510.0 | reserve=372.0 | towerRange=1200.0 | targetTower=708.4 | contactTower=841.7 | exit=tower-pursuit | commands=0\nSame widened protection but live last-hit commitment | desire=0.00 | hp=878 | damage=510.0 | reserve=372.0 | towerRange=1200.0 | targetTower=708.4 | contactTower=841.7 | exit=none | commands=0\nSame widened protection but cast | desire=0.00 | hp=878 | damage=510.0 | reserve=372.0 | towerRange=1200.0 | targetTower=708.4 | contactTower=841.7 | exit=none | commands=0\nSame widened protection but no safe destination | desire=0.00 | hp=878 | damage=510.0 | reserve=372.0 | towerRange=1200.0 | targetTower=708.4 | contactTower=841.7 | exit=none | commands=0\nRead-only pursuit admission diagnosis: 5 checks passed; current gap reproduced, no behavior changed\n",
+  "diagnosisScope": "Observed HP and aggregate risk injected only to isolate real admission/selected writer. Nearby enemy geometry is nearest replay snapshot. Not a full damage-model replay or counterfactual survival proof.",
+  "targeted": 86,
+  "fullBehavior": 3813,
+  "luaSyntax": 182,
+  "luaTestEntries": 96,
+  "strictSource": 76,
+  "heroScripts": 53,
+  "noBuild": true,
+  "newLiveMatches": 0,
+  "fullLogSha256": "41130843110d7f0f1b9e221e5fdb159717851c8492932cbe3065b69e6c03a4a9",
+  "sourceFiles": {
+    "FunLib/jmz_func.lua": "23a545a75c77defad7247e1e7db37e0e5e4ac0ccd88e7c991e87da48361b1161",
+    "mode_rune_generic.lua": "af1e18c34161e3494c07caab9fa2459c34b8df59d5b25fa7685f35e90eaf2d60",
+    "mode_team_roam_generic.lua": "3f61ad3ed113511a6e9b53ed7941e36f4451a473e48c23aad5eac3b65db2500c"
+  }
+}

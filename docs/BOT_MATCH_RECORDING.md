@@ -208,3 +208,7 @@ R305归档后清理R302的20份旧大型产物，约1021.21MiB；最新R303/R304
 R340归档后滚动保留R338／9135385344、R339／9135487681、R340／9135558614；清理R337过期20份大文件，释放1,150,451,815字节，六份近期录像SHA前后复核通过，轻量分类纠正证据已入库。清单在temp_build/r340-xingyi-retreat-destination/retention-result.json。
 
 R341归档后已保留R339–R341最近三局，清理R338的20份过期大文件并释放1,068,867,455.0字节，六份近期录像SHA前后核验通过。源码、回归、轻量报告保留；清单temp_build/r341-xingyi-regen-refill/retention-result.json。
+
+## 2026-12-19 R388后保留范围
+
+当前大型产物仅保留R386/R387/R388。已归档R388后移除R385的22份明确旧产物、257116968字节，保留六份最近录像前后SHA一致；源码、工具、轻量报告与复核证据保留。清单在本机temp_build/r388-xingyi-rune-item-handoff/retention-result.json。

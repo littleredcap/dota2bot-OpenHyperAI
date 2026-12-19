@@ -11388,9 +11388,16 @@
   "qualifiedNormalMatch": true,
   "stableAcceptance": false,
   "unresolvedFaults": [
-    "RUNE-NATIVE-ITEM-HANDOFF: visible South available but unknown type not admitted,0 new handoff executions",
-    "DK final pursuit/late withdrawal: cause review incomplete, not marked fixed"
+    "South native Item handoff:new applicability fixed offline,live effect unverified",
+    "Melee pursuit survival-reserve:scope gap fixed in same responsibility,live effect unverified",
+    "Native Lane waiting and bounty coverage value:additional evidence needed,no new confirmed source defect"
   ],
   "newFix": "1c137cb1",
-  "newFixLiveMatches": 0
+  "newFixLiveMatches": 0,
+  "postMatchFixes": [
+    "1c137cb1",
+    "8de4b2976cba0866f5429e28f4affad9bce868cf"
+  ],
+  "currentBehavior": "8de4b2976cba0866f5429e28f4affad9bce868cf",
+  "currentBehaviorLiveMatches": 0
 }
