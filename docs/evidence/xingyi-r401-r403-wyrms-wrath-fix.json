@@ -1,0 +1,271 @@
+{
+  "issue": "VISIBLE-WYRMS-WRATH-ATTACK-COMPONENT",
+  "behavior": "4669514078dae6f7cb7cfa276d7ae3b419d4c18b",
+  "parentBehavior": "1874641d9b75ea29a3803dd78bc5a684dc2bbb8b",
+  "newBehaviorLiveMatches": 0,
+  "build": false,
+  "fullBehaviorChecks": 4297,
+  "lua51Syntax": 186,
+  "testEntries": 100,
+  "targeted": 123,
+  "newCases": 28,
+  "strictOrigin": true,
+  "fullLogSha256": "f7ce77baae9e4324d9c1f20584ee0d8a5879cef452297074668b5352c20aa104",
+  "oldActualFunctionLog": "R297 safety: 95 passed, 2 failed\nFAIL trained Wyrms Wrath adds magical damage to reachable lane attacks: ...e\\OpenHyperAI\\temp_build\\offline404\\wrath-before.lua:498: two physical120 plus magical15,got 120\nFAIL trained Wyrms Wrath also reaches original stationary TP admission: ...e\\OpenHyperAI\\temp_build\\offline404\\wrath-before.lua:501: assertion failed!\nD:\\workspace\\OpenHyperAI\\temp_build\\tools\\lua-5.1.5\\lua5.1.exe: ...e\\OpenHyperAI\\temp_build\\offline404\\wrath-before.lua:506: R297 safety regression\nstack traceback:\n\t[C]: in function 'assert'\n\t...e\\OpenHyperAI\\temp_build\\offline404\\wrath-before.lua:506: in main chunk\n\t[C]: ?\n",
+  "sameFileAfterLog": "R297 safety: 97 passed, 0 failed\n",
+  "clientData": {
+    "steamInf": "ClientVersion=7045\nServerVersion=7045\nProductName=dota2_workshop\nappID=570\nServerAppID=373310\nCustomGameServerAppID=471280\nToolsAppID=316570\nSourceRevision=11358592\nVersionDate=Dec 18 2026\nVersionTime=20:52:21\n",
+    "vpkDirectorySha256": "13a6031ed13f8b09601980248a2a034e441c42d473da96854eded6c3e32f6132",
+    "files": {
+      "scripts/npc/heroes/npc_dota_hero_dragon_knight.txt": {
+        "sha256": "c0ee1253a4d86c0d1e1ad591ae8a56c656ac809364860eb88e457def62d3b986",
+        "crc32": "a6dc4f14",
+        "bytes": 23076
+      }
+    }
+  },
+  "nativeSkill": {
+    "name": "dragon_knight_wyrms_wrath",
+    "type": "magical attack damage",
+    "passive": true,
+    "breakable": true,
+    "magic_damage": [
+      10,
+      20,
+      30,
+      40
+    ],
+    "talent": "+50%",
+    "runtimeValues": "GetSpecialValueFloat(magic_damage),not fixed table"
+  },
+  "lastThree": [
+    {
+      "round": 401,
+      "matchId": "9155280430",
+      "events": [
+        {
+          "t": 331.7,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 335.533,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 339.2,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 369.633,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 465.033,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 467.2,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 509.9,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 511.2,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 512.467,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 527.333,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 532.4,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 7.0
+        },
+        {
+          "t": 533.7,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 7.0
+        },
+        {
+          "t": 535.7,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 7.0
+        },
+        {
+          "t": 564.033,
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 8.0
+        }
+      ],
+      "heroDamage": 109.0
+    },
+    {
+      "round": 402,
+      "matchId": "9155381907",
+      "events": [
+        {
+          "t": 177.0,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 339.267,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 340.567,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 342.4,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 349.5,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 350.8,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 352.1,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 353.4,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 512.267,
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 8.0
+        },
+        {
+          "t": 516.233,
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 8.0
+        },
+        {
+          "t": 518.9,
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 8.0
+        },
+        {
+          "t": 520.2,
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 8.0
+        },
+        {
+          "t": 521.533,
+          "target": "npc_dota_hero_dragon_knight",
+          "damage": 8.0
+        },
+        {
+          "t": 552.2,
+          "target": "npc_dota_hero_sniper",
+          "damage": 8.0
+        },
+        {
+          "t": 553.5,
+          "target": "npc_dota_hero_sniper",
+          "damage": 7.0
+        },
+        {
+          "t": 554.767,
+          "target": "npc_dota_hero_sniper",
+          "damage": 8.0
+        }
+      ],
+      "heroDamage": 127.0
+    },
+    {
+      "round": 403,
+      "matchId": "9155463811",
+      "events": [
+        {
+          "t": 277.533,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 278.867,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 411.633,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 412.933,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 414.233,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 416.1,
+          "target": "npc_dota_hero_shadow_shaman",
+          "damage": 8.0
+        },
+        {
+          "t": 574.967,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        },
+        {
+          "t": 576.033,
+          "target": "npc_dota_hero_skeleton_king",
+          "damage": 8.0
+        }
+      ],
+      "heroDamage": 64.0
+    }
+  ],
+  "observerEquivalence": "Hero attack original-input equivalence: 43 passed, 0 failed\n",
+  "observerMetadata": {
+    "typedMagicalAttackComponent": true,
+    "inverseEqualsSource": true,
+    "sourceSha256": "f3f53d492a7f6826401ef22991b9225951d4e9eec645fc560ce600657dc010c8",
+    "diagnosticSha256": "86a630c68b1324d4fb4518bff7d7ccae47f017cd4aa322480b753b6d2e5bd6ab",
+    "numericReads": "original locals only",
+    "extraReads": "DotaTime and currently visible own/enemy names only",
+    "failure": "pcall reports observer failure without suppressing original risk result",
+    "window": "0--615,3seconds nonTP,1600current range;1second or guaranteed-state transition"
+  },
+  "causalLimit": "Recorded damage and faithful two-hit counterexamples establish omitted deterministic attack component. They do not reconstruct every spell,escape route or whole SS/Sniper death. Hero totals exclude creep targets and are actual replay totals,not all avoidable losses.",
+  "auditPasses": [
+    "Current7045KV CRC/SHA,actual R401-R403 damage events and old true-function95/2 counterexamples.",
+    "Shared original attack schedules,types,armor/magic resistance,break/disarm/illusion/FOW,zero physical,control budget and legacy channel timing.",
+    "Original hero memory stores complete budget;TP merge same source,launched projectile effects not guessed;strict source chain and4297full checks plus43observer read-order/risk equivalence."
+  ]
+}
