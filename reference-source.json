@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "ccd517191d1bc7ce73eea7ea4be3c8bda6113f18f9b5cce9cc1edb138fe18f47"
+    "FunLib/jmz_func.lua": "ad5e7b6c0b8288bf8763cd9120a806bf49cf14606f382c0a2e75c091fd7af612"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -844,6 +844,13 @@
           "VISIBLE-WYRMS-WRATH-ATTACK-COMPONENT"
         ],
         "patchSha256": "017f577f417b169d6f74b4f904b13fe416da2befc3e6fc0f19dda9a16245885a"
+      },
+      {
+        "kind": "self-peel-motion-feasibility",
+        "issues": [
+          "SELF-PEEL-MOTION-FEASIBILITY"
+        ],
+        "patchSha256": "ddf8697e44edbbc93117f4075fb4bb33c9183e362dc5c77b306365316f937e53"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -2104,17 +2111,17 @@
   "validation": {
     "lua51Syntax": 186,
     "luaTestEntries": 100,
-    "behaviorChecks": 4297,
+    "behaviorChecks": 4313,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "Visible Wyrms Wrath magical attack component:4297behavior/186Lua5.1syntax/100entries and strictorigin passed;123targeted28new;old95/2samefile97/0;no build,0new behavior matches.",
-    "expectedBehaviorChecks": 4297,
+    "status": "Self-peel walking victim uses original pursuit feasibility:4313behavior/186Lua5.1syntax/100entries and strictorigin passed;95targeted16new;old79/2samefile81/0;no build,new behavior0live.",
+    "expectedBehaviorChecks": 4313,
     "lastCompleteVerification": {
-      "behaviorParent": "1874641d9b75ea29a3803dd78bc5a684dc2bbb8b",
+      "behaviorParent": "4669514078dae6f7cb7cfa276d7ae3b419d4c18b",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "6789d290fa84feaba560512337385849dc6d43b9a3342e1c34944e0a469e7ff2",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2191,12 +2198,12 @@
         "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
         "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-        "FunLib/jmz_func.lua": "ccd517191d1bc7ce73eea7ea4be3c8bda6113f18f9b5cce9cc1edb138fe18f47"
+        "FunLib/jmz_func.lua": "ad5e7b6c0b8288bf8763cd9120a806bf49cf14606f382c0a2e75c091fd7af612"
       },
       "lua51Syntax": 186,
       "luaTestEntries": 100,
-      "behaviorChecks": 4297,
-      "fullLogSha256": "f7ce77baae9e4324d9c1f20584ee0d8a5879cef452297074668b5352c20aa104",
+      "behaviorChecks": 4313,
+      "fullLogSha256": "ebd1b0261bfe5b6d344410938d55fbab32a5fead1f7a1e786dbb68e28850c0f4",
       "noBuild": true,
       "newBehaviorLiveMatches": 0
     },
@@ -2222,7 +2229,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "f7ce77baae9e4324d9c1f20584ee0d8a5879cef452297074668b5352c20aa104",
+    "fullLogSha256": "ebd1b0261bfe5b6d344410938d55fbab32a5fead1f7a1e786dbb68e28850c0f4",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2379,6 +2386,21 @@
       "lua51Syntax": 186,
       "luaTestEntries": 100,
       "fullLogSha256": "f7ce77baae9e4324d9c1f20584ee0d8a5879cef452297074668b5352c20aa104"
+    },
+    "selfPeelMotion": {
+      "issue": "SELF-PEEL-MOTION-FEASIBILITY",
+      "behaviorParent": "4669514078dae6f7cb7cfa276d7ae3b419d4c18b",
+      "targeted": 95,
+      "newCases": 16,
+      "oldCounterexamples": "79passed2failed",
+      "afterSameFile": "81passed0failed",
+      "completeSuitePassed": true,
+      "newBehaviorLiveMatches": 0,
+      "strictOrigin": true,
+      "fullBehaviorChecks": 4313,
+      "lua51Syntax": 186,
+      "luaTestEntries": 100,
+      "fullLogSha256": "ebd1b0261bfe5b6d344410938d55fbab32a5fead1f7a1e786dbb68e28850c0f4"
     }
   },
   "liveMatches": [

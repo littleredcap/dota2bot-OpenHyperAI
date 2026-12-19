@@ -1602,7 +1602,7 @@ local function laneInstantControlReach(ability, range)
     end
 end
 
-local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked, approach)
+local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked, approach, walkingVictim)
     local manaWait = 0
     local mana,cap
     if laneBudget then mana,cap=laneControlMana(bot,enemy) else mana=enemy:GetMana() end
@@ -1622,7 +1622,10 @@ local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, lo
     -- IsChasingTarget requires the retreating ally to face within 30
     -- degrees of straight away. Even that minimum outward component can
     -- beat the pursuer. Never extrapolate a hexed speed past the hex.
-    if victim and victim~=bot and locked==0 and distance>reach
+    -- A self-peel candidate is also walking away until it commits the bind.
+    -- Stationary cast/TP forecasts leave walkingVictim unset and retain the
+    -- original self profile. The chase caller certifies the same30deg cone.
+    if victim and (victim~=bot or walkingVictim) and locked==0 and distance>reach
         and not victim:IsRooted() and not victim:IsStunned() and not victim:IsNightmared()
         and victim:GetCurrentMovementSpeed()*math.cos(math.rad(30))>pursuitSpeed then
         return math.huge,math.huge
@@ -4254,13 +4257,13 @@ function J.ShouldSaveReincarnationMana(bot,ability,ultimate)
         and bot:GetMana()-ability:GetManaCost()<ultimate:GetManaCost()
 end
 
-local function firstPursuitControl(bot,ally,enemy,history,locked)
+local function firstPursuitControl(bot,ally,enemy,history,locked,walkingVictim)
     local first
     for i=0,5 do
         local control=enemy:GetAbilityInSlot(i)
         local name=control and control:GetName()
         if visibleLaneControl(enemy,ally,history,control,name,true,locked>0) then
-            local _,release=visibleControlHitTime(bot,enemy,control,true,ally,locked)
+            local _,release=visibleControlHitTime(bot,enemy,control,true,ally,locked,nil,walkingVictim)
             if not first or release<first then first=release end
         end
     end
@@ -4294,7 +4297,7 @@ function J.GetLaneSelfPeelChannel(bot,ability,enemies)
             and J.CanCastOnNonMagicImmune(enemy) and J.CanCastOnTargetAdvanced(enemy) then
             local key=J.GetObservedSourceKey(bot,enemy)
             local h=bot.publicInterruptCasts.sources[key]
-            local first=h and firstPursuitControl(bot,bot,enemy,h,0)
+            local first=h and firstPursuitControl(bot,bot,enemy,h,0,true)
             if first and point<first and first<point+duration
                 and not visibleChannelControl(bot,point+duration,enemy,true)
                 and (not deadline or first<deadline

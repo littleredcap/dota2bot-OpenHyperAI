@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "4669514078dae6f7cb7cfa276d7ae3b419d4c18b",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "ccd517191d1bc7ce73eea7ea4be3c8bda6113f18f9b5cce9cc1edb138fe18f47",
+      "resultSha256": "ad5e7b6c0b8288bf8763cd9120a806bf49cf14606f382c0a2e75c091fd7af612",
+      "issues": [
+        "SELF-PEEL-MOTION-FEASIBILITY"
+      ],
+      "operations": [
+        {
+          "startLine": 1604,
+          "before": [
+            "local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked, approach)\r\n"
+          ],
+          "after": [
+            "local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked, approach, walkingVictim)\r\n"
+          ]
+        },
+        {
+          "startLine": 1624,
+          "before": [
+            "    if victim and victim~=bot and locked==0 and distance>reach\r\n"
+          ],
+          "after": [
+            "    -- A self-peel candidate is also walking away until it commits the bind.\r\n",
+            "    -- Stationary cast/TP forecasts leave walkingVictim unset and retain the\r\n",
+            "    -- original self profile. The chase caller certifies the same30deg cone.\r\n",
+            "    if victim and (victim~=bot or walkingVictim) and locked==0 and distance>reach\r\n"
+          ]
+        },
+        {
+          "startLine": 4256,
+          "before": [
+            "local function firstPursuitControl(bot,ally,enemy,history,locked)\r\n"
+          ],
+          "after": [
+            "local function firstPursuitControl(bot,ally,enemy,history,locked,walkingVictim)\r\n"
+          ]
+        },
+        {
+          "startLine": 4262,
+          "before": [
+            "            local _,release=visibleControlHitTime(bot,enemy,control,true,ally,locked)\r\n"
+          ],
+          "after": [
+            "            local _,release=visibleControlHitTime(bot,enemy,control,true,ally,locked,nil,walkingVictim)\r\n"
+          ]
+        },
+        {
+          "startLine": 4296,
+          "before": [
+            "            local first=h and firstPursuitControl(bot,bot,enemy,h,0)\r\n"
+          ],
+          "after": [
+            "            local first=h and firstPursuitControl(bot,bot,enemy,h,0,true)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

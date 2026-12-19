@@ -136,7 +136,8 @@ def adapt(relative,raw):
                           ('compatibility_visible_attack_buffs.json','visible-guaranteed-attack-buff'),
                           ('compatibility_withdrawal_item_claim.json','withdrawal-item-action-claim'),
                           ('compatibility_tower_pursuit_exit.json','tower-pursuit-survival-exit'),
-                          ('compatibility_magical_attack_component.json','visible-magical-attack-component')]:
+                          ('compatibility_magical_attack_component.json','visible-magical-attack-component'),
+                          ('compatibility_self_peel_motion.json','self-peel-motion-feasibility')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

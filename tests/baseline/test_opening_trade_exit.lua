@@ -851,6 +851,86 @@ test('outside early lanes the original offensive policy reads no new timing',fun
     assert(s.j.CanStartOffensiveLaneChannel(s.bot,e,s.target)==true)
 end)
 
+-- Self-peel admits a stationary channel only to prevent a real pursuing
+-- release. The same observed chase cone already used for allies also bounds
+-- the walking caster's outward speed. These are isolated API scenarios,
+-- not a claim about R403's unlogged same-frame own movement speed.
+test('a walking self that outruns the outside-range controller keeps escaping',function()
+ local s=selfBind();s.bot.GetCurrentMovementSpeed=function()return 400 end
+ s.target.GetCurrentMovementSpeed=function()return 300 end
+ s.module.SkillsComplement();assert(#s.actions==0,'stopped a guaranteed faster retreat for a stationary bind')
+end)
+test('the real self-peel candidate also rejects the unreachable pursuer',function()
+ local s=selfBind();s.bot.GetCurrentMovementSpeed=function()return 400 end
+ s.target.GetCurrentMovementSpeed=function()return 280 end
+ local e=s.abilities['shadow_shaman_shackles'];e.castable=false;s.module.SkillsComplement();assert(#s.actions==0);e.castable=true
+ local desire=s.module.ConsiderE(true);assert(desire==0,'self candidate used the stationary victim profile')
+end)
+
+local function fastSelf()
+ local s=selfBind();s.bot.GetCurrentMovementSpeed=function()return 400 end
+ s.target.GetCurrentMovementSpeed=function()return 300 end;return s
+end
+test('self pursuit uses the existing conservative30 degree outward component',function()
+ local s=fastSelf();s.target.GetCurrentMovementSpeed=function()return 345 end
+ s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('a pursuer that may close inside the chase cone still allows the original bind',function()
+ local s=fastSelf();s.target.GetCurrentMovementSpeed=function()return 347 end
+ s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_shackles')
+end)
+test('equal minimum outward speed is not certified as strictly outrunning',function()
+ local s=fastSelf();s.target.GetCurrentMovementSpeed=function()return 400*math.cos(math.rad(30)) end
+ s.module.SkillsComplement();assert(#s.actions==1)
+end)
+test('ordinary slower retreat retains the existing self-bind opportunity',function()
+ local s=selfBind();s.bot.GetCurrentMovementSpeed=function()return 285 end
+ s.target.GetCurrentMovementSpeed=function()return 310 end
+ s.module.SkillsComplement();assert(#s.actions==1)
+end)
+test('a rooted actor cannot use nominal fast speed as escape evidence',function()
+ local s=fastSelf();s.bot.IsRooted=function()return true end
+ s.module.SkillsComplement();assert(#s.actions==1)
+end)
+test('an already-reached instantaneous control remains unpreventable by a new bind',function()
+ local s=fastSelf();s.target.x=100
+ s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('no chase observation cannot manufacture a walking-caster exemption',function()
+ local s=fastSelf();s.j.IsChasingTarget=function()return false end
+ s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('fast self still cannot approach outside the owned bind cast range',function()
+ local s=fastSelf();s.target.x=470;s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('own existing queued action is retained before any self-peel admission',function()
+ local s=fastSelf();s.bot.NumQueuedActions=function()return 1 end
+ s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('hidden pursuer cannot expose movement speed for self-peel',function()
+ local s=fastSelf();s.target.visible=false
+ s.target.GetCurrentMovementSpeed=function()error('hidden movement speed')end
+ s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('fast movement does not change original stationary teleport interruption risk',function()
+ local s=fastSelf();local decision=s.j.GetTeleportDecision(s.bot,nil)
+ assert(decision.state=='deny' and decision.reason=='visible-control','walking self profile leaked into stationary TP assessment')
+ assert(#s.actions==0)
+end)
+test('fast movement cannot certify a stationary offensive bind under another controller',function()
+ local s=fastSelf();s.bot.hp=200;local target=s.unit(350)
+ assert(not s.j.CanStartOffensiveLaneChannel(s.bot,s.abilities.shadow_shaman_shackles,target))
+ assert(#s.actions==0)
+end)
+test('fast self retains the earlier in-range instant escape priority',function()
+ local s=fastSelf();s:activate('shadow_shaman_voodoo',1)
+ s.module.ConsiderW=function()return .9,s.target,'W-Retreat'end
+ s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_voodoo')
+end)
+test('repeated fast self-peel queries cannot create a timer or emit actions',function()
+ local s=fastSelf();for i=1,4 do s.module.SkillsComplement()end
+ assert(#s.actions==0 and not s.bot.publicLaneRetreat and not s.bot.publicLaneEscapeSpell)
+end)
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)
