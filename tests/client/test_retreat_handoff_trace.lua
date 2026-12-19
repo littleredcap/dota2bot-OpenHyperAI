@@ -43,4 +43,24 @@ test('live rejection is distinct from the old selected reason and consumes recei
  assert(field(s,'think-recheck','receiptUsed=false')and field(s,'think-consumed','receiptUsed=true'))
 end)
 
+test('first Think prints actual gate and actual risk without a second planner call',function()
+ local s=scene(true);assert(s.roam.GetDesire()==1.1);s.bot.v.mode=16;s.roam.OnStart();s.clock=s.clock+.133333
+ local calls=0
+ s.j.ShouldDisengageLane=function()calls=calls+1;return false,{damage=321,heroDamage=300,fieldPresent=false,xyPursuitGate="imminent-creep-hit",xyPursuitHP=899,xyPursuitReserve=348}end
+ s.roam.Think();assert(calls==1 and #s.actions==0)
+ assert(field(s,'think-recheck','rejectGate=imminent-creep-hit')and field(s,'think-recheck','liveHP=899.0')and field(s,'think-recheck','reserve=348.0')and field(s,'think-recheck','risk=321.0'))
+end)
+
+test('R395 SS-shaped voluntary-to-emergency upgrade still writes and retains its timed receipt',function()
+ local s=scene(true);assert(s.roam.GetDesire()==1.1);s.bot.v.mode=16;s.roam.OnStart();s.clock=s.clock+.133333
+ local calls=0
+ s.j.ShouldDisengageLane=function()calls=calls+1;return true,{disengage=true,damage=822,heroDamage=751,fieldDamage=71,fieldPresent=true}end
+ s.j.GetLaneRetreatDestination=function()return{x=-600,y=0}end
+ s.j.NoteLaneRetreatSubmission=function()end
+ s.j.TraceLaneSafety=function()end
+ s.roam.Think();assert(calls==1 and #s.movements()==1)
+ assert(field(s,'think-recheck','hasExit=false')and field(s,'think-recheck','emergency=true'))
+ assert(field(s,'move-issued','hasExit=false')and field(s,'move-issued','emergency=true')and field(s,'move-issued','receiptUsed=true'))
+end)
+
 print('Retreat callback receipts: '..passed..' passed, 0 failed')
