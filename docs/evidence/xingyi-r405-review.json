@@ -48183,11 +48183,6 @@
         "window": "DK408.933--425.933",
         "finding": "strict low displacement,full HP,no casting/queue;sample409.933 no live enemy creeps within1800,enemy tower930",
         "status": "No proof of lost ready LH;possible safe push opportunity requires forward tower/hero state."
-      },
-      {
-        "window": "WK319.733 purchase to401.933 received;SS485.933 purchase",
-        "finding": "long supply transit and SS same-handle receipt not observed before600",
-        "status": "Do not label courier command loss from latency alone;check inventory slots/control and native courier/TP input before modifying."
       }
     ],
     "selectedOriginalLogs": [
@@ -49908,6 +49903,28 @@
       "12/20 07:29:05 [VScript] [XY safety] t=586.633 event=tp-rejected-at-selection hero=npc_dota_hero_warlock mode=1 pos=-5850,4893 target=none queued=0 hp=849 total=0.0 field=0.0 minion=0.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false tpState=deny tpSeconds=3.000 tpReason=recent-threat-not-cleared tpControl=none tpControlArrival=-1.000 tpLife=-1.000 tpRecentThreatAge=0.300 tpClearDeadline=589.333 pilotRoute=nil coverAnchor=false routeRequired=true"
     ],
     "resourceTimingSamples": 494,
-    "observerFailures": []
+    "observerFailures": [],
+    "supplyResolution": {
+      "shadowShaman": {
+        "purchaseSeconds": 485.933,
+        "oldItemHandle": "9733289",
+        "newItemHandle": "11503407",
+        "beforeCharges": 1,
+        "afterSeconds": 492.933,
+        "afterCharges": 4,
+        "newHandleAbsent": true,
+        "stashTangoAbsent": true,
+        "result": "Returned to fountain;new three charges merged into old owned stack,not undelivered."
+      },
+      "wraithKing": {
+        "alreadyDeliveringBootsSeconds": 316.767,
+        "tangoPurchased": 319.733,
+        "bootsDeliveredBy": 333.433,
+        "courierAtBase": 370.667,
+        "tangoTaken": 370.7,
+        "receivedSameHandle": 401.933,
+        "result": "Existing boots flight then return/collect/deliver;no lost courier action demonstrated."
+      }
+    }
   }
 }
