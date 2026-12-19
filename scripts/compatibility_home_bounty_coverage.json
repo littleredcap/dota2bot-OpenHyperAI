@@ -1,0 +1,293 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "0bb7720441e6787f903fb868e89c984e8418f59be99f83ce7ee41d812251ef2d",
+      "resultSha256": "a3da2b1cb701c664e6f533a075da6b46d55c3585502a33206d70c4766d0cf105",
+      "issues": [
+        "HOME-BOUNTY-COVERAGE"
+      ],
+      "operations": [
+        {
+          "startLine": 65,
+          "before": [],
+          "after": [
+            "local coverageWork=nil\r\n",
+            "local coverageWalkBudget=20\r\n",
+            "local coverageTotalBudget=23\r\n",
+            "local function closeCoverage(reason)\r\n",
+            "    if coverageWork then\r\n",
+            "        coverageWork.attempt.coverageClosed=coverageWork.attempt.coverageClosed or reason or true\r\n",
+            "        coverageWork=nil\r\n",
+            "    end\r\n",
+            "end\r\n"
+          ]
+        },
+        {
+          "startLine": 169,
+          "before": [],
+          "after": [
+            "-- Bounded opening coverage belongs to the original Rune executor. A\r\n",
+            "-- support may approach its home bounty before the public spawn, rather\r\n",
+            "-- than wait for somebody to accidentally enter the local1600 radius.\r\n",
+            "local function coreNeedsCover(actor)\r\n",
+            "    for index in pairs(GetTeamPlayers(GetTeam())) do\r\n",
+            "        local ally=GetTeamMember(index)\r\n",
+            "        if ally and ally~=actor and not ally:IsNull() and ally:IsAlive() and not ally:IsIllusion()\r\n",
+            "            and ally:GetAssignedLane()==actor:GetAssignedLane()\r\n",
+            "            and GetUnitToUnitDistance(actor,ally)<=ProxDist and ally:DistanceFromFountain()>750\r\n",
+            "            and Role.GetCurrentSuitableRole(ally,ally:GetUnitName())~=\"support\" then\r\n",
+            "            local mode=ally:GetActiveMode()\r\n",
+            "            local retreatLeg=mode==BOT_MODE_TEAM_ROAM and ally:GetTarget()==nil\r\n",
+            "                and ally:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "            if (mode==BOT_MODE_ATTACK or mode==BOT_MODE_RETREAT or retreatLeg)\r\n",
+            "                and ally:WasRecentlyDamagedByAnyHero(3.0) then return true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "local function homeCoverage(actor,id,loc)\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if at<=0 or at>=600 or (id~=RUNE_BOUNTY_1 and id~=RUNE_BOUNTY_2)\r\n",
+            "        or actor:GetAssignedLane()==LANE_MID or type(Role.GetCurrentSuitableRole)~=\"function\"\r\n",
+            "        or Role.GetCurrentSuitableRole(actor,actor:GetUnitName())~=\"support\" then return nil end\r\n",
+            "    if GetUnitToLocationDistance(GetAncient(GetTeam()),loc)\r\n",
+            "        >=GetUnitToLocationDistance(GetAncient(GetOpposingTeam()),loc) or coreNeedsCover(actor) then return nil end\r\n",
+            "    local speed=actor:GetCurrentMovementSpeed()\r\n",
+            "    if type(speed)~=\"number\" or speed~=speed or speed<=0 or speed>=math.huge then return nil end\r\n",
+            "    local distance=GetUnitToLocationDistance(actor,loc)\r\n",
+            "    local walk=distance/speed\r\n",
+            "    if walk>coverageWalkBudget then return nil end\r\n",
+            "    -- A far Rune-mode actor is not a point-specific claim. Keep expanded\r\n",
+            "    -- eligibility regions disjoint: this point must be uniquely closest.\r\n",
+            "    -- Then it cannot also qualify for any other local or far rune task.\r\n",
+            "    for _,other in ipairs(nRuneList) do\r\n",
+            "        if other~=id and GetUnitToLocationDistance(actor,GetRuneSpawnLocation(other))<=distance then return nil end\r\n",
+            "    end\r\n",
+            "    return {walk=walk,maxDistance=speed*coverageWalkBudget}\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 183,
+          "before": [],
+          "after": [
+            "        if attempt.coverageClosed then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 212,
+          "before": [
+            "        if distance<=maxDistance and (distance<=contactRange or not bot:IsRooted())\r\n"
+          ],
+          "after": [
+            "        local cover=homeCoverage(bot,id,loc)\r\n",
+            "        local limit=cover and math.max(maxDistance,cover.maxDistance) or maxDistance\r\n",
+            "        if distance<=limit and (distance<=contactRange or not bot:IsRooted())\r\n"
+          ]
+        },
+        {
+          "startLine": 214,
+          "before": [
+            "            and not X.IsPingedByHumanPlayer(loc) and X.IsTheClosestOne(loc) then\r\n"
+          ],
+          "after": [
+            "            and not X.IsPingedByHumanPlayer(loc) and X.IsTheClosestOne(loc,id) then\r\n"
+          ]
+        },
+        {
+          "startLine": 228,
+          "before": [
+            "            if nextSpawn-at<=7 and ((not available and not remembered) or (attempt and attempt.cycle==cycle+1)) then\r\n"
+          ],
+          "after": [
+            "            local lead=cover and distance>maxDistance and math.max(7,cover.walk) or 7\r\n",
+            "            local committedUpcoming=attempt and attempt.coverageStarted and attempt.cycle==cycle+1\r\n",
+            "                and not attempt.coverageClosed and at<=attempt.deadline\r\n",
+            "            if committedUpcoming or (nextSpawn-at<=lead and ((not available and not remembered) or (attempt and attempt.cycle==cycle+1))) then\r\n"
+          ]
+        },
+        {
+          "startLine": 233,
+          "before": [
+            "            local eligible=available or remembered or (spawn>0 and at-spawn<=3)\r\n"
+          ],
+          "after": [
+            "            -- A physical trip can straddle a public refresh. An unchanged\r\n",
+            "            -- AVAILABLE value is not evidence of a different bounty. Keep\r\n",
+            "            -- this lease until the next cycle beyond its fixed hard stop.\r\n",
+            "            if attempt and attempt.coverageStarted and cycle<=attempt.coverageThroughCycle then\r\n",
+            "                cycle=attempt.cycle\r\n",
+            "                spawn=cycle*period\r\n",
+            "            end\r\n",
+            "            local incoming=attempt and attempt.cycle==cycle and attempt.coverageStarted\r\n",
+            "            local coverage=incoming~=nil and incoming~=false or (cover~=nil and distance>maxDistance)\r\n",
+            "            local coverageAllowed=not coverage or (cover~=nil\r\n",
+            "                and (not incoming or (at>=incoming and at<=attempt.deadline and at<=attempt.coverageHardStop and not attempt.coverageClosed)))\r\n",
+            "            local timely=not coverage or available or remembered or (cover and cover.walk<=spawn+3-at)\r\n",
+            "            local eligible=(available or remembered or (spawn>0 and at-spawn<=3)) and coverageAllowed and timely\r\n"
+          ]
+        },
+        {
+          "startLine": 243,
+          "before": [
+            "            if eligible then phase,deadline=selectRuneEpisode(attempt,cycle,available or remembered,at,distance,spawn) end\r\n"
+          ],
+          "after": [
+            "            if eligible then\r\n",
+            "                local confirmed=(available or remembered) and not (coverage and at<spawn)\r\n",
+            "                phase,deadline=selectRuneEpisode(attempt,cycle,confirmed,at,distance,spawn)\r\n",
+            "                if deadline and incoming then deadline=math.min(deadline,attempt.deadline,attempt.coverageHardStop) end\r\n",
+            "            end\r\n"
+          ]
+        },
+        {
+          "startLine": 246,
+          "before": [
+            "                    cycle=cycle,phase=phase,deadline=deadline,available=available,remembered=remembered,bounty=bounty,maxDistance=maxDistance}\r\n"
+          ],
+          "after": [
+            "                    cycle=cycle,phase=phase,deadline=deadline,available=available,remembered=remembered,bounty=bounty,maxDistance=limit,coverage=coverage}\r\n"
+          ]
+        },
+        {
+          "startLine": 264,
+          "before": [],
+          "after": [
+            "    local priorCoverage=attempt and attempt.cycle==candidate.cycle and attempt.coverageStarted and attempt\r\n",
+            "    if coverageWork and (coverageWork.id~=candidate.id or coverageWork.attempt.cycle~=candidate.cycle) then\r\n",
+            "        closeCoverage(\"different-selected-rune\")\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 272,
+          "before": [],
+          "after": [
+            "    end\r\n",
+            "    if candidate.coverage then\r\n",
+            "        attempt.coverageStarted=priorCoverage and priorCoverage.coverageStarted or DotaTime()\r\n",
+            "        attempt.coverageHardStop=priorCoverage and priorCoverage.coverageHardStop or DotaTime()+coverageTotalBudget\r\n",
+            "        attempt.coverageThroughCycle=priorCoverage and priorCoverage.coverageThroughCycle\r\n",
+            "            or math.max(attempt.cycle,math.floor(attempt.coverageHardStop/240))\r\n",
+            "        attempt.deadline=math.min(attempt.deadline,attempt.coverageHardStop,\r\n",
+            "            priorCoverage and priorCoverage.deadline or math.huge)\r\n",
+            "        candidate.deadline=attempt.deadline\r\n",
+            "        coverageWork={id=candidate.id,attempt=attempt}\r\n"
+          ]
+        },
+        {
+          "startLine": 362,
+          "before": [
+            "    if not attempt or attempt.phase~=\"acquire\" or not candidate.available then return end\r\n"
+          ],
+          "after": [
+            "    if not attempt or (not (attempt.phase==\"acquire\" and candidate.available)\r\n",
+            "        and not (candidate.coverage and attempt.phase==\"probe\")) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 375,
+          "before": [
+            "                if runeAttempts[candidate.id]~=attempt or attempt.navigation~=nav or nav.received\r\n"
+          ],
+          "after": [
+            "                if runeAttempts[candidate.id]~=attempt or attempt.navigation~=nav or nav.received or attempt.coverageClosed\r\n"
+          ]
+        },
+        {
+          "startLine": 399,
+          "before": [
+            "        local deadline=math.max(attempt.deadline,nav.at+nav.length/nav.speed+3)\r\n"
+          ],
+          "after": [
+            "        if candidate.coverage and nav.at+nav.length/nav.speed>attempt.deadline then\r\n",
+            "            attempt.coverageClosed=\"route-arrival-too-late\"\r\n",
+            "            candidate.coverageRejected=true\r\n",
+            "            traceRune(\"coverage-route-too-late\",candidate)\r\n",
+            "            return\r\n",
+            "        end\r\n",
+            "        local deadline=candidate.coverage and attempt.deadline\r\n",
+            "            or math.max(attempt.deadline,nav.at+nav.length/nav.speed+3)\r\n"
+          ]
+        },
+        {
+          "startLine": 444,
+          "before": [],
+          "after": [
+            "    closeCoverage(\"mode-ended\")\r\n"
+          ]
+        },
+        {
+          "startLine": 519,
+          "before": [
+            "    if candidate==nil then traceRune(\"released\",nil); return end\r\n",
+            "    if candidate.available or candidate.remembered then\r\n"
+          ],
+          "after": [
+            "    if candidate==nil then closeCoverage(\"live-recheck-released\");traceRune(\"released\",nil); return end\r\n",
+            "    if (candidate.available or candidate.remembered) and not (candidate.coverage and DotaTime()<candidate.spawn) then\r\n"
+          ]
+        },
+        {
+          "startLine": 538,
+          "before": [],
+          "after": [
+            "            if candidate.coverageRejected then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 559,
+          "before": [],
+          "after": [
+            "        if candidate.coverage then\r\n",
+            "            estimateRuneRoute(candidate)\r\n",
+            "            if candidate.coverageRejected then return end\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 624,
+          "before": [
+            "function X.IsRuneActorAvailable(actor,runeLoc)\r\n"
+          ],
+          "after": [
+            "function X.IsRuneActorAvailable(actor,runeLoc,id)\r\n"
+          ]
+        },
+        {
+          "startLine": 628,
+          "before": [
+            "    if distance>ProxDist or (distance>contactRange and actor:IsRooted())\r\n"
+          ],
+          "after": [
+            "    local cover=distance>ProxDist and homeCoverage(actor,id,runeLoc)\r\n",
+            "    if (distance>ProxDist and not cover) or (distance>contactRange and actor:IsRooted())\r\n"
+          ]
+        },
+        {
+          "startLine": 645,
+          "before": [
+            "function X.IsTheClosestOne(r)\r\n"
+          ],
+          "after": [
+            "function X.IsTheClosestOne(r,id)\r\n"
+          ]
+        },
+        {
+          "startLine": 653,
+          "before": [
+            "        local ready,distance,nativePickup,admittedRune=X.IsRuneActorAvailable(actor,r)\r\n"
+          ],
+          "after": [
+            "        local ready,distance,nativePickup,admittedRune=X.IsRuneActorAvailable(actor,r,id)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

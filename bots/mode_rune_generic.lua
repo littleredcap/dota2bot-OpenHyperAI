@@ -63,6 +63,15 @@ local runeAttempts = {}
 local contactRange = 64
 local pickup = nil
 local itemHandoff = nil
+local coverageWork=nil
+local coverageWalkBudget=20
+local coverageTotalBudget=23
+local function closeCoverage(reason)
+    if coverageWork then
+        coverageWork.attempt.coverageClosed=coverageWork.attempt.coverageClosed or reason or true
+        coverageWork=nil
+    end
+end
 local runeTraceTimes = {}
 local function traceRune(event,candidate)
     if bot.xingyiLaneSafetyTrace ~= true then return end
@@ -167,6 +176,46 @@ local function lowValueWaterTrip(id,loc,distance)
         and type(RUNE_WATER)=="number" and visibleRiverType(id,loc)==RUNE_WATER
 end
 
+-- Bounded opening coverage belongs to the original Rune executor. A
+-- support may approach its home bounty before the public spawn, rather
+-- than wait for somebody to accidentally enter the local1600 radius.
+local function coreNeedsCover(actor)
+    for index in pairs(GetTeamPlayers(GetTeam())) do
+        local ally=GetTeamMember(index)
+        if ally and ally~=actor and not ally:IsNull() and ally:IsAlive() and not ally:IsIllusion()
+            and ally:GetAssignedLane()==actor:GetAssignedLane()
+            and GetUnitToUnitDistance(actor,ally)<=ProxDist and ally:DistanceFromFountain()>750
+            and Role.GetCurrentSuitableRole(ally,ally:GetUnitName())~="support" then
+            local mode=ally:GetActiveMode()
+            local retreatLeg=mode==BOT_MODE_TEAM_ROAM and ally:GetTarget()==nil
+                and ally:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO
+            if (mode==BOT_MODE_ATTACK or mode==BOT_MODE_RETREAT or retreatLeg)
+                and ally:WasRecentlyDamagedByAnyHero(3.0) then return true end
+        end
+    end
+    return false
+end
+local function homeCoverage(actor,id,loc)
+    local at=DotaTime()
+    if at<=0 or at>=600 or (id~=RUNE_BOUNTY_1 and id~=RUNE_BOUNTY_2)
+        or actor:GetAssignedLane()==LANE_MID or type(Role.GetCurrentSuitableRole)~="function"
+        or Role.GetCurrentSuitableRole(actor,actor:GetUnitName())~="support" then return nil end
+    if GetUnitToLocationDistance(GetAncient(GetTeam()),loc)
+        >=GetUnitToLocationDistance(GetAncient(GetOpposingTeam()),loc) or coreNeedsCover(actor) then return nil end
+    local speed=actor:GetCurrentMovementSpeed()
+    if type(speed)~="number" or speed~=speed or speed<=0 or speed>=math.huge then return nil end
+    local distance=GetUnitToLocationDistance(actor,loc)
+    local walk=distance/speed
+    if walk>coverageWalkBudget then return nil end
+    -- A far Rune-mode actor is not a point-specific claim. Keep expanded
+    -- eligibility regions disjoint: this point must be uniquely closest.
+    -- Then it cannot also qualify for any other local or far rune task.
+    for _,other in ipairs(nRuneList) do
+        if other~=id and GetUnitToLocationDistance(actor,GetRuneSpawnLocation(other))<=distance then return nil end
+    end
+    return {walk=walk,maxDistance=speed*coverageWalkBudget}
+end
+
 -- Only the selected executor can create this memory. Missing/unknown without
 -- current vision is not removal evidence (R377); never acquire from a bid,
 -- borrow another point/cycle, or extend the already fixed completion time.
@@ -181,6 +230,7 @@ end
 local function selectRuneEpisode(attempt,cycle,confirmed,at,distance,spawn)
     local phase=confirmed and "acquire" or "probe"
     if attempt and attempt.cycle==cycle then
+        if attempt.coverageClosed then return nil end
         if attempt.phase=="acquire" then
             if not confirmed or at>attempt.deadline then return nil end
             -- One retry if no handoff was ever seen. Once observed, release
@@ -210,9 +260,11 @@ function X.SelectPostHornRune()
     for _,id in ipairs(nRuneList) do
         local loc=GetRuneSpawnLocation(id)
         local distance=GetUnitToLocationDistance(bot,loc)
-        if distance<=maxDistance and (distance<=contactRange or not bot:IsRooted())
+        local cover=homeCoverage(bot,id,loc)
+        local limit=cover and math.max(maxDistance,cover.maxDistance) or maxDistance
+        if distance<=limit and (distance<=contactRange or not bot:IsRooted())
             and not X.IsHumanPlayerNearby(loc)
-            and not X.IsPingedByHumanPlayer(loc) and X.IsTheClosestOne(loc) then
+            and not X.IsPingedByHumanPlayer(loc) and X.IsTheClosestOne(loc,id) then
             local status=GetRuneStatus(id)
             local bounty=id==RUNE_BOUNTY_1 or id==RUNE_BOUNTY_2
             -- Build 7029: both jungle bounty points refresh every four
@@ -226,12 +278,27 @@ function X.SelectPostHornRune()
             local remembered=not available and remembersRune(attempt,cycle,loc,at)
             -- Only an executed check owns the upcoming cycle. Carry that
             -- ownership through early confirmation and subsequent bids.
-            if nextSpawn-at<=7 and ((not available and not remembered) or (attempt and attempt.cycle==cycle+1)) then
+            local lead=cover and distance>maxDistance and math.max(7,cover.walk) or 7
+            local committedUpcoming=attempt and attempt.coverageStarted and attempt.cycle==cycle+1
+                and not attempt.coverageClosed and at<=attempt.deadline
+            if committedUpcoming or (nextSpawn-at<=lead and ((not available and not remembered) or (attempt and attempt.cycle==cycle+1))) then
                 spawn=nextSpawn
                 cycle=cycle+1
                 remembered=not available and remembersRune(attempt,cycle,loc,at)
             end
-            local eligible=available or remembered or (spawn>0 and at-spawn<=3)
+            -- A physical trip can straddle a public refresh. An unchanged
+            -- AVAILABLE value is not evidence of a different bounty. Keep
+            -- this lease until the next cycle beyond its fixed hard stop.
+            if attempt and attempt.coverageStarted and cycle<=attempt.coverageThroughCycle then
+                cycle=attempt.cycle
+                spawn=cycle*period
+            end
+            local incoming=attempt and attempt.cycle==cycle and attempt.coverageStarted
+            local coverage=incoming~=nil and incoming~=false or (cover~=nil and distance>maxDistance)
+            local coverageAllowed=not coverage or (cover~=nil
+                and (not incoming or (at>=incoming and at<=attempt.deadline and at<=attempt.coverageHardStop and not attempt.coverageClosed)))
+            local timely=not coverage or available or remembered or (cover and cover.walk<=spawn+3-at)
+            local eligible=(available or remembered or (spawn>0 and at-spawn<=3)) and coverageAllowed and timely
             -- A probe can confirm the previous rune just before the boundary.
             -- Only a different visible type at this point proves a new rune.
             local before=available and attempt and attempt.cycle==cycle and attempt.beforeSpawn
@@ -241,10 +308,14 @@ function X.SelectPostHornRune()
                 if kind and kind~=before.kind then attempt=nil; replacement=true end
             end
             local phase,deadline
-            if eligible then phase,deadline=selectRuneEpisode(attempt,cycle,available or remembered,at,distance,spawn) end
+            if eligible then
+                local confirmed=(available or remembered) and not (coverage and at<spawn)
+                phase,deadline=selectRuneEpisode(attempt,cycle,confirmed,at,distance,spawn)
+                if deadline and incoming then deadline=math.min(deadline,attempt.deadline,attempt.coverageHardStop) end
+            end
             if phase~=nil and not (available and not bounty and lowValueWaterTrip(id,loc,distance)) then
                 local candidate={id=id,status=status,distance=distance,location=loc,spawn=spawn,replacement=replacement,
-                    cycle=cycle,phase=phase,deadline=deadline,available=available,remembered=remembered,bounty=bounty,maxDistance=maxDistance}
+                    cycle=cycle,phase=phase,deadline=deadline,available=available,remembered=remembered,bounty=bounty,maxDistance=limit,coverage=coverage}
                 local priority=available and 2 or remembered and 1 or 0
                 candidate.priority=priority
                 if (available or remembered) and attempt and attempt.cycle==cycle and ownsPickup(attempt) then
@@ -262,6 +333,10 @@ function X.SelectPostHornRune()
 end
 local function commitRuneAttempt(candidate)
     local attempt=runeAttempts[candidate.id]
+    local priorCoverage=attempt and attempt.cycle==candidate.cycle and attempt.coverageStarted and attempt
+    if coverageWork and (coverageWork.id~=candidate.id or coverageWork.attempt.cycle~=candidate.cycle) then
+        closeCoverage("different-selected-rune")
+    end
     if candidate.replacement or not attempt or attempt.cycle~=candidate.cycle or attempt.phase~=candidate.phase then
         local confirmed=attempt and attempt.cycle==candidate.cycle
             and attempt.phase=="probe" and candidate.phase=="acquire"
@@ -270,6 +345,16 @@ local function commitRuneAttempt(candidate)
         runeAttempts[candidate.id]=attempt
         if confirmed then traceRune("probe-confirmed",candidate) end
         if candidate.replacement then traceRune("rune-replaced",candidate) end
+    end
+    if candidate.coverage then
+        attempt.coverageStarted=priorCoverage and priorCoverage.coverageStarted or DotaTime()
+        attempt.coverageHardStop=priorCoverage and priorCoverage.coverageHardStop or DotaTime()+coverageTotalBudget
+        attempt.coverageThroughCycle=priorCoverage and priorCoverage.coverageThroughCycle
+            or math.max(attempt.cycle,math.floor(attempt.coverageHardStop/240))
+        attempt.deadline=math.min(attempt.deadline,attempt.coverageHardStop,
+            priorCoverage and priorCoverage.deadline or math.huge)
+        candidate.deadline=attempt.deadline
+        coverageWork={id=candidate.id,attempt=attempt}
     end
     if candidate.available and not candidate.bounty and DotaTime()<candidate.spawn then
         local loc=candidate.location
@@ -360,7 +445,8 @@ end
 
 local function estimateRuneRoute(candidate)
     local attempt=runeAttempts[candidate.id]
-    if not attempt or attempt.phase~="acquire" or not candidate.available then return end
+    if not attempt or (not (attempt.phase=="acquire" and candidate.available)
+        and not (candidate.coverage and attempt.phase=="probe")) then return end
     local at=DotaTime()
     local nav=attempt.navigation
     if not nav then
@@ -373,7 +459,7 @@ local function estimateRuneRoute(candidate)
         if type(GeneratePath)=="function" then
             local ok=pcall(GeneratePath,nav.origin,nav.goal,{},function(...)
                 local now=DotaTime()
-                if runeAttempts[candidate.id]~=attempt or attempt.navigation~=nav or nav.received
+                if runeAttempts[candidate.id]~=attempt or attempt.navigation~=nav or nav.received or attempt.coverageClosed
                     or now<nav.at or now>nav.untilAt then return end
                 nav.received=true
                 local length,danger,path=...
@@ -397,7 +483,14 @@ local function estimateRuneRoute(candidate)
     local possible=usableSpeed and math.max(nav.speed,currentSpeed)*math.max(0,at-nav.at)+contactRange or -1
     if nav.length and moved<=possible
         and candidate.location.x==nav.goal.x and candidate.location.y==nav.goal.y then
-        local deadline=math.max(attempt.deadline,nav.at+nav.length/nav.speed+3)
+        if candidate.coverage and nav.at+nav.length/nav.speed>attempt.deadline then
+            attempt.coverageClosed="route-arrival-too-late"
+            candidate.coverageRejected=true
+            traceRune("coverage-route-too-late",candidate)
+            return
+        end
+        local deadline=candidate.coverage and attempt.deadline
+            or math.max(attempt.deadline,nav.at+nav.length/nav.speed+3)
         if deadline==deadline and deadline<math.huge then
             attempt.deadline=deadline
             candidate.deadline=deadline
@@ -442,6 +535,7 @@ function OnStart()
 end
 
 function OnEnd()
+    closeCoverage("mode-ended")
     pickup=nil
 	bottle = nil
 end
@@ -517,8 +611,8 @@ function Think()
     local candidate=X.SelectPostHornRune()
     if candidate and candidate.inFlight then monitorPickup(candidate);return end
     pickup=nil
-    if candidate==nil then traceRune("released",nil); return end
-    if candidate.available or candidate.remembered then
+    if candidate==nil then closeCoverage("live-recheck-released");traceRune("released",nil); return end
+    if (candidate.available or candidate.remembered) and not (candidate.coverage and DotaTime()<candidate.spawn) then
         if candidate.available and bottle~=nil and candidate.distance<1200 and bottle:IsFullyCastable()
             and bottle:GetCurrentCharges()>0
             and (bot:GetHealth()<bot:GetMaxHealth() or bot:GetMana()<bot:GetMaxMana()) then
@@ -536,6 +630,7 @@ function Think()
         if candidate.distance>contactRange then
             commitRuneAttempt(candidate)
             estimateRuneRoute(candidate)
+            if candidate.coverageRejected then return end
             bot:Action_MoveToLocation(candidate.location)
             traceRune("pickup-approach-submitted",candidate)
         elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE
@@ -557,6 +652,10 @@ function Think()
         end
     else
         commitRuneAttempt(candidate)
+        if candidate.coverage then
+            estimateRuneRoute(candidate)
+            if candidate.coverageRejected then return end
+        end
         bot:Action_MoveToLocation(candidate.location)
         traceRune("spawn-check-move-submitted",candidate)
     end
@@ -622,11 +721,12 @@ end
 -- a mid for a carry and the carry for the mid. The selected Rune Think
 -- still revalidates its own threat, episode, target and action locks.
 -- No teammate path query, foreign safety-controller call or claim write.
-function X.IsRuneActorAvailable(actor,runeLoc)
+function X.IsRuneActorAvailable(actor,runeLoc,id)
     if actor==nil or actor:IsNull() or not actor:IsAlive() or actor:IsIllusion() or not actor:IsBot()
         or actor:HasModifier("modifier_arc_warden_tempest_double") then return false end
     local distance=GetUnitToLocationDistance(actor,runeLoc)
-    if distance>ProxDist or (distance>contactRange and actor:IsRooted())
+    local cover=distance>ProxDist and homeCoverage(actor,id,runeLoc)
+    if (distance>ProxDist and not cover) or (distance>contactRange and actor:IsRooted())
         or not X.IsSuitableToPickRune(actor) or protectingAttack(actor)
         or actor:IsChanneling() or actor:IsCastingAbility() or actor:IsUsingAbility()
         or (type(actor.IsStunned)=="function" and actor:IsStunned())
@@ -643,7 +743,7 @@ function X.IsRuneActorAvailable(actor,runeLoc)
     return true,distance,nativePickup,admittedRune
 end
 
-function X.IsTheClosestOne(r)
+function X.IsTheClosestOne(r,id)
     local power=not X.IsNotPowerRune(r)
     local chosen,bestRank,bestDistance,bestPlayer
     for k,player in pairs(teamPlayers) do
@@ -651,7 +751,7 @@ function X.IsTheClosestOne(r)
         -- An unselected teammate has no claim: its private episode or
         -- safety admission may decline. Actual Rune mode admission alone
         -- can arbitrate against our bid; Think reranks before its writer.
-        local ready,distance,nativePickup,admittedRune=X.IsRuneActorAvailable(actor,r)
+        local ready,distance,nativePickup,admittedRune=X.IsRuneActorAvailable(actor,r,id)
         if ready and (actor==bot or admittedRune or nativePickup) then
             local rank=2
             if nativePickup then rank=-1

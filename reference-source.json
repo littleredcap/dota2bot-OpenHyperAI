@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "0bb7720441e6787f903fb868e89c984e8418f59be99f83ce7ee41d812251ef2d",
+    "mode_rune_generic.lua": "a3da2b1cb701c664e6f533a075da6b46d55c3585502a33206d70c4766d0cf105",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "5bad48dd79360a502208d9344d336b85f558f478c0c20f18e7efcb799371a4a7",
@@ -2004,6 +2004,13 @@
           "RUNE-ACTOR-OWNERSHIP"
         ],
         "patchSha256": "c5eccf75741bf36450b0e28a08c11baa694835f56d90a58234bd58fef8f54204"
+      },
+      {
+        "kind": "home-bounty-coverage",
+        "issues": [
+          "HOME-BOUNTY-COVERAGE"
+        ],
+        "patchSha256": "9dcf451357cd347657e5bea596494d440bedecf8c8117240da1aafadc5a45408"
       }
     ],
     "item_purchase_generic.lua": [
@@ -2039,8 +2046,8 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 185,
-    "luaTestEntries": 99,
+    "lua51Syntax": 186,
+    "luaTestEntries": 100,
     "behaviorChecks": 4061,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
@@ -2086,7 +2093,19 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "0109539c691b21bbe2648f02d0eaf1cbdc19b6c243a5c07ac438bfd6edc8aea5"
+    "fullLogSha256": "c316451485b7c8c6ecffc5628c534cf63af6fcd9b34374053d94f6ee79de93d0",
+    "homeBountyCoverage": {
+      "issue": "HOME-BOUNTY-COVERAGE",
+      "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
+      "targetedBehaviorChecks": 61,
+      "fullBehaviorChecks": 4122,
+      "lua51Syntax": 186,
+      "luaTestEntries": 100,
+      "strictOrigin": true,
+      "completeSuitePassed": true,
+      "liveNormalMatches": 0,
+      "scope": "Bounded support-only exclusive-nearest home point, physical lease across refresh, original sole Rune writer; no build; gameplay cost/benefit not verified"
+    }
   },
   "liveMatches": [
     {

@@ -1,0 +1,252 @@
+-- Real R393-R395 home-point geometry plus controlled counterexamples.
+-- This suite verifies admission/ownership/budgets, not live safe travel or income.
+local fixture=dofile('tests/baseline/rune_fixture.lua')
+local function scene()
+ local s=fixture();local e=s.env
+ e.BOT_MODE_RUNE,e.BOT_MODE_ATTACK=7,2
+ e.GetTeamPlayers=function()return {0,1}end
+ s.now=226;s.bot.x,s.bot.y=5000,-4100;s.bot.role='support'
+ s.core=s.unit(5400,-4200);s.core.role='carry';s.allies={s.bot,s.core}
+ for _,u in ipairs(s.allies)do
+  function u:GetAssignedLane()return 3 end
+  function u:GetActiveMode()return self.mode or 1 end
+  function u:GetTarget()return self.target end
+  function u:WasRecentlyDamagedByAnyHero()return self.recent==true end
+  function u:GetCurrentMovementSpeed()return self.speed or 310 end
+ end
+ function s.bot:GetUnitName()return'npc_dota_hero_shadow_shaman'end
+ function s.core:GetUnitName()return'npc_dota_hero_skeleton_king'end
+ s.locations={[0]=e.Vector(-1640,1112),[1]=e.Vector(1180,-1216),[2]=e.Vector(-1000,4800),[3]=e.Vector(595,-4660)}
+ s.statuses={[0]=2,[1]=2,[2]=2,[3]=0}
+ local role={GetRuneActionTime=function()return 15 end,CanBeSafeLaneCarry=function(name)return name=='npc_dota_hero_skeleton_king'end,
+  GetCurrentSuitableRole=function(actor)return actor.role or'carry'end}
+ e.require=function(path)
+  if path:find('/aba_role',1,true)then return role
+  elseif path:find('/jmz_func',1,true)then return{ShouldDisengageLane=function()return s.unsafe end}
+  else return{}end
+ end
+ function s:reload()
+  local root=os.getenv('COMPAT_BOTS')or'bots'
+  setfenv(assert(loadfile(root..'/mode_rune_generic.lua')),e)()
+  self.rune={GetDesire=e.GetDesire,Think=e.Think,OnStart=e.OnStart,OnEnd=e.OnEnd}
+ end
+ s:reload();return s
+end
+local passed,errors=0,{}
+local function test(n,f)local ok,e=pcall(f);if ok then passed=passed+1 else errors[#errors+1]=n..': '..tostring(e)end end
+local function bid(s)return s.rune.GetDesire()>0 end
+local function quiet(s)local n=#s.actions;s.rune.Think();assert(#s.actions==n,'unexpected action')end
+local function expose(s)
+ for i=1,40 do local n,v=debug.getupvalue(s.rune.GetDesire,i);if n=='X'then s.select=v.SelectPostHornRune;break end end
+ assert(s.select)
+end
+local function deadline(s)return assert(s.select(),'missing candidate').deadline end
+for _,q in ipairs({{226,5000,-4100},{466,5300,-4100}})do
+ test('recent south-home geometry '..q[1],function()
+  local s=scene();s.now,s.bot.x,s.bot.y=q[1],q[2],q[3]
+  assert(bid(s)and #s.actions==0);s.rune.Think()
+  assert(#s.actions==1 and s.actions[1][1]=='move'and s.actions[1][2]==s.locations[3])
+ end)
+end
+for _,t in ipairs({0,215,244,600,610})do
+ test('no speculative unknown far trip at '..t,function()
+  local s=scene();s.now=t;assert(not bid(s));quiet(s)
+ end)
+end
+for _,role in ipairs({'carry','offlaner','midlaner','unknown'})do
+ test('no far lane-core nomination: '..role,function()
+  local s=scene();s.bot.role=role;assert(not bid(s));quiet(s)
+ end)
+end
+test('support assigned mid keeps ordinary local radius',function()
+ local s=scene();function s.bot:GetAssignedLane()return 2 end
+ assert(not bid(s));quiet(s)
+end)
+test('home location is geometrical rather than a fixed rune ID',function()
+ local s=scene();s.locations[2],s.locations[3]=s.locations[3],s.locations[2]
+ s.statuses[2],s.statuses[3]=0,2;assert(bid(s));s.rune.Think()
+ assert(s.actions[1][2]==s.locations[2])
+end)
+test('enemy-side bounty remains local even when visible and nearby enough to walk',function()
+ local s=scene();s.bot.x,s.bot.y=2000,3000;s.core.dead=true;s.now=240
+ s.locations[3]=s.env.Vector(5000,4000);s.statuses[3]=1
+ assert(not bid(s));quiet(s)
+end)
+test('a different nearest river point excludes far home work',function()
+ local s=scene();s.locations[1]=s.env.Vector(4500,-4100)
+ assert(not bid(s));quiet(s)
+end)
+test('a tied nearest point does not invent a point-specific Rune claim',function()
+ local s=scene();s.locations[1]=s.locations[3]
+ assert(not bid(s));quiet(s)
+end)
+test('a closer actor taking another rune cannot block the home actor',function()
+ local s=scene();local v=s.env.Vector;s.now=230
+ s.locations[3],s.locations[1]=v(100,-200),v(5100,-200)
+ s.bot.x,s.bot.y=2400,-2700;s.core.x,s.core.y=2800,-200;s.core.role='support';s.core.mode=7
+ assert(bid(s));s.rune.Think();assert(s.actions[1][2]==s.locations[3])
+end)
+test('actual closer far Rune actor in the exclusive home region owns the task',function()
+ local s=scene();local v=s.env.Vector;s.now=230
+ s.locations[3],s.locations[1]=v(100,-200),v(5100,-200)
+ s.bot.x,s.bot.y=2400,-2700;s.core.x,s.core.y=2000,-200;s.core.role='support';s.core.mode=7
+ assert(not bid(s));quiet(s)
+end)
+test('an idle nearer support cannot reserve unaccepted long work',function()
+ local s=scene();s.core.x,s.core.y=4000,-4000;s.core.role='support'
+ assert(bid(s));s.rune.Think();assert(#s.actions==1)
+end)
+test('a local selected owner supersedes an approaching long task',function()
+ local s=scene();s.core.x,s.core.y=800,-4660;s.core.role='support';s.core.mode=7
+ assert(not bid(s));quiet(s)
+end)
+for _,mode in ipairs({2,4,8})do
+ test('nearby lane core under actual pressure retains support: '..mode,function()
+  local s=scene();s.env.BOT_MODE_TEAM_ROAM=8;s.core.mode=mode;s.core.recent=true
+  assert(not bid(s));quiet(s)
+ end)
+end
+test('HP alone is not a support or core travel veto',function()
+ local s=scene();s.bot.hp,s.core.hp=20,20
+ assert(bid(s));s.rune.Think();assert(#s.actions==1)
+end)
+test('an unpressured core attack does not permanently forbid coverage',function()
+ local s=scene();s.core.mode=2;assert(bid(s))
+end)
+test('a distant same-lane core does not require an imaginary nearby cover',function()
+ local s=scene();s.core.mode=4;s.core.recent=true;s.core.x,s.core.y=-4000,4000
+ assert(bid(s))
+end)
+test('a fountain core is not a lane-cover obligation',function()
+ local s=scene();s.core.mode=4;s.core.recent=true
+ function s.core:DistanceFromFountain()return 20 end
+ assert(bid(s))
+end)
+test('different lane pressure is not borrowed into this lane',function()
+ local s=scene();s.core.mode=4;s.core.recent=true
+ function s.core:GetAssignedLane()return 1 end
+ assert(bid(s))
+end)
+for _,lock in ipairs({'queued','cast','using','channel','rooted','dead','stunned','attack','unsafe'})do
+ test('ordinary action and danger gate protects '..lock,function()
+  local s=scene()
+  if lock=='queued'then s.bot.queued=1
+  elseif lock=='stunned'then function s.bot:IsStunned()return true end
+  elseif lock=='attack'then s.bot.action,s.bot.target=1,s.unit(5100,-4100)
+  elseif lock=='unsafe'then s.unsafe=true
+  else s.bot[lock]=true end
+  assert(not bid(s));quiet(s)
+ end)
+end
+test('the final Think rejects pressure arising after a proposal',function()
+ local s=scene();assert(bid(s));s.core.mode=4;s.core.recent=true;quiet(s)
+end)
+for _,speed in ipairs({0,-1,0/0,math.huge,100})do
+ test('unusable or too slow direct movement cannot authorize long work: '..tostring(speed),function()
+  local s=scene();s.bot.speed=speed;assert(not bid(s));quiet(s)
+ end)
+end
+test('proposal polling has neither lease nor path-query side effects',function()
+ local s=scene();local requests=0;s.env.GeneratePath=function()requests=requests+1 end
+ for i=1,20 do assert(bid(s))end
+ assert(requests==0 and #s.actions==0);s.rune.OnEnd();assert(bid(s))
+end)
+test('polling and early arrival preserve the upcoming cycle and original deadline',function()
+ local s=scene();expose(s);s.rune.Think();assert(deadline(s)==243)
+ s.now=227;s.bot.x,s.bot.y=900,-4660
+ for i=1,15 do assert(deadline(s)==243)end
+ s.rune.Think();assert(s.actions[#s.actions][1]=='move')
+ s.now=240;s.statuses[3]=1;s.rune.Think();assert(deadline(s)==243)
+end)
+test('availability after the probe cutoff cannot renew the long-work budget',function()
+ local s=scene();s.rune.Think();s.now=244;s.statuses[3]=1
+ assert(not bid(s));quiet(s)
+end)
+test('a visible rune also has an immutable 23 second maximum',function()
+ local s=scene();expose(s);s.statuses[3]=1;s.rune.Think()
+ local first=deadline(s);assert(first<=249)
+ s.now=first+.01;assert(not bid(s));quiet(s)
+end)
+test('actual mode exit closes this coverage cycle without reopening from repeated bids',function()
+ local s=scene();s.rune.Think();s.rune.OnEnd();s.rune.OnStart()
+ assert(not bid(s));quiet(s)
+ s.now=466;assert(bid(s));s.rune.Think();assert(#s.actions==2)
+end)
+test('death closes long work before same-cycle respawn',function()
+ local s=scene();s.rune.Think();s.bot.dead=true;quiet(s)
+ s.bot.dead=false;assert(not bid(s));quiet(s)
+end)
+test('a live safety release cannot reacquire the same coverage cycle',function()
+ local s=scene();s.rune.Think();s.unsafe=true;quiet(s)
+ s.unsafe=false;assert(not bid(s));quiet(s)
+end)
+test('ordinary local pickup is not restricted by the extra far-core guard',function()
+ local s=scene();s.now=240;s.statuses[3]=1;s.bot.x,s.bot.y=620,-4660
+ s.core.x,s.core.y=1100,-4660;s.core.mode=4;s.core.recent=true
+ assert(bid(s));s.rune.Think();assert(s.actions[1][1]=='pickup')
+end)
+local function navScene(sync)
+ local s=scene();expose(s);s.requests={}
+ s.env.GeneratePath=function(a,z,zones,cb)
+  assert(a.x==s.bot.x and a.y==s.bot.y and next(zones)==nil)
+  local q={a=a,z=z,cb=cb};s.requests[#s.requests+1]=q
+  if sync then sync(s,q)end
+ end
+ return s
+end
+local function longPath(s,q)
+ local v=s.env.Vector
+ -- First connector goes away from the goal but remains nearer than the
+ -- full direct segment; internal distance is consistent with the nodes.
+ local first=v(q.a.x,q.a.y+3000);local last=q.z
+ local dx,dy=last.x-first.x,last.y-first.y
+ return math.sqrt(dx*dx+dy*dy),{first,last}
+end
+test('a known synchronous detour that misses the fixed cutoff sends no move',function()
+ local s=navScene(function(s,q)local length,p=longPath(s,q);q.cb(length,0,p)end)
+ s.rune.Think();assert(#s.requests==1 and #s.actions==0)
+ assert(not bid(s));quiet(s)
+end)
+test('an asynchronous over-budget path cannot issue from its callback or renew work',function()
+ local s=navScene();s.rune.Think();assert(#s.requests==1 and #s.actions==1)
+ s.now=226.2;local q=s.requests[1];local length,p=longPath(s,q);q.cb(length,0,p)
+ assert(#s.actions==1);s.rune.Think();assert(#s.actions==1 and not bid(s))
+end)
+test('normal route confirmation keeps the original cutoff and one query',function()
+ local s=navScene(function(s,q)q.cb(0,0,{q.z})end)
+ s.rune.Think();assert(#s.requests==1 and deadline(s)==243)
+ s.now=227;s.rune.Think();assert(#s.requests==1 and deadline(s)==243)
+end)
+for _,bad in ipairs({'missing','throw','invalid','late'})do
+ test('unknown route is bounded without manufacturing arrival: '..bad,function()
+  local s=navScene()
+  if bad=='missing'then s.env.GeneratePath=nil
+  elseif bad=='throw'then s.env.GeneratePath=function()error('unavailable')end
+  elseif bad=='invalid'then s.env.GeneratePath=function(a,z,zones,cb)cb(-1,0,{})end end
+  s.rune.Think();assert(#s.actions==1)
+  if bad=='late'then s.now=230;local q=s.requests[1];q.cb(0,0,{q.z})end
+  s.now=244;assert(not bid(s));quiet(s)
+ end)
+end
+test('mode exit makes a late path result unable to resurrect the task',function()
+ local s=navScene();s.rune.Think();s.rune.OnEnd();s.now=226.2
+ local q=s.requests[1];q.cb(0,0,{q.z});assert(#s.actions==1)
+ assert(not bid(s));quiet(s)
+end)
+test('actual replacement by a different selected point closes the former trip',function()
+ local s=scene();s.rune.Think();s.now=227
+ s.locations[1]=s.env.Vector(4500,-4100);s.statuses[1]=1
+ s.rune.Think();assert(s.actions[#s.actions][2]==s.locations[1])
+ s.statuses[1]=2;s.locations[1]=s.env.Vector(1180,-1216)
+ assert(not bid(s));quiet(s)
+end)
+test('no foreign path or safety invocation is needed for public actor ranking',function()
+ local s=scene();s.core.role='support';s.core.mode=7;s.core.x,s.core.y=5100,-4200
+ s.core.GetHealth=function()error('foreign private health test')end
+ s.core.GetMana=function()error('foreign private mana test')end
+ s.env.GeneratePath=function()error('proposal path request')end
+ assert(bid(s)and #s.actions==0)
+end)
+for _,e in ipairs(errors)do print(e)end
+print('Home bounty bounded coverage: '..passed..' passed, '..#errors..' failed')
+assert(#errors==0,'bounded home-bounty coverage regression')

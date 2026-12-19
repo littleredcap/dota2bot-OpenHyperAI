@@ -128,7 +128,8 @@ def adapt(relative,raw):
                           ('compatibility_rune_native_item_handoff.json','rune-native-item-handoff'),
                           ('compatibility_courier_observation.json','courier-observation-precedence'),
                           ('compatibility_lane_resource_approach.json','lane-resource-control-approach'),
-                          ('compatibility_rune_actor_ownership.json','rune-actor-ownership')]:
+                          ('compatibility_rune_actor_ownership.json','rune-actor-ownership'),
+                          ('compatibility_home_bounty_coverage.json','home-bounty-coverage')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
