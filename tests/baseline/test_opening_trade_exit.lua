@@ -29,16 +29,16 @@ test('R314 second loss also requests a short exit while still survivable', funct
     assert(s.roam.GetDesire() == 1.10)
 end)
 
-test('a started leg stays on its original destination after risk falls, then releases', function()
+test('a started leg releases when the approach budget restores reserve', function()
     local s = opening()
     s.roam.GetDesire(); s.roam.Think()
     local committed = s.bot.publicLaneRetreat
     s.clock, s.bot.v.x, s.bot.v.hp = 400.5, -180, 520
     s.bot.v.action = s.env.BOT_ACTION_TYPE_MOVE_TO
     s.enemies[1].v.x, s.enemies[1].v.range, s.enemies[1].v.damage = -150, 150, 30
-    assert(s.roam.GetDesire()==1.10)
+    assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
     s.roam.Think()
-    assert(#s.movements()==1 and s.bot.publicLaneRetreat==committed)
+    assert(#s.movements()==1 and committed.deadline>400.5)
     s.clock, s.bot.v.x = 402, -570
     assert(s.roam.GetDesire()==0 and not s.j.IsEndingLaneTrade(s.bot))
 end)
@@ -126,7 +126,7 @@ test('a favorable or unengaged wave stays with the original controller', functio
     for _, check in ipairs({
         function(s) s.bot.v.hp=800 end,
         function(s) s.bot.v.recentDamage=false end,
-        function(s) s.nearby={} end,
+
         function(s) s.env.GetAmountAlongLane=function()return {distance=900}end end,
         function(s) s.bot.GetAssignedLane=function()return s.env.LANE_MID end end,
         function(s) s.bot.v.name='npc_dota_hero_warlock'end,

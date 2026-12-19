@@ -3,6 +3,7 @@
 -- samples. Synthetic attack timing and mitigation fit the sampled totals.
 -- These tests exercise the real selection and movement writer, not a path
 -- simulation or a claim that either hero would have survived.
+local shared=dofile('tests/baseline/side_safety_assertions.lua')
 local opening=dofile('tests/baseline/opening_trade_fixture.lua')
 local ability=dofile('tests/baseline/patch742_fixture.lua')('shadow_shaman').ability
 local field='modifier_sniper_shrapnel_slow'
@@ -83,9 +84,7 @@ local function exit(s,reason)
     return r.laneExit.destination
 end
 local function release(s)
-    local before=#s.movements()
-    local emergency,r=s.j.ShouldDisengageLane(s.bot)
-    assert(not emergency and not r.laneExit and #s.movements()==before)
+    shared.pending(s) -- field and non-field receipts now use the same safety owner
 end
 local function near(p,x,y) return math.abs(p.x-x)<2 and math.abs(p.y-y)<2 end
 local passed,failed=0,{}
@@ -130,7 +129,7 @@ test('516.433 DK finishes the submitted leg once',function()
     end
     for _,call in ipairs(s.actions) do assert(call[1]~='clear' and call[1]~='attack') end
 end)
-test('520.600 WL gets at most one extra screened step',function()
+test('520.600 WL rechecks current safety after every reached step',function()
     local s=scene(true)
     local first=submit(s)
     -- Unlike the observed repeated orders, the walking route stays fixed
@@ -147,7 +146,7 @@ test('520.600 WL gets at most one extra screened step',function()
     clearWL(s)
     s.sniper.v.x,s.sniper.v.y,s.sniper.v.damage=-5174,4900,58
     assert(s.env.GetUnitToLocationDistance(s.bot,first)<96)
-    local second=exit(s,'field-clearance')
+    local second=exit(s,'lane-reentry-unsafe')
     assert(s.j.GetLocationToLocationDistance(first,second)>96)
     s.roam.Think()
     assert(#s.movements()==2 and s.j.GetLocationToLocationDistance(s.movements()[2],second)<.01)
@@ -162,21 +161,22 @@ test('520.600 WL gets at most one extra screened step',function()
     s.sniper.v.x,s.sniper.v.y=second.x+798,second.y+450
     assert(s.j.GetVisibleThreatBudget(s.bot,5).damage>474)
     release(s)
-    assert(not s.bot.publicLaneRetreat and #s.movements()==2)
+    assert(s.bot.publicLaneRetreat==leg and leg.completed and #s.movements()==2)
     s.clock=522.533
     release(s)
 end)
-test('stopped field order replaced at 519.500, latest goal wins',function()
+test('stopped field order resumes the screened original point without a fresh lease',function()
     local s=scene(true)
     local first=submit(s)
     s.clock,s.bot.v.x,s.bot.v.y,s.bot.v.action=519.500,-5888,4790,0
     assert(s.roam.GetDesire()==1.25)
     s.roam.Think()
     local second=s.movements()[2]
-    assert(second and near(second,-5955,4194))
+    assert(second==first,'a stopped but still valid route was replaced')
+    local deadline=s.bot.publicLaneRetreat.deadline
     clearWL(s)
-    s.bot.v.action=2
-    assert(s.env.GetUnitToLocationDistance(s.bot,first)<96 and s.env.GetUnitToLocationDistance(s.bot,second)>96)
+    s.bot.v.action,s.bot.v.y=2,4620
+    assert(s.env.GetUnitToLocationDistance(s.bot,second)>96 and s.bot.publicLaneRetreat.deadline==deadline)
     assert(exit(s,'finish-retreat-leg')==second)
     s.roam.Think()
     assert(#s.movements()==2)
@@ -188,24 +188,24 @@ test('exact arrival boundary and no premature renewal',function()
     s.bot.v.x,s.bot.v.y=first.x,first.y+97
     assert(exit(s,'finish-retreat-leg')==first)
     s.clock,s.bot.v.y=517.6,first.y+96
-    exit(s,'field-clearance')
+    exit(s,'lane-reentry-unsafe')
     assert(#s.movements()==1)
 end)
-test('no movement when a new target wins before Think',function()
+test('an uncommitted raw target cannot replace an unsafe shared safety leg',function()
     local s=scene()
     submit(s)
     clearDK(s)
     exit(s,'finish-retreat-leg')
     s.bot.v.target,s.bot.v.action=s.wk,4
-    local before=#s.actions
+    local leg=s.bot.publicLaneRetreat;local deadline=leg.deadline
     s.roam.Think()
-    assert(#s.actions==before)
+    assert(#s.movements()==2 and s.movements()[2]==leg.destination and leg.deadline==deadline)
 end)
 test('same-frame queue blocks clearance',function()
     local s=scene(true)
     submit(s)
     clearWL(s)
-    exit(s,'field-clearance')
+    exit(s,'lane-reentry-unsafe')
     s.bot.v.queued=1
     local before=#s.actions
     s.roam.Think()
@@ -236,13 +236,13 @@ test('root prevents real movement receipt',function()
     s.bot.v.rooted=false
     release(s)
 end)
-test('non-field emergency cannot own a leg',function()
+test('non-field emergency also owns one shared safety leg',function()
     local s=scene()
     s.bot.v.hp,s.bot.v.modifiers=40,{}
     assert(s.roam.GetDesire()==1.25)
     s.bot.v.mode=16
     s.roam.Think()
-    assert(#s.movements()==1 and not s.bot.publicLaneRetreat)
+    assert(#s.movements()==1 and s.bot.publicLaneRetreat.sideSafety)
     clearDK(s)
     release(s)
 end)
@@ -335,7 +335,7 @@ test('WL extended-window trace contains the arrived handoff',function()
     s.bot.xingyiLaneSafetyTrace=true
     submit(s)
     clearWL(s)
-    exit(s,'field-clearance')
+    exit(s,'lane-reentry-unsafe')
     s.roam.Think()
     local found=false
     for _,line in ipairs(logs) do

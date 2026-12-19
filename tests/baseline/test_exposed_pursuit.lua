@@ -2,6 +2,7 @@
 -- 208 three-second risk, 84 from creeps. Nearby unit inputs are fitted
 -- from adjacent frames. 110 is a controlled public mana sample between
 -- the 109 seen at 346.333 and blast release at 347.133, not a log claim.
+local shared=dofile('tests/baseline/side_safety_assertions.lua')
 local opening=dofile('tests/baseline/opening_trade_fixture.lua')
 local ability=dofile('tests/baseline/patch742_fixture.lua')('skeleton_king').ability
 local function forbidden() error('private or hidden input') end
@@ -103,7 +104,8 @@ for _,action in ipairs({4,0,1}) do
         end
         step(s,.3)
         s.bot.v.x,s.bot.v.y=leg.destination.x,leg.destination.y
-        assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+        local r=shared.pending(s,leg)
+        assert(r.laneExit and leg.completed and #s.movements()==1)
         for _,order in ipairs(s.actions) do assert(order[1]=='move' or order[1]=='target') end
     end)
 end

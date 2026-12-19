@@ -586,7 +586,7 @@ function Think()
         if emergency and bot:HasModifier("modifier_teleporting") then
             bot:Action_ClearActions(true)
         end
-        if J.CanNotUseAction(bot, emergency) or bot:IsRooted()
+        if J.CanNotUseAction(bot, emergency) or bot:IsRooted() or bot:GetCurrentActiveAbility()
             or (not emergency and J.IsAttacking(bot)) then return end
         if not alternate and exit and exit.reason == "finish-retreat-leg"
             and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then return end

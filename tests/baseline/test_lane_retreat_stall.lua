@@ -220,10 +220,11 @@ test('nonlethal pressure does not own a new movement',function()
     local s,v=scene()
     s:advance()
     v.hp=820
-    s:poll(532.5);s:one()
+    s:poll(532.5)
+    assert(#s.movements()==1 and not s.bot.publicLaneRetreat,'restored reserve retained a movement owner')
 end)
 for _,c in ipairs({
-    {'stun','stunned',true},{'hex','hexed',true},{'root','rooted',true},
+    {'stun','stunned',true},{'root','rooted',true},
     {'nightmare','nightmared',true},{'channel','channel',true},
     {'ability in progress','using',true},{'cast','casting',true},
     {'queue','queued',1},{'attack target','attackTarget',{}},{'other target','target',{}},
@@ -243,6 +244,11 @@ for _,c in ipairs({
         s:poll(532.6);s:one()
     end)
 end
+test('Hex can move and may use the same one-time confirmed idle correction',function()
+    local s,v=scene();s:advance();v.hexed=true;s:poll(532.5)
+    assert(#s.movements()==2 and s.bot.publicLaneRetreat==s.leg and s.leg.deadline==s.untilAt)
+    s:poll(532.6);assert(#s.movements()==2)
+end)
 test('same-frame drift to idle action with a pending move cannot duplicate or clear the redirect',function()
     local s,v=scene()
     s:advance()

@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "33ae8bfd643db7a6a80bbf69b61ba0b3767de4bcaebdd992cc1ddfae2f392932",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "5bad48dd79360a502208d9344d336b85f558f478c0c20f18e7efcb799371a4a7",
+    "mode_team_roam_generic.lua": "5dd20ed6ff628b85e66f4b25ed16eb96532c417768f4c458ab4529f20a9c43f5",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "ad5e7b6c0b8288bf8763cd9120a806bf49cf14606f382c0a2e75c091fd7af612"
+    "FunLib/jmz_func.lua": "b59ec5fdd8cec2e82e6abc0c33aec9bcdeda0a185c003787ad82e8743899860d"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -851,6 +851,15 @@
           "SELF-PEEL-MOTION-FEASIBILITY"
         ],
         "patchSha256": "ddf8697e44edbbc93117f4075fb4bb33c9183e362dc5c77b306365316f937e53"
+      },
+      {
+        "kind": "side-lane-safety-owner",
+        "issues": [
+          "SIDE-LANE-SAFETY-OWNER",
+          "NONPILOT-RESERVE-EXIT",
+          "EMERGENCY-REGULAR-HANDOFF"
+        ],
+        "patchSha256": "4ad5697c9758a4fc58c6c2a8e075cbb735b977e6a6290647d1f6430ee8056e56"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1956,6 +1965,15 @@
           "RETREAT-ACTIVE-MODE-RECEIPT"
         ],
         "patchSha256": "306ea5f2dc23568c30d3ba66f6bd26f4281472d60a16663b7d38f61dd8eaba5d"
+      },
+      {
+        "kind": "side-lane-safety-owner",
+        "issues": [
+          "SIDE-LANE-SAFETY-OWNER",
+          "NONPILOT-RESERVE-EXIT",
+          "EMERGENCY-REGULAR-HANDOFF"
+        ],
+        "patchSha256": "4ad5697c9758a4fc58c6c2a8e075cbb735b977e6a6290647d1f6430ee8056e56"
       }
     ],
     "mode_rune_generic.lua": [
@@ -2109,19 +2127,19 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 186,
-    "luaTestEntries": 100,
-    "behaviorChecks": 4313,
+    "lua51Syntax": 188,
+    "luaTestEntries": 101,
+    "behaviorChecks": 4359,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
-    "liveMatch": true,
-    "liveMatchHeroCount": 5,
+    "liveMatch": false,
+    "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R404/current89b2 normal10minutes,mirror-66/+452/0:1/team+1956;1normal0numericpass;nonpilot reserve exit coverage confirmed open,shared duty rewrite next.4313/186/100strict unchanged;no build.",
-    "expectedBehaviorChecks": 4313,
+    "status": "Shared side-lane safety owner:4359 behavior/188Lua5.1syntax/101entries strict;46new cases;R404samepair0/2to2/0;51pursuit+37action diagnostic equivalence;no build;0new live. R402 mid and R403 SS upstream review remain open;no client match.",
+    "expectedBehaviorChecks": 4359,
     "lastCompleteVerification": {
-      "behaviorParent": "4669514078dae6f7cb7cfa276d7ae3b419d4c18b",
+      "behaviorParent": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "6789d290fa84feaba560512337385849dc6d43b9a3342e1c34944e0a469e7ff2",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2135,7 +2153,7 @@
         "mode_rune_generic.lua": "33ae8bfd643db7a6a80bbf69b61ba0b3767de4bcaebdd992cc1ddfae2f392932",
         "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
         "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-        "mode_team_roam_generic.lua": "5bad48dd79360a502208d9344d336b85f558f478c0c20f18e7efcb799371a4a7",
+        "mode_team_roam_generic.lua": "5dd20ed6ff628b85e66f4b25ed16eb96532c417768f4c458ab4529f20a9c43f5",
         "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
         "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
         "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -2198,17 +2216,18 @@
         "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
         "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-        "FunLib/jmz_func.lua": "ad5e7b6c0b8288bf8763cd9120a806bf49cf14606f382c0a2e75c091fd7af612"
+        "FunLib/jmz_func.lua": "b59ec5fdd8cec2e82e6abc0c33aec9bcdeda0a185c003787ad82e8743899860d"
       },
-      "lua51Syntax": 186,
-      "luaTestEntries": 100,
-      "behaviorChecks": 4313,
-      "fullLogSha256": "ebd1b0261bfe5b6d344410938d55fbab32a5fead1f7a1e786dbb68e28850c0f4",
+      "lua51Syntax": 188,
+      "luaTestEntries": 101,
+      "behaviorChecks": 4359,
+      "fullLogSha256": "9d2f245cc2ff9b1d37326f7b7c855c1d40bd31a9ef727e047231b60befeccdde",
+      "verificationInputsSha256": "b47696da49c7ce8a5b6329c27efcc2cd8a32569d3217bedb0defdbc4a85364d7",
       "noBuild": true,
       "newBehaviorLiveMatches": 0
     },
-    "targetedBehaviorChecks": 304,
-    "targetedLuaTestEntries": 10,
+    "targetedBehaviorChecks": 46,
+    "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
@@ -2229,7 +2248,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "ebd1b0261bfe5b6d344410938d55fbab32a5fead1f7a1e786dbb68e28850c0f4",
+    "fullLogSha256": "9d2f245cc2ff9b1d37326f7b7c855c1d40bd31a9ef727e047231b60befeccdde",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2276,6 +2295,17 @@
       "qualifiedCatalogueOnlyFocus": 0
     },
     "currentBehaviorRuntimeEvidence": {
+      "behaviorCommit": "pending behavior commit",
+      "behaviorParent": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
+      "sourceFilesSHA256": {
+        "FunLib/jmz_func.lua": "b59ec5fdd8cec2e82e6abc0c33aec9bcdeda0a185c003787ad82e8743899860d",
+        "mode_team_roam_generic.lua": "5dd20ed6ff628b85e66f4b25ed16eb96532c417768f4c458ab4529f20a9c43f5"
+      },
+      "normalMatches": 0,
+      "numericPasses": 0,
+      "status": "unplayed"
+    },
+    "priorBehaviorRuntimeEvidence": {
       "code": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
       "round": 404,
       "matchId": "9155646115",
@@ -2368,15 +2398,6 @@
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
         "FunLib/jmz_func.lua": "ad5e7b6c0b8288bf8763cd9120a806bf49cf14606f382c0a2e75c091fd7af612"
       }
-    },
-    "priorBehaviorRuntimeEvidence": {
-      "behavior": "69c6eefeaf54024cfeb561d4f51f0ec039a897b2",
-      "normalGames": 1,
-      "numericPasses": 0,
-      "stageComplete": false,
-      "scope": "R403normal fails allfour gates;visible active Headshot original numeric budget1qualifiedepisode observed;Warlock withdrawal/Tango nonpilot refresh omission offline80passed2failed pending fix.",
-      "matchId": "9155463811",
-      "round": 403
     },
     "ownChannelDuration": {
       "issue": "OWN-CHANNEL-DURATION-COLD-ZERO",
@@ -2488,6 +2509,43 @@
       "lua51Syntax": 186,
       "luaTestEntries": 100,
       "fullLogSha256": "ebd1b0261bfe5b6d344410938d55fbab32a5fead1f7a1e786dbb68e28850c0f4"
+    },
+    "sideLaneSafety": {
+      "behaviorParent": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
+      "implementation": "shared safety admission,issued leg,continuation/reentry;proactive pilot policy preserved",
+      "targetedNewCases": 46,
+      "newBehaviorLiveMatches": 0,
+      "completeSuitePassed": true,
+      "noBuild": true,
+      "rollback": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
+      "strictOrigin": true,
+      "fullBehaviorChecks": 4359,
+      "lua51Syntax": 188,
+      "luaTestEntries": 101,
+      "fullLogSha256": "9d2f245cc2ff9b1d37326f7b7c855c1d40bd31a9ef727e047231b60befeccdde",
+      "verificationInputsSha256": "b47696da49c7ce8a5b6329c27efcc2cd8a32569d3217bedb0defdbc4a85364d7",
+      "samePairSha256": "78cadbe0dccf7b3f96c5e0081e368b11ebfd7cfc0fa5ca0e9479123e3c67929d",
+      "oldPair": {
+        "passed": 0,
+        "failed": 2
+      },
+      "newPair": {
+        "passed": 2,
+        "failed": 0
+      },
+      "diagnosticProof": {
+        "originalBodySha256": "31efd44f8984ba0cb3a7016e9a9b06ff93caf4b595760b9216b4575e315ad499",
+        "instrumentedBodySha256": "1e0c2dfed47cdbe4b2602a0b8f90cef0e41f3a222b614bc0e3c4703c28dea6ca",
+        "inverseEqualsSource": true,
+        "predicateWrappers": 17,
+        "scope": "pursuit-admission-only",
+        "sourceFileSHA256": "b59ec5fdd8cec2e82e6abc0c33aec9bcdeda0a185c003787ad82e8743899860d",
+        "nativeActionSites": 422,
+        "actionReceiptTests": 37,
+        "pursuitEquivalenceChecks": 51,
+        "frozenSyntax": 76,
+        "logSHA256": "3d3d968181320a88b790b6a1e72dfa339e118013f1d0ba6aa300006853051ae2"
+      }
     }
   },
   "liveMatches": [

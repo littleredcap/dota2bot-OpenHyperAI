@@ -3,6 +3,7 @@
 -- at 328.733 and projectile to WK at 329.000. Hero positions and health
 -- are recorded, enemy locations approximated from adjacent replay frames.
 -- Attack timing and mitigation fit the two budgets, not hidden cooldowns.
+local shared=dofile('tests/baseline/side_safety_assertions.lua')
 local opening=dofile('tests/baseline/opening_trade_fixture.lua')
 local ability=dofile('tests/baseline/patch742_fixture.lua')('shadow_shaman').ability
 local function forbidden() error('hidden or private input') end
@@ -76,9 +77,7 @@ local function finish(s)
     assert(r.laneExit.destination==s.first and s.roam.GetDesire()==1.10)
 end
 local function release(s)
-    local count=#s.actions
-    local panic,r=s.j.ShouldDisengageLane(s.bot)
-    assert(not panic and r and not r.laneExit and #s.actions==count,'unexpected retreat continuation')
+    shared.pending(s) -- actual receipt, current reserve, original deadline and no query-side writes
 end
 local function fog(s)
     s.ss.v.hidden=true
@@ -104,7 +103,7 @@ test('328.067 to 328.400 public danger crosses only the lethal threshold',functi
     assert(after.heroThreatSources[s.wk] and after.heroThreatSources[s.ss])
     assert(s.bot:GetHealth()+3*s.bot:GetHealthRegen()-after.damage<.30*s.bot:GetMaxHealth())
 end)
-test('keep only the already submitted route until arrival',function()
+test('arrival rechecks survival before ending the submitted route',function()
     local s=live()
     local receipt=assert(s.bot.publicLaneRetreat,'no movement receipt')
     assert(receipt.started==328.067 and receipt.destination==s.first)
@@ -124,7 +123,7 @@ test('keep only the already submitted route until arrival',function()
     b.x,b.y=s.first.x,s.first.y
     s.wk.v.y,s.ss.v.y=s.wk.v.y-dy,s.ss.v.y-dy
     release(s)
-    assert(not s.bot.publicLaneRetreat,'arrival retained a stale leg')
+    assert(s.bot.publicLaneRetreat==receipt and receipt.completed,'arrival was not recorded before re-entry')
     s.clock=329.9
     release(s)
     assert(#s.movements()==1)
@@ -277,8 +276,10 @@ for _,case in ipairs({
         case[2](s)
         local n=#s.actions
         s.roam.Think()
-        assert(#s.actions==n and #s.movements()==1)
-        assert(not s.bot.publicLaneRetreat,'stale escape after action changed')
+        if case[1]=='not walking' then
+            assert(#s.movements()==2 and s.movements()[2]==s.first,'stopped unsafe order did not resume its original point')
+        else assert(#s.actions==n and #s.movements()==1) end
+        assert(s.bot.publicLaneRetreat and s.bot.publicLaneRetreat.sideSafety,'a changed action erased the actual safety owner')
     end)
 end
 print(string.format('Lane emergency leg: %d passed, %d failed',passed,#failed))

@@ -197,7 +197,17 @@ return function(hero, choice, outfit)
         GetGameState=function()return 2 end,GAME_STATE_PRE_GAME=1,GAME_STATE_GAME_IN_PROGRESS=2},{__index=_G})
     e.GetLinearProjectiles=function()return s.linear or {}end
     e._G=e;e.require=function()return {}end
+    e.IsLocationPassable=function()return true end
     local j=setfenv(assert(loadfile(root..'/FunLib/jmz_func.lua')),e)()
+    -- Native Vectors support arithmetic; this fixture uses plain coordinate
+    -- tables. Supply the same finite geometry to newly exercised safety routes.
+    j.GetLocationTowardDistanceLocation=function(u,to,step)
+        local from=u:GetLocation()
+        local dx,dy=to.x-from.x,to.y-from.y
+        local d=math.sqrt(dx*dx+dy*dy)
+        if d==0 then return {x=from.x,y=from.y} end
+        return {x=from.x+dx/d*step,y=from.y+dy/d*step}
+    end
     j.Skill=setfenv(assert(loadfile(root..'/FunLib/aba_skill.lua')),e)()
     j.Item.GetOutfitType=function()return outfit or 'outfit_carry'end
     j.Role.IsPvNMode=function()return false end;j.Role.IsAllShadow=function()return false end

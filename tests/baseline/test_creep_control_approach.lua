@@ -1,6 +1,7 @@
 -- R394 490.133 geometry/health are replay observations. Attack cadence,
 -- mitigation and the lack of recent damage are controlled inputs. Do not
 -- treat this offline scene as an exact trace of the engine callback.
+local shared=dofile('tests/baseline/side_safety_assertions.lua')
 local opening=dofile('tests/baseline/opening_trade_fixture.lua')
 local data=dofile('tests/baseline/patch742_fixture.lua')('dragon_knight')
 local function forbidden()error('private or hidden read')end
@@ -186,20 +187,23 @@ test('actual observed control release prevents a later resource exit',function()
  assert(h.untilReady.dragon_knight_dragon_tail and h.untilReady.dragon_knight_dragon_tail.at>s.clock)
  local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit and #s.actions==0)
 end)
-test('single leg releases when one source disappears',function()
+test('a source disappearance is rechecked by common safety',function()
  local s=scene();pick(s);s.roam.Think();local count=#s.movements()
  step(s,.2);s.bot.v.action=2;s.enemies={s.wl}
- s.roam.Think();assert(#s.movements()==count and not s.bot.publicLaneRetreat)
+ local leg=s.bot.publicLaneRetreat;shared.pending(s,leg)
+ s.roam.Think();assert(#s.movements()==count and s.bot.publicLaneRetreat==leg)
 end)
 test('single leg does not renew on expiry',function()
  local s=scene();pick(s);s.roam.Think();local leg=assert(s.bot.publicLaneRetreat)
  step(s,leg.deadline-s.clock+.01);s.bot.v.action=2;s.bot.v.hp=950
  s.roam.Think();assert(#s.movements()==1 and not s.bot.publicLaneRetreat)
 end)
-test('single leg releases after contact',function()
+test('arrival rechecks common survival before returning to resource approach',function()
  local s=scene();pick(s);s.roam.Think();local leg=assert(s.bot.publicLaneRetreat)
  step(s,.2);s.bot.v.action=2;s.bot.v.x,s.bot.v.y=leg.destination.x,leg.destination.y
- s.roam.Think();assert(#s.movements()==1 and not s.bot.publicLaneRetreat)
+ local r=shared.pending(s,leg)
+ assert(r.laneExit and r.reentryDamage and leg.completed)
+ s.roam.Think();assert(#s.movements()==2 and s.bot.publicLaneRetreat~=leg)
 end)
 test('death consumes a pending actual-mode receipt',function()
  local s=scene();pick(s);s.bot.v.dead=true;s.roam.Think()

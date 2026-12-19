@@ -1,0 +1,825 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "89b2e81999f3ca00bd0aa457e5d48a2324521e36",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "ad5e7b6c0b8288bf8763cd9120a806bf49cf14606f382c0a2e75c091fd7af612",
+      "resultSha256": "b59ec5fdd8cec2e82e6abc0c33aec9bcdeda0a185c003787ad82e8743899860d",
+      "issues": [
+        "SIDE-LANE-SAFETY-OWNER",
+        "NONPILOT-RESERVE-EXIT",
+        "EMERGENCY-REGULAR-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 889,
+          "before": [],
+          "after": [
+            "-- Safety observation is wider than proactive poke eligibility. Read only\r\n",
+            "-- the controlled side-lane actor; retain the original pilot observations\r\n",
+            "-- used by their other policies and an already-issued leg across minute ten.\r\n",
+            "local function observesLaneSafety(bot,at)\r\n",
+            "    if at<0 then return false end\r\n",
+            "    if at<600 and openingTradeActors[bot:GetUnitName()] then return true end\r\n",
+            "    if bot~=GetBot() or type(bot.GetAssignedLane)~=\"function\" then return false end\r\n",
+            "    local lane=bot:GetAssignedLane()\r\n",
+            "    if lane==nil or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end\r\n",
+            "    local leg=bot.publicLaneRetreat\r\n",
+            "    return bot:IsAlive() and bot:DistanceFromFountain()>750\r\n",
+            "        and (at<600 or (leg and leg.sideSafety and at>=leg.started and at<leg.deadline)) or false\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1362,
+          "before": [
+            "    local laneWindow=at>=0 and at<600 and openingTradeActors[bot:GetUnitName()]\r\n"
+          ],
+          "after": [
+            "    local laneWindow=observesLaneSafety(bot,at)\r\n"
+          ]
+        },
+        {
+          "startLine": 1835,
+          "before": [
+            "    local captureLaneContacts = DotaTime() >= 0 and DotaTime() < 600\r\n",
+            "        and openingTradeActors[bot:GetUnitName()]\r\n"
+          ],
+          "after": [
+            "    local captureLaneContacts = observesLaneSafety(bot,DotaTime())\r\n"
+          ]
+        },
+        {
+          "startLine": 2626,
+          "before": [
+            "-- Open the short-trade retreat handoff for the two pilot heroes only, in\r\n",
+            "-- either side lane. The same post-trade reserve is used by lane poke below.\r\n"
+          ],
+          "after": [
+            "-- Shared side-lane safety owns withdrawal and re-entry. Proactive poke\r\n",
+            "-- keeps its separate pilot eligibility and uses the same reserve.\r\n"
+          ]
+        },
+        {
+          "startLine": 2646,
+          "before": [
+            "-- Emergency movement must not bypass the existing route screening merely\r\n",
+            "-- because a hero is outside the two ordinary short-trade pilot actors.\r\n",
+            "-- Admission and the selected writer share this opening side-lane scope.\r\n"
+          ],
+          "after": [
+            "-- An issued safety leg keeps its original route and deadline across the\r\n",
+            "-- lane-window boundary. It cannot admit another leg after minute ten.\r\n",
+            "local function ownsSideLaneLeg(bot,at)\r\n",
+            "    local leg=bot.publicLaneRetreat\r\n",
+            "    return leg and leg.sideSafety and bot:IsAlive() and at>=leg.started\r\n",
+            "        and at<leg.deadline and bot:GetAssignedLane()==leg.lane\r\n",
+            "        and bot:DistanceFromFountain()>750 or false\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2650,
+          "before": [
+            "    return inSideLaneWindow(bot,DotaTime())\r\n"
+          ],
+          "after": [
+            "    return inSideLaneWindow(bot,DotaTime()) or ownsSideLaneLeg(bot,DotaTime())\r\n"
+          ]
+        },
+        {
+          "startLine": 2883,
+          "before": [
+            "        or at<=leg.started or at>=leg.deadline or not eligibleForTradeRetreat(bot,at)\r\n"
+          ],
+          "after": [
+            "        or at<=leg.started or at>=leg.deadline or not ownsSideLaneLeg(bot,at)\r\n"
+          ]
+        },
+        {
+          "startLine": 2888,
+          "before": [
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed()\r\n"
+          ],
+          "after": [
+            "        or J.CanNotUseAction(bot) or bot:IsRooted()\r\n"
+          ]
+        },
+        {
+          "startLine": 3492,
+          "before": [
+            "-- One bounded side-lane pursuit-exit leg. Visible tower exposure and the\r\n",
+            "-- current low survival reserve admit ranged heroes too. A launched shot may\r\n",
+            "-- outlive tower target lock; do not require planned towerDamage to be positive.\r\n",
+            "-- Ordinary melee crossfire and trade pilots stay bounded.\r\n",
+            "-- No extra writer, remembered contact, attack or deadline renewal.\r\n",
+            "local function meleePursuitExit(bot,risk,at,previous,selected)\r\n"
+          ],
+          "after": [
+            "-- Predictive pursuit admission only; continuation belongs to shared side\r\n",
+            "-- safety. Visible tower exposure admits ranged heroes too. A launched shot\r\n",
+            "-- can outlive tower lock, so planned towerDamage need not be positive.\r\n",
+            "-- Ordinary melee crossfire and proactive pilot policy keep their scope.\r\n",
+            "local function pursuitSafetyCandidate(bot,risk,at,selected)\r\n",
+            "    if eligibleForTradeRetreat(bot,at) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3500,
+          "before": [
+            "    if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and (picked or previous)))\r\n"
+          ],
+          "after": [
+            "    if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and picked))\r\n"
+          ]
+        },
+        {
+          "startLine": 3508,
+          "before": [
+            "    if previous then\r\n",
+            "        if not previous.meleePursuit or at < previous.started or at >= previous.deadline\r\n",
+            "            or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance\r\n",
+            "            or action ~= BOT_ACTION_TYPE_MOVE_TO or target ~= nil\r\n",
+            "            or not IsLocationPassable(previous.destination) then return nil end\r\n",
+            "        -- Do not replace an active emergency order merely because an\r\n",
+            "        -- interceptor is still alongside during the first turn. Once lethal\r\n",
+            "        -- danger clears, continuation is voluntary and needs a safe route.\r\n",
+            "        if not risk.disengage and (J.HasLaningCreepShot(bot,0.1,true)\r\n",
+            "            or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination) then return nil end\r\n",
+            "        return {destination=previous.destination,reason=\"finish-retreat-leg\",meleePursuit=true}\r\n",
+            "    end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 3659,
+          "before": [
+            "local function controlExposureExit(bot,risk,at,previous,selected)\r\n"
+          ],
+          "after": [
+            "local function controlSafetyCandidate(bot,risk,at,selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 3661,
+          "before": [
+            "    -- A lethal sample can persist between issuing the movement and\r\n",
+            "    -- leaving enemy range. The emergency keeps its original priority.\r\n",
+            "    local follow=previous and previous.crossfireLeg\r\n",
+            "    if not inSideLaneWindow(bot,at) or risk.heroDamage<=0\r\n",
+            "        or (risk.disengage and not (follow and risk.lethal and not risk.fieldPresent)) then return nil end\r\n",
+            "    if follow and at==previous.started and not bot:GetTarget()\r\n",
+            "        and not bot:GetAttackTarget() and not bot:GetCurrentActiveAbility() then\r\n",
+            "        return {destination=previous.destination,reason=\"finish-retreat-leg\",controlExposure=true,justSubmitted=true}\r\n",
+            "    end\r\n"
+          ],
+          "after": [
+            "    if not inSideLaneWindow(bot,at) or risk.heroDamage<=0 or risk.disengage then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3673,
+          "before": [
+            "    if previous then\r\n",
+            "        if previous.crossfireLeg and not lowCrossfireReserve(bot,risk) then return nil end\r\n",
+            "        if not previous.controlExposure or at<previous.started or at>=previous.deadline\r\n",
+            "            or GetUnitToLocationDistance(bot,previous.destination)<=laneRetreatArrivalDistance\r\n",
+            "            or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO or bot:GetTarget()\r\n",
+            "            or selectLaneRetreatWaypoint(bot,previous,risk,true)~=previous.destination then return nil end\r\n",
+            "        return {destination=previous.destination,reason=\"finish-retreat-leg\",controlExposure=true}\r\n",
+            "    end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 3752,
+          "before": [
+            "-- A ground modifier ending releases the emergency immediately. It does\r\n",
+            "-- not establish that stepping back into the fight is safe. Only an actual\r\n",
+            "-- side-lane escape order owns its remaining route, and at most one more\r\n",
+            "-- screened step. Never derive field position or enemy state through fog.\r\n",
+            "local function sideFieldHandoff(bot, risk, at, leg)\r\n",
+            "    if not inSideLaneWindow(bot,at) or at<leg.started or at>=leg.deadline then return nil end\r\n",
+            "    local arrived=GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance\r\n",
+            "    if risk.disengage then\r\n",
+            "        -- Preserve the active emergency move, even if the slow flickers.\r\n",
+            "        -- A different emergency or a stopped order needs a fresh decision.\r\n",
+            "        if not arrived and risk.fieldPresent and not bot:GetTarget()\r\n",
+            "            and bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "            and selectLaneRetreatWaypoint(bot,leg,risk,true)==leg.destination then\r\n",
+            "            return {destination=leg.destination,reason=\"finish-retreat-leg\",sideField=true}\r\n",
+            "        end\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    if (arrived and leg.fieldClearance) or bot:GetTarget() or bot:GetAttackTarget()\r\n",
+            "        or risk.heroDamage<=0 or not bot:WasRecentlyDamagedByAnyHero(laneTradeRiskWindow) then return nil end\r\n",
+            "    if J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot)\r\n",
+            "        or bot:GetCurrentActiveAbility() then return nil,true end\r\n",
+            "    local hp,reserve=bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "    if J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "    local window,damage=laneTradeRiskWindow,risk.damage\r\n",
+            "    if hp-damage>=reserve then\r\n",
+            "        window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())\r\n",
+            "        damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage\r\n",
+            "    end\r\n",
+            "    risk.reentryWindow,risk.reentryDamage=window,damage\r\n",
+            "    risk.reentryLeg,risk.reentryOutcome=arrived and \"arrived\" or \"walking\",\"release\"\r\n",
+            "    if hp-damage>=reserve then return nil end\r\n",
+            "    if not arrived then\r\n",
+            "        if selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return nil end\r\n",
+            "        risk.reentryOutcome=\"finish-leg\"\r\n",
+            "        return {destination=leg.destination,reason=\"finish-retreat-leg\",sideField=true}\r\n",
+            "    end\r\n",
+            "    local nextPoint=selectLaneRetreatWaypoint(bot,leg,risk)\r\n",
+            "    risk.reentryOutcome=nextPoint and \"new-waypoint\" or \"no-waypoint\"\r\n",
+            "    if nextPoint then\r\n",
+            "        return {destination=nextPoint,reason=\"field-clearance\",sideField=true,fieldClearance=true}\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 3801,
+          "before": [
+            "    if at<leg.at or at-leg.at>laneTradeRiskWindow or not eligibleForTradeRetreat(bot,at)\r\n"
+          ],
+          "after": [
+            "    if at<leg.at or at-leg.at>laneTradeRiskWindow or not inSideLaneWindow(bot,at)\r\n"
+          ]
+        },
+        {
+          "startLine": 3836,
+          "before": [
+            "local function uncoveredTowerReturn(bot,risk,at,previous,selected)\r\n"
+          ],
+          "after": [
+            "local function towerReturnSafetyCandidate(bot,risk,at,selected)\r\n",
+            "    if eligibleForTradeRetreat(bot,at) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3840,
+          "before": [
+            "    local leg=previous and previous.towerReturn\r\n",
+            "    local justSent=leg and previous.started==at\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 3844,
+          "before": [
+            "    if mode==BOT_MODE_TEAM_ROAM and not (picked or leg) then return nil end\r\n"
+          ],
+          "after": [
+            "    if mode==BOT_MODE_TEAM_ROAM and not picked then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3848,
+          "before": [
+            "            and not ((picked or justSent) and action==BOT_ACTION_TYPE_NONE))\r\n"
+          ],
+          "after": [
+            "            and not (picked and action==BOT_ACTION_TYPE_NONE))\r\n"
+          ]
+        },
+        {
+          "startLine": 3881,
+          "before": [
+            "    if leg then\r\n",
+            "        if leg==name and mode==BOT_MODE_TEAM_ROAM and (justSent or action==BOT_ACTION_TYPE_MOVE_TO)\r\n",
+            "            and at>=previous.started and at<previous.deadline\r\n",
+            "            and GetUnitToLocationDistance(bot,previous.destination)>laneRetreatArrivalDistance\r\n",
+            "            and selectLaneRetreatWaypoint(bot,previous,risk,true)==previous.destination then\r\n",
+            "            return {reason=\"finish-retreat-leg\",destination=previous.destination,towerReturn=name,justSubmitted=justSent}\r\n",
+            "        end\r\n",
+            "        return nil\r\n",
+            "    end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 3963,
+          "before": [
+            "local function laneTradeExit(bot, risk, at, selected)\r\n",
+            "    local previous = bot.publicLaneRetreat\r\n",
+            "    if not previous and bot.publicLaneRelease then\r\n",
+            "        local exit=checkLaneReturn(bot,risk,at,selected)\r\n",
+            "        if exit then return exit end\r\n"
+          ],
+          "after": [
+            "-- Ordinary safety is independent of a farm target, hero name and attack\r\n",
+            "-- target bookkeeping. Preserve commitments and ready economic opportunities;\r\n",
+            "-- the original writer retains the existing emergency priority.\r\n",
+            "local function ordinarySideSafetyCandidate(bot,risk,at,selected)\r\n",
+            "    if risk.disengage or J.CanNotUseAction(bot) or bot:IsRooted()\r\n",
+            "        or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() then return nil end\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    if mode~=BOT_MODE_LANING and mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_RETREAT\r\n",
+            "        and mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_EVASIVE_MANEUVERS\r\n",
+            "        and mode~=BOT_MODE_PUSH_TOWER_TOP and mode~=BOT_MODE_PUSH_TOWER_MID\r\n",
+            "        and mode~=BOT_MODE_PUSH_TOWER_BOT then return nil end\r\n",
+            "    if type(selected)==\"table\" and selected.sideSafety\r\n",
+            "        and not freshRetreatSelection(bot,selected,at) then return nil end\r\n",
+            "    local reserve=bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "    if bot:GetHealth()-risk.damage>=reserve then return nil end\r\n",
+            "    local hero=(risk.heroDamage or 0)>0\r\n",
+            "    local tower=(risk.towerDamage or 0)>0\r\n",
+            "    if not hero and not tower and not risk.fieldPresent then return nil end\r\n",
+            "    local reason\r\n",
+            "    if (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then\r\n",
+            "        reason=\"trade-survival-reserve\"\r\n"
+          ]
+        },
+        {
+          "startLine": 3969,
+          "before": [
+            "    if previous and previous.sideField then\r\n",
+            "        local exit,hold=sideFieldHandoff(bot,risk,at,previous)\r\n",
+            "        if exit or hold then return exit end\r\n",
+            "        previous=nil\r\n"
+          ],
+          "after": [
+            "    if not reason then return nil end\r\n",
+            "    -- A survivable ordinary exchange may finish a ready in-range last hit\r\n",
+            "    -- or deny. Hex/disarm cannot use that opportunity to hold movement.\r\n",
+            "    if not bot:IsHexed() and not bot:IsDisarmed() then\r\n",
+            "        if J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "        local target=bot:GetTarget() or bot:GetAttackTarget()\r\n",
+            "        if J.IsValidHero(target) and target:CanBeSeen() and target:GetTeam()==GetOpposingTeam()\r\n",
+            "            and GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50\r\n",
+            "            and J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end\r\n",
+            "    end\r\n",
+            "    local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "    if point then return {destination=point,reason=camp and \"avoid-camp-while-retreating\" or reason,pickedAt=at} end\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function sideSafetyIntent(intent)\r\n",
+            "    if intent then intent.sideSafety=true end\r\n",
+            "    return intent\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- One continuation/re-entry owner for every actually submitted side-lane\r\n",
+            "-- safety move. Predictive admissions above no longer own a second controller.\r\n",
+            "local function continueSideSafety(bot,risk,at,leg)\r\n",
+            "    if not bot:IsAlive() or at<leg.started or bot:GetAssignedLane()~=leg.lane\r\n",
+            "        or bot:DistanceFromFountain()<=750 then\r\n"
+          ]
+        },
+        {
+          "startLine": 3974,
+          "before": [],
+          "after": [
+            "        return nil\r\n"
+          ]
+        },
+        {
+          "startLine": 3975,
+          "before": [
+            "    if (previous and previous.controlExposure) or (not previous and risk.heroDamage>0 and at>=0 and at<600) then\r\n",
+            "        local exit=controlExposureExit(bot,risk,at,previous,selected)\r\n",
+            "        if exit then return exit end\r\n",
+            "        if previous then previous=nil;bot.publicLaneRetreat=nil end\r\n"
+          ],
+          "after": [
+            "    local arrived=leg.completed or GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance\r\n",
+            "    if arrived then leg.completed=true end\r\n",
+            "    if at>=600 and (arrived or at>=leg.deadline) then\r\n",
+            "        bot.publicLaneRetreat=nil\r\n",
+            "        return nil\r\n"
+          ]
+        },
+        {
+          "startLine": 3980,
+          "before": [
+            "    if not eligibleForTradeRetreat(bot, at) or (previous and at < previous.started) then\r\n",
+            "        local exit = midFieldTradeExit(bot,risk,at,previous,selected)\r\n",
+            "        if not exit then\r\n",
+            "            exit = meleePursuitExit(bot,risk,at,previous,selected)\r\n",
+            "        end\r\n",
+            "        if not exit and (not previous or previous.towerReturn) then\r\n",
+            "            exit=uncoveredTowerReturn(bot,risk,at,previous,selected)\r\n",
+            "        end\r\n",
+            "        if not exit then bot.publicLaneRetreat = nil end\r\n",
+            "        bot.publicSummonTowerStep = nil\r\n",
+            "        return exit\r\n"
+          ],
+          "after": [
+            "    -- A brief defensive invulnerability is not visible enemy clearance.\r\n",
+            "    -- Retain observed contact without refreshing it from zero own damage;\r\n",
+            "    -- the actual issued deadline still bounds this hold.\r\n",
+            "    if bot:IsInvulnerable() then\r\n",
+            "        if at>=leg.deadline then bot.publicLaneRetreat=nil end\r\n",
+            "        return nil\r\n"
+          ]
+        },
+        {
+          "startLine": 3992,
+          "before": [
+            "    local remembered = previous and laneExitContactBudget(bot,previous,risk,at) or 0\r\n",
+            "    if previous and not previous.completed then\r\n",
+            "        if previous.afterEscape and previous.started==at then\r\n",
+            "            return {destination=previous.destination,reason=\"finish-retreat-leg\",justSubmitted=true}\r\n",
+            "        end\r\n",
+            "        if GetUnitToLocationDistance(bot, previous.destination) <= laneRetreatArrivalDistance then\r\n",
+            "            previous.completed = true\r\n",
+            "        elseif at < previous.deadline then\r\n",
+            "            local destination=selectLaneRetreatWaypoint(bot,previous,risk,true)\r\n",
+            "            if destination then\r\n",
+            "                return {destination=destination,reason=destination==previous.destination\r\n",
+            "                    and \"finish-retreat-leg\" or \"retreat-route-changed\"}\r\n",
+            "            end\r\n"
+          ],
+          "after": [
+            "    local remembered=laneExitContactBudget(bot,leg,risk,at)\r\n",
+            "    if leg.started==at then\r\n",
+            "        return sideSafetyIntent({destination=leg.destination,reason=\"finish-retreat-leg\",justSubmitted=true})\r\n",
+            "    end\r\n",
+            "    -- A ready nearby creep needs a short attack, not a full 600-unit\r\n",
+            "    -- re-entry walk. Release when the current window protects that economy;\r\n",
+            "    -- do not use an impossible attack while disabled as a movement veto.\r\n",
+            "    if not risk.disengage and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "        and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)\r\n",
+            "        and not bot:IsHexed() and not bot:IsDisarmed() and not bot:GetCurrentActiveAbility()\r\n",
+            "        and J.HasLaningCreepShot(bot,0.1,true) then\r\n",
+            "        risk.reentryLeg,risk.reentryOutcome=arrived and \"arrived\" or \"walking\",\"release-ready-creep\"\r\n",
+            "        bot.publicLaneRetreat=nil\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    -- Release on actual recovery/visible clearance, not a quiet frame with\r\n",
+            "    -- missing observations. Re-entry includes the cost of approaching again.\r\n",
+            "    if not arrived and at<leg.deadline and not risk.disengage and not leg.requiresClearance\r\n",
+            "        and (risk.heroObservationHorizon==laneTradeRiskWindow or (risk.heroDamage or 0)>0)\r\n",
+            "        and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve then\r\n",
+            "        local window=laneTradeRiskWindow+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())\r\n",
+            "        local damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage+remembered\r\n",
+            "        if bot:GetHealth()-damage>=bot:GetMaxHealth()*laneTradeHealthReserve then\r\n",
+            "            risk.reentryWindow,risk.reentryDamage=window,damage\r\n",
+            "            risk.reentryLeg,risk.reentryOutcome=\"walking\",\"release\"\r\n",
+            "            bot.publicLaneRetreat=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 4008,
+          "before": [
+            "    if not previous and not risk.disengage then\r\n",
+            "        local approach = summonTowerApproach(bot, selected)\r\n",
+            "        if approach then\r\n",
+            "            local destination = selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "            if destination then\r\n",
+            "                return {destination=destination,reason=\"summon-tower-approach\",summon=approach}\r\n",
+            "            end\r\n"
+          ],
+          "after": [
+            "    if not arrived and at<leg.deadline then\r\n",
+            "        local point=selectLaneRetreatWaypoint(bot,leg,risk,true)\r\n",
+            "        if point then\r\n",
+            "            return sideSafetyIntent({destination=point,reason=point==leg.destination\r\n",
+            "                and \"finish-retreat-leg\" or \"retreat-route-changed\",justSubmitted=leg.started==at})\r\n"
+          ]
+        },
+        {
+          "startLine": 4016,
+          "before": [],
+          "after": [
+            "        return nil\r\n"
+          ]
+        },
+        {
+          "startLine": 4017,
+          "before": [
+            "    local contact = risk.heroDamage > 0 or remembered > 0 or risk.fieldPresent\r\n",
+            "        or risk.dotDamage > 0 or risk.possibleDotDamage > 0\r\n"
+          ],
+          "after": [
+            "    local contact=(risk.heroDamage or 0)>0 or remembered>0 or risk.fieldPresent\r\n",
+            "        or (risk.towerDamage or 0)>0\r\n"
+          ]
+        },
+        {
+          "startLine": 4020,
+          "before": [
+            "        if previous and previous.completed and not previous.checkedReturn\r\n",
+            "            and at<previous.deadline and bot:GetHealth()<bot:GetMaxHealth()*laneTradeHealthReserve then\r\n"
+          ],
+          "after": [
+            "        if arrived and not leg.checkedReturn and at<leg.deadline\r\n",
+            "            and bot:GetHealth()<bot:GetMaxHealth()*laneTradeHealthReserve then\r\n"
+          ]
+        },
+        {
+          "startLine": 4024,
+          "before": [
+            "        bot.publicLaneRetreat = nil\r\n"
+          ],
+          "after": [
+            "        bot.publicLaneRetreat=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 4027,
+          "before": [
+            "    if risk.heroDamage <= 0 and remembered <= 0 then\r\n",
+            "        -- A nonlethal carried effect alone no longer owns movement after\r\n",
+            "        -- this leg. Release its goal too, so the next trade starts fresh.\r\n",
+            "        if not risk.disengage then bot.publicLaneRetreat=nil end\r\n"
+          ],
+          "after": [
+            "    local reserve=bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "    local window,damage=laneTradeRiskWindow,risk.damage+remembered\r\n",
+            "    if bot:GetHealth()-damage>=reserve then\r\n",
+            "        window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())\r\n",
+            "        damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage+remembered\r\n",
+            "    end\r\n",
+            "    risk.reentryDamage,risk.reentryWindow=damage,window\r\n",
+            "    risk.reentryLeg=arrived and \"arrived\" or \"expired\"\r\n",
+            "    if bot:GetHealth()-damage>=reserve then\r\n",
+            "        risk.reentryOutcome=\"release\"\r\n",
+            "        bot.publicLaneRetreat=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 4033,
+          "before": [
+            "    local health,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "    local reason\r\n",
+            "    if not previous then\r\n",
+            "        reason = initialLaneTradeExitReason(bot,risk,health,reserve)\r\n",
+            "        if not reason and bot.publicLaneEscapeSpell then\r\n",
+            "            local key=resumedLanePursuit(bot,risk,at,selected)\r\n",
+            "            if key then\r\n",
+            "                local point=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "                if point then\r\n",
+            "                    return {destination=point,reason=\"escape-spell-handoff\",afterEscape=key,pickedAt=at}\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        if not reason then return nil end\r\n",
+            "    else\r\n",
+            "        local window,damage = laneTradeRiskWindow,risk.damage+remembered\r\n",
+            "        if health-damage >= reserve then\r\n",
+            "            window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())\r\n",
+            "            damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage+remembered\r\n",
+            "        end\r\n",
+            "        risk.reentryDamage,risk.reentryWindow=damage,window\r\n",
+            "        risk.reentryLeg=previous.completed and \"arrived\" or \"expired\"\r\n",
+            "        if health-damage >= reserve then\r\n",
+            "            risk.reentryOutcome=\"release\"\r\n",
+            "            bot.publicLaneRetreat=nil\r\n",
+            "            return nil\r\n",
+            "        end\r\n",
+            "        reason=remembered>0 and \"unresolved-observed-contact\" or \"lane-reentry-unsafe\"\r\n",
+            "    end\r\n",
+            "    local destination,avoidedCamp=selectLaneRetreatWaypoint(bot,previous,risk)\r\n",
+            "    if previous then risk.reentryOutcome=destination and \"new-waypoint\" or \"no-waypoint\" end\r\n",
+            "    if destination then\r\n",
+            "        return {destination=destination,reason=avoidedCamp and \"avoid-camp-while-retreating\" or reason}\r\n"
+          ],
+          "after": [
+            "    local point,camp=selectLaneRetreatWaypoint(bot,leg,risk)\r\n",
+            "    risk.reentryOutcome=point and \"new-waypoint\" or \"no-waypoint\"\r\n",
+            "    if point then\r\n",
+            "        return sideSafetyIntent({destination=point,reason=camp and \"avoid-camp-while-retreating\"\r\n",
+            "            or (remembered>0 and \"unresolved-observed-contact\" or \"lane-reentry-unsafe\")})\r\n"
+          ]
+        },
+        {
+          "startLine": 4070,
+          "before": [
+            "-- Remember the destination only from the single movement writer. Later\r\n",
+            "-- desire evaluations cannot renew this route or claim that movement happened.\r\n",
+            "function J.NoteLaneRetreatSubmission(bot, destination, risk, redirect)\r\n",
+            "    local at = DotaTime()\r\n",
+            "    local midField = risk and risk.laneExit and risk.laneExit.midField\r\n",
+            "    local meleePursuit = risk and risk.laneExit and risk.laneExit.meleePursuit\r\n",
+            "    local towerReturn = risk and risk.laneExit and risk.laneExit.towerReturn\r\n",
+            "    -- A resource approach owns the same single screened leg for every\r\n",
+            "    -- hero. Other ordinary pilot trades retain their contact-memory rules.\r\n",
+            "    local controlExposure = risk and risk.laneExit and risk.laneExit.controlExposure\r\n",
+            "        and (risk.laneExit.creepApproach or not eligibleForTradeRetreat(bot,at))\r\n",
+            "    local sideField=risk and not midField and not meleePursuit and not controlExposure\r\n",
+            "        and (risk.disengage and risk.fieldPresent or risk.laneExit and risk.laneExit.sideField)\r\n",
+            "        and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)\r\n",
+            "    -- Crossing the lethal threshold by a few HP cannot alone make a\r\n",
+            "    -- counterattack safe. Remember one actually submitted escape and keep\r\n",
+            "    -- it only while both hostile sources and the low reserve persist.\r\n",
+            "    local crossfireLeg=risk and risk.disengage and risk.lethal and not risk.fieldPresent\r\n",
+            "        and not midField and not meleePursuit and not controlExposure\r\n",
+            "        and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)\r\n",
+            "        and bot:GetAttackRange()>=326 and crossfire(bot,risk)\r\n",
+            "    if not (midField or meleePursuit or towerReturn or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))\r\n",
+            "        or not IsLocationPassable(destination) then return end\r\n",
+            "    if towerReturn then bot.publicTowerContact=nil end\r\n",
+            "    if risk and risk.laneExit and risk.laneExit.summon then\r\n",
+            "        bot.publicSummonTowerStep = risk.laneExit.summon\r\n"
+          ],
+          "after": [
+            "local function laneTradeExit(bot,risk,at,selected)\r\n",
+            "    local previous=bot.publicLaneRetreat\r\n",
+            "    if previous and previous.sideSafety then\r\n",
+            "        return continueSideSafety(bot,risk,at,previous)\r\n"
+          ]
+        },
+        {
+          "startLine": 4097,
+          "before": [],
+          "after": [
+            "    if not inSideLaneWindow(bot,at) then\r\n",
+            "        local exit=midFieldTradeExit(bot,risk,at,previous,selected)\r\n",
+            "        if not exit then bot.publicLaneRetreat=nil end\r\n",
+            "        bot.publicSummonTowerStep=nil\r\n",
+            "        return exit\r\n",
+            "    end\r\n",
+            "    if not previous and bot.publicLaneRelease then\r\n",
+            "        local exit=checkLaneReturn(bot,risk,at,selected)\r\n",
+            "        if exit then return sideSafetyIntent(exit) end\r\n",
+            "    end\r\n",
+            "    -- Revalidate the received admission, not a different candidate after\r\n",
+            "    -- its target, motion or control conditions changed before first Think.\r\n",
+            "    if type(selected)==\"table\" and selected.sideSafety then\r\n",
+            "        if selected.controlExposure then return sideSafetyIntent(controlSafetyCandidate(bot,risk,at,selected)) end\r\n",
+            "        if selected.meleePursuit then return sideSafetyIntent(pursuitSafetyCandidate(bot,risk,at,selected)) end\r\n",
+            "        if selected.towerReturn then return sideSafetyIntent(towerReturnSafetyCandidate(bot,risk,at,selected)) end\r\n",
+            "    end\r\n",
+            "    local exit=controlSafetyCandidate(bot,risk,at,selected)\r\n",
+            "        or pursuitSafetyCandidate(bot,risk,at,selected)\r\n",
+            "        or towerReturnSafetyCandidate(bot,risk,at,selected)\r\n",
+            "    if exit then return sideSafetyIntent(exit) end\r\n",
+            "    -- Preserve the separate pre-control/tower-reentry pilot admission.\r\n",
+            "    -- Ordinary survival below does not require a creep or a hero whitelist.\r\n",
+            "    if eligibleForTradeRetreat(bot,at) and not risk.disengage\r\n",
+            "        and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)\r\n",
+            "        and not bot:GetCurrentActiveAbility() then\r\n",
+            "        local reason=initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve)\r\n",
+            "        if reason then\r\n",
+            "            local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "            if point then return sideSafetyIntent({destination=point,\r\n",
+            "                reason=camp and \"avoid-camp-while-retreating\" or reason,pickedAt=at}) end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if bot:GetActiveMode()==BOT_MODE_TEAM_ROAM\r\n",
+            "        and not (type(selected)==\"table\" and selected.sideSafety and freshRetreatSelection(bot,selected,at)) then\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    local ordinary=ordinarySideSafetyCandidate(bot,risk,at,selected)\r\n",
+            "    if ordinary then return sideSafetyIntent(ordinary) end\r\n",
+            "    if eligibleForTradeRetreat(bot,at) and not risk.disengage then\r\n",
+            "        local approach=summonTowerApproach(bot,selected)\r\n",
+            "        if approach then\r\n",
+            "            local point=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "            if point then return sideSafetyIntent({destination=point,reason=\"summon-tower-approach\",summon=approach,pickedAt=at}) end\r\n",
+            "        end\r\n",
+            "        if bot.publicLaneEscapeSpell then\r\n",
+            "            local key=resumedLanePursuit(bot,risk,at,selected)\r\n",
+            "            local point=key and selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "            if point then return sideSafetyIntent({destination=point,reason=\"escape-spell-handoff\",afterEscape=key,pickedAt=at}) end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return nil\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Only the original movement writer creates ownership. Repeated callbacks,\r\n",
+            "-- redirects and route re-screening preserve the issued leg's deadline.\r\n",
+            "function J.NoteLaneRetreatSubmission(bot,destination,risk,redirect)\r\n",
+            "    local at=DotaTime()\r\n",
+            "    local exit=risk and risk.laneExit\r\n",
+            "    local midField=exit and exit.midField\r\n",
+            "    local sideSafety=not midField and (inSideLaneWindow(bot,at) or ownsSideLaneLeg(bot,at))\r\n",
+            "    if not (midField or sideSafety) or not IsLocationPassable(destination) then return end\r\n",
+            "    if exit and exit.towerReturn then bot.publicTowerContact=nil end\r\n",
+            "    if exit and exit.summon then bot.publicSummonTowerStep=exit.summon end\r\n"
+          ]
+        },
+        {
+          "startLine": 4099,
+          "before": [
+            "    local previous = bot.publicLaneRetreat\r\n",
+            "    if previous and redirect then\r\n",
+            "        -- One correction of the same leg, not a new lease or a fresh pursuit.\r\n",
+            "        previous.destination,previous.redirectedAt=destination,at\r\n",
+            "        previous.goal,previous.anchorTower=risk.nextRetreatGoal,risk.nextRetreatAnchor\r\n",
+            "        risk.laneExit.destination=destination\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    if previous and previous.destination == destination then\r\n",
+            "        if risk and risk.nextRetreatGoal then\r\n"
+          ],
+          "after": [
+            "    local previous=bot.publicLaneRetreat\r\n",
+            "    if previous and (redirect or (sideSafety and not previous.completed and at<previous.deadline)) then\r\n",
+            "        previous.destination=destination\r\n",
+            "        if redirect then previous.redirectedAt=at end\r\n",
+            "        if risk.nextRetreatGoal then\r\n"
+          ]
+        },
+        {
+          "startLine": 4112,
+          "before": [],
+          "after": [
+            "        if exit then exit.destination=destination end\r\n"
+          ]
+        },
+        {
+          "startLine": 4114,
+          "before": [
+            "    local distance = GetUnitToLocationDistance(bot, destination)\r\n",
+            "    local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())\r\n",
+            "    bot.publicLaneRetreat = {\r\n",
+            "        midField = midField, meleePursuit = meleePursuit, towerReturn = towerReturn, controlExposure = controlExposure or crossfireLeg,\r\n",
+            "        crossfireLeg = crossfireLeg or (controlExposure and (risk.laneExit.creepApproach or risk.laneExit.walkOrigin~=nil)),\r\n",
+            "        sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,\r\n",
+            "        checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),\r\n",
+            "        afterEscape = risk and risk.laneExit and risk.laneExit.afterEscape,\r\n",
+            "        departure = eligibleForTradeRetreat(bot,at) and bot:GetLocation() or nil,\r\n",
+            "        started = at, deadline = at + walk + 1.0,\r\n",
+            "        destination = destination, contacts=previous and previous.contacts or {},\r\n",
+            "        anchorTower = risk and risk.nextRetreatAnchor or nil,\r\n",
+            "        goal = risk and risk.nextRetreatGoal or nil,\r\n",
+            "    }\r\n",
+            "    if risk and not midField and not meleePursuit and not towerReturn and not controlExposure and not crossfireLeg and not sideField then\r\n",
+            "        laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at)\r\n"
+          ],
+          "after": [
+            "    if previous and previous.destination==destination then\r\n",
+            "        if risk and risk.nextRetreatGoal then\r\n",
+            "            previous.goal,previous.anchorTower=risk.nextRetreatGoal,risk.nextRetreatAnchor\r\n",
+            "        end\r\n",
+            "        return\r\n"
+          ]
+        },
+        {
+          "startLine": 4131,
+          "before": [],
+          "after": [
+            "    local distance=GetUnitToLocationDistance(bot,destination)\r\n",
+            "    bot.publicLaneRetreat={sideSafety=sideSafety,midField=midField,\r\n",
+            "        lane=sideSafety and bot:GetAssignedLane() or nil,\r\n",
+            "        -- Preventive clearance was admitted before current low reserve.\r\n",
+            "        -- Its finite geometric goal cannot be cancelled by that same low\r\n",
+            "        -- present budget. It still shares every route/lock/deadline check.\r\n",
+            "        requiresClearance=exit and (exit.summon or exit.towerReturn or exit.meleePursuit\r\n",
+            "            or exit.controlExposure or exit.reason==\"tower-reentry\") and true or false,\r\n",
+            "        -- Admission labels are diagnostic metadata, never continuation owners.\r\n",
+            "        meleePursuit=exit and exit.meleePursuit,controlExposure=exit and exit.controlExposure,\r\n",
+            "        towerReturn=exit and exit.towerReturn,\r\n",
+            "        checkedReturn=(exit and exit.laneReturn) or (previous and previous.checkedReturn),\r\n",
+            "        afterEscape=exit and exit.afterEscape,departure=sideSafety and bot:GetLocation() or nil,\r\n",
+            "        started=at,deadline=at+distance/math.max(100,bot:GetCurrentMovementSpeed())+1,\r\n",
+            "        destination=destination,contacts=previous and previous.contacts or {},\r\n",
+            "        anchorTower=risk and risk.nextRetreatAnchor,goal=risk and risk.nextRetreatGoal}\r\n",
+            "    if sideSafety and risk then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end\r\n"
+          ]
+        },
+        {
+          "startLine": 4140,
+          "before": [
+            "    if DotaTime() < 0 or DotaTime() > 12*60 or (bot.publicTowerContact and not bot:IsAlive()) then\r\n"
+          ],
+          "after": [
+            "    if DotaTime() < 0 or DotaTime() > 12*60 or not bot:IsAlive() then\r\n"
+          ]
+        },
+        {
+          "startLine": 4153,
+          "before": [
+            "        and not (bot.publicLaneRetreat and (bot.publicLaneRetreat.sideField or bot.publicLaneRetreat.crossfireLeg))\r\n",
+            "        and not (type(selected)==\"table\" and (selected.sideField or selected.afterEscape))\r\n",
+            "        and not (old.risk.laneExit and (old.risk.laneExit.afterEscape or old.risk.laneExit.midField or old.risk.laneExit.meleePursuit or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))\r\n",
+            "        and not (type(selected) == \"table\" and (selected.meleePursuit or selected.towerReturn or selected.controlExposure))\r\n"
+          ],
+          "after": [
+            "        and not (bot.publicLaneRetreat and bot.publicLaneRetreat.sideSafety)\r\n",
+            "        and not (type(selected)==\"table\" and (selected.sideSafety or selected.afterEscape))\r\n",
+            "        and not (old.risk.laneExit and (old.risk.laneExit.sideSafety or old.risk.laneExit.midField))\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "5bad48dd79360a502208d9344d336b85f558f478c0c20f18e7efcb799371a4a7",
+      "resultSha256": "5dd20ed6ff628b85e66f4b25ed16eb96532c417768f4c458ab4529f20a9c43f5",
+      "issues": [
+        "SIDE-LANE-SAFETY-OWNER",
+        "NONPILOT-RESERVE-EXIT",
+        "EMERGENCY-REGULAR-HANDOFF"
+      ],
+      "operations": [
+        {
+          "startLine": 588,
+          "before": [
+            "        if J.CanNotUseAction(bot, emergency) or bot:IsRooted()\r\n"
+          ],
+          "after": [
+            "        if J.CanNotUseAction(bot, emergency) or bot:IsRooted() or bot:GetCurrentActiveAbility()\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

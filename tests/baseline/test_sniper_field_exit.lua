@@ -136,7 +136,7 @@ local cases={
     {'channel',function(s)s.bot.v.channel=true end},
     {'root',function(s)s.bot.v.rooted=true end},
     {'after 10 min',function(s)s.clock=600 end},
-    {'side lane',function(s)s.bot.v.lane=3 end},
+
     {'mid rotation away from lane',function(s)s.env.GetAmountAlongLane=function()return {distance=1100} end end},
     {'unavailable lane geometry',function(s)s.env.GetAmountAlongLane=function()return nil end end},
     {'other mid hero',function(s)s.bot.v.name='npc_dota_hero_dragon_knight' end},
@@ -144,6 +144,14 @@ local cases={
     {'already moving',function(s)s.bot.v.action=2 end},
     {'no passable route',function(s)s.env.IsLocationPassable=function()return false end end},
 }
+test('synthetic side lane uses common safety rather than the mid field controller',function()
+ local s=scene();s.bot.v.lane=3
+ local urgent,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not urgent and r.laneExit and r.laneExit.sideSafety and not r.laneExit.midField)
+ assert(s.roam.GetDesire()==1.1 and #s.actions==0)
+ s.bot.v.mode=16;s.roam.Think()
+ assert(#s.movements()==1 and s.bot.publicLaneRetreat.sideSafety)
+end)
 for _,c in ipairs(cases) do
     test(c[1],function()local s=scene();c[2](s);noExit(s) end)
 end

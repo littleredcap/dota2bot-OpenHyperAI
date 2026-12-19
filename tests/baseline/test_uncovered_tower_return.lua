@@ -146,11 +146,16 @@ check('a public targetless gap before Think is revalidated',function(s)
     s:submit()
     assert(#s.movements()==1 and s.bot.publicLaneRetreat)
 end)
-check('a fresh wave releases the submitted route',function(s)
+check('a preventive leg completes its finite goal after new tower cover',function(s)
     s:out('damage');s:pick();s:submit()
     s:at(497.867,-5640,5314)
-    s.friendly={s.unit{team=2,x=-5700,y=5310,pid=-1}}
-    s:none();assert(not s.bot.publicLaneRetreat and #s.movements()==1)
+    s.friendly={s.unit{team=2,x=-5700,y=5310,pid=-1,hp=550,maxhp=550}}
+    -- A wave's arrival alone does not prove that tower focus was transferred.
+    s.t.v.attackTarget=s.friendly[1]
+    local leg=s.bot.publicLaneRetreat;assert(leg.requiresClearance)
+    assert(s.roam.GetDesire()==1.1 and #s.movements()==1,'a wave cancelled unfinished clearance')
+    s:at(498.8,leg.destination.x,leg.destination.y);s:none()
+    assert(not s.bot.publicLaneRetreat and #s.movements()==1)
 end)
 check('a previous idle position cannot trigger on a new tower hit there',function(s)
     s:at(495.433,-5720,5283);s:none()

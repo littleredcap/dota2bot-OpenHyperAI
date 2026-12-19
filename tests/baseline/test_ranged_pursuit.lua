@@ -3,6 +3,7 @@
 -- TP check. The 2:06.767 walking sample also showed 377/104. Attack state
 -- comes from 2:06.033, units from 2:06.733, WK projected back to distance
 -- 671. Attack inputs fit those totals, not a reconstruction of private AI.
+local shared=dofile('tests/baseline/side_safety_assertions.lua')
 local opening=dofile('tests/baseline/opening_trade_fixture.lua')
 local ability=dofile('tests/baseline/patch742_fixture.lua')('shadow_shaman').ability
 local function forbidden() error('private or hidden input') end
@@ -103,7 +104,8 @@ for _,action in ipairs({4,0,1}) do
             assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg and leg.deadline==deadline)
         end
         s.clock,s.bot.v.x,s.bot.v.y=127,leg.destination.x,leg.destination.y
-        assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+        local r=shared.pending(s,leg)
+        assert(r.laneExit and leg.completed and #s.movements()==1)
         for _,order in ipairs(s.actions) do assert(order[1]=='move' or order[1]=='target') end
     end)
 end
@@ -114,7 +116,8 @@ local function fog(u)
 end
 local function noExit(s)
     local emergency,risk=s.j.ShouldDisengageLane(s.bot)
-    assert(not emergency and not risk.laneExit and not s.bot.publicLaneRetreat and #s.actions==0)
+    assert(not emergency and #s.actions==0)
+    shared.ordinary(s,risk)
 end
 for _,case in ipairs({
     {'no creep focus',function(s)

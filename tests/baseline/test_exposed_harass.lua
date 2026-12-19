@@ -5,6 +5,7 @@
 -- Input timing, mitigation and the extended budget are modelled. The
 -- first stun and channel were already used; the agent has only a public
 -- estimate, not access to enemy cooldowns. No guaranteed rescue is implied.
+local shared=dofile('tests/baseline/side_safety_assertions.lua')
 local opening=dofile('tests/baseline/opening_trade_fixture.lua')
 local ability=dofile('tests/baseline/patch742_fixture.lua')('shadow_shaman').ability
 local function forbidden() error('hidden or private input') end
@@ -91,7 +92,8 @@ local function pick(s)
 end
 local function noExit(s)
     local panic,r=s.j.ShouldDisengageLane(s.bot)
-    assert(not panic and not r.laneExit and #s.actions==0)
+    assert(not panic and #s.actions==0)
+    shared.ordinary(s,r) -- rejects the old control admission, checks ordinary safety separately
 end
 local function submit(s)
     local b=s.bot.v

@@ -1,6 +1,7 @@
 -- Bounded melee pursuit: R362 tower protection and R388 visible crossfire.\n-- R362 top lane 9:51.6-9:53.633. Positions, HP, 3s totals and the two
 -- visible spell choices follow samples. Attacks, regen and damage split
 -- are synthetic. No private cooldown or exact engine path is assumed.
+local shared=dofile('tests/baseline/side_safety_assertions.lua')
 local opening = dofile('tests/baseline/opening_trade_fixture.lua')
 local ability = dofile('tests/baseline/patch742_fixture.lua')('dragon_knight').ability
 local function scene()
@@ -120,7 +121,8 @@ local function testFinish()
         s:budget(434)
     end
     s.clock,s.bot.v.x,s.bot.v.y=594,leg.destination.x,leg.destination.y
-    assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+    local r=shared.pending(s,leg)
+    assert(r.laneExit and leg.completed and #s.movements()==1)
 end
 local passed,failures=0,{}
 local function test(name,fn)
@@ -244,7 +246,7 @@ for _,case in ipairs(negatives)do
         local emergency,risk=s.j.ShouldDisengageLane(s.bot)
         assert(not emergency and not s.bot.publicLaneRetreat and #s.actions==0)
         if case[3] then assert(risk.laneExit and risk.laneExit.reason==case[3])
-        else assert(not risk.laneExit)end
+        else shared.ordinary(s,risk) end -- no pursuit admission; ordinary survival is independent
     end)
 end
 for _,case in ipairs({
@@ -280,15 +282,19 @@ for _,case in ipairs({
     test(case[1],function()
         local s,leg=follow()
         case[2](s,leg)
-        assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat and #s.movements()==1)
+        local r=shared.pending(s,leg)
+        assert(#s.movements()==1)
+        if s.j.CanNotUseAction(s.bot) or s.bot:IsRooted() or s.j.IsAttacking(s.bot) or s.bot:GetCurrentActiveAbility() then
+            local n=#s.actions;s.roam.Think();assert(#s.actions==n)
+        end
     end)
 end
-test('emergency with no eligible pursuit stays unchanged',function()
+test('emergency owns one shared safety leg without a pursuit victim',function()
     local s=late()
     s.bot.v.target=nil
     assert(s.roam.GetDesire()==1.25)
     s.roam.Think()
-    assert(#s.movements()==1 and not s.bot.publicLaneRetreat)
+    assert(#s.movements()==1 and s.bot.publicLaneRetreat.sideSafety)
 end)
 test('losing tower sight does not erase a still visible crossfire exit',function()
  local s=scene();assert(s.roam.GetDesire()==1.10);s.bot.v.mode,s.bot.v.target=16,nil
@@ -321,8 +327,9 @@ local pursuitNegatives={
 }
 for _,case in ipairs(pursuitNegatives)do
  test('R388 crossfire boundary '..case[1],function()
-  local s=r388();case[2](s);assert(s.roam.GetDesire()==0)
-  s.roam.Think();assert(#s.actions==0 and not s.bot.publicLaneRetreat)
+  local s=r388();case[2](s);local emergency,risk=s.j.ShouldDisengageLane(s.bot)
+  assert(not emergency and #s.actions==0);shared.ordinary(s,risk)
+  assert(not s.bot.publicLaneRetreat) -- querying cannot create a lease
  end)
 end
 
@@ -351,14 +358,16 @@ test('R388 active leg polling neither reissues nor renews its original deadline'
  for i=1,5 do assert(s.roam.GetDesire()==1.10);s.roam.Think();assert(#s.movements()==1 and leg.deadline==deadline)end
 end)
 
-test('R388 bounded pursuit leg releases at its original deadline',function()
+test('R388 expired pursuit leg rechecks common survival without renewing the bid',function()
  local s,leg=startR388();s.clock=leg.deadline
- assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat and #s.movements()==1)
+ local r=shared.pending(s,leg)
+ assert(r.reentryLeg=='expired' and r.laneExit and #s.movements()==1)
 end)
 
-test('R388 bounded pursuit leg releases after real arrival',function()
+test('R388 real arrival rechecks common survival before release',function()
  local s,leg=startR388();s.clock=s.clock+.1;s.bot.v.x,s.bot.v.y=leg.destination.x,leg.destination.y
- assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat and #s.movements()==1)
+ local r=shared.pending(s,leg)
+ assert(r.reentryLeg=='arrived' and r.laneExit and #s.movements()==1)
 end)
 
 test('R389 selected engine Idle action reaches the original retreat writer',function()
@@ -413,10 +422,11 @@ for _,change in ipairs({
   assert(s.roam.GetDesire()==1.10);change[2](s);s.roam.Think();assert(#s.actions==0)
  end)
 end
-test('R389 another active mode cannot borrow the fresh pursuit selection',function()
+test('R389 fresh retreat state can qualify independently of an old pursuit selection',function()
  local s=r388();assert(s.roam.GetDesire()==1.10)
  s.clock=s.clock+.033;s.bot.v.mode,s.bot.v.action,s.bot.v.target=4,0,nil
- assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
+ assert(s.roam.GetDesire()==1.1);shared.ordinary(s,s.bot.publicLaneThreat.risk)
+ assert(#s.actions==0);s.roam.Think();assert(#s.movements()==1)
 end)
 
 
@@ -591,7 +601,7 @@ local towerNegatives={
 for _,case in ipairs(towerNegatives)do
  test('R403 preserves '..case[1],function()
   local s=r403Tower();case[2](s);local emergency,risk=s.j.ShouldDisengageLane(s.bot)
-  assert(not emergency and not risk.laneExit and #s.actions==0 and not s.bot.publicLaneRetreat)
+  assert(not emergency and #s.actions==0);shared.ordinary(s,risk)
  end)
 end
 

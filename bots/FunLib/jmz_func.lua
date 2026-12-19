@@ -887,6 +887,20 @@ local openingTradeActors = {
     npc_dota_hero_shadow_shaman = true,
 }
 
+-- Safety observation is wider than proactive poke eligibility. Read only
+-- the controlled side-lane actor; retain the original pilot observations
+-- used by their other policies and an already-issued leg across minute ten.
+local function observesLaneSafety(bot,at)
+    if at<0 then return false end
+    if at<600 and openingTradeActors[bot:GetUnitName()] then return true end
+    if bot~=GetBot() or type(bot.GetAssignedLane)~="function" then return false end
+    local lane=bot:GetAssignedLane()
+    if lane==nil or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end
+    local leg=bot.publicLaneRetreat
+    return bot:IsAlive() and bot:DistanceFromFountain()>750
+        and (at<600 or (leg and leg.sideSafety and at>=leg.started and at<leg.deadline)) or false
+end
+
 -- Visible readiness is separate from actual mana and witnessed spell debits.
 -- Build 7029 items.txt: one shared magicwand cooldown, 15 per charge.
 -- Shadow Word can be spent on another visible hero, including healing.
@@ -1360,7 +1374,7 @@ local function observeInterruptCasts(bot, enemies, projectiles)
     if not state or at < state.sampledAt then state = {sources={}} end
     local elapsed = state.sampledAt and at - state.sampledAt or math.huge
     local fresh = elapsed > 0 and elapsed <= interruptObservationWindow
-    local laneWindow=at>=0 and at<600 and openingTradeActors[bot:GetUnitName()]
+    local laneWindow=observesLaneSafety(bot,at)
     local justStunned = fresh and stunned and state.stunned == false
     local linear=readLinearFires(bot)
     if bot.xingyiControlInputTrace==true then
@@ -1833,8 +1847,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
         if magic>0 then damage=damage+bot:GetActualIncomingDamage(hits*magic,DAMAGE_TYPE_MAGICAL) end
         return damage
     end
-    local captureLaneContacts = DotaTime() >= 0 and DotaTime() < 600
-        and openingTradeActors[bot:GetUnitName()]
+    local captureLaneContacts = observesLaneSafety(bot,DotaTime())
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
     local projectiles = bot:GetIncomingTrackingProjectiles() or {}
     local linear=linearFireBudget(bot,horizon,observeInterruptCasts(bot, enemies, projectiles))
@@ -2624,8 +2637,8 @@ function J.TraceLaneSafety(bot,event,risk,destination)
         tostring(risk.unknownField==true),tostring(risk.unknownProjectile==true),suffix))
 end
 
--- Open the short-trade retreat handoff for the two pilot heroes only, in
--- either side lane. The same post-trade reserve is used by lane poke below.
+-- Shared side-lane safety owns withdrawal and re-entry. Proactive poke
+-- keeps its separate pilot eligibility and uses the same reserve.
 local laneTradeHealthReserve = 0.30
 local laneTradeRiskWindow = 3.0
 local laneTradeStep = 600
@@ -2644,11 +2657,17 @@ local function eligibleForTradeRetreat(bot, at)
     return openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot, at) or false
 end
 
--- Emergency movement must not bypass the existing route screening merely
--- because a hero is outside the two ordinary short-trade pilot actors.
--- Admission and the selected writer share this opening side-lane scope.
+-- An issued safety leg keeps its original route and deadline across the
+-- lane-window boundary. It cannot admit another leg after minute ten.
+local function ownsSideLaneLeg(bot,at)
+    local leg=bot.publicLaneRetreat
+    return leg and leg.sideSafety and bot:IsAlive() and at>=leg.started
+        and at<leg.deadline and bot:GetAssignedLane()==leg.lane
+        and bot:DistanceFromFountain()>750 or false
+end
+
 function J.RequiresLaneRetreatRoute(bot)
-    return inSideLaneWindow(bot,DotaTime())
+    return inSideLaneWindow(bot,DotaTime()) or ownsSideLaneLeg(bot,DotaTime())
 end
 
 
@@ -2881,12 +2900,12 @@ function J.RecheckLaneRetreatProgress(bot,risk)
     local exit=risk and risk.laneExit
     if not exit or exit.reason~="finish-retreat-leg" or exit.destination~=leg.destination
         or not leg.departure or leg.redirectedAt or leg.completed
-        or at<=leg.started or at>=leg.deadline or not eligibleForTradeRetreat(bot,at)
+        or at<=leg.started or at>=leg.deadline or not ownsSideLaneLeg(bot,at)
         or not risk.lethal or risk.heroDamage<=0 or risk.fieldPresent
         or bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM
         or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
         or not ACTIVITY_IDLE or bot:GetAnimActivity()~=ACTIVITY_IDLE
-        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed()
+        or J.CanNotUseAction(bot) or bot:IsRooted()
         or bot:GetCurrentActiveAbility() or bot:GetTarget() or bot:GetAttackTarget()
         or bot:HasModifier("modifier_stunned") or not bot:WasRecentlyDamagedByAnyHero(2)
         or GetUnitToLocationDistance(bot,leg.departure)<laneRetreatArrivalDistance
@@ -3490,15 +3509,15 @@ local function meleePursuitExposure(bot,target,emergency,risk)
     return false
 end
 
--- One bounded side-lane pursuit-exit leg. Visible tower exposure and the
--- current low survival reserve admit ranged heroes too. A launched shot may
--- outlive tower target lock; do not require planned towerDamage to be positive.
--- Ordinary melee crossfire and trade pilots stay bounded.
--- No extra writer, remembered contact, attack or deadline renewal.
-local function meleePursuitExit(bot,risk,at,previous,selected)
+-- Predictive pursuit admission only; continuation belongs to shared side
+-- safety. Visible tower exposure admits ranged heroes too. A launched shot
+-- can outlive tower lock, so planned towerDamage need not be positive.
+-- Ordinary melee crossfire and proactive pilot policy keep their scope.
+local function pursuitSafetyCandidate(bot,risk,at,selected)
+    if eligibleForTradeRetreat(bot,at) then return nil end
     local mode = bot:GetActiveMode()
     local picked = type(selected) == "table" and selected.pursuitTarget
-    if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and (picked or previous)))
+    if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and picked))
         or not inSideLaneWindow(bot,at)
         or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or bot:GetCurrentActiveAbility()
         or bot:GetAttackTarget() ~= nil then return nil end
@@ -3506,18 +3525,6 @@ local function meleePursuitExit(bot,risk,at,previous,selected)
     local hp,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
     if hp-risk.damage >= reserve then return nil end
     local action,target = bot:GetCurrentActionType(),bot:GetTarget()
-    if previous then
-        if not previous.meleePursuit or at < previous.started or at >= previous.deadline
-            or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance
-            or action ~= BOT_ACTION_TYPE_MOVE_TO or target ~= nil
-            or not IsLocationPassable(previous.destination) then return nil end
-        -- Do not replace an active emergency order merely because an
-        -- interceptor is still alongside during the first turn. Once lethal
-        -- danger clears, continuation is voluntary and needs a safe route.
-        if not risk.disengage and (J.HasLaningCreepShot(bot,0.1,true)
-            or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination) then return nil end
-        return {destination=previous.destination,reason="finish-retreat-leg",meleePursuit=true}
-    end
     -- Mode selection can clear the raw target before Think. Only the
     -- selected approach may bridge that switch, with live checks again.
     if picked and (not freshRetreatSelection(bot,selected,at) or (target and target ~= picked)) then return nil end
@@ -3657,28 +3664,12 @@ end
 
 -- One short leg before an avoidable control. This does not change
 -- emergency, TP, interrupt or lane economy eligibility.
-local function controlExposureExit(bot,risk,at,previous,selected)
+local function controlSafetyCandidate(bot,risk,at,selected)
     local melee=bot:GetAttackRange()<326
-    -- A lethal sample can persist between issuing the movement and
-    -- leaving enemy range. The emergency keeps its original priority.
-    local follow=previous and previous.crossfireLeg
-    if not inSideLaneWindow(bot,at) or risk.heroDamage<=0
-        or (risk.disengage and not (follow and risk.lethal and not risk.fieldPresent)) then return nil end
-    if follow and at==previous.started and not bot:GetTarget()
-        and not bot:GetAttackTarget() and not bot:GetCurrentActiveAbility() then
-        return {destination=previous.destination,reason="finish-retreat-leg",controlExposure=true,justSubmitted=true}
-    end
+    if not inSideLaneWindow(bot,at) or risk.heroDamage<=0 or risk.disengage then return nil end
     if J.CanNotUseAction(bot) or J.IsAttacking(bot) or bot:IsRooted()
         or bot:GetCurrentActiveAbility() or bot:GetAttackTarget() then return nil end
     local mode=bot:GetActiveMode()
-    if previous then
-        if previous.crossfireLeg and not lowCrossfireReserve(bot,risk) then return nil end
-        if not previous.controlExposure or at<previous.started or at>=previous.deadline
-            or GetUnitToLocationDistance(bot,previous.destination)<=laneRetreatArrivalDistance
-            or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO or bot:GetTarget()
-            or selectLaneRetreatWaypoint(bot,previous,risk,true)~=previous.destination then return nil end
-        return {destination=previous.destination,reason="finish-retreat-leg",controlExposure=true}
-    end
     local picked=type(selected)=="table" and selected.controlExposure and selected
     local creepExit=contestedCreepApproach(bot,risk,at,picked)
     if creepExit or (picked and picked.creepApproach) then return creepExit end
@@ -3750,56 +3741,13 @@ local function controlExposureExit(bot,risk,at,previous,selected)
     end
 end
 
--- A ground modifier ending releases the emergency immediately. It does
--- not establish that stepping back into the fight is safe. Only an actual
--- side-lane escape order owns its remaining route, and at most one more
--- screened step. Never derive field position or enemy state through fog.
-local function sideFieldHandoff(bot, risk, at, leg)
-    if not inSideLaneWindow(bot,at) or at<leg.started or at>=leg.deadline then return nil end
-    local arrived=GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance
-    if risk.disengage then
-        -- Preserve the active emergency move, even if the slow flickers.
-        -- A different emergency or a stopped order needs a fresh decision.
-        if not arrived and risk.fieldPresent and not bot:GetTarget()
-            and bot:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO
-            and selectLaneRetreatWaypoint(bot,leg,risk,true)==leg.destination then
-            return {destination=leg.destination,reason="finish-retreat-leg",sideField=true}
-        end
-        return nil
-    end
-    if (arrived and leg.fieldClearance) or bot:GetTarget() or bot:GetAttackTarget()
-        or risk.heroDamage<=0 or not bot:WasRecentlyDamagedByAnyHero(laneTradeRiskWindow) then return nil end
-    if J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot)
-        or bot:GetCurrentActiveAbility() then return nil,true end
-    local hp,reserve=bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
-    if J.HasLaningCreepShot(bot,0.1,true) then return nil end
-    local window,damage=laneTradeRiskWindow,risk.damage
-    if hp-damage>=reserve then
-        window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
-        damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage
-    end
-    risk.reentryWindow,risk.reentryDamage=window,damage
-    risk.reentryLeg,risk.reentryOutcome=arrived and "arrived" or "walking","release"
-    if hp-damage>=reserve then return nil end
-    if not arrived then
-        if selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return nil end
-        risk.reentryOutcome="finish-leg"
-        return {destination=leg.destination,reason="finish-retreat-leg",sideField=true}
-    end
-    local nextPoint=selectLaneRetreatWaypoint(bot,leg,risk)
-    risk.reentryOutcome=nextPoint and "new-waypoint" or "no-waypoint"
-    if nextPoint then
-        return {destination=nextPoint,reason="field-clearance",sideField=true,fieldClearance=true}
-    end
-end
-
 -- A completed low-health retreat returns movement to the lane immediately.
 -- Keep only the reached location for one forecast window. A fresh visible
 -- threat can make the walk back unsafe even after an entirely clear frame.
 local function checkLaneReturn(bot,risk,at,selected)
     local leg=bot.publicLaneRelease
     if not leg then return nil end
-    if at<leg.at or at-leg.at>laneTradeRiskWindow or not eligibleForTradeRetreat(bot,at)
+    if at<leg.at or at-leg.at>laneTradeRiskWindow or not inSideLaneWindow(bot,at)
         or bot:GetHealth()>=bot:GetMaxHealth()*laneTradeHealthReserve
         or bot:DistanceFromFountain()<leg.fountain-laneRetreatArrivalDistance then
         bot.publicLaneRelease=nil
@@ -3834,19 +3782,18 @@ end
 
 -- Native lane movement can turn back into the same tower after breaking
 -- aggro. Remember one public contact, not a standing exclusion radius.
-local function uncoveredTowerReturn(bot,risk,at,previous,selected)
+local function towerReturnSafetyCandidate(bot,risk,at,selected)
+    if eligibleForTradeRetreat(bot,at) then return nil end
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local picked=type(selected)=="table" and selected.towerReturn
     local contact=bot.publicTowerContact
-    local leg=previous and previous.towerReturn
-    local justSent=leg and previous.started==at
     -- Another callback can observe the mode switch before the selected
     -- Think. Do not consume its contact or authorize an unselected step.
-    if mode==BOT_MODE_TEAM_ROAM and not (picked or leg) then return nil end
+    if mode==BOT_MODE_TEAM_ROAM and not picked then return nil end
     if bot:GetAttackRange()>=326 or not inSideLaneWindow(bot,at)
         or (mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM)
         or (action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_IDLE
-            and not ((picked or justSent) and action==BOT_ACTION_TYPE_NONE))
+            and not (picked and action==BOT_ACTION_TYPE_NONE))
         or risk.disengage or risk.heroDamage>0 or risk.fieldPresent or risk.unknownField or risk.unknownProjectile
         or bot:GetTarget() or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()
         or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot)
@@ -3879,15 +3826,6 @@ local function uncoveredTowerReturn(bot,risk,at,previous,selected)
         return nil
     end
     local distance=GetUnitToUnitDistance(bot,tower)
-    if leg then
-        if leg==name and mode==BOT_MODE_TEAM_ROAM and (justSent or action==BOT_ACTION_TYPE_MOVE_TO)
-            and at>=previous.started and at<previous.deadline
-            and GetUnitToLocationDistance(bot,previous.destination)>laneRetreatArrivalDistance
-            and selectLaneRetreatWaypoint(bot,previous,risk,true)==previous.destination then
-            return {reason="finish-retreat-leg",destination=previous.destination,towerReturn=name,justSubmitted=justSent}
-        end
-        return nil
-    end
     if contact and contact.name~=name then
         bot.publicTowerContact=nil
         contact=nil
@@ -3961,174 +3899,242 @@ end
 
 
 
-local function laneTradeExit(bot, risk, at, selected)
-    local previous = bot.publicLaneRetreat
-    if not previous and bot.publicLaneRelease then
-        local exit=checkLaneReturn(bot,risk,at,selected)
-        if exit then return exit end
-    end
-    if previous and previous.sideField then
-        local exit,hold=sideFieldHandoff(bot,risk,at,previous)
-        if exit or hold then return exit end
-        previous=nil
-        bot.publicLaneRetreat=nil
-    end
-    if (previous and previous.controlExposure) or (not previous and risk.heroDamage>0 and at>=0 and at<600) then
-        local exit=controlExposureExit(bot,risk,at,previous,selected)
-        if exit then return exit end
-        if previous then previous=nil;bot.publicLaneRetreat=nil end
-    end
-    if not eligibleForTradeRetreat(bot, at) or (previous and at < previous.started) then
-        local exit = midFieldTradeExit(bot,risk,at,previous,selected)
-        if not exit then
-            exit = meleePursuitExit(bot,risk,at,previous,selected)
-        end
-        if not exit and (not previous or previous.towerReturn) then
-            exit=uncoveredTowerReturn(bot,risk,at,previous,selected)
-        end
-        if not exit then bot.publicLaneRetreat = nil end
-        bot.publicSummonTowerStep = nil
-        return exit
-    end
-    local remembered = previous and laneExitContactBudget(bot,previous,risk,at) or 0
-    if previous and not previous.completed then
-        if previous.afterEscape and previous.started==at then
-            return {destination=previous.destination,reason="finish-retreat-leg",justSubmitted=true}
-        end
-        if GetUnitToLocationDistance(bot, previous.destination) <= laneRetreatArrivalDistance then
-            previous.completed = true
-        elseif at < previous.deadline then
-            local destination=selectLaneRetreatWaypoint(bot,previous,risk,true)
-            if destination then
-                return {destination=destination,reason=destination==previous.destination
-                    and "finish-retreat-leg" or "retreat-route-changed"}
-            end
-            return nil
-        end
-    end
-    if not previous and not risk.disengage then
-        local approach = summonTowerApproach(bot, selected)
-        if approach then
-            local destination = selectLaneRetreatWaypoint(bot,nil,risk)
-            if destination then
-                return {destination=destination,reason="summon-tower-approach",summon=approach}
-            end
-        end
-    end
-    local contact = risk.heroDamage > 0 or remembered > 0 or risk.fieldPresent
-        or risk.dotDamage > 0 or risk.possibleDotDamage > 0
-    if not contact then
-        if previous and previous.completed and not previous.checkedReturn
-            and at<previous.deadline and bot:GetHealth()<bot:GetMaxHealth()*laneTradeHealthReserve then
-            bot.publicLaneRelease={at=at,destination=bot:GetLocation(),fountain=bot:DistanceFromFountain()}
-        end
-        bot.publicLaneRetreat = nil
-        return nil
-    end
-    if risk.heroDamage <= 0 and remembered <= 0 then
-        -- A nonlethal carried effect alone no longer owns movement after
-        -- this leg. Release its goal too, so the next trade starts fresh.
-        if not risk.disengage then bot.publicLaneRetreat=nil end
-        return nil
-    end
-    local health,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
+-- Ordinary safety is independent of a farm target, hero name and attack
+-- target bookkeeping. Preserve commitments and ready economic opportunities;
+-- the original writer retains the existing emergency priority.
+local function ordinarySideSafetyCandidate(bot,risk,at,selected)
+    if risk.disengage or J.CanNotUseAction(bot) or bot:IsRooted()
+        or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() then return nil end
+    local mode=bot:GetActiveMode()
+    if mode~=BOT_MODE_LANING and mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_RETREAT
+        and mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_EVASIVE_MANEUVERS
+        and mode~=BOT_MODE_PUSH_TOWER_TOP and mode~=BOT_MODE_PUSH_TOWER_MID
+        and mode~=BOT_MODE_PUSH_TOWER_BOT then return nil end
+    if type(selected)=="table" and selected.sideSafety
+        and not freshRetreatSelection(bot,selected,at) then return nil end
+    local reserve=bot:GetMaxHealth()*laneTradeHealthReserve
+    if bot:GetHealth()-risk.damage>=reserve then return nil end
+    local hero=(risk.heroDamage or 0)>0
+    local tower=(risk.towerDamage or 0)>0
+    if not hero and not tower and not risk.fieldPresent then return nil end
     local reason
-    if not previous then
-        reason = initialLaneTradeExitReason(bot,risk,health,reserve)
-        if not reason and bot.publicLaneEscapeSpell then
-            local key=resumedLanePursuit(bot,risk,at,selected)
-            if key then
-                local point=selectLaneRetreatWaypoint(bot,nil,risk)
-                if point then
-                    return {destination=point,reason="escape-spell-handoff",afterEscape=key,pickedAt=at}
-                end
-            end
-        end
-        if not reason then return nil end
-    else
-        local window,damage = laneTradeRiskWindow,risk.damage+remembered
-        if health-damage >= reserve then
-            window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
-            damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage+remembered
-        end
-        risk.reentryDamage,risk.reentryWindow=damage,window
-        risk.reentryLeg=previous.completed and "arrived" or "expired"
-        if health-damage >= reserve then
-            risk.reentryOutcome="release"
+    if (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then
+        reason="trade-survival-reserve"
+    end
+    if not reason then return nil end
+    -- A survivable ordinary exchange may finish a ready in-range last hit
+    -- or deny. Hex/disarm cannot use that opportunity to hold movement.
+    if not bot:IsHexed() and not bot:IsDisarmed() then
+        if J.HasLaningCreepShot(bot,0.1,true) then return nil end
+        local target=bot:GetTarget() or bot:GetAttackTarget()
+        if J.IsValidHero(target) and target:CanBeSeen() and target:GetTeam()==GetOpposingTeam()
+            and GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50
+            and J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end
+    end
+    local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)
+    if point then return {destination=point,reason=camp and "avoid-camp-while-retreating" or reason,pickedAt=at} end
+end
+
+local function sideSafetyIntent(intent)
+    if intent then intent.sideSafety=true end
+    return intent
+end
+
+-- One continuation/re-entry owner for every actually submitted side-lane
+-- safety move. Predictive admissions above no longer own a second controller.
+local function continueSideSafety(bot,risk,at,leg)
+    if not bot:IsAlive() or at<leg.started or bot:GetAssignedLane()~=leg.lane
+        or bot:DistanceFromFountain()<=750 then
+        bot.publicLaneRetreat=nil
+        return nil
+    end
+    local arrived=leg.completed or GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance
+    if arrived then leg.completed=true end
+    if at>=600 and (arrived or at>=leg.deadline) then
+        bot.publicLaneRetreat=nil
+        return nil
+    end
+    -- A brief defensive invulnerability is not visible enemy clearance.
+    -- Retain observed contact without refreshing it from zero own damage;
+    -- the actual issued deadline still bounds this hold.
+    if bot:IsInvulnerable() then
+        if at>=leg.deadline then bot.publicLaneRetreat=nil end
+        return nil
+    end
+    local remembered=laneExitContactBudget(bot,leg,risk,at)
+    if leg.started==at then
+        return sideSafetyIntent({destination=leg.destination,reason="finish-retreat-leg",justSubmitted=true})
+    end
+    -- A ready nearby creep needs a short attack, not a full 600-unit
+    -- re-entry walk. Release when the current window protects that economy;
+    -- do not use an impossible attack while disabled as a movement veto.
+    if not risk.disengage and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve
+        and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)
+        and not bot:IsHexed() and not bot:IsDisarmed() and not bot:GetCurrentActiveAbility()
+        and J.HasLaningCreepShot(bot,0.1,true) then
+        risk.reentryLeg,risk.reentryOutcome=arrived and "arrived" or "walking","release-ready-creep"
+        bot.publicLaneRetreat=nil
+        return nil
+    end
+    -- Release on actual recovery/visible clearance, not a quiet frame with
+    -- missing observations. Re-entry includes the cost of approaching again.
+    if not arrived and at<leg.deadline and not risk.disengage and not leg.requiresClearance
+        and (risk.heroObservationHorizon==laneTradeRiskWindow or (risk.heroDamage or 0)>0)
+        and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve then
+        local window=laneTradeRiskWindow+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
+        local damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage+remembered
+        if bot:GetHealth()-damage>=bot:GetMaxHealth()*laneTradeHealthReserve then
+            risk.reentryWindow,risk.reentryDamage=window,damage
+            risk.reentryLeg,risk.reentryOutcome="walking","release"
             bot.publicLaneRetreat=nil
             return nil
         end
-        reason=remembered>0 and "unresolved-observed-contact" or "lane-reentry-unsafe"
     end
-    local destination,avoidedCamp=selectLaneRetreatWaypoint(bot,previous,risk)
-    if previous then risk.reentryOutcome=destination and "new-waypoint" or "no-waypoint" end
-    if destination then
-        return {destination=destination,reason=avoidedCamp and "avoid-camp-while-retreating" or reason}
+    if not arrived and at<leg.deadline then
+        local point=selectLaneRetreatWaypoint(bot,leg,risk,true)
+        if point then
+            return sideSafetyIntent({destination=point,reason=point==leg.destination
+                and "finish-retreat-leg" or "retreat-route-changed",justSubmitted=leg.started==at})
+        end
+        return nil
+    end
+    local contact=(risk.heroDamage or 0)>0 or remembered>0 or risk.fieldPresent
+        or (risk.towerDamage or 0)>0
+    if not contact then
+        if arrived and not leg.checkedReturn and at<leg.deadline
+            and bot:GetHealth()<bot:GetMaxHealth()*laneTradeHealthReserve then
+            bot.publicLaneRelease={at=at,destination=bot:GetLocation(),fountain=bot:DistanceFromFountain()}
+        end
+        bot.publicLaneRetreat=nil
+        return nil
+    end
+    local reserve=bot:GetMaxHealth()*laneTradeHealthReserve
+    local window,damage=laneTradeRiskWindow,risk.damage+remembered
+    if bot:GetHealth()-damage>=reserve then
+        window=window+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
+        damage=J.GetVisibleThreatBudget(bot,window,nil,true).damage+remembered
+    end
+    risk.reentryDamage,risk.reentryWindow=damage,window
+    risk.reentryLeg=arrived and "arrived" or "expired"
+    if bot:GetHealth()-damage>=reserve then
+        risk.reentryOutcome="release"
+        bot.publicLaneRetreat=nil
+        return nil
+    end
+    local point,camp=selectLaneRetreatWaypoint(bot,leg,risk)
+    risk.reentryOutcome=point and "new-waypoint" or "no-waypoint"
+    if point then
+        return sideSafetyIntent({destination=point,reason=camp and "avoid-camp-while-retreating"
+            or (remembered>0 and "unresolved-observed-contact" or "lane-reentry-unsafe")})
     end
     return nil
 end
 
--- Remember the destination only from the single movement writer. Later
--- desire evaluations cannot renew this route or claim that movement happened.
-function J.NoteLaneRetreatSubmission(bot, destination, risk, redirect)
-    local at = DotaTime()
-    local midField = risk and risk.laneExit and risk.laneExit.midField
-    local meleePursuit = risk and risk.laneExit and risk.laneExit.meleePursuit
-    local towerReturn = risk and risk.laneExit and risk.laneExit.towerReturn
-    -- A resource approach owns the same single screened leg for every
-    -- hero. Other ordinary pilot trades retain their contact-memory rules.
-    local controlExposure = risk and risk.laneExit and risk.laneExit.controlExposure
-        and (risk.laneExit.creepApproach or not eligibleForTradeRetreat(bot,at))
-    local sideField=risk and not midField and not meleePursuit and not controlExposure
-        and (risk.disengage and risk.fieldPresent or risk.laneExit and risk.laneExit.sideField)
-        and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)
-    -- Crossing the lethal threshold by a few HP cannot alone make a
-    -- counterattack safe. Remember one actually submitted escape and keep
-    -- it only while both hostile sources and the low reserve persist.
-    local crossfireLeg=risk and risk.disengage and risk.lethal and not risk.fieldPresent
-        and not midField and not meleePursuit and not controlExposure
-        and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)
-        and bot:GetAttackRange()>=326 and crossfire(bot,risk)
-    if not (midField or meleePursuit or towerReturn or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))
-        or not IsLocationPassable(destination) then return end
-    if towerReturn then bot.publicTowerContact=nil end
-    if risk and risk.laneExit and risk.laneExit.summon then
-        bot.publicSummonTowerStep = risk.laneExit.summon
+local function laneTradeExit(bot,risk,at,selected)
+    local previous=bot.publicLaneRetreat
+    if previous and previous.sideSafety then
+        return continueSideSafety(bot,risk,at,previous)
     end
+    if not inSideLaneWindow(bot,at) then
+        local exit=midFieldTradeExit(bot,risk,at,previous,selected)
+        if not exit then bot.publicLaneRetreat=nil end
+        bot.publicSummonTowerStep=nil
+        return exit
+    end
+    if not previous and bot.publicLaneRelease then
+        local exit=checkLaneReturn(bot,risk,at,selected)
+        if exit then return sideSafetyIntent(exit) end
+    end
+    -- Revalidate the received admission, not a different candidate after
+    -- its target, motion or control conditions changed before first Think.
+    if type(selected)=="table" and selected.sideSafety then
+        if selected.controlExposure then return sideSafetyIntent(controlSafetyCandidate(bot,risk,at,selected)) end
+        if selected.meleePursuit then return sideSafetyIntent(pursuitSafetyCandidate(bot,risk,at,selected)) end
+        if selected.towerReturn then return sideSafetyIntent(towerReturnSafetyCandidate(bot,risk,at,selected)) end
+    end
+    local exit=controlSafetyCandidate(bot,risk,at,selected)
+        or pursuitSafetyCandidate(bot,risk,at,selected)
+        or towerReturnSafetyCandidate(bot,risk,at,selected)
+    if exit then return sideSafetyIntent(exit) end
+    -- Preserve the separate pre-control/tower-reentry pilot admission.
+    -- Ordinary survival below does not require a creep or a hero whitelist.
+    if eligibleForTradeRetreat(bot,at) and not risk.disengage
+        and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)
+        and not bot:GetCurrentActiveAbility() then
+        local reason=initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve)
+        if reason then
+            local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)
+            if point then return sideSafetyIntent({destination=point,
+                reason=camp and "avoid-camp-while-retreating" or reason,pickedAt=at}) end
+        end
+    end
+    if bot:GetActiveMode()==BOT_MODE_TEAM_ROAM
+        and not (type(selected)=="table" and selected.sideSafety and freshRetreatSelection(bot,selected,at)) then
+        return nil
+    end
+    local ordinary=ordinarySideSafetyCandidate(bot,risk,at,selected)
+    if ordinary then return sideSafetyIntent(ordinary) end
+    if eligibleForTradeRetreat(bot,at) and not risk.disengage then
+        local approach=summonTowerApproach(bot,selected)
+        if approach then
+            local point=selectLaneRetreatWaypoint(bot,nil,risk)
+            if point then return sideSafetyIntent({destination=point,reason="summon-tower-approach",summon=approach,pickedAt=at}) end
+        end
+        if bot.publicLaneEscapeSpell then
+            local key=resumedLanePursuit(bot,risk,at,selected)
+            local point=key and selectLaneRetreatWaypoint(bot,nil,risk)
+            if point then return sideSafetyIntent({destination=point,reason="escape-spell-handoff",afterEscape=key,pickedAt=at}) end
+        end
+    end
+    return nil
+end
+
+-- Only the original movement writer creates ownership. Repeated callbacks,
+-- redirects and route re-screening preserve the issued leg's deadline.
+function J.NoteLaneRetreatSubmission(bot,destination,risk,redirect)
+    local at=DotaTime()
+    local exit=risk and risk.laneExit
+    local midField=exit and exit.midField
+    local sideSafety=not midField and (inSideLaneWindow(bot,at) or ownsSideLaneLeg(bot,at))
+    if not (midField or sideSafety) or not IsLocationPassable(destination) then return end
+    if exit and exit.towerReturn then bot.publicTowerContact=nil end
+    if exit and exit.summon then bot.publicSummonTowerStep=exit.summon end
     bot.publicLaneRelease=nil
     bot.publicLaneEscapeSpell=nil
-    local previous = bot.publicLaneRetreat
-    if previous and redirect then
-        -- One correction of the same leg, not a new lease or a fresh pursuit.
-        previous.destination,previous.redirectedAt=destination,at
-        previous.goal,previous.anchorTower=risk.nextRetreatGoal,risk.nextRetreatAnchor
-        risk.laneExit.destination=destination
-        return
-    end
-    if previous and previous.destination == destination then
-        if risk and risk.nextRetreatGoal then
+    local previous=bot.publicLaneRetreat
+    if previous and (redirect or (sideSafety and not previous.completed and at<previous.deadline)) then
+        previous.destination=destination
+        if redirect then previous.redirectedAt=at end
+        if risk.nextRetreatGoal then
             previous.goal=risk.nextRetreatGoal
             previous.anchorTower=risk.nextRetreatAnchor
         end
+        if exit then exit.destination=destination end
         return
     end
-    local distance = GetUnitToLocationDistance(bot, destination)
-    local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
-    bot.publicLaneRetreat = {
-        midField = midField, meleePursuit = meleePursuit, towerReturn = towerReturn, controlExposure = controlExposure or crossfireLeg,
-        crossfireLeg = crossfireLeg or (controlExposure and (risk.laneExit.creepApproach or risk.laneExit.walkOrigin~=nil)),
-        sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,
-        checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),
-        afterEscape = risk and risk.laneExit and risk.laneExit.afterEscape,
-        departure = eligibleForTradeRetreat(bot,at) and bot:GetLocation() or nil,
-        started = at, deadline = at + walk + 1.0,
-        destination = destination, contacts=previous and previous.contacts or {},
-        anchorTower = risk and risk.nextRetreatAnchor or nil,
-        goal = risk and risk.nextRetreatGoal or nil,
-    }
-    if risk and not midField and not meleePursuit and not towerReturn and not controlExposure and not crossfireLeg and not sideField then
-        laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at)
+    if previous and previous.destination==destination then
+        if risk and risk.nextRetreatGoal then
+            previous.goal,previous.anchorTower=risk.nextRetreatGoal,risk.nextRetreatAnchor
+        end
+        return
     end
+    local distance=GetUnitToLocationDistance(bot,destination)
+    bot.publicLaneRetreat={sideSafety=sideSafety,midField=midField,
+        lane=sideSafety and bot:GetAssignedLane() or nil,
+        -- Preventive clearance was admitted before current low reserve.
+        -- Its finite geometric goal cannot be cancelled by that same low
+        -- present budget. It still shares every route/lock/deadline check.
+        requiresClearance=exit and (exit.summon or exit.towerReturn or exit.meleePursuit
+            or exit.controlExposure or exit.reason=="tower-reentry") and true or false,
+        -- Admission labels are diagnostic metadata, never continuation owners.
+        meleePursuit=exit and exit.meleePursuit,controlExposure=exit and exit.controlExposure,
+        towerReturn=exit and exit.towerReturn,
+        checkedReturn=(exit and exit.laneReturn) or (previous and previous.checkedReturn),
+        afterEscape=exit and exit.afterEscape,departure=sideSafety and bot:GetLocation() or nil,
+        started=at,deadline=at+distance/math.max(100,bot:GetCurrentMovementSpeed())+1,
+        destination=destination,contacts=previous and previous.contacts or {},
+        anchorTower=risk and risk.nextRetreatAnchor,goal=risk and risk.nextRetreatGoal}
+    if sideSafety and risk then laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at) end
 end
 
 -- Only the selected TeamRoam Think writes the movement command.
@@ -4138,7 +4144,7 @@ function J.ShouldDisengageLane(bot, selected)
         or bot:HasModifier("modifier_teleporting") or bot.publicLaneRetreat) then
         bot.publicLaneEscapeSpell=nil
     end
-    if DotaTime() < 0 or DotaTime() > 12*60 or (bot.publicTowerContact and not bot:IsAlive()) then
+    if DotaTime() < 0 or DotaTime() > 12*60 or not bot:IsAlive() then
         bot.publicTowerContact=nil
         bot.publicLaneRelease=nil
         bot.publicLaneRetreat = nil
@@ -4151,10 +4157,9 @@ function J.ShouldDisengageLane(bot, selected)
         and old.teleporting==teleporting
         and not bot:HasModifier("modifier_sniper_assassinate")
         and not bot.publicLaneRelease and not (old.risk.laneExit and old.risk.laneExit.laneReturn)
-        and not (bot.publicLaneRetreat and (bot.publicLaneRetreat.sideField or bot.publicLaneRetreat.crossfireLeg))
-        and not (type(selected)=="table" and (selected.sideField or selected.afterEscape))
-        and not (old.risk.laneExit and (old.risk.laneExit.afterEscape or old.risk.laneExit.midField or old.risk.laneExit.meleePursuit or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))
-        and not (type(selected) == "table" and (selected.meleePursuit or selected.towerReturn or selected.controlExposure))
+        and not (bot.publicLaneRetreat and bot.publicLaneRetreat.sideSafety)
+        and not (type(selected)=="table" and (selected.sideSafety or selected.afterEscape))
+        and not (old.risk.laneExit and (old.risk.laneExit.sideSafety or old.risk.laneExit.midField))
         and (not old.risk.laneExit or not old.risk.laneExit.summon or summonTowerApproach(bot,true))
         and not (selected and not old.risk.disengage and not old.risk.laneExit
             and old.risk.sideLaneRetreatRouting and summonTowerApproach(bot,true)) then
