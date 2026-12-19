@@ -11,8 +11,17 @@ local function scene(path,trace)
  function s:budget()return self.j.GetVisibleThreatBudget(self.bot,self.horizon or 3,self.landing,true)end
  return s
 end
+local function wrath(s)
+ s.enemy.name='npc_dota_hero_dragon_knight'
+ local a=s.ability('dragon_knight_wyrms_wrath');a.special={magic_damage=10};a.level=1
+ s.enemy.abilities={[0]=a};s.enemy.modifiers={};s.enemy.modifierDurations={}
+end
 local cases={
  {'current guarantee',function()end},
+ {'magical attack',wrath},
+ {'broken magical attack',function(s)wrath(s);s.enemy.PassivesDisabled=function()return true end end},
+ {'zero physical with magical attack',function(s)wrath(s);s.enemy.damage=0 end},
+ {'current magical value',function(s)wrath(s);s.enemy.abilities[0].special.magic_damage=17 end},
  {'ordinary random',function(s)s.enemy.modifiers={}end},
  {'first release only',function(s)s.enemy.modifierDurations.modifier_sniper_take_aim_bonus=.9 end},
  {'exact expiry',function(s)s.enemy.modifierDurations.modifier_sniper_take_aim_bonus=.3 end},
@@ -65,5 +74,11 @@ end
 do
  local s=scene(root,true);s.env.print=function(line)if line:find('hero%-attack%-input%]')then error('observer output failed')end;s.logs[#s.logs+1]=line end
  local risk=s:budget();assert(risk.heroDamage==220 and s.bot.xyFrozenHeroAttackInputFailed and #s.actions==0 and #s.logs==1 and s.logs[1]:find('hero%-attack%-input%-failed'));passed=passed+1
+end
+do
+ local s=scene(root,true);wrath(s);local r=s:budget()
+ assert(r.heroDamage==140 and #s.logs==1 and s.logs[1]:find('magical=10.000') and s.logs[1]:find('budget=140.000'),'magical component not original value')
+ s.enemy.abilities[0].level=0;s.enemy.abilities[0].trained=false;s.clock=s.clock+.2;s:budget()
+ assert(#s.logs==2 and s.logs[2]:find('magical=0.000'),'passive availability transition not observed');passed=passed+1
 end
 print('Hero attack original-input equivalence: '..passed..' passed, 0 failed')

@@ -32,8 +32,14 @@ ANCHOR='                if budget>0 then result.heroThreatSources[enemy]=true en
 def instrument(text):
     original=text.replace('\r\n','\n')
     assert 'xyFrozenHeroAttackAt' not in original,'already instrumented'
-    assert 'local extra,remaining=observedGuaranteedAttackBonus(enemy)' in original,'current guaranteed profile required'
+    typed='local extra,remaining,magic=observedGuaranteedAttackBonus(enemy)' in original
+    assert typed or 'local extra,remaining=observedGuaranteedAttackBonus(enemy)' in original,'current guaranteed profile required'
+    block=BLOCK
+    if typed:
+        block=block.replace('local boosted=extra>0','local boosted=extra>0 or magic>0')
+        block=block.replace('remaining=%.6f budget=','remaining=%.6f magical=%.3f budget=')
+        block=block.replace('attack,extra,remaining,budget','attack,extra,remaining,magic,budget')
     assert original.count(ANCHOR)==1,'original budget anchor must be unique'
-    result=original.replace(ANCHOR,BLOCK+ANCHOR,1)
-    assert result.count(BLOCK)==1 and result.replace(BLOCK,'',1)==original
-    return result,{'inverseEqualsSource':True,'sourceSha256':hashlib.sha256(original.encode()).hexdigest(),'diagnosticSha256':hashlib.sha256(result.encode()).hexdigest(),'numericReads':'original locals only','extraReads':'DotaTime and currently visible own/enemy names only','failure':'pcall reports observer failure without suppressing original risk result','window':'0--615,3seconds nonTP,1600current range;1second or guaranteed-state transition'}
+    result=original.replace(ANCHOR,block+ANCHOR,1)
+    assert result.count(block)==1 and result.replace(block,'',1)==original
+    return result,{'typedMagicalAttackComponent':typed,'inverseEqualsSource':True,'sourceSha256':hashlib.sha256(original.encode()).hexdigest(),'diagnosticSha256':hashlib.sha256(result.encode()).hexdigest(),'numericReads':'original locals only','extraReads':'DotaTime and currently visible own/enemy names only','failure':'pcall reports observer failure without suppressing original risk result','window':'0--615,3seconds nonTP,1600current range;1second or guaranteed-state transition'}
