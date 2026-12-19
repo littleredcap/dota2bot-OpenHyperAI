@@ -284,6 +284,70 @@ test('the handoff rechecks visibility, contact, target and action locks',functio
         assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
     end
 end)
+-- R393 3:33 has a mid-field-trade candidate but no soft move before the
+-- later emergency. Exact callback order was not logged for this untimed
+-- branch. These test permutations establish the static handoff defect.
+local function pending393()
+ local s=scene();s.env.BOT_ACTION_TYPE_IDLE,s.env.BOT_ACTION_TYPE_NONE=1,0
+ assert(s.roam.GetDesire()==1.1 and #s.movements()==0)
+ return s
+end
+local function switch393(s,action,dt)
+ s.bot.v.mode,s.bot.v.action,s.bot.v.attackTarget=16,action,nil
+ s.roam.OnStart();s.clock,s.game=s.clock+dt,s.game+dt
+end
+for _,action in ipairs({0,1,4})do
+ test('R393 mid field transfers selected attack to cleared action '..action,function()
+  local s=pending393();switch393(s,action,.133333);s.roam.Think()
+  assert(#s.movements()==1 and s.bot.publicLaneRetreat and s.bot.publicLaneRetreat.midField)
+ end)
+end
+test('R393 mid field extra bid cannot erase or renew selected target',function()
+ local s=pending393();local at=s.clock;switch393(s,1,.05)
+ assert(s.roam.GetDesire()==1.1);s.clock,s.game=s.clock+.083333,s.game+.083333
+ assert(s.roam.GetDesire()==1.1)
+ local pick=s.bot.publicLaneThreat.risk.laneExit
+ assert(pick.pickedAt==at and pick.selectionHandoff.enteredAt==at)
+ s.roam.Think();assert(#s.movements()==1 and pick.selectionHandoff.used)
+end)
+for _,case in ipairs({
+ {'expired without admission',function(s)s.bot.v.mode,s.bot.v.action,s.bot.v.attackTarget=16,1,nil;s.clock=s.clock+.133333 end},
+ {'new movement',function(s)s.bot.v.action=2 end},
+ {'new queue',function(s)s.bot.v.queued=1 end},
+ {'windup',function(s)s.bot.v.cycle=.04 end},
+ {'casting',function(s)s.bot.v.casting=true end},
+ {'lost field',function(s)s.bot.v.modifiers={} end},
+ {'target hidden',function(s)s.enemy.v.hidden=true end},
+ {'different attack target',function(s)s.bot.v.attackTarget=s.nearby[1] end},
+ {'different raw target',function(s)s.bot.v.target=s.nearby[1] end},
+ {'spare health',function(s)s.bot.v.hp=800 end},
+ {'ready last hit',function(s)s.nearby[1].v.hp=20 end},
+})do
+ test('R393 mid field received intent protects '..case[1],function()
+  local s=pending393()
+  if case[1]~='expired without admission' then switch393(s,1,.133333) end
+  case[2](s);s.roam.Think();assert(#s.movements()==0)
+ end)
+end
+test('R393 no selected mid field intent cannot invent a cleared attack',function()
+ local s=scene();s.env.BOT_ACTION_TYPE_IDLE,s.env.BOT_ACTION_TYPE_NONE=1,0;s.bot.v.mode,s.bot.v.action,s.bot.v.attackTarget=16,1,nil
+ assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.movements()==0)
+end)
+
+for _,lock in ipairs({'queued','casting','channel'})do
+ test('R393 mid field firstThink consumes failed '..lock..' handoff',function()
+  local s=pending393();switch393(s,1,.133333);s.bot.v[lock]=lock=='queued' and 1 or true
+  s.roam.Think();assert(#s.movements()==0)
+  s.bot.v[lock]=lock=='queued' and 0 or false;s.clock=s.clock+.033333;s.roam.Think()
+  assert(#s.movements()==0)
+ end)
+end
+test('R393 received mid field target accepts a visible same-player wrapper',function()
+ local s=pending393();switch393(s,1,.133333)
+ local target=s.unit{hero=true,team=3,pid=5,name='npc_dota_hero_sniper',x=410,y=190,hp=440,maxhp=840}
+ function s.bot:WasRecentlyDamagedByHero(enemy)return enemy==target end
+ s.bot.v.attackTarget=target;s.roam.Think();assert(#s.movements()==1)
+end)
 for _,e in ipairs(errors)do print(e) end
 print('Sniper mid field retreat: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'Sniper mid field retreat regression')

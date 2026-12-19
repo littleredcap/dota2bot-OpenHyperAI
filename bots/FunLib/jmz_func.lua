@@ -3310,48 +3310,6 @@ local function midFieldTradeReason(bot,target,sources)
     end
 end
 
--- Yield one losing lane exchange inside a valued hostile field. This is
--- not a lethal admission, an instruction to TP or a forecast of a proc.
-local function midFieldTradeExit(bot, risk, at, previous, selected)
-    if risk.disengage or not risk.fieldPresent or (risk.fieldDamage or 0) <= 0
-        or at < 0 or at >= 600 or bot:GetUnitName() ~= "npc_dota_hero_sniper"
-        or bot:GetAssignedLane() ~= LANE_MID or J.CanNotUseAction(bot) or bot:IsRooted()
-        or bot:GetHealth()-risk.damage >= bot:GetMaxHealth()*laneTradeHealthReserve then return nil end
-    local mode = bot:GetActiveMode()
-    if mode ~= BOT_MODE_LANING and not (mode == BOT_MODE_TEAM_ROAM and (selected or previous)) then return nil end
-    if previous then
-        if not previous.midField or at < previous.started or at >= previous.deadline
-            or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance
-            or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or J.HasLaningCreepShot(bot,0.1,true)
-            or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination then return nil end
-        return {destination=previous.destination,reason="finish-retreat-leg",midField=true}
-    end
-    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or J.IsAttacking(bot) then return nil end
-    local along = GetAmountAlongLane(LANE_MID,bot:GetLocation())
-    if not along or type(along.distance) ~= "number" or along.distance > 600 then return nil end
-    local target = bot:GetAttackTarget()
-    if not J.IsValidHero(target) or target:GetTeam() ~= GetOpposingTeam() then return nil end
-    local reason = midFieldTradeReason(bot,target,risk.heroThreatSources or {})
-    if not reason then return nil end
-    local shot = target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
-    local incoming = J.GetVisibleLaneAttackDamage(target,J.GetAttackProDelayTime(bot,target))
-    if target:GetHealth()-incoming-shot <= bot:GetHealth() or J.HasLaningCreepShot(bot,0.1,true) then return nil end
-    local destination = selectLaneRetreatWaypoint(bot,nil,risk)
-    if destination then return {destination=destination,reason=reason,midField=true} end
-end
-
-local function crossfire(bot,risk)
-    local first
-    for enemy in pairs(risk.heroThreatSources or {}) do
-        local key=J.GetObservedSourceKey(bot,enemy)
-        if type(key)=="string" then
-            if first and first~=key then return true end
-            first=key
-        end
-    end
-    return false
-end
-
 -- A fresh, already selected mode may clear the old attack/move to either
 -- native NONE or IDLE. This is not permission to replace an unrelated action.
 -- Callers still verify selection age, target, locks and actual mode.
@@ -3376,6 +3334,65 @@ local function freshRetreatSelection(bot,pick,at)
             and at>=receipt.enteredAt
     end
     return at-pick.pickedAt<=0.10
+end
+
+-- Yield one losing lane exchange inside a valued hostile field. This is
+-- not a lethal admission, an instruction to TP or a forecast of a proc.
+local function midFieldTradeExit(bot, risk, at, previous, selected)
+    if risk.disengage or not risk.fieldPresent or (risk.fieldDamage or 0) <= 0
+        or at < 0 or at >= 600 or bot:GetUnitName() ~= "npc_dota_hero_sniper"
+        or bot:GetAssignedLane() ~= LANE_MID or J.CanNotUseAction(bot) or bot:IsRooted()
+        or bot:GetHealth()-risk.damage >= bot:GetMaxHealth()*laneTradeHealthReserve then return nil end
+    local mode = bot:GetActiveMode()
+    if mode ~= BOT_MODE_LANING and not (mode == BOT_MODE_TEAM_ROAM and (selected or previous)) then return nil end
+    if previous then
+        if not previous.midField or at < previous.started or at >= previous.deadline
+            or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance
+            or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or J.HasLaningCreepShot(bot,0.1,true)
+            or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination then return nil end
+        return {destination=previous.destination,reason="finish-retreat-leg",midField=true}
+    end
+    local picked=type(selected)=="table" and selected.midField and selected
+    local action=bot:GetCurrentActionType()
+    if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked))
+        or J.IsAttacking(bot) then return nil end
+    local along = GetAmountAlongLane(LANE_MID,bot:GetLocation())
+    if not along or type(along.distance) ~= "number" or along.distance > 600 then return nil end
+    local target = bot:GetAttackTarget()
+    if picked then
+        if not freshRetreatSelection(bot,picked,at)
+            or not J.IsValidHero(picked.pursuitTarget) then return nil end
+        -- A mode switch may clear the raw/attack target. Carry only this
+        -- received choice, never a different task or a hidden old target.
+        if not target and mode~=BOT_MODE_TEAM_ROAM then return nil end
+        local raw=bot:GetTarget()
+        for _,current in pairs({target,raw}) do
+            if not J.IsValidHero(current) then return nil end
+            observePublicAlias(bot,current)
+            if not samePublicSource(bot,current,picked.pursuitTarget) then return nil end
+        end
+        target=target or picked.pursuitTarget
+    end
+    if not J.IsValidHero(target) or target:GetTeam() ~= GetOpposingTeam() then return nil end
+    local reason = midFieldTradeReason(bot,target,risk.heroThreatSources or {})
+    if not reason then return nil end
+    local shot = target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+    local incoming = J.GetVisibleLaneAttackDamage(target,J.GetAttackProDelayTime(bot,target))
+    if target:GetHealth()-incoming-shot <= bot:GetHealth() or J.HasLaningCreepShot(bot,0.1,true) then return nil end
+    local destination = selectLaneRetreatWaypoint(bot,nil,risk)
+    if destination then return {destination=destination,reason=reason,midField=true,pursuitTarget=target,pickedAt=at} end
+end
+
+local function crossfire(bot,risk)
+    local first
+    for enemy in pairs(risk.heroThreatSources or {}) do
+        local key=J.GetObservedSourceKey(bot,enemy)
+        if type(key)=="string" then
+            if first and first~=key then return true end
+            first=key
+        end
+    end
+    return false
 end
 
 -- A threatened uncommitted melee approach can spend the last reserve
@@ -3475,11 +3492,13 @@ end
 
 -- Reconsider an approach before the attack is committed. A public
 -- Assassinate mark on ourselves does not supply hidden damage or a TP rule.
--- For a deny we instead require actual recent hero damage and focused
--- minions. Siege creeps use separate names from the ordinary wave.
+-- For a deny, current multi-hero risk and a ready visible control already
+-- establish the exposure. Requiring focused minions as well misses the
+-- same unsafe approach when heroes, rather than creeps, spend the reserve.
+-- Recent hero damage is still required; siege creeps use separate names.
 local function contestedCreepApproach(bot,risk,at,picked)
     local marked=bot:HasModifier("modifier_sniper_assassinate")
-    local pressured=(risk.minionDamage or 0)>0 and bot:WasRecentlyDamagedByAnyHero(2.0)
+    local pressured=bot:WasRecentlyDamagedByAnyHero(2.0)
     if not (marked or pressured) or not lowCrossfireReserve(bot,risk) then return nil end
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local creep=bot:GetTarget()

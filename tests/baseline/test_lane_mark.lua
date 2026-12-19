@@ -383,7 +383,7 @@ for _,name in ipairs({'npc_dota_goodguys_siege','npc_dota_creep_goodguys_melee',
 end
 for _,case in ipairs({
     {'out of combat',function(s)s.bot.v.recentDamage=false end},
-    {'no focused minions',function(s)s.attackers={} end},
+    {'no focused minions with adequate reserve',function(s)s.attackers={};s.bot.v.hp=760 end},
     {'remaining health',function(s)s.bot.v.hp=1030 end},
     {'only one attacker',function(s)s.enemies={s.ss} end},
     {'control unavailable',function(s)s.ss.v.mana=0 end},
@@ -448,6 +448,58 @@ end)
 test('R393 active owner receives a pressured deny without another OnStart',function()
  local s=cart();s.bot.v.mode=16;denyPick(s);idle393(s,.133333);s.roam.Think();assert(#s.movements()==1)
 end)
+
+-- R393 2:10.833: the post-retreat friendly melee approach has no focused
+-- minion damage. Positions use 2:11.2, creep HP28/550; HP400/760 and
+-- threat309 come from the preceding actor sample. This fixture deliberately
+-- uses a lower 240 risk, still below the same reserve boundary; it does not
+-- claim the exact engine damage roll. Real controls/ranks are used.
+local function heroOnly393()
+ local s=cart();local b=s.bot.v
+ s.clock,s.game=130.833,280.833
+ b.x,b.y,b.hp,b.maxhp,b.regen=-6273,4142,400,760,5.5
+ b.point,b.interval,b.speed,b.move,b.last=.5,1.6,1,310,267.133
+ b.recentDamage,b.modifiers,b.modifierDurations=true,{},{}
+ s.attackers={};s.wk.v.x,s.wk.v.y,s.wk.v.mana=-6081,4602,216
+ s.ss.v.x,s.ss.v.y,s.ss.v.mana=-6220,4560,299
+ s.wk.v.damage,s.ss.v.damage=31,31
+ s.blast.level,s.shock.level,s.bind.level=1,1,1
+ s.bot.publicInterruptCasts=nil
+ s.creep=s.unit{team=2,pid=-1,name='npc_dota_creep_goodguys_melee',x=-6190,y=4446,hp=28,maxhp=550}
+ s.friendly,s.nearby,b.target={s.creep},{},s.creep
+ return s
+end
+for _,kind in ipairs({'npc_dota_creep_goodguys_melee','npc_dota_creep_goodguys_ranged','npc_dota_goodguys_siege'})do
+ test('R393 hero-only crossfire stops a walking deny '..kind,function()
+  local s=heroOnly393();s.creep.v.name=kind
+  local panic,r=s.j.ShouldDisengageLane(s.bot)
+  assert(not panic and r.minionDamage==0 and r.heroDamage>0,'not a hero-only early decision')
+  assert(r.laneExit and r.laneExit.reason=='deny-crossfire','missing early hero-only exit: '..r.damage)
+  assert(s.roam.GetDesire()==1.1 and #s.movements()==0)
+  step(s,.133333);s.bot.v.action,s.bot.v.target=1,nil;s.roam.Think()
+  assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+ end)
+end
+for _,case in ipairs({
+ {'restored reserve',function(s)s.bot.v.hp=760 end},
+ {'no recent hero damage',function(s)s.bot.v.recentDamage=false end},
+ {'one threatening hero',function(s)s.enemies={s.ss} end},
+ {'controls spent',function(s)s.wk.v.mana=0;s.ss.v.mana=0 end},
+ {'ready in range',function(s)s.creep.v.x,s.creep.v.y=-6123,4142 end},
+ {'last hit',function(s)s.creep.v.team=3 end},
+ {'committed attack',function(s)s.bot.v.attackTarget=s.creep end},
+ {'attack windup',function(s)s.bot.v.activity=1503 end},
+ {'new queue',function(s)s.bot.v.queued=1 end},
+ {'casting',function(s)s.bot.v.casting=true end},
+})do
+ test('R393 hero-only deny preserves '..case[1],function()
+  local s=heroOnly393();case[2](s);noExit(s)
+ end)
+ test('R393 firstThink rechecks hero-only deny '..case[1],function()
+  local s=heroOnly393();assert(s.roam.GetDesire()==1.1)
+  step(s,.033333);case[2](s);s.roam.Think();assert(#s.movements()==0)
+ end)
+end
 
 print(string.format('Lane mark: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))

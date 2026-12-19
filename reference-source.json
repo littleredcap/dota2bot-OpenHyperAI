@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "41c66bf2109bb7ba764a2e40424a0cfa8310b6a1d6541d87e36905364b6e5d9b"
+    "FunLib/jmz_func.lua": "67cce04775eaa51e3020436c30619cd0c54f9482f0a907be830794ab833c22b5"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -782,9 +782,11 @@
           "MELEE-PURSUIT-RESERVE",
           "RETREAT-SELECTED-HANDOFF",
           "RETREAT-FIRST-THINK-RECEIPT",
-          "RETREAT-ACTIVE-MODE-RECEIPT"
+          "RETREAT-ACTIVE-MODE-RECEIPT",
+          "DENY-HERO-ONLY-CROSSFIRE",
+          "MID-FIELD-SELECTED-RECEIPT"
         ],
-        "patchSha256": "fbee212d9a065b08e05e0c5071c0b3cb7a674efad19962f6cc72c9a4c363288f"
+        "patchSha256": "306ea5f2dc23568c30d3ba66f6bd26f4281472d60a16663b7d38f61dd8eaba5d"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1874,7 +1876,7 @@
           "RETREAT-FIRST-THINK-RECEIPT",
           "RETREAT-ACTIVE-MODE-RECEIPT"
         ],
-        "patchSha256": "fbee212d9a065b08e05e0c5071c0b3cb7a674efad19962f6cc72c9a4c363288f"
+        "patchSha256": "306ea5f2dc23568c30d3ba66f6bd26f4281472d60a16663b7d38f61dd8eaba5d"
       }
     ],
     "mode_rune_generic.lua": [
@@ -2009,27 +2011,34 @@
   "validation": {
     "lua51Syntax": 182,
     "luaTestEntries": 96,
-    "behaviorChecks": 3862,
+    "behaviorChecks": 3905,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R393 active-mode receipt unified with OnStart:637targeted;3862behavior/182Lua51syntax/96entries+strict76source/53heroes passed;no time threshold increase,no build,0live.",
-    "expectedBehaviorChecks": 3862,
+    "status": "R393 hero-only deny and mid-field selected handoff;741 targeted;3905 full behavior/182 Lua5.1 syntax/96 entries and strict76 source/53heroes passed;no build,new behavior unplayed.",
+    "expectedBehaviorChecks": 3905,
     "lastCompleteVerification": {
-      "behaviorCode": "daf76d4dfdbeeafd1e2bbf49a88d2a38363d4dfe",
+      "behaviorParent": "ff3d52b28f9d8725301609f7e21161ecaa0f878b",
+      "verifiedSourceSHA256": {
+        "FunLib/jmz_func.lua": "67cce04775eaa51e3020436c30619cd0c54f9482f0a907be830794ab833c22b5",
+        "mode_team_roam_generic.lua": "5bad48dd79360a502208d9344d336b85f558f478c0c20f18e7efcb799371a4a7"
+      },
       "lua51Syntax": 182,
       "luaTestEntries": 96,
-      "behaviorChecks": 3780,
-      "evidence": "docs/BOT_NATIVE_RUNE_ITEM_HANDOFF_20261213.md",
-      "fullLogSha256": "bfb0542b34b53f45fa6865d573c0be8b14faf390a96dec6c6686578370379a9d",
-      "noBuild": true
+      "behaviorChecks": 3905,
+      "targetedChecks": 741,
+      "diagnosticChecks": 9,
+      "evidence": "docs/BOT_R391_R393_REVIEW.md",
+      "fullLogSha256": "b0f90584eadfa8d368c27748f1e1c22f29d25a9518994c21e8964bee7bef3e01",
+      "noBuild": true,
+      "newBehaviorLiveMatches": 0
     },
-    "targetedBehaviorChecks": 562,
-    "targetedLuaTestEntries": 8,
-    "modifiedLuaSyntaxChecks": 2,
+    "targetedBehaviorChecks": 741,
+    "targetedLuaTestEntries": 10,
+    "modifiedLuaSyntaxChecks": 3,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,
@@ -2049,7 +2058,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "b339fe5163c3d66ad82a83cb08a1b54e5ca19d357bea42ebd78b3a51e9235681"
+    "fullLogSha256": "b0f90584eadfa8d368c27748f1e1c22f29d25a9518994c21e8964bee7bef3e01"
   },
   "liveMatches": [
     {

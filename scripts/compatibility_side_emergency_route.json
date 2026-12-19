@@ -6,14 +6,16 @@
   "files": {
     "FunLib/jmz_func.lua": {
       "baseSha256": "3beb18482b6c26c2ee072bac530da8363e4fe97e37a8248d39a7fc8335109a34",
-      "resultSha256": "41c66bf2109bb7ba764a2e40424a0cfa8310b6a1d6541d87e36905364b6e5d9b",
+      "resultSha256": "67cce04775eaa51e3020436c30619cd0c54f9482f0a907be830794ab833c22b5",
       "issues": [
         "LANE-ESCAPE-ROUTE",
         "LANE-ALLY-EXIT",
         "MELEE-PURSUIT-RESERVE",
         "RETREAT-SELECTED-HANDOFF",
         "RETREAT-FIRST-THINK-RECEIPT",
-        "RETREAT-ACTIVE-MODE-RECEIPT"
+        "RETREAT-ACTIVE-MODE-RECEIPT",
+        "DENY-HERO-ONLY-CROSSFIRE",
+        "MID-FIELD-SELECTED-RECEIPT"
       ],
       "operations": [
         {
@@ -40,26 +42,9 @@
           ]
         },
         {
-          "startLine": 3334,
-          "before": [
-            "-- A threatened melee approach can spend the last reserve before a tower\r\n",
-            "-- fires. Use actual attack range for the projected contact point. The 50\r\n",
-            "-- walk allowance only distinguishes an approach from an in-range attack.\r\n",
-            "local function protectedMeleeApproach(bot,target,emergency)\r\n"
-          ],
+          "startLine": 3304,
+          "before": [],
           "after": [
-            "local function crossfire(bot,risk)\r\n",
-            "    local first\r\n",
-            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
-            "        local key=J.GetObservedSourceKey(bot,enemy)\r\n",
-            "        if type(key)==\"string\" then\r\n",
-            "            if first and first~=key then return true end\r\n",
-            "            first=key\r\n",
-            "        end\r\n",
-            "    end\r\n",
-            "    return false\r\n",
-            "end\r\n",
-            "\r\n",
             "-- A fresh, already selected mode may clear the old attack/move to either\r\n",
             "-- native NONE or IDLE. This is not permission to replace an unrelated action.\r\n",
             "-- Callers still verify selection age, target, locks and actual mode.\r\n",
@@ -84,6 +69,70 @@
             "            and at>=receipt.enteredAt\r\n",
             "    end\r\n",
             "    return at-pick.pickedAt<=0.10\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 3320,
+          "before": [
+            "    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or J.IsAttacking(bot) then return nil end\r\n"
+          ],
+          "after": [
+            "    local picked=type(selected)==\"table\" and selected.midField and selected\r\n",
+            "    local action=bot:GetCurrentActionType()\r\n",
+            "    if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked))\r\n",
+            "        or J.IsAttacking(bot) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3324,
+          "before": [],
+          "after": [
+            "    if picked then\r\n",
+            "        if not freshRetreatSelection(bot,picked,at)\r\n",
+            "            or not J.IsValidHero(picked.pursuitTarget) then return nil end\r\n",
+            "        -- A mode switch may clear the raw/attack target. Carry only this\r\n",
+            "        -- received choice, never a different task or a hidden old target.\r\n",
+            "        if not target and mode~=BOT_MODE_TEAM_ROAM then return nil end\r\n",
+            "        local raw=bot:GetTarget()\r\n",
+            "        for _,current in pairs({target,raw}) do\r\n",
+            "            if not J.IsValidHero(current) then return nil end\r\n",
+            "            observePublicAlias(bot,current)\r\n",
+            "            if not samePublicSource(bot,current,picked.pursuitTarget) then return nil end\r\n",
+            "        end\r\n",
+            "        target=target or picked.pursuitTarget\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 3331,
+          "before": [
+            "    if destination then return {destination=destination,reason=reason,midField=true} end\r\n"
+          ],
+          "after": [
+            "    if destination then return {destination=destination,reason=reason,midField=true,pursuitTarget=target,pickedAt=at} end\r\n"
+          ]
+        },
+        {
+          "startLine": 3334,
+          "before": [
+            "-- A threatened melee approach can spend the last reserve before a tower\r\n",
+            "-- fires. Use actual attack range for the projected contact point. The 50\r\n",
+            "-- walk allowance only distinguishes an approach from an in-range attack.\r\n",
+            "local function protectedMeleeApproach(bot,target,emergency)\r\n"
+          ],
+          "after": [
+            "local function crossfire(bot,risk)\r\n",
+            "    local first\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "        if type(key)==\"string\" then\r\n",
+            "            if first and first~=key then return true end\r\n",
+            "            first=key\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
             "end\r\n",
             "\r\n",
             "-- A threatened uncommitted melee approach can spend the last reserve\r\n",
@@ -202,6 +251,28 @@
             "\r\n"
           ],
           "after": []
+        },
+        {
+          "startLine": 3432,
+          "before": [
+            "-- For a deny we instead require actual recent hero damage and focused\r\n",
+            "-- minions. Siege creeps use separate names from the ordinary wave.\r\n"
+          ],
+          "after": [
+            "-- For a deny, current multi-hero risk and a ready visible control already\r\n",
+            "-- establish the exposure. Requiring focused minions as well misses the\r\n",
+            "-- same unsafe approach when heroes, rather than creeps, spend the reserve.\r\n",
+            "-- Recent hero damage is still required; siege creeps use separate names.\r\n"
+          ]
+        },
+        {
+          "startLine": 3436,
+          "before": [
+            "    local pressured=(risk.minionDamage or 0)>0 and bot:WasRecentlyDamagedByAnyHero(2.0)\r\n"
+          ],
+          "after": [
+            "    local pressured=bot:WasRecentlyDamagedByAnyHero(2.0)\r\n"
+          ]
         },
         {
           "startLine": 3441,
