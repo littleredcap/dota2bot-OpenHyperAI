@@ -1,0 +1,4265 @@
+{
+  "verification": {
+    "behavior": "de5460faad08b7395a411312e3d0d7851d1b97af",
+    "diagnosticCommit": "4cb11f8226120f77e227a0974a038c968e14977b",
+    "baseRound": 400,
+    "preparedRound": 401,
+    "clientBuild": 7045,
+    "prototypeOnly": false,
+    "newClientMatches": 0,
+    "sourceBehaviorChanged": false,
+    "noBuild": true,
+    "sourceInverseFiles": 76,
+    "executableActionSites": 422,
+    "syntaxChecks": 76,
+    "frozenTargetedChecks": 1258,
+    "diagnosticTests": 35,
+    "allInversePassed": true,
+    "oncePerLoader": true,
+    "sourceScriptSHA256": {
+      "scripts/diagnostics/action_receipts.py": "73eabda5196edbd83c51c5fbf226769bda2c6da0ee4a35256ae0f2982cf55000",
+      "scripts/diagnostics/action_receipt_sink.snippet.lua": "b5339a7fafe41fd9d7b5c4fa5c6fbeca92043a089bbb7bb4d4ba51963a5133a5",
+      "tests/client/test_action_receipts.py": "2a02006e60a1a081f34caec80f9bbdfb3b680a1b07444bd43a30c5e2d01fc940"
+    },
+    "sourceFiles": {
+      "ability_item_usage_generic.lua": "ef1543480f2254421b36b76c0e1a4538b99cbbeee1ac531b8585b665873eff61",
+      "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
+      "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
+      "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
+      "mode_farm_generic.lua": "c855afb0de6980588432e05c4990af803fe48de908688439908fcc5bb72029c4",
+      "mode_item_generic.lua": "cf63dd3781401ee12349fc64f0c8e0b7cb1b851016cd84dfc1f8a5ffbc52ce79",
+      "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
+      "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
+      "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
+      "mode_rune_generic.lua": "33ae8bfd643db7a6a80bbf69b61ba0b3767de4bcaebdd992cc1ddfae2f392932",
+      "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
+      "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
+      "mode_team_roam_generic.lua": "5bad48dd79360a502208d9344d336b85f558f478c0c20f18e7efcb799371a4a7",
+      "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
+      "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
+      "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
+      "BotLib/hero_axe.lua": "865d28897b40de5e89413ce36368eafaca066dfc4a84f460cf6b2d3a751ca194",
+      "BotLib/hero_bane.lua": "d080b94f223ce2229f91fccaa2a71c2dae0b8250f61e81e9bcc1bf8adaf412a0",
+      "BotLib/hero_bloodseeker.lua": "7760bf727d95a4a916bd705a32d1ab682332349f863047fbe45eea26163157b9",
+      "BotLib/hero_bounty_hunter.lua": "30aac41cf13942e3d6257a97369c00a378de36ad2fc621ffa7a2f405c2ca9b52",
+      "BotLib/hero_bristleback.lua": "f9d83d1599cdf9130f3f7cf62f3672a1eefbe8e2b3a1459dc8ad5146819c6781",
+      "BotLib/hero_chaos_knight.lua": "a04b49b28b5917625b8ff532616ff48aae9a47bdfb1b4016a8bf2b5fb1ce5034",
+      "BotLib/hero_crystal_maiden.lua": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
+      "BotLib/hero_dazzle.lua": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
+      "BotLib/hero_death_prophet.lua": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
+      "BotLib/hero_dragon_knight.lua": "1c198db48d66420ca33a7350962c079335d81973d554a7ee84047639b2dd437b",
+      "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
+      "BotLib/hero_huskar.lua": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
+      "BotLib/hero_jakiro.lua": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
+      "BotLib/hero_juggernaut.lua": "3f70a824779f7836a2ff3999e7e5c27e8d65cc79ce34f268a8876e9c86c18e91",
+      "BotLib/hero_kunkka.lua": "d0a0788e59b550fe488596501b1b59185054145ba1623368eae07e172fec6734",
+      "BotLib/hero_legion_commander.lua": "57e034939beec0aeb17afaf73f2e4acac00fa18303cc74c540c40c16c1cb80fa",
+      "BotLib/hero_lich.lua": "0f6a6542782efbae5403a7c7b72cd6bb333637f3fb8a0975cfc26c8ffa7a3a11",
+      "BotLib/hero_lina.lua": "c8bcd0f30a8f2992d5c4833ac841bf7e532e1ab8a0cce44f98d119aa04df895c",
+      "BotLib/hero_lion.lua": "77d28078370d0b750abb182929c0797a8dd3ff5d7aeae3bfd74732d2832357af",
+      "BotLib/hero_luna.lua": "72fc289d3bdae1e080fd090766b189d7c208393245d05fd92df3f684ca3d7451",
+      "BotLib/hero_medusa.lua": "ea4d97bc38180450536242d46f604ed159c2932c24220ff649d49243e938b17d",
+      "BotLib/hero_mirana.lua": "16235003c016c4d6d7453709f82652b43787c1eb0711a3713c7673e46f665944",
+      "BotLib/hero_naga_siren.lua": "0c4ddb2421c0d5ace52406cf673a2aac5e7aef643652e47b070bcea69072dd08",
+      "BotLib/hero_necrolyte.lua": "aa762a566cff11a9f4b45d0d6d31c0d8a17fd291e42cf19517f7928ece61e2a3",
+      "BotLib/hero_nevermore.lua": "0b94776d84d51f5a39639ff3a16f41420e9782a8b926ae7dcfdeb91e11dd5847",
+      "BotLib/hero_ogre_magi.lua": "02e2e72c5a0cfad3228ebb1de086735c286147a269f1f73ead7b03e650977cf9",
+      "BotLib/hero_omniknight.lua": "15dbbe0c17c3c8e5517de3fec4e26582b2100ee01a63718bb4c5750e3abc6ab3",
+      "BotLib/hero_oracle.lua": "510113f13530797ae62496add3e79a73d845fdd41cfaa7bb5e5712462493befd",
+      "BotLib/hero_phantom_assassin.lua": "a8f14b3dda71d0b23a67096d65957f0628ce0701c809d57d12732da8321cf88a",
+      "BotLib/hero_phantom_lancer.lua": "bf57d9f813f7be28d9e7edbb50c5687fdd90c95bbb9c0e97b5be1f4c7cad4a42",
+      "BotLib/hero_pugna.lua": "28653ed9eda8f8dc437e4ac2f688bd0c7d6f34e576c4830e2cdcc39f4c4de041",
+      "BotLib/hero_queenofpain.lua": "3f194d2725683e135d6b50ba68c8ac9891afc1b842b5180fb21915a0074c619a",
+      "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
+      "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
+      "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
+      "BotLib/hero_shadow_shaman.lua": "b24d59c898f2d4595a6ed5134473d60e24641f64c35b57f718c4b4d77eaa0605",
+      "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
+      "BotLib/hero_skeleton_king.lua": "fb66fc1bdab329677a8ff038fcfd771ccac4adae3bf85569ec04f428b4e679ab",
+      "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
+      "BotLib/hero_slardar.lua": "d4c43d5ae7ac726823760f3dab2124163c8077f1fd0c6927fcfacf94f45fee0d",
+      "BotLib/hero_slark.lua": "5982b7fcc96025ce12e66008d739ea858b29cdc3df257d69bf85164510989ffb",
+      "BotLib/hero_sniper.lua": "e4d503f79536626f087efa00ed5ee88d056fbef1db17daba7a98d754eb452a96",
+      "BotLib/hero_spectre.lua": "79b41f5f7388abf3c521422fbfe169d4875e8a21399bb1e413124a258b6ba712",
+      "BotLib/hero_sven.lua": "acec98ef3e8dc22bfe377d3468cf960411eef1e5e59d8bba6bc087b7ada16023",
+      "BotLib/hero_templar_assassin.lua": "8da1d37befb37874af2a06d88c13f56d70845d25ff72a132df6cf453d92c63ee",
+      "BotLib/hero_tidehunter.lua": "183f69b1beeccee35ef6645245d75b7f1c21c740bd20a62548c0bebbe74252b0",
+      "BotLib/hero_tiny.lua": "981f016aa8ae4c59f2e8fbe3e3db7db1dd0ed91bab0d556d34f56b64fe14cc00",
+      "BotLib/hero_viper.lua": "d92390fc390db4e1c5dde0dc52fb8353bfc7a154a77d3fd59f176df87571625a",
+      "BotLib/hero_warlock.lua": "d9d517331f3cac6fe50ffc6e66478c346718696c7200ef490cb1cd314ae9820b",
+      "BotLib/hero_witch_doctor.lua": "142ea19a0665ace9c9f40c9bb6f9a5d8d0628e46567dfae48ff75e300f5e5355",
+      "BotLib/hero_zuus.lua": "09e8113fa3500628c37c7e567e9b6a42ed9fb40edd2e09b5e2b2e81a21f065eb",
+      "FunLib/aba_buff.lua": "49c68ab56c0d008c7256c649d0e2f85986cde19572eaab6421fc391bec3d7a06",
+      "FunLib/aba_chat.lua": "1ebdbc22895d29eae72d29c52392078b0e8ca8b65ff30db60b70395b160f5e7e",
+      "FunLib/aba_chat_table.lua": "91932542207f16f0c2adb05eb143037a11d2384e8b047b4008d918130c979ab6",
+      "FunLib/aba_item.lua": "6922011a10309d8b7494f038f837e1549977112463b493f86ffa327785fe7154",
+      "FunLib/aba_minion.lua": "086b90c1ffc55df8e15102c5b37738b8ed0c3d10531726cbd20e7793478f4803",
+      "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
+      "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
+      "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
+      "FunLib/jmz_func.lua": "5f40ec54c2edafa1fcd45002158df82e424e5b6148e556efc600467541377afd"
+    },
+    "frozenFiles": {
+      "ability_item_usage_generic.lua": "560d4eaaa5ff479f89c4ca9c038ff0761176a9ef5875b1cf5073952f6ac82fc6",
+      "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
+      "hero_selection.lua": "902803be67b3cc0a1241361290e83963c45a4148284585f97f08293e93e8e09b",
+      "item_purchase_generic.lua": "a8e09ae984769e7237698605b5fe7fefb7931bcbdeec9fda2fbb9023cb14b0e7",
+      "mode_farm_generic.lua": "2ae13ce29148adbc4487fbc233cdad857a87bf67221573eb16b3d76842c767d6",
+      "mode_item_generic.lua": "cf63dd3781401ee12349fc64f0c8e0b7cb1b851016cd84dfc1f8a5ffbc52ce79",
+      "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
+      "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
+      "mode_retreat_huskar.lua": "5b121ec91dcf2e7250dea42dc24726604a11ebd69bedc7c4793c5365696a24ff",
+      "mode_rune_generic.lua": "ea1dd15a3a9c7047420082e4d31b95d8d126c376f26d343590c43b1f5fa6c496",
+      "mode_secret_shop_generic.lua": "2ee8f75d37790bb79bf1bf44612438ee20708474fe47f65967d48e0f7e86ff70",
+      "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
+      "mode_team_roam_generic.lua": "921821a40b095d6491540685247207084b2a59f3ec6fbe2464ae53d848a07e10",
+      "mode_ward_generic.lua": "7f263d1a34c8beae21bb114cd14fe4d7881ed52d72aab59b0399a1044e2d1b41",
+      "BotLib/hero_antimage.lua": "b171f20d527ae791c94e3e3fdad2d463d7e6ec69c79d6583390813c6d9a2cfd2",
+      "BotLib/hero_arc_warden.lua": "43de5dfcedb81e9ba635a2c45443ef109a1f028befaa5c90167ddd38f00c6d27",
+      "BotLib/hero_axe.lua": "99124732d54d2a34e3bc231e514ddd9e9db074ea0e23b064197bf1770f263f59",
+      "BotLib/hero_bane.lua": "b515139c1cb8ce416854af0fde20035010954f5328a0841dcc9cdc1f8c56ea8c",
+      "BotLib/hero_bloodseeker.lua": "8108a46c2f3769d6984f3d0b0ac0ea7feb6cb1079d138a99ba986ac0864b6b53",
+      "BotLib/hero_bounty_hunter.lua": "89c7336004ca31dbd7fa01d348c19ed3691fa5fd37a5c1b7a61aeef743b756e0",
+      "BotLib/hero_bristleback.lua": "e876db8dbbe52a524ba6f3ac43e33790154c1f598d7c6c7f3da2c1704f01217e",
+      "BotLib/hero_chaos_knight.lua": "dec8e6ac87ebf608522fe6f2a45f6e5749e78d4636a60567157e17029b9d15e9",
+      "BotLib/hero_crystal_maiden.lua": "7b00f94312a53f86ac37ccbd6fce5c804ccf9844d6fcb1028042c82ced4c69b3",
+      "BotLib/hero_dazzle.lua": "7d22c87719a057f17274850f7c5aef77b10b77a6e9f9214d2117d134e6f755ed",
+      "BotLib/hero_death_prophet.lua": "a62242fb253f24e82cd5b6e6f5a93d5b33ffef9d20d2103075c149c2f62a5243",
+      "BotLib/hero_dragon_knight.lua": "18b908be93b132f5d4422d97cd3f61eab5882bed89215ac11f1b144185b7638a",
+      "BotLib/hero_drow_ranger.lua": "295e747a42028378b5a5ba124197287ec08f1e389b443b356fb9c97689b0c0b5",
+      "BotLib/hero_huskar.lua": "2953ac0d74a05f5e22b930b7516c8abe01535e055a16829cbe564944c6e61cb7",
+      "BotLib/hero_jakiro.lua": "ec8f48c6fa9567c4b1a638e5cf750eeeb4828073567dc77fd1a785c072b6ebca",
+      "BotLib/hero_juggernaut.lua": "6c0bbce7a79a381186a42fb74e65dcba75656c7499f777dbfcd202e5ee922a76",
+      "BotLib/hero_kunkka.lua": "2aade591d4d6aaac028bdb61636bb0c40838645b5a65b5ea642d8bb88b3d8868",
+      "BotLib/hero_legion_commander.lua": "481dbdaca5898bc910b3bcb7478c220a7449d2f74c1eb6c7d94ead7e26dea03c",
+      "BotLib/hero_lich.lua": "59e246b41d7dec427776aac6200fee8100df2de823eb0cfa6b86717f8d0a149f",
+      "BotLib/hero_lina.lua": "af84901bed8268e1ee861ac8afb51516e1b86a5cfcff4c59d9632940f8aa4cc4",
+      "BotLib/hero_lion.lua": "9ae2fd423222063f3c0682a6a5454506a3bc371ce484915cee97b16e23a4cf28",
+      "BotLib/hero_luna.lua": "2bd51dcf73d846aeebd47b8bba53396e67cdf17f2fc594ee64b52210608594b9",
+      "BotLib/hero_medusa.lua": "a249d0cc46c391829ec9dc2640fb004496d1b5c02a2978a56c2eb9ad8b2adf19",
+      "BotLib/hero_mirana.lua": "e621d7353eb165ee8f926ac425a19eaa23e8a83040069b2172a4922d0af945d5",
+      "BotLib/hero_naga_siren.lua": "62b2059f6852a09267b40d42b500ca25d097555027a88ee9239ddc145120ce12",
+      "BotLib/hero_necrolyte.lua": "85bf429c9bc6cb9e11ef16c910e05b25fc9eff5a66affd8481a5bd20f90939bd",
+      "BotLib/hero_nevermore.lua": "95f5f8c5a608a26eee66300c7a393d4bd15145ada984929092b5ff7f61575efb",
+      "BotLib/hero_ogre_magi.lua": "1eb8192015033c7fe473dd8cd6b8de0372fe672e800d3ac2f2602650a81c9582",
+      "BotLib/hero_omniknight.lua": "9189725e0b5c20ef2de4c5b9f7c00c40ae2dd3b8f4014c4ecacfff600d2aa0d1",
+      "BotLib/hero_oracle.lua": "262718ef7f0de78da084493db16c2f15d4d5a73854c590caece647a7102d6e23",
+      "BotLib/hero_phantom_assassin.lua": "dc601984a1bc6c4adb8a48bab34fc29c111033e4ab2e601001380d6d91286efd",
+      "BotLib/hero_phantom_lancer.lua": "f14ab4475cdc0920330b65822f587d0bb8dada8965f6ce5fb6fddace26b98d25",
+      "BotLib/hero_pugna.lua": "f6ad43a58f19eea404e016aa5d7cb7b6459eb333fb0a3a7a1d69c3af714be7ae",
+      "BotLib/hero_queenofpain.lua": "7b617d77a28d7e4588931029aae27fd9504bb52a46f3e18a4ac9abda2836b039",
+      "BotLib/hero_razor.lua": "ddb28f2c2f6b8926e593e0934a15cbef8d4e0cfa009e404c10fe31da1488e20d",
+      "BotLib/hero_riki.lua": "69ebe64e472e09407d787a11d3b478d16ac475e9af8b73bee03b896d8886870c",
+      "BotLib/hero_sand_king.lua": "d3aef397550f4177ce72501417c69574c9a6d0e2aae6701429479d570571e779",
+      "BotLib/hero_shadow_shaman.lua": "4022e0b403bf516cabcf4ba5833c8366609a2ae94dceaca75eab8060a78c6a1e",
+      "BotLib/hero_silencer.lua": "8cf58be86c298c335645ee84af232b41d8ae27f7e65ae817958a1ddf65d01a10",
+      "BotLib/hero_skeleton_king.lua": "381905b729df6a8127dc584afe19cee58325c56aeb930dad85270048bd9ddb60",
+      "BotLib/hero_skywrath_mage.lua": "e74c6e0a80ac4cf7de0b45d64646c29ebdd123cc7dadc738e3f8f9d0ed6ef099",
+      "BotLib/hero_slardar.lua": "4895d6fac4576e8e26479780024aa294ff76d038cc89564b0d2f47c7ddebdd77",
+      "BotLib/hero_slark.lua": "205b94267c1a8bc961d3737bcedebc79272bee7fb32465c159711baf59fc612d",
+      "BotLib/hero_sniper.lua": "921c577a4657774d622b4ddc3d8bb15c45185da9daaa3fd9610cd058a42f712f",
+      "BotLib/hero_spectre.lua": "543c99ae1e68a3ba619457b642dc1065498666818c42a8e1a1d2b81afd2ed239",
+      "BotLib/hero_sven.lua": "c3f6751174e558bb7ab16d9714ad831e8e0e625ae46e3408afff0a1b6c7fa8cc",
+      "BotLib/hero_templar_assassin.lua": "473cc636e814b5587aa6149a8b5a06ab9d0fdf118279cfa2f13ec6b4c7641e94",
+      "BotLib/hero_tidehunter.lua": "db64e7b571a36023c417038523b2037e0055d797a046550a60a6ebfbb57d8147",
+      "BotLib/hero_tiny.lua": "6218cebeaa37823df5cd879c325b31bdfa0bd9b68c2257f9e41ff87c997ebebb",
+      "BotLib/hero_viper.lua": "00ac0d30a14fb2a68f269e63175b3ebbabe04f1c2e2dd34075522e8d9cd0d0c6",
+      "BotLib/hero_warlock.lua": "228891c1472fd3ffeae0795cbe03c12da59a0387b942b4309228eef89bf7aefc",
+      "BotLib/hero_witch_doctor.lua": "4ef1c37e23181595194fa1574fa29f73e90b05f4fb11ca97229a80b63e013a43",
+      "BotLib/hero_zuus.lua": "34eb9cc037aa5cbcd1d77cf6836a696b9503e2238de616b9389c1541ec3c13a0",
+      "FunLib/aba_buff.lua": "49c68ab56c0d008c7256c649d0e2f85986cde19572eaab6421fc391bec3d7a06",
+      "FunLib/aba_chat.lua": "1ebdbc22895d29eae72d29c52392078b0e8ca8b65ff30db60b70395b160f5e7e",
+      "FunLib/aba_chat_table.lua": "91932542207f16f0c2adb05eb143037a11d2384e8b047b4008d918130c979ab6",
+      "FunLib/aba_item.lua": "6922011a10309d8b7494f038f837e1549977112463b493f86ffa327785fe7154",
+      "FunLib/aba_minion.lua": "3944a4ec0192441e5f35ead59f93618d277456ef2c4ea4a6c4614a51c05a0429",
+      "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
+      "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
+      "FunLib/aba_skill.lua": "810b4e07aee6a475b9d0c2683d4a976a3baaae9937d1dbaefbb80867d141605c",
+      "FunLib/jmz_func.lua": "cdddb2521bee6db9afdaca1a72bde213a8011b5b7361a9eb629f591fd3da5938"
+    },
+    "verificationLogSHA256": {
+      "test_action_receipts.log": "39281083334ba2a17fdedc84b38345285a2fd4b112939a0d45043cf25f0d7abb",
+      "test_courier_inputs.lua.log": "949d35b4d909b9d61051097b3fe0a681fa562e020ef2bea805c3eff144eefa53",
+      "test_courier_observation.lua.log": "ef980e769325eb515cc4860b0833bc48c8c846a5e6869f0df3da6c83353cf9d4",
+      "test_courier_observation_trace.lua.log": "603b8350ef1ae0a8c6f6943acaa316b4f5c0c0ed69b38f386675f4735eaa4f4f",
+      "test_courier_state.lua.log": "54bfab51c33b5aece7dde74087f84a251b19de77fc83857da59954fa22d71c70",
+      "test_creep_control_approach.lua.log": "25026d915578139212ed44f4819e603d5c1042da12d0faa479743bd32def2794",
+      "test_crossfire_walk.lua.log": "e1b515d35e7aadc99fb15e8e22b9c700b4f92f71f4e305a26a9a632078602b5c",
+      "test_exposed_harass.lua.log": "fcdcd05022c285e8187da999e6c9ced1cf63dbd7e866fc3edf9b232b75214775",
+      "test_exposed_pursuit.lua.log": "03be236ffa0bdfe7782eceb8346c20f0cf56bc0d1d917f2c3095c39de20b479a",
+      "test_focused_minion_inputs.lua.log": "7ad775fd35d1f3b081abd4a85a330102000e99bebf27b194f66bfee3569d0507",
+      "test_home_bounty_coverage.lua.log": "c9f967d2ccef31dbea477671b667d83fd684193772670cd1f063ce8774dbc1dd",
+      "test_lane_escape_spell.lua.log": "3d904e7338c627ee6bb0beebcf26abab92c5a2b929e06ff91874d32b48408c5d",
+      "test_lane_mark.lua.log": "2188a2c9994a8ede9216c66a1d1b93b26533a9f2abf90cabc0c7edfad02033a0",
+      "test_lane_release.lua.log": "601bd254c31cd8a9ca197a824a6ee8af14c088a27e23beef244fb227ebcfb4b0",
+      "test_melee_tower_exit.lua.log": "31719c28a0b7f7d19253ea79213cbe29cc20badf7e07d61ae409240b4e3b8d2d",
+      "test_r297_safety.lua.log": "373749e1d6d6f2eadff6128901f98a080a5965b3c175aad7442d461fb0616871",
+      "test_r311_fields.lua.log": "cf5d2e75207f5d9514046c7c96b8814ae0b803f9babde9f143ebc0a0123a64e0",
+      "test_ranged_pursuit.lua.log": "5d3bd1e2ba79634446287577bd3fbe6c5bc10809ca2733494faa47bb7802378e",
+      "test_retreat_handoff_trace.lua.log": "44b5696ee9099a053b0ce066d1ac37ed2fc6338ba39d87ff67e6831ac5513d9b",
+      "test_retreat_rejection.lua.log": "c6e41874b0949117a8c681ce2e604c4f45d3200d87893e21b999ca8d240193c0",
+      "test_rune_actor_ownership.lua.log": "0ecd6a1ec3ac0a55290a90e83557f280c644b82abb0640e3de7a95cad099a288",
+      "test_rune_native_item_handoff.lua.log": "442aaeda27b67becdd5b72ab7a8904e10d3082be97adbe9951c3a3037fcc49a7",
+      "test_sniper_field_exit.lua.log": "d9de52eb6930c5043ea59aa7ee00d0326f85497497b66a80c68bbb7f6fc831fe",
+      "test_uncovered_tower_return.lua.log": "0a313275f7c2f8cbdaf9373eee141030ea4133b9233b760cbe3a0d8c200bda25"
+    },
+    "completedUtc": "2026-12-19T18:17:36.185481+00:00"
+  },
+  "inventory": [
+    {
+      "sourceSha256": "c3acd9c734633edbe956a896fbf9acf7b57e27d6d576c44d7c47d9610c32586e",
+      "diagnosticSha256": "e03c367da72a2571d0c0f02cc74891fbe12763ee8acd90b28b4564a9864a2ecd",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 159,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "ability_item_usage_generic.lua:159:ActionImmediate_Chat"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 180,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "ability_item_usage_generic.lua:180:ActionImmediate_Chat"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 196,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "ability_item_usage_generic.lua:196:ActionImmediate_Chat"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 208,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "ability_item_usage_generic.lua:208:ActionImmediate_Chat"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 288,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Buyback",
+          "site": "ability_item_usage_generic.lua:288:ActionImmediate_Buyback"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 307,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Buyback",
+          "site": "ability_item_usage_generic.lua:307:ActionImmediate_Buyback"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 445,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Courier",
+          "site": "ability_item_usage_generic.lua:445:ActionImmediate_Courier"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 451,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Courier",
+          "site": "ability_item_usage_generic.lua:451:ActionImmediate_Courier"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 465,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Courier",
+          "site": "ability_item_usage_generic.lua:465:ActionImmediate_Courier"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 486,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Courier",
+          "site": "ability_item_usage_generic.lua:486:ActionImmediate_Courier"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 512,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Courier",
+          "site": "ability_item_usage_generic.lua:512:ActionImmediate_Courier"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 534,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Courier",
+          "site": "ability_item_usage_generic.lua:534:ActionImmediate_Courier"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 548,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Courier",
+          "site": "ability_item_usage_generic.lua:548:ActionImmediate_Courier"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 563,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Courier",
+          "site": "ability_item_usage_generic.lua:563:ActionImmediate_Courier"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 947,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_SwapItems",
+          "site": "ability_item_usage_generic.lua:947:ActionImmediate_SwapItems"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 1194,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "ability_item_usage_generic.lua:1194:Action_UseAbility"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 1198,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "ability_item_usage_generic.lua:1198:Action_UseAbilityOnEntity"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 1206,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "ability_item_usage_generic.lua:1206:Action_UseAbilityOnLocation"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 1210,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnTree",
+          "site": "ability_item_usage_generic.lua:1210:Action_UseAbilityOnTree"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 1214,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "ability_item_usage_generic.lua:1214:Action_UseAbility"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 1215,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "ability_item_usage_generic.lua:1215:ActionQueue_UseAbility"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 6336,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Glyph",
+          "site": "ability_item_usage_generic.lua:6336:ActionImmediate_Glyph"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 6355,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Glyph",
+          "site": "ability_item_usage_generic.lua:6355:ActionImmediate_Glyph"
+        },
+        {
+          "path": "ability_item_usage_generic.lua",
+          "line": 6365,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Glyph",
+          "site": "ability_item_usage_generic.lua:6365:ActionImmediate_Glyph"
+        }
+      ],
+      "actionSites": 24,
+      "defaultOffExtraUnitQueries": 0,
+      "sinkInstall": {
+        "inverseEqualsSource": true,
+        "oncePerLoader": true,
+        "sourceSha256": "e03c367da72a2571d0c0f02cc74891fbe12763ee8acd90b28b4564a9864a2ecd",
+        "diagnosticSha256": "ee63a2b4281d9c11e1ddd9fe6d90b2f04507a344889baeb6f3c4e73ec5e3a8bd",
+        "sinkSha256": "bc49655b9efbc7c20b6b8d05b3fa85c03379f5fe3b6a27326f9385d5e6341673"
+      }
+    },
+    {
+      "sourceSha256": "6c8e0dbfccdd3ca1d54f317dfd197bf0250c0847e92914e42a918509c9989ea0",
+      "diagnosticSha256": "6c8e0dbfccdd3ca1d54f317dfd197bf0250c0847e92914e42a918509c9989ea0",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "1327129cd7910de198fb01fc5bd38afe0aaa4537b9a664dcca2d7a26844328a1",
+      "diagnosticSha256": "1327129cd7910de198fb01fc5bd38afe0aaa4537b9a664dcca2d7a26844328a1",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "c38ebf1212059f2c1de6a6ab439961f304d3ae557ec2c7c309026db4065261dc",
+      "diagnosticSha256": "9e98c33e936bcd26e6607c12bb427b96eebd8fc402e5c1411de2650069b23dfe",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 203,
+          "receiver": "courier",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_PurchaseItem",
+          "site": "item_purchase_generic.lua:203:ActionImmediate_PurchaseItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 218,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_PurchaseItem",
+          "site": "item_purchase_generic.lua:218:ActionImmediate_PurchaseItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 294,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_PurchaseItem",
+          "site": "item_purchase_generic.lua:294:ActionImmediate_PurchaseItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 387,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_PurchaseItem",
+          "site": "item_purchase_generic.lua:387:ActionImmediate_PurchaseItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 446,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_PurchaseItem",
+          "site": "item_purchase_generic.lua:446:ActionImmediate_PurchaseItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 459,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_PurchaseItem",
+          "site": "item_purchase_generic.lua:459:ActionImmediate_PurchaseItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 471,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_PurchaseItem",
+          "site": "item_purchase_generic.lua:471:ActionImmediate_PurchaseItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 499,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_PurchaseItem",
+          "site": "item_purchase_generic.lua:499:ActionImmediate_PurchaseItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 515,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_PurchaseItem",
+          "site": "item_purchase_generic.lua:515:ActionImmediate_PurchaseItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 536,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_SwapItems",
+          "site": "item_purchase_generic.lua:536:ActionImmediate_SwapItems"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 586,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_SellItem",
+          "site": "item_purchase_generic.lua:586:ActionImmediate_SellItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 606,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_SellItem",
+          "site": "item_purchase_generic.lua:606:ActionImmediate_SellItem"
+        },
+        {
+          "path": "item_purchase_generic.lua",
+          "line": 620,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_SellItem",
+          "site": "item_purchase_generic.lua:620:ActionImmediate_SellItem"
+        }
+      ],
+      "actionSites": 13,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "15e031236e92a43b85df74925e02fc3be230c5997160649eb293d729c2b84079",
+      "diagnosticSha256": "0bf7b0af4b00699e9c35c2d4d9ef0e64c708796643ded4915c26399cb0512953",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 154,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:154:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 161,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:161:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 169,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:169:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 172,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:172:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 181,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:181:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 184,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:184:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 205,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:205:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 206,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:206:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 244,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "mode_farm_generic.lua:244:Action_ClearActions"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 348,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:348:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 350,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:350:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 358,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:358:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 360,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:360:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 543,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_farm_generic.lua:543:Action_AttackUnit"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 554,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_farm_generic.lua:554:Action_AttackUnit"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 563,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_farm_generic.lua:563:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 566,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_farm_generic.lua:566:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 573,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_farm_generic.lua:573:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 577,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_farm_generic.lua:577:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 594,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_farm_generic.lua:594:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 617,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "mode_farm_generic.lua:617:Action_ClearActions"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 626,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_farm_generic.lua:626:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 629,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_farm_generic.lua:629:Action_AttackUnit"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 636,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_farm_generic.lua:636:Action_AttackUnit"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 639,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_farm_generic.lua:639:Action_AttackUnit"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 673,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_farm_generic.lua:673:Action_AttackUnit"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 677,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_farm_generic.lua:677:Action_AttackUnit"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 707,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "mode_farm_generic.lua:707:Action_UseAbilityOnLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 724,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "mode_farm_generic.lua:724:Action_UseAbilityOnLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 734,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_farm_generic.lua:734:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 742,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_farm_generic.lua:742:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 755,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_farm_generic.lua:755:Action_AttackUnit"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 772,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_farm_generic.lua:772:Action_AttackUnit"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 781,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_farm_generic.lua:781:Action_AttackUnit"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 787,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_farm_generic.lua:787:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 795,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_farm_generic.lua:795:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 1147,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnTree",
+          "site": "mode_farm_generic.lua:1147:Action_UseAbilityOnTree"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 1189,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "mode_farm_generic.lua:1189:Action_ClearActions"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 1196,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "mode_farm_generic.lua:1196:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 1201,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "mode_farm_generic.lua:1201:Action_UseAbilityOnLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 1208,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "mode_farm_generic.lua:1208:Action_ClearActions"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 1215,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "mode_farm_generic.lua:1215:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 1220,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "mode_farm_generic.lua:1220:Action_UseAbilityOnLocation"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 1329,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:1329:ActionImmediate_Chat"
+        },
+        {
+          "path": "mode_farm_generic.lua",
+          "line": 1332,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "mode_farm_generic.lua:1332:ActionImmediate_Chat"
+        }
+      ],
+      "actionSites": 45,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "5bae0da119a9e44b65e57e6cf8c9d9d68dd7329d2c334524b7f592580dce4d5f",
+      "diagnosticSha256": "5bae0da119a9e44b65e57e6cf8c9d9d68dd7329d2c334524b7f592580dce4d5f",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "f038d5a1de9ada30bd8138c86d2de81d8038558581d7fa26d2d7f27fe906f39a",
+      "diagnosticSha256": "f038d5a1de9ada30bd8138c86d2de81d8038558581d7fa26d2d7f27fe906f39a",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "79e14c267d77515e45bc918a863ae022a322174319c61d2bb8878ea10172262d",
+      "diagnosticSha256": "79e14c267d77515e45bc918a863ae022a322174319c61d2bb8878ea10172262d",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "06222e6d5ed3a2f99128ca8999fb9dff2fe9e0d9fad9394460ce7b11b2eb7680",
+      "diagnosticSha256": "8488cf7e3aa07efb725dee5831c7c1e4f9922f852506159910fb1833562d72df",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "mode_retreat_huskar.lua",
+          "line": 196,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_retreat_huskar.lua:196:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_retreat_huskar.lua",
+          "line": 200,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_retreat_huskar.lua:200:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_retreat_huskar.lua",
+          "line": 306,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_StopUsingAbility",
+          "site": "mode_retreat_huskar.lua:306:Action_StopUsingAbility"
+        },
+        {
+          "path": "mode_retreat_huskar.lua",
+          "line": 310,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_retreat_huskar.lua:310:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_retreat_huskar.lua",
+          "line": 315,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_retreat_huskar.lua:315:Action_AttackUnit"
+        },
+        {
+          "path": "mode_retreat_huskar.lua",
+          "line": 320,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "mode_retreat_huskar.lua:320:Action_UseAbility"
+        },
+        {
+          "path": "mode_retreat_huskar.lua",
+          "line": 325,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseItem",
+          "site": "mode_retreat_huskar.lua:325:Action_UseItem"
+        }
+      ],
+      "actionSites": 7,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "2198b1aea42c7c1ba3957a2a3167fb73e877e8fb0aeb22302f0cca95e9a6c478",
+      "diagnosticSha256": "9e9678ae7ca45dc54cc68085307103f44136e246e9ac31d4a6131e957feedc4f",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 141,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_rune_generic.lua:141:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 591,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_rune_generic.lua:591:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 615,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_rune_generic.lua:615:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 619,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "mode_rune_generic.lua:619:Action_ClearActions"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 628,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_rune_generic.lua:628:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 631,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_rune_generic.lua:631:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 638,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_rune_generic.lua:638:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 641,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_rune_generic.lua:641:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 662,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "mode_rune_generic.lua:662:Action_UseAbility"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 676,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_rune_generic.lua:676:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 696,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_PickUpRune",
+          "site": "mode_rune_generic.lua:696:Action_PickUpRune"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 720,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_rune_generic.lua:720:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 902,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "mode_rune_generic.lua:902:Action_UseAbilityOnLocation"
+        },
+        {
+          "path": "mode_rune_generic.lua",
+          "line": 906,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "mode_rune_generic.lua:906:Action_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 14,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "29532454be8a3edf9e72f1c0c7b268c1ef0285baadd75073ce155588489395c3",
+      "diagnosticSha256": "b511b1f9f26938b1c62e35376e5390a06d4af8ed65929fb79f318ae95280c4ad",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "mode_secret_shop_generic.lua",
+          "line": 86,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_secret_shop_generic.lua:86:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_secret_shop_generic.lua",
+          "line": 92,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_secret_shop_generic.lua:92:Action_MoveToLocation"
+        }
+      ],
+      "actionSites": 2,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "5b49b5b09c143e4934a653ba5ffd96e0760832e3b001fc0a2f5ae34b03cfb7f3",
+      "diagnosticSha256": "5b49b5b09c143e4934a653ba5ffd96e0760832e3b001fc0a2f5ae34b03cfb7f3",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "9551d5e1daa3ab8ca3ded894c19862b411846e38a5347ee1f5eae7e4cb92ad85",
+      "diagnosticSha256": "ff8930c449bbdb47d1ff1acd2a2a441f68d8488f5750cf7e23ff1cada44336d8",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 283,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_team_roam_generic.lua:283:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 350,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_team_roam_generic.lua:350:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 449,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_SwapItems",
+          "site": "mode_team_roam_generic.lua:449:ActionImmediate_SwapItems"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 463,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_SwapItems",
+          "site": "mode_team_roam_generic.lua:463:ActionImmediate_SwapItems"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 623,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "mode_team_roam_generic.lua:623:Action_ClearActions"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 631,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "mode_team_roam_generic.lua:631:Action_ClearActions"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 635,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_team_roam_generic.lua:635:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 648,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "mode_team_roam_generic.lua:648:Action_ClearActions"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 664,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "mode_team_roam_generic.lua:664:Action_ClearActions"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 684,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_team_roam_generic.lua:684:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 687,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_PickUpItem",
+          "site": "mode_team_roam_generic.lua:687:Action_PickUpItem"
+        },
+        {
+          "path": "mode_team_roam_generic.lua",
+          "line": 836,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "mode_team_roam_generic.lua:836:Action_AttackUnit"
+        }
+      ],
+      "actionSites": 12,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "362fc4b4104b5c152feade8ad00decad6e6fca6b8f0617fd0e200457c0a8b1f1",
+      "diagnosticSha256": "145d4d2542941710fa9f47e2e75359ad1eeaddf37b1e0fd151dc6bbc339a5736",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "mode_ward_generic.lua",
+          "line": 82,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_SwapItems",
+          "site": "mode_ward_generic.lua:82:ActionImmediate_SwapItems"
+        },
+        {
+          "path": "mode_ward_generic.lua",
+          "line": 113,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "mode_ward_generic.lua:113:Action_UseAbilityOnLocation"
+        },
+        {
+          "path": "mode_ward_generic.lua",
+          "line": 117,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_ward_generic.lua:117:Action_MoveToLocation"
+        },
+        {
+          "path": "mode_ward_generic.lua",
+          "line": 121,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "mode_ward_generic.lua:121:Action_MoveToLocation"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "a7f9a2d2fae264b303dd371b02b20182d70c698839ca065ed28a063078dc9ee3",
+      "diagnosticSha256": "c19e8269c7efd300f052c5093741bf2f3c5f580a7669042e2418f947f7bfb338",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_antimage.lua",
+          "line": 143,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_antimage.lua:143:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_antimage.lua",
+          "line": 165,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_antimage.lua:165:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_antimage.lua",
+          "line": 175,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_antimage.lua:175:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_antimage.lua",
+          "line": 185,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_antimage.lua:185:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_antimage.lua",
+          "line": 186,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_antimage.lua:186:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_antimage.lua",
+          "line": 197,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_antimage.lua:197:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_antimage.lua",
+          "line": 198,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_antimage.lua:198:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_antimage.lua",
+          "line": 201,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_antimage.lua:201:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_antimage.lua",
+          "line": 202,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_antimage.lua:202:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_antimage.lua",
+          "line": 214,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_antimage.lua:214:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 10,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "c6553f73f6f617ff0a0598df5c130302640914e45c4c7b40ce298ac1c06e8587",
+      "diagnosticSha256": "5f3b1cdc99d10a65b878c2827cf8f24196270b253ead6e59e8eda691a4244d8d",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_arc_warden.lua",
+          "line": 155,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_arc_warden.lua:155:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_arc_warden.lua",
+          "line": 165,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_arc_warden.lua:165:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_arc_warden.lua",
+          "line": 176,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_arc_warden.lua:176:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_arc_warden.lua",
+          "line": 185,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_arc_warden.lua:185:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "1fd5fdbfce79dbc6178e0e281d198c80bc03da3ef0daa06eae1846bfb37505a4",
+      "diagnosticSha256": "69ddaeb1dd86b0a381f48320912a12a7c865a5225e629f9207dec5463eb5a8ca",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_axe.lua",
+          "line": 180,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_axe.lua:180:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_axe.lua",
+          "line": 192,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_axe.lua:192:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_axe.lua",
+          "line": 203,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_axe.lua:203:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "5f74f2115ff90941197954d6b3900eb6299af612114f584a31dc6fd6cdfb12ea",
+      "diagnosticSha256": "911c3533c9d93fc9429985e81513c9eba8a1cef7e0af66d292fe18b3c417aace",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_bane.lua",
+          "line": 209,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_bane.lua:209:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_bane.lua",
+          "line": 225,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_bane.lua:225:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_bane.lua",
+          "line": 227,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_bane.lua:227:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_bane.lua",
+          "line": 242,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_bane.lua:242:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_bane.lua",
+          "line": 254,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_bane.lua:254:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 5,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "a207f11cfd67043016a537fdda62ca268df43bd431f65e643eaad8fdb97517ad",
+      "diagnosticSha256": "1aa9396e5ccb92e16a7b6f4df4b14dfd4e0df58352106cc734429aed6746bf71",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_bloodseeker.lua",
+          "line": 154,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_bloodseeker.lua:154:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_bloodseeker.lua",
+          "line": 156,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_bloodseeker.lua:156:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_bloodseeker.lua",
+          "line": 168,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_bloodseeker.lua:168:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_bloodseeker.lua",
+          "line": 177,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_bloodseeker.lua:177:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_bloodseeker.lua",
+          "line": 179,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_bloodseeker.lua:179:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_bloodseeker.lua",
+          "line": 190,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_bloodseeker.lua:190:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 6,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "df2c72ae9975934290dd8738390f1c272decbe931d74118767625a4f0adc9b21",
+      "diagnosticSha256": "6e304075c25f63e3bed8c32f43d9b55cbfd0ba9945fb0aa95e6675eecf90386e",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_bounty_hunter.lua",
+          "line": 185,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_bounty_hunter.lua:185:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_bounty_hunter.lua",
+          "line": 197,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_bounty_hunter.lua:197:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_bounty_hunter.lua",
+          "line": 209,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_bounty_hunter.lua:209:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "553f383647d8b19c408329a4a9fbd1752c87c7f894310f8522e916c93c3bb03c",
+      "diagnosticSha256": "f0396cd3be55be902370e62d90fae6101ac7c22ceea1ba5ecaea851f26c51b7e",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_bristleback.lua",
+          "line": 177,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_bristleback.lua:177:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_bristleback.lua",
+          "line": 189,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_bristleback.lua:189:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_bristleback.lua",
+          "line": 199,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_bristleback.lua:199:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "bcc6d3a1e6115c558e4798423f37625fefb313021f8321fa43e0e7f9619d7d0f",
+      "diagnosticSha256": "fa14f54d0a9dad5ec04715f864960f14c4693341bc7421d1c1c7286261b60b86",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_chaos_knight.lua",
+          "line": 179,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_chaos_knight.lua:179:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_chaos_knight.lua",
+          "line": 182,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_chaos_knight.lua:182:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_chaos_knight.lua",
+          "line": 192,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_chaos_knight.lua:192:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_chaos_knight.lua",
+          "line": 202,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_chaos_knight.lua:202:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "5fbd69f09cafd3efccb2266fc8ffe28d9abae3b853609f83b11ec03d7f3e57b2",
+      "diagnosticSha256": "290ca8796ff79b1899da19d860cb7c41d7f8211617ee9807034147eec432b27c",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_crystal_maiden.lua",
+          "line": 179,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_crystal_maiden.lua:179:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_crystal_maiden.lua",
+          "line": 189,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_crystal_maiden.lua:189:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_crystal_maiden.lua",
+          "line": 199,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_crystal_maiden.lua:199:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_crystal_maiden.lua",
+          "line": 218,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "BotLib/hero_crystal_maiden.lua:218:Action_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_crystal_maiden.lua",
+          "line": 227,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "BotLib/hero_crystal_maiden.lua:227:Action_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_crystal_maiden.lua",
+          "line": 234,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_crystal_maiden.lua:234:Action_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_crystal_maiden.lua",
+          "line": 241,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_crystal_maiden.lua:241:Action_UseAbility"
+        }
+      ],
+      "actionSites": 7,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "7bc6fbd866e3c938b2a8eaf1ff3bcf38a681c02fe54bfddd5538f53f4a3c4767",
+      "diagnosticSha256": "34b2a1f336d9d7a280889e11ae3864be672d16f59abed54b61a42bfa233df49b",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_dazzle.lua",
+          "line": 187,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_dazzle.lua:187:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_dazzle.lua",
+          "line": 198,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_dazzle.lua:198:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_dazzle.lua",
+          "line": 207,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_dazzle.lua:207:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_dazzle.lua",
+          "line": 218,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_dazzle.lua:218:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_dazzle.lua",
+          "line": 230,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_dazzle.lua:230:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 5,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "4870cfd55e6e34c0e6bb1cfd25af0aabc19dd179401d6578a335f61b19758fc2",
+      "diagnosticSha256": "683d1c7c30d7699b37de23ce3f360abae704694d7caaede5f78666f44e20a11c",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_death_prophet.lua",
+          "line": 192,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_death_prophet.lua:192:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_death_prophet.lua",
+          "line": 203,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_death_prophet.lua:203:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_death_prophet.lua",
+          "line": 215,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_death_prophet.lua:215:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_death_prophet.lua",
+          "line": 226,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_death_prophet.lua:226:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "2ce5698b32450c9cf0169f87d0aaf852d19383546e9c866080220805868371f3",
+      "diagnosticSha256": "43d4380c1fd75c4d35aa410eefab292ae19b06019c2673dbe6bfc56c143807f6",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_dragon_knight.lua",
+          "line": 203,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_dragon_knight.lua:203:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_dragon_knight.lua",
+          "line": 214,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_dragon_knight.lua:214:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_dragon_knight.lua",
+          "line": 230,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_dragon_knight.lua:230:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_dragon_knight.lua",
+          "line": 241,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_dragon_knight.lua:241:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "972f3a5c471a56c1f366c0a28c60ee45adf7c7ef9421ea1483275537420dc914",
+      "diagnosticSha256": "955446a58df2f7455796c9d676eb0193cababa6ee4b360dd7c2cddfa33eeeeea",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_drow_ranger.lua",
+          "line": 155,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_drow_ranger.lua:155:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_drow_ranger.lua",
+          "line": 165,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_drow_ranger.lua:165:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_drow_ranger.lua",
+          "line": 166,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_drow_ranger.lua:166:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_drow_ranger.lua",
+          "line": 177,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_drow_ranger.lua:177:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_drow_ranger.lua",
+          "line": 186,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_drow_ranger.lua:186:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_drow_ranger.lua",
+          "line": 194,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_drow_ranger.lua:194:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_drow_ranger.lua",
+          "line": 196,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_drow_ranger.lua:196:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 7,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "43f2a081f206ab688eba2706f7201e522ba328f8345c20f946453f083efc364b",
+      "diagnosticSha256": "310693393669d425cc26fd0bedee9bdee76f3bc07ae15b84e0edb35d66a53af1",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 175,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_huskar.lua:175:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 177,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_huskar.lua:177:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 178,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_huskar.lua:178:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 179,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_huskar.lua:179:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 180,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_huskar.lua:180:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 181,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_huskar.lua:181:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 194,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_huskar.lua:194:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 204,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_huskar.lua:204:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 206,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_huskar.lua:206:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 217,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_huskar.lua:217:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_huskar.lua",
+          "line": 219,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_huskar.lua:219:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 11,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "a98b98f9323f10d70e4862b84566d056632a3b97157a3694f0049e525fb929ef",
+      "diagnosticSha256": "bd0bcbeca82890b37fa32d3b639952123b6fb13f2c9a98a9578ad22ba77b8618",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_jakiro.lua",
+          "line": 198,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_jakiro.lua:198:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_jakiro.lua",
+          "line": 209,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_jakiro.lua:209:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_jakiro.lua",
+          "line": 219,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_jakiro.lua:219:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_jakiro.lua",
+          "line": 229,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_jakiro.lua:229:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_jakiro.lua",
+          "line": 239,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_jakiro.lua:239:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_jakiro.lua",
+          "line": 250,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_jakiro.lua:250:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 6,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "6d81bf158fb492d66ee15ba9020f27b71c378c152b924c4309869425cf489a41",
+      "diagnosticSha256": "7c6be6cb07bb425a95845b5dfe3f4655789e36968659f1225702e85fa5c8620d",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_juggernaut.lua",
+          "line": 172,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_juggernaut.lua:172:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_juggernaut.lua",
+          "line": 183,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_juggernaut.lua:183:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_juggernaut.lua",
+          "line": 194,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_juggernaut.lua:194:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_juggernaut.lua",
+          "line": 205,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_juggernaut.lua:205:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "6e9e82b1adf3c463e0aa8afede1b5e38fb0d6d5c9ca94c81e11433ee364214cb",
+      "diagnosticSha256": "d9a28455eaef0cfad62d1e2f46504d8b36b0fd59d7ebc166f5f6c6e4542f6d4e",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 215,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_kunkka.lua:215:Action_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 241,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_kunkka.lua:241:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 242,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_kunkka.lua:242:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 243,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_kunkka.lua:243:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 253,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_kunkka.lua:253:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 254,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_kunkka.lua:254:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 264,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_kunkka.lua:264:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 265,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_kunkka.lua:265:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 276,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_kunkka.lua:276:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 287,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_kunkka.lua:287:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 298,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_kunkka.lua:298:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 309,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_kunkka.lua:309:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 321,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_kunkka.lua:321:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 331,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_kunkka.lua:331:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_kunkka.lua",
+          "line": 333,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_kunkka.lua:333:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 15,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "e7622fe2161ccbd8dc0571177fb3bac2a8ed72b3f6e592c8179426ad780127c0",
+      "diagnosticSha256": "95ec23475af5c194fd498edcee3e0fe6d7501074e37c4e68647855b9c7d2a52d",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_legion_commander.lua",
+          "line": 193,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_legion_commander.lua:193:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_legion_commander.lua",
+          "line": 195,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_legion_commander.lua:195:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_legion_commander.lua",
+          "line": 205,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_legion_commander.lua:205:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_legion_commander.lua",
+          "line": 208,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "BotLib/hero_legion_commander.lua:208:Action_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_legion_commander.lua",
+          "line": 220,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_legion_commander.lua:220:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_legion_commander.lua",
+          "line": 234,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_legion_commander.lua:234:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_legion_commander.lua",
+          "line": 236,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_legion_commander.lua:236:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 7,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "e1081af87cbcb2d7f199ea85b4aee9554f7103899575eff3e5f60195230dc986",
+      "diagnosticSha256": "6c1d1964c19b5997d62e70cc21739a40daad15c9bb7cb9cfe148e587e22a006f",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_lich.lua",
+          "line": 211,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_lich.lua:211:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_lich.lua",
+          "line": 223,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_lich.lua:223:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_lich.lua",
+          "line": 234,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_lich.lua:234:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_lich.lua",
+          "line": 247,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_lich.lua:247:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_lich.lua",
+          "line": 249,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_lich.lua:249:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_lich.lua",
+          "line": 262,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_lich.lua:262:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 6,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "b2994d91fe39960dec86ee9a0a7156eb4315d45c2db68b1c52c4271b61f44c61",
+      "diagnosticSha256": "02ebd50dd6beb827de3c52c9f85673a11eac50bf3fe2d8935b83ded232441aba",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_lina.lua",
+          "line": 198,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_lina.lua:198:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_lina.lua",
+          "line": 211,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_lina.lua:211:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_lina.lua",
+          "line": 222,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_lina.lua:222:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "dae925aad3689ddea81ea0f8bad65d7b734dcb5c7e7e19b943f0e751f9e3c455",
+      "diagnosticSha256": "85a5cc4e567cbd35c6bb4eb61636cee0c8bf3a9159c522b378722cf25e1fcc0a",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_lion.lua",
+          "line": 173,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_lion.lua:173:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_lion.lua",
+          "line": 198,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_lion.lua:198:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_lion.lua",
+          "line": 200,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_lion.lua:200:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_lion.lua",
+          "line": 212,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_lion.lua:212:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_lion.lua",
+          "line": 225,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_lion.lua:225:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_lion.lua",
+          "line": 240,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_lion.lua:240:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_lion.lua",
+          "line": 242,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_lion.lua:242:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 7,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "7b79bb0a9828a7d7fa15dd6ff1f78863fa422267b3867c2e9a539f965dc38df9",
+      "diagnosticSha256": "0d0063352d8459ccb03d8e7bc0661cd2e56e73b20b4b845c49f90191738c5308",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_luna.lua",
+          "line": 174,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_luna.lua:174:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_luna.lua",
+          "line": 177,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_luna.lua:177:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_luna.lua",
+          "line": 184,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_luna.lua:184:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_luna.lua",
+          "line": 194,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_luna.lua:194:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "0bfef9ad2a419933b3301efa96b6031eea38f69c5786cca9b37e1f615b145207",
+      "diagnosticSha256": "8f42304957194d8d085ea98747c419c111858ea466caf706960887df355d7d0c",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_medusa.lua",
+          "line": 167,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_medusa.lua:167:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_medusa.lua",
+          "line": 178,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_medusa.lua:178:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_medusa.lua",
+          "line": 186,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_medusa.lua:186:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_medusa.lua",
+          "line": 193,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_medusa.lua:193:Action_UseAbility"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "474de8e9c6fd786ae8449b7bb16d3832fd4d7aee744037dc363a7e42b4e94e28",
+      "diagnosticSha256": "53b602d356305017c69513037a1bb46034cf8dba759468dfe2f326c1a61cdb00",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_mirana.lua",
+          "line": 162,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_mirana.lua:162:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_mirana.lua",
+          "line": 173,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_mirana.lua:173:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_mirana.lua",
+          "line": 184,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_mirana.lua:184:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_mirana.lua",
+          "line": 195,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_mirana.lua:195:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "9bc4e5c785b7da6f4a201502158839fbe816670b8ea06c878dbd1f511d046d75",
+      "diagnosticSha256": "26bb8507069355380279f9387f9e8cbdecfcd9caac82cf283b48894f560063e8",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_naga_siren.lua",
+          "line": 167,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_naga_siren.lua:167:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_naga_siren.lua",
+          "line": 169,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_naga_siren.lua:169:Action_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_naga_siren.lua",
+          "line": 180,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_naga_siren.lua:180:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_naga_siren.lua",
+          "line": 191,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_naga_siren.lua:191:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_naga_siren.lua",
+          "line": 201,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_naga_siren.lua:201:Action_UseAbility"
+        }
+      ],
+      "actionSites": 5,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "030fab9e272380074b31b8d0c5cd9385f58be767ddcc1b90b7e2dfc50351d245",
+      "diagnosticSha256": "6f30cde47e6a0aafa62bea438a4ca9d1842bf0c702f8b74d8498ab04fc5768ce",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_necrolyte.lua",
+          "line": 177,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_necrolyte.lua:177:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_necrolyte.lua",
+          "line": 187,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_necrolyte.lua:187:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_necrolyte.lua",
+          "line": 198,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_necrolyte.lua:198:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_necrolyte.lua",
+          "line": 209,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_necrolyte.lua:209:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "ab8270631be34e023cc74dc6ae9ecccb48dbe8215395084833c5110dcd93068f",
+      "diagnosticSha256": "647b6568b6349bac520f133f3c6cf5b979ea0fc9d0d3db78ff3bfd00d9e7f514",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_nevermore.lua",
+          "line": 186,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_nevermore.lua:186:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_nevermore.lua",
+          "line": 196,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_nevermore.lua:196:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_nevermore.lua",
+          "line": 206,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_nevermore.lua:206:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_nevermore.lua",
+          "line": 217,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_nevermore.lua:217:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_nevermore.lua",
+          "line": 227,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_nevermore.lua:227:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 5,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "6a107dde189a1482d48ce6106e8febe903bbdb61eed03ceb88501aa6bed6c1df",
+      "diagnosticSha256": "55e42cddf08e568bb2c10c859c59d795320ae05ec9c35938a9b1231ce61e4039",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_ogre_magi.lua",
+          "line": 193,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_ogre_magi.lua:193:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_ogre_magi.lua",
+          "line": 204,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_ogre_magi.lua:204:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_ogre_magi.lua",
+          "line": 215,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_ogre_magi.lua:215:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_ogre_magi.lua",
+          "line": 226,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_ogre_magi.lua:226:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_ogre_magi.lua",
+          "line": 237,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_ogre_magi.lua:237:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 5,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "6e148ff16d5366a6e110bad6f54b2377876d5a1e277c7f4318e5ae90d928f2d9",
+      "diagnosticSha256": "4b744895e2a5b0e80502aeef44bd3294498393ff401a0daee24404af6a6cd2a0",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_omniknight.lua",
+          "line": 191,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_omniknight.lua:191:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_omniknight.lua",
+          "line": 203,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_omniknight.lua:203:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_omniknight.lua",
+          "line": 214,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_omniknight.lua:214:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_omniknight.lua",
+          "line": 225,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "BotLib/hero_omniknight.lua:225:Action_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "19d690658e5806877e097c52620bd63e51e048149ee62279e4712ea4ac2c2511",
+      "diagnosticSha256": "65806f8aa8a01a303ca9f35c424b0dcad3cd1f4ba15ce14413ca46c6c2a2fe00",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_oracle.lua",
+          "line": 185,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_oracle.lua:185:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_oracle.lua",
+          "line": 197,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_oracle.lua:197:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_oracle.lua",
+          "line": 208,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_oracle.lua:208:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_oracle.lua",
+          "line": 219,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_oracle.lua:219:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_oracle.lua",
+          "line": 223,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_oracle.lua:223:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_oracle.lua",
+          "line": 236,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_oracle.lua:236:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 6,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "f93fd7797d6fe5169b27017f4c022367a5c46981538e6d91f77d01a6a7dfc81f",
+      "diagnosticSha256": "3b59fd24c95dc5dfab9788f4d3db3e47f9d97315defd38ec5a3e7e6317cc3388",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_phantom_assassin.lua",
+          "line": 156,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_phantom_assassin.lua:156:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_phantom_assassin.lua",
+          "line": 167,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_phantom_assassin.lua:167:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_phantom_assassin.lua",
+          "line": 177,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_phantom_assassin.lua:177:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_phantom_assassin.lua",
+          "line": 187,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_phantom_assassin.lua:187:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "84a71f193219204765aa07a97c9a85c7fd296172274b92c8efbaccd3c0e32cb1",
+      "diagnosticSha256": "eab0b4aade73f6fbdce789fc7740c34c1facbb1fa52ab0273aa60f84619499a9",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_phantom_lancer.lua",
+          "line": 180,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_phantom_lancer.lua:180:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_phantom_lancer.lua",
+          "line": 192,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_phantom_lancer.lua:192:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_phantom_lancer.lua",
+          "line": 203,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_phantom_lancer.lua:203:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "127a1eccd1955880f5f30cbe10fe0fa881f6f21f1c0533108d8c197e5b9d3f1f",
+      "diagnosticSha256": "bc5e3a2d62461b855896da00ac800c99ff85a35f1dea18dbe4e1d72c452bf4dd",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_pugna.lua",
+          "line": 190,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_pugna.lua:190:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_pugna.lua",
+          "line": 201,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_pugna.lua:201:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_pugna.lua",
+          "line": 212,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_pugna.lua:212:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_pugna.lua",
+          "line": 223,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_pugna.lua:223:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "8dfe96a9ca81df7d469e05216818a50b6c812393789c575195caa928385d3298",
+      "diagnosticSha256": "a94ba181f679893b8389dbd22951b5c1393ab3bce3929cffd5ed28a7bfe9f009",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_queenofpain.lua",
+          "line": 186,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_queenofpain.lua:186:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_queenofpain.lua",
+          "line": 199,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_queenofpain.lua:199:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_queenofpain.lua",
+          "line": 211,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_queenofpain.lua:211:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_queenofpain.lua",
+          "line": 223,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_queenofpain.lua:223:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "02857c2629a9e9205e89b312ee895e213b9ef41314edef3816f96134b3c2e5fd",
+      "diagnosticSha256": "85272abd847276efea14f125675eeefa4cd118a596da874879bb60695895afe2",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_razor.lua",
+          "line": 187,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_razor.lua:187:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_razor.lua",
+          "line": 200,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_razor.lua:200:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_razor.lua",
+          "line": 212,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_razor.lua:212:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "41b04904fb1350661ac5ddd18ecaeb4a7d89797ad610e5b9ac2f60c5242d89e6",
+      "diagnosticSha256": "00821a9d6f351b170314374f1d5460d15121d1001fb91b259b1c08f088c7787f",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_riki.lua",
+          "line": 156,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_riki.lua:156:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_riki.lua",
+          "line": 167,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_riki.lua:167:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_riki.lua",
+          "line": 178,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_riki.lua:178:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "31c6fa7109a89440e7f92325c06af56b060c9522d24b93344538001450f170b4",
+      "diagnosticSha256": "553b997a7f70c18550e8900141169f1344f1f82a5ca29d3328e58280573fc2bc",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_sand_king.lua",
+          "line": 180,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_sand_king.lua:180:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_sand_king.lua",
+          "line": 191,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_sand_king.lua:191:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_sand_king.lua",
+          "line": 202,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_sand_king.lua:202:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "57297f0e40a6cedbbccaa780405614c909e5dc993efa1295df7e71629f3d2a6d",
+      "diagnosticSha256": "2f562c58ac87ddbf56b83142cdb6baa351162c96424c58c725eaec8f2f2b5cfe",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_shadow_shaman.lua",
+          "line": 196,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_shadow_shaman.lua:196:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_shadow_shaman.lua",
+          "line": 209,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_shadow_shaman.lua:209:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_shadow_shaman.lua",
+          "line": 234,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_shadow_shaman.lua:234:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_shadow_shaman.lua",
+          "line": 249,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_shadow_shaman.lua:249:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "0c3df0348b3334aaf2241e03cf2d9bbc95b7bc5691c698fc7ced2f3dba03e913",
+      "diagnosticSha256": "4ffe0eb19816621586662ba615ea4bf445762a0d3b310383b1b8f6424bc3ae48",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_silencer.lua",
+          "line": 182,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_silencer.lua:182:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_silencer.lua",
+          "line": 193,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_silencer.lua:193:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_silencer.lua",
+          "line": 203,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_silencer.lua:203:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_silencer.lua",
+          "line": 214,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_silencer.lua:214:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "cc777415d16041793c6e5130a82acdce59dbc91b99cb52d9ddf890787855e4de",
+      "diagnosticSha256": "28eedf03ec11a41b6a881258775601c39a7f7003c2cdba94c911d99da3b678e8",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_skeleton_king.lua",
+          "line": 196,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_skeleton_king.lua:196:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_skeleton_king.lua",
+          "line": 211,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_skeleton_king.lua:211:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 2,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "71770af39c905c155d54a7d24a40f714a63af78803d21e50be9f9216fc60318a",
+      "diagnosticSha256": "c693f0c7ba53a26753e31e0bacafa0e9e6c77f46fd9b89ccc3187c6ace006224",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_skywrath_mage.lua",
+          "line": 193,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_skywrath_mage.lua:193:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_skywrath_mage.lua",
+          "line": 204,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_skywrath_mage.lua:204:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_skywrath_mage.lua",
+          "line": 216,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_skywrath_mage.lua:216:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_skywrath_mage.lua",
+          "line": 227,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_skywrath_mage.lua:227:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "279a03541f310a84dd85c5d6adf504de75b17a80a660f9bef1b476f49ce90dce",
+      "diagnosticSha256": "bc209077e43c3f434b37e46fc29ddfb9fd82d2c226f1bef6334e40fd918b7d8f",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_slardar.lua",
+          "line": 186,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_slardar.lua:186:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_slardar.lua",
+          "line": 198,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_slardar.lua:198:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_slardar.lua",
+          "line": 210,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_slardar.lua:210:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "358f843d6ebb51dc36d71ecfcd390a2e179920fc5efdb17c1f923d2883726739",
+      "diagnosticSha256": "fd3bfd61fd8e16d5f4c6f8fd11181d68d3ce95950996b4d9d4632fc3e9d251f4",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_slark.lua",
+          "line": 179,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_slark.lua:179:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_slark.lua",
+          "line": 190,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_slark.lua:190:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_slark.lua",
+          "line": 201,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_slark.lua:201:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_slark.lua",
+          "line": 212,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_slark.lua:212:Action_UseAbility"
+        }
+      ],
+      "actionSites": 4,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "03cfdd11f56d7c11a0ae7ef6ac56428db0b883f000ad07c6b8afd4f3b823e55b",
+      "diagnosticSha256": "b00624b2ff90fee3990807dddaf7625055223d37cab05acd2d247b7a74de488d",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_sniper.lua",
+          "line": 270,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_sniper.lua:270:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_sniper.lua",
+          "line": 279,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_sniper.lua:279:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_sniper.lua",
+          "line": 281,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_sniper.lua:281:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_sniper.lua",
+          "line": 295,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_sniper.lua:295:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_sniper.lua",
+          "line": 305,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_sniper.lua:305:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 5,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "ccdc8c83dec8d46c3b7fd73d8ae668da680a3315a68d132fe3633290a3277209",
+      "diagnosticSha256": "909d508018eb0b2db83f55586e80e5395e8ce1a81131db95ca4588e9d1881760",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_spectre.lua",
+          "line": 195,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "BotLib/hero_spectre.lua:195:Action_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_spectre.lua",
+          "line": 202,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "BotLib/hero_spectre.lua:202:Action_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_spectre.lua",
+          "line": 210,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_spectre.lua:210:Action_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_spectre.lua",
+          "line": 220,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "BotLib/hero_spectre.lua:220:Action_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_spectre.lua",
+          "line": 222,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "BotLib/hero_spectre.lua:222:Action_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_spectre.lua",
+          "line": 231,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_spectre.lua:231:Action_UseAbility"
+        }
+      ],
+      "actionSites": 6,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "b5950fe7ecdc7d061acd7b0708f286595e0137e1798d34481d0b7b7c000c3d57",
+      "diagnosticSha256": "f370919b47ac412471df90963bdac8ed9c7cb0918cf433e579b90e0845fb1b2f",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_sven.lua",
+          "line": 158,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_sven.lua:158:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_sven.lua",
+          "line": 169,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_sven.lua:169:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_sven.lua",
+          "line": 180,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_sven.lua:180:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "1de72144e28346f7a573ed7bc16c91e34ac2c450befaaeef0c0497a666dd2dc6",
+      "diagnosticSha256": "c658cf2663541fd5ead957865e868eb3a6e8f5a7df22fb5148726227d6b60ed2",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_templar_assassin.lua",
+          "line": 118,
+          "receiver": "hMinionUnit",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_templar_assassin.lua:118:Action_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_templar_assassin.lua",
+          "line": 125,
+          "receiver": "hMinionUnit",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_templar_assassin.lua:125:Action_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_templar_assassin.lua",
+          "line": 137,
+          "receiver": "hMinionUnit",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_templar_assassin.lua:137:Action_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_templar_assassin.lua",
+          "line": 149,
+          "receiver": "hMinionUnit",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_templar_assassin.lua:149:Action_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_templar_assassin.lua",
+          "line": 265,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_templar_assassin.lua:265:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_templar_assassin.lua",
+          "line": 275,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_templar_assassin.lua:275:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_templar_assassin.lua",
+          "line": 286,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_templar_assassin.lua:286:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 7,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "aa86c8ad656667cb9d8556e279d3bd756cb21753f426a2b6465dc9f63ea838b4",
+      "diagnosticSha256": "2534a5c79b97212df213d7b2a46f22f5c4a697fb17fd6b4cce1d5d5d43750e24",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_tidehunter.lua",
+          "line": 174,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_tidehunter.lua:174:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_tidehunter.lua",
+          "line": 180,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_tidehunter.lua:180:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_tidehunter.lua",
+          "line": 193,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_tidehunter.lua:193:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_tidehunter.lua",
+          "line": 195,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_tidehunter.lua:195:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_tidehunter.lua",
+          "line": 207,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_tidehunter.lua:207:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_tidehunter.lua",
+          "line": 222,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_tidehunter.lua:222:Action_UseAbility"
+        }
+      ],
+      "actionSites": 6,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "c276acfce53ca6e867eabb3808e845458bf4967054c3383c2686877f5ff09fb8",
+      "diagnosticSha256": "9f65a42af5ac7528e1a2efe6d3787efa632d7788d2c506bf019dbec45fb5569f",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_tiny.lua",
+          "line": 114,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_tiny.lua:114:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_tiny.lua",
+          "line": 120,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_tiny.lua:120:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_tiny.lua",
+          "line": 125,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnTree",
+          "site": "BotLib/hero_tiny.lua:125:ActionQueue_UseAbilityOnTree"
+        }
+      ],
+      "actionSites": 3,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "249ed209e86fc59b5ae92f1cdc39582f0306051965962c6ef1fede0b493f60a6",
+      "diagnosticSha256": "2d43f1f64c0e7cd45ca2d8c0fedddddec1e069d85db4becda4d3013f802b61b3",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_viper.lua",
+          "line": 186,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_viper.lua:186:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_viper.lua",
+          "line": 187,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_viper.lua:187:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_viper.lua",
+          "line": 199,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_viper.lua:199:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_viper.lua",
+          "line": 209,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_viper.lua:209:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_viper.lua",
+          "line": 217,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_viper.lua:217:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_viper.lua",
+          "line": 219,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_viper.lua:219:ActionQueue_UseAbilityOnEntity"
+        }
+      ],
+      "actionSites": 6,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "1cf447b7bdb7762e5865bf947dc0fda3efef76e30fa393f83ad3b016fb932aa0",
+      "diagnosticSha256": "1c050a2feb8a4955d470afad7929b8486db9657f76acaaeaea8e171ec21f2ea2",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_warlock.lua",
+          "line": 185,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "BotLib/hero_warlock.lua:185:Action_ClearActions"
+        },
+        {
+          "path": "BotLib/hero_warlock.lua",
+          "line": 222,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_warlock.lua:222:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_warlock.lua",
+          "line": 223,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_warlock.lua:223:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_warlock.lua",
+          "line": 224,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_warlock.lua:224:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_warlock.lua",
+          "line": 236,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_warlock.lua:236:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_warlock.lua",
+          "line": 247,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_warlock.lua:247:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_warlock.lua",
+          "line": 258,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_warlock.lua:258:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_warlock.lua",
+          "line": 269,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_warlock.lua:269:ActionQueue_UseAbilityOnLocation"
+        }
+      ],
+      "actionSites": 8,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "ed7df6d70755dab2774957db945cdc73d307f2cdba42e3aea590bbc2af31e3ee",
+      "diagnosticSha256": "ab3fe863dbcaee7c9e25329f1c5844119a98bce1a138feb372275e6fed5e404c",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_witch_doctor.lua",
+          "line": 199,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_witch_doctor.lua:199:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_witch_doctor.lua",
+          "line": 212,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_witch_doctor.lua:212:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_witch_doctor.lua",
+          "line": 224,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_witch_doctor.lua:224:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_witch_doctor.lua",
+          "line": 234,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_witch_doctor.lua:234:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_witch_doctor.lua",
+          "line": 245,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_witch_doctor.lua:245:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_witch_doctor.lua",
+          "line": 266,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "BotLib/hero_witch_doctor.lua:266:Action_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_witch_doctor.lua",
+          "line": 275,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "BotLib/hero_witch_doctor.lua:275:Action_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_witch_doctor.lua",
+          "line": 282,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_witch_doctor.lua:282:Action_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_witch_doctor.lua",
+          "line": 289,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "BotLib/hero_witch_doctor.lua:289:Action_UseAbility"
+        }
+      ],
+      "actionSites": 9,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "556ca996a520d1346fa996c9b07463edd5b3ad53462aa49e634846f2d528883c",
+      "diagnosticSha256": "32dcb81b4507f28e6908988fb4a0b69a3fef7b34479b47c56eb22c088a521ce9",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "BotLib/hero_zuus.lua",
+          "line": 185,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_zuus.lua:185:ActionQueue_UseAbility"
+        },
+        {
+          "path": "BotLib/hero_zuus.lua",
+          "line": 199,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_zuus.lua:199:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_zuus.lua",
+          "line": 201,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_zuus.lua:201:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_zuus.lua",
+          "line": 213,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_zuus.lua:213:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_zuus.lua",
+          "line": 223,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "BotLib/hero_zuus.lua:223:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "BotLib/hero_zuus.lua",
+          "line": 233,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnLocation",
+          "site": "BotLib/hero_zuus.lua:233:ActionQueue_UseAbilityOnLocation"
+        },
+        {
+          "path": "BotLib/hero_zuus.lua",
+          "line": 243,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "BotLib/hero_zuus.lua:243:ActionQueue_UseAbility"
+        }
+      ],
+      "actionSites": 7,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "7206d7b0784d2c1afa568a803c85a4ea4edc7bb84c87c75614ea1083a9d6e1af",
+      "diagnosticSha256": "7206d7b0784d2c1afa568a803c85a4ea4edc7bb84c87c75614ea1083a9d6e1af",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "14ee664db42c74021ecdbc4659c7ffad86fedfd43a221a61765dd36ffba8b939",
+      "diagnosticSha256": "14ee664db42c74021ecdbc4659c7ffad86fedfd43a221a61765dd36ffba8b939",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "0f3d92db2553ad48e5b58714cb5df1fb5f818c244c42b7884013e6e5920f6c4a",
+      "diagnosticSha256": "0f3d92db2553ad48e5b58714cb5df1fb5f818c244c42b7884013e6e5920f6c4a",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "728275203b19518db9dafb43b28b1a6d3d5c3f3765c1c7be7942c30254fbf18f",
+      "diagnosticSha256": "728275203b19518db9dafb43b28b1a6d3d5c3f3765c1c7be7942c30254fbf18f",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "d9322be6a616cb949300594e4582e2ab2846f805e01782d6515e498414cb3f2d",
+      "diagnosticSha256": "8f1633108cd8e7e4960e262b3f73f1f48cde8b6c8d3117b669e1282dfa69e78e",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 57,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "FunLib/aba_minion.lua:57:Action_MoveToLocation"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 322,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "FunLib/aba_minion.lua:322:Action_MoveToLocation"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 325,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "FunLib/aba_minion.lua:325:Action_AttackUnit"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 331,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "FunLib/aba_minion.lua:331:Action_MoveToLocation"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 379,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "FunLib/aba_minion.lua:379:Action_AttackUnit"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 449,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "FunLib/aba_minion.lua:449:Action_MoveToLocation"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 452,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "FunLib/aba_minion.lua:452:Action_MoveToLocation"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 601,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "FunLib/aba_minion.lua:601:Action_UseAbilityOnEntity"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 610,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnEntity",
+          "site": "FunLib/aba_minion.lua:610:Action_UseAbilityOnEntity"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 618,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbilityOnLocation",
+          "site": "FunLib/aba_minion.lua:618:Action_UseAbilityOnLocation"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 625,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_UseAbility",
+          "site": "FunLib/aba_minion.lua:625:Action_UseAbility"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 658,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_AttackUnit",
+          "site": "FunLib/aba_minion.lua:658:Action_AttackUnit"
+        },
+        {
+          "path": "FunLib/aba_minion.lua",
+          "line": 662,
+          "receiver": "minion",
+          "receiverKind": "identifier",
+          "method": "Action_MoveToLocation",
+          "site": "FunLib/aba_minion.lua:662:Action_MoveToLocation"
+        }
+      ],
+      "actionSites": 13,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "3e6f57e3c0ca88ed3aa3345dae9e8f43243d3b95539ba7b72fd9f2c83a0ed262",
+      "diagnosticSha256": "3e6f57e3c0ca88ed3aa3345dae9e8f43243d3b95539ba7b72fd9f2c83a0ed262",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "569ef980493a77b8aeab0fe8926dbae9bd7ccadd6a45ed44a84a9a8bce6ff5c8",
+      "diagnosticSha256": "569ef980493a77b8aeab0fe8926dbae9bd7ccadd6a45ed44a84a9a8bce6ff5c8",
+      "inverseEqualsSource": true,
+      "sites": [],
+      "actionSites": 0,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "bc836b986b9aa54b30004aaddd004f79c6a3da1059850eba5014f6a7db8edc1a",
+      "diagnosticSha256": "669e72b00991cb1f239025d4b6652309c0af5987b27a99601b0a6f75f2875e86",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "FunLib/aba_skill.lua",
+          "line": 230,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_LevelAbility",
+          "site": "FunLib/aba_skill.lua:230:ActionImmediate_LevelAbility"
+        }
+      ],
+      "actionSites": 1,
+      "defaultOffExtraUnitQueries": 0
+    },
+    {
+      "sourceSha256": "f2152f58b89f2dbc769d238b940bcfda964f9df15de0676e1b326f918013bc0f",
+      "diagnosticSha256": "e238faa79282333a80a1b520e91ef02895108146f17831deae6fe96700d93cc9",
+      "inverseEqualsSource": true,
+      "sites": [
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6683,
+          "receiver": "GetBot()",
+          "receiverKind": "getter",
+          "method": "ActionImmediate_Ping",
+          "site": "FunLib/jmz_func.lua:6683:ActionImmediate_Ping"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6701,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Chat",
+          "site": "FunLib/jmz_func.lua:6701:ActionImmediate_Chat"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6703,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_Ping",
+          "site": "FunLib/jmz_func.lua:6703:ActionImmediate_Ping"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6719,
+          "receiver": "GetBot()",
+          "receiverKind": "getter",
+          "method": "ActionImmediate_Chat",
+          "site": "FunLib/jmz_func.lua:6719:ActionImmediate_Chat"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6812,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "FunLib/jmz_func.lua:6812:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6819,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbilityOnEntity",
+          "site": "FunLib/jmz_func.lua:6819:ActionQueue_UseAbilityOnEntity"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6826,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "FunLib/jmz_func.lua:6826:ActionQueue_UseAbility"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6833,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "FunLib/jmz_func.lua:6833:ActionQueue_UseAbility"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6850,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "FunLib/jmz_func.lua:6850:ActionQueue_UseAbility"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6851,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "FunLib/jmz_func.lua:6851:ActionQueue_UseAbility"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6855,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "FunLib/jmz_func.lua:6855:ActionQueue_UseAbility"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6876,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionQueue_UseAbility",
+          "site": "FunLib/jmz_func.lua:6876:ActionQueue_UseAbility"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 6886,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "Action_ClearActions",
+          "site": "FunLib/jmz_func.lua:6886:Action_ClearActions"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 7909,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_DisassembleItem",
+          "site": "FunLib/jmz_func.lua:7909:ActionImmediate_DisassembleItem"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 7918,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_DisassembleItem",
+          "site": "FunLib/jmz_func.lua:7918:ActionImmediate_DisassembleItem"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 7933,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_SetItemCombineLock",
+          "site": "FunLib/jmz_func.lua:7933:ActionImmediate_SetItemCombineLock"
+        },
+        {
+          "path": "FunLib/jmz_func.lua",
+          "line": 7943,
+          "receiver": "bot",
+          "receiverKind": "identifier",
+          "method": "ActionImmediate_SetItemCombineLock",
+          "site": "FunLib/jmz_func.lua:7943:ActionImmediate_SetItemCombineLock"
+        }
+      ],
+      "actionSites": 17,
+      "defaultOffExtraUnitQueries": 0
+    }
+  ]
+}
