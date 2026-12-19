@@ -5676,5 +5676,423 @@
     "Original nearby/full-unit catalogue membership and each ward actual attackTarget not logged, so source enumeration defect proven offline but not a sole causal reconstruction.",
     "Existing units.tsv has anonymous other bodies; ward positions have not been uniquely joined to identities. Zero named ward rows is not zero wards. Physical collision/path failure not uniquely diagnosed.",
     "602.2 starts cutoff recovery; minimized window recovery delayed actual replay end611.866667. Formal metrics remain600.6; enemy608.2 death excluded."
-  ]
+  ],
+  "nativeSouthHandoffs": [
+    {
+      "handoff": {
+        "t": "265.833",
+        "hero": "npc_dota_hero_sniper",
+        "rune": "1",
+        "visible": "true",
+        "apiKind": "-1",
+        "waterConstant": "7",
+        "action": "2",
+        "queued": "0",
+        "deadline": "269.759",
+        "tag": "rune-item-handoff",
+        "raw": "[XY rune-item-handoff] t=265.833 hero=npc_dota_hero_sniper rune=1 visible=true apiKind=-1 waterConstant=7 action=2 queued=0 deadline=269.759"
+      },
+      "slot": 0,
+      "window": [
+        263.833,
+        273.833
+      ],
+      "PR": [
+        {
+          "t": 264.6,
+          "counts": {
+            "m_iBountyRunes": 0,
+            "m_iPowerRunes": 0,
+            "m_iWaterRunes": 0
+          }
+        },
+        {
+          "t": 265.6,
+          "counts": {
+            "m_iBountyRunes": 0,
+            "m_iPowerRunes": 0,
+            "m_iWaterRunes": 0
+          }
+        },
+        {
+          "t": 266.6,
+          "counts": {
+            "m_iBountyRunes": 0,
+            "m_iPowerRunes": 0,
+            "m_iWaterRunes": 1
+          }
+        },
+        {
+          "t": 267.6,
+          "counts": {
+            "m_iBountyRunes": 0,
+            "m_iPowerRunes": 0,
+            "m_iWaterRunes": 1
+          }
+        },
+        {
+          "t": 268.6,
+          "counts": {
+            "m_iBountyRunes": 0,
+            "m_iPowerRunes": 0,
+            "m_iWaterRunes": 1
+          }
+        },
+        {
+          "t": 269.6,
+          "counts": {
+            "m_iBountyRunes": 0,
+            "m_iPowerRunes": 0,
+            "m_iWaterRunes": 1
+          }
+        },
+        {
+          "t": 270.6,
+          "counts": {
+            "m_iBountyRunes": 0,
+            "m_iPowerRunes": 0,
+            "m_iWaterRunes": 1
+          }
+        },
+        {
+          "t": 271.6,
+          "counts": {
+            "m_iBountyRunes": 0,
+            "m_iPowerRunes": 0,
+            "m_iWaterRunes": 1
+          }
+        },
+        {
+          "t": 272.6,
+          "counts": {
+            "m_iBountyRunes": 0,
+            "m_iPowerRunes": 0,
+            "m_iWaterRunes": 1
+          }
+        },
+        {
+          "t": 273.6,
+          "counts": {
+            "m_iBountyRunes": 0,
+            "m_iPowerRunes": 0,
+            "m_iWaterRunes": 1
+          }
+        }
+      ],
+      "frames": [
+        {
+          "t": 265.6,
+          "x": 1100,
+          "y": -1161,
+          "hp": 488,
+          "maxhp": 800,
+          "lastAttack": 408.66434,
+          "range": 550,
+          "mana": 170.00017
+        },
+        {
+          "t": 266.6,
+          "x": 1172,
+          "y": -1209,
+          "hp": 532,
+          "maxhp": 800,
+          "lastAttack": 408.66434,
+          "range": 550,
+          "mana": 251.00024
+        },
+        {
+          "t": 267.6,
+          "x": 924,
+          "y": -990,
+          "hp": 535,
+          "maxhp": 800,
+          "lastAttack": 408.66434,
+          "range": 550,
+          "mana": 252.00024
+        },
+        {
+          "t": 268.6,
+          "x": 674,
+          "y": -776,
+          "hp": 538,
+          "maxhp": 800,
+          "lastAttack": 408.66434,
+          "range": 550,
+          "mana": 254.00024
+        },
+        {
+          "t": 269.6,
+          "x": 518,
+          "y": -636,
+          "hp": 541,
+          "maxhp": 800,
+          "lastAttack": 422.10004,
+          "range": 550,
+          "mana": 255.00024
+        },
+        {
+          "t": 270.6,
+          "x": 518,
+          "y": -636,
+          "hp": 545,
+          "maxhp": 800,
+          "lastAttack": 423.19965,
+          "range": 550,
+          "mana": 256.00024
+        },
+        {
+          "t": 271.6,
+          "x": 327,
+          "y": -490,
+          "hp": 548,
+          "maxhp": 800,
+          "lastAttack": 423.19965,
+          "range": 550,
+          "mana": 258.00024
+        },
+        {
+          "t": 272.6,
+          "x": 299,
+          "y": -472,
+          "hp": 551,
+          "maxhp": 800,
+          "lastAttack": 424.56668,
+          "range": 550,
+          "mana": 259.00024
+        },
+        {
+          "t": 273.6,
+          "x": 249,
+          "y": -429,
+          "hp": 554,
+          "maxhp": 800,
+          "lastAttack": 425.6663,
+          "range": 550,
+          "mana": 261.00024
+        }
+      ],
+      "nearbyRuneTraces": [
+        {
+          "t": "262.933",
+          "event": "pickup-approach-submitted",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "7",
+          "rune": "1",
+          "status": "1",
+          "distance": "987.8",
+          "deadline": "269.759",
+          "phase": "acquire",
+          "action": "2",
+          "queued": "0",
+          "pos": "367,-655",
+          "tag": "rune",
+          "raw": "[XY rune] t=262.933 event=pickup-approach-submitted hero=npc_dota_hero_sniper mode=7 rune=1 status=1 distance=987.8 deadline=269.759 phase=acquire action=2 queued=0 pos=367,-655"
+        },
+        {
+          "t": "264.033",
+          "event": "pickup-approach-submitted",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "7",
+          "rune": "1",
+          "status": "1",
+          "distance": "624.8",
+          "deadline": "269.759",
+          "phase": "acquire",
+          "action": "2",
+          "queued": "0",
+          "pos": "666,-861",
+          "tag": "rune",
+          "raw": "[XY rune] t=264.033 event=pickup-approach-submitted hero=npc_dota_hero_sniper mode=7 rune=1 status=1 distance=624.8 deadline=269.759 phase=acquire action=2 queued=0 pos=666,-861"
+        },
+        {
+          "t": "265.033",
+          "event": "pickup-approach-submitted",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "7",
+          "rune": "1",
+          "status": "1",
+          "distance": "294.8",
+          "deadline": "269.759",
+          "phase": "acquire",
+          "action": "2",
+          "queued": "0",
+          "pos": "937,-1049",
+          "tag": "rune",
+          "raw": "[XY rune] t=265.033 event=pickup-approach-submitted hero=npc_dota_hero_sniper mode=7 rune=1 status=1 distance=294.8 deadline=269.759 phase=acquire action=2 queued=0 pos=937,-1049"
+        },
+        {
+          "t": "265.833",
+          "event": "item-handoff-selected",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "7",
+          "rune": "1",
+          "status": "1",
+          "distance": "30.8",
+          "deadline": "269.759",
+          "phase": "acquire",
+          "action": "2",
+          "queued": "0",
+          "pos": "1155,-1199",
+          "tag": "rune",
+          "raw": "[XY rune] t=265.833 event=item-handoff-selected hero=npc_dota_hero_sniper mode=7 rune=1 status=1 distance=30.8 deadline=269.759 phase=acquire action=2 queued=0 pos=1155,-1199"
+        },
+        {
+          "t": "265.833",
+          "hero": "npc_dota_hero_sniper",
+          "rune": "1",
+          "visible": "true",
+          "apiKind": "-1",
+          "waterConstant": "7",
+          "action": "2",
+          "queued": "0",
+          "deadline": "269.759",
+          "tag": "rune-item-handoff",
+          "raw": "[XY rune-item-handoff] t=265.833 hero=npc_dota_hero_sniper rune=1 visible=true apiKind=-1 waterConstant=7 action=2 queued=0 deadline=269.759"
+        },
+        {
+          "t": "266.067",
+          "hero": "npc_dota_hero_sniper",
+          "event": "mode-end",
+          "old": "1",
+          "stage": "value-or-priority",
+          "prev": "1",
+          "status": "1",
+          "distance": "30.8",
+          "priorDistance": "30.8",
+          "deadline": "269.759",
+          "visible": "true",
+          "next": "nil",
+          "available": "1",
+          "unknown": "0",
+          "missing": "2",
+          "tag": "rune-release",
+          "raw": "[XY rune-release] t=266.067 hero=npc_dota_hero_sniper event=mode-end old=1 stage=value-or-priority prev=1 status=1 distance=30.8 priorDistance=30.8 deadline=269.759 visible=true next=nil available=1 unknown=0 missing=2"
+        },
+        {
+          "t": "266.067",
+          "hero": "npc_dota_hero_sniper",
+          "rune": "1",
+          "issued": "nil",
+          "observed": "nil",
+          "phase": "acquire",
+          "deadline": "269.75872511986",
+          "tag": "rune-episode-end",
+          "raw": "[XY rune-episode-end] t=266.067 hero=npc_dota_hero_sniper rune=1 issued=nil observed=nil phase=acquire deadline=269.75872511986"
+        },
+        {
+          "t": "266.400",
+          "event": "no-task",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "21",
+          "rune": "-1",
+          "status": "-1",
+          "distance": "-1.0",
+          "deadline": "-1.000",
+          "phase": "none",
+          "action": "1",
+          "queued": "0",
+          "pos": "1180,-1216",
+          "tag": "rune",
+          "raw": "[XY rune] t=266.400 event=no-task hero=npc_dota_hero_sniper mode=21 rune=-1 status=-1 distance=-1.0 deadline=-1.000 phase=none action=1 queued=0 pos=1180,-1216"
+        },
+        {
+          "t": "267.567",
+          "event": "no-task",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "1",
+          "rune": "-1",
+          "status": "-1",
+          "distance": "-1.0",
+          "deadline": "-1.000",
+          "phase": "none",
+          "action": "2",
+          "queued": "0",
+          "pos": "941,-1005",
+          "tag": "rune",
+          "raw": "[XY rune] t=267.567 event=no-task hero=npc_dota_hero_sniper mode=1 rune=-1 status=-1 distance=-1.0 deadline=-1.000 phase=none action=2 queued=0 pos=941,-1005"
+        },
+        {
+          "t": "268.733",
+          "event": "no-task",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "16",
+          "rune": "-1",
+          "status": "-1",
+          "distance": "-1.0",
+          "deadline": "-1.000",
+          "phase": "none",
+          "action": "4",
+          "queued": "0",
+          "pos": "649,-754",
+          "tag": "rune",
+          "raw": "[XY rune] t=268.733 event=no-task hero=npc_dota_hero_sniper mode=16 rune=-1 status=-1 distance=-1.0 deadline=-1.000 phase=none action=4 queued=0 pos=649,-754"
+        },
+        {
+          "t": "269.800",
+          "event": "no-task",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "16",
+          "rune": "-1",
+          "status": "-1",
+          "distance": "-1.0",
+          "deadline": "-1.000",
+          "phase": "none",
+          "action": "4",
+          "queued": "0",
+          "pos": "518,-636",
+          "tag": "rune",
+          "raw": "[XY rune] t=269.800 event=no-task hero=npc_dota_hero_sniper mode=16 rune=-1 status=-1 distance=-1.0 deadline=-1.000 phase=none action=4 queued=0 pos=518,-636"
+        },
+        {
+          "t": "270.900",
+          "event": "no-task",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "16",
+          "rune": "-1",
+          "status": "-1",
+          "distance": "-1.0",
+          "deadline": "-1.000",
+          "phase": "none",
+          "action": "1",
+          "queued": "0",
+          "pos": "518,-636",
+          "tag": "rune",
+          "raw": "[XY rune] t=270.900 event=no-task hero=npc_dota_hero_sniper mode=16 rune=-1 status=-1 distance=-1.0 deadline=-1.000 phase=none action=1 queued=0 pos=518,-636"
+        },
+        {
+          "t": "272.033",
+          "event": "no-task",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "16",
+          "rune": "-1",
+          "status": "-1",
+          "distance": "-1.0",
+          "deadline": "-1.000",
+          "phase": "none",
+          "action": "4",
+          "queued": "0",
+          "pos": "299,-472",
+          "tag": "rune",
+          "raw": "[XY rune] t=272.033 event=no-task hero=npc_dota_hero_sniper mode=16 rune=-1 status=-1 distance=-1.0 deadline=-1.000 phase=none action=4 queued=0 pos=299,-472"
+        },
+        {
+          "t": "273.033",
+          "event": "no-task",
+          "hero": "npc_dota_hero_sniper",
+          "mode": "16",
+          "rune": "-1",
+          "status": "-1",
+          "distance": "-1.0",
+          "deadline": "-1.000",
+          "phase": "none",
+          "action": "4",
+          "queued": "0",
+          "pos": "299,-472",
+          "tag": "rune",
+          "raw": "[XY rune] t=273.033 event=no-task hero=npc_dota_hero_sniper mode=16 rune=-1 status=-1 distance=-1.0 deadline=-1.000 phase=none action=4 queued=0 pos=299,-472"
+        }
+      ]
+    }
+  ],
+  "nativeSouthNarrativeCorrection": "265.833handoff actualWaterPR0->1 at266.6,previous no-pickup narrative withdrawn;released/issued=nil is not pickup failure."
 }
