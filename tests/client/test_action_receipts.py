@@ -182,6 +182,8 @@ local ability={GetChannelTime=function()reads=reads+1;return 2.4 end,GetCastPoin
  at=-1;note('before',actor,'pre:1','Action_UseAbility',ability);at=616;note('before',actor,'late:1','Action_UseAbility',ability);assert(#logs==0)
  ''')
  def test_no_channel_means_no_window(self):self.run_sink(extra="env.__XYFrozenActionReceipt_20261220('before',actor,'move:1','Action_MoveToLocation',{});assert(#logs==0)")
+ def test_zero_channel_api_is_explicit_not_silent(self):
+  self.run_sink(extra="ability.GetChannelTime=function()return 0 end;env.__XYFrozenActionReceipt_20261220('before',actor,'cast:1','Action_UseAbility',ability);assert(#logs==1 and logs[1]:find('action%-window%-filter')and logs[1]:find('channelTime=0'))")
  def test_after_window_cannot_claim_live_state(self):
   self.run_sink(extra='''local note=env.__XYFrozenActionReceipt_20261220
  note('before',actor,'skill:1','Action_UseAbility',ability);local count=#logs

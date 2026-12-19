@@ -22,9 +22,11 @@ if bot.xingyiActionReceiptTrace==true then
         local starts=false
         if phase=="before" and method:find("UseAbility",1,true) then
             local ability=select(1,...)
+            local observedDuration
             if ability~=nil and (type(ability)=="table"or type(ability)=="userdata")
                 and type(ability.GetChannelTime)=="function" then
                 local duration=ability:GetChannelTime()
+                observedDuration=duration
                 if type(duration)=="number"and duration==duration and duration>0 and duration<math.huge then
                     local point=ability:GetCastPoint()
                     if type(point)~="number"or point~=point or point<0 then point=0 end
@@ -33,6 +35,11 @@ if bot.xingyiActionReceiptTrace==true then
                     local name=type(ability.GetName)=="function" and ability:GetName() or "unavailable"
                     print(string.format("[XY action-window] t=%.6f event=original-channel-call site=%s actor=%s ability=%s duration=%.3f point=%.3f until=%.6f",at,site,row.actor,name,duration,point,ends))
                 end
+            end
+            if not starts then
+                local name=ability~=nil and (type(ability)=="table"or type(ability)=="userdata")
+                    and type(ability.GetName)=="function" and ability:GetName() or "unavailable"
+                print(string.format("[XY action-window-filter] t=%.6f site=%s actor=%s ability=%s channelTime=%s reason=no-positive-channel-time",at,site,row.actor,name,tostring(observedDuration)))
             end
         end
         if starts then
