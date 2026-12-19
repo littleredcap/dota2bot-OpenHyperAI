@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "26d36af37a6c738b957037000a0ab693529e9e4845646fa461ed34658752c423"
+    "FunLib/jmz_func.lua": "dac361a03afc6f8f0a2192f6b211dfe80fe7b18c98047f42a726ef892c91835e"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -830,6 +830,13 @@
           "WITHDRAWAL-ITEM-OWNER-NONPILOT"
         ],
         "patchSha256": "ee59eca0202d423a89242dd26fbf66c675e4f0f7f6491c6f57ccf49355149d3c"
+      },
+      {
+        "kind": "tower-pursuit-survival-exit",
+        "issues": [
+          "TOWER-PURSUIT-SURVIVAL-SCOPE"
+        ],
+        "patchSha256": "1b5a2e15904d1fa96f56dbc2b6406b85778cc2614e155c378ae77ace2d093b3e"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -2090,17 +2097,17 @@
   "validation": {
     "lua51Syntax": 186,
     "luaTestEntries": 100,
-    "behaviorChecks": 4231,
+    "behaviorChecks": 4269,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "One controlled actor withdrawal item claim:4231behavior/186Lua5.1syntax/100entries and strictorigin passed;100targeted20new;old80+2samefile82passed;no build,0new behavior matches.",
-    "expectedBehaviorChecks": 4231,
+    "status": "Tower pursuit responsibility:4269behavior/186Lua5.1syntax/100entries and strictorigin passed;150targeted38new;old isolated0/2 samefile2/0;no build,0new behavior matches.",
+    "expectedBehaviorChecks": 4269,
     "lastCompleteVerification": {
-      "behaviorParent": "69c6eefeaf54024cfeb561d4f51f0ec039a897b2",
+      "behaviorParent": "50b021070aa8db348c9ce77500c98356538699b7",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "6789d290fa84feaba560512337385849dc6d43b9a3342e1c34944e0a469e7ff2",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2177,15 +2184,14 @@
         "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
         "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-        "FunLib/jmz_func.lua": "26d36af37a6c738b957037000a0ab693529e9e4845646fa461ed34658752c423"
+        "FunLib/jmz_func.lua": "dac361a03afc6f8f0a2192f6b211dfe80fe7b18c98047f42a726ef892c91835e"
       },
       "lua51Syntax": 186,
       "luaTestEntries": 100,
-      "behaviorChecks": 4231,
-      "fullLogSha256": "617732f3d0bdd11438a92562733a971d33c659a485518e1cf6e43036eac74ace",
+      "behaviorChecks": 4269,
+      "fullLogSha256": "33eca1550d7d7637343e4716dfa2acb931c8e3a9baa1a3b4e04a4a1d82896442",
       "noBuild": true,
-      "newBehaviorLiveMatches": 0,
-      "verifiedBehavior": "50b021070aa8db348c9ce77500c98356538699b7"
+      "newBehaviorLiveMatches": 0
     },
     "targetedBehaviorChecks": 304,
     "targetedLuaTestEntries": 10,
@@ -2209,7 +2215,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "617732f3d0bdd11438a92562733a971d33c659a485518e1cf6e43036eac74ace",
+    "fullLogSha256": "33eca1550d7d7637343e4716dfa2acb931c8e3a9baa1a3b4e04a4a1d82896442",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2335,6 +2341,22 @@
       "oldCounterexampleResult": "80passed,2failed",
       "afterSameFrozenCounterexamples": "82passed,0failed",
       "fixBehavior": "50b021070aa8db348c9ce77500c98356538699b7"
+    },
+    "towerPursuitSurvival": {
+      "issue": "TOWER-PURSUIT-SURVIVAL-SCOPE",
+      "behaviorParent": "50b021070aa8db348c9ce77500c98356538699b7",
+      "targeted": 150,
+      "newCases": 38,
+      "oldIsolated": "0passed2failed",
+      "afterSameFile": "2passed0failed",
+      "migratedPriorAssertions": 3,
+      "completeSuitePassed": true,
+      "newBehaviorLiveMatches": 0,
+      "strictOrigin": true,
+      "fullBehaviorChecks": 4269,
+      "lua51Syntax": 186,
+      "luaTestEntries": 100,
+      "fullLogSha256": "33eca1550d7d7637343e4716dfa2acb931c8e3a9baa1a3b4e04a4a1d82896442"
     }
   },
   "liveMatches": [

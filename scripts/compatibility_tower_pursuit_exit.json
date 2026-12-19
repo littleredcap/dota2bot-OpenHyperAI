@@ -1,0 +1,122 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "50b021070aa8db348c9ce77500c98356538699b7",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "26d36af37a6c738b957037000a0ab693529e9e4845646fa461ed34658752c423",
+      "resultSha256": "dac361a03afc6f8f0a2192f6b211dfe80fe7b18c98047f42a726ef892c91835e",
+      "issues": [
+        "TOWER-PURSUIT-SURVIVAL-SCOPE"
+      ],
+      "operations": [
+        {
+          "startLine": 2992,
+          "before": [
+            "        reason = \"control-exposure\"\r\n"
+          ],
+          "after": [
+            "        reason = exposure==\"tower-pursuit\" and exposure or \"control-exposure\"\r\n"
+          ]
+        },
+        {
+          "startLine": 3443,
+          "before": [
+            "-- A threatened uncommitted melee approach can spend the last reserve\r\n",
+            "-- before contact. Tower protection and currently visible crossfire are\r\n",
+            "-- exposures of the same pursuit, not independent movement controllers.\r\n",
+            "-- Reuse source identity so alias handles cannot manufacture two enemies.\r\n",
+            "\r\n",
+            "-- Use actual attack range; the existing50 walk allowance distinguishes\r\n",
+            "-- an approach from an in-range attack.\r\n"
+          ],
+          "after": [
+            "-- One uncommitted pursuit: tower exposure concerns the pursuer's whole\r\n",
+            "-- approach, not whether the victim remains protected. Visible crossfire\r\n",
+            "-- retains its original melee-only approach scope and source identity.\r\n"
+          ]
+        },
+        {
+          "startLine": 3454,
+          "before": [
+            "    if walk <= 50 and not emergency then return false end\r\n",
+            "    local contact = walk > 50 and J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk) or bot:GetLocation()\r\n"
+          ],
+          "after": [
+            "    local origin=bot:GetLocation()\r\n",
+            "    local contact = walk > 50 and J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk) or origin\r\n",
+            "    local dx,dy=contact.x-origin.x,contact.y-origin.y\r\n",
+            "    local length=dx*dx+dy*dy\r\n"
+          ]
+        },
+        {
+          "startLine": 3457,
+          "before": [
+            "        if J.IsValidBuilding(tower) and tower:GetTeam() == GetOpposingTeam()\r\n",
+            "            and GetUnitToUnitDistance(target,tower) <= tower:GetAttackRange()\r\n",
+            "            and GetUnitToLocationDistance(tower,contact) <= tower:GetAttackRange() then return \"tower-pursuit\" end\r\n"
+          ],
+          "after": [
+            "        if J.IsValidBuilding(tower) and tower:GetTeam() == GetOpposingTeam() then\r\n",
+            "            local center=tower:GetLocation()\r\n",
+            "            local k=length>0 and math.max(0,math.min(1,((center.x-origin.x)*dx+(center.y-origin.y)*dy)/length)) or 0\r\n",
+            "            local x,y=center.x-origin.x-k*dx,center.y-origin.y-k*dy\r\n",
+            "            local reach=J.GetAttackContactRange(tower,bot)\r\n",
+            "            if x*x+y*y<=reach*reach then return \"tower-pursuit\" end\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 3461,
+          "before": [],
+          "after": [
+            "    if bot:GetAttackRange()>=326 or (walk<=50 and not emergency) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 3470,
+          "before": [
+            "-- One bounded pursuit-exit leg for side-lane melee heroes. No expansion\r\n",
+            "-- of ordinary trade, remembered contacts, extra attacks or deadline renewal.\r\n"
+          ],
+          "after": [
+            "-- One bounded side-lane pursuit-exit leg. Visible tower exposure and the\r\n",
+            "-- current low survival reserve admit ranged heroes too. A launched shot may\r\n",
+            "-- outlive tower target lock; do not require planned towerDamage to be positive.\r\n",
+            "-- Ordinary melee crossfire and trade pilots stay bounded.\r\n",
+            "-- No extra writer, remembered contact, attack or deadline renewal.\r\n"
+          ]
+        },
+        {
+          "startLine": 3476,
+          "before": [
+            "        or not inSideLaneWindow(bot,at) or bot:GetAttackRange() >= 326\r\n",
+            "        or risk.heroDamage <= 0 or not bot:WasRecentlyDamagedByAnyHero(2.0)\r\n"
+          ],
+          "after": [
+            "        or not inSideLaneWindow(bot,at)\r\n"
+          ]
+        },
+        {
+          "startLine": 3480,
+          "before": [],
+          "after": [
+            "    local meleeTrade=bot:GetAttackRange()<326 and risk.heroDamage>0 and bot:WasRecentlyDamagedByAnyHero(2.0)\r\n"
+          ]
+        },
+        {
+          "startLine": 3503,
+          "before": [
+            "    if not exposure\r\n",
+            "        or not initialLaneTradeExitReason(bot,risk,hp,reserve)\r\n"
+          ],
+          "after": [
+            "    if not exposure or (exposure~=\"tower-pursuit\" and not meleeTrade)\r\n",
+            "        or not initialLaneTradeExitReason(bot,risk,hp,reserve,exposure==\"tower-pursuit\" and \"tower-pursuit\" or nil)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

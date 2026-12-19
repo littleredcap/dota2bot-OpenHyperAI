@@ -2990,7 +2990,7 @@ local function initialLaneTradeExitReason(bot, risk, health, reserve, exposure)
     end
     local reason
     if exposure then
-        reason = "control-exposure"
+        reason = exposure=="tower-pursuit" and exposure or "control-exposure"
     elseif mode == BOT_MODE_ATTACK and isTowerReentry(bot) then
         reason = "tower-reentry"
     elseif health - risk.damage >= reserve then
@@ -3441,24 +3441,27 @@ local function crossfire(bot,risk)
     return false
 end
 
--- A threatened uncommitted melee approach can spend the last reserve
--- before contact. Tower protection and currently visible crossfire are
--- exposures of the same pursuit, not independent movement controllers.
--- Reuse source identity so alias handles cannot manufacture two enemies.
-
--- Use actual attack range; the existing50 walk allowance distinguishes
--- an approach from an in-range attack.
+-- One uncommitted pursuit: tower exposure concerns the pursuer's whole
+-- approach, not whether the victim remains protected. Visible crossfire
+-- retains its original melee-only approach scope and source identity.
 local function meleePursuitExposure(bot,target,emergency,risk)
     if not J.IsValidHero(target) or target:GetTeam() ~= GetOpposingTeam()
         or J.IsSuspiciousIllusion(target) or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return false end
     local walk = GetUnitToUnitDistance(bot,target) - bot:GetAttackRange()
-    if walk <= 50 and not emergency then return false end
-    local contact = walk > 50 and J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk) or bot:GetLocation()
+    local origin=bot:GetLocation()
+    local contact = walk > 50 and J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk) or origin
+    local dx,dy=contact.x-origin.x,contact.y-origin.y
+    local length=dx*dx+dy*dy
     for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
-        if J.IsValidBuilding(tower) and tower:GetTeam() == GetOpposingTeam()
-            and GetUnitToUnitDistance(target,tower) <= tower:GetAttackRange()
-            and GetUnitToLocationDistance(tower,contact) <= tower:GetAttackRange() then return "tower-pursuit" end
+        if J.IsValidBuilding(tower) and tower:GetTeam() == GetOpposingTeam() then
+            local center=tower:GetLocation()
+            local k=length>0 and math.max(0,math.min(1,((center.x-origin.x)*dx+(center.y-origin.y)*dy)/length)) or 0
+            local x,y=center.x-origin.x-k*dx,center.y-origin.y-k*dy
+            local reach=J.GetAttackContactRange(tower,bot)
+            if x*x+y*y<=reach*reach then return "tower-pursuit" end
+        end
     end
+    if bot:GetAttackRange()>=326 or (walk<=50 and not emergency) then return false end
     local current={heroThreatSources={}}
     for enemy in pairs(risk.heroThreatSources or {}) do
         if not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive()
@@ -3468,16 +3471,19 @@ local function meleePursuitExposure(bot,target,emergency,risk)
     return false
 end
 
--- One bounded pursuit-exit leg for side-lane melee heroes. No expansion
--- of ordinary trade, remembered contacts, extra attacks or deadline renewal.
+-- One bounded side-lane pursuit-exit leg. Visible tower exposure and the
+-- current low survival reserve admit ranged heroes too. A launched shot may
+-- outlive tower target lock; do not require planned towerDamage to be positive.
+-- Ordinary melee crossfire and trade pilots stay bounded.
+-- No extra writer, remembered contact, attack or deadline renewal.
 local function meleePursuitExit(bot,risk,at,previous,selected)
     local mode = bot:GetActiveMode()
     local picked = type(selected) == "table" and selected.pursuitTarget
     if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and (picked or previous)))
-        or not inSideLaneWindow(bot,at) or bot:GetAttackRange() >= 326
-        or risk.heroDamage <= 0 or not bot:WasRecentlyDamagedByAnyHero(2.0)
+        or not inSideLaneWindow(bot,at)
         or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or bot:GetCurrentActiveAbility()
         or bot:GetAttackTarget() ~= nil then return nil end
+    local meleeTrade=bot:GetAttackRange()<326 and risk.heroDamage>0 and bot:WasRecentlyDamagedByAnyHero(2.0)
     local hp,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
     if hp-risk.damage >= reserve then return nil end
     local action,target = bot:GetCurrentActionType(),bot:GetTarget()
@@ -3501,8 +3507,8 @@ local function meleePursuitExit(bot,risk,at,previous,selected)
         target = picked
     elseif action ~= BOT_ACTION_TYPE_ATTACK then return nil end
     local exposure=meleePursuitExposure(bot,target,risk.disengage,risk)
-    if not exposure
-        or not initialLaneTradeExitReason(bot,risk,hp,reserve)
+    if not exposure or (exposure~="tower-pursuit" and not meleeTrade)
+        or not initialLaneTradeExitReason(bot,risk,hp,reserve,exposure=="tower-pursuit" and "tower-pursuit" or nil)
         or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     -- Preserve the existing emergency order. Only the earlier voluntary
     -- break needs a new screened destination.

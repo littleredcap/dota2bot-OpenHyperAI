@@ -206,7 +206,7 @@ local negatives={
     {'unseen tower',fogTower,'crossfire-pursuit'},
     {'ruined tower',function(s)s.tower.v.dead=true end,'crossfire-pursuit'},
     {'friendly tower',function(s)s.tower.v.team=2 end,'crossfire-pursuit'},
-    {'tower protects target only',function(s)s.tower.v.range=650 end,'crossfire-pursuit'},
+    {'tower hull contact on approach',function(s)s.tower.v.range=650 end,'tower-pursuit'},
     {'target outside tower',function(s)s.target.v.y=5300 end,'crossfire-pursuit'},
     {'no creep wave',function(s)s.nearby={}end},
     {'displaced wave',function(s)s.env.GetAmountAlongLane=function()return {distance=601}end end},
@@ -214,11 +214,11 @@ local negatives={
     {'mid',function(s)s.bot.GetAssignedLane=function()return 2 end end},
     {'600 seconds',function(s)s.clock=600 end},
     {'ranged form',function(s)s.bot.v.range=326 end},
-    {'no recent hit',function(s)s.bot.v.recentDamage=false end},
+    {'tower approach before first hero hit',function(s)s.bot.v.recentDamage=false end,'tower-pursuit'},
     {'reserve boundary',function(s)s.bot.v.hp=829 end},
     {'no spell mana',function(s)s.bot.v.hp,s.wk.v.mana=750,124 end},
     {'safe one-shot',function(s)s.target.v.hp=85 end},
-    {'already in reach',function(s)s.bot.v.x,s.bot.v.y=-5550,5400 end},
+    {'in-range uncommitted tower exposure',function(s)s.bot.v.x,s.bot.v.y=-5550,5400 end,'tower-pursuit'},
     {'no hostile target',function(s)s.bot.v.target=nil end},
     {'hidden target',fogTarget},
     {'suspected illusion',function(s)s.target.v.modifiers={modifier_illusion=true}end},
@@ -493,6 +493,107 @@ test('R392 dead firstThink consumes admission before any later live callback',fu
  local s=receivedR392();s.clock=s.receivedAt+.133333;s.bot.v.dead=true;s.roam.Think();assert(#s.actions==0)
  s.bot.v.dead=false;s.clock=s.clock+.033333;s.roam.Think();assert(#s.actions==0 and not s.bot.publicLaneRetreat)
 end)
+
+-- R403 502.633: recorded own position/HP/max/range, target distance,
+-- total risk and tower origin/range. Exact same-tick actor action and target
+-- coordinates were not logged: uncommitted ATTACK is a counterfactual input
+-- consistent with earlier498/500 actor samples; target is placed east at the
+-- recorded507.235 distance. Damage split/route/cooldown are not a replay.
+local function r403Tower()
+ local s=scene();local b=s.bot.v;s.clock=502.633;s.game=653.700
+ b.name,b.pid='npc_dota_hero_warlock',4
+ b.x,b.y,b.hp,b.maxhp,b.range,b.damage=-5025,5551,594,840,600,65
+ b.mode,b.action,b.activity,b.recentDamage=2,4,1502,false
+ s.target=s.unit{hero=true,team=3,pid=7,name='npc_dota_hero_skeleton_king',x=-4517.765,y=5551,hp=271,maxhp=1010,range=150,damage=79}
+ b.target=s.target;s.enemies={s.target};s.nearby={s.unit{pid=-1,team=3,x=-5100,y=5500,hp=251}}
+ local risk=s.j.GetVisibleThreatBudget(s.bot,3)
+ risk.damage,risk.heroDamage,risk.towerDamage,risk.minionDamage,risk.projectileDamage=409,135,223,51,74
+ risk.lethal,risk.disengage=false,false
+ s.j.GetVisibleThreatBudget=function()return risk end;s.r403risk=risk
+ return s
+end
+test('R403 ranged tower pressure exits before first hero hit',function()
+ local s=r403Tower();assert(s.env.GetUnitToUnitDistance(s.target,s.tower)>s.tower:GetAttackRange())
+ assert(s.roam.GetDesire()==1.10,'ranged in-range tower pursuit spent survival reserve')
+ assert(s.bot.publicLaneThreat.risk.laneExit.reason=='tower-pursuit' and #s.actions==0)
+end)
+test('R403 melee tower pressure also ignores victim protection and recent hero hit',function()
+ local s=r403Tower();s.bot.v.range=150
+ assert(s.roam.GetDesire()==1.10,'melee tower pursuit waited for a hero hit')
+ assert(s.bot.publicLaneThreat.risk.laneExit.reason=='tower-pursuit')
+end)
+
+for _,range in ipairs({150,326,400,600})do
+ test('R403 tower pressure accepts attack range '..range,function()
+  local s=r403Tower();s.bot.v.range=range;assert(s.roam.GetDesire()==1.10)
+ end)
+end
+test('R403 tower pressure does not require any hero damage',function()
+ local s=r403Tower();s.r403risk.heroDamage=0;assert(s.roam.GetDesire()==1.10)
+end)
+test('tower target lock loss cannot erase an already dangerous pursuit',function()
+ local s=r403Tower();s.r403risk.towerDamage=0
+ assert(s.roam.GetDesire()==1.10 and s.bot.publicLaneThreat.risk.laneExit.reason=='tower-pursuit')
+end)
+test('R403 repeated selection cannot issue or extend a leg',function()
+ local s=r403Tower();for i=1,4 do assert(s.roam.GetDesire()==1.10)end
+ assert(#s.actions==0 and not s.bot.publicLaneRetreat)
+end)
+test('R403 firstThink receives and executes through the original writer once',function()
+ local s=r403Tower();assert(s.roam.GetDesire()==1.10)
+ s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil;s.roam.OnStart()
+ s.clock=s.clock+.133333;s.roam.Think();local leg=assert(s.bot.publicLaneRetreat)
+ assert(#s.movements()==1 and leg.meleePursuit and not s.bot.publicLaneThreat.risk.sideLaneRetreatRouting)
+ local deadline=leg.deadline;s.bot.v.action=2
+ for i=1,3 do s.clock=s.clock+.033333;assert(s.roam.GetDesire()==1.10);s.roam.Think()end
+ assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg and leg.deadline==deadline)
+end)
+test('tower approach segment cannot cross danger between two safe endpoints',function()
+ local s=r403Tower();s.bot.v.x,s.bot.v.y=-900,0;s.tower.v.x,s.tower.v.y=0,0
+ s.target.v.x,s.target.v.y=1400,0;s.nearby[1].v.x,s.nearby[1].v.y=-850,0
+ local point=s.j.GetLocationTowardDistanceLocation(s.bot,s.target:GetLocation(),1700)
+ assert(s.env.GetUnitToLocationDistance(s.tower,point)>732 and s.env.GetUnitToUnitDistance(s.tower,s.bot)>732)
+ assert(s.roam.GetDesire()==1.10)
+end)
+test('tower physical hull contact boundary belongs to exposure',function()
+ local s=r403Tower();s.bot.v.x,s.bot.v.y=-5275,5304
+ s.target.v.x,s.target.v.y=-4775,5304
+ assert(s.env.GetUnitToUnitDistance(s.tower,s.bot)==732 and s.roam.GetDesire()==1.10)
+end)
+local towerNegatives={
+ {'outside actual contact boundary',function(s)s.bot.v.x,s.bot.v.y=-5275,5303;s.target.v.x,s.target.v.y=-4775,5303 end},
+ {'unknown hull falls back to panel range',function(s)s.bot.v.x,s.bot.v.y=-5275,5320;s.target.v.x,s.target.v.y=-4775,5320;s.tower.GetBoundingRadius=nil end},
+ {'recent hero hit alone cannot broaden ranged crossfire',function(s)s.towers={};s.r403risk.towerDamage=0;s.bot.v.recentDamage=true end},
+ {'reserve boundary',function(s)s.bot.v.hp=661 end},
+ {'safe one-shot',function(s)s.target.v.hp=65 end},
+ {'no wave',function(s)s.nearby={}end},
+ {'displaced wave',function(s)s.env.GetAmountAlongLane=function()return{distance=601}end end},
+ {'no passable withdrawal',function(s)s.env.IsLocationPassable=function()return false end end},
+ {'no tower',function(s)s.towers={}end},
+ {'hidden tower',fogTower},
+ {'destroyed tower',function(s)s.tower.v.dead=true end},
+ {'friendly tower',function(s)s.tower.v.team=2 end},
+ {'hidden target',fogTarget},
+ {'illusion',function(s)s.target.v.modifiers={modifier_illusion=true}end},
+ {'ordinary move',function(s)s.bot.v.action=2 end},
+ {'actual attack target',function(s)s.bot.v.attackTarget=s.target end},
+ {'attack windup',function(s)s.bot.v.activity=1503 end},
+ {'imminent creep shot',function(s)s.nearby[1].v.hp=40 end},
+ {'casting',function(s)s.bot.v.casting=true end},
+ {'channeling',function(s)s.bot.v.channel=true end},
+ {'item in use',function(s)s.bot.v.using=true end},
+ {'queued action',function(s)s.bot.v.queued=1 end},
+ {'pre-cast',function(s)s.bot.GetCurrentActiveAbility=function()return{}end end},
+ {'root',function(s)s.bot.v.rooted=true end},
+ {'mid',function(s)s.bot.GetAssignedLane=function()return 2 end end},
+ {'deadline600',function(s)s.clock=600 end},
+}
+for _,case in ipairs(towerNegatives)do
+ test('R403 preserves '..case[1],function()
+  local s=r403Tower();case[2](s);local emergency,risk=s.j.ShouldDisengageLane(s.bot)
+  assert(not emergency and not risk.laneExit and #s.actions==0 and not s.bot.publicLaneRetreat)
+ end)
+end
 
 print(string.format('Melee pursuit exit: %d passed, %d failed',passed,#failures))
 assert(#failures==0,table.concat(failures,' / '))
