@@ -1,15 +1,16 @@
 {
   "format": 1,
-  "clientBuild": 7029,
-  "sourceRevision": 11336523,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
   "baselineCommit": "bfd121f723aaa4c7b7dfd98e0d9b310a55c1d4fd",
   "files": {
     "FunLib/jmz_func.lua": {
       "baseSha256": "3beb18482b6c26c2ee072bac530da8363e4fe97e37a8248d39a7fc8335109a34",
-      "resultSha256": "8246e922a19ad19810f7286e74aa898daf969a504b47048537995391bc608bb0",
+      "resultSha256": "23a545a75c77defad7247e1e7db37e0e5e4ac0ccd88e7c991e87da48361b1161",
       "issues": [
         "LANE-ESCAPE-ROUTE",
-        "LANE-ALLY-EXIT"
+        "LANE-ALLY-EXIT",
+        "MELEE-PURSUIT-RESERVE"
       ],
       "operations": [
         {
@@ -33,6 +34,200 @@
           ],
           "after": [
             "    if not J.RequiresLaneRetreatRoute(bot) then\r\n"
+          ]
+        },
+        {
+          "startLine": 3334,
+          "before": [
+            "-- A threatened melee approach can spend the last reserve before a tower\r\n",
+            "-- fires. Use actual attack range for the projected contact point. The 50\r\n",
+            "-- walk allowance only distinguishes an approach from an in-range attack.\r\n",
+            "local function protectedMeleeApproach(bot,target,emergency)\r\n"
+          ],
+          "after": [
+            "local function crossfire(bot,risk)\r\n",
+            "    local first\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "        if type(key)==\"string\" then\r\n",
+            "            if first and first~=key then return true end\r\n",
+            "            first=key\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- A threatened uncommitted melee approach can spend the last reserve\r\n",
+            "-- before contact. Tower protection and currently visible crossfire are\r\n",
+            "-- exposures of the same pursuit, not independent movement controllers.\r\n",
+            "-- Reuse source identity so alias handles cannot manufacture two enemies.\r\n",
+            "\r\n",
+            "-- Use actual attack range; the existing50 walk allowance distinguishes\r\n",
+            "-- an approach from an in-range attack.\r\n",
+            "local function meleePursuitExposure(bot,target,emergency,risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 3346,
+          "before": [
+            "            and GetUnitToLocationDistance(tower,contact) <= tower:GetAttackRange() then return true end\r\n"
+          ],
+          "after": [
+            "            and GetUnitToLocationDistance(tower,contact) <= tower:GetAttackRange() then return \"tower-pursuit\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 3348,
+          "before": [],
+          "after": [
+            "    local current={heroThreatSources={}}\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        if not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive()\r\n",
+            "            and enemy:GetTeam()==GetOpposingTeam() then current.heroThreatSources[enemy]=true end\r\n",
+            "    end\r\n",
+            "    if crossfire(bot,current) then return \"crossfire-pursuit\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 3351,
+          "before": [
+            "-- A single short leg for other side-lane melee heroes. No general trade,\r\n",
+            "-- remembered contacts, extra attack, or renewal after this leg.\r\n",
+            "local function towerPursuitExit(bot,risk,at,previous,selected)\r\n"
+          ],
+          "after": [
+            "-- One bounded pursuit-exit leg for side-lane melee heroes. No expansion\r\n",
+            "-- of ordinary trade, remembered contacts, extra attacks or deadline renewal.\r\n",
+            "local function meleePursuitExit(bot,risk,at,previous,selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 3365,
+          "before": [
+            "        if not previous.towerChase or at < previous.started or at >= previous.deadline\r\n"
+          ],
+          "after": [
+            "        if not previous.meleePursuit or at < previous.started or at >= previous.deadline\r\n"
+          ]
+        },
+        {
+          "startLine": 3374,
+          "before": [
+            "        return {destination=previous.destination,reason=\"finish-retreat-leg\",towerChase=true}\r\n"
+          ],
+          "after": [
+            "        return {destination=previous.destination,reason=\"finish-retreat-leg\",meleePursuit=true}\r\n"
+          ]
+        },
+        {
+          "startLine": 3383,
+          "before": [
+            "    if not protectedMeleeApproach(bot,target,risk.disengage)\r\n"
+          ],
+          "after": [
+            "    local exposure=meleePursuitExposure(bot,target,risk.disengage,risk)\r\n",
+            "    if not exposure\r\n"
+          ]
+        },
+        {
+          "startLine": 3392,
+          "before": [
+            "        return {destination=destination,reason=\"tower-pursuit\",towerChase=true,pursuitTarget=target,pickedAt=at}\r\n"
+          ],
+          "after": [
+            "        return {destination=destination,reason=exposure,meleePursuit=true,pursuitTarget=target,pickedAt=at}\r\n"
+          ]
+        },
+        {
+          "startLine": 3411,
+          "before": [
+            "end\r\n",
+            "\r\n",
+            "local function crossfire(bot,risk)\r\n",
+            "    local first\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "        if type(key)==\"string\" then\r\n",
+            "            if first and first~=key then return true end\r\n",
+            "            first=key\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 3833,
+          "before": [
+            "            exit = towerPursuitExit(bot,risk,at,previous,selected)\r\n"
+          ],
+          "after": [
+            "            exit = meleePursuitExit(bot,risk,at,previous,selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 3925,
+          "before": [
+            "    local towerChase = risk and risk.laneExit and risk.laneExit.towerChase\r\n"
+          ],
+          "after": [
+            "    local meleePursuit = risk and risk.laneExit and risk.laneExit.meleePursuit\r\n"
+          ]
+        },
+        {
+          "startLine": 3931,
+          "before": [
+            "    local sideField=risk and not midField and not towerChase and not controlExposure\r\n"
+          ],
+          "after": [
+            "    local sideField=risk and not midField and not meleePursuit and not controlExposure\r\n"
+          ]
+        },
+        {
+          "startLine": 3938,
+          "before": [
+            "        and not midField and not towerChase and not controlExposure\r\n"
+          ],
+          "after": [
+            "        and not midField and not meleePursuit and not controlExposure\r\n"
+          ]
+        },
+        {
+          "startLine": 3941,
+          "before": [
+            "    if not (midField or towerChase or towerReturn or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))\r\n"
+          ],
+          "after": [
+            "    if not (midField or meleePursuit or towerReturn or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))\r\n"
+          ]
+        },
+        {
+          "startLine": 3967,
+          "before": [
+            "        midField = midField, towerChase = towerChase, towerReturn = towerReturn, controlExposure = controlExposure or crossfireLeg,\r\n"
+          ],
+          "after": [
+            "        midField = midField, meleePursuit = meleePursuit, towerReturn = towerReturn, controlExposure = controlExposure or crossfireLeg,\r\n"
+          ]
+        },
+        {
+          "startLine": 3978,
+          "before": [
+            "    if risk and not midField and not towerChase and not towerReturn and not controlExposure and not crossfireLeg and not sideField then\r\n"
+          ],
+          "after": [
+            "    if risk and not midField and not meleePursuit and not towerReturn and not controlExposure and not crossfireLeg and not sideField then\r\n"
+          ]
+        },
+        {
+          "startLine": 4005,
+          "before": [
+            "        and not (old.risk.laneExit and (old.risk.laneExit.afterEscape or old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))\r\n",
+            "        and not (type(selected) == \"table\" and (selected.towerChase or selected.towerReturn or selected.controlExposure))\r\n"
+          ],
+          "after": [
+            "        and not (old.risk.laneExit and (old.risk.laneExit.afterEscape or old.risk.laneExit.midField or old.risk.laneExit.meleePursuit or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))\r\n",
+            "        and not (type(selected) == \"table\" and (selected.meleePursuit or selected.towerReturn or selected.controlExposure))\r\n"
           ]
         }
       ]

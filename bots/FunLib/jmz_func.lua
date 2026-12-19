@@ -3340,10 +3340,26 @@ local function midFieldTradeExit(bot, risk, at, previous, selected)
     if destination then return {destination=destination,reason=reason,midField=true} end
 end
 
--- A threatened melee approach can spend the last reserve before a tower
--- fires. Use actual attack range for the projected contact point. The 50
--- walk allowance only distinguishes an approach from an in-range attack.
-local function protectedMeleeApproach(bot,target,emergency)
+local function crossfire(bot,risk)
+    local first
+    for enemy in pairs(risk.heroThreatSources or {}) do
+        local key=J.GetObservedSourceKey(bot,enemy)
+        if type(key)=="string" then
+            if first and first~=key then return true end
+            first=key
+        end
+    end
+    return false
+end
+
+-- A threatened uncommitted melee approach can spend the last reserve
+-- before contact. Tower protection and currently visible crossfire are
+-- exposures of the same pursuit, not independent movement controllers.
+-- Reuse source identity so alias handles cannot manufacture two enemies.
+
+-- Use actual attack range; the existing50 walk allowance distinguishes
+-- an approach from an in-range attack.
+local function meleePursuitExposure(bot,target,emergency,risk)
     if not J.IsValidHero(target) or target:GetTeam() ~= GetOpposingTeam()
         or J.IsSuspiciousIllusion(target) or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return false end
     local walk = GetUnitToUnitDistance(bot,target) - bot:GetAttackRange()
@@ -3352,14 +3368,20 @@ local function protectedMeleeApproach(bot,target,emergency)
     for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
         if J.IsValidBuilding(tower) and tower:GetTeam() == GetOpposingTeam()
             and GetUnitToUnitDistance(target,tower) <= tower:GetAttackRange()
-            and GetUnitToLocationDistance(tower,contact) <= tower:GetAttackRange() then return true end
+            and GetUnitToLocationDistance(tower,contact) <= tower:GetAttackRange() then return "tower-pursuit" end
     end
+    local current={heroThreatSources={}}
+    for enemy in pairs(risk.heroThreatSources or {}) do
+        if not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive()
+            and enemy:GetTeam()==GetOpposingTeam() then current.heroThreatSources[enemy]=true end
+    end
+    if crossfire(bot,current) then return "crossfire-pursuit" end
     return false
 end
 
--- A single short leg for other side-lane melee heroes. No general trade,
--- remembered contacts, extra attack, or renewal after this leg.
-local function towerPursuitExit(bot,risk,at,previous,selected)
+-- One bounded pursuit-exit leg for side-lane melee heroes. No expansion
+-- of ordinary trade, remembered contacts, extra attacks or deadline renewal.
+local function meleePursuitExit(bot,risk,at,previous,selected)
     local mode = bot:GetActiveMode()
     local picked = type(selected) == "table" and selected.pursuitTarget
     if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and (picked or previous)))
@@ -3371,7 +3393,7 @@ local function towerPursuitExit(bot,risk,at,previous,selected)
     if hp-risk.damage >= reserve then return nil end
     local action,target = bot:GetCurrentActionType(),bot:GetTarget()
     if previous then
-        if not previous.towerChase or at < previous.started or at >= previous.deadline
+        if not previous.meleePursuit or at < previous.started or at >= previous.deadline
             or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance
             or action ~= BOT_ACTION_TYPE_MOVE_TO or target ~= nil
             or not IsLocationPassable(previous.destination) then return nil end
@@ -3380,7 +3402,7 @@ local function towerPursuitExit(bot,risk,at,previous,selected)
         -- danger clears, continuation is voluntary and needs a safe route.
         if not risk.disengage and (J.HasLaningCreepShot(bot,0.1,true)
             or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination) then return nil end
-        return {destination=previous.destination,reason="finish-retreat-leg",towerChase=true}
+        return {destination=previous.destination,reason="finish-retreat-leg",meleePursuit=true}
     end
     -- Mode selection can clear the raw target before Think. Only the
     -- selected approach may bridge that switch, with live checks again.
@@ -3389,7 +3411,8 @@ local function towerPursuitExit(bot,risk,at,previous,selected)
         if action ~= BOT_ACTION_TYPE_ATTACK and action ~= BOT_ACTION_TYPE_NONE then return nil end
         target = picked
     elseif action ~= BOT_ACTION_TYPE_ATTACK then return nil end
-    if not protectedMeleeApproach(bot,target,risk.disengage)
+    local exposure=meleePursuitExposure(bot,target,risk.disengage,risk)
+    if not exposure
         or not initialLaneTradeExitReason(bot,risk,hp,reserve)
         or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     -- Preserve the existing emergency order. Only the earlier voluntary
@@ -3398,7 +3421,7 @@ local function towerPursuitExit(bot,risk,at,previous,selected)
     if risk.disengage then destination = J.GetLaneRetreatDestination(bot,risk)
     else destination = selectLaneRetreatWaypoint(bot,nil,risk) end
     if destination then
-        return {destination=destination,reason="tower-pursuit",towerChase=true,pursuitTarget=target,pickedAt=at}
+        return {destination=destination,reason=exposure,meleePursuit=true,pursuitTarget=target,pickedAt=at}
     end
 end
 
@@ -3417,18 +3440,6 @@ local function pursuitDeadline(bot,target,cycle)
     local protected=J.GetModifierTime(target,"modifier_shadow_shaman_fowl_play_damage_reduction")
     if protected>hit then return laneTradeRiskWindow,true end
     return math.min(hit,cycle),false
-end
-
-local function crossfire(bot,risk)
-    local first
-    for enemy in pairs(risk.heroThreatSources or {}) do
-        local key=J.GetObservedSourceKey(bot,enemy)
-        if type(key)=="string" then
-            if first and first~=key then return true end
-            first=key
-        end
-    end
-    return false
 end
 
 local function lowCrossfireReserve(bot,risk)
@@ -3839,7 +3850,7 @@ local function laneTradeExit(bot, risk, at, selected)
     if not eligibleForTradeRetreat(bot, at) or (previous and at < previous.started) then
         local exit = midFieldTradeExit(bot,risk,at,previous,selected)
         if not exit then
-            exit = towerPursuitExit(bot,risk,at,previous,selected)
+            exit = meleePursuitExit(bot,risk,at,previous,selected)
         end
         if not exit and (not previous or previous.towerReturn) then
             exit=uncoveredTowerReturn(bot,risk,at,previous,selected)
@@ -3931,23 +3942,23 @@ end
 function J.NoteLaneRetreatSubmission(bot, destination, risk, redirect)
     local at = DotaTime()
     local midField = risk and risk.laneExit and risk.laneExit.midField
-    local towerChase = risk and risk.laneExit and risk.laneExit.towerChase
+    local meleePursuit = risk and risk.laneExit and risk.laneExit.meleePursuit
     local towerReturn = risk and risk.laneExit and risk.laneExit.towerReturn
     -- The two existing trade actors retain their ordinary continuation
     -- and contact-memory rules. Other heroes only get this one leg.
     local controlExposure = risk and risk.laneExit and risk.laneExit.controlExposure
         and not eligibleForTradeRetreat(bot,at)
-    local sideField=risk and not midField and not towerChase and not controlExposure
+    local sideField=risk and not midField and not meleePursuit and not controlExposure
         and (risk.disengage and risk.fieldPresent or risk.laneExit and risk.laneExit.sideField)
         and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)
     -- Crossing the lethal threshold by a few HP cannot alone make a
     -- counterattack safe. Remember one actually submitted escape and keep
     -- it only while both hostile sources and the low reserve persist.
     local crossfireLeg=risk and risk.disengage and risk.lethal and not risk.fieldPresent
-        and not midField and not towerChase and not controlExposure
+        and not midField and not meleePursuit and not controlExposure
         and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)
         and bot:GetAttackRange()>=326 and crossfire(bot,risk)
-    if not (midField or towerChase or towerReturn or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))
+    if not (midField or meleePursuit or towerReturn or controlExposure or crossfireLeg or sideField or eligibleForTradeRetreat(bot, at))
         or not IsLocationPassable(destination) then return end
     if towerReturn then bot.publicTowerContact=nil end
     if risk and risk.laneExit and risk.laneExit.summon then
@@ -3973,7 +3984,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk, redirect)
     local distance = GetUnitToLocationDistance(bot, destination)
     local walk = distance / math.max(100, bot:GetCurrentMovementSpeed())
     bot.publicLaneRetreat = {
-        midField = midField, towerChase = towerChase, towerReturn = towerReturn, controlExposure = controlExposure or crossfireLeg,
+        midField = midField, meleePursuit = meleePursuit, towerReturn = towerReturn, controlExposure = controlExposure or crossfireLeg,
         crossfireLeg = crossfireLeg or (controlExposure and (risk.laneExit.creepApproach or risk.laneExit.walkOrigin~=nil)),
         sideField=sideField, fieldClearance=sideField and risk.laneExit and risk.laneExit.fieldClearance,
         checkedReturn=(risk and risk.laneExit and risk.laneExit.laneReturn) or (previous and previous.checkedReturn),
@@ -3984,7 +3995,7 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk, redirect)
         anchorTower = risk and risk.nextRetreatAnchor or nil,
         goal = risk and risk.nextRetreatGoal or nil,
     }
-    if risk and not midField and not towerChase and not towerReturn and not controlExposure and not crossfireLeg and not sideField then
+    if risk and not midField and not meleePursuit and not towerReturn and not controlExposure and not crossfireLeg and not sideField then
         laneExitContactBudget(bot,bot.publicLaneRetreat,risk,at)
     end
 end
@@ -4011,8 +4022,8 @@ function J.ShouldDisengageLane(bot, selected)
         and not bot.publicLaneRelease and not (old.risk.laneExit and old.risk.laneExit.laneReturn)
         and not (bot.publicLaneRetreat and (bot.publicLaneRetreat.sideField or bot.publicLaneRetreat.crossfireLeg))
         and not (type(selected)=="table" and (selected.sideField or selected.afterEscape))
-        and not (old.risk.laneExit and (old.risk.laneExit.afterEscape or old.risk.laneExit.midField or old.risk.laneExit.towerChase or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))
-        and not (type(selected) == "table" and (selected.towerChase or selected.towerReturn or selected.controlExposure))
+        and not (old.risk.laneExit and (old.risk.laneExit.afterEscape or old.risk.laneExit.midField or old.risk.laneExit.meleePursuit or old.risk.laneExit.towerReturn or old.risk.laneExit.controlExposure))
+        and not (type(selected) == "table" and (selected.meleePursuit or selected.towerReturn or selected.controlExposure))
         and (not old.risk.laneExit or not old.risk.laneExit.summon or summonTowerApproach(bot,true))
         and not (selected and not old.risk.disengage and not old.risk.laneExit
             and old.risk.sideLaneRetreatRouting and summonTowerApproach(bot,true)) then

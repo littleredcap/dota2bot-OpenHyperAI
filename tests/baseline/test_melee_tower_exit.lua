@@ -1,4 +1,4 @@
--- R362 top lane 9:51.6-9:53.633. Positions, HP, 3s totals and the two
+-- Bounded melee pursuit: R362 tower protection and R388 visible crossfire.\n-- R362 top lane 9:51.6-9:53.633. Positions, HP, 3s totals and the two
 -- visible spell choices follow samples. Attacks, regen and damage split
 -- are synthetic. No private cooldown or exact engine path is assumed.
 local opening = dofile('tests/baseline/opening_trade_fixture.lua')
@@ -127,6 +127,28 @@ local function test(name,fn)
     local ok,err=pcall(fn)
     if ok then passed=passed+1 else failures[#failures+1]=name..': '..tostring(err) end
 end
+-- R388 isolates admission with observed HP/3s total and nearby replay
+-- geometry. It does not pretend to replay private cooldowns or exact damage.
+local function r388()
+ local s=scene();local b=s.bot.v;s.clock=565.467
+ b.x,b.y,b.hp,b.maxhp,b.mode,b.action,b.target=-4965,5114,878,1240,2,4,s.target
+ s.target.v.x,s.target.v.y,s.target.v.hp=-4951,5406,352
+ s.wk.v.x,s.wk.v.y=-4860,5300
+ local risk=s.j.GetVisibleThreatBudget(s.bot,3)
+ risk.damage,risk.heroDamage,risk.towerDamage,risk.minionDamage,risk.projectileDamage=510,510,0,0,0
+ risk.lethal,risk.disengage=false,false
+ s.j.GetVisibleThreatBudget=function()return risk end
+ s.r388risk=risk;return s
+end
+
+test('R388 visible crossfire reserves a short exit outside tower protection',function()
+ local s=r388();assert(s.roam.GetDesire()==1.10,'unprotected pursuit spent the survival reserve')
+ assert(#s.actions==0 and not s.bot.publicLaneRetreat)
+ s.clock=s.clock+.033;s.bot.v.mode,s.bot.v.target=16,nil;s.roam.Think()
+ assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+ assert(not s.j.LaneWithdrawalActive(s.bot),'ordinary trade pilot expanded')
+end)
+
 test('early break',testFirst)
 test('late move preserved',testFinish)
 test('592.033 confirmed uncommitted approach',function()
@@ -180,12 +202,12 @@ local function fogTower(s)
     s.tower.GetTeam,s.tower.GetLocation,s.tower.GetAttackRange=forbidden,forbidden,forbidden
 end
 local negatives={
-    {'no tower',function(s)s.towers={}end},
-    {'unseen tower',fogTower},
-    {'ruined tower',function(s)s.tower.v.dead=true end},
-    {'friendly tower',function(s)s.tower.v.team=2 end},
-    {'tower protects target only',function(s)s.tower.v.range=650 end},
-    {'target outside tower',function(s)s.target.v.y=5300 end},
+    {'no tower',function(s)s.towers={}end,'crossfire-pursuit'},
+    {'unseen tower',fogTower,'crossfire-pursuit'},
+    {'ruined tower',function(s)s.tower.v.dead=true end,'crossfire-pursuit'},
+    {'friendly tower',function(s)s.tower.v.team=2 end,'crossfire-pursuit'},
+    {'tower protects target only',function(s)s.tower.v.range=650 end,'crossfire-pursuit'},
+    {'target outside tower',function(s)s.target.v.y=5300 end,'crossfire-pursuit'},
     {'no creep wave',function(s)s.nearby={}end},
     {'displaced wave',function(s)s.env.GetAmountAlongLane=function()return {distance=601}end end},
     {'no safe point',function(s)s.env.IsLocationPassable=function()return false end end},
@@ -220,7 +242,9 @@ for _,case in ipairs(negatives)do
         local s=scene()
         case[2](s)
         local emergency,risk=s.j.ShouldDisengageLane(s.bot)
-        assert(not emergency and not risk.laneExit and not s.bot.publicLaneRetreat and #s.actions==0)
+        assert(not emergency and not s.bot.publicLaneRetreat and #s.actions==0)
+        if case[3] then assert(risk.laneExit and risk.laneExit.reason==case[3])
+        else assert(not risk.laneExit)end
     end)
 end
 for _,case in ipairs({
@@ -228,7 +252,6 @@ for _,case in ipairs({
     {'same-frame new spell',function(s)s.bot.v.casting=true end},
     {'same-frame queue',function(s)s.bot.v.queued=1 end},
     {'same-frame low target',function(s)s.target.v.hp=50 end},
-    {'same-frame tower lost',fogTower},
     {'same-frame target lost',fogTarget},
     {'different target',function(s)s.bot.v.target=s.wk end},
     {'unrelated order',function(s)s.bot.v.action=2 end},
@@ -267,5 +290,76 @@ test('emergency with no eligible pursuit stays unchanged',function()
     s.roam.Think()
     assert(#s.movements()==1 and not s.bot.publicLaneRetreat)
 end)
-print(string.format('Melee tower exit: %d passed, %d failed',passed,#failures))
+test('losing tower sight does not erase a still visible crossfire exit',function()
+ local s=scene();assert(s.roam.GetDesire()==1.10);s.bot.v.mode,s.bot.v.target=16,nil
+ fogTower(s);s.roam.Think();assert(#s.movements()==1 and s.bot.publicLaneRetreat.meleePursuit)
+end)
+
+local pursuitNegatives={
+ {'one current threat',function(s)s.r388risk.heroThreatSources={[s.target]=true}end},
+ {'second threat hidden',function(s)
+   s.wk.v.hidden=true;s.wk.GetTeam,s.wk.GetLocation,s.wk.GetHealth=forbidden,forbidden,forbidden
+ end},
+ {'source aliases not two heroes',function(s)s.j.GetObservedSourceKey=function()return 'one-source'end end},
+ {'reserve equality',function(s)s.bot.v.hp=882 end},
+ {'enough remaining reserve',function(s)s.r388risk.damage=400 end},
+ {'one-hit victim',function(s)s.target.v.hp=85 end},
+ {'already in reach',function(s)s.target.v.x,s.target.v.y=s.bot.v.x+180,s.bot.v.y end},
+ {'ranged form',function(s)s.bot.v.range=326 end},
+ {'committed creep shot',function(s)s.bot.v.attackTarget=s.nearby[1]end},
+ {'attack windup',function(s)s.bot.v.activity=1503 end},
+ {'own cast',function(s)s.bot.v.casting=true end},
+ {'own channel',function(s)s.bot.v.channel=true end},
+ {'own queue',function(s)s.bot.v.queued=1 end},
+ {'rooted',function(s)s.bot.v.rooted=true end},
+ {'no lane wave',function(s)s.nearby={}end},
+ {'no safe segment',function(s)s.env.IsLocationPassable=function()return false end end},
+ {'middle lane',function(s)s.bot.GetAssignedLane=function()return 2 end end},
+ {'opening expired',function(s)s.clock=600 end},
+ {'no actual recent harm',function(s)s.bot.v.recentDamage=false end},
+ {'ordinary laning mode',function(s)s.bot.v.mode=1 end},
+}
+for _,case in ipairs(pursuitNegatives)do
+ test('R388 crossfire boundary '..case[1],function()
+  local s=r388();case[2](s);assert(s.roam.GetDesire()==0)
+  s.roam.Think();assert(#s.actions==0 and not s.bot.publicLaneRetreat)
+ end)
+end
+
+test('R388 second visible source can disappear before selected Think',function()
+ local s=r388();assert(s.roam.GetDesire()==1.10)
+ s.bot.v.mode,s.bot.v.target=16,nil;s.wk.v.hidden=true
+ s.wk.GetTeam,s.wk.GetLocation,s.wk.GetHealth=forbidden,forbidden,forbidden
+ s.roam.Think();assert(#s.actions==0 and not s.bot.publicLaneRetreat)
+end)
+
+test('R388 fresh selected pursuit cannot replace a different target',function()
+ local s=r388();assert(s.roam.GetDesire()==1.10)
+ s.bot.v.mode,s.bot.v.target=16,s.wk
+ s.roam.Think();assert(#s.actions==0 and not s.bot.publicLaneRetreat)
+end)
+
+local function startR388()
+ local s=r388();assert(s.roam.GetDesire()==1.10)
+ s.clock=s.clock+.033;s.bot.v.mode,s.bot.v.target=16,nil;s.roam.Think()
+ assert(#s.movements()==1);s.bot.v.action=2;return s,assert(s.bot.publicLaneRetreat)
+end
+
+test('R388 active leg polling neither reissues nor renews its original deadline',function()
+ local s,leg=startR388();local deadline=leg.deadline
+ s.clock=s.clock+.1
+ for i=1,5 do assert(s.roam.GetDesire()==1.10);s.roam.Think();assert(#s.movements()==1 and leg.deadline==deadline)end
+end)
+
+test('R388 bounded pursuit leg releases at its original deadline',function()
+ local s,leg=startR388();s.clock=leg.deadline
+ assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat and #s.movements()==1)
+end)
+
+test('R388 bounded pursuit leg releases after real arrival',function()
+ local s,leg=startR388();s.clock=s.clock+.1;s.bot.v.x,s.bot.v.y=leg.destination.x,leg.destination.y
+ assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat and #s.movements()==1)
+end)
+
+print(string.format('Melee pursuit exit: %d passed, %d failed',passed,#failures))
 assert(#failures==0,table.concat(failures,' / '))

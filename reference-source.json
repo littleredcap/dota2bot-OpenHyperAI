@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "8246e922a19ad19810f7286e74aa898daf969a504b47048537995391bc608bb0"
+    "FunLib/jmz_func.lua": "23a545a75c77defad7247e1e7db37e0e5e4ac0ccd88e7c991e87da48361b1161"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -778,9 +778,10 @@
         "kind": "side-emergency-route",
         "issues": [
           "LANE-ESCAPE-ROUTE",
-          "LANE-ALLY-EXIT"
+          "LANE-ALLY-EXIT",
+          "MELEE-PURSUIT-RESERVE"
         ],
-        "patchSha256": "b91f8abed77e4e9048a923f090c7459ad2c25d55d40e0537eded4c2d6f4cb9ac"
+        "patchSha256": "931f3901294f0a7760310b6c75ed5b519d72e9e39788b545b6a3704171c134ca"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1867,7 +1868,7 @@
           "LANE-ESCAPE-ROUTE",
           "LANE-ALLY-EXIT"
         ],
-        "patchSha256": "b91f8abed77e4e9048a923f090c7459ad2c25d55d40e0537eded4c2d6f4cb9ac"
+        "patchSha256": "931f3901294f0a7760310b6c75ed5b519d72e9e39788b545b6a3704171c134ca"
       }
     ],
     "mode_rune_generic.lua": [
@@ -2002,15 +2003,15 @@
   "validation": {
     "lua51Syntax": 182,
     "luaTestEntries": 96,
-    "behaviorChecks": 3787,
+    "behaviorChecks": 3813,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "R388 unknown-type visible AVAILABLE South contact applicability repaired in existing Rune-to-native-Item responsibility. Strict source76/53,full3787 behavior/182 Lua syntax/96 test entries passed; no build. New production behavior has0 live matches.",
-    "expectedBehaviorChecks": 3787,
+    "status": "R388 bounded melee pursuit responsibility unified for protected tower or currently visible independent crossfire.86 targeted cases,full3813/182/96 and strict76/53 source passed; no build; current production0 live matches. Includes unknown-type South contact fix1c137cb1.",
+    "expectedBehaviorChecks": 3813,
     "lastCompleteVerification": {
       "behaviorCode": "daf76d4dfdbeeafd1e2bbf49a88d2a38363d4dfe",
       "lua51Syntax": 182,
@@ -2020,7 +2021,7 @@
       "fullLogSha256": "bfb0542b34b53f45fa6865d573c0be8b14faf390a96dec6c6686578370379a9d",
       "noBuild": true
     },
-    "targetedBehaviorChecks": 30,
+    "targetedBehaviorChecks": 86,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
@@ -2042,7 +2043,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "9399c2f1814a03a8ddb9ebe291dd5ecbc6e35283b14aa3a4bd93065e2625dae7"
+    "fullLogSha256": "41130843110d7f0f1b9e221e5fdb159717851c8492932cbe3065b69e6c03a4a9"
   },
   "liveMatches": [
     {
