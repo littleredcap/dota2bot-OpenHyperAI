@@ -2076,7 +2076,7 @@
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "Own channel duration shared admission fix:4182behavior/186Lua5.1syntax/100entries and strictorigin passed;79targeted;old59+2reproduction61passed;no build,0new behavior matches.",
+    "status": "Currentc1cfR402/7045:1normal/1numericPass;one owned raw-zero channel resolved special2.4/full effect;mid group exit before stun pending offline;4182/186/100strict,no build.",
     "expectedBehaviorChecks": 4182,
     "lastCompleteVerification": {
       "behaviorParent": "de5460faad08b7395a411312e3d0d7851d1b97af",
@@ -2236,10 +2236,12 @@
     },
     "currentBehaviorRuntimeEvidence": {
       "behavior": "c1cf430308c490307b9008c93b3c1738ea718e92",
-      "normalGames": 0,
-      "numericPasses": 0,
+      "normalGames": 1,
+      "numericPasses": 1,
       "stageComplete": false,
-      "scope": "Own channel duration admission changed;old de546 four normal numeric passes remain historical."
+      "scope": "Newc1cf first normal numeric pass;oldde5464/4not inherited. First raw0 own timing resolved special2.4 and full effect;one opportunity below acceptance. OwnSN death needs offline causal review.",
+      "matchId": "9155381907",
+      "round": 402
     },
     "priorBehaviorRuntimeEvidence": {
       "behavior": "de5460faad08b7395a411312e3d0d7851d1b97af",
@@ -2271,7 +2273,12 @@
       "fullLogSha256": "4c0ee10831bea0ede2fcc979bf7fd0b5cb6edfdadec8b17faf8b94fae2fbb96d",
       "oldCounterexampleResult": "59passed,2failed",
       "afterSameFrozenCounterexamples": "61passed,0failed",
-      "fixBehavior": "c1cf430308c490307b9008c93b3c1738ea718e92"
+      "fixBehavior": "c1cf430308c490307b9008c93b3c1738ea718e92",
+      "liveMatches": 1,
+      "qualifiedZeroNativeCalls": 1,
+      "resolvedCalls": 1,
+      "fullEffects": 1,
+      "featureAcceptanceComplete": false
     }
   },
   "liveMatches": [
