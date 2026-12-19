@@ -1,12 +1,12 @@
 {
   "format": 1,
-  "clientBuild": 7030,
-  "sourceRevision": 11337872,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
   "baselineCommit": "d73efee1b1f251f2aae42e5bacc19b2134ad5b4d",
   "files": {
     "mode_rune_generic.lua": {
       "baseSha256": "4a6938c716e72022011a5da1ec4bebe6b8ccf42c2fc6044d3d32fc769ebe3cdf",
-      "resultSha256": "e04d9a9318e8bd8e1982734c0f08b64a6e0e172a24c7db62b7c205b940f6a84b",
+      "resultSha256": "af1e18c34161e3494c07caab9fa2459c34b8df59d5b25fa7685f35e90eaf2d60",
       "issues": [
         "RUNE-PICKUP-DIVERGENCE",
         "RUNE-NATIVE-ITEM-HANDOFF"
@@ -39,7 +39,18 @@
             "        local kind=visibleRiverType(handoff.id,point)\r\n",
             "        if kind~=nil and kind~=RUNE_WATER then return false end\r\n",
             "    end\r\n",
-            "    return true\r\n"
+            "    return true\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- R388: a visible AVAILABLE South rune can have unknown type (-1).\r\n",
+            "-- Unknown does not mean Water. At contact, let the original native arbiter\r\n",
+            "-- acquire it without repeating the known-divergent direct South call.\r\n",
+            "-- Known other types retain their original path; no unseen point may qualify.\r\n",
+            "local function visibleSouthNativeContact(candidate)\r\n",
+            "    if not candidate.available or candidate.id~=RUNE_POWERUP_2\r\n",
+            "        or type(IsLocationVisible)~=\"function\" or not IsLocationVisible(candidate.location) then return false end\r\n",
+            "    local kind=visibleRiverType(candidate.id,candidate.location)\r\n",
+            "    return kind==nil or kind==RUNE_WATER\r\n"
           ]
         },
         {
@@ -61,10 +72,8 @@
           "startLine": 508,
           "before": [],
           "after": [
-            "        elseif candidate.available and candidate.id==RUNE_POWERUP_2\r\n",
-            "            and bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE\r\n",
-            "            and type(RUNE_WATER)==\"number\"\r\n",
-            "            and visibleRiverType(candidate.id,candidate.location)==RUNE_WATER then\r\n",
+            "        elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE\r\n",
+            "            and visibleSouthNativeContact(candidate) then\r\n",
             "            commitRuneAttempt(candidate)\r\n",
             "            itemHandoff={id=candidate.id,attempt=runeAttempts[candidate.id],\r\n",
             "                location=Vector(candidate.location.x,candidate.location.y,candidate.location.z or 0)}\r\n",

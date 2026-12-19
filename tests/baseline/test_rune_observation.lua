@@ -61,10 +61,10 @@ test('fog retention does not request new paths, blink, use Bottle or issue picku
  s:commit();s:lose();s.rune.Think();assert(paths==1 and s.actions[#s.actions][1]=='move')
  s.bot.x,s.bot.y=1180,-1216;local n=#s.actions;s.rune.Think();assert(#s.actions==n)
 end)
-test('visible AVAILABLE at contact still submits the original native pickup',function()
+test('visible AVAILABLE unknown South contact now hands off without another order',function()
  local s=setup();s:commit();s:lose();s.rune.Think();s.now=124
- s.fog=false;s.statuses[1]=1;s.bot.x,s.bot.y=1150,-1216;s.rune.Think()
- assert(s.actions[#s.actions][1]=='pickup'and s.actions[#s.actions][2]==1)
+ s.fog=false;s.statuses[1]=1;s.bot.x,s.bot.y=1150,-1216;local n=#s.actions;s.rune.Think()
+ assert(#s.actions==n and s.rune.GetDesire()==0)
 end)
 test('the retained task cannot shorten or renew the original deadline across mode handoff',function()
  local s=setup();s:commit();s.rune.OnEnd();s.rune.OnStart();s:lose()
@@ -96,6 +96,8 @@ end)
 test('an in-flight pickup is retained under fog without replacement',function()
  local s=setup();s.bot.x,s.bot.y=1150,-1216;s.bot.GetActiveMode=function()return s.env.BOT_MODE_RUNE end
  s.env.BOT_MODE_RUNE=7;s.env.J=nil
+ -- Known non-Water South still uses the original native Rune monitor.
+ s.env.RUNE_DOUBLEDAMAGE=0;s.env.GetRuneType=function()assert(not s.fog);return 0 end
  s:commit() -- do not invoke another controller
  s:lose();s.bot.x,s.bot.y=1111,-1162
  -- monitorPickup needs the real existing admission hooks, supplied by the fixture dependency.

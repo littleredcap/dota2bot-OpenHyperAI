@@ -8,6 +8,14 @@ local function scene()
  s.env.IsLocationVisible=function()return true end;s.env.GetRuneType=function()return 7 end
  return s
 end
+test('R388 available visible South contact must yield when type API is unknown',function()
+ for _,at in ipairs({163.833,246.400})do
+  local s=scene();s.now=at;s.bot.x,s.bot.y=1136,-1182
+  s.env.GetRuneType=function()return -1 end
+  s.rune.Think();assert(#s.actions==0 and s.rune.GetDesire()==0,'unknown type repeated the known bad direct South pickup')
+ end
+end)
+
 test('R383 South contact with both waters yields without a wrong-point native call',function()
  local s=scene();assert(s.rune.GetDesire()>0);s.rune.Think();assert(#s.actions==0 and s.rune.GetDesire()==0)
 end)
@@ -40,12 +48,12 @@ end)
 test('temporarily unseen MISSING does not clear the bounded handoff',function()
  local s=scene();s.rune.Think();s.now=126;s.statuses[1]=2;s.env.IsLocationVisible=function()return false end;assert(s.rune.GetDesire()==0)
 end)
-test('missing or unknown type never implies a confirmed water handoff',function()
- for _,kind in ipairs({-1,0})do local s=scene();s.env.GetRuneType=function()return kind end;s.rune.Think();assert(#s.actions==1 and s.actions[1][1]=='pickup'and s.actions[1][2]==1)end
+test('known non-Water South type retains original acquisition',function()
+ local s=scene();s.env.GetRuneType=function()return 0 end;s.rune.Think();assert(#s.actions==1 and s.actions[1][1]=='pickup'and s.actions[1][2]==1)
 end)
-test('absent API and absent constant retain original acquisition',function()
- local s=scene();s.env.GetRuneType=nil;s.rune.Think();assert(#s.actions==1 and s.actions[1][1]=='pickup')
- s=scene();s.env.RUNE_WATER=nil;s.env.GetRuneType=function()return nil end;s.rune.Think();assert(#s.actions==1 and s.actions[1][1]=='pickup')
+test('absent type API or Water constant does not block visible contact handoff',function()
+ local s=scene();s.env.GetRuneType=nil;s.rune.Think();assert(#s.actions==0 and s.rune.GetDesire()==0)
+ s=scene();s.env.RUNE_WATER=nil;s.env.GetRuneType=function()return 7 end;s.rune.Think();assert(#s.actions==0 and s.rune.GetDesire()==0)
 end)
 test('no private type query from an unseen point',function()
  local s=scene();s.env.IsLocationVisible=function()return false end;s.env.GetRuneType=function()error('unseen type read')end;s.rune.Think();assert(#s.actions==1 and s.actions[1][1]=='pickup')
@@ -88,5 +96,38 @@ test('a selected native Rune action cannot resurrect the prior Item handoff',fun
  s.bot.action=s.env.BOT_ACTION_TYPE_IDLE;s.env.GetRuneType=function()return 7 end
  assert(s.rune.GetDesire()>0,'old Item handoff was revived across another committed native action')
 end)
+test('missing visibility API cannot create an unknown-type contact handoff',function()
+ local s=scene();s.env.IsLocationVisible=nil;s.env.GetRuneType=function()error('must not query an unobserved point')end
+ s.rune.Think();assert(#s.actions==1 and s.actions[1][1]=='pickup')
+end)
+
+test('unknown type handoff keeps the original deadline without a renewed trip',function()
+ local s=scene();s.env.GetRuneType=function()return -1 end;s.rune.Think()
+ s.now=127.99;assert(s.rune.GetDesire()==0);s.now=128.01
+ s.statuses[2]=1;s.locations[2]=s.env.Vector(1280,-1216);assert(s.rune.GetDesire()>0)
+end)
+
+test('unknown to known-other type releases native handoff at the same point',function()
+ local s=scene();s.env.GetRuneType=function()return -1 end;s.rune.Think()
+ s.env.GetRuneType=function()return 0 end;assert(s.rune.GetDesire()>0);s.rune.Think()
+ assert(#s.actions==1 and s.actions[1][1]=='pickup')
+end)
+
+test('unknown North type retains the original native Rune action',function()
+ local s=scene();s.bot.x,s.bot.y=-1640,1112;s.env.GetRuneType=function()return -1 end
+ s.rune.Think();assert(#s.actions==1 and s.actions[1][1]=='pickup'and s.actions[1][2]==0)
+end)
+
+test('unknown South contact still protects an already started last hit',function()
+ local s=scene();s.env.GetRuneType=function()return -1 end;s.bot.action=1;s.bot.target=s.unit(1200,-1200)
+ assert(s.rune.GetDesire()==0);s.rune.Think();assert(#s.actions==0)
+end)
+
+test('unknown type handoff does not query private type when the point becomes unseen',function()
+ local s=scene();s.env.GetRuneType=function()return -1 end;s.rune.Think()
+ s.env.IsLocationVisible=function()return false end;s.env.GetRuneType=function()error('private type query')end
+ s.now=126;s.statuses[1]=2;assert(s.rune.GetDesire()==0);s.rune.Think();assert(#s.actions==0)
+end)
+
 print('Rune native Item handoff: '..passed..' passed, 0 failed')
 

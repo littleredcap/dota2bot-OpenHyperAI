@@ -145,6 +145,17 @@ local function yieldsToNativeItem()
     return true
 end
 
+-- R388: a visible AVAILABLE South rune can have unknown type (-1).
+-- Unknown does not mean Water. At contact, let the original native arbiter
+-- acquire it without repeating the known-divergent direct South call.
+-- Known other types retain their original path; no unseen point may qualify.
+local function visibleSouthNativeContact(candidate)
+    if not candidate.available or candidate.id~=RUNE_POWERUP_2
+        or type(IsLocationVisible)~="function" or not IsLocationVisible(candidate.location) then return false end
+    local kind=visibleRiverType(candidate.id,candidate.location)
+    return kind==nil or kind==RUNE_WATER
+end
+
 -- Only a visible, identified Water rune can be declined on value. Reuse
 -- the local contest radius and the existing near-full health threshold.
 -- OnStart has not necessarily run yet, so read the live Bottle slot.
@@ -527,10 +538,8 @@ function Think()
             estimateRuneRoute(candidate)
             bot:Action_MoveToLocation(candidate.location)
             traceRune("pickup-approach-submitted",candidate)
-        elseif candidate.available and candidate.id==RUNE_POWERUP_2
-            and bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE
-            and type(RUNE_WATER)=="number"
-            and visibleRiverType(candidate.id,candidate.location)==RUNE_WATER then
+        elseif bot:GetCurrentActionType()~=BOT_ACTION_TYPE_PICK_UP_RUNE
+            and visibleSouthNativeContact(candidate) then
             commitRuneAttempt(candidate)
             itemHandoff={id=candidate.id,attempt=runeAttempts[candidate.id],
                 location=Vector(candidate.location.x,candidate.location.y,candidate.location.z or 0)}

@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "e04d9a9318e8bd8e1982734c0f08b64a6e0e172a24c7db62b7c205b940f6a84b",
+    "mode_rune_generic.lua": "af1e18c34161e3494c07caab9fa2459c34b8df59d5b25fa7685f35e90eaf2d60",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "3f61ad3ed113511a6e9b53ed7941e36f4451a473e48c23aad5eac3b65db2500c",
@@ -1964,7 +1964,7 @@
           "RUNE-PICKUP-DIVERGENCE",
           "RUNE-NATIVE-ITEM-HANDOFF"
         ],
-        "patchSha256": "308ee84d3438f7afb867dd37a82ccd018d132d10c7340ed4a486acc0f9a2ec9d"
+        "patchSha256": "c83dc0390c8a14386c96abb6355a36ce397891a5f984f9bdb9ddadfe34279f82"
       }
     ],
     "item_purchase_generic.lua": [
@@ -2002,15 +2002,15 @@
   "validation": {
     "lua51Syntax": 182,
     "luaTestEntries": 96,
-    "behaviorChecks": 3780,
+    "behaviorChecks": 3787,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "daf76d4d full3780/182/96 strict source+mirror16 passed. Goal resumed; complete R385–387 raw review found no new confirmed Lua defect,77 current-source checks. Normal R388 frozen461/76, original opponent76 unchanged, no controlled probe. Native actual client/build and normal effect pending; current normal cohort0.",
-    "expectedBehaviorChecks": 3780,
+    "status": "R388 unknown-type visible AVAILABLE South contact applicability repaired in existing Rune-to-native-Item responsibility. Strict source76/53,full3787 behavior/182 Lua syntax/96 test entries passed; no build. New production behavior has0 live matches.",
+    "expectedBehaviorChecks": 3787,
     "lastCompleteVerification": {
       "behaviorCode": "daf76d4dfdbeeafd1e2bbf49a88d2a38363d4dfe",
       "lua51Syntax": 182,
@@ -2020,7 +2020,7 @@
       "fullLogSha256": "bfb0542b34b53f45fa6865d573c0be8b14faf390a96dec6c6686578370379a9d",
       "noBuild": true
     },
-    "targetedBehaviorChecks": 23,
+    "targetedBehaviorChecks": 30,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
@@ -2042,7 +2042,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "bfb0542b34b53f45fa6865d573c0be8b14faf390a96dec6c6686578370379a9d"
+    "fullLogSha256": "9399c2f1814a03a8ddb9ebe291dd5ecbc6e35283b14aa3a4bd93065e2625dae7"
   },
   "liveMatches": [
     {

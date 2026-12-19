@@ -1,5 +1,6 @@
 -- R358. The replay confirms movement after pickup, not the rune type or
--- the engine's failure reason. Type-specific cases below are controlled.
+-- the engine's failure reason. Generic direct-pickup boundaries below use a
+-- known non-Water type; R388 unknown South input is tested in handoff cases.
 local fixture=dofile('tests/baseline/rune_fixture.lua')
 local passed,errors=0,{}
 local function test(name,fn)
@@ -12,6 +13,7 @@ local function setup(distance)
     for i=0,3 do s.locations[i]=s.env.Vector(i==1 and 0 or 5000,0,0) end
     s.statuses[1]=s.env.RUNE_STATUS_AVAILABLE
     s.env.RUNE_WATER=81 -- arbitrary test constant, no hardcoded live type
+    s.env.RUNE_DOUBLEDAMAGE=82;s.kind=82 -- known other type retains native Rune path
     s.env.IsLocationVisible=function()return not s.fog end
     s.env.GetRuneType=function(id)
         assert(not s.fog and s.statuses[id]==s.env.RUNE_STATUS_AVAILABLE,'unobserved rune read')
@@ -35,7 +37,7 @@ local function setup(distance)
     return s
 end
 
-test('R358 proximity drift 49 to 68 to 88 keeps the submitted pickup until original expiry',function()
+test('generic known-other proximity drift 49 to 68 to 88 keeps pickup until original expiry',function()
     local s=setup()
     s:step(183.433,1512.4);s:step(188.967,49.4)
     assert(#s.actions==2 and s.actions[2][1]=='pickup')
@@ -104,7 +106,7 @@ end)
 test('no inferred Water from clock or missing API, stale sight or unknown type',function()
     local s=setup();s.env.RUNE_WATER=nil;s.env.GetRuneType=nil;s:step(183.433,1512)
     s=setup();s.fog=true;s.kind=s.env.RUNE_WATER;s:step(183.433,1512)
-    s=setup();s:step(183.433,1512)
+    s=setup();s.kind=nil;s:step(183.433,1512)
     s=setup();s.statuses[1]=0;s:step(237,1512)
 end)
 test('other river runes and a real bounty remain actionable',function()
