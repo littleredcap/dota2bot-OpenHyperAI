@@ -1,0 +1,226 @@
+-- R394 490.133 geometry/health are replay observations. Attack cadence,
+-- mitigation and the lack of recent damage are controlled inputs. Do not
+-- treat this offline scene as an exact trace of the engine callback.
+local opening=dofile('tests/baseline/opening_trade_fixture.lua')
+local data=dofile('tests/baseline/patch742_fixture.lua')('dragon_knight')
+local function forbidden()error('private or hidden read')end
+local function scene()
+ local s=opening()
+ s.clock,s.game=490.133,639.2
+ local e,b=s.env,s.bot.v
+ e.BOT_MODE_ATTACK,e.BOT_MODE_RETREAT=2,4
+ e.BOT_ACTION_TYPE_IDLE,e.BOT_ACTION_TYPE_ATTACK,e.BOT_ACTION_TYPE_NONE=1,4,0
+ e.DAMAGE_TYPE_MAGICAL=2
+ e.GetHeroLevel=function(pid)return pid==6 and 6 or 5 end
+ b.name,b.pid,b.level='npc_dota_hero_skeleton_king',2,5
+ b.x,b.y,b.hp,b.maxhp,b.regen,b.range,b.damage=5331,-5966,297,1010,13,150,67
+ b.point,b.interval,b.speed,b.move,b.last=.46,1.68,1,310,636
+ b.mode,b.action,b.activity,b.recentDamage=16,4,1502,false
+ function s.bot:GetCurrentActiveAbility()return b.active end
+ function s.bot:IsMagicImmune()return b.magicImmune==true end
+ function s.bot:GetActualIncomingDamage(d,k)return k==e.DAMAGE_TYPE_MAGICAL and d*.75 or d*.7 end
+ function s.bot:WasRecentlyDamagedByTower()return false end
+ s.j.GetTeamFountain=function()return {x=-7175,y=-6670}end
+ s.j.GetLocationTowardDistanceLocation=function(u,p,distance)
+  local pos=u:GetLocation();local k=distance/s.env.GetUnitToLocationDistance(u,p)
+  return {x=pos.x+k*(p.x-pos.x),y=pos.y+k*(p.y-pos.y)}
+ end
+ local function hero(pid,name,x,y,hp,mana,range,damage)
+  local u=s.unit{hero=true,team=3,pid=pid,name='npc_dota_hero_'..name,level=5,
+   x=x,y=y,hp=hp,maxhp=1160,mana=mana,range=range,damage=damage,move=310,point=.3,interval=1.7}
+  function u:GetMana()return self.v.mana end
+  function u:GetManaRegen()return 2 end
+  function u:IsSilenced()return self.v.silenced==true end
+  function u:GetCurrentActiveAbility()return self.v.active end
+  function u:GetAbilityTarget()return self.v.abilityTarget end
+  return u
+ end
+ s.dk=hero(6,'dragon_knight',5669,-5507,921,88.625,150,110)
+ s.dk.v.level=6
+ s.wl=hero(9,'warlock',6081,-5657,840,109.56,600,100)
+ s.tail=data.ability('dragon_knight_dragon_tail');s.tail.level=1
+ s.tail.GetCooldownTimeRemaining=forbidden
+ function s.dk:GetAbilityInSlot(i)if i==1 then return s.tail end end
+ s.creep=s.unit{team=3,pid=-1,x=5573,y=-5641,hp=99,maxhp=562,range=150,damage=20}
+ s.enemies,s.nearby,b.target={s.dk,s.wl},{s.creep},s.creep
+ return s
+end
+local passed,failed=0,{}
+local function test(name,fn)local ok,why=pcall(fn);if ok then passed=passed+1 else failed[#failed+1]=name..': '..tostring(why)end end
+test('ordinary creep approach has an early selected exit',function()
+ local s=scene();local emergency,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not emergency and r.damage==262 and not r.lethal)
+ assert(r.laneExit and r.laneExit.reason=='creep-control-exposure')
+ assert(r.controlDamage==409 and r.controlWindow==4.68)
+ assert(r.channelControl=='dragon_knight_dragon_tail' and r.channelArrival>0)
+ assert(s.roam.GetDesire()==1.1 and #s.actions==0)
+end)
+local function step(s,d)s.clock,s.game=s.clock+d,s.game+d end
+local function pick(s)
+ local panic,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not panic and r.laneExit and r.laneExit.reason=='creep-control-exposure','missing resource exit')
+ assert(s.roam.GetDesire()==1.1 and #s.actions==0 and not s.bot.publicLaneRetreat)
+ return r
+end
+local function fog(u)
+ u.v.hidden=true;u.GetMana,u.GetLocation,u.GetAbilityInSlot=forbidden,forbidden,forbidden
+end
+for _,name in ipairs({'skeleton_king','shadow_shaman','dragon_knight','warlock'})do
+ test('shared admission and single writer '..name,function()
+  local s=scene();s.bot.v.name='npc_dota_hero_'..name
+  pick(s);s.roam.Think()
+  local leg=assert(s.bot.publicLaneRetreat);local deadline=leg.deadline
+  assert(#s.movements()==1 and not s.bot:GetTarget())
+  for _,u in ipairs(s.enemies)do
+   assert(s.env.GetUnitToLocationDistance(u,leg.destination)>s.env.GetUnitToUnitDistance(u,s.bot))
+  end
+  for i=1,3 do
+   step(s,1/30);s.bot.v.action=2
+   assert(s.roam.GetDesire()==1.1);s.roam.Think()
+   assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg and leg.deadline==deadline)
+  end
+ end)
+end
+for _,action in ipairs({0,1,4})do
+ test('native mode handoff protects selected target with action '..action,function()
+  local s=scene();s.bot.v.mode=1;pick(s)
+  step(s,1/30);s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,action,nil
+  s.roam.OnStart();step(s,.133333)
+  s.roam.Think()
+  assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+  s.roam.Think();assert(#s.movements()==1)
+ end)
+end
+test('already selected mode can receive a late first Think',function()
+ local s=scene();pick(s);step(s,.133333);s.roam.Think()
+ assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+end)
+test('expired proposal cannot receive a new lease at mode entry',function()
+ local s=scene();s.bot.v.mode=1;pick(s)
+ step(s,.15);s.bot.v.mode=16;s.roam.OnStart();s.roam.Think()
+ assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+end)
+test('current visible mana below cost cannot be a future-ready control',function()
+ local s=scene();s.dk.v.mana=69
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not r.laneExit and #s.actions==0)
+end)
+test('observed cooldown is not bypassed by future contact geometry',function()
+ local s=scene();s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+ local history=s.bot.publicInterruptCasts.sources[s.j.GetObservedSourceKey(s.bot,s.dk)]
+ history.untilReady.dragon_knight_dragon_tail={at=s.clock+12,level=1}
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not r.laneExit and #s.actions==0)
+end)
+test('control can meet the approach but not the stationary origin before the hit',function()
+ local s=scene();local r=pick(s)
+ local distance=s.env.GetUnitToUnitDistance(s.bot,s.creep)-s.bot:GetAttackRange()-50
+ local earliest=distance/s.bot:GetCurrentMovementSpeed()+s.bot:GetAttackPoint()
+ local stationary=(s.env.GetUnitToUnitDistance(s.bot,s.dk)-s.tail:GetCastRange()-32)/s.dk:GetCurrentMovementSpeed()+s.tail:GetCastPoint()
+ assert(r.channelArrival<earliest and stationary>earliest)
+end)
+local guards={
+ {'healthy',function(s)s.bot.v.hp=950 end},
+ {'survives longer exposure',function(s)s.dk.v.damage,s.wl.v.damage=40,25 end},
+ {'one visible opponent',function(s)s.enemies={s.dk}end},
+ {'one opponent hidden',function(s)fog(s.dk)end},
+ {'control untrained',function(s)s.tail.level=0 end},
+ {'control hidden',function(s)s.tail.hidden=true end},
+ {'control silenced',function(s)s.dk.v.silenced=true end},
+ {'control for another target',function(s)s.dk.v.active=s.tail;s.dk.v.abilityTarget=s.wl end},
+ {'control arrives after our hit',function(s)s.dk.v.x,s.dk.v.y=5900,-5420 end},
+ {'our approach moves away from control',function(s)s.creep.v.x,s.creep.v.y=4900,-6300 end},
+ {'attack windup',function(s)s.bot.v.activity=1503 end},
+ {'attack target committed',function(s)s.bot.v.attackTarget=s.creep end},
+ {'active spell',function(s)s.bot.v.active=s.tail end},
+ {'using spell',function(s)s.bot.v.using=true end},
+ {'casting spell',function(s)s.bot.v.casting=true end},
+ {'channeling',function(s)s.bot.v.channel=true end},
+ {'queued action',function(s)s.bot.v.queued=1 end},
+ {'stunned',function(s)s.bot.v.stunned=true end},
+ {'rooted',function(s)s.bot.v.rooted=true end},
+ {'magic immune',function(s)s.bot.v.magicImmune=true end},
+ {'in melee contact',function(s)s.creep.v.x,s.creep.v.y=s.bot.v.x+190,s.bot.v.y end},
+ {'hidden target',function(s)fog(s.creep)end},
+ {'dead target',function(s)s.creep.v.dead=true end},
+ {'owned summon',function(s)s.creep.v.pid=6 end},
+ {'neutral target',function(s)s.creep.v.team=4 end},
+ {'healthy friendly creep',function(s)s.creep.v.team=2;s.creep.v.hp=500 end},
+ {'not an attack approach',function(s)s.bot.v.action=2 end},
+ {'mid lane',function(s)s.bot.GetAssignedLane=function()return s.env.LANE_MID end end},
+ {'after opening window',function(s)s.clock=600 end},
+ {'no screened route',function(s)s.env.IsLocationPassable=function()return false end end},
+ {'an immediately protected lane shot',function(s)s.j.HasLaningCreepShot=function()return true end end},
+}
+for _,row in ipairs(guards)do
+ test('release without a move: '..row[1],function()
+  local s=scene();row[2](s)
+  local _,r=s.j.ShouldDisengageLane(s.bot)
+  assert(not r.laneExit and #s.actions==0,'unqualified exit '..tostring(r.laneExit and r.laneExit.reason))
+ end)
+end
+for _,row in ipairs({
+ {'new spell',function(s)s.bot.v.active=s.tail end},
+ {'new committed hit',function(s)s.bot.v.attackTarget=s.creep end},
+ {'mana spent',function(s)s.dk.v.mana=0 end},
+ {'target changed',function(s)s.bot.v.target=s.wl end},
+ {'enemy hidden',function(s)fog(s.dk)end},
+ {'danger cleared',function(s)s.enemies={}end},
+ {'target dead',function(s)s.creep.v.dead=true end},
+})do
+ test('writer rechecks '..row[1],function()
+  local s=scene();pick(s);step(s,1/30);row[2](s);s.roam.Think()
+  assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+ end)
+end
+test('an extra query keeps an active receipt original',function()
+ local s=scene();pick(s);step(s,.09);assert(s.roam.GetDesire()==1.1)
+ step(s,.133);s.roam.Think();assert(#s.movements()==1)
+end)
+test('actual observed control release prevents a later resource exit',function()
+ local s=scene();s.tail.phase=true;s.dk.v.active=s.tail
+ s.j.GetVisibleThreatBudget(s.bot,3,nil,true);step(s,.1)
+ s.tail.phase=false;s.dk.v.using=true;s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+ s.dk.v.using=false;s.dk.v.active=nil;step(s,.1)
+ local h=s.bot.publicInterruptCasts.sources[s.j.GetObservedSourceKey(s.bot,s.dk)]
+ assert(h.untilReady.dragon_knight_dragon_tail and h.untilReady.dragon_knight_dragon_tail.at>s.clock)
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit and #s.actions==0)
+end)
+test('single leg releases when one source disappears',function()
+ local s=scene();pick(s);s.roam.Think();local count=#s.movements()
+ step(s,.2);s.bot.v.action=2;s.enemies={s.wl}
+ s.roam.Think();assert(#s.movements()==count and not s.bot.publicLaneRetreat)
+end)
+test('single leg does not renew on expiry',function()
+ local s=scene();pick(s);s.roam.Think();local leg=assert(s.bot.publicLaneRetreat)
+ step(s,leg.deadline-s.clock+.01);s.bot.v.action=2;s.bot.v.hp=950
+ s.roam.Think();assert(#s.movements()==1 and not s.bot.publicLaneRetreat)
+end)
+test('single leg releases after contact',function()
+ local s=scene();pick(s);s.roam.Think();local leg=assert(s.bot.publicLaneRetreat)
+ step(s,.2);s.bot.v.action=2;s.bot.v.x,s.bot.v.y=leg.destination.x,leg.destination.y
+ s.roam.Think();assert(#s.movements()==1 and not s.bot.publicLaneRetreat)
+end)
+test('death consumes a pending actual-mode receipt',function()
+ local s=scene();pick(s);s.bot.v.dead=true;s.roam.Think()
+ assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+end)
+test('mode end discards the old selected target',function()
+ local s=scene();s.bot.v.mode=1;pick(s);s.roam.OnEnd()
+ step(s,.15);s.enemies={};s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil
+ local count=#s.movements();s.roam.Think()
+ assert(#s.movements()==count and not s.bot.publicLaneRetreat)
+end)
+test('ranged approach uses the same contract before release',function()
+ local s=scene();s.bot.v.name='npc_dota_hero_shadow_shaman';s.bot.v.range=400
+ s.creep.v.x,s.creep.v.y=5800,-5500;s.tail.GetCastRange=function()return 400 end
+ -- The range is a controlled alternative public control, not R394 Tail rank.
+ pick(s);s.roam.Think();assert(#s.movements()==1)
+end)
+test('a normal no-target trade still belongs to its existing admission',function()
+ local s=scene();s.bot.v.target=nil
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.laneExit and not r.laneExit.creepApproach and #s.actions==0)
+end)
+if #failed>0 then error(table.concat(failed,'\n'))end
+print('PASS creep control approach '..passed)

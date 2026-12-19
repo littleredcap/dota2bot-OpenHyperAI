@@ -1602,7 +1602,7 @@ local function laneInstantControlReach(ability, range)
     end
 end
 
-local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked)
+local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked, approach)
     local manaWait = 0
     local mana,cap
     if laneBudget then mana,cap=laneControlMana(bot,enemy) else mana=enemy:GetMana() end
@@ -1613,7 +1613,8 @@ local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, lo
         if regen <= 0 then return math.huge,math.huge end
         manaWait = deficit / regen
     end
-    local distance = GetUnitToUnitDistance(victim or bot, enemy)
+    local distance = approach and GetUnitToLocationDistance(enemy,approach.contact)
+        or GetUnitToUnitDistance(victim or bot, enemy)
     local range = ability:GetCastRange()
     local reach = laneBudget and laneInstantControlReach(ability, range)
         or math.max(range, ability:GetAOERadius()) + 32
@@ -1633,7 +1634,8 @@ local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, lo
     local walk = math.max(0, distance - reach) / math.max(1, pursuitSpeed)
     local speed = controlProjectileSpeed(ability)
     local flight = speed > 0 and math.min(distance, reach) / speed or 0
-    local release = math.max(walk + (locked or 0), manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint()
+    local release = math.max(walk + (locked or 0), approach and approach.walk or 0,
+        manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint()
     return release + flight, release
 end
 
@@ -2913,7 +2915,7 @@ local function availableLaneControl(bot,enemy,history,active,target,spell,name,e
             and observedSpellWait(bot,enemy,spell,true) == 0))
 end
 
-local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast)
+local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach)
     if risk.disengage or bot:GetAttackTarget() or (bot:GetTarget() and not pursuing) or J.IsAttacking(bot)
         or J.CanNotUseAction(bot) or bot:IsRooted() or bot:GetCurrentActiveAbility() then
         return false
@@ -2932,8 +2934,8 @@ local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline
                 local spell = enemy:GetAbilityInSlot(slot)
                 local name = spell and spell:GetName()
                 if availableLaneControl(bot,enemy,history,active,target,spell,name,exposure,forecast) then
-                    local arrival = visibleControlHitTime(bot,enemy,spell,true)
-                    if arrival >= 0 and arrival < (attackDeadline or cycle) and (forecast or not pursuing
+                    local arrival = visibleControlHitTime(bot,enemy,spell,true,nil,nil,approach)
+                    if arrival >= 0 and arrival < (attackDeadline or cycle) and (approach or forecast or not pursuing
                         or GetUnitToUnitDistance(bot,enemy) <= spell:GetCastRange()+32) then
                         if not exposure then risk.channelControl, risk.channelArrival = name, arrival end
                         return true, name, arrival
@@ -3499,16 +3501,14 @@ local function lowCrossfireReserve(bot,risk)
     return available-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve and crossfire(bot,risk)
 end
 
--- Reconsider an approach before the attack is committed. A public
--- Assassinate mark on ourselves does not supply hidden damage or a TP rule.
--- For a deny, current multi-hero risk and a ready visible control already
--- establish the exposure. Requiring focused minions as well misses the
--- same unsafe approach when heroes, rather than creeps, spend the reserve.
--- Recent hero damage is still required; siege creeps use separate names.
+-- One admission for uncommitted lane-resource approaches. Marked last hits
+-- and pressured denies retain their existing rules. An ordinary last hit
+-- additionally needs a lethal longer exposure and a currently ready public
+-- control that can meet us at melee/ranged contact before our first hit.
+-- This is not a cooldown forecast: insufficient current mana or an observed
+-- cooldown still rejects it. The selected TeamRoam writer owns the same leg.
 local function contestedCreepApproach(bot,risk,at,picked)
-    local marked=bot:HasModifier("modifier_sniper_assassinate")
-    local pressured=bot:WasRecentlyDamagedByAnyHero(2.0)
-    if not (marked or pressured) or not lowCrossfireReserve(bot,risk) then return nil end
+    if not lowCrossfireReserve(bot,risk) then return nil end
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local creep=bot:GetTarget()
     if picked then
@@ -3521,9 +3521,26 @@ local function contestedCreepApproach(bot,risk,at,picked)
             and not clearedRetreatHandoff(mode,action,picked))
         or not creep or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()
         or GetUnitToUnitDistance(bot,creep)<=bot:GetAttackRange()+50 then return nil end
-    local reason
-    if marked and creep:GetTeam()==GetOpposingTeam() and isUnownedLaneCreep(creep) then
-        reason="marked-crossfire"
+    local marked=bot:HasModifier("modifier_sniper_assassinate")
+    local pressured=bot:WasRecentlyDamagedByAnyHero(2.0)
+    local reason,approach,deadline,longer
+    if creep:GetTeam()==GetOpposingTeam() and isUnownedLaneCreep(creep) then
+        if marked then reason="marked-crossfire"
+        else
+            reason="creep-control-exposure"
+            local speed,rate=bot:GetCurrentMovementSpeed(),bot:GetAttackSpeed()
+            local cycle=bot:GetSecondsPerAttack()
+            if not (speed>0 and speed<math.huge and rate>0 and rate<math.huge
+                and type(cycle)=="number" and cycle>0 and cycle<math.huge) then return nil end
+            local distance=GetUnitToUnitDistance(bot,creep)-bot:GetAttackRange()-50
+            local walk=distance/speed
+            local point=bot:GetAttackPoint()/rate
+            local remaining=math.max(0,cycle-point-(GameTime()-bot:GetLastAttackTime()))
+            deadline=math.max(walk,remaining)+point
+            approach={contact=J.GetLocationTowardDistanceLocation(bot,creep:GetLocation(),distance),walk=walk}
+            longer=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow+cycle,nil,true)
+            if not longer.lethal then return nil end
+        end
     elseif pressured and creep:GetTeam()==bot:GetTeam() and creep:GetHealth()<creep:GetMaxHealth()*0.5 then
         local name=creep:GetUnitName()
         local siege=name=="npc_dota_goodguys_siege" or name=="npc_dota_badguys_siege"
@@ -3532,11 +3549,12 @@ local function contestedCreepApproach(bot,risk,at,picked)
         end
     end
     if not reason or (picked and picked.reason~=reason) then return nil end
-    local imminent,control,arrival=imminentLaneControl(bot,risk,creep,true)
+    local imminent,control,arrival=imminentLaneControl(bot,risk,creep,true,deadline,false,approach)
     if not imminent or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     local destination=selectLaneRetreatWaypoint(bot,nil,risk)
     if not destination then return nil end
     risk.channelControl,risk.channelArrival=control,arrival
+    if longer then risk.controlWindow,risk.controlDamage=laneTradeRiskWindow+bot:GetSecondsPerAttack(),longer.damage end
     return {destination=destination,reason=reason,controlExposure=true,
         creepApproach=true,pursuitTarget=creep,pickedAt=at}
 end
@@ -3602,10 +3620,8 @@ local function controlExposureExit(bot,risk,at,previous,selected)
         return {destination=previous.destination,reason="finish-retreat-leg",controlExposure=true}
     end
     local picked=type(selected)=="table" and selected.controlExposure and selected
-    if not openingTradeActors[bot:GetUnitName()] then
-        local exit=contestedCreepApproach(bot,risk,at,picked)
-        if exit or (picked and picked.creepApproach) then return exit end
-    end
+    local creepExit=contestedCreepApproach(bot,risk,at,picked)
+    if creepExit or (picked and picked.creepApproach) then return creepExit end
     local walk=approachingCrossfire(bot,risk,at,picked)
     if picked and picked.walkOrigin and not walk then return nil end
     if not walk and melee and (openingTradeActors[bot:GetUnitName()]
@@ -3999,10 +4015,10 @@ function J.NoteLaneRetreatSubmission(bot, destination, risk, redirect)
     local midField = risk and risk.laneExit and risk.laneExit.midField
     local meleePursuit = risk and risk.laneExit and risk.laneExit.meleePursuit
     local towerReturn = risk and risk.laneExit and risk.laneExit.towerReturn
-    -- The two existing trade actors retain their ordinary continuation
-    -- and contact-memory rules. Other heroes only get this one leg.
+    -- A resource approach owns the same single screened leg for every
+    -- hero. Other ordinary pilot trades retain their contact-memory rules.
     local controlExposure = risk and risk.laneExit and risk.laneExit.controlExposure
-        and not eligibleForTradeRetreat(bot,at)
+        and (risk.laneExit.creepApproach or not eligibleForTradeRetreat(bot,at))
     local sideField=risk and not midField and not meleePursuit and not controlExposure
         and (risk.disengage and risk.fieldPresent or risk.laneExit and risk.laneExit.sideField)
         and not openingTradeActors[bot:GetUnitName()] and inSideLaneWindow(bot,at)

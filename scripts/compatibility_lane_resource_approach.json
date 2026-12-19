@@ -1,0 +1,175 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "b91a1d12ac8cd30f757b1c9f8fa0e4645aeb6545",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "277e68e3fb4e1d301ab431f2bc6b712dfadeb7049b60cc0789bd43b25a63e75b",
+      "resultSha256": "ee24b1f54bd63fd535cfadd6db6480b6ed0cf87d2ac66f37463cf4494fa54c98",
+      "issues": [
+        "LANE-RESOURCE-CONTROL-APPROACH"
+      ],
+      "operations": [
+        {
+          "startLine": 1604,
+          "before": [
+            "local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked)\r\n"
+          ],
+          "after": [
+            "local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked, approach)\r\n"
+          ]
+        },
+        {
+          "startLine": 1615,
+          "before": [
+            "    local distance = GetUnitToUnitDistance(victim or bot, enemy)\r\n"
+          ],
+          "after": [
+            "    local distance = approach and GetUnitToLocationDistance(enemy,approach.contact)\r\n",
+            "        or GetUnitToUnitDistance(victim or bot, enemy)\r\n"
+          ]
+        },
+        {
+          "startLine": 1635,
+          "before": [
+            "    local release = math.max(walk + (locked or 0), manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint()\r\n"
+          ],
+          "after": [
+            "    local release = math.max(walk + (locked or 0), approach and approach.walk or 0,\r\n",
+            "        manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint()\r\n"
+          ]
+        },
+        {
+          "startLine": 2915,
+          "before": [
+            "local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast)\r\n"
+          ],
+          "after": [
+            "local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach)\r\n"
+          ]
+        },
+        {
+          "startLine": 2934,
+          "before": [
+            "                    local arrival = visibleControlHitTime(bot,enemy,spell,true)\r\n",
+            "                    if arrival >= 0 and arrival < (attackDeadline or cycle) and (forecast or not pursuing\r\n"
+          ],
+          "after": [
+            "                    local arrival = visibleControlHitTime(bot,enemy,spell,true,nil,nil,approach)\r\n",
+            "                    if arrival >= 0 and arrival < (attackDeadline or cycle) and (approach or forecast or not pursuing\r\n"
+          ]
+        },
+        {
+          "startLine": 3501,
+          "before": [
+            "-- Reconsider an approach before the attack is committed. A public\r\n",
+            "-- Assassinate mark on ourselves does not supply hidden damage or a TP rule.\r\n",
+            "-- For a deny, current multi-hero risk and a ready visible control already\r\n",
+            "-- establish the exposure. Requiring focused minions as well misses the\r\n",
+            "-- same unsafe approach when heroes, rather than creeps, spend the reserve.\r\n",
+            "-- Recent hero damage is still required; siege creeps use separate names.\r\n"
+          ],
+          "after": [
+            "-- One admission for uncommitted lane-resource approaches. Marked last hits\r\n",
+            "-- and pressured denies retain their existing rules. An ordinary last hit\r\n",
+            "-- additionally needs a lethal longer exposure and a currently ready public\r\n",
+            "-- control that can meet us at melee/ranged contact before our first hit.\r\n",
+            "-- This is not a cooldown forecast: insufficient current mana or an observed\r\n",
+            "-- cooldown still rejects it. The selected TeamRoam writer owns the same leg.\r\n"
+          ]
+        },
+        {
+          "startLine": 3508,
+          "before": [
+            "    local marked=bot:HasModifier(\"modifier_sniper_assassinate\")\r\n",
+            "    local pressured=bot:WasRecentlyDamagedByAnyHero(2.0)\r\n",
+            "    if not (marked or pressured) or not lowCrossfireReserve(bot,risk) then return nil end\r\n"
+          ],
+          "after": [
+            "    if not lowCrossfireReserve(bot,risk) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3523,
+          "before": [
+            "    local reason\r\n",
+            "    if marked and creep:GetTeam()==GetOpposingTeam() and isUnownedLaneCreep(creep) then\r\n",
+            "        reason=\"marked-crossfire\"\r\n"
+          ],
+          "after": [
+            "    local marked=bot:HasModifier(\"modifier_sniper_assassinate\")\r\n",
+            "    local pressured=bot:WasRecentlyDamagedByAnyHero(2.0)\r\n",
+            "    local reason,approach,deadline,longer\r\n",
+            "    if creep:GetTeam()==GetOpposingTeam() and isUnownedLaneCreep(creep) then\r\n",
+            "        if marked then reason=\"marked-crossfire\"\r\n",
+            "        else\r\n",
+            "            reason=\"creep-control-exposure\"\r\n",
+            "            local speed,rate=bot:GetCurrentMovementSpeed(),bot:GetAttackSpeed()\r\n",
+            "            local cycle=bot:GetSecondsPerAttack()\r\n",
+            "            if not (speed>0 and speed<math.huge and rate>0 and rate<math.huge\r\n",
+            "                and type(cycle)==\"number\" and cycle>0 and cycle<math.huge) then return nil end\r\n",
+            "            local distance=GetUnitToUnitDistance(bot,creep)-bot:GetAttackRange()-50\r\n",
+            "            local walk=distance/speed\r\n",
+            "            local point=bot:GetAttackPoint()/rate\r\n",
+            "            local remaining=math.max(0,cycle-point-(GameTime()-bot:GetLastAttackTime()))\r\n",
+            "            deadline=math.max(walk,remaining)+point\r\n",
+            "            approach={contact=J.GetLocationTowardDistanceLocation(bot,creep:GetLocation(),distance),walk=walk}\r\n",
+            "            longer=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow+cycle,nil,true)\r\n",
+            "            if not longer.lethal then return nil end\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 3534,
+          "before": [
+            "    local imminent,control,arrival=imminentLaneControl(bot,risk,creep,true)\r\n"
+          ],
+          "after": [
+            "    local imminent,control,arrival=imminentLaneControl(bot,risk,creep,true,deadline,false,approach)\r\n"
+          ]
+        },
+        {
+          "startLine": 3539,
+          "before": [],
+          "after": [
+            "    if longer then risk.controlWindow,risk.controlDamage=laneTradeRiskWindow+bot:GetSecondsPerAttack(),longer.damage end\r\n"
+          ]
+        },
+        {
+          "startLine": 3604,
+          "before": [
+            "    if not openingTradeActors[bot:GetUnitName()] then\r\n",
+            "        local exit=contestedCreepApproach(bot,risk,at,picked)\r\n",
+            "        if exit or (picked and picked.creepApproach) then return exit end\r\n",
+            "    end\r\n"
+          ],
+          "after": [
+            "    local creepExit=contestedCreepApproach(bot,risk,at,picked)\r\n",
+            "    if creepExit or (picked and picked.creepApproach) then return creepExit end\r\n"
+          ]
+        },
+        {
+          "startLine": 4001,
+          "before": [
+            "    -- The two existing trade actors retain their ordinary continuation\r\n",
+            "    -- and contact-memory rules. Other heroes only get this one leg.\r\n"
+          ],
+          "after": [
+            "    -- A resource approach owns the same single screened leg for every\r\n",
+            "    -- hero. Other ordinary pilot trades retain their contact-memory rules.\r\n"
+          ]
+        },
+        {
+          "startLine": 4004,
+          "before": [
+            "        and not eligibleForTradeRetreat(bot,at)\r\n"
+          ],
+          "after": [
+            "        and (risk.laneExit.creepApproach or not eligibleForTradeRetreat(bot,at))\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

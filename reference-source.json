@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "277e68e3fb4e1d301ab431f2bc6b712dfadeb7049b60cc0789bd43b25a63e75b"
+    "FunLib/jmz_func.lua": "ee24b1f54bd63fd535cfadd6db6480b6ed0cf87d2ac66f37463cf4494fa54c98"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -795,6 +795,13 @@
           "COURIER-PRIMARY-BODY"
         ],
         "patchSha256": "af86768cd0f86aa1c37e2733c36848b725edca954a5a5f96adf937d5c7e0a760"
+      },
+      {
+        "kind": "lane-resource-control-approach",
+        "issues": [
+          "LANE-RESOURCE-CONTROL-APPROACH"
+        ],
+        "patchSha256": "bb10405b13a9825b7b8b2571b6718a8a4e0cc5de1afcd75bc2a0b9cbbd170db6"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -2025,34 +2032,33 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 183,
-    "luaTestEntries": 97,
-    "behaviorChecks": 3940,
+    "lua51Syntax": 184,
+    "luaTestEntries": 98,
+    "behaviorChecks": 4000,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "Courier observation with shared primary-body identity:3940 behaviors/183Lua5.1syntax/97entries,strict76source/53heroes pass;no build,new behavior unplayed.",
-    "expectedBehaviorChecks": 3940,
+    "status": "Unified uncommitted lane-resource control admission:4000behaviors/184Lua5.1syntax/98entries,strict76source/53heroes pass;no build,new behavior unplayed.",
+    "expectedBehaviorChecks": 4000,
     "lastCompleteVerification": {
-      "behaviorParent": "541d4df60d1d234ab8a1881124907e4daf28b511",
+      "behaviorParent": "b91a1d12ac8cd30f757b1c9f8fa0e4645aeb6545",
       "verifiedSourceSHA256": {
-        "ability_item_usage_generic.lua": "ef1543480f2254421b36b76c0e1a4538b99cbbeee1ac531b8585b665873eff61",
-        "FunLib/jmz_func.lua": "277e68e3fb4e1d301ab431f2bc6b712dfadeb7049b60cc0789bd43b25a63e75b"
+        "FunLib/jmz_func.lua": "ee24b1f54bd63fd535cfadd6db6480b6ed0cf87d2ac66f37463cf4494fa54c98"
       },
-      "lua51Syntax": 183,
-      "luaTestEntries": 97,
-      "behaviorChecks": 3940,
-      "evidence": "docs/BOT_R393_COURIER_OBSERVATION_REVIEW.md",
-      "fullLogSha256": "c29d1c7bda7ed09d4ff59d2da656f1b57ee13d0c0d4b1a2fbe624ed21b2a340d",
+      "lua51Syntax": 184,
+      "luaTestEntries": 98,
+      "behaviorChecks": 4000,
+      "evidence": "docs/BOT_R392_R394_RESOURCE_REVIEW.md",
+      "fullLogSha256": "522d3fb0f299e1169c724a889a5d28346ce1db105db3c62c2fc7a1202ce7c822",
       "noBuild": true,
       "newBehaviorLiveMatches": 0
     },
-    "targetedBehaviorChecks": 776,
-    "targetedLuaTestEntries": 11,
-    "modifiedLuaSyntaxChecks": 3,
+    "targetedBehaviorChecks": 836,
+    "targetedLuaTestEntries": 12,
+    "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,
@@ -2072,7 +2078,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "c29d1c7bda7ed09d4ff59d2da656f1b57ee13d0c0d4b1a2fbe624ed21b2a340d"
+    "fullLogSha256": "522d3fb0f299e1169c724a889a5d28346ce1db105db3c62c2fc7a1202ce7c822"
   },
   "liveMatches": [
     {
