@@ -564,115 +564,90 @@ function X.GetNumStashItem( unit )
 end
 
 
+-- Current visible bodies and unseen public history are alternative
+-- observations of a player, not cumulative reasons to recall a courier.
+-- Keep the existing danger/cover rules and the single courier action owner.
 function X.IsCourierTargetedByUnit( courier )
+    local botLV=bot:GetLevel()
+    if J.GetHP(courier)<0.9 then return true,"damaged" end
+    if courier:DistanceFromFountain()<900 then return false,"none" end
 
-	local botLV = bot:GetLevel()
+    for i=0,10 do
+        local tower=GetTower(GetOpposingTeam(),i)
+        if tower~=nil and tower:CanBeSeen() then
+            local target=tower:GetAttackTarget()
+            if target==courier then return true,"tower-target" end
+            if target==nil and GetUnitToUnitDistance(courier,tower)<999 then
+                return true,"tower-idle-zone"
+            end
+        end
+    end
 
-	if J.GetHP( courier ) < 0.9
-	then
-		return true
-	end
+    local visibleHeroes=GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
+    local nearbyHeroes=bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE) or {}
+    local currentlyVisible={}
+    for _,pool in ipairs({visibleHeroes,nearbyHeroes}) do
+        for _,enemy in pairs(pool) do
+            -- A known illusion may still attack, but cannot replace the
+            -- last public location of the unobserved real player.
+            if J.IsValidHero(enemy) and not enemy:IsIllusion() and not J.IsSuspiciousIllusion(enemy) then
+                local id=enemy:GetPlayerID()
+                if type(id)=="number" and id>=0 then currentlyVisible[id]=true end
+            end
+        end
+    end
+    for _,id in pairs(GetTeamPlayers(GetOpposingTeam())) do
+        if not currentlyVisible[id] and IsHeroAlive(id) then
+            local info=GetHeroLastSeenInfo(id)
+            local observation=info and info[1]
+            if observation and observation.location
+                and type(observation.time_since_seen)=="number"
+                and observation.time_since_seen<1.8
+                and GetUnitToLocationDistance(courier,observation.location)<=800 then
+                return true,"recent-enemy"
+            end
+        end
+    end
 
-	if courier:DistanceFromFountain() < 900 then return false end
+    for _,enemy in pairs(visibleHeroes) do
+        if J.IsValidHero(enemy) then
+            local distance=GetUnitToUnitDistance(enemy,courier)
+            if distance<=700+botLV*15 then
+                local allies=J.GetAlliesNearLoc(enemy:GetLocation(),600)
+                if #allies==0 or enemy:GetAttackTarget()==courier then
+                    return true,"visible-hero"
+                end
+            end
+            if enemy:GetUnitName()=='npc_dota_hero_sniper' and distance<=1100+botLV*30 then
+                return true,"visible-sniper"
+            end
+            if distance<=enemy:GetAttackRange()+88 then return true,"visible-range" end
+        end
+    end
+    for _,enemy in pairs(nearbyHeroes) do
+        if J.IsValidHero(enemy) then
+            local distance=GetUnitToUnitDistance(enemy,courier)
+            if distance<=700+botLV*15 then
+                local allies=J.GetAlliesNearLoc(enemy:GetLocation(),800)
+                if #allies==0 or enemy:GetAttackTarget()==courier then
+                    return true,"nearby-hero"
+                end
+            end
+            if distance<=enemy:GetAttackRange()+100 then return true,"nearby-range" end
+        end
+    end
 
-	for i = 0, 10
-	do
-		local tower = GetTower( GetOpposingTeam(), i )
-		if tower ~= nil and tower:CanBeSeen()
-		then
-			local towerTarget = tower:GetAttackTarget()
-
-			if towerTarget == courier
-			then
-				return true
-			end
-
-			if towerTarget == nil
-				and GetUnitToUnitDistance( courier, tower ) < 999
-			then
-				return true
-			end
-
-		end
-	end
-
-	for i, id in pairs( GetTeamPlayers( GetOpposingTeam() ) )
-	do
-		if IsHeroAlive( id )
-		then
-			local info = GetHeroLastSeenInfo( id )
-			if info ~= nil
-			then
-				local dInfo = info[1]
-				if dInfo ~= nil
-					and GetUnitToLocationDistance( courier, dInfo.location ) <= 800
-					and dInfo.time_since_seen < 1.8
-				then
-					return true
-				end
-			end
-		end
-	end
-
-	local nEnemysHeroesCanSeen = GetUnitList( UNIT_LIST_ENEMY_HEROES )
-	for _, enemy in pairs( nEnemysHeroesCanSeen )
-	do
-		if GetUnitToUnitDistance( enemy, courier ) <= 700 + botLV * 15
-		then
-			local nNearCourierAllyList = J.GetAlliesNearLoc( enemy:GetLocation(), 600 )
-			if #nNearCourierAllyList == 0
-				or enemy:GetAttackTarget() == courier
-			then
-				return true
-			end
-		end
-
-		if enemy:GetUnitName() == 'npc_dota_hero_sniper'
-			and GetUnitToUnitDistance( enemy, courier ) <= 1100 + botLV * 30
-		then
-			return true
-		end
-
-		if GetUnitToUnitDistance( enemy, courier ) <= enemy:GetAttackRange() + 88
-		then
-			return true
-		end
-	end
-
-	local nEnemysHeroes = bot:GetNearbyHeroes( 1600, true, BOT_MODE_NONE )
-	for _, enemy in pairs( nEnemysHeroes )
-	do
-		if GetUnitToUnitDistance( enemy, courier ) <= 700 + botLV * 15
-		then
-			local nNearCourierAllyList = J.GetAlliesNearLoc( enemy:GetLocation(), 800 )
-			if #nNearCourierAllyList == 0
-				or enemy:GetAttackTarget() == courier
-			then
-				return true
-			end
-		end
-
-		if GetUnitToUnitDistance( enemy, courier ) <= enemy:GetAttackRange() + 100
-		then
-			return true
-		end
-	end
-
-	local nAllEnemyCreeps = GetUnitList( UNIT_LIST_ENEMY_CREEPS )
-	local nNearCourierAllyList = J.GetAlliesNearLoc( courier:GetLocation(), 1500 )
-	local nNearCourierAllyCount = #nNearCourierAllyList
-	for _, creep in pairs( nAllEnemyCreeps )
-	do
-		if GetUnitToUnitDistance( courier, creep ) <= 800
-			and ( creep:GetAttackTarget() == courier or botLV > 10 )
-			and ( nNearCourierAllyCount == 0 or creep:GetAttackTarget() == courier )
-		then
-			return true
-		end
-	end
-
-	return false
-
+    local creeps=GetUnitList(UNIT_LIST_ENEMY_CREEPS) or {}
+    local allies=J.GetAlliesNearLoc(courier:GetLocation(),1500)
+    for _,creep in pairs(creeps) do
+        if creep~=nil and not creep:IsNull() and creep:CanBeSeen() and creep:IsAlive()
+            and GetUnitToUnitDistance(courier,creep)<=800
+            and (creep:GetAttackTarget()==courier or botLV>10)
+            and (#allies==0 or creep:GetAttackTarget()==courier) then
+            return true,"creep"
+        end
+    end
+    return false,"none"
 end
 
 
