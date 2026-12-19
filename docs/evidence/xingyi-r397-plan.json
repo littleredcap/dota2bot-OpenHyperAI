@@ -495,11 +495,13 @@
   "frozenLuaSyntax": 76,
   "prematchCodeReviewComplete": true,
   "clientRecovery": {
-    "reason": "Main-menu new-version/restart banner replaced Start Dota; native exit then actual Steam library Start Game",
+    "reason": "Restart occurred, but operator misread retained-old-lobby UI as mandatory version blocker. R398 left old lobby and Start Dota returned with no restart/build change; necessity claim withdrawn.",
     "actualClientVersion": 7045,
     "actualSourceRevision": 11358592,
     "steamAppBuild": "27523821",
     "buildChanged": false,
-    "utc": "2026-12-19T15:58:39.627171+00:00"
+    "utc": "2026-12-19T15:58:39.627171+00:00",
+    "originalOperatorInterpretation": "Main-menu new-version/restart banner replaced Start Dota; native exit then actual Steam library Start Game",
+    "postMatchCorrectionEvidence": "R398 preparation: leave old room restored Start Dota immediately,client7045 unchanged."
   }
 }
