@@ -415,5 +415,39 @@ test('R392 admitted marked creep approach survives firstThink133ms',function()
  step(s,.133333);assert(s.roam.GetDesire()==1.1);s.roam.Think();assert(#s.movements()==1)
 end)
 
+
+local function active393()
+ local s=scene();assert(s.bot:GetActiveMode()==16);pick(s);return s
+end
+local function idle393(s,dt)
+ step(s,dt);s.bot.v.action,s.bot.v.target=1,nil
+end
+test('R393 active owner receives marked approach without another OnStart',function()
+ local s=active393();idle393(s,.133333);s.roam.Think();assert(#s.movements()==1)
+end)
+test('R393 active owner survives an extra bid before firstThink',function()
+ local s=active393();local at=s.clock;idle393(s,.05);assert(s.roam.GetDesire()==1.1)
+ idle393(s,.083333);assert(s.roam.GetDesire()==1.1);assert(s.bot.publicLaneThreat.risk.laneExit.pickedAt==at)
+ s.roam.Think();assert(#s.movements()==1)
+end)
+test('R393 active owner cannot execute after mode ownership changes',function()
+ local s=active393();idle393(s,.133333);s.bot.v.mode=1;s.roam.Think();assert(#s.movements()==0)
+end)
+test('R393 active firstThink consumes received choice even when queued',function()
+ local s=active393();idle393(s,.133333);s.bot.v.queued=1;s.roam.Think();assert(#s.movements()==0)
+ s.bot.v.queued=0;step(s,.033333);s.roam.Think();assert(#s.movements()==0)
+end)
+test('R393 active receipt is private and queries do not renew it',function()
+ local s=active393();local at=s.clock
+ for _,dt in ipairs({.02,.05,.09,.133333})do step(s,at+dt-s.clock);assert(s.roam.GetDesire()==1.1)end
+ local selected=s.bot.publicLaneThreat.risk.laneExit
+ assert(selected.pickedAt==at and selected.selectionHandoff.enteredAt==at)
+ assert(selected.selectionHandoff.origin=='active-mode' and not selected.selectionHandoff.used)
+ s.bot.v.action,s.bot.v.target=1,nil;s.roam.Think();assert(#s.movements()==1 and selected.selectionHandoff.used)
+end)
+test('R393 active owner receives a pressured deny without another OnStart',function()
+ local s=cart();s.bot.v.mode=16;denyPick(s);idle393(s,.133333);s.roam.Think();assert(#s.movements()==1)
+end)
+
 print(string.format('Lane mark: %d passed, %d failed',passed,#failed))
-assert(#failed==0)
+assert(#failed==0,table.concat(failed,' / '))

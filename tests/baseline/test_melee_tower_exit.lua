@@ -376,12 +376,21 @@ test('an extra bid query after cleared target cannot erase a fresh selected retr
  assert(#s.actions==0);s.roam.Think();assert(#s.movements()==1)
 end)
 
-test('fresh selected queries never renew the original handoff age',function()
+test('actual active queries retain original handoff and receipt times',function()
  local s=r388();local at=s.clock;assert(s.roam.GetDesire()==1.10)
  s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,0,nil
- for _,dt in ipairs({.02,.05,.09})do s.clock=at+dt;assert(s.roam.GetDesire()==1.10)end
- s.clock=at+.101;assert(s.roam.GetDesire()==0,'handoff age renewed by queries')
- s.roam.Think();assert(#s.actions==0)
+ local receipt
+ for _,dt in ipairs({.02,.05,.09,.101})do
+  s.clock=at+dt;assert(s.roam.GetDesire()==1.10)
+  local selected=s.bot.publicLaneThreat.risk.laneExit;assert(selected.pickedAt==at)
+  if dt==.02 then
+   assert(selected.selectionHandoff==nil,'receiver mutated the bid observation')
+  else
+   if receipt then assert(selected.selectionHandoff==receipt)else receipt=assert(selected.selectionHandoff)end
+   assert(receipt.enteredAt==at+.02 and not receipt.used)
+  end
+ end
+ s.roam.Think();assert(#s.movements()==1 and receipt.used)
 end)
 
 test('R389 cold Idle has no borrowed pursuit selection',function()
@@ -434,7 +443,7 @@ test('R392 receipt cannot be fabricated by calling OnStart after old freshness e
 end)
 test('R392 receipt missing actual OnStart retains old stale rejection',function()
  local s=r388();assert(s.roam.GetDesire()==1.10);s.clock=s.clock+.133333
- s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil;s.roam.Think();assert(#s.actions==0)
+ s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil;assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
 end)
 test('R392 receipt consumed by blocked firstThink cannot retry after queue clears',function()
  local s=receivedR392();s.clock=s.receivedAt+.133333;s.bot.v.queued=1;s.roam.Think();assert(#s.actions==0)

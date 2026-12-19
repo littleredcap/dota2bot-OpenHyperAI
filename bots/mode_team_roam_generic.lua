@@ -24,6 +24,20 @@ local targetUnit = nil;
 local jointCreep
 local selectedRetreat = false;
 
+-- Accept a pending intent only under the actual selected executor. An
+-- already-active mode need not receive another native OnStart. This
+-- does not choose a mode, renew the choice, or submit an action.
+local function receiveRetreatSelection(choice,origin)
+    if bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM or type(choice)~="table"
+        or type(choice.pickedAt)~="number" or choice.selectionHandoff~=nil then return choice end
+    local at=DotaTime()
+    if at<choice.pickedAt or at-choice.pickedAt>0.10 then return choice end
+    local received={}
+    for key,value in pairs(choice) do received[key]=value end
+    received.selectionHandoff={actor=bot,pickedAt=choice.pickedAt,enteredAt=at,used=false,origin=origin}
+    return received
+end
+
 local towerCreepMode = false;
 local towerCreep = nil;
 local towerTime =  0;
@@ -340,14 +354,14 @@ function GetDesire()
         if emergency then
             if bot:HasModifier("modifier_teleporting") or not J.RequiresLaneRetreatRoute(bot)
                 or J.GetLaneRetreatDestination(bot,risk)~=nil then
-                selectedRetreat = risk and risk.laneExit or true
+                selectedRetreat = receiveRetreatSelection(risk and risk.laneExit or true,"active-mode")
                 return BOT_MODE_DESIRE_ABSOLUTE * 1.25
             end
             return BOT_MODE_DESIRE_NONE
         end
         if risk and risk.laneExit and not J.CanNotUseAction(bot)
             and not bot:IsRooted() and not J.IsAttacking(bot) then
-            selectedRetreat = risk and risk.laneExit or true
+            selectedRetreat = receiveRetreatSelection(risk and risk.laneExit or true,"active-mode")
             return BOT_MODE_DESIRE_ABSOLUTE * 1.10
         end
     else
@@ -521,18 +535,7 @@ end
 
 
 function OnStart()
-    -- Native R392 admitted at the bid's time, but first Think followed
-    --0.133s later. Receive once here; do not renew the original pickedAt.
-    if bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and type(selectedRetreat)=="table"
-        and type(selectedRetreat.pickedAt)=="number" and selectedRetreat.selectionHandoff==nil then
-        local at=DotaTime()
-        if at>=selectedRetreat.pickedAt and at-selectedRetreat.pickedAt<=0.10 then
-            local picked={}
-            for key,value in pairs(selectedRetreat) do picked[key]=value end
-            picked.selectionHandoff={actor=bot,pickedAt=picked.pickedAt,enteredAt=at,used=false}
-            selectedRetreat=picked
-        end
-    end
+    selectedRetreat=receiveRetreatSelection(selectedRetreat,"mode-start")
 end
 
 function OnEnd()

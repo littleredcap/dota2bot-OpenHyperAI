@@ -227,10 +227,24 @@ test('R389 selected walked exposure bridges native Idle and a new bid query',fun
  assert(s.roam.GetDesire()==1.1 and #s.actions==0);submit(s)
 end)
 
-test('R389 walked-exposure queries retain original observation and cannot renew selection age',function()
+-- An actual active-mode query acknowledges this intent before firstThink;
+-- it may bridge0.1s, but may not renew original selection/motion/receipt time.
+-- The no-admission rejection and half-second observation expiry remain separate.
+test('R393 active queries retain original observation and receipt without renewal',function()
  local s=scene();pick(s);local at=s.clock;s.bot.v.mode,s.bot.v.action=16,1
- for _,dt in ipairs({.02,.05,.09})do s.game=s.game+(at+dt-s.clock);s.clock=at+dt;assert(s.roam.GetDesire()==1.1)end
- s.game=s.game+.011;s.clock=at+.101;assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
+ local receipt
+ for _,dt in ipairs({.02,.05,.09,.101})do
+  s.game=s.game+(at+dt-s.clock);s.clock=at+dt;assert(s.roam.GetDesire()==1.1)
+  local selected=s.bot.publicLaneThreat.risk.laneExit
+  assert(selected.pickedAt==at and selected.walkOrigin.at<at)
+  if dt==.02 then
+   assert(selected.selectionHandoff==nil,'receiver mutated the bid observation')
+  else
+   if receipt then assert(selected.selectionHandoff==receipt)else receipt=assert(selected.selectionHandoff)end
+   assert(receipt.enteredAt==at+.02 and not receipt.used)
+  end
+ end
+ s.roam.Think();assert(#s.movements()==1 and receipt.used)
 end)
 
 

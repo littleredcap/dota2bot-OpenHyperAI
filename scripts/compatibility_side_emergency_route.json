@@ -6,13 +6,14 @@
   "files": {
     "FunLib/jmz_func.lua": {
       "baseSha256": "3beb18482b6c26c2ee072bac530da8363e4fe97e37a8248d39a7fc8335109a34",
-      "resultSha256": "7765012b2d9688cc6f5d9f62abdd1044c5668a04d3bc9874fadb68274e882997",
+      "resultSha256": "41c66bf2109bb7ba764a2e40424a0cfa8310b6a1d6541d87e36905364b6e5d9b",
       "issues": [
         "LANE-ESCAPE-ROUTE",
         "LANE-ALLY-EXIT",
         "MELEE-PURSUIT-RESERVE",
         "RETREAT-SELECTED-HANDOFF",
-        "RETREAT-FIRST-THINK-RECEIPT"
+        "RETREAT-FIRST-THINK-RECEIPT",
+        "RETREAT-ACTIVE-MODE-RECEIPT"
       ],
       "operations": [
         {
@@ -69,8 +70,8 @@
             "end\r\n",
             "\r\n",
             "-- The original short freshness still applies before mode admission. A\r\n",
-            "-- receipt minted by the actual OnStart may instead bridge exactly its\r\n",
-            "-- pending first Think. All threat/target/lock/path observations stay live;\r\n",
+            "-- receipt from actual OnStart or an already-selected mode may instead\r\n",
+            "-- bridge exactly its pending first Think. All threat/target/lock/path observations stay live;\r\n",
             "-- the receiver consumes the shared receipt even when revalidation fails.\r\n",
             "local function freshRetreatSelection(bot,pick,at)\r\n",
             "    if type(pick)~=\"table\" or type(pick.pickedAt)~=\"number\" or at<pick.pickedAt then return false end\r\n",
@@ -407,14 +408,35 @@
     },
     "mode_team_roam_generic.lua": {
       "baseSha256": "2bf1248d9dd4d9b936e32302f1a2bdab58c7aaefa23d3129c51da043b7d125fd",
-      "resultSha256": "72023bbeb977d412eb66f5c1f6c025c8cf7d2ecc520178b4f0a6e1e0f12e2beb",
+      "resultSha256": "5bad48dd79360a502208d9344d336b85f558f478c0c20f18e7efcb799371a4a7",
       "issues": [
         "LANE-ESCAPE-ROUTE",
         "LANE-ALLY-EXIT",
         "RETREAT-SELECTED-HANDOFF",
-        "RETREAT-FIRST-THINK-RECEIPT"
+        "RETREAT-FIRST-THINK-RECEIPT",
+        "RETREAT-ACTIVE-MODE-RECEIPT"
       ],
       "operations": [
+        {
+          "startLine": 25,
+          "before": [],
+          "after": [
+            "\r\n",
+            "-- Accept a pending intent only under the actual selected executor. An\r\n",
+            "-- already-active mode need not receive another native OnStart. This\r\n",
+            "-- does not choose a mode, renew the choice, or submit an action.\r\n",
+            "local function receiveRetreatSelection(choice,origin)\r\n",
+            "    if bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM or type(choice)~=\"table\"\r\n",
+            "        or type(choice.pickedAt)~=\"number\" or choice.selectionHandoff~=nil then return choice end\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if at<choice.pickedAt or at-choice.pickedAt>0.10 then return choice end\r\n",
+            "    local received={}\r\n",
+            "    for key,value in pairs(choice) do received[key]=value end\r\n",
+            "    received.selectionHandoff={actor=bot,pickedAt=choice.pickedAt,enteredAt=at,used=false,origin=origin}\r\n",
+            "    return received\r\n",
+            "end\r\n"
+          ]
+        },
         {
           "startLine": 333,
           "before": [],
@@ -443,24 +465,31 @@
           ]
         },
         {
+          "startLine": 339,
+          "before": [
+            "                selectedRetreat = risk and risk.laneExit or true\r\n"
+          ],
+          "after": [
+            "                selectedRetreat = receiveRetreatSelection(risk and risk.laneExit or true,\"active-mode\")\r\n"
+          ]
+        },
+        {
+          "startLine": 346,
+          "before": [
+            "            selectedRetreat = risk and risk.laneExit or true\r\n"
+          ],
+          "after": [
+            "            selectedRetreat = receiveRetreatSelection(risk and risk.laneExit or true,\"active-mode\")\r\n"
+          ]
+        },
+        {
           "startLine": 520,
           "before": [
             "\t\r\n",
             "\t\r\n"
           ],
           "after": [
-            "    -- Native R392 admitted at the bid's time, but first Think followed\r\n",
-            "    --0.133s later. Receive once here; do not renew the original pickedAt.\r\n",
-            "    if bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and type(selectedRetreat)==\"table\"\r\n",
-            "        and type(selectedRetreat.pickedAt)==\"number\" and selectedRetreat.selectionHandoff==nil then\r\n",
-            "        local at=DotaTime()\r\n",
-            "        if at>=selectedRetreat.pickedAt and at-selectedRetreat.pickedAt<=0.10 then\r\n",
-            "            local picked={}\r\n",
-            "            for key,value in pairs(selectedRetreat) do picked[key]=value end\r\n",
-            "            picked.selectionHandoff={actor=bot,pickedAt=picked.pickedAt,enteredAt=at,used=false}\r\n",
-            "            selectedRetreat=picked\r\n",
-            "        end\r\n",
-            "    end\r\n"
+            "    selectedRetreat=receiveRetreatSelection(selectedRetreat,\"mode-start\")\r\n"
           ]
         },
         {

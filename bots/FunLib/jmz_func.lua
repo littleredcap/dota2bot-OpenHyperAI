@@ -3362,8 +3362,8 @@ local function clearedRetreatHandoff(mode,action,picked)
 end
 
 -- The original short freshness still applies before mode admission. A
--- receipt minted by the actual OnStart may instead bridge exactly its
--- pending first Think. All threat/target/lock/path observations stay live;
+-- receipt from actual OnStart or an already-selected mode may instead
+-- bridge exactly its pending first Think. All threat/target/lock/path observations stay live;
 -- the receiver consumes the shared receipt even when revalidation fails.
 local function freshRetreatSelection(bot,pick,at)
     if type(pick)~="table" or type(pick.pickedAt)~="number" or at<pick.pickedAt then return false end
