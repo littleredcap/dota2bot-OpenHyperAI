@@ -25,8 +25,10 @@ test('unseen raw target is never queried for private name',function()local s=sce
 local function field(s,phase,key)
  for _,v in ipairs(s.logs)do if v:find('phase='..phase,1,true)and v:find(key,1,true)then return true end end
 end
-test('ordinary untimed trades keep the existing safety trace only',function()
- local s=scene(true,false);assert(s.roam.GetDesire()==1.1 and #s.logs==0 and #s.actions==0)
+test('shared safety candidate reports its original timing without fixture tagging',function()
+ local s=scene(true,false);assert(s.roam.GetDesire()==1.1 and contains(s,'bid-selected') and #s.actions==0)
+ -- The shared candidate now owns pickedAt in production; do not erase it
+ -- merely to retain the old observer fixture's untimed assumption.
 end)
 test('mode entry reports the actual received state',function()
  local s=scene(true);assert(s.roam.GetDesire()==1.1);s.bot.v.mode=16;s.roam.OnStart()
