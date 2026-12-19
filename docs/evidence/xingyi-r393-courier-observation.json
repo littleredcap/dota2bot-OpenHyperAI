@@ -1,0 +1,95 @@
+{
+  "behaviorCode": "b91a1d12ac8cd30f757b1c9f8fa0e4645aeb6545",
+  "behaviorParent": "f343096073a3c322ad25f694621fe09e74360821",
+  "intermediateUnplayed": "541d4df60d1d234ab8a1881124907e4daf28b511",
+  "validation": {
+    "behaviorChecks": 3940,
+    "luaSyntax": 183,
+    "testEntries": 97,
+    "courierTargeted": 35,
+    "strictOriginPassed": true,
+    "fullLogSHA256": "c29d1c7bda7ed09d4ff59d2da656f1b57ee13d0c0d4b1a2fbe624ed21b2a340d",
+    "buildRun": false,
+    "liveMatches": 0
+  },
+  "oldFirst": "R393 fresh visible geometry outranks the same player older800m hint: tests/baseline/test_courier_observation.lua:42: assertion failed!\ncurrent visible covered melee retains the original cover policy: tests/baseline/test_courier_observation.lua:45: assertion failed!\na fresh source from the nearby pool also supersedes old location: tests/baseline/test_courier_observation.lua:48: assertion failed!\nvisible real source never needs its private last-seen lookup: tests/baseline/test_courier_observation.lua:53: unnecessary old observation\nrecent history resumes as soon as a source is no longer visible: tests/baseline/test_courier_observation.lua:57: assertion failed!\nhidden out-of-range memory never supplies private current geometry: tests/baseline/test_courier_observation.lua:36: hidden/private source read\ndead current body never supplies private geometry: tests/baseline/test_courier_observation.lua:36: hidden/private source read\nhidden creep never supplies current target or position: tests/baseline/test_courier_observation.lua:36: hidden/private source read\nsame callback cannot recall on stale memory of a fresh safe source: tests/baseline/test_courier_observation.lua:93: assertion failed!\nCourier observation: 19 passed, 9 failed\nD:\\workspace\\OpenHyperAI\\temp_build\\tools\\lua-5.1.5\\lua5.1.exe: tests/baseline/test_courier_observation.lua:97: R393 fresh visible geometry outranks the same player older800m hint: tests/baseline/test_courier_observation.lua:42: assertion failed! / current visible covered melee retains the original cover policy: tests/baseline/test_courier_observation.lua:45: assertion failed! / a fresh source from the nearby pool also supersedes old location: tests/baseline/test_courier_observation.lua:48: assertion failed! / visible real source never needs its private last-seen lookup: tests/baseline/test_courier_observation.lua:53: unnecessary old observation / recent history resumes as soon as a source is no longer visible: tests/baseline/test_courier_observation.lua:57: assertion failed! / hidden out-of-range memory never supplies private current geometry: tests/baseline/test_courier_observation.lua:36: hidden/private source read / dead current body never supplies private geometry: tests/baseline/test_courier_observation.lua:36: hidden/private source read / hidden creep never supplies current target or position: tests/baseline/test_courier_observation.lua:36: hidden/private source read / same callback cannot recall on stale memory of a fresh safe source: tests/baseline/test_courier_observation.lua:93: assertion failed!\nstack traceback:\n\t[C]: in function 'assert'\n\ttests/baseline/test_courier_observation.lua:97: in main chunk\n\t[C]: ?\n",
+  "oldPrimary": "a visible Tempest Double cannot erase the unseen main hero: tests/baseline/test_courier_observation.lua:111: none\nnon-unique hero bodies retain public history npc_dota_hero_meepo: tests/baseline/test_courier_observation.lua:115: none\nnon-unique hero bodies retain public history npc_dota_hero_monkey_king: tests/baseline/test_courier_observation.lua:115: none\nCourier observation: 32 passed, 3 failed\nD:\\workspace\\OpenHyperAI\\temp_build\\tools\\lua-5.1.5\\lua5.1.exe: tests/baseline/test_courier_observation.lua:120: a visible Tempest Double cannot erase the unseen main hero: tests/baseline/test_courier_observation.lua:111: none / non-unique hero bodies retain public history npc_dota_hero_meepo: tests/baseline/test_courier_observation.lua:115: none / non-unique hero bodies retain public history npc_dota_hero_monkey_king: tests/baseline/test_courier_observation.lua:115: none\nstack traceback:\n\t[C]: in function 'assert'\n\ttests/baseline/test_courier_observation.lua:120: in main chunk\n\t[C]: ?\n",
+  "newTargeted": "Courier observation: 35 passed, 0 failed\n",
+  "sourceFiles": {
+    "ability_item_usage_generic.lua": "ef1543480f2254421b36b76c0e1a4538b99cbbeee1ac531b8585b665873eff61",
+    "FunLib/jmz_func.lua": "277e68e3fb4e1d301ab431f2bc6b712dfadeb7049b60cc0789bd43b25a63e75b"
+  },
+  "realReturnObservations": [
+    {
+      "seconds": 178.333,
+      "reason": "recent-enemy",
+      "recipientHero": "WK"
+    },
+    {
+      "seconds": 236.233,
+      "reason": "recent-enemy",
+      "recipientHero": "SS"
+    },
+    {
+      "seconds": 449.4,
+      "reason": "recent-enemy",
+      "recipientHero": "SS"
+    },
+    {
+      "seconds": 490.067,
+      "reason": "recent-enemy",
+      "recipientHero": "WK"
+    }
+  ],
+  "historicalLimitation": "The recorded reason and spectator geometry do not prove the exact live current visibility and historical source for each return. Static counterexamples establish the implementation defect, not four certified bad historical orders.",
+  "r391": {
+    "round": 391,
+    "matchId": "9154079064",
+    "hornTick": 4432,
+    "actorSnapshotTick": 7920,
+    "seconds": 116.26666666666667,
+    "actorLevel": 2,
+    "totalSpentAbilityPoints": 2,
+    "plannedBuild": "2,3,2,1",
+    "plannedShrapnelLearnLevel": 4,
+    "observedSpend": "unavailable;0actualcast",
+    "diagnosticFix": "1ac8eee298e157e4d74d50a80324b9cc16262420",
+    "takeAimFixtureManaCost": 50,
+    "probeUsesActualManaCostAPI": true,
+    "probeChecks": 17
+  },
+  "normalTrace": {
+    "commit": "7910fc49502fb2f60557dd527cdbb83763af85ae",
+    "checks": 4,
+    "singleOriginalRiskQuery": true,
+    "oldRiskBodyDiagnosticMustNotReplay": true
+  },
+  "noBuild": true,
+  "newBehaviorLiveMatches": 0,
+  "recentSixReplays": [
+    {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\r391-xingyi-native-yield-mana-value\\9154079064.dem",
+      "sha256": "91419ba76af4be7450842e39dd78382063b1652bc633379baadd091b300c7cdc"
+    },
+    {
+      "path": "D:\\steam\\steam\\steamapps\\common\\dota 2 beta\\game\\dota\\replays\\auto-20261219-1802-start-410283413.dem",
+      "sha256": "91419ba76af4be7450842e39dd78382063b1652bc633379baadd091b300c7cdc"
+    },
+    {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\r392-xingyi-retreat-handoff-normal\\9154103276.dem",
+      "sha256": "cee99f904e0643ca129c5b39e3561a8588bf51f5e936ad95c66ec9a057cbd7fa"
+    },
+    {
+      "path": "D:\\steam\\steam\\steamapps\\common\\dota 2 beta\\game\\dota\\replays\\auto-20261219-1816-start-410283413.dem",
+      "sha256": "cee99f904e0643ca129c5b39e3561a8588bf51f5e936ad95c66ec9a057cbd7fa"
+    },
+    {
+      "path": "D:\\workspace\\OpenHyperAI\\temp_build\\r393-xingyi-active-receipt-normal\\9154190666.dem",
+      "sha256": "0d711ee2e07d9f5ad4fa4a37413d6ea20832ed243f4888afdb5e6e93931a6fc9"
+    },
+    {
+      "path": "D:\\steam\\steam\\steamapps\\common\\dota 2 beta\\game\\dota\\replays\\auto-20261219-1903-start-410283413.dem",
+      "sha256": "0d711ee2e07d9f5ad4fa4a37413d6ea20832ed243f4888afdb5e6e93931a6fc9"
+    }
+  ]
+}
