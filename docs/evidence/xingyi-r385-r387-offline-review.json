@@ -1,0 +1,7104 @@
+{
+  "behaviorCode": "daf76d4dfdbeeafd1e2bbf49a88d2a38363d4dfe",
+  "reviewedRounds": [
+    385,
+    386,
+    387
+  ],
+  "scope": "Full actual183sec diagnostic recordings, ordinary roles reviewed separately. Not10min normal gameplay or acceptance.",
+  "clientStartedForReview": false,
+  "newConfirmedProductionCodeFaults": 0,
+  "priorConfirmedFault": "RUNE-PICKUP-DIVERGENCE; South Water contact replaced in daf76d4d; production effect pending",
+  "normalStrictIdleWindows": 0,
+  "controlledStrictIdleWindows": 6,
+  "ordinaryDriftWindows": 5,
+  "focusedChecks": 77,
+  "fullVerificationReference": "docs/BOT_NATIVE_RUNE_ITEM_HANDOFF_20261213.md",
+  "reviewScriptSha256": "f232d08438cceb95fa9716e0a541bb8b186f827ed0fe86a5fa7cb1d868135e48",
+  "focusScriptSha256": "cfdea5c0b6f30f7199b132b259b3e4d26bac19c4b522a152009f4043b8acd81b",
+  "waveScriptSha256": "471d2ff50730a806424c8e7765e304673d22bd218adca7ad93479d365924f9cc",
+  "focusedLogSha256": "c8b337939463a3ec1f9e17174e5b10ee14a4c39ea12eaa78cdc7f5df87063033",
+  "rounds": [
+    {
+      "round": 385,
+      "matchId": "9139307925",
+      "code": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
+      "diagnosticCode": "3e8e7742f7a08c1998783c7a4c9af2b62b4d4420",
+      "end": 183.26666666666668,
+      "replayShaVerified": true,
+      "identity": {
+        "0": "9193153",
+        "1": "15844909",
+        "2": "11355657",
+        "3": "2081614",
+        "4": "15237704",
+        "5": "8552913",
+        "6": "16285912",
+        "7": "11206821",
+        "8": "1279458",
+        "9": "10782134"
+      },
+      "ledgerMapping": {
+        "4": [
+          "2",
+          4
+        ],
+        "3": [
+          "2",
+          3
+        ],
+        "2": [
+          "2",
+          2
+        ],
+        "1": [
+          "2",
+          1
+        ],
+        "0": [
+          "2",
+          0
+        ],
+        "7": [
+          "3",
+          2
+        ],
+        "6": [
+          "3",
+          1
+        ],
+        "5": [
+          "3",
+          0
+        ],
+        "9": [
+          "3",
+          4
+        ],
+        "8": [
+          "3",
+          3
+        ]
+      },
+      "deaths": [],
+      "idle": {
+        "strict": [
+          {
+            "hero": "术士",
+            "a": 95.66666666666667,
+            "b": 120.66666666666667,
+            "loc": [
+              -1440,
+              1112
+            ],
+            "zone": "地图野区／河道",
+            "hp": "680/680→720/720",
+            "maxGap": 0,
+            "travel": 0,
+            "building": {},
+            "wave": 1829,
+            "camp": 2509,
+            "foe": 1951,
+            "usable": 0,
+            "spells": [],
+            "uncertain": [],
+            "states": [],
+            "activeSec": 0,
+            "outputs": {},
+            "damage": 0,
+            "category": "原地等待／无近目标",
+            "moving": false,
+            "sourceScope": "controlled-role"
+          },
+          {
+            "hero": "火枪",
+            "a": 106.66666666666667,
+            "b": 175.66666666666666,
+            "loc": [
+              1180,
+              -1216
+            ],
+            "zone": "地图野区／河道",
+            "hp": "699/740→720/720",
+            "maxGap": 0,
+            "travel": 0,
+            "building": {},
+            "wave": 1570,
+            "camp": 2175,
+            "foe": 1463,
+            "usable": 0,
+            "spells": [],
+            "uncertain": [],
+            "states": [],
+            "activeSec": 0,
+            "outputs": {
+              "治疗": 67
+            },
+            "damage": 0,
+            "category": "原地等待／无近目标",
+            "moving": false,
+            "sourceScope": "controlled-role"
+          },
+          {
+            "hero": "术士",
+            "a": 121.66666666666667,
+            "b": 174.66666666666666,
+            "loc": [
+              -1490,
+              1112
+            ],
+            "zone": "地图野区／河道",
+            "hp": "720/720→720/720",
+            "maxGap": 0,
+            "travel": 0,
+            "building": {},
+            "wave": 1740,
+            "camp": 2459,
+            "foe": 1166,
+            "usable": 0,
+            "spells": [],
+            "uncertain": [],
+            "states": [],
+            "activeSec": 0,
+            "outputs": {},
+            "damage": 0,
+            "category": "原地等待／无近目标",
+            "moving": false,
+            "sourceScope": "controlled-role"
+          }
+        ],
+        "short": [],
+        "drift": [
+          {
+            "hero": "骷髅王",
+            "a": 39.666666666666664,
+            "b": 50.666666666666664,
+            "loc": [
+              5950,
+              -5787
+            ],
+            "zone": "己下一塔前1240",
+            "hp": "720/720→720/720",
+            "maxGap": 150,
+            "travel": 315,
+            "building": {},
+            "wave": 181,
+            "camp": 1910,
+            "foe": 850,
+            "usable": 0,
+            "spells": [],
+            "uncertain": [],
+            "states": [],
+            "activeSec": 0,
+            "outputs": {
+              "伤害": 30
+            },
+            "damage": 0,
+            "category": "近敌，未普攻",
+            "moving": true,
+            "sourceScope": "ordinary-screen"
+          },
+          {
+            "hero": "龙骑",
+            "a": 93.66666666666667,
+            "b": 104.66666666666667,
+            "loc": [
+              -6166,
+              4007
+            ],
+            "zone": "地图野区／河道",
+            "hp": "760/760→464/760",
+            "maxGap": 160,
+            "travel": 970,
+            "building": {},
+            "wave": 180,
+            "camp": 1218,
+            "foe": 189,
+            "usable": 0,
+            "spells": [],
+            "uncertain": [],
+            "states": [
+              "shadow_shaman_shackles",
+              "stunned"
+            ],
+            "activeSec": 3.6,
+            "outputs": {},
+            "damage": 331,
+            "category": "近敌，未普攻",
+            "moving": true,
+            "sourceScope": "ordinary-screen"
+          }
+        ],
+        "simultaneous": [],
+        "provenance": {
+          "resourceFilter": "positive-health resources only",
+          "foeFilter": "positive-health heroes only",
+          "actions": "full actions.tsv; events.tsv supplies details only",
+          "missingDetailRows": 0
+        }
+      },
+      "scriptErrors": []
+    },
+    {
+      "round": 386,
+      "matchId": "9139317827",
+      "code": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
+      "diagnosticCode": "d010298c8b3add446b638b0934dd08541ca550b0",
+      "end": 183.4,
+      "replayShaVerified": true,
+      "identity": {
+        "0": "12058762",
+        "1": "12059756",
+        "2": "10978448",
+        "3": "2163891",
+        "4": "3589492",
+        "5": "11748780",
+        "6": "853465",
+        "7": "7602333",
+        "8": "7651534",
+        "9": "999687"
+      },
+      "ledgerMapping": {
+        "0": [
+          "2",
+          0
+        ],
+        "1": [
+          "2",
+          1
+        ],
+        "2": [
+          "2",
+          2
+        ],
+        "3": [
+          "2",
+          3
+        ],
+        "4": [
+          "2",
+          4
+        ],
+        "7": [
+          "3",
+          2
+        ],
+        "8": [
+          "3",
+          3
+        ],
+        "9": [
+          "3",
+          4
+        ],
+        "5": [
+          "3",
+          0
+        ],
+        "6": [
+          "3",
+          1
+        ]
+      },
+      "deaths": [
+        {
+          "t": 113.133,
+          "attackerTeam": "3",
+          "targetTeam": "2",
+          "attacker": "npc_dota_hero_sniper",
+          "target": "npc_dota_hero_sniper",
+          "inflictor": "dota_unknown"
+        }
+      ],
+      "idle": {
+        "strict": [
+          {
+            "hero": "术士",
+            "a": 94.66666666666667,
+            "b": 174.66666666666666,
+            "loc": [
+              -1440,
+              1112
+            ],
+            "zone": "地图野区／河道",
+            "hp": "680/680→720/720",
+            "maxGap": 0,
+            "travel": 0,
+            "building": {},
+            "wave": 1653,
+            "camp": 2488,
+            "foe": 1388,
+            "usable": 0,
+            "spells": [],
+            "uncertain": [],
+            "states": [],
+            "activeSec": 0,
+            "outputs": {},
+            "damage": 0,
+            "category": "原地等待／无近目标",
+            "moving": false,
+            "sourceScope": "controlled-role"
+          }
+        ],
+        "short": [],
+        "drift": [
+          {
+            "hero": "火枪",
+            "a": 25.666666666666668,
+            "b": 35.666666666666664,
+            "loc": [
+              -476,
+              -477
+            ],
+            "zone": "己中一塔前1070",
+            "hp": "660/660→660/660",
+            "maxGap": 95,
+            "travel": 385,
+            "building": {},
+            "wave": 325,
+            "camp": 2989,
+            "foe": 866,
+            "usable": 11,
+            "spells": [],
+            "uncertain": [],
+            "states": [],
+            "activeSec": 0,
+            "outputs": {
+              "伤害": 36
+            },
+            "damage": 0,
+            "category": "射程内资源，未普攻",
+            "moving": true,
+            "sourceScope": "ordinary-screen"
+          },
+          {
+            "hero": "术士",
+            "a": 39.666666666666664,
+            "b": 50.666666666666664,
+            "loc": [
+              -6424,
+              4306
+            ],
+            "zone": "地图野区／河道",
+            "hp": "672/680→680/680",
+            "maxGap": 120,
+            "travel": 120,
+            "building": {},
+            "wave": 416,
+            "camp": 1629,
+            "foe": 1073,
+            "usable": 12,
+            "spells": [],
+            "uncertain": [],
+            "states": [],
+            "activeSec": 0,
+            "outputs": {},
+            "damage": 0,
+            "category": "射程内资源，未普攻",
+            "moving": true,
+            "sourceScope": "ordinary-screen"
+          }
+        ],
+        "simultaneous": [],
+        "provenance": {
+          "resourceFilter": "positive-health resources only",
+          "foeFilter": "positive-health heroes only",
+          "actions": "full actions.tsv; events.tsv supplies details only",
+          "missingDetailRows": 0
+        }
+      },
+      "scriptErrors": []
+    },
+    {
+      "round": 387,
+      "matchId": "9139324466",
+      "code": "2ee2b1279e4cf42a0a321e9a369666c9452f9fb7",
+      "diagnosticCode": "d010298c8b3add446b638b0934dd08541ca550b0",
+      "end": 183.0,
+      "replayShaVerified": true,
+      "identity": {
+        "0": "11274353",
+        "1": "1706489",
+        "2": "10274487",
+        "3": "14140971",
+        "4": "5915227",
+        "5": "14074331",
+        "6": "12599516",
+        "7": "4685991",
+        "8": "1312226",
+        "9": "8947125"
+      },
+      "ledgerMapping": {
+        "4": [
+          "2",
+          4
+        ],
+        "3": [
+          "2",
+          3
+        ],
+        "2": [
+          "2",
+          2
+        ],
+        "0": [
+          "2",
+          0
+        ],
+        "1": [
+          "2",
+          1
+        ],
+        "7": [
+          "3",
+          2
+        ],
+        "6": [
+          "3",
+          1
+        ],
+        "5": [
+          "3",
+          0
+        ],
+        "9": [
+          "3",
+          4
+        ],
+        "8": [
+          "3",
+          3
+        ]
+      },
+      "deaths": [],
+      "idle": {
+        "strict": [
+          {
+            "hero": "术士",
+            "a": 95.26666666666667,
+            "b": 174.26666666666668,
+            "loc": [
+              -1440,
+              1112
+            ],
+            "zone": "地图野区／河道",
+            "hp": "680/680→720/720",
+            "maxGap": 0,
+            "travel": 0,
+            "building": {},
+            "wave": 1719,
+            "camp": 2498,
+            "foe": 1113,
+            "usable": 0,
+            "spells": [],
+            "uncertain": [
+              "item_clarity"
+            ],
+            "states": [],
+            "activeSec": 0,
+            "outputs": {},
+            "damage": 0,
+            "category": "疑似施法，归属不明",
+            "moving": false,
+            "sourceScope": "controlled-role"
+          },
+          {
+            "hero": "火枪",
+            "a": 107.26666666666667,
+            "b": 121.26666666666667,
+            "loc": [
+              1180,
+              -1216
+            ],
+            "zone": "地图野区／河道",
+            "hp": "694/740→740/740",
+            "maxGap": 0,
+            "travel": 0,
+            "building": {},
+            "wave": 1578,
+            "camp": 2153,
+            "foe": 1664,
+            "usable": 0,
+            "spells": [],
+            "uncertain": [],
+            "states": [],
+            "activeSec": 0,
+            "outputs": {},
+            "damage": 0,
+            "category": "原地等待／无近目标",
+            "moving": false,
+            "sourceScope": "controlled-role"
+          }
+        ],
+        "short": [],
+        "drift": [
+          {
+            "hero": "术士",
+            "a": 31.266666666666666,
+            "b": 43.266666666666666,
+            "loc": [
+              -5947,
+              4575
+            ],
+            "zone": "敌上一塔前1608",
+            "hp": "680/680→680/680",
+            "maxGap": 167,
+            "travel": 331,
+            "building": {},
+            "wave": 375,
+            "camp": 1235,
+            "foe": 740,
+            "usable": 13,
+            "spells": [],
+            "uncertain": [],
+            "states": [],
+            "activeSec": 0,
+            "outputs": {
+              "伤害": 29
+            },
+            "damage": 0,
+            "category": "射程内资源，未普攻",
+            "moving": true,
+            "sourceScope": "ordinary-screen"
+          }
+        ],
+        "simultaneous": [],
+        "provenance": {
+          "resourceFilter": "positive-health resources only",
+          "foeFilter": "positive-health heroes only",
+          "actions": "full actions.tsv; events.tsv supplies details only",
+          "missingDetailRows": 0
+        }
+      },
+      "scriptErrors": []
+    }
+  ],
+  "focusedWindows": [
+    {
+      "round": 385,
+      "hero": "SkeletonKing",
+      "a": 39.667,
+      "b": 50.667,
+      "delta": {
+        "m_iCreepKillGold": 0,
+        "m_iLastHitCount": 0,
+        "m_iDenyCount": 0,
+        "m_iTotalEarnedXP": 26
+      },
+      "positions": [
+        [
+          39.667,
+          5950,
+          -5787,
+          0.0,
+          720
+        ],
+        [
+          41.667,
+          5928,
+          -5827,
+          0.0,
+          720
+        ],
+        [
+          43.667,
+          5876,
+          -5917,
+          0.0,
+          720
+        ],
+        [
+          45.667,
+          5876,
+          -5917,
+          0.0,
+          720
+        ],
+        [
+          47.667,
+          5876,
+          -5917,
+          0.0,
+          720
+        ],
+        [
+          50.667,
+          5841,
+          -5755,
+          0.0,
+          720
+        ]
+      ],
+      "events": [
+        {
+          "t": 38.0,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 38.4,
+          "row": [
+            "DAMAGE",
+            "2",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "58",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 38.4,
+          "row": [
+            "MODIFIER_ADD",
+            "2",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "modifier_stunned",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 38.4,
+          "row": [
+            "MODIFIER_ADD",
+            "2",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "modifier_skeleton_king_hellfire_blast",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 38.8,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_creep_badguys_melee",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "1",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 39.6,
+          "row": [
+            "MODIFIER_REMOVE",
+            "2",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "modifier_stunned",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 39.633,
+          "row": [
+            "DAMAGE",
+            "2",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "15",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 40.633,
+          "row": [
+            "DAMAGE",
+            "2",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "15",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 41.6,
+          "row": [
+            "MODIFIER_REMOVE",
+            "2",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "modifier_skeleton_king_hellfire_blast",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 43.567,
+          "row": [
+            "DAMAGE",
+            "3",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_creep_badguys_melee",
+            "dota_unknown",
+            "58",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 43.567,
+          "row": [
+            "DEATH",
+            "3",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_creep_badguys_melee",
+            "dota_unknown",
+            "58",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 44.267,
+          "row": [
+            "DAMAGE",
+            "2",
+            "3",
+            "npc_dota_creep_goodguys_melee",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "1",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 44.7,
+          "row": [
+            "DAMAGE",
+            "2",
+            "3",
+            "npc_dota_hero_warlock",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "37",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 44.8,
+          "row": [
+            "XP",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "17",
+            "false",
+            "5876.258",
+            "-5916.8213"
+          ]
+        },
+        {
+          "t": 49.5,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_sniper",
+            "dota_unknown",
+            "sniper_take_aim",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 50.867,
+          "row": [
+            "PURCHASE",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "18",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 50.867,
+          "row": [
+            "PURCHASE",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "18",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 51.0,
+          "row": [
+            "DAMAGE",
+            "2",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_creep_badguys_melee",
+            "dota_unknown",
+            "51",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 51.0,
+          "row": [
+            "GOLD",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "36",
+            "false",
+            "5840.8906",
+            "-5755.3135"
+          ]
+        },
+        {
+          "t": 51.0,
+          "row": [
+            "XP",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "28",
+            "false",
+            "5840.8906",
+            "-5755.3135"
+          ]
+        },
+        {
+          "t": 51.0,
+          "row": [
+            "DEATH",
+            "2",
+            "3",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_creep_badguys_melee",
+            "dota_unknown",
+            "51",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        }
+      ],
+      "actorInputs": [
+        {
+          "t": 40.0,
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "5980,-5777",
+          "tag": "actor-input"
+        },
+        {
+          "t": 42.0,
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "1",
+          "action": "2",
+          "activity": "1502",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "5902,-5872",
+          "tag": "actor-input"
+        },
+        {
+          "t": 44.0,
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "5876,-5917",
+          "tag": "actor-input"
+        },
+        {
+          "t": 46.0,
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "5876,-5917",
+          "tag": "actor-input"
+        },
+        {
+          "t": 48.0,
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "5876,-5917",
+          "tag": "actor-input"
+        },
+        {
+          "t": 50.0,
+          "hero": "npc_dota_hero_skeleton_king",
+          "mode": "1",
+          "action": "4",
+          "activity": "1502",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "5874,-5907",
+          "tag": "actor-input"
+        }
+      ],
+      "risk": [
+        {
+          "t": 39.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "208.9",
+          "heroPlans": "npc_dota_hero_dragon_knight:dragon_knight_dragon_tail:70;npc_dota_hero_warlock:warlock_shadow_word:110",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 39.067,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "720",
+          "total": "208.2",
+          "heroPlans": "npc_dota_hero_dragon_knight:dragon_knight_dragon_tail:70;npc_dota_hero_warlock:warlock_shadow_word:110",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 40.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "57.5",
+          "heroPlans": "npc_dota_hero_warlock:warlock_shadow_word:110",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 41.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "53.4",
+          "heroPlans": "npc_dota_hero_warlock:warlock_shadow_word:110",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 42.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "49.0",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 43.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "49.0",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 44.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "49.0",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 45.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "49.0",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 46.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "49.0",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 47.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "49.0",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 48.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "49.0",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 49.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "49.0",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 50.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "720",
+          "total": "49.0",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 50.433,
+          "event": "tp-rejected-at-selection",
+          "mode": "16",
+          "hp": "720",
+          "total": "97.8",
+          "heroPlans": "npc_dota_hero_dragon_knight:dragon_knight_dragon_tail:70;npc_dota_hero_warlock:warlock_shadow_word:110",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 51.0,
+          "event": "risk-observation",
+          "mode": "16",
+          "hp": "720",
+          "total": "98.5",
+          "heroPlans": "npc_dota_hero_dragon_knight:dragon_knight_dragon_tail:70;npc_dota_hero_warlock:warlock_shadow_word:110",
+          "pilotRoute": "true",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 51.433,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "720",
+          "total": "98.5",
+          "heroPlans": "npc_dota_hero_dragon_knight:dragon_knight_dragon_tail:70;npc_dota_hero_warlock:warlock_shadow_word:110",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        }
+      ]
+    },
+    {
+      "round": 385,
+      "hero": "DragonKnight",
+      "a": 93.667,
+      "b": 104.667,
+      "delta": {
+        "m_iCreepKillGold": 0,
+        "m_iLastHitCount": 0,
+        "m_iDenyCount": 0,
+        "m_iTotalEarnedXP": 9
+      },
+      "positions": [
+        [
+          93.667,
+          -6166,
+          4007,
+          240.73335,
+          760
+        ],
+        [
+          95.667,
+          -6114,
+          4007,
+          240.73335,
+          760
+        ],
+        [
+          97.667,
+          -6115,
+          4111,
+          240.73335,
+          760
+        ],
+        [
+          99.667,
+          -6282,
+          3933,
+          240.73335,
+          615
+        ],
+        [
+          101.667,
+          -6282,
+          3933,
+          240.73335,
+          544
+        ],
+        [
+          104.667,
+          -6256,
+          3899,
+          240.73335,
+          464
+        ]
+      ],
+      "events": [
+        {
+          "t": 95.433,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_ether_shock",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 95.433,
+          "row": [
+            "DAMAGE",
+            "2",
+            "3",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_ether_shock",
+            "91",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 95.567,
+          "row": [
+            "PURCHASE",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "62",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 99.0,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_ether_shock",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 99.0,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_ether_shock",
+            "91",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 99.233,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 99.7,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "58",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 99.7,
+          "row": [
+            "MODIFIER_ADD",
+            "3",
+            "2",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "modifier_stunned",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 99.7,
+          "row": [
+            "MODIFIER_ADD",
+            "3",
+            "2",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "modifier_skeleton_king_hellfire_blast",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.0,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.0,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.0,
+          "row": [
+            "MODIFIER_ADD",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "modifier_shadow_shaman_shackles",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.1,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.233,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.3,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.433,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.5,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.6,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.733,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.8,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.9,
+          "row": [
+            "MODIFIER_REMOVE",
+            "3",
+            "2",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "modifier_stunned",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.933,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 100.933,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "15",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.0,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.1,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.233,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.3,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.433,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.433,
+          "row": [
+            "XP",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "14",
+            "false",
+            "5930.7866",
+            "-5454.821"
+          ]
+        },
+        {
+          "t": 101.5,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.6,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.733,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.8,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.933,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 101.933,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "15",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 102.0,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 102.1,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 102.233,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 102.3,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "4",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 102.4,
+          "row": [
+            "MODIFIER_REMOVE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "modifier_shadow_shaman_shackles",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 102.9,
+          "row": [
+            "MODIFIER_REMOVE",
+            "3",
+            "2",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "modifier_skeleton_king_hellfire_blast",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 103.267,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "56",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 104.833,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "46",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 105.267,
+          "row": [
+            "CRITICAL_DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "108",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 105.267,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "81",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 105.3,
+          "row": [
+            "ITEM",
+            "0",
+            "0",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "item_magic_stick",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 105.3,
+          "row": [
+            "HEAL",
+            "2",
+            "2",
+            "npc_dota_hero_dragon_knight",
+            "npc_dota_hero_dragon_knight",
+            "item_magic_stick",
+            "45",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 106.433,
+          "row": [
+            "ITEM",
+            "0",
+            "0",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "item_tango",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 106.433,
+          "row": [
+            "MODIFIER_ADD",
+            "2",
+            "2",
+            "npc_dota_hero_dragon_knight",
+            "npc_dota_hero_dragon_knight",
+            "modifier_tango_heal",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 106.433,
+          "row": [
+            "HEAL",
+            "2",
+            "2",
+            "npc_dota_hero_dragon_knight",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "45",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 106.533,
+          "row": [
+            "HEAL",
+            "2",
+            "2",
+            "npc_dota_hero_dragon_knight",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        }
+      ],
+      "actorInputs": [
+        {
+          "t": 94.0,
+          "hero": "npc_dota_hero_dragon_knight",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6156,4006",
+          "tag": "actor-input"
+        },
+        {
+          "t": 96.0,
+          "hero": "npc_dota_hero_dragon_knight",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6114,4007",
+          "tag": "actor-input"
+        },
+        {
+          "t": 98.0,
+          "hero": "npc_dota_hero_dragon_knight",
+          "mode": "1",
+          "action": "4",
+          "activity": "1503",
+          "rawTarget": "none",
+          "attackTarget": "dead",
+          "withoutTarget": "false",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6115,4111",
+          "tag": "actor-input"
+        },
+        {
+          "t": 100.0,
+          "hero": "npc_dota_hero_dragon_knight",
+          "mode": "1",
+          "action": "2",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6282,3933",
+          "tag": "actor-input"
+        },
+        {
+          "t": 102.0,
+          "hero": "npc_dota_hero_dragon_knight",
+          "mode": "1",
+          "action": "2",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6282,3933",
+          "tag": "actor-input"
+        },
+        {
+          "t": 104.0,
+          "hero": "npc_dota_hero_dragon_knight",
+          "mode": "1",
+          "action": "2",
+          "activity": "1502",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6268,4112",
+          "tag": "actor-input"
+        }
+      ],
+      "risk": [
+        {
+          "t": 92.867,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "760",
+          "total": "215.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 93.533,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "760",
+          "total": "215.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 93.867,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "760",
+          "total": "215.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 94.7,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "760",
+          "total": "215.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 94.867,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "760",
+          "total": "215.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 95.833,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "760",
+          "total": "161.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 95.867,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "760",
+          "total": "215.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 96.867,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "760",
+          "total": "215.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 97.1,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "760",
+          "total": "215.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 97.867,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "760",
+          "total": "265.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 98.367,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "760",
+          "total": "309.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95;npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 98.867,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "760",
+          "total": "309.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95;npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 99.433,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "672",
+          "total": "252.0",
+          "heroPlans": "npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 100.6,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "593",
+          "total": "252.0",
+          "heroPlans": "npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 101.667,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "544",
+          "total": "252.0",
+          "heroPlans": "npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 102.4,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "506",
+          "total": "252.0",
+          "heroPlans": "npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 102.7,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "507",
+          "total": "302.0",
+          "heroPlans": "npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 103.4,
+          "event": "tp-rejected-at-selection",
+          "mode": "16",
+          "hp": "456",
+          "total": "302.0",
+          "heroPlans": "npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 103.767,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "458",
+          "total": "302.0",
+          "heroPlans": "npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 104.4,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "462",
+          "total": "309.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95;npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 104.767,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "464",
+          "total": "309.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95;npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 105.4,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "386",
+          "total": "309.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95;npc_dota_hero_shadow_shaman:shadow_shaman_ether_shock:90",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        }
+      ]
+    },
+    {
+      "round": 386,
+      "hero": "Sniper",
+      "a": 25.667,
+      "b": 35.667,
+      "delta": {
+        "m_iCreepKillGold": 0,
+        "m_iLastHitCount": 0,
+        "m_iDenyCount": 0,
+        "m_iTotalEarnedXP": 8
+      },
+      "positions": [
+        [
+          25.667,
+          -476,
+          -477,
+          177.06668,
+          660
+        ],
+        [
+          27.667,
+          -545,
+          -433,
+          177.06668,
+          660
+        ],
+        [
+          29.667,
+          -530,
+          -468,
+          177.06668,
+          660
+        ],
+        [
+          31.667,
+          -464,
+          -431,
+          177.06668,
+          660
+        ],
+        [
+          33.667,
+          -470,
+          -423,
+          177.06668,
+          660
+        ],
+        [
+          35.667,
+          -434,
+          -442,
+          177.06668,
+          660
+        ]
+      ],
+      "events": [
+        {
+          "t": 25.667,
+          "row": [
+            "DAMAGE",
+            "2",
+            "3",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_badguys_melee",
+            "dota_unknown",
+            "36",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 25.667,
+          "row": [
+            "GOLD",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_sniper",
+            "dota_unknown",
+            "34",
+            "false",
+            "-476.4367",
+            "-477.36038"
+          ]
+        },
+        {
+          "t": 25.667,
+          "row": [
+            "XP",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_sniper",
+            "dota_unknown",
+            "57",
+            "false",
+            "-476.4367",
+            "-477.36038"
+          ]
+        },
+        {
+          "t": 25.667,
+          "row": [
+            "DEATH",
+            "2",
+            "3",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_badguys_melee",
+            "dota_unknown",
+            "36",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 26.067,
+          "row": [
+            "MODIFIER_ADD",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "modifier_sniper_headshot_slow",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 26.067,
+          "row": [
+            "MODIFIER_ADD",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "modifier_sniper_headshot_knockback",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 26.067,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "dota_unknown",
+            "47",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 26.067,
+          "row": [
+            "GOLD",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_sniper",
+            "dota_unknown",
+            "36",
+            "false",
+            "120.29288",
+            "158.90094"
+          ]
+        },
+        {
+          "t": 26.067,
+          "row": [
+            "XP",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_sniper",
+            "dota_unknown",
+            "57",
+            "false",
+            "120.29288",
+            "158.90094"
+          ]
+        },
+        {
+          "t": 26.067,
+          "row": [
+            "DEATH",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "dota_unknown",
+            "47",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 26.067,
+          "row": [
+            "MODIFIER_REMOVE",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "modifier_sniper_headshot_knockback",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 26.067,
+          "row": [
+            "MODIFIER_REMOVE",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "modifier_sniper_headshot_slow",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 32.667,
+          "row": [
+            "MODIFIER_ADD",
+            "3",
+            "3",
+            "npc_dota_badguys_tower1_mid",
+            "npc_dota_hero_sniper",
+            "modifier_tower_aura_bonus",
+            "0",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 33.933,
+          "row": [
+            "MODIFIER_REMOVE",
+            "3",
+            "3",
+            "npc_dota_badguys_tower1_mid",
+            "npc_dota_hero_sniper",
+            "modifier_tower_aura_bonus",
+            "0",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 36.433,
+          "row": [
+            "PURCHASE",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_sniper",
+            "dota_unknown",
+            "51",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 36.567,
+          "row": [
+            "MODIFIER_ADD",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "modifier_sniper_headshot_slow",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 36.567,
+          "row": [
+            "MODIFIER_ADD",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "modifier_sniper_headshot_knockback",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 36.567,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "dota_unknown",
+            "39",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 36.567,
+          "row": [
+            "GOLD",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_sniper",
+            "dota_unknown",
+            "37",
+            "false",
+            "251.65",
+            "103.11549"
+          ]
+        },
+        {
+          "t": 36.567,
+          "row": [
+            "XP",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_sniper",
+            "dota_unknown",
+            "57",
+            "false",
+            "251.65",
+            "103.11549"
+          ]
+        },
+        {
+          "t": 36.567,
+          "row": [
+            "DEATH",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "dota_unknown",
+            "39",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 36.567,
+          "row": [
+            "MODIFIER_REMOVE",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "modifier_sniper_headshot_knockback",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 36.567,
+          "row": [
+            "MODIFIER_REMOVE",
+            "3",
+            "2",
+            "npc_dota_hero_sniper",
+            "npc_dota_creep_goodguys_melee",
+            "modifier_sniper_headshot_slow",
+            "1",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 37.1,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        }
+      ],
+      "actorInputs": [
+        {
+          "t": 26.0,
+          "hero": "npc_dota_hero_sniper",
+          "mode": "16",
+          "action": "1",
+          "activity": "1503",
+          "rawTarget": "npc_dota_creep_goodguys_melee",
+          "attackTarget": "dead",
+          "withoutTarget": "false",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-476,-477",
+          "tag": "actor-input"
+        },
+        {
+          "t": 28.0,
+          "hero": "npc_dota_hero_sniper",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-530,-468",
+          "tag": "actor-input"
+        },
+        {
+          "t": 30.0,
+          "hero": "npc_dota_hero_sniper",
+          "mode": "1",
+          "action": "2",
+          "activity": "1502",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-451,-502",
+          "tag": "actor-input"
+        },
+        {
+          "t": 32.0,
+          "hero": "npc_dota_hero_sniper",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-499,-385",
+          "tag": "actor-input"
+        },
+        {
+          "t": 34.0,
+          "hero": "npc_dota_hero_sniper",
+          "mode": "1",
+          "action": "2",
+          "activity": "1502",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-476,-416",
+          "tag": "actor-input"
+        },
+        {
+          "t": 36.0,
+          "hero": "npc_dota_hero_sniper",
+          "mode": "1",
+          "action": "2",
+          "activity": "1502",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-367,-479",
+          "tag": "actor-input"
+        }
+      ],
+      "risk": [
+        {
+          "t": 25.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 26.0,
+          "event": "risk-observation",
+          "mode": "16",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 27.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 28.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 29.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 30.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 31.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 32.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 33.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 34.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 35.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        },
+        {
+          "t": 36.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "660",
+          "total": "77.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "false",
+          "tag": "safety"
+        }
+      ]
+    },
+    {
+      "round": 386,
+      "hero": "Warlock",
+      "a": 39.667,
+      "b": 50.667,
+      "delta": {
+        "m_iCreepKillGold": 0,
+        "m_iLastHitCount": 0,
+        "m_iDenyCount": 0,
+        "m_iTotalEarnedXP": 37
+      },
+      "positions": [
+        [
+          39.667,
+          -6424,
+          4306,
+          189.76668,
+          672
+        ],
+        [
+          41.667,
+          -6424,
+          4306,
+          189.76668,
+          678
+        ],
+        [
+          43.667,
+          -6454,
+          4190,
+          189.76668,
+          680
+        ],
+        [
+          45.667,
+          -6454,
+          4190,
+          189.76668,
+          680
+        ],
+        [
+          47.667,
+          -6454,
+          4190,
+          189.76668,
+          680
+        ],
+        [
+          50.667,
+          -6454,
+          4190,
+          189.76668,
+          680
+        ]
+      ],
+      "events": [
+        {
+          "t": 37.833,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_warlock",
+            "npc_dota_creep_goodguys_melee",
+            "dota_unknown",
+            "49",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 37.833,
+          "row": [
+            "GOLD",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_warlock",
+            "dota_unknown",
+            "38",
+            "false",
+            "5995.5195",
+            "-5024.2393"
+          ]
+        },
+        {
+          "t": 37.833,
+          "row": [
+            "XP",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_warlock",
+            "dota_unknown",
+            "28",
+            "false",
+            "5995.5195",
+            "-5024.2393"
+          ]
+        },
+        {
+          "t": 37.833,
+          "row": [
+            "DEATH",
+            "3",
+            "2",
+            "npc_dota_hero_warlock",
+            "npc_dota_creep_goodguys_melee",
+            "dota_unknown",
+            "49",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 41.633,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_warlock",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "52",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 44.333,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_warlock",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "53",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 47.0,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_warlock",
+            "npc_dota_hero_shadow_shaman",
+            "dota_unknown",
+            "43",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 47.7,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 48.9,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_warlock",
+            "npc_dota_hero_shadow_shaman",
+            "dota_unknown",
+            "42",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 49.467,
+          "row": [
+            "XP",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_warlock",
+            "dota_unknown",
+            "28",
+            "false",
+            "-6454.3213",
+            "4190.302"
+          ]
+        },
+        {
+          "t": 50.5,
+          "row": [
+            "ITEM",
+            "0",
+            "0",
+            "npc_dota_hero_dragon_knight",
+            "dota_unknown",
+            "item_tango",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 51.067,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_warlock",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "39",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 51.3,
+          "row": [
+            "DAMAGE",
+            "2",
+            "2",
+            "npc_dota_hero_warlock",
+            "npc_dota_creep_goodguys_ranged",
+            "dota_unknown",
+            "62",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 51.467,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_shadow_shaman",
+            "npc_dota_hero_dragon_knight",
+            "shadow_shaman_shackles",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 52.6,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        }
+      ],
+      "actorInputs": [
+        {
+          "t": 40.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6424,4306",
+          "tag": "actor-input"
+        },
+        {
+          "t": 42.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "2",
+          "activity": "1502",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6436,4258",
+          "tag": "actor-input"
+        },
+        {
+          "t": 44.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6454,4190",
+          "tag": "actor-input"
+        },
+        {
+          "t": 46.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6454,4190",
+          "tag": "actor-input"
+        },
+        {
+          "t": 48.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6454,4190",
+          "tag": "actor-input"
+        },
+        {
+          "t": 50.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6454,4190",
+          "tag": "actor-input"
+        }
+      ],
+      "risk": [
+        {
+          "t": 39.267,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "671",
+          "total": "61.0",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 39.3,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "671",
+          "total": "61.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 40.267,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "674",
+          "total": "61.0",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 40.5,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "674",
+          "total": "57.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 41.267,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "676",
+          "total": "57.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 41.567,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "677",
+          "total": "57.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 42.8,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "0.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 44.133,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "0.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 45.433,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "0.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 46.6,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "0.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 47.8,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "0.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 48.8,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "0.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 50.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "0.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 50.1,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "0.0",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 51.1,
+          "event": "tp-rejected-at-selection",
+          "mode": "16",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 51.133,
+          "event": "risk-observation",
+          "mode": "16",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        }
+      ]
+    },
+    {
+      "round": 387,
+      "hero": "Warlock",
+      "a": 31.267,
+      "b": 43.267,
+      "delta": {
+        "m_iCreepKillGold": 0,
+        "m_iLastHitCount": 0,
+        "m_iDenyCount": 0,
+        "m_iTotalEarnedXP": 37
+      },
+      "positions": [
+        [
+          31.267,
+          -5947,
+          4575,
+          188.63335,
+          680
+        ],
+        [
+          33.267,
+          -5928,
+          4561,
+          188.63335,
+          680
+        ],
+        [
+          35.267,
+          -5931,
+          4521,
+          188.63335,
+          680
+        ],
+        [
+          37.267,
+          -6048,
+          4493,
+          188.63335,
+          680
+        ],
+        [
+          39.267,
+          -6048,
+          4493,
+          188.63335,
+          680
+        ],
+        [
+          43.267,
+          -6091,
+          4490,
+          188.63335,
+          680
+        ]
+      ],
+      "events": [
+        {
+          "t": 30.033,
+          "row": [
+            "PURCHASE",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_warlock",
+            "dota_unknown",
+            "47",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 30.033,
+          "row": [
+            "PURCHASE",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_warlock",
+            "dota_unknown",
+            "47",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 31.0,
+          "row": [
+            "ABILITY",
+            "0",
+            "0",
+            "npc_dota_hero_skeleton_king",
+            "npc_dota_hero_dragon_knight",
+            "skeleton_king_hellfire_blast",
+            "0",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 31.4,
+          "row": [
+            "DAMAGE",
+            "2",
+            "3",
+            "npc_dota_hero_warlock",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "29",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 33.833,
+          "row": [
+            "DAMAGE",
+            "3",
+            "2",
+            "npc_dota_hero_warlock",
+            "npc_dota_hero_skeleton_king",
+            "dota_unknown",
+            "33",
+            "true",
+            "0.0",
+            "0.0"
+          ]
+        },
+        {
+          "t": 36.867,
+          "row": [
+            "XP",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_warlock",
+            "dota_unknown",
+            "28",
+            "false",
+            "6227.964",
+            "-5310.411"
+          ]
+        },
+        {
+          "t": 41.967,
+          "row": [
+            "XP",
+            "0",
+            "0",
+            "dota_unknown",
+            "npc_dota_hero_warlock",
+            "dota_unknown",
+            "28",
+            "false",
+            "-6047.558",
+            "4493.197"
+          ]
+        },
+        {
+          "t": 43.8,
+          "row": [
+            "DAMAGE",
+            "2",
+            "3",
+            "npc_dota_creep_goodguys_melee",
+            "npc_dota_hero_warlock",
+            "dota_unknown",
+            "15",
+            "false",
+            "0.0",
+            "0.0"
+          ]
+        }
+      ],
+      "actorInputs": [
+        {
+          "t": 32.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "2",
+          "activity": "1502",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-5925,4611",
+          "tag": "actor-input"
+        },
+        {
+          "t": 34.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-5931,4521",
+          "tag": "actor-input"
+        },
+        {
+          "t": 36.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "2",
+          "activity": "1502",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-5950,4517",
+          "tag": "actor-input"
+        },
+        {
+          "t": 38.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6048,4493",
+          "tag": "actor-input"
+        },
+        {
+          "t": 40.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6048,4493",
+          "tag": "actor-input"
+        },
+        {
+          "t": 42.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "1",
+          "activity": "1500",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6048,4493",
+          "tag": "actor-input"
+        },
+        {
+          "t": 44.0,
+          "hero": "npc_dota_hero_warlock",
+          "mode": "1",
+          "action": "2",
+          "activity": "1502",
+          "rawTarget": "none",
+          "attackTarget": "none",
+          "withoutTarget": "true",
+          "queued": "0",
+          "active": "none",
+          "casting": "false",
+          "using": "false",
+          "channel": "false",
+          "pos": "-6064,4287",
+          "tag": "actor-input"
+        }
+      ],
+      "risk": [
+        {
+          "t": 30.733,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "174.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 30.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "174.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 31.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "61.0",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 31.767,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 32.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 33.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 33.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 34.0,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 34.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 35.267,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 35.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 36.267,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 36.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 37.4,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 37.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 38.533,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "61.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 38.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "61.0",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 39.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "61.0",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 39.767,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "61.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 40.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "61.0",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 40.767,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "61.0",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 41.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 42.067,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 42.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "236.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 43.067,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "236.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 43.733,
+          "event": "tp-rejected-at-selection",
+          "mode": "1",
+          "hp": "680",
+          "total": "118.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "nil",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        },
+        {
+          "t": 44.233,
+          "event": "risk-observation",
+          "mode": "1",
+          "hp": "680",
+          "total": "57.0",
+          "heroPlans": "npc_dota_hero_skeleton_king:skeleton_king_hellfire_blast:95",
+          "pilotRoute": "false",
+          "coverAnchor": "false",
+          "routeRequired": "true",
+          "tag": "safety"
+        }
+      ]
+    }
+  ],
+  "waveContext": [
+    {
+      "round": 385,
+      "hero": "SkeletonKing",
+      "a": 39.667,
+      "b": 50.667,
+      "samples": [
+        {
+          "t": 39.667,
+          "hp": 720,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "1000692",
+              "team": "2",
+              "distance": 260,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "1770734",
+              "team": "3",
+              "distance": 276,
+              "hp": 393,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "5227737",
+              "team": "3",
+              "distance": 740,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12977367",
+              "team": "2",
+              "distance": 831,
+              "hp": 401,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16663803",
+              "team": "3",
+              "distance": 883,
+              "hp": 262,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "16680143",
+              "team": "2",
+              "distance": 898,
+              "hp": 488,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 41.667,
+          "hp": 720,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "1000692",
+              "team": "2",
+              "distance": 269,
+              "hp": 262,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "1770734",
+              "team": "3",
+              "distance": 279,
+              "hp": 333,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "5227737",
+              "team": "3",
+              "distance": 783,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12977367",
+              "team": "2",
+              "distance": 873,
+              "hp": 366,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16663803",
+              "team": "3",
+              "distance": 926,
+              "hp": 188,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "16680143",
+              "team": "2",
+              "distance": 940,
+              "hp": 428,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 43.667,
+          "hp": 720,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "1000692",
+              "team": "2",
+              "distance": 311,
+              "hp": 228,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "1770734",
+              "team": "3",
+              "distance": 347,
+              "hp": 270,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "5227737",
+              "team": "3",
+              "distance": 880,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12977367",
+              "team": "2",
+              "distance": 971,
+              "hp": 330,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16663803",
+              "team": "3",
+              "distance": 1026,
+              "hp": 106,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "16680143",
+              "team": "2",
+              "distance": 1037,
+              "hp": 363,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 45.667,
+          "hp": 720,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "1000692",
+              "team": "2",
+              "distance": 311,
+              "hp": 190,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "1770734",
+              "team": "3",
+              "distance": 347,
+              "hp": 208,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "5227737",
+              "team": "3",
+              "distance": 880,
+              "hp": 532,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16680143",
+              "team": "2",
+              "distance": 944,
+              "hp": 329,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12977367",
+              "team": "2",
+              "distance": 959,
+              "hp": 296,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 47.667,
+          "hp": 720,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "1000692",
+              "team": "2",
+              "distance": 311,
+              "hp": 151,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "1770734",
+              "team": "3",
+              "distance": 347,
+              "hp": 142,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "5227737",
+              "team": "3",
+              "distance": 880,
+              "hp": 457,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16680143",
+              "team": "2",
+              "distance": 944,
+              "hp": 330,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12977367",
+              "team": "2",
+              "distance": 959,
+              "hp": 263,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 50.667,
+          "hp": 720,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "1000692",
+              "team": "2",
+              "distance": 156,
+              "hp": 93,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "1770734",
+              "team": "3",
+              "distance": 181,
+              "hp": 51,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "5227737",
+              "team": "3",
+              "distance": 730,
+              "hp": 340,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16680143",
+              "team": "2",
+              "distance": 800,
+              "hp": 331,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12977367",
+              "team": "2",
+              "distance": 809,
+              "hp": 206,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        }
+      ],
+      "nearbyHeroes": [
+        {
+          "t": 39.667,
+          "near": [
+            {
+              "slot": 3,
+              "hero": "ShadowShaman",
+              "team": "2",
+              "distance": 417,
+              "hp": 658,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            },
+            {
+              "slot": 6,
+              "hero": "DragonKnight",
+              "team": "3",
+              "distance": 850,
+              "hp": 654,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            },
+            {
+              "slot": 9,
+              "hero": "Warlock",
+              "team": "3",
+              "distance": 1218,
+              "hp": 672,
+              "mana": 399.00037,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            }
+          ]
+        },
+        {
+          "t": 41.667,
+          "near": [
+            {
+              "slot": 3,
+              "hero": "ShadowShaman",
+              "team": "2",
+              "distance": 533,
+              "hp": 664,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 2
+              }
+            },
+            {
+              "slot": 6,
+              "hero": "DragonKnight",
+              "team": "3",
+              "distance": 1173,
+              "hp": 650,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 2
+              }
+            },
+            {
+              "slot": 9,
+              "hero": "Warlock",
+              "team": "3",
+              "distance": 1357,
+              "hp": 677,
+              "mana": 399.00037,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 2
+              }
+            }
+          ]
+        },
+        {
+          "t": 43.667,
+          "near": [
+            {
+              "slot": 3,
+              "hero": "ShadowShaman",
+              "team": "2",
+              "distance": 531,
+              "hp": 671,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 4
+              }
+            },
+            {
+              "slot": 6,
+              "hero": "DragonKnight",
+              "team": "3",
+              "distance": 1240,
+              "hp": 661,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 4
+              }
+            },
+            {
+              "slot": 9,
+              "hero": "Warlock",
+              "team": "3",
+              "distance": 1452,
+              "hp": 680,
+              "mana": 399.00037,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 4
+              }
+            }
+          ]
+        },
+        {
+          "t": 45.667,
+          "near": [
+            {
+              "slot": 3,
+              "hero": "ShadowShaman",
+              "team": "2",
+              "distance": 531,
+              "hp": 678,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 22
+              }
+            },
+            {
+              "slot": 6,
+              "hero": "DragonKnight",
+              "team": "3",
+              "distance": 1170,
+              "hp": 671,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 5
+              }
+            },
+            {
+              "slot": 9,
+              "hero": "Warlock",
+              "team": "3",
+              "distance": 1452,
+              "hp": 680,
+              "mana": 399.00037,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 1,
+                "m_iTotalEarnedXP": 5
+              }
+            }
+          ]
+        },
+        {
+          "t": 47.667,
+          "near": [
+            {
+              "slot": 3,
+              "hero": "ShadowShaman",
+              "team": "2",
+              "distance": 531,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 24
+              }
+            },
+            {
+              "slot": 6,
+              "hero": "DragonKnight",
+              "team": "3",
+              "distance": 1189,
+              "hp": 682,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 7
+              }
+            },
+            {
+              "slot": 9,
+              "hero": "Warlock",
+              "team": "3",
+              "distance": 1452,
+              "hp": 680,
+              "mana": 399.00037,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 1,
+                "m_iTotalEarnedXP": 7
+              }
+            }
+          ]
+        },
+        {
+          "t": 50.667,
+          "near": [
+            {
+              "slot": 3,
+              "hero": "ShadowShaman",
+              "team": "2",
+              "distance": 425,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 26
+              }
+            },
+            {
+              "slot": 6,
+              "hero": "DragonKnight",
+              "team": "3",
+              "distance": 1060,
+              "hp": 698,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 9
+              }
+            },
+            {
+              "slot": 9,
+              "hero": "Warlock",
+              "team": "3",
+              "distance": 1296,
+              "hp": 680,
+              "mana": 399.00037,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 1,
+                "m_iTotalEarnedXP": 9
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 385,
+      "hero": "DragonKnight",
+      "a": 93.667,
+      "b": 104.667,
+      "samples": [
+        {
+          "t": 93.667,
+          "hp": 760,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "7324732",
+              "team": "2",
+              "distance": 108,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "12059239",
+              "team": "2",
+              "distance": 291,
+              "hp": 342,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12322090",
+              "team": "2",
+              "distance": 296,
+              "hp": 517,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "13501927",
+              "team": "2",
+              "distance": 320,
+              "hp": 532,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16695752",
+              "team": "3",
+              "distance": 380,
+              "hp": 458,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11583583",
+              "team": "3",
+              "distance": 382,
+              "hp": 499,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 95.667,
+          "hp": 760,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "7324732",
+              "team": "2",
+              "distance": 105,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "12059239",
+              "team": "2",
+              "distance": 287,
+              "hp": 200,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12322090",
+              "team": "2",
+              "distance": 304,
+              "hp": 518,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "13501927",
+              "team": "2",
+              "distance": 304,
+              "hp": 492,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11583583",
+              "team": "3",
+              "distance": 373,
+              "hp": 395,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "3327262",
+              "team": "3",
+              "distance": 376,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 97.667,
+          "hp": 760,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "12059239",
+              "team": "2",
+              "distance": 183,
+              "hp": 61,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "13501927",
+              "team": "2",
+              "distance": 204,
+              "hp": 452,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12322090",
+              "team": "2",
+              "distance": 205,
+              "hp": 519,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "7324732",
+              "team": "2",
+              "distance": 208,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "11583583",
+              "team": "3",
+              "distance": 270,
+              "hp": 296,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16695752",
+              "team": "3",
+              "distance": 277,
+              "hp": 306,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 99.667,
+          "hp": 615,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "7324732",
+              "team": "2",
+              "distance": 152,
+              "hp": 176,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "13501927",
+              "team": "2",
+              "distance": 438,
+              "hp": 271,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16695752",
+              "team": "3",
+              "distance": 443,
+              "hp": 288,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12322090",
+              "team": "2",
+              "distance": 501,
+              "hp": 469,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11583583",
+              "team": "3",
+              "distance": 504,
+              "hp": 209,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "3327262",
+              "team": "3",
+              "distance": 510,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 101.667,
+          "hp": 544,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "7324732",
+              "team": "2",
+              "distance": 152,
+              "hp": 180,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "3327262",
+              "team": "3",
+              "distance": 370,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "13501927",
+              "team": "2",
+              "distance": 438,
+              "hp": 173,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16695752",
+              "team": "3",
+              "distance": 443,
+              "hp": 260,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12322090",
+              "team": "2",
+              "distance": 501,
+              "hp": 401,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11583583",
+              "team": "3",
+              "distance": 504,
+              "hp": 176,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 104.667,
+          "hp": 464,
+          "range": 150.0,
+          "waves": [
+            {
+              "handle": "7324732",
+              "team": "2",
+              "distance": 123,
+              "hp": 186,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "3327262",
+              "team": "3",
+              "distance": 455,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11583583",
+              "team": "3",
+              "distance": 534,
+              "hp": 177,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12322090",
+              "team": "2",
+              "distance": 536,
+              "hp": 268,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "16695752",
+              "team": "3",
+              "distance": 605,
+              "hp": 163,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "6865982",
+              "team": "3",
+              "distance": 885,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        }
+      ],
+      "nearbyHeroes": [
+        {
+          "t": 93.667,
+          "near": [
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 751,
+              "hp": 740,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 802,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            }
+          ]
+        },
+        {
+          "t": 95.667,
+          "near": [
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 739,
+              "hp": 740,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 1
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 825,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 1
+              }
+            }
+          ]
+        },
+        {
+          "t": 97.667,
+          "near": [
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 369,
+              "hp": 740,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 3
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 584,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 3
+              }
+            }
+          ]
+        },
+        {
+          "t": 99.667,
+          "near": [
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 596,
+              "hp": 740,
+              "mana": 220.00021,
+              "income": {
+                "m_iCreepKillGold": 38,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 33
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 489,
+              "hp": 709,
+              "mana": 382.00037,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 33
+              }
+            }
+          ]
+        },
+        {
+          "t": 101.667,
+          "near": [
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 789,
+              "hp": 740,
+              "mana": 222.00021,
+              "income": {
+                "m_iCreepKillGold": 38,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 34
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 489,
+              "hp": 708,
+              "mana": 260.00024,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 34
+              }
+            }
+          ]
+        },
+        {
+          "t": 104.667,
+          "near": [
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 259,
+              "hp": 740,
+              "mana": 226.00021,
+              "income": {
+                "m_iCreepKillGold": 76,
+                "m_iLastHitCount": 2,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 65
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 517,
+              "hp": 679,
+              "mana": 265.00024,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 65
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 386,
+      "hero": "Sniper",
+      "a": 25.667,
+      "b": 35.667,
+      "samples": [
+        {
+          "t": 25.667,
+          "hp": 660,
+          "range": 550.0,
+          "waves": [
+            {
+              "handle": "14615293",
+              "team": "2",
+              "distance": 87,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7947786",
+              "team": "3",
+              "distance": 374,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "902656",
+              "team": "2",
+              "distance": 379,
+              "hp": 47,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10912598",
+              "team": "2",
+              "distance": 427,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "14009178",
+              "team": "3",
+              "distance": 440,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11862276",
+              "team": "2",
+              "distance": 496,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 27.667,
+          "hp": 660,
+          "range": 550.0,
+          "waves": [
+            {
+              "handle": "14615293",
+              "team": "2",
+              "distance": 33,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7947786",
+              "team": "3",
+              "distance": 407,
+              "hp": 518,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10912598",
+              "team": "2",
+              "distance": 430,
+              "hp": 531,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "14009178",
+              "team": "3",
+              "distance": 473,
+              "hp": 513,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11862276",
+              "team": "2",
+              "distance": 493,
+              "hp": 496,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "2097998",
+              "team": "3",
+              "distance": 838,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 29.667,
+          "hp": 660,
+          "range": 550.0,
+          "waves": [
+            {
+              "handle": "14615293",
+              "team": "2",
+              "distance": 62,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7947786",
+              "team": "3",
+              "distance": 415,
+              "hp": 452,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10912598",
+              "team": "2",
+              "distance": 448,
+              "hp": 492,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "14009178",
+              "team": "3",
+              "distance": 484,
+              "hp": 437,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11862276",
+              "team": "2",
+              "distance": 508,
+              "hp": 392,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "2097998",
+              "team": "3",
+              "distance": 850,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 31.667,
+          "hp": 660,
+          "range": 550.0,
+          "waves": [
+            {
+              "handle": "14615293",
+              "team": "2",
+              "distance": 67,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7947786",
+              "team": "3",
+              "distance": 340,
+              "hp": 393,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10912598",
+              "team": "2",
+              "distance": 381,
+              "hp": 457,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "14009178",
+              "team": "3",
+              "distance": 410,
+              "hp": 366,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11862276",
+              "team": "2",
+              "distance": 438,
+              "hp": 298,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "2097998",
+              "team": "3",
+              "distance": 776,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 33.667,
+          "hp": 660,
+          "range": 550.0,
+          "waves": [
+            {
+              "handle": "14615293",
+              "team": "2",
+              "distance": 59,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7947786",
+              "team": "3",
+              "distance": 340,
+              "hp": 326,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10912598",
+              "team": "2",
+              "distance": 377,
+              "hp": 418,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "14009178",
+              "team": "3",
+              "distance": 409,
+              "hp": 293,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11862276",
+              "team": "2",
+              "distance": 435,
+              "hp": 196,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "2097998",
+              "team": "3",
+              "distance": 775,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 35.667,
+          "hp": 660,
+          "range": 550.0,
+          "waves": [
+            {
+              "handle": "14615293",
+              "team": "2",
+              "distance": 99,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7947786",
+              "team": "3",
+              "distance": 325,
+              "hp": 264,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10912598",
+              "team": "2",
+              "distance": 376,
+              "hp": 378,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "14009178",
+              "team": "3",
+              "distance": 396,
+              "hp": 217,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11862276",
+              "team": "2",
+              "distance": 429,
+              "hp": 90,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "2097998",
+              "team": "3",
+              "distance": 762,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        }
+      ],
+      "nearbyHeroes": [
+        {
+          "t": 25.667,
+          "near": [
+            {
+              "slot": 5,
+              "hero": "Sniper",
+              "team": "3",
+              "distance": 872,
+              "hp": 660,
+              "mana": 303.00027,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            }
+          ]
+        },
+        {
+          "t": 27.667,
+          "near": [
+            {
+              "slot": 5,
+              "hero": "Sniper",
+              "team": "3",
+              "distance": 898,
+              "hp": 660,
+              "mana": 303.00027,
+              "income": {
+                "m_iCreepKillGold": 36,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 59
+              }
+            }
+          ]
+        },
+        {
+          "t": 29.667,
+          "near": [
+            {
+              "slot": 5,
+              "hero": "Sniper",
+              "team": "3",
+              "distance": 943,
+              "hp": 660,
+              "mana": 303.00027,
+              "income": {
+                "m_iCreepKillGold": 36,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 60
+              }
+            }
+          ]
+        },
+        {
+          "t": 31.667,
+          "near": [
+            {
+              "slot": 5,
+              "hero": "Sniper",
+              "team": "3",
+              "distance": 866,
+              "hp": 660,
+              "mana": 303.00027,
+              "income": {
+                "m_iCreepKillGold": 36,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 62
+              }
+            }
+          ]
+        },
+        {
+          "t": 33.667,
+          "near": [
+            {
+              "slot": 5,
+              "hero": "Sniper",
+              "team": "3",
+              "distance": 890,
+              "hp": 660,
+              "mana": 303.00027,
+              "income": {
+                "m_iCreepKillGold": 36,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 63
+              }
+            }
+          ]
+        },
+        {
+          "t": 35.667,
+          "near": [
+            {
+              "slot": 5,
+              "hero": "Sniper",
+              "team": "3",
+              "distance": 876,
+              "hp": 660,
+              "mana": 303.00027,
+              "income": {
+                "m_iCreepKillGold": 36,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 65
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 386,
+      "hero": "Warlock",
+      "a": 39.667,
+      "b": 50.667,
+      "samples": [
+        {
+          "t": 39.667,
+          "hp": 672,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "115536",
+              "team": "2",
+              "distance": 322,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7456270",
+              "team": "3",
+              "distance": 586,
+              "hp": 362,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "15615494",
+              "team": "3",
+              "distance": 616,
+              "hp": 485,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "6472540",
+              "team": "2",
+              "distance": 700,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "4261378",
+              "team": "2",
+              "distance": 774,
+              "hp": 400,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "1950546",
+              "team": "3",
+              "distance": 1121,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 41.667,
+          "hp": 678,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "115536",
+              "team": "2",
+              "distance": 322,
+              "hp": 278,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7456270",
+              "team": "3",
+              "distance": 416,
+              "hp": 363,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "15615494",
+              "team": "3",
+              "distance": 797,
+              "hp": 452,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "6472540",
+              "team": "2",
+              "distance": 870,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "4261378",
+              "team": "2",
+              "distance": 1109,
+              "hp": 301,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "1950546",
+              "team": "3",
+              "distance": 1121,
+              "hp": 278,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 43.667,
+          "hp": 680,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "115536",
+              "team": "2",
+              "distance": 431,
+              "hp": 241,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7456270",
+              "team": "3",
+              "distance": 527,
+              "hp": 364,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "15615494",
+              "team": "3",
+              "distance": 910,
+              "hp": 347,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "6472540",
+              "team": "2",
+              "distance": 984,
+              "hp": 511,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "4261378",
+              "team": "2",
+              "distance": 1225,
+              "hp": 235,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "1950546",
+              "team": "3",
+              "distance": 1239,
+              "hp": 239,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 45.667,
+          "hp": 680,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "115536",
+              "team": "2",
+              "distance": 431,
+              "hp": 202,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7456270",
+              "team": "3",
+              "distance": 527,
+              "hp": 365,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "15615494",
+              "team": "3",
+              "distance": 910,
+              "hp": 246,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "6472540",
+              "team": "2",
+              "distance": 984,
+              "hp": 473,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "4261378",
+              "team": "2",
+              "distance": 1225,
+              "hp": 167,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "1950546",
+              "team": "3",
+              "distance": 1239,
+              "hp": 201,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 47.667,
+          "hp": 680,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "115536",
+              "team": "2",
+              "distance": 431,
+              "hp": 163,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7456270",
+              "team": "3",
+              "distance": 527,
+              "hp": 366,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "15615494",
+              "team": "3",
+              "distance": 910,
+              "hp": 148,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "6472540",
+              "team": "2",
+              "distance": 984,
+              "hp": 440,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "4261378",
+              "team": "2",
+              "distance": 1225,
+              "hp": 99,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "1950546",
+              "team": "3",
+              "distance": 1239,
+              "hp": 162,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 50.667,
+          "hp": 680,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "115536",
+              "team": "2",
+              "distance": 431,
+              "hp": 106,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "7456270",
+              "team": "3",
+              "distance": 527,
+              "hp": 333,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "6472540",
+              "team": "2",
+              "distance": 1153,
+              "hp": 375,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "1950546",
+              "team": "3",
+              "distance": 1239,
+              "hp": 146,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        }
+      ],
+      "nearbyHeroes": [
+        {
+          "t": 39.667,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 519,
+              "hp": 711,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 1471,
+              "hp": 692,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 1073,
+              "hp": 674,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            }
+          ]
+        },
+        {
+          "t": 41.667,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 478,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 2
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 1244,
+              "hp": 699,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 2
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 1402,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 2
+              }
+            }
+          ]
+        },
+        {
+          "t": 43.667,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 551,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 4
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 1576,
+              "hp": 707,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 4
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 1456,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 4
+              }
+            }
+          ]
+        },
+        {
+          "t": 45.667,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 551,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 5
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 1637,
+              "hp": 716,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 5
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 1461,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 5
+              }
+            }
+          ]
+        },
+        {
+          "t": 47.667,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 551,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 7
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 1637,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 7
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 1354,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 7
+              }
+            }
+          ]
+        },
+        {
+          "t": 50.667,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 585,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 39,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 37
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 1230,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 37
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 1079,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 38,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 37
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 387,
+      "hero": "Warlock",
+      "a": 31.267,
+      "b": 43.267,
+      "samples": [
+        {
+          "t": 31.267,
+          "hp": 680,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "12911793",
+              "team": "2",
+              "distance": 267,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "11289741",
+              "team": "2",
+              "distance": 304,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10470551",
+              "team": "2",
+              "distance": 334,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "13010085",
+              "team": "2",
+              "distance": 400,
+              "hp": 390,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12600479",
+              "team": "3",
+              "distance": 402,
+              "hp": 514,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "15910033",
+              "team": "3",
+              "distance": 466,
+              "hp": 480,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 33.267,
+          "hp": 680,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "12911793",
+              "team": "2",
+              "distance": 284,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "11289741",
+              "team": "2",
+              "distance": 323,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10470551",
+              "team": "2",
+              "distance": 355,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12600479",
+              "team": "3",
+              "distance": 421,
+              "hp": 437,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "13010085",
+              "team": "2",
+              "distance": 422,
+              "hp": 208,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "15910033",
+              "team": "3",
+              "distance": 486,
+              "hp": 379,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 35.267,
+          "hp": 680,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "12911793",
+              "team": "2",
+              "distance": 278,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "11289741",
+              "team": "2",
+              "distance": 361,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10470551",
+              "team": "2",
+              "distance": 389,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "13010085",
+              "team": "2",
+              "distance": 455,
+              "hp": 33,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12600479",
+              "team": "3",
+              "distance": 458,
+              "hp": 358,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "15910033",
+              "team": "3",
+              "distance": 522,
+              "hp": 273,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 37.267,
+          "hp": 680,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "12911793",
+              "team": "2",
+              "distance": 164,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "11289741",
+              "team": "2",
+              "distance": 378,
+              "hp": 516,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10470551",
+              "team": "2",
+              "distance": 384,
+              "hp": 478,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "15910033",
+              "team": "3",
+              "distance": 425,
+              "hp": 208,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12600479",
+              "team": "3",
+              "distance": 457,
+              "hp": 282,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "7226507",
+              "team": "3",
+              "distance": 473,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 39.267,
+          "hp": 680,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "12911793",
+              "team": "2",
+              "distance": 164,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "11289741",
+              "team": "2",
+              "distance": 378,
+              "hp": 453,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10470551",
+              "team": "2",
+              "distance": 384,
+              "hp": 372,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "15910033",
+              "team": "3",
+              "distance": 425,
+              "hp": 146,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "12600479",
+              "team": "3",
+              "distance": 457,
+              "hp": 207,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "7226507",
+              "team": "3",
+              "distance": 473,
+              "hp": 550,
+              "maxhp": 550,
+              "unit": ""
+            }
+          ]
+        },
+        {
+          "t": 43.267,
+          "hp": 680,
+          "range": 600.0,
+          "waves": [
+            {
+              "handle": "12911793",
+              "team": "2",
+              "distance": 122,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            },
+            {
+              "handle": "12600479",
+              "team": "3",
+              "distance": 408,
+              "hp": 78,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "7226507",
+              "team": "3",
+              "distance": 468,
+              "hp": 522,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11289741",
+              "team": "2",
+              "distance": 499,
+              "hp": 329,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "10470551",
+              "team": "2",
+              "distance": 503,
+              "hp": 201,
+              "maxhp": 550,
+              "unit": ""
+            },
+            {
+              "handle": "11584687",
+              "team": "3",
+              "distance": 867,
+              "hp": 300,
+              "maxhp": 300,
+              "unit": ""
+            }
+          ]
+        }
+      ],
+      "nearbyHeroes": [
+        {
+          "t": 31.267,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 517,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 930,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 920,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 0
+              }
+            }
+          ]
+        },
+        {
+          "t": 33.267,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 540,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 1
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 1159,
+              "hp": 699,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 1
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 934,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 1
+              }
+            }
+          ]
+        },
+        {
+          "t": 35.267,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 473,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 3
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 1185,
+              "hp": 707,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 3
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 850,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 3
+              }
+            }
+          ]
+        },
+        {
+          "t": 37.267,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 427,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 4
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 985,
+              "hp": 715,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 32
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 1034,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 35,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 32
+              }
+            }
+          ]
+        },
+        {
+          "t": 39.267,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 411,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 6
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 982,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 34
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 956,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 35,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 34
+              }
+            }
+          ]
+        },
+        {
+          "t": 43.267,
+          "near": [
+            {
+              "slot": 1,
+              "hero": "DragonKnight",
+              "team": "2",
+              "distance": 385,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 39,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 37
+              }
+            },
+            {
+              "slot": 7,
+              "hero": "SkeletonKing",
+              "team": "3",
+              "distance": 876,
+              "hp": 720,
+              "mana": 315.0003,
+              "income": {
+                "m_iCreepKillGold": 0,
+                "m_iLastHitCount": 0,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 37
+              }
+            },
+            {
+              "slot": 8,
+              "hero": "ShadowShaman",
+              "team": "3",
+              "distance": 839,
+              "hp": 680,
+              "mana": 435.00043,
+              "income": {
+                "m_iCreepKillGold": 35,
+                "m_iLastHitCount": 1,
+                "m_iDenyCount": 0,
+                "m_iTotalEarnedXP": 37
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "No5/10 cutoff in these3 controlled recordings; economic gate not evaluated",
+    "Short low-HP snapshots do not establish early prediction failure; readiness, attack point and projectile arrival must fit",
+    "R386 primary death occurred under forced Rune bid and suppressed dispatchers; not normal production mortality",
+    "Spectator geometry is not proof a target was visible to a live Bot; live read-only traces retain this distinction"
+  ],
+  "conclusion": "Within retained full recordings and current-code static boundaries, no additional reproducible Lua defect confirmed. Existing South Water fault is implemented and offline-covered; proceed to ordinary10min only after frozen source/observer rebase checks."
+}
