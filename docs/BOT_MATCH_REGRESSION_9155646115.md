@@ -93,3 +93,7 @@ R403仅补hero追塔、R404又在Lane/推塔/交回上表现出同一非试点�
 |34|10:03.800–10:03.800|我术士死亡；小Y/shadow_shaman_ether_shock 179、小Y/dota_unknown 73、npc_dota_badguys_tower1_top/dota_unknown 517、npc_dota_creep_badguys_melee/dota_unknown 92、npc_dota_creep_badguys_ranged/dota_unknown 45、小Y/shadow_shaman_shackles 72、骷髅王/skeleton_king_hellfire_blast 126、骷髅王/dota_unknown 30|603.8尾段不回填10分，且在最后PR快照603.133之后；其余四次与PR死亡一致。|
 
 [原始指标与逐窗证据](evidence/xingyi-9155646115.json)。大文件滚动只留最近三局，源码、冻结来源和轻量报告继续保留。下一局须先完成上述责任重整及离线复核，阶段目标保持进行中。
+
+赛后按滚动规则删除过期R401的16个大文件 **1,097,377,486字节（约1.02GiB）**；R402/R403/R404六份录像/日志SHA前后均核验，轻量报告和冻结源码保留。过期客户端日志与归档SHA不同，未删。[清理与恢复验证](evidence/xingyi-r404-retention.json)
+
+下一步按[最小完整安全职责重整契约](BOT_SIDE_LANE_SAFETY_REWRITE_R404.md)实施，尚未实现，不连开。
