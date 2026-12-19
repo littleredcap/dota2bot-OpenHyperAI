@@ -75,9 +75,10 @@ local function traceRune(event,candidate)
         candidate and candidate.status or -1,candidate and candidate.distance or -1,
         candidate and candidate.deadline or -1,candidate and candidate.phase or "none",tostring(bot:GetCurrentActionType()),bot:NumQueuedActions(),position.x,position.y))
 end
-local function protectingAttack()
-    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK then return false end
-    local target=bot:GetAttackTarget()
+local function protectingAttack(actor)
+    actor=actor or bot
+    if actor:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK then return false end
+    local target=actor:GetAttackTarget()
     return target ~= nil and not target:IsNull() and target:CanBeSeen() and target:IsAlive()
 end
 
@@ -211,8 +212,7 @@ function X.SelectPostHornRune()
         local distance=GetUnitToLocationDistance(bot,loc)
         if distance<=maxDistance and (distance<=contactRange or not bot:IsRooted())
             and not X.IsHumanPlayerNearby(loc)
-            and not X.IsPingedByHumanPlayer(loc) and not X.IsThereMidlaner(loc)
-            and not X.IsThereCarry(loc) and X.IsTheClosestOne(loc) then
+            and not X.IsPingedByHumanPlayer(loc) and X.IsTheClosestOne(loc) then
             local status=GetRuneStatus(id)
             local bounty=id==RUNE_BOUNTY_1 or id==RUNE_BOUNTY_2
             -- Build 7029: both jungle bounty points refresh every four
@@ -577,7 +577,6 @@ end
 
 function X.IsHumanPlayerNearby(runeLoc)
 	
-	if IsPlayerBot(teamPlayers[1]) then return false end
 	
 	for k,v in pairs(teamPlayers)
 	do
@@ -599,7 +598,6 @@ end
 
 function X.IsPingedByHumanPlayer(runeLoc)
 
-	if IsPlayerBot(teamPlayers[1]) then return false end
 
 	local listPings = {}
 	local dist2 = GetUnitToLocationDistance(bot, runeLoc)
@@ -620,75 +618,68 @@ function X.IsPingedByHumanPlayer(runeLoc)
 	return false
 end
 
+-- Rank one publicly available actor, rather than independently vetoing
+-- a mid for a carry and the carry for the mid. The selected Rune Think
+-- still revalidates its own threat, episode, target and action locks.
+-- No teammate path query, foreign safety-controller call or claim write.
+function X.IsRuneActorAvailable(actor,runeLoc)
+    if actor==nil or actor:IsNull() or not actor:IsAlive() or actor:IsIllusion() or not actor:IsBot()
+        or actor:HasModifier("modifier_arc_warden_tempest_double") then return false end
+    local distance=GetUnitToLocationDistance(actor,runeLoc)
+    if distance>ProxDist or (distance>contactRange and actor:IsRooted())
+        or not X.IsSuitableToPickRune(actor) or protectingAttack(actor)
+        or actor:IsChanneling() or actor:IsCastingAbility() or actor:IsUsingAbility()
+        or (type(actor.IsStunned)=="function" and actor:IsStunned())
+        or (type(actor.IsNightmared)=="function" and actor:IsNightmared()) then return false end
+    -- A pending move/pickup from the already selected Rune mode is still
+    -- that actor's task. Think waits for its queue; another bidder must not
+    -- take it merely because the engine has not published the move yet.
+    local action=actor:GetCurrentActionType()
+    local nativePickup=action==BOT_ACTION_TYPE_PICK_UP_RUNE and distance<=contactRange
+    local admittedRune=actor:GetActiveMode()==BOT_MODE_RUNE
+    local pendingRune=admittedRune
+        and (action==BOT_ACTION_TYPE_MOVE_TO or action==BOT_ACTION_TYPE_PICK_UP_RUNE)
+    if actor:NumQueuedActions()>0 and not (pendingRune or nativePickup) then return false end
+    return true,distance,nativePickup,admittedRune
+end
+
 function X.IsTheClosestOne(r)
-	local minDist = GetUnitToLocationDistance(bot, r)
-	local closest = bot
-	for k,v in pairs(teamPlayers)
-	do	
-		local member = GetTeamMember(k)
-		if  member ~= nil and not member:IsIllusion() and member:IsAlive() then
-			local dist = GetUnitToLocationDistance(member, r)
-			if dist < minDist then
-				minDist = dist
-				closest = member
-			end
-		end
-	end
-	return closest == bot
+    local power=not X.IsNotPowerRune(r)
+    local chosen,bestRank,bestDistance,bestPlayer
+    for k,player in pairs(teamPlayers) do
+        local actor=GetTeamMember(k)
+        -- An unselected teammate has no claim: its private episode or
+        -- safety admission may decline. Actual Rune mode admission alone
+        -- can arbitrate against our bid; Think reranks before its writer.
+        local ready,distance,nativePickup,admittedRune=X.IsRuneActorAvailable(actor,r)
+        if ready and (actor==bot or admittedRune or nativePickup) then
+            local rank=2
+            if nativePickup then rank=-1
+            elseif power and distance<1200 then
+                if actor:GetAssignedLane()==LANE_MID then rank=0
+                elseif Role.CanBeSafeLaneCarry(actor:GetUnitName())
+                    and ((GetTeam()==TEAM_DIRE and actor:GetAssignedLane()==LANE_TOP)
+                        or (GetTeam()==TEAM_RADIANT and actor:GetAssignedLane()==LANE_BOT)) then rank=1 end
+            end
+            if chosen==nil or rank<bestRank or (rank==bestRank and (distance<bestDistance or (distance==bestDistance and player<bestPlayer))) then
+                chosen,bestRank,bestDistance,bestPlayer=actor,rank,distance,player
+            end
+        end
+    end
+    return chosen==bot
 end
 
-function X.IsThereMidlaner(runeLoc)
-
-	if X.IsNotPowerRune(runeLoc) then return false end
-
-	for k,v in pairs(teamPlayers)
-	do
-		local member = GetTeamMember(k)
-		if member ~= nil and not member:IsIllusion() and member:IsAlive() and member:GetAssignedLane() == LANE_MID then
-			local dist1 = GetUnitToLocationDistance(member, runeLoc)
-			local dist2 = GetUnitToLocationDistance(bot, runeLoc)
-			if dist2 < 1200 and dist1 < 1200 and bot:GetUnitName() ~= member:GetUnitName() then
-				return true
-			end
-		end
-	end
+function X.IsSuitableToPickRune(actor)
+	actor=actor or bot
+	local mode = actor:GetActiveMode()
+	local nEnemies = actor:GetNearbyHeroes(1300, true, BOT_MODE_NONE)
 	
-	return false
-end
-
-function X.IsThereCarry(runeLoc)
-		
-	if X.IsNotPowerRune(runeLoc) then return false end
-
-	for k,v in pairs(teamPlayers)
-	do
-		local member = GetTeamMember(k)
-		if member ~= nil 
-			and member:IsAlive() and Role.CanBeSafeLaneCarry(member:GetUnitName()) 
-		   and ( (GetTeam()==TEAM_DIRE and member:GetAssignedLane()==LANE_TOP) or (GetTeam()==TEAM_RADIANT and member:GetAssignedLane()==LANE_BOT)  )	
-		then
-			local dist1 = GetUnitToLocationDistance(member, runeLoc)
-			local dist2 = GetUnitToLocationDistance(bot, runeLoc)
-			if dist2 < 1200 and dist1 < 1200 and bot:GetUnitName() ~= member:GetUnitName() then
-				return true
-			end
-		end
-	end
-	
-	return false
-end
-
-function X.IsSuitableToPickRune()
-	
-	local mode = bot:GetActiveMode()
-	local nEnemies = bot:GetNearbyHeroes(1300, true, BOT_MODE_NONE)
-	
-	if ( mode == BOT_MODE_RETREAT and bot:GetActiveModeDesire() > BOT_MODE_DESIRE_HIGH )
-		or ( #nEnemies >= 1 and X.IsIBecameTheTarget(nEnemies) )
-		or ( bot:WasRecentlyDamagedByAnyHero(5.0) and mode == BOT_MODE_RETREAT )
-		or ( GetUnitToUnitDistance(bot, GetAncient(GetTeam())) < 2500 and DotaTime() > 0 )
-		or GetUnitToUnitDistance(bot, GetAncient(GetOpposingTeam())) < 4000 
-		or bot:HasModifier('modifier_item_shadow_amulet_fade')
+	if ( mode == BOT_MODE_RETREAT and actor:GetActiveModeDesire() > BOT_MODE_DESIRE_HIGH )
+		or ( #nEnemies >= 1 and X.IsIBecameTheTarget(nEnemies,actor) )
+		or ( actor:WasRecentlyDamagedByAnyHero(5.0) and mode == BOT_MODE_RETREAT )
+		or ( GetUnitToUnitDistance(actor, GetAncient(GetTeam())) < 2500 and DotaTime() > 0 )
+		or GetUnitToUnitDistance(actor, GetAncient(GetOpposingTeam())) < 4000
+		or actor:HasModifier('modifier_item_shadow_amulet_fade')
 	then
 		return false
 	end
@@ -698,11 +689,12 @@ function X.IsSuitableToPickRune()
 end
 
 
-function X.IsIBecameTheTarget(units)
+function X.IsIBecameTheTarget(units,actor)
+    actor=actor or bot
 	for _,u in pairs(units) 
 	do
 		if u:CanBeSeen()
-			and u:GetAttackTarget() == bot 
+			and u:GetAttackTarget() == actor
 		then
 			return true
 		end

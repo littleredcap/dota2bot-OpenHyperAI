@@ -127,6 +127,8 @@ for id=2,3 do
         s:run(240,1,750,'acquire')
         s=scene(id)
         s.allies[2]=s.unit(30,0)
+        s.env.BOT_MODE_RUNE=7
+        s.allies[2].GetActiveMode=function()return 7 end
         s.env.GetTeamPlayers=function()return {0,1}end
         s:run(236,0,750)
         s:run(240,1,750)

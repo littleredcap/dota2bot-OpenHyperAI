@@ -136,7 +136,7 @@ end)
 
 test('a queued spell prevents phase acquisition until an actual rune command',function()
  local s=fixture();s.now=113;run(s);s.now=120;available(s);s.bot.queued=1
- assert(s.rune.GetDesire()>0);local n=#s.actions;s.rune.Think();assert(#s.actions==n)
+ assert(s.rune.GetDesire()==0);local n=#s.actions;s.rune.Think();assert(#s.actions==n)
  s.now=130;s.bot.queued=0;run(s);s.now=131;s.bot.x=32;s.rune.Think()
  assert(s.actions[#s.actions][1]=='pickup')
 end)

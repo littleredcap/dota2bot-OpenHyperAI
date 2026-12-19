@@ -103,7 +103,7 @@
     "mode_laning_generic.lua": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
     "mode_outpost_generic.lua": "c33c7891aa2cd5d09d765a890357cbea49efebce9d289a4dcdc68af8ec48bd65",
     "mode_retreat_huskar.lua": "949ba5fd663dcbcee98f56746fdd8f96fafe66b5f3e8d43edc81c4841020faa3",
-    "mode_rune_generic.lua": "af1e18c34161e3494c07caab9fa2459c34b8df59d5b25fa7685f35e90eaf2d60",
+    "mode_rune_generic.lua": "0bb7720441e6787f903fb868e89c984e8418f59be99f83ce7ee41d812251ef2d",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
     "mode_team_roam_generic.lua": "5bad48dd79360a502208d9344d336b85f558f478c0c20f18e7efcb799371a4a7",
@@ -1997,6 +1997,13 @@
           "RUNE-NATIVE-ITEM-HANDOFF"
         ],
         "patchSha256": "c83dc0390c8a14386c96abb6355a36ce397891a5f984f9bdb9ddadfe34279f82"
+      },
+      {
+        "kind": "rune-actor-ownership",
+        "issues": [
+          "RUNE-ACTOR-OWNERSHIP"
+        ],
+        "patchSha256": "c5eccf75741bf36450b0e28a08c11baa694835f56d90a58234bd58fef8f54204"
       }
     ],
     "item_purchase_generic.lua": [
@@ -2032,33 +2039,34 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 184,
-    "luaTestEntries": 98,
-    "behaviorChecks": 4000,
+    "lua51Syntax": 185,
+    "luaTestEntries": 99,
+    "behaviorChecks": 4061,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 5,
     "liveMatchPassed": false,
-    "status": "Unified uncommitted lane-resource control admission:4000behaviors/184Lua5.1syntax/98entries,strict76source/53heroes pass;no build,new behavior unplayed.",
-    "expectedBehaviorChecks": 4000,
+    "status": "Rune actual actor arbitration:4061behaviors/185Lua5.1syntax/99entries,strict76source/53heroes pass;no build,new behavior unplayed.",
+    "expectedBehaviorChecks": 4061,
     "lastCompleteVerification": {
-      "behaviorParent": "b91a1d12ac8cd30f757b1c9f8fa0e4645aeb6545",
+      "behaviorParent": "ad8292fa08e1fb4a6b6fc480d3f8159b8e1612a5",
       "verifiedSourceSHA256": {
-        "FunLib/jmz_func.lua": "ee24b1f54bd63fd535cfadd6db6480b6ed0cf87d2ac66f37463cf4494fa54c98"
+        "mode_rune_generic.lua": "0bb7720441e6787f903fb868e89c984e8418f59be99f83ce7ee41d812251ef2d"
       },
-      "lua51Syntax": 184,
-      "luaTestEntries": 98,
-      "behaviorChecks": 4000,
-      "evidence": "docs/BOT_R392_R394_RESOURCE_REVIEW.md",
-      "fullLogSha256": "522d3fb0f299e1169c724a889a5d28346ce1db105db3c62c2fc7a1202ce7c822",
+      "lua51Syntax": 185,
+      "luaTestEntries": 99,
+      "behaviorChecks": 4061,
+      "evidence": "docs/BOT_R393_R395_RUNE_OWNER_REVIEW.md",
+      "fullLogSha256": "0109539c691b21bbe2648f02d0eaf1cbdc19b6c243a5c07ac438bfd6edc8aea5",
       "noBuild": true,
-      "newBehaviorLiveMatches": 0
+      "newBehaviorLiveMatches": 0,
+      "formatOnlyAfterSuite": true
     },
-    "targetedBehaviorChecks": 836,
-    "targetedLuaTestEntries": 12,
-    "modifiedLuaSyntaxChecks": 2,
+    "targetedBehaviorChecks": 304,
+    "targetedLuaTestEntries": 10,
+    "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
       "code": "f2669303cf394f2224a4c247c8b82c085454ca76",
       "targetedBehaviorChecks": 85,
@@ -2078,7 +2086,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "522d3fb0f299e1169c724a889a5d28346ce1db105db3c62c2fc7a1202ce7c822"
+    "fullLogSha256": "0109539c691b21bbe2648f02d0eaf1cbdc19b6c243a5c07ac438bfd6edc8aea5"
   },
   "liveMatches": [
     {

@@ -1,0 +1,223 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "ad8292fa08e1fb4a6b6fc480d3f8159b8e1612a5",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "af1e18c34161e3494c07caab9fa2459c34b8df59d5b25fa7685f35e90eaf2d60",
+      "resultSha256": "0bb7720441e6787f903fb868e89c984e8418f59be99f83ce7ee41d812251ef2d",
+      "issues": [
+        "RUNE-ACTOR-OWNERSHIP"
+      ],
+      "operations": [
+        {
+          "startLine": 77,
+          "before": [
+            "local function protectingAttack()\r\n",
+            "    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK then return false end\r\n",
+            "    local target=bot:GetAttackTarget()\r\n"
+          ],
+          "after": [
+            "local function protectingAttack(actor)\r\n",
+            "    actor=actor or bot\r\n",
+            "    if actor:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK then return false end\r\n",
+            "    local target=actor:GetAttackTarget()\r\n"
+          ]
+        },
+        {
+          "startLine": 213,
+          "before": [
+            "            and not X.IsPingedByHumanPlayer(loc) and not X.IsThereMidlaner(loc)\r\n",
+            "            and not X.IsThereCarry(loc) and X.IsTheClosestOne(loc) then\r\n"
+          ],
+          "after": [
+            "            and not X.IsPingedByHumanPlayer(loc) and X.IsTheClosestOne(loc) then\r\n"
+          ]
+        },
+        {
+          "startLine": 579,
+          "before": [
+            "\tif IsPlayerBot(teamPlayers[1]) then return false end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 601,
+          "before": [
+            "\tif IsPlayerBot(teamPlayers[1]) then return false end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 622,
+          "before": [
+            "function X.IsTheClosestOne(r)\r\n",
+            "\tlocal minDist = GetUnitToLocationDistance(bot, r)\r\n",
+            "\tlocal closest = bot\r\n",
+            "\tfor k,v in pairs(teamPlayers)\r\n",
+            "\tdo\t\r\n",
+            "\t\tlocal member = GetTeamMember(k)\r\n",
+            "\t\tif  member ~= nil and not member:IsIllusion() and member:IsAlive() then\r\n",
+            "\t\t\tlocal dist = GetUnitToLocationDistance(member, r)\r\n",
+            "\t\t\tif dist < minDist then\r\n",
+            "\t\t\t\tminDist = dist\r\n",
+            "\t\t\t\tclosest = member\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\treturn closest == bot\r\n"
+          ],
+          "after": [
+            "-- Rank one publicly available actor, rather than independently vetoing\r\n",
+            "-- a mid for a carry and the carry for the mid. The selected Rune Think\r\n",
+            "-- still revalidates its own threat, episode, target and action locks.\r\n",
+            "-- No teammate path query, foreign safety-controller call or claim write.\r\n",
+            "function X.IsRuneActorAvailable(actor,runeLoc)\r\n",
+            "    if actor==nil or actor:IsNull() or not actor:IsAlive() or actor:IsIllusion() or not actor:IsBot()\r\n",
+            "        or actor:HasModifier(\"modifier_arc_warden_tempest_double\") then return false end\r\n",
+            "    local distance=GetUnitToLocationDistance(actor,runeLoc)\r\n",
+            "    if distance>ProxDist or (distance>contactRange and actor:IsRooted())\r\n",
+            "        or not X.IsSuitableToPickRune(actor) or protectingAttack(actor)\r\n",
+            "        or actor:IsChanneling() or actor:IsCastingAbility() or actor:IsUsingAbility()\r\n",
+            "        or (type(actor.IsStunned)==\"function\" and actor:IsStunned())\r\n",
+            "        or (type(actor.IsNightmared)==\"function\" and actor:IsNightmared()) then return false end\r\n",
+            "    -- A pending move/pickup from the already selected Rune mode is still\r\n",
+            "    -- that actor's task. Think waits for its queue; another bidder must not\r\n",
+            "    -- take it merely because the engine has not published the move yet.\r\n",
+            "    local action=actor:GetCurrentActionType()\r\n",
+            "    local nativePickup=action==BOT_ACTION_TYPE_PICK_UP_RUNE and distance<=contactRange\r\n",
+            "    local admittedRune=actor:GetActiveMode()==BOT_MODE_RUNE\r\n",
+            "    local pendingRune=admittedRune\r\n",
+            "        and (action==BOT_ACTION_TYPE_MOVE_TO or action==BOT_ACTION_TYPE_PICK_UP_RUNE)\r\n",
+            "    if actor:NumQueuedActions()>0 and not (pendingRune or nativePickup) then return false end\r\n",
+            "    return true,distance,nativePickup,admittedRune\r\n"
+          ]
+        },
+        {
+          "startLine": 639,
+          "before": [
+            "function X.IsThereMidlaner(runeLoc)\r\n",
+            "\r\n",
+            "\tif X.IsNotPowerRune(runeLoc) then return false end\r\n",
+            "\r\n",
+            "\tfor k,v in pairs(teamPlayers)\r\n",
+            "\tdo\r\n",
+            "\t\tlocal member = GetTeamMember(k)\r\n",
+            "\t\tif member ~= nil and not member:IsIllusion() and member:IsAlive() and member:GetAssignedLane() == LANE_MID then\r\n",
+            "\t\t\tlocal dist1 = GetUnitToLocationDistance(member, runeLoc)\r\n",
+            "\t\t\tlocal dist2 = GetUnitToLocationDistance(bot, runeLoc)\r\n",
+            "\t\t\tif dist2 < 1200 and dist1 < 1200 and bot:GetUnitName() ~= member:GetUnitName() then\r\n",
+            "\t\t\t\treturn true\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\t\r\n",
+            "\treturn false\r\n"
+          ],
+          "after": [
+            "function X.IsTheClosestOne(r)\r\n",
+            "    local power=not X.IsNotPowerRune(r)\r\n",
+            "    local chosen,bestRank,bestDistance,bestPlayer\r\n",
+            "    for k,player in pairs(teamPlayers) do\r\n",
+            "        local actor=GetTeamMember(k)\r\n",
+            "        -- An unselected teammate has no claim: its private episode or\r\n",
+            "        -- safety admission may decline. Actual Rune mode admission alone\r\n",
+            "        -- can arbitrate against our bid; Think reranks before its writer.\r\n",
+            "        local ready,distance,nativePickup,admittedRune=X.IsRuneActorAvailable(actor,r)\r\n",
+            "        if ready and (actor==bot or admittedRune or nativePickup) then\r\n",
+            "            local rank=2\r\n",
+            "            if nativePickup then rank=-1\r\n",
+            "            elseif power and distance<1200 then\r\n",
+            "                if actor:GetAssignedLane()==LANE_MID then rank=0\r\n",
+            "                elseif Role.CanBeSafeLaneCarry(actor:GetUnitName())\r\n",
+            "                    and ((GetTeam()==TEAM_DIRE and actor:GetAssignedLane()==LANE_TOP)\r\n",
+            "                        or (GetTeam()==TEAM_RADIANT and actor:GetAssignedLane()==LANE_BOT)) then rank=1 end\r\n",
+            "            end\r\n",
+            "            if chosen==nil or rank<bestRank or (rank==bestRank and (distance<bestDistance or (distance==bestDistance and player<bestPlayer))) then\r\n",
+            "                chosen,bestRank,bestDistance,bestPlayer=actor,rank,distance,player\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return chosen==bot\r\n"
+          ]
+        },
+        {
+          "startLine": 658,
+          "before": [
+            "function X.IsThereCarry(runeLoc)\r\n",
+            "\t\t\r\n",
+            "\tif X.IsNotPowerRune(runeLoc) then return false end\r\n",
+            "\r\n",
+            "\tfor k,v in pairs(teamPlayers)\r\n",
+            "\tdo\r\n",
+            "\t\tlocal member = GetTeamMember(k)\r\n",
+            "\t\tif member ~= nil \r\n",
+            "\t\t\tand member:IsAlive() and Role.CanBeSafeLaneCarry(member:GetUnitName()) \r\n",
+            "\t\t   and ( (GetTeam()==TEAM_DIRE and member:GetAssignedLane()==LANE_TOP) or (GetTeam()==TEAM_RADIANT and member:GetAssignedLane()==LANE_BOT)  )\t\r\n",
+            "\t\tthen\r\n",
+            "\t\t\tlocal dist1 = GetUnitToLocationDistance(member, runeLoc)\r\n",
+            "\t\t\tlocal dist2 = GetUnitToLocationDistance(bot, runeLoc)\r\n",
+            "\t\t\tif dist2 < 1200 and dist1 < 1200 and bot:GetUnitName() ~= member:GetUnitName() then\r\n",
+            "\t\t\t\treturn true\r\n",
+            "\t\t\tend\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n"
+          ],
+          "after": [
+            "function X.IsSuitableToPickRune(actor)\r\n",
+            "\tactor=actor or bot\r\n",
+            "\tlocal mode = actor:GetActiveMode()\r\n",
+            "\tlocal nEnemies = actor:GetNearbyHeroes(1300, true, BOT_MODE_NONE)\r\n"
+          ]
+        },
+        {
+          "startLine": 677,
+          "before": [
+            "\treturn false\r\n",
+            "end\r\n",
+            "\r\n",
+            "function X.IsSuitableToPickRune()\r\n",
+            "\t\r\n",
+            "\tlocal mode = bot:GetActiveMode()\r\n",
+            "\tlocal nEnemies = bot:GetNearbyHeroes(1300, true, BOT_MODE_NONE)\r\n",
+            "\t\r\n",
+            "\tif ( mode == BOT_MODE_RETREAT and bot:GetActiveModeDesire() > BOT_MODE_DESIRE_HIGH )\r\n",
+            "\t\tor ( #nEnemies >= 1 and X.IsIBecameTheTarget(nEnemies) )\r\n",
+            "\t\tor ( bot:WasRecentlyDamagedByAnyHero(5.0) and mode == BOT_MODE_RETREAT )\r\n",
+            "\t\tor ( GetUnitToUnitDistance(bot, GetAncient(GetTeam())) < 2500 and DotaTime() > 0 )\r\n",
+            "\t\tor GetUnitToUnitDistance(bot, GetAncient(GetOpposingTeam())) < 4000 \r\n",
+            "\t\tor bot:HasModifier('modifier_item_shadow_amulet_fade')\r\n"
+          ],
+          "after": [
+            "\tif ( mode == BOT_MODE_RETREAT and actor:GetActiveModeDesire() > BOT_MODE_DESIRE_HIGH )\r\n",
+            "\t\tor ( #nEnemies >= 1 and X.IsIBecameTheTarget(nEnemies,actor) )\r\n",
+            "\t\tor ( actor:WasRecentlyDamagedByAnyHero(5.0) and mode == BOT_MODE_RETREAT )\r\n",
+            "\t\tor ( GetUnitToUnitDistance(actor, GetAncient(GetTeam())) < 2500 and DotaTime() > 0 )\r\n",
+            "\t\tor GetUnitToUnitDistance(actor, GetAncient(GetOpposingTeam())) < 4000\r\n",
+            "\t\tor actor:HasModifier('modifier_item_shadow_amulet_fade')\r\n"
+          ]
+        },
+        {
+          "startLine": 700,
+          "before": [
+            "function X.IsIBecameTheTarget(units)\r\n"
+          ],
+          "after": [
+            "function X.IsIBecameTheTarget(units,actor)\r\n",
+            "    actor=actor or bot\r\n"
+          ]
+        },
+        {
+          "startLine": 704,
+          "before": [
+            "\t\t\tand u:GetAttackTarget() == bot \r\n"
+          ],
+          "after": [
+            "\t\t\tand u:GetAttackTarget() == actor\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
