@@ -86,7 +86,7 @@ local cases={
     {'queued order',function(x) x.bot.v.queued=1 end},
     {'cast',function(x) x.bot.v.casting=true end},
     {'channel',function(x) x.bot.v.channel=true end},
-    {'active ability',function(x) x.bot.v.active=skill('shadow_shaman_voodoo') end},
+    {'active ability',function(x) x.bot.v.active=skill('shadow_shaman_voodoo');x.bot.v.active.phase=true end},
     {'off lane',function(x) x.env.GetAmountAlongLane=function() return {distance=601} end end},
     {'no wave',function(x) x.friendly={} end},
     {'controlled creep',function(x) x.friendly[1].v.pid=1 end},

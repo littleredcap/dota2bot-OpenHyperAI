@@ -288,7 +288,7 @@ for _,case in ipairs({
     {'windup',function(s) s.bot.v.activity=1503 end},
     {'casting',function(s) s.bot.v.casting=true end},
     {'using',function(s) s.bot.v.using=true end},
-    {'ability active',function(s) s.bot.v.active={} end},
+    {'ability active',function(s) s.bot.v.active={IsInAbilityPhase=function()return true end} end},
     {'channel',function(s) s.bot.v.channel=true end},
     {'queued',function(s) s.bot.v.queued=1 end},
     {'root',function(s) s.bot.v.rooted=true end},

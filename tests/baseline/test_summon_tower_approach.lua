@@ -86,7 +86,7 @@ local cases={
     {'started attack',function(x) x.bot.v.activity=1503 end},
     {'queued spell',function(x) x.bot.v.queued=1 end},
     {'casting',function(x) x.bot.v.casting=true end},
-    {'ability windup',function(x) x.bot.GetCurrentActiveAbility=function() return {} end end},
+    {'ability windup',function(x) x.bot.GetCurrentActiveAbility=function() return {IsInAbilityPhase=function()return true end} end end},
     {'no raw target',function(x) x.bot.v.target=nil end},
     {'lane movement',function(x) x.bot.v.mode=1 end},
     {'ordinary move',function(x) x.bot.v.action=x.env.BOT_ACTION_TYPE_MOVE_TO end},

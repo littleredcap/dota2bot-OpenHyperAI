@@ -132,6 +132,17 @@ function J.HasQueuedAction( bot )
 	
 end
 
+-- A current ability handle alone is not a perpetual movement lock.
+-- Keep native casting/using/channeling and a positively observed own cast
+-- phase. An unavailable phase query supplies no extra commitment claim.
+function J.HasAbilityCommitment(bot)
+    if bot:IsCastingAbility() or bot:IsUsingAbility() or bot:IsChanneling() then return true end
+    local ability=bot:GetCurrentActiveAbility()
+    if not ability then return false end
+    local ok,phase=pcall(function()return ability:IsInAbilityPhase()end)
+    return ok and phase==true
+end
+
 function J.CanNotUseAction( bot, ignoreQueuedActions )
 
 	return not bot:IsAlive()
@@ -2906,7 +2917,7 @@ function J.RecheckLaneRetreatProgress(bot,risk)
         or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
         or not ACTIVITY_IDLE or bot:GetAnimActivity()~=ACTIVITY_IDLE
         or J.CanNotUseAction(bot) or bot:IsRooted()
-        or bot:GetCurrentActiveAbility() or bot:GetTarget() or bot:GetAttackTarget()
+        or J.HasAbilityCommitment(bot) or bot:GetTarget() or bot:GetAttackTarget()
         or bot:HasModifier("modifier_stunned") or not bot:WasRecentlyDamagedByAnyHero(2)
         or GetUnitToLocationDistance(bot,leg.departure)<laneRetreatArrivalDistance
         or GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance then return end
@@ -2990,7 +3001,7 @@ end
 
 local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach)
     if risk.disengage or bot:GetAttackTarget() or (bot:GetTarget() and not pursuing) or J.IsAttacking(bot)
-        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:GetCurrentActiveAbility() then
+        or J.CanNotUseAction(bot) or bot:IsRooted() or J.HasAbilityCommitment(bot) then
         return false
     end
     local cycle = bot:GetSecondsPerAttack()
@@ -3129,7 +3140,7 @@ local function summonTowerApproach(bot, selected)
     if (mode ~= BOT_MODE_ATTACK and not (selected and mode == BOT_MODE_TEAM_ROAM))
         or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or bot:GetAttackTarget()
         or J.IsAttacking(bot) or J.CanNotUseAction(bot) or bot:IsRooted()
-        or bot:GetCurrentActiveAbility() then return nil end
+        or J.HasAbilityCommitment(bot) then return nil end
     local target = bot:GetTarget()
     if not J.IsValid(target) or target:IsHero() or target:IsCourier()
         or target:GetTeam() ~= GetOpposingTeam() then return nil end
@@ -3297,7 +3308,7 @@ function J.LaneControlHit(bot,risk)
         or bot.publicLaneRetreat or bot:HasModifier("modifier_warlock_fatal_bonds")
         or bot:HasModifier("modifier_flask_healing") or J.GetHP(bot)<0.65 then return end
     local range=bot:GetAttackRange()
-    if bot:GetAttackTarget() or bot:GetCurrentActiveAbility()
+    if bot:GetAttackTarget() or J.HasAbilityCommitment(bot)
         or J.IsAttacking(bot) or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsDisarmed() then return end
     if range>320 then return laneRangedHit(bot,risk) end
     local mode=bot:GetActiveMode()
@@ -3519,7 +3530,7 @@ local function pursuitSafetyCandidate(bot,risk,at,selected)
     local picked = type(selected) == "table" and selected.pursuitTarget
     if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and picked))
         or not inSideLaneWindow(bot,at)
-        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or bot:GetCurrentActiveAbility()
+        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or J.HasAbilityCommitment(bot)
         or bot:GetAttackTarget() ~= nil then return nil end
     local meleeTrade=bot:GetAttackRange()<326 and risk.heroDamage>0 and bot:WasRecentlyDamagedByAnyHero(2.0)
     local hp,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
@@ -3668,7 +3679,7 @@ local function controlSafetyCandidate(bot,risk,at,selected)
     local melee=bot:GetAttackRange()<326
     if not inSideLaneWindow(bot,at) or risk.heroDamage<=0 or risk.disengage then return nil end
     if J.CanNotUseAction(bot) or J.IsAttacking(bot) or bot:IsRooted()
-        or bot:GetCurrentActiveAbility() or bot:GetAttackTarget() then return nil end
+        or J.HasAbilityCommitment(bot) or bot:GetAttackTarget() then return nil end
     local mode=bot:GetActiveMode()
     local picked=type(selected)=="table" and selected.controlExposure and selected
     local creepExit=contestedCreepApproach(bot,risk,at,picked)
@@ -3761,7 +3772,7 @@ local function checkLaneReturn(bot,risk,at,selected)
         or bot:GetTarget() or bot:GetAttackTarget()
         or (bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
             and not clearedRetreatHandoff(mode,bot:GetCurrentActionType(),picked))
-        or bot:GetCurrentActiveAbility()
+        or J.HasAbilityCommitment(bot)
         or bot:IsRooted() or J.CanNotUseAction(bot) or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     if GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance then return nil end
     local closing=false
@@ -3795,7 +3806,7 @@ local function towerReturnSafetyCandidate(bot,risk,at,selected)
         or (action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_IDLE
             and not (picked and action==BOT_ACTION_TYPE_NONE))
         or risk.disengage or risk.heroDamage>0 or risk.fieldPresent or risk.unknownField or risk.unknownProjectile
-        or bot:GetTarget() or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()
+        or bot:GetTarget() or bot:GetAttackTarget() or J.HasAbilityCommitment(bot)
         or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot)
         or bot:WasRecentlyDamagedByAnyHero(2) then
         bot.publicTowerContact=nil
@@ -3870,7 +3881,7 @@ end
 local function resumedLanePursuit(bot,risk,at,selected)
     local cast=bot.publicLaneEscapeSpell
     if not cast or at<=cast.at or at>=cast.untilAt or risk.disengage
-        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed() or bot:GetCurrentActiveAbility()
+        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed() or J.HasAbilityCommitment(bot)
         or J.IsAttacking(bot) or bot:GetAttackTarget() or not lowCrossfireReserve(bot,risk) then return end
     local pick=type(selected)=="table" and selected.afterEscape and selected
     local action,mode=bot:GetCurrentActionType(),bot:GetActiveMode()
@@ -3904,7 +3915,7 @@ end
 -- the original writer retains the existing emergency priority.
 local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     if risk.disengage or J.CanNotUseAction(bot) or bot:IsRooted()
-        or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() then return nil end
+        or J.IsAttacking(bot) or J.HasAbilityCommitment(bot) then return nil end
     local mode=bot:GetActiveMode()
     if mode~=BOT_MODE_LANING and mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_RETREAT
         and mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_EVASIVE_MANEUVERS
@@ -3970,7 +3981,7 @@ local function continueSideSafety(bot,risk,at,leg)
     -- do not use an impossible attack while disabled as a movement veto.
     if not risk.disengage and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve
         and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)
-        and not bot:IsHexed() and not bot:IsDisarmed() and not bot:GetCurrentActiveAbility()
+        and not bot:IsHexed() and not bot:IsDisarmed() and not J.HasAbilityCommitment(bot)
         and J.HasLaningCreepShot(bot,0.1,true) then
         risk.reentryLeg,risk.reentryOutcome=arrived and "arrived" or "walking","release-ready-creep"
         bot.publicLaneRetreat=nil
@@ -4060,7 +4071,7 @@ local function laneTradeExit(bot,risk,at,selected)
     -- Ordinary survival below does not require a creep or a hero whitelist.
     if eligibleForTradeRetreat(bot,at) and not risk.disengage
         and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)
-        and not bot:GetCurrentActiveAbility() then
+        and not J.HasAbilityCommitment(bot) then
         local reason=initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve)
         if reason then
             local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)

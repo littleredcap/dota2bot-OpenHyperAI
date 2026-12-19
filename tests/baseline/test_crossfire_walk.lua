@@ -193,7 +193,7 @@ for _,case in ipairs({
     {'raw target',function(s)s.bot.v.target=s.ss end},
     {'attack target',function(s)s.bot.v.attackTarget=s.ss end},
     {'windup',function(s)s.bot.v.activity=1503 end},
-    {'active ability',function(s)s.bot.v.active={} end},
+    {'active ability',function(s)s.bot.v.active={IsInAbilityPhase=function()return true end} end},
     {'casting',function(s)s.bot.v.casting=true end},
     {'channeling',function(s)s.bot.v.channel=true end},
     {'queued actions',function(s)s.bot.v.queued=1 end},

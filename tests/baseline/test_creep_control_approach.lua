@@ -133,7 +133,7 @@ local guards={
  {'our approach moves away from control',function(s)s.creep.v.x,s.creep.v.y=4900,-6300 end},
  {'attack windup',function(s)s.bot.v.activity=1503 end},
  {'attack target committed',function(s)s.bot.v.attackTarget=s.creep end},
- {'active spell',function(s)s.bot.v.active=s.tail end},
+ {'active spell',function(s)s.bot.v.active={IsInAbilityPhase=function()return true end} end},
  {'using spell',function(s)s.bot.v.using=true end},
  {'casting spell',function(s)s.bot.v.casting=true end},
  {'channeling',function(s)s.bot.v.channel=true end},
@@ -161,7 +161,7 @@ for _,row in ipairs(guards)do
  end)
 end
 for _,row in ipairs({
- {'new spell',function(s)s.bot.v.active=s.tail end},
+ {'new spell',function(s)s.bot.v.active={IsInAbilityPhase=function()return true end} end},
  {'new committed hit',function(s)s.bot.v.attackTarget=s.creep end},
  {'mana spent',function(s)s.dk.v.mana=0 end},
  {'target changed',function(s)s.bot.v.target=s.wl end},

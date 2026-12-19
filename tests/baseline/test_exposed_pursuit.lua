@@ -132,7 +132,7 @@ local guards={
     {'kill beats blast',fastHit},
     {'own windup',function(s) s.bot.v.activity=1503 end},
     {'attack started',function(s) s.bot.v.attackTarget=s.target end},
-    {'cast pending',function(s) s.bot.v.active=ability('dragon_knight_dragon_tail') end},
+    {'cast pending',function(s) s.bot.v.active=ability('dragon_knight_dragon_tail');s.bot.v.active.phase=true end},
     {'casting',function(s) s.bot.v.casting=true end},
     {'channeling',function(s) s.bot.v.channel=true end},
     {'queued',function(s) s.bot.v.queued=1 end},

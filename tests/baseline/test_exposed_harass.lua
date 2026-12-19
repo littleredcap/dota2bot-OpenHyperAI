@@ -249,7 +249,7 @@ for _,case in ipairs({
     {'casting',function(s) s.bot.v.casting=true end},
     {'using ability',function(s) s.bot.v.using=true end},
     {'channel',function(s) s.bot.v.channel=true end},
-    {'active ability',function(s) s.bot.v.active={} end},
+    {'active ability',function(s) s.bot.v.active={IsInAbilityPhase=function()return true end} end},
     {'queued',function(s) s.bot.v.queued=1 end},
     {'rooted',function(s) s.bot.v.rooted=true end},
     {'immune',function(s) s.bot.v.magicImmune=true end},

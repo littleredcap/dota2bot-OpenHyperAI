@@ -133,7 +133,7 @@ end
 for _,mode in ipairs({'active','retreat','teleport','attack cooldown','other attack','no second hero','other team'})do
     test('unavailable '..mode,function()
         local s=setup();s:free()
-        if mode=='active' then s.ss.v.active={}
+        if mode=='active' then s.ss.v.active={IsInAbilityPhase=function()return true end}
         elseif mode=='retreat' then s.ss.v.mode=4
         elseif mode=='teleport' then s.ss.v.modifiers={modifier_teleporting=true}
         elseif mode=='attack cooldown' then s.ss.v.last=s.game-.05

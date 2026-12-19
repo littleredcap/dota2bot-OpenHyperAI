@@ -6,13 +6,30 @@
   "files": {
     "FunLib/jmz_func.lua": {
       "baseSha256": "ad5e7b6c0b8288bf8763cd9120a806bf49cf14606f382c0a2e75c091fd7af612",
-      "resultSha256": "b59ec5fdd8cec2e82e6abc0c33aec9bcdeda0a185c003787ad82e8743899860d",
+      "resultSha256": "c80c5756e93f787cea40941620ab3706aa570adc55ae1d96af9d01b3a6c68445",
       "issues": [
         "SIDE-LANE-SAFETY-OWNER",
         "NONPILOT-RESERVE-EXIT",
         "EMERGENCY-REGULAR-HANDOFF"
       ],
       "operations": [
+        {
+          "startLine": 132,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- A current ability handle alone is not a perpetual movement lock.\r\n",
+            "-- Keep native casting/using/channeling and a positively observed own cast\r\n",
+            "-- phase. An unavailable phase query supplies no extra commitment claim.\r\n",
+            "function J.HasAbilityCommitment(bot)\r\n",
+            "    if bot:IsCastingAbility() or bot:IsUsingAbility() or bot:IsChanneling() then return true end\r\n",
+            "    local ability=bot:GetCurrentActiveAbility()\r\n",
+            "    if not ability then return false end\r\n",
+            "    local ok,phase=pcall(function()return ability:IsInAbilityPhase()end)\r\n",
+            "    return ok and phase==true\r\n"
+          ]
+        },
         {
           "startLine": 889,
           "before": [],
@@ -103,10 +120,39 @@
         {
           "startLine": 2888,
           "before": [
-            "        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed()\r\n"
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed()\r\n",
+            "        or bot:GetCurrentActiveAbility() or bot:GetTarget() or bot:GetAttackTarget()\r\n"
           ],
           "after": [
-            "        or J.CanNotUseAction(bot) or bot:IsRooted()\r\n"
+            "        or J.CanNotUseAction(bot) or bot:IsRooted()\r\n",
+            "        or J.HasAbilityCommitment(bot) or bot:GetTarget() or bot:GetAttackTarget()\r\n"
+          ]
+        },
+        {
+          "startLine": 2973,
+          "before": [
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:GetCurrentActiveAbility() then\r\n"
+          ],
+          "after": [
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or J.HasAbilityCommitment(bot) then\r\n"
+          ]
+        },
+        {
+          "startLine": 3112,
+          "before": [
+            "        or bot:GetCurrentActiveAbility() then return nil end\r\n"
+          ],
+          "after": [
+            "        or J.HasAbilityCommitment(bot) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3280,
+          "before": [
+            "    if bot:GetAttackTarget() or bot:GetCurrentActiveAbility()\r\n"
+          ],
+          "after": [
+            "    if bot:GetAttackTarget() or J.HasAbilityCommitment(bot)\r\n"
           ]
         },
         {
@@ -135,6 +181,15 @@
           ],
           "after": [
             "    if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and picked))\r\n"
+          ]
+        },
+        {
+          "startLine": 3502,
+          "before": [
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or bot:GetCurrentActiveAbility()\r\n"
+          ],
+          "after": [
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or J.HasAbilityCommitment(bot)\r\n"
           ]
         },
         {
@@ -179,6 +234,15 @@
           ],
           "after": [
             "    if not inSideLaneWindow(bot,at) or risk.heroDamage<=0 or risk.disengage then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3671,
+          "before": [
+            "        or bot:GetCurrentActiveAbility() or bot:GetAttackTarget() then return nil end\r\n"
+          ],
+          "after": [
+            "        or J.HasAbilityCommitment(bot) or bot:GetAttackTarget() then return nil end\r\n"
           ]
         },
         {
@@ -254,6 +318,15 @@
           ]
         },
         {
+          "startLine": 3815,
+          "before": [
+            "        or bot:GetCurrentActiveAbility()\r\n"
+          ],
+          "after": [
+            "        or J.HasAbilityCommitment(bot)\r\n"
+          ]
+        },
+        {
           "startLine": 3836,
           "before": [
             "local function uncoveredTowerReturn(bot,risk,at,previous,selected)\r\n"
@@ -290,6 +363,15 @@
           ]
         },
         {
+          "startLine": 3850,
+          "before": [
+            "        or bot:GetTarget() or bot:GetAttackTarget() or bot:GetCurrentActiveAbility()\r\n"
+          ],
+          "after": [
+            "        or bot:GetTarget() or bot:GetAttackTarget() or J.HasAbilityCommitment(bot)\r\n"
+          ]
+        },
+        {
           "startLine": 3881,
           "before": [
             "    if leg then\r\n",
@@ -303,6 +385,15 @@
             "    end\r\n"
           ],
           "after": []
+        },
+        {
+          "startLine": 3934,
+          "before": [
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed() or bot:GetCurrentActiveAbility()\r\n"
+          ],
+          "after": [
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or bot:IsHexed() or J.HasAbilityCommitment(bot)\r\n"
+          ]
         },
         {
           "startLine": 3963,
@@ -319,7 +410,7 @@
             "-- the original writer retains the existing emergency priority.\r\n",
             "local function ordinarySideSafetyCandidate(bot,risk,at,selected)\r\n",
             "    if risk.disengage or J.CanNotUseAction(bot) or bot:IsRooted()\r\n",
-            "        or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() then return nil end\r\n",
+            "        or J.IsAttacking(bot) or J.HasAbilityCommitment(bot) then return nil end\r\n",
             "    local mode=bot:GetActiveMode()\r\n",
             "    if mode~=BOT_MODE_LANING and mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_RETREAT\r\n",
             "        and mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_EVASIVE_MANEUVERS\r\n",
@@ -446,7 +537,7 @@
             "    -- do not use an impossible attack while disabled as a movement veto.\r\n",
             "    if not risk.disengage and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
             "        and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)\r\n",
-            "        and not bot:IsHexed() and not bot:IsDisarmed() and not bot:GetCurrentActiveAbility()\r\n",
+            "        and not bot:IsHexed() and not bot:IsDisarmed() and not J.HasAbilityCommitment(bot)\r\n",
             "        and J.HasLaningCreepShot(bot,0.1,true) then\r\n",
             "        risk.reentryLeg,risk.reentryOutcome=arrived and \"arrived\" or \"walking\",\"release-ready-creep\"\r\n",
             "        bot.publicLaneRetreat=nil\r\n",
@@ -655,7 +746,7 @@
             "    -- Ordinary survival below does not require a creep or a hero whitelist.\r\n",
             "    if eligibleForTradeRetreat(bot,at) and not risk.disengage\r\n",
             "        and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)\r\n",
-            "        and not bot:GetCurrentActiveAbility() then\r\n",
+            "        and not J.HasAbilityCommitment(bot) then\r\n",
             "        local reason=initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve)\r\n",
             "        if reason then\r\n",
             "            local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
@@ -803,7 +894,7 @@
     },
     "mode_team_roam_generic.lua": {
       "baseSha256": "5bad48dd79360a502208d9344d336b85f558f478c0c20f18e7efcb799371a4a7",
-      "resultSha256": "5dd20ed6ff628b85e66f4b25ed16eb96532c417768f4c458ab4529f20a9c43f5",
+      "resultSha256": "7092bade620026ba5cae33439a8bd779ffc8347677099d123ee83c2e8a92cce1",
       "issues": [
         "SIDE-LANE-SAFETY-OWNER",
         "NONPILOT-RESERVE-EXIT",
@@ -811,12 +902,21 @@
       ],
       "operations": [
         {
+          "startLine": 362,
+          "before": [
+            "            and not bot:IsRooted() and not J.IsAttacking(bot) then\r\n"
+          ],
+          "after": [
+            "            and not bot:IsRooted() and not J.IsAttacking(bot) and not J.HasAbilityCommitment(bot) then\r\n"
+          ]
+        },
+        {
           "startLine": 588,
           "before": [
             "        if J.CanNotUseAction(bot, emergency) or bot:IsRooted()\r\n"
           ],
           "after": [
-            "        if J.CanNotUseAction(bot, emergency) or bot:IsRooted() or bot:GetCurrentActiveAbility()\r\n"
+            "        if J.CanNotUseAction(bot, emergency) or bot:IsRooted() or J.HasAbilityCommitment(bot)\r\n"
           ]
         }
       ]

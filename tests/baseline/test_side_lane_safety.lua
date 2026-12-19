@@ -81,7 +81,7 @@ for _,name in ipairs({'warlock','dragon_knight','sniper','skeleton_king','shadow
 end
 for _,flag in ipairs({'casting','using','channel','stunned','nightmared','rooted','queued','active'}) do
  test('protected commitment '..flag,function()
-  local s=scene();s.bot.v[flag]=flag=='queued' and 1 or (flag=='active' and {} or true)
+  local s=scene();s.bot.v[flag]=flag=='queued' and 1 or (flag=='active' and {IsInAbilityPhase=function()return true end} or true)
   noMove(s)
  end)
 end
@@ -210,6 +210,40 @@ end)
 test('temporary invulnerability cannot preserve an expired lease',function()
  local s=scene();local leg=start(s);s.bot.v.invulnerable=true;s.clock=leg.deadline+.01
  assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat and #s.movements()==1)
+end)
+test('active ability before native cast flags cannot bid for another safety mode',function()
+ local s=scene();local leg=start(s);local deadline=leg.deadline
+ s.bot.v.mode,s.bot.v.action,s.bot.v.active=1,0,{IsInAbilityPhase=function()return true end}
+ assert(not s.bot:IsCastingAbility() and not s.bot:IsUsingAbility())
+ assert(s.roam.GetDesire()==0,'pending ability admitted safety mode')
+ s.roam.Think();assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg and leg.deadline==deadline)
+ s.bot.v.active=nil;s.clock=s.clock+.033333;s.bot.v.action=2
+ assert(s.roam.GetDesire()==1.1);s.bot.v.mode=16;s.roam.Think()
+ assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg and leg.deadline==deadline)
+end)
+test('a known released ability handle cannot veto a new ordinary safety exit',function()
+ local s=scene();s.bot.v.active={IsInAbilityPhase=function()return false end};start(s)
+end)
+test('a known released ability handle cannot stall an issued safety leg',function()
+ local s=scene();local leg=start(s);local deadline=leg.deadline
+ s.bot.v.mode,s.bot.v.action=1,0;s.bot.v.active={IsInAbilityPhase=function()return false end}
+ assert(s.roam.GetDesire()==1.1,'released handle held the safety mode')
+ s.bot.v.mode=16;s.roam.Think()
+ assert(#s.movements()==2 and s.movements()[2]==leg.destination and leg.deadline==deadline)
+end)
+test('a true own ability phase is protected before aggregate cast flags',function()
+ local s=scene();s.bot.v.active={IsInAbilityPhase=function()return true end};noMove(s)
+end)
+for _,flag in ipairs({'casting','using','channel'}) do
+ test('native '..flag..' owns the action despite a false phase result',function()
+  local s=scene();s.bot.v[flag]=true;s.bot.v.active={IsInAbilityPhase=function()return false end};noMove(s)
+ end)
+end
+test('a missing phase observation cannot invent a permanent movement lock',function()
+ local s=scene();s.bot.v.active={};start(s)
+end)
+test('a phase query error cannot invent a permanent movement lock',function()
+ local s=scene();s.bot.v.active={IsInAbilityPhase=function()error('unavailable own phase')end};start(s)
 end)
 for _,err in ipairs(failed)do print(err)end
 print(string.format('Shared side lane safety: %d passed, %d failed',passed,#failed))

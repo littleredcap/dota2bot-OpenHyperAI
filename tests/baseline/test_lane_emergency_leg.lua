@@ -245,7 +245,7 @@ for _,case in ipairs({
     {'casting',function(s) s.bot.v.casting=true end},
     {'channeling',function(s) s.bot.v.channel=true end},
     {'using',function(s) s.bot.v.using=true end},
-    {'active spell',function(s) s.bot.v.active={} end},
+    {'active spell',function(s) s.bot.v.active={IsInAbilityPhase=function()return true end} end},
     {'queue',function(s) s.bot.v.queued=1 end},
     {'root',function(s) s.bot.v.rooted=true end},
     {'stun',function(s) s.bot.v.stunned=true end},

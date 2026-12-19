@@ -170,7 +170,7 @@ local guards={
     {'no trained control',function(s) s.bind.level,s.hex.level,s.blast.level=0,0,0 end},
     {'in attack windup',function(s) s.bot.v.activity=1503 end},
     {'attack begun',function(s) s.bot.v.attackTarget=s.creep end},
-    {'active ability',function(s) s.bot.v.active=ability('dragon_knight_dragon_tail') end},
+    {'active ability',function(s) s.bot.v.active=ability('dragon_knight_dragon_tail');s.bot.v.active.phase=true end},
     {'casting',function(s) s.bot.v.casting=true end},
     {'channeling',function(s) s.bot.v.channel=true end},
     {'queued order',function(s) s.bot.v.queued=1 end},

@@ -360,7 +360,7 @@ function GetDesire()
             return BOT_MODE_DESIRE_NONE
         end
         if risk and risk.laneExit and not J.CanNotUseAction(bot)
-            and not bot:IsRooted() and not J.IsAttacking(bot) then
+            and not bot:IsRooted() and not J.IsAttacking(bot) and not J.HasAbilityCommitment(bot) then
             selectedRetreat = receiveRetreatSelection(risk and risk.laneExit or true,"active-mode")
             return BOT_MODE_DESIRE_ABSOLUTE * 1.10
         end
@@ -586,7 +586,7 @@ function Think()
         if emergency and bot:HasModifier("modifier_teleporting") then
             bot:Action_ClearActions(true)
         end
-        if J.CanNotUseAction(bot, emergency) or bot:IsRooted() or bot:GetCurrentActiveAbility()
+        if J.CanNotUseAction(bot, emergency) or bot:IsRooted() or J.HasAbilityCommitment(bot)
             or (not emergency and J.IsAttacking(bot)) then return end
         if not alternate and exit and exit.reason == "finish-retreat-leg"
             and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then return end

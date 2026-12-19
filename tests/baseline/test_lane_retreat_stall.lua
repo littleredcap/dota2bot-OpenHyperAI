@@ -182,7 +182,7 @@ test('a current ability blocks rerouting even before its cast phase',function()
     local s=scene()
     s:advance()
     s.clock=532.5;s.roam.GetDesire()
-    s.bot.GetCurrentActiveAbility=function()return {}end
+    s.bot.GetCurrentActiveAbility=function()return {IsInAbilityPhase=function()return true end}end
     s.roam.Think();s:one()
 end)
 test('a newly observed attack after bidding gets no replacement command',function()
