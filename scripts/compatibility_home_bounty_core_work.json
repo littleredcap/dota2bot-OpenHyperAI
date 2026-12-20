@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "e120c0d1dbbc4ff4960a8580640fff0fb4dadb99",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "33ae8bfd643db7a6a80bbf69b61ba0b3767de4bcaebdd992cc1ddfae2f392932",
+      "resultSha256": "4aa9353403a344c412a3ef44a9d58643dbe04a2a2244ed4424326cef79f60894",
+      "issues": [
+        "CORE-ENGAGED-FAR-RUNE"
+      ],
+      "operations": [
+        {
+          "startLine": 189,
+          "before": [
+            "            local retreatLeg=mode==BOT_MODE_TEAM_ROAM and ally:GetTarget()==nil\r\n",
+            "                and ally:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "            -- A stunned core can remain in native Lane (R396,240.267).\r\n",
+            "            -- Public control plus recent hero damage is already occupied\r\n",
+            "            -- cover work; it does not wait for a later retreat-mode switch.\r\n"
+          ],
+          "after": [
+            "            local moving=ally:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "            -- Current native work, not an injury timestamp, owns this cover.\r\n",
+            "            -- A safety leg can avoid the first hit; requiring damage first\r\n",
+            "            -- would let a far Rune trip continue through that withdrawal.\r\n",
+            "            local retreatLeg=mode==BOT_MODE_TEAM_ROAM and ally:GetTarget()==nil and moving\r\n",
+            "            if retreatLeg or (moving and (mode==BOT_MODE_RETREAT or mode==BOT_MODE_EVASIVE_MANEUVERS)) then\r\n",
+            "                return true\r\n",
+            "            end\r\n",
+            "            -- Hero combat can also be committed before receiving any hit.\r\n",
+            "            -- A stale mode, ordinary creep target or unseen enemy is not\r\n",
+            "            -- enough. These are existing native queries, not shared Lua state.\r\n",
+            "            if mode==BOT_MODE_ATTACK then\r\n",
+            "                local targets={ally:GetAttackTarget() or false,ally:GetTarget() or false}\r\n",
+            "                for index=1,2 do\r\n",
+            "                    local target=targets[index]\r\n",
+            "                    if target and not target:IsNull() and target:CanBeSeen() and target:IsAlive()\r\n",
+            "                        and target:IsHero() and target:GetTeam()~=GetTeam() then return true end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "            -- Preserve native pressure/control cases whose action has not\r\n",
+            "            -- become movement yet. CC without hero pressure is not a veto.\r\n"
+          ]
+        },
+        {
+          "startLine": 196,
+          "before": [
+            "                or mode==BOT_MODE_EVASIVE_MANEUVERS or retreatLeg or controlled)\r\n"
+          ],
+          "after": [
+            "                or mode==BOT_MODE_EVASIVE_MANEUVERS or controlled)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -187,14 +187,30 @@ local function coreNeedsCover(actor)
             and GetUnitToUnitDistance(actor,ally)<=ProxDist and ally:DistanceFromFountain()>750
             and Role.GetCurrentSuitableRole(ally,ally:GetUnitName())~="support" then
             local mode=ally:GetActiveMode()
-            local retreatLeg=mode==BOT_MODE_TEAM_ROAM and ally:GetTarget()==nil
-                and ally:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO
-            -- A stunned core can remain in native Lane (R396,240.267).
-            -- Public control plus recent hero damage is already occupied
-            -- cover work; it does not wait for a later retreat-mode switch.
+            local moving=ally:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO
+            -- Current native work, not an injury timestamp, owns this cover.
+            -- A safety leg can avoid the first hit; requiring damage first
+            -- would let a far Rune trip continue through that withdrawal.
+            local retreatLeg=mode==BOT_MODE_TEAM_ROAM and ally:GetTarget()==nil and moving
+            if retreatLeg or (moving and (mode==BOT_MODE_RETREAT or mode==BOT_MODE_EVASIVE_MANEUVERS)) then
+                return true
+            end
+            -- Hero combat can also be committed before receiving any hit.
+            -- A stale mode, ordinary creep target or unseen enemy is not
+            -- enough. These are existing native queries, not shared Lua state.
+            if mode==BOT_MODE_ATTACK then
+                local targets={ally:GetAttackTarget() or false,ally:GetTarget() or false}
+                for index=1,2 do
+                    local target=targets[index]
+                    if target and not target:IsNull() and target:CanBeSeen() and target:IsAlive()
+                        and target:IsHero() and target:GetTeam()~=GetTeam() then return true end
+                end
+            end
+            -- Preserve native pressure/control cases whose action has not
+            -- become movement yet. CC without hero pressure is not a veto.
             local controlled=ally:IsStunned() or ally:IsHexed() or ally:IsNightmared() or ally:IsRooted()
             if (mode==BOT_MODE_ATTACK or mode==BOT_MODE_RETREAT
-                or mode==BOT_MODE_EVASIVE_MANEUVERS or retreatLeg or controlled)
+                or mode==BOT_MODE_EVASIVE_MANEUVERS or controlled)
                 and ally:WasRecentlyDamagedByAnyHero(3.0) then return true end
         end
     end

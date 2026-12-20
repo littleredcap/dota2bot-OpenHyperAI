@@ -270,9 +270,9 @@ for _,control in ipairs({'stunned','hexed','nightmared','rooted'})do
  end)
 end
 for _,recent in ipairs({false,true})do
- test('native evasive core uses actual hero pressure: '..tostring(recent),function()
+ test('native evasive movement already owns cover: '..tostring(recent),function()
   local s=scene();s.env.BOT_MODE_EVASIVE_MANEUVERS=17;s.core.mode=17;s.core.recent=recent
-  assert(bid(s)==not recent)
+  assert(not bid(s));quiet(s)
  end)
 end
 test('control arising during a trip closes this cycle without another Rune move',function()
@@ -293,6 +293,120 @@ for _,where in ipairs({'different-lane','far-away','fountain'})do
   assert(bid(s))
  end)
 end
+
+-- R406 native mode/action/geometry are recorded. recent=false is an isolated
+-- contract counterexample: the original boolean was not logged in the replay.
+test('R406 current uninjured short-retreat core prevents new far work',function()
+ local s=scene();s.now=223.433;s.bot.x,s.bot.y,s.bot.speed=5361,-5053,285
+ s.core.x,s.core.y,s.core.mode,s.core.action,s.core.recent=5926,-5352,16,2,false
+ s.env.BOT_MODE_TEAM_ROAM=16
+ assert(not bid(s));quiet(s)
+end)
+test('R406 current core retreat arising during actual trip stops the original writer',function()
+ local s=scene();s.now=221.167;s.bot.x,s.bot.y,s.bot.speed=5937,-5199,285
+ s.core.x,s.core.y=6285,-5314;assert(bid(s));s.rune.Think();assert(#s.actions==1)
+ expose(s);local limit=deadline(s)
+ s.now=223.433;s.bot.x,s.bot.y=5361,-5053;s.core.x,s.core.y=5926,-5352
+ s.env.BOT_MODE_TEAM_ROAM=16;s.core.mode,s.core.action,s.core.recent=16,2,false
+ quiet(s)
+ s.core.mode=1;assert(not bid(s),'closed trip must not acquire another lease in the same cycle');quiet(s)
+ assert(limit<=244,'original finite lease changed')
+end)
+for _,mode in ipairs({4,17})do
+ test('current native withdrawal movement needs cover before first damage '..mode,function()
+  local s=scene();s.env.BOT_MODE_EVASIVE_MANEUVERS=17;s.core.mode,s.core.action,s.core.recent=mode,2,false
+  assert(not bid(s));quiet(s)
+ end)
+ test('stale withdrawal mode without movement or recent damage can release cover '..mode,function()
+  local s=scene();s.env.BOT_MODE_EVASIVE_MANEUVERS=17;s.core.mode,s.core.action,s.core.recent=mode,0,false
+  assert(bid(s));s.rune.Think();assert(#s.actions==1)
+ end)
+end
+test('current hero attack before first received hit retains support',function()
+ local s=scene();s.core.mode=2;s.core.target=s.unit(5500,-4200)
+ function s.core.target:GetTeam()return 3 end
+ assert(not bid(s));quiet(s)
+end)
+test('ordinary creep attack does not create a combat cover obligation',function()
+ local s=scene();s.core.mode=2;s.core.target=s.unit(5500,-4200)
+ function s.core.target:IsHero()return false end
+ function s.core.target:GetTeam()return 3 end
+ assert(bid(s))
+end)
+test('hidden attack target is not read for private identity or team',function()
+ local s=scene();s.core.mode=2;s.core.target=s.unit(5500,-4200)
+ function s.core.target:CanBeSeen()return false end
+ function s.core.target:IsHero()error('hidden hero read')end
+ function s.core.target:GetTeam()error('hidden team read')end
+ assert(bid(s))
+end)
+test('ordinary healthy Lane movement remains available for far support work',function()
+ local s=scene();s.core.mode,s.core.action=1,2;assert(bid(s))
+end)
+test('TeamRoam stale idle without current movement is not a phantom safety claim',function()
+ local s=scene();s.env.BOT_MODE_TEAM_ROAM=16;s.core.mode,s.core.action=16,0;assert(bid(s))
+end)
+test('TeamRoam resource target is not borrowed as a no-target withdrawal',function()
+ local s=scene();s.env.BOT_MODE_TEAM_ROAM=16;s.core.mode,s.core.action=16,2;s.core.target=s.unit(5500,-4200)
+ assert(bid(s))
+end)
+test('current core work preserves ordinary contact pickup',function()
+ local s=scene();s.now=240;s.statuses[3]=1;s.bot.x,s.bot.y=620,-4660
+ s.core.x,s.core.y=1100,-4660;s.env.BOT_MODE_TEAM_ROAM=16;s.core.mode,s.core.action=16,2
+ assert(bid(s));s.rune.Think();assert(s.actions[1][1]=='pickup')
+end)
+for _,where in ipairs({'different-lane','far-away','fountain','support','dead','illusion'})do
+ test('current core work outside this obligation '..where,function()
+  local s=scene();s.env.BOT_MODE_TEAM_ROAM=16;s.core.mode,s.core.action=16,2
+  if where=='different-lane'then function s.core:GetAssignedLane()return 1 end
+  elseif where=='far-away'then s.core.x,s.core.y=-4000,4000
+  elseif where=='fountain'then function s.core:DistanceFromFountain()return 20 end
+  elseif where=='support'then s.core.role='support'
+  elseif where=='dead'then s.core.dead=true
+  else function s.core:IsIllusion()return true end end
+  assert(bid(s))
+ end)
+end
+test('fresh core work after bid blocks the received first Think without an extra action',function()
+ local s=scene();assert(bid(s));assert(#s.actions==0)
+ s.env.BOT_MODE_TEAM_ROAM=16;s.core.mode,s.core.action=16,2
+ quiet(s);s.core.mode=1;assert(bid(s),'unaccepted bid must not consume a coverage lease')
+end)
+
+
+test('creep attack target cannot mask a current visible hero intent',function()
+ local s=scene();s.core.mode=2;s.core.target=s.unit(5500,-4200)
+ function s.core.target:GetTeam()return 3 end
+ local creep=s.unit(5450,-4200);function creep:IsHero()return false end
+ function s.core:GetAttackTarget()return creep end
+ assert(not bid(s));quiet(s)
+end)
+test('hero attack target cannot be masked by a current creep intent',function()
+ local s=scene();s.core.mode=2;s.core.target=s.unit(5500,-4200)
+ function s.core.target:IsHero()return false end
+ local hero=s.unit(5450,-4200);function hero:GetTeam()return 3 end
+ function s.core:GetAttackTarget()return hero end
+ assert(not bid(s));quiet(s)
+end)
+test('hidden attack target cannot mask visible intent or expose private fields',function()
+ local s=scene();s.core.mode=2;s.core.target=s.unit(5500,-4200)
+ function s.core.target:GetTeam()return 3 end
+ local hidden=s.unit(5450,-4200);function hidden:CanBeSeen()return false end
+ function hidden:IsAlive()error('hidden life read')end
+ function s.core:GetAttackTarget()return hidden end
+ assert(not bid(s));quiet(s)
+end)
+test('dead visible hero target does not leave phantom combat cover',function()
+ local s=scene();s.core.mode=2;s.core.target=s.unit(5500,-4200);s.core.target.dead=true
+ function s.core.target:GetTeam()return 3 end
+ assert(bid(s))
+end)
+test('friendly hero target does not create enemy combat cover',function()
+ local s=scene();s.core.mode=2;s.core.target=s.unit(5500,-4200)
+ function s.core.target:GetTeam()return 2 end
+ assert(bid(s))
+end)
+
 for _,e in ipairs(errors)do print(e)end
 print('Home bounty bounded coverage: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'bounded home-bounty coverage regression')

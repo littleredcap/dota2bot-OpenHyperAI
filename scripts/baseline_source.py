@@ -138,7 +138,8 @@ def adapt(relative,raw):
                           ('compatibility_tower_pursuit_exit.json','tower-pursuit-survival-exit'),
                           ('compatibility_magical_attack_component.json','visible-magical-attack-component'),
                           ('compatibility_self_peel_motion.json','self-peel-motion-feasibility'),
-                          ('compatibility_side_lane_safety.json','side-lane-safety-owner')]:
+                          ('compatibility_side_lane_safety.json','side-lane-safety-owner'),
+                          ('compatibility_home_bounty_core_work.json','home-bounty-current-core-work')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
