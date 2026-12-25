@@ -1,3 +1,4 @@
+-- R408 includes pre-expiry Blast ticks. Synthetic HP boundaries follow the revised budget.
 -- R369 8:06.633, DK walking to a lane creep during the public 485.767
 -- to 488.433 Assassinate mark. The caster is absent from the lane sample.
 -- Position, target distance, HP and three-second budget match the log.
@@ -67,7 +68,7 @@ local function step(s,d)
 end
 local function budget(s)
     local r=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
-    assert(r.damage==332 and r.heroDamage==332 and r.projectileDamage==0 and r.minionDamage==0,
+    assert(r.damage==375 and r.heroDamage==375 and r.projectileDamage==0 and r.minionDamage==0,
         r.damage..'/'..r.heroDamage..'/'..r.spellDamage..'/'..r.minionDamage)
     assert(r.heroThreatSources[s.wk] and r.heroThreatSources[s.ss] and not r.disengage)
     assert(not r.aimedImpactDamage and not s.bot.publicAimedCast)
@@ -194,8 +195,8 @@ local guards={
     {'enemy hero instead',function(s) s.bot.v.target=s.ss end},
     {'control ownership lost',function(s) s.wk.v.stunned,s.ss.v.stunned=true,true end},
     {'insufficient reserve loss after regeneration',function(s)
-        s.bot.v.hp=690
-        assert(690-332<372 and 690+3*11-332>372)
+        s.bot.v.hp=733
+        assert(733-375<372 and 733+3*11-375>372)
     end},
     {'no damage from second hero',function(s)
         s.ss.v.disarmed,s.shock.level,s.bind.level=true,0,0

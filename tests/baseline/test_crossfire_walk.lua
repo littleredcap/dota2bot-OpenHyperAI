@@ -1,3 +1,4 @@
+-- R408 includes pre-expiry Blast ticks. Synthetic HP boundaries follow the revised budget.
 -- R371 (9137374829). WL locations, HP, action and 537.233 damage come
 -- from the log. Enemy geometry is from replay tick 20506 at the matching WL
 -- position. The nearby WK and SS plans are logged; DK is a simulated third
@@ -123,10 +124,10 @@ local function lowMana(s)s.wk.v.mana=124 end
 test('537.233 model matches the public reserve before a further attack',function()
     local s=scene()
     local r,long=budgets(s)
-    assert(r.damage==566 and r.heroDamage==566 and r.spellDamage==266 and not r.disengage)
+    assert(r.damage==609 and r.heroDamage==609 and r.spellDamage==309 and not r.disengage)
     assert(s.stun:GetManaCost()==125 and s.nuke:GetManaCost()==120)
     assert(s.bot:GetHealth()+3*s.bot:GetHealthRegen()-r.damage<s.bot:GetMaxHealth()*.3)
-    assert(long.lethal and long.damage==746)
+    assert(long.lethal and long.damage==832)
     assert(not s.bot:WasRecentlyDamagedByAnyHero(2) and not s.bot:GetTarget())
     assert(not s.j.HasLaningCreepShot(s.bot,.1,true))
 end)
@@ -138,7 +139,7 @@ test('R371 uncommitted walk toward a disabling group needs no lane creep',functi
 end)
 test('two distinct forward threats suffice without the third contact',function()
     local s=scene();s.enemies={s.wk,s.ss};s.bot.v.hp=502
-    local r,long=budgets(s);assert(r.damage==448 and not r.lethal and long.lethal)
+    local r,long=budgets(s);assert(r.damage==491 and not r.lethal and long.lethal)
     pick(s);submit(s)
 end)
 test('exactly half a second is still fresh',function()
@@ -159,7 +160,7 @@ for _,case in ipairs({
     {'only two of three contacts threaten and only one of them is ahead',function(s)
         s.ss.v.y=2754;s.dk.v.damage=0;s.bot.v.hp=502
         local r,long=budgets(s)
-        assert(r.damage==448 and long.lethal)
+        assert(r.damage==491 and long.lethal)
     end},
     {'no previous position',function(s)s.bot.publicLaneThreat=nil end},
     {'stale previous position',function(s)s.bot.publicLaneThreat.at=s.clock-.501 end},
@@ -174,14 +175,14 @@ for _,case in ipairs({
     {'cutoff',function(s)s.clock=600;s.bot.publicLaneThreat.at=599.6 end},
     {'insufficient damage',function(s)s.wk.v.damage,s.ss.v.damage,s.dk.v.damage=10,10,10 end},
     {'survives one more attack',function(s)
-        s.bot.v.hp=710
+        s.bot.v.hp=796
         local r,long=budgets(s)
-        assert(710+33-r.damage<252 and not long.lethal)
+        assert(796+33-r.damage<252 and not long.lethal)
     end},
     {'thirty percent after regeneration despite a lethal long window',function(s)
-        s.bot.v.hp,s.bot.v.interval=785,2.8
+        s.bot.v.hp,s.bot.v.interval=828,2.8
         local r,long=budgets(s)
-        assert(785+33-r.damage==252 and long.lethal)
+        assert(828+33-r.damage==252 and long.lethal)
     end},
     {'not enough mana for control',function(s)lowMana(s);local r,long=budgets(s);assert(not r.lethal and long.lethal)end},
     {'control not trained',function(s)s.stun.level=0 end},

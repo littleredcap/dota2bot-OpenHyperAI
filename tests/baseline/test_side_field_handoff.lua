@@ -1,3 +1,4 @@
+-- R408 includes pre-expiry Blast ticks. Synthetic HP boundaries follow the revised budget.
 -- R364 top. Trace samples give the actor position, health, order, field
 -- state, spell plans and 3s damage. Visible enemies use adjacent replay
 -- samples. Synthetic attack timing and mitigation fit the sampled totals.
@@ -104,13 +105,13 @@ end)
 test('518.467 and 520.600 pressure',function()
     local s=scene(true)
     local urgent,r=s.j.ShouldDisengageLane(s.bot)
-    assert(urgent and r.unknownField and r.damage==135,r.damage)
+    assert(urgent and r.unknownField and r.damage==163,r.damage)
     assert(near(submit(s),-5919,4496))
     clearWL(s)
     local emergency,after=s.j.ShouldDisengageLane(s.bot)
     local limit=s.bot:GetHealth()-s.bot:GetMaxHealth()*.30
     local longer=s.j.GetVisibleThreatBudget(s.bot,3+600/s.bot:GetCurrentMovementSpeed())
-    assert(not emergency and after.heroDamage==403 and after.damage<limit,after.damage)
+    assert(not emergency and after.heroDamage==431 and after.damage<limit,after.damage)
     assert(longer.damage>limit,longer.damage)
 end)
 
@@ -139,7 +140,7 @@ test('520.600 WL rechecks current safety after every reached step',function()
     s.sniper.v.x,s.sniper.v.y,s.sniper.v.damage=-5163,4902,61
     s.enemies={s.wk,s.sniper}
     local emergency,r=s.j.ShouldDisengageLane(s.bot)
-    assert(emergency and not r.unknownField and r.fieldDamage==63 and r.damage==469,r.damage)
+    assert(emergency and not r.unknownField and r.fieldDamage==63 and r.damage==497,r.damage)
     assert(s.roam.GetDesire()==1.25)
     s.roam.Think()
     assert(#s.movements()==1,'replaced an active safe escape')
@@ -188,8 +189,21 @@ test('exact arrival boundary and no premature renewal',function()
     s.bot.v.x,s.bot.v.y=first.x,first.y+97
     assert(exit(s,'finish-retreat-leg')==first)
     s.clock,s.bot.v.y=517.6,first.y+96
+    -- At the original distance the projectile now arrives after the
+    -- horizon. Move the pursuer closer for the unsafe boundary case.
+    s.wk.v.y=s.wk.v.y-250
     exit(s,'lane-reentry-unsafe')
     assert(#s.movements()==1)
+end)
+test('arrival with a Blast too far away to land in three seconds',function()
+    local s=scene()
+    local first=submit(s)
+    clearDK(s)
+    s.bot.v.x,s.bot.v.y=first.x,first.y+97
+    assert(exit(s,'finish-retreat-leg')==first)
+    s.clock,s.bot.v.y=517.6,first.y+96
+    local emergency,r=s.j.ShouldDisengageLane(s.bot)
+    assert(not emergency and not r.laneExit and r.damage==0 and #s.movements()==1)
 end)
 test('an uncommitted raw target cannot replace an unsafe shared safety leg',function()
     local s=scene()

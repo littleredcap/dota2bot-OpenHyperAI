@@ -1667,6 +1667,46 @@ local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, lo
     return release + flight, release
 end
 
+local function ownModifierRemaining(bot,name)
+    for i=0,bot:NumModifiers()-1 do
+        if bot:GetModifierName(i)==name then
+            local seconds=bot:GetModifierRemainingDuration(i)
+            if type(seconds)=="number" and seconds==seconds and seconds>=0 then return seconds end
+        end
+    end
+    return nil
+end
+-- The first periodic hit is at stun end, then once a second. The
+-- expiry-frame hit varied across replays. Do not promise it. Never
+-- multiply the impact by the tick count or occupy the caster in flight.
+local function blastSchedule(bot,enemy,ability,kind)
+    local stun=ability:GetSpecialValueFloat("blast_stun_duration")
+    local duration=ability:GetSpecialValueFloat("blast_dot_duration")
+    local raw=ability:GetSpecialValueFloat("blast_dot_damage")
+    if not (stun>0 and duration>0 and raw>0 and duration<math.huge) then return nil end
+    local tick=bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)
+    return {stun=stun,duration=duration,tick=tick}
+end
+
+local function blastTail(schedule,window,remaining)
+    if not schedule then return 0 end
+    local first=schedule.stun
+    local count=math.ceil(schedule.duration)
+    if remaining then
+        -- A live modifier spans stun + burn. Exclude ticks already paid,
+        -- including one exactly at the current sample. Never infer a new
+        -- stun from the remaining duration of a different disable.
+        if remaining>schedule.stun+schedule.duration+0.05 then return 0 end
+        first=remaining-schedule.duration
+        if first<=0 then
+            local paid=1+math.floor(-first+0.000001)
+            first=first+paid
+            count=count-paid
+        end
+    end
+    return schedule.tick*math.max(0,math.min(count,1+math.floor(window-first+0.000001)))
+end
+
 -- Only numeric snapshots enter this search. No cast/order, hidden-state read,
 -- duplicate slot cast or reuse of the same mana pool can occur in a plan.
 local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, spells, attacks, lock, blocked)
@@ -1701,6 +1741,7 @@ local function visibleCasterPlan(horizon, distance, mana, maxMana, regen, move, 
                     local impact=release+(spell.speed>0 and near/spell.speed or 0)
                     if impact<=horizon then
                         local damage=spell.damage
+                        if spell.blast then damage=damage+blastTail(spell.blast,horizon-impact) end
                         if spell.rate then
                             damage=math.max(0,spell.rate*math.min(spell.duration,horizon-impact)-spell.budgeted)
                         end
@@ -1868,6 +1909,10 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     result.possibleDotDamage=result.possibleDotDamage+area.currentDamage
     result.wordAreaDamage=area.damage-area.currentDamage
     result.unknownDot=result.unknownDot or area.unknown
+    local laneBlast=laneBudget and not landingDeadline and DotaTime()>=0 and DotaTime()<600
+    local blastModifier="modifier_skeleton_king_hellfire_blast"
+    local activeBlast=laneBlast and bot:HasModifier(blastModifier) and ownModifierRemaining(bot,blastModifier)
+    local activeTail
     local estimateFreshControl = landingDeadline and not bot:HasModifier("modifier_teleporting")
     local aim = landingDeadline and observeAssassinateAim(bot, enemies) or nil
     local aimAdditionalDamage = 0
@@ -1971,6 +2016,16 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                             local speed=forecastControl and controlProjectileSpeed(a) or a:GetSpecialValueFloat("projectile_speed")
                             local spell={name=a:GetName(),cost=math.max(0,a:GetManaCost()),point=math.max(0,a:GetCastPoint()),range=range,
                                 speed=math.max(0,speed),ready=observedSpellWait(bot,enemy,a,laneBudget and not landingDeadline),damage=damage}
+                            if laneBlast and spell.name=="skeleton_king_hellfire_blast" then
+                                spell.speed=math.max(0,controlProjectileSpeed(a))
+                                spell.blast=blastSchedule(bot,enemy,a,kind)
+                                -- Require our modifier and a public release from
+                                -- a still-visible source at this same rank.
+                                if activeBlast and spell.ready>0 and spell.blast then
+                                    local tail=blastTail(spell.blast,horizon,activeBlast)
+                                    activeTail=math.max(activeTail or 0,tail)
+                                end
+                            end
                             if spell.name=="warlock_shadow_word" then
                                 local duration=a:GetSpecialValueFloat("duration")
                                 if duration>0 then spell.rate=damage;spell.duration=duration end
@@ -2152,6 +2207,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
             result.damage = result.damage+damage
         end
     end
+    if activeTail then result.possibleDotDamage=result.possibleDotDamage+activeTail end
     local recoveryProjectileChipDamage=0
     local aimedProjectileDamage=0
     local countedShots=(tpAttacks or laneShots) and {}
@@ -2173,7 +2229,9 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                     if kind ~= DAMAGE_TYPE_PHYSICAL and kind ~= DAMAGE_TYPE_PURE then kind = DAMAGE_TYPE_MAGICAL end
                 end
                 local eta
-                if landingDeadline and p.location~=nil then
+                local blastFlight=laneBlast and not p.is_attack and p.ability~=nil
+                    and p.ability:GetName()=="skeleton_king_hellfire_blast"
+                if (landingDeadline or blastFlight) and p.location~=nil then
                     local speed=p.is_attack and source:GetAttackProjectileSpeed()
                         or (p.ability~=nil and controlProjectileSpeed(p.ability) or 0)
                     if speed>0 then eta=GetUnitToLocationDistance(bot,p.location)/speed end
@@ -2189,6 +2247,10 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                 end
                 if (eta==nil or eta<=horizon) and raw > 0 then
                     local damage=bot:GetActualIncomingDamage(raw,kind)
+                    if blastFlight and eta then
+                        local schedule=blastSchedule(bot,source,p.ability,kind)
+                        damage=damage+blastTail(schedule,horizon-eta)
+                    end
                     result.projectileDamage=result.projectileDamage+damage
                     if countedShots then
                         countedShots[p]=true
@@ -2302,15 +2364,6 @@ local function interruptsChannel(ability)
         if ability:GetSpecialValueFloat(key)>0 then return true end
     end
     return false
-end
-local function ownModifierRemaining(bot,name)
-    for i=0,bot:NumModifiers()-1 do
-        if bot:GetModifierName(i)==name then
-            local seconds=bot:GetModifierRemainingDuration(i)
-            if type(seconds)=="number" and seconds==seconds and seconds>=0 then return seconds end
-        end
-    end
-    return nil
 end
 local function visibleChannelControl(bot, seconds, boundTarget, laneBudget)
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}

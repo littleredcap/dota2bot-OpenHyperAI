@@ -28,7 +28,8 @@ local function scene()
         local u=s.unit{hero=true,team=3,pid=pid,x=x,y=y,hp=hp,range=range,interval=4,
             damage=60,point=.3,name='npc_dota_hero_'..name,mana=270}
         local a=ability(spell)
-        a.special={damage=damage,AbilityDamage=damage,AbilityManaCost=cost,AbilityCastRange=700,
+        -- The injected 155 is the entire spell budget, not the impact.
+        a.special={blast_dot_duration=0,damage=damage,AbilityDamage=damage,AbilityManaCost=cost,AbilityCastRange=700,
             AbilityCastPoint=.3,projectile_speed=range==150 and 1000 or 0}
         function a:GetCooldownTimeRemaining()error('private cooldown')end
         function u:GetMana()return self.v.mana end

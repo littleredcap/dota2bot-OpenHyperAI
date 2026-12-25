@@ -1,0 +1,139 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "8784e45938588d7f26c51a5ef7fa4f52e6d53743",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "ca44ba39702e46463525df4ed3483d5f8511b4ffbaef86503a8768dd5d340a74",
+      "resultSha256": "6f7f005c6f834dcdaa5eee1fbcc931c02f28d22c3a8a46691df46e9a6d0aa577",
+      "issues": [
+        "LANE-BLAST-DELAYED-DAMAGE"
+      ],
+      "operations": [
+        {
+          "startLine": 1669,
+          "before": [],
+          "after": [
+            "local function ownModifierRemaining(bot,name)\r\n",
+            "    for i=0,bot:NumModifiers()-1 do\r\n",
+            "        if bot:GetModifierName(i)==name then\r\n",
+            "            local seconds=bot:GetModifierRemainingDuration(i)\r\n",
+            "            if type(seconds)==\"number\" and seconds==seconds and seconds>=0 then return seconds end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return nil\r\n",
+            "end\r\n",
+            "-- The first periodic hit is at stun end, then once a second. The\r\n",
+            "-- expiry-frame hit varied across replays. Do not promise it. Never\r\n",
+            "-- multiply the impact by the tick count or occupy the caster in flight.\r\n",
+            "local function blastSchedule(bot,enemy,ability,kind)\r\n",
+            "    local stun=ability:GetSpecialValueFloat(\"blast_stun_duration\")\r\n",
+            "    local duration=ability:GetSpecialValueFloat(\"blast_dot_duration\")\r\n",
+            "    local raw=ability:GetSpecialValueFloat(\"blast_dot_damage\")\r\n",
+            "    if not (stun>0 and duration>0 and raw>0 and duration<math.huge) then return nil end\r\n",
+            "    local tick=bot:GetActualIncomingDamage(raw*(1+enemy:GetSpellAmp()),kind)\r\n",
+            "    return {stun=stun,duration=duration,tick=tick}\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function blastTail(schedule,window,remaining)\r\n",
+            "    if not schedule then return 0 end\r\n",
+            "    local first=schedule.stun\r\n",
+            "    local count=math.ceil(schedule.duration)\r\n",
+            "    if remaining then\r\n",
+            "        -- A live modifier spans stun + burn. Exclude ticks already paid,\r\n",
+            "        -- including one exactly at the current sample. Never infer a new\r\n",
+            "        -- stun from the remaining duration of a different disable.\r\n",
+            "        if remaining>schedule.stun+schedule.duration+0.05 then return 0 end\r\n",
+            "        first=remaining-schedule.duration\r\n",
+            "        if first<=0 then\r\n",
+            "            local paid=1+math.floor(-first+0.000001)\r\n",
+            "            first=first+paid\r\n",
+            "            count=count-paid\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return schedule.tick*math.max(0,math.min(count,1+math.floor(window-first+0.000001)))\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1703,
+          "before": [],
+          "after": [
+            "                        if spell.blast then damage=damage+blastTail(spell.blast,horizon-impact) end\r\n"
+          ]
+        },
+        {
+          "startLine": 1870,
+          "before": [],
+          "after": [
+            "    local laneBlast=laneBudget and not landingDeadline and DotaTime()>=0 and DotaTime()<600\r\n",
+            "    local blastModifier=\"modifier_skeleton_king_hellfire_blast\"\r\n",
+            "    local activeBlast=laneBlast and bot:HasModifier(blastModifier) and ownModifierRemaining(bot,blastModifier)\r\n",
+            "    local activeTail\r\n"
+          ]
+        },
+        {
+          "startLine": 1973,
+          "before": [],
+          "after": [
+            "                            if laneBlast and spell.name==\"skeleton_king_hellfire_blast\" then\r\n",
+            "                                spell.speed=math.max(0,controlProjectileSpeed(a))\r\n",
+            "                                spell.blast=blastSchedule(bot,enemy,a,kind)\r\n",
+            "                                -- Require our modifier and a public release from\r\n",
+            "                                -- a still-visible source at this same rank.\r\n",
+            "                                if activeBlast and spell.ready>0 and spell.blast then\r\n",
+            "                                    local tail=blastTail(spell.blast,horizon,activeBlast)\r\n",
+            "                                    activeTail=math.max(activeTail or 0,tail)\r\n",
+            "                                end\r\n",
+            "                            end\r\n"
+          ]
+        },
+        {
+          "startLine": 2154,
+          "before": [],
+          "after": [
+            "    if activeTail then result.possibleDotDamage=result.possibleDotDamage+activeTail end\r\n"
+          ]
+        },
+        {
+          "startLine": 2175,
+          "before": [
+            "                if landingDeadline and p.location~=nil then\r\n"
+          ],
+          "after": [
+            "                local blastFlight=laneBlast and not p.is_attack and p.ability~=nil\r\n",
+            "                    and p.ability:GetName()==\"skeleton_king_hellfire_blast\"\r\n",
+            "                if (landingDeadline or blastFlight) and p.location~=nil then\r\n"
+          ]
+        },
+        {
+          "startLine": 2191,
+          "before": [],
+          "after": [
+            "                    if blastFlight and eta then\r\n",
+            "                        local schedule=blastSchedule(bot,source,p.ability,kind)\r\n",
+            "                        damage=damage+blastTail(schedule,horizon-eta)\r\n",
+            "                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 2304,
+          "before": [
+            "end\r\n",
+            "local function ownModifierRemaining(bot,name)\r\n",
+            "    for i=0,bot:NumModifiers()-1 do\r\n",
+            "        if bot:GetModifierName(i)==name then\r\n",
+            "            local seconds=bot:GetModifierRemainingDuration(i)\r\n",
+            "            if type(seconds)==\"number\" and seconds==seconds and seconds>=0 then return seconds end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return nil\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}

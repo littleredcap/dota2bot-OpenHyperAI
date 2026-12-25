@@ -1,3 +1,4 @@
+-- R408 includes pre-expiry Blast ticks. Synthetic HP boundaries follow the revised budget.
 -- R368. WL risk sample at 64.900, after damage at 64.267 and 64.467.
 -- 65.000 attack animation, 65.267 projectile, 65.400 hit. The 66.000
 -- activity sample is not a second attack. Actor position and HP are from
@@ -124,13 +125,13 @@ test('64.900 public inputs and reserve before the next attack',function()
     assert(s.j.HasLaningCreepShot(s.bot,.1,true)==false)
     local r,long=budget(s)
     assert(r.unknownDot and r.wordCount==1 and r.possibleDotDamage==0)
-    assert(r.damage==236 and r.heroDamage==236 and r.spellDamage==0)
-    assert(long.damage==354 and long.lethal and not r.disengage)
+    assert(r.damage==264 and r.heroDamage==264 and r.spellDamage==85)
+    assert(long.damage==382 and long.lethal and not r.disengage)
     -- The observer cannot price all future healing from the modifier.
     -- This is the model's admission test, not a measured death at 69.489.
     s.clock,s.bot.v.hp=65.267,296
     s.wk.v.x,s.wk.v.y=-6132,3661
-    assert(budget(s).damage==293)
+    assert(budget(s).damage==321)
 end)
 test('64.900 no target, ordinary lane, before the 65.000 windup',function()
     local s=scene()
@@ -217,24 +218,24 @@ for _,case in ipairs({
         danger(s)
     end},
     {'safe after another attack',function(s)
-        s.bot.v.hp=355
+        s.bot.v.hp=383
         local r,long=budget(s)
         assert(s.bot:GetHealth()-r.damage<204 and not long.lethal)
     end},
     {'another cycle covers raw HP but falls short after natural regeneration',function(s)
-        s.bot.v.hp=348
+        s.bot.v.hp=376
         local r,long=budget(s)
         assert(s.bot:GetHealth()+3*s.bot:GetHealthRegen()-r.damage<204)
-        assert(long.damage==354 and long.damage>s.bot:GetHealth() and not long.lethal)
+        assert(long.damage==382 and long.damage>s.bot:GetHealth() and not long.lethal)
     end},
     {'3 second reserve restored by natural regeneration',function(s)
-        s.bot.v.hp=435
+        s.bot.v.hp=463
         local r=budget(s)
         local remaining=s.bot:GetHealth()-r.damage
         assert(remaining<204 and remaining+3*s.bot:GetHealthRegen()>=204)
     end},
     {'visible regeneration protects the 30 percent reserve',function(s)
-        s.bot.v.hp,s.bot.v.regen=541,4
+        s.bot.v.hp,s.bot.v.regen=569,4
         local r,long=budget(s)
         local hp,regen=s.bot:GetHealth(),s.bot:GetHealthRegen()
         assert(hp+3*regen-r.damage>=204)

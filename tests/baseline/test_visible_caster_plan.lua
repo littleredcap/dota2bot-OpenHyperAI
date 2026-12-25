@@ -117,6 +117,95 @@ test('a preserved isolated channel estimate is labelled as that winner',function
  local r=s:sample();assert(r.heroDamage==100 and r.heroPlans[1].path=='channel:test_burst_1','diagnostic labels another losing plan')
 end)
 
+local function blastScene()
+ local s=setup(200,600)
+ s.enemy.name='npc_dota_hero_skeleton_king'
+ s.a=s:spell(0,120,100,.3,600,'skeleton_king_hellfire_blast')
+ s.a.level=3
+ s.a.special={projectile_speed=0,blast_speed=1200,blast_stun_duration=1.6,blast_dot_duration=2,blast_dot_damage=60}
+ function s:lane(t)return self.j.GetVisibleThreatBudget(self.bot,t,nil,true)end
+ function s:flight()
+  self:lane(3);self.clock=self.clock+.1
+  self.bot.projectiles={{caster=self.enemy,ability=self.a,is_attack=false,location={x=600,y=0}}}
+  return self:lane(3)
+ end
+ function s:hit(left)
+  self:flight();self.clock=self.clock+.5;self.bot.projectiles={}
+  self.bot.modifiers={modifier_skeleton_king_hellfire_blast=true}
+  self.bot.modifierDurations={modifier_skeleton_king_hellfire_blast=left}
+ end
+ return s
+end
+for _,row in ipairs({{.79,0},{.8,120},{2.39,120},{2.4,180},{3,180},{3.39,180},{3.4,240},{4.4,240}})do
+ test('R408 visible Blast horizon '..row[1],function()
+  local s=blastScene();local r=s:lane(row[1]);assert(r.heroDamage==row[2] and r.spellDamage==row[2],r.heroDamage)
+ end)
+end
+test('R408 spell mitigation and amp affect each component once',function()
+ local s=blastScene();s.enemy.GetSpellAmp=function()return .2 end
+ s.bot.GetActualIncomingDamage=function(_,n)return n*.7 end
+ assert(math.abs(s:lane(3).damage-151.2)<.01)
+end)
+test('R408 mana deficit does not fund the tail',function()
+ local s=blastScene();s.enemy.mana=99;assert(s:lane(3).damage==0)
+end)
+test('R408 projectile cannot land in time',function()
+ local s=blastScene();s:flight();assert(s:lane(.49).damage==0)
+end)
+test('R408 visible missile replaces launch without replaying it',function()
+ local s=blastScene();local r=s:flight()
+ assert(r.heroDamage==0 and r.projectileDamage==180 and r.damage==180,r.damage)
+end)
+test('R408 no ETA no invented projectile ticks',function()
+ local s=blastScene();s:flight();s.bot.projectiles[1].location=nil;assert(s:lane(3).damage==120)
+end)
+for _,row in ipairs({{3.6,1.59,0},{3.6,1.6,60},{3.6,3,120},{2.1,1,60},{2,1,60},{1.9,.89,0},{1.9,.91,60},{1,1,0},{0,3,0},{-1,3,0},{8,3,0}})do
+ test('R408 already hit, left '..row[1]..' horizon '..row[2],function()
+  local s=blastScene();s:hit(row[1]);local r=s:lane(row[2])
+  assert(r.possibleDotDamage==row[3] and r.damage==row[3],r.damage)
+ end)
+end
+test('R408 no modifier after dispel',function()
+ local s=blastScene();s:hit(3.6);s.bot.modifiers={};assert(s:lane(3).damage==0)
+end)
+test('R408 no stale rank after level-up',function()
+ local s=blastScene();s:hit(3.6);s.a.level=4;assert(s:lane(3).possibleDotDamage==0)
+end)
+test('R408 no unseen source reads',function()
+ local s=blastScene();s:hit(3.6);s.enemy.visible=false
+ s.enemy.GetSpellAmp=function()error('fog read')end
+ assert(s:lane(3).possibleDotDamage==0)
+end)
+test('R408 no duplication for repeated budgets',function()
+ local s=blastScene();s:hit(3.6);assert(s:lane(3).damage==120 and s:lane(3).damage==120 and #s.actions==0)
+end)
+test('R408 generic non-lane estimate unchanged',function()
+ local s=blastScene();assert(s:sample(3).damage==120)
+end)
+test('R408 no tick with unavailable duration',function()
+ local s=blastScene();s.a.special.blast_dot_duration=0;assert(s:lane(3).damage==120)
+end)
+test('R408 no cast while publicly spent',function()
+ local s=blastScene();s:flight();s.bot.projectiles={};assert(s:lane(3).damage==0)
+end)
+test('R408 no unrelated dot attributed to another ability',function()
+ local s=blastScene();s.a.GetName=function()return 'some_other_spell' end;assert(s:lane(3).damage==120)
+end)
+test('R408 earlier warning without fabricating a guaranteed kill',function()
+ local s=blastScene();s.bot.hp=165;s.bot.GetHealthRegen=function()return 0 end
+ assert(not s:lane(2.39).lethal and s:lane(2.41).lethal)
+end)
+test('R408 extra time walking into cast range consumes a tick',function()
+ local s=blastScene();s.enemy.x=900;s.enemy.GetCurrentMovementSpeed=function()return 300 end
+ assert(s:lane(3).damage==120 and s:lane(3.41).damage==180)
+end)
+test('R408 additional target does not share the modifier',function()
+ local s=blastScene();s:hit(3.6);s.bot.modifiers={modifier_stunned=true}
+ assert(s:lane(3).possibleDotDamage==0)
+end)
+test('R408 duplicate ability handle cannot add two tails',function()
+ local s=blastScene();s.enemy.abilities[1]=s.a;s:hit(3.6);assert(s:lane(3).damage==120)
+end)
 for _,why in ipairs(errors)do io.stderr:write(why,'\n')end
 print('Visible caster plans: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'visible caster plan regression')

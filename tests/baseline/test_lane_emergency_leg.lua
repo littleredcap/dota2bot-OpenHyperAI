@@ -1,3 +1,4 @@
+-- R408 includes pre-expiry Blast ticks. Synthetic HP boundaries follow the revised budget.
 -- R369. Non-pilot WL. Trace: first emergency submitted at 328.067,
 -- clear of immediate lethality at 328.400, then a new attack animation
 -- at 328.733 and projectile to WK at 329.000. Hero positions and health
@@ -92,14 +93,14 @@ test('328.067 to 328.400 public danger crosses only the lethal threshold',functi
     local s=scene()
     assert(s.blast:GetManaCost()==110 and s.shock:GetManaCost()==105)
     local panic,r=s.j.ShouldDisengageLane(s.bot)
-    assert(panic and r.damage==463 and r.heroDamage==463 and #r.heroPlans==2)
+    assert(panic and r.damage==519 and r.heroDamage==519 and #r.heroPlans==2)
     local p=begin(s)
     assert(math.abs(p.x+6330)<1 and math.abs(p.y-2596)<1)
     clear(s)
     local distance=s.env.GetUnitToLocationDistance(s.bot,p)
     assert(distance>484 and distance<487)
     local urgent,after=s.j.ShouldDisengageLane(s.bot)
-    assert(not urgent and after.damage==398 and after.heroDamage==398)
+    assert(not urgent and after.damage==426 and after.heroDamage==426)
     assert(after.heroThreatSources[s.wk] and after.heroThreatSources[s.ss])
     assert(s.bot:GetHealth()+3*s.bot:GetHealthRegen()-after.damage<.30*s.bot:GetMaxHealth())
 end)
@@ -210,7 +211,7 @@ for _,callback in ipairs({'observer','bid','writer'}) do
         local b=s.bot.v
         b.x,b.y,b.action=-6281,3136,2
         local panic,r=s.j.ShouldDisengageLane(s.bot)
-        assert(panic and r.damage==463)
+        assert(panic and r.damage==491)
         if callback~='observer' then assert(s.roam.GetDesire()==1.25) end
         if callback=='writer' then s.roam.Think() end
         assert(#s.actions==count,'rewrote movement already in progress')
