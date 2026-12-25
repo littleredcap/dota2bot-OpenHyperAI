@@ -90,9 +90,33 @@ def series(folder, start, stop, history=5):
     return ticks, waves, heroes, death_groups, unbracketed
 
 
-def pair_unambiguous(deaths, removed):
+def compatible_lane(death, unit, positions):
+    """Rule out opposite side lanes only. Do not assign by nearest hero."""
+    _, _, side, killer, ability = death
+    lane = lane_of(unit)
+    if lane == "other" or ability != "dota_unknown":
+        return True
+    if killer.endswith(("_tower1_bot", "_tower1_top")):
+        return lane == ("bottom" if killer.endswith("_bot") else "top")
+    if not killer.startswith("npc_dota_hero_"):
+        return True
+    # Team matters in a mirror. Require both snapshots of a living melee
+    # source across this interval. Never localize a named spell this way.
+    key = killer[len("npc_dota_hero_"):].replace("_", "")
+    for snapshot in positions:
+        actors = [h for (team, name), h in snapshot.items()
+                  if team == side and name.lower().replace("_", "") == key]
+        if len(actors) != 1 or actors[0].hp <= 0 or not 0 < actors[0].reach < 326:
+            return True
+        if lane_of(actors[0]) in ("other", lane):
+            return True
+    return len(positions) != 2
+
+
+def pair_unambiguous(deaths, removed, positions=()):
     """Only accept mutually unique matches; do not guess order of same-type kills."""
-    options = [[uid for uid, u in removed.items() if possible_shape(d[1], u)] for d in deaths]
+    options = [[uid for uid, u in removed.items()
+                if possible_shape(d[1], u) and compatible_lane(d, u, positions)] for d in deaths]
     multiplicity = collections.Counter(uid for candidates in options for uid in candidates)
     return [cs[0] if len(cs) == 1 and multiplicity[cs[0]] == 1 else None for cs in options]
 
@@ -151,9 +175,13 @@ def analyze(folder, start, stop, duo, leadup=0, *, dire_duo=None):
     windows = []
     for (i, victim), deaths in sorted(death_groups.items()):
         before, after = ticks[i - 1:i + 1]
+        # ReplayRestore retains dead entities. Use the first positive-to-zero
+        # transition, not the later removal of the zero-HP corpse. Older
+        # exports may omit the entity completely on death.
         removed = {uid: u for (side, uid), u in waves[before].items()
-                   if side == victim and u.hp > 0 and (side, uid) not in waves[after]}
-        assigned = pair_unambiguous(deaths, removed)
+                   if side == victim and u.hp > 0
+                   and ((side, uid) not in waves[after] or waves[after][side, uid].hp <= 0)}
+        assigned = pair_unambiguous(deaths, removed, (heroes[before], heroes[after]))
         farming = "3" if victim == "2" else "2"
         for (at, kind, source, killer, spell), uid in zip(deaths, assigned):
             name = "unmapped" if uid is None else lane_of(removed[uid])
@@ -181,6 +209,10 @@ def analyze(folder, start, stop, duo, leadup=0, *, dire_duo=None):
                             "sample_hp": unit.hp, "nearby": nearby, "in_range": in_range,
                             "gap": min_gap, "killer": killer, "ability": spell}
             if dire_duo is not None:
+                event["entity_id"] = uid
+                event["live_tick"] = before
+                event["terminal_tick"] = after
+                event["observed_zero_hp"] = (victim, uid) in waves[after]
                 event["farming_team"] = "Radiant" if farming == "2" else "Dire"
             if leadup:
                 event["leadup"] = approach_samples(

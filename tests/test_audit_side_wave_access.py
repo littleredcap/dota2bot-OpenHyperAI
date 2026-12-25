@@ -32,6 +32,38 @@ class LeadUpTest(unittest.TestCase):
         self.assertEqual(actual[-1]["creep_hp"], 335)
 
 
+class TerminalTest(unittest.TestCase):
+    def test_zero_then_removal_is_one_terminal_and_survivor_is_excluded(self):
+        live = wave.Unit(4420, -6324, 135, 550)
+        dead = wave.Unit(4287, -6362, 0, 550)
+        a, b = ("3", "terminal"), ("3", "alive")
+        waves = {0: {a: live, b: live}, 30: {a: dead, b: live}, 60: {b: live}}
+        heroes = {t: {} for t in waves}
+        death = (1.033, "melee", "2", "npc_dota_goodguys_tower1_bot", "dota_unknown")
+        deaths = {(1, "3"): [death], (2, "3"): [death]}
+        duo = {"top": [], "bottom": []}
+        with patch.object(wave, "series", return_value=([0, 30, 60], waves, heroes, deaths, 0)):
+            result = wave.analyze(Path("synthetic"), 0, 2, duo, dire_duo=duo)
+        self.assertEqual(len(result["events"]), 1)
+        e = result["events"][0]
+        self.assertEqual((e["entity_id"], e["terminal_tick"], e["observed_zero_hp"]), ("terminal", 30, True))
+        self.assertEqual(result["counts"]["2/unmapped/tower"], 1)
+
+    def test_same_kind_melee_opposite_lane_and_mirrored_heroes(self):
+        bot = wave.Unit(5581, -5674, 64, 550)
+        top = wave.Unit(-5909, 4796, 53, 550)
+        actor = wave.Unit(-5909, 4796, 500, 1000, 150)
+        pos = {("2", "DragonKnight"): actor, ("3", "DragonKnight"): wave.Unit(5500, -5700, 800, 1000, 150),
+               ("2", "SkeletonKing"): wave.Unit(5439, -5792, 600, 1000, 150)}
+        dk = (348.133, "flagbearer", "2", "npc_dota_hero_dragon_knight", "dota_unknown")
+        wk = (348.733, "melee", "2", "npc_dota_hero_skeleton_king", "dota_unknown")
+        units = {"b": bot, "t": top}
+        self.assertEqual(wave.pair_unambiguous([dk, wk], units, (pos, pos)), ["t", "b"])
+        self.assertEqual(wave.pair_unambiguous([dk, wk], units, (pos, {})), [None, None])
+        self.assertTrue(wave.compatible_lane(dk[:-1] + ("breath",), bot, (pos, pos)))
+        self.assertEqual(wave.pair_unambiguous([wk, wk], {"b": bot}, (pos, pos)), [None, None])
+
+
 class SymmetricOutcomeTest(unittest.TestCase):
     def test_legacy_reports_only_misses_and_symmetric_keeps_real_receipts(self):
         folder = Path("synthetic")
