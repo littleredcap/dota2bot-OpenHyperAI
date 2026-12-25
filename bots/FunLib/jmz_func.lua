@@ -6289,12 +6289,25 @@ end
 -- A Tango approach occupies at least the walk to cast range. Compare the
 -- existing attack forecast now and after that delay, without bidding for
 -- the creep, predicting another tower release or retaining a target.
-local function towerHitDuringWalk(bot,creep,walk)
+local function towerHitDuringWalk(bot,creep,walk,risk)
     if not creep or creep:IsNull() or not creep:CanBeSeen() or not creep:IsAlive()
         or creep:GetTeam()~=GetOpposingTeam() or not isUnownedLaneCreep(creep)
-        or creep:IsInvulnerable() or creep:IsAttackImmune()
-        or GetUnitToUnitDistance(bot,creep)>bot:GetAttackRange() then return false end
+        or creep:IsInvulnerable() or creep:IsAttackImmune() then return false end
+    local extra=GetUnitToUnitDistance(bot,creep)-bot:GetAttackRange()
+    -- The smallest ordinary lane picker allowance is range + 200.
+    -- For a step or a wounded actor protect only an already executable
+    -- hit in quiet conditions. This check never orders the step itself.
+    local narrow=extra>0 or J.GetHP(bot)<=0.5
+    if narrow then
+        if extra>200 or risk.damage~=0 or #bot:GetNearbyHeroes(900,true,BOT_MODE_NONE)>0 then return false end
+        -- The ordinary pickers yield to nearby humans. Do not wait for
+        -- a bid that those pickers are not allowed to make.
+        for _,ally in pairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do
+            if not ally:IsBot() then return false end
+        end
+    end
     local eta=J.GetAttackProDelayTime(bot,creep)
+    if narrow and eta>walk then return false end
     local delayed=J.GetAttackProDelayTime(bot,creep,walk)
     if delayed<=eta then return false end
     local damage=bot:GetAttackDamage()
@@ -6303,6 +6316,7 @@ local function towerHitDuringWalk(bot,creep,walk)
     local impacts={}
     local later=J.GetLaneTowerLastHit(bot,creep,damage,delayed,impacts)
     if not later or later.towerDamage<=0 then return false end
+    if narrow then return first.canLastHit and later.expires end
     if first.canLastHit or later.canLastHit then return true end
     -- The window may both open and close during the walk.
     for _,t in ipairs(impacts) do
@@ -6335,14 +6349,14 @@ function J.TangoWouldMissTowerHit(bot, walk)
     if walk<=0 or bot~=GetBot() or not eligibleForTradeRetreat(bot,DotaTime())
         or (not J.IsLaning(bot) and bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM)
         or bot:IsDisarmed() or bot:IsRooted() or bot:IsInvisible()
-        or J.GetHP(bot)<=0.5 or bot:WasRecentlyDamagedByAnyHero(2) then return false end
+        or bot:WasRecentlyDamagedByAnyHero(2) then return false end
     local emergency,risk=J.ShouldDisengageLane(bot)
     if emergency or not risk or risk.laneExit or risk.unsafe or risk.fieldPresent
         or not risk.damage or bot:GetHealth()-risk.damage<=bot:GetMaxHealth()*laneTradeHealthReserve then return false end
     for _,tower in pairs(bot:GetNearbyTowers(1600,false)) do
         if not tower:IsNull() and tower:CanBeSeen() and tower:IsAlive()
             and tower:IsTower() and tower:GetTeam()==bot:GetTeam()
-            and towerHitDuringWalk(bot,tower:GetAttackTarget(),walk) then return true end
+            and towerHitDuringWalk(bot,tower:GetAttackTarget(),walk,risk) then return true end
     end
     return false
 end

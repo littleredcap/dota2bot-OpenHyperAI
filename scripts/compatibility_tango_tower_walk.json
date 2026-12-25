@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "32f637aa41f3dd67aeedcc64777eb28ef029dfc1",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "c80c5756e93f787cea40941620ab3706aa570adc55ae1d96af9d01b3a6c68445",
+      "resultSha256": "ca44ba39702e46463525df4ed3483d5f8511b4ffbaef86503a8768dd5d340a74",
+      "issues": [
+        "TANGO-TOWER-WALK"
+      ],
+      "operations": [
+        {
+          "startLine": 6291,
+          "before": [
+            "local function towerHitDuringWalk(bot,creep,walk)\r\n"
+          ],
+          "after": [
+            "local function towerHitDuringWalk(bot,creep,walk,risk)\r\n"
+          ]
+        },
+        {
+          "startLine": 6294,
+          "before": [
+            "        or creep:IsInvulnerable() or creep:IsAttackImmune()\r\n",
+            "        or GetUnitToUnitDistance(bot,creep)>bot:GetAttackRange() then return false end\r\n"
+          ],
+          "after": [
+            "        or creep:IsInvulnerable() or creep:IsAttackImmune() then return false end\r\n",
+            "    local extra=GetUnitToUnitDistance(bot,creep)-bot:GetAttackRange()\r\n",
+            "    -- The smallest ordinary lane picker allowance is range + 200.\r\n",
+            "    -- For a step or a wounded actor protect only an already executable\r\n",
+            "    -- hit in quiet conditions. This check never orders the step itself.\r\n",
+            "    local narrow=extra>0 or J.GetHP(bot)<=0.5\r\n",
+            "    if narrow then\r\n",
+            "        if extra>200 or risk.damage~=0 or #bot:GetNearbyHeroes(900,true,BOT_MODE_NONE)>0 then return false end\r\n",
+            "        -- The ordinary pickers yield to nearby humans. Do not wait for\r\n",
+            "        -- a bid that those pickers are not allowed to make.\r\n",
+            "        for _,ally in pairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do\r\n",
+            "            if not ally:IsBot() then return false end\r\n",
+            "        end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 6297,
+          "before": [],
+          "after": [
+            "    if narrow and eta>walk then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 6305,
+          "before": [],
+          "after": [
+            "    if narrow then return first.canLastHit and later.expires end\r\n"
+          ]
+        },
+        {
+          "startLine": 6337,
+          "before": [
+            "        or J.GetHP(bot)<=0.5 or bot:WasRecentlyDamagedByAnyHero(2) then return false end\r\n"
+          ],
+          "after": [
+            "        or bot:WasRecentlyDamagedByAnyHero(2) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 6344,
+          "before": [
+            "            and towerHitDuringWalk(bot,tower:GetAttackTarget(),walk) then return true end\r\n"
+          ],
+          "after": [
+            "            and towerHitDuringWalk(bot,tower:GetAttackTarget(),walk,risk) then return true end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
