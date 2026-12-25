@@ -1,6 +1,6 @@
 -- Strict engine observations for the actual imported common/Roam code.
 -- Missing methods fail instead of silently turning unknown inputs into zero.
-return function()
+return function(initialHero)
     local root=os.getenv("COMPAT_BOTS") or "bots"
     local s={clock=100,game=300,nearby={},allies={},projectiles={},radiusReads={}}
     s.actions={}
@@ -74,7 +74,7 @@ return function()
         function u:GetItemSlotType(slot)return slot>=0 and 0 or -1 end
         return u
     end
-    s.unit=unit;s.bot=unit{hero=true,name='npc_dota_hero_skeleton_king',pid=0}
+    s.unit=unit;s.bot=unit{hero=true,name=initialHero or 'npc_dota_hero_skeleton_king',pid=0}
     local function dist(a,b)local x,y=a:GetLocation(),b:GetLocation();return math.sqrt((x.x-y.x)^2+(x.y-y.y)^2)end
     local e=setmetatable({GetBot=function()return s.bot end,GetScriptDirectory=function()return root end,
         GetTeam=function()return 2 end,GetOpposingTeam=function()return 3 end,GetTeamPlayers=function()return {}end,

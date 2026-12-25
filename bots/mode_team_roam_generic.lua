@@ -1434,17 +1434,49 @@ local function entersFocusedTowerRange(unit,distance)
     return false
 end
 
--- Do not turn a withdrawal into a walk back for a deny. The selector
--- and the writer already sample lane danger through ShouldDisengageLane.
--- The native retreat can be active before our reserve is exhausted.
+-- A melee windup has no projectile for the ordinary last-hit forecast.
+-- Even a full windup must fit before we could walk into contact. Reject
+-- only an unnecessary walk, never cancel an attack or claim a new target.
+local function beatenToDeny(unit,distance)
+    local at=DotaTime()
+    if at<0 or at>=600 or not J.RequiresLaneRetreatRoute(bot) or J.IsAttacking(bot) then return false end
+    local reach,known=J.GetAttackContactRange(bot,unit)
+    local speed=bot:GetCurrentMovementSpeed()
+    if not known or speed<=0 then return false end
+    local walk=(distance-math.max(reach,bot:GetAttackRange()+50))/speed
+    if walk<=0 then return false end
+    for _,enemy in pairs(bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do
+        if not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive() and enemy:IsHero()
+            and not enemy:IsIllusion() and not enemy:IsDisarmed() and not enemy:IsStunned()
+            and enemy:GetAttackRange()<326 and enemy:GetAttackTarget()==unit and J.IsAttacking(enemy) then
+            local contact,valid=J.GetAttackContactRange(enemy,unit)
+            local point=enemy:GetAttackPoint()/math.max(.01,enemy:GetAttackSpeed())
+            if valid and point>0 and point<walk and GetUnitToUnitDistance(enemy,unit)<=contact
+                and GameTime()-enemy:GetLastAttackTime()>=enemy:GetSecondsPerAttack()-point
+                and unit:GetActualIncomingDamage(enemy:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+                    >=unit:GetHealth()+math.max(0,unit:GetHealthRegen())*point then
+                if bot.xingyiLaneSafetyTrace and at>=(bot.xyDenyRaceAt or -1)+.25 then
+                    bot.xyDenyRaceAt=at
+                    print(string.format("[XY deny-race] t=%.3f hero=%s creep=%s hp=%d source=%s point=%.3f walk=%.3f",
+                        at,botName,unit:GetUnitName(),unit:GetHealth(),enemy:GetUnitName(),point,walk))
+                end
+                return true
+            end
+        end
+    end
+    return false
+end
+
+-- Selection and the existing writer recheck the same visible facts.
 local function exposedDenyApproach(unit)
-    local sample = bot.publicLaneThreat
-    local risk = sample and sample.at == DotaTime() and sample.risk
-    if not risk or not risk.sideLaneRetreatRouting or (risk.heroDamage or 0) <= 0
-        or unit:GetTeam() ~= bot:GetTeam() or unit:IsHero() or unit:IsBuilding()
+    if unit:GetTeam() ~= bot:GetTeam() or unit:IsHero() or unit:IsBuilding()
         or not J.IsUnownedLaneCreep(unit) or bot:GetAttackTarget() == unit then return false end
     local distance=GetUnitToUnitDistance(bot,unit)
     if distance <= bot:GetAttackRange()+50 then return false end
+    if beatenToDeny(unit,distance) then return true end
+    local sample = bot.publicLaneThreat
+    local risk = sample and sample.at == DotaTime() and sample.risk
+    if not risk or not risk.sideLaneRetreatRouting or (risk.heroDamage or 0)<=0 then return false end
     local tower=entersFocusedTowerRange(unit,distance)
     local exposed = tower or (bot:WasRecentlyDamagedByAnyHero(2.0)
         and (bot:GetActiveMode() == BOT_MODE_RETREAT or risk.linkedHealthLossAge ~= nil

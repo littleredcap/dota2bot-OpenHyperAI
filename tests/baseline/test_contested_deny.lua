@@ -3,14 +3,14 @@
 -- Model the measured danger split while exercising the real lane owner,
 -- support/carry picker, health prediction, retained selection and Think.
 local fixture = dofile('tests/baseline/fixture.lua')
-local count = 0
+local count,failures = 0,{}
 local function test(label,body)
     local ok,why=pcall(body)
-    assert(ok,label..': '..tostring(why))
+    if not ok then failures[#failures+1]=label..': '..tostring(why);return end
     count=count+1
 end
-local function scene()
-    local s=fixture()
+local function scene(initialHero)
+    local s=fixture(initialHero)
     s.clock,s.game=423.6,573.17
     local e=s.env
     e.LANE_TOP,e.LANE_MID,e.LANE_BOT=1,2,3
@@ -182,4 +182,76 @@ for _,state in ipairs({'dead','hidden','immune'}) do
         s:expectNoAttack()
     end)
 end
-print(string.format('Contested deny: %d passed, 0 failed',count))
+-- R408 589.000 distance/HP and enemy contact from the replay.
+-- The target handle, activity and damage roll are controlled inputs.
+local function race()
+    local s=scene('npc_dota_hero_warlock')
+    s:quiet()
+    function s.bot:GetNearbyBarracks()return {}end
+    s.env.GetAncient=function()return s.unit{team=3,building=true,x=5800,y=5500}end
+    s.clock,s.game=589,740.5
+    local b=s.bot.v
+    b.name,b.x,b.y,b.hp,b.maxhp='npc_dota_hero_warlock',-6533,3220,639,880
+    b.range,b.speed,b.move,b.damage,b.lane,b.recentDamage=600,1.12,350,80,1,false
+    s.c=s:creep(892)
+    s.c.v.name,s.c.v.hp,s.c.v.maxhp='npc_dota_creep_goodguys_flagbearer',75,562
+    s.c.v.x,s.c.v.y=-6010,3943
+    s.w=s.unit{hero=true,team=3,level=5,pid=7,name='npc_dota_hero_skeleton_king',
+        x=-6041,y=4092,activity=1503,cycle=.12,attackTarget=s.c,
+        range=150,point=.56,speed=1.2,interval=1.417,damage=76,last=735.8}
+    s.friendly,s.enemies={s.c},{s.w}
+    return s
+end
+for _,activity in ipairs({1503,1504})do
+    test('R408 visible lethal melee swing '..activity,function()
+        local s=race();s.w.v.activity=activity
+        assert(not s.x.CanBeAttacked(s.c))
+        assert(s.roam.GetDesire()==0 and not s.bot:GetTarget())
+        s:expectNoAttack()
+    end)
+end
+test('R408 later reachable deny remains available',function()
+    local s=race();local close=s:creep(200);s.friendly={s.c,close}
+    s:expectAttack(close)
+end)
+test('R408 recheck between bid and writer',function()
+    local s=race();s.w.v.activity=1500
+    assert(s.roam.GetDesire()>0 and s.bot:GetTarget()==s.c)
+    s.bot.v.mode=16;s.w.v.activity=1503
+    s.roam.Think();s:expectNoAttack()
+    assert(not s.bot:GetTarget())
+end)
+test('R408 cancelled opposing swing restores original candidate',function()
+    local s=race();assert(not s.x.CanBeAttacked(s.c))
+    s.w.v.attackTarget=nil;s:expectAttack(s.c)
+end)
+for _,c in ipairs({
+    {'target missing',function(s)s.w.v.attackTarget=nil end},
+    {'other target',function(s)s.w.v.attackTarget=s:creep(892)end},
+    {'no swing',function(s)s.w.v.activity=1502 end},
+    {'backswing',function(s)s.w.v.cycle=.7 end},
+    {'just released',function(s)s.w.v.last=s.game end},
+    {'stunned',function(s)s.w.v.stunned=true end},
+    {'disarmed',function(s)s.w.v.disarmed=true end},
+    {'illusion',function(s)s.w.v.illusion=true end},
+    {'not lethal',function(s)s.w.v.damage=74 end},
+    {'mitigation',function(s)s.c.v.multiplier=.8 end},
+    {'regeneration',function(s)s.c.v.regen=10 end},
+    {'projectile user',function(s)s.w.v.range=450 end},
+    {'too slow',function(s)s.w.v.speed=.6 end},
+    {'outside contact',function(s)s.w.v.y=4250 end},
+    {'uncertain hull',function(s)s.w.GetBoundingRadius=nil end},
+    {'covered swing',function(s)s.bot.v.attackTarget=s.c end},
+    {'own windup',function(s)s.bot.v.activity=1503 end},
+    {'near contact',function(s)s.bot.v.range=850 end},
+    {'middle',function(s)s.bot.v.lane=2 end},
+    {'late',function(s)s.clock=600 end},
+    {'enemy creep',function(s)s.c.v.team=3 end},
+    {'fog',function(s)s.w.v.hidden=true;s.w.GetAttackTarget=function()error('fog input')end end},
+})do
+    test('R408 keep '..c[1],function()
+        local s=race();c[2](s);assert(s.x.CanBeAttacked(s.c));s:expectNoAttack()
+    end)
+end
+print(string.format('Contested deny: %d passed, %d failed',count,#failures))
+assert(#failures==0,table.concat(failures,' / '))

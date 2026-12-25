@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "5c2759d603d6bf6aa95f3b9b4d13d87eb4e47d56",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "7092bade620026ba5cae33439a8bd779ffc8347677099d123ee83c2e8a92cce1",
+      "resultSha256": "95ad4ba017c5d4641e4da80206532dee3d3f78a0e475b8d09d4a2d021a722f7b",
+      "issues": [
+        "LANE-DENY-MELEE-RACE"
+      ],
+      "operations": [
+        {
+          "startLine": 1436,
+          "before": [
+            "-- Do not turn a withdrawal into a walk back for a deny. The selector\r\n",
+            "-- and the writer already sample lane danger through ShouldDisengageLane.\r\n",
+            "-- The native retreat can be active before our reserve is exhausted.\r\n"
+          ],
+          "after": [
+            "-- A melee windup has no projectile for the ordinary last-hit forecast.\r\n",
+            "-- Even a full windup must fit before we could walk into contact. Reject\r\n",
+            "-- only an unnecessary walk, never cancel an attack or claim a new target.\r\n",
+            "local function beatenToDeny(unit,distance)\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if at<0 or at>=600 or not J.RequiresLaneRetreatRoute(bot) or J.IsAttacking(bot) then return false end\r\n",
+            "    local reach,known=J.GetAttackContactRange(bot,unit)\r\n",
+            "    local speed=bot:GetCurrentMovementSpeed()\r\n",
+            "    if not known or speed<=0 then return false end\r\n",
+            "    local walk=(distance-math.max(reach,bot:GetAttackRange()+50))/speed\r\n",
+            "    if walk<=0 then return false end\r\n",
+            "    for _,enemy in pairs(bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)) do\r\n",
+            "        if not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive() and enemy:IsHero()\r\n",
+            "            and not enemy:IsIllusion() and not enemy:IsDisarmed() and not enemy:IsStunned()\r\n",
+            "            and enemy:GetAttackRange()<326 and enemy:GetAttackTarget()==unit and J.IsAttacking(enemy) then\r\n",
+            "            local contact,valid=J.GetAttackContactRange(enemy,unit)\r\n",
+            "            local point=enemy:GetAttackPoint()/math.max(.01,enemy:GetAttackSpeed())\r\n",
+            "            if valid and point>0 and point<walk and GetUnitToUnitDistance(enemy,unit)<=contact\r\n",
+            "                and GameTime()-enemy:GetLastAttackTime()>=enemy:GetSecondsPerAttack()-point\r\n",
+            "                and unit:GetActualIncomingDamage(enemy:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "                    >=unit:GetHealth()+math.max(0,unit:GetHealthRegen())*point then\r\n",
+            "                if bot.xingyiLaneSafetyTrace and at>=(bot.xyDenyRaceAt or -1)+.25 then\r\n",
+            "                    bot.xyDenyRaceAt=at\r\n",
+            "                    print(string.format(\"[XY deny-race] t=%.3f hero=%s creep=%s hp=%d source=%s point=%.3f walk=%.3f\",\r\n",
+            "                        at,botName,unit:GetUnitName(),unit:GetHealth(),enemy:GetUnitName(),point,walk))\r\n",
+            "                end\r\n",
+            "                return true\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Selection and the existing writer recheck the same visible facts.\r\n"
+          ]
+        },
+        {
+          "startLine": 1440,
+          "before": [
+            "    local sample = bot.publicLaneThreat\r\n",
+            "    local risk = sample and sample.at == DotaTime() and sample.risk\r\n",
+            "    if not risk or not risk.sideLaneRetreatRouting or (risk.heroDamage or 0) <= 0\r\n",
+            "        or unit:GetTeam() ~= bot:GetTeam() or unit:IsHero() or unit:IsBuilding()\r\n"
+          ],
+          "after": [
+            "    if unit:GetTeam() ~= bot:GetTeam() or unit:IsHero() or unit:IsBuilding()\r\n"
+          ]
+        },
+        {
+          "startLine": 1447,
+          "before": [],
+          "after": [
+            "    if beatenToDeny(unit,distance) then return true end\r\n",
+            "    local sample = bot.publicLaneThreat\r\n",
+            "    local risk = sample and sample.at == DotaTime() and sample.risk\r\n",
+            "    if not risk or not risk.sideLaneRetreatRouting or (risk.heroDamage or 0)<=0 then return false end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
