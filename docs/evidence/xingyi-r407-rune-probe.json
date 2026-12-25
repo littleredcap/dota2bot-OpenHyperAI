@@ -1,0 +1,132 @@
+{
+  "behaviorParent": "52745b50b9847b3ebc7e8ca3b699a807a36d9749",
+  "status": "complete-offline-no-build-unplayed",
+  "newCases": 29,
+  "behaviorChecks": 4458,
+  "lua51Syntax": 188,
+  "luaTestEntries": 101,
+  "strictOrigin": true,
+  "logSha256": "ab8e1b7af800ed878611c4b6d5e36a5c30b5dbe38e103d66acf0808a25ff6fb5",
+  "frozenInputsSha256": "a4ba9c02e68b311e7ca32433db21328befc315db25d2c4922af87125b5ea07b0",
+  "sameFileContrast": {
+    "testSha256": "1377cc798a412cc6a980363acc5ffe9733646e313414328859a1494f31dfcc8c",
+    "old": {
+      "passed": 129,
+      "failed": 6,
+      "exitCode": 1
+    },
+    "new": {
+      "passed": 135,
+      "failed": 0,
+      "exitCode": 0
+    }
+  },
+  "code": "8784e45938588d7f26c51a5ef7fa4f52e6d53743",
+  "geometry": [
+    {
+      "at": 232.667,
+      "x": 3068,
+      "y": -4993,
+      "request": 225.067,
+      "speed": 285,
+      "deadline": 243,
+      "pathLength": 4875.106260353412,
+      "nearestIndex": 17,
+      "nearestOffset": 998.7892857705466,
+      "rejoinIndex": 18,
+      "estimatedDistance": 3200.347213061883,
+      "estimatedArrival": 243.8962884668838,
+      "straightLineArrival": 241.42250027862906
+    },
+    {
+      "at": 232.733,
+      "x": 3053,
+      "y": -5017,
+      "request": 225.067,
+      "speed": 285,
+      "deadline": 243,
+      "pathLength": 4875.106260353412,
+      "nearestIndex": 17,
+      "nearestOffset": 971.1124803437607,
+      "rejoinIndex": 18,
+      "estimatedDistance": 3174.2072838809677,
+      "estimatedArrival": 243.8705694171262,
+      "straightLineArrival": 241.4480474244876
+    },
+    {
+      "at": 233.367,
+      "x": 3181,
+      "y": -5028,
+      "request": 225.067,
+      "speed": 285,
+      "deadline": 243,
+      "pathLength": 4875.106260353412,
+      "nearestIndex": 14,
+      "nearestOffset": 1031.048181801182,
+      "rejoinIndex": 15,
+      "estimatedDistance": 3840.867454839881,
+      "estimatedArrival": 246.84372791171887,
+      "straightLineArrival": 242.5320921801404
+    },
+    {
+      "at": 466.533,
+      "x": 5027,
+      "y": -6042,
+      "request": 466.167,
+      "speed": 330,
+      "deadline": 483,
+      "pathLength": 5234.210440188569,
+      "nearestIndex": 1,
+      "nearestOffset": 100.4672268860311,
+      "rejoinIndex": 2,
+      "estimatedDistance": 5133.087255609453,
+      "estimatedArrival": 482.0878098654832,
+      "straightLineArrival": 480.6010978761253
+    },
+    {
+      "at": 467.1,
+      "x": 5027,
+      "y": -6042,
+      "request": 466.167,
+      "speed": 330,
+      "deadline": 483,
+      "pathLength": 5234.210440188569,
+      "nearestIndex": 1,
+      "nearestOffset": 100.4672268860311,
+      "rejoinIndex": 2,
+      "estimatedDistance": 5133.087255609453,
+      "estimatedArrival": 482.65480986548323,
+      "straightLineArrival": 481.16809787612533
+    },
+    {
+      "at": 467.733,
+      "x": 5101,
+      "y": -6062,
+      "request": 466.167,
+      "speed": 330,
+      "deadline": 483,
+      "pathLength": 5234.210440188569,
+      "nearestIndex": 0,
+      "nearestOffset": 33.272622048765655,
+      "rejoinIndex": 1,
+      "estimatedDistance": 5203.878844165781,
+      "estimatedArrival": 483.5023298308054,
+      "straightLineArrival": 482.0332183304494
+    }
+  ],
+  "inputRows": [
+    "[XY rune-release] t=0.200 hero=npc_dota_hero_skeleton_king event=no-task old=3 stage=status-ineligible prev=1 status=2 distance=50.0 priorDistance=50.0 deadline=3.206 visible=true next=nil available=1 unknown=0 missing=2",
+    "[XY rune-episode-end] t=0.200 hero=npc_dota_hero_skeleton_king rune=3 issued=1 observed=nil phase=acquire deadline=3.2063310825625",
+    "[XY rune-release] t=0.367 hero=npc_dota_hero_sniper event=released old=0 stage=episode prev=1 status=1 distance=37.8 priorDistance=37.8 deadline=3.252 visible=true next=nil available=1 unknown=0 missing=2",
+    "[XY rune-episode-end] t=0.367 hero=npc_dota_hero_sniper rune=0 issued=2 observed=nil phase=acquire deadline=3.2522485030325",
+    "[XY rune-route-points] t=225.100 hero=npc_dota_hero_shadow_shaman rune=3 requestAt=225.067 origin=4595.170,-6332.293,128.000 goal=595.003,-4659.990,169.302 reported=4661.4692382813 count=32 truncated=false points=1:4429.88671875,-6354.650390625,128;2:4301.484375,-6354.650390625,128;3:4173.08203125,-6354.650390625,128;4:4044.6796875,-6354.650390625,128;5:3916.2763671875,-6354.650390625,128;6:3787.8740234375,-6354.650390625,128;7:3659.4716796875,-6354.650390625,128;8:3531.0693359375,-6226.2578125,128;9:3402.6669921875,-6226.2578125,128;10:3274.263671875,-6226.2578125,128;11:3145.861328125,-6097.865234375,128;12:3017.458984375,-6097.865234375,128;13:2889.056640625,-6097.865234375,128;14:2760.654296875,-5969.4721679688,128;15:2632.251953125,-5969.4721679688,128;16:2503.8486328125,-5841.0795898438,147.93606567383;17:2375.4462890625,-5712.6870117188,216.00926208496;18:2247.0439453125,-5584.2944335938,256;19:2118.6416015625,-5455.9018554688,256;20:1990.2392578125,-5327.5092773438,256;21:1990.2392578125,-5199.1166992188,256;22:1861.8369140625,-5070.7241210938,256;23:1733.43359375,-4942.3310546875,256;24:1605.03125,-4813.9384765625,256;25:1476.62890625,-4813.9384765625,250.30307006836;26:1348.2265625,-4813.9384765625,187.85247802734;27:1219.82421875,-4813.9384765625,134.72232055664;28:1091.4208984375,-4813.9384765625,134;29:963.0185546875,-4813.9384765625,134;30:834.6162109375,-4813.9384765625,134;31:706.2138671875,-4685.5458984375,134;32:577.8115234375,-4685.5458984375,134",
+    "[XY rune-route] t=225.200 hero=npc_dota_hero_shadow_shaman rune=3 requestAt=225.067 length=4875.1 speed=285.0 deadline=243.000",
+    "[XY rune-release] t=232.667 hero=npc_dota_hero_shadow_shaman event=no-task old=3 stage=proximity-or-owner prev=2 status=nil distance=2495.2 priorDistance=2562.7 deadline=243.000 visible=true next=nil available=1 unknown=0 missing=2",
+    "[XY rune-episode-end] t=232.667 hero=npc_dota_hero_shadow_shaman rune=3 issued=nil observed=nil phase=probe deadline=243",
+    "[XY rune-route-points] t=466.200 hero=npc_dota_hero_shadow_shaman rune=3 requestAt=466.167 origin=5133.317,-6069.917,128.000 goal=595.003,-4659.990,169.302 reported=4995.4946289063 count=35 truncated=false points=1:4943.4970703125,-6097.865234375,128;2:4815.0947265625,-6097.865234375,128;3:4686.69140625,-6097.865234375,128;4:4558.2890625,-6097.865234375,128;5:4429.88671875,-6097.865234375,128;6:4301.484375,-5969.4721679688,128;7:4173.08203125,-5841.0795898438,128;8:4044.6796875,-5712.6870117188,128;9:3916.2763671875,-5584.2944335938,128;10:3787.8740234375,-5584.2944335938,128;11:3659.4716796875,-5455.9018554688,128;12:3531.0693359375,-5327.5092773438,128;13:3402.6669921875,-5199.1166992188,128;14:3274.263671875,-5070.7241210938,147.91023254395;15:3145.861328125,-4942.3310546875,219.42254638672;16:3017.458984375,-4942.3310546875,256;17:2889.056640625,-4942.3310546875,256;18:2760.654296875,-4942.3310546875,256;19:2632.251953125,-4942.3310546875,256;20:2503.8486328125,-4942.3310546875,256;21:2375.4462890625,-4942.3310546875,256;22:2247.0439453125,-4942.3310546875,256;23:2118.6416015625,-4942.3310546875,256;24:1990.2392578125,-4942.3310546875,256;25:1861.8369140625,-4942.3310546875,256;26:1733.43359375,-4942.3310546875,256;27:1605.03125,-4813.9384765625,256;28:1476.62890625,-4813.9384765625,250.30307006836;29:1348.2265625,-4813.9384765625,187.85247802734;30:1219.82421875,-4813.9384765625,134.72232055664;31:1091.4208984375,-4813.9384765625,134;32:963.0185546875,-4813.9384765625,134;33:834.6162109375,-4813.9384765625,134;34:706.2138671875,-4685.5458984375,134;35:577.8115234375,-4685.5458984375,134",
+    "[XY rune-route] t=466.333 hero=npc_dota_hero_shadow_shaman rune=3 requestAt=466.167 length=5234.2 speed=330.0 deadline=483.000",
+    "[XY rune-release] t=466.500 hero=npc_dota_hero_shadow_shaman event=mode-end old=3 stage=value-or-priority prev=2 status=2 distance=4653.4 priorDistance=4708.3 deadline=483.000 visible=false next=nil available=1 unknown=0 missing=2",
+    "[XY rune-episode-end] t=466.500 hero=npc_dota_hero_shadow_shaman rune=3 issued=nil observed=nil phase=probe deadline=483"
+  ],
+  "currentBehaviorGames": 0
+}
