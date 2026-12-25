@@ -407,6 +407,92 @@ test('friendly hero target does not create enemy combat cover',function()
  assert(bid(s))
 end)
 
+-- R407: the original frame logs action 6 and a Tango submission, but
+-- not the IsUsingAbility bit. Vary that bit and the native handle here.
+local function probeWithItem()
+ local s=scene();expose(s)
+ s.now=225.067;s.bot.x,s.bot.y=4460,-6610;s.bot.speed=285
+ s.statuses[3]=2
+ assert(bid(s));s.rune.Think()
+ assert(#s.actions==1 and s.actions[1][1]=='move')
+ s.now=232.667;s.bot.x,s.bot.y=3068,-4993;s.bot.mode=7
+ s.bot.using=true;s.bot.action=6
+ s.active={name='item_tango',IsNull=function(self)return self.removed end,
+  GetName=function(self)assert(not self.removed);return self.name end}
+ s.bot.GetCurrentActiveAbility=function()return s.active end
+ return s
+end
+test('R407 active tree keeps the original probe without interrupting the item',function()
+ local s=probeWithItem()
+ assert(bid(s) and deadline(s)==243,'active recovery deleted an admitted journey')
+ quiet(s);assert(#s.actions==1)
+ s.now=232.867;s.bot.using=false;s.bot.action=0;s.active=nil
+ assert(bid(s) and deadline(s)==243);s.rune.Think()
+ assert(#s.actions==2 and s.actions[2][1]=='move' and s.actions[2][2]==s.locations[3])
+ s.now=242;s.bot.x,s.bot.y=615,-4660;s.statuses[3]=1;s.rune.Think()
+ assert(#s.actions==3 and s.actions[3][1]=='pickup')
+end)
+test('shared tree has the same non-writing hold',function()
+ local s=probeWithItem();s.active.name='item_tango_single';assert(bid(s));quiet(s)
+end)
+test('repeated polling neither writes nor extends the deadline',function()
+ local s=probeWithItem();for i=1,8 do assert(deadline(s)==243);quiet(s)end
+ s.now=234.5;assert(not bid(s));quiet(s)
+end)
+test('R407 mode change while healing closes original coverage',function()
+ local s=probeWithItem();assert(bid(s));s.rune.OnEnd()
+ s.bot.using=false;s.bot.action=0;assert(not bid(s));quiet(s)
+end)
+test('R407 actual deny still supersedes a far trip',function()
+ local s=probeWithItem();s.bot.using=false;s.bot.action=1;s.bot.target=s.unit(3050,-4980)
+ assert(not bid(s));s.rune.OnEnd();s.bot.target=nil;s.bot.action=0;assert(not bid(s))
+end)
+test('action six with no active use is not a stale item lock',function()
+ local s=probeWithItem();s.bot.using=false;s.active=nil;assert(bid(s))
+end)
+test('a fresh far bid cannot borrow an active tree',function()
+ local s=probeWithItem();s:reload();assert(not bid(s));quiet(s)
+end)
+test('a foreign actor with an active item gets no exception',function()
+ local s=probeWithItem();s.core.role='support';s.core.mode=7;s.core.using=true
+ s.core.x,s.core.y=2700,-4900;s.core.GetCurrentActiveAbility=function()error('foreign item read')end
+ assert(bid(s));quiet(s)
+end)
+for _,case in ipairs({
+ {'unsafe',function(s)s.unsafe=true end},
+ {'channel',function(s)s.bot.channel=true end},
+ {'queue',function(s)s.bot.queued=1 end},
+ {'retreat mode',function(s)s.bot.mode=4 end},
+ {'no handle',function(s)s.active=nil end},
+ {'null handle',function(s)s.active.removed=true end},
+ {'other ability',function(s)s.active.name='shadow_shaman_ether_shock'end},
+ {'other item',function(s)s.active.name='item_tpscroll'end},
+ {'root',function(s)s.bot.rooted=true end},
+ {'stun',function(s)s.bot.stunned=true end},
+ {'unreachable',function(s)s.bot.speed=150 end},
+ {'expired',function(s)s.now=244 end},
+ {'core current work',function(s)
+   s.env.BOT_MODE_TEAM_ROAM=16;s.core.mode=16;s.core.action=2;s.core.x,s.core.y=3100,-4900 end},
+ {'visible but original deadline unreachable',function(s)s.statuses[3]=1;s.bot.speed=150 end},
+ {'no item observation API',function(s)s.bot.GetCurrentActiveAbility=nil end},
+ {'time before original start',function(s)s.now=224.9 end},
+ {'new point',function(s)s.locations[3]=s.env.Vector(700,-4650)end},
+ {'not Rune',function(s)s.bot.mode=1 end},
+ {'after spawn',function(s)s.now=240.1;s.bot.x,s.bot.y=615,-4660;s.statuses[3]=1 end},
+})do
+ test('busy actor does not retain an ineligible probe: '..case[1],function()
+  local s=probeWithItem();case[2](s);assert(not bid(s));quiet(s)
+ end)
+end
+
+test('active Tango cast keeps the same bounded probe but no writer',function()
+ local s=probeWithItem();s.bot.using=false;s.bot.cast=true;assert(bid(s));quiet(s)
+end)
+test('current acquisition still excludes all item users',function()
+ local s=scene();s.statuses[3]=1;s.rune.Think();assert(#s.actions==1)
+ s.bot.mode=7;s.bot.using=true;s.bot.GetCurrentActiveAbility=function()error('must not inspect item during acquisition')end
+ assert(not bid(s));quiet(s)
+end)
 for _,e in ipairs(errors)do print(e)end
 print('Home bounty bounded coverage: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'bounded home-bounty coverage regression')

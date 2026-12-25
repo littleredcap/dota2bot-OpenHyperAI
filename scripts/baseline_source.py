@@ -141,7 +141,8 @@ def adapt(relative,raw):
                           ('compatibility_side_lane_safety.json','side-lane-safety-owner'),
                           ('compatibility_home_bounty_core_work.json','home-bounty-current-core-work'),
                           ('compatibility_tango_query_bounds.json','tango-query-distance-bound'),
-                          ('compatibility_tango_tower_walk.json','tango-tower-walk-window')]:
+                          ('compatibility_tango_tower_walk.json','tango-tower-walk-window'),
+                          ('compatibility_rune_probe_heal.json','rune-probe-self-heal')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

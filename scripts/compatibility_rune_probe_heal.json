@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "52745b50b9847b3ebc7e8ca3b699a807a36d9749",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "4aa9353403a344c412a3ef44a9d58643dbe04a2a2244ed4424326cef79f60894",
+      "resultSha256": "1a0eded188769f730e86d32ffc12ebde78cfa95c2943175cd05249ec4ed6c242",
+      "issues": [
+        "RUNE-PROBE-SELF-HEAL"
+      ],
+      "operations": [
+        {
+          "startLine": 740,
+          "before": [],
+          "after": [
+            "-- A brief self-heal blocks the Rune writer, not ownership of a probe\r\n",
+            "-- already under way. Only this VM knows the exact point and lease.\r\n",
+            "-- Think still yields to any cast. Real mode exits always close the trip.\r\n",
+            "local function healingOnProbe(actor,id,loc,distance)\r\n",
+            "    if actor~=bot or not coverageWork or coverageWork.id~=id\r\n",
+            "        or actor:GetActiveMode()~=BOT_MODE_RUNE or actor:NumQueuedActions()>0 then return false end\r\n",
+            "    local attempt=coverageWork.attempt\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if attempt~=runeAttempts[id] or attempt.phase~=\"probe\" or attempt.coverageClosed\r\n",
+            "        or loc.x~=attempt.x or loc.y~=attempt.y or at<attempt.coverageStarted\r\n",
+            "        or at>=attempt.cycle*240 or at>attempt.deadline or at>attempt.coverageHardStop then return false end\r\n",
+            "    local speed=actor:GetCurrentMovementSpeed()\r\n",
+            "    if type(speed)~=\"number\" or not (speed>0 and speed<math.huge)\r\n",
+            "        or distance>speed*(attempt.deadline-at) or type(actor.GetCurrentActiveAbility)~=\"function\" then return false end\r\n",
+            "    local item=actor:GetCurrentActiveAbility()\r\n",
+            "    if not item or item:IsNull() then return false end\r\n",
+            "    local name=item:GetName()\r\n",
+            "    return name==\"item_tango\" or name==\"item_tango_single\"\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 751,
+          "before": [
+            "        or actor:IsChanneling() or actor:IsCastingAbility() or actor:IsUsingAbility()\r\n"
+          ],
+          "after": [
+            "        or actor:IsChanneling()\r\n",
+            "        or ((actor:IsCastingAbility() or actor:IsUsingAbility()) and not healingOnProbe(actor,id,runeLoc,distance))\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

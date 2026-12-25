@@ -738,6 +738,26 @@ function X.IsPingedByHumanPlayer(runeLoc)
 	return false
 end
 
+-- A brief self-heal blocks the Rune writer, not ownership of a probe
+-- already under way. Only this VM knows the exact point and lease.
+-- Think still yields to any cast. Real mode exits always close the trip.
+local function healingOnProbe(actor,id,loc,distance)
+    if actor~=bot or not coverageWork or coverageWork.id~=id
+        or actor:GetActiveMode()~=BOT_MODE_RUNE or actor:NumQueuedActions()>0 then return false end
+    local attempt=coverageWork.attempt
+    local at=DotaTime()
+    if attempt~=runeAttempts[id] or attempt.phase~="probe" or attempt.coverageClosed
+        or loc.x~=attempt.x or loc.y~=attempt.y or at<attempt.coverageStarted
+        or at>=attempt.cycle*240 or at>attempt.deadline or at>attempt.coverageHardStop then return false end
+    local speed=actor:GetCurrentMovementSpeed()
+    if type(speed)~="number" or not (speed>0 and speed<math.huge)
+        or distance>speed*(attempt.deadline-at) or type(actor.GetCurrentActiveAbility)~="function" then return false end
+    local item=actor:GetCurrentActiveAbility()
+    if not item or item:IsNull() then return false end
+    local name=item:GetName()
+    return name=="item_tango" or name=="item_tango_single"
+end
+
 -- Rank one publicly available actor, rather than independently vetoing
 -- a mid for a carry and the carry for the mid. The selected Rune Think
 -- still revalidates its own threat, episode, target and action locks.
@@ -749,7 +769,8 @@ function X.IsRuneActorAvailable(actor,runeLoc,id)
     local cover=distance>ProxDist and homeCoverage(actor,id,runeLoc)
     if (distance>ProxDist and not cover) or (distance>contactRange and actor:IsRooted())
         or not X.IsSuitableToPickRune(actor) or protectingAttack(actor)
-        or actor:IsChanneling() or actor:IsCastingAbility() or actor:IsUsingAbility()
+        or actor:IsChanneling()
+        or ((actor:IsCastingAbility() or actor:IsUsingAbility()) and not healingOnProbe(actor,id,runeLoc,distance))
         or (type(actor.IsStunned)=="function" and actor:IsStunned())
         or (type(actor.IsNightmared)=="function" and actor:IsNightmared()) then return false end
     -- A pending move/pickup from the already selected Rune mode is still
