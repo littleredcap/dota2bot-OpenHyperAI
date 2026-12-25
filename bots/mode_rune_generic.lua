@@ -738,17 +738,26 @@ function X.IsPingedByHumanPlayer(runeLoc)
 	return false
 end
 
--- A brief self-heal blocks the Rune writer, not ownership of a probe
+-- A brief self-heal blocks the Rune writer, not ownership of a home trip
 -- already under way. Only this VM knows the exact point and lease.
 -- Think still yields to any cast. Real mode exits always close the trip.
-local function healingOnProbe(actor,id,loc,distance)
+local function healingOnHomeTrip(actor,id,loc,distance)
     if actor~=bot or not coverageWork or coverageWork.id~=id
         or actor:GetActiveMode()~=BOT_MODE_RUNE or actor:NumQueuedActions()>0 then return false end
     local attempt=coverageWork.attempt
     local at=DotaTime()
-    if attempt~=runeAttempts[id] or attempt.phase~="probe" or attempt.coverageClosed
+    if attempt~=runeAttempts[id] or attempt.coverageClosed
         or loc.x~=attempt.x or loc.y~=attempt.y or at<attempt.coverageStarted
-        or at>=attempt.cycle*240 or at>attempt.deadline or at>attempt.coverageHardStop then return false end
+        or at>attempt.deadline or at>attempt.coverageHardStop then return false end
+    if attempt.phase=="probe" then
+        if at>=attempt.cycle*240 then return false end
+    elseif attempt.phase=="acquire" then
+        -- Only resume a committed approach. No admission from an item,
+        -- contact/pickup retry, or new clock. Selection still checks
+        -- availability or unexpired unseen memory and live cover needs.
+        if not attempt.navigation or attempt.issued or distance<=contactRange
+            or at<attempt.cycle*240 then return false end
+    else return false end
     local speed=actor:GetCurrentMovementSpeed()
     if type(speed)~="number" or not (speed>0 and speed<math.huge)
         or distance>speed*(attempt.deadline-at) or type(actor.GetCurrentActiveAbility)~="function" then return false end
@@ -770,7 +779,7 @@ function X.IsRuneActorAvailable(actor,runeLoc,id)
     if (distance>ProxDist and not cover) or (distance>contactRange and actor:IsRooted())
         or not X.IsSuitableToPickRune(actor) or protectingAttack(actor)
         or actor:IsChanneling()
-        or ((actor:IsCastingAbility() or actor:IsUsingAbility()) and not healingOnProbe(actor,id,runeLoc,distance))
+        or ((actor:IsCastingAbility() or actor:IsUsingAbility()) and not healingOnHomeTrip(actor,id,runeLoc,distance))
         or (type(actor.IsStunned)=="function" and actor:IsStunned())
         or (type(actor.IsNightmared)=="function" and actor:IsNightmared()) then return false end
     -- A pending move/pickup from the already selected Rune mode is still

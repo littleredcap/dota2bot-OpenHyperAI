@@ -144,7 +144,8 @@ def adapt(relative,raw):
                           ('compatibility_tango_tower_walk.json','tango-tower-walk-window'),
                           ('compatibility_rune_probe_heal.json','rune-probe-self-heal'),
                           ('compatibility_lane_blast_schedule.json','lane-blast-schedule'),
-                          ('compatibility_deny_melee_race.json','deny-melee-race')]:
+                          ('compatibility_deny_melee_race.json','deny-melee-race'),
+                          ('compatibility_rune_home_approach_heal.json','rune-home-approach-heal')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

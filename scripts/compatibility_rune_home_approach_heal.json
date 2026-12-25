@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "e73be96685db8fbc52db193f5bd8d0a0f18128d1",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "1a0eded188769f730e86d32ffc12ebde78cfa95c2943175cd05249ec4ed6c242",
+      "resultSha256": "ffad18b2b6d085f8ccde621e2a98dcbaaf4794863831f4eaf365b13e512fa0df",
+      "issues": [
+        "RUNE-HOME-APPROACH-HEAL"
+      ],
+      "operations": [
+        {
+          "startLine": 740,
+          "before": [
+            "-- A brief self-heal blocks the Rune writer, not ownership of a probe\r\n"
+          ],
+          "after": [
+            "-- A brief self-heal blocks the Rune writer, not ownership of a home trip\r\n"
+          ]
+        },
+        {
+          "startLine": 743,
+          "before": [
+            "local function healingOnProbe(actor,id,loc,distance)\r\n"
+          ],
+          "after": [
+            "local function healingOnHomeTrip(actor,id,loc,distance)\r\n"
+          ]
+        },
+        {
+          "startLine": 748,
+          "before": [
+            "    if attempt~=runeAttempts[id] or attempt.phase~=\"probe\" or attempt.coverageClosed\r\n"
+          ],
+          "after": [
+            "    if attempt~=runeAttempts[id] or attempt.coverageClosed\r\n"
+          ]
+        },
+        {
+          "startLine": 750,
+          "before": [
+            "        or at>=attempt.cycle*240 or at>attempt.deadline or at>attempt.coverageHardStop then return false end\r\n"
+          ],
+          "after": [
+            "        or at>attempt.deadline or at>attempt.coverageHardStop then return false end\r\n",
+            "    if attempt.phase==\"probe\" then\r\n",
+            "        if at>=attempt.cycle*240 then return false end\r\n",
+            "    elseif attempt.phase==\"acquire\" then\r\n",
+            "        -- Only resume a committed approach. No admission from an item,\r\n",
+            "        -- contact/pickup retry, or new clock. Selection still checks\r\n",
+            "        -- availability or unexpired unseen memory and live cover needs.\r\n",
+            "        if not attempt.navigation or attempt.issued or distance<=contactRange\r\n",
+            "            or at<attempt.cycle*240 then return false end\r\n",
+            "    else return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 772,
+          "before": [
+            "        or ((actor:IsCastingAbility() or actor:IsUsingAbility()) and not healingOnProbe(actor,id,runeLoc,distance))\r\n"
+          ],
+          "after": [
+            "        or ((actor:IsCastingAbility() or actor:IsUsingAbility()) and not healingOnHomeTrip(actor,id,runeLoc,distance))\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

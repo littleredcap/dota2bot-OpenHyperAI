@@ -488,11 +488,79 @@ end
 test('active Tango cast keeps the same bounded probe but no writer',function()
  local s=probeWithItem();s.bot.using=false;s.bot.cast=true;assert(bid(s));quiet(s)
 end)
-test('current acquisition still excludes all item users',function()
- local s=scene();s.statuses[3]=1;s.rune.Think();assert(#s.actions==1)
+test('local acquisition still excludes all item users',function()
+ local s=scene();s.bot.x,s.bot.y=1400,-4660;s.statuses[3]=1;s.rune.Think();assert(#s.actions==1)
  s.bot.mode=7;s.bot.using=true;s.bot.GetCurrentActiveAbility=function()error('must not inspect item during acquisition')end
  assert(not bid(s));quiet(s)
 end)
+-- R409. Action 6 alone does not prove the active handle at 486.033.
+-- Replay the two observations as separate inputs, then vary each gate.
+local function approachWithItem()
+ local s=scene();expose(s);s.now=485.767
+ s.bot.mode=7;s.bot.x,s.bot.y=5063.542,-5920.177;s.bot.speed=325
+ s.core.x,s.core.y=5668,-6073;s.statuses[3]=1
+ s.env.IsLocationVisible=function()return s.visible==true end
+ assert(bid(s));s.rune.Think()
+ assert(#s.actions==1 and s.actions[1][1]=='move' and s.actions[1][2]==s.locations[3])
+ s.limit=deadline(s);assert(math.abs(s.limit-503.052)<.01)
+ s.now=486.033;s.bot.x,s.bot.y=4978,-5917;s.bot.action=6;s.bot.using=true
+ s.active={name='item_tango',IsNull=function(self)return self.removed end,
+  GetName=function(self)assert(not self.removed);return self.name end}
+ s.bot.GetCurrentActiveAbility=function()return s.active end
+ return s
+end
+for _,status in ipairs({0,1,2})do
+ test('R409 admitted approach during healing, hidden status '..status,function()
+  local s=approachWithItem();s.statuses[3]=status
+  for i=1,4 do assert(bid(s) and deadline(s)==s.limit);quiet(s)end
+  s.now=487.267;s.bot.using=false;s.bot.action=0;s.active=nil;s.bot.x=4620
+  assert(deadline(s)==s.limit);s.rune.Think()
+  assert(#s.actions==2 and s.actions[2][1]=='move' and s.actions[2][2]==s.locations[3])
+  s.now=502.9;s.bot.x,s.bot.y=610,-4660;s.visible=true;s.statuses[3]=1
+  s.rune.Think();assert(#s.actions==3 and s.actions[3][1]=='pickup')
+ end)
+end
+test('R409 shared tango cast with visible bounty',function()
+ local s=approachWithItem();s.active.name='item_tango_single';s.visible=true
+ s.bot.using=false;s.bot.cast=true;assert(bid(s));quiet(s)
+end)
+test('R409 missing active bit is not itself a lock',function()
+ local s=approachWithItem();s.bot.using=false;s.active=nil;assert(bid(s))
+end)
+test('R409 item cannot revive an ended trip',function()
+ local s=approachWithItem();s.rune.OnEnd();s.bot.using=false;s.bot.action=0;assert(not bid(s));quiet(s)
+end)
+test('R409 do not resume after a native pickup submission',function()
+ local s=approachWithItem();s.bot.using=false;s.bot.action=0
+ s.now=501;s.bot.x,s.bot.y=620,-4660;s.rune.Think();assert(s.actions[2][1]=='pickup')
+ s.bot.x=700;s.bot.action=6;s.bot.using=true;assert(not bid(s));quiet(s)
+end)
+for _,case in ipairs({
+ {'fresh bid',function(s)s:reload()end},
+ {'unsafe',function(s)s.unsafe=true end},
+ {'cover',function(s)s.core.mode=4 end},
+ {'queued',function(s)s.bot.queued=1 end},
+ {'casting other item',function(s)s.active.name='item_tpscroll'end},
+ {'casting spell',function(s)s.active.name='shadow_shaman_shackles'end},
+ {'missing handle',function(s)s.active=nil end},
+ {'invalid handle',function(s)s.active.removed=true end},
+ {'wrong mode',function(s)s.bot.mode=1 end},
+ {'too slow',function(s)s.bot.speed=244 end},
+ {'expired',function(s)s.now=503.2;s.bot.x,s.bot.y=695,-4660 end},
+ {'contact',function(s)s.bot.x,s.bot.y=620,-4660 end},
+ {'visible missing',function(s)s.statuses[3]=2;s.visible=true end},
+ {'visible unknown',function(s)s.statuses[3]=0;s.visible=true end},
+ {'no vision API and unknown',function(s)s.statuses[3]=0;s.env.IsLocationVisible=nil end},
+ {'deny',function(s)s.bot.action=1;s.bot.target=s.unit(5000,-5900)end},
+ {'another point',function(s)s.locations[3]=s.env.Vector(690,-4660)end},
+ {'rooted',function(s)s.bot.rooted=true end},
+ {'channeling',function(s)s.bot.channel=true end},
+ {'stunned',function(s)s.bot.stunned=true end},
+})do
+ test('R409 release busy approach: '..case[1],function()
+  local s=approachWithItem();case[2](s);assert(not bid(s));quiet(s)
+ end)
+end
 for _,e in ipairs(errors)do print(e)end
 print('Home bounty bounded coverage: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'bounded home-bounty coverage regression')
