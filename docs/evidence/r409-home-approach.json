@@ -1,0 +1,120 @@
+{
+  "behavior": "0d5674995acf8ee6ff4b4f946574a54cabfc00e3",
+  "prior": "e73be96685db8fbc52db193f5bd8d0a0f18128d1",
+  "rounds": [
+    407,
+    408,
+    409
+  ],
+  "validation": {
+    "behaviorParent": "e73be96685db8fbc52db193f5bd8d0a0f18128d1",
+    "status": "complete-offline-no-build-unplayed",
+    "newCases": 27,
+    "behaviorChecks": 4549,
+    "lua51Syntax": 188,
+    "luaTestEntries": 101,
+    "strictOrigin": true,
+    "logSha256": "fc9b868c6927bda9b1d9ab8d2d992f5170e63e157604b918372960a984d7c116",
+    "frozenInputsSha256": "ded7e518238cc4cee32b8a856bcb0eff1895528e882b780721fac315c158cc0d",
+    "sameFileContrast": {
+      "testSha256": "07ef56394b70ce73f25f0b060ec1926b2ab7cfdcb93a1e4e24269186d5e75071",
+      "old": {
+        "passed": 158,
+        "failed": 4,
+        "exitCode": 1
+      },
+      "new": {
+        "passed": 162,
+        "failed": 0,
+        "exitCode": 0
+      }
+    }
+  },
+  "retention": {
+    "expiredRound": 406,
+    "afterRound409ReportCommit": "ade55174",
+    "keptLargeRounds": [
+      407,
+      408,
+      409
+    ],
+    "policy": "Delete exact verified files only,not directories;preserve source/frozenLua/light reports/evidence",
+    "utc": "2026-12-25T12:47:28.732292+00:00",
+    "files": [
+      {
+        "bytes": 9618616,
+        "sha256": "1364ee74ca351abf26ce2f9a6189d13d3bfb9dfd62c2cea055759d484439fd73"
+      },
+      {
+        "bytes": 17326321,
+        "sha256": "7be89991b48856efc226a07270b4dc74a7ee384e4c3aa8af08d255b8af06bace"
+      },
+      {
+        "bytes": 17326321,
+        "sha256": "7be89991b48856efc226a07270b4dc74a7ee384e4c3aa8af08d255b8af06bace"
+      },
+      {
+        "bytes": 9551904,
+        "sha256": "0186033c365c93b9727f4b018ee99742e8aa1aadb0893896dc01f760ebd6ed7a"
+      },
+      {
+        "bytes": 3473878,
+        "sha256": "8d1dd4edea892be35d0d0e537aefd360f2b814bfdd2890d1774ff45a97074614"
+      },
+      {
+        "bytes": 10829587,
+        "sha256": "f60ae466cedef52689cd24acbafa896a104db67de802345cc0df1485d41ee250"
+      },
+      {
+        "bytes": 3291216,
+        "sha256": "c324f8efb530ef2427c21fde31aac7d9e7fb111f59664a408b8ff33c38a0c155"
+      },
+      {
+        "bytes": 1159931,
+        "sha256": "808e96e26ad6dc2497eda91bbf7be8e3d13050f22e43e5e9d94a2b668b854230"
+      },
+      {
+        "bytes": 1149259,
+        "sha256": "e1d55b874ce9c37f9c3550085d91a83d93dd175b55b94239765772fe78a83b69"
+      },
+      {
+        "bytes": 949357,
+        "sha256": "4c2f5fe9726f6d52f726e11968479ab7fffaf3ed692dedfd7737a901a4f07510"
+      },
+      {
+        "bytes": 2277784,
+        "sha256": "fa020af1a36182089f0eb408840354771340c2d3d2215981c79b19142a425726"
+      },
+      {
+        "bytes": 981280,
+        "sha256": "9a1371d1c2f0a9e7d0e16ca3a353d378e712ab6dd30848091ec5c49edeee76b6"
+      },
+      {
+        "bytes": 10130892,
+        "sha256": "8db43a8311ec1fdeb8f036014da671b5b0956944bfe832db4644b146b32e31e9"
+      },
+      {
+        "bytes": 3112024,
+        "sha256": "0ced840f1e698e9408ea8e44113fc464418f106470ac0a8ccebc828544480b69"
+      },
+      {
+        "bytes": 1010,
+        "sha256": "c63b41fe58e9a853f7f655d9feed53c577c553913df6caf36606fa103a98c297"
+      },
+      {
+        "bytes": 516950330,
+        "sha256": "5333e83d42922a714d9dad4730253e08ee89b6ec336f2024157d2072fe6d8503"
+      },
+      {
+        "bytes": 15370428,
+        "sha256": "a084d9c26ba4ef9137cc03ae991d60333c3eb6f831cc037562d4971c8d32b99c"
+      },
+      {
+        "bytes": 479999180,
+        "sha256": "a3211eba8a982eb3aff42b80afe68955c9d6dc12a5ca3f5450c08751cd106f31"
+      }
+    ],
+    "bytes": 1103499318,
+    "state": "deleted"
+  }
+}
