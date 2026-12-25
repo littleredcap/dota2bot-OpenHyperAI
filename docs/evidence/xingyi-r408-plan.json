@@ -243,7 +243,7 @@
     "Frozen observations and round stamp only, fixed mirror pickers. No tactic suppression.",
     "Original opponent hash inventory unchanged. Steam client retained 7052."
   ],
-  "prematchReview": "docs/BOT_R404_R407_PREMATCH_REVIEW_R408.md",
+  "prematchReview": "docs/BOT_R405_R407_RUNE_PROBE_REVIEW.md",
   "comparison": "R407 previous 52745b50 +397/+616/0:0/team+764. Best recent R402 +1447/+1109/0:0/team+4144. Current8784e459 0/0.",
   "currentBehaviorNormalMatchesBefore": 0,
   "currentBehaviorNumericPassesBefore": 0,
@@ -313,5 +313,7 @@
     "9": "npc_dota_hero_warlock",
     "4": "npc_dota_hero_warlock"
   },
-  "unassigned": true
+  "unassigned": true,
+  "originalPrematchReviewField": "docs/BOT_R404_R407_PREMATCH_REVIEW_R408.md",
+  "correction": "The generated R408 plan carried a stale report path. The review already existed at the pre-match documentation HEAD bab4541d. Original field retained. No runtime or score change."
 }
