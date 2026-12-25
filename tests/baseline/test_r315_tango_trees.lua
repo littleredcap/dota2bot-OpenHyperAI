@@ -551,6 +551,70 @@ test('original short-exit reason alone is still a real current claim',function()
  assert(s.x.SetUseItem(s.item,1,'tree','tree')==false and #s.actions==0)
 end)
 
+
+-- R406 ordinary Tango travelled1065 units. The original native result list
+-- and motive were not recorded; these are isolated overbroad-query inputs,
+-- not a claim that the replay proves a native API implementation bug.
+local function broad(s)
+ s.treeQueries={}
+ s.bot.GetNearbyTrees=function(_,radius)
+  s.treeQueries[#s.treeQueries+1]=radius
+  local out={};for _,id in ipairs(s.treeOrder)do out[#out+1]=id end;return out
+ end
+end
+test('R406 overbroad800query does not admit1065unit ordinary tree',function()
+ local s=setup();s.treeOrder={1};s.trees[1].x=1065;broad(s);s:expect(nil)
+end)
+test('out of radius first result does not hide valid tree',function()
+ local s=setup();s.trees[1].x=1065;s.trees[2].x=120;broad(s);s:expect(2)
+end)
+for _,x in ipairs({800,800.01,1065})do
+ test('ordinary800 exact measured boundary '..x,function()
+  local s=setup();s.treeOrder={1};s.trees[1].x=x;broad(s);s:expect(x<=800 and 1 or nil)
+ end)
+end
+test('short280 fallback rejects an out of radius native result',function()
+ local s=setup();s.treeOrder={1};s.trees[1].x=-400;broad(s)
+ local enemy=s.unit(600);s.bot.GetNearbyHeroes=function(_,_,hostile)return hostile and {enemy}or{}end
+ s.j.TangoApproachesEnemy=function()return false end
+ s:expect(nil)
+end)
+test('short280 fallback keeps valid nearby recovery',function()
+ local s=setup();s.treeOrder={1};s.trees[1].x=-250;broad(s)
+ local enemy=s.unit(600);s.bot.GetNearbyHeroes=function(_,_,hostile)return hostile and {enemy}or{}end
+ s.j.TangoApproachesEnemy=function()return false end
+ s:expect(1)
+end)
+test('tower subtree search obeys its smaller derived radius',function()
+ local s=setup();s.treeOrder={1};s.trees[1].x=-850;broad(s);s.friendlyTowers={s.unit(300)}
+ local enemy=s.unit(600);s.bot.GetNearbyHeroes=function(_,_,hostile)return hostile and {enemy}or{}end
+ s.j.TangoApproachesEnemy=function()return false end
+ s:expect(nil)
+end)
+test('negative tower subtree radius is never submitted to native tree query',function()
+ local s=setup();s.treeOrder={1};s.trees[1].x=-350;s.friendlyTowers={s.unit(1200)}
+ s.treeQueries={};s.bot.GetNearbyTrees=function(_,radius)
+  s.treeQueries[#s.treeQueries+1]=radius
+  return radius<0 and {1}or{}
+ end
+ s:expect(nil);for _,v in ipairs(s.treeQueries)do assert(v>=0,'negative tree query')end
+end)
+test('legitimate1200 shared-Tango recovery still admits1065',function()
+ local s=setup(true);s.clock=500;s.singleCount=2;s.treeOrder={1};s.trees[1].x=1065;broad(s);s:expect(1)
+end)
+for _,x in ipairs({1200,1200.01})do
+ test('shared1200 exact measured boundary '..x,function()
+  local s=setup(true);s.clock=500;s.singleCount=2;s.treeOrder={1};s.trees[1].x=x;broad(s);s:expect(x<=1200 and 1 or nil)
+ end)
+end
+test('bounds preserve the original ordinary in-range recovery',function()
+ local s=setup();broad(s)
+ s:expect(1)
+end)
+test('an unavailable tree remains rejected rather than clamped to radius',function()
+ local s=setup();s.treeOrder={1};s.trees[1].x=1065;s.trees[1].hidden=true;broad(s);s:expect(nil)
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R315 Tango tree selection: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R315 Tango tree regression')

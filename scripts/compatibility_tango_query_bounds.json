@@ -1,0 +1,93 @@
+{
+  "format": 1,
+  "clientBuild": 7045,
+  "sourceRevision": 11358592,
+  "baselineCommit": "e26980cfe4650253df78e630e9878f15eda430dc",
+  "files": {
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "6789d290fa84feaba560512337385849dc6d43b9a3342e1c34944e0a469e7ff2",
+      "resultSha256": "6efcd80b3550e6f198650184b5c0578146aa6fef7088d191f266e4cf5ebd0886",
+      "issues": [
+        "TANGO-SEARCH-BOUND"
+      ],
+      "operations": [
+        {
+          "startLine": 4456,
+          "before": [
+            "local function nearestTangoTree(item,trees,eligible)\r\n"
+          ],
+          "after": [
+            "local function nearestTangoTree(item,radius,eligible)\r\n",
+            "    -- Native result sets are candidates, not proof of our search boundary.\r\n",
+            "    -- In particular, a tower outside the requested edge can produce a\r\n",
+            "    -- negative derived radius. Never pass that back as a broad tree query.\r\n",
+            "    if type(radius)~=\"number\" or radius~=radius or radius<0 or radius>=math.huge then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 4458,
+          "before": [
+            "    for _,tree in ipairs(trees) do\r\n"
+          ],
+          "after": [
+            "    for _,tree in ipairs(bot:GetNearbyTrees(radius) or {}) do\r\n"
+          ]
+        },
+        {
+          "startLine": 4462,
+          "before": [
+            "            if d<distance and (eligible==nil or eligible(loc,d))\r\n"
+          ],
+          "after": [
+            "            if d<=radius and d<distance and (eligible==nil or eligible(loc,d))\r\n"
+          ]
+        },
+        {
+          "startLine": 4511,
+          "before": [
+            "            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(800),function(loc,distance)\r\n"
+          ],
+          "after": [
+            "            local tree=nearestTangoTree(hItem,800,function(loc,distance)\r\n"
+          ]
+        },
+        {
+          "startLine": 4523,
+          "before": [
+            "            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(radius))\r\n"
+          ],
+          "after": [
+            "            local tree=nearestTangoTree(hItem,radius)\r\n"
+          ]
+        },
+        {
+          "startLine": 4530,
+          "before": [
+            "            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(280))\r\n"
+          ],
+          "after": [
+            "            local tree=nearestTangoTree(hItem,280)\r\n"
+          ]
+        },
+        {
+          "startLine": 4539,
+          "before": [
+            "            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(1200))\r\n"
+          ],
+          "after": [
+            "            local tree=nearestTangoTree(hItem,1200)\r\n"
+          ]
+        },
+        {
+          "startLine": 4543,
+          "before": [
+            "            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(1200))\r\n"
+          ],
+          "after": [
+            "            local tree=nearestTangoTree(hItem,1200)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

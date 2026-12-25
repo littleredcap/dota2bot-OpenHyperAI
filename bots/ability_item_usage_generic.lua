@@ -4454,13 +4454,17 @@ end
 
 -- A rejected first API result must not hide a nearby edible tree. Selection
 -- stays inside the caller's existing radius, health, target and danger gates.
-local function nearestTangoTree(item,trees,eligible)
+local function nearestTangoTree(item,radius,eligible)
+    -- Native result sets are candidates, not proof of our search boundary.
+    -- In particular, a tower outside the requested edge can produce a
+    -- negative derived radius. Never pass that back as a broad tree query.
+    if type(radius)~="number" or radius~=radius or radius<0 or radius>=math.huge then return nil end
     local best,distance=nil,math.huge
-    for _,tree in ipairs(trees) do
+    for _,tree in ipairs(bot:GetNearbyTrees(radius) or {}) do
         local loc=GetTreeLocation(tree)
         if loc~=nil then
             local d=GetUnitToLocationDistance(bot,loc)
-            if d<distance and (eligible==nil or eligible(loc,d))
+            if d<=radius and d<distance and (eligible==nil or eligible(loc,d))
                 and tangoTreeAllowed(item,tree,loc,d) then best=tree;distance=d end
         end
     end
@@ -4509,7 +4513,7 @@ availableTangoTree = function( hItem )
         local enemies=bot:GetNearbyHeroes(1200,true,BOT_MODE_NONE)
         local towers=bot:GetNearbyTowers(1400,true)
         if lost>threshold and (#enemies==0 or not J.IsInRange(bot,enemies[1],800)) then
-            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(800),function(loc,distance)
+            local tree=nearestTangoTree(hItem,800,function(loc,distance)
                 if #enemies>0 and distance*1.6>=GetUnitToUnitDistance(bot,enemies[1]) then return false end
                 for _,tower in ipairs(towers) do
                     if GetUnitToLocationDistance(tower,loc)<=920 then return false end
@@ -4521,14 +4525,14 @@ availableTangoTree = function( hItem )
         local allies=bot:GetNearbyTowers(1100,false)
         if #allies>=1 and lost>threshold+20 then
             local radius=1100-GetUnitToUnitDistance(bot,allies[1])
-            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(radius))
+            local tree=nearestTangoTree(hItem,radius)
             if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree','吃塔下的树' end
         end
         local proactive=lost>threshold*0.38 and bot:WasRecentlyDamagedByAnyHero(2)
             and (bot:GetActiveMode()==BOT_MODE_ATTACK
                 or (bot:GetActiveMode()==BOT_MODE_RETREAT and bot:GetActiveModeDesire()>BOT_MODE_DESIRE_HIGH))
         if lost>threshold or proactive then
-            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(280))
+            local tree=nearestTangoTree(hItem,280)
             if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree',lost>threshold and '近处的树' or '提前吃树' end
         end
     end
@@ -4537,11 +4541,11 @@ availableTangoTree = function( hItem )
         local count=J.Item.GetItemCount(bot,"item_tango_single")
         local enemies=bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)
         if count>=2 and #enemies==0 then
-            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(1200))
+            local tree=nearestTangoTree(hItem,1200)
             if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree','消耗共享吃树' end
         end
         if DotaTime()>450 and lost>60 and #enemies==0 then
-            local tree=nearestTangoTree(hItem,bot:GetNearbyTrees(1200))
+            local tree=nearestTangoTree(hItem,1200)
             if tree~=nil then return BOT_ACTION_DESIRE_HIGH,tree,'tree','用掉共享吃树' end
         end
     end
