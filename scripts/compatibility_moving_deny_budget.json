@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "a9c3f83d379da98cf42198dd6fac0e72de5df9b9",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "95ad4ba017c5d4641e4da80206532dee3d3f78a0e475b8d09d4a2d021a722f7b",
+      "resultSha256": "7c9d724b9c67a57c053fa2e8ed0359bae0bc90057ae66e4d7632e803f62848fb",
+      "issues": [
+        "MOVING-DENY-BUDGET"
+      ],
+      "operations": [
+        {
+          "startLine": 1469,
+          "before": [],
+          "after": [
+            "-- A retreating allied creep can take several attack cycles to catch.\r\n",
+            "-- Cap only the uncommitted chase under current visible hero pressure.\r\n",
+            "-- The 30-degree cone gives us the most optimistic closing speed.\r\n",
+            "local function longMovingDeny(unit,distance,risk)\r\n",
+            "    if not risk or not risk.sideLaneRetreatRouting or (risk.heroDamage or 0)<=0\r\n",
+            "        or DotaTime()<0 or DotaTime()>=600 or not J.IsRunning(unit) or J.IsAttacking(bot)\r\n",
+            "        or unit:IsRooted() or unit:IsStunned() or unit:IsFacingLocation(bot:GetLocation(),150) then return false end\r\n",
+            "    local reach=math.max(bot:GetAttackRange()+50,(J.GetAttackContactRange(bot,unit)))\r\n",
+            "    local speed,move,cycle=unit:GetCurrentMovementSpeed(),bot:GetCurrentMovementSpeed(),bot:GetSecondsPerAttack()\r\n",
+            "    if not (speed>0 and speed<math.huge and move>0 and move<math.huge\r\n",
+            "        and cycle>0 and cycle<math.huge and distance>reach) then return false end\r\n",
+            "    local closing=math.max(0,move-speed*math.cos(math.rad(30)))\r\n",
+            "    return distance-reach>closing*cycle\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1472,
+          "before": [
+            "        or not J.IsUnownedLaneCreep(unit) or bot:GetAttackTarget() == unit then return false end\r\n"
+          ],
+          "after": [
+            "        or not J.IsUnownedLaneCreep(unit) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 1475,
+          "before": [
+            "    if beatenToDeny(unit,distance) then return true end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 1478,
+          "before": [],
+          "after": [
+            "    if longMovingDeny(unit,distance,risk) then return true end\r\n",
+            "    if bot:GetAttackTarget()==unit then return false end\r\n",
+            "    if beatenToDeny(unit,distance) then return true end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

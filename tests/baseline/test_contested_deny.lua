@@ -253,5 +253,70 @@ for _,c in ipairs({
         local s=race();c[2](s);assert(s.x.CanBeAttacked(s.c));s:expectNoAttack()
     end)
 end
+local function moving()
+    local s=scene();s:quiet()
+    local b=s.bot.v
+    s.clock=555.633;s.game=709.267
+    b.name='npc_dota_hero_skeleton_king';b.x=5010.089;b.y=-6471.071;b.hp=995;b.maxhp=1060
+    b.range=150;b.move=355;b.interval=1.4173;b.activity=1502;b.recentDamage=false
+    s.env.ACTIVITY_RUN=1502
+    s.c.v.x=5014.65;s.c.v.y=-5988.96;s.c.v.hp=73;s.c.v.maxhp=312;s.c.v.move=325;s.c.v.activity=1502
+    s.c.IsFacingLocation=function(_,pos,cone)assert(pos.x==b.x and cone==150);return false end
+    s.bot.publicLaneThreat={at=s.clock,risk={sideLaneRetreatRouting=true,heroDamage=134.5}}
+    return s
+end
+test('R411 555.633 moving ranged deny takes several cycles',function()
+    local s=moving();assert(not s.x.CanBeAttacked(s.c));s:expectNoAttack()
+end)
+test('R411 557.000 full approach and new writer agree',function()
+    local s=moving();s.bot.v.x=5151.303;s.bot.v.y=-6028.624
+    s.c.v.x=5363.711;s.c.v.y=-5715.344;s.c.v.hp=76
+    assert(not s.x.CanBeAttacked(s.c))
+    s.bot.v.target=s.c
+    assert(not s.x.SubmitSelectedAttack(s.c,'selected') and s.bot:GetTarget()==nil)
+    s:expectNoAttack()
+end)
+test('R411 559.100 still too far even after closing',function()
+    local s=moving();s.c.v.y=s.bot.v.y+313;s.c.v.hp=80
+    assert(not s.x.CanBeAttacked(s.c));s:expectNoAttack()
+end)
+test('old handle outside reach does not reissue a long moving deny',function()
+    local s=moving();s.bot.v.target=s.c;s.bot.v.attackTarget=s.c
+    assert(not s.x.SubmitSelectedAttack(s.c,'selected') and not s.bot:GetTarget());s:expectNoAttack()
+end)
+test('a nonclosing runner is released without issuing a stop',function()
+    local s=moving();s.c.v.move=430;assert(not s.x.CanBeAttacked(s.c));s:expectNoAttack()
+end)
+test('a turn while selected releases only our own bid',function()
+    local s=moving();s.c.v.activity=0;assert(s.x.CanBeAttacked(s.c))
+    s.c.v.activity=1502;s.bot.v.target=s.enemies[1];local newer=s.bot:GetTarget()
+    assert(not s.x.SubmitSelectedAttack(s.c,'selected') and s.bot:GetTarget()==newer);s:expectNoAttack()
+end)
+for _,case in ipairs({
+    {'in reach',function(s)s.c.v.y=s.bot.v.y+185 end},
+    {'one cycle catches it',function(s)s.c.v.y=s.bot.v.y+260 end},
+    {'stopped',function(s)s.c.v.activity=0 end},
+    {'moving towards us',function(s)s.c.IsFacingLocation=function()return true end end},
+    {'rooted',function(s)s.c.v.rooted=true end},
+    {'already swung',function(s)s.bot.v.attackTarget=s.c;s.bot.v.activity=1503;s.bot.v.cycle=.05 end},
+    {'no hero threat',function(s)s.bot.publicLaneThreat.risk.heroDamage=0 end},
+    {'no current sample',function(s)s.bot.publicLaneThreat=nil end},
+    {'stale threat',function(s)s.clock=s.clock+.1 end},
+    {'different lane',function(s)s.bot.publicLaneThreat.risk.sideLaneRetreatRouting=false end},
+    {'after ten',function(s)s.clock=600;s.bot.publicLaneThreat.at=600 end},
+    {'enemy creep',function(s)s.c.v.team=3 end},
+    {'summon',function(s)s.c.v.pid=4 end},
+    {'zero creep speed',function(s)s.c.v.move=0 end},
+    {'zero interval',function(s)s.bot.v.interval=0 end},
+    {'contact hull',function(s)s.bot.v.boundRadius=350 end},
+})do
+    test('keep moving deny boundary '..case[1],function()
+        local s=moving();case[2](s);assert(s.x.CanBeAttacked(s.c));s:expectNoAttack()
+    end)
+end
+test('no creep motion reads under fog',function()
+    local s=moving();s.c.v.hidden=true;s.c.GetAnimActivity=function()error('fog')end
+    assert(not s.x.CanBeAttacked(s.c));s:expectNoAttack()
+end)
 print(string.format('Contested deny: %d passed, %d failed',count,#failures))
 assert(#failures==0,table.concat(failures,' / '))

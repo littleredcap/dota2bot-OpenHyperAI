@@ -1467,15 +1467,32 @@ local function beatenToDeny(unit,distance)
     return false
 end
 
+-- A retreating allied creep can take several attack cycles to catch.
+-- Cap only the uncommitted chase under current visible hero pressure.
+-- The 30-degree cone gives us the most optimistic closing speed.
+local function longMovingDeny(unit,distance,risk)
+    if not risk or not risk.sideLaneRetreatRouting or (risk.heroDamage or 0)<=0
+        or DotaTime()<0 or DotaTime()>=600 or not J.IsRunning(unit) or J.IsAttacking(bot)
+        or unit:IsRooted() or unit:IsStunned() or unit:IsFacingLocation(bot:GetLocation(),150) then return false end
+    local reach=math.max(bot:GetAttackRange()+50,(J.GetAttackContactRange(bot,unit)))
+    local speed,move,cycle=unit:GetCurrentMovementSpeed(),bot:GetCurrentMovementSpeed(),bot:GetSecondsPerAttack()
+    if not (speed>0 and speed<math.huge and move>0 and move<math.huge
+        and cycle>0 and cycle<math.huge and distance>reach) then return false end
+    local closing=math.max(0,move-speed*math.cos(math.rad(30)))
+    return distance-reach>closing*cycle
+end
+
 -- Selection and the existing writer recheck the same visible facts.
 local function exposedDenyApproach(unit)
     if unit:GetTeam() ~= bot:GetTeam() or unit:IsHero() or unit:IsBuilding()
-        or not J.IsUnownedLaneCreep(unit) or bot:GetAttackTarget() == unit then return false end
+        or not J.IsUnownedLaneCreep(unit) then return false end
     local distance=GetUnitToUnitDistance(bot,unit)
     if distance <= bot:GetAttackRange()+50 then return false end
-    if beatenToDeny(unit,distance) then return true end
     local sample = bot.publicLaneThreat
     local risk = sample and sample.at == DotaTime() and sample.risk
+    if longMovingDeny(unit,distance,risk) then return true end
+    if bot:GetAttackTarget()==unit then return false end
+    if beatenToDeny(unit,distance) then return true end
     if not risk or not risk.sideLaneRetreatRouting or (risk.heroDamage or 0)<=0 then return false end
     local tower=entersFocusedTowerRange(unit,distance)
     local exposed = tower or (bot:WasRecentlyDamagedByAnyHero(2.0)
