@@ -4146,12 +4146,18 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     if type(selected)=="table" and selected.sideSafety
         and not freshRetreatSelection(bot,selected,at) then return nil end
     local reserve=bot:GetMaxHealth()*laneTradeHealthReserve
-    if bot:GetHealth()-risk.damage>=reserve then return nil end
     local hero=(risk.heroDamage or 0)>0
     local tower=(risk.towerDamage or 0)>0
     if not hero and not tower and not risk.fieldPresent then return nil end
     local reason
-    if (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then
+    -- Hex still permits walking. After a tower hit, the projectile may
+    -- already be gone from the budget. Do not walk back into hero contact
+    -- for a trade we cannot make. Keep the native retreat if already active.
+    if hero and (mode==BOT_MODE_LANING or mode==BOT_MODE_ATTACK or mode==BOT_MODE_TEAM_ROAM)
+        and bot:IsHexed() and bot:WasRecentlyDamagedByTower(2) then
+        reason="hex-tower-exposure"
+    elseif bot:GetHealth()-risk.damage>=reserve then return nil
+    elseif (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then
         reason="trade-survival-reserve"
     elseif hero and exposedEmptyAttack(bot,risk,selected) then
         reason="empty-attack-crossfire"
@@ -4169,7 +4175,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     end
     local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)
     if point then return {destination=point,reason=camp and "avoid-camp-while-retreating" or reason,
-        emptyAttack=reason=="empty-attack-crossfire",pickedAt=at} end
+        emptyAttack=reason=="empty-attack-crossfire",hexTower=reason=="hex-tower-exposure",pickedAt=at} end
 end
 
 local function sideSafetyIntent(intent)
@@ -4218,10 +4224,12 @@ local function continueSideSafety(bot,risk,at,leg)
     -- A survivable return may still break an active Salve. With a
     -- credible hero threat, finish only the already issued cover leg.
     -- Ready lane shots above, arrival, expiry and clearance still release.
+    local protectHex=leg.hexTower and bot:IsHexed() and (risk.heroDamage or 0)>0
+        and bot:WasRecentlyDamagedByTower(2)
     local protectSalve=(risk.heroDamage or 0)>0 and (risk.recoveryBreakDamage or 0)>0
         and bot:HasModifier("modifier_flask_healing")
     if not arrived and at<leg.deadline and not risk.disengage and not leg.requiresClearance
-        and not protectSalve
+        and not protectSalve and not protectHex
         and (risk.heroObservationHorizon==laneTradeRiskWindow or (risk.heroDamage or 0)>0)
         and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve then
         local window=laneTradeRiskWindow+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
@@ -4377,7 +4385,7 @@ function J.NoteLaneRetreatSubmission(bot,destination,risk,redirect)
             or exit.controlExposure or exit.reason=="tower-reentry") and true or false,
         -- Admission labels are diagnostic metadata, never continuation owners.
         meleePursuit=exit and exit.meleePursuit,controlExposure=exit and exit.controlExposure,
-        towerReturn=exit and exit.towerReturn,
+        towerReturn=exit and exit.towerReturn,hexTower=exit and exit.hexTower,
         checkedReturn=(exit and exit.laneReturn) or (previous and previous.checkedReturn),
         afterEscape=exit and exit.afterEscape,departure=sideSafety and bot:GetLocation() or nil,
         started=at,deadline=at+distance/math.max(100,bot:GetCurrentMovementSpeed())+1,

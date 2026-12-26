@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "6317840846c0c3b2a8d7636b172ab620830ffa93",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "991ff7bd80ec5528ddde8014f5ade1cb8bf96fc73a204a9fae3194e95a0a0132",
+      "resultSha256": "2fb0813dbab8d61c7d78d089b3c0cf8f501116c2114adbbf614d73e70f8441a9",
+      "issues": [
+        "R416: walk toward cover while hexed after a recent tower hit with a current hero threat. Use the existing side lane movement owner and release on clearance."
+      ],
+      "operations": [
+        {
+          "startLine": 4148,
+          "before": [
+            "    if bot:GetHealth()-risk.damage>=reserve then return nil end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 4153,
+          "before": [
+            "    if (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then\r\n"
+          ],
+          "after": [
+            "    -- Hex still permits walking. After a tower hit, the projectile may\r\n",
+            "    -- already be gone from the budget. Do not walk back into hero contact\r\n",
+            "    -- for a trade we cannot make. Keep the native retreat if already active.\r\n",
+            "    if hero and (mode==BOT_MODE_LANING or mode==BOT_MODE_ATTACK or mode==BOT_MODE_TEAM_ROAM)\r\n",
+            "        and bot:IsHexed() and bot:WasRecentlyDamagedByTower(2) then\r\n",
+            "        reason=\"hex-tower-exposure\"\r\n",
+            "    elseif bot:GetHealth()-risk.damage>=reserve then return nil\r\n",
+            "    elseif (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then\r\n"
+          ]
+        },
+        {
+          "startLine": 4171,
+          "before": [
+            "        emptyAttack=reason==\"empty-attack-crossfire\",pickedAt=at} end\r\n"
+          ],
+          "after": [
+            "        emptyAttack=reason==\"empty-attack-crossfire\",hexTower=reason==\"hex-tower-exposure\",pickedAt=at} end\r\n"
+          ]
+        },
+        {
+          "startLine": 4220,
+          "before": [],
+          "after": [
+            "    local protectHex=leg.hexTower and bot:IsHexed() and (risk.heroDamage or 0)>0\r\n",
+            "        and bot:WasRecentlyDamagedByTower(2)\r\n"
+          ]
+        },
+        {
+          "startLine": 4223,
+          "before": [
+            "        and not protectSalve\r\n"
+          ],
+          "after": [
+            "        and not protectSalve and not protectHex\r\n"
+          ]
+        },
+        {
+          "startLine": 4379,
+          "before": [
+            "        towerReturn=exit and exit.towerReturn,\r\n"
+          ],
+          "after": [
+            "        towerReturn=exit and exit.towerReturn,hexTower=exit and exit.hexTower,\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -70,6 +70,7 @@ return function(initialHero)
         function u:GetSpellAmp()return 0 end
         function u:Action_MoveToLocation(loc)s.actions[#s.actions+1]={'move',loc}end
         function u:WasRecentlyDamagedByAnyHero()return v.recentDamage==true end
+        function u:WasRecentlyDamagedByTower(age)return v.towerAge~=nil and v.towerAge<=age end
         function u:FindItemSlot(name)return v.items and v.items[name]or -1 end
         function u:GetItemSlotType(slot)return slot>=0 and 0 or -1 end
         return u

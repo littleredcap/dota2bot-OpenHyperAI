@@ -245,6 +245,62 @@ end)
 test('a phase query error cannot invent a permanent movement lock',function()
  local s=scene();s.bot.v.active={IsInAbilityPhase=function()error('unavailable own phase')end};start(s)
 end)
+-- R416 585.033: a landed tower shot no longer appears in the forecast.
+-- No future wards or unseen spell information are supplied to this fixture.
+local function hexScene(lane)
+ local s=scene(585.033,611,1040,285,'npc_dota_hero_dragon_knight',lane)
+ local b=s.bot.v
+ b.towerAge,b.hexed,b.recentDamage,b.range=.366,true,false,150
+ s.risk.towerDamage,s.risk.projectileDamage=0,0
+ return s,b
+end
+for _,lane in ipairs({1,3}) do
+ test('hex after tower impact uses one received move '..lane,function()
+  local s=hexScene(lane)
+  s.nearby={s.unit{pid=-1,team=3,hp=25,x=90}}
+  local leg=start(s)
+  assert(leg.hexTower and not leg.requiresClearance)
+  assert(s.roam.GetDesire()==1.1)
+  s.roam.Think();assert(#s.movements()==1)
+  s.bot.v.hexed=false;s.nearby={};s.clock=s.clock+.1
+  assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+ end)
+end
+test('an attack mode cannot keep a hexed actor in a tower trade',function()
+ local s,b=hexScene();b.mode=2;start(s)
+end)
+for _,flag in ipairs({'stunned','channel','rooted','casting','using','queued'}) do
+ test('hex respects '..flag,function()
+  local s,b=hexScene();b[flag]=flag=='queued' and 1 or true;noMove(s)
+ end)
+end
+test('native retreat keeps its safe movement',function()local s,b=hexScene();b.mode=4;noMove(s)end)
+test('expired tower hit does not displace a healthy hero',function()local s,b=hexScene();b.towerAge=2.01;noMove(s)end)
+test('disarm alone does not admit hex escape',function()local s,b=hexScene();b.hexed=false;b.disarmed=true;noMove(s)end)
+test('no hostile hero budget does not admit hex escape',function()local s=hexScene();s.risk.heroDamage=0;noMove(s)end)
+test('mid lane keeps native authority',function()local s=hexScene(2);noMove(s)end)
+test('hex ending before first Think drops admission',function()
+ local s,b=hexScene();assert(s.roam.GetDesire()==1.1)
+ b.mode,b.action=16,0;s.roam.OnStart();s.clock=s.clock+.1;b.hexed=false
+ s.roam.Think();assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+end)
+test('visible clearance ends protection before arrival',function()
+ local s=hexScene();start(s)
+ s.risk.heroDamage,s.risk.damage=0,0
+ s.risk.heroObservations,s.risk.heroThreatSources={},{}
+ s.clock=s.clock+.1
+ assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+end)
+test('arrival does not extend a safe hex leg',function()
+ local s,b=hexScene();local leg=start(s)
+ b.x,b.y=leg.destination.x,leg.destination.y;s.clock=s.clock+.1
+ assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+ assert(#s.movements()==1)
+end)
+test('recent tower evidence expires during the walk',function()
+ local s,b=hexScene();start(s);b.towerAge=2.01;s.clock=s.clock+.1
+ assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+end)
 for _,err in ipairs(failed)do print(err)end
 print(string.format('Shared side lane safety: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))
