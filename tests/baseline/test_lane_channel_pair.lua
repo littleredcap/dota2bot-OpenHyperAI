@@ -926,5 +926,66 @@ test('finite radii that overflow when added do not certify contact',function()
     check(range==150 and not known)
 end)
 
+-- R418 183.867 follow-up. Nearest pre-order wave snapshot at
+-- 183.533, hero health and threat from 183.667. Creep rolls are fitted.
+local function counterHits()
+    local s=setup();s.clock,s.game=183.867,329.9
+    local b,d=s.bot.v,s.dk.v
+    b.x,b.y,b.hp,b.maxhp,b.boundRadius=6023,-4616,523,740,24
+    d.x,d.y,d.hp,d.maxhp,d.boundRadius=6067,-4457,772,860,24
+    d.modifiers={modifier_stunned=true,modifier_skeleton_king_hellfire_blast=true}
+    d.modifierNames={'modifier_stunned'};d.modifierDurations={modifier_stunned=1}
+    s:free();s.friendly={};s.d.v.projectiles={}
+    s.risk.damage,s.risk.heroDamage,s.risk.minionDamage=256.2,256.2,0
+    s.attackers={}
+    for _,distance in ipairs({187,238,240})do
+        local u=s.unit{team=3,pid=-1,name='npc_dota_creep_badguys_melee',x=b.x+distance,y=b.y,
+            hp=392,maxhp=550,range=100,damage=14,interval=1.2,point=.56,move=325}
+        s.attackers[#s.attackers+1]=u
+    end
+    s.nearby=s.attackers
+    return s
+end
+test('R418 extra exposure breaks the reserve on a nonlethal attack',function()
+    local s=counterHits();s:act();check(s:issued('attack',s.dk)==0 and s:issued('move')==0)
+end)
+test('R418 do not spend a lethal reserve on an optional finisher',function()
+    local s=counterHits();s.dk.v.hp=10;for _,u in ipairs(s.attackers)do u.v.damage=95 end
+    s:act();check(s:issued('attack',s.dk)==0)
+end)
+test('R418 no hidden creep location is read',function()
+    local s=counterHits()
+    for _,u in ipairs(s.attackers)do
+        u.v.hidden=true;u.GetAttackTarget=function()error('hidden target read')end
+    end
+    s.friendly={s.d};s.d.v.x=s.bot.v.x+310;s.d.v.y=s.bot.v.y;s.nearby={}
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('R418 preserve a safe hit in the same wave',function()
+    local s=counterHits();s.bot.v.hp=735;s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('R418 preserve a confirmed lethal swing',function()
+    local s=counterHits();s.dk.v.hp=10;s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('R418 focus already priced does not enter exposure twice',function()
+    local s=counterHits();for _,u in ipairs(s.attackers)do u.v.attackTarget=s.bot end
+    s.risk.minionDamage=84;s.risk.heroDamage=172.2;s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('R418 new visible creeps between bid and issue veto the hit',function()
+    local s=counterHits();local a=s.attackers;s.attackers={}
+    check(s.roam.GetDesire()>0);s.attackers=a;s.roam.Think();check(s:issued('attack',s.dk)==0)
+end)
+test('R418 duplicates only count once',function()
+    local s=counterHits();local u=s.attackers[1];s.attackers={u,u,u}
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('R418 far units do not deny the hit',function()
+    local s=counterHits();for _,u in ipairs(s.attackers)do u.v.x=s.bot.v.x+510 end
+    s:act();check(s:issued('attack',s.dk)==1)
+end)
+test('R418 preserve a ready last hit instead of hitting the disabled hero',function()
+    local s=counterHits();s.attackers[1].v.hp=5;s.attackers[1].v.x=s.bot.v.x+90
+    s:act();check(s:issued('attack',s.dk)==0)
+end)
 print('Lane paired creep and control: '..passed..' passed, '..#errors..' failed')
 if #errors>0 then error(table.concat(errors,'\n')) end

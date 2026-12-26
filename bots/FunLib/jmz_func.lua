@@ -3410,6 +3410,31 @@ function J.LaneControlHitRemaining(bot,target,needed)
     return left and left>math.max(0,needed) and left<math.huge
 end
 
+-- Optional attacks can draw lane creeps that are absent from the
+-- focused damage budget. Revalidate at dispatch, never during windup.
+local function affordableLaneHit(bot,risk,radius)
+    local extra=0
+    local counted={}
+    for _,creep in ipairs(bot:GetNearbyCreeps(radius,true)) do
+        if not counted[creep] and J.IsValid(creep) and creep:CanBeSeen() and creep:GetTeam()==GetOpposingTeam()
+            and isUnownedLaneCreep(creep) and not hasOwnAttackTarget(bot,creep)
+            and GetUnitToUnitDistance(bot,creep)<=radius then
+            counted[creep]=true
+            local contact,known=J.GetAttackContactRange(creep,bot)
+            if not known then return end
+            local walk=math.max(0,GetUnitToUnitDistance(bot,creep)-contact)
+                /math.max(1,creep:GetCurrentMovementSpeed())
+            local delay=walk+creep:GetAttackPoint()
+            if delay<3 then
+                local hits=1+math.floor((3-delay)/math.max(.2,creep:GetSecondsPerAttack()))
+                extra=extra+bot:GetActualIncomingDamage(hits*creep:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+            end
+        end
+    end
+    local remaining=bot:GetHealth()-risk.damage-extra
+    return remaining>=bot:GetMaxHealth()*laneTradeHealthReserve,remaining,extra
+end
+
 -- A ready ranged actor can spend one otherwise idle swing in place.
 -- This planner never moves or promises a kill from an ally target alone.
 local function laneRangedHit(bot,risk)
@@ -3423,24 +3448,7 @@ local function laneRangedHit(bot,risk)
         or J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return end
     local budget=point+0.2
     if visibleChannelControl(bot,budget,nil,true) then return end
-    local extra=0
-    local counted={}
-    for _,creep in ipairs(bot:GetNearbyCreeps(1000,true)) do
-        if not counted[creep] and J.IsValid(creep) and creep:CanBeSeen() and creep:GetTeam()==GetOpposingTeam()
-            and isUnownedLaneCreep(creep) and not hasOwnAttackTarget(bot,creep) then
-            counted[creep]=true
-            local contact,known=J.GetAttackContactRange(creep,bot)
-            if not known then return end
-            local walk=math.max(0,GetUnitToUnitDistance(bot,creep)-contact)
-                /math.max(1,creep:GetCurrentMovementSpeed())
-            local delay=walk+creep:GetAttackPoint()
-            if delay<3 then
-                local hits=1+math.floor((3-delay)/math.max(.2,creep:GetSecondsPerAttack()))
-                extra=extra+bot:GetActualIncomingDamage(hits*creep:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
-            end
-        end
-    end
-    if bot:GetHealth()-risk.damage-extra<bot:GetMaxHealth()*laneTradeHealthReserve then return end
+    if not affordableLaneHit(bot,risk,1000) then return end
     local allies={bot}
     local seen={[bot:GetPlayerID()]=true}
     for _,ally in ipairs(bot:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do
@@ -3549,8 +3557,21 @@ function J.LaneControlHit(bot,risk)
     local wait=math.max(0,bot:GetLastAttackTime()+bot:GetSecondsPerAttack()-GameTime()-point)
     local budget=math.max(walk,wait)+point+walk+0.2
     if budget>=left or #bot:GetNearbyTowers(1000,true)>0 then return end
-    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack()+math.max(walk,wait),true,J.GetMortalStrikeBonus(bot))
+    local bonus=J.GetMortalStrikeBonus(bot)
+    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack()+math.max(walk,wait),true,bonus)
         or visibleChannelControl(bot,budget,target,true) then return end
+    -- A short approach can bring the wave into contact. Keep a
+    -- confirmed finisher; on a normal trade protect the same reserve.
+    local safe,remaining,extra=affordableLaneHit(bot,risk,500+step)
+    if not safe and (not remaining or remaining<=0 or not J.WillKillTarget(target,
+        bot:GetAttackDamage()+bonus,DAMAGE_TYPE_PHYSICAL,math.max(walk,wait)+point,true)) then
+        if bot.xingyiLaneSafetyTrace==true and (not bot.publicFollowTraceAt or DotaTime()-bot.publicFollowTraceAt>=1) then
+            bot.publicFollowTraceAt=DotaTime()
+            print(string.format("[XY follow-yield] t=%.3f hero=%s target=%s extra=%.1f remaining=%.1f",
+                DotaTime(),bot:GetUnitName(),target:GetUnitName(),extra or -1,remaining or -1))
+        end
+        return
+    end
     return target,step,left
 end
 

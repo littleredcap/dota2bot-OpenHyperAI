@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "acc939ae363867a8ce6df1d8d25e56f68c5ba6cf",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "2f40708d16f75f0b8129bad95c29a4ec043da6756806805ecbe5f52b349048b6",
+      "resultSha256": "e4d5c9254492607b0a1e21619c367ceba125665576471901fb525a884061101a",
+      "issues": [
+        "R418 channel-follow: include new creep focus before a discretionary melee swing; preserve safe finishers and committed farm"
+      ],
+      "operations": [
+        {
+          "startLine": 3412,
+          "before": [],
+          "after": [
+            "-- Optional attacks can draw lane creeps that are absent from the\r\n",
+            "-- focused damage budget. Revalidate at dispatch, never during windup.\r\n",
+            "local function affordableLaneHit(bot,risk,radius)\r\n",
+            "    local extra=0\r\n",
+            "    local counted={}\r\n",
+            "    for _,creep in ipairs(bot:GetNearbyCreeps(radius,true)) do\r\n",
+            "        if not counted[creep] and J.IsValid(creep) and creep:CanBeSeen() and creep:GetTeam()==GetOpposingTeam()\r\n",
+            "            and isUnownedLaneCreep(creep) and not hasOwnAttackTarget(bot,creep)\r\n",
+            "            and GetUnitToUnitDistance(bot,creep)<=radius then\r\n",
+            "            counted[creep]=true\r\n",
+            "            local contact,known=J.GetAttackContactRange(creep,bot)\r\n",
+            "            if not known then return end\r\n",
+            "            local walk=math.max(0,GetUnitToUnitDistance(bot,creep)-contact)\r\n",
+            "                /math.max(1,creep:GetCurrentMovementSpeed())\r\n",
+            "            local delay=walk+creep:GetAttackPoint()\r\n",
+            "            if delay<3 then\r\n",
+            "                local hits=1+math.floor((3-delay)/math.max(.2,creep:GetSecondsPerAttack()))\r\n",
+            "                extra=extra+bot:GetActualIncomingDamage(hits*creep:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local remaining=bot:GetHealth()-risk.damage-extra\r\n",
+            "    return remaining>=bot:GetMaxHealth()*laneTradeHealthReserve,remaining,extra\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 3425,
+          "before": [
+            "    local extra=0\r\n",
+            "    local counted={}\r\n",
+            "    for _,creep in ipairs(bot:GetNearbyCreeps(1000,true)) do\r\n",
+            "        if not counted[creep] and J.IsValid(creep) and creep:CanBeSeen() and creep:GetTeam()==GetOpposingTeam()\r\n",
+            "            and isUnownedLaneCreep(creep) and not hasOwnAttackTarget(bot,creep) then\r\n",
+            "            counted[creep]=true\r\n",
+            "            local contact,known=J.GetAttackContactRange(creep,bot)\r\n",
+            "            if not known then return end\r\n",
+            "            local walk=math.max(0,GetUnitToUnitDistance(bot,creep)-contact)\r\n",
+            "                /math.max(1,creep:GetCurrentMovementSpeed())\r\n",
+            "            local delay=walk+creep:GetAttackPoint()\r\n",
+            "            if delay<3 then\r\n",
+            "                local hits=1+math.floor((3-delay)/math.max(.2,creep:GetSecondsPerAttack()))\r\n",
+            "                extra=extra+bot:GetActualIncomingDamage(hits*creep:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if bot:GetHealth()-risk.damage-extra<bot:GetMaxHealth()*laneTradeHealthReserve then return end\r\n"
+          ],
+          "after": [
+            "    if not affordableLaneHit(bot,risk,1000) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 3551,
+          "before": [
+            "    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack()+math.max(walk,wait),true,J.GetMortalStrikeBonus(bot))\r\n"
+          ],
+          "after": [
+            "    local bonus=J.GetMortalStrikeBonus(bot)\r\n",
+            "    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack()+math.max(walk,wait),true,bonus)\r\n"
+          ]
+        },
+        {
+          "startLine": 3553,
+          "before": [],
+          "after": [
+            "    -- A short approach can bring the wave into contact. Keep a\r\n",
+            "    -- confirmed finisher; on a normal trade protect the same reserve.\r\n",
+            "    local safe,remaining,extra=affordableLaneHit(bot,risk,500+step)\r\n",
+            "    if not safe and (not remaining or remaining<=0 or not J.WillKillTarget(target,\r\n",
+            "        bot:GetAttackDamage()+bonus,DAMAGE_TYPE_PHYSICAL,math.max(walk,wait)+point,true)) then\r\n",
+            "        if bot.xingyiLaneSafetyTrace==true and (not bot.publicFollowTraceAt or DotaTime()-bot.publicFollowTraceAt>=1) then\r\n",
+            "            bot.publicFollowTraceAt=DotaTime()\r\n",
+            "            print(string.format(\"[XY follow-yield] t=%.3f hero=%s target=%s extra=%.1f remaining=%.1f\",\r\n",
+            "                DotaTime(),bot:GetUnitName(),target:GetUnitName(),extra or -1,remaining or -1))\r\n",
+            "        end\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
