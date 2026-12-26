@@ -3628,24 +3628,26 @@ function J.LaneControlHit(bot,risk)
     return target,step,left
 end
 
-function J.HasLaningCreepShot(bot,occupied,visibleOnly,strike)
-    if J.IsAttacking(bot) then return true end
+local function laneShotOnSide(bot,enemy,occupied,visibleOnly,strike)
     local range = math.min(1600,bot:GetAttackRange()+50)
-    for _,enemy in ipairs({true,false}) do
-        for _,creep in ipairs(bot:GetNearbyLaneCreeps(range,enemy)) do
-            if creep:CanBeSeen() and J.IsValid(creep) and not creep:IsAttackImmune()
-                and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)
-                and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then
-                local delay = J.GetAttackProDelayTime(bot,creep)
-                local damage=bot:GetAttackDamage()+(enemy and strike or 0)
-                if J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay,visibleOnly)
-                    or J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1,visibleOnly) then
-                    return true
-                end
+    for _,creep in ipairs(bot:GetNearbyLaneCreeps(range,enemy)) do
+        if creep:CanBeSeen() and J.IsValid(creep) and not creep:IsAttackImmune()
+            and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)
+            and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then
+            local delay = J.GetAttackProDelayTime(bot,creep)
+            local damage=bot:GetAttackDamage()+(enemy and strike or 0)
+            if J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay,visibleOnly)
+                or J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1,visibleOnly) then
+                return true
             end
         end
     end
     return false
+end
+
+function J.HasLaningCreepShot(bot,occupied,visibleOnly,strike)
+    return J.IsAttacking(bot) or laneShotOnSide(bot,true,occupied,visibleOnly,strike)
+        or laneShotOnSide(bot,false,occupied,visibleOnly)
 end
 
 -- The hero we are shooting must be a current visible threat. In a group
@@ -3731,10 +3733,15 @@ local function midFieldTradeExit(bot, risk, at, previous, selected)
         or bot:GetHealth()-risk.damage >= bot:GetMaxHealth()*laneTradeHealthReserve then return nil end
     local mode = bot:GetActiveMode()
     if mode ~= BOT_MODE_LANING and not (mode == BOT_MODE_TEAM_ROAM and (selected or previous)) then return nil end
+    -- An unstarted deny cannot interrupt an issued escape while the
+    -- hostile field still breaks our reserve. A real last hit, a swing
+    -- already in progress or a new commitment still owns its action.
     if previous then
         if not previous.midField or at < previous.started or at >= previous.deadline
             or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance
-            or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or J.HasLaningCreepShot(bot,0.1,true)
+            or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO
+            or J.IsAttacking(bot) or J.HasAbilityCommitment(bot)
+            or laneShotOnSide(bot,true,0.1,true)
             or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination then return nil end
         return {destination=previous.destination,reason="finish-retreat-leg",midField=true}
     end

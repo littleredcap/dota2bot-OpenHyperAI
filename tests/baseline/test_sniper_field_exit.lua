@@ -434,6 +434,60 @@ test('mid assignment does not retain an exit on a side rotation',function()
  local s=edge(false);s.env.GetAmountAlongLane=function()return {distance=1100} end
  noExit(s);assert(not s.bot.publicLaneFieldExit)
 end)
+-- R440 381.100 -> 382.167: already walking out, a 36 HP allied
+-- ranged creep becomes deniable. Use the existing synthetic field geometry
+-- and threat, exercise the actual selection and Think callbacks.
+local function walking440()
+    local s=scene()
+    s.clock=381.1
+    assert(s.roam.GetDesire()==1.1)
+    s.bot.v.mode=16
+    s.roam.Think()
+    local leg=assert(s.bot.publicLaneRetreat)
+    s.clock,s.game=382.167,s.game+1.067
+    local b=s.bot.v
+    b.action,b.attackTarget,b.x,b.hp=2,nil,leg.destination.x+305,270
+    b.activity,b.cycle=1502,.6
+    s.friendly={s.unit{team=2,x=b.x+345,y=b.y,hp=36,maxhp=300}}
+    assert(s.j.HasLaningCreepShot(s.bot,.1,true),'missing control deny')
+    return s,leg
+end
+for _,raw in ipairs({true,false})do
+    test('R440 losing trade inside field keeps submitted walk over fresh deny '..tostring(raw),function()
+        local s,leg=walking440()
+        if raw then s.bot.v.target=s.friendly[1] end
+        local untilAt=leg.deadline
+        for i=1,2 do
+            local emergency,r=s.j.ShouldDisengageLane(s.bot)
+            assert(not emergency and r.laneExit and r.laneExit.reason=='finish-retreat-leg','deny broke exit')
+            assert(r.laneExit.destination==leg.destination and s.roam.GetDesire()==1.1)
+            local n=#s.actions
+            s.roam.Think()
+            assert(#s.actions==n and #s.movements()==1 and leg.deadline==untilAt)
+            assert(s.bot.publicLaneRetreat==leg)
+            s.clock=s.clock+.1
+        end
+    end)
+end
+for _,case in ipairs({
+    {'actual last hit also ready',function(s)s.nearby[1].v.hp=31 end},
+    {'R440 movement label with live swing',function(s)s.bot.v.activity=1503;s.bot.v.cycle=.01 end},
+    {'channeling',function(s)s.bot.v.channel=true end},
+    {'queued spell',function(s)s.bot.v.queued=1 end},
+    {'started swing',function(s)s.bot.v.action=4;s.bot.v.activity=1503;s.bot.v.cycle=.01 end},
+    {'arrived',function(s,leg)s.bot.v.x=leg.destination.x end},
+    {'expired',function(s,leg)s.clock=leg.deadline end},
+    {'left field',function(s)s.bot.v.modifiers={} end},
+    {'recovered reserve',function(s)s.bot.v.hp=700 end},
+    {'blocked route',function(s)s.env.IsLocationPassable=function()return false end end},
+})do
+    test('R440 release when '..case[1],function()
+        local s,leg=walking440()
+        case[2](s,leg)
+        noExit(s)
+        assert(not s.bot.publicLaneRetreat)
+    end)
+end
 for _,e in ipairs(errors)do print(e) end
 print('Sniper mid field retreat: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'Sniper mid field retreat regression')

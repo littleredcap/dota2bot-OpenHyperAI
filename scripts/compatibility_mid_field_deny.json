@@ -1,0 +1,85 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "3ce27549713b303e4201d07ea2e42208082d5b4b",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "ef1ee151005760cfbbf2e3f97e4f3392549362133cc2bd0f317f4a3606b2426d",
+      "resultSha256": "37ecf265ff60f43b589921cf2767eac341dab17c283ba7f12531898053a5f74c",
+      "issues": [
+        "R440 382.167 a new deny interrupted an issued mid escape inside a damaging field below the lane survival reserve"
+      ],
+      "operations": [
+        {
+          "startLine": 3630,
+          "before": [
+            "function J.HasLaningCreepShot(bot,occupied,visibleOnly,strike)\r\n",
+            "    if J.IsAttacking(bot) then return true end\r\n"
+          ],
+          "after": [
+            "local function laneShotOnSide(bot,enemy,occupied,visibleOnly,strike)\r\n"
+          ]
+        },
+        {
+          "startLine": 3633,
+          "before": [
+            "    for _,enemy in ipairs({true,false}) do\r\n",
+            "        for _,creep in ipairs(bot:GetNearbyLaneCreeps(range,enemy)) do\r\n",
+            "            if creep:CanBeSeen() and J.IsValid(creep) and not creep:IsAttackImmune()\r\n",
+            "                and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)\r\n",
+            "                and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then\r\n",
+            "                local delay = J.GetAttackProDelayTime(bot,creep)\r\n",
+            "                local damage=bot:GetAttackDamage()+(enemy and strike or 0)\r\n",
+            "                if J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay,visibleOnly)\r\n",
+            "                    or J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1,visibleOnly) then\r\n",
+            "                    return true\r\n",
+            "                end\r\n"
+          ],
+          "after": [
+            "    for _,creep in ipairs(bot:GetNearbyLaneCreeps(range,enemy)) do\r\n",
+            "        if creep:CanBeSeen() and J.IsValid(creep) and not creep:IsAttackImmune()\r\n",
+            "            and not creep:IsInvulnerable() and J.IsInRange(bot,creep,range)\r\n",
+            "            and (enemy or creep:GetHealth()/creep:GetMaxHealth() < 0.5) then\r\n",
+            "            local delay = J.GetAttackProDelayTime(bot,creep)\r\n",
+            "            local damage=bot:GetAttackDamage()+(enemy and strike or 0)\r\n",
+            "            if J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay,visibleOnly)\r\n",
+            "                or J.WillKillTarget(creep,damage,DAMAGE_TYPE_PHYSICAL,delay+occupied+0.1,visibleOnly) then\r\n",
+            "                return true\r\n"
+          ]
+        },
+        {
+          "startLine": 3648,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "function J.HasLaningCreepShot(bot,occupied,visibleOnly,strike)\r\n",
+            "    return J.IsAttacking(bot) or laneShotOnSide(bot,true,occupied,visibleOnly,strike)\r\n",
+            "        or laneShotOnSide(bot,false,occupied,visibleOnly)\r\n"
+          ]
+        },
+        {
+          "startLine": 3733,
+          "before": [],
+          "after": [
+            "    -- An unstarted deny cannot interrupt an issued escape while the\r\n",
+            "    -- hostile field still breaks our reserve. A real last hit, a swing\r\n",
+            "    -- already in progress or a new commitment still owns its action.\r\n"
+          ]
+        },
+        {
+          "startLine": 3736,
+          "before": [
+            "            or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO or J.HasLaningCreepShot(bot,0.1,true)\r\n"
+          ],
+          "after": [
+            "            or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "            or J.IsAttacking(bot) or J.HasAbilityCommitment(bot)\r\n",
+            "            or laneShotOnSide(bot,true,0.1,true)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
