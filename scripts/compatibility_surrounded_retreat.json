@@ -1,0 +1,78 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "a0c3d838c539d2ea9e23c1758bebc6fd468ab80b",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "e4d5c9254492607b0a1e21619c367ceba125665576471901fb525a884061101a",
+      "resultSha256": "7dee3dba737dbde33bc981b9909ef0eb09427fe676a6245d57f3f1a33fe14aa8",
+      "issues": [
+        "R422 550.467 normal retreat candidates all close on a visible interceptor during three-way focus"
+      ],
+      "operations": [
+        {
+          "startLine": 2964,
+          "before": [
+            "    return {location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32)}\r\n"
+          ],
+          "after": [
+            "    return {location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32),unit=enemy}\r\n"
+          ]
+        },
+        {
+          "startLine": 3093,
+          "before": [],
+          "after": [
+            "\r\n",
+            "    -- Surrounded after a disable: every direct line can briefly close\r\n",
+            "    -- on someone already hitting us. Only after all normal routes fail,\r\n",
+            "    -- test gaps between existing contacts. Never enter a new attack range.\r\n",
+            "    if #contacts>=3 and inSideLaneWindow(bot,DotaTime()) and risk.damage\r\n",
+            "        and bot:GetHealth()-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "        and bot:WasRecentlyDamagedByAnyHero(2) then\r\n",
+            "        local gaps,keys={},{}\r\n",
+            "        local count=0\r\n",
+            "        for _,contact in ipairs(contacts) do\r\n",
+            "            local key=J.GetObservedSourceKey(bot,contact.unit)\r\n",
+            "            if key and not keys[key] then count=count+1;keys[key]=true end\r\n",
+            "            local d=GetUnitToUnitDistance(bot,contact.unit)\r\n",
+            "            local range,known,a,b=J.GetAttackContactRange(contact.unit,bot)\r\n",
+            "            -- Keep at least three quarters of current separation and\r\n",
+            "            -- clearance for both hulls. Outside contact, stay outside.\r\n",
+            "            local clearance=math.max(96,d*0.75,known and a+b or 0)\r\n",
+            "            if d>range then clearance=math.max(clearance,range,contact.reach) end\r\n",
+            "            gaps[#gaps+1]={location=contact.location,reach=clearance,start=d}\r\n",
+            "        end\r\n",
+            "        local function opensGap(point,current)\r\n",
+            "            local step=GetUnitToLocationDistance(bot,point)\r\n",
+            "            if step>laneTradeStep+0.01\r\n",
+            "                or J.GetLocationToLocationDistance(point,fountain)>homeDistance-step/2\r\n",
+            "                or not available(point,current) or not keepsClearOfCamp(origin,point,obstacles)\r\n",
+            "                or not keepsClearOfCamp(origin,point,gaps) then return false end\r\n",
+            "            for _,g in ipairs(gaps) do\r\n",
+            "                if J.GetLocationToLocationDistance(point,g.location)<=g.start then return false end\r\n",
+            "            end\r\n",
+            "            return true\r\n",
+            "        end\r\n",
+            "        if count>=3 then\r\n",
+            "            if continuing and previous and opensGap(previous.destination,true) then\r\n",
+            "                return propose(previous.destination,preferred)\r\n",
+            "            end\r\n",
+            "            for i=0,31 do\r\n",
+            "                local a=i*math.pi/16\r\n",
+            "                local point=Vector(origin.x+laneTradeStep*math.cos(a),origin.y+laneTradeStep*math.sin(a),origin.z)\r\n",
+            "                if opensGap(point,false) then\r\n",
+            "                    local distance=J.GetLocationToLocationDistance(point,preferred.point)\r\n",
+            "                    if not bestDistance or distance<bestDistance then best,bestDistance=point,distance end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "            if best then return propose(best,preferred) end\r\n",
+            "        end\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -358,6 +358,93 @@ test('both factions compare progress relative to their own fountain',function()
  progresses(s,s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},damage=0}))
 end)
 
+-- R422 near 550.467, snapshot geometry with fitted public contact
+-- membership, hulls and passability. Keep the actual route planner.
+local function surrounded()
+ local s=setup(-5973,5169,679,1240)
+ s.clock=550.333;s.bot.v.name='npc_dota_hero_dragon_knight'
+ s.bot.GetAssignedLane=function()return 1 end
+ s.home.v.x,s.home.v.y=-6336,1856
+ s.ownTowers={[0]=s.home}
+ s.towers={s.unit{team=3,tower=true,building=true,x=-5275,y=6036,range=700}}
+ s.enemies={}
+ s.risk={damage=577,heroDamage=577,heroThreatSources={}}
+ for i,p in ipairs({{-5917,5335,150,'skeleton_king'},{-6152,5181,150,'dragon_knight'},{-5760,4765,600,'warlock'}})do
+    local u=s.unit{team=3,hero=true,hp=815,maxhp=1100,pid=4+i,x=p[1],y=p[2],range=p[3],name='npc_dota_hero_'..p[4]}
+    function u:GetBoundingRadius()return 24 end
+    s.enemies[i]=u;s.risk.heroThreatSources[u]=true
+ end
+ function s.bot:GetBoundingRadius()return 24 end
+ function s:escape()return self.j.GetLaneRetreatDestination(self.bot,self.risk)end
+ return s
+end
+test('R422 escape opens distance to all three while heading home',function()
+ local s=surrounded();local p=s:escape();assert(p,'no exit from crossfire')
+ local a=s.bot:GetLocation();local f=s.j.GetTeamFountain()
+ assert(distance(p,f)<distance(a,f) and distance(p,a)<=600.01 and #s.actions==0)
+ for _,u in ipairs(s.enemies)do
+    local c=u:GetLocation();assert(distance(p,c)>distance(a,c))
+    for k=0,100 do
+        local step={x=a.x+(p.x-a.x)*k/100,y=a.y+(p.y-a.y)*k/100}
+        assert(distance(step,c)>=math.max(96,.75*distance(a,c)))
+    end
+ end
+end)
+test('R422 without hull methods do not invent enlarged melee reach',function()
+ local s=surrounded();s.bot.GetBoundingRadius=nil
+ local p=s:escape()
+ if p then
+    local a=s.bot:GetLocation()
+    for k=0,100 do
+        local step={x=a.x+(p.x-a.x)*k/100,y=a.y+(p.y-a.y)*k/100}
+        assert(distance(step,s.enemies[2]:GetLocation())>150)
+    end
+ end
+end)
+for name,edit in pairs({
+ healthy=function(s)s.bot.v.hp=1240 end,
+ stale=function(s)s.bot.v.recentDamage=false end,
+ impassable=function(s)s.env.IsLocationPassable=function()return false end end,
+ enemyTower=function(s)s.towers[2]=s.unit{team=3,tower=true,building=true,x=-6230,y=4860,range=700}end,
+ camp=function(s)
+    s.risk.carriedDamageRadius=400
+    s.neutrals={s.unit{team=4,x=-6230,y=4860,range=250}}
+ end,
+ noContact=function(s)for _,u in ipairs(s.enemies)do u.v.range=10 end end,
+})do
+ test('no extra route when '..name,function()
+    local s=surrounded();edit(s);assert(not s:escape())
+ end)
+end
+test('R422 no private data from an unseen fourth attacker',function()
+ local s=surrounded()
+ local hidden=s.unit{team=3,hero=true,pid=9,hidden=true}
+ function hidden:GetLocation()error('fog position')end
+ function hidden:GetAttackRange()error('fog attack range')end
+ s.risk.heroThreatSources[hidden]=true
+ assert(s:escape()~=nil)
+end)
+test('R422 confirmed three contacts but two identities cannot open a new gap',function()
+ local s=surrounded()
+ function s.j.GetObservedSourceKey(_,u)return u==s.enemies[3] and 'caster' or 'same'end
+ assert(not s:escape())
+end)
+test('R422 real Roam hands the escape to one movement writer',function()
+ local s=surrounded()
+ s.bot.v.mode=s.env.BOT_MODE_ATTACK
+ s.bot.v.target=s.enemies[1];s.bot.v.attackTarget=s.enemies[1]
+ s.nearby={};s.friendly={}
+ function s.j.GetVisibleThreatBudget()return s.risk end
+ assert(s.roam.GetDesire()>1 and #s.movements()==0)
+ s.bot.v.mode=s.env.BOT_MODE_TEAM_ROAM
+ s.roam.Think()
+ assert(#s.movements()==1,'missing escape move')
+ local dest=s.movements()[1]
+ s.clock=s.clock+.067
+ s.bot.v.action=s.env.BOT_ACTION_TYPE_MOVE_TO
+ assert(s.roam.GetDesire()>1);s.roam.Think()
+ assert(#s.movements()==1 and s.bot.publicLaneRetreat.destination==dest,'reissued the same leg')
+end)
 for _,why in ipairs(errors)do io.stderr:write(why,'\n')end
 print('Retreat destinations: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'retreat destination regression')

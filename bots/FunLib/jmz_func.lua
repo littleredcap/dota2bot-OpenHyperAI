@@ -2962,7 +2962,7 @@ local function keepsClearOfCamp(origin, destination, camp)
 end
 
 local function laneContact(bot, enemy)
-    return {location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32)}
+    return {location=enemy:GetLocation(),reach=math.max(0,GetUnitToUnitDistance(enemy,bot)-32),unit=enemy}
 end
 
 local function selectLaneRetreatWaypoint(bot, previous, risk, continuing, avoidStall)
@@ -3091,6 +3091,52 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing, avoidS
         end
     end
     if best then return propose(best,preferred) end
+
+    -- Surrounded after a disable: every direct line can briefly close
+    -- on someone already hitting us. Only after all normal routes fail,
+    -- test gaps between existing contacts. Never enter a new attack range.
+    if #contacts>=3 and inSideLaneWindow(bot,DotaTime()) and risk.damage
+        and bot:GetHealth()-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve
+        and bot:WasRecentlyDamagedByAnyHero(2) then
+        local gaps,keys={},{}
+        local count=0
+        for _,contact in ipairs(contacts) do
+            local key=J.GetObservedSourceKey(bot,contact.unit)
+            if key and not keys[key] then count=count+1;keys[key]=true end
+            local d=GetUnitToUnitDistance(bot,contact.unit)
+            local range,known,a,b=J.GetAttackContactRange(contact.unit,bot)
+            -- Keep at least three quarters of current separation and
+            -- clearance for both hulls. Outside contact, stay outside.
+            local clearance=math.max(96,d*0.75,known and a+b or 0)
+            if d>range then clearance=math.max(clearance,range,contact.reach) end
+            gaps[#gaps+1]={location=contact.location,reach=clearance,start=d}
+        end
+        local function opensGap(point,current)
+            local step=GetUnitToLocationDistance(bot,point)
+            if step>laneTradeStep+0.01
+                or J.GetLocationToLocationDistance(point,fountain)>homeDistance-step/2
+                or not available(point,current) or not keepsClearOfCamp(origin,point,obstacles)
+                or not keepsClearOfCamp(origin,point,gaps) then return false end
+            for _,g in ipairs(gaps) do
+                if J.GetLocationToLocationDistance(point,g.location)<=g.start then return false end
+            end
+            return true
+        end
+        if count>=3 then
+            if continuing and previous and opensGap(previous.destination,true) then
+                return propose(previous.destination,preferred)
+            end
+            for i=0,31 do
+                local a=i*math.pi/16
+                local point=Vector(origin.x+laneTradeStep*math.cos(a),origin.y+laneTradeStep*math.sin(a),origin.z)
+                if opensGap(point,false) then
+                    local distance=J.GetLocationToLocationDistance(point,preferred.point)
+                    if not bestDistance or distance<bestDistance then best,bestDistance=point,distance end
+                end
+            end
+            if best then return propose(best,preferred) end
+        end
+    end
     return nil,avoidsCamp
 end
 
