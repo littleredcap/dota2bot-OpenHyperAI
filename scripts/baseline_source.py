@@ -165,7 +165,8 @@ def adapt(relative,raw):
                           ('compatibility_linked_recovery_expiry.json','linked-recovery-expiry'),
                           ('compatibility_salve_exposure_admission.json','salve-exposure-admission'),
                           ('compatibility_melee_follow_exposure.json','melee-follow-exposure'),
-                          ('compatibility_covered_tower_release.json','covered-tower-release')]:
+                          ('compatibility_covered_tower_release.json','covered-tower-release'),
+                          ('compatibility_retreat_shock.json','retreat-shock')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "c17bde4b6bb4c06190353240f9dbaa6458b9b0d8",
+  "files": {
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "b24d59c898f2d4595a6ed5134473d60e24641f64c35b57f718c4b4d77eaa0605",
+      "resultSha256": "de7e28cc4c5818e5640cec620d038fdaeeeccb14142f2cb535646b2ff9752a4e",
+      "issues": [
+        "R420 582s nonlethal Ether Shock stopped retreat against a hexed pursuer"
+      ],
+      "operations": [
+        {
+          "startLine": 326,
+          "before": [
+            "\tif leaving or J.IsRetreating( bot )\r\n"
+          ],
+          "after": [
+            "\t-- A damage-only cast spends the retreat window. Let the earlier\r\n",
+            "    -- in-range kill stand, but use existing control to gain distance.\r\n",
+            "    if leaving and bot:HasModifier(\"modifier_warlock_fatal_bonds\")\r\n",
+            "        and bot:HasModifier(\"modifier_warlock_shadow_word\") then return 0 end\r\n",
+            "    if leaving or J.IsRetreating( bot )\r\n"
+          ]
+        },
+        {
+          "startLine": 328,
+          "before": [
+            "\t\tfor _, npcEnemy in pairs( nInRangeEnemyList )\r\n"
+          ],
+          "after": [
+            "\t\tlocal lane=bot:GetAssignedLane()\r\n",
+            "        local earlySide=DotaTime()>=0 and DotaTime()<600 and (lane==LANE_TOP or lane==LANE_BOT)\r\n",
+            "        for _, npcEnemy in pairs( nInRangeEnemyList )\r\n"
+          ]
+        },
+        {
+          "startLine": 331,
+          "before": [],
+          "after": [
+            "                and not (earlySide and J.IsDisabled(npcEnemy))\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

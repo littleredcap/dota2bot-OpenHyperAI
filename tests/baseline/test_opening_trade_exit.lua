@@ -1013,6 +1013,57 @@ test('R412 ready creep shot still releases',function()
  local s=salveLeg();s.j.HasLaningCreepShot=function()return true end
  assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
 end)
+-- R420 582s, hero still under Hex. Test the real Q selector and queue.
+local function retreatShock()
+    local s=attackHero('shadow_shaman')
+    s.clock,s.leaving,s.bot.hp,s.target.hp,s.target.x=582,true,652,979,172
+    s.env.LANE_TOP,s.env.LANE_MID,s.env.LANE_BOT=1,2,3
+    function s.bot:GetAssignedLane()return 3 end
+    s.module.ConsiderW=function()return 0 end
+    s.module.ConsiderR=function()return 0 end
+    s.j.IsGoingOnSomeone=function()return false end
+    s.j.IsInTeamFight=function()return false end
+    s.j.IsDisabled=function()return true end
+    s.j.IsRetreating=function()return true end
+    s:activate('shadow_shaman_ether_shock',2)
+    return s
+end
+test('R420 spend the remaining hex walking out, not casting damage',function()
+    local s=retreatShock()
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('linked exit under Shadow Word keeps distance even after hex',function()
+    local s=retreatShock();s.j.IsDisabled=function()return false end
+    s.bot.modifiers={modifier_warlock_fatal_bonds=true,modifier_warlock_shadow_word=true}
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('native early retreat does not stop to shock a disabled pursuer',function()
+    local s=retreatShock();s.leaving=false
+    s.module.SkillsComplement();assert(#s.actions==0)
+end)
+test('in-range finisher retains precedence on a committed exit',function()
+    local s=retreatShock();s.kill=true
+    s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock')
+end)
+test('native retreat keeps ordinary return fire on an active pursuer',function()
+    local s=retreatShock();s.leaving=false;s.j.IsDisabled=function()return false end
+    s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock')
+end)
+test('the native mid retreat policy is unchanged',function()
+    local s=retreatShock();s.leaving=false;function s.bot:GetAssignedLane()return 2 end
+    s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock')
+end)
+test('late native retreat policy is unchanged',function()
+    local s=retreatShock();s.leaving=false;s.clock=600
+    s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock')
+end)
+for _,mark in ipairs({'modifier_warlock_fatal_bonds','modifier_warlock_shadow_word'})do
+    test('isolated '..mark..' does not suppress return fire by itself',function()
+        local s=retreatShock();s.j.IsDisabled=function()return false end
+        s.bot.modifiers={[mark]=true}
+        s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock')
+    end)
+end
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)

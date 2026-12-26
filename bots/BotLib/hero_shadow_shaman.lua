@@ -324,11 +324,18 @@ function X.ConsiderQ(leaving)
 	end
 
 
-	if leaving or J.IsRetreating( bot )
+	-- A damage-only cast spends the retreat window. Let the earlier
+    -- in-range kill stand, but use existing control to gain distance.
+    if leaving and bot:HasModifier("modifier_warlock_fatal_bonds")
+        and bot:HasModifier("modifier_warlock_shadow_word") then return 0 end
+    if leaving or J.IsRetreating( bot )
 	then
-		for _, npcEnemy in pairs( nInRangeEnemyList )
+		local lane=bot:GetAssignedLane()
+        local earlySide=DotaTime()>=0 and DotaTime()<600 and (lane==LANE_TOP or lane==LANE_BOT)
+        for _, npcEnemy in pairs( nInRangeEnemyList )
 		do
 			if J.IsValidHero( npcEnemy )
+                and not (earlySide and J.IsDisabled(npcEnemy))
 				and ( bot:WasRecentlyDamagedByHero( npcEnemy, 4.0 )
 						or (not leaving and nMP > 0.68)
 						or GetUnitToUnitDistance( bot, npcEnemy ) <= 400 )
