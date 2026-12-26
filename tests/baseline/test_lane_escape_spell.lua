@@ -480,6 +480,55 @@ test('R392 admitted spell release survives firstThink133ms',function()
  s.roam.OnStart();s:step(s.clock+.133333);assert(s.roam.GetDesire()==1.1);finish(s)
 end)
 
+-- R413: same defensive cast, but native Laning has no attack target
+-- to resume. Incoming damage and movement after cast are controlled.
+local function laneEscape(action)
+ local s=fitted();local b=s.bot.v
+ b.mode,b.target,b.attackTarget=1,nil,nil
+ s.env.BOT_ACTION_TYPE_IDLE=1
+ s.module.SkillsComplement()
+ assert(count(s,'cast')==1 and s.trace[#s.trace]:find('motive=retreat',1,true),'no retreat cast')
+ s:release();b.mode,b.action,b.target=1,action,nil
+ return s
+end
+test('R413 preserve a lethal swing in reach',function()
+ local s=laneEscape(2);s.wl.v.x,s.wl.v.y,s.wl.v.hp=6110,-3910,20
+ stay(s)
+end)
+test('R413 recovered enemy can independently trigger control-before-attack',function()
+ local s=laneEscape(2);pick(s);switch(s);s.dk.v.stunned=false
+ s.roam.Think();assert(count(s,'move')==1)
+ assert(s.bot.publicLaneThreat.risk.laneExit.reason=='control-before-attack')
+end)
+test('R413 lost blast confirmation cannot reuse the old admission',function()
+ local s=laneEscape(2);pick(s);switch(s);s.dk.v.modifiers={}
+ s.roam.Think();assert(count(s,'move')==0)
+end)
+test('R413 visible crossfire may develop after a one-source release frame',function()
+ local s=laneEscape(2);s.enemies={s.dk};stay(s)
+ s:step(342.167);s.enemies={s.dk,s.wl};pick(s);switch(s);finish(s)
+end)
+for _,action in ipairs({0,1,2})do
+ test('R413 low reserve after landed defensive blast in Lane '..action,function()
+  local s=laneEscape(action);pick(s);switch(s);finish(s)
+ end)
+end
+for _,x in ipairs({
+ {'cancelled',function(s)s.cooldown=0 end},
+ {'active cast',function(s)s.bot.v.casting=true end},
+ {'other stun',function(s)s.dk.v.modifiers={} end},
+ {'stun over',function(s)s.dk.v.stunned=false end},
+ {'not seen',function(s)s.dk.v.hidden=true end},
+ {'out of reach',function(s)s.dk.v.x=6800 end},
+ {'adequate reserve',function(s)s.bot.v.hp=900 end},
+ {'only one threat',function(s)s.enemies={s.dk}end},
+ {'queued',function(s)s.bot.v.queued=1 end},
+ {'creep target',function(s)s.bot.v.target=s.lane end},
+ {'in attack',function(s)s.bot.v.attackTarget=s.lane end},
+ {'ready farm',function(s)s.j.HasLaningCreepShot=function()return true end end},
+ {'expired',function(s)s:step(345.1)end},
+ {'new mode',function(s)s.bot.v.mode=2 end},
+})do test('R413 preserve '..x[1],function()local s=laneEscape(2);x[2](s);stay(s)end)end
 print(string.format('Escape spell handoff: %d passed, %d failed',passed,#errors))
 for _,err in ipairs(errors)do print(err)end
 assert(#errors==0)

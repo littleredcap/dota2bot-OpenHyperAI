@@ -154,7 +154,8 @@ def adapt(relative,raw):
                           ('compatibility_shock_end_coverage.json','shock-end-coverage'),
                           ('compatibility_rune_trip_ownership.json','rune-trip-ownership'),
                           ('compatibility_salve_cover_leg.json','salve-cover-leg'),
-                          ('compatibility_probe_arrival_window.json','probe-arrival-window')]:
+                          ('compatibility_probe_arrival_window.json','probe-arrival-window'),
+                          ('compatibility_lane_blast_withdrawal.json','lane-blast-withdrawal')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "28112c97ce10d12dbdc0bdbb7b6f1bd56df12965",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "ac952cac0780288bfe5806bbe8a7dfd87682f9c6da2609fe3e3031e7ea80f75d",
+      "resultSha256": "1e922062baf97a4aefd0fbb8f23be673897d1696a26cedabdff66cd5e1403e42",
+      "issues": [
+        "R413 recheck low reserve under visible crossfire after a confirmed defensive blast in native Laning without a chase target."
+      ],
+      "operations": [
+        {
+          "startLine": 3956,
+          "before": [
+            "    if not exit or exit.reason~=\"trade-survival-reserve\" or bot.publicLaneRetreat\r\n",
+            "        or not eligibleForTradeRetreat(bot,at) or bot:GetActiveMode()~=BOT_MODE_ATTACK then return end\r\n"
+          ],
+          "after": [
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    local lane=mode==BOT_MODE_LANING and not bot:GetTarget()\r\n",
+            "    if bot.publicLaneRetreat or not eligibleForTradeRetreat(bot,at) then return end\r\n",
+            "    if not lane and (mode~=BOT_MODE_ATTACK or not exit or exit.reason~=\"trade-survival-reserve\") then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 3962,
+          "before": [
+            "        ability=ability:GetName(),source=source}\r\n"
+          ],
+          "after": [
+            "        ability=ability:GetName(),source=source,lane=lane}\r\n"
+          ]
+        },
+        {
+          "startLine": 3973,
+          "before": [
+            "    if (not switching and mode~=BOT_MODE_ATTACK)\r\n"
+          ],
+          "after": [
+            "    local free=action==BOT_ACTION_TYPE_MOVE_TO or action==BOT_ACTION_TYPE_NONE\r\n",
+            "        or (type(BOT_ACTION_TYPE_IDLE)==\"number\" and action==BOT_ACTION_TYPE_IDLE)\r\n",
+            "    if cast.lane then\r\n",
+            "        if (not switching and mode~=BOT_MODE_LANING) or not free or bot:GetTarget() then return end\r\n",
+            "    elseif (not switching and mode~=BOT_MODE_ATTACK)\r\n"
+          ]
+        },
+        {
+          "startLine": 3979,
+          "before": [],
+          "after": [
+            "    -- A defensive cast can start in native Laning with no chase\r\n",
+            "    -- target. Check the actual nearby stunned source, not a synthetic\r\n",
+            "    -- target. A queued or missed projectile never owns this handoff.\r\n",
+            "    if cast.lane then\r\n",
+            "        if pick and pick.afterEscape~=cast.source then return end\r\n",
+            "        for enemy in pairs(risk.heroThreatSources) do\r\n",
+            "            if enemy:CanBeSeen() and J.GetObservedSourceKey(bot,enemy)==cast.source\r\n",
+            "                and enemy:IsStunned() and enemy:HasModifier(\"modifier_skeleton_king_hellfire_blast\")\r\n",
+            "                and GetUnitToUnitDistance(bot,enemy)<=own:GetCastRange() then\r\n",
+            "                local bonus=J.GetMortalStrikeBonus(bot)\r\n",
+            "                if J.HasLaningCreepShot(bot,0.1,true,bonus) then return end\r\n",
+            "                for foe in pairs(risk.heroThreatSources) do\r\n",
+            "                    if foe:CanBeSeen() and GetUnitToUnitDistance(bot,foe)<=bot:GetAttackRange()+50\r\n",
+            "                        and J.WillKillTarget(foe,bot:GetAttackDamage()+bonus,DAMAGE_TYPE_PHYSICAL,\r\n",
+            "                            J.GetAttackProDelayTime(bot,foe),true) then return end\r\n",
+            "                end\r\n",
+            "                return cast.source\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -3954,13 +3954,15 @@ end
 function J.NoteLaneEscapeSpell(bot,ability,enemy)
     local at,seen=DotaTime(),bot.publicLaneThreat
     local exit=seen and seen.at==at and seen.risk.laneExit
-    if not exit or exit.reason~="trade-survival-reserve" or bot.publicLaneRetreat
-        or not eligibleForTradeRetreat(bot,at) or bot:GetActiveMode()~=BOT_MODE_ATTACK then return end
+    local mode=bot:GetActiveMode()
+    local lane=mode==BOT_MODE_LANING and not bot:GetTarget()
+    if bot.publicLaneRetreat or not eligibleForTradeRetreat(bot,at) then return end
+    if not lane and (mode~=BOT_MODE_ATTACK or not exit or exit.reason~="trade-survival-reserve") then return end
     local source=observePublicAlias(bot,enemy)
     local cycle=bot:GetSecondsPerAttack()
     if type(source)~="string" or not (cycle>0 and cycle<math.huge) then return end
     bot.publicLaneEscapeSpell={at=at,untilAt=at+ability:GetCastPoint()+cycle,
-        ability=ability:GetName(),source=source}
+        ability=ability:GetName(),source=source,lane=lane}
 end
 
 local function resumedLanePursuit(bot,risk,at,selected)
@@ -3971,12 +3973,37 @@ local function resumedLanePursuit(bot,risk,at,selected)
     local pick=type(selected)=="table" and selected.afterEscape and selected
     local action,mode=bot:GetCurrentActionType(),bot:GetActiveMode()
     local switching=pick and mode==BOT_MODE_TEAM_ROAM and freshRetreatSelection(bot,pick,at)
-    if (not switching and mode~=BOT_MODE_ATTACK)
+    local free=action==BOT_ACTION_TYPE_MOVE_TO or action==BOT_ACTION_TYPE_NONE
+        or (type(BOT_ACTION_TYPE_IDLE)=="number" and action==BOT_ACTION_TYPE_IDLE)
+    if cast.lane then
+        if (not switching and mode~=BOT_MODE_LANING) or not free or bot:GetTarget() then return end
+    elseif (not switching and mode~=BOT_MODE_ATTACK)
         or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,switching)) then return end
     local own=bot:GetAbilityByName(cast.ability)
     if not own or not (own:GetCooldownTimeRemaining()>0) then return end
     local target=bot:GetTarget()
     if target and not J.IsValidHero(target) then return end
+    -- A defensive cast can start in native Laning with no chase
+    -- target. Check the actual nearby stunned source, not a synthetic
+    -- target. A queued or missed projectile never owns this handoff.
+    if cast.lane then
+        if pick and pick.afterEscape~=cast.source then return end
+        for enemy in pairs(risk.heroThreatSources) do
+            if enemy:CanBeSeen() and J.GetObservedSourceKey(bot,enemy)==cast.source
+                and enemy:IsStunned() and enemy:HasModifier("modifier_skeleton_king_hellfire_blast")
+                and GetUnitToUnitDistance(bot,enemy)<=own:GetCastRange() then
+                local bonus=J.GetMortalStrikeBonus(bot)
+                if J.HasLaningCreepShot(bot,0.1,true,bonus) then return end
+                for foe in pairs(risk.heroThreatSources) do
+                    if foe:CanBeSeen() and GetUnitToUnitDistance(bot,foe)<=bot:GetAttackRange()+50
+                        and J.WillKillTarget(foe,bot:GetAttackDamage()+bonus,DAMAGE_TYPE_PHYSICAL,
+                            J.GetAttackProDelayTime(bot,foe),true) then return end
+                end
+                return cast.source
+            end
+        end
+        return
+    end
     local key=target and observePublicAlias(bot,target) or (switching and pick.afterEscape)
     if type(key)~="string" or key==cast.source or (pick and key~=pick.afterEscape) then return end
     local first,other
