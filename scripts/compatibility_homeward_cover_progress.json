@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "b5834ce4070f3f694e8550bf8ab9b0b05adb85a3",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "ae6b553b43db02bcb41c229289f620acbf3fcd653aaedc9ee6591084bd1fe176",
+      "resultSha256": "11d65efc18bb6ab3bf3b249f4fc7f93564717f52c9758ac98111f0bfd1c2250f",
+      "issues": [
+        "R413 and R414 choose homeward tower cover during unopposed low-health retreat, even after a route release or a linked damage tick."
+      ],
+      "operations": [
+        {
+          "startLine": 2931,
+          "before": [],
+          "after": [
+            "    -- A native retreat or a new DoT tick can start a fresh leg after\r\n",
+            "    -- passing a tower. Recompute cover from the actor's current position,\r\n",
+            "    -- even without a previous goal. Keep the full set of escape options\r\n",
+            "    -- under visible pursuit. Obstacle detours remain independently screened.\r\n",
+            "    local homeDistance=GetUnitToLocationDistance(bot,fountain)\r\n",
+            "    local recovering=#contacts==0 and bot:GetHealth()<bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "    local function usableCover(point)\r\n",
+            "        return not recovering or J.GetLocationToLocationDistance(point,fountain)<homeDistance\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 2932,
+          "before": [
+            "        or (not previous.anchorTower:IsNull() and previous.anchorTower:IsAlive()))\r\n"
+          ],
+          "after": [
+            "        or (not previous.anchorTower:IsNull() and previous.anchorTower:IsAlive()\r\n",
+            "            and previous.goal and usableCover(previous.goal.point)))\r\n"
+          ]
+        },
+        {
+          "startLine": 2961,
+          "before": [
+            "                        elseif not risk.fieldPresent and distance<GetUnitToLocationDistance(bot,fountain) then\r\n"
+          ],
+          "after": [
+            "                        elseif not risk.fieldPresent and distance<homeDistance and usableCover(point) then\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

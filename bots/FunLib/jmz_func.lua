@@ -2929,8 +2929,18 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing, avoidS
         return available(point,currentLeg) and keepsClearOfCamp(origin,point,obstacles)
             and keepsClearOfCamp(origin,point,contacts)
     end
+    -- A native retreat or a new DoT tick can start a fresh leg after
+    -- passing a tower. Recompute cover from the actor's current position,
+    -- even without a previous goal. Keep the full set of escape options
+    -- under visible pursuit. Obstacle detours remain independently screened.
+    local homeDistance=GetUnitToLocationDistance(bot,fountain)
+    local recovering=#contacts==0 and bot:GetHealth()<bot:GetMaxHealth()*laneTradeHealthReserve
+    local function usableCover(point)
+        return not recovering or J.GetLocationToLocationDistance(point,fountain)<homeDistance
+    end
     if continuing and previous and (not previous.anchorTower
-        or (not previous.anchorTower:IsNull() and previous.anchorTower:IsAlive()))
+        or (not previous.anchorTower:IsNull() and previous.anchorTower:IsAlive()
+            and previous.goal and usableCover(previous.goal.point)))
         and safe(previous.destination,true) then
         risk.nextRetreatAnchor=previous.anchorTower
         risk.nextRetreatGoal=previous.goal
@@ -2959,7 +2969,7 @@ local function selectLaneRetreatWaypoint(bot, previous, risk, continuing, avoidS
                         local distance=GetUnitToLocationDistance(bot,point)
                         if distance<=laneRetreatArrivalDistance then
                             pastCover=true
-                        elseif not risk.fieldPresent and distance<GetUnitToLocationDistance(bot,fountain) then
+                        elseif not risk.fieldPresent and distance<homeDistance and usableCover(point) then
                             goals[#goals+1]={kind="cover",point=point,distance=distance,id=id,tower=tower}
                         end
                     end

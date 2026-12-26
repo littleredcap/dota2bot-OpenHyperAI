@@ -293,6 +293,71 @@ test('a changed approach position still compares nearer live cover',function()
  assert(p and distance(p,expected)<.01,'old approach goal hid nearer valid cover')
 end)
 
+-- A new withdrawal must not forget physical progress when the last
+-- movement finished, native Retreat took over, or a DoT tick re-admitted it.
+local function recovering(x,y,hp)
+ local s=setup(x,y,hp,1010);s.enemies={};s.bot.v.name='npc_dota_hero_skeleton_king'
+ s.bot.v.recentDamage=true
+ return s
+end
+local function progresses(s,p)
+ local f=s.j.GetTeamFountain()
+ assert(p and distance(p,f)<distance(s.bot:GetLocation(),f),'reselected passed outer cover')
+end
+test('R413 510.067 a fresh low-health retreat after a Word tick',function()
+ local s=recovering(4026,-6367,48)
+ progresses(s,s.j.GetLaneRetreatDestination(s.bot,{damage=0,heroThreatSources={},dotUnknown=true}))
+end)
+test('R414 435.967 renewed after linked loss uses the deeper live tower',function()
+ local s=recovering(2611,-6172,111)
+ local inner=s.unit{building=true,tower=true,team=2,x=-360,y=-6257,range=700,hp=2200}
+ s.ownTowers[7]=inner
+ local r={damage=0,heroThreatSources={},linkedHealthLossAge=.533}
+ local p=s.j.GetLaneRetreatDestination(s.bot,r)
+ progresses(s,p);assert(r.nextRetreatAnchor==inner,'skipped usable homeward tower')
+end)
+test('R414 437.8 a second order without any prior route still retreats',function()
+ local s=recovering(3145,-6231,115)
+ local p=s:point();progresses(s,p)
+ assert(#s.movements()==1,'another movement writer')
+end)
+test('a recovery goal is recomputed after a previous cover leg expires',function()
+ local s=recovering(5432,-6041,135);routedLeg(s)
+ s.bot.v.x,s.bot.v.y=2960,-6180;s.clock=s.clock+10
+ progresses(s,routedLeg(s))
+end)
+test('a previously useful tower cannot pull a quiet recovering actor back during recheck',function()
+ local s=recovering(2611,-6172,111);s.bot.v.hp=810
+ local p=routedLeg(s);towardsCover(s,p)
+ s.bot.v.hp=111;s.clock=s.clock+.1
+ local leg=s.bot.publicLaneRetreat
+ local risk={heroThreatSources={},damage=0,heroDamage=0,towerDamage=0,fieldPresent=false}
+ s.j.GetVisibleThreatBudget=function()return risk end
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.laneExit,'lost retreat');progresses(s,r.laneExit.destination)
+ assert(s.bot.publicLaneRetreat==leg and leg.destination==p,'query changed dispatch')
+end)
+test('an actual pursuer behind the actor can still justify reaching outward cover',function()
+ local s=recovering(4026,-6367,48)
+ s.enemy.v.x,s.enemy.v.y=3780,-6367;s.enemies={s.enemy}
+ local p=s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={[s.enemy]=true},damage=220})
+ towardsCover(s,p)
+end)
+test('low health does not exclude still-homeward cover',function()
+ local s=recovering(5320,-5700,111)
+ towardsCover(s,s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},damage=0}))
+end)
+test('healthy new trade can choose the outer tower after natural recovery',function()
+ local s=recovering(4026,-6367,800)
+ towardsCover(s,s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},damage=0}))
+end)
+test('both factions compare progress relative to their own fountain',function()
+ local s=recovering(-4026,6367,48)
+ s.home.v.x,s.home.v.y=-4860,6379
+ s.j.GetTeamFountain=function()return{x=7175,y=6670}end
+ progresses(s,s.j.GetLaneRetreatDestination(s.bot,{heroThreatSources={},damage=0}))
+end)
+
 for _,why in ipairs(errors)do io.stderr:write(why,'\n')end
 print('Retreat destinations: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'retreat destination regression')
