@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "bfa2f52bb2e291715ca7025679c99593082743cc",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "7dee3dba737dbde33bc981b9909ef0eb09427fe676a6245d57f3f1a33fe14aa8",
+      "resultSha256": "2b633f6f40d3f81275dcc48d24ff03deb825fd53a77b08907705a47b3af73195",
+      "issues": [
+        "R424 199.067 standing reserve skipped an isolated melee approach into tower range before a visible counter-disable"
+      ],
+      "operations": [
+        {
+          "startLine": 3251,
+          "before": [],
+          "after": [
+            "    -- Tower entry tests the victim's own counter. The other pursuit\r\n",
+            "    -- checks still require an interceptor distinct from the victim.\r\n",
+            "    local victimOnly=approach~=nil and approach.towerEntry==true\r\n"
+          ]
+        },
+        {
+          "startLine": 3253,
+          "before": [
+            "            and (not pursuing or not samePublicSource(bot,enemy,pursuing)) then\r\n"
+          ],
+          "after": [
+            "            and (not pursuing or samePublicSource(bot,enemy,pursuing)==victimOnly) then\r\n"
+          ]
+        },
+        {
+          "startLine": 3261,
+          "before": [
+            "                    local arrival = visibleControlHitTime(bot,enemy,spell,true,nil,nil,approach)\r\n"
+          ],
+          "after": [
+            "                    -- A tower defender can already cast during the approach.\r\n",
+            "                    -- Compare its public time from here, without making it\r\n",
+            "                    -- wait for the melee attacker to reach the tower.\r\n",
+            "                    local projected=not victimOnly and approach or nil\r\n",
+            "                    local arrival = visibleControlHitTime(bot,enemy,spell,true,nil,nil,projected)\r\n"
+          ]
+        },
+        {
+          "startLine": 3774,
+          "before": [],
+          "after": [
+            "-- The victim or a second opponent can intercept a lone pursuer before the\r\n",
+            "-- first hit lands, even before any hero has damaged the pursuer.\r\n",
+            "-- Use the closest firing point against a stationary victim. Never charge\r\n",
+            "-- the same time for both walking and recovering the previous swing.\r\n",
+            "local function isolatedAttackApproach(bot,target,cycle,melee)\r\n",
+            "    local speed,rate=bot:GetCurrentMovementSpeed(),bot:GetAttackSpeed()\r\n",
+            "    local flight=not melee and bot:GetAttackProjectileSpeed()\r\n",
+            "    if not (cycle>0 and cycle<math.huge and speed>0 and rate>0 and (melee or flight>0)) then return end\r\n",
+            "    local reach=melee and J.GetAttackContactRange(bot,target) or bot:GetAttackRange()\r\n",
+            "    local distance=GetUnitToUnitDistance(bot,target)-reach-(melee and 0 or 50)\r\n",
+            "    local walk,point=distance/speed,bot:GetAttackPoint()/rate\r\n",
+            "    if walk<=point or walk>=laneTradeRiskWindow then return end\r\n",
+            "    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do\r\n",
+            "        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion() then return end\r\n",
+            "    end\r\n",
+            "    local remaining=math.max(0,cycle-point-(GameTime()-bot:GetLastAttackTime()))\r\n",
+            "    local impact=math.max(remaining,walk)+point+(melee and 0 or reach/flight)\r\n",
+            "    if impact>laneTradeRiskWindow or target:GetHealth()<=J.GetVisibleLaneAttackDamage(target,impact)\r\n",
+            "        +target:GetActualIncomingDamage(2*bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return end\r\n",
+            "    return {contact=J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),distance),walk=walk,towerEntry=melee},impact\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 3777,
+          "before": [
+            "local function meleePursuitExposure(bot,target,emergency,risk)\r\n"
+          ],
+          "after": [
+            "local function meleePursuitExposure(bot,target,emergency,risk,entryOnly)\r\n"
+          ]
+        },
+        {
+          "startLine": 3780,
+          "before": [],
+          "after": [
+            "    local approach,impact\r\n",
+            "    if entryOnly then\r\n",
+            "        approach,impact=isolatedAttackApproach(bot,target,bot:GetSecondsPerAttack(),true)\r\n",
+            "        if not approach then return false end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 3782,
+          "before": [
+            "    local contact = walk > 50 and J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk) or origin\r\n"
+          ],
+          "after": [
+            "    local contact = approach and approach.contact or (walk > 50 and J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk) or origin)\r\n"
+          ]
+        },
+        {
+          "startLine": 3791,
+          "before": [
+            "            if x*x+y*y<=reach*reach then return \"tower-pursuit\" end\r\n"
+          ],
+          "after": [
+            "            if x*x+y*y<=reach*reach then\r\n",
+            "                if not entryOnly then return \"tower-pursuit\" end\r\n",
+            "                if GetUnitToUnitDistance(bot,tower)>reach\r\n",
+            "                    and imminentLaneControl(bot,risk,target,true,impact,false,approach) then\r\n",
+            "                    return \"tower-pursuit\"\r\n",
+            "                end\r\n",
+            "            end\r\n"
+          ]
+        },
+        {
+          "startLine": 3794,
+          "before": [
+            "    if bot:GetAttackRange()>=326 or (walk<=50 and not emergency) then return false end\r\n"
+          ],
+          "after": [
+            "    if entryOnly or bot:GetAttackRange()>=326 or (walk<=50 and not emergency) then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 3841,
+          "before": [
+            "    if hp-risk.damage >= reserve and not towerWait then return nil end\r\n"
+          ],
+          "after": [
+            "    -- Standing damage omits the tower we are about to enter. A healthy\r\n",
+            "    -- melee hero still needs a first hit before a visible disable.\r\n",
+            "    local entryOnly=hp-risk.damage>=reserve and not towerWait\r\n",
+            "    if entryOnly and (bot:GetAttackRange()>=326 or not next(risk.heroThreatSources or {})) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3850,
+          "before": [
+            "    local exposure=meleePursuitExposure(bot,target,risk.disengage,risk)\r\n"
+          ],
+          "after": [
+            "    local exposure=meleePursuitExposure(bot,target,risk.disengage,risk,entryOnly)\r\n"
+          ]
+        },
+        {
+          "startLine": 3980,
+          "before": [
+            "-- The second opponent can intercept a lone ranged pursuer before the\r\n",
+            "-- first projectile lands, even before any hero has damaged the pursuer.\r\n",
+            "-- Use the closest firing point against a stationary victim. Never charge\r\n",
+            "-- the same time for both walking and recovering the previous swing.\r\n",
+            "local function isolatedRangedApproach(bot,target,cycle)\r\n",
+            "    local speed,rate,flight=bot:GetCurrentMovementSpeed(),bot:GetAttackSpeed(),bot:GetAttackProjectileSpeed()\r\n",
+            "    if not (speed>0 and rate>0 and flight>0) then return end\r\n",
+            "    local reach=bot:GetAttackRange()\r\n",
+            "    local distance=GetUnitToUnitDistance(bot,target)-reach-50\r\n",
+            "    local walk,point=distance/speed,bot:GetAttackPoint()/rate\r\n",
+            "    if walk<=point or walk>=laneTradeRiskWindow then return end\r\n",
+            "    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do\r\n",
+            "        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion() then return end\r\n",
+            "    end\r\n",
+            "    local remaining=math.max(0,cycle-point-(GameTime()-bot:GetLastAttackTime()))\r\n",
+            "    local impact=math.max(remaining,walk)+point+reach/flight\r\n",
+            "    if impact>laneTradeRiskWindow or target:GetHealth()<=J.GetVisibleLaneAttackDamage(target,impact)\r\n",
+            "        +target:GetActualIncomingDamage(2*bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return end\r\n",
+            "    return {contact=J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),distance),walk=walk},impact\r\n",
+            "end\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 4058,
+          "before": [
+            "            approach,deadline=isolatedRangedApproach(bot,target,cycle)\r\n"
+          ],
+          "after": [
+            "            approach,deadline=isolatedAttackApproach(bot,target,cycle,false)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

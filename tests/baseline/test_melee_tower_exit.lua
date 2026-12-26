@@ -9,6 +9,7 @@ local function scene()
     s.clock,s.game=591.600,742
     s.env.BOT_MODE_ATTACK,s.env.BOT_MODE_RETREAT=2,4
     s.env.BOT_ACTION_TYPE_ATTACK,s.env.DAMAGE_TYPE_MAGICAL,s.env.BOT_ACTION_TYPE_NONE=4,2,0
+    function s.bot:IsMagicImmune()return self.v.magicImmune==true end
     local b = s.bot.v
     b.name,b.pid='npc_dota_hero_dragon_knight',3
     b.x,b.y,b.hp,b.maxhp,b.range,b.damage,b.regen=-5765,5267,585,1240,150,85,5
@@ -32,6 +33,7 @@ local function scene()
         a.special={blast_dot_duration=0,damage=damage,AbilityDamage=damage,AbilityManaCost=cost,AbilityCastRange=700,
             AbilityCastPoint=.3,projectile_speed=range==150 and 1000 or 0}
         function a:GetCooldownTimeRemaining()error('private cooldown')end
+        function u:IsSilenced()return self.v.silenced==true end
         function u:GetMana()return self.v.mana end
         function u:GetAbilityInSlot(slot)if slot==0 then return a end end
         return u
@@ -708,6 +710,77 @@ for _,case in ipairs({
  test('R410 protect '..case[1],function()
   local s=r410();case[2](s);local emergency,risk=s.j.ShouldDisengageLane(s.bot)
   assert(not emergency and #s.actions==0);shared.ordinary(s,risk)
+ end)
+end
+
+-- R424 199.067. Positions and HP are sampled. Synthetic attack and
+-- public control data model a healthy solo approach, not exact cooldowns.
+local function solo424()
+ local s=scene()
+ s.clock=199.067
+ local b=s.bot.v
+ b.x,b.y,b.hp,b.maxhp,b.target=-5968,5111,847,920,s.wk
+ b.recentDamage=false
+ s.wk.v.x,s.wk.v.y,s.wk.v.hp=-5645,5709,442
+ s.wk.v.boundRadius,b.boundRadius=24,24
+ s.wk:GetAbilityInSlot(0).special.AbilityCastRange=525
+ s.enemies={s.wk}
+ s.friendly=s.nearby;s.nearby={}
+ s.friendly[1].v.team,s.friendly[1].v.x,s.friendly[1].v.y=2,-5878,5240
+ return s
+end
+test('R424 recognize exposed first contact while healthy',function()
+ local s=solo424()
+ local panic,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not panic and r.towerDamage==0 and 847-r.damage>276)
+ assert(r.laneExit and r.laneExit.reason=='tower-pursuit' and #s.actions==0)
+end)
+test('R424 recheck and submit once after mode handoff',function()
+ local s=solo424()
+ assert(s.roam.GetDesire()==1.10)
+ s.clock,s.bot.v.mode,s.bot.v.target=199.1,16,nil
+ s.roam.Think()
+ assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+end)
+test('R424 no stale move after losing mana at handoff',function()
+ local s=solo424()
+ assert(s.roam.GetDesire()==1.10)
+ s.clock,s.bot.v.mode,s.bot.v.target,s.wk.v.mana=199.1,16,nil,0
+ s.roam.Think()
+ assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+end)
+for _,case in ipairs({
+ {'no control mana',function(s)s.wk.v.mana=0 end},
+ {'slower control',function(s)s.wk:GetAbilityInSlot(0).special.AbilityCastPoint=3 end},
+ {'stunned defender',function(s)s.wk.v.stunned=true end},
+ {'tower out of reach',function(s)s.tower.v.y=6500 end},
+ {'healthy already inside',function(s)s.tower.v.range=1200 end},
+ {'visible ally',function(s)s.allies={s.unit{team=2,hero=true,pid=4,x=-6000,y=5150}} end},
+ {'two hits',function(s)s.wk.v.hp=170 end},
+ {'creep in reach',function(s)s.nearby={s.unit{pid=-1,team=3,x=-5968,y=5120,hp=20}} end},
+ {'locked',function(s)s.bot.v.attackTarget=s.wk end},
+ {'windup',function(s)s.bot.v.activity=1503;s.bot.v.cycle=.01 end},
+ {'queued',function(s)s.bot.v.queued=1 end},
+ {'cast',function(s)s.bot.v.casting=true end},
+ {'no wave',function(s)s.friendly={} end},
+ {'no route',function(s)s.env.IsLocationPassable=function()return false end end},
+ {'fog tower',fogTower},
+ {'hidden victim',function(s)s.target=s.wk;fogTarget(s)end},
+ {'ranged',function(s)s.bot.v.range=400 end},
+ {'observed release',function(s)
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    s.clock=199.083
+    s.bot.v.projectiles={{caster=s.wk,ability=s.wk:GetAbilityInSlot(0),is_attack=false,location=s.wk:GetLocation()}}
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    s.clock,s.bot.v.projectiles=199.1,{}
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    assert(s.bot.publicInterruptCasts.sources[s.j.GetObservedSourceKey(s.bot,s.wk)].untilReady.skeleton_king_hellfire_blast)
+ end},
+}) do
+ test('R424 protect '..case[1],function()
+  local s=solo424();case[2](s)
+  local panic,r=s.j.ShouldDisengageLane(s.bot)
+  assert(not panic and not r.laneExit and #s.actions==0)
  end)
 end
 

@@ -3249,9 +3249,12 @@ local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline
     local observed = bot.publicInterruptCasts
     if not observed or observed.sampledAt ~= DotaTime()
         or not (type(cycle) == "number" and cycle > 0 and cycle < math.huge) then return false end
+    -- Tower entry tests the victim's own counter. The other pursuit
+    -- checks still require an interceptor distinct from the victim.
+    local victimOnly=approach~=nil and approach.towerEntry==true
     for enemy in pairs(risk.heroThreatSources or {}) do
         if not enemy:IsNull() and enemy:CanBeSeen()
-            and (not pursuing or not samePublicSource(bot,enemy,pursuing)) then
+            and (not pursuing or samePublicSource(bot,enemy,pursuing)==victimOnly) then
             local history = observed.sources[J.GetObservedSourceKey(bot,enemy)]
             local active = enemy:GetCurrentActiveAbility()
             local target = active and enemy:GetAbilityTarget()
@@ -3259,7 +3262,11 @@ local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline
                 local spell = enemy:GetAbilityInSlot(slot)
                 local name = spell and spell:GetName()
                 if availableLaneControl(bot,enemy,history,active,target,spell,name,exposure,forecast) then
-                    local arrival = visibleControlHitTime(bot,enemy,spell,true,nil,nil,approach)
+                    -- A tower defender can already cast during the approach.
+                    -- Compare its public time from here, without making it
+                    -- wait for the melee attacker to reach the tower.
+                    local projected=not victimOnly and approach or nil
+                    local arrival = visibleControlHitTime(bot,enemy,spell,true,nil,nil,projected)
                     if arrival >= 0 and arrival < (attackDeadline or cycle) and (approach or forecast or not pursuing
                         or GetUnitToUnitDistance(bot,enemy) <= spell:GetCastRange()+32) then
                         if not exposure then risk.channelControl, risk.channelArrival = name, arrival end
@@ -3772,15 +3779,42 @@ local function crossfire(bot,risk)
     return false
 end
 
+-- The victim or a second opponent can intercept a lone pursuer before the
+-- first hit lands, even before any hero has damaged the pursuer.
+-- Use the closest firing point against a stationary victim. Never charge
+-- the same time for both walking and recovering the previous swing.
+local function isolatedAttackApproach(bot,target,cycle,melee)
+    local speed,rate=bot:GetCurrentMovementSpeed(),bot:GetAttackSpeed()
+    local flight=not melee and bot:GetAttackProjectileSpeed()
+    if not (cycle>0 and cycle<math.huge and speed>0 and rate>0 and (melee or flight>0)) then return end
+    local reach=melee and J.GetAttackContactRange(bot,target) or bot:GetAttackRange()
+    local distance=GetUnitToUnitDistance(bot,target)-reach-(melee and 0 or 50)
+    local walk,point=distance/speed,bot:GetAttackPoint()/rate
+    if walk<=point or walk>=laneTradeRiskWindow then return end
+    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do
+        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion() then return end
+    end
+    local remaining=math.max(0,cycle-point-(GameTime()-bot:GetLastAttackTime()))
+    local impact=math.max(remaining,walk)+point+(melee and 0 or reach/flight)
+    if impact>laneTradeRiskWindow or target:GetHealth()<=J.GetVisibleLaneAttackDamage(target,impact)
+        +target:GetActualIncomingDamage(2*bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return end
+    return {contact=J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),distance),walk=walk,towerEntry=melee},impact
+end
+
 -- One uncommitted pursuit: tower exposure concerns the pursuer's whole
 -- approach, not whether the victim remains protected. Visible crossfire
 -- retains its original melee-only approach scope and source identity.
-local function meleePursuitExposure(bot,target,emergency,risk)
+local function meleePursuitExposure(bot,target,emergency,risk,entryOnly)
     if not J.IsValidHero(target) or target:GetTeam() ~= GetOpposingTeam()
         or J.IsSuspiciousIllusion(target) or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return false end
+    local approach,impact
+    if entryOnly then
+        approach,impact=isolatedAttackApproach(bot,target,bot:GetSecondsPerAttack(),true)
+        if not approach then return false end
+    end
     local walk = GetUnitToUnitDistance(bot,target) - bot:GetAttackRange()
     local origin=bot:GetLocation()
-    local contact = walk > 50 and J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk) or origin
+    local contact = approach and approach.contact or (walk > 50 and J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),walk) or origin)
     local dx,dy=contact.x-origin.x,contact.y-origin.y
     local length=dx*dx+dy*dy
     for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
@@ -3789,10 +3823,16 @@ local function meleePursuitExposure(bot,target,emergency,risk)
             local k=length>0 and math.max(0,math.min(1,((center.x-origin.x)*dx+(center.y-origin.y)*dy)/length)) or 0
             local x,y=center.x-origin.x-k*dx,center.y-origin.y-k*dy
             local reach=J.GetAttackContactRange(tower,bot)
-            if x*x+y*y<=reach*reach then return "tower-pursuit" end
+            if x*x+y*y<=reach*reach then
+                if not entryOnly then return "tower-pursuit" end
+                if GetUnitToUnitDistance(bot,tower)>reach
+                    and imminentLaneControl(bot,risk,target,true,impact,false,approach) then
+                    return "tower-pursuit"
+                end
+            end
         end
     end
-    if bot:GetAttackRange()>=326 or (walk<=50 and not emergency) then return false end
+    if entryOnly or bot:GetAttackRange()>=326 or (walk<=50 and not emergency) then return false end
     local current={heroThreatSources={}}
     for enemy in pairs(risk.heroThreatSources or {}) do
         if not enemy:IsNull() and enemy:CanBeSeen() and enemy:IsAlive()
@@ -3839,7 +3879,10 @@ local function pursuitSafetyCandidate(bot,risk,at,selected)
     if bot:GetAttackTarget() ~= nil and not towerWait then return nil end
     local meleeTrade=bot:GetAttackRange()<326 and risk.heroDamage>0 and bot:WasRecentlyDamagedByAnyHero(2.0)
     local hp,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
-    if hp-risk.damage >= reserve and not towerWait then return nil end
+    -- Standing damage omits the tower we are about to enter. A healthy
+    -- melee hero still needs a first hit before a visible disable.
+    local entryOnly=hp-risk.damage>=reserve and not towerWait
+    if entryOnly and (bot:GetAttackRange()>=326 or not next(risk.heroThreatSources or {})) then return nil end
     local action,target = bot:GetCurrentActionType(),bot:GetTarget()
     -- Mode selection can clear the raw target before Think. Only the
     -- selected approach may bridge that switch, with live checks again.
@@ -3848,7 +3891,7 @@ local function pursuitSafetyCandidate(bot,risk,at,selected)
         if action ~= BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked) then return nil end
         target = picked
     elseif action ~= BOT_ACTION_TYPE_ATTACK then return nil end
-    local exposure=meleePursuitExposure(bot,target,risk.disengage,risk)
+    local exposure=meleePursuitExposure(bot,target,risk.disengage,risk,entryOnly)
     if not exposure or (towerWait and exposure~="tower-pursuit") or (exposure~="tower-pursuit" and not meleeTrade)
         or not initialLaneTradeExitReason(bot,risk,hp,reserve,exposure=="tower-pursuit" and "tower-pursuit" or nil)
         or J.HasLaningCreepShot(bot,0.1,true) then return nil end
@@ -3978,27 +4021,6 @@ local function approachingCrossfire(bot,risk,at,picked)
     end
 end
 
--- The second opponent can intercept a lone ranged pursuer before the
--- first projectile lands, even before any hero has damaged the pursuer.
--- Use the closest firing point against a stationary victim. Never charge
--- the same time for both walking and recovering the previous swing.
-local function isolatedRangedApproach(bot,target,cycle)
-    local speed,rate,flight=bot:GetCurrentMovementSpeed(),bot:GetAttackSpeed(),bot:GetAttackProjectileSpeed()
-    if not (speed>0 and rate>0 and flight>0) then return end
-    local reach=bot:GetAttackRange()
-    local distance=GetUnitToUnitDistance(bot,target)-reach-50
-    local walk,point=distance/speed,bot:GetAttackPoint()/rate
-    if walk<=point or walk>=laneTradeRiskWindow then return end
-    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do
-        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion() then return end
-    end
-    local remaining=math.max(0,cycle-point-(GameTime()-bot:GetLastAttackTime()))
-    local impact=math.max(remaining,walk)+point+reach/flight
-    if impact>laneTradeRiskWindow or target:GetHealth()<=J.GetVisibleLaneAttackDamage(target,impact)
-        +target:GetActualIncomingDamage(2*bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return end
-    return {contact=J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),distance),walk=walk},impact
-end
-
 -- One short leg before an avoidable control. This does not change
 -- emergency, TP, interrupt or lane economy eligibility.
 local function controlSafetyCandidate(bot,risk,at,selected)
@@ -4056,7 +4078,7 @@ local function controlSafetyCandidate(bot,risk,at,selected)
             deadline,forecast=pursuitDeadline(bot,target,cycle)
             if not deadline then return nil end
         elseif not bot:WasRecentlyDamagedByAnyHero(2.0) then
-            approach,deadline=isolatedRangedApproach(bot,target,cycle)
+            approach,deadline=isolatedAttackApproach(bot,target,cycle,false)
             if not approach then return nil end
         elseif J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end
     elseif melee then return nil
