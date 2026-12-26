@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "0bf916394d123318a6c5d12fe9b8a38f86f95508",
+  "files": {
+    "mode_laning_generic.lua": {
+      "baseSha256": "1d225ccd4bf6feafe304a5e34ae983486e6f179813d91b035576005c431622ed",
+      "resultSha256": "5a4b0e655d868b59ef23f7442140c265e1d62df61a678611107ce4dbcbf10c7f",
+      "issues": [
+        "R421 285.433 both side laners left a local wave to walk toward a visible opponent over 13000 units away"
+      ],
+      "operations": [
+        {
+          "startLine": 14,
+          "before": [],
+          "after": [
+            "-- Prefer the native lane executor over walking across the map to a\r\n",
+            "-- visible low hero. Never clear orders, reissue attacks or query fog.\r\n",
+            "local handoffUntil\r\n",
+            "local function keepLocalWave(at)\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    local bridging=handoffUntil and at<handoffUntil and mode==BOT_MODE_LANING\r\n",
+            "    if mode~=BOT_MODE_ATTACK and not bridging then handoffUntil=nil;return false end\r\n",
+            "    local lane=bot:GetAssignedLane()\r\n",
+            "    if lane~=LANE_TOP and lane~=LANE_BOT then return false end\r\n",
+            "    local action=bot:GetCurrentActionType()\r\n",
+            "    if not bot:IsAlive() or bot:NumQueuedActions()>0 or bot:IsCastingAbility()\r\n",
+            "        or bot:IsUsingAbility() or bot:IsChanneling() or bot:GetAttackTarget()\r\n",
+            "        or bot:GetAnimActivity()==ACTIVITY_ATTACK or bot:GetAnimActivity()==ACTIVITY_ATTACK2\r\n",
+            "        or (action~=BOT_ACTION_TYPE_ATTACK and action~=BOT_ACTION_TYPE_MOVE_TO) then return false end\r\n",
+            "    local target=bot:GetTarget()\r\n",
+            "    if target then\r\n",
+            "        if target:IsNull() or not target:CanBeSeen() or not target:IsAlive()\r\n",
+            "            or not target:IsHero() or target:GetTeam()~=GetOpposingTeam() then return false end\r\n",
+            "        local distance=GetUnitToUnitDistance(bot,target)\r\n",
+            "        local speed=bot:GetCurrentMovementSpeed()\r\n",
+            "        if speed<=0 or distance<=3200 or distance-bot:GetAttackRange()<=12*speed then return false end\r\n",
+            "    elseif not bridging then return false end\r\n",
+            "    if #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0 then return false end\r\n",
+            "    if #bot:GetNearbyLaneCreeps(1600,false)==0 and #bot:GetNearbyLaneCreeps(1600,true)==0 then return false end\r\n",
+            "    if not bridging and (not handoffUntil or at>=handoffUntil) then\r\n",
+            "        handoffUntil=at+1.2\r\n",
+            "        if bot.xingyiLaneSafetyTrace then\r\n",
+            "            print(string.format(\"[XY remote-lane] t=%.3f hero=%s distance=%.0f action=%d\",\r\n",
+            "                at,bot:GetUnitName(),GetUnitToUnitDistance(bot,target),action))\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return true\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 18,
+          "before": [],
+          "after": [
+            "    if currentTime>10 and currentTime<600 then\r\n",
+            "        if keepLocalWave(currentTime) then return BOT_MODE_DESIRE_ABSOLUTE*1.01 end\r\n",
+            "        handoffUntil=nil\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
