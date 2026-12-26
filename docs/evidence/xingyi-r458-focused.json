@@ -1,0 +1,850 @@
+{
+  "shackles": [
+    {
+      "t": 138.133,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "ability": "shadow_shaman_shackles",
+      "motive": "E-Attack:龙骑",
+      "phase": "before-prepare",
+      "action": "1",
+      "activity": "1500",
+      "cycle": "0.074",
+      "point": "0.300",
+      "interval": "1.398",
+      "lastAttack": "293.996",
+      "attackTarget": "npc_dota_hero_dragon_knight",
+      "attackHP": "441",
+      "attackDistance": "194.8",
+      "target": "npc_dota_hero_dragon_knight",
+      "effectStart": 138.533,
+      "observedEffectDuration": 2.4,
+      "context": {
+        "shaman": {
+          "t": 137.93333333333334,
+          "x": 6218,
+          "y": -5416,
+          "hp": 646,
+          "maxhp": 720,
+          "lastAttack": 293.9961,
+          "range": 400,
+          "mana": 325.0003
+        },
+        "allyWraithKingDistance": 769,
+        "enemyDistances": {
+          "6": 226,
+          "9": 625
+        },
+        "enemyMana": {
+          "6": 315,
+          "9": 199
+        }
+      }
+    }
+  ],
+  "channelDenialGroups": [],
+  "levels": {
+    "13440": {
+      "3": 3,
+      "5": 4,
+      "7": 3,
+      "8": 3,
+      "9": 3,
+      "1": 4,
+      "6": 3,
+      "0": 5,
+      "2": 4,
+      "4": 4
+    },
+    "22440": {
+      "3": 4,
+      "5": 6,
+      "7": 5,
+      "8": 5,
+      "9": 5,
+      "1": 5,
+      "6": 5,
+      "0": 8,
+      "2": 6,
+      "4": 5
+    }
+  },
+  "runes": {
+    "13440": {
+      "0": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "1": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "2": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "3": {
+        "m_iBountyRunes": 2,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "4": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "5": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 2
+      },
+      "6": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "7": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "8": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "9": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      }
+    },
+    "22440": {
+      "0": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 1,
+        "m_iWaterRunes": 0
+      },
+      "1": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "2": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "3": {
+        "m_iBountyRunes": 2,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "4": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "5": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 2
+      },
+      "6": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "7": {
+        "m_iBountyRunes": 1,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "8": {
+        "m_iBountyRunes": 2,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      },
+      "9": {
+        "m_iBountyRunes": 0,
+        "m_iPowerRunes": 0,
+        "m_iWaterRunes": 0
+      }
+    }
+  },
+  "elementarySpellHits": [
+    {
+      "t": 37.067,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "58"
+    },
+    {
+      "t": 38.333,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 39.333,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 97.533,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "58"
+    },
+    {
+      "t": 98.733,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 99.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 112.533,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "58"
+    },
+    {
+      "t": 113.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 114.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 115.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 117.467,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_melee",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "125"
+    },
+    {
+      "t": 117.467,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_melee",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "125"
+    },
+    {
+      "t": 117.467,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_ranged",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "117"
+    },
+    {
+      "t": 135.533,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "58"
+    },
+    {
+      "t": 136.733,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 137.0,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_melee",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "125"
+    },
+    {
+      "t": 137.0,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_ranged",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "125"
+    },
+    {
+      "t": 137.0,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "91"
+    },
+    {
+      "t": 137.733,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 138.733,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 159.6,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "58"
+    },
+    {
+      "t": 160.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 161.733,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_ranged",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "125"
+    },
+    {
+      "t": 161.733,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_warlock",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "90"
+    },
+    {
+      "t": 161.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 162.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "15"
+    },
+    {
+      "t": 193.333,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "138"
+    },
+    {
+      "t": 193.333,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_ranged",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "168"
+    },
+    {
+      "t": 219.733,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "137"
+    },
+    {
+      "t": 225.067,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "72"
+    },
+    {
+      "t": 226.467,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "29"
+    },
+    {
+      "t": 227.467,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "29"
+    },
+    {
+      "t": 232.133,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_warlock",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "135"
+    },
+    {
+      "t": 232.133,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "137"
+    },
+    {
+      "t": 315.4,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "137"
+    },
+    {
+      "t": 315.4,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_ranged",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "185"
+    },
+    {
+      "t": 340.0,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "72"
+    },
+    {
+      "t": 341.4,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "29"
+    },
+    {
+      "t": 342.4,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "29"
+    },
+    {
+      "t": 379.133,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_melee",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "190"
+    },
+    {
+      "t": 379.133,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_melee",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "138"
+    },
+    {
+      "t": 379.133,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_ranged",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "190"
+    },
+    {
+      "t": 379.133,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_warlock",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "134"
+    },
+    {
+      "t": 379.133,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "137"
+    },
+    {
+      "t": 396.733,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "72"
+    },
+    {
+      "t": 398.133,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "29"
+    },
+    {
+      "t": 399.133,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "29"
+    },
+    {
+      "t": 400.133,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "29"
+    },
+    {
+      "t": 454.867,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "86"
+    },
+    {
+      "t": 455.267,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_melee",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "183"
+    },
+    {
+      "t": 455.267,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_melee",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "183"
+    },
+    {
+      "t": 455.267,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_flagbearer",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "110"
+    },
+    {
+      "t": 455.267,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_ranged",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "183"
+    },
+    {
+      "t": 455.267,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "136"
+    },
+    {
+      "t": 456.467,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "43"
+    },
+    {
+      "t": 457.467,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "43"
+    },
+    {
+      "t": 490.067,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "86"
+    },
+    {
+      "t": 491.733,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "43"
+    },
+    {
+      "t": 492.733,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "43"
+    },
+    {
+      "t": 514.667,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "85"
+    },
+    {
+      "t": 516.267,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "43"
+    },
+    {
+      "t": 517.267,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "43"
+    },
+    {
+      "t": 518.267,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_skeleton_king",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "skeleton_king_hellfire_blast",
+      "value": "43"
+    },
+    {
+      "t": 534.2,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_melee",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "190"
+    },
+    {
+      "t": 534.2,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_ranged",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "172"
+    },
+    {
+      "t": 560.667,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_ranged",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "136"
+    },
+    {
+      "t": 578.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_ranged",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "183"
+    },
+    {
+      "t": 578.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_flagbearer",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "110"
+    },
+    {
+      "t": 578.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_melee",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "183"
+    },
+    {
+      "t": 578.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_creep_badguys_melee",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "183"
+    },
+    {
+      "t": 578.8,
+      "type": "DAMAGE",
+      "team": "2",
+      "source": "npc_dota_hero_shadow_shaman",
+      "target": "npc_dota_hero_dragon_knight",
+      "ability": "shadow_shaman_ether_shock",
+      "value": "134"
+    }
+  ],
+  "openingLaneVotes": {
+    "3": {
+      "bottom": 70
+    },
+    "5": {
+      "mid": 70
+    },
+    "7": {
+      "top": 70
+    },
+    "8": {
+      "top": 70
+    },
+    "9": {
+      "bottom": 70
+    },
+    "1": {
+      "top": 70
+    },
+    "6": {
+      "bottom": 70
+    },
+    "0": {
+      "mid": 70
+    },
+    "2": {
+      "bottom": 70
+    },
+    "4": {
+      "top": 70
+    }
+  }
+}
