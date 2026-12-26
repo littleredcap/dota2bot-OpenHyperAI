@@ -436,6 +436,101 @@ test('no repeat after release in the same tick',function()
     s.env.GetDesire();s.env.Think()
     assert(#s:orders()==3)
 end)
+-- R420 525.333. Extra wave, tower focus and reach are controlled inputs.
+local function reinforced()
+    local s=scene(true)
+    s.clock,s.game=525.333,680
+    s.bot.v.x,s.bot.v.y,s.bot.v.last=6147,-3194,671
+    s.friendly[1].v.hp,s.friendly[2].v.hp=424,245
+    s.friendly[5]=s.unit{team=2,x=6240,y=-2750,hp=312,maxhp=312,pid=-1,range=500,
+        name='npc_dota_creep_goodguys_ranged'}
+    return s
+end
+test('R420 idle melee closes in three bounded steps under reinforced cover',function()
+    local s=reinforced()
+    for i=1,3 do
+        s:pick();s:advance()
+        if i==1 then table.remove(s.friendly) end
+    end
+    s:pick();s:hit(s.t)
+    assert(#s:orders()==4)
+end)
+for name,change in pairs({
+    duplicate=function(s)s.friendly[5]=s.friendly[4]end,
+    weak=function(s)s.friendly[1].v.hp=80;s.friendly[3].v.hp=100 end,
+    focus=function(s)s.t.v.attackTarget=s.bot end,
+    defender=function(s)s.enemies={s.unit{team=3,hero=true,x=6147,y=-1830}}end,
+    resource=function(s)s:resource(false)end,
+})do
+    test('melee approach yields to '..name,function()
+        local s=reinforced();change(s)
+        assert(s.env.GetDesire()==0 or s.bot:GetTarget()~=s.t)
+    end)
+end
+local function submit()
+    local s=scene();s:reach();s:hit(s.t)
+    assert(not s.bot:GetTarget())
+    s:tick(.067)
+    return s
+end
+test('R420 retain through move acknowledgement, windup, release once',function()
+    local s=submit()
+    assert(s.env.GetDesire()>.8,'lost the first frame after submission')
+    s.env.Think()
+    s.bot.v.action,s.bot.v.activity,s.bot.v.attackTarget,s.bot.v.cycle=4,1503,s.t,.05
+    s:tick(.21)
+    assert(s.env.GetDesire()>.8);s.env.Think()
+    s.bot.v.last=s.game;s:tick(.033)
+    assert(s.env.GetDesire()==0)
+    assert(#s:orders()==3)
+end)
+for name,change in pairs({
+    timeout=function(s)s:tick(.15)end,
+    focus=function(s)s.t.v.attackTarget=nil end,
+    disarm=function(s)function s.bot:IsDisarmed()return true end end,
+    cover=function(s)s.friendly[2]=nil;s.friendly[3]=nil end,
+    ownership=function(s)s.bot.v.target=s.friendly[1]end,
+    modeEnd=function(s)s.env.OnEnd()end,
+    deadline=function(s)s.bot.v.action,s.bot.v.attackTarget=4,s.t;s:tick(.7)end,
+})do
+    test('no retained tower attack after '..name,function()
+        local s=submit();change(s)
+        assert(s.env.GetDesire()==0)
+        if name=='ownership' then assert(s.bot:GetTarget()==s.friendly[1])end
+        assert(#s:orders()==3)
+    end)
+end
+test('observed attack cannot fall back to unconfirmed move',function()
+    local s=submit()
+    s.bot.v.action,s.bot.v.attackTarget=4,s.t
+    assert(s.env.GetDesire()>.8)
+    s:tick(.033);s.bot.v.action,s.bot.v.attackTarget=2,nil
+    assert(s.env.GetDesire()==0)
+end)
+for _,ally in ipairs({false,true})do
+    test('new creep shot before tower acknowledgement '..tostring(ally),function()
+        local s=submit()
+        local c=s:resource(ally)
+        c.v.x,c.v.y=s.bot.v.x-120,s.bot.v.y
+        assert(s.env.GetDesire()>0 and s.bot:GetTarget()==c)
+        s:hit(c)
+    end)
+end
+test('an urgent exit takes over the pending attack',function()
+    local s=submit()
+    function s.j.ShouldDisengageLane()return true,{}end
+    function s.j.RequiresLaneRetreatRoute()return false end
+    assert(s.env.GetDesire()>1)
+    function s.j.ShouldDisengageLane()return false,{}end
+    assert(s.env.GetDesire()==0)
+end)
+test('cooldown is bounded even with no release',function()
+    local s=scene();s:reach();s.bot.v.last=s.game-.5;s:hit(s.t)
+    s.bot.v.action,s.bot.v.attackTarget=4,s.t
+    s:tick(.8);assert(s.env.GetDesire()>.8)
+    s:tick(.63);assert(s.env.GetDesire()==0)
+    assert(#s:orders()==3)
+end)
 for _,msg in ipairs(errors)do io.stderr:write('FAIL '..msg..'\n')end
 print(string.format('Covered tower: %d passed, %d failed',passed,#errors))
 assert(#errors==0,'covered tower regression')

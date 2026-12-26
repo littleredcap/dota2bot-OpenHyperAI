@@ -1,0 +1,183 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "8cdb26bcedb96be3e69f479206e50e7a6b5781e1",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "7c9d724b9c67a57c053fa2e8ed0359bae0bc90057ae66e4d7632e803f62848fb",
+      "resultSha256": "6f64de83f0460a35238356ff26eba76a7683a8234f1afd5726ee458893e5d7b8",
+      "issues": [
+        "R420 525.333 idle melee excluded under reinforced cover and single tower swing abandoned before mode acknowledgement"
+      ],
+      "operations": [
+        {
+          "startLine": 170,
+          "before": [
+            "    if X.CanNotUseAttack(bot) or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() or bot:GetAttackTarget()\r\n"
+          ],
+          "after": [
+            "    local swing=plan and plan.submitted\r\n",
+            "    if X.CanNotUseAttack(bot) or bot:GetCurrentActiveAbility()\r\n",
+            "        or (not swing and (J.IsAttacking(bot) or bot:GetAttackTarget()))\r\n"
+          ]
+        },
+        {
+          "startLine": 174,
+          "before": [
+            "    if plan then\r\n"
+          ],
+          "after": [
+            "    if swing then\r\n",
+            "        if bot:GetLastAttackTime()>plan.last then return false,\"released\" end\r\n",
+            "        if at<swing or at>=plan.untilTime then return false,\"deadline\" end\r\n",
+            "        local selected,attacking=bot:GetTarget(),bot:GetAttackTarget()\r\n",
+            "        if (selected and selected~=tower) or (attacking and attacking~=tower) then return false,\"target-changed\" end\r\n",
+            "        if action==BOT_ACTION_TYPE_ATTACK and attacking==tower then\r\n",
+            "            plan.confirmed=true\r\n",
+            "        elseif plan.confirmed or at-swing>0.20 or (action~=BOT_ACTION_TYPE_IDLE\r\n",
+            "            and action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_ATTACK) then\r\n",
+            "            return false,\"no-attack\"\r\n",
+            "        end\r\n",
+            "    elseif plan then\r\n"
+          ]
+        },
+        {
+          "startLine": 185,
+          "before": [
+            "    if range<=320 or speed<=0 or distance>1200 then return false,\"reach\" end\r\n"
+          ],
+          "after": [
+            "    if speed<=0 or distance>1200 or (swing and distance>range) then return false,\"reach\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 192,
+          "before": [
+            "    local cover,healthy,fresh,ready={},0,0,0\r\n"
+          ],
+          "after": [
+            "    local cover,healthy,fresh,ready,seen={},0,0,0,{}\r\n"
+          ]
+        },
+        {
+          "startLine": 196,
+          "before": [
+            "            and GetUnitToUnitDistance(c,tower)<=tower:GetAttackRange() then\r\n"
+          ],
+          "after": [
+            "            and GetUnitToUnitDistance(c,tower)<=tower:GetAttackRange() and not seen[c] then\r\n",
+            "            seen[c]=true\r\n"
+          ]
+        },
+        {
+          "startLine": 207,
+          "before": [
+            "    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return false,\"creep-shot\" end\r\n"
+          ],
+          "after": [
+            "    -- A melee approach crosses most of tower range. Require extra cover\r\n",
+            "    -- at departure, then recheck the existing safety floor on every step.\r\n",
+            "    if range<=320 and distance>range and not (plan and plan.dest)\r\n",
+            "        and (#cover<5 or healthy<3) then return false,\"melee-cover\" end\r\n",
+            "    if not (swing and plan.confirmed and J.IsAttacking(bot))\r\n",
+            "        and J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return false,\"creep-shot\" end\r\n"
+          ]
+        },
+        {
+          "startLine": 216,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- A submitted single attack can still be a MOVE on the next frame.\r\n",
+            "-- Retain the mode only, without reissuing orders or keeping a sticky target.\r\n",
+            "local coveredSwing\r\n",
+            "local function retainCoveredSwing()\r\n",
+            "    if not coveredSwing then return false end\r\n",
+            "    local ok,reason=coveredWindow(coveredSwing.tower,coveredSwing)\r\n",
+            "    if not ok then\r\n",
+            "        noteCover(\"release\",coveredSwing.tower,reason)\r\n",
+            "        coveredSwing=nil\r\n",
+            "    end\r\n",
+            "    return ok\r\n"
+          ]
+        },
+        {
+          "startLine": 239,
+          "before": [
+            "        coveredUntil=DotaTime()+bot:GetSecondsPerAttack()\r\n",
+            "        if X.SubmitSelectedAttack(tower,\"tower-creep\") then noteCover(\"attack\",tower,\"attack-submitted\")\r\n"
+          ],
+          "after": [
+            "        local at,last,cycle=DotaTime(),bot:GetLastAttackTime(),bot:GetSecondsPerAttack()\r\n",
+            "        coveredUntil=at+cycle\r\n",
+            "        if X.SubmitSelectedAttack(tower,\"tower-creep\") then\r\n",
+            "            local point=bot:GetAttackPoint()/math.max(0.01,bot:GetAttackSpeed())\r\n",
+            "            local duration=math.max(point,last+cycle-GameTime())+0.20\r\n",
+            "            coveredSwing={tower=tower,submitted=at,last=last,untilTime=at+math.min(cycle,duration)}\r\n",
+            "            noteCover(\"attack\",tower,\"attack-submitted\")\r\n"
+          ]
+        },
+        {
+          "startLine": 353,
+          "before": [],
+          "after": [
+            "        if emergency or (risk and risk.laneExit) then coveredSwing=nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 366,
+          "before": [],
+          "after": [
+            "        if retainCoveredSwing() then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end\r\n"
+          ]
+        },
+        {
+          "startLine": 367,
+          "before": [],
+          "after": [
+            "        coveredSwing=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 498,
+          "before": [
+            "            and bot:GetLevel()>2 and bot:GetAttackRange()>320 and bot:GetActiveMode()==BOT_MODE_LANING\r\n"
+          ],
+          "after": [
+            "            and bot:GetLevel()>2 and bot:GetActiveMode()==BOT_MODE_LANING\r\n"
+          ]
+        },
+        {
+          "startLine": 541,
+          "before": [],
+          "after": [
+            "    coveredSwing=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 567,
+          "before": [],
+          "after": [
+            "        coveredSwing=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 576,
+          "before": [],
+          "after": [
+            "        coveredSwing=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 603,
+          "before": [],
+          "after": [
+            "    if retainCoveredSwing() then return end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

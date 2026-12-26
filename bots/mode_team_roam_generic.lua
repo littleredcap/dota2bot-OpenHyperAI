@@ -168,11 +168,24 @@ local function coveredWindow(tower, plan)
     if risk.disengage or risk.laneExit or risk.fieldPresent or risk.unknownField or risk.unknownProjectile then
         return false,"unsafe"
     end
-    if X.CanNotUseAttack(bot) or J.IsAttacking(bot) or bot:GetCurrentActiveAbility() or bot:GetAttackTarget()
+    local swing=plan and plan.submitted
+    if X.CanNotUseAttack(bot) or bot:GetCurrentActiveAbility()
+        or (not swing and (J.IsAttacking(bot) or bot:GetAttackTarget()))
         or bot:WasRecentlyDamagedByAnyHero(2) or J.GetHP(bot)<0.8 then return false,"actor" end
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     if mode~=BOT_MODE_LANING and not (plan and mode==BOT_MODE_TEAM_ROAM) then return false,"mode" end
-    if plan then
+    if swing then
+        if bot:GetLastAttackTime()>plan.last then return false,"released" end
+        if at<swing or at>=plan.untilTime then return false,"deadline" end
+        local selected,attacking=bot:GetTarget(),bot:GetAttackTarget()
+        if (selected and selected~=tower) or (attacking and attacking~=tower) then return false,"target-changed" end
+        if action==BOT_ACTION_TYPE_ATTACK and attacking==tower then
+            plan.confirmed=true
+        elseif plan.confirmed or at-swing>0.20 or (action~=BOT_ACTION_TYPE_IDLE
+            and action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_ATTACK) then
+            return false,"no-attack"
+        end
+    elseif plan then
         if bot:GetTarget()~=tower then return false,"target-changed" end
         if at>=plan.untilTime then return false,"deadline" end
         if plan.dest and at>=plan.arriveBy and GetUnitToLocationDistance(bot,plan.dest)>35 then return false,"step-timeout" end
@@ -183,18 +196,19 @@ local function coveredWindow(tower, plan)
     local range=bot:GetAttackRange()
     local distance=GetUnitToUnitDistance(bot,tower)
     local speed=bot:GetCurrentMovementSpeed()
-    if range<=320 or speed<=0 or distance>1200 then return false,"reach" end
+    if speed<=0 or distance>1200 or (swing and distance>range) then return false,"reach" end
     if #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0 then return false,"defender" end
     local focus=tower:GetAttackTarget()
     if not focus or focus:IsNull() or not focus:CanBeSeen() or not focus:IsAlive()
         or focus:GetTeam()~=bot:GetTeam() or not J.IsUnownedLaneCreep(focus)
         or GetUnitToUnitDistance(focus,tower)>tower:GetAttackRange() then return false,"focus" end
     local previous=distance>range and not (plan and plan.dest) and steppedCover[tower:GetUnitName()]
-    local cover,healthy,fresh,ready={},0,0,0
+    local cover,healthy,fresh,ready,seen={},0,0,0,{}
     for _,c in pairs(bot:GetNearbyLaneCreeps(1600,false)) do
         if not c:IsNull() and c:CanBeSeen() and c:IsAlive()
             and J.IsUnownedLaneCreep(c) and c:GetTeam()==bot:GetTeam()
-            and GetUnitToUnitDistance(c,tower)<=tower:GetAttackRange() then
+            and GetUnitToUnitDistance(c,tower)<=tower:GetAttackRange() and not seen[c] then
+            seen[c]=true
             cover[#cover+1]=c
             local fit=c:GetHealth()>=c:GetMaxHealth()*0.5
             if fit then healthy=healthy+1 end
@@ -205,7 +219,12 @@ local function coveredWindow(tower, plan)
         end
     end
     if not enoughCover(#cover,healthy) then return false,"cover" end
-    if J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return false,"creep-shot" end
+    -- A melee approach crosses most of tower range. Require extra cover
+    -- at departure, then recheck the existing safety floor on every step.
+    if range<=320 and distance>range and not (plan and plan.dest)
+        and (#cover<5 or healthy<3) then return false,"melee-cover" end
+    if not (swing and plan.confirmed and J.IsAttacking(bot))
+        and J.HasLaningCreepShot(bot,bot:GetSecondsPerAttack(),true) then return false,"creep-shot" end
     if previous and not enoughCover(fresh,ready) then
         if not plan and not previous.reported then
             previous.reported=true
@@ -214,6 +233,19 @@ local function coveredWindow(tower, plan)
         return false,"same-cover"
     end
     return true,distance,range,speed,cover
+end
+
+-- A submitted single attack can still be a MOVE on the next frame.
+-- Retain the mode only, without reissuing orders or keeping a sticky target.
+local coveredSwing
+local function retainCoveredSwing()
+    if not coveredSwing then return false end
+    local ok,reason=coveredWindow(coveredSwing.tower,coveredSwing)
+    if not ok then
+        noteCover("release",coveredSwing.tower,reason)
+        coveredSwing=nil
+    end
+    return ok
 end
 
 local function roleTarget()
@@ -237,8 +269,13 @@ local function stepToCoveredTower(tower,plan)
         return
     end
     if distance<=range then
-        coveredUntil=DotaTime()+bot:GetSecondsPerAttack()
-        if X.SubmitSelectedAttack(tower,"tower-creep") then noteCover("attack",tower,"attack-submitted")
+        local at,last,cycle=DotaTime(),bot:GetLastAttackTime(),bot:GetSecondsPerAttack()
+        coveredUntil=at+cycle
+        if X.SubmitSelectedAttack(tower,"tower-creep") then
+            local point=bot:GetAttackPoint()/math.max(0.01,bot:GetAttackSpeed())
+            local duration=math.max(point,last+cycle-GameTime())+0.20
+            coveredSwing={tower=tower,submitted=at,last=last,untilTime=at+math.min(cycle,duration)}
+            noteCover("attack",tower,"attack-submitted")
         else noteCover("yield",tower,"attack-rejected") end
         releaseSelection(tower)
         return
@@ -351,6 +388,7 @@ function GetDesire()
     selectedRetreat = false
     if bot:IsAlive() then
         local emergency, risk = J.ShouldDisengageLane(bot,handoff)
+        if emergency or (risk and risk.laneExit) then coveredSwing=nil end
         if emergency then
             if bot:HasModifier("modifier_teleporting") or not J.RequiresLaneRetreatRoute(bot)
                 or J.GetLaneRetreatDestination(bot,risk)~=nil then
@@ -364,7 +402,9 @@ function GetDesire()
             selectedRetreat = receiveRetreatSelection(risk and risk.laneExit or true,"active-mode")
             return BOT_MODE_DESIRE_ABSOLUTE * 1.10
         end
+        if retainCoveredSwing() then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end
     else
+        coveredSwing=nil
         bot.publicLaneRetreat = nil
         bot.publicTowerContact = nil
     end
@@ -496,7 +536,7 @@ function GetDesire()
 		
         if (not coveredUntil or DotaTime()>=coveredUntil)
             and BOT_ACTION_TYPE_IDLE and bot:GetCurrentActionType()==BOT_ACTION_TYPE_IDLE
-            and bot:GetLevel()>2 and bot:GetAttackRange()>320 and bot:GetActiveMode()==BOT_MODE_LANING
+            and bot:GetLevel()>2 and bot:GetActiveMode()==BOT_MODE_LANING
             and DotaTime()>=0 and DotaTime()<600 and bot:GetAssignedLane()~=LANE_MID then
             local candidate=bot:GetNearbyTowers(1200,true)[1]
             if candidate then
@@ -539,6 +579,7 @@ function OnStart()
 end
 
 function OnEnd()
+    coveredSwing=nil
     local receipt=type(selectedRetreat)=="table" and selectedRetreat.selectionHandoff
     if type(receipt)=="table" then receipt.used=true end
     channelPick=nil
@@ -565,6 +606,7 @@ function Think()
     -- Recheck the shared decision before the only escape movement writer.
     local receipt=type(selectedRetreat)=="table" and selectedRetreat.selectionHandoff
     if not bot:IsAlive() then
+        coveredSwing=nil
         if type(receipt)=="table" then receipt.used=true end
         selectedRetreat=false
         return
@@ -574,6 +616,7 @@ function Think()
     local exit = risk and risk.laneExit
     local alternate = bot.publicLaneRetreat and J.RecheckLaneRetreatProgress(bot,risk)
     if selectedRetreat or emergency or exit then
+        coveredSwing=nil
         channelPick=nil
         if channelLeg then channelLeg.done=true;channelLeg.attackAt=nil end
         if coveredPush then noteCover("yield",towerCreep,"retreat");releaseSelection(towerCreep) end
@@ -601,6 +644,7 @@ function Think()
         J.TraceLaneSafety(bot, "retreat-move-submitted", risk, destination)
         return
     end
+    if retainCoveredSwing() then return end
 
 
 	if ( GetGameMode() == GAMEMODE_1V1MID and bot:GetAssignedLane() ~= LANE_MID )
