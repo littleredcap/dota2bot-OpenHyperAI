@@ -1,0 +1,107 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "856d9e4264251e6949db2ebd38a23b60d58e3906",
+  "files": {
+    "BotLib/hero_shadow_shaman.lua": {
+      "baseSha256": "de7e28cc4c5818e5640cec620d038fdaeeeccb14142f2cb535646b2ff9752a4e",
+      "resultSha256": "c85fc4aab48a137bdd037c5ba1bfd7d028ace32d1040e2b4988d6a3a94a878af",
+      "issues": [
+        "R458 161.267 and 231.733: nonlethal Ether Shock prepared a new queue after a safety withdrawal. Respect the active side-lane safety decision including emergency, keep in-range lethal Q and existing defensive control."
+      ],
+      "operations": [
+        {
+          "startLine": 186,
+          "before": [
+            "\tlocal leaving = J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot)\r\n"
+          ],
+          "after": [
+            "\tlocal leaving = J.IsEndingLaneTrade(bot, true)\r\n"
+          ]
+        },
+        {
+          "startLine": 284,
+          "before": [
+            "\tif not leaving and J.IsInTeamFight( bot, 1200 ) and nLV >= 5\r\n"
+          ],
+          "after": [
+            "    -- A safety exit owns movement. Only the in-range finisher above can\r\n",
+            "    -- spend it on damage. Hex and self-peel have their own control checks.\r\n",
+            "    -- Queue preparation clears the active order, even on an in-range cast.\r\n",
+            "    if leaving then return 0 end\r\n",
+            "\r\n",
+            "\tif J.IsInTeamFight( bot, 1200 ) and nLV >= 5\r\n"
+          ]
+        },
+        {
+          "startLine": 311,
+          "before": [
+            "\tif not leaving and J.IsGoingOnSomeone( bot )\r\n"
+          ],
+          "after": [
+            "\tif J.IsGoingOnSomeone( bot )\r\n"
+          ]
+        },
+        {
+          "startLine": 326,
+          "before": [
+            "\t-- A damage-only cast spends the retreat window. Let the earlier\r\n",
+            "    -- in-range kill stand, but use existing control to gain distance.\r\n",
+            "    if leaving and bot:HasModifier(\"modifier_warlock_fatal_bonds\")\r\n",
+            "        and bot:HasModifier(\"modifier_warlock_shadow_word\") then return 0 end\r\n",
+            "    if leaving or J.IsRetreating( bot )\r\n"
+          ],
+          "after": [
+            "    -- Native retreat without a safety exit may still return fire.\r\n",
+            "    if J.IsRetreating( bot )\r\n"
+          ]
+        },
+        {
+          "startLine": 339,
+          "before": [
+            "\t\t\t\t\t\tor (not leaving and nMP > 0.68)\r\n"
+          ],
+          "after": [
+            "\t\t\t\t\t\tor nMP > 0.68\r\n"
+          ]
+        },
+        {
+          "startLine": 350,
+          "before": [
+            "\r\n",
+            "\tif leaving then return 0 end\r\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "906983cc65a9c0b1c7023f7bbc11c96b93ac64cf0e63ea563324f61ce4c388e6",
+      "resultSha256": "018b3b259e83932527777418dfd4fa8df1c84906b13f0f77239e6545dbd478ed",
+      "issues": [
+        "R458 161.267 and 231.733: nonlethal Ether Shock prepared a new queue after a safety withdrawal. Respect the active side-lane safety decision including emergency, keep in-range lethal Q and existing defensive control."
+      ],
+      "operations": [
+        {
+          "startLine": 5170,
+          "before": [
+            "function J.IsEndingLaneTrade(bot)\r\n",
+            "    if not eligibleForTradeRetreat(bot, DotaTime()) then return false end\r\n",
+            "    local _, risk = J.ShouldDisengageLane(bot)\r\n",
+            "    return risk ~= nil and risk.laneExit ~= nil\r\n"
+          ],
+          "after": [
+            "function J.IsEndingLaneTrade(bot, includeEmergency)\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if not eligibleForTradeRetreat(bot,at)\r\n",
+            "        and not (includeEmergency and ownsSideLaneLeg(bot,at)) then return false end\r\n",
+            "    local emergency,risk=J.ShouldDisengageLane(bot)\r\n",
+            "    -- Emergency withdrawal can own the move without an ordinary laneExit.\r\n",
+            "    return (includeEmergency and emergency==true) or (risk~=nil and risk.laneExit~=nil)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

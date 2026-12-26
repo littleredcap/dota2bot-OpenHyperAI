@@ -184,7 +184,7 @@ function X.SkillsComplement()
 --	if talent3:IsTrained() then aetherRange = aetherRange + talent3:GetSpecialValueInt( "value" ) end
 
 
-	local leaving = J.IsEndingLaneTrade and J.IsEndingLaneTrade(bot)
+	local leaving = J.IsEndingLaneTrade(bot, true)
 	if leaving and J.IsAttacking(bot) then return end
 	castWDesire, castWTarget, sMotive = X.ConsiderW(leaving)
 	if ( castWDesire > 0 )
@@ -282,7 +282,12 @@ function X.ConsiderQ(leaving)
 	end
 
 
-	if not leaving and J.IsInTeamFight( bot, 1200 ) and nLV >= 5
+    -- A safety exit owns movement. Only the in-range finisher above can
+    -- spend it on damage. Hex and self-peel have their own control checks.
+    -- Queue preparation clears the active order, even on an in-range cast.
+    if leaving then return 0 end
+
+	if J.IsInTeamFight( bot, 1200 ) and nLV >= 5
 	then
 		local nWeakestEnemy = nil
 		local nWeakestEnemyHealth = 9999
@@ -309,7 +314,7 @@ function X.ConsiderQ(leaving)
 	end
 
 
-	if not leaving and J.IsGoingOnSomeone( bot )
+	if J.IsGoingOnSomeone( bot )
 	then
 		if J.IsValidHero( botTarget )
 			and J.IsInRange( bot, botTarget, nCastRange )
@@ -324,11 +329,8 @@ function X.ConsiderQ(leaving)
 	end
 
 
-	-- A damage-only cast spends the retreat window. Let the earlier
-    -- in-range kill stand, but use existing control to gain distance.
-    if leaving and bot:HasModifier("modifier_warlock_fatal_bonds")
-        and bot:HasModifier("modifier_warlock_shadow_word") then return 0 end
-    if leaving or J.IsRetreating( bot )
+    -- Native retreat without a safety exit may still return fire.
+    if J.IsRetreating( bot )
 	then
 		local lane=bot:GetAssignedLane()
         local earlySide=DotaTime()>=0 and DotaTime()<600 and (lane==LANE_TOP or lane==LANE_BOT)
@@ -337,7 +339,7 @@ function X.ConsiderQ(leaving)
 			if J.IsValidHero( npcEnemy )
                 and not (earlySide and J.IsDisabled(npcEnemy))
 				and ( bot:WasRecentlyDamagedByHero( npcEnemy, 4.0 )
-						or (not leaving and nMP > 0.68)
+						or nMP > 0.68
 						or GetUnitToUnitDistance( bot, npcEnemy ) <= 400 )
 				and J.CanCastOnNonMagicImmune( npcEnemy )
 				and J.CanCastOnTargetAdvanced( npcEnemy )
@@ -348,8 +350,6 @@ function X.ConsiderQ(leaving)
 		end
 	end
 
-
-	if leaving then return 0 end
 
 	if J.IsLaning( bot )
 	then

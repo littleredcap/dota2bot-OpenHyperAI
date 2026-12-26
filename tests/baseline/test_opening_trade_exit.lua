@@ -160,6 +160,7 @@ end)
 local function attackHero(hero)
     local s = heroFixture(hero)
     s.clock = 111.6
+    s.liveEnding=s.j.IsEndingLaneTrade
     s.j.IsEndingLaneTrade = function() return s.leaving == true end
     s.j.IsInTeamFight = function() return true end
     s.j.IsGoingOnSomeone = function() return true end
@@ -662,6 +663,7 @@ local function selfBind()
     s.bot.NumQueuedActions=function()return 0 end
     s.module.ConsiderW=function()return 0 end
     s.module.ConsiderR=function()return 0 end
+    s.originalShock=s.module.ConsiderQ
     s.module.ConsiderQ=function()return 0 end
     s.j.IsChasingTarget=function(a,b)return a==s.target and b==s.bot end
     s.target.x,s.target.name,s.target.mana=376,'npc_dota_hero_dragon_knight',121
@@ -724,9 +726,9 @@ test('an existing spell queue is not cleared to start the defensive bind',functi
     local s=selfBind();s.bot.NumQueuedActions=function()return 1 end
     s.module.SkillsComplement();assert(#s.actions==0)
 end)
-test('an earlier instant escape spell retains priority',function()
+test('an earlier in-range finisher retains priority',function()
     local s=selfBind();s:activate('shadow_shaman_ether_shock',2)
-    s.module.ConsiderQ=function()return .9,s.target,'Q-Retreat','escape'end
+    s.module.ConsiderQ=s.originalShock;s.kill=true
     s.module.SkillsComplement()
     assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock')
 end)
@@ -822,9 +824,9 @@ test('cold duration does not override an already queued action',function()
     e.GetChannelTime=function()error('timing queried before action protection')end
     s.module.SkillsComplement();assert(#s.actions==0)
 end)
-test('cold duration does not replace the earlier escape spell',function()
+test('cold duration does not replace the earlier finisher',function()
     local s=selfBind();coldBind(s,0);s:activate('shadow_shaman_ether_shock',2)
-    s.module.ConsiderQ=function()return .9,s.target,'Q-Retreat','escape'end
+    s.module.ConsiderQ=s.originalShock;s.kill=true
     s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock')
 end)
 test('a healthy cold offensive bind remains possible',function()
@@ -1060,10 +1062,144 @@ end)
 for _,mark in ipairs({'modifier_warlock_fatal_bonds','modifier_warlock_shadow_word'})do
     test('isolated '..mark..' does not suppress return fire by itself',function()
         local s=retreatShock();s.j.IsDisabled=function()return false end
+        s.leaving=false -- isolated modifier without a safety decision
         s.bot.modifiers={[mark]=true}
         s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock')
     end)
 end
+
+-- R458. Exercise the hero coordinator and actual queue preparation. Supply
+-- the lane decision, not the chosen spell or a replacement queue writer.
+local function exitCast(reason)
+    local s=retreatShock()
+    s.clock,s.bot.hp,s.bot.maxhp,s.bot.mana=231.733,496,760,237
+    s.target.name,s.target.x,s.target.hp='npc_dota_hero_dragon_knight',390,500
+    s.j.IsEndingLaneTrade=s.liveEnding
+    s.j.IsDisabled=function()return false end
+    s.j.SetQueuePtToINT=s.actualSetQueuePtToINT
+    s.j.IsPTReady=function()return true end
+    s.j.SetQueueUseSoulRing=function()end
+    s.exit=reason and {reason=reason,sideSafety=true,destination={x=-540,y=260}} or nil
+    s.j.ShouldDisengageLane=function()
+        return s.emergency==true,{laneExit=s.exit,damage=259,heroDamage=259}
+    end
+    return s
+end
+local function noClear(s)
+    s.module.SkillsComplement()
+    assert(not s.cleared and #s.actions==0,'safety order replaced')
+end
+local function shock(s)
+    s.module.SkillsComplement()
+    assert(s.cleared and #s.actions==1 and s.actions[1][2]=='shadow_shaman_ether_shock','lost useful Q')
+end
+for _,name in ipairs({'control-exposure','finish-retreat-leg','lane-reentry-unsafe',
+    'trade-survival-reserve','lost-pursuit','unreachable-pursuit','retreat-route-changed'})do
+    test('R458 movement before return fire on '..name,function()
+        local s=exitCast(name)
+        if name=='trade-survival-reserve' then
+            s.clock,s.bot.hp,s.target.name=161.333,416,'npc_dota_hero_warlock'
+            s.bot.modifiers={modifier_warlock_fatal_bonds=true}
+        end
+        noClear(s)
+    end)
+end
+for _,mark in ipairs({'modifier_warlock_fatal_bonds','modifier_warlock_shadow_word'})do
+    test('R458 active withdrawal still owns movement with only '..mark,function()
+        local s=exitCast('control-exposure');s.bot.modifiers={[mark]=true};noClear(s)
+    end)
+end
+test('R458 emergency can exist without an ordinary waypoint',function()
+    local s=exitCast();s.emergency=true;noClear(s)
+end)
+test('R458 emergency opt-in leaves original caller unchanged',function()
+    local s=exitCast();s.emergency=true
+    assert(not s.j.IsEndingLaneTrade(s.bot) and s.j.IsEndingLaneTrade(s.bot,true))
+end)
+test('R458 native return fire after safety release',function()
+    local s=exitCast('control-exposure');noClear(s)
+    s.exit=nil;s.clock=s.clock+.3;shock(s)
+end)
+test('R458 already in range kill during safety exit',function()
+    local s=exitCast('finish-retreat-leg');s.kill=true;shock(s)
+end)
+test('R458 emergency in range kill',function()
+    local s=exitCast();s.emergency=true;s.kill=true;shock(s)
+end)
+test('R458 no extension to chase a kill',function()
+    local s=exitCast('finish-retreat-leg');s.kill=true
+    s.target.x=s.abilities.shadow_shaman_ether_shock:GetCastRange()+30;noClear(s)
+end)
+test('R458 preserve lane swing before any spell preparation',function()
+    local s=exitCast('control-exposure');s.kill=true;s.j.IsAttacking=function()return true end;noClear(s)
+end)
+test('R458 teamfight and attack fallbacks cannot clear a move',function()
+    local s=exitCast('finish-retreat-leg')
+    s.j.IsGoingOnSomeone=function()return true end;s.j.IsInTeamFight=function()return true end
+    noClear(s)
+end)
+test('R458 no mindless reissue on consecutive callbacks',function()
+    local s=exitCast('control-exposure');noClear(s)
+    s.exit.reason='finish-retreat-leg'
+    for n=1,5 do s.clock=s.clock+.1;noClear(s)end
+end)
+test('R458 do not consult a hidden target',function()
+    local s=exitCast('control-exposure')
+    s.bot.GetNearbyHeroes=function()return {}end
+    function s.target:GetHealth()error('fog health')end
+    noClear(s)
+end)
+test('R458 usable hex stays ahead of damage-only shock',function()
+    local s=exitCast('control-exposure');s:activate('shadow_shaman_voodoo',1)
+    s.module.ConsiderW=function(leaving)assert(leaving);return .9,s.target,'W-Retreat'end
+    s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_voodoo')
+end)
+test('R458 defensive bind can win after rejecting damage-only shock',function()
+    local s=exitCast('control-exposure')
+    s:activate('shadow_shaman_shackles',1)
+    s.j.GetLaneSelfPeelChannel=function()return s.target end
+    s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_shackles')
+end)
+test('R458 ordinary retreat without lane withdrawal still returns fire',function()
+    shock(exitCast())
+end)
+test('R458 top lane withdrawal uses the same priority',function()
+    local s=exitCast('control-exposure');s.bot.GetAssignedLane=function()return 1 end;noClear(s)
+end)
+test('R458 mid, post-lane and dead legs give no new authority',function()
+    local s=exitCast('control-exposure');s.bot.GetAssignedLane=function()return 2 end;shock(s)
+    s=exitCast('control-exposure');s.clock=600;shock(s)
+    s=exitCast('control-exposure');s.clock=601
+    s.bot.publicLaneRetreat={sideSafety=true,started=599,deadline=601,lane=3};shock(s)
+end)
+test('R458 actual unexpired move can cross minute ten',function()
+    local s=exitCast('finish-retreat-leg');s.clock=600
+    s.bot.publicLaneRetreat={sideSafety=true,started=599,deadline=601,lane=3}
+    noClear(s)
+end)
+
+test('R458 same-frame TeamRoam dispatch survives the real skill callback',function()
+    local p=opening()
+    p.bot.v.name='npc_dota_hero_shadow_shaman'
+    p.clock,p.bot.v.hp,p.bot.v.maxhp=231.733,496,760
+    p.enemies[1].v.damage=101
+    assert(p.roam.GetDesire()==1.10)
+    p.roam.Think()
+    local leg=p.bot.publicLaneRetreat
+    assert(leg and #p.movements()==1)
+    local s=exitCast()
+    s.j.IsEndingLaneTrade=function(_,includeEmergency)
+        return p.j.IsEndingLaneTrade(p.bot,includeEmergency)
+    end
+    noClear(s)
+    assert(p.bot.publicLaneRetreat==leg and leg.started==p.clock)
+    p.clock,p.bot.v.x,p.bot.v.action=p.clock+.3,-90,2
+    noClear(s)
+    assert(#p.movements()==1 and p.bot.publicLaneRetreat==leg)
+end)
+
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)

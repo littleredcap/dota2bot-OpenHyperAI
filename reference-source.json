@@ -145,7 +145,7 @@
     "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
     "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
     "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
-    "BotLib/hero_shadow_shaman.lua": "de7e28cc4c5818e5640cec620d038fdaeeeccb14142f2cb535646b2ff9752a4e",
+    "BotLib/hero_shadow_shaman.lua": "c85fc4aab48a137bdd037c5ba1bfd7d028ace32d1040e2b4988d6a3a94a878af",
     "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
     "BotLib/hero_skeleton_king.lua": "fb66fc1bdab329677a8ff038fcfd771ccac4adae3bf85569ec04f428b4e679ab",
     "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "906983cc65a9c0b1c7023f7bbc11c96b93ac64cf0e63ea563324f61ce4c388e6"
+    "FunLib/jmz_func.lua": "018b3b259e83932527777418dfd4fa8df1c84906b13f0f77239e6545dbd478ed"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -1057,6 +1057,13 @@
           "R456 360.600 and 361.300 tower withdrawal released before clearance, twice allowing unreachable pursuit. Remember observed lock geometry until real transfer or separation, preserving immediate shots and deadlines."
         ],
         "patchSha256": "3c81efbdcf963638ae34883f2b90a269ece4e3c346667a3ccdd923a43efe05e6"
+      },
+      {
+        "kind": "shaman-exit-cast",
+        "issues": [
+          "R458 161.267 and 231.733: nonlethal Ether Shock prepared a new queue after a safety withdrawal. Respect the active side-lane safety decision including emergency, keep in-range lethal Q and existing defensive control."
+        ],
+        "patchSha256": "2514a1063a6ac79a5cebc4784acac183cb21ef63bca0e52373f0f9d7e03bdccc"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -1712,6 +1719,13 @@
           "R420 582s nonlethal Ether Shock stopped retreat against a hexed pursuer"
         ],
         "patchSha256": "b90ef64620e2e68376282d9c8cd98af3b3e0fb247bac8e07d88a311ada6c0117"
+      },
+      {
+        "kind": "shaman-exit-cast",
+        "issues": [
+          "R458 161.267 and 231.733: nonlethal Ether Shock prepared a new queue after a safety withdrawal. Respect the active side-lane safety decision including emergency, keep in-range lethal Q and existing defensive control."
+        ],
+        "patchSha256": "2514a1063a6ac79a5cebc4784acac183cb21ef63bca0e52373f0f9d7e03bdccc"
       }
     ],
     "BotLib/hero_silencer.lua": [
@@ -2433,16 +2447,16 @@
   "validation": {
     "lua51Syntax": 188,
     "luaTestEntries": 101,
-    "behaviorChecks": 5332,
+    "behaviorChecks": 5358,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R456 tower-leg-release 5332behavior/188Lua/101strict;39new;real samefile253/22to275/0;no build,0new live",
-    "expectedBehaviorChecks": 5332,
-    "targetedBehaviorChecks": 275,
+    "status": "R458 shaman-exit-cast 5358behavior/188Lua/101strict;26new;real samefile132/18to150/0;poke148/0;no build,0new live",
+    "expectedBehaviorChecks": 5358,
+    "targetedBehaviorChecks": 298,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
@@ -2464,7 +2478,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "42eeb28774d44b98e0da9d772ae2b25ad84cbf3ce4ad0b3b163896cd143bc64d",
+    "fullLogSha256": "58df55b5a4b7d8e91210f2eb5c532af67ae617a396359a9a6158341556ad62a4",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2795,15 +2809,15 @@
       }
     },
     "lastCompleteVerification": {
-      "behaviorParent": "be101d0fb08e179a96b42608d9d021439dd3ed9d",
+      "behaviorParent": "856d9e4264251e6949db2ebd38a23b60d58e3906",
       "status": "complete-offline-no-build-unplayed",
-      "newCases": 39,
-      "behaviorChecks": 5332,
+      "newCases": 26,
+      "behaviorChecks": 5358,
       "lua51Syntax": 188,
       "luaTestEntries": 101,
       "strictOrigin": true,
-      "logSha256": "42eeb28774d44b98e0da9d772ae2b25ad84cbf3ce4ad0b3b163896cd143bc64d",
-      "frozenInputsSha256": "008d7c0eaa116c4a8a1834d4df5435a78f76b5a649ab529745c74c0c00a13629",
+      "logSha256": "58df55b5a4b7d8e91210f2eb5c532af67ae617a396359a9a6158341556ad62a4",
+      "frozenInputsSha256": "d4e494c8d7adc185895f6c1c488573d0ae81913c7b1378aa24b41701999885ca",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "55becb4a90278a5d9c2479ada78dc28670927303e03e0db624ceed1523a13245",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2856,7 +2870,7 @@
         "BotLib/hero_razor.lua": "b2edefce29d9c9e421b42779819f73f6a407064537e72166d47793b1e6c40de8",
         "BotLib/hero_riki.lua": "fc0791fe889d6a3bd29bc99422364db06075adbdeeb85a96c8b5e31e28175503",
         "BotLib/hero_sand_king.lua": "9a326071fc7988e259443a335044e8e676ac1ba1d8dc3c68c4f5c8935719be97",
-        "BotLib/hero_shadow_shaman.lua": "de7e28cc4c5818e5640cec620d038fdaeeeccb14142f2cb535646b2ff9752a4e",
+        "BotLib/hero_shadow_shaman.lua": "c85fc4aab48a137bdd037c5ba1bfd7d028ace32d1040e2b4988d6a3a94a878af",
         "BotLib/hero_silencer.lua": "7f0a48f1143fda087c9d87c030e389cbb7cbbb57c64ce8519ec8fc458fcaa66d",
         "BotLib/hero_skeleton_king.lua": "fb66fc1bdab329677a8ff038fcfd771ccac4adae3bf85569ec04f428b4e679ab",
         "BotLib/hero_skywrath_mage.lua": "703d46a6e5840c2384998f3dd542d21d4472334656fbfc7e927327e6e3a496b5",
@@ -2880,19 +2894,33 @@
         "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
         "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-        "FunLib/jmz_func.lua": "906983cc65a9c0b1c7023f7bbc11c96b93ac64cf0e63ea563324f61ce4c388e6"
+        "FunLib/jmz_func.lua": "018b3b259e83932527777418dfd4fa8df1c84906b13f0f77239e6545dbd478ed"
       },
       "sameFileContrast": {
-        "testSha256": "9796152e698dc70cad0fc9535d32875e6128c9160c2edd4add7c87f5d8f82952",
+        "testSha256": "da800319146295fcfc1a9ca76e9e6cf6834b344ef352d273b6c2dc65e598142b",
         "old": {
-          "passed": 253,
-          "failed": 22,
+          "passed": 132,
+          "failed": 18,
           "exitCode": 1
         },
         "new": {
-          "passed": 275,
+          "passed": 150,
           "failed": 0,
           "exitCode": 0
+        },
+        "poke": {
+          "testSha256": "3b6bfa6e6493d95b434fc1db12622e50be4af46e3a747a8ec21fe609c60d3b1a",
+          "old": {
+            "passed": null,
+            "failed": 1,
+            "exitCode": 1,
+            "note": "Lua reporter only prints failure count on assertion exit, pass count unreported"
+          },
+          "new": {
+            "passed": 148,
+            "failed": 0,
+            "exitCode": 0
+          }
         }
       }
     }

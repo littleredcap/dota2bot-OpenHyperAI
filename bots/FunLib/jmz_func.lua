@@ -5168,10 +5168,13 @@ function J.GetLaneDenyCover(bot,ability,deny)
     return caster
 end
 
-function J.IsEndingLaneTrade(bot)
-    if not eligibleForTradeRetreat(bot, DotaTime()) then return false end
-    local _, risk = J.ShouldDisengageLane(bot)
-    return risk ~= nil and risk.laneExit ~= nil
+function J.IsEndingLaneTrade(bot, includeEmergency)
+    local at=DotaTime()
+    if not eligibleForTradeRetreat(bot,at)
+        and not (includeEmergency and ownsSideLaneLeg(bot,at)) then return false end
+    local emergency,risk=J.ShouldDisengageLane(bot)
+    -- Emergency withdrawal can own the move without an ordinary laneExit.
+    return (includeEmergency and emergency==true) or (risk~=nil and risk.laneExit~=nil)
 end
 
 

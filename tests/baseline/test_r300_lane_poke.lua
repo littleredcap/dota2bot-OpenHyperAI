@@ -335,12 +335,16 @@ for _,hero in ipairs({'skeleton_king','shadow_shaman'}) do
         s.module.SkillsComplement()
         assert(#s.actions==1 and s.preparations==1)
     end)
-    test(hero..' retreat cover is available in range with low health and no wave',function()
+    test(hero..' low health withdrawal only spends time on actual control',function()
         local s=ordinaryTeamFight(hero);s.wave={};s.bot.hp=200;s.retreatMode=true
         s.j.WillMagicKillTarget=function()return false end
         s.enemy.recent=true;s.bot.recent=true;s.enemy.x=350
         s.module.SkillsComplement()
-        assert(#s.actions==1 and s.actions[1][3]==s.enemy)
+        if hero=='shadow_shaman' then
+            assert(#s.actions==0 and s.preparations==0)
+        else
+            assert(#s.actions==1 and s.actions[1][3]==s.enemy)
+        end
     end)
     for _,outside in ipairs({'mid','late'}) do
         test(hero..' unchanged '..outside..' teamfight Q is outside early-side admission',function()
