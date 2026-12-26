@@ -235,5 +235,89 @@ test('R392 admitted ranged pursuit survives firstThink133ms',function()
  s.clock,s.game=s.clock+.133333,s.game+.133333;assert(s.roam.GetDesire()==1.1);s.roam.Think();assert(#s.movements()==1)
 end)
 
+-- R416 499.3: no recent hero damage, 677 to the pursued target,
+-- nearby creeps attacking and the lane partner about 1900 away.
+-- Body positions, mana and attack inputs are controlled counterfactuals.
+local function lone()
+    local s=scene()
+    s.clock,s.game=499.3,670.13
+    local b=s.bot.v
+    b.range,b.move,b.damage,b.projectileSpeed=400,285,80,900
+    b.recentDamage,b.hp,b.maxhp,b.last=false,745,860,s.game-1.2
+    s.target.v.x,s.target.v.y,s.target.v.hp=b.x,b.y+677,365
+    s.target.v.range,s.target.v.damage=600,70
+    s.ss.v.x,s.ss.v.y=b.x+130,b.y+450
+    s.ss.v.range,s.ss.v.damage=150,78
+    s.tail=ability('dragon_knight_dragon_tail')
+    s.tail.GetCooldownTimeRemaining=forbidden
+    function s.ss:GetAbilityInSlot(i)if i==1 then return s.tail end end
+    return s
+end
+local function lonePick(s)
+    local panic,r=s.j.ShouldDisengageLane(s.bot)
+    assert(not panic and r.minionDamage>0)
+    assert(r.laneExit and r.laneExit.reason=='isolated-ranged-intercept','missing intercept')
+    assert(r.channelControl=='dragon_knight_dragon_tail')
+    assert(s.roam.GetDesire()==1.1 and #s.actions==0)
+end
+test('lone ranged approach checks a closing controller before the first hit',function()
+    local s=lone();lonePick(s)
+    s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,0,nil;s.roam.OnStart()
+    s.game,s.clock=s.game+.1,s.clock+.1
+    s.roam.Think();assert(#s.movements()==1)
+end)
+for _,c in ipairs({
+    {'real backup',function(s)s.allies={s.unit{team=2,pid=2,hero=true}} end},
+    {'insufficient visible mana',function(s)s.ss.v.mana=s.tail:GetManaCost()-1 end},
+    {'no creep focus',function(s)s.attackers={}end},
+    {'target within two attacks',function(s)s.target.v.hp=159 end},
+    {'controller far from firing point',function(s)s.ss.v.x=s.bot.v.x+1050 end},
+    {'short step',function(s)s.target.v.y=s.bot.v.y+490 end},
+    {'controller unseen',function(s)fog(s.ss)end},
+    {'victim unseen',function(s)fog(s.target)end},
+    {'controller disabled',function(s)s.ss.v.stunned=true end},
+    {'current attack',function(s)s.bot.v.activity=1503 end},
+    {'target already locked',function(s)s.bot.v.attackTarget=s.target end},
+    {'spell active',function(s)s.bot.v.casting=true end},
+    {'no projectile',function(s)s.bot.v.projectileSpeed=0 end},
+    {'last hit',function(s)s.nearby[1].v.hp=35 end},
+    {'queued',function(s)s.bot.v.queued=1 end}
+})do test('lone pursuit protects '..c[1],function()local s=lone();c[2](s);noExit(s)end)end
+test('hero returning before first Think cancels isolated approach',function()
+    local s=lone();lonePick(s)
+    s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,0,nil;s.roam.OnStart()
+    s.game,s.clock=s.game+.1,s.clock+.1
+    s.allies={s.unit{team=2,pid=2,hero=true}};s.roam.Think();assert(#s.movements()==0)
+end)
+test('an observed controller cooldown rules out this intercept',function()
+    local s=lone()
+    s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+    local key=s.j.GetObservedSourceKey(s.bot,s.ss)
+    local seen=s.bot.publicInterruptCasts.sources[key]
+    seen.untilReady.dragon_knight_dragon_tail={at=s.clock+6,level=s.tail:GetLevel()}
+    s.clock,s.game=s.clock+.033,s.game+.033
+    noExit(s)
+end)
+test('incoming allied hit and two swings preserve finish',function()
+    local s=lone()
+    local hit=s.unit{team=2,hero=true,pid=3,damage=100,projectileSpeed=1000}
+    s.target.v.hp=245
+    s.target.v.projectiles={{caster=hit,is_attack=true,location=s.target:GetLocation()}}
+    noExit(s)
+end)
+test('weak pressure below extended reserve still allows pursuit',function()
+    local s=lone()
+    s.bot.v.hp,s.bot.v.maxhp=2000,2000
+    noExit(s)
+end)
+test('an illusion alone cannot supply backup',function()
+    local s=lone();s.allies={s.unit{team=2,pid=1,hero=true,illusion=true}};lonePick(s)
+end)
+test('controller mana loss invalidates before first Think',function()
+    local s=lone();lonePick(s)
+    s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,0,nil;s.roam.OnStart()
+    s.game,s.clock=s.game+.1,s.clock+.1;s.ss.v.mana=0
+    s.roam.Think();assert(#s.movements()==0)
+end)
 print(string.format('Ranged pursuit: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))

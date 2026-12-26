@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "cd8a2e872af0b217f8f505815236e06d097d79b9",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "2fb0813dbab8d61c7d78d089b3c0cf8f501116c2114adbbf614d73e70f8441a9",
+      "resultSha256": "4172ba1c9be5dbb66fc6c147f357b5a951a2f1c944ca3d40c89de9f5d746ad4c",
+      "issues": [
+        "R416: for a solo ranged chase under creep fire, compare the first projectile with a second visible controller at the firing point before any hero hit. Preserve backup, short steps, finishes and committed shots."
+      ],
+      "operations": [
+        {
+          "startLine": 3841,
+          "before": [],
+          "after": [
+            "-- The second opponent can intercept a lone ranged pursuer before the\r\n",
+            "-- first projectile lands, even before any hero has damaged the pursuer.\r\n",
+            "-- Use the closest firing point against a stationary victim. Never charge\r\n",
+            "-- the same time for both walking and recovering the previous swing.\r\n",
+            "local function isolatedRangedApproach(bot,target,cycle)\r\n",
+            "    local speed,rate,flight=bot:GetCurrentMovementSpeed(),bot:GetAttackSpeed(),bot:GetAttackProjectileSpeed()\r\n",
+            "    if not (speed>0 and rate>0 and flight>0) then return end\r\n",
+            "    local reach=bot:GetAttackRange()\r\n",
+            "    local distance=GetUnitToUnitDistance(bot,target)-reach-50\r\n",
+            "    local walk,point=distance/speed,bot:GetAttackPoint()/rate\r\n",
+            "    if walk<=point or walk>=laneTradeRiskWindow then return end\r\n",
+            "    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do\r\n",
+            "        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion() then return end\r\n",
+            "    end\r\n",
+            "    local remaining=math.max(0,cycle-point-(GameTime()-bot:GetLastAttackTime()))\r\n",
+            "    local impact=math.max(remaining,walk)+point+reach/flight\r\n",
+            "    if impact>laneTradeRiskWindow or target:GetHealth()<=J.GetVisibleLaneAttackDamage(target,impact)\r\n",
+            "        +target:GetActualIncomingDamage(2*bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return end\r\n",
+            "    return {contact=J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),distance),walk=walk},impact\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 3868,
+          "before": [
+            "    local deadline,forecast\r\n"
+          ],
+          "after": [
+            "    local deadline,forecast,approach\r\n"
+          ]
+        },
+        {
+          "startLine": 3886,
+          "before": [
+            "        -- Keep the original ranged pursuit rules and the normal melee trade.\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 3898,
+          "before": [
+            "        elseif not bot:WasRecentlyDamagedByAnyHero(2.0)\r\n",
+            "            or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end\r\n"
+          ],
+          "after": [
+            "        elseif not bot:WasRecentlyDamagedByAnyHero(2.0) then\r\n",
+            "            approach,deadline=isolatedRangedApproach(bot,target,cycle)\r\n",
+            "            if not approach then return nil end\r\n",
+            "        elseif J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3904,
+          "before": [
+            "    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast)\r\n"
+          ],
+          "after": [
+            "    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast,approach)\r\n"
+          ]
+        },
+        {
+          "startLine": 3915,
+          "before": [
+            "        return {destination=destination,reason=\"control-exposure\",controlExposure=true,\r\n"
+          ],
+          "after": [
+            "        return {destination=destination,reason=approach and \"isolated-ranged-intercept\" or \"control-exposure\",controlExposure=true,\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

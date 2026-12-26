@@ -3839,6 +3839,27 @@ local function approachingCrossfire(bot,risk,at,picked)
     end
 end
 
+-- The second opponent can intercept a lone ranged pursuer before the
+-- first projectile lands, even before any hero has damaged the pursuer.
+-- Use the closest firing point against a stationary victim. Never charge
+-- the same time for both walking and recovering the previous swing.
+local function isolatedRangedApproach(bot,target,cycle)
+    local speed,rate,flight=bot:GetCurrentMovementSpeed(),bot:GetAttackSpeed(),bot:GetAttackProjectileSpeed()
+    if not (speed>0 and rate>0 and flight>0) then return end
+    local reach=bot:GetAttackRange()
+    local distance=GetUnitToUnitDistance(bot,target)-reach-50
+    local walk,point=distance/speed,bot:GetAttackPoint()/rate
+    if walk<=point or walk>=laneTradeRiskWindow then return end
+    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do
+        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion() then return end
+    end
+    local remaining=math.max(0,cycle-point-(GameTime()-bot:GetLastAttackTime()))
+    local impact=math.max(remaining,walk)+point+reach/flight
+    if impact>laneTradeRiskWindow or target:GetHealth()<=J.GetVisibleLaneAttackDamage(target,impact)
+        +target:GetActualIncomingDamage(2*bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return end
+    return {contact=J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),distance),walk=walk},impact
+end
+
 -- One short leg before an avoidable control. This does not change
 -- emergency, TP, interrupt or lane economy eligibility.
 local function controlSafetyCandidate(bot,risk,at,selected)
@@ -3866,7 +3887,7 @@ local function controlSafetyCandidate(bot,risk,at,selected)
     local ordinary=eligibleForTradeRetreat(bot,at)
     local harass=not ordinary and not melee and (not target or mode==BOT_MODE_LANING
         or (picked and picked.harass and mode==BOT_MODE_TEAM_ROAM))
-    local deadline,forecast
+    local deadline,forecast,approach
     if walk then
         -- This route has no intended victim and needs no nearby creep.
         if target then return nil end
@@ -3884,7 +3905,6 @@ local function controlSafetyCandidate(bot,risk,at,selected)
         end
     elseif target then
         -- While walking, the other enemy must actually threaten this hero.
-        -- Keep the original ranged pursuit rules and the normal melee trade.
         if not (risk.minionDamage and risk.minionDamage>0) then return nil end
         local action=bot:GetCurrentActionType()
         if (mode~=BOT_MODE_ATTACK and not (mode==BOT_MODE_TEAM_ROAM and picked))
@@ -3896,13 +3916,15 @@ local function controlSafetyCandidate(bot,risk,at,selected)
             if ordinary or hp>=reserve then return nil end
             deadline,forecast=pursuitDeadline(bot,target,cycle)
             if not deadline then return nil end
-        elseif not bot:WasRecentlyDamagedByAnyHero(2.0)
-            or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end
+        elseif not bot:WasRecentlyDamagedByAnyHero(2.0) then
+            approach,deadline=isolatedRangedApproach(bot,target,cycle)
+            if not approach then return nil end
+        elseif J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end
     elseif melee then return nil
     elseif hp-risk.damage<reserve
         or not bot:WasRecentlyDamagedByAnyHero(laneTradeRiskWindow+cycle) then return nil end
     if not melee and not crossfire(bot,risk) then return nil end
-    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast)
+    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast,approach)
     if not imminent or (not walk and not initialLaneTradeExitReason(bot,risk,hp,reserve,true))
         or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     local window=laneTradeRiskWindow+cycle
@@ -3913,7 +3935,7 @@ local function controlSafetyCandidate(bot,risk,at,selected)
     if destination then
         risk.channelControl,risk.channelArrival=control,arrival
         risk.controlWindow,risk.controlDamage=window,damage
-        return {destination=destination,reason="control-exposure",controlExposure=true,
+        return {destination=destination,reason=approach and "isolated-ranged-intercept" or "control-exposure",controlExposure=true,
             pursuitTarget=target,pickedAt=at,harass=harass,walkOrigin=walk}
     end
 end
