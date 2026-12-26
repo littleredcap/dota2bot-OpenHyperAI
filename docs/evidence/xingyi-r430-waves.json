@@ -1,0 +1,5845 @@
+{
+  "archive": "review-r430-9169592333-analysis",
+  "unbracketed": 0,
+  "counts": {
+    "2/bottom/enemy-deny": 8,
+    "2/bottom/enemy-deny/attack-geometry": 1,
+    "2/bottom/enemy-deny/both-out": 1,
+    "2/bottom/enemy-deny/nearby-out-of-reach": 3,
+    "2/bottom/enemy-deny/within-250-step": 3,
+    "2/bottom/nonhero": 8,
+    "2/bottom/nonhero/attack-geometry": 2,
+    "2/bottom/nonhero/both-out": 2,
+    "2/bottom/nonhero/nearby-out-of-reach": 2,
+    "2/bottom/nonhero/within-250-step": 2,
+    "2/bottom/own-last-hit": 28,
+    "2/bottom/own-last-hit/attack-geometry": 20,
+    "2/bottom/own-last-hit/within-250-step": 8,
+    "2/bottom/tower": 9,
+    "2/bottom/tower/attack-geometry": 1,
+    "2/bottom/tower/both-out": 4,
+    "2/bottom/tower/nearby-out-of-reach": 1,
+    "2/bottom/tower/within-250-step": 3,
+    "2/other/enemy-deny": 13,
+    "2/other/nonhero": 15,
+    "2/other/own-last-hit": 36,
+    "2/other/tower": 6,
+    "2/top/enemy-deny": 18,
+    "2/top/enemy-deny/attack-geometry": 7,
+    "2/top/enemy-deny/nearby-out-of-reach": 4,
+    "2/top/enemy-deny/within-250-step": 7,
+    "2/top/nonhero": 12,
+    "2/top/nonhero/attack-geometry": 7,
+    "2/top/nonhero/nearby-out-of-reach": 4,
+    "2/top/nonhero/within-250-step": 1,
+    "2/top/own-last-hit": 30,
+    "2/top/own-last-hit/attack-geometry": 25,
+    "2/top/own-last-hit/within-250-step": 5,
+    "2/top/tower": 1,
+    "2/top/tower/attack-geometry": 1,
+    "2/unmapped/enemy-deny": 6,
+    "2/unmapped/nonhero": 10,
+    "2/unmapped/own-last-hit": 24,
+    "2/unmapped/tower": 4,
+    "3/bottom/enemy-deny": 12,
+    "3/bottom/enemy-deny/attack-geometry": 4,
+    "3/bottom/enemy-deny/nearby-out-of-reach": 6,
+    "3/bottom/enemy-deny/within-250-step": 2,
+    "3/bottom/nonhero": 12,
+    "3/bottom/nonhero/attack-geometry": 5,
+    "3/bottom/nonhero/both-out": 1,
+    "3/bottom/nonhero/nearby-out-of-reach": 3,
+    "3/bottom/nonhero/within-250-step": 3,
+    "3/bottom/own-last-hit": 15,
+    "3/bottom/own-last-hit/attack-geometry": 10,
+    "3/bottom/own-last-hit/within-250-step": 5,
+    "3/other/enemy-deny": 31,
+    "3/other/nonhero": 9,
+    "3/other/own-last-hit": 31,
+    "3/other/tower": 12,
+    "3/top/enemy-deny": 19,
+    "3/top/enemy-deny/attack-geometry": 4,
+    "3/top/enemy-deny/both-out": 2,
+    "3/top/enemy-deny/nearby-out-of-reach": 6,
+    "3/top/enemy-deny/within-250-step": 7,
+    "3/top/nonhero": 6,
+    "3/top/nonhero/attack-geometry": 1,
+    "3/top/nonhero/both-out": 2,
+    "3/top/nonhero/nearby-out-of-reach": 2,
+    "3/top/nonhero/within-250-step": 1,
+    "3/top/own-last-hit": 30,
+    "3/top/own-last-hit/attack-geometry": 18,
+    "3/top/own-last-hit/within-250-step": 12,
+    "3/top/tower": 7,
+    "3/top/tower/attack-geometry": 5,
+    "3/top/tower/both-out": 2,
+    "3/unmapped/enemy-deny": 8,
+    "3/unmapped/nonhero": 12,
+    "3/unmapped/own-last-hit": 23,
+    "3/unmapped/tower": 5
+  },
+  "events": [
+    {
+      "time": 37.2,
+      "lane": "top",
+      "period": 30,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6131,
+        4957
+      ],
+      "sample_hp": 62,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -2,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "573850",
+      "live_tick": 5520,
+      "terminal_tick": 5550,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 45.23,
+      "lane": "top",
+      "period": 30,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        -6187,
+        4929
+      ],
+      "sample_hp": 22,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -245,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "9897301",
+      "live_tick": 5760,
+      "terminal_tick": 5790,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 46.77,
+      "lane": "bottom",
+      "period": 30,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6110,
+        -5016
+      ],
+      "sample_hp": 85,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -293,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "8487629",
+      "live_tick": 5790,
+      "terminal_tick": 5820,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 49.6,
+      "lane": "top",
+      "period": 30,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -6185,
+        4849
+      ],
+      "sample_hp": 50,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -182,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "66368",
+      "live_tick": 5880,
+      "terminal_tick": 5910,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 51.6,
+      "lane": "bottom",
+      "period": 30,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "within-250-step",
+      "position": [
+        6254,
+        -4764
+      ],
+      "sample_hp": 58,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 82,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "15614452",
+      "live_tick": 5940,
+      "terminal_tick": 5970,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 59.17,
+      "lane": "top",
+      "period": 30,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6311,
+        4487
+      ],
+      "sample_hp": 92,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 392,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "15238149",
+      "live_tick": 6180,
+      "terminal_tick": 6210,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 60.07,
+      "lane": "top",
+      "period": 60,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6267,
+        4390
+      ],
+      "sample_hp": 63,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -278,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "7258385",
+      "live_tick": 6210,
+      "terminal_tick": 6240,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 61.7,
+      "lane": "top",
+      "period": 60,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6222,
+        4478
+      ],
+      "sample_hp": 130,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -287,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "14895518",
+      "live_tick": 6240,
+      "terminal_tick": 6270,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 61.37,
+      "lane": "bottom",
+      "period": 60,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        6328,
+        -4468
+      ],
+      "sample_hp": 76,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 32,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "12763267",
+      "live_tick": 6240,
+      "terminal_tick": 6270,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 64.53,
+      "lane": "bottom",
+      "period": 60,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        6243,
+        -3825
+      ],
+      "sample_hp": 52,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -462,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "11928778",
+      "live_tick": 6330,
+      "terminal_tick": 6360,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 66.5,
+      "lane": "bottom",
+      "period": 60,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6308,
+        -4537
+      ],
+      "sample_hp": 98,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -274,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "10765522",
+      "live_tick": 6390,
+      "terminal_tick": 6420,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 67.67,
+      "lane": "top",
+      "period": 60,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6072,
+        4759
+      ],
+      "sample_hp": 98,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -170,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "2867600",
+      "live_tick": 6420,
+      "terminal_tick": 6450,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 70.03,
+      "lane": "top",
+      "period": 60,
+      "unit": "ranged",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6089,
+        4839
+      ],
+      "sample_hp": 14,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 532,
+      "killer": "npc_dota_creep_goodguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "4572894",
+      "live_tick": 6510,
+      "terminal_tick": 6540,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 75.0,
+      "lane": "top",
+      "period": 60,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6112,
+        4949
+      ],
+      "sample_hp": 43,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 773,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "6341203",
+      "live_tick": 6660,
+      "terminal_tick": 6690,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 76.47,
+      "lane": "top",
+      "period": 60,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6267,
+        4083
+      ],
+      "sample_hp": 115,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 752,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "3246024",
+      "live_tick": 6690,
+      "terminal_tick": 6720,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 76.9,
+      "lane": "bottom",
+      "period": 60,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6395,
+        -4407
+      ],
+      "sample_hp": 45,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -164,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "2703559",
+      "live_tick": 6720,
+      "terminal_tick": 6750,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 77.87,
+      "lane": "top",
+      "period": 60,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6265,
+        4167
+      ],
+      "sample_hp": 53,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -20,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "6603135",
+      "live_tick": 6720,
+      "terminal_tick": 6750,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 78.1,
+      "lane": "top",
+      "period": 60,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -6156,
+        4824
+      ],
+      "sample_hp": 66,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 33,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "8145096",
+      "live_tick": 6750,
+      "terminal_tick": 6780,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 80.57,
+      "lane": "bottom",
+      "period": 60,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6298,
+        -4016
+      ],
+      "sample_hp": 123,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -295,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "3163909",
+      "live_tick": 6810,
+      "terminal_tick": 6840,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 85.97,
+      "lane": "top",
+      "period": 60,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "within-250-step",
+      "position": [
+        -6055,
+        4865
+      ],
+      "sample_hp": 16,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 33,
+      "killer": "npc_dota_creep_badguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "9453665",
+      "live_tick": 6990,
+      "terminal_tick": 7020,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 102.8,
+      "lane": "top",
+      "period": 90,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6065,
+        4336
+      ],
+      "sample_hp": 58,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 498,
+      "killer": "npc_dota_creep_badguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "11635064",
+      "live_tick": 7470,
+      "terminal_tick": 7500,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 106.23,
+      "lane": "top",
+      "period": 90,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6212,
+        4319
+      ],
+      "sample_hp": 63,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -79,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "14174321",
+      "live_tick": 7590,
+      "terminal_tick": 7620,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 108.2,
+      "lane": "top",
+      "period": 90,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -6150,
+        4181
+      ],
+      "sample_hp": 70,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 171,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "10110436",
+      "live_tick": 7650,
+      "terminal_tick": 7680,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 110.97,
+      "lane": "top",
+      "period": 90,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -6309,
+        3957
+      ],
+      "sample_hp": 23,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "gap": -205,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "8995137",
+      "live_tick": 7740,
+      "terminal_tick": 7770,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 116.03,
+      "lane": "top",
+      "period": 90,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -6408,
+        3268
+      ],
+      "sample_hp": 41,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -394,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "8586057",
+      "live_tick": 7890,
+      "terminal_tick": 7920,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 121.83,
+      "lane": "top",
+      "period": 120,
+      "unit": "ranged",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6283,
+        3671
+      ],
+      "sample_hp": 146,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 443,
+      "killer": "npc_dota_creep_goodguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "10536761",
+      "live_tick": 8040,
+      "terminal_tick": 8070,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 133.73,
+      "lane": "top",
+      "period": 120,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6131,
+        3721
+      ],
+      "sample_hp": 62,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -197,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "16729783",
+      "live_tick": 8400,
+      "terminal_tick": 8430,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 140.53,
+      "lane": "top",
+      "period": 120,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6373,
+        3341
+      ],
+      "sample_hp": 156,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -331,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "shadow_shaman_ether_shock",
+      "entity_id": "12633294",
+      "live_tick": 8610,
+      "terminal_tick": 8640,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 141.33,
+      "lane": "top",
+      "period": 120,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6316,
+        3517
+      ],
+      "sample_hp": 44,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -229,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "14648554",
+      "live_tick": 8640,
+      "terminal_tick": 8670,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 143.4,
+      "lane": "top",
+      "period": 120,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -6280,
+        4106
+      ],
+      "sample_hp": 50,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 41,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "9520375",
+      "live_tick": 8700,
+      "terminal_tick": 8730,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 149.43,
+      "lane": "top",
+      "period": 120,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6282,
+        2966
+      ],
+      "sample_hp": 67,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -152,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "12814495",
+      "live_tick": 8880,
+      "terminal_tick": 8910,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 150.07,
+      "lane": "top",
+      "period": 150,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6331,
+        3020
+      ],
+      "sample_hp": 70,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -84,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "803541",
+      "live_tick": 8910,
+      "terminal_tick": 8940,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 154.13,
+      "lane": "top",
+      "period": 150,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6286,
+        3473
+      ],
+      "sample_hp": 6,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": 6,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dragon_knight_wyrms_wrath",
+      "entity_id": "10995015",
+      "live_tick": 9030,
+      "terminal_tick": 9060,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 157.37,
+      "lane": "bottom",
+      "period": 150,
+      "unit": "flagbearer",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        5866,
+        -4912
+      ],
+      "sample_hp": 90,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -90,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "11225044",
+      "live_tick": 9120,
+      "terminal_tick": 9150,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 159.87,
+      "lane": "top",
+      "period": 150,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -6309,
+        3683
+      ],
+      "sample_hp": 89,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 47,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "15747367",
+      "live_tick": 9180,
+      "terminal_tick": 9210,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 163.17,
+      "lane": "top",
+      "period": 150,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6098,
+        3614
+      ],
+      "sample_hp": 97,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -2,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "3720809",
+      "live_tick": 9300,
+      "terminal_tick": 9330,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 164.33,
+      "lane": "bottom",
+      "period": 150,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6008,
+        -4637
+      ],
+      "sample_hp": 62,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -328,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "16746092",
+      "live_tick": 9330,
+      "terminal_tick": 9360,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 167.97,
+      "lane": "top",
+      "period": 150,
+      "unit": "flagbearer",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6167,
+        3636
+      ],
+      "sample_hp": 34,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -13,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "11321686",
+      "live_tick": 9450,
+      "terminal_tick": 9480,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 171.53,
+      "lane": "top",
+      "period": 150,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -6362,
+        3133
+      ],
+      "sample_hp": 66,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 90,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "2163395",
+      "live_tick": 9540,
+      "terminal_tick": 9570,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 179.97,
+      "lane": "bottom",
+      "period": 150,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        6113,
+        -3630
+      ],
+      "sample_hp": 52,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 37,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "4097697",
+      "live_tick": 9810,
+      "terminal_tick": 9840,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 182.17,
+      "lane": "bottom",
+      "period": 180,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6206,
+        -3613
+      ],
+      "sample_hp": 102,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": 5,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dragon_knight_breathe_fire",
+      "entity_id": "10765900",
+      "live_tick": 9870,
+      "terminal_tick": 9900,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 182.97,
+      "lane": "top",
+      "period": 180,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6232,
+        2893
+      ],
+      "sample_hp": 40,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -27,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "10602560",
+      "live_tick": 9900,
+      "terminal_tick": 9930,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 183.9,
+      "lane": "bottom",
+      "period": 180,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        6172,
+        -4064
+      ],
+      "sample_hp": 64,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 408,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "14141710",
+      "live_tick": 9930,
+      "terminal_tick": 9960,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 185.13,
+      "lane": "top",
+      "period": 180,
+      "unit": "flagbearer",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6301,
+        2874
+      ],
+      "sample_hp": 85,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -76,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "12239053",
+      "live_tick": 9960,
+      "terminal_tick": 9990,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 188.83,
+      "lane": "top",
+      "period": 180,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -6363,
+        3425
+      ],
+      "sample_hp": 136,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 153,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "16417631",
+      "live_tick": 10050,
+      "terminal_tick": 10080,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 191.57,
+      "lane": "bottom",
+      "period": 180,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        6209,
+        -3681
+      ],
+      "sample_hp": 23,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 340,
+      "killer": "npc_dota_creep_badguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "14305673",
+      "live_tick": 10140,
+      "terminal_tick": 10170,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 195.9,
+      "lane": "top",
+      "period": 180,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6245,
+        3551
+      ],
+      "sample_hp": 61,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -179,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "6538008",
+      "live_tick": 10290,
+      "terminal_tick": 10320,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 197.77,
+      "lane": "top",
+      "period": 180,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6309,
+        3627
+      ],
+      "sample_hp": 130,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 839,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "15894748",
+      "live_tick": 10320,
+      "terminal_tick": 10350,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 198.63,
+      "lane": "top",
+      "period": 180,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        -6472,
+        2729
+      ],
+      "sample_hp": 57,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -74,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "6357433",
+      "live_tick": 10350,
+      "terminal_tick": 10380,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 199.53,
+      "lane": "top",
+      "period": 180,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6404,
+        2781
+      ],
+      "sample_hp": 76,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 718,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "15515715",
+      "live_tick": 10380,
+      "terminal_tick": 10410,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 199.83,
+      "lane": "bottom",
+      "period": 180,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6231,
+        -3517
+      ],
+      "sample_hp": 95,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -375,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "6358291",
+      "live_tick": 10380,
+      "terminal_tick": 10410,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 201.83,
+      "lane": "top",
+      "period": 180,
+      "unit": "melee",
+      "outcome": "tower",
+      "category": "attack-geometry",
+      "position": [
+        -6370,
+        2610
+      ],
+      "sample_hp": 109,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -137,
+      "killer": "npc_dota_goodguys_tower1_top",
+      "ability": "dota_unknown",
+      "entity_id": "14566808",
+      "live_tick": 10440,
+      "terminal_tick": 10470,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 204.37,
+      "lane": "bottom",
+      "period": 180,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6291,
+        -3777
+      ],
+      "sample_hp": 38,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -494,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "12861706",
+      "live_tick": 10530,
+      "terminal_tick": 10560,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 204.0,
+      "lane": "bottom",
+      "period": 180,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        6289,
+        -3699
+      ],
+      "sample_hp": 22,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 922,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "5670933",
+      "live_tick": 10530,
+      "terminal_tick": 10560,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 207.9,
+      "lane": "bottom",
+      "period": 180,
+      "unit": "ranged",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        6253,
+        -4113
+      ],
+      "sample_hp": 9,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -253,
+      "killer": "npc_dota_creep_badguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "6586746",
+      "live_tick": 10650,
+      "terminal_tick": 10680,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 209.17,
+      "lane": "top",
+      "period": 180,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        -5714,
+        5299
+      ],
+      "sample_hp": 132,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -333,
+      "killer": "npc_dota_creep_badguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "12452606",
+      "live_tick": 10680,
+      "terminal_tick": 10710,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 215.03,
+      "lane": "bottom",
+      "period": 210,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        6110,
+        -5012
+      ],
+      "sample_hp": 15,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -110,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "2818656",
+      "live_tick": 10860,
+      "terminal_tick": 10890,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 219.07,
+      "lane": "top",
+      "period": 210,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -5925,
+        5111
+      ],
+      "sample_hp": 36,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -51,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "2672170",
+      "live_tick": 10980,
+      "terminal_tick": 11010,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 222.03,
+      "lane": "bottom",
+      "period": 210,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        5894,
+        -5358
+      ],
+      "sample_hp": 86,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 735,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "13942885",
+      "live_tick": 11070,
+      "terminal_tick": 11100,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 228.0,
+      "lane": "bottom",
+      "period": 210,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "both-out",
+      "position": [
+        6127,
+        -4843
+      ],
+      "sample_hp": 37,
+      "nearby": [],
+      "in_range": [],
+      "gap": 1325,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "10978254",
+      "live_tick": 11250,
+      "terminal_tick": 11280,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 228.63,
+      "lane": "top",
+      "period": 210,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6110,
+        4768
+      ],
+      "sample_hp": 53,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -107,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "2737820",
+      "live_tick": 11250,
+      "terminal_tick": 11280,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 229.1,
+      "lane": "bottom",
+      "period": 210,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        4819,
+        -6133
+      ],
+      "sample_hp": 50,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -121,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "5440078",
+      "live_tick": 11280,
+      "terminal_tick": 11310,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 231.03,
+      "lane": "bottom",
+      "period": 210,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        4419,
+        -6079
+      ],
+      "sample_hp": 110,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -42,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "16631570",
+      "live_tick": 11340,
+      "terminal_tick": 11370,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 232.07,
+      "lane": "top",
+      "period": 210,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -5971,
+        5228
+      ],
+      "sample_hp": 57,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": 9,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "9635766",
+      "live_tick": 11370,
+      "terminal_tick": 11400,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 234.23,
+      "lane": "top",
+      "period": 210,
+      "unit": "flagbearer",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -5997,
+        5025
+      ],
+      "sample_hp": 39,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -436,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "13665737",
+      "live_tick": 11430,
+      "terminal_tick": 11460,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 235.03,
+      "lane": "top",
+      "period": 210,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -6075,
+        4820
+      ],
+      "sample_hp": 2,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 168,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "4703374",
+      "live_tick": 11460,
+      "terminal_tick": 11490,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 235.3,
+      "lane": "bottom",
+      "period": 210,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        5324,
+        -6031
+      ],
+      "sample_hp": 125,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 1082,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "4128984",
+      "live_tick": 11460,
+      "terminal_tick": 11490,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 238.1,
+      "lane": "bottom",
+      "period": 210,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        4065,
+        -5989
+      ],
+      "sample_hp": 76,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -99,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "361628",
+      "live_tick": 11550,
+      "terminal_tick": 11580,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 240.23,
+      "lane": "bottom",
+      "period": 240,
+      "unit": "flagbearer",
+      "outcome": "tower",
+      "category": "nearby-out-of-reach",
+      "position": [
+        5006,
+        -6247
+      ],
+      "sample_hp": 25,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 444,
+      "killer": "npc_dota_goodguys_tower1_bot",
+      "ability": "dota_unknown",
+      "entity_id": "8292413",
+      "live_tick": 11610,
+      "terminal_tick": 11640,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 245.7,
+      "lane": "top",
+      "period": 240,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6137,
+        4580
+      ],
+      "sample_hp": 57,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -286,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "15500676",
+      "live_tick": 11760,
+      "terminal_tick": 11790,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 245.03,
+      "lane": "top",
+      "period": 240,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -6098,
+        4701
+      ],
+      "sample_hp": 22,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 24,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "4735546",
+      "live_tick": 11760,
+      "terminal_tick": 11790,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 245.57,
+      "lane": "bottom",
+      "period": 240,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        5345,
+        -5941
+      ],
+      "sample_hp": 162,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 470,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "7750298",
+      "live_tick": 11760,
+      "terminal_tick": 11790,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 249.63,
+      "lane": "bottom",
+      "period": 240,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        5254,
+        -5972
+      ],
+      "sample_hp": 111,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": 3,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "16336382",
+      "live_tick": 11880,
+      "terminal_tick": 11910,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 249.43,
+      "lane": "bottom",
+      "period": 240,
+      "unit": "melee",
+      "outcome": "tower",
+      "category": "within-250-step",
+      "position": [
+        5334,
+        -6012
+      ],
+      "sample_hp": 89,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 138,
+      "killer": "npc_dota_goodguys_tower1_bot",
+      "ability": "dota_unknown",
+      "entity_id": "345354",
+      "live_tick": 11880,
+      "terminal_tick": 11910,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 252.8,
+      "lane": "top",
+      "period": 240,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -6183,
+        4524
+      ],
+      "sample_hp": 134,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 83,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "1427409",
+      "live_tick": 11970,
+      "terminal_tick": 12000,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 253.0,
+      "lane": "bottom",
+      "period": 240,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        5340,
+        -5853
+      ],
+      "sample_hp": 43,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 37,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "15500962",
+      "live_tick": 12000,
+      "terminal_tick": 12030,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 255.7,
+      "lane": "bottom",
+      "period": 240,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        5665,
+        -5708
+      ],
+      "sample_hp": 111,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 126,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "3032585",
+      "live_tick": 12060,
+      "terminal_tick": 12090,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 256.77,
+      "lane": "top",
+      "period": 240,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6112,
+        3941
+      ],
+      "sample_hp": 95,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -377,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "14534682",
+      "live_tick": 12090,
+      "terminal_tick": 12120,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 264.5,
+      "lane": "top",
+      "period": 240,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6173,
+        4221
+      ],
+      "sample_hp": 90,
+      "nearby": [
+        "ShadowShaman"
+      ],
+      "in_range": [],
+      "gap": 606,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "12009840",
+      "live_tick": 12330,
+      "terminal_tick": 12360,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 264.0,
+      "lane": "top",
+      "period": 240,
+      "unit": "ranged",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6080,
+        4973
+      ],
+      "sample_hp": 4,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 776,
+      "killer": "npc_dota_creep_goodguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "14632674",
+      "live_tick": 12330,
+      "terminal_tick": 12360,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 268.23,
+      "lane": "top",
+      "period": 240,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6225,
+        4003
+      ],
+      "sample_hp": 70,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "gap": -175,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "15616077",
+      "live_tick": 12450,
+      "terminal_tick": 12480,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 269.53,
+      "lane": "top",
+      "period": 240,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -5846,
+        5355
+      ],
+      "sample_hp": 104,
+      "nearby": [
+        "ShadowShaman"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -222,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "16286029",
+      "live_tick": 12480,
+      "terminal_tick": 12510,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 278.77,
+      "lane": "bottom",
+      "period": 270,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6408,
+        -3720
+      ],
+      "sample_hp": 80,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "SkeletonKing"
+      ],
+      "gap": -34,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "9536490",
+      "live_tick": 12750,
+      "terminal_tick": 12780,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 280.3,
+      "lane": "top",
+      "period": 270,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -6156,
+        4898
+      ],
+      "sample_hp": 118,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 118,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "9782904",
+      "live_tick": 12810,
+      "terminal_tick": 12840,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 280.87,
+      "lane": "top",
+      "period": 270,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -6116,
+        4985
+      ],
+      "sample_hp": 78,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -67,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "13109365",
+      "live_tick": 12810,
+      "terminal_tick": 12840,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 283.73,
+      "lane": "bottom",
+      "period": 270,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6301,
+        -3643
+      ],
+      "sample_hp": 120,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -21,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "10208253",
+      "live_tick": 12900,
+      "terminal_tick": 12930,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 287.9,
+      "lane": "top",
+      "period": 270,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6003,
+        5122
+      ],
+      "sample_hp": 37,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -12,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "8111852",
+      "live_tick": 13050,
+      "terminal_tick": 13080,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 289.87,
+      "lane": "top",
+      "period": 270,
+      "unit": "flagbearer",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -6014,
+        5216
+      ],
+      "sample_hp": 73,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -159,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "722296",
+      "live_tick": 13080,
+      "terminal_tick": 13110,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 296.43,
+      "lane": "top",
+      "period": 270,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -5951,
+        5341
+      ],
+      "sample_hp": 32,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 25,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "7766160",
+      "live_tick": 13290,
+      "terminal_tick": 13320,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 297.9,
+      "lane": "top",
+      "period": 270,
+      "unit": "flagbearer",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6004,
+        5279
+      ],
+      "sample_hp": 62,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -235,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "5294123",
+      "live_tick": 13350,
+      "terminal_tick": 13380,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 308.47,
+      "lane": "top",
+      "period": 300,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6103,
+        4722
+      ],
+      "sample_hp": 87,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -207,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "2918416",
+      "live_tick": 13650,
+      "terminal_tick": 13680,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 310.67,
+      "lane": "bottom",
+      "period": 300,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        6208,
+        -3634
+      ],
+      "sample_hp": 142,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 44,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "771170",
+      "live_tick": 13710,
+      "terminal_tick": 13740,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 312.97,
+      "lane": "top",
+      "period": 300,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -6034,
+        4654
+      ],
+      "sample_hp": 38,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 36,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "7832699",
+      "live_tick": 13800,
+      "terminal_tick": 13830,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 313.97,
+      "lane": "bottom",
+      "period": 300,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        6193,
+        -3556
+      ],
+      "sample_hp": 7,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -205,
+      "killer": "npc_dota_creep_goodguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "821367",
+      "live_tick": 13830,
+      "terminal_tick": 13860,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 317.37,
+      "lane": "top",
+      "period": 300,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -6141,
+        4671
+      ],
+      "sample_hp": 100,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 33,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "297070",
+      "live_tick": 13920,
+      "terminal_tick": 13950,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 317.73,
+      "lane": "top",
+      "period": 300,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6080,
+        4712
+      ],
+      "sample_hp": 137,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -207,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "7652843",
+      "live_tick": 13920,
+      "terminal_tick": 13950,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 321.2,
+      "lane": "top",
+      "period": 300,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -6206,
+        4237
+      ],
+      "sample_hp": 186,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 40,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "shadow_shaman_ether_shock",
+      "entity_id": "13353689",
+      "live_tick": 14040,
+      "terminal_tick": 14070,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 333.67,
+      "lane": "top",
+      "period": 330,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -6433,
+        3658
+      ],
+      "sample_hp": 51,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "gap": -436,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "2950417",
+      "live_tick": 14400,
+      "terminal_tick": 14430,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 337.33,
+      "lane": "bottom",
+      "period": 330,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        6156,
+        -4328
+      ],
+      "sample_hp": 89,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 37,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "3834056",
+      "live_tick": 14520,
+      "terminal_tick": 14550,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 338.83,
+      "lane": "top",
+      "period": 330,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6288,
+        3793
+      ],
+      "sample_hp": 115,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "gap": -487,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "2687075",
+      "live_tick": 14550,
+      "terminal_tick": 14580,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 342.83,
+      "lane": "bottom",
+      "period": 330,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        6227,
+        -4301
+      ],
+      "sample_hp": 118,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 143,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "10537346",
+      "live_tick": 14670,
+      "terminal_tick": 14700,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 346.87,
+      "lane": "bottom",
+      "period": 330,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6039,
+        -4322
+      ],
+      "sample_hp": 106,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -195,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "2213819",
+      "live_tick": 14790,
+      "terminal_tick": 14820,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 346.5,
+      "lane": "top",
+      "period": 330,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6091,
+        3811
+      ],
+      "sample_hp": 85,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 734,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "15860455",
+      "live_tick": 14790,
+      "terminal_tick": 14820,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 347.93,
+      "lane": "top",
+      "period": 330,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6118,
+        3884
+      ],
+      "sample_hp": 20,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "SkeletonKing"
+      ],
+      "gap": -40,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "14404049",
+      "live_tick": 14850,
+      "terminal_tick": 14880,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 348.3,
+      "lane": "bottom",
+      "period": 330,
+      "unit": "flagbearer",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6272,
+        -4001
+      ],
+      "sample_hp": 109,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -357,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "5047808",
+      "live_tick": 14850,
+      "terminal_tick": 14880,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 349.93,
+      "lane": "bottom",
+      "period": 330,
+      "unit": "flagbearer",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6169,
+        -4560
+      ],
+      "sample_hp": 47,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -28,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "592275",
+      "live_tick": 14910,
+      "terminal_tick": 14940,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 351.8,
+      "lane": "bottom",
+      "period": 330,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        6271,
+        -4051
+      ],
+      "sample_hp": 73,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 59,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "12469594",
+      "live_tick": 14940,
+      "terminal_tick": 14970,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 353.57,
+      "lane": "top",
+      "period": 330,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -6103,
+        3813
+      ],
+      "sample_hp": 115,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 37,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "3933024",
+      "live_tick": 15000,
+      "terminal_tick": 15030,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 354.47,
+      "lane": "top",
+      "period": 330,
+      "unit": "flagbearer",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6074,
+        3821
+      ],
+      "sample_hp": 32,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 381,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "4048357",
+      "live_tick": 15030,
+      "terminal_tick": 15060,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 358.47,
+      "lane": "bottom",
+      "period": 330,
+      "unit": "ranged",
+      "outcome": "nonhero",
+      "category": "within-250-step",
+      "position": [
+        6164,
+        -4545
+      ],
+      "sample_hp": 91,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 39,
+      "killer": "npc_dota_creep_badguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "15616080",
+      "live_tick": 15150,
+      "terminal_tick": 15180,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 358.33,
+      "lane": "top",
+      "period": 330,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "within-250-step",
+      "position": [
+        -6279,
+        3556
+      ],
+      "sample_hp": 14,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 47,
+      "killer": "npc_dota_creep_goodguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "8732903",
+      "live_tick": 15150,
+      "terminal_tick": 15180,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 361.93,
+      "lane": "top",
+      "period": 360,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -6258,
+        3959
+      ],
+      "sample_hp": 57,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 153,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "1132175",
+      "live_tick": 15270,
+      "terminal_tick": 15300,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 363.27,
+      "lane": "bottom",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6175,
+        -4795
+      ],
+      "sample_hp": 134,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -18,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "9882056",
+      "live_tick": 15300,
+      "terminal_tick": 15330,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 368.67,
+      "lane": "top",
+      "period": 360,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6347,
+        3520
+      ],
+      "sample_hp": 115,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 460,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "1115454",
+      "live_tick": 15450,
+      "terminal_tick": 15480,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 369.67,
+      "lane": "top",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -6258,
+        3914
+      ],
+      "sample_hp": 80,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 88,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "2671860",
+      "live_tick": 15480,
+      "terminal_tick": 15510,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 370.1,
+      "lane": "bottom",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        6047,
+        -4781
+      ],
+      "sample_hp": 51,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 31,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "6408644",
+      "live_tick": 15510,
+      "terminal_tick": 15540,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 370.23,
+      "lane": "top",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6364,
+        3958
+      ],
+      "sample_hp": 31,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -20,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "8292103",
+      "live_tick": 15510,
+      "terminal_tick": 15540,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 371.37,
+      "lane": "bottom",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        5984,
+        -4713
+      ],
+      "sample_hp": 30,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 699,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "15172568",
+      "live_tick": 15540,
+      "terminal_tick": 15570,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 372.23,
+      "lane": "bottom",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        4864,
+        -6072
+      ],
+      "sample_hp": 152,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -134,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "8504013",
+      "live_tick": 15570,
+      "terminal_tick": 15600,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 373.33,
+      "lane": "top",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6294,
+        3984
+      ],
+      "sample_hp": 87,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -154,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "885336",
+      "live_tick": 15600,
+      "terminal_tick": 15630,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 375.67,
+      "lane": "bottom",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6039,
+        -4458
+      ],
+      "sample_hp": 132,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "gap": -111,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "15630836",
+      "live_tick": 15660,
+      "terminal_tick": 15690,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 377.93,
+      "lane": "bottom",
+      "period": 360,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        5952,
+        -5163
+      ],
+      "sample_hp": 75,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 477,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "754495",
+      "live_tick": 15750,
+      "terminal_tick": 15780,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 379.77,
+      "lane": "bottom",
+      "period": 360,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        5948,
+        -4320
+      ],
+      "sample_hp": 109,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 832,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "590234",
+      "live_tick": 15780,
+      "terminal_tick": 15810,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 382.83,
+      "lane": "top",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        -6257,
+        4091
+      ],
+      "sample_hp": 30,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -420,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "12224276",
+      "live_tick": 15870,
+      "terminal_tick": 15900,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 386.23,
+      "lane": "bottom",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        6149,
+        -3821
+      ],
+      "sample_hp": 95,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "gap": -118,
+      "killer": "npc_dota_creep_badguys_flagbearer",
+      "ability": "dota_unknown",
+      "entity_id": "8668390",
+      "live_tick": 15990,
+      "terminal_tick": 16020,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 388.03,
+      "lane": "bottom",
+      "period": 360,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        5282,
+        -5767
+      ],
+      "sample_hp": 68,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "SkeletonKing"
+      ],
+      "gap": -12,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "13322578",
+      "live_tick": 16050,
+      "terminal_tick": 16080,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 389.27,
+      "lane": "top",
+      "period": 360,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6249,
+        4355
+      ],
+      "sample_hp": 121,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight"
+      ],
+      "gap": -11,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "9913685",
+      "live_tick": 16080,
+      "terminal_tick": 16110,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 396.47,
+      "lane": "bottom",
+      "period": 390,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        5859,
+        -5269
+      ],
+      "sample_hp": 111,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -62,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "16156630",
+      "live_tick": 16290,
+      "terminal_tick": 16320,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 396.7,
+      "lane": "top",
+      "period": 390,
+      "unit": "siege",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6222,
+        4193
+      ],
+      "sample_hp": 166,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -322,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "12158903",
+      "live_tick": 16290,
+      "terminal_tick": 16320,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 397.87,
+      "lane": "bottom",
+      "period": 390,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        5892,
+        -5202
+      ],
+      "sample_hp": 140,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 97,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "2410156",
+      "live_tick": 16320,
+      "terminal_tick": 16350,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 399.63,
+      "lane": "top",
+      "period": 390,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -6033,
+        4624
+      ],
+      "sample_hp": 48,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 742,
+      "killer": "npc_dota_creep_badguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "10110121",
+      "live_tick": 16380,
+      "terminal_tick": 16410,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 399.73,
+      "lane": "top",
+      "period": 390,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -5926,
+        4565
+      ],
+      "sample_hp": 63,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 172,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dragon_knight_wyrms_wrath",
+      "entity_id": "410294",
+      "live_tick": 16380,
+      "terminal_tick": 16410,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 401.67,
+      "lane": "bottom",
+      "period": 390,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        5936,
+        -5228
+      ],
+      "sample_hp": 80,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -266,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "12568504",
+      "live_tick": 16440,
+      "terminal_tick": 16470,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 402.2,
+      "lane": "top",
+      "period": 390,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6112,
+        4669
+      ],
+      "sample_hp": 75,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "gap": -155,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "7062143",
+      "live_tick": 16470,
+      "terminal_tick": 16500,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 406.43,
+      "lane": "bottom",
+      "period": 390,
+      "unit": "flagbearer",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        5787,
+        -5259
+      ],
+      "sample_hp": 104,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 29,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "7209452",
+      "live_tick": 16590,
+      "terminal_tick": 16620,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 409.07,
+      "lane": "top",
+      "period": 390,
+      "unit": "flagbearer",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        -5919,
+        4682
+      ],
+      "sample_hp": 31,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "gap": -9,
+      "killer": "npc_dota_creep_goodguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "9963286",
+      "live_tick": 16680,
+      "terminal_tick": 16710,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 417.77,
+      "lane": "bottom",
+      "period": 390,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        5713,
+        -5502
+      ],
+      "sample_hp": 93,
+      "nearby": [
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 94,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "10553076",
+      "live_tick": 16920,
+      "terminal_tick": 16950,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 420.47,
+      "lane": "bottom",
+      "period": 420,
+      "unit": "flagbearer",
+      "outcome": "nonhero",
+      "category": "both-out",
+      "position": [
+        5676,
+        -5513
+      ],
+      "sample_hp": 54,
+      "nearby": [],
+      "in_range": [],
+      "gap": 1522,
+      "killer": "npc_dota_creep_goodguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "9011521",
+      "live_tick": 17010,
+      "terminal_tick": 17040,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 421.33,
+      "lane": "top",
+      "period": 420,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -5532,
+        5456
+      ],
+      "sample_hp": 135,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 33,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "5292884",
+      "live_tick": 17040,
+      "terminal_tick": 17070,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 422.77,
+      "lane": "top",
+      "period": 420,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -5560,
+        5523
+      ],
+      "sample_hp": 102,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 24,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "15059334",
+      "live_tick": 17070,
+      "terminal_tick": 17100,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 428.7,
+      "lane": "top",
+      "period": 420,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -5754,
+        5470
+      ],
+      "sample_hp": 84,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 38,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "2606114",
+      "live_tick": 17250,
+      "terminal_tick": 17280,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 427.97,
+      "lane": "top",
+      "period": 420,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -5812,
+        5292
+      ],
+      "sample_hp": 34,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -64,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "5031739",
+      "live_tick": 17250,
+      "terminal_tick": 17280,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 429.37,
+      "lane": "top",
+      "period": 420,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -5707,
+        5360
+      ],
+      "sample_hp": 100,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 56,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "12830879",
+      "live_tick": 17280,
+      "terminal_tick": 17310,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 434.0,
+      "lane": "top",
+      "period": 420,
+      "unit": "melee",
+      "outcome": "tower",
+      "category": "attack-geometry",
+      "position": [
+        -5231,
+        5652
+      ],
+      "sample_hp": 58,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -15,
+      "killer": "npc_dota_badguys_tower1_top",
+      "ability": "dota_unknown",
+      "entity_id": "5965037",
+      "live_tick": 17430,
+      "terminal_tick": 17460,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 437.9,
+      "lane": "top",
+      "period": 420,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -4769,
+        5687
+      ],
+      "sample_hp": 10,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -269,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "16089220",
+      "live_tick": 17550,
+      "terminal_tick": 17580,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 440.47,
+      "lane": "bottom",
+      "period": 420,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "within-250-step",
+      "position": [
+        6110,
+        -3921
+      ],
+      "sample_hp": 55,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 157,
+      "killer": "npc_dota_creep_badguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "15402760",
+      "live_tick": 17610,
+      "terminal_tick": 17640,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 440.63,
+      "lane": "top",
+      "period": 420,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -5192,
+        5598
+      ],
+      "sample_hp": 195,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 190,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "shadow_shaman_ether_shock",
+      "entity_id": "1918006",
+      "live_tick": 17610,
+      "terminal_tick": 17640,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 441.73,
+      "lane": "bottom",
+      "period": 420,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "within-250-step",
+      "position": [
+        6145,
+        -3984
+      ],
+      "sample_hp": 123,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 74,
+      "killer": "npc_dota_creep_badguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "15156403",
+      "live_tick": 17640,
+      "terminal_tick": 17670,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 442.13,
+      "lane": "top",
+      "period": 420,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -5137,
+        5580
+      ],
+      "sample_hp": 22,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 22,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "657783",
+      "live_tick": 17670,
+      "terminal_tick": 17700,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 447.57,
+      "lane": "bottom",
+      "period": 420,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        5230,
+        -5724
+      ],
+      "sample_hp": 213,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "SkeletonKing"
+      ],
+      "gap": -13,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "9076932",
+      "live_tick": 17820,
+      "terminal_tick": 17850,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 448.3,
+      "lane": "top",
+      "period": 420,
+      "unit": "siege",
+      "outcome": "tower",
+      "category": "attack-geometry",
+      "position": [
+        -5756,
+        5361
+      ],
+      "sample_hp": 22,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": 19,
+      "killer": "npc_dota_badguys_tower1_top",
+      "ability": "dota_unknown",
+      "entity_id": "10027569",
+      "live_tick": 17850,
+      "terminal_tick": 17880,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 453.03,
+      "lane": "bottom",
+      "period": 450,
+      "unit": "siege",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        5685,
+        -5244
+      ],
+      "sample_hp": 29,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -135,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "9488134",
+      "live_tick": 18000,
+      "terminal_tick": 18030,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 453.73,
+      "lane": "bottom",
+      "period": 450,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        5767,
+        -5407
+      ],
+      "sample_hp": 265,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -118,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "shadow_shaman_ether_shock",
+      "entity_id": "1098480",
+      "live_tick": 18000,
+      "terminal_tick": 18030,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 455.23,
+      "lane": "top",
+      "period": 450,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -5983,
+        5046
+      ],
+      "sample_hp": 82,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -3,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "7554729",
+      "live_tick": 18060,
+      "terminal_tick": 18090,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 459.0,
+      "lane": "top",
+      "period": 450,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -5746,
+        5120
+      ],
+      "sample_hp": 70,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 191,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "3934370",
+      "live_tick": 18180,
+      "terminal_tick": 18210,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 461.3,
+      "lane": "top",
+      "period": 450,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        -6005,
+        5115
+      ],
+      "sample_hp": 82,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "gap": -266,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "5015622",
+      "live_tick": 18240,
+      "terminal_tick": 18270,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 465.3,
+      "lane": "bottom",
+      "period": 450,
+      "unit": "ranged",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        5439,
+        -5780
+      ],
+      "sample_hp": 26,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -485,
+      "killer": "npc_dota_creep_badguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "3737193",
+      "live_tick": 18360,
+      "terminal_tick": 18390,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 468.03,
+      "lane": "top",
+      "period": 450,
+      "unit": "melee",
+      "outcome": "tower",
+      "category": "attack-geometry",
+      "position": [
+        -5213,
+        5640
+      ],
+      "sample_hp": 14,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -262,
+      "killer": "npc_dota_badguys_tower1_top",
+      "ability": "dota_unknown",
+      "entity_id": "2179779",
+      "live_tick": 18450,
+      "terminal_tick": 18480,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 471.43,
+      "lane": "top",
+      "period": 450,
+      "unit": "melee",
+      "outcome": "tower",
+      "category": "attack-geometry",
+      "position": [
+        -5235,
+        5859
+      ],
+      "sample_hp": 16,
+      "nearby": [
+        "ShadowShaman"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -265,
+      "killer": "npc_dota_badguys_tower1_top",
+      "ability": "dota_unknown",
+      "entity_id": "6193738",
+      "live_tick": 18540,
+      "terminal_tick": 18570,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 476.43,
+      "lane": "bottom",
+      "period": 450,
+      "unit": "melee",
+      "outcome": "tower",
+      "category": "within-250-step",
+      "position": [
+        5132,
+        -6298
+      ],
+      "sample_hp": 46,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 128,
+      "killer": "npc_dota_goodguys_tower1_bot",
+      "ability": "dota_unknown",
+      "entity_id": "7095761",
+      "live_tick": 18690,
+      "terminal_tick": 18720,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 477.13,
+      "lane": "top",
+      "period": 450,
+      "unit": "flagbearer",
+      "outcome": "nonhero",
+      "category": "both-out",
+      "position": [
+        -5061,
+        5804
+      ],
+      "sample_hp": 11,
+      "nearby": [],
+      "in_range": [],
+      "gap": 11421,
+      "killer": "npc_dota_creep_badguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "3458718",
+      "live_tick": 18720,
+      "terminal_tick": 18750,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 477.37,
+      "lane": "bottom",
+      "period": 450,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        4981,
+        -6240
+      ],
+      "sample_hp": 122,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "SkeletonKing"
+      ],
+      "gap": -33,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "12583316",
+      "live_tick": 18720,
+      "terminal_tick": 18750,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 479.53,
+      "lane": "bottom",
+      "period": 450,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        4912,
+        -6207
+      ],
+      "sample_hp": 73,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 219,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "6832813",
+      "live_tick": 18780,
+      "terminal_tick": 18810,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 480.17,
+      "lane": "top",
+      "period": 480,
+      "unit": "ranged",
+      "outcome": "tower",
+      "category": "both-out",
+      "position": [
+        -5422,
+        5499
+      ],
+      "sample_hp": 44,
+      "nearby": [],
+      "in_range": [],
+      "gap": 11797,
+      "killer": "npc_dota_badguys_tower1_top",
+      "ability": "dota_unknown",
+      "entity_id": "16762476",
+      "live_tick": 18810,
+      "terminal_tick": 18840,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 482.73,
+      "lane": "bottom",
+      "period": 480,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        5271,
+        -5988
+      ],
+      "sample_hp": 180,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 142,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "2754728",
+      "live_tick": 18870,
+      "terminal_tick": 18900,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 484.17,
+      "lane": "bottom",
+      "period": 480,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        5195,
+        -5999
+      ],
+      "sample_hp": 49,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 32,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "11831231",
+      "live_tick": 18930,
+      "terminal_tick": 18960,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 485.0,
+      "lane": "top",
+      "period": 480,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "both-out",
+      "position": [
+        -5768,
+        5371
+      ],
+      "sample_hp": 76,
+      "nearby": [],
+      "in_range": [],
+      "gap": 11875,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "6373817",
+      "live_tick": 18960,
+      "terminal_tick": 18990,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 485.83,
+      "lane": "bottom",
+      "period": 480,
+      "unit": "ranged",
+      "outcome": "tower",
+      "category": "within-250-step",
+      "position": [
+        5310,
+        -6013
+      ],
+      "sample_hp": 179,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 79,
+      "killer": "npc_dota_goodguys_tower1_bot",
+      "ability": "dota_unknown",
+      "entity_id": "786931",
+      "live_tick": 18960,
+      "terminal_tick": 18990,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 487.2,
+      "lane": "bottom",
+      "period": 480,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        5241,
+        -6062
+      ],
+      "sample_hp": 83,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -124,
+      "killer": "npc_dota_creep_badguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "6374675",
+      "live_tick": 19020,
+      "terminal_tick": 19050,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 489.87,
+      "lane": "top",
+      "period": 480,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -5682,
+        5411
+      ],
+      "sample_hp": 105,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -183,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "14322057",
+      "live_tick": 19080,
+      "terminal_tick": 19110,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 490.87,
+      "lane": "top",
+      "period": 480,
+      "unit": "melee",
+      "outcome": "tower",
+      "category": "both-out",
+      "position": [
+        -5813,
+        5428
+      ],
+      "sample_hp": 135,
+      "nearby": [],
+      "in_range": [],
+      "gap": 10244,
+      "killer": "npc_dota_badguys_tower1_top",
+      "ability": "dota_unknown",
+      "entity_id": "15237623",
+      "live_tick": 19110,
+      "terminal_tick": 19140,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 491.47,
+      "lane": "bottom",
+      "period": 480,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        4893,
+        -6058
+      ],
+      "sample_hp": 147,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 63,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "9750141",
+      "live_tick": 19140,
+      "terminal_tick": 19170,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 492.43,
+      "lane": "top",
+      "period": 480,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "both-out",
+      "position": [
+        -5707,
+        5324
+      ],
+      "sample_hp": 86,
+      "nearby": [],
+      "in_range": [],
+      "gap": 9564,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "247556",
+      "live_tick": 19170,
+      "terminal_tick": 19200,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 492.5,
+      "lane": "bottom",
+      "period": 480,
+      "unit": "ranged",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        4795,
+        -6076
+      ],
+      "sample_hp": 12,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 541,
+      "killer": "npc_dota_creep_badguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "15550882",
+      "live_tick": 19170,
+      "terminal_tick": 19200,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 497.83,
+      "lane": "bottom",
+      "period": 480,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        3947,
+        -6350
+      ],
+      "sample_hp": 142,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "SkeletonKing"
+      ],
+      "gap": -12,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "8488068",
+      "live_tick": 19320,
+      "terminal_tick": 19350,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 499.67,
+      "lane": "top",
+      "period": 480,
+      "unit": "ranged",
+      "outcome": "nonhero",
+      "category": "both-out",
+      "position": [
+        -6081,
+        5123
+      ],
+      "sample_hp": 70,
+      "nearby": [],
+      "in_range": [],
+      "gap": 8033,
+      "killer": "npc_dota_creep_badguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "4147237",
+      "live_tick": 19380,
+      "terminal_tick": 19410,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 501.23,
+      "lane": "bottom",
+      "period": 480,
+      "unit": "ranged",
+      "outcome": "tower",
+      "category": "attack-geometry",
+      "position": [
+        3533,
+        -6358
+      ],
+      "sample_hp": 45,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -28,
+      "killer": "npc_dota_goodguys_tower1_bot",
+      "ability": "dota_unknown",
+      "entity_id": "1426036",
+      "live_tick": 19440,
+      "terminal_tick": 19470,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 502.9,
+      "lane": "bottom",
+      "period": 480,
+      "unit": "siege",
+      "outcome": "tower",
+      "category": "both-out",
+      "position": [
+        5437,
+        -5891
+      ],
+      "sample_hp": 137,
+      "nearby": [],
+      "in_range": [],
+      "gap": 1546,
+      "killer": "npc_dota_goodguys_tower1_bot",
+      "ability": "dota_unknown",
+      "entity_id": "15468465",
+      "live_tick": 19500,
+      "terminal_tick": 19530,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 503.8,
+      "lane": "bottom",
+      "period": 480,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        3252,
+        -6293
+      ],
+      "sample_hp": 128,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -91,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "15911132",
+      "live_tick": 19500,
+      "terminal_tick": 19530,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 510.03,
+      "lane": "top",
+      "period": 510,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6227,
+        3781
+      ],
+      "sample_hp": 51,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -257,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "1278821",
+      "live_tick": 19710,
+      "terminal_tick": 19740,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 512.33,
+      "lane": "top",
+      "period": 510,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6258,
+        4207
+      ],
+      "sample_hp": 49,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -82,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "13174921",
+      "live_tick": 19770,
+      "terminal_tick": 19800,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 514.3,
+      "lane": "top",
+      "period": 510,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -6180,
+        4614
+      ],
+      "sample_hp": 92,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 48,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "14779183",
+      "live_tick": 19830,
+      "terminal_tick": 19860,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 514.6,
+      "lane": "bottom",
+      "period": 510,
+      "unit": "flagbearer",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        5425,
+        -5839
+      ],
+      "sample_hp": 186,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 65,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "16352766",
+      "live_tick": 19830,
+      "terminal_tick": 19860,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 515.93,
+      "lane": "bottom",
+      "period": 510,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        5332,
+        -5869
+      ],
+      "sample_hp": 57,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -105,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "5473463",
+      "live_tick": 19890,
+      "terminal_tick": 19920,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 516.8,
+      "lane": "bottom",
+      "period": 510,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "within-250-step",
+      "position": [
+        5238,
+        -5764
+      ],
+      "sample_hp": 262,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 30,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "14483693",
+      "live_tick": 19890,
+      "terminal_tick": 19920,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 517.07,
+      "lane": "top",
+      "period": 510,
+      "unit": "flagbearer",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        -6310,
+        4222
+      ],
+      "sample_hp": 94,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -119,
+      "killer": "npc_dota_creep_goodguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "4719758",
+      "live_tick": 19920,
+      "terminal_tick": 19950,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 517.97,
+      "lane": "bottom",
+      "period": 510,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        5341,
+        -6085
+      ],
+      "sample_hp": 87,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -261,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "10158804",
+      "live_tick": 19950,
+      "terminal_tick": 19980,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 522.4,
+      "lane": "top",
+      "period": 510,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        -6194,
+        4239
+      ],
+      "sample_hp": 113,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "gap": -117,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "10340705",
+      "live_tick": 20070,
+      "terminal_tick": 20100,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 525.7,
+      "lane": "bottom",
+      "period": 510,
+      "unit": "flagbearer",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        5791,
+        -5826
+      ],
+      "sample_hp": 14,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -462,
+      "killer": "npc_dota_creep_badguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "8749592",
+      "live_tick": 20160,
+      "terminal_tick": 20190,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 529.3,
+      "lane": "bottom",
+      "period": 510,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        5769,
+        -5646
+      ],
+      "sample_hp": 58,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "gap": -276,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "8979849",
+      "live_tick": 20280,
+      "terminal_tick": 20310,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 533.33,
+      "lane": "top",
+      "period": 510,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -4921,
+        5698
+      ],
+      "sample_hp": 138,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [
+        "SkeletonKing"
+      ],
+      "gap": -20,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "7603936",
+      "live_tick": 20400,
+      "terminal_tick": 20430,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 536.53,
+      "lane": "top",
+      "period": 510,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -5092,
+        5554
+      ],
+      "sample_hp": 133,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 361,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "6047498",
+      "live_tick": 20490,
+      "terminal_tick": 20520,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 538.07,
+      "lane": "bottom",
+      "period": 510,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        5942,
+        -5080
+      ],
+      "sample_hp": 119,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 402,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "15385345",
+      "live_tick": 20550,
+      "terminal_tick": 20580,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 538.87,
+      "lane": "bottom",
+      "period": 510,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "attack-geometry",
+      "position": [
+        6131,
+        -4720
+      ],
+      "sample_hp": 70,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [
+        "DragonKnight"
+      ],
+      "gap": -4,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "4145368",
+      "live_tick": 20550,
+      "terminal_tick": 20580,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 541.4,
+      "lane": "top",
+      "period": 540,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -4730,
+        5751
+      ],
+      "sample_hp": 133,
+      "nearby": [
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 31,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "12222845",
+      "live_tick": 20640,
+      "terminal_tick": 20670,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 542.67,
+      "lane": "bottom",
+      "period": 540,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        5783,
+        -5582
+      ],
+      "sample_hp": 72,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 703,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "9324981",
+      "live_tick": 20670,
+      "terminal_tick": 20700,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 546.4,
+      "lane": "bottom",
+      "period": 540,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "nearby-out-of-reach",
+      "position": [
+        5932,
+        -5159
+      ],
+      "sample_hp": 58,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 305,
+      "killer": "npc_dota_creep_badguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "14533428",
+      "live_tick": 20790,
+      "terminal_tick": 20820,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 550.07,
+      "lane": "top",
+      "period": 540,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -5081,
+        5777
+      ],
+      "sample_hp": 35,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "Warlock"
+      ],
+      "gap": -37,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "1755536",
+      "live_tick": 20910,
+      "terminal_tick": 20940,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 551.23,
+      "lane": "top",
+      "period": 540,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "within-250-step",
+      "position": [
+        -5576,
+        5578
+      ],
+      "sample_hp": 59,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 150,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "3048969",
+      "live_tick": 20940,
+      "terminal_tick": 20970,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 555.97,
+      "lane": "bottom",
+      "period": 540,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "both-out",
+      "position": [
+        6045,
+        -5238
+      ],
+      "sample_hp": 22,
+      "nearby": [],
+      "in_range": [],
+      "gap": 1995,
+      "killer": "npc_dota_creep_badguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "15632461",
+      "live_tick": 21090,
+      "terminal_tick": 21120,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 561.17,
+      "lane": "top",
+      "period": 540,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -5465,
+        5451
+      ],
+      "sample_hp": 257,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 242,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dragon_knight_breathe_fire",
+      "entity_id": "9587117",
+      "live_tick": 21240,
+      "terminal_tick": 21270,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 562.87,
+      "lane": "bottom",
+      "period": 540,
+      "unit": "melee",
+      "outcome": "tower",
+      "category": "both-out",
+      "position": [
+        5008,
+        -6251
+      ],
+      "sample_hp": 116,
+      "nearby": [],
+      "in_range": [],
+      "gap": 2223,
+      "killer": "npc_dota_goodguys_tower1_bot",
+      "ability": "dota_unknown",
+      "entity_id": "7915810",
+      "live_tick": 21270,
+      "terminal_tick": 21300,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 568.03,
+      "lane": "bottom",
+      "period": 540,
+      "unit": "melee",
+      "outcome": "tower",
+      "category": "both-out",
+      "position": [
+        4958,
+        -6103
+      ],
+      "sample_hp": 5,
+      "nearby": [],
+      "in_range": [],
+      "gap": 3637,
+      "killer": "npc_dota_goodguys_tower1_bot",
+      "ability": "dota_unknown",
+      "entity_id": "10536727",
+      "live_tick": 21450,
+      "terminal_tick": 21480,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 569.17,
+      "lane": "bottom",
+      "period": 540,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "both-out",
+      "position": [
+        4924,
+        -6167
+      ],
+      "sample_hp": 146,
+      "nearby": [],
+      "in_range": [],
+      "gap": 3707,
+      "killer": "npc_dota_creep_goodguys_ranged",
+      "ability": "dota_unknown",
+      "entity_id": "16302413",
+      "live_tick": 21480,
+      "terminal_tick": 21510,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 572.23,
+      "lane": "bottom",
+      "period": 570,
+      "unit": "ranged",
+      "outcome": "tower",
+      "category": "both-out",
+      "position": [
+        5294,
+        -6032
+      ],
+      "sample_hp": 8,
+      "nearby": [],
+      "in_range": [],
+      "gap": 2814,
+      "killer": "npc_dota_goodguys_tower1_bot",
+      "ability": "dota_unknown",
+      "entity_id": "4015085",
+      "live_tick": 21570,
+      "terminal_tick": 21600,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 574.97,
+      "lane": "top",
+      "period": 570,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -5986,
+        5325
+      ],
+      "sample_hp": 52,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [
+        "DragonKnight"
+      ],
+      "gap": -16,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "11895397",
+      "live_tick": 21660,
+      "terminal_tick": 21690,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 576.1,
+      "lane": "top",
+      "period": 570,
+      "unit": "ranged",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -5661,
+        5552
+      ],
+      "sample_hp": 92,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 29,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "16680271",
+      "live_tick": 21690,
+      "terminal_tick": 21720,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 581.23,
+      "lane": "top",
+      "period": 570,
+      "unit": "flagbearer",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        -5924,
+        5303
+      ],
+      "sample_hp": 11,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [],
+      "gap": 39,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "3556083",
+      "live_tick": 21840,
+      "terminal_tick": 21870,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 583.0,
+      "lane": "bottom",
+      "period": 570,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        6031,
+        -4280
+      ],
+      "sample_hp": 71,
+      "nearby": [
+        "DragonKnight"
+      ],
+      "in_range": [],
+      "gap": 584,
+      "killer": "npc_dota_hero_shadow_shaman",
+      "ability": "dota_unknown",
+      "entity_id": "738680",
+      "live_tick": 21900,
+      "terminal_tick": 21930,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 584.17,
+      "lane": "top",
+      "period": 570,
+      "unit": "melee",
+      "outcome": "nonhero",
+      "category": "attack-geometry",
+      "position": [
+        -6146,
+        4956
+      ],
+      "sample_hp": 141,
+      "nearby": [
+        "DragonKnight",
+        "Warlock"
+      ],
+      "in_range": [
+        "DragonKnight"
+      ],
+      "gap": -19,
+      "killer": "npc_dota_creep_goodguys_melee",
+      "ability": "dota_unknown",
+      "entity_id": "8866259",
+      "live_tick": 21930,
+      "terminal_tick": 21960,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    },
+    {
+      "time": 586.33,
+      "lane": "top",
+      "period": 570,
+      "unit": "melee",
+      "outcome": "enemy-deny",
+      "category": "nearby-out-of-reach",
+      "position": [
+        -5890,
+        5203
+      ],
+      "sample_hp": 27,
+      "nearby": [
+        "ShadowShaman"
+      ],
+      "in_range": [],
+      "gap": 503,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "10225128",
+      "live_tick": 21990,
+      "terminal_tick": 22020,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 591.2,
+      "lane": "top",
+      "period": 570,
+      "unit": "flagbearer",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -5223,
+        5521
+      ],
+      "sample_hp": 138,
+      "nearby": [
+        "ShadowShaman"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -268,
+      "killer": "npc_dota_hero_warlock",
+      "ability": "dota_unknown",
+      "entity_id": "787554",
+      "live_tick": 22140,
+      "terminal_tick": 22170,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 592.63,
+      "lane": "top",
+      "period": 570,
+      "unit": "melee",
+      "outcome": "tower",
+      "category": "attack-geometry",
+      "position": [
+        -5231,
+        5592
+      ],
+      "sample_hp": 260,
+      "nearby": [
+        "ShadowShaman"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -322,
+      "killer": "npc_dota_badguys_tower1_top",
+      "ability": "dota_unknown",
+      "entity_id": "3720671",
+      "live_tick": 22170,
+      "terminal_tick": 22200,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 593.6,
+      "lane": "top",
+      "period": 570,
+      "unit": "ranged",
+      "outcome": "enemy-deny",
+      "category": "attack-geometry",
+      "position": [
+        -5603,
+        5413
+      ],
+      "sample_hp": 58,
+      "nearby": [
+        "ShadowShaman"
+      ],
+      "in_range": [
+        "ShadowShaman"
+      ],
+      "gap": -28,
+      "killer": "npc_dota_hero_dragon_knight",
+      "ability": "dota_unknown",
+      "entity_id": "8177736",
+      "live_tick": 22200,
+      "terminal_tick": 22230,
+      "observed_zero_hp": true,
+      "farming_team": "Dire"
+    },
+    {
+      "time": 597.7,
+      "lane": "bottom",
+      "period": 570,
+      "unit": "melee",
+      "outcome": "own-last-hit",
+      "category": "within-250-step",
+      "position": [
+        4834,
+        -6005
+      ],
+      "sample_hp": 223,
+      "nearby": [
+        "ShadowShaman",
+        "SkeletonKing"
+      ],
+      "in_range": [],
+      "gap": 63,
+      "killer": "npc_dota_hero_skeleton_king",
+      "ability": "dota_unknown",
+      "entity_id": "4834625",
+      "live_tick": 22320,
+      "terminal_tick": 22350,
+      "observed_zero_hp": true,
+      "farming_team": "Radiant"
+    }
+  ]
+}
