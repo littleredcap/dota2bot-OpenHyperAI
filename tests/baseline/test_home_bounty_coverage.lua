@@ -561,6 +561,51 @@ for _,case in ipairs({
   local s=approachWithItem();case[2](s);assert(not bid(s));quiet(s)
  end)
 end
+-- Use a bent two-segment path with measured length. Only the length
+-- and the initial approach geometry are taken from R412.
+local function bent(s,q,length)
+ local dx,dy=q.z.x-q.a.x,q.z.y-q.a.y
+ local d=math.sqrt(dx*dx+dy*dy);local k=math.sqrt(length*length-d*d)/(2*d)
+ local mid=s.env.Vector(q.a.x+dx/2-dy*k,q.a.y+dy/2+dx*k)
+ q.cb(length,0,{q.a,mid,q.z})
+end
+local function directTrip(length)
+ local s=navScene();s.now=480.1;s.statuses[3]=1
+ s.bot.x,s.bot.y,s.bot.speed,s.bot.mode=4893,-6166,330,7
+ assert(bid(s));s.rune.Think();s.initial=deadline(s)
+ assert(#s.requests==1 and #s.actions==1);s.now=480.3
+ bent(s,s.requests[1],length);assert(deadline(s)==s.initial)
+ s.rune.Think();return s
+end
+test('R412 one measured route keeps the pickup margin',function()
+ local s=directTrip(5076.2);local cutoff=480.1+5076.2/330+3
+ assert(math.abs(deadline(s)-cutoff)<.001 and #s.requests==1)
+ s.now=497;s.bot.x,s.bot.y=1035,-4723
+ assert(bid(s));s.rune.Think();assert(s.actions[#s.actions][1]=='move')
+ s.now=498.32;s.bot.x,s.bot.y=606,-4660;s.rune.Think()
+ assert(s.actions[#s.actions][1]=='pickup')
+end)
+test('R412 expired route cannot be refreshed by polling or another callback',function()
+ local s=directTrip(5076.2);local limit=deadline(s)
+ bent(s,s.requests[1],5500)
+ for i=1,8 do s.now=s.now+1;assert(deadline(s)==limit);s.rune.Think()end
+ s.now=limit+.01;assert(not bid(s));quiet(s);assert(#s.requests==1)
+end)
+test('R412 measured path inside twenty seconds can exceed the straight estimate',function()
+ local s=directTrip(6400);assert(bid(s)and deadline(s)<=503.1 and deadline(s)>502)
+end)
+test('R412 excessive path releases without another move',function()
+ local s=directTrip(6670);assert(#s.actions==1 and not bid(s));quiet(s)
+end)
+test('R412 withdrawal still cancels a measured approach',function()
+ local s=directTrip(5076.2);s.unsafe=true;assert(not bid(s));quiet(s)
+end)
+test('R412 a confirmed probe cannot buy a second route budget',function()
+ local s=navScene();s.rune.Think();assert(deadline(s)==243)
+ s.now=240.1;s.bot.x,s.bot.y=1200,-4660;s.statuses[3]=1
+ s.rune.Think();assert(#s.requests==2)
+ bent(s,s.requests[2],710);s.now=240.3;s.rune.Think();assert(deadline(s)==243)
+end)
 for _,e in ipairs(errors)do print(e)end
 print('Home bounty bounded coverage: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'bounded home-bounty coverage regression')

@@ -699,6 +699,30 @@ test('release the window if a threat appears at submission',function()
  local s=recoveryWindow();assert(s:considerTree()==0)
  s.risk.damage=70;assert(s:issueTree()~=false and #s.actions==1)
 end)
+local function runeTrip(gift)
+ local s=setup(gift);s.env.BOT_MODE_RUNE=7;s.mode=7;s.clock=480.4;s.bot.hp=472
+ s.item.GetCastRange=function()return 165 end
+ s.treeOrder={1};s.trees[1].x=574.9
+ return s
+end
+for _,gift in ipairs({false,true})do
+ test('R412 no second walk to a tree during Rune '..tostring(gift),function()
+  local s=runeTrip(gift);s:expect(nil)
+ end)
+ test('R412 nearby tree still heals '..tostring(gift),function()
+  local s=runeTrip(gift);s.treeOrder={1,2};s.trees[2].x=165;s:expect(2)
+ end)
+ test('R412 mode changed before tree submission '..tostring(gift),function()
+  local s=runeTrip(gift);s.mode=1;assert(s.x.ConsiderItemDesire[s.item:GetName()](s.item)>0)
+  s.mode=7;assert(s.x.SetUseItem(s.item,1,'tree','test')==false and #s.actions==0)
+ end)
+ test('R412 normal walk after release '..tostring(gift),function()
+  local s=runeTrip(gift);s:expect(nil);s.mode=1;s:expect(1)
+ end)
+ test('R412 unknown range does not authorize a detour '..tostring(gift),function()
+  local s=runeTrip(gift);s.item.GetCastRange=function()return 0 end;s:expect(nil)
+ end)
+end
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R315 Tango tree selection: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R315 Tango tree regression')

@@ -368,6 +368,12 @@ local function commitRuneAttempt(candidate)
         if candidate.replacement then traceRune("rune-replaced",candidate) end
     end
     if candidate.coverage then
+        if not priorCoverage then
+            -- Only a trip first committed to a confirmed bounty may use
+            -- measured travel time. A probe retains its spawn cutoff,
+            -- including when it changes into an acquisition.
+            attempt.directAcquisition=attempt.phase=="acquire" and not attempt.navigation
+        end
         attempt.coverageStarted=priorCoverage and priorCoverage.coverageStarted or DotaTime()
         attempt.coverageHardStop=priorCoverage and priorCoverage.coverageHardStop or DotaTime()+coverageTotalBudget
         attempt.coverageThroughCycle=priorCoverage and priorCoverage.coverageThroughCycle
@@ -504,14 +510,18 @@ local function estimateRuneRoute(candidate)
     local possible=usableSpeed and math.max(nav.speed,currentSpeed)*math.max(0,at-nav.at)+contactRange or -1
     if nav.length and moved<=possible
         and candidate.location.x==nav.goal.x and candidate.location.y==nav.goal.y then
-        if candidate.coverage and nav.at+nav.length/nav.speed>attempt.deadline then
+        local travel=nav.length/nav.speed
+        local deadline=math.max(attempt.deadline,nav.at+travel+3)
+        if candidate.coverage then
+            deadline=attempt.directAcquisition and math.min(attempt.coverageStarted+travel+3,attempt.coverageHardStop)
+                or attempt.deadline
+        end
+        if candidate.coverage and (nav.at+travel>deadline or travel>coverageWalkBudget) then
             attempt.coverageClosed="route-arrival-too-late"
             candidate.coverageRejected=true
             traceRune("coverage-route-too-late",candidate)
             return
         end
-        local deadline=candidate.coverage and attempt.deadline
-            or math.max(attempt.deadline,nav.at+nav.length/nav.speed+3)
         if deadline==deadline and deadline<math.huge then
             attempt.deadline=deadline
             candidate.deadline=deadline

@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "cb00c92f724422554fc1379ba8d884ea79a175e7",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "ffad18b2b6d085f8ccde621e2a98dcbaaf4794863831f4eaf365b13e512fa0df",
+      "resultSha256": "f8644ba8d2d7549ff43d647cb4462deb8a1c527b46c8fa390eb39075bc1f3ab7",
+      "issues": [
+        "R412 use the initial measured path for direct home bounty travel within the original walk and episode budgets, without renewing probes."
+      ],
+      "operations": [
+        {
+          "startLine": 370,
+          "before": [],
+          "after": [
+            "        if not priorCoverage then\r\n",
+            "            -- Only a trip first committed to a confirmed bounty may use\r\n",
+            "            -- measured travel time. A probe retains its spawn cutoff,\r\n",
+            "            -- including when it changes into an acquisition.\r\n",
+            "            attempt.directAcquisition=attempt.phase==\"acquire\" and not attempt.navigation\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 506,
+          "before": [
+            "        if candidate.coverage and nav.at+nav.length/nav.speed>attempt.deadline then\r\n"
+          ],
+          "after": [
+            "        local travel=nav.length/nav.speed\r\n",
+            "        local deadline=math.max(attempt.deadline,nav.at+travel+3)\r\n",
+            "        if candidate.coverage then\r\n",
+            "            deadline=attempt.directAcquisition and math.min(attempt.coverageStarted+travel+3,attempt.coverageHardStop)\r\n",
+            "                or attempt.deadline\r\n",
+            "        end\r\n",
+            "        if candidate.coverage and (nav.at+travel>deadline or travel>coverageWalkBudget) then\r\n"
+          ]
+        },
+        {
+          "startLine": 512,
+          "before": [
+            "        local deadline=candidate.coverage and attempt.deadline\r\n",
+            "            or math.max(attempt.deadline,nav.at+nav.length/nav.speed+3)\r\n"
+          ],
+          "after": []
+        }
+      ]
+    },
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "6efcd80b3550e6f198650184b5c0578146aa6fef7088d191f266e4cf5ebd0886",
+      "resultSha256": "55becb4a90278a5d9c2479ada78dc28670927303e03e0db624ceed1523a13245",
+      "issues": [
+        "R412 prevent out-of-range Tango tree walks from overriding early rune movement at both selection and submission."
+      ],
+      "operations": [
+        {
+          "startLine": 778,
+          "before": [],
+          "after": [
+            "    elseif at>0 and at<600 and BOT_MODE_RUNE~=nil and bot:GetActiveMode()==BOT_MODE_RUNE then\r\n",
+            "        -- Tree orders outside cast range replace the approach with a\r\n",
+            "        -- second walk. In-range healing above remains available, and\r\n",
+            "        -- the same gate runs again just before the item order.\r\n",
+            "        reason=\"rune-walk\"\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

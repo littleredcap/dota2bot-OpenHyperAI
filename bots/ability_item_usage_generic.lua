@@ -776,6 +776,11 @@ local function tangoTreeAllowed(item,tree,loc,distance)
     local reason
     if withdrawing then
         reason="withdrawal"
+    elseif at>0 and at<600 and BOT_MODE_RUNE~=nil and bot:GetActiveMode()==BOT_MODE_RUNE then
+        -- Tree orders outside cast range replace the approach with a
+        -- second walk. In-range healing above remains available, and
+        -- the same gate runs again just before the item order.
+        reason="rune-walk"
     elseif J.TangoApproachesEnemy(bot,loc,distance,range) then
         reason="approach-enemy"
     else
