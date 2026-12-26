@@ -4389,6 +4389,63 @@ local function exposedAttack(bot,risk,selected)
     if close then return target and "ranged-crossfire" or "empty-attack-crossfire",target end
 end
 
+function J.GetAttackDamageToCreep( bot )
+	if bot:GetItemSlotType(bot:FindItemSlot("item_quelling_blade")) == ITEM_SLOT_TYPE_MAIN
+	then
+		if bot:GetAttackRange() > 310 or bot:GetUnitName() == "npc_dota_hero_templar_assassin"
+		then
+			return bot:GetAttackDamage() + 4;
+		else
+			return bot:GetAttackDamage() + 8;
+		end
+	end
+	if bot:FindItemSlot("item_bfury") >= 0
+	then
+		return bot:GetAttackDamage() + 15;
+	end
+	return bot:GetAttackDamage();
+end
+
+-- Tower focus is a live observation, not an old projectile or a guess
+-- about which creep might tank next. Only an immediately executable hit
+-- on the selected unit can justify stopping inside the firing area.
+local function readyTowerFarmHit(bot,unit)
+    if bot:IsDisarmed() or bot:IsHexed() or unit:IsInvulnerable() or unit:IsAttackImmune()
+        or GetUnitToUnitDistance(bot,unit)>J.GetAttackContactRange(bot,unit)
+        or GameTime()-bot:GetLastAttackTime()<bot:GetSecondsPerAttack()-bot:GetAttackPoint()/bot:GetAttackSpeed() then return false end
+    local enemy=unit:GetTeam()==GetOpposingTeam()
+    if not enemy and unit:GetHealth()*2>=unit:GetMaxHealth() then return false end
+    local delay=J.GetAttackProDelayTime(bot,unit)
+    local damage=bot:GetAttackDamage()
+    if enemy then
+        damage=J.GetAttackDamageToCreep(bot)+J.GetMortalStrikeBonus(bot)
+        local _,_,magic=observedGuaranteedAttackBonus(bot)
+        if magic>0 then
+            local incoming=J.GetVisibleLaneAttackDamage(unit,delay)
+            local hp=unit:GetHealth()+unit:GetHealthRegen()*delay-incoming
+            return hp>0 and unit:GetActualIncomingDamage(damage,DAMAGE_TYPE_PHYSICAL)
+                +unit:GetActualIncomingDamage(magic,DAMAGE_TYPE_MAGICAL)>=hp
+        end
+    end
+    return J.WillKillTarget(unit,damage,DAMAGE_TYPE_PHYSICAL,delay,true)
+end
+
+local function towerFarmExit(bot,risk,at,selected)
+    if (risk.towerDamage or 0)<=0 or risk.disengage or J.CanNotUseAction(bot)
+        or bot:IsRooted() or J.IsAttacking(bot) or J.HasAbilityCommitment(bot) then return end
+    local mode=bot:GetActiveMode()
+    if mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_LANING and mode~=BOT_MODE_ATTACK then return end
+    local receipt=type(selected)=="table" and selected.sideSafety and selected
+    if receipt and (not receipt.towerFarm or not freshRetreatSelection(bot,receipt,at)) then return end
+    local unit=bot:GetTarget() or bot:GetAttackTarget() or (receipt and receipt.towerFarm)
+    if not unit or unit:IsNull() or not unit:CanBeSeen() or not unit:IsAlive() or not isUnownedLaneCreep(unit)
+        or (receipt and receipt.towerFarm~=unit) or readyTowerFarmHit(bot,unit) then return end
+    local locked=bot:GetAttackTarget()
+    if locked and locked~=unit and not locked:IsNull() and locked:CanBeSeen() and locked:IsAlive() then return end
+    local point=selectLaneRetreatWaypoint(bot,nil,risk)
+    if point then return {destination=point,reason="tower-farm-exit",towerFarm=unit,pickedAt=at} end
+end
+
 -- Ordinary safety is independent of a farm target, hero name and attack
 -- target bookkeeping. Preserve commitments and ready economic opportunities;
 -- the original writer retains the existing emergency priority.
@@ -4468,10 +4525,13 @@ local function continueSideSafety(bot,risk,at,leg)
     if leg.started==at then
         return sideSafetyIntent({destination=leg.destination,reason="finish-retreat-leg",justSubmitted=true})
     end
+    -- While a tower is still targeting us, the old reserve forecast cannot
+    -- release a walk for a speculative creep. Keep arrival and deadline finite.
+    local focused=(risk.towerDamage or 0)>0
     -- A ready nearby creep needs a short attack, not a full 600-unit
     -- re-entry walk. Release when the current window protects that economy;
     -- do not use an impossible attack while disabled as a movement veto.
-    if not risk.disengage and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve
+    if not focused and not risk.disengage and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve
         and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)
         and not bot:IsHexed() and not bot:IsDisarmed() and not J.HasAbilityCommitment(bot)
         and J.HasLaningCreepShot(bot,0.1,true) then
@@ -4489,7 +4549,7 @@ local function continueSideSafety(bot,risk,at,leg)
     local protectSalve=(risk.heroDamage or 0)>0 and (risk.recoveryBreakDamage or 0)>0
         and bot:HasModifier("modifier_flask_healing")
     if not arrived and at<leg.deadline and not risk.disengage and not leg.requiresClearance
-        and not protectSalve and not protectHex
+        and not focused and not protectSalve and not protectHex
         and (risk.heroObservationHorizon==laneTradeRiskWindow or (risk.heroDamage or 0)>0)
         and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve then
         local window=laneTradeRiskWindow+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
@@ -4552,6 +4612,8 @@ local function laneTradeExit(bot,risk,at,selected)
         bot.publicSummonTowerStep=nil
         return exit
     end
+    local farm=towerFarmExit(bot,risk,at,selected)
+    if farm or (type(selected)=="table" and selected.towerFarm) then return sideSafetyIntent(farm) end
     if not previous and bot.publicLaneRelease then
         local exit=checkLaneReturn(bot,risk,at,selected)
         if exit then return sideSafetyIntent(exit) end
@@ -4672,6 +4734,7 @@ function J.ShouldDisengageLane(bot, selected)
     local teleporting=bot:HasModifier("modifier_teleporting")
     local old = bot.publicLaneThreat
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
+        and (old.risk.towerDamage or 0)<=0
         and old.teleporting==teleporting and type(bot.publicLaneFieldExit)~="table"
         and not bot:HasModifier("modifier_sniper_assassinate")
         and not bot.publicLaneRelease and not (old.risk.laneExit and old.risk.laneExit.laneReturn)

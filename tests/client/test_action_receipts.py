@@ -5,7 +5,7 @@ sys.path.insert(0,str(ROOT/'scripts/diagnostics'))
 from action_receipts import instrument,code_mask,install_sink
 LUA=os.environ.get('LUA',r'D:\workspace\OpenHyperAI\temp_build\tools\lua-5.1.5\lua5.1.exe')
 FROZEN=pathlib.Path(os.environ.get('RECEIPT_BOTS',r'D:\workspace\OpenHyperAI\temp_build\offline401\receipt-bots'))
-BASE=pathlib.Path(os.environ.get('RECEIPT_BASE',r'D:\workspace\OpenHyperAI\temp_build\r400-xingyi-same-version-normal\frozen\bots'))
+BASE=pathlib.Path(os.environ.get('RECEIPT_BASE',ROOT/'bots'))
 quote=lambda s:json.dumps(s,ensure_ascii=False)
 def lua(code):
  p=subprocess.run([LUA,'-'],input=code,text=True,encoding='utf8',capture_output=True,cwd=ROOT)
@@ -81,7 +81,7 @@ class Lexer(unittest.TestCase):
   with self.assertRaises(AssertionError):instrument('bot:Action_MoveToLocation(bot:Action_ClearActions(true))','nested.lua')
  def test_all_current_frozen_sources_are_covered(self):
   proofs=[instrument(p.read_text(encoding='utf8'),p.relative_to(BASE).as_posix())[1]for p in BASE.rglob('*.lua')]
-  self.assertEqual(len(proofs),76);self.assertEqual(sum(p['actionSites']for p in proofs),422)
+  self.assertEqual(len(proofs),76);self.assertEqual(sum(p['actionSites']for p in proofs),423)
 
 class Semantics(unittest.TestCase):
  def test_default_off_query_and_argument_order(self):equivalence('return bot:Action_MoveToLocation(mark("x"),mark("y"))')

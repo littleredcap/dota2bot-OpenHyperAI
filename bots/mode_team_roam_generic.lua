@@ -23,6 +23,7 @@ local cAbility = nil;
 local targetUnit = nil;
 local jointCreep
 local selectedRetreat = false;
+local edgeStep
 
 -- Accept a pending intent only under the actual selected executor. An
 -- already-active mode need not receive another native OnStart. This
@@ -579,6 +580,7 @@ function OnStart()
 end
 
 function OnEnd()
+    edgeStep=nil
     coveredSwing=nil
     local receipt=type(selectedRetreat)=="table" and selectedRetreat.selectionHandoff
     if type(receipt)=="table" then receipt.used=true end
@@ -794,6 +796,48 @@ local function reserveCoverTick(unit)
     return true
 end
 
+-- Clip an uncovered walk at the tower boundary. A moving creep can
+-- come to us. Never issue an attack order that can chase it past the edge.
+-- Recompute from visible geometry on every selection and submission.
+local function towerFarmEdge(unit)
+    if unit:GetTeam()~=GetOpposingTeam() or not J.IsUnownedLaneCreep(unit)
+        or bot:GetAttackRange()>=326 or not J.RequiresLaneRetreatRoute(bot)
+        or J.IsAttacking(bot) or DotaTime()>=600 then return end
+    local reach=J.GetAttackContactRange(bot,unit)
+    local distance=GetUnitToUnitDistance(bot,unit)
+    if distance<=reach then return end
+    local limit=distance-reach
+    local exposed=false
+    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
+        if J.IsValidBuilding(tower) and openingEnemyTower(tower)
+            and not tower:IsDisarmed() and not tower:IsStunned() then
+            local tank=tower:GetAttackTarget()
+            if not tank or tank==bot or tank:IsNull() or not tank:CanBeSeen() or not tank:IsAlive() then
+                local radius=J.GetAttackContactRange(tower,bot)
+                local free=GetUnitToUnitDistance(bot,tower)-radius
+                if free>0 and free<=limit then
+                    local a,b,c=bot:GetLocation(),unit:GetLocation(),tower:GetLocation()
+                    local k=1-reach/distance
+                    local x,y=a.x+k*(b.x-a.x)-c.x,a.y+k*(b.y-a.y)-c.y
+                    if x*x+y*y<=radius*radius then
+                        limit=free
+                        exposed=true
+                    end
+                end
+            end
+        end
+    end
+    if not exposed then return end
+    if edgeStep and edgeStep.unit==unit and DotaTime()>=edgeStep.deadline then return "skip" end
+    if not J.IsRunning(unit) or unit:IsRooted() or unit:IsStunned()
+        or not unit:IsFacingLocation(bot:GetLocation(),30) then return "skip" end
+    local closing=unit:GetCurrentMovementSpeed()*math.cos(math.rad(30))
+    if closing<=0 or distance-reach-limit>closing*bot:GetSecondsPerAttack() then return "skip" end
+    local point=J.GetLocationTowardDistanceLocation(bot,unit:GetLocation(),math.max(0,limit-1))
+    if not IsLocationPassable(point) then return "skip" end
+    return "edge",point
+end
+
 function X.SubmitSelectedAttack(unit, source)
     local blocked=bot:IsDisarmed() or bot:IsHexed() or X.WillBreakInvisible(bot)
         or bot:GetCurrentActionType()==BOT_ACTION_TYPE_DELAY
@@ -839,6 +883,22 @@ function X.SubmitSelectedAttack(unit, source)
         releaseSelection(unit)
         return false
     end
+    if source=="selected" or source=="tower-creep" then
+        local edge,point=towerFarmEdge(unit)
+        if edge then
+            if edge=="skip" then releaseSelection(unit);return false end
+            if J.CanNotUseAction(bot) or bot:IsRooted() or J.HasAbilityCommitment(bot) then return false end
+            if edgeStep and edgeStep.unit==unit then return false end
+            edgeStep={unit=unit,deadline=DotaTime()+bot:GetSecondsPerAttack()}
+            if bot.xingyiLaneSafetyTrace then
+                print(string.format("[XY tower-edge] t=%.3f hero=%s creep=%s distance=%.1f step=%.1f",
+                    DotaTime(),botName,unit:GetUnitName(),GetUnitToUnitDistance(bot,unit),GetUnitToLocationDistance(bot,point)))
+            end
+            bot:Action_MoveToLocation(point)
+            return false
+        end
+    end
+    edgeStep=nil
     if reserveCoverTick(unit) then return false end
     bot:Action_AttackUnit(unit,true)
     return true
@@ -1390,26 +1450,7 @@ function X.IsValid(nUnit)
 end
 
 
-function X.GetAttackDamageToCreep( bot )
-	
-	if bot:GetItemSlotType(bot:FindItemSlot("item_quelling_blade")) == ITEM_SLOT_TYPE_MAIN
-	then
-		if bot:GetAttackRange() > 310 or bot:GetUnitName() == "npc_dota_hero_templar_assassin"
-		then
-			return bot:GetAttackDamage() + 4;
-		else
-			return bot:GetAttackDamage() + 8;
-		end
-	end
-	
-	if bot:FindItemSlot("item_bfury") >= 0
-	then
-		return bot:GetAttackDamage() + 15;
-	end
-	
-	return bot:GetAttackDamage();
-end
-
+X.GetAttackDamageToCreep = J.GetAttackDamageToCreep
 
 function X.CanNotUseAttack(bot)
 
@@ -1568,6 +1609,7 @@ function X.CanBeAttacked(unit)
 					  and unit:GetHealth()/unit:GetMaxHealth() < 0.5 ) )
 			and not exposedDenyApproach(unit)
             and not exposedTowerAttack(unit)
+            and towerFarmEdge(unit)~="skip"
 
 end
 

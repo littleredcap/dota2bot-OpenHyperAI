@@ -604,6 +604,177 @@ test('R442 stale walk is not reissued',function()
  local s=lostPressure(true);lostPick(s);step(s,.15);receive(s,1);s.roam.Think()
  assert(#s.movements()==0)
 end)
+-- R446. Positions come from the trace. Hull radii, attack rolls, facing
+-- and updates to tower focus are controlled, not additional replay facts.
+local function towerFarm()
+ local s=lostPressure(true,true)
+ s.clock,s.game=437.367,599.433
+ local b=s.bot.v
+ b.x,b.y,b.hp,b.maxhp,b.range,b.damage,b.regen=-5150,5528,645,1160,150,75,40
+ b.name,b.interval,b.point,b.speed,b.move='npc_dota_hero_dragon_knight',1.28,.5,1.25,355
+ b.boundRadius,b.last=24,597
+ s.tower.v.tower,s.tower.v.building,s.tower.v.boundRadius,s.tower.v.damage=true,true,64,84.5
+ s.tower.v.interval=.95
+ s.tower.v.name='npc_dota_badguys_tower1_top'
+ s.env.ACTIVITY_RUN=1502
+ s.flag=s.unit{team=2,name='npc_dota_creep_goodguys_flagbearer',pid=-1,x=-4950,y=5429,
+   hp=109,maxhp=550,regen=20,boundRadius=16}
+ return s
+end
+local function retreat(s)
+ lostPick(s);s.roam.Think();assert(#s.movements()==1)
+ local leg=assert(s.bot.publicLaneRetreat)
+ step(s,.2)
+ local b=s.bot.v;b.mode,b.action,b.x,b.y,b.hp=16,2,-5139,5483,647
+ return leg
+end
+test('R446 437.567 reserve alone cannot cancel retreat',function()
+ local s=towerFarm();local leg=retreat(s)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.towerDamage>176 and r.towerDamage<178)
+ assert(r.laneExit and s.bot.publicLaneRetreat==leg)
+ assert(s.roam.GetDesire()==1.1);s.roam.Think();assert(#s.movements()==1)
+end)
+test('R446 empty attack timer cannot cancel movement',function()
+ local s=towerFarm();local leg=retreat(s)
+ s.bot.v.last=s.game;s.flag.v.x,s.flag.v.hp=-5070,10;s.friendly={s.flag}
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.laneExit and s.bot.publicLaneRetreat==leg)
+end)
+test('R446 visible tower retarget releases on recovery',function()
+ local s=towerFarm();retreat(s);s.tower.v.attackTarget=s.flag
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not r.laneExit and not s.bot.publicLaneRetreat)
+end)
+test('R446 deadline remains bounded despite focus',function()
+ local s=towerFarm();local leg=retreat(s);step(s,leg.deadline-s.clock+.01)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not r.laneExit and not s.bot.publicLaneRetreat)
+end)
+local function chase()
+ local s=towerFarm();local b=s.bot.v
+ b.mode,b.action,b.target,b.x,b.y,b.hp=16,4,s.flag,-5145,5288,665
+ s.friendly={s.flag}
+ return s
+end
+local function leave(s)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.laneExit and r.laneExit.reason=='tower-farm-exit','missing farm exit')
+ assert(s.roam.GetDesire()==1.1)
+end
+test('R446 438.133 walking deny in active TeamRoam',function()
+ local s=chase();leave(s);s.roam.Think()
+ assert(#s.movements()==1 and not s.bot:GetTarget())
+end)
+test('R446 468.033 after releasing flag do not chase ranged',function()
+ local s=chase();local b=s.bot.v;b.x,b.y,b.action,b.hp,b.last=-5710,5428,1,780,s.game-.36
+ b.target=s.unit{team=3,pid=-1,x=-5271,y=5633,hp=19,maxhp=300,name='npc_dota_creep_badguys_ranged'}
+ b.activity,b.cycle,b.attackTarget=1503,.94,s.unit{dead=true}
+ leave(s);s.roam.Think();assert(#s.movements()==1)
+end)
+test('R446 adverse regen on a deny',function()
+ local s=chase();s.flag.v.x,s.flag.v.hp=-5080,74;leave(s)
+end)
+test('R446 ready deny no walk',function()
+ local s=chase();s.flag.v.x,s.flag.v.hp=-5080,31
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R446 contact while on cooldown',function()
+ local s=chase();s.flag.v.x,s.flag.v.hp,s.bot.v.last=-5080,31,s.game;leave(s)
+end)
+for _,row in ipairs({
+ {'tower switches',function(s)s.tower.v.attackTarget=s.flag end},
+ {'new hero',function(s)s.bot.v.target=s.dk end},
+ {'new creep',function(s)s.bot.v.target=s.creep end},
+ {'target gone',function(s)fog(s.flag)end},
+ {'cast',function(s)s.bot.v.casting=true end},
+ {'queue',function(s)s.bot.v.queued=1 end},
+ {'windup',function(s)s.bot.v.activity=1503 end},
+ {'timely hit',function(s)s.flag.v.x,s.flag.v.hp=-5080,31 end},
+ {'blocked route',function(s)s.env.IsLocationPassable=function()return false end end},
+
+}) do
+ test('R446 recheck '..row[1],function()
+  local s=chase();leave(s);step(s,.033);row[2](s);s.roam.Think()
+  assert(#s.movements()==0)
+ end)
+end
+test('R446 stale selection before entering TeamRoam',function()
+ local s=chase();s.bot.v.mode=1;leave(s);step(s,.2);receive(s,1)
+ s.roam.Think();assert(#s.movements()==0)
+end)
+test('R446 already received still rechecks late first Think',function()
+ local s=chase();leave(s);step(s,.2);s.roam.Think()
+ assert(#s.movements()==1)
+end)
+local function approach()
+ local s=chase();local b=s.bot.v
+ b.x,b.y,b.hp=-5776,5344,768
+ s.clock,s.game=466.9,628.967
+ s.tower.v.attackTarget=nil
+ local c=s.flag.v
+ c.team,c.name,c.x,c.y,c.hp,c.regen=3,'npc_dota_creep_badguys_flagbearer',-5535,5648,72,4
+ c.activity,c.move,c.approaching=1502,355,true
+ function s.flag:IsFacingLocation()return c.approaching end
+ s.nearby,s.friendly={s.flag},{}
+ return s
+end
+test('R446 incoming flag capped step then in-place hit',function()
+ local s=approach()
+ s.x.SubmitSelectedAttack(s.flag,'selected')
+ local p=assert(s.movements()[1],'unbounded attack walk')
+ assert(s.env.GetUnitToLocationDistance(s.tower,p)>788)
+ assert(s.env.GetUnitToLocationDistance(s.bot,p)<70)
+ step(s,.033);s.x.SubmitSelectedAttack(s.flag,'selected');assert(#s.movements()==1)
+ s.bot.v.x,s.bot.v.y=p.x,p.y
+ step(s,.58);s.flag.v.x,s.flag.v.y=-5629,5529
+ assert(s.x.SubmitSelectedAttack(s.flag,'selected'))
+ assert(#s.movements()==1 and s.actions[#s.actions][1]=='attack')
+end)
+for _,row in ipairs({
+ {'stationary',function(s)s.flag.v.activity=0 end},
+ {'fleeing',function(s)s.flag.v.approaching=false end},
+ {'too slow',function(s)s.flag.v.move=20 end},
+ {'rooted',function(s)s.flag.v.rooted=true end},
+ {'blocked',function(s)s.env.IsLocationPassable=function()return false end end},
+})do
+ test('R446 skip uncovered walk '..row[1],function()
+  local s=approach();row[2](s)
+  assert(not s.x.CanBeAttacked(s.flag));assert(not s.x.SubmitSelectedAttack(s.flag,'selected'))
+  assert(#s.movements()==0)
+ end)
+end
+test('R446 tower occupied by visible ally',function()
+ local s=approach();s.tower.v.attackTarget=s.unit{team=2,pid=-1}
+ assert(s.x.SubmitSelectedAttack(s.flag,'selected'))
+end)
+test('R446 covered in-place attack with blade',function()
+ local s=approach();s.bot.v.items={item_quelling_blade=1}
+ s.tower.v.attackTarget=s.bot;s.flag.v.x,s.flag.v.y,s.flag.v.hp=-5690,5450,79
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R446 467.467 ongoing windup survives tower focus',function()
+ local s=approach();s.tower.v.attackTarget=s.bot
+ s.bot.v.activity,s.bot.v.attackTarget,s.bot.v.cycle=1503,s.flag,.27
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R446 hidden tower not consulted',function()
+ local s=approach();fog(s.tower);assert(s.x.SubmitSelectedAttack(s.flag,'selected'))
+end)
+test('R446 no mid takeover',function()
+ local s=approach();s.bot.GetAssignedLane=function()return 2 end
+ assert(s.x.SubmitSelectedAttack(s.flag,'selected'))
+end)
+test('R446 no indefinite edge reservation',function()
+ local s=approach();s.x.SubmitSelectedAttack(s.flag,'selected')
+ step(s,1.4);assert(not s.x.CanBeAttacked(s.flag))
+ s.flag.v.x,s.flag.v.y=-5700,5400
+ assert(s.x.CanBeAttacked(s.flag))
+end)
+test('R446 edge does not interrupt active attack',function()
+ local s=approach();s.bot.v.activity,s.bot.v.attackTarget=1503,s.flag
+ s.x.SubmitSelectedAttack(s.flag,'selected');assert(#s.movements()==0)
+end)
 if #failed>0 then print(passed..' passed, '..#failed..' failed')end
 if #failed>0 then error(table.concat(failed,'\n'))end
 print('PASS creep control approach '..passed)

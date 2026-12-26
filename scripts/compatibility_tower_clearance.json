@@ -1,0 +1,250 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "4f9a6c16e67ebadabbbdd58d681ef835645b7cb3",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "faae5cd35039fca896d18a9ff6d30c523ce57f909391ed905cfb2f7fdc8a9f09",
+      "resultSha256": "4bef7970384b97d6dac1be0b3bf1df50780695825660e7fb80ba5f0ec13861c6",
+      "issues": [
+        "R446 437.567 early exit release under continuing tower focus and 468.033 second creep chase during recovery"
+      ],
+      "operations": [
+        {
+          "startLine": 4391,
+          "before": [],
+          "after": [
+            "function J.GetAttackDamageToCreep( bot )\r\n",
+            "\tif bot:GetItemSlotType(bot:FindItemSlot(\"item_quelling_blade\")) == ITEM_SLOT_TYPE_MAIN\r\n",
+            "\tthen\r\n",
+            "\t\tif bot:GetAttackRange() > 310 or bot:GetUnitName() == \"npc_dota_hero_templar_assassin\"\r\n",
+            "\t\tthen\r\n",
+            "\t\t\treturn bot:GetAttackDamage() + 4;\r\n",
+            "\t\telse\r\n",
+            "\t\t\treturn bot:GetAttackDamage() + 8;\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\tif bot:FindItemSlot(\"item_bfury\") >= 0\r\n",
+            "\tthen\r\n",
+            "\t\treturn bot:GetAttackDamage() + 15;\r\n",
+            "\tend\r\n",
+            "\treturn bot:GetAttackDamage();\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- Tower focus is a live observation, not an old projectile or a guess\r\n",
+            "-- about which creep might tank next. Only an immediately executable hit\r\n",
+            "-- on the selected unit can justify stopping inside the firing area.\r\n",
+            "local function readyTowerFarmHit(bot,unit)\r\n",
+            "    if bot:IsDisarmed() or bot:IsHexed() or unit:IsInvulnerable() or unit:IsAttackImmune()\r\n",
+            "        or GetUnitToUnitDistance(bot,unit)>J.GetAttackContactRange(bot,unit)\r\n",
+            "        or GameTime()-bot:GetLastAttackTime()<bot:GetSecondsPerAttack()-bot:GetAttackPoint()/bot:GetAttackSpeed() then return false end\r\n",
+            "    local enemy=unit:GetTeam()==GetOpposingTeam()\r\n",
+            "    if not enemy and unit:GetHealth()*2>=unit:GetMaxHealth() then return false end\r\n",
+            "    local delay=J.GetAttackProDelayTime(bot,unit)\r\n",
+            "    local damage=bot:GetAttackDamage()\r\n",
+            "    if enemy then\r\n",
+            "        damage=J.GetAttackDamageToCreep(bot)+J.GetMortalStrikeBonus(bot)\r\n",
+            "        local _,_,magic=observedGuaranteedAttackBonus(bot)\r\n",
+            "        if magic>0 then\r\n",
+            "            local incoming=J.GetVisibleLaneAttackDamage(unit,delay)\r\n",
+            "            local hp=unit:GetHealth()+unit:GetHealthRegen()*delay-incoming\r\n",
+            "            return hp>0 and unit:GetActualIncomingDamage(damage,DAMAGE_TYPE_PHYSICAL)\r\n",
+            "                +unit:GetActualIncomingDamage(magic,DAMAGE_TYPE_MAGICAL)>=hp\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return J.WillKillTarget(unit,damage,DAMAGE_TYPE_PHYSICAL,delay,true)\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function towerFarmExit(bot,risk,at,selected)\r\n",
+            "    if (risk.towerDamage or 0)<=0 or risk.disengage or J.CanNotUseAction(bot)\r\n",
+            "        or bot:IsRooted() or J.IsAttacking(bot) or J.HasAbilityCommitment(bot) then return end\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    if mode~=BOT_MODE_TEAM_ROAM and mode~=BOT_MODE_LANING and mode~=BOT_MODE_ATTACK then return end\r\n",
+            "    local receipt=type(selected)==\"table\" and selected.sideSafety and selected\r\n",
+            "    if receipt and (not receipt.towerFarm or not freshRetreatSelection(bot,receipt,at)) then return end\r\n",
+            "    local unit=bot:GetTarget() or bot:GetAttackTarget() or (receipt and receipt.towerFarm)\r\n",
+            "    if not unit or unit:IsNull() or not unit:CanBeSeen() or not unit:IsAlive() or not isUnownedLaneCreep(unit)\r\n",
+            "        or (receipt and receipt.towerFarm~=unit) or readyTowerFarmHit(bot,unit) then return end\r\n",
+            "    local locked=bot:GetAttackTarget()\r\n",
+            "    if locked and locked~=unit and not locked:IsNull() and locked:CanBeSeen() and locked:IsAlive() then return end\r\n",
+            "    local point=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "    if point then return {destination=point,reason=\"tower-farm-exit\",towerFarm=unit,pickedAt=at} end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 4470,
+          "before": [],
+          "after": [
+            "    -- While a tower is still targeting us, the old reserve forecast cannot\r\n",
+            "    -- release a walk for a speculative creep. Keep arrival and deadline finite.\r\n",
+            "    local focused=(risk.towerDamage or 0)>0\r\n"
+          ]
+        },
+        {
+          "startLine": 4473,
+          "before": [
+            "    if not risk.disengage and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve\r\n"
+          ],
+          "after": [
+            "    if not focused and not risk.disengage and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve\r\n"
+          ]
+        },
+        {
+          "startLine": 4491,
+          "before": [
+            "        and not protectSalve and not protectHex\r\n"
+          ],
+          "after": [
+            "        and not focused and not protectSalve and not protectHex\r\n"
+          ]
+        },
+        {
+          "startLine": 4554,
+          "before": [],
+          "after": [
+            "    local farm=towerFarmExit(bot,risk,at,selected)\r\n",
+            "    if farm or (type(selected)==\"table\" and selected.towerFarm) then return sideSafetyIntent(farm) end\r\n"
+          ]
+        },
+        {
+          "startLine": 4674,
+          "before": [],
+          "after": [
+            "        and (old.risk.towerDamage or 0)<=0\r\n"
+          ]
+        }
+      ]
+    },
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "6f64de83f0460a35238356ff26eba76a7683a8234f1afd5726ee458893e5d7b8",
+      "resultSha256": "21619ee2b597fe0ac46e65d42c46ac0292476557155ca42f344ce4d938d13e90",
+      "issues": [
+        "R446 466.9 approaching flag with no allied tank needs an outside contact point before issuing the attack"
+      ],
+      "operations": [
+        {
+          "startLine": 25,
+          "before": [],
+          "after": [
+            "local edgeStep\r\n"
+          ]
+        },
+        {
+          "startLine": 581,
+          "before": [],
+          "after": [
+            "    edgeStep=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 796,
+          "before": [],
+          "after": [
+            "-- Clip an uncovered walk at the tower boundary. A moving creep can\r\n",
+            "-- come to us. Never issue an attack order that can chase it past the edge.\r\n",
+            "-- Recompute from visible geometry on every selection and submission.\r\n",
+            "local function towerFarmEdge(unit)\r\n",
+            "    if unit:GetTeam()~=GetOpposingTeam() or not J.IsUnownedLaneCreep(unit)\r\n",
+            "        or bot:GetAttackRange()>=326 or not J.RequiresLaneRetreatRoute(bot)\r\n",
+            "        or J.IsAttacking(bot) or DotaTime()>=600 then return end\r\n",
+            "    local reach=J.GetAttackContactRange(bot,unit)\r\n",
+            "    local distance=GetUnitToUnitDistance(bot,unit)\r\n",
+            "    if distance<=reach then return end\r\n",
+            "    local limit=distance-reach\r\n",
+            "    local exposed=false\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do\r\n",
+            "        if J.IsValidBuilding(tower) and openingEnemyTower(tower)\r\n",
+            "            and not tower:IsDisarmed() and not tower:IsStunned() then\r\n",
+            "            local tank=tower:GetAttackTarget()\r\n",
+            "            if not tank or tank==bot or tank:IsNull() or not tank:CanBeSeen() or not tank:IsAlive() then\r\n",
+            "                local radius=J.GetAttackContactRange(tower,bot)\r\n",
+            "                local free=GetUnitToUnitDistance(bot,tower)-radius\r\n",
+            "                if free>0 and free<=limit then\r\n",
+            "                    local a,b,c=bot:GetLocation(),unit:GetLocation(),tower:GetLocation()\r\n",
+            "                    local k=1-reach/distance\r\n",
+            "                    local x,y=a.x+k*(b.x-a.x)-c.x,a.y+k*(b.y-a.y)-c.y\r\n",
+            "                    if x*x+y*y<=radius*radius then\r\n",
+            "                        limit=free\r\n",
+            "                        exposed=true\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not exposed then return end\r\n",
+            "    if edgeStep and edgeStep.unit==unit and DotaTime()>=edgeStep.deadline then return \"skip\" end\r\n",
+            "    if not J.IsRunning(unit) or unit:IsRooted() or unit:IsStunned()\r\n",
+            "        or not unit:IsFacingLocation(bot:GetLocation(),30) then return \"skip\" end\r\n",
+            "    local closing=unit:GetCurrentMovementSpeed()*math.cos(math.rad(30))\r\n",
+            "    if closing<=0 or distance-reach-limit>closing*bot:GetSecondsPerAttack() then return \"skip\" end\r\n",
+            "    local point=J.GetLocationTowardDistanceLocation(bot,unit:GetLocation(),math.max(0,limit-1))\r\n",
+            "    if not IsLocationPassable(point) then return \"skip\" end\r\n",
+            "    return \"edge\",point\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 841,
+          "before": [],
+          "after": [
+            "    if source==\"selected\" or source==\"tower-creep\" then\r\n",
+            "        local edge,point=towerFarmEdge(unit)\r\n",
+            "        if edge then\r\n",
+            "            if edge==\"skip\" then releaseSelection(unit);return false end\r\n",
+            "            if J.CanNotUseAction(bot) or bot:IsRooted() or J.HasAbilityCommitment(bot) then return false end\r\n",
+            "            if edgeStep and edgeStep.unit==unit then return false end\r\n",
+            "            edgeStep={unit=unit,deadline=DotaTime()+bot:GetSecondsPerAttack()}\r\n",
+            "            if bot.xingyiLaneSafetyTrace then\r\n",
+            "                print(string.format(\"[XY tower-edge] t=%.3f hero=%s creep=%s distance=%.1f step=%.1f\",\r\n",
+            "                    DotaTime(),botName,unit:GetUnitName(),GetUnitToUnitDistance(bot,unit),GetUnitToLocationDistance(bot,point)))\r\n",
+            "            end\r\n",
+            "            bot:Action_MoveToLocation(point)\r\n",
+            "            return false\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    edgeStep=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1392,
+          "before": [
+            "function X.GetAttackDamageToCreep( bot )\r\n",
+            "\t\r\n",
+            "\tif bot:GetItemSlotType(bot:FindItemSlot(\"item_quelling_blade\")) == ITEM_SLOT_TYPE_MAIN\r\n",
+            "\tthen\r\n",
+            "\t\tif bot:GetAttackRange() > 310 or bot:GetUnitName() == \"npc_dota_hero_templar_assassin\"\r\n",
+            "\t\tthen\r\n",
+            "\t\t\treturn bot:GetAttackDamage() + 4;\r\n",
+            "\t\telse\r\n",
+            "\t\t\treturn bot:GetAttackDamage() + 8;\r\n",
+            "\t\tend\r\n",
+            "\tend\r\n",
+            "\t\r\n",
+            "\tif bot:FindItemSlot(\"item_bfury\") >= 0\r\n",
+            "\tthen\r\n",
+            "\t\treturn bot:GetAttackDamage() + 15;\r\n",
+            "\tend\r\n",
+            "\t\r\n",
+            "\treturn bot:GetAttackDamage();\r\n",
+            "end\r\n",
+            "\r\n"
+          ],
+          "after": [
+            "X.GetAttackDamageToCreep = J.GetAttackDamageToCreep\r\n"
+          ]
+        },
+        {
+          "startLine": 1570,
+          "before": [],
+          "after": [
+            "            and towerFarmEdge(unit)~=\"skip\"\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
