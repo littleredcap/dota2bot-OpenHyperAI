@@ -1844,6 +1844,14 @@ local function observedGuaranteedAttackBonus(source)
     return extra,remaining,magic
 end
 
+-- Build 7052: warlock_imp_explode and warlock_imp_explode_major.
+-- Only retain a short public contact for Salve decisions. This is not
+-- extra forecast damage, a new retreat trigger or a hidden unit query.
+local salveBursts={
+    npc_dota_warlock_minor_imp={radius=400,delay=0.3},
+    npc_dota_warlock_major_imp={radius=600,delay=0.2},
+}
+
 function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
@@ -1852,7 +1860,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
         recoveryBreakDamage=0,recoveryChipDamage=0,
         fieldPresent=false, unknownField=false, unknownProjectile=false, unknownPhysicalContact=false, lethal=false, unsafe=false, disengage=false,
         visibleHeroSources={},visibleSourceKeys={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
-    if not bot:IsAlive() then bot.publicSourceIdentity=nil; bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
+    if not bot:IsAlive() then bot.publicSalveContacts=nil; bot.publicSourceIdentity=nil; bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
     if bot:IsInvulnerable() then return result end
     result.linkedHealthLossAge=linkedRecoveryLossAge(bot)
     local word=wordEffectBudget(bot,horizon)
@@ -1908,7 +1916,21 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
         if magic>0 then damage=damage+bot:GetActualIncomingDamage(hits*magic,DAMAGE_TYPE_MAGICAL) end
         return damage
     end
-    local captureLaneContacts = observesLaneSafety(bot,DotaTime())
+    local now=DotaTime()
+    local captureLaneContacts = observesLaneSafety(bot,now)
+    local salveWindow=now>=0 and now<600
+    local contacts=bot.publicSalveContacts
+    if contacts then
+        for key,w in pairs(contacts) do
+            if not salveWindow or now<w.at or now>w.untilAt then contacts[key]=nil end
+        end
+    end
+    local function witness(unit,key,radius,seconds)
+        local loc=unit:GetLocation()
+        contacts=contacts or {}
+        bot.publicSalveContacts=contacts
+        contacts[key]={at=now,untilAt=now+seconds,x=loc.x,y=loc.y,radius=radius}
+    end
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
     local projectiles = bot:GetIncomingTrackingProjectiles() or {}
     local linear=linearFireBudget(bot,horizon,observeInterruptCasts(bot, enemies, projectiles))
@@ -1950,6 +1972,16 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                 local lock,after,move=afterLaneControl(enemy,w,distance)
                 local armed=not enemy:IsDisarmed() or (lock>0 and w.armed)
                 local attack=armed and enemy:GetAttackDamage() or 0
+                if salveWindow then
+                    local key=J.GetObservedSourceKey(bot,enemy)
+                    -- A fresh sighting replaces the old contact. An absent
+                    -- archer can delay a Salve by at most one attack cycle.
+                    if contacts then contacts[key]=nil end
+                    if attack>0 and attackRange>326 and distance<=attackRange
+                        and not enemy:IsStunned() and not enemy:IsDisarmed() then
+                        witness(enemy,key,attackRange,math.min(interval,fragileRecoveryWindow))
+                    end
+                end
                 local extra,remaining,magic=observedGuaranteedAttackBonus(enemy)
                 if not armed then extra,magic=0,0 end
                 local hitsDamage={}
@@ -2156,6 +2188,15 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                 and not unit:IsHero() and unit:GetTeam()~=bot:GetTeam()
                 and GetUnitToUnitDistance(bot,unit)<=1200 then
                 counted[unit]=true
+                if salveWindow and unit:GetTeam()==opposingTeam then
+                    local burst=salveBursts[unit:GetUnitName()]
+                    if burst then
+                        if contacts then contacts[unit]=nil end
+                        if GetUnitToUnitDistance(bot,unit)<=burst.radius then
+                            witness(unit,unit,burst.radius,burst.delay)
+                        end
+                    end
+                end
                 -- An active aura can hurt us while its visible source attacks
                 -- somebody else. Observe it before the physical-focus filter.
                 observeFieldSource(unit)
@@ -2530,6 +2571,16 @@ function J.CanSustainRecovery(unit,item)
         local _,rate=J.GetFlaskHealing(item,unit)
         if risk.lethal or rate+math.max(0,unit:GetHealthRegen())<=risk.recoveryChipDamage/horizon then
             reason="chip-exceeds-recovery"
+        end
+    end
+    if not reason and unit.publicSalveContacts then
+        local at,p=DotaTime(),unit:GetLocation()
+        for _,last in pairs(unit.publicSalveContacts) do
+            if at>=last.at and at<=last.untilAt and at<600
+                and (p.x-last.x)^2+(p.y-last.y)^2<=last.radius^2 then
+                reason="recent-salve-contact"
+                break
+            end
         end
     end
     if reason==nil then

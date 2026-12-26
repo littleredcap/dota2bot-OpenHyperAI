@@ -155,6 +155,65 @@ test('an unfocused lane creep does not create damage or recovery work',function(
     local s=setup();local u=s:wave(20);u.target=nil;local a,r=s.j.CanSustainRecovery(s.bot,s.flask)
     assert(a and r.damage==0 and r.recoveryChipDamage==0)
 end)
+local function delayed(name,distance)
+ local s=setup('skeleton_king');s.clock=404.7
+ local u=s:wave(20,9,name);u.x=distance;u.target=nil
+ s.j.GetVisibleThreatBudget(s.bot,3)
+ s.bot.GetNearbyCreeps=function()return{}end
+ u.GetLocation=function()error('stale imp read')end
+ s.clock=404.767
+ return s
+end
+for _,case in ipairs({{'npc_dota_warlock_minor_imp',400,.3},{'npc_dota_warlock_major_imp',600,.2}})do
+ test('R413 delayed explosion '..case[1],function()
+  local s=delayed(case[1],case[2]-10)
+  local allowed,r=s.j.CanSustainRecovery(s.bot,s.flask)
+  assert(not allowed and r.damage==0 and r.recoveryReason=='recent-salve-contact')
+  assert(s:select()==0);s:submit();assert(#s.commands==0)
+  s.clock=404.7+case[3]+.01;assert(s:select()>0)
+ end)
+ test('outside the blast '..case[1],function()
+  local s=delayed(case[1],case[2]+1);assert(s:select()>0)
+ end)
+ test('walk clear '..case[1],function()
+  local s=delayed(case[1],case[2]-10);s.bot.x=-20;assert(s:select()>0)
+ end)
+end
+local function contact(x)
+ local s=setup();s.clock=254.5
+ local u=s.unit(x);u.range=758;u.damage=62;u.GetSecondsPerAttack=function()return 1.1 end
+ s.nearby={u};s.j.GetVisibleThreatBudget(s.bot,3);s.clock=255.033;s.nearby={}
+ return s,u
+end
+test('R413 ranged threat disappears before Salve, no fog read or synthetic damage',function()
+ local s,u=contact(750);u.GetLocation=function()error('fog')end
+ u.GetAttackDamage=function()error('fog damage')end
+ local ok,r=s.j.CanSustainRecovery(s.bot,s.flask)
+ assert(not ok and r.damage==0 and r.recoveryReason=='recent-salve-contact')
+ s:submit();assert(#s.commands==0)
+ s.clock=255.61;assert(s:select()>0)
+end)
+test('a new visible location clears a stale ranged threat',function()
+ local s,u=contact(750);u.x=2800;s.nearby={u};s.j.GetVisibleThreatBudget(s.bot,3)
+ s.nearby={};assert(s:select()>0)
+end)
+test('R413 polling without vision cannot renew contact',function()
+ local s=contact(750)
+ for i=1,5 do s.clock=255+i*.1;assert(s:select()==0)end
+ s.clock=255.7;assert(s:select()>0)
+end)
+test('time reset discards old evidence',function()
+ local s=contact(750);s.clock=243;assert(s:select()>0)
+end)
+test('unseen ranged unit creates no contact',function()
+ local s=setup();local u=s.unit(200);u.visible=false;u.range=758
+ u.GetAttackDamage=function()error('hidden')end
+ s.nearby={u};s.j.GetVisibleThreatBudget(s.bot,3);s.nearby={}
+ assert(s:select()>0)
+end)
+test('far ranged unit creates no contact',function()
+ local s=contact(950);assert(s:select()>0)
+end)
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R309 recovery eligibility: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R309 recovery regression')

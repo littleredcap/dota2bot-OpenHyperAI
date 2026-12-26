@@ -1,0 +1,110 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "8fde8f76651bcb8424b94899dc84c196ce209740",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "1e922062baf97a4aefd0fbb8f23be673897d1696a26cedabdff66cd5e1403e42",
+      "resultSha256": "ae6b553b43db02bcb41c229289f620acbf3fcd653aaedc9ee6591084bd1fe176",
+      "issues": [
+        "R413 retain a visible imp blast for its delayed impact and recent ranged contact for at most one attack cycle only when admitting a Salve."
+      ],
+      "operations": [
+        {
+          "startLine": 1846,
+          "before": [],
+          "after": [
+            "-- Build 7052: warlock_imp_explode and warlock_imp_explode_major.\r\n",
+            "-- Only retain a short public contact for Salve decisions. This is not\r\n",
+            "-- extra forecast damage, a new retreat trigger or a hidden unit query.\r\n",
+            "local salveBursts={\r\n",
+            "    npc_dota_warlock_minor_imp={radius=400,delay=0.3},\r\n",
+            "    npc_dota_warlock_major_imp={radius=600,delay=0.2},\r\n",
+            "}\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1854,
+          "before": [
+            "    if not bot:IsAlive() then bot.publicSourceIdentity=nil; bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end\r\n"
+          ],
+          "after": [
+            "    if not bot:IsAlive() then bot.publicSalveContacts=nil; bot.publicSourceIdentity=nil; bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end\r\n"
+          ]
+        },
+        {
+          "startLine": 1910,
+          "before": [
+            "    local captureLaneContacts = observesLaneSafety(bot,DotaTime())\r\n"
+          ],
+          "after": [
+            "    local now=DotaTime()\r\n",
+            "    local captureLaneContacts = observesLaneSafety(bot,now)\r\n",
+            "    local salveWindow=now>=0 and now<600\r\n",
+            "    local contacts=bot.publicSalveContacts\r\n",
+            "    if contacts then\r\n",
+            "        for key,w in pairs(contacts) do\r\n",
+            "            if not salveWindow or now<w.at or now>w.untilAt then contacts[key]=nil end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    local function witness(unit,key,radius,seconds)\r\n",
+            "        local loc=unit:GetLocation()\r\n",
+            "        contacts=contacts or {}\r\n",
+            "        bot.publicSalveContacts=contacts\r\n",
+            "        contacts[key]={at=now,untilAt=now+seconds,x=loc.x,y=loc.y,radius=radius}\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 1952,
+          "before": [],
+          "after": [
+            "                if salveWindow then\r\n",
+            "                    local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "                    -- A fresh sighting replaces the old contact. An absent\r\n",
+            "                    -- archer can delay a Salve by at most one attack cycle.\r\n",
+            "                    if contacts then contacts[key]=nil end\r\n",
+            "                    if attack>0 and attackRange>326 and distance<=attackRange\r\n",
+            "                        and not enemy:IsStunned() and not enemy:IsDisarmed() then\r\n",
+            "                        witness(enemy,key,attackRange,math.min(interval,fragileRecoveryWindow))\r\n",
+            "                    end\r\n",
+            "                end\r\n"
+          ]
+        },
+        {
+          "startLine": 2158,
+          "before": [],
+          "after": [
+            "                if salveWindow and unit:GetTeam()==opposingTeam then\r\n",
+            "                    local burst=salveBursts[unit:GetUnitName()]\r\n",
+            "                    if burst then\r\n",
+            "                        if contacts then contacts[unit]=nil end\r\n",
+            "                        if GetUnitToUnitDistance(bot,unit)<=burst.radius then\r\n",
+            "                            witness(unit,unit,burst.radius,burst.delay)\r\n",
+            "                        end\r\n",
+            "                    end\r\n",
+            "                end\r\n"
+          ]
+        },
+        {
+          "startLine": 2532,
+          "before": [],
+          "after": [
+            "        end\r\n",
+            "    end\r\n",
+            "    if not reason and unit.publicSalveContacts then\r\n",
+            "        local at,p=DotaTime(),unit:GetLocation()\r\n",
+            "        for _,last in pairs(unit.publicSalveContacts) do\r\n",
+            "            if at>=last.at and at<=last.untilAt and at<600\r\n",
+            "                and (p.x-last.x)^2+(p.y-last.y)^2<=last.radius^2 then\r\n",
+            "                reason=\"recent-salve-contact\"\r\n",
+            "                break\r\n",
+            "            end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
