@@ -1,0 +1,554 @@
+{
+  "played": "15781d10",
+  "client": 7052,
+  "normalMatchesAfter": 0,
+  "strictChecks": [
+    {
+      "sha": "a9c3f83d379da98cf42198dd6fac0e72de5df9b9",
+      "behaviorParent": "15781d105f5491e47498242725e0f55fc8f8d13a",
+      "status": "complete-offline-no-build-unplayed",
+      "newCases": 13,
+      "behaviorChecks": 4663,
+      "lua51Syntax": 188,
+      "luaTestEntries": 101,
+      "strictOrigin": true,
+      "logSha256": "9a08eaf4ea08989c5dbdb197c783845aadc95f62624dfcbfc3a6a6e0220885c5",
+      "frozenInputsSha256": "1f5972411fe0736182cca2aae35e1048f2664431e99a2a3939166d78618a45cc",
+      "sameFileContrast": {
+        "testSha256": "1076f918e4657e779d3520dd38f2282fd0b0118539efde8eb6a21f87087826ce",
+        "old": {
+          "passed": 103,
+          "failed": 5,
+          "exitCode": 1
+        },
+        "new": {
+          "passed": 108,
+          "failed": 0,
+          "exitCode": 0
+        }
+      }
+    },
+    {
+      "sha": "e1ec18b6174449c16f12347e0f7b1d4e83f0d681",
+      "behaviorParent": "a9c3f83d379da98cf42198dd6fac0e72de5df9b9",
+      "status": "complete-offline-no-build-unplayed",
+      "newCases": 23,
+      "behaviorChecks": 4686,
+      "lua51Syntax": 188,
+      "luaTestEntries": 101,
+      "strictOrigin": true,
+      "logSha256": "6c88eb23e197800a8e27aac42978576ad90a5452594490a5eb7bacf9d8b68bab",
+      "frozenInputsSha256": "53f620294cc622820f5b7c3c041ea78d0a5c4162e5df6b18f8135da8dc8153bc",
+      "sameFileContrast": {
+        "testSha256": "4a5d89dd76054151da05d142d2875481cf0393b270c71bc9eedd1671ede84c22",
+        "old": {
+          "passed": 77,
+          "failed": 6,
+          "exitCode": 1
+        },
+        "new": {
+          "passed": 83,
+          "failed": 0,
+          "exitCode": 0
+        }
+      }
+    },
+    {
+      "sha": "cb00c92f724422554fc1379ba8d884ea79a175e7",
+      "behaviorParent": "e1ec18b6174449c16f12347e0f7b1d4e83f0d681",
+      "status": "complete-offline-no-build-unplayed",
+      "newCases": 15,
+      "behaviorChecks": 4701,
+      "lua51Syntax": 188,
+      "luaTestEntries": 101,
+      "strictOrigin": true,
+      "logSha256": "d22349e8079d9327b1ef10d41bd9f54731c845021a7de178709244112e21a256",
+      "frozenInputsSha256": "35887101035f9a5f367362ec044022703258b22e2034762914ab0dc8fdb1c74b",
+      "sameFileContrast": {
+        "testSha256": "db25448da5e8c942948ad1395e2cc631512d72f71b34c73d185f70a0c8450916",
+        "old": {
+          "passed": 141,
+          "failed": 7,
+          "exitCode": 1,
+          "countSource": "same suite total minus Lua-reported failing cases"
+        },
+        "new": {
+          "passed": 148,
+          "failed": 0,
+          "exitCode": 0
+        }
+      }
+    }
+  ],
+  "retention": {
+    "expiredRound": 408,
+    "afterRound411ReportCommit": "a24b182ec3736c113f75ba0b7f8617b0a305d527",
+    "keptLargeRounds": [
+      409,
+      410,
+      411
+    ],
+    "policy": "Delete exact verified files only,not directories;preserve source/frozenLua/light reports/evidence",
+    "utc": "2026-12-26T02:38:27.873627+00:00",
+    "files": [
+      {
+        "bytes": 9444739,
+        "sha256": "f01f6ed23a0d5298296285f3d7d9e33709a910b7511965a2d302817b8d96efb7"
+      },
+      {
+        "bytes": 16836754,
+        "sha256": "8819e8cf78e87a90ef635c1de228f7726d755ff897925bb6b1706455980a99c9"
+      },
+      {
+        "bytes": 16836754,
+        "sha256": "8819e8cf78e87a90ef635c1de228f7726d755ff897925bb6b1706455980a99c9"
+      },
+      {
+        "bytes": 9112916,
+        "sha256": "6e830cdd79db6de33077cae9d02297a114298890d832fdcdf9dacfea2e6fc58d"
+      },
+      {
+        "bytes": 10835800,
+        "sha256": "e28cab0dd41ed2d981eecf4240612a7c8918ceaa392cabe60ea0e9ab7c6ecf8c"
+      },
+      {
+        "bytes": 3225335,
+        "sha256": "724afb3a264224722ade800c0ce734441f9f8027788875e92c9624b485d45c5c"
+      },
+      {
+        "bytes": 1116954,
+        "sha256": "c11f62ba30f9b4d54f252df235ac14b612cbb42c05f74bfe467d3543001d19b5"
+      },
+      {
+        "bytes": 1106678,
+        "sha256": "6af4a7821a84864c8bbe0e77710a02b54a1d95c3332dc544b69fe480f671d1d8"
+      },
+      {
+        "bytes": 913558,
+        "sha256": "8701d0ca167ab6e99dc148197bd8db1e65e4bff3624acaf72ef26ff0d1c237c1"
+      },
+      {
+        "bytes": 2190547,
+        "sha256": "dd1479cf5251c4afc0100f4dae0304bd59afc3d7de31f5b6ecef88409b806fa7"
+      },
+      {
+        "bytes": 979774,
+        "sha256": "2125a8d8c36667f442727cee4c736598ea99da275eb026cdbd509a4e6ee3d49e"
+      },
+      {
+        "bytes": 10659335,
+        "sha256": "13ad92d55eb659531f1cb41553266cece398179985299a2d8b58e82fd53c67a6"
+      },
+      {
+        "bytes": 3145219,
+        "sha256": "99bb83bef6f74e64797641f0c0bceba3b734726fe392670317570aced5e6f832"
+      },
+      {
+        "bytes": 1010,
+        "sha256": "5e3ba941305b4b6dcc752d749042ef86d3a31d6f6f14861e6831068d8da17ec6"
+      },
+      {
+        "bytes": 515773937,
+        "sha256": "5496a7ffe9868e431fa25c7b388e5cc7151350b244d1071355023bdd7db1b404"
+      },
+      {
+        "bytes": 15534239,
+        "sha256": "e14f98e64d9fe3121a56607f6eb1e2ef9a040decff07ac6f2fe4b8d96c5ca507"
+      },
+      {
+        "bytes": 478821220,
+        "sha256": "59a84cb89ec0b39f2150c77a348c60b9614be6f87808beea6012da584a1220b9"
+      }
+    ],
+    "bytes": 1096534769,
+    "state": "deleted"
+  },
+  "selfPeel": [
+    {
+      "round": 409,
+      "matchId": "9167648687",
+      "firstControlRows": 0,
+      "selfPeelIntents": 0,
+      "eligibleTimeJoins": []
+    },
+    {
+      "round": 410,
+      "matchId": "9167685735",
+      "firstControlRows": 16,
+      "selfPeelIntents": 1,
+      "eligibleTimeJoins": [
+        {
+          "time": "442.067",
+          "distance": 323.684,
+          "own": 285.0,
+          "source": 355.0,
+          "recordedStationary": 0.3991,
+          "movingEstimate": 1.3097,
+          "action": "2",
+          "horizon": 2.7
+        }
+      ]
+    },
+    {
+      "round": 411,
+      "matchId": "9169158099",
+      "firstControlRows": 2,
+      "selfPeelIntents": 2,
+      "eligibleTimeJoins": [
+        {
+          "time": "325.233",
+          "distance": 433.092,
+          "own": 285.0,
+          "source": 310.0,
+          "recordedStationary": 0.81,
+          "movingEstimate": 3.9741,
+          "action": "2",
+          "horizon": 2.7
+        },
+        {
+          "time": "325.400",
+          "distance": 390.797,
+          "own": 285.0,
+          "source": 310.0,
+          "recordedStationary": 0.6735,
+          "movingEstimate": 3.3047,
+          "action": "2",
+          "horizon": 2.7
+        }
+      ]
+    }
+  ],
+  "perturbations": {
+    "sha256": "11b636b32da21ddf325ac59c960c1c6b9a7ee8cc83cac7c49a48d09a710d9604",
+    "rows": [
+      "test('observed distance 323.684 perturb -8',function()expectBind(movingBind(315.684,285,355),true)end)",
+      "test('observed distance 323.684 perturb 0',function()expectBind(movingBind(323.684,285,355),true)end)",
+      "test('observed distance 323.684 perturb 8',function()expectBind(movingBind(331.684,285,355),true)end)",
+      "test('observed distance 390.797 perturb -8',function()expectBind(movingBind(382.797,285,310),false)end)",
+      "test('observed distance 390.797 perturb 0',function()expectBind(movingBind(390.797,285,310),false)end)",
+      "test('observed distance 390.797 perturb 8',function()expectBind(movingBind(398.797,285,310),false)end)",
+      "test('observed distance 433.092 perturb -8',function()expectBind(movingBind(425.092,285,310),false)end)",
+      "test('observed distance 433.092 perturb 0',function()expectBind(movingBind(433.092,285,310),false)end)",
+      "test('observed distance 433.092 perturb 8',function()expectBind(movingBind(441.092,285,310),false)end)"
+    ],
+    "result": "Opening trade exit: 117 passed, 0 failed"
+  },
+  "denySamples": [
+    {
+      "round": 409,
+      "matchId": "9167648687",
+      "sampledDenyRuns": 54,
+      "longDenies": []
+    },
+    {
+      "round": 410,
+      "matchId": "9167685735",
+      "sampledDenyRuns": 44,
+      "longDenies": []
+    },
+    {
+      "round": 411,
+      "matchId": "9169158099",
+      "sampledDenyRuns": 44,
+      "longDenies": [
+        {
+          "actor": "skeleton_king",
+          "unit": "npc_dota_creep_goodguys_ranged",
+          "start": 555.633,
+          "stop": 560.867,
+          "samples": 17,
+          "duration": 5.234,
+          "startGap": 282.1,
+          "creepDisplacement": 1667,
+          "actorDisplacement": 1822,
+          "attackCycle": 1.4173228740692
+        }
+      ]
+    }
+  ],
+  "denyGrouping": "For each actor and allied lane unit type, split on enemy selection, sample gap > .51s or target displacement > 230. This approximates sequences and does not identify a handle.",
+  "shockRangeSchema": "round, hit game second, list of possible stationary ranged units [handle, prior x/y/HP, later HP, caster distance before/after]. Same XY, HP within 3 of event. Multiple matches are alternatives. Not a fitted exact hitbox.",
+  "rangedShock": [
+    [
+      409,
+      267.467,
+      [
+        [
+          "934017",
+          [
+            6343,
+            -3359,
+            300
+          ],
+          112,
+          387,
+          263
+        ]
+      ]
+    ],
+    [
+      410,
+      128.067,
+      [
+        [
+          "3375975",
+          [
+            5660,
+            -5718,
+            300
+          ],
+          176,
+          523,
+          407
+        ]
+      ]
+    ],
+    [
+      410,
+      260.0,
+      [
+        [
+          "7898853",
+          [
+            5900,
+            -5331,
+            300
+          ],
+          112,
+          598,
+          456
+        ]
+      ]
+    ],
+    [
+      410,
+      302.0,
+      [
+        [
+          "6865020",
+          [
+            6350,
+            -3608,
+            300
+          ],
+          111,
+          494,
+          577
+        ]
+      ]
+    ],
+    [
+      410,
+      363.8,
+      [
+        [
+          "3425478",
+          [
+            6350,
+            -3346,
+            300
+          ],
+          111,
+          827,
+          900
+        ]
+      ]
+    ],
+    [
+      411,
+      212.733,
+      [
+        [
+          "3081839",
+          [
+            6360,
+            -3109,
+            300
+          ],
+          111,
+          401,
+          507
+        ]
+      ]
+    ],
+    [
+      411,
+      281.933,
+      [
+        [
+          "12634060",
+          [
+            5532,
+            -5827,
+            300
+          ],
+          112,
+          397,
+          280
+        ],
+        [
+          "12321213",
+          [
+            5703,
+            -5631,
+            300
+          ],
+          111,
+          644,
+          522
+        ]
+      ]
+    ],
+    [
+      411,
+      281.933,
+      [
+        [
+          "12634060",
+          [
+            5532,
+            -5827,
+            300
+          ],
+          112,
+          397,
+          280
+        ],
+        [
+          "12321213",
+          [
+            5703,
+            -5631,
+            300
+          ],
+          111,
+          644,
+          522
+        ]
+      ]
+    ],
+    [
+      411,
+      295.0,
+      [
+        [
+          "7079494",
+          [
+            6389,
+            -2996,
+            300
+          ],
+          112,
+          710,
+          492
+        ]
+      ]
+    ],
+    [
+      411,
+      369.133,
+      [
+        [
+          "6948482",
+          [
+            6105,
+            -4902,
+            300
+          ],
+          111,
+          845,
+          882
+        ],
+        [
+          "15058582",
+          [
+            6100,
+            -4864,
+            300
+          ],
+          111,
+          879,
+          916
+        ]
+      ]
+    ],
+    [
+      411,
+      369.133,
+      [
+        [
+          "6948482",
+          [
+            6105,
+            -4902,
+            300
+          ],
+          111,
+          845,
+          882
+        ],
+        [
+          "15058582",
+          [
+            6100,
+            -4864,
+            300
+          ],
+          111,
+          879,
+          916
+        ]
+      ]
+    ],
+    [
+      411,
+      448.533,
+      [
+        [
+          "3573914",
+          [
+            6304,
+            -3797,
+            300
+          ],
+          46,
+          886,
+          744
+        ]
+      ]
+    ]
+  ],
+  "observations": [
+    "[XY self-peel-input] t=325.233 phase=controller hero=npc_dota_hero_shadow_shaman hp=540 maxhp=800 mana=206.000 move=285.000 point=0.300000 duration=2.400000 full=295.634 unsafe=false field=false unknownDot=false source=npc_dota_hero_dragon_knight sourceMove=310.000 distance=433.092 first=0.80997471963206",
+    "[XY spell-intent] t=325.233 hero=npc_dota_hero_shadow_shaman ability=shadow_shaman_shackles motive=E-SelfPeel phase=before-prepare action=2 activity=1502 cycle=0.355 point=0.300 interval=1.362 lastAttack=477.733 attackTarget=none attackHP=-1 attackDistance=-1.0 target=npc_dota_hero_dragon_knight",
+    "[XY self-peel-input] t=325.400 phase=controller hero=npc_dota_hero_shadow_shaman hp=541 maxhp=800 mana=206.000 move=285.000 point=0.300000 duration=2.400000 full=298.000 unsafe=false field=false unknownDot=false source=npc_dota_hero_dragon_knight sourceMove=310.000 distance=390.797 first=0.67353870022681",
+    "[XY spell-intent] t=325.400 hero=npc_dota_hero_shadow_shaman ability=shadow_shaman_shackles motive=E-SelfPeel phase=before-prepare action=2 activity=1502 cycle=0.000 point=0.300 interval=1.362 lastAttack=477.733 attackTarget=none attackHP=-1 attackDistance=-1.0 target=npc_dota_hero_dragon_knight",
+    "[XY resource-timing] t=555.633 game=709.26672363281 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=73 maxhp=312 distance=482.133 x=5010.089 y=-6471.071 tx=5014.650 ty=-5988.960 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.13153851032257 action=1 cast=false using=false channel=false ability=none phase=none ownhp=995 mana=387 risk=134.5055454054 heroRisk=134.5055454054 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=555.900 game=709.53338623047 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=73 maxhp=312 distance=458.043 x=5032.394 y=-6393.835 tx=5085.373 ty=-5938.866 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.39455533027649 action=4 cast=false using=false channel=false ability=none phase=none ownhp=999 mana=387 risk=134.54360518498 heroRisk=134.54360518498 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=556.300 game=709.93334960938 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=74 maxhp=312 distance=414.336 x=5049.761 y=-6253.080 tx=5191.457 ty=-5863.726 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.78905045986176 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1004 mana=387 risk=202.77959325697 heroRisk=202.77959325697 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=556.633 game=710.26672363281 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=75 maxhp=312 distance=393.926 x=5087.592 y=-6141.918 tx=5275.920 ty=-5795.927 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.11786663532257 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1008 mana=387 risk=204.04507002873 heroRisk=204.04507002873 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=557.000 game=710.63336181641 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=76 maxhp=312 distance=378.499 x=5151.303 y=-6028.624 tx=5363.711 ty=-5715.344 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.4794921875 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1014 mana=387 risk=206.22169705161 heroRisk=206.22169705161 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=557.267 game=710.90002441406 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=76 maxhp=312 distance=369.878 x=5203.330 y=-5949.534 tx=5422.063 ty=-5651.262 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.74250900745392 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1018 mana=387 risk=210 heroRisk=210 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=557.567 game=711.20001220703 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=77 maxhp=312 distance=360.545 x=5266.311 y=-5863.651 tx=5486.031 ty=-5577.792 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.038395404815674 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1022 mana=387 risk=314 heroRisk=314 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=557.933 game=711.56671142578 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=78 maxhp=312 distance=349.459 x=5345.514 y=-5760.354 tx=5555.504 ty=-5481.022 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.40008115768433 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1026 mana=387 risk=314.49540049051 heroRisk=314.49540049051 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=558.200 game=711.83337402344 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=78 maxhp=312 distance=341.330 x=5402.721 y=-5684.924 tx=5603.035 ty=-5408.554 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.66309797763824 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1029 mana=387 risk=315.39423907868 heroRisk=315.39423907868 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=558.500 game=712.13336181641 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=79 maxhp=312 distance=332.044 x=5465.452 y=-5598.870 tx=5653.136 ty=-5324.958 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.958984375 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1031 mana=387 risk=316.3099015717 heroRisk=316.3099015717 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=558.833 game=712.46667480469 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=79 maxhp=312 distance=321.779 x=5533.325 y=-5501.964 tx=5705.869 ty=-5230.356 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.28774034976959 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1033 mana=387 risk=381.42935609179 heroRisk=381.42935609179 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=559.100 game=712.7333984375 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=80 maxhp=312 distance=313.477 x=5584.673 y=-5422.433 tx=5744.662 ty=-5152.856 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.55081737041473 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1034 mana=387 risk=382.44767971763 heroRisk=382.44767971763 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=559.433 game=713.06671142578 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=81 maxhp=312 distance=303.285 x=5645.615 y=-5321.047 tx=5791.896 ty=-5055.371 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.87957334518433 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1036 mana=387 risk=382.9142804082 heroRisk=382.9142804082 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=559.767 game=713.40002441406 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=81 maxhp=312 distance=293.155 x=5703.519 y=-5217.869 tx=5837.185 ty=-4956.961 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.20832931995392 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1038 mana=387 risk=383.36321142103 heroRisk=383.36321142103 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=560.167 game=713.80004882813 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=82 maxhp=312 distance=281.041 x=5768.793 y=-5091.764 tx=5889.239 ty=-4837.841 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.60288465023041 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1040 mana=387 risk=384.16326896846 heroRisk=384.16326896846 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=560.500 game=714.13336181641 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=83 maxhp=312 distance=270.993 x=5819.506 y=-4984.850 tx=5931.861 ty=-4738.246 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.931640625 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1042 mana=387 risk=384.76724235713 heroRisk=384.76724235713 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=560.867 game=714.50006103516 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=83 maxhp=312 distance=259.951 x=5873.454 y=-4866.390 tx=5977.511 ty=-4628.174 last=692.40002441406 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.29332637786865 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1044 mana=387 risk=385.1822465424 heroRisk=385.1822465424 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=561.600 game=715.2333984375 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=4 maxhp=312 distance=462.696 x=5888.117 y=-4834.059 tx=6064.146 ty=-4406.156 last=715.10003662109 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1503 cycle=0.79045760631561 action=1 cast=false using=false channel=false ability=none phase=none ownhp=1048 mana=387 risk=269.58367912471 heroRisk=269.58367912471 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=561.933 game=715.56671142578 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=5 maxhp=312 distance=547.356 x=5898.194 y=-4812.645 tx=6103.503 ty=-4305.253 last=715.10003662109 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.032869577407837 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1049 mana=387 risk=270.44603612806 heroRisk=270.44603612806 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=562.200 game=715.83337402344 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=5 maxhp=312 distance=517.835 x=5938.503 y=-4726.989 tx=6129.100 ty=-4245.505 last=715.10003662109 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.29588639736176 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1051 mana=387 risk=285 heroRisk=285 fieldRisk=0 exit=nil",
+    "[XY resource-timing] t=562.500 game=716.13336181641 hero=npc_dota_hero_skeleton_king target=npc_dota_creep_goodguys_ranged team=2 hp=6 maxhp=312 distance=411.601 x=5983.850 y=-4630.625 tx=6129.100 ty=-4245.505 last=715.10003662109 interval=1.4173228740692 point=0.56000000238419 speed=1.2699999809265 range=150 projectile=900 move=355 activity=1502 cycle=0.59177279472351 action=4 cast=false using=false channel=false ability=none phase=none ownhp=1053 mana=387 risk=341.79752451394 heroRisk=341.79752451394 fieldRisk=0 exit=nil",
+    "[XY safety] t=447.900 event=risk-observation hero=npc_dota_hero_shadow_shaman mode=2 pos=6264,-4663 target=npc_dota_hero_dragon_knight:742 queued=0 hp=735 total=349.7 field=0.0 minion=0.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false heroPlans=npc_dota_hero_warlock:warlock_shadow_word:120;npc_dota_hero_dragon_knight:dragon_knight_breathe_fire+dragon_knight_dragon_tail:165 pilotRoute=true coverAnchor=false routeRequired=true",
+    "[XY actor-input] t=448.033 hero=npc_dota_hero_shadow_shaman mode=2 action=4 activity=1502 rawTarget=npc_dota_hero_dragon_knight attackTarget=none withoutTarget=false queued=0 active=none casting=false using=false channel=false pos=6261,-4625",
+    "[XY poke] t=448.200 hero=npc_dota_hero_shadow_shaman mode=2 result=ready target=npc_dota_hero_dragon_knight distance=593.6 hp=736 mana=295 risk=353.7",
+    "[XY spell-intent] t=448.200 hero=npc_dota_hero_shadow_shaman ability=shadow_shaman_ether_shock motive=Q-attack:龙骑 phase=before-prepare action=4 activity=1502 cycle=0.592 point=0.300 interval=1.345 lastAttack=600.367 attackTarget=none attackHP=-1 attackDistance=-1.0 target=npc_dota_hero_dragon_knight",
+    "[XY safety] t=448.900 event=risk-observation hero=npc_dota_hero_shadow_shaman mode=2 pos=6260,-4521 target=npc_dota_hero_dragon_knight:450 queued=0 hp=754 total=418.4 field=0.0 minion=0.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false heroPlans=npc_dota_hero_warlock:warlock_shadow_word:120;npc_dota_hero_dragon_knight:dragon_knight_breathe_fire+dragon_knight_dragon_tail:165 pilotRoute=true coverAnchor=false routeRequired=true",
+    "[XY safety] t=449.900 event=risk-observation hero=npc_dota_hero_shadow_shaman mode=2 pos=6260,-4521 target=npc_dota_hero_dragon_knight:601 queued=0 hp=759 total=341.0 field=0.0 minion=0.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=30.0 linear=0.0 unknownContact=false heroPlans=npc_dota_hero_dragon_knight:dragon_knight_breathe_fire+dragon_knight_dragon_tail:165 pilotRoute=true coverAnchor=false routeRequired=true"
+  ]
+}
