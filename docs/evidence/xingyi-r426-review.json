@@ -128,7 +128,8 @@
             "2": 3398,
             "3": 2236
           },
-          "ordinaryCreepGoldDelta": -208
+          "ordinaryCreepGoldDelta": -196,
+          "m_iCreepKillGoldDelta": -208
         },
         "mid": {
           "2": [
@@ -153,7 +154,8 @@
             "2": 1545,
             "3": 1650
           },
-          "ordinaryCreepGoldDelta": 508
+          "ordinaryCreepGoldDelta": 508,
+          "m_iCreepKillGoldDelta": 508
         },
         "bottom": {
           "2": [
@@ -178,7 +180,8 @@
             "2": 1188,
             "3": 2466
           },
-          "ordinaryCreepGoldDelta": 141
+          "ordinaryCreepGoldDelta": 138,
+          "m_iCreepKillGoldDelta": 141
         }
       },
       "team": {
@@ -239,7 +242,8 @@
             "2": 7948,
             "3": 6035
           },
-          "ordinaryCreepGoldDelta": -40
+          "ordinaryCreepGoldDelta": -28,
+          "m_iCreepKillGoldDelta": -40
         },
         "mid": {
           "2": [
@@ -264,7 +268,8 @@
             "2": 3643,
             "3": 3207
           },
-          "ordinaryCreepGoldDelta": 489
+          "ordinaryCreepGoldDelta": 489,
+          "m_iCreepKillGoldDelta": 489
         },
         "bottom": {
           "2": [
@@ -289,7 +294,8 @@
             "2": 4826,
             "3": 8388
           },
-          "ordinaryCreepGoldDelta": 405
+          "ordinaryCreepGoldDelta": 399,
+          "m_iCreepKillGoldDelta": 405
         }
       },
       "team": {
@@ -48620,9 +48626,24 @@
     }
   ],
   "cohortMetrics": {
-    "bottomOrdinaryCreepGoldDelta": 405,
+    "netWorth": 326,
+    "earnedXP": 205,
+    "lastHits": 9,
+    "denies": 1,
+    "m_iCreepKillGold": 600,
+    "teamNetWorth": 403,
+    "kills": 0,
+    "teamKills": 1
+  },
+  "cohortNumericPass": true,
+  "legacyPhysicalLaneMetrics": {
+    "bottomOrdinaryCreepGoldDelta": 399,
     "bottomNetWorthDelta": -334,
     "teamNetWorthDelta": 403
   },
-  "cohortNumericPass": false
+  "legacyPhysicalLaneNumericPass": false,
+  "cohortStandard": "wk-ss-mirror-kills-v1",
+  "cohortQualifiedNormal": true,
+  "cohortCurrentBehaviorNormalMatches": 2,
+  "cohortCurrentBehaviorNumericPasses": 2
 }
