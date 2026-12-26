@@ -178,7 +178,8 @@ def adapt(relative,raw):
                           ('compatibility_idle_wave.json','idle-wave'),
                           ('compatibility_tail_step.json','tail-step'),
                           ('compatibility_pursuit_reach.json','pursuit-reach'),
-                          ('compatibility_repeat_attack.json','repeat-attack')]:
+                          ('compatibility_repeat_attack.json','repeat-attack'),
+                          ('compatibility_tower_leg_release.json','tower-leg-release')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

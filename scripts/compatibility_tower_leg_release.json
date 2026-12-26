@@ -1,0 +1,97 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "be101d0fb08e179a96b42608d9d021439dd3ed9d",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "f8a97f21ab50ec7f80a7f714777e727c1833efeb2b17fc75dd43e1a7bfa9ef8d",
+      "resultSha256": "906983cc65a9c0b1c7023f7bbc11c96b93ac64cf0e63ea563324f61ce4c388e6",
+      "issues": [
+        "R456 360.600 and 361.300 tower withdrawal released before clearance, twice allowing unreachable pursuit. Remember observed lock geometry until real transfer or separation, preserving immediate shots and deadlines."
+      ],
+      "operations": [
+        {
+          "startLine": 4541,
+          "before": [],
+          "after": [
+            "-- A tower losing its target for one observation is not clearance. Remember\r\n",
+            "-- only stationary geometry from a real lock when this leg was issued. The\r\n",
+            "-- recorded engagement can exceed nominal range. Do not move the edge with\r\n",
+            "-- the hero or use unseen tower state. Multiple firing towers clear separately.\r\n",
+            "local function departureTowers(bot,risk)\r\n",
+            "    if not risk or (risk.towerDamage or 0)<=0 then return end\r\n",
+            "    local sources\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(900,true)) do\r\n",
+            "        if J.IsValidBuilding(tower) and tower:GetTeam()==GetOpposingTeam() and hasOwnAttackTarget(bot,tower) then\r\n",
+            "            local p=tower:GetLocation()\r\n",
+            "            local radius=math.max(GetUnitToUnitDistance(bot,tower),(J.GetAttackContactRange(tower,bot)))\r\n",
+            "            sources=sources or {}\r\n",
+            "            sources[#sources+1]={origin=Vector(p.x,p.y,p.z),edge=radius+laneRetreatArrivalDistance}\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return sources\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function towerWithdrawalOpen(bot,leg)\r\n",
+            "    if not leg.departureTowers then return false end\r\n",
+            "    local nearby=bot:GetNearbyTowers(1600,true)\r\n",
+            "    for _,source in ipairs(leg.departureTowers) do\r\n",
+            "        if GetUnitToLocationDistance(bot,source.origin)<source.edge then\r\n",
+            "            local clear=false\r\n",
+            "            for _,tower in pairs(nearby) do\r\n",
+            "                if not tower:IsNull() and tower:CanBeSeen() and tower:GetTeam()==GetOpposingTeam() then\r\n",
+            "                    local p=tower:GetLocation()\r\n",
+            "                    if p.x==source.origin.x and p.y==source.origin.y then\r\n",
+            "                        if not tower:IsAlive() then clear=true;break end\r\n",
+            "                        local other=tower:GetAttackTarget()\r\n",
+            "                        clear=other~=nil and not other:IsNull() and other:CanBeSeen() and other:IsAlive()\r\n",
+            "                            and other:GetTeam()==bot:GetTeam() and other~=bot\r\n",
+            "                            and (not other:IsHero() or other:GetPlayerID()~=bot:GetPlayerID())\r\n",
+            "                        break\r\n",
+            "                    end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "            if not clear then return true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 4589,
+          "before": [
+            "    if not arrived and at<leg.deadline and not risk.disengage and not leg.requiresClearance\r\n",
+            "        and not focused and not protectSalve and not protectHex\r\n"
+          ],
+          "after": [
+            "    -- This only gates speculative early release. The ready economy shot\r\n",
+            "    -- above, reaching the goal and the original deadline remain independent.\r\n",
+            "    local walking=not arrived and at<leg.deadline\r\n",
+            "    local pendingTower=walking and (focused or towerWithdrawalOpen(bot,leg))\r\n",
+            "    if walking and not risk.disengage and not leg.requiresClearance\r\n",
+            "        and not pendingTower and not protectSalve and not protectHex\r\n"
+          ]
+        },
+        {
+          "startLine": 4602,
+          "before": [
+            "    if not arrived and at<leg.deadline then\r\n"
+          ],
+          "after": [
+            "    if walking then\r\n"
+          ]
+        },
+        {
+          "startLine": 4740,
+          "before": [],
+          "after": [
+            "        departureTowers=sideSafety and departureTowers(bot,risk) or nil,\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

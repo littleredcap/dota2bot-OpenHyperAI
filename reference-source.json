@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "f8a97f21ab50ec7f80a7f714777e727c1833efeb2b17fc75dd43e1a7bfa9ef8d"
+    "FunLib/jmz_func.lua": "906983cc65a9c0b1c7023f7bbc11c96b93ac64cf0e63ea563324f61ce4c388e6"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -1050,6 +1050,13 @@
           "R450 286.033 native hero attack lock during idle between two releases prevents pre-contact withdrawal in visible crossfire"
         ],
         "patchSha256": "b6618cb18de8481fabe41a4350827343e231f9f805a97a92c01f97d91346eac5"
+      },
+      {
+        "kind": "tower-leg-release",
+        "issues": [
+          "R456 360.600 and 361.300 tower withdrawal released before clearance, twice allowing unreachable pursuit. Remember observed lock geometry until real transfer or separation, preserving immediate shots and deadlines."
+        ],
+        "patchSha256": "3c81efbdcf963638ae34883f2b90a269ece4e3c346667a3ccdd923a43efe05e6"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -2426,16 +2433,16 @@
   "validation": {
     "lua51Syntax": 188,
     "luaTestEntries": 101,
-    "behaviorChecks": 5293,
+    "behaviorChecks": 5332,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R450 repeat-attack 5293behavior/188Lua/101strict;48new;real samefile285/29to314/0;no build,0new live",
-    "expectedBehaviorChecks": 5293,
-    "targetedBehaviorChecks": 314,
+    "status": "R456 tower-leg-release 5332behavior/188Lua/101strict;39new;real samefile253/22to275/0;no build,0new live",
+    "expectedBehaviorChecks": 5332,
+    "targetedBehaviorChecks": 275,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
@@ -2457,7 +2464,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "c41ab1fc683245b27dd09f2c8ce79a95dc3eaff7c549e7ac1e1c924d34e51eef",
+    "fullLogSha256": "42eeb28774d44b98e0da9d772ae2b25ad84cbf3ce4ad0b3b163896cd143bc64d",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2788,15 +2795,15 @@
       }
     },
     "lastCompleteVerification": {
-      "behaviorParent": "e729d8ee66dec3315edfc052b1506d55f015b0f2",
+      "behaviorParent": "be101d0fb08e179a96b42608d9d021439dd3ed9d",
       "status": "complete-offline-no-build-unplayed",
-      "newCases": 48,
-      "behaviorChecks": 5293,
+      "newCases": 39,
+      "behaviorChecks": 5332,
       "lua51Syntax": 188,
       "luaTestEntries": 101,
       "strictOrigin": true,
-      "logSha256": "c41ab1fc683245b27dd09f2c8ce79a95dc3eaff7c549e7ac1e1c924d34e51eef",
-      "frozenInputsSha256": "f668ea47fedadac63b4800f199767a41709114e3248e738b044a2629cfe0e569",
+      "logSha256": "42eeb28774d44b98e0da9d772ae2b25ad84cbf3ce4ad0b3b163896cd143bc64d",
+      "frozenInputsSha256": "008d7c0eaa116c4a8a1834d4df5435a78f76b5a649ab529745c74c0c00a13629",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "55becb4a90278a5d9c2479ada78dc28670927303e03e0db624ceed1523a13245",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2873,17 +2880,17 @@
         "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
         "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-        "FunLib/jmz_func.lua": "f8a97f21ab50ec7f80a7f714777e727c1833efeb2b17fc75dd43e1a7bfa9ef8d"
+        "FunLib/jmz_func.lua": "906983cc65a9c0b1c7023f7bbc11c96b93ac64cf0e63ea563324f61ce4c388e6"
       },
       "sameFileContrast": {
-        "testSha256": "1dc49636ac1cb10b7cf7c58e68d6ec4cff0c5ba7136eb8b9caffd004775f0c66",
+        "testSha256": "9796152e698dc70cad0fc9535d32875e6128c9160c2edd4add7c87f5d8f82952",
         "old": {
-          "passed": 285,
-          "failed": 29,
+          "passed": 253,
+          "failed": 22,
           "exitCode": 1
         },
         "new": {
-          "passed": 314,
+          "passed": 275,
           "failed": 0,
           "exitCode": 0
         }

@@ -4539,6 +4539,49 @@ local function sideSafetyIntent(intent)
     return intent
 end
 
+-- A tower losing its target for one observation is not clearance. Remember
+-- only stationary geometry from a real lock when this leg was issued. The
+-- recorded engagement can exceed nominal range. Do not move the edge with
+-- the hero or use unseen tower state. Multiple firing towers clear separately.
+local function departureTowers(bot,risk)
+    if not risk or (risk.towerDamage or 0)<=0 then return end
+    local sources
+    for _,tower in pairs(bot:GetNearbyTowers(900,true)) do
+        if J.IsValidBuilding(tower) and tower:GetTeam()==GetOpposingTeam() and hasOwnAttackTarget(bot,tower) then
+            local p=tower:GetLocation()
+            local radius=math.max(GetUnitToUnitDistance(bot,tower),(J.GetAttackContactRange(tower,bot)))
+            sources=sources or {}
+            sources[#sources+1]={origin=Vector(p.x,p.y,p.z),edge=radius+laneRetreatArrivalDistance}
+        end
+    end
+    return sources
+end
+
+local function towerWithdrawalOpen(bot,leg)
+    if not leg.departureTowers then return false end
+    local nearby=bot:GetNearbyTowers(1600,true)
+    for _,source in ipairs(leg.departureTowers) do
+        if GetUnitToLocationDistance(bot,source.origin)<source.edge then
+            local clear=false
+            for _,tower in pairs(nearby) do
+                if not tower:IsNull() and tower:CanBeSeen() and tower:GetTeam()==GetOpposingTeam() then
+                    local p=tower:GetLocation()
+                    if p.x==source.origin.x and p.y==source.origin.y then
+                        if not tower:IsAlive() then clear=true;break end
+                        local other=tower:GetAttackTarget()
+                        clear=other~=nil and not other:IsNull() and other:CanBeSeen() and other:IsAlive()
+                            and other:GetTeam()==bot:GetTeam() and other~=bot
+                            and (not other:IsHero() or other:GetPlayerID()~=bot:GetPlayerID())
+                        break
+                    end
+                end
+            end
+            if not clear then return true end
+        end
+    end
+    return false
+end
+
 -- One continuation/re-entry owner for every actually submitted side-lane
 -- safety move. Predictive admissions above no longer own a second controller.
 local function continueSideSafety(bot,risk,at,leg)
@@ -4587,8 +4630,12 @@ local function continueSideSafety(bot,risk,at,leg)
         and bot:WasRecentlyDamagedByTower(2)
     local protectSalve=(risk.heroDamage or 0)>0 and (risk.recoveryBreakDamage or 0)>0
         and bot:HasModifier("modifier_flask_healing")
-    if not arrived and at<leg.deadline and not risk.disengage and not leg.requiresClearance
-        and not focused and not protectSalve and not protectHex
+    -- This only gates speculative early release. The ready economy shot
+    -- above, reaching the goal and the original deadline remain independent.
+    local walking=not arrived and at<leg.deadline
+    local pendingTower=walking and (focused or towerWithdrawalOpen(bot,leg))
+    if walking and not risk.disengage and not leg.requiresClearance
+        and not pendingTower and not protectSalve and not protectHex
         and (risk.heroObservationHorizon==laneTradeRiskWindow or (risk.heroDamage or 0)>0)
         and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve then
         local window=laneTradeRiskWindow+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
@@ -4600,7 +4647,7 @@ local function continueSideSafety(bot,risk,at,leg)
             return nil
         end
     end
-    if not arrived and at<leg.deadline then
+    if walking then
         local point=selectLaneRetreatWaypoint(bot,leg,risk,true)
         if point then
             return sideSafetyIntent({destination=point,reason=point==leg.destination
@@ -4738,6 +4785,7 @@ function J.NoteLaneRetreatSubmission(bot,destination,risk,redirect)
     end
     local distance=GetUnitToLocationDistance(bot,destination)
     bot.publicLaneRetreat={sideSafety=sideSafety,midField=midField,
+        departureTowers=sideSafety and departureTowers(bot,risk) or nil,
         lane=sideSafety and bot:GetAssignedLane() or nil,
         -- Preventive clearance was admitted before current low reserve.
         -- Its finite geometric goal cannot be cancelled by that same low

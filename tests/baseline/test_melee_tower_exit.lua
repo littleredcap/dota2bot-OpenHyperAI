@@ -880,5 +880,145 @@ for _,c in ipairs({
  end)
 end
 
+-- R456 360.6 / 361.3. Match positions, distance to victim, 183 tower
+-- budget and 61 projectile budget. The intervening lock gap is a
+-- controlled input, not a claim about the exact release tick.
+local function gap456(fog)
+ local s=farWalk();local b=s.bot.v
+ s.clock,s.game,b.pid=361.133,516.133,3
+ b.x,b.y,b.hp,b.maxhp,b.move=-5790,5355,924,980,355
+ s.target.v.x,s.target.v.y=-4102,5355
+ local r=s.r403risk;r.damage,r.towerDamage,r.minionDamage,r.projectileDamage=267,183,84,0
+ s.nearby={}
+ if fog then
+  s.target.v.hidden=true;b.action=2
+  assert(s.roam.GetDesire()==1.10)
+  assert(s.bot.publicLaneThreat.risk.laneExit.reason=='lost-pursuit')
+  b.mode,b.action,b.target=16,1,nil;s.roam.OnStart()
+ else chosen(s) end
+ s.roam.Think()
+ local leg=assert(s.bot.publicLaneRetreat)
+ assert(#s.movements()==1)
+ b.action,b.activity,b.x,b.y=2,1502,-5791,5344
+ s.tower.v.attackTarget=nil
+ r.damage,r.towerDamage,r.projectileDamage=145,0,61
+ s.clock,s.game=s.clock+.2,s.game+.2
+ return s,leg
+end
+local function keepsLeg(s,leg)
+ local deadline=leg.deadline
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(s.bot.publicLaneRetreat==leg and r.laneExit and r.laneExit.reason=='finish-retreat-leg','premature release')
+ assert(leg.deadline==deadline and #s.movements()==1)
+end
+local function releaseLeg(s)
+ s.j.ShouldDisengageLane(s.bot)
+ assert(not s.bot.publicLaneRetreat,'unnecessary hold')
+end
+for _,fog in ipairs({false,true})do
+ local prefix=fog and 'lost ' or 'far '
+ for _,change in ipairs({
+  {'between shots',function()end},
+  {'no projectile',function(s)s.r403risk.damage,s.r403risk.projectileDamage=84,0 end},
+  {'unobserved tower',function(s)s.towers={}end},
+  {'hidden tower',function(s)
+    s.tower.v.hidden=true
+    s.tower.GetAttackTarget=function()error('private focus')end
+    s.tower.GetLocation=function()error('private tower location')end
+   end},
+  {'unrelated tower',function(s)
+    s.towers={s.unit{tower=true,building=true,team=3,x=-4011,y=5433,attackTarget=s.unit{team=2}}}
+   end},
+  {'other target hidden',function(s)
+    local u=s.unit{team=2,hidden=true};u.IsAlive=function()error('private target')end
+    s.tower.v.attackTarget=u
+   end},
+  {'other target dead',function(s)
+    local u=s.unit{team=2};u.IsAlive=function()return false end
+    s.tower.v.attackTarget=u
+   end},
+  {'live focus returns',function(s)
+    s.tower.v.attackTarget=s.bot;s.r403risk.towerDamage=183
+   end},
+  {'sideways progress only',function(s)s.bot.v.x,s.bot.v.y=-5680,5241 end},
+ })do
+  test('R456 keep '..prefix..change[1],function()
+   local s,leg=gap456(fog);change[2](s);keepsLeg(s,leg)
+  end)
+ end
+ for _,change in ipairs({
+  {'visible creep tank',function(s)s.tower.v.attackTarget=s.unit{team=2}end},
+  {'visible ally tank with refreshed tower',function(s)
+    s.towers={s.unit{tower=true,building=true,team=3,x=-5275,y=6036,attackTarget=s.unit{team=2,hero=true,pid=4}}}
+   end},
+  {'cleared edge',function(s)s.bot.v.y=5030;s.towers={}end},
+  {'arrived',function(s,l)s.bot.v.x,s.bot.v.y=l.destination.x,l.destination.y end},
+  {'deadline',function(s,l)s.clock=l.deadline end},
+  {'ready last hit',function(s)s.nearby={s.unit{pid=-1,team=3,x=-5730,y=5344,hp=20}} end},
+ })do
+  test('R456 release '..prefix..change[1],function()
+   local s,leg=gap456(fog);change[2](s,leg);releaseLeg(s)
+  end)
+ end
+end
+test('R456 no duplicate writer while walking',function()
+ local s,leg=gap456()
+ local at,deadline=leg.started,leg.deadline
+ for i=1,3 do
+  s.clock=s.clock+.1;s.game=s.game+.1
+  assert(s.roam.GetDesire()==1.10);s.roam.Think()
+  assert(s.bot.publicLaneRetreat==leg and leg.deadline==deadline and leg.started==at)
+ end
+ assert(#s.movements()==1)
+end)
+test('R456 new attack cannot overwrite leg in tower gap',function()
+ local s,leg=gap456();local b=s.bot.v
+ b.mode,b.action,b.target=2,4,s.target
+ assert(s.roam.GetDesire()==1.10)
+ b.mode,b.action=16,1;s.roam.OnStart();s.roam.Think()
+ assert(#s.movements()==2 and s.bot.publicLaneRetreat==leg and not b.target)
+end)
+test('R456 a live lock that moved to another tower still holds',function()
+ local s,leg=gap456()
+ s.tower.v.attackTarget=s.unit{team=2}
+ local t=s.unit{tower=true,building=true,team=3,x=-5350,y=5850,attackTarget=s.bot}
+ s.towers={s.tower,t};s.r403risk.towerDamage=183
+ keepsLeg(s,leg)
+end)
+test('R456 the second of two firing towers still has no visible tank',function()
+ local s=farWalk()
+ local t=s.unit{tower=true,building=true,team=3,x=-5350,y=5850,range=700,attackTarget=s.bot}
+ s.towers={s.tower,t};chosen(s);s.roam.Think()
+ local leg=assert(s.bot.publicLaneRetreat)
+ s.tower.v.attackTarget=s.unit{team=2};t.v.attackTarget=nil
+ s.r403risk.towerDamage=0;s.clock=s.clock+.1
+ keepsLeg(s,leg)
+ t.v.attackTarget=s.unit{team=2};s.clock=s.clock+.1;releaseLeg(s)
+end)
+test('R456 visible destroyed source releases',function()
+ local s=gap456()
+ s.tower.IsAlive=function()return false end
+ s.tower.GetAttackTarget=function()error('dead source')end
+ releaseLeg(s)
+end)
+test('R456 returning own focus under a fresh wrapper is not a tank',function()
+ local s,leg=gap456()
+ local b=s.bot.v
+ s.tower.v.attackTarget=s.unit{hero=true,team=2,pid=b.pid,name=b.name,x=b.x,y=b.y}
+ keepsLeg(s,leg)
+end)
+test('R456 visible transfer while still in danger cannot release',function()
+ local s,leg=gap456()
+ s.tower.v.attackTarget=s.unit{team=2};s.r403risk.damage=851
+ keepsLeg(s,leg)
+end)
+test('R456 no cancel of committed spell during clearance',function()
+ local s,leg=gap456();s.bot.v.casting=true
+ s.roam.Think();assert(s.bot.publicLaneRetreat==leg and #s.movements()==1)
+end)
+test('R456 no cancel of last hit windup during clearance',function()
+ local s,leg=gap456();s.bot.v.activity,s.bot.v.cycle=1503,.01
+ s.roam.Think();assert(s.bot.publicLaneRetreat==leg and #s.movements()==1)
+end)
 print(string.format('Melee pursuit exit: %d passed, %d failed',passed,#failures))
 assert(#failures==0,table.concat(failures,' / '))
