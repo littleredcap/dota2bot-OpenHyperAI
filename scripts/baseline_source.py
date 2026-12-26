@@ -180,7 +180,8 @@ def adapt(relative,raw):
                           ('compatibility_pursuit_reach.json','pursuit-reach'),
                           ('compatibility_repeat_attack.json','repeat-attack'),
                           ('compatibility_tower_leg_release.json','tower-leg-release'),
-                          ('compatibility_shaman_exit_cast.json','shaman-exit-cast')]:
+                          ('compatibility_shaman_exit_cast.json','shaman-exit-cast'),
+                          ('compatibility_summon_crossfire.json','summon-crossfire')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

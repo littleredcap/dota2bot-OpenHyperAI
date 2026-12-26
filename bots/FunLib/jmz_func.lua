@@ -4392,6 +4392,27 @@ local function exposedAttack(bot,risk,selected)
     local contact
     local limit=bot:GetAttackPoint()/rate
     if not (limit>0 and limit<math.huge) then return end
+    -- A native attack can walk toward a summon with no attack lock.
+    -- Reuse the crossfire handoff, including its live target recheck.
+    if target and not J.IsValid(target) then return end
+    if target and not target:IsHero() then
+        if target:GetTeam()~=GetOpposingTeam() or target:IsCourier()
+            or target:GetCurrentMovementSpeed()<=0 or target:GetAttackDamage()<=0 then return end
+        local name=target:GetUnitName()
+        if name:find("npc_dota_creep_",1,true)==1 or name:find("npc_dota_neutral_",1,true)==1
+            or name=="npc_dota_badguys_siege" or name=="npc_dota_goodguys_siege" then return end
+        local reach,known=J.GetAttackContactRange(bot,target)
+        if not known or GetUnitToUnitDistance(bot,target)<=reach
+            or bot:GetCurrentMovementSpeed()<=0 then return end
+        local bonus,_,magic=observedGuaranteedAttackBonus(bot)
+        local hit=target:GetActualIncomingDamage(bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot)+bonus,DAMAGE_TYPE_PHYSICAL)
+            +target:GetActualIncomingDamage(magic,DAMAGE_TYPE_MAGICAL)
+        local delay=J.GetAttackProDelayTime(bot,target)
+        if not (delay>0 and delay<math.huge) then return end
+        local remaining=target:GetHealth()+target:GetHealthRegen()*delay-J.GetVisibleLaneAttackDamage(target,delay)
+        if remaining>0 and remaining<=hit then return end
+        return "summon-crossfire",target
+    end
     if target then
         if bot:GetAttackRange()<326 or not risk.heroThreatSources[target]
             or not J.IsValidHero(target) or target:GetTeam()~=GetOpposingTeam()

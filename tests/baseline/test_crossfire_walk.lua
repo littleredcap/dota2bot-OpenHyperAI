@@ -258,5 +258,151 @@ test('R392 admission cannot extend the original half-second motion observation',
  s.clock,s.game=s.clock+.167,s.game+.167;assert(s.roam.GetDesire()==0);s.roam.Think();assert(#s.actions==0)
 end)
 
+-- R461 337.567: logged HP, action, two approach distances and hero plans.
+-- The angles, summon health before the hit, attack stats and mitigation
+-- are model inputs. Use the ordinary budget and TeamRoam writer end to end.
+local function summonScene()
+    local s=scene()
+    local b=s.bot.v
+    s.clock,s.game=337.567,494.334
+    b.name,b.pid,b.range,b.move,b.hp,b.maxhp='npc_dota_hero_dragon_knight',1,150,355,414,980
+    b.x,b.y,b.regen,b.damage,b.point,b.interval=-6099,4309,8,77,.5,1.3
+    b.action,b.mode,b.activity=4,s.env.BOT_MODE_ATTACK,1502
+    s.bot.publicLaneThreat,s.bot.publicInterruptCasts=nil,nil
+    s.enemies={s.wk,s.ss}
+    for _,u in ipairs(s.enemies)do
+        u.v.x,u.v.y=b.x,b.y+(u==s.wk and 963 or 824)
+        u.v.mana,u.v.damage,u.v.move= u==s.wk and 271 or 363,79,u==s.wk and 310 or 285
+    end
+    s.wk.v.point,s.wk.v.interval=.56,1.434
+    s.ss.v.interval=1.38
+    s.stun.level,s.nuke.level=1,2
+    s.summon=s.unit{team=3,pid=-1,name='npc_dota_wraith_king_skeleton_warrior',
+        hp=175,maxhp=175,x=b.x,y=b.y+428,damage=28,move=325}
+    b.target=s.summon
+    return s
+end
+local function selectSummon(s)
+    local panic,r=s.j.ShouldDisengageLane(s.bot)
+    assert(not panic and r.laneExit and r.laneExit.reason=='summon-crossfire',
+        'missing summon withdrawal '..r.damage..' '..tostring(panic))
+    assert(r.laneExit.crossfireTarget==s.summon)
+    assert(s.roam.GetDesire()==1.1 and #s.actions==0)
+    s.bot.v.mode=s.env.BOT_MODE_TEAM_ROAM
+    s.roam.OnStart()
+end
+test('R461 pre-contact nonlethal summon attack yields to two heroes',function()
+    local s=summonScene()
+    selectSummon(s)
+    s.roam.Think()
+    assert(#s.movements()==1 and s.movements()[1].y<s.bot.v.y)
+    assert(s.bot.publicLaneRetreat and s.bot.publicLaneRetreat.sideSafety)
+end)
+test('R461 native target clearance preserves one safety handoff',function()
+    local s=summonScene();selectSummon(s)
+    s.bot.v.target,s.bot.v.action=nil,1
+    s.clock,s.game=s.clock+.10,s.game+.10
+    s.roam.Think()
+    assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+end)
+test('R461 another enemy summon and a different lane actor',function()
+    local s=summonScene()
+    s.summon.v.name='npc_dota_furion_treant'
+    s.bot.v.name,s.bot.v.range,s.summon.v.y='npc_dota_hero_warlock',600,s.bot.v.y+800
+    selectSummon(s);s.roam.Think();assert(#s.movements()==1)
+end)
+test('R461 reject expired bid before admission',function()
+    local s=summonScene()
+    assert(s.roam.GetDesire()==1.1)
+    s.clock,s.game=s.clock+.2,s.game+.2
+    s.bot.v.mode=16;s.roam.OnStart();s.roam.Think()
+    assert(#s.movements()==0)
+end)
+test('R461 timely admission still checks live inputs on a late first Think',function()
+    local s=summonScene();selectSummon(s)
+    s.clock,s.game=s.clock+1,s.game+1
+    s.roam.Think()
+    assert(#s.movements()==1)
+end)
+test('R461 budget from observed distances is below reserve but not a panic',function()
+    local s=summonScene()
+    local r=budgets(s)
+    assert(r.damage==271 and not r.disengage and r.heroThreatSources[s.wk] and r.heroThreatSources[s.ss])
+    assert(r.damage<s.bot:GetHealth() and s.bot:GetHealth()+3*s.bot:GetHealthRegen()-r.damage<.3*s.bot:GetMaxHealth())
+end)
+for _,p in ipairs({
+    {'unknown reach',function(s)s.summon.GetBoundingRadius=nil end},
+    {'lethal with passive',function(s)
+        s.summon.v.hp=82
+        function s.bot:GetAbilityByName(name)
+            if name=='dragon_knight_wyrms_wrath' then
+                return {IsTrained=function()return true end,GetSpecialValueFloat=function()return 5 end}
+            end
+        end
+    end},
+    {'safe reserve',function(s)s.bot.v.hp=980 end},
+    {'one enemy',function(s)s.enemies={s.ss} end},
+    {'second enemy hidden',fog},
+    {'already in reach',function(s)s.summon.v.y=s.bot.v.y+145 end},
+    {'already locked',function(s)s.bot.v.attackTarget=s.summon end},
+    {'windup',function(s)s.bot.v.activity=1503;s.bot.v.cycle=.1 end},
+    {'lethal hit',function(s)s.summon.v.hp=77 end},
+    {'hidden target',function(s)s.summon.v.hidden=true;s.summon.GetUnitName=forbidden end},
+    {'dead target',function(s)s.summon.v.dead=true end},
+    {'allied summon',function(s)s.summon.v.team=2 end},
+    {'siege',function(s)s.summon.v.name='npc_dota_badguys_siege' end},
+    {'flagbearer',function(s)s.summon.v.name='npc_dota_creep_badguys_flagbearer' end},
+    {'building',function(s)s.summon.v.building=true end},
+    {'neutral',function(s)s.summon.v.name='npc_dota_neutral_centaur_khan' end},
+    {'ward',function(s)s.summon.v.move=0 end},
+    {'courier',function(s)s.summon.IsCourier=function()return true end end},
+    {'casting',function(s)s.bot.v.casting=true end},
+    {'queued action',function(s)s.bot.v.queued=1 end},
+    {'mid',function(s)s.bot.v.lane=2 end},
+    {'after ten',function(s)s.clock=600 end},
+    {'ready lane hit',function(s)s.nearby={s.unit{team=3,pid=-1,hp=30,x=s.bot.v.x,y=s.bot.v.y+100}} end},
+    {'ready deny',function(s)s.friendly={s.unit{team=2,pid=-1,hp=30,x=s.bot.v.x,y=s.bot.v.y+100,name='npc_dota_creep_goodguys_melee'}} end},
+})do
+    test('R461 keep '..p[1],function()
+        local s=summonScene();p[2](s)
+        local _,r=s.j.ShouldDisengageLane(s.bot)
+        assert(not r.laneExit or r.laneExit.reason~='summon-crossfire')
+    end)
+end
+for _,p in ipairs({
+    {'swapped',function(s)s.bot.v.target=s.wk end},
+    {'casting',function(s)s.bot.v.casting=true end},
+    {'attack locked',function(s)s.bot.v.attackTarget=s.summon end},
+    {'new shot',function(s)s.summon.v.hp=40 end},
+    {'lost vision',function(s)s.summon.v.hidden=true end},
+    {'in reach',function(s)s.summon.v.y=s.bot.v.y+100 end},
+    {'enemy left',function(s)s.enemies={s.ss} end},
+}) do
+    test('R461 recheck '..p[1],function()
+        local s=summonScene();selectSummon(s);p[2](s)
+        s.clock,s.game=s.clock+.1,s.game+.1
+        s.roam.Think();assert(#s.movements()==0)
+    end)
+end
+local function approachingShot(s,damage)
+    local u=s.unit{damage=damage,team=2,projectileSpeed=900}
+    s.summon.v.projectiles={{caster=u,is_attack=true,location=s.summon:GetLocation()}}
+end
+test('R461 do not chase a summon already dying to a projectile',function()
+    local s=summonScene()
+    approachingShot(s,175)
+    selectSummon(s);s.roam.Think();assert(#s.movements()==1)
+end)
+test('R461 preserve a finish set up by an incoming projectile',function()
+    local s=summonScene()
+    approachingShot(s,100)
+    skip(s)
+end)
+test('R461 repeated polling and same tick Think only write once',function()
+    local s=summonScene();selectSummon(s)
+    assert(s.roam.GetDesire()==1.1)
+    s.roam.Think();s.roam.Think()
+    assert(#s.movements()==1)
+end)
 print(string.format('Crossfire walk: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))

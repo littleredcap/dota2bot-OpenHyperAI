@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "44b79f53f114575429d7cb565e422e51d8ad3e08",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "018b3b259e83932527777418dfd4fa8df1c84906b13f0f77239e6545dbd478ed",
+      "resultSha256": "58bda13c288ec72251ee18f5cf02659af761daebeda14dd67bba7883dcfed389",
+      "issues": [
+        "R461 337.567: native attack closed on a nonlethal mobile summon while exposed to two visible heroes and below forecast reserve. Reuse the single crossfire writer and protect in-range, committed and terminal attacks."
+      ],
+      "operations": [
+        {
+          "startLine": 4394,
+          "before": [],
+          "after": [
+            "    -- A native attack can walk toward a summon with no attack lock.\r\n",
+            "    -- Reuse the crossfire handoff, including its live target recheck.\r\n",
+            "    if target and not J.IsValid(target) then return end\r\n",
+            "    if target and not target:IsHero() then\r\n",
+            "        if target:GetTeam()~=GetOpposingTeam() or target:IsCourier()\r\n",
+            "            or target:GetCurrentMovementSpeed()<=0 or target:GetAttackDamage()<=0 then return end\r\n",
+            "        local name=target:GetUnitName()\r\n",
+            "        if name:find(\"npc_dota_creep_\",1,true)==1 or name:find(\"npc_dota_neutral_\",1,true)==1\r\n",
+            "            or name==\"npc_dota_badguys_siege\" or name==\"npc_dota_goodguys_siege\" then return end\r\n",
+            "        local reach,known=J.GetAttackContactRange(bot,target)\r\n",
+            "        if not known or GetUnitToUnitDistance(bot,target)<=reach\r\n",
+            "            or bot:GetCurrentMovementSpeed()<=0 then return end\r\n",
+            "        local bonus,_,magic=observedGuaranteedAttackBonus(bot)\r\n",
+            "        local hit=target:GetActualIncomingDamage(bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot)+bonus,DAMAGE_TYPE_PHYSICAL)\r\n",
+            "            +target:GetActualIncomingDamage(magic,DAMAGE_TYPE_MAGICAL)\r\n",
+            "        local delay=J.GetAttackProDelayTime(bot,target)\r\n",
+            "        if not (delay>0 and delay<math.huge) then return end\r\n",
+            "        local remaining=target:GetHealth()+target:GetHealthRegen()*delay-J.GetVisibleLaneAttackDamage(target,delay)\r\n",
+            "        if remaining>0 and remaining<=hit then return end\r\n",
+            "        return \"summon-crossfire\",target\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
