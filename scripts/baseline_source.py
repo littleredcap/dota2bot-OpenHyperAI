@@ -157,7 +157,8 @@ def adapt(relative,raw):
                           ('compatibility_probe_arrival_window.json','probe-arrival-window'),
                           ('compatibility_lane_blast_withdrawal.json','lane-blast-withdrawal'),
                           ('compatibility_salve_recent_contact.json','salve-recent-contact'),
-                          ('compatibility_homeward_cover_progress.json','homeward-cover-progress')]:
+                          ('compatibility_homeward_cover_progress.json','homeward-cover-progress'),
+                          ('compatibility_empty_attack_crossfire.json','empty-attack-crossfire')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "8a93bebba62f0e8b6352f74523b3c351102aa608",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "11d65efc18bb6ab3bf3b249f4fc7f93564717f52c9758ac98111f0bfd1c2250f",
+      "resultSha256": "c6b77b180bb44571e0dbb0d4495ec2effe160a824c284846dd97528e1c00894c",
+      "issues": [
+        "R414 417-418s re-evaluate a targetless attack in visible crossfire before taking the first hit. Preserve a current target, live strike, lethal response, spell and immediate creep shot."
+      ],
+      "operations": [
+        {
+          "startLine": 4085,
+          "before": [],
+          "after": [
+            "-- A denied creep can leave the action type at ATTACK while both target\r\n",
+            "-- handles are empty. Only yield that uncommitted frame if a visible melee\r\n",
+            "-- attacker can close during our windup and a second enemy threatens us.\r\n",
+            "local function exposedEmptyAttack(bot,risk,selected)\r\n",
+            "    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()\r\n",
+            "    local handoff=type(selected)==\"table\" and selected.sideSafety and selected.emptyAttack\r\n",
+            "    if (mode~=BOT_MODE_LANING and not (mode==BOT_MODE_TEAM_ROAM and handoff))\r\n",
+            "        or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,handoff))\r\n",
+            "        or bot:GetTarget() or bot:GetAttackTarget() or bot:NumQueuedActions()>0\r\n",
+            "        or not lowCrossfireReserve(bot,risk) then return false end\r\n",
+            "    local rate=bot:GetAttackSpeed()\r\n",
+            "    if not (rate>0 and rate<math.huge) then return false end\r\n",
+            "    local windup=bot:GetAttackPoint()/rate\r\n",
+            "    if not (windup>0 and windup<math.huge) then return false end\r\n",
+            "    local close=false\r\n",
+            "    for enemy in pairs(risk.heroThreatSources) do\r\n",
+            "        if J.IsValidHero(enemy) then\r\n",
+            "            local distance=GetUnitToUnitDistance(bot,enemy)\r\n",
+            "            if distance<=bot:GetAttackRange()+50 and J.CanKillTarget(enemy,\r\n",
+            "                bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return false end\r\n",
+            "            local reach,known=J.GetAttackContactRange(enemy,bot)\r\n",
+            "            if known and enemy:GetAttackRange()<326 and not enemy:IsDisarmed() and not enemy:IsStunned()\r\n",
+            "                and (distance<=reach or (not enemy:IsRooted()\r\n",
+            "                    and distance-reach<=enemy:GetCurrentMovementSpeed()*windup)) then close=true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return close\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 4106,
+          "before": [],
+          "after": [
+            "    elseif hero and exposedEmptyAttack(bot,risk,selected) then\r\n",
+            "        reason=\"empty-attack-crossfire\"\r\n"
+          ]
+        },
+        {
+          "startLine": 4111,
+          "before": [
+            "        if J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n"
+          ],
+          "after": [
+            "        local strike=reason==\"empty-attack-crossfire\" and J.GetMortalStrikeBonus(bot) or 0\r\n",
+            "        if J.HasLaningCreepShot(bot,0.1,true,strike) then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 4118,
+          "before": [
+            "    if point then return {destination=point,reason=camp and \"avoid-camp-while-retreating\" or reason,pickedAt=at} end\r\n"
+          ],
+          "after": [
+            "    if point then return {destination=point,reason=camp and \"avoid-camp-while-retreating\" or reason,\r\n",
+            "        emptyAttack=reason==\"empty-attack-crossfire\",pickedAt=at} end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

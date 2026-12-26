@@ -226,5 +226,97 @@ test('a normal no-target trade still belongs to its existing admission',function
  local _,r=s.j.ShouldDisengageLane(s.bot)
  assert(r.laneExit and not r.laneExit.creepApproach and #s.actions==0)
 end)
+-- R414 417.4-418.033 sampled geometry and action. The simultaneous
+-- threat budget is controlled; it is not a reconstruction of one tick.
+local function emptyAttack(full)
+ local s=scene();local b=s.bot.v
+ s.clock=417.533;b.mode,b.action,b.target=1,4,nil
+ b.x,b.y,b.hp,b.maxhp,b.regen,b.point,b.speed=6067,-4234,552,1010,12,.56,1.255
+ b.boundRadius=24
+ s.dk.v.x,s.dk.v.y,s.dk.v.move,s.dk.v.boundRadius=6067,-3933,355,24
+ s.wl.v.x,s.wl.v.y=6067,-3419
+ s.nearby={};s.tail.level=0
+ if full then return s end
+ local budget=s.j.GetVisibleThreatBudget
+ s.j.GetVisibleThreatBudget=function(...)
+  local r=budget(...)
+  r.damage,r.heroDamage,r.disengage,r.lethal=290.9,290.9,false,false
+  return r
+ end
+ return s
+end
+local function emptyPick(s)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.laneExit and r.laneExit.emptyAttack and r.laneExit.reason=='empty-attack-crossfire','missing early withdrawal')
+ assert(s.roam.GetDesire()==1.1 and #s.movements()==0)
+end
+for _,action in ipairs({0,1,4})do
+ test('R414 native attack lost both targets, handoff '..action,function()
+  local s=emptyAttack();emptyPick(s)
+  step(s,1/30);s.bot.v.mode,s.bot.v.action=16,action;s.roam.OnStart()
+  step(s,1/30);s.roam.Think()
+  assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+  s.roam.Think();assert(#s.movements()==1)
+ end)
+end
+local protections={
+ {'changed farm target',function(s)s.bot.v.target=s.creep end},
+ {'actual attack',function(s)s.bot.v.attackTarget=s.creep end},
+ {'windup',function(s)s.bot.v.activity=1503 end},
+ {'queue',function(s)s.bot.v.queued=1 end},
+ {'cast',function(s)s.bot.v.casting=true end},
+ {'channel',function(s)s.bot.v.channel=true end},
+ {'only one opponent',function(s)s.enemies={s.dk}end},
+ {'far melee',function(s)s.dk.v.y=-3600 end},
+ {'disarmed melee',function(s)s.dk.v.disarmed=true end},
+ {'rooted beyond reach',function(s)s.dk.v.rooted=true end},
+ {'one melee hit kills',function(s)s.dk.v.y=-4134;s.dk.v.hp=1 end},
+ {'safe after regen',function(s)s.bot.v.regen=18 end},
+ {'ready creep',function(s)s.j.HasLaningCreepShot=function()return true end end},
+ {'no path',function(s)s.env.IsLocationPassable=function()return false end end},
+}
+for _,row in ipairs(protections)do
+ test('empty attack protects '..row[1],function()
+  local s=emptyAttack();row[2](s)
+  local _,r=s.j.ShouldDisengageLane(s.bot)
+  assert(not r.laneExit and #s.movements()==0)
+ end)
+ test('empty attack rechecks '..row[1],function()
+  local s=emptyAttack();emptyPick(s)
+  step(s,1/30);s.bot.v.mode=16;s.roam.OnStart()
+  row[2](s);step(s,1/30);s.roam.Think()
+  assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+ end)
+end
+for _,action in ipairs({0,1,2})do
+ test('no fresh admission from ordinary action '..action,function()
+  local s=emptyAttack();s.bot.v.action=action
+  local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+ end)
+end
+test('two public attackers, full forecast with no override',function()
+ local s=emptyAttack(true)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not r.disengage and r.damage>285 and r.damage<552,'budget '..r.damage)
+ emptyPick(s);s.roam.Think();assert(#s.movements()==1)
+end)
+test('hidden attacker cannot authorize a fresh empty attack withdrawal',function()
+ local s=emptyAttack();fog(s.dk)
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('unknown contact geometry is not permission',function()
+ local s=emptyAttack();s.dk.GetBoundingRadius=nil
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('expired selection with no replacement gets no movement',function()
+ local s=emptyAttack();emptyPick(s);step(s,.15)
+ s.bot.v.mode,s.bot.v.action=16,1;s.roam.OnStart();s.roam.Think()
+ assert(#s.movements()==0)
+end)
+test('lost target on mid stays native',function()
+ local s=emptyAttack();s.bot.GetAssignedLane=function()return s.env.LANE_MID end
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+if #failed>0 then print(passed..' passed, '..#failed..' failed')end
 if #failed>0 then error(table.concat(failed,'\n'))end
 print('PASS creep control approach '..passed)

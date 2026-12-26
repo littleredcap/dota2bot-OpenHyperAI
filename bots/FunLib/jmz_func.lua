@@ -4083,6 +4083,35 @@ end
 
 
 
+-- A denied creep can leave the action type at ATTACK while both target
+-- handles are empty. Only yield that uncommitted frame if a visible melee
+-- attacker can close during our windup and a second enemy threatens us.
+local function exposedEmptyAttack(bot,risk,selected)
+    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
+    local handoff=type(selected)=="table" and selected.sideSafety and selected.emptyAttack
+    if (mode~=BOT_MODE_LANING and not (mode==BOT_MODE_TEAM_ROAM and handoff))
+        or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,handoff))
+        or bot:GetTarget() or bot:GetAttackTarget() or bot:NumQueuedActions()>0
+        or not lowCrossfireReserve(bot,risk) then return false end
+    local rate=bot:GetAttackSpeed()
+    if not (rate>0 and rate<math.huge) then return false end
+    local windup=bot:GetAttackPoint()/rate
+    if not (windup>0 and windup<math.huge) then return false end
+    local close=false
+    for enemy in pairs(risk.heroThreatSources) do
+        if J.IsValidHero(enemy) then
+            local distance=GetUnitToUnitDistance(bot,enemy)
+            if distance<=bot:GetAttackRange()+50 and J.CanKillTarget(enemy,
+                bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return false end
+            local reach,known=J.GetAttackContactRange(enemy,bot)
+            if known and enemy:GetAttackRange()<326 and not enemy:IsDisarmed() and not enemy:IsStunned()
+                and (distance<=reach or (not enemy:IsRooted()
+                    and distance-reach<=enemy:GetCurrentMovementSpeed()*windup)) then close=true end
+        end
+    end
+    return close
+end
+
 -- Ordinary safety is independent of a farm target, hero name and attack
 -- target bookkeeping. Preserve commitments and ready economic opportunities;
 -- the original writer retains the existing emergency priority.
@@ -4104,19 +4133,23 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     local reason
     if (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then
         reason="trade-survival-reserve"
+    elseif hero and exposedEmptyAttack(bot,risk,selected) then
+        reason="empty-attack-crossfire"
     end
     if not reason then return nil end
     -- A survivable ordinary exchange may finish a ready in-range last hit
     -- or deny. Hex/disarm cannot use that opportunity to hold movement.
     if not bot:IsHexed() and not bot:IsDisarmed() then
-        if J.HasLaningCreepShot(bot,0.1,true) then return nil end
+        local strike=reason=="empty-attack-crossfire" and J.GetMortalStrikeBonus(bot) or 0
+        if J.HasLaningCreepShot(bot,0.1,true,strike) then return nil end
         local target=bot:GetTarget() or bot:GetAttackTarget()
         if J.IsValidHero(target) and target:CanBeSeen() and target:GetTeam()==GetOpposingTeam()
             and GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50
             and J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return nil end
     end
     local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)
-    if point then return {destination=point,reason=camp and "avoid-camp-while-retreating" or reason,pickedAt=at} end
+    if point then return {destination=point,reason=camp and "avoid-camp-while-retreating" or reason,
+        emptyAttack=reason=="empty-attack-crossfire",pickedAt=at} end
 end
 
 local function sideSafetyIntent(intent)
