@@ -4739,6 +4739,71 @@ local function laneBurstTarget(bot,ability,target)
     end
 end
 
+-- Delay only a poke direction that would hand a visible opponent a
+-- new single-hit deny. A different aim or a secured creep can still pay.
+local function shockOffersDeny(bot,spell,damage,target,waves,allies,enemies)
+    if not damage or damage<=0 or spell:GetName()~="shadow_shaman_ether_shock"
+        or spell:GetSpecialValueInt("targets")<2 then return false end
+    local length=spell:GetSpecialValueFloat("end_distance")
+    local start,finish=spell:GetSpecialValueFloat("start_radius"),spell:GetSpecialValueFloat("end_radius")
+    local p,q=bot:GetLocation(),target:GetLocation()
+    local dx,dy=q.x-p.x,q.y-p.y
+    local norm=math.sqrt(dx*dx+dy*dy)
+    if length<=0 or start<=0 or finish<=0 or norm<=0 then return false end
+    local function inside(creep)
+        local c=creep:GetLocation()
+        local x,y=c.x-p.x,c.y-p.y
+        local along=(x*dx+y*dy)/norm
+        return along>=0 and along<=length
+            and math.abs(x*dy-y*dx)/norm<=start+(finish-start)*along/length
+    end
+    local cast=spell:GetCastPoint()
+    local function firstSwing(unit,creep,startAfter)
+        local speed=unit:GetAttackSpeed()
+        if not (speed>0 and speed<math.huge) then return math.huge end
+        local delay=J.GetAttackProDelayTime(unit,creep)
+        if startAfter==0 then return delay end
+        -- Recovery runs during the cast. Only add the part of the
+        -- cast not already paid while waiting to start a new swing.
+        local idle=unit:GetLastAttackTime()+unit:GetSecondsPerAttack()
+            -unit:GetAttackPoint()/speed-GameTime()
+        return delay+math.max(0,startAfter-math.max(0,idle))
+    end
+    local function losesRace(creep,before,left)
+        local deny=math.huge
+        for _,enemy in ipairs(enemies) do
+            if GetUnitToUnitDistance(enemy,creep)<=J.GetAttackContactRange(enemy,creep)
+                and not enemy:IsDisarmed() and not J.IsDisabled(enemy) and not enemy:IsChanneling()
+                and not enemy:IsCastingAbility() and not enemy:IsUsingAbility() then
+                local hit=creep:GetActualIncomingDamage(enemy:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+                if left<=hit and before>hit then
+                    deny=math.min(deny,firstSwing(enemy,creep,cast))
+                end
+            end
+        end
+        if deny==math.huge then return false end
+        for _,ally in ipairs(allies) do
+            if not ally:IsDisarmed() and not J.IsDisabled(ally)
+                and creep:GetActualIncomingDamage(ally:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)>=left
+                and firstSwing(ally,creep,ally==bot and cast or 0)<=deny then return false end
+        end
+        return true
+    end
+    local offered=false
+    local raw=damage*(1+bot:GetSpellAmp())
+    for _,creep in ipairs(waves) do
+        if creep:GetTeam()~=bot:GetTeam() and inside(creep)
+            and not creep:IsInvulnerable() and not creep:IsMagicImmune() then
+            local before=creep:GetHealth()+creep:GetHealthRegen()*cast-J.GetVisibleLaneAttackDamage(creep,cast)
+            local left=before-creep:GetActualIncomingDamage(raw,DAMAGE_TYPE_MAGICAL)
+            if before>0 and left<=0 then return false end
+            if not offered and left>0 and left<creep:GetMaxHealth()*.5
+                and not creep:IsAttackImmune() and losesRace(creep,before,left) then offered=true end
+        end
+    end
+    return offered
+end
+
 function J.SelectLanePoke(bot,ability,spillDamage,attackTarget)
     local function done(target,reason,risk)
         if bot.xingyiLaneSafetyTrace==true then
@@ -4849,7 +4914,7 @@ function J.SelectLanePoke(bot,ability,spillDamage,attackTarget)
             end
         end
     end
-    local best,bestScore=nil,-math.huge
+    local best,bestScore,offered=nil,-math.huge,false
     for _,enemy in ipairs(enemies) do
         local distance=GetUnitToUnitDistance(bot,enemy)
         if (attackTarget==nil or enemy==attackTarget) and distance<=ability:GetCastRange()
@@ -4861,7 +4926,9 @@ function J.SelectLanePoke(bot,ability,spillDamage,attackTarget)
             for _,creep in ipairs(waves) do
                 if GetUnitToUnitDistance(bot,creep)<=900 and GetUnitToUnitDistance(enemy,creep)<=650 then nearWave=true;break end
             end
-            if nearWave then
+            if nearWave and shockOffersDeny(bot,ability,spillDamage,enemy,waves,allies,enemies) then
+                offered=true
+            elseif nearWave then
                 local score=(1-J.GetHP(enemy))*1000-distance*0.1
                 for _,ally in ipairs(allies) do
                     if ally~=bot and J.GetProperTarget(ally)==enemy then score=score+1000 end
@@ -4870,7 +4937,7 @@ function J.SelectLanePoke(bot,ability,spillDamage,attackTarget)
             end
         end
     end
-    return done(best,best~=nil and "ready" or "no-in-range-target",risk.damage)
+    return done(best,best~=nil and "ready" or offered and "spill-deny-race" or "no-in-range-target",risk.damage)
 end
 
 -- Every ordinary early side-lane Q nomination reaches this final read-only

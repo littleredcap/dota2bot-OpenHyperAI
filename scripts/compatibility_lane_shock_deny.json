@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "2ffaaa7b4d40a8a0481ef623f67a7149455c096f",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "3b631835ddde7c0fd5ff4017b7c559a30f3186cf4aec32e3be8dd94bc2945315",
+      "resultSha256": "46b1889cb70c29dc7805ee959c2d11edb3a64661ada50a50067bef81314c1a46",
+      "issues": [
+        "LANE-SHOCK-DENY-RACE"
+      ],
+      "operations": [
+        {
+          "startLine": 4741,
+          "before": [],
+          "after": [
+            "-- Delay only a poke direction that would hand a visible opponent a\r\n",
+            "-- new single-hit deny. A different aim or a secured creep can still pay.\r\n",
+            "local function shockOffersDeny(bot,spell,damage,target,waves,allies,enemies)\r\n",
+            "    if not damage or damage<=0 or spell:GetName()~=\"shadow_shaman_ether_shock\"\r\n",
+            "        or spell:GetSpecialValueInt(\"targets\")<2 then return false end\r\n",
+            "    local length=spell:GetSpecialValueFloat(\"end_distance\")\r\n",
+            "    local start,finish=spell:GetSpecialValueFloat(\"start_radius\"),spell:GetSpecialValueFloat(\"end_radius\")\r\n",
+            "    local p,q=bot:GetLocation(),target:GetLocation()\r\n",
+            "    local dx,dy=q.x-p.x,q.y-p.y\r\n",
+            "    local norm=math.sqrt(dx*dx+dy*dy)\r\n",
+            "    if length<=0 or start<=0 or finish<=0 or norm<=0 then return false end\r\n",
+            "    local function inside(creep)\r\n",
+            "        local c=creep:GetLocation()\r\n",
+            "        local x,y=c.x-p.x,c.y-p.y\r\n",
+            "        local along=(x*dx+y*dy)/norm\r\n",
+            "        return along>=0 and along<=length\r\n",
+            "            and math.abs(x*dy-y*dx)/norm<=start+(finish-start)*along/length\r\n",
+            "    end\r\n",
+            "    local cast=spell:GetCastPoint()\r\n",
+            "    local function firstSwing(unit,creep,startAfter)\r\n",
+            "        local speed=unit:GetAttackSpeed()\r\n",
+            "        if not (speed>0 and speed<math.huge) then return math.huge end\r\n",
+            "        local delay=J.GetAttackProDelayTime(unit,creep)\r\n",
+            "        if startAfter==0 then return delay end\r\n",
+            "        -- Recovery runs during the cast. Only add the part of the\r\n",
+            "        -- cast not already paid while waiting to start a new swing.\r\n",
+            "        local idle=unit:GetLastAttackTime()+unit:GetSecondsPerAttack()\r\n",
+            "            -unit:GetAttackPoint()/speed-GameTime()\r\n",
+            "        return delay+math.max(0,startAfter-math.max(0,idle))\r\n",
+            "    end\r\n",
+            "    local function losesRace(creep,before,left)\r\n",
+            "        local deny=math.huge\r\n",
+            "        for _,enemy in ipairs(enemies) do\r\n",
+            "            if GetUnitToUnitDistance(enemy,creep)<=J.GetAttackContactRange(enemy,creep)\r\n",
+            "                and not enemy:IsDisarmed() and not J.IsDisabled(enemy) and not enemy:IsChanneling()\r\n",
+            "                and not enemy:IsCastingAbility() and not enemy:IsUsingAbility() then\r\n",
+            "                local hit=creep:GetActualIncomingDamage(enemy:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "                if left<=hit and before>hit then\r\n",
+            "                    deny=math.min(deny,firstSwing(enemy,creep,cast))\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        if deny==math.huge then return false end\r\n",
+            "        for _,ally in ipairs(allies) do\r\n",
+            "            if not ally:IsDisarmed() and not J.IsDisabled(ally)\r\n",
+            "                and creep:GetActualIncomingDamage(ally:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)>=left\r\n",
+            "                and firstSwing(ally,creep,ally==bot and cast or 0)<=deny then return false end\r\n",
+            "        end\r\n",
+            "        return true\r\n",
+            "    end\r\n",
+            "    local offered=false\r\n",
+            "    local raw=damage*(1+bot:GetSpellAmp())\r\n",
+            "    for _,creep in ipairs(waves) do\r\n",
+            "        if creep:GetTeam()~=bot:GetTeam() and inside(creep)\r\n",
+            "            and not creep:IsInvulnerable() and not creep:IsMagicImmune() then\r\n",
+            "            local before=creep:GetHealth()+creep:GetHealthRegen()*cast-J.GetVisibleLaneAttackDamage(creep,cast)\r\n",
+            "            local left=before-creep:GetActualIncomingDamage(raw,DAMAGE_TYPE_MAGICAL)\r\n",
+            "            if before>0 and left<=0 then return false end\r\n",
+            "            if not offered and left>0 and left<creep:GetMaxHealth()*.5\r\n",
+            "                and not creep:IsAttackImmune() and losesRace(creep,before,left) then offered=true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return offered\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 4851,
+          "before": [
+            "    local best,bestScore=nil,-math.huge\r\n"
+          ],
+          "after": [
+            "    local best,bestScore,offered=nil,-math.huge,false\r\n"
+          ]
+        },
+        {
+          "startLine": 4863,
+          "before": [
+            "            if nearWave then\r\n"
+          ],
+          "after": [
+            "            if nearWave and shockOffersDeny(bot,ability,spillDamage,enemy,waves,allies,enemies) then\r\n",
+            "                offered=true\r\n",
+            "            elseif nearWave then\r\n"
+          ]
+        },
+        {
+          "startLine": 4872,
+          "before": [
+            "    return done(best,best~=nil and \"ready\" or \"no-in-range-target\",risk.damage)\r\n"
+          ],
+          "after": [
+            "    return done(best,best~=nil and \"ready\" or offered and \"spill-deny-race\" or \"no-in-range-target\",risk.damage)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

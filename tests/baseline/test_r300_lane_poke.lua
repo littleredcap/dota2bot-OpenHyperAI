@@ -476,6 +476,122 @@ test('a missed enemy Fire never takes priority over our imminent last hit',funct
 end)
 
 
+-- R408-410. The HP before impact and after Shock are from the
+-- combat log. Windups/positions in these isolations vary independently.
+local function shockScene()
+ local s=setup('shadow_shaman',true)
+ s.env.LANE_TOP,s.env.LANE_BOT=1,3;s.j.CanKillTarget=s.actualCanKillTarget
+ local anchor=s.unit(0);anchor.hero=false;anchor.team=2;s.friendly={anchor}
+ s.bot.range=400;s.bot.damage=62;s.ally.x=-400;s.ally.damage=75
+ s.q.level=1;s.creep.x=395;s.creep.hp=140;s.creep.maxhp=550
+ s.enemy.x=492;s.enemy.damage=70
+ function s.bot:GetLastAttackTime()return s.env.GameTime()-.633 end
+ function s.bot:GetSecondsPerAttack()return 1.410 end
+ function s.bot:GetAttackProjectileSpeed()return 900 end
+ return s
+end
+local function position(s,u,x,y)
+ u.x,u.y=x,y
+ function u:GetLocation()return s.env.Vector(self.x,self.y,0)end
+end
+-- Last complete positions before the Q vote, HP immediately before
+-- impact. Cooldowns on other heroes are scenarios, not replay reads.
+for _,r in ipairs({
+ {408,5326,-5914,5560,-6018,5777,-5371,6137,-5534,5786,-5546,249,190,21},
+ {409,6392,-4305,6155,-4168,6479,-3784,6212,-3508,6393,-3840,184,125,0},
+ {410,5903,-4312,6440,-4640,6237,-3951,6545,-3950,6234,-4058,140,125,.633},
+})do
+ test('observed geometry and ready contest R'..r[1],function()
+  local s=shockScene();local w=s.unit(0);s.nearby={s.enemy,w}
+  position(s,s.bot,r[2],r[3]);position(s,s.ally,r[4],r[5]);position(s,s.enemy,r[6],r[7])
+  if r[1]==408 then
+   -- The preceding snapshot is outside range. Project its bearing
+   -- to the 594.4 cast distance measured at 335.067, not the next frame.
+   local dx,dy=r[6]-r[2],r[7]-r[3];local scale=594.4/math.sqrt(dx*dx+dy*dy)
+   position(s,s.enemy,r[2]+dx*scale,r[3]+dy*scale)
+  end
+  position(s,w,r[8],r[9]);position(s,s.creep,r[10],r[11]);s.creep.hp=r[12]
+  s.enemy.range=150;s.enemy.damage=73;w.range=600;w.damage=65
+  function s.bot:GetLastAttackTime()return s.env.GameTime()-r[14]end
+  function s.enemy:GetAttackPoint()return .5 end
+  function s.ally:GetAttackPoint()return .56 end
+  function w:GetAttackProjectileSpeed()return 1200 end
+  s.q.level=r[13]==190 and 2 or 1
+  denied(s,'spill-deny-race',r[13])
+ end)
+end
+test('R410 the later 438 second cone preserves the follow-up hits',function()
+ local s=shockScene();s.q.level=2;s.creep.hp=283
+ position(s,s.bot,6177,-4830);position(s,s.ally,5956,-4704)
+ position(s,s.enemy,6022,-4321);position(s,s.creep,5965,-4412)
+ local flag=s.unit(0);flag.hero=false;flag.hp=190;flag.maxhp=550
+ function flag:GetActualIncomingDamage(raw,kind)return kind==s.env.DAMAGE_TYPE_MAGICAL and 115 or raw end
+ position(s,flag,6009,-4469);s.wave={s.creep,flag}
+ local result,why=pick(s,190);assert(result==s.enemy,why)
+end)
+test('R410 nonlethal secondary 140 to 15 should not offer a deny',function()
+ local s=shockScene();denied(s,'spill-deny-race',125)
+end)
+test('R410 ordinary final admission cannot bypass the direction guard',function()
+ local s=shockScene()
+ local ok,why=s.j.CanCommitOpeningSpell(s.bot,s.q,s.enemy,125)
+ assert(not ok and why=='spill-deny-race')
+ s.module.SkillsComplement();assert(#s.actions==0)
+end)
+for _,q in ipairs({{408,249,2,190},{409,184,1,125}})do
+ test('R'..q[1]..' second hero can deny the resulting 59 HP',function()
+  local s=shockScene();s.creep.hp=q[2];s.q.level=q[3];s.enemy.damage=40
+  local other=s.unit(520);other.damage=65;other.range=600;s.nearby={s.enemy,other}
+  denied(s,'spill-deny-race',q[4])
+ end)
+end
+test('R410 teammate outside the first possible hit does not block protection',function()
+ local s=shockScene();s.ally.x=310
+ function s.ally:GetLastAttackTime()return s.env.GameTime()end
+ denied(s,'spill-deny-race',125)
+end)
+test('visible inbound damage can create the deny before cast point',function()
+ local s=shockScene();s.creep.hp=207
+ local source=s.unit(310);source.damage=50;source.team=2;source.hero=false
+ s.creep.projectiles={{is_attack=true,caster=source,location=s.env.Vector(350,0,0)}}
+ denied(s,'spill-deny-race',125)
+end)
+test('prefer the other hero if its cone is safe',function()
+ local s=shockScene();local other=s.unit(-420);s.nearby={s.enemy,other};s.enemy.hp=600
+ assert(pick(s,125)==other)
+end)
+for _,case in ipairs({
+ {'ready core',function(s)s.ally.x=300 end},
+ {'own earlier swing',function(s)s.bot.GetLastAttackTime=function()return 0 end;s.bot.GetAttackProjectileSpeed=function()return 3000 end;s.enemy.GetAttackPoint=function()return .55 end end},
+ {'denier on cooldown',function(s)s.enemy.GetLastAttackTime=function()return s.env.GameTime()end end},
+ {'out of reach',function(s)s.enemy.x=600;s.creep.x=320 end},
+ {'enemy disarmed',function(s)s.enemy.IsDisarmed=function()return true end end},
+ {'enemy casting',function(s)s.enemy.casting=true end},
+ {'hidden second actor',function(s)local other=s.unit(350);other.visible=false;other.GetAttackDamage=function()error('fog')end;s.enemy.damage=10;s.nearby={s.enemy,other}end},
+ {'behind caster',function(s)s.creep.x=-360;s.enemy.range=960 end},
+ {'off axis',function(s)s.creep.GetLocation=function()return s.env.Vector(390,300,0)end;s.enemy.range=600 end},
+ {'beyond length',function(s)s.creep.x=620 end},
+ {'one target',function(s)s.q.special={targets=1}end},
+ {'no geometry',function(s)s.q.special={end_distance=0}end},
+ {'no spill',function(s)s.raw=0 end},
+ {'not in deny band',function(s)s.creep.hp=480 end},
+ {'enemy needs another attack',function(s)s.creep.hp=224 end},
+ {'direct kill on wave',function(s)s.creep.hp=110 end},
+ {'immune creep',function(s)s.creep.IsMagicImmune=function()return true end end},
+ {'attack immune creep',function(s)s.creep.IsAttackImmune=function()return true end end},
+ {'invisible creep',function(s)s.creep.visible=false;s.creep.GetHealth=function()error('fog')end;local c=s.unit(330);c.hero=false;s.wave={s.creep,c}end},
+ {'also secures another creep',function(s)local c=s.unit(440);c.hero=false;c.hp=115;s.wave={s.creep,c}end},
+})do
+ test('ordinary Shock still available: '..case[1],function()
+  local s=shockScene();case[2](s);local result,why=pick(s,s.raw or 125);assert(result==s.enemy,why)
+ end)
+end
+for _,purpose in ipairs({'kill','interrupt','escape'})do
+ test('preserve '..purpose..' with a possible deny',function()
+  local s=shockScene();assert(s.j.CanCommitOpeningSpell(s.bot,s.q,s.enemy,125,purpose))
+ end)
+end
+
 for _,err in ipairs(errors)do io.stderr:write(err,'\n')end
 assert(#errors==0,tostring(#errors)..' lane-poke failures')
 print('PASS R300 lane-poke admission: '..passed..' behavior checks')
