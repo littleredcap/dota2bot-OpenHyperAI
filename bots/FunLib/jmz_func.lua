@@ -3573,6 +3573,27 @@ local function meleePursuitExposure(bot,target,emergency,risk)
     return false
 end
 
+-- A retained hero target during attack recovery is not a windup.
+-- If already under tower fire, compare leaving now with waiting for
+-- the next release before the same retreat window. Use the complete
+-- alternative forecast once, never sum overlapping tower volleys.
+local function exposedTowerWait(bot,risk,picked)
+    local locked=bot:GetAttackTarget()
+    local target=bot:GetTarget() or picked
+    if not target or not J.IsValidHero(target) or target:GetTeam()~=GetOpposingTeam()
+        or (locked and locked~=target) or (not locked and not picked)
+        or GetUnitToUnitDistance(bot,target)>bot:GetAttackRange()+50
+        or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return false end
+    local cycle,rate=bot:GetSecondsPerAttack(),bot:GetAttackSpeed()
+    if not (cycle>0 and cycle<math.huge and rate>0 and rate<math.huge) then return false end
+    local wait=bot:GetLastAttackTime()+cycle-GameTime()
+    if not (wait>bot:GetAttackPoint()/rate and wait<=cycle) then return false end
+    local longer=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow+wait,nil,true)
+    if (longer.towerDamage or 0)<=risk.towerDamage then return false end
+    local hp=bot:GetHealth()+math.max(0,bot:GetHealthRegen())*wait
+    return hp-longer.damage<bot:GetMaxHealth()*laneTradeHealthReserve
+end
+
 -- Predictive pursuit admission only; continuation belongs to shared side
 -- safety. Visible tower exposure admits ranged heroes too. A launched shot
 -- can outlive tower lock, so planned towerDamage need not be positive.
@@ -3583,11 +3604,13 @@ local function pursuitSafetyCandidate(bot,risk,at,selected)
     local picked = type(selected) == "table" and selected.pursuitTarget
     if (mode ~= BOT_MODE_ATTACK and not (mode == BOT_MODE_TEAM_ROAM and picked))
         or not inSideLaneWindow(bot,at)
-        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or J.HasAbilityCommitment(bot)
-        or bot:GetAttackTarget() ~= nil then return nil end
+        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or J.HasAbilityCommitment(bot) then return nil end
+    local towerWait=(risk.towerDamage or 0)>0 and risk.heroDamage>0
+        and exposedTowerWait(bot,risk,picked)
+    if bot:GetAttackTarget() ~= nil and not towerWait then return nil end
     local meleeTrade=bot:GetAttackRange()<326 and risk.heroDamage>0 and bot:WasRecentlyDamagedByAnyHero(2.0)
     local hp,reserve = bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve
-    if hp-risk.damage >= reserve then return nil end
+    if hp-risk.damage >= reserve and not towerWait then return nil end
     local action,target = bot:GetCurrentActionType(),bot:GetTarget()
     -- Mode selection can clear the raw target before Think. Only the
     -- selected approach may bridge that switch, with live checks again.
@@ -3597,7 +3620,7 @@ local function pursuitSafetyCandidate(bot,risk,at,selected)
         target = picked
     elseif action ~= BOT_ACTION_TYPE_ATTACK then return nil end
     local exposure=meleePursuitExposure(bot,target,risk.disengage,risk)
-    if not exposure or (exposure~="tower-pursuit" and not meleeTrade)
+    if not exposure or (towerWait and exposure~="tower-pursuit") or (exposure~="tower-pursuit" and not meleeTrade)
         or not initialLaneTradeExitReason(bot,risk,hp,reserve,exposure=="tower-pursuit" and "tower-pursuit" or nil)
         or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     -- Preserve the existing emergency order. Only the earlier voluntary

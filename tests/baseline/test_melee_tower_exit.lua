@@ -520,7 +520,7 @@ local function r403Tower()
  local risk=s.j.GetVisibleThreatBudget(s.bot,3)
  risk.damage,risk.heroDamage,risk.towerDamage,risk.minionDamage,risk.projectileDamage=409,135,223,51,74
  risk.lethal,risk.disengage=false,false
- s.j.GetVisibleThreatBudget=function()return risk end;s.r403risk=risk
+ s.realBudget=s.j.GetVisibleThreatBudget;s.j.GetVisibleThreatBudget=function()return risk end;s.r403risk=risk
  return s
 end
 test('R403 ranged tower pressure exits before first hero hit',function()
@@ -602,6 +602,111 @@ local towerNegatives={
 for _,case in ipairs(towerNegatives)do
  test('R403 preserves '..case[1],function()
   local s=r403Tower();case[2](s);local emergency,risk=s.j.ShouldDisengageLane(s.bot)
+  assert(not emergency and #s.actions==0);shared.ordinary(s,risk)
+ end)
+end
+
+-- R410: the 576.033 attack handle was live, activity 1500, not a windup.
+-- The second budget is a controlled alternative, not a recorded future.
+local function r410()
+ local s=r403Tower();local b=s.bot.v
+ s.clock,s.game=576.033,726.600
+ b.x,b.y,b.hp,b.maxhp,b.range,b.activity=-5329,5509,798,880,600,1500
+ b.last,b.interval,b.point,b.speed,b.regen=725.8,1.518,.3,1,5
+ b.attackTarget=s.target;s.target.v.x,s.target.v.y,s.target.v.hp=-4987,5509,287
+ s.nearby[1].v.x,s.nearby[1].v.y=-5460,5510
+ local z=s.r403risk
+ z.damage,z.heroDamage,z.towerDamage,z.minionDamage,z.projectileDamage=518,221,219,78,0
+ s.alternative={damage=591,towerDamage=292}
+ s.j.GetVisibleThreatBudget=function(bot,window,aim,lane)
+  if window<=3 then return z end
+  assert(lane and not aim);s.window=window;return s.alternative
+ end
+ return s
+end
+test('R410 actual budget charges a distinct additional tower shot',function()
+ local s=r410();s.j.GetVisibleThreatBudget=s.realBudget
+ s.tower.v.attackTarget=s.bot;s.tower.v.damage=73;s.tower.v.point=.6;s.tower.v.interval=.9/1.1
+ s.target.v.range=400;s.target.v.damage=145;s.target.v.interval=1.4;s.target.v.point=.4
+ local short=s.j.GetVisibleThreatBudget(s.bot,3,nil,true)
+ local long=s.j.GetVisibleThreatBudget(s.bot,3.718,nil,true)
+ assert(short.towerDamage==219 and long.towerDamage==292,short.towerDamage..'/'..long.towerDamage)
+ assert(short.damage<=534 and long.damage>538,short.damage..'/'..long.damage)
+ assert(s.roam.GetDesire()==1.10 and s.bot.publicLaneThreat.risk.laneExit.reason=='tower-pursuit')
+end)
+test('R410 withdraw during cooldown with locked hero and tower',function()
+ local s=r410();assert(s.roam.GetDesire()==1.10)
+ assert(math.abs(s.window-3.718)<.001 and s.bot.publicLaneThreat.risk.laneExit.reason=='tower-pursuit')
+ assert(#s.actions==0 and s.r403risk.damage==518)
+end)
+test('R410 clear on mode entry then issue one screened withdrawal',function()
+ local s=r410();assert(s.roam.GetDesire()==1.10)
+ s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.mode,s.bot.v.action,s.bot.v.target,s.bot.v.attackTarget=16,1,nil,nil
+ s.roam.OnStart();s.clock=s.clock+.1;s.game=s.game+.1;s.roam.Think()
+ assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+end)
+for _,case in ipairs({
+ {'reversed clock',function(s)s.clock=s.clock-.2;s.game=s.game-.2 end},
+ {'new target',function(s)s.bot.v.target=s.wk end},
+ {'tower gone',function(s)s.tower.v.dead=true end},
+ {'recovery ended',function(s)s.bot.v.last=s.game-2 end},
+ {'hero gone',function(s)s.target.v.hidden=true end},
+ {'new spell',function(s)s.bot.v.casting=true end},
+ {'new attack windup',function(s)s.bot.v.activity=1503;s.bot.v.cycle=0 end},
+ {'healed before move',function(s)s.bot.v.hp=876 end},
+ {'no further tower shot',function(s)s.alternative.towerDamage=219 end},
+})do
+ test('R410 release before first move: '..case[1],function()
+  local s=r410();assert(s.roam.GetDesire()==1.10)
+  s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.mode,s.bot.v.action,s.bot.v.target,s.bot.v.attackTarget=16,1,nil,nil
+  s.roam.OnStart();s.clock=s.clock+.1;s.game=s.game+.1;case[2](s);s.roam.Think()
+  assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+ end)
+end
+test('R410 stale before OnStart does not create a new receipt',function()
+ local s=r410();assert(s.roam.GetDesire()==1.10)
+ s.clock=s.clock+.133333;s.game=s.game+.133333
+ s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.mode,s.bot.v.action,s.bot.v.target,s.bot.v.attackTarget=16,1,nil,nil
+ s.roam.OnStart();s.roam.Think();assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+end)
+test('R410 delayed first Think rechecks the actual attack clock',function()
+ local s=r410();assert(s.roam.GetDesire()==1.10)
+ s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.mode,s.bot.v.action,s.bot.v.target,s.bot.v.attackTarget=16,1,nil,nil
+ s.roam.OnStart();s.clock=s.clock+1;s.game=s.game+1
+ s.roam.Think();assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+end)
+test('R410 recheck genuine focus loss before first move',function()
+ local s=r410();assert(s.roam.GetDesire()==1.10)
+ s.env.BOT_ACTION_TYPE_IDLE=1;s.bot.v.mode,s.bot.v.action,s.bot.v.target,s.bot.v.attackTarget=16,1,nil,nil
+ s.roam.OnStart();s.r403risk.towerDamage=0;s.clock=s.clock+.1;s.game=s.game+.1;s.roam.Think()
+ assert(#s.movements()==0)
+end)
+for _,case in ipairs({
+ {'real windup',function(s)s.bot.v.activity=1503;s.bot.v.cycle=0 end},
+ {'no additional shot',function(s)s.alternative.towerDamage=219 end},
+ {'longer budget remains safe',function(s)s.alternative.damage=530 end},
+ {'regen protects boundary',function(s)s.alternative.damage=537 end},
+ {'no current focus',function(s)s.r403risk.towerDamage=0 end},
+ {'no hostile hero damage',function(s)s.r403risk.heroDamage=0 end},
+ {'no recovery',function(s)s.bot.v.last=710 end},
+ {'future clock',function(s)s.bot.v.last=730 end},
+ {'zero attack speed',function(s)s.bot.v.speed=0 end},
+ {'invisible target',fogTarget},
+ {'hidden tower',fogTower},
+ {'missing target',function(s)s.bot.v.target=nil end},
+ {'different attack',function(s)s.bot.v.attackTarget=s.nearby[1]end},
+ {'no committed followup',function(s)s.bot.v.attackTarget=nil end},
+ {'kill shot',function(s)s.target.v.hp=35 end},
+ {'ready creep',function(s)s.nearby[1].v.hp=30 end},
+ {'ability',function(s)s.bot.v.casting=true end},
+ {'channel',function(s)s.bot.v.channel=true end},
+ {'queue',function(s)s.bot.v.queued=1 end},
+ {'rooted',function(s)s.bot.v.rooted=true end},
+ {'outside range',function(s)s.target.v.x=-4400 end},
+ {'no safe route',function(s)s.env.IsLocationPassable=function()return false end end},
+})do
+ test('R410 protect '..case[1],function()
+  local s=r410();case[2](s);local emergency,risk=s.j.ShouldDisengageLane(s.bot)
   assert(not emergency and #s.actions==0);shared.ordinary(s,risk)
  end)
 end

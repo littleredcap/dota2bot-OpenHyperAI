@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "0d5674995acf8ee6ff4b4f946574a54cabfc00e3",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "6f7f005c6f834dcdaa5eee1fbcc931c02f28d22c3a8a46691df46e9a6d0aa577",
+      "resultSha256": "3b631835ddde7c0fd5ff4017b7c559a30f3186cf4aec32e3be8dd94bc2945315",
+      "issues": [
+        "LANE-TOWER-ATTACK-RECOVERY"
+      ],
+      "operations": [
+        {
+          "startLine": 3575,
+          "before": [],
+          "after": [
+            "-- A retained hero target during attack recovery is not a windup.\r\n",
+            "-- If already under tower fire, compare leaving now with waiting for\r\n",
+            "-- the next release before the same retreat window. Use the complete\r\n",
+            "-- alternative forecast once, never sum overlapping tower volleys.\r\n",
+            "local function exposedTowerWait(bot,risk,picked)\r\n",
+            "    local locked=bot:GetAttackTarget()\r\n",
+            "    local target=bot:GetTarget() or picked\r\n",
+            "    if not target or not J.IsValidHero(target) or target:GetTeam()~=GetOpposingTeam()\r\n",
+            "        or (locked and locked~=target) or (not locked and not picked)\r\n",
+            "        or GetUnitToUnitDistance(bot,target)>bot:GetAttackRange()+50\r\n",
+            "        or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL) then return false end\r\n",
+            "    local cycle,rate=bot:GetSecondsPerAttack(),bot:GetAttackSpeed()\r\n",
+            "    if not (cycle>0 and cycle<math.huge and rate>0 and rate<math.huge) then return false end\r\n",
+            "    local wait=bot:GetLastAttackTime()+cycle-GameTime()\r\n",
+            "    if not (wait>bot:GetAttackPoint()/rate and wait<=cycle) then return false end\r\n",
+            "    local longer=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow+wait,nil,true)\r\n",
+            "    if (longer.towerDamage or 0)<=risk.towerDamage then return false end\r\n",
+            "    local hp=bot:GetHealth()+math.max(0,bot:GetHealthRegen())*wait\r\n",
+            "    return hp-longer.damage<bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 3585,
+          "before": [
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or J.HasAbilityCommitment(bot)\r\n",
+            "        or bot:GetAttackTarget() ~= nil then return nil end\r\n"
+          ],
+          "after": [
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or J.IsAttacking(bot) or J.HasAbilityCommitment(bot) then return nil end\r\n",
+            "    local towerWait=(risk.towerDamage or 0)>0 and risk.heroDamage>0\r\n",
+            "        and exposedTowerWait(bot,risk,picked)\r\n",
+            "    if bot:GetAttackTarget() ~= nil and not towerWait then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3589,
+          "before": [
+            "    if hp-risk.damage >= reserve then return nil end\r\n"
+          ],
+          "after": [
+            "    if hp-risk.damage >= reserve and not towerWait then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 3599,
+          "before": [
+            "    if not exposure or (exposure~=\"tower-pursuit\" and not meleeTrade)\r\n"
+          ],
+          "after": [
+            "    if not exposure or (towerWait and exposure~=\"tower-pursuit\") or (exposure~=\"tower-pursuit\" and not meleeTrade)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
