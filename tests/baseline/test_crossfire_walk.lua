@@ -404,5 +404,112 @@ test('R461 repeated polling and same tick Think only write once',function()
     s.roam.Think();s.roam.Think()
     assert(#s.movements()==1)
 end)
+-- R467 570.6. Logged locations, HP, mana and visible attack profiles.
+-- The last observed cycle is at 552.233, same level and inventory. Damage
+-- mitigation, forward continuation and actions after the sample are inputs.
+local function closingScene()
+    local s=scene()
+    local b,dk,wl=s.bot.v,s.dk,s.ss
+    s.clock,s.game=570.6,721.3667
+    b.pid,b.name,b.lane,b.x,b.y,b.hp,b.maxhp=3,'npc_dota_hero_shadow_shaman',3,6181,-5126,438,860
+    b.regen,b.range,b.move,b.interval,b.speed,b.projectileSpeed=4.5,400,285,1.3449366,1.264,900
+    dk.v.x,dk.v.y,dk.v.mana,dk.v.hp,dk.v.damage,dk.v.move,dk.v.point,dk.v.interval=6404,-4390,241,1165,89,365,.5,1.06667
+    wl.v.name,wl.v.pid='npc_dota_hero_warlock',9
+    wl.v.x,wl.v.y,wl.v.mana,wl.v.hp,wl.v.damage,wl.v.move,wl.v.range,wl.v.interval=6075,-4106,256,860,71,350,600,1.531532
+    s.tail=ability('dragon_knight_dragon_tail')
+    local breath=ability('dragon_knight_breathe_fire');breath.level=3
+    local word=ability('warlock_shadow_word');word.level=3
+    local wrath=ability('dragon_knight_wyrms_wrath');wrath.special={magic_damage=10}
+    function dk:GetAbilityByName(name)if name==wrath:GetName() then return wrath end end
+    function dk:GetAbilityInSlot(i)if i==1 then return s.tail elseif i==0 then return breath end end
+    function wl:GetAbilityInSlot(i)if i==1 then return word end end
+    function s.bot:GetActualIncomingDamage(d,k)
+        return math.floor(d*(k==s.env.DAMAGE_TYPE_MAGICAL and .695 or .715)+.5)
+    end
+    s.tail.GetCooldownTimeRemaining=forbidden
+    s.enemies={dk,wl}
+    s.bot.publicLaneThreat={risk={},at=570.333,x=6113,y=-5161}
+    return s
+end
+local function readyShot(s,deny)
+    local c=s.unit{team=deny and 2 or 3,pid=-1,hp=30,x=6230,y=-5100,
+        name=deny and 'npc_dota_creep_goodguys_melee' or 'npc_dota_creep_badguys_melee'}
+    if deny then s.friendly={c} else s.nearby={c} end
+    assert(s.j.HasLaningCreepShot(s.bot,.1,true))
+end
+test('R467 closing approach uses relative motion and actual spell travel',function()
+    local s=closingScene()
+    local r,long=budgets(s)
+    assert(math.abs(r.damage-380)<3 and not r.lethal and long.lethal, r.damage..'/'..long.damage)
+    local key=s.j.GetObservedSourceKey(s.bot,s.dk)
+    assert(s.bot.publicInterruptCasts.sources[key])
+    local distance=s.env.GetUnitToUnitDistance(s.bot,s.dk)
+    local stationary=(distance-182)/365+182/1600
+    assert(stationary>s.bot:GetSecondsPerAttack())
+    pick(s)
+    local risk=s.bot.publicLaneThreat.risk
+    assert(risk.channelControl=='dragon_knight_dragon_tail')
+    local t=risk.channelArrival-182/1600
+    local dx,dy=68/.267,35/.267
+    local k=285/math.sqrt(dx*dx+dy*dy)
+    assert(math.abs(math.sqrt((223-dx*k*t)^2+(736-dy*k*t)^2)-(182+365*t))<.01)
+    submit(s)
+end)
+test('R467 same movement sampled just one tick apart',function()
+    local s=closingScene()
+    s.bot.publicLaneThreat={risk={},at=570.56667,x=6172.5,y=-5130.35}
+    pick(s);submit(s)
+end)
+for _,case in ipairs({
+    {'last hit',function(s)readyShot(s,false)end},
+    {'deny',function(s)readyShot(s,true)end},
+    {'mana',function(s)s.dk.v.mana=69 end},
+    {'rooted controller',function(s)function s.dk:IsRooted()return true end end},
+    {'controller behind',function(s)s.dk.v.x=5400 end},
+    {'observed cooldown',function(s)
+        budgets(s)
+        local h=s.bot.publicInterruptCasts.sources[s.j.GetObservedSourceKey(s.bot,s.dk)]
+        h.untilReady[s.tail:GetName()]={at=s.clock+9,level=1,laneOnly=true}
+    end},
+    {'sideways motion misses deadline',function(s)s.bot.publicLaneThreat.x,s.bot.publicLaneThreat.y=6110,-5135 end},
+    {'silence',function(s)s.dk.v.silenced=true end},
+    {'cast',function(s)s.bot.v.casting=true end},
+    {'windup',function(s)s.bot.v.activity=1503 end},
+    {'queue',function(s)s.bot.v.queued=1 end},
+    {'turned',function(s)s.bot.publicLaneThreat.x,s.bot.publicLaneThreat.y=6250,-5091 end},
+    {'expired',function(s)s.bot.publicLaneThreat.at=570 end},
+    {'cycle ends before projectile',function(s)s.bot.v.interval=1.2 end},
+    {'slow step',function(s)s.bot.publicLaneThreat.x,s.bot.publicLaneThreat.y=6178,-5124 end},
+    {'stable health',function(s)s.bot.v.hp=780 end},
+    {'known target',function(s)s.bot.v.target=s.dk end},
+    {'single threat',function(s)s.enemies={s.dk} end},
+    {'no route',function(s)s.env.IsLocationPassable=function()return false end end},
+})do
+    test('R467 preserve '..case[1],function()local s=closingScene();case[2](s);skip(s)end)
+end
+test('R467 accepted handoff retains original sample through mode change',function()
+    local s=closingScene();pick(s)
+    s.bot.v.mode,s.bot.v.action=16,1;s.roam.OnStart()
+    s.clock,s.game=s.clock+.1,s.game+.1
+    s.bot.v.x,s.bot.v.y=6206,-5113
+    s.roam.Think();assert(#s.movements()==1)
+end)
+for _,case in ipairs({
+    {'new shot',function(s)readyShot(s,false)end},
+    {'mana spent',function(s)s.dk.v.mana=0 end},
+    {'stopped closing',function(s)s.bot.v.x,s.bot.v.y=6100,-5200 end},
+    {'controller hidden',function(s)s.dk.v.hidden=true end},
+})do
+    test('R467 release on '..case[1],function()
+        local s=closingScene();pick(s)
+        s.bot.v.mode,s.bot.v.action=16,1;s.roam.OnStart()
+        s.clock,s.game=s.clock+.1,s.game+.1
+        case[2](s);s.roam.Think();assert(#s.movements()==0)
+    end)
+end
+test('R467 preserve a stationary forecast already inside a longer attack cycle',function()
+    local s=closingScene();s.bot.v.interval=1.9
+    pick(s);submit(s)
+end)
 print(string.format('Crossfire walk: %d passed, %d failed',passed,#failed))
 assert(#failed==0,table.concat(failed,' / '))

@@ -1627,7 +1627,7 @@ local function laneInstantControlReach(ability, range)
     end
 end
 
-local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked, approach, walkingVictim)
+local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked, approach, walkingVictim, closingWalk)
     local manaWait = 0
     local mana,cap
     if laneBudget then mana,cap=laneControlMana(bot,enemy) else mana=enemy:GetMana() end
@@ -1668,6 +1668,27 @@ local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, lo
         if w and w.lock==locked then locked,distance,pursuitSpeed=afterLaneControl(enemy,w,distance) end
     end
     local walk = math.max(0, distance - reach) / math.max(1, pursuitSpeed)
+    if closingWalk and distance>range+32 then
+        -- Both actors can walk before a ready unit control. Only extrapolate
+        -- the recent, targetless step toward THIS visible controller. Solve
+        -- |offset - velocity*t| = reach + speed*t for first contact. The
+        -- caller still requires the hit (including flight) inside one cycle.
+        local here,source=bot:GetLocation(),enemy:GetLocation()
+        local dx,dy=here.x-closingWalk.x,here.y-closingWalk.y
+        local span=math.sqrt(dx*dx+dy*dy)
+        local elapsed=DotaTime()-closingWalk.at
+        if not (span>0 and elapsed>0) then return math.huge,math.huge end
+        local pace=math.min(bot:GetCurrentMovementSpeed(),span/elapsed)
+        local toward=((source.x-here.x)*dx+(source.y-here.y)*dy)/span
+        if not (pace>0 and toward>0 and pursuitSpeed>0)
+            or enemy:IsRooted() then return math.huge,math.huge end
+        reach=range+32
+        local gap=(distance-reach)*(distance+reach)
+        local dot=toward*pace+reach*pursuitSpeed
+        local disc=dot*dot+gap*(pursuitSpeed*pursuitSpeed-pace*pace)
+        if not (disc>=0) then return math.huge,math.huge end
+        walk=gap/(dot+math.sqrt(disc))
+    end
     local speed = controlProjectileSpeed(ability)
     local flight = speed > 0 and math.min(distance, reach) / speed or 0
     local release = math.max(walk + (locked or 0), approach and approach.walk or 0,
@@ -3240,7 +3261,7 @@ local function availableLaneControl(bot,enemy,history,active,target,spell,name,e
             and observedSpellWait(bot,enemy,spell,true) == 0))
 end
 
-local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach)
+local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach, closingWalk)
     if risk.disengage or bot:GetAttackTarget() or (bot:GetTarget() and not pursuing) or J.IsAttacking(bot)
         or J.CanNotUseAction(bot) or bot:IsRooted() or J.HasAbilityCommitment(bot) then
         return false
@@ -3266,7 +3287,7 @@ local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline
                     -- Compare its public time from here, without making it
                     -- wait for the melee attacker to reach the tower.
                     local projected=not victimOnly and approach or nil
-                    local arrival = visibleControlHitTime(bot,enemy,spell,true,nil,nil,projected)
+                    local arrival = visibleControlHitTime(bot,enemy,spell,true,nil,nil,projected,nil,closingWalk)
                     if arrival >= 0 and arrival < (attackDeadline or cycle) and (approach or forecast or not pursuing
                         or GetUnitToUnitDistance(bot,enemy) <= spell:GetCastRange()+32) then
                         if not exposure then risk.channelControl, risk.channelArrival = name, arrival end
@@ -4098,7 +4119,7 @@ local function controlSafetyCandidate(bot,risk,at,selected)
     elseif hp-risk.damage<reserve
         or not bot:WasRecentlyDamagedByAnyHero(laneTradeRiskWindow+cycle) then return nil end
     if not melee and not crossfire(bot,risk) then return nil end
-    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast,approach)
+    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast,approach,walk)
     if not imminent or (not walk and not initialLaneTradeExitReason(bot,risk,hp,reserve,true))
         or J.HasLaningCreepShot(bot,0.1,true) then return nil end
     local window=laneTradeRiskWindow+cycle

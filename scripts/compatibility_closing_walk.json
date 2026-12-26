@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "ff98a8f5917ba959943e37fc9c191454a4524d16",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "58bda13c288ec72251ee18f5cf02659af761daebeda14dd67bba7883dcfed389",
+      "resultSha256": "4088771b69be47d353624638c5e5e0bf448a775ca2aff320acecd98c68c1db87",
+      "issues": [
+        "R467 570.600: a targetless walk toward two visible threats used the stationary control ETA. Account for the measured approach in the existing one-cycle check. Keep public readiness, lethal horizon, shot protection and the single TeamRoam writer."
+      ],
+      "operations": [
+        {
+          "startLine": 1629,
+          "before": [
+            "local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked, approach, walkingVictim)\r\n"
+          ],
+          "after": [
+            "local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, locked, approach, walkingVictim, closingWalk)\r\n"
+          ]
+        },
+        {
+          "startLine": 1670,
+          "before": [],
+          "after": [
+            "    if closingWalk and distance>range+32 then\r\n",
+            "        -- Both actors can walk before a ready unit control. Only extrapolate\r\n",
+            "        -- the recent, targetless step toward THIS visible controller. Solve\r\n",
+            "        -- |offset - velocity*t| = reach + speed*t for first contact. The\r\n",
+            "        -- caller still requires the hit (including flight) inside one cycle.\r\n",
+            "        local here,source=bot:GetLocation(),enemy:GetLocation()\r\n",
+            "        local dx,dy=here.x-closingWalk.x,here.y-closingWalk.y\r\n",
+            "        local span=math.sqrt(dx*dx+dy*dy)\r\n",
+            "        local elapsed=DotaTime()-closingWalk.at\r\n",
+            "        if not (span>0 and elapsed>0) then return math.huge,math.huge end\r\n",
+            "        local pace=math.min(bot:GetCurrentMovementSpeed(),span/elapsed)\r\n",
+            "        local toward=((source.x-here.x)*dx+(source.y-here.y)*dy)/span\r\n",
+            "        if not (pace>0 and toward>0 and pursuitSpeed>0)\r\n",
+            "            or enemy:IsRooted() then return math.huge,math.huge end\r\n",
+            "        reach=range+32\r\n",
+            "        local gap=(distance-reach)*(distance+reach)\r\n",
+            "        local dot=toward*pace+reach*pursuitSpeed\r\n",
+            "        local disc=dot*dot+gap*(pursuitSpeed*pursuitSpeed-pace*pace)\r\n",
+            "        if not (disc>=0) then return math.huge,math.huge end\r\n",
+            "        walk=gap/(dot+math.sqrt(disc))\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 3242,
+          "before": [
+            "local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach)\r\n"
+          ],
+          "after": [
+            "local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach, closingWalk)\r\n"
+          ]
+        },
+        {
+          "startLine": 3268,
+          "before": [
+            "                    local arrival = visibleControlHitTime(bot,enemy,spell,true,nil,nil,projected)\r\n"
+          ],
+          "after": [
+            "                    local arrival = visibleControlHitTime(bot,enemy,spell,true,nil,nil,projected,nil,closingWalk)\r\n"
+          ]
+        },
+        {
+          "startLine": 4100,
+          "before": [
+            "    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast,approach)\r\n"
+          ],
+          "after": [
+            "    local imminent,control,arrival=imminentLaneControl(bot,risk,target,true,deadline,forecast,approach,walk)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

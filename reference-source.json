@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "58bda13c288ec72251ee18f5cf02659af761daebeda14dd67bba7883dcfed389"
+    "FunLib/jmz_func.lua": "4088771b69be47d353624638c5e5e0bf448a775ca2aff320acecd98c68c1db87"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -1071,6 +1071,13 @@
           "R461 337.567: native attack closed on a nonlethal mobile summon while exposed to two visible heroes and below forecast reserve. Reuse the single crossfire writer and protect in-range, committed and terminal attacks."
         ],
         "patchSha256": "e4a27e89b80b069e6a9d13294e22acc395aee3e25fe9006cdcdd14519394727b"
+      },
+      {
+        "kind": "closing-walk",
+        "issues": [
+          "R467 570.600: a targetless walk toward two visible threats used the stationary control ETA. Account for the measured approach in the existing one-cycle check. Keep public readiness, lethal horizon, shot protection and the single TeamRoam writer."
+        ],
+        "patchSha256": "a1839ae4fc02849fbfe6444501436a560c1da04f03e7f282317dccbeb5cc8d77"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -2454,16 +2461,16 @@
   "validation": {
     "lua51Syntax": 188,
     "luaTestEntries": 101,
-    "behaviorChecks": 5398,
+    "behaviorChecks": 5425,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R461 summon-crossfire 5398behavior/188Lua/101strict;40new;real samefile81/14to95/0;no build,0new live",
-    "expectedBehaviorChecks": 5398,
-    "targetedBehaviorChecks": 95,
+    "status": "R467 closing-walk 5425behavior/188Lua/101strict;27new;real samefile115/7to122/0;no build,0new live",
+    "expectedBehaviorChecks": 5425,
+    "targetedBehaviorChecks": 122,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
@@ -2485,7 +2492,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "167ad1d87829573a668eb5d09c7c68f49dedfb08da5ace6347a4abf2bcf1fe46",
+    "fullLogSha256": "1464a1f1063450937b2aa9c275220580d42e4882701bf0ba9a42f2147d62f5d9",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2816,15 +2823,15 @@
       }
     },
     "lastCompleteVerification": {
-      "behaviorParent": "44b79f53f114575429d7cb565e422e51d8ad3e08",
+      "behaviorParent": "ff98a8f5917ba959943e37fc9c191454a4524d16",
       "status": "complete-offline-no-build-unplayed",
-      "newCases": 40,
-      "behaviorChecks": 5398,
+      "newCases": 27,
+      "behaviorChecks": 5425,
       "lua51Syntax": 188,
       "luaTestEntries": 101,
       "strictOrigin": true,
-      "logSha256": "167ad1d87829573a668eb5d09c7c68f49dedfb08da5ace6347a4abf2bcf1fe46",
-      "frozenInputsSha256": "43de17216191d1dece9125aaafd9464dc4e071e758ae872da18f239904f9e2b2",
+      "logSha256": "1464a1f1063450937b2aa9c275220580d42e4882701bf0ba9a42f2147d62f5d9",
+      "frozenInputsSha256": "be60e8f2736b0c59d613054a35e1d9fb86c9e0e748010595c6f2c280e7c09091",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "55becb4a90278a5d9c2479ada78dc28670927303e03e0db624ceed1523a13245",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2901,18 +2908,18 @@
         "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
         "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-        "FunLib/jmz_func.lua": "58bda13c288ec72251ee18f5cf02659af761daebeda14dd67bba7883dcfed389"
+        "FunLib/jmz_func.lua": "4088771b69be47d353624638c5e5e0bf448a775ca2aff320acecd98c68c1db87"
       },
       "sameFileContrast": {
-        "testSha256": "475d603247ab3198e3c4f5144b0b1a813ed782d1f17d7a82c63c811889d9231b",
+        "testSha256": "6b2a238ed97896c2804d40de9142daccb5b4e3679998d577b5c0d28eae5baf34",
         "old": {
           "exitCode": 1,
-          "passed": 81,
-          "failed": 14
+          "passed": 115,
+          "failed": 7
         },
         "new": {
           "exitCode": 0,
-          "passed": 95,
+          "passed": 122,
           "failed": 0
         }
       }
