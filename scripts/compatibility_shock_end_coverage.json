@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "e1ec18b6174449c16f12347e0f7b1d4e83f0d681",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "e2fdb927709f860bd987ac902c9861477e23ce6b887fd4bee3a266956d87902c",
+      "resultSha256": "b43d35d92ace4f98df924025b1dc7b5ea8cae96511fb94ba66ad51114bb6ece2",
+      "issues": [
+        "SHOCK-END-COVERAGE"
+      ],
+      "operations": [
+        {
+          "startLine": 4763,
+          "before": [
+            "    local function inside(creep)\r\n"
+          ],
+          "after": [
+            "    -- The cast limit locates the end of the axis, not the last\r\n",
+            "    -- secondary hit. R410/R411 both hit creeps beyond it. Use the\r\n",
+            "    -- terminal disk for exposure, not as proof we secure a last hit.\r\n",
+            "    local function coverage(creep)\r\n"
+          ]
+        },
+        {
+          "startLine": 4766,
+          "before": [
+            "        local along=(x*dx+y*dy)/norm\r\n",
+            "        return along>=0 and along<=length\r\n",
+            "            and math.abs(x*dy-y*dx)/norm<=start+(finish-start)*along/length\r\n"
+          ],
+          "after": [
+            "        local along,across=(x*dx+y*dy)/norm,math.abs(x*dy-y*dx)/norm\r\n",
+            "        if along<0 then return false,false end\r\n",
+            "        if along<=length then\r\n",
+            "            local inside=across<=start+(finish-start)*along/length\r\n",
+            "            return inside,inside\r\n",
+            "        end\r\n",
+            "        local beyond=along-length\r\n",
+            "        return beyond*beyond+across*across<=finish*finish,false\r\n"
+          ]
+        },
+        {
+          "startLine": 4805,
+          "before": [
+            "        if creep:GetTeam()~=bot:GetTeam() and inside(creep)\r\n",
+            "            and not creep:IsInvulnerable() and not creep:IsMagicImmune() then\r\n"
+          ],
+          "after": [
+            "        local exposed,central=false,false\r\n",
+            "        if creep:GetTeam()~=bot:GetTeam() then exposed,central=coverage(creep) end\r\n",
+            "        if exposed and not creep:IsInvulnerable() and not creep:IsMagicImmune() then\r\n"
+          ]
+        },
+        {
+          "startLine": 4809,
+          "before": [
+            "            if before>0 and left<=0 then return false end\r\n"
+          ],
+          "after": [
+            "            if central and before>0 and left<=0 then return false end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

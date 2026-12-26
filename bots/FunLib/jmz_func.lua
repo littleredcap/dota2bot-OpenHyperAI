@@ -4761,12 +4761,20 @@ local function shockOffersDeny(bot,spell,damage,target,waves,allies,enemies)
     local dx,dy=q.x-p.x,q.y-p.y
     local norm=math.sqrt(dx*dx+dy*dy)
     if length<=0 or start<=0 or finish<=0 or norm<=0 then return false end
-    local function inside(creep)
+    -- The cast limit locates the end of the axis, not the last
+    -- secondary hit. R410/R411 both hit creeps beyond it. Use the
+    -- terminal disk for exposure, not as proof we secure a last hit.
+    local function coverage(creep)
         local c=creep:GetLocation()
         local x,y=c.x-p.x,c.y-p.y
-        local along=(x*dx+y*dy)/norm
-        return along>=0 and along<=length
-            and math.abs(x*dy-y*dx)/norm<=start+(finish-start)*along/length
+        local along,across=(x*dx+y*dy)/norm,math.abs(x*dy-y*dx)/norm
+        if along<0 then return false,false end
+        if along<=length then
+            local inside=across<=start+(finish-start)*along/length
+            return inside,inside
+        end
+        local beyond=along-length
+        return beyond*beyond+across*across<=finish*finish,false
     end
     local cast=spell:GetCastPoint()
     local function firstSwing(unit,creep,startAfter)
@@ -4803,11 +4811,12 @@ local function shockOffersDeny(bot,spell,damage,target,waves,allies,enemies)
     local offered=false
     local raw=damage*(1+bot:GetSpellAmp())
     for _,creep in ipairs(waves) do
-        if creep:GetTeam()~=bot:GetTeam() and inside(creep)
-            and not creep:IsInvulnerable() and not creep:IsMagicImmune() then
+        local exposed,central=false,false
+        if creep:GetTeam()~=bot:GetTeam() then exposed,central=coverage(creep) end
+        if exposed and not creep:IsInvulnerable() and not creep:IsMagicImmune() then
             local before=creep:GetHealth()+creep:GetHealthRegen()*cast-J.GetVisibleLaneAttackDamage(creep,cast)
             local left=before-creep:GetActualIncomingDamage(raw,DAMAGE_TYPE_MAGICAL)
-            if before>0 and left<=0 then return false end
+            if central and before>0 and left<=0 then return false end
             if not offered and left>0 and left<creep:GetMaxHealth()*.5
                 and not creep:IsAttackImmune() and losesRace(creep,before,left) then offered=true end
         end

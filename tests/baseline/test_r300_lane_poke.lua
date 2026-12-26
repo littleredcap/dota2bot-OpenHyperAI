@@ -570,7 +570,7 @@ for _,case in ipairs({
  {'hidden second actor',function(s)local other=s.unit(350);other.visible=false;other.GetAttackDamage=function()error('fog')end;s.enemy.damage=10;s.nearby={s.enemy,other}end},
  {'behind caster',function(s)s.creep.x=-360;s.enemy.range=960 end},
  {'off axis',function(s)s.creep.GetLocation=function()return s.env.Vector(390,300,0)end;s.enemy.range=600 end},
- {'beyond length',function(s)s.creep.x=620 end},
+ {'beyond end radius',function(s)s.creep.x=905;s.enemy.range=600 end},
  {'one target',function(s)s.q.special={targets=1}end},
  {'no geometry',function(s)s.q.special={end_distance=0}end},
  {'no spill',function(s)s.raw=0 end},
@@ -592,6 +592,52 @@ for _,purpose in ipairs({'kill','interrupt','escape'})do
  end)
 end
 
+-- R411. Hold the ranged creep at its two matching snapshots. The
+-- primary aim at the vote is projected onto the observed cast range.
+local function endScene(x,y)
+ local s=shockScene();s.creep.x=x;s.creep.hp=300;s.creep.maxhp=300
+ position(s,s.creep,x,y or 0)
+ s.enemy.x=593.6;s.enemy.range=600;s.enemy.damage=70
+ s.q.level=3
+ return s
+end
+for _,row in ipairs({{620,0},{744,0},{825,65},{886,10},{900,0},{780,239}})do
+ test('terminal disk contest '..row[1],function()
+  denied(endScene(row[1],row[2]),'spill-deny-race',255)
+ end)
+end
+for _,row in ipairs({{901,0},{780,241},{882,180}})do
+ test('outside terminal disk '..row[1],function()
+  local s=endScene(row[1],row[2]);assert(pick(s,255)==s.enemy)
+ end)
+end
+test('R411 448.2 Warlock covers the ranged creep behind the primary',function()
+ local s=endScene(6304,-3797)
+ position(s,s.bot,6261,-4625);position(s,s.enemy,6261,-4031.4)
+ position(s,s.ally,6283,-4214);s.enemy.range=150
+ local w=s.unit(0);position(s,w,6447,-3799);w.range=600;w.damage=70;s.nearby={s.enemy,w}
+ local ok,why=s.j.CanCommitOpeningSpell(s.bot,s.q,s.enemy,255,nil)
+ assert(not ok and why=='spill-deny-race',why)
+end)
+test('central creep secured even with a risky far creep',function()
+ local s=endScene(825);local other=s.unit(340);other.hero=false;other.hp=220
+ s.wave={s.creep,other};assert(pick(s,255)==s.enemy)
+end)
+test('uncertain terminal kill cannot waive the central deny',function()
+ local s=endScene(825);s.creep.hp=220;local other=s.unit(400);other.hero=false;other.hp=300
+ s.wave={s.creep,other};denied(s,'spill-deny-race',255)
+end)
+test('two heroes but no deny available still allow pressure',function()
+ local s=endScene(825);s.creep.hp=500;s.creep.maxhp=550
+ local w=s.unit(530);s.nearby={s.enemy,w}
+ assert(pick(s,255)~=nil)
+end)
+test('no extension of primary cast range',function()
+ local s=endScene(825);s.enemy.x=605;assert(pick(s,255)==nil)
+end)
+test('defensive shock can still cover a retreat',function()
+ local s=endScene(825);assert(s.j.CanCommitOpeningSpell(s.bot,s.q,s.enemy,255,'escape'))
+end)
 for _,err in ipairs(errors)do io.stderr:write(err,'\n')end
 assert(#errors==0,tostring(#errors)..' lane-poke failures')
 print('PASS R300 lane-poke admission: '..passed..' behavior checks')

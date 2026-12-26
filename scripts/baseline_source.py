@@ -150,7 +150,8 @@ def adapt(relative,raw):
                           ('compatibility_lane_shock_deny.json','lane-shock-deny'),
                           ('compatibility_lane_deny_flight.json','lane-deny-flight'),
                           ('compatibility_self_peel_closure.json','self-peel-closure'),
-                          ('compatibility_moving_deny_budget.json','moving-deny-budget')]:
+                          ('compatibility_moving_deny_budget.json','moving-deny-budget'),
+                          ('compatibility_shock_end_coverage.json','shock-end-coverage')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
