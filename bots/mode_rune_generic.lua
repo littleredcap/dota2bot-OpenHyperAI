@@ -511,12 +511,21 @@ local function estimateRuneRoute(candidate)
     if nav.length and moved<=possible
         and candidate.location.x==nav.goal.x and candidate.location.y==nav.goal.y then
         local travel=nav.length/nav.speed
-        local deadline=math.max(attempt.deadline,nav.at+travel+3)
-        if candidate.coverage then
-            deadline=attempt.directAcquisition and math.min(attempt.coverageStarted+travel+3,attempt.coverageHardStop)
-                or attempt.deadline
+        -- A probe has a public spawn cutoff, even after confirmation.
+        -- The 20s travel cap belongs only to direct acquisitions, which
+        -- also reserve three seconds for pickup inside the 23s hard stop.
+        local arrival=nav.at+travel
+        local deadline=attempt.deadline
+        local reject=false
+        if not candidate.coverage then
+            deadline=math.max(deadline,arrival+3)
+        elseif attempt.directAcquisition then
+            deadline=math.min(math.max(deadline,attempt.coverageStarted+travel+3),attempt.coverageHardStop)
+            reject=travel>coverageWalkBudget or arrival>deadline
+        else
+            reject=arrival>deadline
         end
-        if candidate.coverage and (nav.at+travel>deadline or travel>coverageWalkBudget) then
+        if reject then
             attempt.coverageClosed="route-arrival-too-late"
             candidate.coverageRejected=true
             traceRune("coverage-route-too-late",candidate)

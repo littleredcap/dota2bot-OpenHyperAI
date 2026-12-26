@@ -606,6 +606,42 @@ test('R412 a confirmed probe cannot buy a second route budget',function()
  s.rune.Think();assert(#s.requests==2)
  bent(s,s.requests[2],710);s.now=240.3;s.rune.Think();assert(deadline(s)==243)
 end)
+-- R413: a 41-node route was 5764.29 including connectors. At 285
+-- the arrival 241.693 was still inside the original 243 probe window.
+local function probeRoute(start,length)
+ local s=navScene();s.now=start;s.bot.mode=7;s.bot.speed=285
+ s.bot.x,s.bot.y=5917.714,-4620.020
+ assert(bid(s));s.rune.Think();assert(#s.requests==1 and deadline(s)==243)
+ s.now=start+.2;bent(s,s.requests[1],length)
+ assert(#s.actions==1);s.rune.Think();return s
+end
+test('R413 pre-spawn route can use the remaining public window',function()
+ local s=probeRoute(221.467,5764.287)
+ assert(bid(s)and #s.actions==2 and deadline(s)==243)
+ s.now=239.9;s.bot.x,s.bot.y=1105,-4660
+ assert(bid(s)and deadline(s)==243);s.rune.Think()
+ s.now=241.7;s.statuses[3]=1;s.bot.x=610
+ assert(deadline(s)==243);s.rune.Think()
+ assert(s.actions[#s.actions][1]=='pickup')
+end)
+test('R413 same route after late departure cannot meet the spawn cutoff',function()
+ local s=probeRoute(222.9,5764.287)
+ assert(not bid(s)and #s.actions==1);quiet(s)
+end)
+test('R413 additional probe scans do not grant a new deadline',function()
+ local s=probeRoute(221.467,5764.287)
+ for i=1,5 do assert(deadline(s)==243);s.rune.Think()end
+ assert(#s.requests==1);s.now=243.01;s.bot.x=620;s.bot.y=-4660
+ assert(not bid(s));quiet(s)
+end)
+test('R413 same trip is rejected when already acquiring and over walk budget',function()
+ local s=directTrip(20.22557*330)
+ assert(not bid(s)and #s.actions==1);quiet(s)
+end)
+test('R413 explicit danger still releases the earlier probe',function()
+ local s=probeRoute(221.467,5764.287)
+ assert(bid(s));s.unsafe=true;assert(not bid(s));quiet(s)
+end)
 for _,e in ipairs(errors)do print(e)end
 print('Home bounty bounded coverage: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'bounded home-bounty coverage regression')

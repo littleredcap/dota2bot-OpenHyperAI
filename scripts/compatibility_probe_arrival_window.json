@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "cad171d5469321b1bb32ba9b5e27ed97c2e52448",
+  "files": {
+    "mode_rune_generic.lua": {
+      "baseSha256": "f8644ba8d2d7549ff43d647cb4462deb8a1c527b46c8fa390eb39075bc1f3ab7",
+      "resultSha256": "55bdacfa01878985f82f373510efdd43d9588559a0ea5286a7df41556759f849",
+      "issues": [
+        "R413 keep the fixed public probe deadline when a measured pre-spawn route needs more than 20 seconds, without relaxing confirmed direct trips."
+      ],
+      "operations": [
+        {
+          "startLine": 513,
+          "before": [
+            "        local deadline=math.max(attempt.deadline,nav.at+travel+3)\r\n",
+            "        if candidate.coverage then\r\n",
+            "            deadline=attempt.directAcquisition and math.min(attempt.coverageStarted+travel+3,attempt.coverageHardStop)\r\n",
+            "                or attempt.deadline\r\n"
+          ],
+          "after": [
+            "        -- A probe has a public spawn cutoff, even after confirmation.\r\n",
+            "        -- The 20s travel cap belongs only to direct acquisitions, which\r\n",
+            "        -- also reserve three seconds for pickup inside the 23s hard stop.\r\n",
+            "        local arrival=nav.at+travel\r\n",
+            "        local deadline=attempt.deadline\r\n",
+            "        local reject=false\r\n",
+            "        if not candidate.coverage then\r\n",
+            "            deadline=math.max(deadline,arrival+3)\r\n",
+            "        elseif attempt.directAcquisition then\r\n",
+            "            deadline=math.min(math.max(deadline,attempt.coverageStarted+travel+3),attempt.coverageHardStop)\r\n",
+            "            reject=travel>coverageWalkBudget or arrival>deadline\r\n",
+            "        else\r\n",
+            "            reject=arrival>deadline\r\n"
+          ]
+        },
+        {
+          "startLine": 518,
+          "before": [
+            "        if candidate.coverage and (nav.at+travel>deadline or travel>coverageWalkBudget) then\r\n"
+          ],
+          "after": [
+            "        if reject then\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
