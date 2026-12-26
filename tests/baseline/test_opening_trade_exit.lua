@@ -970,6 +970,49 @@ end)
 test('re-evaluation after a turn has no stale deadline',function()
  local s=movingBind(390);expectBind(s,false);s.target.x=300;expectBind(s,true)
 end)
+local function salveLeg()
+ local s=retreatWithReentryProjection(251.6,410,950,216.8)
+ s.clock,s.bot.v.x,s.bot.v.hp=252.6,-306,539
+ s.bot.v.modifiers={modifier_flask_healing=true}
+ s.damage,s.reentryDamage=57,141.4
+ local original=s.j.GetVisibleThreatBudget
+ s.j.GetVisibleThreatBudget=function(...)
+  local r=original(...)
+  r.recoveryBreakDamage=s.breaking or 57
+  return r
+ end
+ return s
+end
+test('R412 survivable early release still exposes a live salve',function()
+ local s=salveLeg();local leg=s.bot.publicLaneRetreat;local deadline=leg.deadline
+ assert(s.roam.GetDesire()==1.10);s.roam.Think()
+ assert(s.bot.publicLaneRetreat==leg and leg.deadline==deadline)
+ assert(s.movements()[#s.movements()].x==-600)
+end)
+test('R412 arrival does not buy a second salve leg',function()
+ local s=salveLeg();s.bot.v.x=-558;assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+end)
+test('R412 expiry does not buy a second salve leg',function()
+ local s=salveLeg();s.clock=s.bot.publicLaneRetreat.deadline+.1
+ assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+end)
+test('R412 chip cannot hold a survivable walk',function()
+ local s=salveLeg();s.breaking=0;assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+end)
+test('R412 tango is not a breakable salve',function()
+ local s=salveLeg();s.bot.v.modifiers={modifier_tango_heal=true}
+ assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+end)
+test('R412 no hero contact frees the route',function()
+ local s=salveLeg();s.damage=0;s.j.GetVisibleThreatBudget=function()
+  return {damage=0,heroDamage=0,heroObservationHorizon=3,disengage=false,fieldPresent=false,dotDamage=0,possibleDotDamage=0}
+ end
+ assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+end)
+test('R412 ready creep shot still releases',function()
+ local s=salveLeg();s.j.HasLaningCreepShot=function()return true end
+ assert(s.roam.GetDesire()==0 and not s.bot.publicLaneRetreat)
+end)
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)

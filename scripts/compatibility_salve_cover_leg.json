@@ -1,0 +1,35 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "c122d7d0ad342296f70278b79ac7ccf0297003f2",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "b43d35d92ace4f98df924025b1dc7b5ea8cae96511fb94ba66ad51114bb6ece2",
+      "resultSha256": "ac952cac0780288bfe5806bbe8a7dfd87682f9c6da2609fe3e3031e7ea80f75d",
+      "issues": [
+        "R412 do not release an unfinished withdrawal early while projected hero damage can break an active Salve. Retain the original destination budget, arrival and ready creep release."
+      ],
+      "operations": [
+        {
+          "startLine": 4076,
+          "before": [],
+          "after": [
+            "    -- A survivable return may still break an active Salve. With a\r\n",
+            "    -- credible hero threat, finish only the already issued cover leg.\r\n",
+            "    -- Ready lane shots above, arrival, expiry and clearance still release.\r\n",
+            "    local protectSalve=(risk.heroDamage or 0)>0 and (risk.recoveryBreakDamage or 0)>0\r\n",
+            "        and bot:HasModifier(\"modifier_flask_healing\")\r\n"
+          ]
+        },
+        {
+          "startLine": 4077,
+          "before": [],
+          "after": [
+            "        and not protectSalve\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

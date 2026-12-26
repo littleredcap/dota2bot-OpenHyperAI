@@ -4074,7 +4074,13 @@ local function continueSideSafety(bot,risk,at,leg)
     end
     -- Release on actual recovery/visible clearance, not a quiet frame with
     -- missing observations. Re-entry includes the cost of approaching again.
+    -- A survivable return may still break an active Salve. With a
+    -- credible hero threat, finish only the already issued cover leg.
+    -- Ready lane shots above, arrival, expiry and clearance still release.
+    local protectSalve=(risk.heroDamage or 0)>0 and (risk.recoveryBreakDamage or 0)>0
+        and bot:HasModifier("modifier_flask_healing")
     if not arrived and at<leg.deadline and not risk.disengage and not leg.requiresClearance
+        and not protectSalve
         and (risk.heroObservationHorizon==laneTradeRiskWindow or (risk.heroDamage or 0)>0)
         and bot:GetHealth()-risk.damage-remembered>=bot:GetMaxHealth()*laneTradeHealthReserve then
         local window=laneTradeRiskWindow+laneTradeStep/math.max(100,bot:GetCurrentMovementSpeed())
