@@ -1650,10 +1650,18 @@ local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, lo
     -- A self-peel candidate is also walking away until it commits the bind.
     -- Stationary cast/TP forecasts leave walkingVictim unset and retain the
     -- original self profile. The chase caller certifies the same30deg cone.
+    local movingWalk
     if victim and (victim~=bot or walkingVictim) and locked==0 and distance>reach
-        and not victim:IsRooted() and not victim:IsStunned() and not victim:IsNightmared()
-        and victim:GetCurrentMovementSpeed()*math.cos(math.rad(30))>pursuitSpeed then
-        return math.huge,math.huge
+        and not victim:IsRooted() and not victim:IsStunned() and not victim:IsNightmared() then
+        local outward=victim:GetCurrentMovementSpeed()*math.cos(math.rad(30))
+        if walkingVictim and victim==bot and victim:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO then
+            -- The decision compares two alternatives. Closing speed only
+            -- applies while running, never to the stationary cast point.
+            local closing=pursuitSpeed-outward
+            movingWalk=closing>0 and (distance-reach)/closing or math.huge
+        elseif outward>pursuitSpeed then
+            return math.huge,math.huge,math.huge
+        end
     end
     if laneBudget and locked and locked>0 then
         local w=laneReadiness(bot,enemy)
@@ -1664,7 +1672,8 @@ local function visibleControlHitTime(bot, enemy, ability, laneBudget, victim, lo
     local flight = speed > 0 and math.min(distance, reach) / speed or 0
     local release = math.max(walk + (locked or 0), approach and approach.walk or 0,
         manaWait, observedSpellWait(bot, enemy, ability, laneBudget)) + ability:GetCastPoint()
-    return release + flight, release
+    local movingRelease=movingWalk and math.max(release,movingWalk+ability:GetCastPoint()) or release
+    return release + flight, release, movingRelease
 end
 
 local function ownModifierRemaining(bot,name)
@@ -4350,16 +4359,17 @@ function J.ShouldSaveReincarnationMana(bot,ability,ultimate)
 end
 
 local function firstPursuitControl(bot,ally,enemy,history,locked,walkingVictim)
-    local first
+    local first,running
     for i=0,5 do
         local control=enemy:GetAbilityInSlot(i)
         local name=control and control:GetName()
         if visibleLaneControl(enemy,ally,history,control,name,true,locked>0) then
-            local _,release=visibleControlHitTime(bot,enemy,control,true,ally,locked,nil,walkingVictim)
+            local _,release,moving=visibleControlHitTime(bot,enemy,control,true,ally,locked,nil,walkingVictim)
             if not first or release<first then first=release end
+            if moving and (not running or moving<running) then running=moving end
         end
     end
-    return first
+    return first,running
 end
 
 -- A retreating caster may bind a chasing controller before its next
@@ -4389,8 +4399,9 @@ function J.GetLaneSelfPeelChannel(bot,ability,enemies)
             and J.CanCastOnNonMagicImmune(enemy) and J.CanCastOnTargetAdvanced(enemy) then
             local key=J.GetObservedSourceKey(bot,enemy)
             local h=bot.publicInterruptCasts.sources[key]
-            local first=h and firstPursuitControl(bot,bot,enemy,h,0,true)
-            if first and point<first and first<point+duration
+            local first,running
+            if h then first,running=firstPursuitControl(bot,bot,enemy,h,0,true) end
+            if first and point<first and running and running<point+duration
                 and not visibleChannelControl(bot,point+duration,enemy,true)
                 and (not deadline or first<deadline
                     or (first==deadline and enemy:GetPlayerID()<best:GetPlayerID())) then

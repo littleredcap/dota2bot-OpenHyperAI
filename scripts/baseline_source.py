@@ -148,7 +148,8 @@ def adapt(relative,raw):
                           ('compatibility_rune_home_approach_heal.json','rune-home-approach-heal'),
                           ('compatibility_tower_attack_recovery.json','tower-attack-recovery'),
                           ('compatibility_lane_shock_deny.json','lane-shock-deny'),
-                          ('compatibility_lane_deny_flight.json','lane-deny-flight')]:
+                          ('compatibility_lane_deny_flight.json','lane-deny-flight'),
+                          ('compatibility_self_peel_closure.json','self-peel-closure')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

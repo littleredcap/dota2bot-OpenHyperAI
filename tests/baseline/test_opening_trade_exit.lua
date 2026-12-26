@@ -931,6 +931,45 @@ test('repeated fast self-peel queries cannot create a timer or emit actions',fun
  local s=fastSelf();for i=1,4 do s.module.SkillsComplement()end
  assert(#s.actions==0 and not s.bot.publicLaneRetreat and not s.bot.publicLaneEscapeSpell)
 end)
+-- R411 self-peel: measure the race both while moving and on stopping.
+local function movingBind(x,own,enemy)
+ local s=selfBind()
+ s.clock=325.4;s.env.BOT_ACTION_TYPE_MOVE_TO=2
+ s.bot.GetCurrentActionType=function()return 2 end
+ s.bot.GetCurrentMovementSpeed=function()return own or 285 end
+ s.target.GetCurrentMovementSpeed=function()return enemy or 310 end
+ s.target.x=x
+ return s
+end
+local function expectBind(s,want)
+ s.module.SkillsComplement()
+ if want then assert(#s.actions==1 and s.actions[1][2]=='shadow_shaman_shackles','missed needed bind')
+ else assert(#s.actions==0,'stopped moving to bind') end
+end
+test('R411 325.233 long pursuit keeps moving',function()expectBind(movingBind(433.092),false)end)
+test('R411 325.400 second evaluation still keeps moving',function()expectBind(movingBind(390.797),false)end)
+test('closing at a crawl is not an urgent pursuit',function()expectBind(movingBind(376,400,347),false)end)
+test('zero closing speed allows continued retreat',function()expectBind(movingBind(376,400,400*math.cos(math.rad(30))),false)end)
+test('avoid stopping against an already close controller',function()expectBind(movingBind(255),false)end)
+test('close but cast can finish before release',function()expectBind(movingBind(300),true)end)
+test('faster pursuer closes during bind',function()expectBind(movingBind(390,285,390),true)end)
+test('slowed runner can still need bind',function()expectBind(movingBind(390,150,310),true)end)
+test('moving rooted actor does not have outward speed',function()
+ local s=movingBind(390);s.bot.IsRooted=function()return true end;expectBind(s,true)
+end)
+test('walking estimate cannot clear stationary TP',function()
+ local s=movingBind(390);local d=s.j.GetTeleportDecision(s.bot,nil)
+ assert(d.state=='deny' and d.reason=='visible-control')
+end)
+test('movement without chase does not allow an approach',function()
+ local s=movingBind(300);s.j.IsChasingTarget=function()return false end;expectBind(s,false)
+end)
+test('no need to bind an out of mana pursuer',function()
+ local s=movingBind(300);s.target.mana=0;expectBind(s,false)
+end)
+test('re-evaluation after a turn has no stale deadline',function()
+ local s=movingBind(390);expectBind(s,false);s.target.x=300;expectBind(s,true)
+end)
 for _, error in ipairs(errors) do print('FAIL '..error) end
 print(string.format('Opening trade exit: %d passed, %d failed',passed,#errors))
 assert(#errors==0)

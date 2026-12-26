@@ -1,0 +1,100 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "15781d105f5491e47498242725e0f55fc8f8d13a",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "eb11e94e8720c70c8d49016b31feed7f36bc77fd1331b7818d0b0909f7fdcb73",
+      "resultSha256": "e2fdb927709f860bd987ac902c9861477e23ce6b887fd4bee3a266956d87902c",
+      "issues": [
+        "SELF-PEEL-CLOSURE"
+      ],
+      "operations": [
+        {
+          "startLine": 1652,
+          "before": [],
+          "after": [
+            "    local movingWalk\r\n"
+          ]
+        },
+        {
+          "startLine": 1653,
+          "before": [
+            "        and not victim:IsRooted() and not victim:IsStunned() and not victim:IsNightmared()\r\n",
+            "        and victim:GetCurrentMovementSpeed()*math.cos(math.rad(30))>pursuitSpeed then\r\n",
+            "        return math.huge,math.huge\r\n"
+          ],
+          "after": [
+            "        and not victim:IsRooted() and not victim:IsStunned() and not victim:IsNightmared() then\r\n",
+            "        local outward=victim:GetCurrentMovementSpeed()*math.cos(math.rad(30))\r\n",
+            "        if walkingVictim and victim==bot and victim:GetCurrentActionType()==BOT_ACTION_TYPE_MOVE_TO then\r\n",
+            "            -- The decision compares two alternatives. Closing speed only\r\n",
+            "            -- applies while running, never to the stationary cast point.\r\n",
+            "            local closing=pursuitSpeed-outward\r\n",
+            "            movingWalk=closing>0 and (distance-reach)/closing or math.huge\r\n",
+            "        elseif outward>pursuitSpeed then\r\n",
+            "            return math.huge,math.huge,math.huge\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 1666,
+          "before": [
+            "    return release + flight, release\r\n"
+          ],
+          "after": [
+            "    local movingRelease=movingWalk and math.max(release,movingWalk+ability:GetCastPoint()) or release\r\n",
+            "    return release + flight, release, movingRelease\r\n"
+          ]
+        },
+        {
+          "startLine": 4352,
+          "before": [
+            "    local first\r\n"
+          ],
+          "after": [
+            "    local first,running\r\n"
+          ]
+        },
+        {
+          "startLine": 4357,
+          "before": [
+            "            local _,release=visibleControlHitTime(bot,enemy,control,true,ally,locked,nil,walkingVictim)\r\n"
+          ],
+          "after": [
+            "            local _,release,moving=visibleControlHitTime(bot,enemy,control,true,ally,locked,nil,walkingVictim)\r\n"
+          ]
+        },
+        {
+          "startLine": 4359,
+          "before": [],
+          "after": [
+            "            if moving and (not running or moving<running) then running=moving end\r\n"
+          ]
+        },
+        {
+          "startLine": 4361,
+          "before": [
+            "    return first\r\n"
+          ],
+          "after": [
+            "    return first,running\r\n"
+          ]
+        },
+        {
+          "startLine": 4391,
+          "before": [
+            "            local first=h and firstPursuitControl(bot,bot,enemy,h,0,true)\r\n",
+            "            if first and point<first and first<point+duration\r\n"
+          ],
+          "after": [
+            "            local first,running\r\n",
+            "            if h then first,running=firstPursuitControl(bot,bot,enemy,h,0,true) end\r\n",
+            "            if first and point<first and running and running<point+duration\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
