@@ -4362,15 +4362,25 @@ local function lostPursuit(bot,risk,receipt)
     end
 end
 
--- One uncommitted attack check. A missing target costs a windup.
--- A ranged hero chasing past a second attacker first has to walk into
--- range. Require that attacker to be able to intercept before firing.
+-- One owner for attack exposure before a windup. A native lane attack
+-- may retain a hero handle between shots while GetTarget() is empty.
+-- Only give up that repeat shot if a second attacker is already in
+-- contact and the melee intercept can happen before our next release.
 local function exposedAttack(bot,risk,selected)
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local receipt=type(selected)=="table" and selected.sideSafety and selected
-    local handoff=receipt and (receipt.emptyAttack or receipt.crossfireTarget)
-    if bot:GetAttackTarget() or bot:NumQueuedActions()>0 then return end
-    local target=bot:GetTarget()
+    local handoff=receipt and (receipt.emptyAttack or receipt.crossfireTarget or receipt.repeatVictim)
+    if bot:NumQueuedActions()>0 then return end
+    local target,locked=bot:GetTarget(),bot:GetAttackTarget()
+    local victim=receipt and receipt.repeatVictim or locked
+    if victim then
+        if target or (locked and locked~=victim) or (receipt and not receipt.repeatVictim)
+            or (not locked and mode~=BOT_MODE_TEAM_ROAM)
+            or bot:GetAttackRange()<326 or not ACTIVITY_IDLE or bot:GetAnimActivity()~=ACTIVITY_IDLE
+            or not J.IsValidHero(victim) or victim:GetTeam()~=GetOpposingTeam()
+            or not risk.heroThreatSources or not risk.heroThreatSources[victim]
+            or J.IsSuspiciousIllusion(victim) then return end
+    end
     if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,handoff))
         or not lowCrossfireReserve(bot,risk) then return end
     if mode==BOT_MODE_TEAM_ROAM then
@@ -4390,13 +4400,15 @@ local function exposedAttack(bot,risk,selected)
         if not approach then return end
         limit,contact=approach.walk,approach.contact
     end
-    local close=false
+    local close,second=false,false
     for enemy in pairs(risk.heroThreatSources) do
         if J.IsValidHero(enemy) then
             local distance=GetUnitToUnitDistance(bot,enemy)
             if distance<=bot:GetAttackRange()+50 and J.CanKillTarget(enemy,
                 bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return end
             local reach,known=J.GetAttackContactRange(enemy,bot)
+            if victim and known and distance<=reach and not samePublicSource(bot,enemy,victim)
+                and not enemy:IsDisarmed() and not enemy:IsStunned() then second=true end
             if known and not samePublicSource(bot,enemy,target) and enemy:GetAttackRange()<326
                 and not enemy:IsDisarmed() and not enemy:IsStunned() then
                 -- An attacker behind us may reach the old spot but not
@@ -4407,7 +4419,12 @@ local function exposedAttack(bot,risk,selected)
             end
         end
     end
-    if close then return target and "ranged-crossfire" or "empty-attack-crossfire",target end
+    if not close then return end
+    if victim then
+        if second then return "repeat-attack-crossfire",nil,victim end
+        return
+    end
+    return target and "ranged-crossfire" or "empty-attack-crossfire",target
 end
 
 function J.GetAttackDamageToCreep( bot )
@@ -4484,7 +4501,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     local hero=(risk.heroDamage or 0)>0
     local tower=(risk.towerDamage or 0)>0
     if not hero and not tower and not risk.fieldPresent then return nil end
-    local reason,crossfireTarget
+    local reason,crossfireTarget,repeatVictim
     local lostTarget,unreachable=lostPursuit(bot,risk,type(selected)=="table" and selected.sideSafety and selected)
     -- Hex still permits walking. After a tower hit, the projectile may
     -- already be gone from the budget. Do not walk back into hero contact
@@ -4498,7 +4515,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     elseif (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then
         reason="trade-survival-reserve"
     elseif hero then
-        reason,crossfireTarget=exposedAttack(bot,risk,selected)
+        reason,crossfireTarget,repeatVictim=exposedAttack(bot,risk,selected)
     end
     if not reason then return nil end
     -- A survivable ordinary exchange may finish a ready in-range last hit
@@ -4513,7 +4530,8 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     end
     local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)
     if point then return {destination=point,reason=camp and "avoid-camp-while-retreating" or reason,
-        lostTarget=lostTarget,unreachable=unreachable,crossfireTarget=crossfireTarget,emptyAttack=reason=="empty-attack-crossfire",hexTower=reason=="hex-tower-exposure",pickedAt=at} end
+        lostTarget=lostTarget,unreachable=unreachable,crossfireTarget=crossfireTarget,repeatVictim=repeatVictim,
+        emptyAttack=reason=="empty-attack-crossfire",hexTower=reason=="hex-tower-exposure",pickedAt=at} end
 end
 
 local function sideSafetyIntent(intent)

@@ -775,6 +775,112 @@ test('R446 edge does not interrupt active attack',function()
  local s=approach();s.bot.v.activity,s.bot.v.attackTarget=1503,s.flag
  s.x.SubmitSelectedAttack(s.flag,'selected');assert(#s.movements()==0)
 end)
+-- R450 286.033. The two contact distances, input labels, HP and total
+-- damage are observed. Coordinates interpolate nearby replay samples.
+-- The controlled budget isolates the handoff from changing spell levels.
+local function repeatAttack(full)
+ local s=scene();local b=s.bot.v
+ s.clock=286.033
+ s.env.ACTIVITY_IDLE=1500
+ b.name,b.pid,b.level='npc_dota_hero_warlock',4,4
+ b.x,b.y,b.hp,b.maxhp,b.regen,b.range,b.damage=-6410,3901,722,760,3,600,65
+ b.point,b.interval,b.speed,b.move,b.boundRadius=.3,1.56,1.09,345,24
+ b.mode,b.action,b.activity,b.target,b.attackTarget=1,4,1500,nil,s.dk
+ s.bot.GetAssignedLane=function()return s.env.LANE_TOP end
+ local a,d=s.dk.v,s.wl.v
+ a.name,a.pid,a.x,a.y,a.hp,a.range,a.move,a.boundRadius='npc_dota_hero_skeleton_king',7,-6197,4014,888,150,310,24
+ d.name,d.pid,d.x,d.y,d.hp,d.range,d.move,d.boundRadius='npc_dota_hero_shadow_shaman',8,-6150,4221,604,400,285,24
+ s.tail.level=0;s.nearby={}
+ if full then return s end
+ local base=s.j.GetVisibleThreatBudget
+ s.j.GetVisibleThreatBudget=function(...)
+  local r=base(...)
+  r.damage,r.heroDamage,r.disengage,r.lethal=517,517,false,false
+  return r
+ end
+ return s
+end
+local function repeatPick(s)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.laneExit and r.laneExit.reason=='repeat-attack-crossfire','native hero lock blocked exit')
+ assert(s.roam.GetDesire()==1.1 and #s.actions==0)
+end
+local function repeatHandoff(s,act,clear)
+ step(s,1/30);s.bot.v.mode,s.bot.v.action=16,act
+ if clear then s.bot.v.attackTarget=nil end
+ s.roam.OnStart();step(s,1/30);s.roam.Think()
+end
+for _,act in ipairs({0,1,4})do
+ for _,clear in ipairs({false,true})do
+  test('R450 between attacks '..act..' clear '..tostring(clear),function()
+   local s=repeatAttack();repeatPick(s);repeatHandoff(s,act,clear)
+   local p=assert(s.movements()[1],'no movement')
+   assert(p.y<s.bot.v.y and s.bot.publicLaneRetreat,'expected retreat away from both heroes')
+   s.roam.Think();assert(#s.movements()==1)
+  end)
+ end
+end
+local guards={
+ {'R453 active shot',function(s)s.bot.v.activity=1503 end},
+ {'second attack animation',function(s)s.bot.v.activity=1504 end},
+ {'walking',function(s)s.bot.v.activity=1502 end},
+ {'other target',function(s)s.bot.v.target=s.creep end},
+ {'lock on lane creep',function(s)s.bot.v.attackTarget=s.creep end},
+ {'spell queued',function(s)s.bot.v.queued=1 end},
+ {'casting',function(s)s.bot.v.casting=true end},
+ {'R452 other source far',function(s)s.wl.v.y=4750 end},
+ {'only one opponent',function(s)s.enemies={s.dk}end},
+ {'R454 melee not reaching',function(s)s.dk.v.y=4390 end},
+ {'preserve kill on other hero',function(s)s.wl.v.hp=1 end},
+ {'preserve kill on victim',function(s)s.dk.v.hp=1 end},
+ {'shot at creep',function(s)s.j.HasLaningCreepShot=function()return true end end},
+ {'regen covers reserve',function(s)s.bot.v.regen=12 end},
+ {'no path',function(s)s.env.IsLocationPassable=function()return false end end},
+ {'no second reach data',function(s)s.wl.GetBoundingRadius=nil end},
+ {'lost sight of victim',function(s)fog(s.dk)end},
+ {'not on side',function(s)s.bot.GetAssignedLane=function()return s.env.LANE_MID end end},
+}
+for _,g in ipairs(guards)do
+ test('repeat attack protects '..g[1],function()
+  local s=repeatAttack();g[2](s)
+  local _,r=s.j.ShouldDisengageLane(s.bot)
+  assert(not r.laneExit and #s.movements()==0)
+ end)
+ test('repeat attack rechecks '..g[1],function()
+  local s=repeatAttack();repeatPick(s);g[2](s);repeatHandoff(s,4,false)
+  assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+ end)
+end
+test('no inherited exit against switched victim',function()
+ local s=repeatAttack();repeatPick(s);s.bot.v.attackTarget=s.wl;repeatHandoff(s,4,false)
+ assert(#s.movements()==0)
+end)
+test('empty attack selection cannot consume a later target',function()
+ local s=repeatAttack();s.bot.v.attackTarget=nil;emptyPick(s)
+ s.bot.v.attackTarget=s.dk;repeatHandoff(s,4,false)
+ assert(#s.movements()==0)
+end)
+test('native repeat with real budget',function()
+ local s=repeatAttack(true)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.heroDamage>0 and r.damage>0)
+ s.bot.v.hp=math.floor(r.damage+200)
+ step(s,.2);repeatPick(s);repeatHandoff(s,4,false)
+ assert(#s.movements()==1)
+end)
+test('no stale receipt',function()
+ local s=repeatAttack();repeatPick(s)
+ step(s,.2);repeatHandoff(s,4,true);assert(#s.movements()==0)
+end)
+test('original target out of sight during handoff',function()
+ local s=repeatAttack();repeatPick(s);fog(s.dk);repeatHandoff(s,0,true)
+ assert(#s.movements()==0)
+end)
+test('newly ready coordinated control cannot be interrupted',function()
+ local s=repeatAttack();repeatPick(s)
+ s.bot.v.active={IsInAbilityPhase=function()return true end}
+ repeatHandoff(s,1,true);assert(#s.movements()==0)
+end)
 if #failed>0 then print(passed..' passed, '..#failed..' failed')end
 if #failed>0 then error(table.concat(failed,'\n'))end
 print('PASS creep control approach '..passed)

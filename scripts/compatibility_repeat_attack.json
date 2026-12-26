@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "e729d8ee66dec3315edfc052b1506d55f015b0f2",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "c8cfa9dd9f330f6862ad427884c9be0c742b84304ce8facd622492bbf776472b",
+      "resultSha256": "f8a97f21ab50ec7f80a7f714777e727c1833efeb2b17fc75dd43e1a7bfa9ef8d",
+      "issues": [
+        "R450 286.033 native hero attack lock during idle between two releases prevents pre-contact withdrawal in visible crossfire"
+      ],
+      "operations": [
+        {
+          "startLine": 4364,
+          "before": [
+            "-- One uncommitted attack check. A missing target costs a windup.\r\n",
+            "-- A ranged hero chasing past a second attacker first has to walk into\r\n",
+            "-- range. Require that attacker to be able to intercept before firing.\r\n"
+          ],
+          "after": [
+            "-- One owner for attack exposure before a windup. A native lane attack\r\n",
+            "-- may retain a hero handle between shots while GetTarget() is empty.\r\n",
+            "-- Only give up that repeat shot if a second attacker is already in\r\n",
+            "-- contact and the melee intercept can happen before our next release.\r\n"
+          ]
+        },
+        {
+          "startLine": 4370,
+          "before": [
+            "    local handoff=receipt and (receipt.emptyAttack or receipt.crossfireTarget)\r\n",
+            "    if bot:GetAttackTarget() or bot:NumQueuedActions()>0 then return end\r\n",
+            "    local target=bot:GetTarget()\r\n"
+          ],
+          "after": [
+            "    local handoff=receipt and (receipt.emptyAttack or receipt.crossfireTarget or receipt.repeatVictim)\r\n",
+            "    if bot:NumQueuedActions()>0 then return end\r\n",
+            "    local target,locked=bot:GetTarget(),bot:GetAttackTarget()\r\n",
+            "    local victim=receipt and receipt.repeatVictim or locked\r\n",
+            "    if victim then\r\n",
+            "        if target or (locked and locked~=victim) or (receipt and not receipt.repeatVictim)\r\n",
+            "            or (not locked and mode~=BOT_MODE_TEAM_ROAM)\r\n",
+            "            or bot:GetAttackRange()<326 or not ACTIVITY_IDLE or bot:GetAnimActivity()~=ACTIVITY_IDLE\r\n",
+            "            or not J.IsValidHero(victim) or victim:GetTeam()~=GetOpposingTeam()\r\n",
+            "            or not risk.heroThreatSources or not risk.heroThreatSources[victim]\r\n",
+            "            or J.IsSuspiciousIllusion(victim) then return end\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 4392,
+          "before": [
+            "    local close=false\r\n"
+          ],
+          "after": [
+            "    local close,second=false,false\r\n"
+          ]
+        },
+        {
+          "startLine": 4399,
+          "before": [],
+          "after": [
+            "            if victim and known and distance<=reach and not samePublicSource(bot,enemy,victim)\r\n",
+            "                and not enemy:IsDisarmed() and not enemy:IsStunned() then second=true end\r\n"
+          ]
+        },
+        {
+          "startLine": 4409,
+          "before": [
+            "    if close then return target and \"ranged-crossfire\" or \"empty-attack-crossfire\",target end\r\n"
+          ],
+          "after": [
+            "    if not close then return end\r\n",
+            "    if victim then\r\n",
+            "        if second then return \"repeat-attack-crossfire\",nil,victim end\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    return target and \"ranged-crossfire\" or \"empty-attack-crossfire\",target\r\n"
+          ]
+        },
+        {
+          "startLine": 4486,
+          "before": [
+            "    local reason,crossfireTarget\r\n"
+          ],
+          "after": [
+            "    local reason,crossfireTarget,repeatVictim\r\n"
+          ]
+        },
+        {
+          "startLine": 4500,
+          "before": [
+            "        reason,crossfireTarget=exposedAttack(bot,risk,selected)\r\n"
+          ],
+          "after": [
+            "        reason,crossfireTarget,repeatVictim=exposedAttack(bot,risk,selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 4515,
+          "before": [
+            "        lostTarget=lostTarget,unreachable=unreachable,crossfireTarget=crossfireTarget,emptyAttack=reason==\"empty-attack-crossfire\",hexTower=reason==\"hex-tower-exposure\",pickedAt=at} end\r\n"
+          ],
+          "after": [
+            "        lostTarget=lostTarget,unreachable=unreachable,crossfireTarget=crossfireTarget,repeatVictim=repeatVictim,\r\n",
+            "        emptyAttack=reason==\"empty-attack-crossfire\",hexTower=reason==\"hex-tower-exposure\",pickedAt=at} end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
