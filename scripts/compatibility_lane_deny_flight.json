@@ -1,0 +1,108 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "061c1561ea076b9852957ee6ce6a0502fe6cc1b2",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "46b1889cb70c29dc7805ee959c2d11edb3a64661ada50a50067bef81314c1a46",
+      "resultSha256": "eb11e94e8720c70c8d49016b31feed7f36bc77fd1331b7818d0b0909f7fdcb73",
+      "issues": [
+        "LANE-DENY-FLIGHT"
+      ],
+      "operations": [
+        {
+          "startLine": 6309,
+          "before": [],
+          "after": [
+            "-- Retained target only. One visible enemy hero projectile must already\r\n",
+            "-- suffice, even allowing the creep to run away from the projectile and\r\n",
+            "-- towards us. Never combine duplicate rows or project a future deny.\r\n",
+            "local function denyBeforeNewHit(bot, creep, caster, distance, speed, hit)\r\n",
+            "    if caster:GetTeam()~=creep:GetTeam() or not caster:IsHero() or caster:IsIllusion()\r\n",
+            "        or hit<=0 or creep:GetActualIncomingDamage(hit,DAMAGE_TYPE_PHYSICAL)<creep:GetHealth() then return false end\r\n",
+            "    local move,run=bot:GetCurrentMovementSpeed(),creep:GetCurrentMovementSpeed()\r\n",
+            "    if move<=0 or run<0 or speed<=run then return false end\r\n",
+            "    local reach=math.max(bot:GetAttackRange()+50,(J.GetAttackContactRange(bot,creep)))\r\n",
+            "    local gap=GetUnitToUnitDistance(bot,creep)-reach\r\n",
+            "    if gap<=0 then return false end\r\n",
+            "    -- No current windup. Give the new swing every advantage: overlap\r\n",
+            "    -- approach and attack point, ignoring cooldown and our own flight.\r\n",
+            "    local rate=bot:GetAttackSpeed()\r\n",
+            "    local point=rate>0 and bot:GetAttackPoint()/rate or 0\r\n",
+            "    local earliest=math.max(gap/(move+run),point)\r\n",
+            "    local arrival=distance*1.02/((speed-run)*0.95)\r\n",
+            "    return arrival<earliest and creep:GetActualIncomingDamage(hit,DAMAGE_TYPE_PHYSICAL)\r\n",
+            "        >=creep:GetHealth()+math.max(0,creep:GetHealthRegen())*arrival\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 6311,
+          "before": [
+            "local function projectileAttackDamage(unit, delay, lane, towerImpacts)\r\n",
+            "    local damage, towerDamage = 0, 0\r\n"
+          ],
+          "after": [
+            "local function projectileAttackDamage(unit, delay, lane, towerImpacts, closingBot)\r\n",
+            "    local damage, towerDamage, denied = 0, 0, false\r\n"
+          ]
+        },
+        {
+          "startLine": 6328,
+          "before": [
+            "                    damage = damage + caster:GetAttackDamage()\r\n"
+          ],
+          "after": [
+            "                    local hit = caster:GetAttackDamage()\r\n",
+            "                    damage = damage + hit\r\n",
+            "                    if closingBot and not denied then\r\n",
+            "                        denied=denyBeforeNewHit(closingBot,unit,caster,distance,speed,hit)\r\n",
+            "                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 6333,
+          "before": [
+            "    return damage, towerDamage\r\n"
+          ],
+          "after": [
+            "    return damage, towerDamage, denied\r\n"
+          ]
+        },
+        {
+          "startLine": 6391,
+          "before": [
+            "-- A retained bid is expired only for a tower-assisted death before impact.\r\n"
+          ],
+          "after": [
+            "-- Recheck tower-assisted deaths and denies beating a fresh attack.\r\n"
+          ]
+        },
+        {
+          "startLine": 6401,
+          "before": [
+            "    local raw, towerDamage = projectileAttackDamage(creep, delay, true, towerImpacts)\r\n"
+          ],
+          "after": [
+            "    local closingBot = not damage and not towerImpacts and not J.IsAttacking(bot) and bot or nil\r\n",
+            "    local raw, towerDamage, denied = projectileAttackDamage(creep, delay, true, towerImpacts, closingBot)\r\n"
+          ]
+        },
+        {
+          "startLine": 6407,
+          "before": [
+            "    if not damage and towerDamage == 0 then return nil end\r\n"
+          ],
+          "after": [
+            "    if not damage and towerDamage == 0 then\r\n",
+            "        if denied then return {towerDamage=0,expires=true} end\r\n",
+            "        return nil\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -6307,10 +6307,31 @@ function J.GetCreepAttackActivityWillRealDamage( nUnit, nTime )
 end
 
 
+-- Retained target only. One visible enemy hero projectile must already
+-- suffice, even allowing the creep to run away from the projectile and
+-- towards us. Never combine duplicate rows or project a future deny.
+local function denyBeforeNewHit(bot, creep, caster, distance, speed, hit)
+    if caster:GetTeam()~=creep:GetTeam() or not caster:IsHero() or caster:IsIllusion()
+        or hit<=0 or creep:GetActualIncomingDamage(hit,DAMAGE_TYPE_PHYSICAL)<creep:GetHealth() then return false end
+    local move,run=bot:GetCurrentMovementSpeed(),creep:GetCurrentMovementSpeed()
+    if move<=0 or run<0 or speed<=run then return false end
+    local reach=math.max(bot:GetAttackRange()+50,(J.GetAttackContactRange(bot,creep)))
+    local gap=GetUnitToUnitDistance(bot,creep)-reach
+    if gap<=0 then return false end
+    -- No current windup. Give the new swing every advantage: overlap
+    -- approach and attack point, ignoring cooldown and our own flight.
+    local rate=bot:GetAttackSpeed()
+    local point=rate>0 and bot:GetAttackPoint()/rate or 0
+    local earliest=math.max(gap/(move+run),point)
+    local arrival=distance*1.02/((speed-run)*0.95)
+    return arrival<earliest and creep:GetActualIncomingDamage(hit,DAMAGE_TYPE_PHYSICAL)
+        >=creep:GetHealth()+math.max(0,creep:GetHealthRegen())*arrival
+end
+
 -- A lane last hit needs the tower arrival time, not the discounted
 -- projectile window used by the existing spell/hero estimates.
-local function projectileAttackDamage(unit, delay, lane, towerImpacts)
-    local damage, towerDamage = 0, 0
+local function projectileAttackDamage(unit, delay, lane, towerImpacts, closingBot)
+    local damage, towerDamage, denied = 0, 0, false
     for _, p in pairs(unit:GetIncomingTrackingProjectiles()) do
         local caster = p.caster
         if p.is_attack and caster ~= nil
@@ -6326,12 +6347,16 @@ local function projectileAttackDamage(unit, delay, lane, towerImpacts)
             else
                 if caster:IsTower() then speed = speed * 0.93 end
                 if speed * delay * 0.95 > distance * 1.02 then
-                    damage = damage + caster:GetAttackDamage()
+                    local hit = caster:GetAttackDamage()
+                    damage = damage + hit
+                    if closingBot and not denied then
+                        denied=denyBeforeNewHit(closingBot,unit,caster,distance,speed,hit)
+                    end
                 end
             end
         end
     end
-    return damage, towerDamage
+    return damage, towerDamage, denied
 end
 
 function J.HasLethalShotBefore(target,seconds)
@@ -6389,7 +6414,7 @@ local function towerWindupDamage(tower, creep, delay)
 end
 
 -- nil leaves other roles, targets and callers on their existing estimate.
--- A retained bid is expired only for a tower-assisted death before impact.
+-- Recheck tower-assisted deaths and denies beating a fresh attack.
 -- Supplying an impact list is a read-only forecast, not an attack bid.
 function J.GetLaneTowerLastHit(bot, creep, damage, delay, towerImpacts)
     if bot ~= GetBot() or not eligibleForTradeRetreat(bot, DotaTime())
@@ -6399,13 +6424,17 @@ function J.GetLaneTowerLastHit(bot, creep, damage, delay, towerImpacts)
         return {locked=true}
     end
     delay = delay or J.GetAttackProDelayTime(bot, creep)
-    local raw, towerDamage = projectileAttackDamage(creep, delay, true, towerImpacts)
+    local closingBot = not damage and not towerImpacts and not J.IsAttacking(bot) and bot or nil
+    local raw, towerDamage, denied = projectileAttackDamage(creep, delay, true, towerImpacts, closingBot)
     for _, tower in pairs(bot:GetNearbyTowers(1600, false)) do
         local swing, arrival = towerWindupDamage(tower, creep, delay)
         if arrival and towerImpacts then towerImpacts[#towerImpacts+1]=arrival end
         raw, towerDamage = raw + swing, towerDamage + swing
     end
-    if not damage and towerDamage == 0 then return nil end
+    if not damage and towerDamage == 0 then
+        if denied then return {towerDamage=0,expires=true} end
+        return nil
+    end
     local incoming = creep:GetActualIncomingDamage(raw, DAMAGE_TYPE_PHYSICAL)
         + J.GetCreepAttackActivityWillRealDamage(creep, delay)
     local hp = creep:GetHealth() + creep:GetHealthRegen() * delay
