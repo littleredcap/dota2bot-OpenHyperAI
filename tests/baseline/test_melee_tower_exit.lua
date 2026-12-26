@@ -784,5 +784,101 @@ for _,case in ipairs({
  end)
 end
 
+-- R449: the upper tower is already shooting, but the visible victim
+-- cannot be reached even if it stops. Enemy positions between samples,
+-- tower geometry and the split of the observed 190 budget are synthetic.
+local function farWalk()
+ local s=r403Tower()
+ local b=s.bot.v
+ s.clock,s.game=230.933,381.700
+ b.name,b.x,b.y,b.hp,b.maxhp,b.move,b.range='npc_dota_hero_dragon_knight',-5752,5335,920,920,310,150
+ s.target.v.x,s.target.v.y,s.target.v.hp=-3881,5335,354
+ s.tower.v.attackTarget=s.bot
+ s.env.BOT_ACTION_TYPE_IDLE=1
+ local r=s.r403risk
+ r.damage,r.heroDamage,r.towerDamage,r.minionDamage,r.projectileDamage=190,0,190,0,126
+ r.heroThreatSources={};r.heroPlans={}
+ return s
+end
+local function chosen(s)
+ assert(s.roam.GetDesire()==1.10,'no tower withdrawal')
+ local x=s.bot.publicLaneThreat.risk.laneExit
+ assert(x and x.reason=='unreachable-pursuit' and x.lostTarget==s.target)
+ assert(#s.actions==0)
+ s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,1,nil
+ s.roam.OnStart();s.clock=s.clock+.1;s.game=s.game+.1
+end
+test('R449 retreat under tower before waiting for low HP',function()
+ local s=farWalk();chosen(s);s.roam.Think()
+ assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+ assert(s.env.GetUnitToLocationDistance(s.tower,s.movements()[1])>s.env.GetUnitToUnitDistance(s.tower,s.bot))
+end)
+test('R449 hold only while still targeted then resume a nearby shot',function()
+ local s=farWalk();chosen(s);s.roam.Think()
+ local leg=assert(s.bot.publicLaneRetreat)
+ s.bot.v.x=s.bot.v.x-45;s.bot.v.action=2
+ s.clock=s.clock+.15;s.game=s.game+.15
+ s.nearby[1].v.x,s.nearby[1].v.y,s.nearby[1].v.hp=s.bot.v.x+70,s.bot.v.y,30
+ s.roam.GetDesire()
+ assert(s.bot.publicLaneRetreat==leg and s.r403risk.laneExit)
+ s.tower.v.attackTarget=nil;s.r403risk.towerDamage=0;s.r403risk.damage=0
+ s.clock=s.clock+.15;s.game=s.game+.15
+ s.roam.GetDesire()
+ assert(not s.bot.publicLaneRetreat and s.r403risk.reentryOutcome=='release-ready-creep')
+end)
+test('R449 second reversal',function()
+ local s=farWalk()
+ s.bot.v.x,s.bot.v.y,s.bot.v.hp=-5380,5301,709
+ s.target.v.x,s.target.v.y,s.target.v.hp=-3783,5617,264
+ chosen(s);s.roam.Think();assert(#s.movements()==1)
+end)
+test('R449 one unit beyond optimistic contact',function()
+ local s=farWalk();s.target.v.x=s.bot.v.x+1131;chosen(s)
+end)
+test('R449 actual tower damage budget',function()
+ local s=farWalk();s.j.GetVisibleThreatBudget=s.realBudget
+ s.tower.v.damage,s.tower.v.point,s.tower.v.interval=63,.6,.83
+ s.bot.v.x,s.bot.v.y=-5500,5410
+ chosen(s)
+end)
+for _,c in ipairs({
+ {'real windup',function(s)s.bot.v.activity=1503;s.bot.v.cycle=.01 end},
+ {'ready last hit',function(s)s.nearby[1].v.x,s.nearby[1].v.y,s.nearby[1].v.hp=s.bot.v.x+70,s.bot.v.y,30 end},
+ {'tower now on ally',function(s)s.tower.v.attackTarget=s.nearby[1]end},
+ {'projectiles only',function(s)s.r403risk.towerDamage=0 end},
+ {'tower hidden',function(s)s.tower.v.hidden=true end},
+ {'walking away',function(s)s.target.v.x=-7800 end},
+ {'contact in current horizon',function(s)s.target.v.x=s.bot.v.x+1130 end},
+ {'allied ranged support in reach',function(s)s.bot.v.range=600;s.target.v.x=s.bot.v.x+625 end},
+ {'local target',function(s)s.target.v.x=s.bot.v.x+130 end},
+ {'target coming closer',function(s)s.target.v.x=s.bot.v.x+385 end},
+ {'cast started',function(s)s.bot.v.casting=true end},
+ {'queued interrupt',function(s)s.bot.v.queued=1 end},
+ {'different attack lock',function(s)s.bot.v.attackTarget=s.nearby[1] end},
+ {'already withdrawing',function(s)s.bot.v.mode=17 end},
+ {'not attacking',function(s)s.bot.v.action=2 end},
+ {'unknown move speed',function(s)s.bot.v.move=0 end},
+ {'not a hero',function(s)s.bot.v.target=s.nearby[1] end},
+ {'after lanes',function(s)s.clock=601 end},
+}) do
+ test('R449 preserve '..c[1],function()
+  local s=farWalk();c[2](s);s.roam.GetDesire()
+  local r=s.bot.publicLaneThreat
+  assert(not r or not r.risk.laneExit or r.risk.laneExit.reason~='unreachable-pursuit')
+ end)
+end
+for _,c in ipairs({
+ {'retarget',function(s)s.bot.v.target=s.wk end},
+ {'lost vision',function(s)s.target.v.hidden=true end},
+ {'tower broke lock',function(s)s.tower.v.attackTarget=nil;s.r403risk.towerDamage=0 end},
+ {'target reached',function(s)s.target.v.x=s.bot.v.x+123 end},
+ {'queued spell',function(s)s.bot.v.queued=1 end}
+}) do
+ test('R449 recheck '..c[1],function()
+  local s=farWalk();chosen(s);c[2](s);s.roam.Think()
+  assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+ end)
+end
+
 print(string.format('Melee pursuit exit: %d passed, %d failed',passed,#failures))
 assert(#failures==0,table.concat(failures,' / '))

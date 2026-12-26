@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "4bef7970384b97d6dac1be0b3bf1df50780695825660e7fb80ba5f0ec13861c6"
+    "FunLib/jmz_func.lua": "c8cfa9dd9f330f6862ad427884c9be0c742b84304ce8facd622492bbf776472b"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -1036,6 +1036,13 @@
           "R446 437.567 early exit release under continuing tower focus and 468.033 second creep chase during recovery"
         ],
         "patchSha256": "adba15559cdf9006401b4098b8099253e8b688670c1e8f76115ddd1dd35b69a5"
+      },
+      {
+        "kind": "pursuit-reach",
+        "issues": [
+          "R449 230.933 and 234.100 tower-targeted retreat twice replaced with ordinary pursuit beyond the full threat horizon"
+        ],
+        "patchSha256": "2610830db595f0a170431e1d866e71e70b94e77118f8ea0168c1e4a809d0c700"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -2412,16 +2419,16 @@
   "validation": {
     "lua51Syntax": 188,
     "luaTestEntries": 101,
-    "behaviorChecks": 5217,
+    "behaviorChecks": 5245,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R448 tail-step 5217behavior/188Lua/101strict;24new;real samefile57/42to99/0;no build,0new live",
-    "expectedBehaviorChecks": 5217,
-    "targetedBehaviorChecks": 99,
+    "status": "R449 pursuit-reach 5245behavior/188Lua/101strict;28new;real samefile226/10to236/0;no build,0new live",
+    "expectedBehaviorChecks": 5245,
+    "targetedBehaviorChecks": 236,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
@@ -2443,7 +2450,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "1dc02d662a81b417668820835295e289a51cd3ba358ae29113b32cd118c6cc85",
+    "fullLogSha256": "80574c379dad6d35a3d5c599c02c31ae2b454b5a370321c35a3f7979e8ddb53c",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2774,15 +2781,15 @@
       }
     },
     "lastCompleteVerification": {
-      "behaviorParent": "06bf48bab3c773bba43b3f7f6c56602bd430fbbb",
+      "behaviorParent": "44eb923d53f8a4690fee6cc2b467248c1d8c1812",
       "status": "complete-offline-no-build-unplayed",
-      "newCases": 24,
-      "behaviorChecks": 5217,
+      "newCases": 28,
+      "behaviorChecks": 5245,
       "lua51Syntax": 188,
       "luaTestEntries": 101,
       "strictOrigin": true,
-      "logSha256": "1dc02d662a81b417668820835295e289a51cd3ba358ae29113b32cd118c6cc85",
-      "frozenInputsSha256": "b68d4a7363832827dff91bd0040e89339dd2d3717ddf428e74a649c3ecc2f620",
+      "logSha256": "80574c379dad6d35a3d5c599c02c31ae2b454b5a370321c35a3f7979e8ddb53c",
+      "frozenInputsSha256": "28fa1659b6db0e3a01c66274f9d5d0dcbc54f598b3b7855199de9387f7cb2889",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "55becb4a90278a5d9c2479ada78dc28670927303e03e0db624ceed1523a13245",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2859,17 +2866,17 @@
         "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
         "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-        "FunLib/jmz_func.lua": "4bef7970384b97d6dac1be0b3bf1df50780695825660e7fb80ba5f0ec13861c6"
+        "FunLib/jmz_func.lua": "c8cfa9dd9f330f6862ad427884c9be0c742b84304ce8facd622492bbf776472b"
       },
       "sameFileContrast": {
-        "testSha256": "787d0085ee41de2e89c9ea0f569f249b0d557fc372bb841635f0584841b5035a",
+        "testSha256": "8febcb25a93053b8da561b453282973707419270fdbcf488e580f9415c29a4c7",
         "old": {
-          "passed": 57,
-          "failed": 42,
+          "passed": 226,
+          "failed": 10,
           "exitCode": 1
         },
         "new": {
-          "passed": 99,
+          "passed": 236,
           "failed": 0,
           "exitCode": 0
         }

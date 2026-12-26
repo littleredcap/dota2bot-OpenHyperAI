@@ -4299,20 +4299,41 @@ end
 
 
 
--- With no visible firing point, judge the walk itself. Only the current
--- visible attackers may justify an exit. The lost handle supplies neither
--- a location nor an estimate of the victim's health or capabilities.
+-- One owner for pursuit with no usable attack during the current
+-- threat window. A fogged target supplies no location. For a visible
+-- target, test the most favorable walk (no turn, windup or cooldown).
 local function lostPursuit(bot,risk,receipt)
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local target=bot:GetTarget()
     local lost=receipt and receipt.lostTarget or target
     if receipt and not receipt.lostTarget then return end
-    if not lost or lost:IsNull() or lost:CanBeSeen()
+    if not lost or lost:IsNull()
         or (mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_TEAM_ROAM)
         or (mode==BOT_MODE_TEAM_ROAM and not receipt)
         or (target and target~=lost) or (not target and mode~=BOT_MODE_TEAM_ROAM)
-        or (action~=BOT_ACTION_TYPE_MOVE_TO and not clearedRetreatHandoff(mode,action,receipt))
         or bot:GetAttackTarget() or bot:NumQueuedActions()>0 then return end
+
+    local visible=lost:CanBeSeen()
+    if receipt and visible~=(receipt.unreachable==true) then return end
+    if visible then
+        if (risk.towerDamage or 0)<=0 or not J.IsValidHero(lost) or lost:GetTeam()~=GetOpposingTeam()
+            or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,receipt)) then return end
+        local speed=bot:GetCurrentMovementSpeed()
+        local reach=math.max(bot:GetAttackRange()+50,(J.GetAttackContactRange(bot,lost)))
+        if not (speed>0 and GetUnitToUnitDistance(bot,lost)>reach+speed*laneTradeRiskWindow) then return end
+        -- A chase already taking us out of range is also an escape.
+        local origin,goal=bot:GetLocation(),lost:GetLocation()
+        for _,tower in pairs(bot:GetNearbyTowers(900,true)) do
+            if J.IsValidBuilding(tower) and tower:GetTeam()==GetOpposingTeam() and hasOwnAttackTarget(bot,tower) then
+                local center=tower:GetLocation()
+                if (center.x-origin.x)*(goal.x-origin.x)+(center.y-origin.y)*(goal.y-origin.y)>0 then
+                    return lost,true
+                end
+            end
+        end
+        return
+    end
+    if action~=BOT_ACTION_TYPE_MOVE_TO and not clearedRetreatHandoff(mode,action,receipt) then return end
 
     local first,closePair,threat
     for enemy in pairs(risk.heroThreatSources or {}) do
@@ -4464,7 +4485,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     local tower=(risk.towerDamage or 0)>0
     if not hero and not tower and not risk.fieldPresent then return nil end
     local reason,crossfireTarget
-    local lostTarget=lostPursuit(bot,risk,type(selected)=="table" and selected.sideSafety and selected)
+    local lostTarget,unreachable=lostPursuit(bot,risk,type(selected)=="table" and selected.sideSafety and selected)
     -- Hex still permits walking. After a tower hit, the projectile may
     -- already be gone from the budget. Do not walk back into hero contact
     -- for a trade we cannot make. Keep the native retreat if already active.
@@ -4472,7 +4493,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
         and bot:IsHexed() and bot:WasRecentlyDamagedByTower(2) then
         reason="hex-tower-exposure"
     elseif lostTarget then
-        reason="lost-pursuit"
+        reason=unreachable and "unreachable-pursuit" or "lost-pursuit"
     elseif bot:GetHealth()-risk.damage>=reserve then return nil
     elseif (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then
         reason="trade-survival-reserve"
@@ -4492,7 +4513,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     end
     local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)
     if point then return {destination=point,reason=camp and "avoid-camp-while-retreating" or reason,
-        lostTarget=lostTarget,crossfireTarget=crossfireTarget,emptyAttack=reason=="empty-attack-crossfire",hexTower=reason=="hex-tower-exposure",pickedAt=at} end
+        lostTarget=lostTarget,unreachable=unreachable,crossfireTarget=crossfireTarget,emptyAttack=reason=="empty-attack-crossfire",hexTower=reason=="hex-tower-exposure",pickedAt=at} end
 end
 
 local function sideSafetyIntent(intent)

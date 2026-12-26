@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "44eb923d53f8a4690fee6cc2b467248c1d8c1812",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "4bef7970384b97d6dac1be0b3bf1df50780695825660e7fb80ba5f0ec13861c6",
+      "resultSha256": "c8cfa9dd9f330f6862ad427884c9be0c742b84304ce8facd622492bbf776472b",
+      "issues": [
+        "R449 230.933 and 234.100 tower-targeted retreat twice replaced with ordinary pursuit beyond the full threat horizon"
+      ],
+      "operations": [
+        {
+          "startLine": 4301,
+          "before": [
+            "-- With no visible firing point, judge the walk itself. Only the current\r\n",
+            "-- visible attackers may justify an exit. The lost handle supplies neither\r\n",
+            "-- a location nor an estimate of the victim's health or capabilities.\r\n"
+          ],
+          "after": [
+            "-- One owner for pursuit with no usable attack during the current\r\n",
+            "-- threat window. A fogged target supplies no location. For a visible\r\n",
+            "-- target, test the most favorable walk (no turn, windup or cooldown).\r\n"
+          ]
+        },
+        {
+          "startLine": 4309,
+          "before": [
+            "    if not lost or lost:IsNull() or lost:CanBeSeen()\r\n"
+          ],
+          "after": [
+            "    if not lost or lost:IsNull()\r\n"
+          ]
+        },
+        {
+          "startLine": 4313,
+          "before": [
+            "        or (action~=BOT_ACTION_TYPE_MOVE_TO and not clearedRetreatHandoff(mode,action,receipt))\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 4315,
+          "before": [],
+          "after": [
+            "\r\n",
+            "    local visible=lost:CanBeSeen()\r\n",
+            "    if receipt and visible~=(receipt.unreachable==true) then return end\r\n",
+            "    if visible then\r\n",
+            "        if (risk.towerDamage or 0)<=0 or not J.IsValidHero(lost) or lost:GetTeam()~=GetOpposingTeam()\r\n",
+            "            or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,receipt)) then return end\r\n",
+            "        local speed=bot:GetCurrentMovementSpeed()\r\n",
+            "        local reach=math.max(bot:GetAttackRange()+50,(J.GetAttackContactRange(bot,lost)))\r\n",
+            "        if not (speed>0 and GetUnitToUnitDistance(bot,lost)>reach+speed*laneTradeRiskWindow) then return end\r\n",
+            "        -- A chase already taking us out of range is also an escape.\r\n",
+            "        local origin,goal=bot:GetLocation(),lost:GetLocation()\r\n",
+            "        for _,tower in pairs(bot:GetNearbyTowers(900,true)) do\r\n",
+            "            if J.IsValidBuilding(tower) and tower:GetTeam()==GetOpposingTeam() and hasOwnAttackTarget(bot,tower) then\r\n",
+            "                local center=tower:GetLocation()\r\n",
+            "                if (center.x-origin.x)*(goal.x-origin.x)+(center.y-origin.y)*(goal.y-origin.y)>0 then\r\n",
+            "                    return lost,true\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    if action~=BOT_ACTION_TYPE_MOVE_TO and not clearedRetreatHandoff(mode,action,receipt) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 4466,
+          "before": [
+            "    local lostTarget=lostPursuit(bot,risk,type(selected)==\"table\" and selected.sideSafety and selected)\r\n"
+          ],
+          "after": [
+            "    local lostTarget,unreachable=lostPursuit(bot,risk,type(selected)==\"table\" and selected.sideSafety and selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 4474,
+          "before": [
+            "        reason=\"lost-pursuit\"\r\n"
+          ],
+          "after": [
+            "        reason=unreachable and \"unreachable-pursuit\" or \"lost-pursuit\"\r\n"
+          ]
+        },
+        {
+          "startLine": 4494,
+          "before": [
+            "        lostTarget=lostTarget,crossfireTarget=crossfireTarget,emptyAttack=reason==\"empty-attack-crossfire\",hexTower=reason==\"hex-tower-exposure\",pickedAt=at} end\r\n"
+          ],
+          "after": [
+            "        lostTarget=lostTarget,unreachable=unreachable,crossfireTarget=crossfireTarget,emptyAttack=reason==\"empty-attack-crossfire\",hexTower=reason==\"hex-tower-exposure\",pickedAt=at} end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
