@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "55bdacfa01878985f82f373510efdd43d9588559a0ea5286a7df41556759f849",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "21619ee2b597fe0ac46e65d42c46ac0292476557155ca42f344ce4d938d13e90",
+    "mode_team_roam_generic.lua": "b3531f9edca8eb16380df1a7733e1d217d93cbda6dc5937c3668b7cbe8f97c20",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -2199,6 +2199,13 @@
           "R446 466.9 approaching flag with no allied tank needs an outside contact point before issuing the attack"
         ],
         "patchSha256": "adba15559cdf9006401b4098b8099253e8b688670c1e8f76115ddd1dd35b69a5"
+      },
+      {
+        "kind": "idle-wave",
+        "issues": [
+          "R447 395.6-411.6 idle melee native lane at zero observed risk missed two contested-by-creeps melee units beyond the normal search"
+        ],
+        "patchSha256": "43c07283e419b7f3bd7851ec17d59bd868a053f4d4d019975cc79798d3b020b6"
       }
     ],
     "mode_rune_generic.lua": [
@@ -2398,16 +2405,16 @@
   "validation": {
     "lua51Syntax": 188,
     "luaTestEntries": 101,
-    "behaviorChecks": 5166,
+    "behaviorChecks": 5193,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R446 tower-clearance 5166behavior/188Lua/101strict;33new;real samefile242/24to266/0;no build,0new live",
-    "expectedBehaviorChecks": 5166,
-    "targetedBehaviorChecks": 266,
+    "status": "R447 idle-wave 5193behavior/188Lua/101strict;27new;real samefile137/25to162/0;no build,0new live",
+    "expectedBehaviorChecks": 5193,
+    "targetedBehaviorChecks": 162,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
@@ -2429,7 +2436,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "9723f5efda71a71dea782a0bdf952e6d0bb85a274763196c5d0b8edda203479d",
+    "fullLogSha256": "5637662035fb2f8926b8e17c9aac23eca6d2570aa2b3e577816d48d8f4791b10",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2760,15 +2767,15 @@
       }
     },
     "lastCompleteVerification": {
-      "behaviorParent": "4f9a6c16e67ebadabbbdd58d681ef835645b7cb3",
+      "behaviorParent": "2465edd45cd99ea1ce6852825f9d20904fd2e951",
       "status": "complete-offline-no-build-unplayed",
-      "newCases": 33,
-      "behaviorChecks": 5166,
+      "newCases": 27,
+      "behaviorChecks": 5193,
       "lua51Syntax": 188,
       "luaTestEntries": 101,
       "strictOrigin": true,
-      "logSha256": "9723f5efda71a71dea782a0bdf952e6d0bb85a274763196c5d0b8edda203479d",
-      "frozenInputsSha256": "e9fcc2443f6f273be1666a155dc4ceab5b2eaefccd9a8799fd1d815da0238b36",
+      "logSha256": "5637662035fb2f8926b8e17c9aac23eca6d2570aa2b3e577816d48d8f4791b10",
+      "frozenInputsSha256": "6e2a21303ff41c02221a2a93ad9b52131051ba9e0ad6ee63360719c9a71a5694",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "55becb4a90278a5d9c2479ada78dc28670927303e03e0db624ceed1523a13245",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2782,7 +2789,7 @@
         "mode_rune_generic.lua": "55bdacfa01878985f82f373510efdd43d9588559a0ea5286a7df41556759f849",
         "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
         "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-        "mode_team_roam_generic.lua": "21619ee2b597fe0ac46e65d42c46ac0292476557155ca42f344ce4d938d13e90",
+        "mode_team_roam_generic.lua": "b3531f9edca8eb16380df1a7733e1d217d93cbda6dc5937c3668b7cbe8f97c20",
         "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
         "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
         "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -2848,14 +2855,14 @@
         "FunLib/jmz_func.lua": "4bef7970384b97d6dac1be0b3bf1df50780695825660e7fb80ba5f0ec13861c6"
       },
       "sameFileContrast": {
-        "testSha256": "d824984cbcfa939a9618965ad7c8dce80a5b78517ffda2c3766ab5fcd6f099b4",
+        "testSha256": "cf78995b1f5d66e14184df1c10db18e85fca441312f4b741850866759258a9cc",
         "old": {
-          "passed": 242,
-          "failed": 24,
+          "passed": 137,
+          "failed": 25,
           "exitCode": 1
         },
         "new": {
-          "passed": 266,
+          "passed": 162,
           "failed": 0,
           "exitCode": 0
         }

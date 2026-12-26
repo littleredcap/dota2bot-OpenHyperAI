@@ -531,6 +531,96 @@ test('cooldown is bounded even with no release',function()
     s:tick(.63);assert(s.env.GetDesire()==0)
     assert(#s:orders()==3)
 end)
+-- R447: the client replay establishes stationary coordinates and deaths.
+-- Visibility and a friendly attack lock are explicit fixture assumptions.
+local function quiet(x,y)
+    local s=scene(true)
+    s.env.BOT_MODE_DESIRE_HIGH=.75
+    s.clock,s.game=399,554.6
+    local b=s.bot.v
+    b.name,b.mode,b.lane,b.move,b.interval='npc_dota_hero_dragon_knight',1,1,355,1.3
+    b.x,b.y,b.hp,b.maxhp,b.range=-6476,3832,800,980,150
+    s.t.v.dead=true
+    s.creep=s.nearby[1]
+    s.creep.v.x,s.creep.v.y,s.creep.v.hp=x or -6185,y or 4825,155
+    s.nearby={s.creep}
+    local ally=s.friendly[1];ally.v.x,ally.v.y,ally.v.attackTarget=-6200,4440,s.creep
+    s.friendly={ally}
+    function s:bid()
+        assert(self.env.GetDesire()==0,'early movement')
+        self:tick(1.35)
+        assert(self.env.GetDesire()==.75,'no idle bid')
+        assert(#self:orders()==0 and not self.bot:GetTarget())
+        self:tick(.033);self.bot.v.mode=16
+    end
+    return s
+end
+for _,row in ipairs({{-6185,4825},{-6168,4549}})do
+    test('R447 moves inside existing scan '..row[1],function()
+        local s=quiet(row[1],row[2]);s:bid();s.env.Think()
+        local a=s:orders();assert(#a==1 and a[1][1]=='move')
+        assert(s.env.GetUnitToLocationDistance(s.bot,a[1][2])<=462)
+        assert(s.env.GetUnitToLocationDistance(s.creep,a[1][2])<=630)
+        assert(not s.bot:GetTarget());s.env.Think();assert(#s:orders()==1)
+        s.bot.v.x,s.bot.v.y,s.bot.v.mode=a[1][2].x,a[1][2].y,1
+        s.creep.v.hp=24;s:tick(1.35)
+        assert(s.env.GetDesire()>0 and s.bot:GetTarget()==s.creep,'original last hit missing')
+        s:hit(s.creep)
+    end)
+end
+for _,row in ipairs({
+    {'fog',function(s)s.creep.v.hidden=true;s.creep.GetLocation=function()error('hidden location')end end},
+    {'gone',function(s)s.creep.v.dead=true end},
+    {'lost wave',function(s)s.friendly={}end},
+    {'different creep',function(s)s.friendly[1].v.attackTarget=s.unit{team=3,x=-6190,y=4800,pid=-1}end},
+    {'hostile tower',function(s)s.t.v.dead,s.t.v.x,s.t.v.y=false,-6200,5100 end},
+    {'purchase route',function(s)s.bot.v.action=2 end},
+    {'low HP',function(s)s.bot.v.hp=350 end},
+    {'mid',function(s)s.bot.v.lane=2 end},
+    {'blocked',function(s)s.env.IsLocationPassable=function()return false end end},
+    {'root',function(s)s.bot.v.rooted=true end},
+    {'queue',function(s)s.bot.v.queued=1 end},
+    {'attack',function(s)s.bot.v.activity=1503 end},
+    {'channel',function(s)s.bot.v.channel=true end},
+    {'new order',function(s)s.bot.v.target=s.creep end},
+    {'expiry',function(s)s:tick(1.4)end},
+    {'shot in reach',function(s)s.creep.v.y,s.creep.v.x,s.creep.v.hp=3900,-6400,20 end},
+    {'claimed',function(s)s.allies={s.unit{team=2,hero=true,pid=4,x=-6150,y=4250,target=s.creep}} end},
+    {'out of scope',function(s)s.clock=600 end},
+})do
+    test('R447 recheck '..row[1],function()
+        local s=quiet();s:bid();row[2](s);s.env.Think()
+        assert(#s:orders()==0)
+    end)
+end
+test('R447 no repeated command when the actor does not move',function()
+    local s=quiet();s:bid();s.env.Think();s.env.OnEnd();s.bot.v.mode=1
+    for i=1,5 do s:tick(.7);assert(s.env.GetDesire()==0) end
+    assert(#s:orders()==1)
+end)
+test('R447 no bid on short idle',function()
+    local s=quiet();assert(s.env.GetDesire()==0);s:tick(1.1);assert(s.env.GetDesire()==0)
+end)
+test('R447 no advance on moving native lane',function()
+    local s=quiet();s.bot.v.action=2
+    assert(s.env.GetDesire()==0);s:tick(1.4);assert(s.env.GetDesire()==0)
+end)
+test('R447 repeated bids cannot extend stale approach',function()
+    local s=quiet();s:bid();s:tick(1);assert(s.env.GetDesire()==.75)
+    s:tick(.4);s.env.Think();assert(#s:orders()==0)
+end)
+test('R447 idle crossing to another task never dispatches',function()
+    local s=quiet();s:bid();s.bot.v.mode=2;s.env.Think();assert(#s:orders()==0)
+end)
+test('R447 hero arrival revokes safe wave',function()
+    local s=quiet();s:bid()
+    s.enemies={s.unit{team=3,hero=true,pid=8,name='npc_dota_hero_shadow_shaman',x=-6000,y=5150,hp=800,damage=30}}
+    s.env.Think();assert(#s:orders()==0)
+end)
+test('R447 no assignment while current attack is already committed',function()
+    local s=quiet();s:bid();s.bot.v.attackTarget=s.creep
+    s.env.Think();assert(#s:orders()==0)
+end)
 for _,msg in ipairs(errors)do io.stderr:write('FAIL '..msg..'\n')end
 print(string.format('Covered tower: %d passed, %d failed',passed,#errors))
 assert(#errors==0,'covered tower regression')

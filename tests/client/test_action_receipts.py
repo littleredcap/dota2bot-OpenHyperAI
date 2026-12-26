@@ -81,7 +81,7 @@ class Lexer(unittest.TestCase):
   with self.assertRaises(AssertionError):instrument('bot:Action_MoveToLocation(bot:Action_ClearActions(true))','nested.lua')
  def test_all_current_frozen_sources_are_covered(self):
   proofs=[instrument(p.read_text(encoding='utf8'),p.relative_to(BASE).as_posix())[1]for p in BASE.rglob('*.lua')]
-  self.assertEqual(len(proofs),76);self.assertEqual(sum(p['actionSites']for p in proofs),423)
+  self.assertEqual(len(proofs),76);self.assertEqual(sum(p['actionSites']for p in proofs),424)
 
 class Semantics(unittest.TestCase):
  def test_default_off_query_and_argument_order(self):equivalence('return bot:Action_MoveToLocation(mark("x"),mark("y"))')

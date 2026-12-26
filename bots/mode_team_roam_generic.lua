@@ -380,7 +380,74 @@ local function submitChannelHit(expected,risk)
     end
 end
 
+local function alreadyCovered(creep)
+    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do
+        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion()
+            and (ally:GetTarget()==creep or ally:GetAttackTarget()==creep) then return true end
+    end
+    for _,p in pairs(creep:GetIncomingTrackingProjectiles()) do
+        local caster=p.caster
+        if p.is_attack and caster and not caster:IsNull() and caster:CanBeSeen()
+            and caster:IsHero() and caster:GetTeam()==bot:GetTeam() then return true end
+    end
+    return false
+end
+
+-- A native lane idle can outlast the entire wave outside the normal
+-- last-hit scan. Yield to every existing task. Advance once toward the
+-- fight between two visible waves, never issue an attack from here.
+local idleSince,wavePick,steppedUnit
+local function carryScanBonus(level)
+    if level>20 then return 330 end
+    if level>12 then return 380 end
+    return 430
+end
+
+local function waveApproach(risk,pick)
+    local at,mode=DotaTime(),bot:GetActiveMode()
+    if not beSpecialCarry or at<=10 or at>=600 or bot:GetAttackRange()>=326
+        or not J.RequiresLaneRetreatRoute(bot) or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_IDLE
+        or (mode~=BOT_MODE_LANING and not (pick and mode==BOT_MODE_TEAM_ROAM))
+        or bot:GetTarget() or bot:GetAttackTarget() or targetUnit or towerCreepMode or pickedItem
+        or not risk or risk.disengage or risk.laneExit or risk.unsafe or risk.damage~=0
+        or (risk.possibleDotDamage or 0)>0 or risk.fieldPresent or risk.unknownField or risk.unknownProjectile or risk.unknownDot
+        or bot.publicLaneRetreat or J.CanNotUseAction(bot) or J.HasAbilityCommitment(bot)
+        or bot:IsRooted() or bot:IsDisarmed() or bot:IsHexed() or J.IsAttacking(bot)
+        or bot:GetHealth()<=bot:GetMaxHealth()*.5 or bot:WasRecentlyDamagedByAnyHero(2)
+        or #bot:GetNearbyHeroes(1600,true,BOT_MODE_NONE)>0 or #bot:GetNearbyTowers(1600,true)>0
+        or J.HasLaningCreepShot(bot,.1,true,J.GetMortalStrikeBonus(bot)) then return end
+    local interval=bot:GetSecondsPerAttack()
+    if not pick then
+        if not idleSince or at<idleSince then idleSince=at end
+        if at-idleSince<interval then return false end
+    elseif at<pick.at or at-pick.at>interval then return end
+    local travel=math.min(600,interval*bot:GetCurrentMovementSpeed())
+    local scan=bot:GetAttackRange()+50+carryScanBonus(bot:GetLevel())
+    local best
+    for _,ally in pairs(bot:GetNearbyLaneCreeps(1600,false)) do
+        local creep=J.IsValid(ally) and ally:GetAttackTarget()
+        if creep and creep~=steppedUnit and (not pick or creep==pick.unit)
+            and J.IsValid(creep) and creep:GetTeam()==GetOpposingTeam() and J.IsUnownedLaneCreep(creep)
+            and not creep:IsInvulnerable() and not creep:IsAttackImmune() and not alreadyCovered(creep) then
+            local distance=GetUnitToUnitDistance(bot,creep)
+            if distance>scan and distance<=scan+travel and (not best or distance<best.distance) then
+                local delay=J.GetAttackProDelayTime(bot,creep)
+                local left=creep:GetHealth()+creep:GetHealthRegen()*delay-J.GetVisibleLaneAttackDamage(creep,delay)
+                local step=math.min(travel,distance-J.GetAttackContactRange(bot,creep))
+                local point=J.GetUnitTowardDistanceLocation(bot,creep,step)
+                if left>0 and not towerTakesFirst(creep) and IsLocationPassable(point) then
+                    best={unit=creep,at=pick and pick.at or at,point=point,distance=distance,step=step}
+                end
+            end
+        end
+    end
+    return best
+end
+
 function GetDesire()
+    local prior=wavePick
+    wavePick=nil
+    if prior~=false then idleSince=nil end
     channelPick=nil
     channelPending=false
     -- A query during the actual mode switch must not discard its fresh
@@ -569,6 +636,8 @@ function GetDesire()
         if channelPending then return BOT_MODE_DESIRE_VERYHIGH end
         channelPick=channelHit(sample.risk)
         if channelPick then return BOT_MODE_DESIRE_VERYHIGH end
+        wavePick=waveApproach(sample.risk,prior or nil)
+        if wavePick then return BOT_MODE_DESIRE_HIGH end
     end
     return 0.0;
 	
@@ -580,6 +649,7 @@ function OnStart()
 end
 
 function OnEnd()
+    idleSince,wavePick=nil,nil
     edgeStep=nil
     coveredSwing=nil
     local receipt=type(selectedRetreat)=="table" and selectedRetreat.selectionHandoff
@@ -681,6 +751,19 @@ function Think()
         submitChannelHit(expected,risk)
         return
     end
+    if wavePick then
+        local nextStep=waveApproach(risk,wavePick)
+        wavePick=nil
+        if nextStep then
+            steppedUnit=nextStep.unit
+            bot:Action_MoveToLocation(nextStep.point)
+            if bot.xingyiLaneSafetyTrace then
+                print(string.format("[XY idle-wave] t=%.3f hero=%s creep=%s distance=%.1f step=%.1f",
+                    DotaTime(),botName,nextStep.unit:GetUnitName(),nextStep.distance,nextStep.step))
+            end
+        end
+        return
+    end
     if towerCreepMode
     then
 		X.SubmitSelectedAttack(towerCreep,"tower-creep");
@@ -710,19 +793,6 @@ end
 
 -- A walking deny can outlive the opportunity that selected it. Only
 -- reconsider it at submission, using current claims and the same tower ETA.
-local function alreadyCovered(creep)
-    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do
-        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion()
-            and (ally:GetTarget()==creep or ally:GetAttackTarget()==creep) then return true end
-    end
-    for _,p in pairs(creep:GetIncomingTrackingProjectiles()) do
-        local caster=p.caster
-        if p.is_attack and caster and not caster:IsNull() and caster:CanBeSeen()
-            and caster:IsHero() and caster:GetTeam()==bot:GetTeam() then return true end
-    end
-    return false
-end
-
 -- A previously selected deny is rechecked only by its existing writer.
 -- A contested flagbearer can become a one-hit last hit during the approach.
 local function contestedFlag(creep,deny,distance,range,damage,risk)
@@ -1260,9 +1330,7 @@ function X.CarryFindTarget( bot )
 		and not X.HasHumanAlly( bot )
 		and ( botHP > 0.5 or not bot:WasRecentlyDamagedByAnyHero(2.0))
 	then
-		local nBonusRange = 430;
-		if botLV > 12 then nBonusRange = 380; end
-		if botLV > 20 then nBonusRange = 330; end
+		local nBonusRange = carryScanBonus(botLV)
 
 		nTarget = X.GetNearbyLastHitCreep(true, true, attackDamage, nAttackRange + nBonusRange, bot); 
 		if nTarget ~= nil 
