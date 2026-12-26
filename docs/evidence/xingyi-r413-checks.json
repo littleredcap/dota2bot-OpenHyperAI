@@ -4169,5 +4169,138 @@
     "[XY safety] t=512.067 event=risk-observation hero=npc_dota_hero_shadow_shaman mode=1 pos=5690,-5573 target=none queued=0 hp=604 total=213.0 field=0.0 minion=0.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false heroPlans=npc_dota_hero_dragon_knight:dragon_knight_dragon_tail:70 pilotRoute=true coverAnchor=false routeRequired=true",
     "[XY safety] t=512.367 event=risk-observation hero=npc_dota_hero_dragon_knight mode=1 pos=-6064,4159 target=none queued=0 hp=1100 total=0.0 field=0.0 minion=0.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false pilotRoute=false coverAnchor=false routeRequired=true"
   ],
-  "slots": "team 2 or 3, local slots 0 Sniper, 1 DK, 2 WK, 3 SS, 4 Warlock. GOLD reason 13 recipient and same-tick lane deaths, not spawn lane. Merged types kept."
+  "slots": "team 2 or 3, local slots 0 Sniper, 1 DK, 2 WK, 3 SS, 4 Warlock. GOLD reason 13 recipient and same-tick lane deaths, not spawn lane. Merged types kept.",
+  "salveReview": {
+    "columns": [
+      "hero",
+      "start",
+      "duration",
+      "sampledInRangeAttacks",
+      "opposingImpDeathsWithin0.3sNotProofOfVisibility",
+      "damageAtRemoval"
+    ],
+    "rounds": {
+      "411": [
+        [
+          "skeleton_king",
+          263.267,
+          13.0,
+          [],
+          [],
+          []
+        ],
+        [
+          "sniper",
+          306.333,
+          13.0,
+          [],
+          [],
+          []
+        ],
+        [
+          "dragon_knight",
+          323.733,
+          13.0,
+          [],
+          [],
+          []
+        ]
+      ],
+      "412": [
+        [
+          "warlock",
+          167.133,
+          13.0,
+          [],
+          [],
+          []
+        ],
+        [
+          "skeleton_king",
+          251.533,
+          4.534,
+          [],
+          [],
+          [
+            [
+              "hero_warlock",
+              "warlock_shadow_word",
+              10
+            ]
+          ]
+        ],
+        [
+          "sniper",
+          264.267,
+          13.0,
+          [],
+          [],
+          []
+        ]
+      ],
+      "413": [
+        [
+          "sniper",
+          255.067,
+          0.6,
+          [],
+          [],
+          [
+            [
+              "hero_sniper",
+              "dota_unknown",
+              78
+            ]
+          ]
+        ],
+        [
+          "dragon_knight",
+          352.0,
+          13.0,
+          [],
+          [],
+          []
+        ],
+        [
+          "skeleton_king",
+          404.8,
+          0.2,
+          [],
+          [
+            404.733
+          ],
+          [
+            [
+              "hero_warlock",
+              "warlock_imp_explode",
+              29
+            ]
+          ]
+        ]
+      ]
+    },
+    "contrast": {
+      "testSha256": "ddd4a33fa64531bdc2d90cd9825a7c8736f808ce5b2ec1ad655091aad32d97b6",
+      "old": {
+        "passed": 39,
+        "failed": 4,
+        "exitCode": 1
+      },
+      "new": {
+        "passed": 43,
+        "failed": 0,
+        "exitCode": 0
+      }
+    },
+    "traces": [
+      "[XY hero-attack-input] t=254.067 hero=npc_dota_hero_sniper source=npc_dota_hero_sniper distance=883.768 contact=758.000 point=0.170000 interval=1.099612 move=285.000 lock=0.000 after=883.768 attack=62.000 bonus=0.000 remaining=0.000000 magical=0.000 budget=107.000 spell=0.000",
+      "[XY safety] t=254.500 event=risk-observation hero=npc_dota_hero_sniper mode=2 pos=-511,-416 target=npc_dota_hero_sniper:750 queued=0 hp=395 total=159.0 field=0.0 minion=40.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false pilotRoute=false coverAnchor=false routeRequired=false",
+      "[XY safety] t=255.033 event=item_flask-submitted hero=npc_dota_hero_sniper mode=2 pos=-511,-416 target=none queued=0 hp=400 total=40.0 field=0.0 minion=40.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false recovery=ready breakDamage=0.0 chipDamage=40.0 pilotRoute=nil coverAnchor=false routeRequired=false",
+      "[XY safety] t=255.500 event=risk-observation hero=npc_dota_hero_sniper mode=2 pos=-441,-386 target=none queued=0 hp=409 total=40.0 field=0.0 minion=40.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false pilotRoute=false coverAnchor=false routeRequired=false",
+      "[XY hero-attack-input] t=255.567 hero=npc_dota_hero_sniper source=npc_dota_hero_sniper distance=693.247 contact=758.000 point=0.170000 interval=1.099612 move=285.000 lock=0.000 after=693.247 attack=62.000 bonus=0.000 remaining=0.000000 magical=0.000 budget=119.000 spell=0.000",
+      "[XY safety] t=404.067 event=risk-observation hero=npc_dota_hero_skeleton_king mode=1 pos=4706,-6074 target=none queued=0 hp=440 total=93.0 field=0.0 minion=0.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false pilotRoute=true coverAnchor=false routeRequired=true",
+      "[XY safety] t=404.767 event=item_flask-submitted hero=npc_dota_hero_skeleton_king mode=1 pos=4742,-6043 target=none queued=0 hp=444 total=96.0 field=0.0 minion=96.0 projectile=0.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false recovery=ready breakDamage=0.0 chipDamage=96.0 pilotRoute=nil coverAnchor=false routeRequired=true",
+      "[XY safety] t=405.067 event=risk-observation hero=npc_dota_hero_skeleton_king mode=1 pos=4707,-6046 target=none queued=0 hp=423 total=139.0 field=0.0 minion=139.0 projectile=16.0 unknownField=false unknownProjectile=false dotKnown=0.0 dotPossible=0.0 dotUnknown=false wordCount=0 wordArea=0.0 linear=0.0 unknownContact=false tradeExit=trade-survival-reserve pilotRoute=true coverAnchor=false routeRequired=true"
+    ]
+  }
 }
