@@ -3554,12 +3554,34 @@ local function freshRetreatSelection(bot,pick,at)
     return at-pick.pickedAt<=0.10
 end
 
+local function midFieldActor(bot,at)
+    if at<0 or at>=600 or bot:GetUnitName()~="npc_dota_hero_sniper"
+        or bot:GetAssignedLane()~=LANE_MID then return false end
+    local along=GetAmountAlongLane(LANE_MID,bot:GetLocation())
+    return along and type(along.distance)=="number" and along.distance<=600
+end
+
+-- R415: the first clear frame at a field edge ends emergency priority,
+-- not a move already in progress. Keep only that submitted, screened
+-- segment. Never invent a field location or chase a hidden caster.
+local function midFieldClearance(bot,risk,at)
+    local leg=bot.publicLaneFieldExit
+    if type(leg)~="table" or risk.disengage or risk.fieldPresent or bot:IsInvulnerable()
+        or at<leg.started or at>=leg.deadline or not midFieldActor(bot,at)
+        or bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM
+        or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
+        or J.CanNotUseAction(bot) or bot:IsRooted() or J.HasAbilityCommitment(bot)
+        or J.IsAttacking(bot) or J.HasLaningCreepShot(bot,0.1,true)
+        or GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance
+        or selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return end
+    return {destination=leg.destination,reason="finish-retreat-leg",midField=true,fieldClearance=true}
+end
+
 -- Yield one losing lane exchange inside a valued hostile field. This is
 -- not a lethal admission, an instruction to TP or a forecast of a proc.
 local function midFieldTradeExit(bot, risk, at, previous, selected)
     if risk.disengage or not risk.fieldPresent or (risk.fieldDamage or 0) <= 0
-        or at < 0 or at >= 600 or bot:GetUnitName() ~= "npc_dota_hero_sniper"
-        or bot:GetAssignedLane() ~= LANE_MID or J.CanNotUseAction(bot) or bot:IsRooted()
+        or not midFieldActor(bot,at) or J.CanNotUseAction(bot) or bot:IsRooted()
         or bot:GetHealth()-risk.damage >= bot:GetMaxHealth()*laneTradeHealthReserve then return nil end
     local mode = bot:GetActiveMode()
     if mode ~= BOT_MODE_LANING and not (mode == BOT_MODE_TEAM_ROAM and (selected or previous)) then return nil end
@@ -3574,8 +3596,6 @@ local function midFieldTradeExit(bot, risk, at, previous, selected)
     local action=bot:GetCurrentActionType()
     if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked))
         or J.IsAttacking(bot) then return nil end
-    local along = GetAmountAlongLane(LANE_MID,bot:GetLocation())
-    if not along or type(along.distance) ~= "number" or along.distance > 600 then return nil end
     local target = bot:GetAttackTarget()
     if picked then
         if not freshRetreatSelection(bot,picked,at)
@@ -4259,7 +4279,7 @@ local function laneTradeExit(bot,risk,at,selected)
         return continueSideSafety(bot,risk,at,previous)
     end
     if not inSideLaneWindow(bot,at) then
-        local exit=midFieldTradeExit(bot,risk,at,previous,selected)
+        local exit=midFieldClearance(bot,risk,at) or midFieldTradeExit(bot,risk,at,previous,selected)
         if not exit then bot.publicLaneRetreat=nil end
         bot.publicSummonTowerStep=nil
         return exit
@@ -4318,6 +4338,12 @@ function J.NoteLaneRetreatSubmission(bot,destination,risk,redirect)
     local at=DotaTime()
     local exit=risk and risk.laneExit
     local midField=exit and exit.midField
+    if risk and risk.disengage and risk.fieldPresent and bot.publicLaneFieldExit
+        and midFieldActor(bot,at) and IsLocationPassable(destination) then
+        local distance=GetUnitToLocationDistance(bot,destination)
+        bot.publicLaneFieldExit={started=at,destination=destination,
+            deadline=at+distance/math.max(100,bot:GetCurrentMovementSpeed())+1}
+    end
     local sideSafety=not midField and (inSideLaneWindow(bot,at) or ownsSideLaneLeg(bot,at))
     if not (midField or sideSafety) or not IsLocationPassable(destination) then return end
     if exit and exit.towerReturn then bot.publicTowerContact=nil end
@@ -4369,6 +4395,7 @@ function J.ShouldDisengageLane(bot, selected)
     end
     if DotaTime() < 0 or DotaTime() > 12*60 or not bot:IsAlive() then
         bot.publicTowerContact=nil
+        bot.publicLaneFieldExit=nil
         bot.publicLaneRelease=nil
         bot.publicLaneRetreat = nil
         return false
@@ -4377,7 +4404,7 @@ function J.ShouldDisengageLane(bot, selected)
     local teleporting=bot:HasModifier("modifier_teleporting")
     local old = bot.publicLaneThreat
     if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
-        and old.teleporting==teleporting
+        and old.teleporting==teleporting and type(bot.publicLaneFieldExit)~="table"
         and not bot:HasModifier("modifier_sniper_assassinate")
         and not bot.publicLaneRelease and not (old.risk.laneExit and old.risk.laneExit.laneReturn)
         and not (bot.publicLaneRetreat and bot.publicLaneRetreat.sideSafety)
@@ -4392,11 +4419,12 @@ function J.ShouldDisengageLane(bot, selected)
     if teleporting then
         local decision=J.GetTeleportDecision(bot)
         risk=decision.risk;risk.disengage=decision.cancel
+        bot.publicLaneFieldExit=nil
         bot.publicLaneRelease=nil
         bot.publicLaneRetreat = nil
     else
         risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow,nil,true)
-        risk.disengage=risk.disengage or (bot.publicLaneFieldExit==true and risk.fieldPresent)
+        risk.disengage=risk.disengage or (not not bot.publicLaneFieldExit and risk.fieldPresent)
         risk.laneExit = laneTradeExit(bot, risk, at, selected)
         -- Revalidation may change a safe waypoint, never the original
         -- selection's age. Polling cannot keep an unexecuted handoff alive.
@@ -4409,7 +4437,7 @@ function J.ShouldDisengageLane(bot, selected)
             end
         end
     end
-    if not risk.fieldPresent then bot.publicLaneFieldExit=nil end
+    if not risk.fieldPresent and not (risk.laneExit and risk.laneExit.fieldClearance) then bot.publicLaneFieldExit=nil end
     risk.sideLaneRetreatRouting=eligibleForTradeRetreat(bot,at)
     bot.publicLaneThreat = {at=at,hp=hp,x=loc.x,y=loc.y,teleporting=teleporting,risk=risk}
     J.TraceLaneSafety(bot,"risk-observation",risk)

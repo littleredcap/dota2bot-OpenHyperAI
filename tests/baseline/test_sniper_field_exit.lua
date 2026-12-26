@@ -356,6 +356,84 @@ test('R393 received mid field target accepts a visible same-player wrapper',func
  function s.bot:WasRecentlyDamagedByHero(enemy)return enemy==target end
  s.bot.v.attackTarget=target;s.roam.Think();assert(#s.movements()==1)
 end)
+-- 476.4 actual order and 476.6 position. Controlled visibility and
+-- actions exercise both the known and missing field-caster cases.
+local function edge(known)
+ local s=scene();local b=s.bot.v;s.clock=476.4
+ b.mode,b.action,b.x,b.y,b.hp,b.attackTarget=16,2,-1051,-818,292,nil
+ s.attackers,s.nearby={},{}
+ if known then b.hp=50 else s.enemies={} end
+ s.j.GetLocationTowardDistanceLocation=function(_,goal,step)
+  return {x=-1484,y=-1233}
+ end
+ assert(s.roam.GetDesire()==1.25);s.roam.Think()
+ assert(#s.movements()==1 and s.bot.publicLaneFieldExit)
+ b.modifiers={};b.x,b.y,b.hp=-1094,-859,293;s.clock=476.6
+ return s
+end
+local function finishOnly(s)
+ local emergency,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not emergency and not r.fieldPresent and r.laneExit and r.laneExit.fieldClearance,'lost clearance')
+ assert(r.laneExit.destination==s.movements()[1] and s.roam.GetDesire()==1.10)
+ s.roam.Think();assert(#s.movements()==1,'duplicate order')
+end
+for _,known in ipairs({true,false})do
+ test('R415 clear edge preserves actual movement '..tostring(known),function()
+  local s=edge(known);finishOnly(s)
+  s.clock=477.2;s.bot.v.x,s.bot.v.y=-1210,-983;finishOnly(s)
+  s.clock=478;s.bot.v.x,s.bot.v.y=-1450,-1198;noExit(s)
+  assert(not s.bot.publicLaneFieldExit)
+ end)
+end
+test('polling cannot renew the original field move',function()
+ local s=edge(false);finishOnly(s)
+ local deadline=s.bot.publicLaneFieldExit.deadline
+ s.clock=deadline-.01;finishOnly(s);s.clock=deadline;noExit(s)
+ assert(not s.bot.publicLaneFieldExit)
+end)
+test('new field contact supersedes clearance',function()
+ local s=edge(false);finishOnly(s);s.clock=477
+ s.bot.v.modifiers={modifier_sniper_shrapnel_slow=true}
+ assert(s.roam.GetDesire()==1.25)
+end)
+test('never dispatched an emergency move',function()
+ local s=scene();s.enemies={};assert(s.roam.GetDesire()==1.25)
+ s.clock=s.clock+.1;s.bot.v.modifiers={};s.bot.v.mode,s.bot.v.action=16,2
+ noExit(s);assert(not s.bot.publicLaneFieldExit)
+end)
+for _,case in ipairs({
+ {'action replaced',function(s)s.bot.v.action=4 end},
+ {'already attacking',function(s)s.bot.v.cycle=0 end},
+ {'queued spell',function(s)s.bot.v.queued=1 end},
+ {'channel',function(s)s.bot.v.channel=true end},
+ {'rooted',function(s)s.bot.v.rooted=true end},
+ {'left mode',function(s)s.bot.v.mode=1 end},
+ {'clock reset',function(s)s.clock=476 end},
+ {'destination blocked',function(s)s.env.IsLocationPassable=function()return false end end},
+ {'ready creep',function(s)s.j.HasLaningCreepShot=function()return true end end},
+ {'crossing enemy',function(s)s.enemy.v.x,s.enemy.v.y=-1250,-1040;s.enemies={s.enemy}end},
+})do
+ test('clearance revalidation releases on '..case[1],function()
+  local s=edge(false);finishOnly(s);case[2](s);noExit(s)
+  assert(not s.bot.publicLaneFieldExit and #s.movements()==1)
+ end)
+end
+test('clearance does not follow the actor outside the opening window',function()
+ local s=edge(false);s.clock=600;noExit(s)
+ assert(not s.bot.publicLaneFieldExit)
+end)
+test('death discards clearance even between mode callbacks',function()
+ local s=edge(false);s.bot.v.dead=true;s.j.ShouldDisengageLane(s.bot)
+ assert(not s.bot.publicLaneFieldExit)
+end)
+test('a clear frame cannot latch into a different lane',function()
+ local s=edge(false);s.bot.v.lane=3;s.enemies={};s.bot.v.recentDamage=false
+ s.j.ShouldDisengageLane(s.bot);assert(not s.bot.publicLaneFieldExit)
+end)
+test('mid assignment does not retain an exit on a side rotation',function()
+ local s=edge(false);s.env.GetAmountAlongLane=function()return {distance=1100} end
+ noExit(s);assert(not s.bot.publicLaneFieldExit)
+end)
 for _,e in ipairs(errors)do print(e) end
 print('Sniper mid field retreat: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'Sniper mid field retreat regression')

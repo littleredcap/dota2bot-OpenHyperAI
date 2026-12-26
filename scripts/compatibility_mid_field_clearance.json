@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "dff6bb4d94c6c9e5a1f9405ce940af0eb9e98b53",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "c6b77b180bb44571e0dbb0d4495ec2effe160a824c284846dd97528e1c00894c",
+      "resultSha256": "991ff7bd80ec5528ddde8014f5ade1cb8bf96fc73a204a9fae3194e95a0a0132",
+      "issues": [
+        "R415 retain only a submitted, still moving midlane field exit through its first clear frame; release on arrival, blocked path, changed action, readiness or expiry."
+      ],
+      "operations": [
+        {
+          "startLine": 3556,
+          "before": [],
+          "after": [
+            "local function midFieldActor(bot,at)\r\n",
+            "    if at<0 or at>=600 or bot:GetUnitName()~=\"npc_dota_hero_sniper\"\r\n",
+            "        or bot:GetAssignedLane()~=LANE_MID then return false end\r\n",
+            "    local along=GetAmountAlongLane(LANE_MID,bot:GetLocation())\r\n",
+            "    return along and type(along.distance)==\"number\" and along.distance<=600\r\n",
+            "end\r\n",
+            "\r\n",
+            "-- R415: the first clear frame at a field edge ends emergency priority,\r\n",
+            "-- not a move already in progress. Keep only that submitted, screened\r\n",
+            "-- segment. Never invent a field location or chase a hidden caster.\r\n",
+            "local function midFieldClearance(bot,risk,at)\r\n",
+            "    local leg=bot.publicLaneFieldExit\r\n",
+            "    if type(leg)~=\"table\" or risk.disengage or risk.fieldPresent or bot:IsInvulnerable()\r\n",
+            "        or at<leg.started or at>=leg.deadline or not midFieldActor(bot,at)\r\n",
+            "        or bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM\r\n",
+            "        or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() or J.HasAbilityCommitment(bot)\r\n",
+            "        or J.IsAttacking(bot) or J.HasLaningCreepShot(bot,0.1,true)\r\n",
+            "        or GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance\r\n",
+            "        or selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return end\r\n",
+            "    return {destination=leg.destination,reason=\"finish-retreat-leg\",midField=true,fieldClearance=true}\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 3560,
+          "before": [
+            "        or at < 0 or at >= 600 or bot:GetUnitName() ~= \"npc_dota_hero_sniper\"\r\n",
+            "        or bot:GetAssignedLane() ~= LANE_MID or J.CanNotUseAction(bot) or bot:IsRooted()\r\n"
+          ],
+          "after": [
+            "        or not midFieldActor(bot,at) or J.CanNotUseAction(bot) or bot:IsRooted()\r\n"
+          ]
+        },
+        {
+          "startLine": 3576,
+          "before": [
+            "    local along = GetAmountAlongLane(LANE_MID,bot:GetLocation())\r\n",
+            "    if not along or type(along.distance) ~= \"number\" or along.distance > 600 then return nil end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 4261,
+          "before": [
+            "        local exit=midFieldTradeExit(bot,risk,at,previous,selected)\r\n"
+          ],
+          "after": [
+            "        local exit=midFieldClearance(bot,risk,at) or midFieldTradeExit(bot,risk,at,previous,selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 4320,
+          "before": [],
+          "after": [
+            "    if risk and risk.disengage and risk.fieldPresent and bot.publicLaneFieldExit\r\n",
+            "        and midFieldActor(bot,at) and IsLocationPassable(destination) then\r\n",
+            "        local distance=GetUnitToLocationDistance(bot,destination)\r\n",
+            "        bot.publicLaneFieldExit={started=at,destination=destination,\r\n",
+            "            deadline=at+distance/math.max(100,bot:GetCurrentMovementSpeed())+1}\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 4371,
+          "before": [],
+          "after": [
+            "        bot.publicLaneFieldExit=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 4379,
+          "before": [
+            "        and old.teleporting==teleporting\r\n"
+          ],
+          "after": [
+            "        and old.teleporting==teleporting and type(bot.publicLaneFieldExit)~=\"table\"\r\n"
+          ]
+        },
+        {
+          "startLine": 4394,
+          "before": [],
+          "after": [
+            "        bot.publicLaneFieldExit=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 4398,
+          "before": [
+            "        risk.disengage=risk.disengage or (bot.publicLaneFieldExit==true and risk.fieldPresent)\r\n"
+          ],
+          "after": [
+            "        risk.disengage=risk.disengage or (not not bot.publicLaneFieldExit and risk.fieldPresent)\r\n"
+          ]
+        },
+        {
+          "startLine": 4411,
+          "before": [
+            "    if not risk.fieldPresent then bot.publicLaneFieldExit=nil end\r\n"
+          ],
+          "after": [
+            "    if not risk.fieldPresent and not (risk.laneExit and risk.laneExit.fieldClearance) then bot.publicLaneFieldExit=nil end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
