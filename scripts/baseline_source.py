@@ -169,7 +169,8 @@ def adapt(relative,raw):
                           ('compatibility_retreat_shock.json','retreat-shock'),
                           ('compatibility_remote_lane_pursuit.json','remote-lane-pursuit'),
                           ('compatibility_surrounded_retreat.json','surrounded-retreat'),
-                          ('compatibility_isolated_tower_entry.json','isolated-tower-entry')]:
+                          ('compatibility_isolated_tower_entry.json','isolated-tower-entry'),
+                          ('compatibility_ranged_crossfire.json','ranged-crossfire')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

@@ -1,0 +1,192 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "9d3231ad12f9c92f9d6e6464a060f519a04fdc56",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "2b633f6f40d3f81275dcc48d24ff03deb825fd53a77b08907705a47b3af73195",
+      "resultSha256": "fc814673f84dcc9f321b73fd60f61997462a6ee9dce44e1f9bee7df07a056554",
+      "issues": [
+        "R429 404.700 an uncommitted ranged walk toward a distant victim exposed a second visible melee intercept before reaching attack range despite low survival reserve"
+      ],
+      "operations": [
+        {
+          "startLine": 3781,
+          "before": [
+            "-- The victim or a second opponent can intercept a lone pursuer before the\r\n",
+            "-- first hit lands, even before any hero has damaged the pursuer.\r\n"
+          ],
+          "after": [
+            "-- Forecast the first hit. The lone-pursuer rule requires isolation.\r\n",
+            "-- Two visible attackers can intercept a ranged walk even with cover.\r\n"
+          ]
+        },
+        {
+          "startLine": 3785,
+          "before": [
+            "local function isolatedAttackApproach(bot,target,cycle,melee)\r\n"
+          ],
+          "after": [
+            "local function attackApproach(bot,target,cycle,melee,requireIsolation)\r\n"
+          ]
+        },
+        {
+          "startLine": 3793,
+          "before": [
+            "    for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do\r\n",
+            "        if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion() then return end\r\n"
+          ],
+          "after": [
+            "    if requireIsolation then\r\n",
+            "        for _,ally in pairs(bot:GetNearbyHeroes(1600,false,BOT_MODE_NONE)) do\r\n",
+            "            if ally~=bot and J.IsValidHero(ally) and not ally:IsIllusion() then return end\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 3811,
+          "before": [
+            "        approach,impact=isolatedAttackApproach(bot,target,bot:GetSecondsPerAttack(),true)\r\n"
+          ],
+          "after": [
+            "        approach,impact=attackApproach(bot,target,bot:GetSecondsPerAttack(),true,true)\r\n"
+          ]
+        },
+        {
+          "startLine": 4080,
+          "before": [
+            "            approach,deadline=isolatedAttackApproach(bot,target,cycle,false)\r\n"
+          ],
+          "after": [
+            "            approach,deadline=attackApproach(bot,target,cycle,false,true)\r\n"
+          ]
+        },
+        {
+          "startLine": 4288,
+          "before": [
+            "-- A denied creep can leave the action type at ATTACK while both target\r\n",
+            "-- handles are empty. Only yield that uncommitted frame if a visible melee\r\n",
+            "-- attacker can close during our windup and a second enemy threatens us.\r\n",
+            "local function exposedEmptyAttack(bot,risk,selected)\r\n"
+          ],
+          "after": [
+            "-- One uncommitted attack check. A missing target costs a windup.\r\n",
+            "-- A ranged hero chasing past a second attacker first has to walk into\r\n",
+            "-- range. Require that attacker to be able to intercept before firing.\r\n",
+            "local function exposedAttack(bot,risk,selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 4293,
+          "before": [
+            "    local handoff=type(selected)==\"table\" and selected.sideSafety and selected.emptyAttack\r\n",
+            "    if (mode~=BOT_MODE_LANING and not (mode==BOT_MODE_TEAM_ROAM and handoff))\r\n",
+            "        or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,handoff))\r\n",
+            "        or bot:GetTarget() or bot:GetAttackTarget() or bot:NumQueuedActions()>0\r\n",
+            "        or not lowCrossfireReserve(bot,risk) then return false end\r\n"
+          ],
+          "after": [
+            "    local receipt=type(selected)==\"table\" and selected.sideSafety and selected\r\n",
+            "    local handoff=receipt and (receipt.emptyAttack or receipt.crossfireTarget)\r\n",
+            "    if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,handoff))\r\n",
+            "        or bot:GetAttackTarget() or bot:NumQueuedActions()>0\r\n",
+            "        or not lowCrossfireReserve(bot,risk) then return end\r\n",
+            "    local target=bot:GetTarget()\r\n",
+            "    if mode==BOT_MODE_TEAM_ROAM then\r\n",
+            "        if not handoff or (target and target~=receipt.crossfireTarget) then return end\r\n",
+            "        target=receipt.crossfireTarget\r\n",
+            "    elseif (target and mode~=BOT_MODE_ATTACK) or (not target and mode~=BOT_MODE_LANING) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 4299,
+          "before": [
+            "    if not (rate>0 and rate<math.huge) then return false end\r\n",
+            "    local windup=bot:GetAttackPoint()/rate\r\n",
+            "    if not (windup>0 and windup<math.huge) then return false end\r\n"
+          ],
+          "after": [
+            "    if not (rate>0 and rate<math.huge) then return end\r\n",
+            "    local contact\r\n",
+            "    local limit=bot:GetAttackPoint()/rate\r\n",
+            "    if not (limit>0 and limit<math.huge) then return end\r\n",
+            "    if target then\r\n",
+            "        if bot:GetAttackRange()<326 or not risk.heroThreatSources[target]\r\n",
+            "            or not J.IsValidHero(target) or target:GetTeam()~=GetOpposingTeam()\r\n",
+            "            or J.IsSuspiciousIllusion(target) then return end\r\n",
+            "        local approach=attackApproach(bot,target,bot:GetSecondsPerAttack(),false,false)\r\n",
+            "        if not approach then return end\r\n",
+            "        limit,contact=approach.walk,approach.contact\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 4307,
+          "before": [
+            "                bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return false end\r\n"
+          ],
+          "after": [
+            "                bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 4309,
+          "before": [
+            "            if known and enemy:GetAttackRange()<326 and not enemy:IsDisarmed() and not enemy:IsStunned()\r\n",
+            "                and (distance<=reach or (not enemy:IsRooted()\r\n",
+            "                    and distance-reach<=enemy:GetCurrentMovementSpeed()*windup)) then close=true end\r\n"
+          ],
+          "after": [
+            "            if known and not samePublicSource(bot,enemy,target) and enemy:GetAttackRange()<326\r\n",
+            "                and not enemy:IsDisarmed() and not enemy:IsStunned() then\r\n",
+            "                -- An attacker behind us may reach the old spot but not\r\n",
+            "                -- the firing position. Don't turn a safe escape around.\r\n",
+            "                local projected=contact and GetUnitToLocationDistance(enemy,contact) or distance\r\n",
+            "                if distance<=reach or (not enemy:IsRooted()\r\n",
+            "                    and math.max(distance,projected)-reach<=enemy:GetCurrentMovementSpeed()*limit) then close=true end\r\n",
+            "            end\r\n"
+          ]
+        },
+        {
+          "startLine": 4314,
+          "before": [
+            "    return close\r\n"
+          ],
+          "after": [
+            "    if close then return target and \"ranged-crossfire\" or \"empty-attack-crossfire\",target end\r\n"
+          ]
+        },
+        {
+          "startLine": 4334,
+          "before": [
+            "    local reason\r\n"
+          ],
+          "after": [
+            "    local reason,crossfireTarget\r\n"
+          ]
+        },
+        {
+          "startLine": 4344,
+          "before": [
+            "    elseif hero and exposedEmptyAttack(bot,risk,selected) then\r\n",
+            "        reason=\"empty-attack-crossfire\"\r\n"
+          ],
+          "after": [
+            "    elseif hero then\r\n",
+            "        reason,crossfireTarget=exposedAttack(bot,risk,selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 4360,
+          "before": [
+            "        emptyAttack=reason==\"empty-attack-crossfire\",hexTower=reason==\"hex-tower-exposure\",pickedAt=at} end\r\n"
+          ],
+          "after": [
+            "        crossfireTarget=crossfireTarget,emptyAttack=reason==\"empty-attack-crossfire\",hexTower=reason==\"hex-tower-exposure\",pickedAt=at} end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

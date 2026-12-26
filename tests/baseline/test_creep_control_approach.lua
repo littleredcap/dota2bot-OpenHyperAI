@@ -317,6 +317,92 @@ test('lost target on mid stays native',function()
  local s=emptyAttack();s.bot.GetAssignedLane=function()return s.env.LANE_MID end
  local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
 end)
+-- R429 404.700. Distances, current health and the 3s total come from
+-- public input logs. Use a controlled straight lane, not replay omniscience.
+local function rangedWalk(full)
+ local s=emptyAttack(true)
+ local b=s.bot.v
+ s.clock,s.game=404.7,560.967
+ b.name,b.pid,b.mode,b.range,b.move='npc_dota_hero_shadow_shaman',3,2,400,285
+ b.x,b.y,b.hp,b.maxhp,b.regen,b.point,b.speed=6472,-3525,494,760,11,.3,1.23
+ b.last,b.interval,b.damage,b.target=559.367,1.38,70,s.wl
+ s.dk.v.x,s.dk.v.y,s.dk.v.mana=b.x,b.y+297,57
+ s.wl.v.x,s.wl.v.y,s.wl.v.hp=b.x,b.y+666,237
+ s.allies={s.unit{hero=true,pid=2,team=2,x=b.x-120,y=b.y+90,hp=816,range=150}}
+ if full then return s end
+ local budget=s.j.GetVisibleThreatBudget
+ s.j.GetVisibleThreatBudget=function(...)
+  local r=budget(...)
+  r.damage,r.heroDamage,r.minionDamage,r.disengage,r.lethal=378,235,143,false,false
+  return r
+ end
+ return s
+end
+local function walkPick(s)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.laneExit and r.laneExit.reason=='ranged-crossfire' and r.laneExit.crossfireTarget==s.wl,'missing ranged intercept')
+ assert(s.roam.GetDesire()==1.1 and #s.movements()==0)
+end
+local function receive(s,action)
+ step(s,1/30);s.bot.v.mode,s.bot.v.action,s.bot.v.target=16,action,nil
+ s.roam.OnStart();step(s,1/30)
+end
+for _,action in ipairs({0,1,4})do
+ test('R429 threat before firing position '..action,function()
+  local s=rangedWalk();walkPick(s);receive(s,action)
+  s.roam.Think();assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+  s.roam.Think();assert(#s.movements()==1)
+ end)
+end
+local guards={
+ {'melee left behind',function(s)s.dk.v.y=-3822 end},
+ {'stunned',function(s)s.dk.v.stunned=true end},
+ {'switch to melee',function(s)s.bot.v.target=s.dk end},
+ {'frontliner out of reach',function(s)s.dk.v.y=-2900 end},
+ {'disarmed',function(s)s.dk.v.disarmed=true end},
+ {'rooted outside contact',function(s)s.dk.v.rooted=true end},
+ {'foe lost',function(s)fog(s.dk)end},
+ {'victim lost',function(s)fog(s.wl)end},
+ {'victim now close',function(s)s.wl.v.y=-3090 end},
+ {'short walk',function(s)s.wl.v.y=-3050 end},
+ {'already swinging',function(s)s.bot.v.activity=1503 end},
+ {'locked',function(s)s.bot.v.attackTarget=s.wl end},
+ {'queued',function(s)s.bot.v.queued=1 end},
+ {'cast',function(s)s.bot.v.casting=true end},
+ {'channel',function(s)s.bot.v.channel=true end},
+ {'creep available',function(s)s.j.HasLaningCreepShot=function()return true end end},
+ {'front kill',function(s)s.dk.v.hp=1 end},
+ {'two hits',function(s)s.wl.v.hp=130 end},
+ {'incoming ally shot',function(s)s.j.GetVisibleLaneAttackDamage=function()return 100 end end},
+ {'only victim',function(s)s.enemies={s.wl}end},
+ {'comfortable reserve',function(s)s.bot.v.hp=720 end},
+ {'changed to creep',function(s)s.bot.v.target=s.creep end},
+ {'impassable',function(s)s.env.IsLocationPassable=function()return false end end},
+ {'no projectile',function(s)s.bot.v.projectileSpeed=0 end},
+ {'no contact estimate',function(s)s.dk.GetBoundingRadius=nil end},
+}
+for _,row in ipairs(guards)do
+ test('R429 protects '..row[1],function()
+  local s=rangedWalk();row[2](s)
+  local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+ end)
+ test('R429 rechecks '..row[1],function()
+  local s=rangedWalk();walkPick(s);receive(s,1);row[2](s)
+  s.roam.Think();assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+ end)
+end
+test('R429 with live threat calculation and a nearby ally',function()
+ local s=rangedWalk(true)
+ s.creep.v.x,s.creep.v.y,s.creep.v.attackTarget=6472,-3425,s.bot
+ s.attackers={s.creep}
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not r.disengage and r.damage>299 and r.damage<494,'live budget '..r.damage)
+ walkPick(s);s.roam.Think();assert(#s.movements()==1)
+end)
+test('R429 an expired bid cannot move',function()
+ local s=rangedWalk();walkPick(s);step(s,.15);receive(s,1);s.roam.Think()
+ assert(#s.movements()==0)
+end)
 if #failed>0 then print(passed..' passed, '..#failed..' failed')end
 if #failed>0 then error(table.concat(failed,'\n'))end
 print('PASS creep control approach '..passed)
