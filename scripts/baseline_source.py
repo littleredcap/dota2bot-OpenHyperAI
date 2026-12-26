@@ -161,7 +161,8 @@ def adapt(relative,raw):
                           ('compatibility_empty_attack_crossfire.json','empty-attack-crossfire'),
                           ('compatibility_mid_field_clearance.json','mid-field-clearance'),
                           ('compatibility_hex_tower_exposure.json','hex-tower-exposure'),
-                          ('compatibility_isolated_ranged_intercept.json','isolated-ranged-intercept')]:
+                          ('compatibility_isolated_ranged_intercept.json','isolated-ranged-intercept'),
+                          ('compatibility_linked_recovery_expiry.json','linked-recovery-expiry')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

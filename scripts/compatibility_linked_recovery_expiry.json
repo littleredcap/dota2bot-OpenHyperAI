@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "25f1da43166a31ccf16630db5701d953cef715dd",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "4172ba1c9be5dbb66fc6c147f357b5a951a2f1c944ca3d40c89de9f5d746ad4c",
+      "resultSha256": "d530195fb44235e6d93b3bd00d5f71ec45638cfe05e9a1c1abc2ddec05009dac",
+      "issues": [
+        "R418: separate witnessed link expiry from short combat loss; preserve Salve while safe Tango covers this instance"
+      ],
+      "operations": [
+        {
+          "startLine": 1789,
+          "before": [
+            "    local lossAt=nil\r\n"
+          ],
+          "after": [
+            "    local lossAt,linkEnd\r\n"
+          ]
+        },
+        {
+          "startLine": 1791,
+          "before": [
+            "        lossAt=previous.lossAt\r\n"
+          ],
+          "after": [
+            "        lossAt,linkEnd=previous.lossAt,previous.linkEnd\r\n"
+          ]
+        },
+        {
+          "startLine": 1793,
+          "before": [
+            "        if maximum==previous.maximum and hp<previous.hp then lossAt=at end\r\n"
+          ],
+          "after": [
+            "        if maximum==previous.maximum and hp<previous.hp then\r\n",
+            "            lossAt,linkEnd=at,nil\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 1796,
+          "before": [
+            "    unit.publicLinkedRecoveryLoss={at=at,hp=hp,maximum=maximum,lossAt=lossAt}\r\n",
+            "    return lossAt and at-lossAt or nil\r\n"
+          ],
+          "after": [
+            "    -- Keep the observed instance's expiry separate from the short combat\r\n",
+            "    -- signal. Polling and a refreshed link cannot extend this deadline.\r\n",
+            "    if lossAt and not linkEnd then\r\n",
+            "        local left=ownModifierRemaining(unit,\"modifier_warlock_fatal_bonds\")\r\n",
+            "        if left and left>0 and left<math.huge then linkEnd=at+left end\r\n",
+            "    end\r\n",
+            "    if linkEnd and at>=linkEnd and not lossAt then linkEnd=nil end\r\n",
+            "    unit.publicLinkedRecoveryLoss={at=at,hp=hp,maximum=maximum,lossAt=lossAt,linkEnd=linkEnd}\r\n",
+            "    return lossAt and at-lossAt or nil,linkEnd and at<linkEnd and linkEnd or nil\r\n"
+          ]
+        },
+        {
+          "startLine": 1864,
+          "before": [
+            "    result.linkedHealthLossAge=linkedRecoveryLossAge(bot)\r\n"
+          ],
+          "after": [
+            "    result.linkedHealthLossAge,result.linkedRecoveryEnd=linkedRecoveryLossAge(bot)\r\n"
+          ]
+        },
+        {
+          "startLine": 2560,
+          "before": [],
+          "after": [
+            "-- With safe nonbreakable recovery through the end of a previously\r\n",
+            "-- damaging link, save the Salve. Missing timers keep the ordinary rule.\r\n",
+            "local function tangoCoversLinkedRecovery(unit,risk)\r\n",
+            "    if not risk.linkedRecoveryEnd or risk.damage>0 or risk.unsafe\r\n",
+            "        or not unit:HasModifier(\"modifier_tango_heal\") or unit:GetHealthRegen()<=0 then return false end\r\n",
+            "    local left=ownModifierRemaining(unit,\"modifier_warlock_fatal_bonds\")\r\n",
+            "    local tango=ownModifierRemaining(unit,\"modifier_tango_heal\")\r\n",
+            "    return left and left>0 and DotaTime()+left<=risk.linkedRecoveryEnd+0.1\r\n",
+            "        and tango and tango<math.huge and tango>=left\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2569,
+          "before": [],
+          "after": [
+            "    elseif tangoCoversLinkedRecovery(unit,risk) then\r\n",
+            "        reason=\"linked-tango-cover\"\r\n",
+            "        local donor=GetBot()\r\n",
+            "        if donor.xingyiLaneSafetyTrace==true and (not donor.publicSalveTraceAt or DotaTime()-donor.publicSalveTraceAt>=1) then\r\n",
+            "            donor.publicSalveTraceAt=DotaTime()\r\n",
+            "            print(string.format(\"[XY salve-yield] t=%.3f donor=%s recipient=%s reason=%s linkEnd=%.3f\",\r\n",
+            "                DotaTime(),donor:GetUnitName(),unit:GetUnitName(),reason,risk.linkedRecoveryEnd))\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

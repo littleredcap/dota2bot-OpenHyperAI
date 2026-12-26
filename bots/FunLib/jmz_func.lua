@@ -1787,15 +1787,24 @@ local function linkedRecoveryLossAge(unit)
     end
     local at,hp,maximum=DotaTime(),unit:GetHealth(),unit:GetMaxHealth()
     local previous=unit.publicLinkedRecoveryLoss
-    local lossAt=nil
+    local lossAt,linkEnd
     if previous and at>=previous.at and at-previous.at<=fragileRecoveryWindow then
-        lossAt=previous.lossAt
+        lossAt,linkEnd=previous.lossAt,previous.linkEnd
         -- Stat changes do not prove damage and cannot erase a recent loss.
-        if maximum==previous.maximum and hp<previous.hp then lossAt=at end
+        if maximum==previous.maximum and hp<previous.hp then
+            lossAt,linkEnd=at,nil
+        end
     end
     if lossAt and (lossAt>at or at-lossAt>fragileRecoveryWindow) then lossAt=nil end
-    unit.publicLinkedRecoveryLoss={at=at,hp=hp,maximum=maximum,lossAt=lossAt}
-    return lossAt and at-lossAt or nil
+    -- Keep the observed instance's expiry separate from the short combat
+    -- signal. Polling and a refreshed link cannot extend this deadline.
+    if lossAt and not linkEnd then
+        local left=ownModifierRemaining(unit,"modifier_warlock_fatal_bonds")
+        if left and left>0 and left<math.huge then linkEnd=at+left end
+    end
+    if linkEnd and at>=linkEnd and not lossAt then linkEnd=nil end
+    unit.publicLinkedRecoveryLoss={at=at,hp=hp,maximum=maximum,lossAt=lossAt,linkEnd=linkEnd}
+    return lossAt and at-lossAt or nil,linkEnd and at<linkEnd and linkEnd or nil
 end
 
 -- Temporary wraiths can still act, but consumables cannot sustain this life.
@@ -1862,7 +1871,7 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
         visibleHeroSources={},visibleSourceKeys={},heroThreatSources={},heroObservations={},laneContactKeys={},heroObservationHorizon=horizon,heroPlans={},lethalMinionSources={},clearedMinionSources={}}
     if not bot:IsAlive() then bot.publicSalveContacts=nil; bot.publicSourceIdentity=nil; bot.publicLinkedRecoveryLoss=nil; bot.publicGroundThreat=nil; bot.publicLaneFieldExit=nil; bot.publicWordEffects=nil; bot.publicTeleportAdmission=nil; bot.publicAimedCast=nil; bot.publicInterruptCasts=nil; return result end
     if bot:IsInvulnerable() then return result end
-    result.linkedHealthLossAge=linkedRecoveryLossAge(bot)
+    result.linkedHealthLossAge,result.linkedRecoveryEnd=linkedRecoveryLossAge(bot)
     local word=wordEffectBudget(bot,horizon)
     result.dotDamage=word.known;result.possibleDotDamage=word.possible
     result.unknownDot=word.unknown;result.wordCount=word.count;result.carriedDamageRadius=word.radius
@@ -2558,6 +2567,17 @@ local recoveryDamageModifiers={
     "modifier_skeleton_king_hellfire_blast",
     "modifier_shadow_shaman_shackles",
 }
+-- With safe nonbreakable recovery through the end of a previously
+-- damaging link, save the Salve. Missing timers keep the ordinary rule.
+local function tangoCoversLinkedRecovery(unit,risk)
+    if not risk.linkedRecoveryEnd or risk.damage>0 or risk.unsafe
+        or not unit:HasModifier("modifier_tango_heal") or unit:GetHealthRegen()<=0 then return false end
+    local left=ownModifierRemaining(unit,"modifier_warlock_fatal_bonds")
+    local tango=ownModifierRemaining(unit,"modifier_tango_heal")
+    return left and left>0 and DotaTime()+left<=risk.linkedRecoveryEnd+0.1
+        and tango and tango<math.huge and tango>=left
+end
+
 function J.CanSustainRecovery(unit,item)
     if unit == nil or unit:IsNull() or not unit:IsAlive() then return false,nil end
     local horizon=fragileRecoveryWindow
@@ -2567,6 +2587,14 @@ function J.CanSustainRecovery(unit,item)
     elseif risk.fieldPresent or risk.unknownProjectile or risk.unknownDot then reason="active-or-unknown-damage"
     elseif risk.recoveryBreakDamage>0 then reason="breaking-damage"
     elseif risk.linkedHealthLossAge~=nil then reason="linked-health-loss"
+    elseif tangoCoversLinkedRecovery(unit,risk) then
+        reason="linked-tango-cover"
+        local donor=GetBot()
+        if donor.xingyiLaneSafetyTrace==true and (not donor.publicSalveTraceAt or DotaTime()-donor.publicSalveTraceAt>=1) then
+            donor.publicSalveTraceAt=DotaTime()
+            print(string.format("[XY salve-yield] t=%.3f donor=%s recipient=%s reason=%s linkEnd=%.3f",
+                DotaTime(),donor:GetUnitName(),unit:GetUnitName(),reason,risk.linkedRecoveryEnd))
+        end
     elseif risk.recoveryChipDamage>0 then
         local _,rate=J.GetFlaskHealing(item,unit)
         if risk.lethal or rate+math.max(0,unit:GetHealthRegen())<=risk.recoveryChipDamage/horizon then
