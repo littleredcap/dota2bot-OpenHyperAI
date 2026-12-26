@@ -1,0 +1,240 @@
+{
+  "lastPlayed": "0d567499",
+  "build": 7052,
+  "playedAfterChanges": 0,
+  "strictChecks": [
+    {
+      "sha": "2ffaaa7b4d40a8a0481ef623f67a7149455c096f",
+      "behaviorParent": "0d5674995acf8ee6ff4b4f946574a54cabfc00e3",
+      "status": "complete-offline-no-build-unplayed",
+      "newCases": 37,
+      "behaviorChecks": 4586,
+      "lua51Syntax": 188,
+      "luaTestEntries": 101,
+      "strictOrigin": true,
+      "logSha256": "1d684897921ecc1168de2b8658afbad0f8be5f73d3ae39eb4c2d89b48e222e3f",
+      "frozenInputsSha256": "d5b1d90806e529434ff57c5980469cf7e77c4895273eef70739f7759a8493771",
+      "sameFileContrast": {
+        "testSha256": "464522223434b5025691e0362bd9cb048a96102e5e1ccddc5564c1fd89b9eab6",
+        "old": {
+          "passed": 172,
+          "failed": 15,
+          "exitCode": 1
+        },
+        "new": {
+          "passed": 187,
+          "failed": 0,
+          "exitCode": 0
+        }
+      }
+    },
+    {
+      "sha": "061c1561ea076b9852957ee6ce6a0502fe6cc1b2",
+      "behaviorParent": "2ffaaa7b4d40a8a0481ef623f67a7149455c096f",
+      "status": "complete-offline-no-build-unplayed",
+      "newCases": 34,
+      "behaviorChecks": 4620,
+      "lua51Syntax": 188,
+      "luaTestEntries": 101,
+      "strictOrigin": true,
+      "logSha256": "c5241650703a012f6d5c1b7acbb750634c64e1ff7ab5f26245c7852aa7ac8bf2",
+      "frozenInputsSha256": "fc473f2214a1626c2549a236ae38fa75d3820c287ffea5f71afcd00f0800ee9d",
+      "sameFileContrast": {
+        "testSha256": "fe60ef87257714532bca8a2c5e9f83a792d9a87aab7ac2bf2099ba74642825f8",
+        "old": {
+          "passed": 123,
+          "failed": 10,
+          "exitCode": 1,
+          "countSource": "same suite total minus Lua-reported failing cases"
+        },
+        "new": {
+          "passed": 133,
+          "failed": 0,
+          "exitCode": 0
+        }
+      }
+    },
+    {
+      "sha": "15781d105f5491e47498242725e0f55fc8f8d13a",
+      "behaviorParent": "061c1561ea076b9852957ee6ce6a0502fe6cc1b2",
+      "status": "complete-offline-no-build-unplayed",
+      "newCases": 30,
+      "behaviorChecks": 4650,
+      "lua51Syntax": 188,
+      "luaTestEntries": 101,
+      "strictOrigin": true,
+      "logSha256": "92ccf5abd4e948a5aaefd9d5450d9b3a00e8f58e06858878d0520b0be7608032",
+      "frozenInputsSha256": "5df90ee3ccae70da1582205617bfee974727a2ceed7e43f6d5ce8c3b47b7ca39",
+      "sameFileContrast": {
+        "testSha256": "3aca52693623b39ec1a1e7737673706d6602d567106796f8686ec1dc59324e32",
+        "old": {
+          "passed": 37,
+          "failed": 8,
+          "exitCode": 1
+        },
+        "new": {
+          "passed": 45,
+          "failed": 0,
+          "exitCode": 0
+        }
+      }
+    }
+  ],
+  "retention": {
+    "expiredRound": 407,
+    "afterRound410ReportCommit": "82e20d81",
+    "keptLargeRounds": [
+      408,
+      409,
+      410
+    ],
+    "policy": "Delete exact verified files only,not directories;preserve source/frozenLua/light reports/evidence",
+    "utc": "2026-12-25T13:06:23.700742+00:00",
+    "files": [
+      {
+        "bytes": 9528037,
+        "sha256": "d36092988c2f4153b218659954d4f200d5601c2970b5ad9abff81000472404d3"
+      },
+      {
+        "bytes": 16384969,
+        "sha256": "55ccac83ed311916911140cc20ed2775dd24e1e814a1a51cce0ee0949a31437d"
+      },
+      {
+        "bytes": 16384969,
+        "sha256": "55ccac83ed311916911140cc20ed2775dd24e1e814a1a51cce0ee0949a31437d"
+      },
+      {
+        "bytes": 9486359,
+        "sha256": "6d3d7c9991aa042f998f52342f33c1dacd852843ff33317d64afde0a3a4ec85a"
+      },
+      {
+        "bytes": 10833836,
+        "sha256": "8d7a2163bc28d32db6dfbd75e16899d7d70c5a8ec1936f80c418f97e26e63331"
+      },
+      {
+        "bytes": 3245845,
+        "sha256": "13e135526043ccf04e7c2664a688916a678579f60290fe5723ff7f7dd4d40721"
+      },
+      {
+        "bytes": 1061109,
+        "sha256": "193bf3304337a9f60d2f60379f7ccd95296237939dd79cf72bae8b3574316c35"
+      },
+      {
+        "bytes": 1051367,
+        "sha256": "1b424a017e99926c8582f2efec2f7dc229980cdf35edbd67d2c26f53c85c21f1"
+      },
+      {
+        "bytes": 865760,
+        "sha256": "e7ec9c95183a92fcb5f8baafb96b3875bc31c760d51bbff7204bb74f0751ccaa"
+      },
+      {
+        "bytes": 2077044,
+        "sha256": "87feb9b2f94679bf4d8b062f58023eca0cd326268c13ea3478a42711e4dcb4a3"
+      },
+      {
+        "bytes": 975132,
+        "sha256": "dc4233d35787daf7e0bf530e9073ad1e31326c9d842e75dc09f004c5724e2396"
+      },
+      {
+        "bytes": 10673151,
+        "sha256": "df9440b00546f7f50715a33f18752b49f7ce08d2ab38d113153e1fee2eefb3ac"
+      },
+      {
+        "bytes": 3161685,
+        "sha256": "183bffd65c6abdb9c1d072b56dfca38f6294bb35d29200d949e98ab2744c5965"
+      },
+      {
+        "bytes": 1010,
+        "sha256": "cf125d40f6609dc3bd9b5d5394873574feb339dc2f3b20df36b5125bc14d8b8d"
+      },
+      {
+        "bytes": 512488180,
+        "sha256": "2fbab7b30dd75a9b3403e1ee40d42d426cbc4aaae20797c15ec7cd2310c8634a"
+      },
+      {
+        "bytes": 15672191,
+        "sha256": "7f1add46a8f488a295dee1dba8b865397c7a0ae9e371bc0a6af585328a84559e"
+      },
+      {
+        "bytes": 475539292,
+        "sha256": "e4dd635769ee3d38a6bea32060174389699b1bb5f81920394c30bde4d889e4e6"
+      }
+    ],
+    "bytes": 1089429936,
+    "state": "deleted"
+  },
+  "screen": "resource-timing team=3 SS or WK 0-600s, distance > range+50, same type and hp within 1 of Warlock deny via basic attack in next 300 ms. Sample counts only. In-flight visibility unknown.",
+  "observations": [
+    {
+      "round": 408,
+      "match": "9167588714",
+      "enemyLaneWriterSamples": 100,
+      "outsideRangePlus50": 70,
+      "warlockDenyMatches": []
+    },
+    {
+      "round": 409,
+      "match": "9167648687",
+      "enemyLaneWriterSamples": 130,
+      "outsideRangePlus50": 89,
+      "warlockDenyMatches": [
+        {
+          "at": 258.8,
+          "damage": "16",
+          "observed": [
+            {
+              "t": "258.733",
+              "hero": "npc_dota_hero_skeleton_king",
+              "target": "npc_dota_creep_badguys_melee",
+              "hp": "15",
+              "distance": "208.027",
+              "range": "150",
+              "tx": "5704.481",
+              "ty": "-5500.125"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "round": 410,
+      "match": "9167685735",
+      "enemyLaneWriterSamples": 82,
+      "outsideRangePlus50": 64,
+      "warlockDenyMatches": [
+        {
+          "at": 360.6,
+          "damage": "44",
+          "observed": [
+            {
+              "t": "360.500",
+              "hero": "npc_dota_hero_shadow_shaman",
+              "target": "npc_dota_creep_badguys_melee",
+              "hp": "44",
+              "distance": "554.983",
+              "range": "400",
+              "tx": "6233.239",
+              "ty": "-3496.073"
+            }
+          ]
+        },
+        {
+          "at": 547.0,
+          "damage": "41",
+          "observed": [
+            {
+              "t": "546.967",
+              "hero": "npc_dota_hero_skeleton_king",
+              "target": "npc_dota_creep_badguys_melee",
+              "hp": "41",
+              "distance": "358.846",
+              "range": "150",
+              "tx": "5629.057",
+              "ty": "-5708.590"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
