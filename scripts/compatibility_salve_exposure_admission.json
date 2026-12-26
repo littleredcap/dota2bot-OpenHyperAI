@@ -1,0 +1,157 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "176d533a4a3cfe03d183722034abdb2ae46e898b",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "d530195fb44235e6d93b3bd00d5f71ec45638cfe05e9a1c1abc2ddec05009dac",
+      "resultSha256": "2f40708d16f75f0b8129bad95c29a4ec043da6756806805ecbe5f52b349048b6",
+      "issues": [
+        "R419: unify pending Salve exposure for brief loss of summon focus, active cover movement and recently paired ally gift"
+      ],
+      "operations": [
+        {
+          "startLine": 1782,
+          "before": [],
+          "after": [
+            "local laneRetreatArrivalDistance = 96\r\n"
+          ]
+        },
+        {
+          "startLine": 1936,
+          "before": [
+            "    local function witness(unit,key,radius,seconds)\r\n"
+          ],
+          "after": [
+            "    local function witness(unit,key,radius,seconds,kind)\r\n"
+          ]
+        },
+        {
+          "startLine": 1940,
+          "before": [
+            "        contacts[key]={at=now,untilAt=now+seconds,x=loc.x,y=loc.y,radius=radius}\r\n"
+          ],
+          "after": [
+            "        contacts[key]={at=now,untilAt=now+seconds,x=loc.x,y=loc.y,radius=radius,kind=kind}\r\n"
+          ]
+        },
+        {
+          "startLine": 2217,
+          "before": [],
+          "after": [
+            "                        -- One quiet sample does not clear a pursuing summon.\r\n",
+            "                        -- Remember its last public position, never its live\r\n",
+            "                        -- target in fog. Imp explosions retain their own timer.\r\n",
+            "                        if salveWindow and focused and damage>0 and not salveBursts[unit:GetUnitName()] then\r\n",
+            "                            local reach,known=J.GetAttackContactRange(unit,bot)\r\n",
+            "                            local speed=unit:GetCurrentMovementSpeed()\r\n",
+            "                            if known and speed>=0 and speed<math.huge then\r\n",
+            "                                witness(unit,unit,reach+speed*fragileRecoveryWindow,fragileRecoveryWindow,\"summon\")\r\n",
+            "                            end\r\n",
+            "                        end\r\n"
+          ]
+        },
+        {
+          "startLine": 2580,
+          "before": [],
+          "after": [
+            "-- One recovery admission for self and gifts, at selection and again\r\n",
+            "-- before issue. Evidence may expire, but cannot create combat damage,\r\n",
+            "-- move a unit or reserve a destination.\r\n",
+            "local function pendingSalveExposure(unit,item,risk)\r\n",
+            "    if risk.linkedHealthLossAge~=nil then return \"linked-health-loss\" end\r\n",
+            "    if tangoCoversLinkedRecovery(unit,risk) then return \"linked-tango-cover\" end\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if at<0 or at>=600 then return end\r\n",
+            "    local leg=unit.publicLaneRetreat\r\n",
+            "    if leg and leg.sideSafety and leg.goal and leg.goal.kind==\"cover\" and not leg.completed\r\n",
+            "        and leg.started<=at and at<leg.deadline and leg.destination\r\n",
+            "        and GetUnitToLocationDistance(unit,leg.destination)>laneRetreatArrivalDistance then\r\n",
+            "        return \"unfinished-cover\"\r\n",
+            "    end\r\n",
+            "    if unit.publicSalveContacts then\r\n",
+            "        local p=unit:GetLocation()\r\n",
+            "        for _,last in pairs(unit.publicSalveContacts) do\r\n",
+            "            if at>=last.at and at<=last.untilAt and (p.x-last.x)^2+(p.y-last.y)^2<=last.radius^2 then\r\n",
+            "                return last.kind==\"summon\" and \"recent-summon-focus\" or \"recent-salve-contact\"\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    -- A newly arrived donor has no history of the recipient's HP.\r\n",
+            "    -- Two nearby allies with the same expiring link can still share\r\n",
+            "    -- chip damage. Bound any delay by the same four-second quiet\r\n",
+            "    -- interval already required before an ally gift.\r\n",
+            "    local bonds=\"modifier_warlock_fatal_bonds\"\r\n",
+            "    if unit~=GetBot() and unit:GetTeam()==GetBot():GetTeam() and unit:CanBeSeen()\r\n",
+            "        and unit:HasModifier(bonds) then\r\n",
+            "        local left=ownModifierRemaining(unit,bonds)\r\n",
+            "        local total,rate=J.GetFlaskHealing(item,unit)\r\n",
+            "        if left and left>0 and left<=4 and rate>0 and left<total/rate then\r\n",
+            "            for _,ally in pairs(unit:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do\r\n",
+            "                if ally~=unit and not ally:IsNull() and ally:CanBeSeen() and ally:IsAlive()\r\n",
+            "                    and ally:GetTeam()==unit:GetTeam() and not ally:IsIllusion()\r\n",
+            "                    and GetUnitToUnitDistance(unit,ally)<=900 and ally:HasModifier(bonds) then\r\n",
+            "                    local other=ownModifierRemaining(ally,bonds)\r\n",
+            "                    if other and other>0 and math.abs(other-left)<=0.1 then return \"shared-link-gift\" end\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 2588,
+          "before": [
+            "    elseif risk.linkedHealthLossAge~=nil then reason=\"linked-health-loss\"\r\n",
+            "    elseif tangoCoversLinkedRecovery(unit,risk) then\r\n",
+            "        reason=\"linked-tango-cover\"\r\n",
+            "        local donor=GetBot()\r\n",
+            "        if donor.xingyiLaneSafetyTrace==true and (not donor.publicSalveTraceAt or DotaTime()-donor.publicSalveTraceAt>=1) then\r\n",
+            "            donor.publicSalveTraceAt=DotaTime()\r\n",
+            "            print(string.format(\"[XY salve-yield] t=%.3f donor=%s recipient=%s reason=%s linkEnd=%.3f\",\r\n",
+            "                DotaTime(),donor:GetUnitName(),unit:GetUnitName(),reason,risk.linkedRecoveryEnd))\r\n",
+            "        end\r\n",
+            "    elseif risk.recoveryChipDamage>0 then\r\n"
+          ],
+          "after": [
+            "    else reason=pendingSalveExposure(unit,item,risk) end\r\n",
+            "    if not reason and risk.recoveryChipDamage>0 then\r\n"
+          ]
+        },
+        {
+          "startLine": 2603,
+          "before": [
+            "    if not reason and unit.publicSalveContacts then\r\n",
+            "        local at,p=DotaTime(),unit:GetLocation()\r\n",
+            "        for _,last in pairs(unit.publicSalveContacts) do\r\n",
+            "            if at>=last.at and at<=last.untilAt and at<600\r\n",
+            "                and (p.x-last.x)^2+(p.y-last.y)^2<=last.radius^2 then\r\n",
+            "                reason=\"recent-salve-contact\"\r\n",
+            "                break\r\n",
+            "            end\r\n",
+            "        end\r\n"
+          ],
+          "after": [
+            "    local donor=GetBot()\r\n",
+            "    if donor.xingyiLaneSafetyTrace==true and (reason==\"linked-tango-cover\" or reason==\"unfinished-cover\"\r\n",
+            "        or reason==\"recent-summon-focus\" or reason==\"shared-link-gift\")\r\n",
+            "        and (not donor.publicSalveTraceAt or DotaTime()-donor.publicSalveTraceAt>=1) then\r\n",
+            "        donor.publicSalveTraceAt=DotaTime()\r\n",
+            "        print(string.format(\"[XY salve-yield] t=%.3f donor=%s recipient=%s reason=%s linkEnd=%.3f\",\r\n",
+            "            DotaTime(),donor:GetUnitName(),unit:GetUnitName(),reason,risk.linkedRecoveryEnd or -1))\r\n"
+          ]
+        },
+        {
+          "startLine": 2796,
+          "before": [
+            "local laneRetreatArrivalDistance = 96\r\n"
+          ],
+          "after": []
+        }
+      ]
+    }
+  }
+}

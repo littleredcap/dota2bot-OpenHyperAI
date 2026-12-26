@@ -1780,6 +1780,7 @@ end
 -- Conditional links are not priced as periodic damage. A public own-HP
 -- decline while linked can still prevent certifying a fragile recovery.
 local fragileRecoveryWindow=3.2
+local laneRetreatArrivalDistance = 96
 local function linkedRecoveryLossAge(unit)
     if not unit:HasModifier("modifier_warlock_fatal_bonds") then
         unit.publicLinkedRecoveryLoss=nil
@@ -1934,11 +1935,11 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
             if not salveWindow or now<w.at or now>w.untilAt then contacts[key]=nil end
         end
     end
-    local function witness(unit,key,radius,seconds)
+    local function witness(unit,key,radius,seconds,kind)
         local loc=unit:GetLocation()
         contacts=contacts or {}
         bot.publicSalveContacts=contacts
-        contacts[key]={at=now,untilAt=now+seconds,x=loc.x,y=loc.y,radius=radius}
+        contacts[key]={at=now,untilAt=now+seconds,x=loc.x,y=loc.y,radius=radius,kind=kind}
     end
     local enemies = GetUnitList(UNIT_LIST_ENEMY_HEROES) or {}
     local projectiles = bot:GetIncomingTrackingProjectiles() or {}
@@ -2215,6 +2216,16 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                     local damage = attackDamage(unit,horizon)
                     local ordinaryCreep = isUnownedLaneCreep(unit)
                     if not ordinaryCreep and unit:GetTeam() == opposingTeam then
+                        -- One quiet sample does not clear a pursuing summon.
+                        -- Remember its last public position, never its live
+                        -- target in fog. Imp explosions retain their own timer.
+                        if salveWindow and focused and damage>0 and not salveBursts[unit:GetUnitName()] then
+                            local reach,known=J.GetAttackContactRange(unit,bot)
+                            local speed=unit:GetCurrentMovementSpeed()
+                            if known and speed>=0 and speed<math.huge then
+                                witness(unit,unit,reach+speed*fragileRecoveryWindow,fragileRecoveryWindow,"summon")
+                            end
+                        end
                         if focused and damage >= survival then
                             result.lethalMinionSources[unit] = true
                         elseif previouslyObserved and damage < survival then
@@ -2578,6 +2589,50 @@ local function tangoCoversLinkedRecovery(unit,risk)
         and tango and tango<math.huge and tango>=left
 end
 
+-- One recovery admission for self and gifts, at selection and again
+-- before issue. Evidence may expire, but cannot create combat damage,
+-- move a unit or reserve a destination.
+local function pendingSalveExposure(unit,item,risk)
+    if risk.linkedHealthLossAge~=nil then return "linked-health-loss" end
+    if tangoCoversLinkedRecovery(unit,risk) then return "linked-tango-cover" end
+    local at=DotaTime()
+    if at<0 or at>=600 then return end
+    local leg=unit.publicLaneRetreat
+    if leg and leg.sideSafety and leg.goal and leg.goal.kind=="cover" and not leg.completed
+        and leg.started<=at and at<leg.deadline and leg.destination
+        and GetUnitToLocationDistance(unit,leg.destination)>laneRetreatArrivalDistance then
+        return "unfinished-cover"
+    end
+    if unit.publicSalveContacts then
+        local p=unit:GetLocation()
+        for _,last in pairs(unit.publicSalveContacts) do
+            if at>=last.at and at<=last.untilAt and (p.x-last.x)^2+(p.y-last.y)^2<=last.radius^2 then
+                return last.kind=="summon" and "recent-summon-focus" or "recent-salve-contact"
+            end
+        end
+    end
+    -- A newly arrived donor has no history of the recipient's HP.
+    -- Two nearby allies with the same expiring link can still share
+    -- chip damage. Bound any delay by the same four-second quiet
+    -- interval already required before an ally gift.
+    local bonds="modifier_warlock_fatal_bonds"
+    if unit~=GetBot() and unit:GetTeam()==GetBot():GetTeam() and unit:CanBeSeen()
+        and unit:HasModifier(bonds) then
+        local left=ownModifierRemaining(unit,bonds)
+        local total,rate=J.GetFlaskHealing(item,unit)
+        if left and left>0 and left<=4 and rate>0 and left<total/rate then
+            for _,ally in pairs(unit:GetNearbyHeroes(900,false,BOT_MODE_NONE)) do
+                if ally~=unit and not ally:IsNull() and ally:CanBeSeen() and ally:IsAlive()
+                    and ally:GetTeam()==unit:GetTeam() and not ally:IsIllusion()
+                    and GetUnitToUnitDistance(unit,ally)<=900 and ally:HasModifier(bonds) then
+                    local other=ownModifierRemaining(ally,bonds)
+                    if other and other>0 and math.abs(other-left)<=0.1 then return "shared-link-gift" end
+                end
+            end
+        end
+    end
+end
+
 function J.CanSustainRecovery(unit,item)
     if unit == nil or unit:IsNull() or not unit:IsAlive() then return false,nil end
     local horizon=fragileRecoveryWindow
@@ -2586,30 +2641,20 @@ function J.CanSustainRecovery(unit,item)
     if J.HasFiniteLife(unit) then reason="finite-life"
     elseif risk.fieldPresent or risk.unknownProjectile or risk.unknownDot then reason="active-or-unknown-damage"
     elseif risk.recoveryBreakDamage>0 then reason="breaking-damage"
-    elseif risk.linkedHealthLossAge~=nil then reason="linked-health-loss"
-    elseif tangoCoversLinkedRecovery(unit,risk) then
-        reason="linked-tango-cover"
-        local donor=GetBot()
-        if donor.xingyiLaneSafetyTrace==true and (not donor.publicSalveTraceAt or DotaTime()-donor.publicSalveTraceAt>=1) then
-            donor.publicSalveTraceAt=DotaTime()
-            print(string.format("[XY salve-yield] t=%.3f donor=%s recipient=%s reason=%s linkEnd=%.3f",
-                DotaTime(),donor:GetUnitName(),unit:GetUnitName(),reason,risk.linkedRecoveryEnd))
-        end
-    elseif risk.recoveryChipDamage>0 then
+    else reason=pendingSalveExposure(unit,item,risk) end
+    if not reason and risk.recoveryChipDamage>0 then
         local _,rate=J.GetFlaskHealing(item,unit)
         if risk.lethal or rate+math.max(0,unit:GetHealthRegen())<=risk.recoveryChipDamage/horizon then
             reason="chip-exceeds-recovery"
         end
     end
-    if not reason and unit.publicSalveContacts then
-        local at,p=DotaTime(),unit:GetLocation()
-        for _,last in pairs(unit.publicSalveContacts) do
-            if at>=last.at and at<=last.untilAt and at<600
-                and (p.x-last.x)^2+(p.y-last.y)^2<=last.radius^2 then
-                reason="recent-salve-contact"
-                break
-            end
-        end
+    local donor=GetBot()
+    if donor.xingyiLaneSafetyTrace==true and (reason=="linked-tango-cover" or reason=="unfinished-cover"
+        or reason=="recent-summon-focus" or reason=="shared-link-gift")
+        and (not donor.publicSalveTraceAt or DotaTime()-donor.publicSalveTraceAt>=1) then
+        donor.publicSalveTraceAt=DotaTime()
+        print(string.format("[XY salve-yield] t=%.3f donor=%s recipient=%s reason=%s linkEnd=%.3f",
+            DotaTime(),donor:GetUnitName(),unit:GetUnitName(),reason,risk.linkedRecoveryEnd or -1))
     end
     if reason==nil then
         for _,modifier in ipairs(recoveryDamageModifiers) do
@@ -2794,7 +2839,6 @@ end
 local laneTradeHealthReserve = 0.30
 local laneTradeRiskWindow = 3.0
 local laneTradeStep = 600
-local laneRetreatArrivalDistance = 96
 local function inSideLaneWindow(bot, at)
     if at < 0 or at >= 600
         or not bot:IsAlive() or bot:IsInvulnerable() then

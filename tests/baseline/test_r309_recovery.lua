@@ -214,6 +214,91 @@ end)
 test('far ranged unit creates no contact',function()
  local s=contact(950);assert(s:select()>0)
 end)
+local function pursuingSummon()
+    local s=setup('dragon_knight');s.clock=327.233
+    s.bot.hp,s.bot.maxhp=581,980
+    local u=s:wave(31,7,'npc_dota_wraith_king_skeleton_warrior')
+    u.range=109;u.x=198;u.GetSecondsPerAttack=function()return 1.2 end
+    s.j.GetVisibleThreatBudget(s.bot,3)
+    s.bot.GetNearbyCreeps=function()return{}end
+    u.GetLocation=function()error('stale summon read')end
+    s.clock=329.567;s.bot.hp=585
+    return s
+end
+test('R419 focus disappears before self Salve',function()
+    local s=pursuingSummon();local ok,r=s.j.CanSustainRecovery(s.bot,s.flask)
+    assert(not ok and r.recoveryReason=='recent-summon-focus' and r.damage==0 and not r.unsafe)
+    assert(s:select()==0)
+end)
+test('R419 focused summon veto rechecked at issue',function()
+    local s=pursuingSummon();assert(s:submit()==false and #s.commands==0)
+end)
+test('stale focus expires and polling cannot renew it',function()
+    local s=pursuingSummon();s:select();s.clock=330.5;assert(s:select()>0)
+end)
+test('walking out of reach releases recovery',function()
+    local s=pursuingSummon();s.bot.x=-1300;assert(s:select()>0)
+end)
+test('no focus or normal creep does not create a summon veto',function()
+    for _,owned in ipairs({true,false})do
+        local s=setup();local u=s:wave(19,owned and 7 or -1)
+        if owned then u.target=nil end
+        s.j.GetVisibleThreatBudget(s.bot,3);s.bot.GetNearbyCreeps=function()return{}end
+        assert(s:select()>0)
+    end
+end)
+local function underCover()
+    local s=setup('shadow_shaman');s.clock=568.8
+    s.bot.hp,s.bot.maxhp=443,860
+    s.bot.publicLaneRetreat={sideSafety=true,started=567.6,deadline=570.446,goal={kind='cover'},destination={x=19,y=311}}
+    return s
+end
+test('R419 no Salve in a quiet sample partway to cover',function()
+    local s=underCover();assert(s:select()==0)
+end)
+test('new retreat overrides stale Salve intent without ordering movement',function()
+    local s=underCover();assert(s:submit()==false and #s.commands==0)
+end)
+test('a completed, expired or unrelated leg does not own recovery',function()
+    for _,mutate in ipairs({function(q)q.completed=true end,function(q)q.started=570 end,
+        function(q)q.deadline=568.8 end,function(q)q.sideSafety=false end,
+        function(q)q.goal.kind='fountain' end,function(q)q.destination={x=95,y=0}end})do
+        local s=underCover();mutate(s.bot.publicLaneRetreat);assert(s:select()>0)
+    end
+end)
+local link='modifier_warlock_fatal_bonds'
+local function linkedPair()
+    local s=setup('warlock');s.bot.hp=800;s.clock=585.4
+    local wk,ss=s.unit(70),s.unit(580)
+    for _,u in ipairs({wk,ss})do
+        u.team=2;u.modifiers={[link]=true};u.modifierDurations={[link]=3.4}
+    end
+    wk.hp,wk.maxhp=262,1070;ss.hp=520
+    s.allies={s.bot,wk,ss}
+    return s,wk,ss
+end
+test('R419 teleported donor sees linked pair without personal loss history',function()
+    local s,wk=linkedPair();local ok,r=s.j.CanSustainRecovery(wk,s.flask)
+    assert(not ok and r.damage==0 and r.recoveryReason=='shared-link-gift');assert(s:select()==0)
+end)
+test('new shared link at dispatch vetoes ally gift',function()
+    local s,wk=linkedPair();assert(s:submit(wk)==false and #s.commands==0)
+end)
+test('R419 release after effect expires and preserve healthy donor',function()
+    local s,wk=linkedPair();s.clock=588.81;wk.modifiers={};local d,t=s:select()
+    assert(d>0 and t==wk);s:submit(t);assert(#s.commands==1)
+end)
+test('different instance, unlinked ally, illusion and unreadable timer are not shared evidence',function()
+    for _,mutate in ipairs({function(u)u.modifiers={}end,function(u)u.illusion=true end,
+        function(u)u.x=1000 end,function(u)u.modifierDurations[link]=1 end,function(u)u.modifierDurations[link]=-1 end,
+        function(u)u.visible=false;u.HasModifier=function()error('fog read')end end})do
+        local s,wk,ss=linkedPair();mutate(ss);assert(s.j.CanSustainRecovery(wk,s.flask))
+    end
+end)
+test('long link alone cannot defer a full gift indefinitely',function()
+    local s,wk,ss=linkedPair();wk.modifierDurations[link]=4.1;ss.modifierDurations[link]=4.1
+    assert(s.j.CanSustainRecovery(wk,s.flask))
+end)
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R309 recovery eligibility: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R309 recovery regression')
