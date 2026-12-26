@@ -1,0 +1,3488 @@
+{
+  "purchases": [
+    {
+      "t": "241.200",
+      "hero": "npc_dota_hero_skeleton_king",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "90",
+      "packs": "1",
+      "hp": "761/950",
+      "playerSlot": "2",
+      "ownerController": "5455877",
+      "newItemHandle": "16320628",
+      "previousTangoItems": [
+        {
+          "itemHandle": "7751776",
+          "firstObserved": -89.13333333333334
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 241.86666666666667,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 690,
+          "heroMaxHP": 950
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 241.86666666666667,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 690,
+          "heroMaxHP": 950
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 273.8666666666667,
+          "container": "SkeletonKing",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 556,
+          "heroMaxHP": 950
+        }
+      ],
+      "courierLastObserved": 272.8666666666667,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 270.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 271.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 272.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 273.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "16320628",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 274.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "16320628",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 275.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "16320628",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "241.200",
+          "hero": "npc_dota_hero_skeleton_king",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        },
+        {
+          "t": "374.700",
+          "hero": "npc_dota_hero_skeleton_king",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    },
+    {
+      "t": "308.300",
+      "hero": "npc_dota_hero_skeleton_king",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "180",
+      "packs": "2",
+      "hp": "592/1010",
+      "playerSlot": "2",
+      "ownerController": "5455877",
+      "newItemHandle": "9652305",
+      "previousTangoItems": [
+        {
+          "itemHandle": "7751776",
+          "firstObserved": -89.13333333333334
+        },
+        {
+          "itemHandle": "16320628",
+          "firstObserved": 241.86666666666667
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 308.8666666666667,
+          "container": "SkeletonKing",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 600,
+          "heroMaxHP": 1010
+        },
+        {
+          "phase": "firstStash",
+          "seconds": 308.8666666666667,
+          "container": "SkeletonKing",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 600,
+          "heroMaxHP": 1010
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 374.8666666666667,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 678,
+          "heroMaxHP": 1010
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 405.8666666666667,
+          "container": "SkeletonKing",
+          "slot": 1,
+          "charges": 3,
+          "heroHP": 493,
+          "heroMaxHP": 1010
+        }
+      ],
+      "courierLastObserved": 404.8666666666667,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 402.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 403.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 404.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 405.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "9652305",
+              "slot": 1,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 406.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "9652305",
+              "slot": 1,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 407.8666666666667,
+          "heroTangoCharges": 2,
+          "items": [
+            {
+              "handle": "9652305",
+              "slot": 1,
+              "charges": 2
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "374.700",
+          "hero": "npc_dota_hero_skeleton_king",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        },
+        {
+          "t": "438.400",
+          "hero": "npc_dota_hero_skeleton_king",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    },
+    {
+      "t": "352.400",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "90",
+      "packs": "1",
+      "hp": "552/800",
+      "playerSlot": "3",
+      "ownerController": "5537798",
+      "newItemHandle": "9471786",
+      "previousTangoItems": [
+        {
+          "itemHandle": "1672438",
+          "firstObserved": -89.13333333333334
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 352.8666666666667,
+          "container": "ShadowShaman",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 575,
+          "heroMaxHP": 800
+        },
+        {
+          "phase": "firstStash",
+          "seconds": 352.8666666666667,
+          "container": "ShadowShaman",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 575,
+          "heroMaxHP": 800
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 371.8666666666667,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 354,
+          "heroMaxHP": 800
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 406.8666666666667,
+          "container": "ShadowShaman",
+          "slot": 4,
+          "charges": 3,
+          "heroHP": 800,
+          "heroMaxHP": 800
+        }
+      ],
+      "courierLastObserved": 405.8666666666667,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 403.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 404.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 405.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 406.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "9471786",
+              "slot": 4,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 407.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "9471786",
+              "slot": 4,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 408.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "9471786",
+              "slot": 4,
+              "charges": 3
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "371.300",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    },
+    {
+      "t": "424.333",
+      "hero": "npc_dota_hero_skeleton_king",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "270",
+      "packs": "3",
+      "hp": "572/1070",
+      "playerSlot": "2",
+      "ownerController": "5455877",
+      "newItemHandle": "6029503",
+      "previousTangoItems": [
+        {
+          "itemHandle": "7751776",
+          "firstObserved": -89.13333333333334
+        },
+        {
+          "itemHandle": "16320628",
+          "firstObserved": 241.86666666666667
+        },
+        {
+          "itemHandle": "9652305",
+          "firstObserved": 308.8666666666667
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 424.8666666666667,
+          "container": "SkeletonKing",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 579,
+          "heroMaxHP": 1070
+        },
+        {
+          "phase": "firstStash",
+          "seconds": 424.8666666666667,
+          "container": "SkeletonKing",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 579,
+          "heroMaxHP": 1070
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 438.8666666666667,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 615,
+          "heroMaxHP": 1070
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 468.8666666666667,
+          "container": "SkeletonKing",
+          "slot": 1,
+          "charges": 3,
+          "heroHP": 384,
+          "heroMaxHP": 1070
+        }
+      ],
+      "courierLastObserved": 467.8666666666667,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 465.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 466.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 467.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 468.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "6029503",
+              "slot": 1,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 469.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "6029503",
+              "slot": 1,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 470.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "6029503",
+              "slot": 1,
+              "charges": 3
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "438.400",
+          "hero": "npc_dota_hero_skeleton_king",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    },
+    {
+      "t": "499.100",
+      "hero": "npc_dota_hero_dragon_knight",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "90",
+      "packs": "1",
+      "hp": "651/1240",
+      "playerSlot": "1",
+      "ownerController": "7127044",
+      "newItemHandle": "11141407",
+      "previousTangoItems": [
+        {
+          "itemHandle": "12321534",
+          "firstObserved": -89.13333333333334
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 499.8666666666667,
+          "container": "DragonKnight",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 683,
+          "heroMaxHP": 1240
+        },
+        {
+          "phase": "firstStash",
+          "seconds": 499.8666666666667,
+          "container": "DragonKnight",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 683,
+          "heroMaxHP": 1240
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 519.8666666666667,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 619,
+          "heroMaxHP": 1240
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 550.8666666666667,
+          "container": "DragonKnight",
+          "slot": 6,
+          "charges": 3,
+          "heroHP": 888,
+          "heroMaxHP": 1240
+        }
+      ],
+      "courierLastObserved": 549.8666666666667,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 547.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 548.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 549.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 550.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "11141407",
+              "slot": 6,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 551.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "11141407",
+              "slot": 6,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 552.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "11141407",
+              "slot": 6,
+              "charges": 3
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "519.300",
+          "hero": "npc_dota_hero_dragon_knight",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    },
+    {
+      "t": "531.833",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "180",
+      "packs": "2",
+      "hp": "347/860",
+      "playerSlot": "3",
+      "ownerController": "5537798",
+      "newItemHandle": "16319327",
+      "previousTangoItems": [
+        {
+          "itemHandle": "1672438",
+          "firstObserved": -89.13333333333334
+        },
+        {
+          "itemHandle": "9471786",
+          "firstObserved": 352.8666666666667
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 531.8666666666667,
+          "container": "ShadowShaman",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 348,
+          "heroMaxHP": 860
+        },
+        {
+          "phase": "firstStash",
+          "seconds": 531.8666666666667,
+          "container": "ShadowShaman",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 348,
+          "heroMaxHP": 860
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 552.8666666666667,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 397,
+          "heroMaxHP": 860
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 581.8666666666667,
+          "container": "ShadowShaman",
+          "slot": 2,
+          "charges": 3,
+          "heroHP": 521,
+          "heroMaxHP": 840
+        }
+      ],
+      "courierLastObserved": 580.8666666666667,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 578.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 579.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 580.8666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 581.8666666666667,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "16319327",
+              "slot": 2,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 582.8666666666667,
+          "heroTangoCharges": 2,
+          "items": [
+            {
+              "handle": "16319327",
+              "slot": 2,
+              "charges": 2
+            }
+          ]
+        },
+        {
+          "seconds": 583.8666666666667,
+          "heroTangoCharges": 2,
+          "items": [
+            {
+              "handle": "16319327",
+              "slot": 2,
+              "charges": 2
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "552.800",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    }
+  ],
+  "minuteCreep": [
+    {
+      "start": 0,
+      "end": 60,
+      "own": 74,
+      "opponent": 74,
+      "delta": 0
+    },
+    {
+      "start": 60,
+      "end": 120,
+      "own": 269,
+      "opponent": 144,
+      "delta": 125
+    },
+    {
+      "start": 120,
+      "end": 180,
+      "own": 325,
+      "opponent": 233,
+      "delta": 92
+    },
+    {
+      "start": 180,
+      "end": 240,
+      "own": 141,
+      "opponent": 317,
+      "delta": -176
+    },
+    {
+      "start": 240,
+      "end": 300,
+      "own": 304,
+      "opponent": 298,
+      "delta": 6
+    },
+    {
+      "start": 300,
+      "end": 360,
+      "own": 161,
+      "opponent": 324,
+      "delta": -163
+    },
+    {
+      "start": 360,
+      "end": 420,
+      "own": 82,
+      "opponent": 245,
+      "delta": -163
+    },
+    {
+      "start": 420,
+      "end": 480,
+      "own": 160,
+      "opponent": 367,
+      "delta": -207
+    },
+    {
+      "start": 480,
+      "end": 540,
+      "own": 170,
+      "opponent": 261,
+      "delta": -91
+    },
+    {
+      "start": 540,
+      "end": 600,
+      "own": 279,
+      "opponent": 192,
+      "delta": 87
+    }
+  ],
+  "recoveryWindows": [],
+  "deathPhases": [
+    {
+      "death": 418.2,
+      "team": "3",
+      "hero": "npc_dota_hero_sniper",
+      "wraithStart": null,
+      "effectiveLethal": 418.2,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 466
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 85
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 519.6666666666666,
+      "team": "3",
+      "hero": "npc_dota_hero_sniper",
+      "wraithStart": null,
+      "effectiveLethal": 519.6666666666666,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 245
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 176
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 20
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 11
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 238
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 528.8666666666667,
+      "team": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 524.5666908447265,
+      "effectiveLethal": 524.5666908447265,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 180
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 8
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 56
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 102
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    }
+  ],
+  "pilotMoves": {
+    "('npc_dota_hero_skeleton_king', 'true', 'true')": 43,
+    "('npc_dota_hero_dragon_knight', 'false', 'true')": 17,
+    "('npc_dota_hero_shadow_shaman', 'true', 'true')": 25,
+    "('npc_dota_hero_sniper', 'false', 'false')": 8,
+    "('npc_dota_hero_shadow_shaman', 'true', 'false')": 5,
+    "('npc_dota_hero_skeleton_king', 'true', 'false')": 1,
+    "('npc_dota_hero_warlock', 'false', 'true')": 7
+  },
+  "publicReceipts": [
+    {
+      "t": "124.233",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "131.200",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "14.000"
+    },
+    {
+      "t": "190.000",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "195.967",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "316.767",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "322.733",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "488.800",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "494.633",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "593.600",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "control": "dragon_knight_dragon_tail",
+      "publiclySpentUntil": "601.567",
+      "releaseReceipt": "instant-hit-and-mana",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "16.000"
+    },
+    {
+      "t": "603.100",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "608.067",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "10.000"
+    }
+  ],
+  "unmatchedPokeEffects": [],
+  "courierDangerReceipts": [
+    {
+      "t": "336.300",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "true",
+      "reason": "recent-enemy",
+      "pos": "4719,-4610",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "336.300",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "3",
+      "danger": "true",
+      "reason": "recent-enemy",
+      "pos": "4719,-4610",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    }
+  ],
+  "courierStockTransitions": [
+    {
+      "t": "0.000",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_wraith_band",
+      "inputs": "none"
+    },
+    {
+      "t": "0.000",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "0.000",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "0.000",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "0.000",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "30.033",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "item_clarity",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "30.033",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "item_clarity",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "30.067",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_clarity",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "30.067",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_clarity",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "40.633",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "40.667",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_magic_stick",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "48.367",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_recipe_wraith_band",
+      "cargo": "none",
+      "component": "item_flask",
+      "inputs": "none"
+    },
+    {
+      "t": "48.400",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_wraith_band",
+      "component": "item_flask",
+      "inputs": "none"
+    },
+    {
+      "t": "50.933",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "50.967",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_magic_stick",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "55.833",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6129,1872",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "67.333",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6576,2292",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "visible:8@1554.3/cnil/tnil/r400/nnpc_dota_hero_shadow_shaman;nearby:8@1554.3/cnil/tnil/r400/nnil"
+    },
+    {
+      "t": "68.333",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5093,-5722",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "70.967",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-179,-6419",
+      "hp": "8/8",
+      "stash": "item_gauntlets",
+      "cargo": "item_magic_stick",
+      "component": "item_recipe_bracer",
+      "inputs": "none"
+    },
+    {
+      "t": "75.933",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-353,-309",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_flask",
+      "inputs": "visible:5@1496.0/cnil/tnil/r710/nnpc_dota_hero_sniper;nearby:5@1496.0/cnil/tnil/r710/nnil"
+    },
+    {
+      "t": "79.933",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1282,-1036",
+      "hp": "8/8",
+      "stash": "item_flask",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "83.333",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6692,-2316",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "83.567",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6613,-6039",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "90.367",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1194,-6239",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_null_talisman",
+      "inputs": "none"
+    },
+    {
+      "t": "93.267",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5806,-5056",
+      "hp": "8/8",
+      "stash": "item_gauntlets",
+      "cargo": "none",
+      "component": "item_recipe_bracer",
+      "inputs": "visible:6@943.0/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;visible:9@1113.4/cnil/tnil/r600/nnpc_dota_hero_warlock;nearby:6@943.0/cnil/tnil/r150/nnil;nearby:9@1113.4/cnil/tnil/r600/nnil"
+    },
+    {
+      "t": "95.400",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6810,-5851",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "105.167",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6850,-5873",
+      "hp": "8/8",
+      "stash": "item_flask",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "105.167",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6850,-5873",
+      "hp": "8/8",
+      "stash": "item_flask",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "105.200",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6850,-5873",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_flask",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "107.767",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6387,-6313",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_null_talisman",
+      "inputs": "none"
+    },
+    {
+      "t": "107.767",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6387,-6313",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_null_talisman",
+      "inputs": "none"
+    },
+    {
+      "t": "107.800",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6387,-6313",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_magic_stick",
+      "component": "item_recipe_null_talisman",
+      "inputs": "none"
+    },
+    {
+      "t": "112.867",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand,item_gauntlets",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "112.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_gauntlets,item_recipe_magic_wand",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "121.267",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-2294,-6243",
+      "hp": "8/8",
+      "stash": "item_gauntlets,item_recipe_bracer",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "126.767",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1455,-1198",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "135.033",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6419,-6274",
+      "hp": "8/8",
+      "stash": "item_gauntlets,item_recipe_bracer",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "140.767",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-4741,-3976",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "146.133",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6323,4451",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "146.767",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5656,-3443",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_null_talisman",
+      "inputs": "none"
+    },
+    {
+      "t": "150.533",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6837,-5859",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "154.033",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_magic_stick,item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "154.067",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_magic_stick,item_recipe_magic_wand",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "155.400",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "155.433",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "159.533",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "item_gauntlets,item_recipe_bracer,item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "159.567",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_gauntlets,item_recipe_bracer,item_recipe_magic_wand",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "172.767",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1532,-5621",
+      "hp": "8/8",
+      "stash": "item_recipe_null_talisman",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "178.900",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-702,-528",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "180.500",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6800,-5877",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "184.267",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6104,3209",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "189.133",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6413,-6327",
+      "hp": "8/8",
+      "stash": "item_recipe_null_talisman",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "189.133",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6413,-6327",
+      "hp": "8/8",
+      "stash": "item_recipe_null_talisman",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "189.167",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6413,-6327",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_null_talisman",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "198.267",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5758,-4307",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "visible:6@1169.1/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;visible:9@1503.8/cnil/tnil/r600/nnpc_dota_hero_warlock;nearby:6@1169.1/cnil/tnil/r150/nnil;nearby:9@1503.8/cnil/tnil/r600/nnil"
+    },
+    {
+      "t": "200.267",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6649,-1618",
+      "hp": "8/8",
+      "stash": "item_sobi_mask",
+      "cargo": "none",
+      "component": "item_recipe_ring_of_basilius",
+      "inputs": "none"
+    },
+    {
+      "t": "204.267",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6786,-5893",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "214.500",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6696,-5931",
+      "hp": "8/8",
+      "stash": "item_sobi_mask",
+      "cargo": "none",
+      "component": "item_recipe_ring_of_basilius",
+      "inputs": "none"
+    },
+    {
+      "t": "214.500",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6696,-5931",
+      "hp": "8/8",
+      "stash": "item_sobi_mask",
+      "cargo": "none",
+      "component": "item_recipe_ring_of_basilius",
+      "inputs": "none"
+    },
+    {
+      "t": "214.533",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6696,-5931",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_sobi_mask",
+      "component": "item_recipe_ring_of_basilius",
+      "inputs": "none"
+    },
+    {
+      "t": "223.000",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4272,-5895",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "228.967",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "229.000",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "239.633",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6434,-6302",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "241.200",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "241.233",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "245.867",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6088,4392",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_ring_of_basilius",
+      "inputs": "none"
+    },
+    {
+      "t": "257.733",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6364,-6303",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "257.867",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6486,748",
+      "hp": "8/8",
+      "stash": "item_recipe_ring_of_basilius",
+      "cargo": "none",
+      "component": "item_wizard_hat",
+      "inputs": "none"
+    },
+    {
+      "t": "262.000",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5995,4657",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "visible:8@1339.5/cnil/tnil/r400/nnpc_dota_hero_shadow_shaman;visible:7@1082.9/cnil/tnil/r150/nnpc_dota_hero_skeleton_king;nearby:7@1082.9/cnil/tnil/r150/nnil;nearby:8@1339.5/cnil/tnil/r400/nnil"
+    },
+    {
+      "t": "273.367",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "3918,-6208",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "275.933",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_boots_of_elves",
+      "inputs": "none"
+    },
+    {
+      "t": "275.967",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_boots_of_elves",
+      "inputs": "none"
+    },
+    {
+      "t": "280.000",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6602,-6044",
+      "hp": "8/8",
+      "stash": "item_recipe_ring_of_basilius",
+      "cargo": "none",
+      "component": "item_wizard_hat",
+      "inputs": "none"
+    },
+    {
+      "t": "280.000",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6602,-6044",
+      "hp": "8/8",
+      "stash": "item_recipe_ring_of_basilius",
+      "cargo": "none",
+      "component": "item_wizard_hat",
+      "inputs": "none"
+    },
+    {
+      "t": "280.033",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6602,-6044",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_ring_of_basilius",
+      "component": "item_wizard_hat",
+      "inputs": "none"
+    },
+    {
+      "t": "281.367",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "1443,-6236",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "296.500",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6881,-5834",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "298.867",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-912,-751",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots_of_elves",
+      "inputs": "none"
+    },
+    {
+      "t": "303.200",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "303.233",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "305.600",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6316,-6402",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "305.600",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6316,-6402",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "305.633",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6316,-6402",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "309.633",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-4385,-6112",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "item_boots",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "311.367",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6220,4461",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_wizard_hat",
+      "inputs": "visible:8@1575.7/cnil/tnil/r400/nnpc_dota_hero_shadow_shaman;visible:7@1191.3/cnil/tnil/r150/nnpc_dota_hero_skeleton_king;nearby:7@1191.3/cnil/tnil/r150/nnil;nearby:8@1575.7/cnil/tnil/r400/nnil"
+    },
+    {
+      "t": "319.100",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_belt_of_strength",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "319.133",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_belt_of_strength",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "322.600",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6809,-5916",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots_of_elves",
+      "inputs": "none"
+    },
+    {
+      "t": "336.300",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "true",
+      "reason": "recent-enemy",
+      "pos": "4719,-4610",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "336.300",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "3",
+      "danger": "true",
+      "reason": "recent-enemy",
+      "pos": "4719,-4610",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "339.733",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4820,-5420",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "visible:6@1434.9/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;nearby:6@1434.9/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "341.300",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "3172,-4864",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "344.100",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6662,-6012",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_wizard_hat",
+      "inputs": "none"
+    },
+    {
+      "t": "351.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5639,4944",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "353.300",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-616,-5486",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "item_boots",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "360.800",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "item_wizard_hat",
+      "cargo": "none",
+      "component": "item_recipe_arcane_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "360.833",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wizard_hat",
+      "component": "item_recipe_arcane_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "369.900",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7223,-6279",
+      "hp": "8/8",
+      "stash": "item_boots_of_elves",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "369.933",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7223,-6279",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots_of_elves",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "371.300",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6308,-6421",
+      "hp": "8/8",
+      "stash": "item_tango,item_boots",
+      "cargo": "none",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "371.300",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6308,-6421",
+      "hp": "8/8",
+      "stash": "item_tango,item_boots",
+      "cargo": "none",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "371.333",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6308,-6421",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango,item_boots",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "374.700",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6336,-6365",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "374.700",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6336,-6365",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "374.733",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6336,-6365",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "385.700",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6995,-5798",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "392.300",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-863,-991",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "visible:5@1582.9/cnil/tnil/r710/nnpc_dota_hero_sniper;nearby:5@1582.9/cnil/tnil/r710/nnil"
+    },
+    {
+      "t": "392.400",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6341,4409",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_arcane_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "405.800",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4248,-6178",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "406.500",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5725,-6396",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "408.300",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6314,-6453",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "414.900",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6756,-5891",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "418.200",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_gloves",
+      "cargo": "none",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "418.233",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_gloves",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "424.900",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6668,-5986",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_arcane_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "425.800",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-2168,-6314",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "433.300",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-2750,-2303",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "435.300",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-3241,-2739",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_blade_of_alacrity",
+      "inputs": "none"
+    },
+    {
+      "t": "438.400",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6347,-6403",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "438.400",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6347,-6403",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "438.433",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6347,-6403",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "449.200",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6784,-5889",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_blade_of_alacrity",
+      "inputs": "none"
+    },
+    {
+      "t": "468.400",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4180,-6278",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "470.400",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "3542,-6286",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "470.633",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_gloves",
+      "cargo": "none",
+      "component": "item_ring_of_protection",
+      "inputs": "none"
+    },
+    {
+      "t": "470.667",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_gloves",
+      "component": "item_ring_of_protection",
+      "inputs": "none"
+    },
+    {
+      "t": "491.500",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "item_wind_lace",
+      "cargo": "none",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "491.533",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wind_lace",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "494.500",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6275,2352",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_ring_of_protection",
+      "inputs": "none"
+    },
+    {
+      "t": "499.133",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "item_recipe_arcane_boots",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "499.167",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_arcane_boots",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "500.300",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6346,-6408",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "500.500",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6452,402",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_ring_of_protection",
+      "inputs": "none"
+    },
+    {
+      "t": "508.500",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6690,-2226",
+      "hp": "8/8",
+      "stash": "item_tango,item_ring_of_protection",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "519.300",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7014,-5797",
+      "hp": "8/8",
+      "stash": "item_tango,item_ring_of_protection",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "519.300",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7014,-5797",
+      "hp": "8/8",
+      "stash": "item_tango,item_ring_of_protection",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "519.333",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7014,-5797",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango,item_ring_of_protection",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "519.733",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_blade_of_alacrity",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "519.767",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_blade_of_alacrity",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "521.700",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "3947,-6151",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "529.167",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-4341,3416",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand,item_flask",
+      "cargo": "item_recipe_arcane_boots",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "530.000",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-4134,3580",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand,item_flask",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "531.833",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "item_belt_of_strength",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "531.867",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_belt_of_strength",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "533.700",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "0,-6278",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "539.800",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1212,-1017",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "543.333",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5928,2692",
+      "hp": "8/8",
+      "stash": "item_gauntlets",
+      "cargo": "item_tango,item_ring_of_protection",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "550.200",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5712,4933",
+      "hp": "8/8",
+      "stash": "item_gauntlets",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "552.800",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6321,-6481",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "552.800",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6321,-6481",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "552.833",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6321,-6481",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "559.200",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "2989,-6149",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "560.200",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6558,-6097",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand,item_flask",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "560.200",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6558,-6097",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand,item_flask",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "560.233",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6558,-6097",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_flask,item_recipe_magic_wand",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "560.400",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6784,-5894",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "574.200",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6652,-2908",
+      "hp": "8/8",
+      "stash": "item_gauntlets,item_gauntlets",
+      "cargo": "none",
+      "component": "item_recipe_soul_ring",
+      "inputs": "none"
+    },
+    {
+      "t": "576.833",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "2253,-6451",
+      "hp": "8/8",
+      "stash": "item_ring_of_regen",
+      "cargo": "item_tango",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "581.000",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "3617,-6451",
+      "hp": "8/8",
+      "stash": "item_ring_of_regen",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "582.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6994,-5766",
+      "hp": "8/8",
+      "stash": "item_gauntlets,item_gauntlets",
+      "cargo": "none",
+      "component": "item_recipe_soul_ring",
+      "inputs": "none"
+    },
+    {
+      "t": "582.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6994,-5766",
+      "hp": "8/8",
+      "stash": "item_gauntlets,item_gauntlets",
+      "cargo": "none",
+      "component": "item_recipe_soul_ring",
+      "inputs": "none"
+    },
+    {
+      "t": "582.933",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6994,-5766",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_gauntlets,item_gauntlets",
+      "component": "item_recipe_soul_ring",
+      "inputs": "none"
+    },
+    {
+      "t": "587.500",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6338,-6400",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "591.200",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6075,4740",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "593.200",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6109,4103",
+      "hp": "8/8",
+      "stash": "item_sobi_mask",
+      "cargo": "none",
+      "component": "item_ring_of_protection",
+      "inputs": "none"
+    },
+    {
+      "t": "597.833",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_belt_of_strength",
+      "cargo": "none",
+      "component": "item_recipe_dragon_lance",
+      "inputs": "none"
+    },
+    {
+      "t": "597.867",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_belt_of_strength",
+      "component": "item_recipe_dragon_lance",
+      "inputs": "none"
+    }
+  ],
+  "contexts": [],
+  "tangoEffects": [
+    {
+      "seconds": 104.73335084472654,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 108.33333084472656,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 129.86669084472658,
+      "hero": "npc_dota_hero_dragon_knight",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 188.00001084472655,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 201.96669084472654,
+      "hero": "npc_dota_hero_dragon_knight",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 209.26669084472655,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 210.63335084472658,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 249.00001084472655,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 272.50001084472655,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 289.70003084472654,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 306.33336084472654,
+      "hero": "npc_dota_hero_sniper",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 308.29999084472655,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 315.26669084472655,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 324.50001084472655,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 332.6333508447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 338.3666908447266,
+      "hero": "npc_dota_hero_sniper",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 360.0333408447266,
+      "hero": "npc_dota_hero_warlock",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 388.43339084472655,
+      "hero": "npc_dota_hero_sniper",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 407.26669084472655,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 424.33333084472656,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 441.7000308447266,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 457.6000508447265,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 459.99999084472654,
+      "hero": "npc_dota_hero_warlock",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 477.16669084472653,
+      "hero": "npc_dota_hero_warlock",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 482.4000408447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 498.9000408447266,
+      "hero": "npc_dota_hero_warlock",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 503.2000308447266,
+      "hero": "npc_dota_hero_dragon_knight",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 505.16669084472653,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 582.6333908447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 598.8666908447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 603.4666908447266,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    }
+  ],
+  "manualWindowScope": "No inherited R345 custom recovery/context windows sampled; empty lists are not zero observed recoveries."
+}
