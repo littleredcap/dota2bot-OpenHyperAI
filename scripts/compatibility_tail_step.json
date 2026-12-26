@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "06bf48bab3c773bba43b3f7f6c56602bd430fbbb",
+  "files": {
+    "BotLib/hero_dragon_knight.lua": {
+      "baseSha256": "1c198db48d66420ca33a7350962c079335d81973d554a7ee84047639b2dd437b",
+      "resultSha256": "7c43fbda6c8a401e2d6a3d19b504b8a1fdd7b7eff393134179bb57d6adcb40ba",
+      "issues": [
+        "R448 197.1 and 199.633 evasion requeued out of reach Dragon Tail and chased under fire until 203.2"
+      ],
+      "operations": [
+        {
+          "startLine": 183,
+          "before": [],
+          "after": [
+            "-- A unit-target order outside cast range can keep chasing even after\r\n",
+            "-- the target has left the original approach. Commit one fixed point\r\n",
+            "-- instead. An actual cast always needs a fresh decision in reach.\r\n",
+            "local tailStep\r\n",
+            "local function laneTail()\r\n",
+            "    local at,lane=DotaTime(),bot:GetAssignedLane()\r\n",
+            "    return at>=0 and at<600 and (lane==LANE_TOP or lane==LANE_BOT)\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function withdrawing()\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    local leg=bot.publicLaneRetreat\r\n",
+            "    local sample=bot.publicLaneThreat\r\n",
+            "    local risk=sample and sample.at==DotaTime() and sample.risk\r\n",
+            "    return mode==BOT_MODE_RETREAT or mode==BOT_MODE_EVASIVE_MANEUVERS or J.IsRetreating(bot)\r\n",
+            "        or (leg and not leg.completed and DotaTime()<leg.deadline)\r\n",
+            "        or (risk and (risk.disengage or risk.laneExit or risk.unsafe or (risk.towerDamage or 0)>0))\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function takeTailStep(target,entry)\r\n",
+            "    if not laneTail() or (entry~=\"attack\" and entry~=\"fight\" and entry~=\"retreat\") then return false end\r\n",
+            "    local range=tailRange()\r\n",
+            "    local distance=GetUnitToUnitDistance(bot,target)\r\n",
+            "    if distance<=range then tailStep=nil;return false end\r\n",
+            "    if J.CanKillTarget(target,math.max(abilityW:GetAbilityDamage(),abilityW:GetSpecialValueFloat(\"damage\")),DAMAGE_TYPE_MAGICAL) then return false end\r\n",
+            "    local now=DotaTime()\r\n",
+            "    if entry==\"retreat\" or withdrawing() or J.IsAttacking(bot) or bot:IsRooted()\r\n",
+            "        or bot:WasRecentlyDamagedByTower(2) or distance>range+tailApproach then return true end\r\n",
+            "    if tailStep and now>=tailStep.last and now-tailStep.last<bot:GetSecondsPerAttack() then\r\n",
+            "        tailStep.last=now\r\n",
+            "        return true\r\n",
+            "    end\r\n",
+            "    local point=J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),distance-range)\r\n",
+            "    if not IsLocationPassable(point) then return true end\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do\r\n",
+            "        if J.IsValidBuilding(tower) and tower:GetTeam()==GetOpposingTeam()\r\n",
+            "            and tower:GetAttackTarget()==bot then return true end\r\n",
+            "    end\r\n",
+            "    bot:Action_MoveToLocation(point)\r\n",
+            "    tailStep={last=now}\r\n",
+            "    traceTail(entry,\"step\",target)\r\n",
+            "    return true\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 227,
+          "before": [],
+          "after": [
+            "        if takeTailStep(castWTarget,tailEntry) then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 406,
+          "before": [
+            "    local now,lane=DotaTime(),bot:GetAssignedLane()\r\n",
+            "    if now<0 or now>=600 or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end\r\n"
+          ],
+          "after": [
+            "    if not laneTail() then return false end\r\n"
+          ]
+        },
+        {
+          "startLine": 447,
+          "before": [],
+          "after": [
+            "        return false\r\n",
+            "    end\r\n",
+            "    if laneTail() and not J.IsInRange(bot,target,range) and (entry==\"retreat\" or withdrawing()) then\r\n",
+            "        traceTail(entry,\"blocked-withdrawal\",target)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

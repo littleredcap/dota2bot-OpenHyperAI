@@ -54,6 +54,7 @@ local function scene()
         end
         return result
     end
+    function b:Action_MoveToLocation(point)s.actions[#s.actions+1]={'move',point}end
     s.trace={}
     e.print=function(line) s.trace[#s.trace+1]=line end
     return s
@@ -62,6 +63,21 @@ local passed,failed=0,{}
 local function test(name,fn)
     local ok,err=pcall(fn)
     if ok then passed=passed+1 else failed[#failed+1]=name..' '..tostring(err) end
+end
+local function moveThenContact(s,target)
+    local range=s.w:GetCastRange()
+    s.module.SkillsComplement()
+    local a=s.actions[1]
+    assert(#s.actions==1 and a[1]=='move' and not s.cleared,'unbounded cast instead of step')
+    local point=a[2]
+    local d=s.env.GetUnitToLocationDistance(s.bot,point)
+    assert(d<=240.001 and d>0 and math.abs(s.env.GetUnitToLocationDistance(target,point)-range)<.001)
+    s.clock=s.clock+.15;s.module.SkillsComplement()
+    assert(#s.actions==1,'repeated step')
+    s.bot.x,s.bot.y=target.x-range+1,target.y
+    s.clock=s.clock+.45
+    s.module.SkillsComplement()
+    assert(#s.actions==2 and s.actions[2][1]=='entity' and s.actions[2][3]==target,'lost in-range followup')
 end
 local function run(s,expected)
     s.module.SkillsComplement()
@@ -81,8 +97,9 @@ end)
 test('R371 short retreat order',function()
     local s=scene()
     s.clock,s.wk.x,s.bot.hp,s.bot.maxhp,s.bot.mana=87.9,280,188,700,303
-    run(s,s.wk)
+    run(s)
     assert(s.query==390)
+    s.wk.x=140;s.clock=88.5;run(s,s.wk)
 end)
 for _,case in ipairs({
     {'near',150,true},
@@ -97,7 +114,8 @@ for _,case in ipairs({
             if mode~='retreat' then s.bot.mode=2 end
             if mode=='fight' then s.fight=true end
             if mode=='attack' then s.bot.intent=s.wk end
-            run(s,case[3] and s.wk)
+            if mode~='retreat' and case[2]==390 then moveThenContact(s,s.wk)
+            else run(s,case[3] and case[2]<=150 and s.wk) end
         end)
     end
 end
@@ -133,14 +151,16 @@ end)
 test('ranged form uses the existing ordinary window',function()
     local s=scene()
     s.bot.range=500
-    run(s,s.wk)
+    run(s)
+    s.wk.x=400;run(s,s.wk)
     assert(s.query==640)
 end)
 test('a larger observed cast range is respected',function()
     local s=scene()
     s.w.special={AbilityCastRange=240}
-    run(s,s.wk)
+    run(s)
     assert(s.query==480)
+    s.wk.x=240;run(s,s.wk)
 end)
 test('ranged form also rechecks its outer edge',function()
     local s=scene()
@@ -170,8 +190,11 @@ test('repeated observations and later contact',function()
     assert(s.trace[1]:find('distance=453.0 castRange=150.0 ordinaryLimit=390.0',1,true))
     assert(#s.actions==0 and not s.cleared)
     s.wk.x=280
+    run(s)
+    assert(#s.trace==2 and s.trace[2]:find('blocked-withdrawal',1,true))
+    s.wk.x=140
     run(s,s.wk)
-    assert(#s.trace==2 and s.trace[2]:find('entry=retreat event=queued',1,true))
+    assert(#s.trace==3 and s.trace[3]:find('entry=retreat event=queued',1,true))
 end)
 for _,err in ipairs(failed) do print(err) end
 print(string.format('Tail retreat: %d passed, %d failed',passed,#failed))

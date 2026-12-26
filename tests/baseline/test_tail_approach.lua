@@ -72,11 +72,27 @@ local function scene()
     end
     s.clock=139.333
     s.w=s:activate(tail)
+    function b:Action_MoveToLocation(point)s.actions[#s.actions+1]={'move',point}end
     s.trace={}
     e.print=function(line) s.trace[#s.trace+1]=line end
     return s
 end
 
+local function moveThenContact(s,target)
+    local range=s.w:GetCastRange()
+    s.module.SkillsComplement()
+    local a=s.actions[1]
+    assert(#s.actions==1 and a[1]=='move' and not s.cleared,'unbounded cast instead of step')
+    local point=a[2]
+    local d=s.env.GetUnitToLocationDistance(s.bot,point)
+    assert(d<=240.001 and d>0 and math.abs(s.env.GetUnitToLocationDistance(target,point)-range)<.001)
+    s.clock=s.clock+.15;s.module.SkillsComplement()
+    assert(#s.actions==1,'repeated step')
+    s.bot.x,s.bot.y=target.x-range+1,target.y
+    s.clock=s.clock+.45
+    s.module.SkillsComplement()
+    assert(#s.actions==2 and s.actions[2][1]=='entity' and s.actions[2][3]==target,'lost in-range followup')
+end
 local function cast(s,expected)
     s.module.SkillsComplement()
     if expected then
@@ -160,7 +176,17 @@ for _,case in ipairs({
     {'suspected illusion',function(s) s.ss.modifiers={modifier_illusion=true} end},
     {'duplicate public identity',function(s) s.ss.id=7 end},
 }) do
-    test(case[1],function() local s=scene();case[2](s);cast(s,s.wk) end)
+    test(case[1],function() local s=scene();case[2](s)
+        local k=case[1]
+        if k=='walking away from tower' then
+            -- Safety is directional but retreat never starts a new chase.
+            cast(s);s.wk.x,s.wk.y=s.bot.x+130,s.bot.y;cast(s,s.wk)
+        elseif k=='in reach' or k=='retreat in reach' or k:find('^finish') or k:find('^interrupt')
+            or k=='ranged form already in reach' or k=='after cutoff' or k=='mid' then
+            cast(s,s.wk)
+        else
+            moveThenContact(s,s.wk)
+        end end)
 end
 test('disabled diagnostics are inert',function()
     local s=scene()
@@ -179,6 +205,69 @@ test('vote never issues or permanently locks orders',function()
     s.bot.x,s.bot.y=-5586,5468
     cast(s,s.wk)
     assert(#s.trace==2 and s.trace[2]:find('entry=attack event=queued',1,true))
+end)
+-- R448. The distance, entries, time and team are observed. Approximate
+-- the moving target by direct displacements, never by a hidden read.
+local function closing(mode,distance)
+    local s=scene();s.clock=197.1
+    s.bot.mode,s.bot.recent=mode,true
+    s.bot.x,s.bot.y=-4977,5285
+    s.wk.x,s.wk.y=s.bot.x+distance,s.bot.y
+    s.ss.x,s.ss.y=s.bot.x-390,s.bot.y
+    s.wl.x,s.wl.y=s.bot.x-300,s.bot.y
+    return s
+end
+for _,mode in ipairs({4,17})do
+    for _,distance in ipairs({150.5,280,339.4,341.4,389.4})do
+        test('R448 no reverse walk '..mode..' '..distance,function()
+            local s=closing(mode,distance);cast(s)
+        end)
+    end
+    test('R448 ready defensive stun '..mode,function()
+        local s=closing(mode,140);cast(s,s.wk)
+    end)
+    test('R448 team fight does not override retreat '..mode,function()
+        local s=closing(mode,341.4);s.fight=true;cast(s)
+    end)
+end
+test('R448 175.467 ordinary short close still lands',function()
+    local s=closing(2,360);s.towers={};moveThenContact(s,s.wk)
+end)
+test('R448 full retreat boundary while in TeamRoam',function()
+    local s=closing(16,339);s.bot.publicLaneRetreat={deadline=s.clock+1};cast(s)
+end)
+test('R448 immediate lock before first tower hit',function()
+    local s=closing(2,339);s.tower.target=s.bot;cast(s)
+end)
+test('R448 active risk blocked before dispatch',function()
+    local s=closing(2,341.4);s.bot.publicLaneThreat={at=s.clock,risk={towerDamage=190}};cast(s)
+end)
+test('R448 no walking through a current windup',function()
+    local s=closing(2,341.4);s.bot.activity=1503;cast(s)
+end)
+test('R448 target leaves the first location',function()
+    local s=closing(2,389.4);s.module.SkillsComplement()
+    assert(#s.actions==1 and s.actions[1][1]=='move')
+    s.bot.mode=17;s.wk.x=s.bot.x+341.4;s.clock=s.clock+1.033;s.module.SkillsComplement()
+    s.wk.x=s.bot.x+339.4;s.clock=s.clock+2.533;s.module.SkillsComplement()
+    assert(#s.actions==1 and not s.cleared)
+end)
+test('R448 advancing target cannot renew a continuous approach',function()
+    local s=closing(2,350);s.towers={}
+    for i=1,32 do s.module.SkillsComplement();s.clock=s.clock+.2 end
+    assert(#s.actions==1 and s.actions[1][1]=='move')
+end)
+test('R448 fresh fight after separation',function()
+    local s=closing(2,315);s.towers={};s.module.SkillsComplement();s.clock=s.clock+4
+    s.module.SkillsComplement();assert(#s.actions==2 and s.actions[2][1]=='move')
+end)
+test('R448 fog after a fixed step',function()
+    local s=closing(2,315);s.module.SkillsComplement()
+    s.wk.visible=false;s.wk.GetLocation,s.wk.GetHealth=forbidden,forbidden
+    s.clock=s.clock+.1;s.module.SkillsComplement();assert(#s.actions==1 and s.actions[1][1]=='move')
+end)
+test('R448 blocked terrain',function()
+    local s=closing(2,310);s.env.IsLocationPassable=no;cast(s)
 end)
 for _,err in ipairs(failed) do print(err) end
 print(string.format('Tail approach: %d passed, %d failed',count,#failed))

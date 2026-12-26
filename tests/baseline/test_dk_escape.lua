@@ -50,9 +50,17 @@ end
 local count=0
 local function check(name,change,expected)
     local s,b,wk,w,risk,ss=setup()
+    function b:Action_MoveToLocation(point) table.insert(s.actions,{'move',point}) end
     if change then change(s,b,wk,w,risk,ss) end
     s.module.SkillsComplement()
-    if expected then
+    if expected=='step' then
+        local a=s.actions[1]
+        assert(#s.actions==1 and a[1]=='move' and not s.cleared,name)
+        assert(math.abs(s.env.GetUnitToLocationDistance(ss,a[2])-w:GetCastRange())<.001,name)
+        b.x=161;s.clock=s.clock+0.55
+        s.module.SkillsComplement()
+        assert(#s.actions==2 and s.actions[2][1]=='entity' and s.actions[2][2]==tail and s.actions[2][3]==ss,name)
+    elseif expected then
         local target=expected=='wk' and wk or ss
         local a=s.actions[1]
         assert(#s.actions==1 and a[1]=='entity' and a[2]==tail and a[3]==target,name)
@@ -121,7 +129,7 @@ check('after lanes',function(s)s.clock=600 end)
 check('another mode',function(s,b)b.GetActiveMode=function()return 99+1 end end)
 check('prior interrupt wins',function(s,b,wk,w,risk,ss)ss.IsChanneling=yes end,'ss')
 check('prior finish wins',function(s,b,wk,w,risk,ss)ss.x=120;ss.hp=30;w.GetAbilityDamage=function()return 60 end end,'ss')
-check('old attack range and target',function(s,b,wk,w,risk,ss)s.going=true;s.target=ss;ss.x=310 end,'ss')
+check('advance then confirm old attack target',function(s,b,wk,w,risk,ss)s.going=true;s.target=ss;ss.x=310 end,'step')
 check('retreat still works without a recent hit',function(s,b)b.recent=false;s.retreat=true end,'wk')
 local s,b,wk=setup()
 s.going=true;s.target=wk;b.mana=220;s:activate('dragon_knight_elder_dragon_form')

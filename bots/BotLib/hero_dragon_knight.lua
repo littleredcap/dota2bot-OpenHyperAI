@@ -181,6 +181,50 @@ local function traceTail(entry,event,target)
         GetUnitToUnitDistance(bot,target),base,range+tailApproach))
 end
 
+-- A unit-target order outside cast range can keep chasing even after
+-- the target has left the original approach. Commit one fixed point
+-- instead. An actual cast always needs a fresh decision in reach.
+local tailStep
+local function laneTail()
+    local at,lane=DotaTime(),bot:GetAssignedLane()
+    return at>=0 and at<600 and (lane==LANE_TOP or lane==LANE_BOT)
+end
+
+local function withdrawing()
+    local mode=bot:GetActiveMode()
+    local leg=bot.publicLaneRetreat
+    local sample=bot.publicLaneThreat
+    local risk=sample and sample.at==DotaTime() and sample.risk
+    return mode==BOT_MODE_RETREAT or mode==BOT_MODE_EVASIVE_MANEUVERS or J.IsRetreating(bot)
+        or (leg and not leg.completed and DotaTime()<leg.deadline)
+        or (risk and (risk.disengage or risk.laneExit or risk.unsafe or (risk.towerDamage or 0)>0))
+end
+
+local function takeTailStep(target,entry)
+    if not laneTail() or (entry~="attack" and entry~="fight" and entry~="retreat") then return false end
+    local range=tailRange()
+    local distance=GetUnitToUnitDistance(bot,target)
+    if distance<=range then tailStep=nil;return false end
+    if J.CanKillTarget(target,math.max(abilityW:GetAbilityDamage(),abilityW:GetSpecialValueFloat("damage")),DAMAGE_TYPE_MAGICAL) then return false end
+    local now=DotaTime()
+    if entry=="retreat" or withdrawing() or J.IsAttacking(bot) or bot:IsRooted()
+        or bot:WasRecentlyDamagedByTower(2) or distance>range+tailApproach then return true end
+    if tailStep and now>=tailStep.last and now-tailStep.last<bot:GetSecondsPerAttack() then
+        tailStep.last=now
+        return true
+    end
+    local point=J.GetLocationTowardDistanceLocation(bot,target:GetLocation(),distance-range)
+    if not IsLocationPassable(point) then return true end
+    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
+        if J.IsValidBuilding(tower) and tower:GetTeam()==GetOpposingTeam()
+            and tower:GetAttackTarget()==bot then return true end
+    end
+    bot:Action_MoveToLocation(point)
+    tailStep={last=now}
+    traceTail(entry,"step",target)
+    return true
+end
+
 function X.SkillsComplement()
 
 
@@ -225,6 +269,7 @@ function X.SkillsComplement()
             print(string.format("[XY defensive-tail] t=%.3f hp=%d mana=%.1f target=%s distance=%.1f",
                 DotaTime(),bot:GetHealth(),bot:GetMana(),castWTarget:GetUnitName(),GetUnitToUnitDistance(bot,castWTarget)))
         end
+        if takeTailStep(castWTarget,tailEntry) then return end
         J.SetQueuePtToINT( bot, not defensiveTail )
 
 		bot:ActionQueue_UseAbilityOnEntity( abilityW, castWTarget )
@@ -404,8 +449,7 @@ end
 -- the first cast position against the same +32 margin as lane retreats.
 -- Interrupts, finishes and a stationary defensive stun retain priority.
 local function tailWouldDive(target,range)
-    local now,lane=DotaTime(),bot:GetAssignedLane()
-    if now<0 or now>=600 or (lane~=LANE_TOP and lane~=LANE_BOT) then return false end
+    if not laneTail() then return false end
     local walk=GetUnitToUnitDistance(bot,target)-range
     if walk<=0 then return false end
     for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
@@ -445,6 +489,10 @@ local function ordinaryTailAllowed(target,range,entry)
         or J.IsDisabled(target) then return false end
     if not J.IsInRange(bot,target,range+tailApproach) then
         traceTail(entry,"blocked-range",target)
+        return false
+    end
+    if laneTail() and not J.IsInRange(bot,target,range) and (entry=="retreat" or withdrawing()) then
+        traceTail(entry,"blocked-withdrawal",target)
         return false
     end
     if tailWouldDive(target,range) then

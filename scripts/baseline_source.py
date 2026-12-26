@@ -175,7 +175,8 @@ def adapt(relative,raw):
                           ('compatibility_mid_field_deny.json','mid-field-deny'),
                           ('compatibility_fog_walk.json','fog-walk'),
                           ('compatibility_tower_clearance.json','tower-clearance'),
-                          ('compatibility_idle_wave.json','idle-wave')]:
+                          ('compatibility_idle_wave.json','idle-wave'),
+                          ('compatibility_tail_step.json','tail-step')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

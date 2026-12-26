@@ -119,7 +119,7 @@
     "BotLib/hero_crystal_maiden.lua": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
     "BotLib/hero_dazzle.lua": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
     "BotLib/hero_death_prophet.lua": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
-    "BotLib/hero_dragon_knight.lua": "1c198db48d66420ca33a7350962c079335d81973d554a7ee84047639b2dd437b",
+    "BotLib/hero_dragon_knight.lua": "7c43fbda6c8a401e2d6a3d19b504b8a1fdd7b7eff393134179bb57d6adcb40ba",
     "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
     "BotLib/hero_huskar.lua": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
     "BotLib/hero_jakiro.lua": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
@@ -1832,6 +1832,13 @@
           "LANE-TAIL-APPROACH"
         ],
         "patchSha256": "130cca66bc86c815e10ec5e36a762243deeeac08fe4e0dc8e3eba3808fea472d"
+      },
+      {
+        "kind": "tail-step",
+        "issues": [
+          "R448 197.1 and 199.633 evasion requeued out of reach Dragon Tail and chased under fire until 203.2"
+        ],
+        "patchSha256": "9dc26dd68d830a1dbaeb86cecc475a569ae6bc4b7fcde42f6ffbb4abfeff823d"
       }
     ],
     "BotLib/hero_skeleton_king.lua": [
@@ -2405,16 +2412,16 @@
   "validation": {
     "lua51Syntax": 188,
     "luaTestEntries": 101,
-    "behaviorChecks": 5193,
+    "behaviorChecks": 5217,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R447 idle-wave 5193behavior/188Lua/101strict;27new;real samefile137/25to162/0;no build,0new live",
-    "expectedBehaviorChecks": 5193,
-    "targetedBehaviorChecks": 162,
+    "status": "R448 tail-step 5217behavior/188Lua/101strict;24new;real samefile57/42to99/0;no build,0new live",
+    "expectedBehaviorChecks": 5217,
+    "targetedBehaviorChecks": 99,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
@@ -2436,7 +2443,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "5637662035fb2f8926b8e17c9aac23eca6d2570aa2b3e577816d48d8f4791b10",
+    "fullLogSha256": "1dc02d662a81b417668820835295e289a51cd3ba358ae29113b32cd118c6cc85",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2767,15 +2774,15 @@
       }
     },
     "lastCompleteVerification": {
-      "behaviorParent": "2465edd45cd99ea1ce6852825f9d20904fd2e951",
+      "behaviorParent": "06bf48bab3c773bba43b3f7f6c56602bd430fbbb",
       "status": "complete-offline-no-build-unplayed",
-      "newCases": 27,
-      "behaviorChecks": 5193,
+      "newCases": 24,
+      "behaviorChecks": 5217,
       "lua51Syntax": 188,
       "luaTestEntries": 101,
       "strictOrigin": true,
-      "logSha256": "5637662035fb2f8926b8e17c9aac23eca6d2570aa2b3e577816d48d8f4791b10",
-      "frozenInputsSha256": "6e2a21303ff41c02221a2a93ad9b52131051ba9e0ad6ee63360719c9a71a5694",
+      "logSha256": "1dc02d662a81b417668820835295e289a51cd3ba358ae29113b32cd118c6cc85",
+      "frozenInputsSha256": "b68d4a7363832827dff91bd0040e89339dd2d3717ddf428e74a649c3ecc2f620",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "55becb4a90278a5d9c2479ada78dc28670927303e03e0db624ceed1523a13245",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2802,7 +2809,7 @@
         "BotLib/hero_crystal_maiden.lua": "0c2cfda0587ad4a09f0ca38e48dcd2e241e55a5fe2a8b7ec65889b3ce0fdf33b",
         "BotLib/hero_dazzle.lua": "54f8f193f81d66b9c6e5840239d2cb21ae1c39c5d59052ec796ea363144357c5",
         "BotLib/hero_death_prophet.lua": "e287a3c20d270530476a6e01fbd054884b4572255f3dcdb594e09da6b3e72796",
-        "BotLib/hero_dragon_knight.lua": "1c198db48d66420ca33a7350962c079335d81973d554a7ee84047639b2dd437b",
+        "BotLib/hero_dragon_knight.lua": "7c43fbda6c8a401e2d6a3d19b504b8a1fdd7b7eff393134179bb57d6adcb40ba",
         "BotLib/hero_drow_ranger.lua": "0268c99e4300fa900212e99b2d2efdeb247baa912fad679954e170522b86653b",
         "BotLib/hero_huskar.lua": "2b42536b8419d5bdc26434e707fc7d8d71c1533482baa6f0cf64047d4b011552",
         "BotLib/hero_jakiro.lua": "5c88e7840a13a6d00fdc3f2128dc4806f51b88578f828b01181d4ea57ef1d515",
@@ -2855,14 +2862,14 @@
         "FunLib/jmz_func.lua": "4bef7970384b97d6dac1be0b3bf1df50780695825660e7fb80ba5f0ec13861c6"
       },
       "sameFileContrast": {
-        "testSha256": "cf78995b1f5d66e14184df1c10db18e85fca441312f4b741850866759258a9cc",
+        "testSha256": "787d0085ee41de2e89c9ea0f569f249b0d557fc372bb841635f0584841b5035a",
         "old": {
-          "passed": 137,
-          "failed": 25,
+          "passed": 57,
+          "failed": 42,
           "exitCode": 1
         },
         "new": {
-          "passed": 162,
+          "passed": 99,
           "failed": 0,
           "exitCode": 0
         }
