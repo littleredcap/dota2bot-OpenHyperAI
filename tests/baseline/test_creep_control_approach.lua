@@ -403,6 +403,106 @@ test('R429 an expired bid cannot move',function()
  local s=rangedWalk();walkPick(s);step(s,.15);receive(s,1);s.roam.Think()
  assert(#s.movements()==0)
 end)
+-- R432 258.033/258.067. Two adjacent public observations, not one
+-- engine tick. The hidden handle may only be checked for visibility.
+local function lostChase(full)
+ local s=emptyAttack(true)
+ s.clock,s.game=258.067,408.567
+ local b=s.bot.v
+ b.name,b.pid,b.mode,b.action,b.target='npc_dota_hero_warlock',4,2,2,s.wl
+ b.x,b.y,b.hp,b.maxhp,b.range,b.damage,b.regen=-6017,3921,559,760,600,56,4
+ s.dk.v.x,s.dk.v.y,s.dk.v.range=b.x,b.y+510,400
+ s.enemies={s.dk}
+ fog(s.wl)
+ if full then return s end
+ s.minion,s.hero=166,265
+ local budget=s.j.GetVisibleThreatBudget
+ s.j.GetVisibleThreatBudget=function(...)
+  local r=budget(...)
+  r.damage,r.minionDamage,r.heroDamage=s.minion+s.hero,s.minion,s.hero
+  r.disengage,r.lethal=false,false
+  return r
+ end
+ return s
+end
+local function lostPick(s)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.laneExit and r.laneExit.reason=='lost-pursuit','no lost pursuit exit')
+ assert(s.roam.GetDesire()==1.1 and #s.movements()==0)
+end
+for _,action in ipairs({0,1,2})do
+ test('R432 fresh handoff '..action,function()
+  local s=lostChase();lostPick(s);receive(s,action)
+  s.roam.Think();assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+  s.roam.Think();assert(#s.movements()==1)
+ end)
+end
+test('R432 attack alone stays native',function()
+ local s=lostChase();s.bot.v.action=4
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R432 fresh attack supersedes walk',function()
+ local s=lostChase();lostPick(s);receive(s,4);s.roam.Think()
+ assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+end)
+test('R432 direct walk',function()
+ local s=lostChase();lostPick(s)
+ s.roam.Think();assert(#s.movements()==1 and not s.bot:GetTarget())
+end)
+local lostGuards={
+ {'lock',function(s)s.bot.v.attackTarget=s.dk end},
+ {'swing',function(s)s.bot.v.activity=1503 end},
+ {'queue',function(s)s.bot.v.queued=1 end},
+ {'casting',function(s)s.bot.v.casting=true end},
+ {'channel',function(s)s.bot.v.channel=true end},
+ {'safe',function(s)s.bot.v.hp=720 end},
+ {'regen',function(s)s.bot.v.regen=40 end},
+ {'no hero',function(s)s.hero=0 end},
+ {'no visible source',function(s)s.enemies={}end},
+ {'no minions',function(s)s.minion=0;s.hero=431 end},
+ {'no route',function(s)s.env.IsLocationPassable=function()return false end end},
+ {'root',function(s)s.bot.v.rooted=true end},
+ {'nearby kill',function(s)s.dk.v.hp=1 end},
+ {'economic shot',function(s)s.j.HasLaningCreepShot=function()return true end end},
+ {'changed target',function(s)s.bot.v.target=s.dk end},
+ {'other fog target',function(s)local u=s.unit{team=3};fog(u);s.bot.v.target=u end,true},
+ {'target returns',function(s)s.wl.v.hidden=false end,true},
+ {'retreat',function(s)s.bot.v.mode=4 end},
+ {'mid',function(s)s.bot.GetAssignedLane=function()return s.env.LANE_MID end end},
+}
+for _,row in ipairs(lostGuards)do
+ if not row[3] then
+  test('R432 protects '..row[1],function()
+   local s=lostChase();row[2](s)
+   local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+  end)
+ end
+ test('R432 rechecks '..row[1],function()
+  local s=lostChase();lostPick(s);receive(s,1);row[2](s)
+  s.roam.Think();assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+ end)
+end
+test('R432 no raw intent stays native',function()
+ local s=lostChase();s.bot.v.target=nil
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R432 live hero and creep pressure',function()
+ local s=lostChase(true)
+ s.creep.v.x,s.creep.v.y,s.creep.v.attackTarget=-6000,4010,s.bot
+ local other=s.unit{team=3,pid=-1,x=-6100,y=3930,hp=400,maxhp=562,range=150,damage=65,attackTarget=s.bot}
+ s.dk.v.interval=1.38
+ s.creep.v.damage=65;s.attackers={s.creep,other}
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ -- This controlled pair deals less than the replay pair. At 559 HP
+ -- keep the walk, then re-evaluate the same pressure at lower health.
+ assert(r.damage==336 and r.minionDamage>0 and r.heroDamage>0 and not r.laneExit)
+ step(s,.1);s.bot.v.hp=520
+ lostPick(s);s.roam.Think();assert(#s.movements()==1)
+end)
+test('R432 stale selection',function()
+ local s=lostChase();lostPick(s);step(s,.15);receive(s,1);s.roam.Think()
+ assert(#s.movements()==0)
+end)
 if #failed>0 then print(passed..' passed, '..#failed..' failed')end
 if #failed>0 then error(table.concat(failed,'\n'))end
 print('PASS creep control approach '..passed)

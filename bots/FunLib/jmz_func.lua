@@ -3924,9 +3924,13 @@ local function pursuitDeadline(bot,target,cycle)
     return math.min(hit,cycle),false
 end
 
-local function lowCrossfireReserve(bot,risk)
+local function lowTradeReserve(bot,risk)
     local available=bot:GetHealth()+math.max(0,bot:GetHealthRegen())*laneTradeRiskWindow
-    return available-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve and crossfire(bot,risk)
+    return available-risk.damage<bot:GetMaxHealth()*laneTradeHealthReserve
+end
+
+local function lowCrossfireReserve(bot,risk)
+    return lowTradeReserve(bot,risk) and crossfire(bot,risk)
 end
 
 -- One admission for uncommitted lane-resource approaches. Marked last hits
@@ -4295,10 +4299,34 @@ local function exposedAttack(bot,risk,selected)
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local receipt=type(selected)=="table" and selected.sideSafety and selected
     local handoff=receipt and (receipt.emptyAttack or receipt.crossfireTarget)
-    if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,handoff))
-        or bot:GetAttackTarget() or bot:NumQueuedActions()>0
-        or not lowCrossfireReserve(bot,risk) then return end
+    if bot:GetAttackTarget() or bot:NumQueuedActions()>0 then return end
     local target=bot:GetTarget()
+    -- Attack mode can keep walking after vision breaks. There is no
+    -- firing point to forecast in fog. Only live hero + creep pressure
+    -- can justify abandoning that intent before the first hero hit.
+    local lost=receipt and receipt.lostTarget
+    if lost or (not receipt and mode==BOT_MODE_ATTACK and action==BOT_ACTION_TYPE_MOVE_TO) then
+        -- An attack order alone is not proof of continued movement.
+        -- Only a fresh mode switch may have cleared the original walk.
+        lost=lost or target
+        if not lost or lost:IsNull() or lost:CanBeSeen()
+            or (mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_TEAM_ROAM)
+            or (target and target~=lost) or (not target and mode~=BOT_MODE_TEAM_ROAM)
+            or (action~=BOT_ACTION_TYPE_MOVE_TO and not clearedRetreatHandoff(mode,action,receipt))
+            or (risk.minionDamage or 0)<=0 or not lowTradeReserve(bot,risk) then return end
+        local threat=false
+        for enemy in pairs(risk.heroThreatSources or {}) do
+            if J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam() then
+                if GetUnitToUnitDistance(bot,enemy)<=bot:GetAttackRange()+50 and J.CanKillTarget(enemy,
+                    bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return end
+                threat=true
+            end
+        end
+        if threat then return "lost-pursuit",nil,lost end
+        return
+    end
+    if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,handoff))
+        or not lowCrossfireReserve(bot,risk) then return end
     if mode==BOT_MODE_TEAM_ROAM then
         if not handoff or (target and target~=receipt.crossfireTarget) then return end
         target=receipt.crossfireTarget
@@ -4353,7 +4381,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     local hero=(risk.heroDamage or 0)>0
     local tower=(risk.towerDamage or 0)>0
     if not hero and not tower and not risk.fieldPresent then return nil end
-    local reason,crossfireTarget
+    local reason,crossfireTarget,lostTarget
     -- Hex still permits walking. After a tower hit, the projectile may
     -- already be gone from the budget. Do not walk back into hero contact
     -- for a trade we cannot make. Keep the native retreat if already active.
@@ -4364,13 +4392,13 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     elseif (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then
         reason="trade-survival-reserve"
     elseif hero then
-        reason,crossfireTarget=exposedAttack(bot,risk,selected)
+        reason,crossfireTarget,lostTarget=exposedAttack(bot,risk,selected)
     end
     if not reason then return nil end
     -- A survivable ordinary exchange may finish a ready in-range last hit
     -- or deny. Hex/disarm cannot use that opportunity to hold movement.
     if not bot:IsHexed() and not bot:IsDisarmed() then
-        local strike=reason=="empty-attack-crossfire" and J.GetMortalStrikeBonus(bot) or 0
+        local strike=(lostTarget or reason=="empty-attack-crossfire") and J.GetMortalStrikeBonus(bot) or 0
         if J.HasLaningCreepShot(bot,0.1,true,strike) then return nil end
         local target=bot:GetTarget() or bot:GetAttackTarget()
         if J.IsValidHero(target) and target:CanBeSeen() and target:GetTeam()==GetOpposingTeam()
@@ -4379,7 +4407,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     end
     local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)
     if point then return {destination=point,reason=camp and "avoid-camp-while-retreating" or reason,
-        crossfireTarget=crossfireTarget,emptyAttack=reason=="empty-attack-crossfire",hexTower=reason=="hex-tower-exposure",pickedAt=at} end
+        lostTarget=lostTarget,crossfireTarget=crossfireTarget,emptyAttack=reason=="empty-attack-crossfire",hexTower=reason=="hex-tower-exposure",pickedAt=at} end
 end
 
 local function sideSafetyIntent(intent)
