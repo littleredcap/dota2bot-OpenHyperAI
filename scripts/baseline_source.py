@@ -172,7 +172,8 @@ def adapt(relative,raw):
                           ('compatibility_isolated_tower_entry.json','isolated-tower-entry'),
                           ('compatibility_ranged_crossfire.json','ranged-crossfire'),
                           ('compatibility_lost_pursuit.json','lost-pursuit'),
-                          ('compatibility_mid_field_deny.json','mid-field-deny')]:
+                          ('compatibility_mid_field_deny.json','mid-field-deny'),
+                          ('compatibility_fog_walk.json','fog-walk')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

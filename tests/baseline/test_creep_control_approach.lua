@@ -503,6 +503,107 @@ test('R432 stale selection',function()
  local s=lostChase();lostPick(s);step(s,.15);receive(s,1);s.roam.Think()
  assert(#s.movements()==0)
 end)
+-- R442 378.000 and R444 590.033: reproduce the public action, not the
+-- hidden opponent's position. Nearby samples supply approximate budgets.
+local function lostPressure(tower,live)
+ local s=lostChase(true)
+ local b=s.bot.v
+ s.clock=tower and 378 or 590.033
+ b.hp,b.maxhp,b.x,b.y=715,800,-5261,5514
+ if tower then
+  s.enemies={}
+  s.tower=s.unit{team=3,pid=-1,x=-5275,y=6036,range=700,damage=100,point=.3,interval=.8,attackTarget=s.bot}
+  s.towers={s.tower}
+ else
+  b.hp,b.maxhp,b.x,b.y=683,880,-4652,5224
+  s.dk.v.x,s.dk.v.y,s.dk.v.range=b.x,b.y+341,150
+  s.other=s.unit{hero=true,level=5,team=3,pid=7,name='npc_dota_hero_skeleton_king',x=b.x+507,y=b.y,
+    hp=800,maxhp=970,damage=60,range=600,point=.3,interval=1.6,move=310,boundRadius=24}
+  s.enemies={s.dk,s.other}
+ end
+ if not live then
+  local budget=s.j.GetVisibleThreatBudget
+  s.j.GetVisibleThreatBudget=function(...)
+   local r=budget(...)
+   r.towerDamage=tower and s.tower.v.attackTarget and 225 or 0
+   r.minionDamage=tower and 38 or 0
+   r.heroDamage=tower and 0 or 339
+   r.damage=r.towerDamage+r.minionDamage+r.heroDamage
+   r.disengage,r.lethal=false,false
+   return r
+  end
+ end
+ return s
+end
+for _,tower in ipairs({true,false})do
+ local case=tower and 'R442 focused tower' or 'R444 two opponents'
+ for _,action in ipairs({0,1,2})do
+  test(case..' fresh handoff '..action,function()
+   local s=lostPressure(tower);lostPick(s);receive(s,action);s.roam.Think()
+   assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+   s.roam.Think();assert(#s.movements()==1)
+  end)
+ end
+ test(case..' live sources, no budget substitution',function()
+  local s=lostPressure(tower,true);lostPick(s);s.roam.Think()
+  assert(#s.movements()==1)
+ end)
+ test(case..' contact clears before dispatch',function()
+  local s=lostPressure(tower);lostPick(s);receive(s,1)
+  if tower then s.tower.v.attackTarget=nil else s.enemies={s.dk} end
+  s.roam.Think();assert(#s.movements()==0)
+ end)
+ test(case..' target returns before dispatch',function()
+  local s=lostPressure(tower);lostPick(s);receive(s,1)
+  s.wl.v.hidden=false;s.roam.Think();assert(#s.movements()==0)
+ end)
+ for _,row in ipairs({
+  {'windup',function(s)s.bot.v.activity=1503 end},
+  {'visible target',function(s)s.bot.v.target=s.dk end},
+  {'ordinary travel',function(s)s.bot.v.mode=1 end},
+  {'queue',function(s)s.bot.v.queued=1 end},
+  {'channel',function(s)s.bot.v.channel=true end},
+  {'economic shot',function(s)s.j.HasLaningCreepShot=function()return true end end},
+  {'no route',function(s)s.env.IsLocationPassable=function()return false end end},
+ })do
+  test(case..' protect '..row[1],function()
+   local s=lostPressure(tower);row[2](s)
+   local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+  end)
+ end
+end
+test('R444 one distant contact',function()
+ local s=lostPressure(false);s.other.v.x=s.bot.v.x+1200
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R444 nearby finisher',function()
+ local s=lostPressure(false);s.dk.v.hp=1
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R444 duplicate contact is not crossfire',function()
+ local s=lostPressure(false);s.enemies={s.dk,s.dk}
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R444 a lower-level decoy does not count as a second opponent',function()
+ local s=lostPressure(false);s.other.v.level=3
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R444 both threats can reach a melee actor',function()
+ local s=lostPressure(false);s.bot.v.range=150;s.dk.v.range=400
+ lostPick(s);s.roam.Think();assert(#s.movements()==1)
+end)
+test('R444 changed focus during handoff',function()
+ local s=lostPressure(false);lostPick(s);receive(s,1);s.bot.v.target=s.dk
+ s.roam.Think();assert(#s.movements()==0)
+end)
+test('R442 tower shooting another unit',function()
+ local s=lostPressure(true,true);s.tower.v.attackTarget=s.creep
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R442 stale walk is not reissued',function()
+ local s=lostPressure(true);lostPick(s);step(s,.15);receive(s,1);s.roam.Think()
+ assert(#s.movements()==0)
+end)
 if #failed>0 then print(passed..' passed, '..#failed..' failed')end
 if #failed>0 then error(table.concat(failed,'\n'))end
 print('PASS creep control approach '..passed)

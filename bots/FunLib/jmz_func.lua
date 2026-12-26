@@ -4299,6 +4299,48 @@ end
 
 
 
+-- With no visible firing point, judge the walk itself. Only the current
+-- visible attackers may justify an exit. The lost handle supplies neither
+-- a location nor an estimate of the victim's health or capabilities.
+local function lostPursuit(bot,risk,receipt)
+    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
+    local target=bot:GetTarget()
+    local lost=receipt and receipt.lostTarget or target
+    if receipt and not receipt.lostTarget then return end
+    if not lost or lost:IsNull() or lost:CanBeSeen()
+        or (mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_TEAM_ROAM)
+        or (mode==BOT_MODE_TEAM_ROAM and not receipt)
+        or (target and target~=lost) or (not target and mode~=BOT_MODE_TEAM_ROAM)
+        or (action~=BOT_ACTION_TYPE_MOVE_TO and not clearedRetreatHandoff(mode,action,receipt))
+        or bot:GetAttackTarget() or bot:NumQueuedActions()>0 then return end
+
+    local first,closePair,threat
+    for enemy in pairs(risk.heroThreatSources or {}) do
+        if not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy)
+            and enemy:GetTeam()==GetOpposingTeam() and not J.IsSuspiciousIllusion(enemy) then
+            threat=true
+            local distance=GetUnitToUnitDistance(bot,enemy)
+            if distance<=bot:GetAttackRange()+50 and J.CanKillTarget(enemy,
+                bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return end
+            -- Require contact in either direction. A distant contributor to
+            -- the full damage horizon is not necessarily blocking this walk.
+            if distance<=J.GetAttackContactRange(bot,enemy) or distance<=J.GetAttackContactRange(enemy,bot) then
+                local key=J.GetObservedSourceKey(bot,enemy)
+                if type(key)=="string" then
+                    if first and first~=key then closePair=true end
+                    first=key
+                end
+            end
+        end
+    end
+    -- towerDamage requires an actual attack lock. Proximity alone is
+    -- insufficient. Keep the reserve test for a lone hero with wave support.
+    if (risk.towerDamage or 0)>0 or closePair
+        or (threat and (risk.minionDamage or 0)>0 and lowTradeReserve(bot,risk)) then
+        return lost
+    end
+end
+
 -- One uncommitted attack check. A missing target costs a windup.
 -- A ranged hero chasing past a second attacker first has to walk into
 -- range. Require that attacker to be able to intercept before firing.
@@ -4308,30 +4350,6 @@ local function exposedAttack(bot,risk,selected)
     local handoff=receipt and (receipt.emptyAttack or receipt.crossfireTarget)
     if bot:GetAttackTarget() or bot:NumQueuedActions()>0 then return end
     local target=bot:GetTarget()
-    -- Attack mode can keep walking after vision breaks. There is no
-    -- firing point to forecast in fog. Only live hero + creep pressure
-    -- can justify abandoning that intent before the first hero hit.
-    local lost=receipt and receipt.lostTarget
-    if lost or (not receipt and mode==BOT_MODE_ATTACK and action==BOT_ACTION_TYPE_MOVE_TO) then
-        -- An attack order alone is not proof of continued movement.
-        -- Only a fresh mode switch may have cleared the original walk.
-        lost=lost or target
-        if not lost or lost:IsNull() or lost:CanBeSeen()
-            or (mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_TEAM_ROAM)
-            or (target and target~=lost) or (not target and mode~=BOT_MODE_TEAM_ROAM)
-            or (action~=BOT_ACTION_TYPE_MOVE_TO and not clearedRetreatHandoff(mode,action,receipt))
-            or (risk.minionDamage or 0)<=0 or not lowTradeReserve(bot,risk) then return end
-        local threat=false
-        for enemy in pairs(risk.heroThreatSources or {}) do
-            if J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam() then
-                if GetUnitToUnitDistance(bot,enemy)<=bot:GetAttackRange()+50 and J.CanKillTarget(enemy,
-                    bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return end
-                threat=true
-            end
-        end
-        if threat then return "lost-pursuit",nil,lost end
-        return
-    end
     if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,handoff))
         or not lowCrossfireReserve(bot,risk) then return end
     if mode==BOT_MODE_TEAM_ROAM then
@@ -4388,18 +4406,21 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     local hero=(risk.heroDamage or 0)>0
     local tower=(risk.towerDamage or 0)>0
     if not hero and not tower and not risk.fieldPresent then return nil end
-    local reason,crossfireTarget,lostTarget
+    local reason,crossfireTarget
+    local lostTarget=lostPursuit(bot,risk,type(selected)=="table" and selected.sideSafety and selected)
     -- Hex still permits walking. After a tower hit, the projectile may
     -- already be gone from the budget. Do not walk back into hero contact
     -- for a trade we cannot make. Keep the native retreat if already active.
     if hero and (mode==BOT_MODE_LANING or mode==BOT_MODE_ATTACK or mode==BOT_MODE_TEAM_ROAM)
         and bot:IsHexed() and bot:WasRecentlyDamagedByTower(2) then
         reason="hex-tower-exposure"
+    elseif lostTarget then
+        reason="lost-pursuit"
     elseif bot:GetHealth()-risk.damage>=reserve then return nil
     elseif (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then
         reason="trade-survival-reserve"
     elseif hero then
-        reason,crossfireTarget,lostTarget=exposedAttack(bot,risk,selected)
+        reason,crossfireTarget=exposedAttack(bot,risk,selected)
     end
     if not reason then return nil end
     -- A survivable ordinary exchange may finish a ready in-range last hit

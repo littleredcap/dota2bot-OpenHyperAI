@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "65f1d3a57c1e18f1c3e03169cd97333a4f69adea",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "37ecf265ff60f43b589921cf2767eac341dab17c283ba7f12531898053a5f74c",
+      "resultSha256": "faae5cd35039fca896d18a9ff6d30c523ce57f909391ed905cfb2f7fdc8a9f09",
+      "issues": [
+        "R442 378.000 attack walk with a fogged target continued under tower focus for seven tower hits",
+        "R444 590.033 attack walk after losing vision continued into two visible opponents without minion focus before a fatal stun"
+      ],
+      "operations": [
+        {
+          "startLine": 4301,
+          "before": [],
+          "after": [
+            "-- With no visible firing point, judge the walk itself. Only the current\r\n",
+            "-- visible attackers may justify an exit. The lost handle supplies neither\r\n",
+            "-- a location nor an estimate of the victim's health or capabilities.\r\n",
+            "local function lostPursuit(bot,risk,receipt)\r\n",
+            "    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()\r\n",
+            "    local target=bot:GetTarget()\r\n",
+            "    local lost=receipt and receipt.lostTarget or target\r\n",
+            "    if receipt and not receipt.lostTarget then return end\r\n",
+            "    if not lost or lost:IsNull() or lost:CanBeSeen()\r\n",
+            "        or (mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_TEAM_ROAM)\r\n",
+            "        or (mode==BOT_MODE_TEAM_ROAM and not receipt)\r\n",
+            "        or (target and target~=lost) or (not target and mode~=BOT_MODE_TEAM_ROAM)\r\n",
+            "        or (action~=BOT_ACTION_TYPE_MOVE_TO and not clearedRetreatHandoff(mode,action,receipt))\r\n",
+            "        or bot:GetAttackTarget() or bot:NumQueuedActions()>0 then return end\r\n",
+            "\r\n",
+            "    local first,closePair,threat\r\n",
+            "    for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "        if not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy)\r\n",
+            "            and enemy:GetTeam()==GetOpposingTeam() and not J.IsSuspiciousIllusion(enemy) then\r\n",
+            "            threat=true\r\n",
+            "            local distance=GetUnitToUnitDistance(bot,enemy)\r\n",
+            "            if distance<=bot:GetAttackRange()+50 and J.CanKillTarget(enemy,\r\n",
+            "                bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return end\r\n",
+            "            -- Require contact in either direction. A distant contributor to\r\n",
+            "            -- the full damage horizon is not necessarily blocking this walk.\r\n",
+            "            if distance<=J.GetAttackContactRange(bot,enemy) or distance<=J.GetAttackContactRange(enemy,bot) then\r\n",
+            "                local key=J.GetObservedSourceKey(bot,enemy)\r\n",
+            "                if type(key)==\"string\" then\r\n",
+            "                    if first and first~=key then closePair=true end\r\n",
+            "                    first=key\r\n",
+            "                end\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    -- towerDamage requires an actual attack lock. Proximity alone is\r\n",
+            "    -- insufficient. Keep the reserve test for a lone hero with wave support.\r\n",
+            "    if (risk.towerDamage or 0)>0 or closePair\r\n",
+            "        or (threat and (risk.minionDamage or 0)>0 and lowTradeReserve(bot,risk)) then\r\n",
+            "        return lost\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 4310,
+          "before": [
+            "    -- Attack mode can keep walking after vision breaks. There is no\r\n",
+            "    -- firing point to forecast in fog. Only live hero + creep pressure\r\n",
+            "    -- can justify abandoning that intent before the first hero hit.\r\n",
+            "    local lost=receipt and receipt.lostTarget\r\n",
+            "    if lost or (not receipt and mode==BOT_MODE_ATTACK and action==BOT_ACTION_TYPE_MOVE_TO) then\r\n",
+            "        -- An attack order alone is not proof of continued movement.\r\n",
+            "        -- Only a fresh mode switch may have cleared the original walk.\r\n",
+            "        lost=lost or target\r\n",
+            "        if not lost or lost:IsNull() or lost:CanBeSeen()\r\n",
+            "            or (mode~=BOT_MODE_ATTACK and mode~=BOT_MODE_TEAM_ROAM)\r\n",
+            "            or (target and target~=lost) or (not target and mode~=BOT_MODE_TEAM_ROAM)\r\n",
+            "            or (action~=BOT_ACTION_TYPE_MOVE_TO and not clearedRetreatHandoff(mode,action,receipt))\r\n",
+            "            or (risk.minionDamage or 0)<=0 or not lowTradeReserve(bot,risk) then return end\r\n",
+            "        local threat=false\r\n",
+            "        for enemy in pairs(risk.heroThreatSources or {}) do\r\n",
+            "            if J.IsValidHero(enemy) and enemy:GetTeam()==GetOpposingTeam() then\r\n",
+            "                if GetUnitToUnitDistance(bot,enemy)<=bot:GetAttackRange()+50 and J.CanKillTarget(enemy,\r\n",
+            "                    bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return end\r\n",
+            "                threat=true\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "        if threat then return \"lost-pursuit\",nil,lost end\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 4390,
+          "before": [
+            "    local reason,crossfireTarget,lostTarget\r\n"
+          ],
+          "after": [
+            "    local reason,crossfireTarget\r\n",
+            "    local lostTarget=lostPursuit(bot,risk,type(selected)==\"table\" and selected.sideSafety and selected)\r\n"
+          ]
+        },
+        {
+          "startLine": 4397,
+          "before": [],
+          "after": [
+            "    elseif lostTarget then\r\n",
+            "        reason=\"lost-pursuit\"\r\n"
+          ]
+        },
+        {
+          "startLine": 4401,
+          "before": [
+            "        reason,crossfireTarget,lostTarget=exposedAttack(bot,risk,selected)\r\n"
+          ],
+          "after": [
+            "        reason,crossfireTarget=exposedAttack(bot,risk,selected)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -169,7 +169,7 @@
     "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
     "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
     "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-    "FunLib/jmz_func.lua": "37ecf265ff60f43b589921cf2767eac341dab17c283ba7f12531898053a5f74c"
+    "FunLib/jmz_func.lua": "faae5cd35039fca896d18a9ff6d30c523ce57f909391ed905cfb2f7fdc8a9f09"
   },
   "adaptationsByFile": {
     "BotLib/hero_dazzle.lua": [
@@ -1021,6 +1021,14 @@
           "R440 382.167 a new deny interrupted an issued mid escape inside a damaging field below the lane survival reserve"
         ],
         "patchSha256": "43ea5c71b738a4940a76b0a054d0724d8c30af2c30a6d647f66d39935474f73c"
+      },
+      {
+        "kind": "fog-walk",
+        "issues": [
+          "R442 378.000 attack walk with a fogged target continued under tower focus for seven tower hits",
+          "R444 590.033 attack walk after losing vision continued into two visible opponents without minion focus before a fatal stun"
+        ],
+        "patchSha256": "55ec67e41122b6d631566c8f0df842a5c70e8e640a4c1c2d1785150e28269ce6"
       }
     ],
     "ability_item_usage_generic.lua": [
@@ -2376,16 +2384,16 @@
   "validation": {
     "lua51Syntax": 188,
     "luaTestEntries": 101,
-    "behaviorChecks": 5099,
+    "behaviorChecks": 5133,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R440 mid-field-deny 5099behavior/188Lua/101strict;12new;real samefile110/2to112/0;no build,0new live",
-    "expectedBehaviorChecks": 5099,
-    "targetedBehaviorChecks": 112,
+    "status": "R444 fog-walk 5133behavior/188Lua/101strict;34new;real samefile218/15to233/0;no build,0new live",
+    "expectedBehaviorChecks": 5133,
+    "targetedBehaviorChecks": 233,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 4,
     "priorPartialVerification": {
@@ -2407,7 +2415,7 @@
       "liveVerifiedScope": "R348 fixed-five loaded paths/no Lua errors only; not all53 or full API certification"
     },
     "completeSuitePassed": true,
-    "fullLogSha256": "bb6028431d2c8d70f7a9ac545a0aa21932a9278cffd44898801c735379357bd0",
+    "fullLogSha256": "00d281d518c1144deccd3393f15663f18ac35bfffff5b21caa8e204c90bb981d",
     "homeBountyCoverage": {
       "issue": "HOME-BOUNTY-COVERAGE",
       "baseBehavior": "bbdc79fc82388aedf845efc239a7e211e0d33e8d",
@@ -2738,15 +2746,15 @@
       }
     },
     "lastCompleteVerification": {
-      "behaviorParent": "3ce27549713b303e4201d07ea2e42208082d5b4b",
+      "behaviorParent": "65f1d3a57c1e18f1c3e03169cd97333a4f69adea",
       "status": "complete-offline-no-build-unplayed",
-      "newCases": 12,
-      "behaviorChecks": 5099,
+      "newCases": 34,
+      "behaviorChecks": 5133,
       "lua51Syntax": 188,
       "luaTestEntries": 101,
       "strictOrigin": true,
-      "logSha256": "bb6028431d2c8d70f7a9ac545a0aa21932a9278cffd44898801c735379357bd0",
-      "frozenInputsSha256": "e168cd43724349ea761960aa9a6e08f092f0104ebb1ad72002e59540999fcf2d",
+      "logSha256": "00d281d518c1144deccd3393f15663f18ac35bfffff5b21caa8e204c90bb981d",
+      "frozenInputsSha256": "f2fd972c10829e4cf3d486d6354d3da54b19dd25b54143cc177d1f76f0bd7a8a",
       "verifiedSourceSHA256": {
         "ability_item_usage_generic.lua": "55becb4a90278a5d9c2479ada78dc28670927303e03e0db624ceed1523a13245",
         "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
@@ -2823,17 +2831,17 @@
         "FunLib/aba_role.lua": "f3f7cece9330b6d6957041a79d9ca38be4d81b0662a831a9098453c478154cd5",
         "FunLib/aba_site.lua": "1ce425ddc0f54653e42df4d16bb382f4de3bb0f8f51fd2b3347fd911f1d38f4e",
         "FunLib/aba_skill.lua": "0162e9e1020de1668c4441b8fce7ee72727e585299d7cf4fbea49622c070154c",
-        "FunLib/jmz_func.lua": "37ecf265ff60f43b589921cf2767eac341dab17c283ba7f12531898053a5f74c"
+        "FunLib/jmz_func.lua": "faae5cd35039fca896d18a9ff6d30c523ce57f909391ed905cfb2f7fdc8a9f09"
       },
       "sameFileContrast": {
-        "testSha256": "b1b0d3f285343b51de066dfe651cbe216bb08dfcef5880130b7ba2a70a6f8aff",
+        "testSha256": "baf480bc24dd4940d0583f6e0970c9e46459c1c22e645a87bdeed47fdde3ac70",
         "old": {
-          "passed": 110,
-          "failed": 2,
+          "passed": 218,
+          "failed": 15,
           "exitCode": 1
         },
         "new": {
-          "passed": 112,
+          "passed": 233,
           "failed": 0,
           "exitCode": 0
         }
