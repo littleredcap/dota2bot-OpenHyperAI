@@ -89,7 +89,15 @@ local legs={
  {'leg tail hit',function(s)s.flags.creep=true end,'imminent-creep-hit'},
  {'leg route changed',function(s)s.flags.route=false end,'leg-route-recheck'},
 }
-local _,modern=actualBody('bots')
+local source,modern=actualBody('bots')
+if source:find('local entryOnly=',1,true) then
+ for _,q in ipairs(cases)do
+  if q[3]=='reserve-restored' then q[3]='no-entry-threat' end
+ end
+ cases[#cases+1]={'healthy approach recheck',function(s)
+  s.bot.v.hp=900;s.risk.heroThreatSources={[s.target]=true};s.flags.exposure=false
+ end,'no-live-exposure'}
+end
 if modern then
  cases[#cases+1]={'proactive pilot policy',function(s)s.flags.pilot=true end,'proactive-pilot-policy'}
 end

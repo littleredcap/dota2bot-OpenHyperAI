@@ -71,6 +71,11 @@ def instrument(text):
                for expression,reason in gates
                if not reason.startswith('leg-') and reason!='different-retreat-leg']
         gates.insert(0,('eligibleForTradeRetreat(bot,at)','proactive-pilot-policy'))
+    if 'local entryOnly=' in original:
+        # Restoring the reserve no longer rejects every solo approach.
+        gates=[('entryOnly and (bot:GetAttackRange()>=326 or not next(risk.heroThreatSources or {}))',
+                'no-entry-threat') if reason=='reserve-restored' else (expression,reason)
+               for expression,reason in gates]
     if 'J.HasAbilityCommitment(bot)' in original:
         gates=[('J.HasAbilityCommitment(bot)' if reason=='active-ability' else expression,reason)
                for expression,reason in gates]
