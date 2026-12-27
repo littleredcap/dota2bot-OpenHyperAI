@@ -2865,9 +2865,16 @@ end
 local laneTradeHealthReserve = 0.30
 local laneTradeRiskWindow = 3.0
 local laneTradeStep = 600
-local function inSideLaneWindow(bot, at)
-    if at < 0 or at >= 600
-        or not bot:IsAlive() or bot:IsInvulnerable() then
+local laneEmergencyEnd = 12*60
+-- The ten-minute limit governs proactive trades. After it, only a real
+-- emergency move under lethal hero pressure can start a side-lane leg.
+-- Reuse the same arrival, recovery, route and deadline checks.
+local function inSideLaneWindow(bot, at, submittedRisk)
+    if at < 0 or at > laneEmergencyEnd or not bot:IsAlive() or bot:IsInvulnerable() then
+        return false
+    end
+    if at >= 600 and not (submittedRisk and submittedRisk.disengage
+        and submittedRisk.lethal and (submittedRisk.heroDamage or 0) > 0) then
         return false
     end
     local lane = bot:GetAssignedLane()
@@ -2880,7 +2887,7 @@ local function eligibleForTradeRetreat(bot, at)
 end
 
 -- An issued safety leg keeps its original route and deadline across the
--- lane-window boundary. It cannot admit another leg after minute ten.
+-- lane-window boundary. Ownership alone never starts a new leg.
 local function ownsSideLaneLeg(bot,at)
     local leg=bot.publicLaneRetreat
     return leg and leg.sideSafety and bot:IsAlive() and at>=leg.started
@@ -4875,7 +4882,7 @@ function J.NoteLaneRetreatSubmission(bot,destination,risk,redirect)
         bot.publicLaneFieldExit={started=at,destination=destination,
             deadline=at+distance/math.max(100,bot:GetCurrentMovementSpeed())+1}
     end
-    local sideSafety=not midField and (inSideLaneWindow(bot,at) or ownsSideLaneLeg(bot,at))
+    local sideSafety=not midField and (inSideLaneWindow(bot,at,risk) or ownsSideLaneLeg(bot,at))
     if not (midField or sideSafety) or not IsLocationPassable(destination) then return end
     if exit and exit.towerReturn then bot.publicTowerContact=nil end
     if exit and exit.summon then bot.publicSummonTowerStep=exit.summon end
@@ -4958,7 +4965,7 @@ function J.ShouldDisengageLane(bot, selected)
         bot.publicLaneEscapeSpell=nil
     end
     local returnTarget=withdrawalReturnTarget(bot,selected,DotaTime())
-    if DotaTime() < 0 or DotaTime() > 12*60 or not bot:IsAlive() then
+    if DotaTime() < 0 or DotaTime() > laneEmergencyEnd or not bot:IsAlive() then
         bot.publicTowerContact=nil
         bot.publicLaneFieldExit=nil
         bot.publicLaneRelease=nil

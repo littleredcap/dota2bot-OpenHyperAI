@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "626f6b22efeee3f026ffa07aac15a6710b51e25a",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "d7f480c6f7101a8c4b88130bbce995a24f558900c3d6a6a48956a27415a6910e",
+      "resultSha256": "bf943e51eaebed2a9148b2900c50fe033937725c0f60b1448f686820c9b677aa",
+      "issues": [
+        "R490 650.967-664.47: keep the existing finite side-lane move after a submitted lethal hero withdrawal, without reopening proactive lane decisions."
+      ],
+      "operations": [
+        {
+          "startLine": 2867,
+          "before": [
+            "local function inSideLaneWindow(bot, at)\r\n",
+            "    if at < 0 or at >= 600\r\n",
+            "        or not bot:IsAlive() or bot:IsInvulnerable() then\r\n"
+          ],
+          "after": [
+            "local laneEmergencyEnd = 12*60\r\n",
+            "-- The ten-minute limit governs proactive trades. After it, only a real\r\n",
+            "-- emergency move under lethal hero pressure can start a side-lane leg.\r\n",
+            "-- Reuse the same arrival, recovery, route and deadline checks.\r\n",
+            "local function inSideLaneWindow(bot, at, submittedRisk)\r\n",
+            "    if at < 0 or at > laneEmergencyEnd or not bot:IsAlive() or bot:IsInvulnerable() then\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    if at >= 600 and not (submittedRisk and submittedRisk.disengage\r\n",
+            "        and submittedRisk.lethal and (submittedRisk.heroDamage or 0) > 0) then\r\n"
+          ]
+        },
+        {
+          "startLine": 2882,
+          "before": [
+            "-- lane-window boundary. It cannot admit another leg after minute ten.\r\n"
+          ],
+          "after": [
+            "-- lane-window boundary. Ownership alone never starts a new leg.\r\n"
+          ]
+        },
+        {
+          "startLine": 4877,
+          "before": [
+            "    local sideSafety=not midField and (inSideLaneWindow(bot,at) or ownsSideLaneLeg(bot,at))\r\n"
+          ],
+          "after": [
+            "    local sideSafety=not midField and (inSideLaneWindow(bot,at,risk) or ownsSideLaneLeg(bot,at))\r\n"
+          ]
+        },
+        {
+          "startLine": 4960,
+          "before": [
+            "    if DotaTime() < 0 or DotaTime() > 12*60 or not bot:IsAlive() then\r\n"
+          ],
+          "after": [
+            "    if DotaTime() < 0 or DotaTime() > laneEmergencyEnd or not bot:IsAlive() then\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
