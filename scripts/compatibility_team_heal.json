@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "e308e5aaf456a128ae2024f18bb7ac816624baf4",
+  "files": {
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "55becb4a90278a5d9c2479ada78dc28670927303e03e0db624ceed1523a13245",
+      "resultSha256": "52b6b52322eb8f58e5e9ac82e4500ca26cb821ba578b25cc86ded8a9de12dae8",
+      "issues": [
+        "ITEM-OWNER / R503-505: restore missing Mekansm combat heal in the existing Lua-only item loop without enabling native TP or adding a second writer."
+      ],
+      "operations": [
+        {
+          "startLine": 1121,
+          "before": [],
+          "after": [
+            "        if itemName == \"item_mekansm\" and bot.xingyiLaneSafetyTrace then\r\n",
+            "            print(string.format(\"[XY mek-submitted] t=%.3f hero=%s reason=%s\",\r\n",
+            "                DotaTime(), bot:GetUnitName(), tostring(sMotive)))\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 2619,
+          "before": [],
+          "after": [
+            "end\r\n",
+            "\r\n",
+            "-- The two item hooks share one owner. Native heroes keep their engine use.\r\n",
+            "-- Mekansm is immediate and has no target. Never walk to a patient.\r\n",
+            "X.ConsiderItemDesire[\"item_mekansm\"] = function( hItem )\r\n",
+            "    if bDeafaultItemHero then return BOT_ACTION_DESIRE_NONE end\r\n",
+            "    local radius = hItem:GetSpecialValueInt(\"heal_radius\")\r\n",
+            "    local heal = hItem:GetSpecialValueInt(\"heal_amount\")\r\n",
+            "    if radius <= 0 or heal <= 0 then return BOT_ACTION_DESIRE_NONE end\r\n",
+            "\r\n",
+            "    local count, pressured, urgent = 0, false, false\r\n",
+            "    local function assess(ally)\r\n",
+            "        if not J.IsValidHero(ally) or ally:GetTeam() ~= bot:GetTeam()\r\n",
+            "            or ally:IsIllusion() or ally:IsInvulnerable() or J.HasFiniteLife(ally)\r\n",
+            "            or ally:HasModifier(\"modifier_item_mekansm_noheal\")\r\n",
+            "            or ally:HasModifier(\"modifier_ice_blast\")\r\n",
+            "            or (ally ~= bot and not J.IsInRange(bot, ally, radius))\r\n",
+            "            or ally:GetMaxHealth() - ally:GetHealth() < heal\r\n",
+            "        then return end\r\n",
+            "\r\n",
+            "        count = count + 1\r\n",
+            "        if ally:WasRecentlyDamagedByAnyHero(3) or ally:WasRecentlyDamagedByTower(3) then\r\n",
+            "            pressured = true\r\n",
+            "            if J.GetHP(ally) < 0.45 then urgent = true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "\r\n",
+            "    assess(bot)\r\n",
+            "    for _, ally in pairs(J.GetAllyList(bot, radius)) do\r\n",
+            "        if ally ~= bot then assess(ally) end\r\n",
+            "    end\r\n",
+            "    if urgent or (pressured and count >= 2 and not J.IsAttacking(bot)) then\r\n",
+            "        return BOT_ACTION_DESIRE_HIGH, nil, 'none', urgent and 'urgent' or 'group'\r\n",
+            "    end\r\n",
+            "    return BOT_ACTION_DESIRE_NONE\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

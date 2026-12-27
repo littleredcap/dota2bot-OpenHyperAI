@@ -129,6 +129,115 @@ test('the three existing core owners retain their one-writer behavior',function(
  end
 end)
 
+-- Do not use s:item here. It installs a fake desire, masking missing handlers.
+local function mek(hero)
+ local s=setup(hero or 'warlock')
+ local item=s.ability('item_mekansm')
+ item.castable=true
+ item.special={heal_radius=1200,heal_amount=250,AbilityManaCost=100}
+ function item:IsFullyCastable()return self.castable and s.bot:GetMana()>=self:GetManaCost()end
+ s.slots[1]=item;s.mek=item;s.bot.mana=500;s.bot.team=2;s.bot.hp=1160;s.bot.maxhp=1160
+ s.allies={s.bot};s.bot.recent=false
+ function s:hurt(range,hp,maxhp)
+  local u=self.unit(range);u.team=2;u.hp=hp;u.maxhp=maxhp;u.recent=true
+  self.allies[#self.allies+1]=u;return u
+ end
+ function s:check(want)
+  self.commands={};self:tick()
+  if not want then assert(#self.commands==0,'unexpected command');return end
+  assert(#self.commands==1 and self.commands[1][1]=='none' and self.commands[1][2]==want,
+   'expected one untargeted '..want)
+ end
+ return s
+end
+
+-- Nearby frame values. Reproduce eligibility, not the outcome of the fight.
+test('R503 20:27.93 two allies hurt before enemy area control',function()
+ local s=mek();s.bot.hp=967;s.bot.mana=632
+ s:hurt(245,946,1430);s:hurt(237,505,1180);s:check('item_mekansm')
+end)
+test('R504 16:48.33 three allies hurt after our initiation',function()
+ local s=mek();s.bot.mana=226;s:hurt(833,1291,1810);s:hurt(809,448,1490);s:hurt(629,545,1180)
+ s:check('item_mekansm')
+end)
+test('R505 20:41.80 support can heal while separating',function()
+ local s=mek();s.bot.mana=395;s:hurt(319,433,1490);s:hurt(326,535,1220);s:check('item_mekansm')
+end)
+test('either support has one Lua writer and does not repeat during cooldown',function()
+ for _,hero in ipairs({'shadow_shaman','warlock'})do
+  local s=mek(hero);s:hurt(1200,300,1000);s:check('item_mekansm')
+  s.mek.castable=false;s:check(nil)
+ end
+end)
+test('group heal is independent of enumeration order',function()
+ local s=mek();s:hurt(300,750,1000).recent=false;s:hurt(500,700,1000)
+ s:check('item_mekansm');s.allies[2],s.allies[3]=s.allies[3],s.allies[2];s:check('item_mekansm')
+end)
+test('count the bearer once with or without self in nearby list',function()
+ local s=mek();s.bot.hp=750;s.bot.recent=true;s:check(nil)
+ s.allies={};s:check(nil);s:hurt(550,720,1000);s:check('item_mekansm')
+end)
+test('urgent solo tower damage and enough missing HP',function()
+ local s=mek();s.bot.hp=300;s.bot.towerAge=1;s:check('item_mekansm')
+ s.bot.towerAge=4;s:check(nil)
+end)
+test('no overheal, no quiet use and no walking after stale targets',function()
+ local s=mek();local a=s:hurt(500,751,1000);local b=s:hurt(200,750,1000);s:check(nil)
+ a.hp=300;a.recent=false;b.recent=false;s:check(nil)
+ a.x=1201;a.recent=true;s:check(nil);a.x=1199;s:check('item_mekansm')
+end)
+test('read the actual item specials and reject absent parameters',function()
+ local s=mek();s:hurt(530,230,600);s.mek.special.heal_radius=500;s:check(nil)
+ s.mek.special.heal_radius=600;s.mek.special.heal_amount=400;s:check(nil)
+ s.mek.special.heal_amount=250;s:check('item_mekansm');s.mek.special={};s:check(nil)
+end)
+test('cannot benefit from a second Mek, ice blast or forced death',function()
+ for _,mod in ipairs({'modifier_item_mekansm_noheal','modifier_ice_blast','modifier_skeleton_king_reincarnation_scepter_active'})do
+  local s=mek();local a=s:hurt(500,230,1000);a.modifiers={[mod]=true};s:check(nil)
+  a.modifiers={};s:check('item_mekansm')
+ end
+end)
+test('ignore invalid allies, illusions, invulnerable and opposing units',function()
+ local s=mek();local a=s:hurt(100,150,1000)
+ a.dead=true;s:check(nil);a.dead=false;a.illusion=true;s:check(nil)
+ a.illusion=false;a.team=3;s:check(nil);a.team=2;a.IsInvulnerable=function()return true end;s:check(nil)
+end)
+test('protect channel, skill queue, cast phase, disabled state and stash',function()
+ local s=mek();s:hurt(120,120,1000);s.channel=true;s:check(nil);s.channel=false;s.queued=1;s:check(nil)
+ s.queued=0
+ for _,k in ipairs({'IsUsingAbility','IsCastingAbility','IsMuted','IsHexed','IsStunned'})do
+  s.bot[k]=function()return true end;s:check(nil);s.bot[k]=function()return false end
+ end
+ s.bot.mana=99;s:check(nil);s.bot.mana=100;s:check('item_mekansm')
+ s.slots[6]=s.mek;s.slots[1]=nil;s:check(nil)
+end)
+test('nonurgent group activation preserves an attack windup',function()
+ local s=mek();s:hurt(500,700,1000);s:hurt(1000,650,1000)
+ s.j.IsAttacking=function()return true end;s:check(nil)
+ s.j.IsAttacking=function()return false end;s:check('item_mekansm')
+end)
+test('priority and fallthrough stay in the existing item loop',function()
+ local s=mek();s:hurt(120,120,1000);s:item('item_magic_wand',4,s.bot,'none')
+ s:check('item_magic_wand');s.slots[4]=nil;s:check('item_mekansm')
+ s:item('item_magic_stick',0,s.bot,'none');s.mek.castable=false;s:check('item_magic_stick')
+end)
+test('native item owner does not gain a second path',function()
+ local s=mek();s:hurt(70,112,1110)
+ if s.x.ConsiderItemDesire.item_mekansm then
+  replaceUp(s.x.ConsiderItemDesire.item_mekansm,'bDeafaultItemHero',true)
+ end
+ s:check(nil)
+end)
+test('upgrading to Greaves keeps its existing self-heal',function()
+ local s=mek();s.slots[1]=s.ability('item_guardian_greaves')
+ s.slots[1].castable=true;s.bot.hp=275;s:check('item_guardian_greaves')
+end)
+test('a queued hero spell wins even at low health',function()
+ local s=mek();s:hurt(80,135,1180)
+ s.module.SkillsComplement=function()s.queued=1 end
+ s:check(nil);assert(s.queued==1)
+end)
+
 for _,err in ipairs(errors)do io.stderr:write('FAIL '..err..'\n')end
 print('R308 support item ownership: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'R308 support item ownership regression')

@@ -94,7 +94,7 @@
   "runtimeStatus": "R380/7030: native path estimate adopted once, actual near pickup still diverged with rune entity retained. Mirror+254/+778/0:0,team+3750,8:0,own0 deaths; current cohort1 valid1 numeric pass, not complete; offline3757/181/95 and strict source/mirror16 passed; no build.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "55becb4a90278a5d9c2479ada78dc28670927303e03e0db624ceed1523a13245",
+    "ability_item_usage_generic.lua": "52b6b52322eb8f58e5e9ac82e4500ca26cb821ba578b25cc86ded8a9de12dae8",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
@@ -1318,6 +1318,13 @@
           "R412 prevent out-of-range Tango tree walks from overriding early rune movement at both selection and submission."
         ],
         "patchSha256": "adcd73ff4ffba731ef1c63503bb71d608f72827f07e98a2c9fb5e1a558e6129f"
+      },
+      {
+        "kind": "team-heal",
+        "issues": [
+          "ITEM-OWNER / R503-505: restore missing Mekansm combat heal in the existing Lua-only item loop without enabling native TP or adding a second writer."
+        ],
+        "patchSha256": "ec6423da9df0d8555e2e98a582e447d2ade3d8e36e9d21ef19d1f0635461585f"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -2538,16 +2545,16 @@
   "validation": {
     "lua51Syntax": 192,
     "luaTestEntries": 105,
-    "behaviorChecks": 5741,
+    "behaviorChecks": 5758,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R502 ranged tower trades. 5741 behavior checks, 192 Lua, 105 test entries. No build, unplayed.",
-    "expectedBehaviorChecks": 5741,
-    "targetedBehaviorChecks": 83,
+    "status": "R503-505 Mekansm ownership. 5758 behavior checks, 192 Lua, 105 test entries. No build, unplayed.",
+    "expectedBehaviorChecks": 5758,
+    "targetedBehaviorChecks": 31,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {

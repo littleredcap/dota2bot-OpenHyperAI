@@ -1119,6 +1119,10 @@ function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
 	if sCastType == 'none'
 	then
 		bot:Action_UseAbility( hItem )
+        if itemName == "item_mekansm" and bot.xingyiLaneSafetyTrace then
+            print(string.format("[XY mek-submitted] t=%.3f hero=%s reason=%s",
+                DotaTime(), bot:GetUnitName(), tostring(sMotive)))
+        end
 		return
 	elseif sCastType == 'unit'
 	then
@@ -2617,6 +2621,41 @@ X.ConsiderItemDesire["item_glimmer_cape"] = function( hItem )
 
 	return BOT_ACTION_DESIRE_NONE
 
+end
+
+-- The two item hooks share one owner. Native heroes keep their engine use.
+-- Mekansm is immediate and has no target. Never walk to a patient.
+X.ConsiderItemDesire["item_mekansm"] = function( hItem )
+    if bDeafaultItemHero then return BOT_ACTION_DESIRE_NONE end
+    local radius = hItem:GetSpecialValueInt("heal_radius")
+    local heal = hItem:GetSpecialValueInt("heal_amount")
+    if radius <= 0 or heal <= 0 then return BOT_ACTION_DESIRE_NONE end
+
+    local count, pressured, urgent = 0, false, false
+    local function assess(ally)
+        if not J.IsValidHero(ally) or ally:GetTeam() ~= bot:GetTeam()
+            or ally:IsIllusion() or ally:IsInvulnerable() or J.HasFiniteLife(ally)
+            or ally:HasModifier("modifier_item_mekansm_noheal")
+            or ally:HasModifier("modifier_ice_blast")
+            or (ally ~= bot and not J.IsInRange(bot, ally, radius))
+            or ally:GetMaxHealth() - ally:GetHealth() < heal
+        then return end
+
+        count = count + 1
+        if ally:WasRecentlyDamagedByAnyHero(3) or ally:WasRecentlyDamagedByTower(3) then
+            pressured = true
+            if J.GetHP(ally) < 0.45 then urgent = true end
+        end
+    end
+
+    assess(bot)
+    for _, ally in pairs(J.GetAllyList(bot, radius)) do
+        if ally ~= bot then assess(ally) end
+    end
+    if urgent or (pressured and count >= 2 and not J.IsAttacking(bot)) then
+        return BOT_ACTION_DESIRE_HIGH, nil, 'none', urgent and 'urgent' or 'group'
+    end
+    return BOT_ACTION_DESIRE_NONE
 end
 
 --大鞋
