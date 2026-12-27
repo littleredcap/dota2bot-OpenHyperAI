@@ -1,0 +1,78 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "ecf5cc34bd5100b83014fe25ea10d0d27b784a82",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "b3531f9edca8eb16380df1a7733e1d217d93cbda6dc5937c3668b7cbe8f97c20",
+      "resultSha256": "877bdd417ffcaa93a03ce592606b48eb94f786c39fb2c3f81559d6b8fd56efa9",
+      "issues": [
+        "R486 892.1-900.4: recheck isolated sustained tower focus before continuing an optional siege against a visible lethal response. Preserve finishing shots, cover, casts and live retargeting."
+      ],
+      "operations": [
+        {
+          "startLine": 446,
+          "before": [],
+          "after": [
+            "-- After lane control expires, a tower order can keep firing even when\r\n",
+            "-- GetTarget() reports a creep. Recheck the actual attack and the tower's\r\n",
+            "-- current victim at selection and dispatch. Only TeamRoam writes movement.\r\n",
+            "function X.RetreatDecision(pick)\r\n",
+            "    local emergency,risk=J.ShouldDisengageLane(bot,pick)\r\n",
+            "    local at=DotaTime()\r\n",
+            "    if at<=12*60 or emergency or risk or not bot:IsAlive()\r\n",
+            "        or not bot:WasRecentlyDamagedByTower(2)\r\n",
+            "        or bot:HasModifier(\"modifier_teleporting\") or J.HasAbilityCommitment(bot)\r\n",
+            "        or J.CanNotUseAction(bot) or bot:IsRooted() then return emergency,risk end\r\n",
+            "\r\n",
+            "    local tower=bot:GetAttackTarget()\r\n",
+            "    -- A mode switch can clear the attack before the first Think.\r\n",
+            "    if not tower and type(pick)==\"table\" and pick.siegeTower\r\n",
+            "        and at>=pick.pickedAt and at-pick.pickedAt<=0.10\r\n",
+            "        and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM then tower=pick.siegeTower end\r\n",
+            "    if not J.IsValidBuilding(tower) or not tower:IsTower()\r\n",
+            "        or tower:GetTeam()~=GetOpposingTeam() or tower:GetAttackTarget()~=bot\r\n",
+            "        or GetUnitToUnitDistance(bot,tower)>tower:GetAttackRange()\r\n",
+            "        or tower:GetHealth()<=tower:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "        then return false end\r\n",
+            "    for _,ally in pairs(bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE)) do\r\n",
+            "        if ally~=bot and ally:IsAlive() and not ally:IsIllusion()\r\n",
+            "            and ally:GetPlayerID()~=bot:GetPlayerID() then return false end\r\n",
+            "    end\r\n",
+            "\r\n",
+            "    -- Budget the extra attack cycle plus the normal three-second escape.\r\n",
+            "    risk=J.GetVisibleThreatBudget(bot,3+bot:GetSecondsPerAttack())\r\n",
+            "    if not risk.lethal or risk.towerDamage<=0 or risk.heroDamage<=0 then return false end\r\n",
+            "    local point=J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)\r\n",
+            "    if not IsLocationPassable(point)\r\n",
+            "        or GetUnitToLocationDistance(tower,point)<=GetUnitToUnitDistance(bot,tower) then return false end\r\n",
+            "    risk.laneExit={reason=\"isolated-siege\",siegeTower=tower,pickedAt=at,destination=point}\r\n",
+            "    J.TraceLaneSafety(bot,\"isolated-siege\",risk,point)\r\n",
+            "    return true,risk\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 457,
+          "before": [
+            "        local emergency, risk = J.ShouldDisengageLane(bot,handoff)\r\n"
+          ],
+          "after": [
+            "        local emergency, risk = X.RetreatDecision(handoff)\r\n"
+          ]
+        },
+        {
+          "startLine": 685,
+          "before": [
+            "    local emergency, risk = J.ShouldDisengageLane(bot, selectedRetreat)\r\n"
+          ],
+          "after": [
+            "    local emergency, risk = X.RetreatDecision(selectedRetreat)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

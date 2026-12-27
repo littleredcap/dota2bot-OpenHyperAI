@@ -444,6 +444,43 @@ local function waveApproach(risk,pick)
     return best
 end
 
+-- After lane control expires, a tower order can keep firing even when
+-- GetTarget() reports a creep. Recheck the actual attack and the tower's
+-- current victim at selection and dispatch. Only TeamRoam writes movement.
+function X.RetreatDecision(pick)
+    local emergency,risk=J.ShouldDisengageLane(bot,pick)
+    local at=DotaTime()
+    if at<=12*60 or emergency or risk or not bot:IsAlive()
+        or not bot:WasRecentlyDamagedByTower(2)
+        or bot:HasModifier("modifier_teleporting") or J.HasAbilityCommitment(bot)
+        or J.CanNotUseAction(bot) or bot:IsRooted() then return emergency,risk end
+
+    local tower=bot:GetAttackTarget()
+    -- A mode switch can clear the attack before the first Think.
+    if not tower and type(pick)=="table" and pick.siegeTower
+        and at>=pick.pickedAt and at-pick.pickedAt<=0.10
+        and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM then tower=pick.siegeTower end
+    if not J.IsValidBuilding(tower) or not tower:IsTower()
+        or tower:GetTeam()~=GetOpposingTeam() or tower:GetAttackTarget()~=bot
+        or GetUnitToUnitDistance(bot,tower)>tower:GetAttackRange()
+        or tower:GetHealth()<=tower:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+        then return false end
+    for _,ally in pairs(bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE)) do
+        if ally~=bot and ally:IsAlive() and not ally:IsIllusion()
+            and ally:GetPlayerID()~=bot:GetPlayerID() then return false end
+    end
+
+    -- Budget the extra attack cycle plus the normal three-second escape.
+    risk=J.GetVisibleThreatBudget(bot,3+bot:GetSecondsPerAttack())
+    if not risk.lethal or risk.towerDamage<=0 or risk.heroDamage<=0 then return false end
+    local point=J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)
+    if not IsLocationPassable(point)
+        or GetUnitToLocationDistance(tower,point)<=GetUnitToUnitDistance(bot,tower) then return false end
+    risk.laneExit={reason="isolated-siege",siegeTower=tower,pickedAt=at,destination=point}
+    J.TraceLaneSafety(bot,"isolated-siege",risk,point)
+    return true,risk
+end
+
 function GetDesire()
     local prior=wavePick
     wavePick=nil
@@ -455,7 +492,7 @@ function GetDesire()
     local handoff=bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and selectedRetreat or false
     selectedRetreat = false
     if bot:IsAlive() then
-        local emergency, risk = J.ShouldDisengageLane(bot,handoff)
+        local emergency, risk = X.RetreatDecision(handoff)
         if emergency or (risk and risk.laneExit) then coveredSwing=nil end
         if emergency then
             if bot:HasModifier("modifier_teleporting") or not J.RequiresLaneRetreatRoute(bot)
@@ -683,7 +720,7 @@ function Think()
         selectedRetreat=false
         return
     end
-    local emergency, risk = J.ShouldDisengageLane(bot, selectedRetreat)
+    local emergency, risk = X.RetreatDecision(selectedRetreat)
     if type(receipt)=="table" then receipt.used=true end
     local exit = risk and risk.laneExit
     local alternate = bot.publicLaneRetreat and J.RecheckLaneRetreatProgress(bot,risk)
