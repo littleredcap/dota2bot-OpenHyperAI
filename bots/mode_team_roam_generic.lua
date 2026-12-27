@@ -444,14 +444,80 @@ local function waveApproach(risk,pick)
     return best
 end
 
+-- A walkable location can still trap a moving hero among units. Observe
+-- net displacement and repeated loss, never just a MOVE_TO label. A short
+-- exit shares TeamRoam's selection and single movement writer.
+local walk
+local function openExit(point)
+    if not IsLocationPassable(point) then return false end
+    local origin=bot:GetLocation()
+    local dx,dy=point.x-origin.x,point.y-origin.y
+    local span=dx*dx+dy*dy
+    if span<1 then return false end
+    local function crosses(unit,radius)
+        local loc=unit:GetLocation()
+        local x,y=loc.x-origin.x,loc.y-origin.y
+        local u=math.min(1,(x*dx+y*dy)/span)
+        return u>0 and (x-u*dx)^2+(y-u*dy)^2<radius*radius
+    end
+    for _,tower in pairs(bot:GetNearbyTowers(1500,true)) do
+        if crosses(tower,tower:GetAttackRange()+100) then return false end
+    end
+    for _,enemy in pairs(bot:GetNearbyHeroes(1200,true,BOT_MODE_NONE)) do
+        if enemy:CanBeSeen() and crosses(enemy,600) then return false end
+    end
+    return true
+end
+
+local function confinedMove(at,pick)
+    local action=bot:GetCurrentActionType()
+    local handoff=type(pick)=="table" and pick.reason=="confined-move"
+        and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and at>=pick.pickedAt
+        and at-pick.pickedAt<=0.10 and action==BOT_ACTION_TYPE_IDLE
+    if (action~=BOT_ACTION_TYPE_MOVE_TO and not handoff)
+        or bot:GetActiveMode()==BOT_MODE_RETREAT or bot:IsRooted()
+        or bot:HasModifier("modifier_teleporting") or J.CanNotUseAction(bot)
+        or J.HasAbilityCommitment(bot) or J.IsAttacking(bot) then
+        walk=nil
+        return
+    end
+    local last=bot:GetLastAttackTime()
+    if walk and walk.sent then
+        if at<walk.sent or at>=walk.sent+3 or last~=walk.attack
+            or GetUnitToLocationDistance(bot,walk.point)<=100 then
+            walk=nil
+            return
+        end
+        return {reason="confined-move",destination=walk.point,justSubmitted=true,pickedAt=walk.sent}
+    end
+    local hp=bot:GetHealth()
+    if not walk or last~=walk.attack or at<walk.time or at-walk.time>1.25
+        or at-walk.start>6 or GetUnitToLocationDistance(bot,walk.origin)>200 then
+        walk={origin=bot:GetLocation(),start=at,time=at,attack=last,hp=hp,previous=hp,hits=0}
+        return
+    end
+    if hp<walk.previous then walk.hits=walk.hits+1;walk.hurt=at end
+    walk.previous,walk.time=hp,at
+    if at-walk.start<5 or walk.hits<2 or at-walk.hurt>1.25
+        or walk.hp-hp<bot:GetMaxHealth()*0.10 then return end
+    if bot:DistanceFromFountain()<=600 then return end
+    local point=J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)
+    if openExit(point) then return {reason="confined-move",destination=point,pickedAt=at} end
+end
+
 -- After lane control expires, a tower order can keep firing even when
 -- GetTarget() reports a creep. Recheck the actual attack and the tower's
 -- current victim at selection and dispatch. Only TeamRoam writes movement.
 function X.RetreatDecision(pick)
     local emergency,risk=J.ShouldDisengageLane(bot,pick)
     local at=DotaTime()
-    if at<=12*60 or emergency or risk or not bot:IsAlive()
-        or not bot:WasRecentlyDamagedByTower(2)
+    if at<=12*60 or emergency or risk or not bot:IsAlive() then
+        walk=nil
+        return emergency,risk
+    end
+    local exit=confinedMove(at,pick)
+    if exit then return false,{laneExit=exit} end
+    if not bot:WasRecentlyDamagedByTower(2)
         or bot:HasModifier("modifier_teleporting") or J.HasAbilityCommitment(bot)
         or J.CanNotUseAction(bot) or bot:IsRooted() then return emergency,risk end
 
@@ -509,6 +575,7 @@ function GetDesire()
         end
         if retainCoveredSwing() then return BOT_MODE_DESIRE_ABSOLUTE*0.9 end
     else
+        walk=nil
         coveredSwing=nil
         bot.publicLaneRetreat = nil
         bot.publicTowerContact = nil
@@ -686,6 +753,7 @@ function OnStart()
 end
 
 function OnEnd()
+    walk=nil
     idleSince,wavePick=nil,nil
     edgeStep=nil
     coveredSwing=nil
@@ -715,6 +783,7 @@ function Think()
     -- Recheck the shared decision before the only escape movement writer.
     local receipt=type(selectedRetreat)=="table" and selectedRetreat.selectionHandoff
     if not bot:IsAlive() then
+        walk=nil
         coveredSwing=nil
         if type(receipt)=="table" then receipt.used=true end
         selectedRetreat=false
@@ -749,6 +818,9 @@ function Think()
         bot:SetTarget(nil)
         bot.publicLaneFieldExit = risk.fieldPresent and not (exit and exit.midField) or nil
         bot:Action_MoveToLocation(destination)
+        if exit and exit.reason=="confined-move" then
+            walk.sent,walk.point=DotaTime(),destination
+        end
         J.NoteLaneRetreatSubmission(bot, destination, risk, alternate~=nil)
         J.TraceLaneSafety(bot, "retreat-move-submitted", risk, destination)
         return

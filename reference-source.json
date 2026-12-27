@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "55bdacfa01878985f82f373510efdd43d9588559a0ea5286a7df41556759f849",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "877bdd417ffcaa93a03ce592606b48eb94f786c39fb2c3f81559d6b8fd56efa9",
+    "mode_team_roam_generic.lua": "639a8cd22cafec4143e85e90635232a0ab9f1e4251699b67a246d383c90fbc0c",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -2318,6 +2318,13 @@
           "R486 892.1-900.4: recheck isolated sustained tower focus before continuing an optional siege against a visible lethal response. Preserve finishing shots, cover, casts and live retargeting."
         ],
         "patchSha256": "eeda7d45076ae93e30eb992b5bb1afbb161bf9debaadf040a70ac2e21364148a"
+      },
+      {
+        "kind": "confined-move",
+        "issues": [
+          "R491 752.333-773.333: break a confined walk with repeated health loss and no attacks using one time-limited, screened TeamRoam exit."
+        ],
+        "patchSha256": "cee044dac8fd40f088425f62c33b23229c68ea012744d59730250d6f02a10a05"
       }
     ],
     "mode_rune_generic.lua": [
@@ -2515,18 +2522,18 @@
     ]
   },
   "validation": {
-    "lua51Syntax": 191,
-    "luaTestEntries": 104,
-    "behaviorChecks": 5643,
+    "lua51Syntax": 192,
+    "luaTestEntries": 105,
+    "behaviorChecks": 5672,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R490 side withdrawal continuity. 5643 behavior checks, 191 Lua, 104 test entries. Strict origin verified. No build, unplayed.",
-    "expectedBehaviorChecks": 5643,
-    "targetedBehaviorChecks": 15,
+    "status": "R491 confined movement. 5672 behavior checks, 192 Lua, 105 test entries. Strict origin verified. No build, unplayed.",
+    "expectedBehaviorChecks": 5672,
+    "targetedBehaviorChecks": 29,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {

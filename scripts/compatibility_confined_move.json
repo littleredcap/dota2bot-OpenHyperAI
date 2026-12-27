@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "e6b77241da8a6176e1c5420b7f13e36a6dd8f8dd",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "877bdd417ffcaa93a03ce592606b48eb94f786c39fb2c3f81559d6b8fd56efa9",
+      "resultSha256": "639a8cd22cafec4143e85e90635232a0ab9f1e4251699b67a246d383c90fbc0c",
+      "issues": [
+        "R491 752.333-773.333: break a confined walk with repeated health loss and no attacks using one time-limited, screened TeamRoam exit."
+      ],
+      "operations": [
+        {
+          "startLine": 446,
+          "before": [],
+          "after": [
+            "-- A walkable location can still trap a moving hero among units. Observe\r\n",
+            "-- net displacement and repeated loss, never just a MOVE_TO label. A short\r\n",
+            "-- exit shares TeamRoam's selection and single movement writer.\r\n",
+            "local walk\r\n",
+            "local function openExit(point)\r\n",
+            "    if not IsLocationPassable(point) then return false end\r\n",
+            "    local origin=bot:GetLocation()\r\n",
+            "    local dx,dy=point.x-origin.x,point.y-origin.y\r\n",
+            "    local span=dx*dx+dy*dy\r\n",
+            "    if span<1 then return false end\r\n",
+            "    local function crosses(unit,radius)\r\n",
+            "        local loc=unit:GetLocation()\r\n",
+            "        local x,y=loc.x-origin.x,loc.y-origin.y\r\n",
+            "        local u=math.min(1,(x*dx+y*dy)/span)\r\n",
+            "        return u>0 and (x-u*dx)^2+(y-u*dy)^2<radius*radius\r\n",
+            "    end\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(1500,true)) do\r\n",
+            "        if crosses(tower,tower:GetAttackRange()+100) then return false end\r\n",
+            "    end\r\n",
+            "    for _,enemy in pairs(bot:GetNearbyHeroes(1200,true,BOT_MODE_NONE)) do\r\n",
+            "        if enemy:CanBeSeen() and crosses(enemy,600) then return false end\r\n",
+            "    end\r\n",
+            "    return true\r\n",
+            "end\r\n",
+            "\r\n",
+            "local function confinedMove(at,pick)\r\n",
+            "    local action=bot:GetCurrentActionType()\r\n",
+            "    local handoff=type(pick)==\"table\" and pick.reason==\"confined-move\"\r\n",
+            "        and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and at>=pick.pickedAt\r\n",
+            "        and at-pick.pickedAt<=0.10 and action==BOT_ACTION_TYPE_IDLE\r\n",
+            "    if (action~=BOT_ACTION_TYPE_MOVE_TO and not handoff)\r\n",
+            "        or bot:GetActiveMode()==BOT_MODE_RETREAT or bot:IsRooted()\r\n",
+            "        or bot:HasModifier(\"modifier_teleporting\") or J.CanNotUseAction(bot)\r\n",
+            "        or J.HasAbilityCommitment(bot) or J.IsAttacking(bot) then\r\n",
+            "        walk=nil\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    local last=bot:GetLastAttackTime()\r\n",
+            "    if walk and walk.sent then\r\n",
+            "        if at<walk.sent or at>=walk.sent+3 or last~=walk.attack\r\n",
+            "            or GetUnitToLocationDistance(bot,walk.point)<=100 then\r\n",
+            "            walk=nil\r\n",
+            "            return\r\n",
+            "        end\r\n",
+            "        return {reason=\"confined-move\",destination=walk.point,justSubmitted=true,pickedAt=walk.sent}\r\n",
+            "    end\r\n",
+            "    local hp=bot:GetHealth()\r\n",
+            "    if not walk or last~=walk.attack or at<walk.time or at-walk.time>1.25\r\n",
+            "        or at-walk.start>6 or GetUnitToLocationDistance(bot,walk.origin)>200 then\r\n",
+            "        walk={origin=bot:GetLocation(),start=at,time=at,attack=last,hp=hp,previous=hp,hits=0}\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    if hp<walk.previous then walk.hits=walk.hits+1;walk.hurt=at end\r\n",
+            "    walk.previous,walk.time=hp,at\r\n",
+            "    if at-walk.start<5 or walk.hits<2 or at-walk.hurt>1.25\r\n",
+            "        or walk.hp-hp<bot:GetMaxHealth()*0.10 then return end\r\n",
+            "    if bot:DistanceFromFountain()<=600 then return end\r\n",
+            "    local point=J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)\r\n",
+            "    if openExit(point) then return {reason=\"confined-move\",destination=point,pickedAt=at} end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 452,
+          "before": [
+            "    if at<=12*60 or emergency or risk or not bot:IsAlive()\r\n",
+            "        or not bot:WasRecentlyDamagedByTower(2)\r\n"
+          ],
+          "after": [
+            "    if at<=12*60 or emergency or risk or not bot:IsAlive() then\r\n",
+            "        walk=nil\r\n",
+            "        return emergency,risk\r\n",
+            "    end\r\n",
+            "    local exit=confinedMove(at,pick)\r\n",
+            "    if exit then return false,{laneExit=exit} end\r\n",
+            "    if not bot:WasRecentlyDamagedByTower(2)\r\n"
+          ]
+        },
+        {
+          "startLine": 511,
+          "before": [],
+          "after": [
+            "        walk=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 688,
+          "before": [],
+          "after": [
+            "    walk=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 717,
+          "before": [],
+          "after": [
+            "        walk=nil\r\n"
+          ]
+        },
+        {
+          "startLine": 751,
+          "before": [],
+          "after": [
+            "        if exit and exit.reason==\"confined-move\" then\r\n",
+            "            walk.sent,walk.point=DotaTime(),destination\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
