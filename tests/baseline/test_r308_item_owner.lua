@@ -157,11 +157,19 @@ test('R503 20:27.93 two allies hurt before enemy area control',function()
  s:hurt(245,946,1430);s:hurt(237,505,1180);s:check('item_mekansm')
 end)
 test('R504 16:48.33 three allies hurt after our initiation',function()
- local s=mek();s.bot.mana=226;s:hurt(833,1291,1810);s:hurt(809,448,1490);s:hurt(629,545,1180)
+ local s=mek();s.bot.hp=1053;s.bot.maxhp=1120;s.bot.mana=226
+ s:hurt(834,1291,1810);s:hurt(809,448,1490);s:hurt(630,545,1180)
  s:check('item_mekansm')
 end)
-test('R505 20:41.80 support can heal while separating',function()
- local s=mek();s.bot.mana=395;s:hurt(319,433,1490);s:hurt(326,535,1220);s:check('item_mekansm')
+test('R505 control at 20:41.80 ends before the 20:42.80 heal window',function()
+ local s=mek();s.slots[0]=s.mek;s.slots[1]=nil
+ s.bot.hp=1040;s.bot.maxhp=1260;s.bot.mana=395
+ local k=s:hurt(319,433,1490);local y=s:hurt(326,535,1220)
+ s.bot.IsStunned=function()return true end;s:check(nil)
+ -- Stun removed at 20:41.933, same item in active slot zero.
+ s.bot.IsStunned=function()return false end
+ s.bot.hp=964;s.bot.mana=401;k.x=648;k.hp=293;y.x=429;y.hp=371
+ s:check('item_mekansm')
 end)
 test('either support has one Lua writer and does not repeat during cooldown',function()
  for _,hero in ipairs({'shadow_shaman','warlock'})do
