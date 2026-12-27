@@ -191,7 +191,8 @@ def adapt(relative,raw):
                           ('compatibility_isolated_siege.json','isolated-siege'),
                           ('compatibility_summon_withdrawal.json','summon-withdrawal'),
                           ('compatibility_submitted_withdrawal.json','submitted-withdrawal'),
-                          ('compatibility_confined_move.json','confined-move')]:
+                          ('compatibility_confined_move.json','confined-move'),
+                          ('compatibility_confined_exit.json','confined-exit')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

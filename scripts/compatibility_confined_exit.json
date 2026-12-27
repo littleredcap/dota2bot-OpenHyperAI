@@ -1,0 +1,151 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "fdcbdead486f3db5df7150f42df045118e9a94b2",
+  "files": {
+    "mode_team_roam_generic.lua": {
+      "baseSha256": "639a8cd22cafec4143e85e90635232a0ab9f1e4251699b67a246d383c90fbc0c",
+      "resultSha256": "882f8650135a532072ead0166eda640f203aebef12eb22f0d8555d30d4b73adb",
+      "issues": [
+        "R496 22:26-22:40: TeamRoam owns one confined exit. Break an observed impassable serpent ward ring with one sustained attack in reach. Preserve a live selection across the final observation boundary."
+      ],
+      "operations": [
+        {
+          "startLine": 471,
+          "before": [],
+          "after": [
+            "-- Walls made of units are not terrain. Only treat a complete visible ring\r\n",
+            "-- as impassable. R496 adjacent centres were ~90 apart, a missing ward\r\n",
+            "-- leaves ~170. Positive cross products put us inside, not beside the ring.\r\n",
+            "local function breachTarget(point)\r\n",
+            "    local origin,ring=bot:GetLocation(),{}\r\n",
+            "    for _,u in pairs(GetUnitList(UNIT_LIST_ENEMIES) or {}) do\r\n",
+            "        if not u:IsNull() and u:CanBeSeen() and u:IsAlive()\r\n",
+            "            and u:GetTeam()==GetOpposingTeam() and GetUnitToUnitDistance(bot,u)<=320\r\n",
+            "            and string.match(u:GetUnitName(),\"^npc_dota_shadow_shaman_ward_%d+$\") then\r\n",
+            "            local p=u:GetLocation()\r\n",
+            "            local x,y=p.x-origin.x,p.y-origin.y\r\n",
+            "            if x==0 and y==0 then return nil,false end\r\n",
+            "            ring[#ring+1]={unit=u,x=x,y=y,upper=y>0 or (y==0 and x>0)}\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if #ring<3 then return nil,false end\r\n",
+            "    table.sort(ring,function(a,b)\r\n",
+            "        if a.upper~=b.upper then return a.upper end\r\n",
+            "        return a.x*b.y>a.y*b.x\r\n",
+            "    end)\r\n",
+            "    local best,score\r\n",
+            "    for i,a in ipairs(ring) do\r\n",
+            "        local b=ring[i%#ring+1]\r\n",
+            "        if a.x*b.y-a.y*b.x<=0 or (a.x-b.x)^2+(a.y-b.y)^2>115^2 then\r\n",
+            "            return nil,false\r\n",
+            "        end\r\n",
+            "        local u=a.unit\r\n",
+            "        if not u:IsInvulnerable() and not u:IsAttackImmune()\r\n",
+            "            and GetUnitToUnitDistance(bot,u)<=J.GetAttackContactRange(bot,u) then\r\n",
+            "            local distance=GetUnitToLocationDistance(u,point)\r\n",
+            "            if not best or u:GetHealth()<best:GetHealth()\r\n",
+            "                or (u:GetHealth()==best:GetHealth() and distance<score) then\r\n",
+            "                best,score=u,distance\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return best,true\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 473,
+          "before": [
+            "    local handoff=type(pick)==\"table\" and pick.reason==\"confined-move\"\r\n"
+          ],
+          "after": [
+            "    local breach=walk and walk.breach\r\n",
+            "    if breach then\r\n",
+            "        -- Keep one continuous attack through both hits. Never queue another\r\n",
+            "        -- attack or hold the mode after control, a new order or an open gap.\r\n",
+            "        local elapsed=at-walk.sent\r\n",
+            "        if elapsed<0 or elapsed>walk.limit or bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM\r\n",
+            "            or bot:IsDisarmed() or bot:IsHexed() or bot:IsRooted()\r\n",
+            "            or J.CanNotUseAction(bot) or J.HasAbilityCommitment(bot)\r\n",
+            "            or bot:HasModifier(\"modifier_teleporting\")\r\n",
+            "            or (elapsed>0.15 and bot:GetAttackTarget()~=breach)\r\n",
+            "            or breachTarget(walk.point)~=breach then\r\n",
+            "            walk=nil\r\n",
+            "            return\r\n",
+            "        end\r\n",
+            "        return {reason=\"confined-move\",justSubmitted=true,pickedAt=at,breach=breach}\r\n",
+            "    end\r\n",
+            "    local fresh=type(pick)==\"table\" and pick.reason==\"confined-move\"\r\n"
+          ]
+        },
+        {
+          "startLine": 475,
+          "before": [
+            "        and at-pick.pickedAt<=0.10 and action==BOT_ACTION_TYPE_IDLE\r\n"
+          ],
+          "after": [
+            "        and at-pick.pickedAt<=0.10\r\n",
+            "    local handoff=fresh and action==BOT_ACTION_TYPE_IDLE\r\n"
+          ]
+        },
+        {
+          "startLine": 494,
+          "before": [
+            "        or at-walk.start>6 or GetUnitToLocationDistance(bot,walk.origin)>200 then\r\n"
+          ],
+          "after": [
+            "        or (at-walk.start>6 and not (fresh and at-walk.start<=6.10))\r\n",
+            "        or GetUnitToLocationDistance(bot,walk.origin)>200 then\r\n"
+          ]
+        },
+        {
+          "startLine": 504,
+          "before": [],
+          "after": [
+            "    local ward,closed=breachTarget(point)\r\n",
+            "    if closed then\r\n",
+            "        if ward and not bot:IsDisarmed() and not bot:IsHexed() and not bot:IsInvisible() then\r\n",
+            "            return {reason=\"confined-move\",breach=ward,destination=point,pickedAt=at}\r\n",
+            "        end\r\n",
+            "        return\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 569,
+          "before": [],
+          "after": [
+            "        end\r\n",
+            "        if risk and risk.laneExit and risk.laneExit.breach and risk.laneExit.justSubmitted then\r\n",
+            "            return BOT_MODE_DESIRE_ABSOLUTE * 1.10\r\n"
+          ]
+        },
+        {
+          "startLine": 791,
+          "before": [],
+          "after": [
+            "    local proposal=type(selectedRetreat)==\"table\" and selectedRetreat.breach\r\n"
+          ]
+        },
+        {
+          "startLine": 811,
+          "before": [],
+          "after": [
+            "        if not emergency and not alternate and (proposal or (exit and exit.breach)) then\r\n",
+            "            if proposal and exit and exit.breach==proposal then\r\n",
+            "                walk={sent=DotaTime(),breach=proposal,point=exit.destination,\r\n",
+            "                    limit=2*bot:GetSecondsPerAttack()+0.5}\r\n",
+            "                bot:Action_AttackUnit(proposal,false)\r\n",
+            "                J.TraceLaneSafety(bot,\"confined-ward-submitted\",risk,proposal:GetLocation())\r\n",
+            "            end\r\n",
+            "            return\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

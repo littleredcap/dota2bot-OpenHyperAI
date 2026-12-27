@@ -106,7 +106,7 @@
     "mode_rune_generic.lua": "55bdacfa01878985f82f373510efdd43d9588559a0ea5286a7df41556759f849",
     "mode_secret_shop_generic.lua": "c775165fcb84ce141b110586fd3810c4992827fd3e3aacbc732ae9ea6a156ed9",
     "mode_side_shop_generic.lua": "1c2b51cc6e5fee1b0feb01221a0dad6544135dfe330f1de7634492445b445d7b",
-    "mode_team_roam_generic.lua": "639a8cd22cafec4143e85e90635232a0ab9f1e4251699b67a246d383c90fbc0c",
+    "mode_team_roam_generic.lua": "882f8650135a532072ead0166eda640f203aebef12eb22f0d8555d30d4b73adb",
     "mode_ward_generic.lua": "6cc3af4562a072f94d0f536461169b74c87022e0afdf36eb710ee202241514a0",
     "BotLib/hero_antimage.lua": "3ed03b8d4563260fe1eb87cc18406cf4ee6e4ee02f2196faf4c9f1f341971b65",
     "BotLib/hero_arc_warden.lua": "427d52f4c26d26ec077177761ab968deeb044d3123ad941d8c2fe1806158bba8",
@@ -2325,6 +2325,13 @@
           "R491 752.333-773.333: break a confined walk with repeated health loss and no attacks using one time-limited, screened TeamRoam exit."
         ],
         "patchSha256": "cee044dac8fd40f088425f62c33b23229c68ea012744d59730250d6f02a10a05"
+      },
+      {
+        "kind": "confined-exit",
+        "issues": [
+          "R496 22:26-22:40: TeamRoam owns one confined exit. Break an observed impassable serpent ward ring with one sustained attack in reach. Preserve a live selection across the final observation boundary."
+        ],
+        "patchSha256": "42d630301f39bb716a2320fdbf05fdbb37e5ebf9932815ccadab09821f75201d"
       }
     ],
     "mode_rune_generic.lua": [
@@ -2524,16 +2531,16 @@
   "validation": {
     "lua51Syntax": 192,
     "luaTestEntries": 105,
-    "behaviorChecks": 5672,
+    "behaviorChecks": 5696,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R491 confined movement. 5672 behavior checks, 192 Lua, 105 test entries. Strict origin verified. No build, unplayed.",
-    "expectedBehaviorChecks": 5672,
-    "targetedBehaviorChecks": 29,
+    "status": "R496 confined exit. 5696 behavior checks, 192 Lua, 105 test entries. No build, unplayed.",
+    "expectedBehaviorChecks": 5696,
+    "targetedBehaviorChecks": 53,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {

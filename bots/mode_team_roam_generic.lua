@@ -469,11 +469,67 @@ local function openExit(point)
     return true
 end
 
+-- Walls made of units are not terrain. Only treat a complete visible ring
+-- as impassable. R496 adjacent centres were ~90 apart, a missing ward
+-- leaves ~170. Positive cross products put us inside, not beside the ring.
+local function breachTarget(point)
+    local origin,ring=bot:GetLocation(),{}
+    for _,u in pairs(GetUnitList(UNIT_LIST_ENEMIES) or {}) do
+        if not u:IsNull() and u:CanBeSeen() and u:IsAlive()
+            and u:GetTeam()==GetOpposingTeam() and GetUnitToUnitDistance(bot,u)<=320
+            and string.match(u:GetUnitName(),"^npc_dota_shadow_shaman_ward_%d+$") then
+            local p=u:GetLocation()
+            local x,y=p.x-origin.x,p.y-origin.y
+            if x==0 and y==0 then return nil,false end
+            ring[#ring+1]={unit=u,x=x,y=y,upper=y>0 or (y==0 and x>0)}
+        end
+    end
+    if #ring<3 then return nil,false end
+    table.sort(ring,function(a,b)
+        if a.upper~=b.upper then return a.upper end
+        return a.x*b.y>a.y*b.x
+    end)
+    local best,score
+    for i,a in ipairs(ring) do
+        local b=ring[i%#ring+1]
+        if a.x*b.y-a.y*b.x<=0 or (a.x-b.x)^2+(a.y-b.y)^2>115^2 then
+            return nil,false
+        end
+        local u=a.unit
+        if not u:IsInvulnerable() and not u:IsAttackImmune()
+            and GetUnitToUnitDistance(bot,u)<=J.GetAttackContactRange(bot,u) then
+            local distance=GetUnitToLocationDistance(u,point)
+            if not best or u:GetHealth()<best:GetHealth()
+                or (u:GetHealth()==best:GetHealth() and distance<score) then
+                best,score=u,distance
+            end
+        end
+    end
+    return best,true
+end
+
 local function confinedMove(at,pick)
     local action=bot:GetCurrentActionType()
-    local handoff=type(pick)=="table" and pick.reason=="confined-move"
+    local breach=walk and walk.breach
+    if breach then
+        -- Keep one continuous attack through both hits. Never queue another
+        -- attack or hold the mode after control, a new order or an open gap.
+        local elapsed=at-walk.sent
+        if elapsed<0 or elapsed>walk.limit or bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM
+            or bot:IsDisarmed() or bot:IsHexed() or bot:IsRooted()
+            or J.CanNotUseAction(bot) or J.HasAbilityCommitment(bot)
+            or bot:HasModifier("modifier_teleporting")
+            or (elapsed>0.15 and bot:GetAttackTarget()~=breach)
+            or breachTarget(walk.point)~=breach then
+            walk=nil
+            return
+        end
+        return {reason="confined-move",justSubmitted=true,pickedAt=at,breach=breach}
+    end
+    local fresh=type(pick)=="table" and pick.reason=="confined-move"
         and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM and at>=pick.pickedAt
-        and at-pick.pickedAt<=0.10 and action==BOT_ACTION_TYPE_IDLE
+        and at-pick.pickedAt<=0.10
+    local handoff=fresh and action==BOT_ACTION_TYPE_IDLE
     if (action~=BOT_ACTION_TYPE_MOVE_TO and not handoff)
         or bot:GetActiveMode()==BOT_MODE_RETREAT or bot:IsRooted()
         or bot:HasModifier("modifier_teleporting") or J.CanNotUseAction(bot)
@@ -492,7 +548,8 @@ local function confinedMove(at,pick)
     end
     local hp=bot:GetHealth()
     if not walk or last~=walk.attack or at<walk.time or at-walk.time>1.25
-        or at-walk.start>6 or GetUnitToLocationDistance(bot,walk.origin)>200 then
+        or (at-walk.start>6 and not (fresh and at-walk.start<=6.10))
+        or GetUnitToLocationDistance(bot,walk.origin)>200 then
         walk={origin=bot:GetLocation(),start=at,time=at,attack=last,hp=hp,previous=hp,hits=0}
         return
     end
@@ -502,6 +559,13 @@ local function confinedMove(at,pick)
         or walk.hp-hp<bot:GetMaxHealth()*0.10 then return end
     if bot:DistanceFromFountain()<=600 then return end
     local point=J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)
+    local ward,closed=breachTarget(point)
+    if closed then
+        if ward and not bot:IsDisarmed() and not bot:IsHexed() and not bot:IsInvisible() then
+            return {reason="confined-move",breach=ward,destination=point,pickedAt=at}
+        end
+        return
+    end
     if openExit(point) then return {reason="confined-move",destination=point,pickedAt=at} end
 end
 
@@ -567,6 +631,9 @@ function GetDesire()
                 return BOT_MODE_DESIRE_ABSOLUTE * 1.25
             end
             return BOT_MODE_DESIRE_NONE
+        end
+        if risk and risk.laneExit and risk.laneExit.breach and risk.laneExit.justSubmitted then
+            return BOT_MODE_DESIRE_ABSOLUTE * 1.10
         end
         if risk and risk.laneExit and not J.CanNotUseAction(bot)
             and not bot:IsRooted() and not J.IsAttacking(bot) and not J.HasAbilityCommitment(bot) then
@@ -789,6 +856,7 @@ function Think()
         selectedRetreat=false
         return
     end
+    local proposal=type(selectedRetreat)=="table" and selectedRetreat.breach
     local emergency, risk = X.RetreatDecision(selectedRetreat)
     if type(receipt)=="table" then receipt.used=true end
     local exit = risk and risk.laneExit
@@ -809,6 +877,15 @@ function Think()
         end
         if J.CanNotUseAction(bot, emergency) or bot:IsRooted() or J.HasAbilityCommitment(bot)
             or (not emergency and J.IsAttacking(bot)) then return end
+        if not emergency and not alternate and (proposal or (exit and exit.breach)) then
+            if proposal and exit and exit.breach==proposal then
+                walk={sent=DotaTime(),breach=proposal,point=exit.destination,
+                    limit=2*bot:GetSecondsPerAttack()+0.5}
+                bot:Action_AttackUnit(proposal,false)
+                J.TraceLaneSafety(bot,"confined-ward-submitted",risk,proposal:GetLocation())
+            end
+            return
+        end
         if not alternate and exit and exit.reason == "finish-retreat-leg"
             and bot:GetCurrentActionType() == BOT_ACTION_TYPE_MOVE_TO then return end
         local destination = alternate or J.GetLaneRetreatDestination(bot,risk)
