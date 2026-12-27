@@ -9,7 +9,143 @@ import sys
 from calculate_mirror_lane import FIELDS, first_common_tick, identities, require
 
 
-STANDARD = "team-net-25m-v1"
+LEGACY = "team-net-25m-v1"
+STANDARD = "team-net-conversion-25m-v2"
+ACCEPTANCE = ("First five consecutive valid games under frozen conditions. At least four G25 >= 2500, "
+              "including at least three with G25 >= G10 and (net towers >= 1 or net Aegis pickups >= 1) "
+              "in (T10,T25]. All five full-team 0-25 reviews complete, no confirmed serious faults. "
+              "Freeze and advance to 40 minutes on success. No rolling window.")
+
+
+def tower_evidence(raw, meta, start, end):
+    """Match each team鈥檚 actual lost tower handles to combat deaths, including denies."""
+    if not meta.get("complete") or meta["lastTick"] < end:
+        return None
+    frames = {}
+    with (raw / "units.tsv").open(encoding="utf8") as src:
+        for e in csv.reader(src, delimiter="\t"):
+            if e[2] == "tower" and int(e[6]) > 0 and int(e[7]) >= 1800:
+                frames.setdefault(int(e[0]), {})[e[3]] = int(e[1])
+    ticks = sorted(frames)
+    if not ticks or ticks[0] > start or ticks[-1] < end:
+        return None
+    seen, deaths, count = set(), [], 0
+    with (raw / "events.tsv").open(encoding="utf8") as src:
+        for e in csv.reader(src, delimiter="\t"):
+            count += 1
+            if e[1] != "DEATH" or not e[6].startswith(("npc_dota_goodguys_tower", "npc_dota_badguys_tower")):
+                continue
+            tick, owner, name = int(e[0]), int(e[4]), e[6]
+            if owner != (2 if "goodguys" in name else 3):
+                return None
+            if (tick, owner, name) not in seen:
+                seen.add((tick, owner, name))
+                deaths.append((tick, owner, name))
+    if count != meta.get("events"):
+        return None
+    # Event ticks choose the interval, never a rounded 1-second sample.
+    left = max(t for t in ticks if t <= start)
+    right = min(t for t in ticks if t >= end)
+    # Reject an incomplete unit feed, including a missing faction or an
+    # unobserved tower death before the first cutoff (11 towers per side).
+    for side in (2, 3):
+        if (sum(owner == side for owner in frames[left].values())
+                + sum(t <= left and owner == side for t, owner, _ in deaths) != 11):
+            return None
+    changes = []
+    for a, b in zip(ticks, ticks[1:]):
+        if a < left or b > right:
+            continue
+        if b-a > 30 or not frames[b].items() <= frames[a].items():
+            return None
+        for side in (2, 3):
+            gone = sorted(k for k, s in frames[a].items() if s == side and k not in frames[b])
+            hits = sorted((t, name) for t, s, name in deaths if s == side and a < t <= b)
+            if len(gone) != len(hits):
+                return None
+            if gone:
+                changes.append(dict(handles=gone, owner=side, deaths=hits))
+    return changes
+
+
+def objectives(start, end, towers=None, aegis=None):
+    """Unknown coverage is not a draw. Only audited pickup records count."""
+    net_towers = net_aegis = None
+    if towers is not None:
+        seen = set()
+        net_towers = 0
+        for change in towers:
+            owner, handles, events = change["owner"], change["handles"], change["deaths"]
+            require(owner in (2, 3) and len(handles) == len(events), "unmatched tower death")
+            for handle in handles:
+                require(handle not in seen, "duplicate tower handle")
+                seen.add(handle)
+            net_towers += (1 if owner == 3 else -1) * sum(start < t <= end for t, _ in events)
+    if aegis is not None and aegis.get("complete") is True:
+        require(aegis.get("source") and aegis["fromTick"] <= start and aegis["throughTick"] >= end,
+                "unverified Aegis coverage")
+        ids = set()
+        net_aegis = 0
+        for item in aegis["pickups"]:
+            require(item["kind"] == "pickup" and item["team"] in (2, 3) and item["id"]
+                    and item["id"] not in ids, "invalid or repeated Aegis pickup")
+            ids.add(item["id"])
+            if start < item["tick"] <= end:
+                net_aegis += 1 if item["team"] == 2 else -1
+    success = any(v is not None and v >= 1 for v in (net_towers, net_aegis))
+    return net_towers, net_aegis, True if success else (None if None in (net_towers, net_aegis) else False)
+
+
+def score(row):
+    periods = row["periods"]
+    require([p["minute"] for p in periods] == list(MINUTES), "incomplete intervals")
+    def nw(p):
+        a = p["scores"]["all"]
+        delta = a["values"][0][0] - a["values"][1][0]
+        require(delta == a["delta"][0], "bad NW result")
+        return delta
+    g10, g25 = nw(periods[1]), nw(periods[-1])
+    start, end = periods[1]["tick"], periods[-1]["tick"]
+    require(0 < end-start and abs(end-start-27000) < 30, "wrong interval")
+    tower, aegis, converted = objectives(start, end, row.get("towerEvidence"), row.get("aegisEvidence"))
+    return dict(G10=g10, G25=g25, change=g25-g10, netTowers=tower, netAegis=aegis,
+                numericPass=g25 >= 2500, conversionPass=g25 >= 2500 and g25 >= g10 and converted)
+
+
+def evaluate_batch(rows):
+    """Supply the complete chronological ledger, beginning at the frozen batch start."""
+    require(bool(rows), "empty batch")
+    if rows[0]["standard"] == LEGACY:
+        return evaluate_legacy(rows)
+    valid, ids = [], set()
+    for j, r in enumerate(rows):
+        require(r["round"] == rows[0]["round"] + j and r["batchStart"] == rows[0]["round"],
+                "missing round or shifted batch")
+        require(r["standard"] == STANDARD and all(r[k] == rows[0][k] for k in
+                ("code", "clientBuild", "settings")), "mixed batch")
+        require(type(r["qualified"]) is bool, "qualification pending")
+        if not r["qualified"]:
+            require(r.get("exclusion"), "missing exclusion reason")
+            continue
+        require(len(valid) < 5, "batch frozen at five valid games")
+        require(r["matchId"] and r["matchId"] not in ids, "duplicate or missing match")
+        ids.add(r["matchId"])
+        require(r["settings"]["lanes"] == r["observedLanes"], "wrong lanes")
+        if r.get("aegisEvidence") is not None:
+            require(r["aegisEvidence"]["matchId"] == r["matchId"], "wrong pickup review")
+        checks = score(r)
+        require(all(r[k] == v and type(r[k]) is type(v) for k, v in checks.items()), "stale score")
+        valid.append(r)
+    passed = sum(r["numericPass"] for r in valid)
+    converted = sum(r["conversionPass"] is True for r in valid)
+    reviewed = sum(r.get("fullReview") is True and isinstance(r.get("unresolvedFaults"), list)
+                   and isinstance(r.get("seriousFaults"), list) and r.get("pendingReview") == []
+                   for r in valid)
+    clean = reviewed == 5 and all(not r["unresolvedFaults"] and not r["seriousFaults"] for r in valid)
+    return dict(rounds=[r["round"] for r in valid], qualified=len(valid), numericPasses=passed,
+                conversions=converted, conversionPending=[r["round"] for r in valid if r["conversionPass"] is None],
+                reviewedCount=reviewed, behaviorPass=clean, stagePass=passed >= 4 and converted >= 3 and clean)
+
 MINUTES = (5, 10, 15, 20, 25)
 LANES = ("top", "mid", "bottom")
 MONEY = ("CreepKill", "NeutralKill", "SummonKill", "HeroKill", "Bounty", "Other", "TotalEarned")
@@ -93,19 +229,28 @@ def calculate(root, minutes=MINUTES):
             ref = next(z for z in b["cutoffs"] if z["minute"] == c["minute"])
             require(c["tick"] == ref["tick"] and all(scores[l]["delta"][:4] == ref["lanes"][l]["delta"]
                                                        for l in LANES), "opening check failed")
-    return dict(round=b["round"], matchId=mid, code=b["playedCode"], clientBuild=b["client"]["build"],
+    result = dict(round=b["round"], matchId=mid, code=b["playedCode"], clientBuild=b["client"]["build"],
                 observedLanes=lanes, vector=["NW", "earnedXP", "LH", "deny", "creepGold"],
                 periods=periods, harass=harass, standard=STANDARD,
                 numericPass=(periods[-1]["scores"]["all"]["delta"][0] >= 2500 if minutes == MINUTES else None))
 
+    if minutes == MINUTES:
+        result["towerEvidence"] = tower_evidence(raw, meta, periods[1]["tick"], periods[-1]["tick"])
+        if (root / "aegis-review.json").exists():
+            evidence = read("aegis-review")
+            require(evidence["matchId"] == mid, "wrong pickup review")
+            result["aegisEvidence"] = evidence
+        result.update(score(result))
+    return result
 
-def evaluate_batch(rows):
+
+def evaluate_legacy(rows):
     """Chronological entries including excluded trials since the current version began."""
     require(bool(rows), "empty batch")
     valid = []
     for j, row in enumerate(rows):
         require(row["round"] == rows[0]["round"] + j, "missing or repeated round")
-        require(row["standard"] == STANDARD and all(row[k] == rows[0][k] for k in
+        require(row["standard"] == LEGACY and all(row[k] == rows[0][k] for k in
                 ("code", "clientBuild", "settings")), "mixed batch")
         require(type(row["qualified"]) is bool, "qualification unknown")
         if not row["qualified"]:
