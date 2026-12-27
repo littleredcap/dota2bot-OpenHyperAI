@@ -2,16 +2,18 @@
 
 Usage: python -B scripts/calculate_mirror_lane.py TRIAL_DIR [xp/state.tsv]
 Call evaluate_batch(rows) with chronological results after annotating each
-with qualified (bool) and unresolvedFaults (list of confirmed open faults).
+with qualified (bool), settings (fixed verified match conditions),
+fullReview (all five heroes over 0–600) and unresolvedFaults (list).
 """
 import json
 from pathlib import Path
 import re
 import sys
+from statistics import median
 
 
-STANDARD = "wk-ss-mirror-kills-v1"
-FIRST_ROUND = 358
+STANDARD = "team-xp-mirror-medians-v2"
+FIRST_ROUND = 472
 NAMES = {"Sniper": "sniper", "DragonKnight": "dragon_knight",
          "SkeletonKing": "skeleton_king", "ShadowShaman": "shadow_shaman",
          "Warlock": "warlock"}
@@ -96,6 +98,11 @@ def score_side(heroes, row, cutoff, kills):
     pair = [players[heroes[name]["ledger_slot"]] for name in PAIR]
     result = {key: sum(p[field] for p in pair) for key, field in FIELDS.items()}
     result["teamNetWorth"] = sum(p["m_iNetWorth"] for p in players)
+    result["teamEarnedXP"] = sum(p["m_iTotalEarnedXP"] for p in players)
+    result["sniperNW"] = players[heroes["Sniper"]["ledger_slot"]]["m_iNetWorth"]
+    result["dkWarlockNW"] = sum(players[heroes[name]["ledger_slot"]]["m_iNetWorth"]
+                                for name in ("DragonKnight", "Warlock"))
+    require(result["teamEarnedXP"] == cutoff["team"][str(row["team"])][1], "team XP mismatch")
     result["kills"] = sum(kills[int(heroes[name]["hero_handle"])] for name in PAIR)
     result["teamKills"] = sum(kills[int(h["hero_handle"])] for h in heroes.values())
     require(result["teamNetWorth"] == cutoff["team"][str(row["team"])][0], "team NW mismatch")
@@ -113,15 +120,29 @@ def first_common_tick(ledgers, seconds):
 
 
 def score_delta(xy, tdx):
-    keys = (*FIELDS, "teamNetWorth", "kills", "teamKills")
+    keys = (*FIELDS, "teamNetWorth", "teamEarnedXP", "sniperNW", "dkWarlockNW", "kills", "teamKills")
     require(all(type(side.get(k)) is int for side in (xy, tdx) for k in keys),
             "missing or invalid mirror score")
+    for side in (xy, tdx):
+        require(side["teamNetWorth"] == side["netWorth"] + side["sniperNW"] + side["dkWarlockNW"],
+                "mirror groups must cover team NW")
     return {k: xy[k] - tdx[k] for k in keys}
 
 
 def numeric_pass(delta):
-    return (delta["netWorth"] >= 0 and delta["m_iCreepKillGold"] >= 0
-            and delta["kills"] >= 0 and delta["teamNetWorth"] > 0)
+    return delta["teamNetWorth"] > 0 and delta["teamEarnedXP"] >= 0 and delta["netWorth"] >= -200
+
+
+def summarize_numeric(deltas):
+    """All five games enter every median, including a missed single-game gate."""
+    passed = sum(numeric_pass(d) for d in deltas)
+    medians = {}
+    if len(deltas) == 5:
+        medians = {k: median(d[k] for d in deltas)
+                   for k in ("teamNetWorth", "sniperNW", "dkWarlockNW", "netWorth")}
+    ok = (passed >= 4 and bool(medians) and medians["teamNetWorth"] >= 1500
+          and min(medians.values()) >= 0)
+    return dict(numericPasses=passed, medians=medians, numericBatchPass=ok)
 
 
 def calculate(brief, ledgers, entry, player_rows):
@@ -162,6 +183,7 @@ def evaluate_batch(rows):
     if rows:
         last = rows[-1]
         key = last["code"], last["clientBuild"], STANDARD
+        settings = last.get("settings")
         expected = last["round"]
         seen = set()
         for row in reversed(rows):
@@ -181,7 +203,11 @@ def evaluate_batch(rows):
             if row.get("qualified") is not True:
                 reviewed = False
                 continue
+            if not settings or row.get("settings") != settings:
+                break
             if len(window) < 5:
+                if row.get("fullReview") is not True:
+                    reviewed = False
                 require([c["minute"] for c in row["cutoffs"]] == [5, 10],
                         "missing or misordered mirror cutoffs")
                 for cutoff in row["cutoffs"]:
@@ -189,11 +215,12 @@ def evaluate_batch(rows):
                     require(delta == cutoff["delta"], "inconsistent mirror delta")
                 require(numeric_pass(delta) is row["numericPass"], "inconsistent 10-minute result")
                 window.append(row)
-    passed = sum(r["numericPass"] for r in window)
+    stats = summarize_numeric([r["cutoffs"][-1]["delta"] for r in window])
+    behavior_ok = len(window) == 5 and reviewed and not faults
     return dict(standard=STANDARD, rounds=[r["round"] for r in reversed(window)],
-                qualified=len(window), numericPasses=passed, reviewed=reviewed,
-                unresolvedFaults=faults,
-                stagePass=len(window) == 5 and passed >= 4 and reviewed and not faults)
+                qualified=len(window), reviewed=reviewed, unresolvedFaults=faults,
+                behaviorPass=behavior_ok, stagePass=stats["numericBatchPass"] and behavior_ok,
+                **stats)
 
 
 def main(args):

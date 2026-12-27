@@ -31,7 +31,7 @@ def trial():
         brief["cutoffs"].append(cutoff)
         for side, offset in (("3", 5), ("2", 0)):
             wk, ss, team = records[side][j]
-            cutoff["team"][side] = [team]
+            cutoff["team"][side] = [team, wk[1] + ss[1] + 3]
             remaining = team - wk[0] - ss[0]
             players = [None] * 5
             for i, name in enumerate(("Warlock", "ShadowShaman", "DragonKnight", "Sniper", "SkeletonKing")):
@@ -60,16 +60,20 @@ def trial():
     return brief, ledgers, entry, lines
 
 
-def history(*passes, start=358):
+def history(*passes, start=472):
     rows = []
     for n, passed in enumerate(passes, start):
         row = mirror.calculate(*trial())
-        row.update(round=n, matchId=str(n), historical=n<358, qualified=True,
+        row.update(round=n, matchId=str(n), historical=n<472, qualified=True, settings="fixed", fullReview=True,
                    unresolvedFaults=[], numericPass=passed)
+        ten = row["cutoffs"][-1]
+        for key in ("teamNetWorth", "sniperNW"):
+            ten["xy"][key] += 144
+            ten["delta"][key] += 144
         if not passed:
             ten = row["cutoffs"][-1]
-            ten["tdx"]["m_iCreepKillGold"] = ten["xy"]["m_iCreepKillGold"] + 1
-            ten["delta"]["m_iCreepKillGold"] = -1
+            ten["tdx"]["teamEarnedXP"] = ten["xy"]["teamEarnedXP"] + 1
+            ten["delta"]["teamEarnedXP"] = -1
         rows.append(row)
     return rows
 
@@ -91,9 +95,9 @@ class MirrorScores(unittest.TestCase):
         self.assertTrue(result["historical"] and result["numericPass"])
         five, ten = result["cutoffs"]
         self.assertEqual(five["delta"], dict(netWorth=243, earnedXP=108, lastHits=5,
-                         denies=-2, m_iCreepKillGold=387, teamNetWorth=584, kills=0, teamKills=0))
+                         denies=-2, m_iCreepKillGold=387, teamEarnedXP=108, sniperNW=341, dkWarlockNW=0, teamNetWorth=584, kills=0, teamKills=0))
         self.assertEqual(ten["delta"], dict(netWorth=399, earnedXP=380, lastHits=9,
-                         denies=4, m_iCreepKillGold=863, teamNetWorth=1356, kills=0, teamKills=0))
+                         denies=4, m_iCreepKillGold=863, teamEarnedXP=380, sniperNW=957, dkWarlockNW=0, teamNetWorth=1356, kills=0, teamKills=0))
         self.assertEqual((ten["xy"]["m_iCreepKillGold"], ten["tdx"]["m_iCreepKillGold"]),
                          (2074, 1211))
 
@@ -141,20 +145,20 @@ class MirrorScores(unittest.TestCase):
                 mirror.calculate(brief, ledgers + earlier, entry, lines)
 
     def test_only_ten_minutes_and_exact_ties(self):
-        delta = dict(netWorth=0, m_iCreepKillGold=0, teamNetWorth=1, kills=0)
+        delta = dict(netWorth=-200, teamEarnedXP=0, teamNetWorth=1)
         self.assertTrue(mirror.numeric_pass(delta))
         for field in delta:
             self.assertFalse(mirror.numeric_pass({**delta, field: delta[field]-1}))
         brief, ledgers, entry, lines = trial()
         ledgers[-1]["players"][brief["hero10"]["1"]["ledger_slot"]]["m_iCreepKillGold"] = 0
-        self.assertFalse(mirror.calculate(brief, ledgers, entry, lines)["numericPass"])
+        self.assertTrue(mirror.calculate(brief, ledgers, entry, lines)["numericPass"])
 
     def test_pair_kills_only_at_ten_minutes(self):
         brief, ledgers, entry, lines = trial()
         lines[-1] = lines[-1].replace("0009.m_iKills=0", "0009.m_iKills=2").replace("0003.m_iKills=0", "0003.m_iKills=6")
         lines.append(lines[-1].replace("22410\t", "22440\t").replace("0001.m_iKills=0", "0001.m_iKills=3"))
         result = mirror.calculate(brief, ledgers, entry, lines)
-        self.assertFalse(result["numericPass"])
+        self.assertTrue(result["numericPass"])
         self.assertEqual(result["cutoffs"][-1]["delta"]["kills"], -2)
         self.assertEqual(result["cutoffs"][-1]["delta"]["teamKills"], 4)
         lines[1] = lines[1].replace("0001.m_iKills=0", "0001.m_iKills=1").replace("0004.m_iKills=0", "0004.m_iKills=1")
@@ -170,23 +174,43 @@ class MirrorScores(unittest.TestCase):
     def test_four_wins_must_be_the_same_four(self):
         rows = history(True, True, True, True, False)
         ten = rows[0]["cutoffs"][-1]
-        ten["tdx"].update(kills=1, teamKills=1)
-        ten["delta"].update(kills=-1, teamKills=-1)
+        ten["xy"]["netWorth"] = ten["tdx"]["netWorth"] - 201
+        ten["xy"]["dkWarlockNW"] += 600
+        ten["delta"] = mirror.score_delta(ten["xy"], ten["tdx"])
         rows[0]["numericPass"] = False
         self.assertFalse(mirror.evaluate_batch(rows)["stagePass"])
 
 
 class MirrorBatch(unittest.TestCase):
+    def test_full_window_medians_and_review(self):
+        rows = history(True, True, True, True, False)
+        result = mirror.evaluate_batch(rows)
+        self.assertTrue(result["stagePass"])
+        self.assertEqual(result["medians"]["teamNetWorth"], 1500)
+        for key in ("teamNetWorth", "sniperNW", "dkWarlockNW", "netWorth"):
+            ds = [dict(r["cutoffs"][-1]["delta"]) for r in rows]
+            for i in (0, 1, 4):
+                ds[i][key] = 1499 if key == "teamNetWorth" else -1
+            self.assertFalse(mirror.summarize_numeric(ds)["numericBatchPass"])
+        rows[-1]["fullReview"] = False
+        self.assertFalse(mirror.evaluate_batch(rows)["stagePass"])
+        rows[-1]["fullReview"] = True
+        rows[-1]["unresolvedFaults"] = ["severe"]
+        self.assertFalse(mirror.evaluate_batch(rows)["stagePass"])
+        rows[-1]["unresolvedFaults"] = []
+        rows[1]["settings"] = "different difficulty"
+        self.assertEqual(mirror.evaluate_batch(rows)["qualified"], 3)
+
     def test_latest_five_only(self):
         rows = history(True, True, True, True, False, False)
         self.assertFalse(mirror.evaluate_batch(rows[:4])["stagePass"])
         self.assertTrue(mirror.evaluate_batch(rows[:5])["stagePass"])
         result = mirror.evaluate_batch(rows)
-        self.assertEqual((result["rounds"], result["numericPasses"]), (list(range(359,364)), 3))
+        self.assertEqual((result["rounds"], result["numericPasses"]), (list(range(473,478)), 3))
         self.assertFalse(result["stagePass"])
 
     def test_old_rounds_and_mixed_code_build_or_standard_cannot_pass(self):
-        rows = history(*([True] * 5), start=357)
+        rows = history(*([True] * 5), start=471)
         self.assertEqual(mirror.evaluate_batch(rows)["qualified"], 4)
         for field, value in (("standard", "old"), ("code", "c"*40), ("clientBuild", 7028)):
             rows = history(*([True] * 6))
