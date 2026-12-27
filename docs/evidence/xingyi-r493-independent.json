@@ -1,0 +1,505 @@
+{
+  "round": 493,
+  "matchId": "9173216049",
+  "code": "fdcbdead486f3db5df7150f42df045118e9a94b2",
+  "build": 7052,
+  "batchStart": 492,
+  "settingsHash": "3ead4837c8e8d145472716951b26a083242ed3279d03c9d83869309230affe7d",
+  "horn": 4358,
+  "cutoffs": [
+    22380,
+    31380,
+    40380,
+    49380
+  ],
+  "segments": {
+    "10-15": {
+      "NetWorth": -300,
+      "CreepKillGold": 378,
+      "BuildingGold": 0,
+      "HeroKillGold": -171,
+      "TotalEarnedXP": 114
+    },
+    "15-20": {
+      "NetWorth": 3120,
+      "CreepKillGold": 129,
+      "BuildingGold": 950,
+      "HeroKillGold": 2295,
+      "TotalEarnedXP": 3812
+    },
+    "20-25": {
+      "NetWorth": 934,
+      "CreepKillGold": 532,
+      "BuildingGold": 250,
+      "HeroKillGold": -112,
+      "TotalEarnedXP": 1475
+    },
+    "10-25": {
+      "NetWorth": 3754,
+      "CreepKillGold": 1039,
+      "BuildingGold": 1200,
+      "HeroKillGold": 2012,
+      "TotalEarnedXP": 5401
+    }
+  },
+  "groups": [
+    {
+      "start": 23256,
+      "end": 23820,
+      "flags": [
+        {
+          "kind": "checkConversion",
+          "start": 23256,
+          "end": 23820,
+          "observedUntil": 25620,
+          "seconds": [
+            629.933,
+            648.733
+          ]
+        },
+        {
+          "kind": "deepWithoutCarry",
+          "start": 23310,
+          "end": 23400,
+          "seconds": [
+            631.733,
+            634.733
+          ]
+        }
+      ],
+      "anchor": 629.933,
+      "span": [
+        629.933,
+        648.733
+      ],
+      "deaths20": [
+        [
+          629.933,
+          7
+        ],
+        [
+          639.667,
+          3
+        ],
+        [
+          648.733,
+          5
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        518,
+        267,
+        0,
+        0,
+        129
+      ],
+      "enemyCreeps60": 20,
+      "withoutDirectHeroLastHit60": 8,
+      "classification": "合理失败",
+      "assessment": "两路各有交战。龙骑与火枪击杀，敌方先后TP后双辅助也阵亡，未能立即拆塔。"
+    },
+    {
+      "start": 32612,
+      "end": 33302,
+      "flags": [
+        {
+          "kind": "checkConversion",
+          "start": 32612,
+          "end": 33064,
+          "observedUntil": 34864,
+          "seconds": [
+            941.8,
+            956.867
+          ]
+        },
+        {
+          "kind": "checkConversion",
+          "start": 33064,
+          "end": 33302,
+          "observedUntil": 35102,
+          "seconds": [
+            956.867,
+            964.8
+          ]
+        }
+      ],
+      "anchor": 941.8,
+      "span": [
+        941.8,
+        964.8
+      ],
+      "deaths20": [
+        [
+          941.8,
+          7
+        ],
+        [
+          956.867,
+          9
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        2189,
+        0,
+        339,
+        0,
+        54
+      ],
+      "enemyCreeps60": 37,
+      "withoutDirectHeroLastHit60": 28,
+      "classification": "有效",
+      "assessment": "上路双人先倒，后到的火枪和王等人完成反打。保住防线但没有拆塔。"
+    },
+    {
+      "start": 34948,
+      "end": 36450,
+      "flags": [
+        {
+          "kind": "areaControl",
+          "start": 34948,
+          "end": 34948,
+          "source": "npc_dota_hero_warlock",
+          "effect": "modifier_stunned",
+          "targets": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "seconds": [
+            1019.667,
+            1019.667
+          ]
+        },
+        {
+          "kind": "drawdown",
+          "start": 35040,
+          "end": 36450,
+          "loss": 3031,
+          "seconds": [
+            1022.733,
+            1069.733
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 35056,
+          "end": 35210,
+          "seconds": [
+            1023.267,
+            1028.4
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 35136,
+          "end": 35314,
+          "seconds": [
+            1025.933,
+            1031.867
+          ]
+        }
+      ],
+      "anchor": 1019.667,
+      "span": [
+        1019.667,
+        1069.733
+      ],
+      "deaths20": [
+        [
+          1023.267,
+          3
+        ],
+        [
+          1025.933,
+          1
+        ],
+        [
+          1028.4,
+          0
+        ],
+        [
+          1031.867,
+          2
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        610,
+        141,
+        271,
+        0,
+        815
+      ],
+      "enemyCreeps60": 33,
+      "withoutDirectHeroLastHit60": 26,
+      "classification": "决策错误",
+      "assessment": "五人同被晕，接触后20秒内四死，约一分钟回落3031。远程没有留出独立火力位置。"
+    },
+    {
+      "start": 42202,
+      "end": 42202,
+      "flags": [
+        {
+          "kind": "areaControl",
+          "start": 42202,
+          "end": 42202,
+          "source": "npc_dota_hero_dragon_knight",
+          "effect": "modifier_stunned",
+          "targets": [
+            1,
+            2,
+            4
+          ],
+          "seconds": [
+            1261.467,
+            1261.467
+          ]
+        }
+      ],
+      "anchor": 1261.467,
+      "span": [
+        1261.467,
+        1261.467
+      ],
+      "deaths20": [
+        [
+          1266.8,
+          8
+        ],
+        [
+          1270.733,
+          7
+        ],
+        [
+          1275.467,
+          6
+        ],
+        [
+          1275.467,
+          4
+        ]
+      ],
+      "buildings60": [
+        [
+          1293.133,
+          3
+        ]
+      ],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        2057,
+        761,
+        327,
+        820,
+        683
+      ],
+      "enemyCreeps60": 25,
+      "withoutDirectHeroLastHit60": 16,
+      "classification": "有效",
+      "assessment": "前排三人受控后火枪、小Y反手，20秒三杀换一人及重生，随后取得中二。"
+    },
+    {
+      "start": 45030,
+      "end": 46830,
+      "flags": [
+        {
+          "kind": "drawdown",
+          "start": 45030,
+          "end": 46830,
+          "loss": 3966,
+          "seconds": [
+            1355.733,
+            1415.733
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 45094,
+          "end": 45402,
+          "seconds": [
+            1357.867,
+            1368.133
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 45102,
+          "end": 45952,
+          "seconds": [
+            1358.133,
+            1386.467
+          ]
+        }
+      ],
+      "anchor": 1355.733,
+      "span": [
+        1355.733,
+        1415.733
+      ],
+      "deaths20": [
+        [
+          1357.867,
+          3
+        ],
+        [
+          1358.133,
+          4
+        ],
+        [
+          1368.133,
+          2
+        ],
+        [
+          1372.8,
+          7
+        ]
+      ],
+      "buildings60": [
+        [
+          1390.067,
+          2
+        ]
+      ],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        457,
+        0,
+        684,
+        64,
+        89
+      ],
+      "enemyCreeps60": 28,
+      "withoutDirectHeroLastHit60": 25,
+      "classification": "决策错误",
+      "assessment": "下路王和双辅助先接战，火枪来晚、龙骑在上，60秒内回落3966，丢下一。"
+    },
+    {
+      "start": 47916,
+      "end": 48714,
+      "flags": [
+        {
+          "kind": "conversionCensored",
+          "start": 47916,
+          "end": 48294,
+          "observedUntil": 49380,
+          "seconds": [
+            1451.933,
+            1464.533
+          ]
+        },
+        {
+          "kind": "conversionCensored",
+          "start": 48212,
+          "end": 48714,
+          "observedUntil": 49380,
+          "seconds": [
+            1461.8,
+            1478.533
+          ]
+        },
+        {
+          "kind": "conversionCensored",
+          "start": 48294,
+          "end": 48714,
+          "observedUntil": 49380,
+          "seconds": [
+            1464.533,
+            1478.533
+          ]
+        },
+        {
+          "kind": "conversionCensored",
+          "start": 48606,
+          "end": 48714,
+          "observedUntil": 49380,
+          "seconds": [
+            1474.933,
+            1478.533
+          ]
+        }
+      ],
+      "anchor": 1451.933,
+      "span": [
+        1451.933,
+        1478.533
+      ],
+      "deaths20": [
+        [
+          1451.933,
+          6
+        ],
+        [
+          1457.067,
+          3
+        ],
+        [
+          1460.467,
+          4
+        ],
+        [
+          1461.8,
+          7
+        ],
+        [
+          1464.533,
+          8
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 48.8,
+      "directDamage20": [
+        3440,
+        1148,
+        464,
+        401,
+        283
+      ],
+      "enemyCreeps60": 22,
+      "withoutDirectHeroLastHit60": 17,
+      "classification": "有效",
+      "assessment": "守中转反击，失去两辅助和一次重生，杀敌五人，后续目标观察不足60秒。"
+    }
+  ],
+  "note": "Postgame only. Fixed Sniper carry proxy. Creep deaths without direct hero credit include summons and denies. Verify visibility and opportunity manually.",
+  "batchMedians": {
+    "10-15": {
+      "NetWorth": 2142.5,
+      "CreepKillGold": 1092.5,
+      "BuildingGold": 475.0,
+      "HeroKillGold": 653.5,
+      "TotalEarnedXP": 2961.5
+    },
+    "15-20": {
+      "NetWorth": -175.5,
+      "CreepKillGold": -88.5,
+      "BuildingGold": 237.5,
+      "HeroKillGold": -223.0,
+      "TotalEarnedXP": 604.5
+    },
+    "20-25": {
+      "NetWorth": 1912.0,
+      "CreepKillGold": 589.5,
+      "BuildingGold": 750.0,
+      "HeroKillGold": 926.5,
+      "TotalEarnedXP": 2781.5
+    },
+    "10-25": {
+      "NetWorth": 3879.0,
+      "CreepKillGold": 1593.5,
+      "BuildingGold": 1462.5,
+      "HeroKillGold": 1357.0,
+      "TotalEarnedXP": 6347.5
+    }
+  },
+  "medianRounds": [
+    492,
+    493
+  ]
+}
