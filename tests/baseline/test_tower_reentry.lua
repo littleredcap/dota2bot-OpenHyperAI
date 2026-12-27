@@ -179,5 +179,82 @@ for _,case in ipairs(cases) do
     end
     if not ok then failures=failures+1;print('tower handoff failed',case[1],started and #x.movements() or x) end
 end
+-- R475. Position samples at 481.2, after the tower release at 480.8.
+-- Synthetic attack order between 481.033 and 481.700, visible tower,
+-- tower range and nonlethal attack. No claim of tick-perfect orders.
+local function approach475(hero)
+    local x=scene()
+    x.clock,x.hit=481.2,480.333
+    local b=x.bot.v
+    b.name,b.x,b.y,b.hp,b.maxhp=hero,-5655,5135,975,1040
+    x.target.v.x,x.target.v.y,x.target.v.hp=-5401,5441,191
+    x.tower.v.x,x.tower.v.y=-5275,6036
+    x.nearby={x.unit{pid=-1,team=3,x=-5717,y=5274,hp=236},x.unit{pid=-1,team=3,x=-5507,y=5507,hp=69}}
+    x.friendly={x.unit{pid=-1,team=2,x=-5740,y=5186,hp=258}}
+    x.bot.GetAssignedLane=function()return x.env.LANE_TOP end
+    x.env.BOT_ACTION_TYPE_IDLE,x.env.BOT_ACTION_TYPE_NONE=1,0
+    return x
+end
+local count475=0
+local function check475(label,ok)
+    count475=count475+1
+    if not ok then failures=failures+1;print('R475 failed',label) end
+end
+local dk='npc_dota_hero_dragon_knight'
+for _,hero in ipairs({dk,'npc_dota_hero_skeleton_king','npc_dota_hero_sven'})do
+    local x=approach475(hero)
+    local emergency,r=x.j.ShouldDisengageLane(x.bot)
+    local picked=not emergency and r.laneExit and r.laneExit.reason=='tower-reentry'
+        and x.roam.GetDesire()==1.10 and #x.actions==0
+    if picked then
+        x.bot.v.mode,x.bot.v.action,x.bot.v.target=16,1,nil
+        x.roam.OnStart()
+        x.clock=x.clock+.033
+        x.roam.Think()
+        local leg=x.bot.publicLaneRetreat
+        picked=leg and leg.requiresClearance and #x.movements()==1
+            and x.env.GetUnitToLocationDistance(x.tower,leg.destination)>x.env.GetUnitToUnitDistance(x.tower,x.bot)
+        x.clock=x.clock+.033;x.bot.v.action=2
+        x.roam.Think()
+    end
+    check475(hero,picked and #x.movements()==1)
+end
+for _,case in ipairs({
+    {'no recent hit',function(x)x.hit=nil end},
+    {'old shot',function(x)x.hit=479 end},
+    {'kill',function(x)x.target.v.hp=20 end},
+    {'in reach',function(x)x.target.v.x,x.target.v.y=-5630,5210 end},
+    {'ranged',function(x)x.bot.v.range=500 end},
+    {'no lane',function(x)x.nearby={};x.friendly={} end},
+    {'outside',function(x)x.target.v.x=-6500 end},
+    {'busy',function(x)x.bot.v.queued=1 end},
+    {'swing',function(x)x.bot.v.activity=1503 end},
+    {'casting',function(x)x.bot.v.casting=true end},
+    {'hidden',function(x)x.tower.v.hidden=true;x.tower.GetLocation=forbidden end},
+    {'no target',function(x)x.bot.v.target=nil end},
+    {'mid',function(x)x.bot.GetAssignedLane=function()return x.env.LANE_MID end end},
+    {'ready hit',function(x)x.nearby[1].v.hp=20 end},
+    {'ready deny',function(x)x.friendly[1].v.hp=20 end},
+})do
+    local x=approach475(dk)
+    case[2](x)
+    check475(case[1],x.roam.GetDesire()==0 and not x.bot.publicLaneRetreat and #x.actions==0)
+end
+for _,case in ipairs({
+    {'recheck hidden',function(x)x.target.v.hidden=true end},
+    {'recheck lethal hit',function(x)x.target.v.hp=20 end},
+    {'recheck tower down',function(x)x.tower.v.dead=true end},
+    {'recheck replacement',function(x)x.bot.v.target=x.nearby[1] end},
+    {'recheck queue',function(x)x.bot.v.queued=1 end},
+})do
+    local x=approach475(dk)
+    local picked=x.roam.GetDesire()==1.10
+    if picked then
+        x.bot.v.mode,x.bot.v.action,x.bot.v.target=16,1,nil
+        x.roam.OnStart()
+        x.clock=x.clock+.033;case[2](x);x.roam.Think()
+    end
+    check475(case[1],picked and #x.movements()==0 and not x.bot.publicLaneRetreat)
+end
 assert(failures==0,failures)
-print(string.format('Tower reentry: %d passed, 0 failed',#protected+4+#cases))
+print(string.format('Tower reentry: %d passed, 0 failed',#protected+4+#cases+count475))

@@ -186,7 +186,8 @@ def adapt(relative,raw):
                           ('compatibility_tower_reentry_handoff.json','tower-reentry-handoff'),
                           ('compatibility_mid_field_exposure.json','mid-field-exposure'),
                           ('compatibility_lost_control_intercept.json','lost-control-intercept'),
-                          ('compatibility_mid_field_continuation.json','mid-field-continuation')]:
+                          ('compatibility_mid_field_continuation.json','mid-field-continuation'),
+                          ('compatibility_shared_tower_reentry.json','shared-tower-reentry')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1

@@ -4818,13 +4818,14 @@ local function laneTradeExit(bot,risk,at,selected)
         or pursuitSafetyCandidate(bot,risk,at,selected)
         or towerReturnSafetyCandidate(bot,risk,at,selected)
     if exit then return sideSafetyIntent(exit) end
-    -- Preserve the separate pre-control/tower-reentry pilot admission.
-    -- Ordinary survival below does not require a creep or a hero whitelist.
-    if eligibleForTradeRetreat(bot,at) and not risk.disengage
+    -- Re-entering tower fire is a side-lane safety decision. Only
+    -- the separate pre-control trade still uses the pilot roster.
+    if not risk.disengage
         and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)
         and not J.HasAbilityCommitment(bot) then
         local reentry=towerReentry(bot,at,selected)
-        local reason=initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve,nil,reentry)
+        local reason=(reentry or eligibleForTradeRetreat(bot,at))
+            and initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve,nil,reentry)
         if reason then
             local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)
             if point then return sideSafetyIntent({destination=point,

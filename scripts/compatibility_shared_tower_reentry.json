@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "fee84d232b3b0e82fc10ff80158018638762898c",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "bc7611f6ded330584468d7a5dbf44d5f96f5896402816317a83aa30434a73697",
+      "resultSha256": "22546fc2bd08cc81c9e9b4444bb618021c701c9e016159caf880ee9a2c51e18c",
+      "issues": [
+        "R475 480.8-488.733: evaluate the existing recent-hit tower reentry guard for every side-lane melee actor, independently of proactive trade eligibility."
+      ],
+      "operations": [
+        {
+          "startLine": 4820,
+          "before": [
+            "    -- Preserve the separate pre-control/tower-reentry pilot admission.\r\n",
+            "    -- Ordinary survival below does not require a creep or a hero whitelist.\r\n",
+            "    if eligibleForTradeRetreat(bot,at) and not risk.disengage\r\n"
+          ],
+          "after": [
+            "    -- Re-entering tower fire is a side-lane safety decision. Only\r\n",
+            "    -- the separate pre-control trade still uses the pilot roster.\r\n",
+            "    if not risk.disengage\r\n"
+          ]
+        },
+        {
+          "startLine": 4826,
+          "before": [
+            "        local reason=initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve,nil,reentry)\r\n"
+          ],
+          "after": [
+            "        local reason=(reentry or eligibleForTradeRetreat(bot,at))\r\n",
+            "            and initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve,nil,reentry)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
