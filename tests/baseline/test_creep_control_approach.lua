@@ -881,6 +881,103 @@ test('newly ready coordinated control cannot be interrupted',function()
  s.bot.v.active={IsInAbilityPhase=function()return true end}
  repeatHandoff(s,1,true);assert(#s.movements()==0)
 end)
+-- R472 503.367. Public HP, range and budget from the pursuit log.
+-- Controlled straight approach and learned hex. The stale target traps
+-- hidden reads. Only the visible interceptor contributes control data.
+local function blindWalk(full)
+ local s=lostChase(full)
+ local b,u=s.bot.v,s.dk.v
+ b.x,b.y,b.hp,b.maxhp,b.move,b.interval,b.regen=-4043,5350,458,860,345,1.5,11
+ u.name,u.pid,u.x,u.y,u.mana,u.range,u.move='npc_dota_hero_shadow_shaman',8,b.x+491,b.y,491,400,345
+ s.tail=dofile('tests/baseline/patch742_fixture.lua')('shadow_shaman').ability('shadow_shaman_voodoo')
+ s.tail.level=1;s.tail.GetCooldownTimeRemaining=forbidden
+ s.minion,s.hero=0,267
+ s.clock,s.game=503.167,653.667
+ b.x=b.x-65
+ s.j.ShouldDisengageLane(s.bot)
+ b.x=b.x+65;step(s,.2)
+ return s
+end
+local function blindPick(s)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(r.laneExit and r.laneExit.reason=='lost-control-intercept',
+  'expected intercept '..tostring(r.damage)..' '..tostring(r.laneExit and r.laneExit.reason))
+ assert(r.channelControl=='shadow_shaman_voodoo' and r.channelArrival>=0)
+ assert(s.roam.GetDesire()==1.1 and #s.movements()==0)
+end
+for _,action in ipairs({0,1,2})do
+ test('R472 hidden pursuit handoff '..action,function()
+  local s=blindWalk();blindPick(s);receive(s,action)
+  s.roam.Think();assert(#s.movements()==1 and s.bot.publicLaneRetreat)
+  s.roam.Think();assert(#s.movements()==1)
+ end)
+end
+local blindGuards={
+ {'comfortable',function(s)s.bot.v.hp=720 end},
+ {'regen',function(s)s.bot.v.regen=45 end},
+ {'moving away',function(s)s.dk.v.x=s.bot.v.x-491 end},
+ {'no mana',function(s)s.dk.v.mana=0 end},
+ {'active cooldown',function(s)
+   s.bot.publicInterruptCasts.sources[s.j.GetObservedSourceKey(s.bot,s.dk)].untilReady.shadow_shaman_voodoo={at=s.clock+10,level=1}
+ end},
+ {'silenced',function(s)s.dk.v.silenced=true end},
+ {'not learned',function(s)s.tail.level=0 end},
+ {'out of reach',function(s)s.dk.v.x=s.bot.v.x+1800 end},
+ {'controller lost',function(s)s.enemies={} end},
+ {'attack',function(s)s.bot.v.attackTarget=s.dk end},
+ {'cast',function(s)s.bot.v.casting=true end},
+ {'queued',function(s)s.bot.v.queued=1 end},
+ {'channel',function(s)s.bot.v.channel=true end},
+ {'one hit kill',function(s)s.dk.v.hp=1 end},
+ {'last hit',function(s)s.j.HasLaningCreepShot=function()return true end end},
+ {'retarget',function(s)s.bot.v.target=s.dk end},
+ {'stale',function(s)step(s,.6)end},
+}
+for _,g in ipairs(blindGuards)do
+ test('R472 preserves '..g[1],function()
+  local s=blindWalk();g[2](s)
+  local _,r=s.j.ShouldDisengageLane(s.bot)
+  assert(not r.laneExit)
+ end)
+ test('R472 rechecks '..g[1],function()
+  local s=blindWalk();blindPick(s);receive(s,1);g[2](s)
+  s.roam.Think();assert(#s.movements()==0)
+ end)
+end
+test('R472 full visible budget',function()
+ local s=blindWalk(true)
+ s.dk.v.damage=190
+ blindPick(s);s.roam.Think();assert(#s.movements()==1)
+end)
+test('R472 lost intercept does not apply after reappearance',function()
+ local s=blindWalk();blindPick(s);receive(s,1);s.wl.v.hidden=false
+ s.roam.Think();assert(#s.movements()==0)
+end)
+test('R472 no movement sample',function()
+ local s=blindWalk();s.bot.publicLaneThreat=nil
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R472 late move reversal',function()
+ local s=blindWalk();blindPick(s);receive(s,2);s.bot.v.x=s.bot.v.x-80
+ s.roam.Think();assert(#s.movements()==0)
+end)
+test('R472 real budget with light attacks stays native',function()
+ local s=blindWalk(true)
+ local _,r=s.j.ShouldDisengageLane(s.bot)
+ assert(not r.laneExit and r.heroDamage>0)
+end)
+test('R472 direct victim regained and can be hit',function()
+ local s=blindWalk();s.bot.v.target=s.dk;s.bot.v.action=4
+ local _,r=s.j.ShouldDisengageLane(s.bot);assert(not r.laneExit)
+end)
+test('R472 expired control admission cannot issue',function()
+ local s=blindWalk();blindPick(s);step(s,.15);receive(s,1)
+ s.roam.Think();assert(#s.movements()==0)
+end)
+test('R472 distant incoming control projected along our step',function()
+ local s=blindWalk();s.dk.v.x=s.bot.v.x+1075;s.hero=314;s.bot.v.hp=445
+ blindPick(s)
+end)
 if #failed>0 then print(passed..' passed, '..#failed..' failed')end
 if #failed>0 then error(table.concat(failed,'\n'))end
 print('PASS creep control approach '..passed)

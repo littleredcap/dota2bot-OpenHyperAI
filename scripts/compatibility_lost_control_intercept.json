@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "4c6e15883f5e49f4d0753f8de0bc2a12180b4a9b",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "dd6b00e51cfd57e543f2dcf3e0c853154d7a442d4b0aa6fe9564c91fed7fc1e9",
+      "resultSha256": "0df96eecc6a7e3b05f88bc70f47bfeecf19652f5b82bc7dc5a668f9739f325bf",
+      "issues": [
+        "R472 502.167-503.733: while following a fogged target on foot, use fresh motion towards a visible ready controller and the existing low-reserve and control clocks. Keep the same lost pursuit decision and recheck in the single writer."
+      ],
+      "operations": [
+        {
+          "startLine": 3242,
+          "before": [
+            "local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach, closingWalk)\r\n",
+            "    if risk.disengage or bot:GetAttackTarget() or (bot:GetTarget() and not pursuing) or J.IsAttacking(bot)\r\n"
+          ],
+          "after": [
+            "local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach, closingWalk, intercept)\r\n",
+            "    -- A lost pursuit has no usable victim. Only consider a visible\r\n",
+            "    -- controller we are actually approaching, never the stale handle.\r\n",
+            "    if risk.disengage or bot:GetAttackTarget() or (bot:GetTarget() and not pursuing and not intercept) or J.IsAttacking(bot)\r\n"
+          ]
+        },
+        {
+          "startLine": 3256,
+          "before": [],
+          "after": [
+            "            and (not intercept or enemy==intercept)\r\n"
+          ]
+        },
+        {
+          "startLine": 4021,
+          "before": [],
+          "after": [
+            "local function recentLaneMotion(bot,at,origin)\r\n",
+            "    local old=origin or bot.publicLaneThreat\r\n",
+            "    if not old or old.teleporting then return end\r\n",
+            "    if old.at==at then\r\n",
+            "        local exit=old.risk and old.risk.laneExit\r\n",
+            "        old=origin or (exit and (exit.walkOrigin or exit.lostOrigin))\r\n",
+            "    end\r\n",
+            "    if not old or at<=old.at or at-old.at>0.5 then return nil end\r\n",
+            "    local pos=bot:GetLocation()\r\n",
+            "    local dx,dy=pos.x-old.x,pos.y-old.y\r\n",
+            "    local movement=dx*dx+dy*dy\r\n",
+            "    local limit=bot:GetCurrentMovementSpeed()*(at-old.at)+32\r\n",
+            "    if movement<=0 or movement>limit*limit then return nil end\r\n",
+            "    return {at=old.at,x=old.x,y=old.y},pos,dx,dy\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 4028,
+          "before": [
+            "    local old=(picked and picked.walkOrigin) or bot.publicLaneThreat\r\n",
+            "    if not old or old.teleporting then return nil end\r\n",
+            "    if old.at==at then\r\n",
+            "        local exit=old.risk and old.risk.laneExit\r\n",
+            "        old=(picked and picked.walkOrigin) or (exit and exit.walkOrigin)\r\n",
+            "    end\r\n",
+            "    if not old or at<=old.at or at-old.at>0.5 then return nil end\r\n",
+            "    local pos=bot:GetLocation()\r\n",
+            "    local dx,dy=pos.x-old.x,pos.y-old.y\r\n",
+            "    local movement=dx*dx+dy*dy\r\n",
+            "    local limit=bot:GetCurrentMovementSpeed()*(at-old.at)+32\r\n",
+            "    if movement<=0 or movement>limit*limit then return nil end\r\n"
+          ],
+          "after": [
+            "    local old,pos,dx,dy=recentLaneMotion(bot,at,picked and picked.walkOrigin)\r\n",
+            "    if not old then return end\r\n"
+          ]
+        },
+        {
+          "startLine": 4322,
+          "before": [
+            "local function lostPursuit(bot,risk,receipt)\r\n"
+          ],
+          "after": [
+            "local function lostPursuit(bot,risk,receipt,at)\r\n"
+          ]
+        },
+        {
+          "startLine": 4356,
+          "before": [],
+          "after": [
+            "    local origin,pos,dx,dy\r\n",
+            "    if lowTradeReserve(bot,risk) then\r\n",
+            "        origin,pos,dx,dy=recentLaneMotion(bot,at,receipt and receipt.lostOrigin)\r\n",
+            "    end\r\n",
+            "    local control,arrival\r\n"
+          ]
+        },
+        {
+          "startLine": 4363,
+          "before": [],
+          "after": [
+            "            -- An available spell can stop this walk before either\r\n",
+            "            -- side enters attack range. Still check every other source\r\n",
+            "            -- for an immediate kill before yielding to the retreat.\r\n",
+            "            if origin and not control then\r\n",
+            "                local p=enemy:GetLocation()\r\n",
+            "                if (p.x-pos.x)*dx+(p.y-pos.y)*dy>0 then\r\n",
+            "                    local hit,name,eta=imminentLaneControl(bot,risk,nil,true,nil,false,nil,origin,enemy)\r\n",
+            "                    if hit then control,arrival=name,eta end\r\n",
+            "                end\r\n",
+            "            end\r\n"
+          ]
+        },
+        {
+          "startLine": 4379,
+          "before": [],
+          "after": [
+            "    end\r\n",
+            "    if control then\r\n",
+            "        risk.channelControl,risk.channelArrival=control,arrival\r\n",
+            "        return lost,false,origin\r\n"
+          ]
+        },
+        {
+          "startLine": 4543,
+          "before": [
+            "    local lostTarget,unreachable=lostPursuit(bot,risk,type(selected)==\"table\" and selected.sideSafety and selected)\r\n"
+          ],
+          "after": [
+            "    local lostTarget,unreachable,lostOrigin=lostPursuit(bot,risk,type(selected)==\"table\" and selected.sideSafety and selected,at)\r\n"
+          ]
+        },
+        {
+          "startLine": 4551,
+          "before": [
+            "        reason=unreachable and \"unreachable-pursuit\" or \"lost-pursuit\"\r\n"
+          ],
+          "after": [
+            "        reason=unreachable and \"unreachable-pursuit\" or lostOrigin and \"lost-control-intercept\" or \"lost-pursuit\"\r\n"
+          ]
+        },
+        {
+          "startLine": 4571,
+          "before": [
+            "        lostTarget=lostTarget,unreachable=unreachable,crossfireTarget=crossfireTarget,repeatVictim=repeatVictim,\r\n"
+          ],
+          "after": [
+            "        lostTarget=lostTarget,lostOrigin=lostOrigin,unreachable=unreachable,crossfireTarget=crossfireTarget,repeatVictim=repeatVictim,\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

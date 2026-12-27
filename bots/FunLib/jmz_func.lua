@@ -3240,8 +3240,10 @@ local function availableLaneControl(bot,enemy,history,active,target,spell,name,e
             and observedSpellWait(bot,enemy,spell,true) == 0))
 end
 
-local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach, closingWalk)
-    if risk.disengage or bot:GetAttackTarget() or (bot:GetTarget() and not pursuing) or J.IsAttacking(bot)
+local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline, forecast, approach, closingWalk, intercept)
+    -- A lost pursuit has no usable victim. Only consider a visible
+    -- controller we are actually approaching, never the stale handle.
+    if risk.disengage or bot:GetAttackTarget() or (bot:GetTarget() and not pursuing and not intercept) or J.IsAttacking(bot)
         or J.CanNotUseAction(bot) or bot:IsRooted() or J.HasAbilityCommitment(bot) then
         return false
     end
@@ -3254,6 +3256,7 @@ local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline
     local victimOnly=approach~=nil and approach.towerEntry==true
     for enemy in pairs(risk.heroThreatSources or {}) do
         if not enemy:IsNull() and enemy:CanBeSeen()
+            and (not intercept or enemy==intercept)
             and (not pursuing or samePublicSource(bot,enemy,pursuing)==victimOnly) then
             local history = observed.sources[J.GetObservedSourceKey(bot,enemy)]
             local active = enemy:GetCurrentActiveAbility()
@@ -4019,18 +4022,12 @@ end
 -- Compare our own motion to the current visible positions, so that
 -- enemies running at a stationary hero cannot impersonate an approach.
 -- Reuse the same origin for the selection/writer handoff in one frame.
-local function approachingCrossfire(bot,risk,at,picked)
-    local mode=bot:GetActiveMode()
-    if (bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
-            and not clearedRetreatHandoff(mode,bot:GetCurrentActionType(),picked and picked.walkOrigin))
-        or bot:GetTarget()
-        or (mode~=BOT_MODE_LANING and not (picked and picked.walkOrigin and mode==BOT_MODE_TEAM_ROAM))
-        or not lowCrossfireReserve(bot,risk) then return nil end
-    local old=(picked and picked.walkOrigin) or bot.publicLaneThreat
-    if not old or old.teleporting then return nil end
+local function recentLaneMotion(bot,at,origin)
+    local old=origin or bot.publicLaneThreat
+    if not old or old.teleporting then return end
     if old.at==at then
         local exit=old.risk and old.risk.laneExit
-        old=(picked and picked.walkOrigin) or (exit and exit.walkOrigin)
+        old=origin or (exit and (exit.walkOrigin or exit.lostOrigin))
     end
     if not old or at<=old.at or at-old.at>0.5 then return nil end
     local pos=bot:GetLocation()
@@ -4038,6 +4035,18 @@ local function approachingCrossfire(bot,risk,at,picked)
     local movement=dx*dx+dy*dy
     local limit=bot:GetCurrentMovementSpeed()*(at-old.at)+32
     if movement<=0 or movement>limit*limit then return nil end
+    return {at=old.at,x=old.x,y=old.y},pos,dx,dy
+end
+
+local function approachingCrossfire(bot,risk,at,picked)
+    local mode=bot:GetActiveMode()
+    if (bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
+            and not clearedRetreatHandoff(mode,bot:GetCurrentActionType(),picked and picked.walkOrigin))
+        or bot:GetTarget()
+        or (mode~=BOT_MODE_LANING and not (picked and picked.walkOrigin and mode==BOT_MODE_TEAM_ROAM))
+        or not lowCrossfireReserve(bot,risk) then return nil end
+    local old,pos,dx,dy=recentLaneMotion(bot,at,picked and picked.walkOrigin)
+    if not old then return end
     local first
     for enemy in pairs(risk.heroThreatSources) do
         if J.IsValidHero(enemy) then
@@ -4320,7 +4329,7 @@ end
 -- One owner for pursuit with no usable attack during the current
 -- threat window. A fogged target supplies no location. For a visible
 -- target, test the most favorable walk (no turn, windup or cooldown).
-local function lostPursuit(bot,risk,receipt)
+local function lostPursuit(bot,risk,receipt,at)
     local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
     local target=bot:GetTarget()
     local lost=receipt and receipt.lostTarget or target
@@ -4354,6 +4363,11 @@ local function lostPursuit(bot,risk,receipt)
     if action~=BOT_ACTION_TYPE_MOVE_TO and not clearedRetreatHandoff(mode,action,receipt) then return end
 
     local first,closePair,threat
+    local origin,pos,dx,dy
+    if lowTradeReserve(bot,risk) then
+        origin,pos,dx,dy=recentLaneMotion(bot,at,receipt and receipt.lostOrigin)
+    end
+    local control,arrival
     for enemy in pairs(risk.heroThreatSources or {}) do
         if not enemy:IsNull() and enemy:CanBeSeen() and J.IsValidHero(enemy)
             and enemy:GetTeam()==GetOpposingTeam() and not J.IsSuspiciousIllusion(enemy) then
@@ -4361,6 +4375,16 @@ local function lostPursuit(bot,risk,receipt)
             local distance=GetUnitToUnitDistance(bot,enemy)
             if distance<=bot:GetAttackRange()+50 and J.CanKillTarget(enemy,
                 bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return end
+            -- An available spell can stop this walk before either
+            -- side enters attack range. Still check every other source
+            -- for an immediate kill before yielding to the retreat.
+            if origin and not control then
+                local p=enemy:GetLocation()
+                if (p.x-pos.x)*dx+(p.y-pos.y)*dy>0 then
+                    local hit,name,eta=imminentLaneControl(bot,risk,nil,true,nil,false,nil,origin,enemy)
+                    if hit then control,arrival=name,eta end
+                end
+            end
             -- Require contact in either direction. A distant contributor to
             -- the full damage horizon is not necessarily blocking this walk.
             if distance<=J.GetAttackContactRange(bot,enemy) or distance<=J.GetAttackContactRange(enemy,bot) then
@@ -4377,6 +4401,10 @@ local function lostPursuit(bot,risk,receipt)
     if (risk.towerDamage or 0)>0 or closePair
         or (threat and (risk.minionDamage or 0)>0 and lowTradeReserve(bot,risk)) then
         return lost
+    end
+    if control then
+        risk.channelControl,risk.channelArrival=control,arrival
+        return lost,false,origin
     end
 end
 
@@ -4541,7 +4569,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     local tower=(risk.towerDamage or 0)>0
     if not hero and not tower and not risk.fieldPresent then return nil end
     local reason,crossfireTarget,repeatVictim
-    local lostTarget,unreachable=lostPursuit(bot,risk,type(selected)=="table" and selected.sideSafety and selected)
+    local lostTarget,unreachable,lostOrigin=lostPursuit(bot,risk,type(selected)=="table" and selected.sideSafety and selected,at)
     -- Hex still permits walking. After a tower hit, the projectile may
     -- already be gone from the budget. Do not walk back into hero contact
     -- for a trade we cannot make. Keep the native retreat if already active.
@@ -4549,7 +4577,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
         and bot:IsHexed() and bot:WasRecentlyDamagedByTower(2) then
         reason="hex-tower-exposure"
     elseif lostTarget then
-        reason=unreachable and "unreachable-pursuit" or "lost-pursuit"
+        reason=unreachable and "unreachable-pursuit" or lostOrigin and "lost-control-intercept" or "lost-pursuit"
     elseif bot:GetHealth()-risk.damage>=reserve then return nil
     elseif (hero and bot:WasRecentlyDamagedByAnyHero(2)) or (tower and bot:WasRecentlyDamagedByTower(2)) then
         reason="trade-survival-reserve"
@@ -4569,7 +4597,7 @@ local function ordinarySideSafetyCandidate(bot,risk,at,selected)
     end
     local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)
     if point then return {destination=point,reason=camp and "avoid-camp-while-retreating" or reason,
-        lostTarget=lostTarget,unreachable=unreachable,crossfireTarget=crossfireTarget,repeatVictim=repeatVictim,
+        lostTarget=lostTarget,lostOrigin=lostOrigin,unreachable=unreachable,crossfireTarget=crossfireTarget,repeatVictim=repeatVictim,
         emptyAttack=reason=="empty-attack-crossfire",hexTower=reason=="hex-tower-exposure",pickedAt=at} end
 end
 
