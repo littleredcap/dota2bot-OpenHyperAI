@@ -3747,6 +3747,24 @@ local function midFieldTradeExit(bot, risk, at, previous, selected)
     end
     local picked=type(selected)=="table" and selected.midField and selected
     local action=bot:GetCurrentActionType()
+    -- An observed field can outlive the current target. A native lane
+    -- move without an attack or queued work does not guarantee an exit.
+    -- Hand off only that action type, never an unseen enemy or a new task.
+    if (picked and picked.fieldAction) or (not picked and mode==BOT_MODE_LANING
+        and action~=BOT_ACTION_TYPE_ATTACK) then
+        if (action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_NONE
+                and (type(BOT_ACTION_TYPE_IDLE)~="number" or action~=BOT_ACTION_TYPE_IDLE))
+            or (picked and (not freshRetreatSelection(bot,picked,at)
+                or (action~=picked.fieldAction and not clearedRetreatHandoff(mode,action,picked))))
+            or bot:GetTarget() or bot:GetAttackTarget() or J.HasAbilityCommitment(bot)
+            or J.HasLaningCreepShot(bot,0.1,true) then return nil end
+        local destination=selectLaneRetreatWaypoint(bot,nil,risk)
+        if destination then
+            return {destination=destination,reason="mid-field-exposure",midField=true,
+                fieldAction=picked and picked.fieldAction or action,pickedAt=at}
+        end
+        return nil
+    end
     if (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,picked))
         or J.IsAttacking(bot) then return nil end
     local target = bot:GetAttackTarget()

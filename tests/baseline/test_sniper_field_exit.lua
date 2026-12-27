@@ -488,6 +488,98 @@ for _,case in ipairs({
         assert(not s.bot.publicLaneRetreat)
     end)
 end
+-- R471 564.033 and 566.033: still taking known field damage after the
+-- visible hero disappeared. No inference about the enemy's current location.
+local function fieldOnly(at,action,hp,maxhp,x,y)
+    local s=scene()
+    s.env.BOT_ACTION_TYPE_IDLE,s.env.BOT_ACTION_TYPE_NONE=1,0
+    local b=s.bot.v
+    s.clock,s.game=at,at+154.6
+    b.hp,b.maxhp,b.x,b.y=hp,maxhp,x,y
+    b.action,b.activity,b.attackTarget,b.target=action,action==2 and 1502 or 1500,nil,nil
+    b.last=s.game-3
+    s.enemies,s.nearby,s.attackers={},{},{}
+    s.bot.publicGroundThreat={modifier_sniper_shrapnel_slow=30}
+    function s.bot:GetActualIncomingDamage(dmg,kind)
+        return kind==2 and math.floor(dmg*.7+.01) or dmg
+    end
+    return s
+end
+local function idle471()
+    return fieldOnly(566.033,1,256,1120,-878,-798)
+end
+for _,row in ipairs({
+    {564.033,2,307,1120,-887,-581}, {566.033,1,256,1120,-878,-798},
+    {452.033,1,226,880,-929,-934}, {348.033,2,316,880,-231,-239},
+}) do
+    test('uncommitted field movement '..row[1],function()
+        local s=fieldOnly(unpack(row))
+        local emergency,r=s.j.ShouldDisengageLane(s.bot)
+        assert(not emergency and r.fieldDamage==63 and r.heroDamage==0)
+        assert(r.laneExit and r.laneExit.reason=='mid-field-exposure')
+        assert(s.roam.GetDesire()==1.1 and not s.bot.publicLaneRetreat)
+        switch393(s,1,.13)
+        s.roam.Think()
+        assert(#s.movements()==1 and s.bot.publicLaneRetreat.midField)
+        local leg=s.bot.publicLaneRetreat
+        s.clock,s.bot.v.action,s.bot.v.x=s.clock+.2,2,s.bot.v.x-60
+        assert(s.roam.GetDesire()==1.1)
+        s.roam.Think()
+        assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg)
+        s.bot.v.modifiers={};s.clock=s.clock+.15
+        noExit(s)
+    end)
+end
+for _,case in ipairs({
+    {'reserve restored',function(s)s.bot.v.hp=399 end},
+    {'no field',function(s)s.bot.v.modifiers={} end},
+    {'raw target',function(s)s.bot.v.target=s.enemy end},
+    {'attack target',function(s)s.bot.v.attackTarget=s.enemy end},
+    {'new attack',function(s)s.bot.v.action=4 end},
+    {'queued action',function(s)s.bot.v.queued=1 end},
+    {'active spell',function(s)s.bot.v.casting=true end},
+    {'channeling',function(s)s.bot.v.channel=true end},
+    {'rooted',function(s)s.bot.v.rooted=true end},
+    {'impassable',function(s)s.env.IsLocationPassable=function()return false end end},
+    {'last hit',function(s)s.nearby={s.unit{team=3,x=-800,y=-790,hp=26}} end},
+    {'deny',function(s)s.friendly={s.unit{team=2,x=-800,y=-790,hp=26}} end},
+    {'lane no longer nearby',function(s)s.env.GetAmountAlongLane=function()return {distance=1200}end end},
+    {'after laning',function(s)s.clock=600 end},
+}) do
+    test('exposure first Think protects '..case[1],function()
+        local s=idle471()
+        assert(s.roam.GetDesire()==1.1)
+        switch393(s,0,.04)
+        case[2](s)
+        s.roam.Think()
+        assert(#s.movements()==0 and not s.bot.publicLaneRetreat)
+    end)
+end
+test('exposure cannot take a new move after idle bid',function()
+    local s=idle471()
+    assert(s.roam.GetDesire()==1.1)
+    switch393(s,2,.05);s.roam.Think()
+    assert(#s.movements()==0)
+end)
+test('exposure rechecks an unchanged moving action at first Think',function()
+    local s=idle471();s.bot.v.action=2
+    assert(s.roam.GetDesire()==1.1)
+    switch393(s,2,.05);s.roam.Think()
+    assert(#s.movements()==1)
+end)
+test('non-lane action cannot invent a targetless exit',function()
+    local s=idle471();s.bot.v.mode=16;noExit(s)
+end)
+test('moving with an active hero target remains native',function()
+    local s=idle471();s.bot.v.target=s.enemy;s.bot.v.action=2;noExit(s)
+end)
+test('high reserve can move normally in a field',function()
+    local s=idle471();s.bot.v.hp=399;noExit(s)
+end)
+test('targetless attack is not an idle action',function()
+    local s=idle471();s.bot.v.action=4;noExit(s)
+end)
+
 for _,e in ipairs(errors)do print(e) end
 print('Sniper mid field retreat: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'Sniper mid field retreat regression')

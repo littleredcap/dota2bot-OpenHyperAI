@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "77f8162b2c96dec2094c80d158b50a1285d22670",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "7f1448a898b2b142d4742bef411d31782123ed20e2ed4e0ce621565599c23848",
+      "resultSha256": "dd6b00e51cfd57e543f2dcf3e0c853154d7a442d4b0aa6fe9564c91fed7fc1e9",
+      "issues": [
+        "R471 563.900-568.000: known ground damage continued after both targets vanished. Route uncommitted lane movement and idle through the same mid field retreat selection, handoff and writer. Protect shots, casts, fresh targets and active channels."
+      ],
+      "operations": [
+        {
+          "startLine": 3749,
+          "before": [],
+          "after": [
+            "    -- An observed field can outlive the current target. A native lane\r\n",
+            "    -- move without an attack or queued work does not guarantee an exit.\r\n",
+            "    -- Hand off only that action type, never an unseen enemy or a new task.\r\n",
+            "    if (picked and picked.fieldAction) or (not picked and mode==BOT_MODE_LANING\r\n",
+            "        and action~=BOT_ACTION_TYPE_ATTACK) then\r\n",
+            "        if (action~=BOT_ACTION_TYPE_MOVE_TO and action~=BOT_ACTION_TYPE_NONE\r\n",
+            "                and (type(BOT_ACTION_TYPE_IDLE)~=\"number\" or action~=BOT_ACTION_TYPE_IDLE))\r\n",
+            "            or (picked and (not freshRetreatSelection(bot,picked,at)\r\n",
+            "                or (action~=picked.fieldAction and not clearedRetreatHandoff(mode,action,picked))))\r\n",
+            "            or bot:GetTarget() or bot:GetAttackTarget() or J.HasAbilityCommitment(bot)\r\n",
+            "            or J.HasLaningCreepShot(bot,0.1,true) then return nil end\r\n",
+            "        local destination=selectLaneRetreatWaypoint(bot,nil,risk)\r\n",
+            "        if destination then\r\n",
+            "            return {destination=destination,reason=\"mid-field-exposure\",midField=true,\r\n",
+            "                fieldAction=picked and picked.fieldAction or action,pickedAt=at}\r\n",
+            "        end\r\n",
+            "        return nil\r\n",
+            "    end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}
