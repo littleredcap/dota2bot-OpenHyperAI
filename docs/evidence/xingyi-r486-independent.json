@@ -1,0 +1,480 @@
+{
+  "round": 486,
+  "matchId": "9172015147",
+  "code": "ecf5cc34bd5100b83014fe25ea10d0d27b784a82",
+  "build": 7052,
+  "batchStart": 486,
+  "settingsHash": "3ead4837c8e8d145472716951b26a083242ed3279d03c9d83869309230affe7d",
+  "horn": 4394,
+  "cutoffs": [
+    22410,
+    31410,
+    40410,
+    49410
+  ],
+  "segments": {
+    "10-15": {
+      "NetWorth": 2688,
+      "CreepKillGold": 3708,
+      "BuildingGold": 475,
+      "HeroKillGold": -725,
+      "TotalEarnedXP": 3388
+    },
+    "15-20": {
+      "NetWorth": 1064,
+      "CreepKillGold": 1647,
+      "BuildingGold": 1475,
+      "HeroKillGold": -1377,
+      "TotalEarnedXP": 1060
+    },
+    "20-25": {
+      "NetWorth": -374,
+      "CreepKillGold": 482,
+      "BuildingGold": 0,
+      "HeroKillGold": -1347,
+      "TotalEarnedXP": -655
+    },
+    "10-25": {
+      "NetWorth": 3378,
+      "CreepKillGold": 5837,
+      "BuildingGold": 1950,
+      "HeroKillGold": -3449,
+      "TotalEarnedXP": 3793
+    }
+  },
+  "groups": [
+    {
+      "start": 30948,
+      "end": 31514,
+      "flags": [
+        {
+          "kind": "threeDeaths",
+          "start": 30948,
+          "end": 31514,
+          "seconds": [
+            885.133,
+            904.0
+          ]
+        }
+      ],
+      "anchor": 885.133,
+      "span": [
+        885.133,
+        904.0
+      ],
+      "deaths20": [
+        [
+          885.133,
+          3
+        ],
+        [
+          903.067,
+          4
+        ],
+        [
+          904.0,
+          0
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        594,
+        276,
+        0,
+        0,
+        329
+      ],
+      "enemyCreeps60": 21,
+      "withoutDirectHeroLastHit60": 18
+    },
+    {
+      "start": 33332,
+      "end": 33600,
+      "flags": [
+        {
+          "kind": "threeDeaths",
+          "start": 33332,
+          "end": 33600,
+          "seconds": [
+            964.6,
+            973.533
+          ]
+        }
+      ],
+      "anchor": 964.6,
+      "span": [
+        964.6,
+        973.533
+      ],
+      "deaths20": [
+        [
+          964.6,
+          4
+        ],
+        [
+          966.267,
+          6
+        ],
+        [
+          967.0,
+          1
+        ],
+        [
+          973.533,
+          3
+        ],
+        [
+          974.6,
+          5
+        ],
+        [
+          979.6,
+          9
+        ]
+      ],
+      "buildings60": [
+        [
+          1003.267,
+          3
+        ]
+      ],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        2877,
+        100,
+        727,
+        355,
+        245
+      ],
+      "enemyCreeps60": 30,
+      "withoutDirectHeroLastHit60": 18
+    },
+    {
+      "start": 35944,
+      "end": 36164,
+      "flags": [
+        {
+          "kind": "areaControl",
+          "start": 35944,
+          "end": 35944,
+          "source": "npc_dota_hero_warlock",
+          "effect": "modifier_stunned",
+          "targets": [
+            1,
+            3,
+            4
+          ],
+          "seconds": [
+            1051.667,
+            1051.667
+          ]
+        },
+        {
+          "kind": "checkConversion",
+          "start": 36052,
+          "end": 36164,
+          "observedUntil": 37964,
+          "seconds": [
+            1055.267,
+            1059.0
+          ]
+        }
+      ],
+      "anchor": 1051.667,
+      "span": [
+        1051.667,
+        1059.0
+      ],
+      "deaths20": [
+        [
+          1054.267,
+          3
+        ],
+        [
+          1055.267,
+          7
+        ],
+        [
+          1059.0,
+          9
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        860,
+        271,
+        0,
+        3,
+        5
+      ],
+      "enemyCreeps60": 34,
+      "withoutDirectHeroLastHit60": 18
+    },
+    {
+      "start": 36990,
+      "end": 38580,
+      "flags": [
+        {
+          "kind": "deepWithoutCarry",
+          "start": 36990,
+          "end": 37350,
+          "seconds": [
+            1086.533,
+            1098.533
+          ]
+        },
+        {
+          "kind": "drawdown",
+          "start": 37350,
+          "end": 38580,
+          "loss": 2950,
+          "seconds": [
+            1098.533,
+            1139.533
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 37442,
+          "end": 37914,
+          "seconds": [
+            1101.6,
+            1117.333
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 37904,
+          "end": 38552,
+          "seconds": [
+            1117.0,
+            1138.6
+          ]
+        }
+      ],
+      "anchor": 1086.533,
+      "span": [
+        1086.533,
+        1139.533
+      ],
+      "deaths20": [
+        [
+          1101.6,
+          4
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        0,
+        868,
+        0,
+        0,
+        599
+      ],
+      "enemyCreeps60": 27,
+      "withoutDirectHeroLastHit60": 16
+    },
+    {
+      "start": 43602,
+      "end": 43782,
+      "flags": [
+        {
+          "kind": "checkConversion",
+          "start": 43602,
+          "end": 43782,
+          "observedUntil": 45582,
+          "seconds": [
+            1306.933,
+            1312.933
+          ]
+        }
+      ],
+      "anchor": 1306.933,
+      "span": [
+        1306.933,
+        1312.933
+      ],
+      "deaths20": [
+        [
+          1306.933,
+          5
+        ],
+        [
+          1312.933,
+          6
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        0,
+        369,
+        0,
+        0,
+        74
+      ],
+      "enemyCreeps60": 36,
+      "withoutDirectHeroLastHit60": 21
+    },
+    {
+      "start": 45370,
+      "end": 46146,
+      "flags": [
+        {
+          "kind": "checkConversion",
+          "start": 45370,
+          "end": 45960,
+          "observedUntil": 47760,
+          "seconds": [
+            1365.867,
+            1385.533
+          ]
+        },
+        {
+          "kind": "checkConversion",
+          "start": 45584,
+          "end": 46146,
+          "observedUntil": 47946,
+          "seconds": [
+            1373.0,
+            1391.733
+          ]
+        },
+        {
+          "kind": "checkConversion",
+          "start": 45960,
+          "end": 46146,
+          "observedUntil": 47946,
+          "seconds": [
+            1385.533,
+            1391.733
+          ]
+        }
+      ],
+      "anchor": 1365.867,
+      "span": [
+        1365.867,
+        1391.733
+      ],
+      "deaths20": [
+        [
+          1365.867,
+          7
+        ],
+        [
+          1373.0,
+          9
+        ],
+        [
+          1385.533,
+          8
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        2550,
+        615,
+        791,
+        158,
+        0
+      ],
+      "enemyCreeps60": 26,
+      "withoutDirectHeroLastHit60": 10
+    },
+    {
+      "start": 47580,
+      "end": 49410,
+      "flags": [
+        {
+          "kind": "deepWithoutCarry",
+          "start": 47580,
+          "end": 47760,
+          "seconds": [
+            1439.533,
+            1445.533
+          ]
+        },
+        {
+          "kind": "drawdown",
+          "start": 47640,
+          "end": 49410,
+          "loss": 3837,
+          "seconds": [
+            1441.533,
+            1500.533
+          ]
+        },
+        {
+          "kind": "areaControl",
+          "start": 47660,
+          "end": 47660,
+          "source": "npc_dota_hero_warlock",
+          "effect": "modifier_stunned",
+          "targets": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "seconds": [
+            1442.2,
+            1442.2
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 47874,
+          "end": 48252,
+          "seconds": [
+            1449.333,
+            1461.933
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 48174,
+          "end": 48552,
+          "seconds": [
+            1459.333,
+            1471.933
+          ]
+        }
+      ],
+      "anchor": 1442.2,
+      "span": [
+        1439.533,
+        1500.533
+      ],
+      "deaths20": [
+        [
+          1449.333,
+          4
+        ],
+        [
+          1459.333,
+          2
+        ],
+        [
+          1461.933,
+          1
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 58.33,
+      "directDamage20": [
+        0,
+        142,
+        270,
+        58,
+        687
+      ],
+      "enemyCreeps60": 29,
+      "withoutDirectHeroLastHit60": 20
+    }
+  ],
+  "note": "Postgame only. Fixed Sniper carry proxy. Creep deaths without direct hero credit include summons and denies. Verify visibility and opportunity manually."
+}
