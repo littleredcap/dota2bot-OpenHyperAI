@@ -78,5 +78,93 @@ test("expired handoff",function(s)
     s.clock=898.4;s.bot.v.attackTarget=nil;s.roam.Think()
     assert(#s.movements()==0)
 end)
+-- R502 14:03 and 17:24. Public handles and damage are mocked, not
+-- reconstructed from replay-only enemy state.
+local function trade(s)
+    s.env.BOT_ACTION_TYPE_IDLE=1
+    s.bot.v.attackTarget=s.enemy
+    s.bot.v.target=s.enemy
+    s.bot.v.hp=356
+    s.bot.v.mode=s.env.BOT_MODE_ATTACK
+end
+test("ranged trade keeps coordinated tower protection separate",function(s)
+    trade(s)
+    s.allies={s.unit{hero=true,pid=2}}
+    local leave,risk=s.x.RetreatDecision()
+    assert(leave and risk.laneExit.reason=="ranged-tower-trade")
+    assert(s.roam.GetDesire()==1.25 and #s.movements()==0)
+    s.bot.v.mode=16;s.roam.OnStart();s.clock=898.133;s.roam.Think()
+    assert(#s.movements()==1 and s.movements()[1].x<616)
+end)
+test("cleared hero handle can finish a fresh handoff",function(s)
+    trade(s)
+    assert(s.roam.GetDesire()==1.25)
+    s.bot.v.attackTarget=nil;s.bot.v.mode=16;s.bot.v.action=1;s.clock=898.133
+    s.roam.Think()
+    assert(#s.movements()==1)
+end)
+test("polls cannot renew cleared handle",function(s)
+    trade(s)
+    assert(s.roam.GetDesire()==1.25)
+    s.bot.v.attackTarget=nil;s.bot.v.mode=16;s.bot.v.action=1;s.clock=898.15
+    assert(s.roam.GetDesire()==1.25)
+    s.clock=898.22;s.roam.Think()
+    assert(#s.movements()==0)
+end)
+test("switched hero after handoff",function(s)
+    trade(s);assert(s.roam.GetDesire()==1.25)
+    s.bot.v.mode=16;s.bot.v.attackTarget=s.unit{hero=true,team=3,hp=600,x=1170,y=490}
+    s.clock=898.133;s.roam.Think()
+    assert(#s.movements()==0)
+end)
+test("new aim while idle",function(s)
+    trade(s);assert(s.roam.GetDesire()==1.25)
+    s.bot.v.mode=16;s.bot.v.attackTarget=nil;s.bot.v.action=1;s.bot.v.target=s.nearby[1]
+    s.clock=898.133;s.roam.Think()
+    assert(#s.movements()==0)
+end)
+test("delay after switch",function(s)
+    trade(s);assert(s.roam.GetDesire()==1.25)
+    s.bot.v.mode=16;s.bot.v.attackTarget=nil;s.bot.v.action=s.env.BOT_ACTION_TYPE_DELAY
+    s.clock=898.133;s.roam.Think()
+    assert(#s.movements()==0)
+end)
+test("non-sniper ranged actor",function(s)
+    trade(s);s.bot.v.name="npc_dota_hero_lina"
+    assert(s.roam.GetDesire()==1.25)
+    s.bot.v.mode=16;s.roam.Think();assert(#s.movements()==1)
+end)
+local changes={
+    {"blocked midpoint",function(s)s.env.IsLocationPassable=function(loc)return loc.x~=316 end end},
+    {"melee",function(s)s.bot.v.range=150 end},
+    {"friendly hero",function(s)s.enemy.v.team=2 end},
+    {"one shot",function(s)s.enemy.v.hp=85 end},
+    {"enemy moved behind",function(s)s.enemy.v.x=45;s.enemy.v.y=245 end},
+    {"enemy hidden",function(s)s.enemy.v.hidden=true end},
+    {"illusion",function(s)s.enemy.v.illusion=true end},
+    {"tower hidden",function(s)s.tower.v.hidden=true end},
+    {"tower switched",function(s)s.tower.v.attackTarget=s.nearby[1] end},
+    {"order changed to move",function(s)s.bot.v.action=2 end},
+    {"native retreat",function(s)s.bot.v.mode=s.env.BOT_MODE_RETREAT end},
+    {"no immediate follow-up",function(s)s.enemies={} end},
+    {"windup",function(s)s.bot.v.activity=1503;s.bot.v.cycle=.01 end},
+    {"casting",function(s)s.bot.v.casting=true end},
+    {"queued",function(s)s.bot.v.queued=1 end},
+    {"teleport",function(s)s.bot.v.modifiers={modifier_teleporting=true}end},
+    {"healthy",function(s)s.bot.v.hp=1200 end},
+    {"blocked",function(s)s.env.IsLocationPassable=function()return false end end},
+    {"still under tower",function(s)s.j.GetLocationTowardDistanceLocation=function()return {x=540,y=245}end end},
+}
+for _,row in ipairs(changes) do
+    test("trade veto "..row[1],function(s)
+        trade(s);row[2](s)
+        assert(s.roam.GetDesire()~=1.25)
+    end)
+    test("trade recheck "..row[1],function(s)
+        trade(s);assert(s.roam.GetDesire()==1.25)
+        s.bot.v.mode=16;row[2](s);s.clock=898.133;s.roam.Think()
+        assert(#s.movements()==0)
+    end)
+end
 print(string.format("Isolated siege: %d passed, %d failed",passed,failed))
 assert(failed==0)

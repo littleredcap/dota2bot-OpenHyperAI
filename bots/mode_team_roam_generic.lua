@@ -572,6 +572,73 @@ end
 -- After lane control expires, a tower order can keep firing even when
 -- GetTarget() reports a creep. Recheck the actual attack and the tower's
 -- current victim at selection and dispatch. Only TeamRoam writes movement.
+-- One post-lane tower decision. A hero shot and a structure shot have
+-- different payoffs, but both require current hostile tower lock.
+local function towerFireExit(at,pick)
+    if not bot:WasRecentlyDamagedByTower(2)
+        or bot:HasModifier("modifier_teleporting") or J.HasAbilityCommitment(bot)
+        or J.CanNotUseAction(bot) or bot:IsRooted() then return false end
+
+    local attack=bot:GetAttackTarget()
+    local prior=type(pick)=="table" and pick.siegeTower and pick
+    if prior and (at<prior.pickedAt or at-prior.pickedAt>0.10
+        or bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM) then prior=nil end
+    -- The native handoff can clear the handle. Never inherit a new target.
+    local target=attack or (prior and (prior.tradeTarget or prior.siegeTower))
+    if not target then return false end
+    local trading=J.IsValidHero(target)
+    if trading then
+        if target:GetTeam()~=GetOpposingTeam() or target:IsIllusion()
+            or J.IsAttacking(bot) or bot:GetActiveMode()==BOT_MODE_RETREAT
+            or (attack and bot:GetCurrentActionType()~=BOT_ACTION_TYPE_ATTACK)
+            or (not attack and (bot:GetCurrentActionType()~=BOT_ACTION_TYPE_IDLE
+                or (bot:GetTarget() and bot:GetTarget()~=target)))
+            or (prior and prior.tradeTarget~=target)
+            or target:GetHealth()<=target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+            then return false end
+    elseif not J.IsValidBuilding(target) or not target:IsTower()
+        or target:GetTeam()~=GetOpposingTeam()
+        or target:GetHealth()<=target:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+        then return false end
+
+    local tower
+    if trading then
+        for _,u in pairs(bot:GetNearbyTowers(900,true)) do
+            if J.IsValidBuilding(u) and u:IsTower() and u:GetTeam()==GetOpposingTeam()
+                and u:GetAttackTarget()==bot and GetUnitToUnitDistance(bot,u)<=u:GetAttackRange()
+                and bot:GetAttackRange()>=u:GetAttackRange() then
+                tower=u
+                break
+            end
+        end
+    else
+        if target:GetAttackTarget()~=bot or GetUnitToUnitDistance(bot,target)>target:GetAttackRange() then return false end
+        for _,ally in pairs(bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE)) do
+            if ally~=bot and ally:IsAlive() and not ally:IsIllusion()
+                and ally:GetPlayerID()~=bot:GetPlayerID() then return false end
+        end
+        tower=target
+    end
+    if not tower or (prior and prior.siegeTower~=tower) then return false end
+
+    -- For hero trades, leave only when the escape window alone is lethal.
+    -- Isolated siege includes the prospective extra attack as before.
+    local risk=J.GetVisibleThreatBudget(bot,trading and 3 or 3+bot:GetSecondsPerAttack())
+    if not risk.lethal or risk.towerDamage<=0 or risk.heroDamage<=0 then return false end
+    local point=J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)
+    local gap=GetUnitToLocationDistance(tower,point)
+    if not IsLocationPassable(point) or gap<=GetUnitToUnitDistance(bot,tower) then return false end
+    if trading and (gap<=tower:GetAttackRange()
+        or not IsLocationPassable(J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),300))
+        or GetUnitToLocationDistance(target,point)<GetUnitToUnitDistance(bot,target))
+        then return false end
+    local reason=trading and "ranged-tower-trade" or "isolated-siege"
+    risk.laneExit={reason=reason,siegeTower=tower,tradeTarget=trading and target or nil,
+        pickedAt=prior and prior.pickedAt or at,destination=point}
+    J.TraceLaneSafety(bot,reason,risk,point)
+    return true,risk
+end
+
 function X.RetreatDecision(pick)
     local emergency,risk=J.ShouldDisengageLane(bot,pick)
     local at=DotaTime()
@@ -581,34 +648,7 @@ function X.RetreatDecision(pick)
     end
     local exit=confinedMove(at,pick)
     if exit then return false,{laneExit=exit} end
-    if not bot:WasRecentlyDamagedByTower(2)
-        or bot:HasModifier("modifier_teleporting") or J.HasAbilityCommitment(bot)
-        or J.CanNotUseAction(bot) or bot:IsRooted() then return emergency,risk end
-
-    local tower=bot:GetAttackTarget()
-    -- A mode switch can clear the attack before the first Think.
-    if not tower and type(pick)=="table" and pick.siegeTower
-        and at>=pick.pickedAt and at-pick.pickedAt<=0.10
-        and bot:GetActiveMode()==BOT_MODE_TEAM_ROAM then tower=pick.siegeTower end
-    if not J.IsValidBuilding(tower) or not tower:IsTower()
-        or tower:GetTeam()~=GetOpposingTeam() or tower:GetAttackTarget()~=bot
-        or GetUnitToUnitDistance(bot,tower)>tower:GetAttackRange()
-        or tower:GetHealth()<=tower:GetActualIncomingDamage(bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
-        then return false end
-    for _,ally in pairs(bot:GetNearbyHeroes(1200,false,BOT_MODE_NONE)) do
-        if ally~=bot and ally:IsAlive() and not ally:IsIllusion()
-            and ally:GetPlayerID()~=bot:GetPlayerID() then return false end
-    end
-
-    -- Budget the extra attack cycle plus the normal three-second escape.
-    risk=J.GetVisibleThreatBudget(bot,3+bot:GetSecondsPerAttack())
-    if not risk.lethal or risk.towerDamage<=0 or risk.heroDamage<=0 then return false end
-    local point=J.GetLocationTowardDistanceLocation(bot,J.GetTeamFountain(),600)
-    if not IsLocationPassable(point)
-        or GetUnitToLocationDistance(tower,point)<=GetUnitToUnitDistance(bot,tower) then return false end
-    risk.laneExit={reason="isolated-siege",siegeTower=tower,pickedAt=at,destination=point}
-    J.TraceLaneSafety(bot,"isolated-siege",risk,point)
-    return true,risk
+    return towerFireExit(at,pick)
 end
 
 function GetDesire()
