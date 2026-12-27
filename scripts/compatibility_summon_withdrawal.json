@@ -1,0 +1,136 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "a6c982f71f78449bb4dba16fc6058d5c6957c311",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "22546fc2bd08cc81c9e9b4444bb618021c701c9e016159caf880ee9a2c51e18c",
+      "resultSha256": "d7f480c6f7101a8c4b88130bbce995a24f558900c3d6a6a48956a27415a6910e",
+      "issues": [
+        "R488 701.1-704.3: honor a submitted withdrawal before re-entering contact with the same visible lethal summon. Revalidate at dispatch and preserve safe finishes."
+      ],
+      "operations": [
+        {
+          "startLine": 1885,
+          "before": [
+            "function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)\r\n"
+          ],
+          "after": [
+            "function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget, returnTarget)\r\n"
+          ]
+        },
+        {
+          "startLine": 2235,
+          "before": [
+            "                if focused or previouslyObserved then\r\n"
+          ],
+          "after": [
+            "                if focused or previouslyObserved or unit == returnTarget then\r\n"
+          ]
+        },
+        {
+          "startLine": 2237,
+          "before": [],
+          "after": [
+            "                    -- A hypothetical return must never inflate the standing\r\n",
+            "                    -- damage budget (or the independent TP and item checks).\r\n",
+            "                    if unit == returnTarget and not focused and damage >= survival then\r\n",
+            "                        result.lethalReturn = true\r\n",
+            "                    end\r\n"
+          ]
+        },
+        {
+          "startLine": 4861,
+          "before": [],
+          "after": [
+            "    -- Only actual withdrawals from focused, lethal non-lane units arm\r\n",
+            "    -- re-entry protection. Polling and a preventive move cannot extend it.\r\n",
+            "    if risk and risk.disengage and risk.lethalMinionSources and next(risk.lethalMinionSources) then\r\n",
+            "        bot.publicSummonWithdrawal={at=at,sources=risk.lethalMinionSources}\r\n",
+            "    end\r\n"
+          ]
+        },
+        {
+          "startLine": 4911,
+          "before": [],
+          "after": [
+            "-- Recheck the same visible attacker during the original damage horizon.\r\n",
+            "-- The engine can clear the approach on switching modes, before first Think.\r\n",
+            "local function withdrawalReturnTarget(bot,selected,at)\r\n",
+            "    local memory=bot.publicSummonWithdrawal\r\n",
+            "    if not memory then return nil end\r\n",
+            "    if not bot:IsAlive() or at<memory.at or at-memory.at>=laneTradeRiskWindow then\r\n",
+            "        bot.publicSummonWithdrawal=nil\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    if bot:HasModifier(\"modifier_teleporting\") or bot:IsRooted() or J.CanNotUseAction(bot)\r\n",
+            "        or J.IsAttacking(bot) or J.HasAbilityCommitment(bot) then return nil end\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    local target=bot:GetTarget()\r\n",
+            "    local handoff=mode==BOT_MODE_TEAM_ROAM and type(selected)==\"table\" and selected.returnTarget\r\n",
+            "        and at>=selected.pickedAt and at-selected.pickedAt<=0.10\r\n",
+            "    if handoff then\r\n",
+            "        if target and target~=selected.returnTarget then return nil end\r\n",
+            "        target=selected.returnTarget\r\n",
+            "    elseif mode~=BOT_MODE_ATTACK or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_ATTACK then\r\n",
+            "        return nil\r\n",
+            "    end\r\n",
+            "    if not target or not memory.sources[target] or target:IsNull() or not target:CanBeSeen()\r\n",
+            "        or not J.IsValid(target) or target:IsHero() or target:IsBuilding() or target:IsCourier()\r\n",
+            "        or target:GetTeam()~=GetOpposingTeam() then return nil end\r\n",
+            "    local current=bot:GetAttackTarget()\r\n",
+            "    if current and current~=target then return nil end\r\n",
+            "    local contact=J.GetAttackContactRange(bot,target)\r\n",
+            "    if GetUnitToUnitDistance(bot,target)<=contact or J.GetAttackContactRange(target,bot)<contact\r\n",
+            "        or J.CanKillTarget(target,bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return nil end\r\n",
+            "    return target\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 4917,
+          "before": [],
+          "after": [
+            "    local returnTarget=withdrawalReturnTarget(bot,selected,DotaTime())\r\n"
+          ]
+        },
+        {
+          "startLine": 4927,
+          "before": [
+            "    if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y\r\n"
+          ],
+          "after": [
+            "    if old ~= nil and not returnTarget and not old.risk.lethalReturn\r\n",
+            "        and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y\r\n"
+          ]
+        },
+        {
+          "startLine": 4948,
+          "before": [
+            "        risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow,nil,true)\r\n"
+          ],
+          "after": [
+            "        risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow,nil,true,returnTarget)\r\n"
+          ]
+        },
+        {
+          "startLine": 4951,
+          "before": [],
+          "after": [
+            "        if risk.lethalReturn and not risk.disengage and not risk.laneExit then\r\n",
+            "            local point=J.GetLaneRetreatDestination(bot,risk)\r\n",
+            "            if point and IsLocationPassable(point)\r\n",
+            "                and GetUnitToLocationDistance(returnTarget,point)>GetUnitToUnitDistance(bot,returnTarget) then\r\n",
+            "                risk.disengage=true\r\n",
+            "                risk.laneExit={reason=\"summon-withdrawal\",destination=point,returnTarget=returnTarget,pickedAt=at}\r\n",
+            "                J.TraceLaneSafety(bot,\"summon-withdrawal\",risk,point)\r\n",
+            "            end\r\n",
+            "        end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

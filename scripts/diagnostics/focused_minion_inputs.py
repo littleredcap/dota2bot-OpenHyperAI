@@ -11,6 +11,8 @@ def instrument(text, include_edits=False):
         assert text.count(before)==count,(before,text.count(before),count)
         text=text.replace(before,after);edits.append((before,after,count))
     start='function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)\n'
+    if start not in text:
+        start=start.replace("laneBudget)", "laneBudget, returnTarget)")
     helper="""    -- Frozen read-only trace. Name queries below are auxiliary identity
     -- labels, never inputs to the budget. All numeric values are originals.
     local xyPhysicalRows,xyZeroSpells

@@ -1883,7 +1883,7 @@ local salveBursts={
     npc_dota_warlock_major_imp={radius=600,delay=0.2},
 }
 
-function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
+function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget, returnTarget)
     horizon = math.max(0, horizon or 3.0)
     local result = {damage=0, heroDamage=0, spellDamage=0, fieldDamage=0,
         minionDamage=0, towerDamage=0, projectileDamage=0,
@@ -2233,8 +2233,13 @@ function J.GetVisibleThreatBudget(bot, horizon, landingDeadline, laneBudget)
                 observeFieldSource(unit)
                 local focused = hasOwnAttackTarget(bot,unit)
                 local previouslyObserved = admission and admission[unit] ~= nil
-                if focused or previouslyObserved then
+                if focused or previouslyObserved or unit == returnTarget then
                     local damage = attackDamage(unit,horizon)
+                    -- A hypothetical return must never inflate the standing
+                    -- damage budget (or the independent TP and item checks).
+                    if unit == returnTarget and not focused and damage >= survival then
+                        result.lethalReturn = true
+                    end
                     local ordinaryCreep = isUnownedLaneCreep(unit)
                     if not ordinaryCreep and unit:GetTeam() == opposingTeam then
                         -- One quiet sample does not clear a pursuing summon.
@@ -4859,6 +4864,11 @@ function J.NoteLaneRetreatSubmission(bot,destination,risk,redirect)
     local at=DotaTime()
     local exit=risk and risk.laneExit
     local midField=exit and exit.midField
+    -- Only actual withdrawals from focused, lethal non-lane units arm
+    -- re-entry protection. Polling and a preventive move cannot extend it.
+    if risk and risk.disengage and risk.lethalMinionSources and next(risk.lethalMinionSources) then
+        bot.publicSummonWithdrawal={at=at,sources=risk.lethalMinionSources}
+    end
     if risk and risk.disengage and risk.fieldPresent and bot.publicLaneFieldExit
         and midFieldActor(bot,at) and IsLocationPassable(destination) then
         local distance=GetUnitToLocationDistance(bot,destination)
@@ -4909,12 +4919,45 @@ function J.NoteLaneRetreatSubmission(bot,destination,risk,redirect)
 end
 
 -- Only the selected TeamRoam Think writes the movement command.
+-- Recheck the same visible attacker during the original damage horizon.
+-- The engine can clear the approach on switching modes, before first Think.
+local function withdrawalReturnTarget(bot,selected,at)
+    local memory=bot.publicSummonWithdrawal
+    if not memory then return nil end
+    if not bot:IsAlive() or at<memory.at or at-memory.at>=laneTradeRiskWindow then
+        bot.publicSummonWithdrawal=nil
+        return nil
+    end
+    if bot:HasModifier("modifier_teleporting") or bot:IsRooted() or J.CanNotUseAction(bot)
+        or J.IsAttacking(bot) or J.HasAbilityCommitment(bot) then return nil end
+    local mode=bot:GetActiveMode()
+    local target=bot:GetTarget()
+    local handoff=mode==BOT_MODE_TEAM_ROAM and type(selected)=="table" and selected.returnTarget
+        and at>=selected.pickedAt and at-selected.pickedAt<=0.10
+    if handoff then
+        if target and target~=selected.returnTarget then return nil end
+        target=selected.returnTarget
+    elseif mode~=BOT_MODE_ATTACK or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_ATTACK then
+        return nil
+    end
+    if not target or not memory.sources[target] or target:IsNull() or not target:CanBeSeen()
+        or not J.IsValid(target) or target:IsHero() or target:IsBuilding() or target:IsCourier()
+        or target:GetTeam()~=GetOpposingTeam() then return nil end
+    local current=bot:GetAttackTarget()
+    if current and current~=target then return nil end
+    local contact=J.GetAttackContactRange(bot,target)
+    if GetUnitToUnitDistance(bot,target)<=contact or J.GetAttackContactRange(target,bot)<contact
+        or J.CanKillTarget(target,bot:GetAttackDamage()+J.GetMortalStrikeBonus(bot),DAMAGE_TYPE_PHYSICAL) then return nil end
+    return target
+end
+
 function J.ShouldDisengageLane(bot, selected)
     local cast=bot.publicLaneEscapeSpell
     if cast and (DotaTime()<cast.at or DotaTime()>=cast.untilAt or not bot:IsAlive()
         or bot:HasModifier("modifier_teleporting") or bot.publicLaneRetreat) then
         bot.publicLaneEscapeSpell=nil
     end
+    local returnTarget=withdrawalReturnTarget(bot,selected,DotaTime())
     if DotaTime() < 0 or DotaTime() > 12*60 or not bot:IsAlive() then
         bot.publicTowerContact=nil
         bot.publicLaneFieldExit=nil
@@ -4925,7 +4968,8 @@ function J.ShouldDisengageLane(bot, selected)
     local at,hp,loc = DotaTime(),bot:GetHealth(),bot:GetLocation()
     local teleporting=bot:HasModifier("modifier_teleporting")
     local old = bot.publicLaneThreat
-    if old ~= nil and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
+    if old ~= nil and not returnTarget and not old.risk.lethalReturn
+        and old.at == at and old.hp == hp and old.x == loc.x and old.y == loc.y
         and (old.risk.towerDamage or 0)<=0
         and old.teleporting==teleporting and type(bot.publicLaneFieldExit)~="table"
         and not bot:HasModifier("modifier_sniper_assassinate")
@@ -4946,9 +4990,18 @@ function J.ShouldDisengageLane(bot, selected)
         bot.publicLaneRelease=nil
         bot.publicLaneRetreat = nil
     else
-        risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow,nil,true)
+        risk=J.GetVisibleThreatBudget(bot,laneTradeRiskWindow,nil,true,returnTarget)
         risk.disengage=risk.disengage or (not not bot.publicLaneFieldExit and risk.fieldPresent)
         risk.laneExit = laneTradeExit(bot, risk, at, selected)
+        if risk.lethalReturn and not risk.disengage and not risk.laneExit then
+            local point=J.GetLaneRetreatDestination(bot,risk)
+            if point and IsLocationPassable(point)
+                and GetUnitToLocationDistance(returnTarget,point)>GetUnitToUnitDistance(bot,returnTarget) then
+                risk.disengage=true
+                risk.laneExit={reason="summon-withdrawal",destination=point,returnTarget=returnTarget,pickedAt=at}
+                J.TraceLaneSafety(bot,"summon-withdrawal",risk,point)
+            end
+        end
         -- Revalidation may change a safe waypoint, never the original
         -- selection's age. Polling cannot keep an unexecuted handoff alive.
         if type(selected)=="table" and type(selected.pickedAt)=="number"
