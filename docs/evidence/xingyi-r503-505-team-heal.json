@@ -1,0 +1,1429 @@
+[
+  {
+    "round": 503,
+    "matchId": "9173883597",
+    "code": "e308e5aaf456a128ae2024f18bb7ac816624baf4",
+    "cutoff": 1500.933,
+    "mainInventory": {
+      "3 Warlock item_mekansm": {
+        "first": 1063.933,
+        "last": 1407.933,
+        "samples": 345
+      },
+      "2 Warlock item_mekansm": {
+        "first": 1200.933,
+        "last": 1500.933,
+        "samples": 301
+      },
+      "3 Warlock item_guardian_greaves": {
+        "first": 1408.933,
+        "last": 1500.933,
+        "samples": 93
+      }
+    },
+    "orders": [],
+    "ownSharedHealLocks": [],
+    "heals": [
+      {
+        "team": 3,
+        "time": 1071.4,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_skeleton_king": 250,
+          "npc_dota_hero_sniper": 250,
+          "npc_dota_hero_shadow_shaman": 78,
+          "npc_dota_hero_dragon_knight": 38,
+          "npc_dota_hero_warlock": 153
+        }
+      },
+      {
+        "team": 3,
+        "time": 1121.733,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_dragon_knight": 250,
+          "npc_dota_hero_skeleton_king": 225,
+          "npc_dota_hero_warlock": 250,
+          "npc_dota_hero_shadow_shaman": 250,
+          "npc_dota_hero_sniper": 250
+        }
+      },
+      {
+        "team": 3,
+        "time": 1228.933,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_sniper": 239,
+          "npc_dota_hero_shadow_shaman": 250
+        }
+      },
+      {
+        "team": 3,
+        "time": 1292.867,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_skeleton_king": 250,
+          "npc_dota_hero_warlock": 172,
+          "npc_dota_hero_dragon_knight": 221,
+          "npc_dota_hero_shadow_shaman": 173
+        }
+      },
+      {
+        "team": 3,
+        "time": 1364.467,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_warlock": 250,
+          "npc_dota_hero_shadow_shaman": 250
+        }
+      },
+      {
+        "team": 3,
+        "time": 1477.467,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_guardian_greaves",
+        "actual": {
+          "npc_dota_hero_warlock": 325
+        }
+      }
+    ],
+    "window": {
+      "time": 1227.933,
+      "itemSlot": 1,
+      "positions": [
+        {
+          "hero": "npc_dota_hero_sniper",
+          "hp": 1400,
+          "maxhp": 1400,
+          "distance": 553.3,
+          "mana": 454
+        },
+        {
+          "hero": "npc_dota_hero_dragon_knight",
+          "hp": 1634,
+          "maxhp": 1810,
+          "distance": 167.1,
+          "mana": 404
+        },
+        {
+          "hero": "npc_dota_hero_skeleton_king",
+          "hp": 946,
+          "maxhp": 1430,
+          "distance": 245.2,
+          "mana": 435
+        },
+        {
+          "hero": "npc_dota_hero_shadow_shaman",
+          "hp": 505,
+          "maxhp": 1180,
+          "distance": 237.1,
+          "mana": 665
+        },
+        {
+          "hero": "npc_dota_hero_warlock",
+          "hp": 967,
+          "maxhp": 1160,
+          "distance": 0.0,
+          "mana": 632
+        }
+      ],
+      "traceTimeActionQueuePosition": [
+        [
+          "1227.267",
+          "4",
+          "0",
+          "6242,-3226"
+        ],
+        [
+          "1228.533",
+          "4",
+          "0",
+          "6222,-3195"
+        ]
+      ],
+      "heroDamage3s": [
+        [
+          1225.133,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_shadow_shaman",
+          90
+        ],
+        [
+          1225.533,
+          "npc_dota_hero_shadow_shaman",
+          "npc_dota_hero_dragon_knight",
+          227
+        ],
+        [
+          1225.533,
+          "npc_dota_hero_shadow_shaman",
+          "npc_dota_hero_warlock",
+          217
+        ],
+        [
+          1225.533,
+          "npc_dota_hero_shadow_shaman",
+          "npc_dota_hero_shadow_shaman",
+          219
+        ],
+        [
+          1225.533,
+          "npc_dota_hero_shadow_shaman",
+          "npc_dota_hero_skeleton_king",
+          228
+        ],
+        [
+          1225.733,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_shadow_shaman",
+          88
+        ],
+        [
+          1226.533,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_skeleton_king",
+          177
+        ],
+        [
+          1227.267,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_skeleton_king",
+          165
+        ]
+      ],
+      "recentCasterEffects": [
+        [
+          1227.867,
+          "MODIFIER_ADD",
+          "modifier_warlock_fatal_bonds"
+        ]
+      ]
+    }
+  },
+  {
+    "round": 504,
+    "matchId": "9173923701",
+    "code": "e308e5aaf456a128ae2024f18bb7ac816624baf4",
+    "cutoff": 1500.333,
+    "mainInventory": {
+      "2 Warlock item_mekansm": {
+        "first": 986.333,
+        "last": 1390.333,
+        "samples": 405
+      },
+      "3 Warlock item_mekansm": {
+        "first": 1018.333,
+        "last": 1500.333,
+        "samples": 483
+      },
+      "2 Warlock item_guardian_greaves": {
+        "first": 1391.333,
+        "last": 1500.333,
+        "samples": 110
+      }
+    },
+    "orders": [],
+    "ownSharedHealLocks": [],
+    "heals": [
+      {
+        "team": 3,
+        "time": 1089.467,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_warlock": 55,
+          "npc_dota_hero_shadow_shaman": 178,
+          "npc_dota_hero_skeleton_king": 250,
+          "npc_dota_hero_dragon_knight": 227,
+          "npc_dota_hero_sniper": 57
+        }
+      },
+      {
+        "team": 3,
+        "time": 1147.0,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_skeleton_king": 250,
+          "npc_dota_hero_shadow_shaman": 162
+        }
+      },
+      {
+        "team": 3,
+        "time": 1209.6,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_skeleton_king": 250,
+          "npc_dota_hero_shadow_shaman": 219,
+          "npc_dota_hero_warlock": 250
+        }
+      },
+      {
+        "team": 3,
+        "time": 1340.0,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_sniper": 250
+        }
+      },
+      {
+        "team": 3,
+        "time": 1390.133,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_warlock": 250,
+          "npc_dota_hero_shadow_shaman": 250,
+          "npc_dota_hero_sniper": 156
+        }
+      },
+      {
+        "team": 3,
+        "time": 1492.2,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_warlock": 250,
+          "npc_dota_hero_skeleton_king": 250,
+          "npc_dota_hero_dragon_knight": 250,
+          "npc_dota_hero_shadow_shaman": 250
+        }
+      }
+    ],
+    "window": {
+      "time": 1008.333,
+      "itemSlot": 1,
+      "positions": [
+        {
+          "hero": "npc_dota_hero_sniper",
+          "hp": 1067,
+          "maxhp": 1240,
+          "distance": 112.1,
+          "mana": 248
+        },
+        {
+          "hero": "npc_dota_hero_dragon_knight",
+          "hp": 1291,
+          "maxhp": 1810,
+          "distance": 833.9,
+          "mana": 346
+        },
+        {
+          "hero": "npc_dota_hero_skeleton_king",
+          "hp": 448,
+          "maxhp": 1490,
+          "distance": 809.3,
+          "mana": 459
+        },
+        {
+          "hero": "npc_dota_hero_shadow_shaman",
+          "hp": 545,
+          "maxhp": 1180,
+          "distance": 629.9,
+          "mana": 365
+        },
+        {
+          "hero": "npc_dota_hero_warlock",
+          "hp": 1053,
+          "maxhp": 1120,
+          "distance": 0.0,
+          "mana": 226
+        }
+      ],
+      "traceTimeActionQueuePosition": [
+        [
+          "1008.100",
+          "2",
+          "0",
+          "2349,1913"
+        ],
+        [
+          "1009.133",
+          "4",
+          "0",
+          "2482,2054"
+        ]
+      ],
+      "heroDamage3s": [
+        [
+          1005.6,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_skeleton_king",
+          65
+        ],
+        [
+          1005.667,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_warlock",
+          31
+        ],
+        [
+          1006.067,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_shadow_shaman",
+          31
+        ],
+        [
+          1006.267,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_sniper",
+          32
+        ],
+        [
+          1006.467,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_skeleton_king",
+          144
+        ],
+        [
+          1006.667,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_warlock",
+          31
+        ],
+        [
+          1007.067,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_shadow_shaman",
+          31
+        ],
+        [
+          1007.267,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_sniper",
+          32
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_shadow_shaman",
+          31
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          6
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          6
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          6
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          6
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_skeleton_king",
+          139
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          19
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          22
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          26
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          19
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          15
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          18
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          21
+        ],
+        [
+          1007.333,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          23
+        ],
+        [
+          1007.4,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1007.4,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          3
+        ],
+        [
+          1007.4,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          4
+        ],
+        [
+          1007.4,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          3
+        ],
+        [
+          1007.4,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          3
+        ],
+        [
+          1007.4,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1007.4,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          4
+        ],
+        [
+          1007.4,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          16
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          3
+        ],
+        [
+          1007.533,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          3
+        ],
+        [
+          1007.6,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          3
+        ],
+        [
+          1007.6,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1007.6,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          4
+        ],
+        [
+          1007.6,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          3
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_warlock",
+          31
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          6
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          6
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          6
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          6
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          3
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          4
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          3
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          3
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          4
+        ],
+        [
+          1007.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          16
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_sniper",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          3
+        ],
+        [
+          1008.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          3
+        ],
+        [
+          1008.267,
+          "npc_dota_hero_sniper",
+          "npc_dota_hero_sniper",
+          32
+        ],
+        [
+          1008.267,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          6
+        ],
+        [
+          1008.267,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          6
+        ],
+        [
+          1008.267,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          6
+        ],
+        [
+          1008.267,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_dragon_knight",
+          6
+        ]
+      ],
+      "recentCasterEffects": [
+        [
+          1007.333,
+          "MODIFIER_ADD",
+          "modifier_warlock_fatal_bonds"
+        ]
+      ]
+    }
+  },
+  {
+    "round": 505,
+    "matchId": "9173953693",
+    "code": "e308e5aaf456a128ae2024f18bb7ac816624baf4",
+    "cutoff": 1500.8,
+    "mainInventory": {
+      "2 Warlock item_mekansm": {
+        "first": 997.8,
+        "last": 1327.8,
+        "samples": 331
+      },
+      "3 Warlock item_mekansm": {
+        "first": 1164.8,
+        "last": 1500.8,
+        "samples": 337
+      },
+      "2 Warlock item_guardian_greaves": {
+        "first": 1328.8,
+        "last": 1500.8,
+        "samples": 173
+      }
+    },
+    "orders": [],
+    "ownSharedHealLocks": [
+      [
+        1480.133,
+        "npc_dota_hero_warlock"
+      ],
+      [
+        1480.133,
+        "npc_dota_hero_shadow_shaman"
+      ],
+      [
+        1480.133,
+        "npc_dota_hero_dragon_knight"
+      ]
+    ],
+    "heals": [
+      {
+        "team": 2,
+        "time": 1480.133,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_guardian_greaves",
+        "actual": {
+          "npc_dota_hero_warlock": 325,
+          "npc_dota_hero_shadow_shaman": 325,
+          "npc_dota_hero_dragon_knight": 286
+        }
+      }
+    ],
+    "window": {
+      "time": 1242.8,
+      "itemSlot": 0,
+      "positions": [
+        {
+          "hero": "npc_dota_hero_sniper",
+          "hp": 1560,
+          "maxhp": 1560,
+          "distance": 2682.3,
+          "mana": 198
+        },
+        {
+          "hero": "npc_dota_hero_dragon_knight",
+          "hp": 2010,
+          "maxhp": 2010,
+          "distance": 6681.8,
+          "mana": 278
+        },
+        {
+          "hero": "npc_dota_hero_skeleton_king",
+          "hp": 293,
+          "maxhp": 1490,
+          "distance": 648.3,
+          "mana": 368
+        },
+        {
+          "hero": "npc_dota_hero_shadow_shaman",
+          "hp": 371,
+          "maxhp": 1220,
+          "distance": 428.7,
+          "mana": 786
+        },
+        {
+          "hero": "npc_dota_hero_warlock",
+          "hp": 964,
+          "maxhp": 1260,
+          "distance": 0.0,
+          "mana": 401
+        }
+      ],
+      "traceTimeActionQueuePosition": [
+        [
+          "1242.400",
+          "2",
+          "0",
+          "2007,1564"
+        ],
+        [
+          "1243.500",
+          "2",
+          "0",
+          "1730,1403"
+        ]
+      ],
+      "heroDamage3s": [
+        [
+          1239.8,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          16
+        ],
+        [
+          1239.8,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          5
+        ],
+        [
+          1240.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          43
+        ],
+        [
+          1240.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          49
+        ],
+        [
+          1240.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1240.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          56
+        ],
+        [
+          1240.067,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          14
+        ],
+        [
+          1240.067,
+          "npc_dota_hero_skeleton_king",
+          "npc_dota_hero_warlock",
+          76
+        ],
+        [
+          1240.133,
+          "npc_dota_hero_dragon_knight",
+          "npc_dota_hero_skeleton_king",
+          18
+        ],
+        [
+          1240.133,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          5
+        ],
+        [
+          1240.133,
+          "npc_dota_hero_dragon_knight",
+          "npc_dota_hero_skeleton_king",
+          21
+        ],
+        [
+          1240.133,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          6
+        ],
+        [
+          1240.133,
+          "npc_dota_hero_dragon_knight",
+          "npc_dota_hero_skeleton_king",
+          91
+        ],
+        [
+          1240.133,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          24
+        ],
+        [
+          1240.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          14
+        ],
+        [
+          1240.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          5
+        ],
+        [
+          1240.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          13
+        ],
+        [
+          1240.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1240.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          4
+        ],
+        [
+          1240.6,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          56
+        ],
+        [
+          1240.6,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          14
+        ],
+        [
+          1240.6,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          43
+        ],
+        [
+          1240.6,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          49
+        ],
+        [
+          1240.6,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1240.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          13
+        ],
+        [
+          1240.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          14
+        ],
+        [
+          1240.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          5
+        ],
+        [
+          1240.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1240.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          4
+        ],
+        [
+          1240.8,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          16
+        ],
+        [
+          1240.8,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          5
+        ],
+        [
+          1240.933,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          56
+        ],
+        [
+          1240.933,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          14
+        ],
+        [
+          1240.933,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          49
+        ],
+        [
+          1240.933,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1240.933,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          43
+        ],
+        [
+          1240.933,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          52
+        ],
+        [
+          1240.933,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          18
+        ],
+        [
+          1241.133,
+          "npc_dota_hero_dragon_knight",
+          "npc_dota_hero_skeleton_king",
+          18
+        ],
+        [
+          1241.133,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          5
+        ],
+        [
+          1241.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          14
+        ],
+        [
+          1241.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          5
+        ],
+        [
+          1241.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_warlock",
+          13
+        ],
+        [
+          1241.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1241.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          4
+        ],
+        [
+          1241.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          14
+        ],
+        [
+          1241.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          5
+        ],
+        [
+          1241.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1241.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          4
+        ],
+        [
+          1241.8,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          16
+        ],
+        [
+          1241.8,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          5
+        ],
+        [
+          1241.867,
+          "npc_dota_hero_dragon_knight",
+          "npc_dota_hero_shadow_shaman",
+          19
+        ],
+        [
+          1241.867,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          6
+        ],
+        [
+          1241.867,
+          "npc_dota_hero_dragon_knight",
+          "npc_dota_hero_shadow_shaman",
+          83
+        ],
+        [
+          1241.867,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          26
+        ],
+        [
+          1241.933,
+          "npc_dota_hero_skeleton_king",
+          "npc_dota_hero_warlock",
+          43
+        ],
+        [
+          1242.133,
+          "npc_dota_hero_dragon_knight",
+          "npc_dota_hero_skeleton_king",
+          18
+        ],
+        [
+          1242.133,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          5
+        ],
+        [
+          1242.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1242.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          4
+        ],
+        [
+          1242.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          14
+        ],
+        [
+          1242.2,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          5
+        ],
+        [
+          1242.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          14
+        ],
+        [
+          1242.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          5
+        ],
+        [
+          1242.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          16
+        ],
+        [
+          1242.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          4
+        ],
+        [
+          1242.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          56
+        ],
+        [
+          1242.667,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          18
+        ],
+        [
+          1242.733,
+          "npc_dota_hero_dragon_knight",
+          "npc_dota_hero_warlock",
+          17
+        ],
+        [
+          1242.733,
+          "npc_dota_hero_dragon_knight",
+          "npc_dota_hero_warlock",
+          71
+        ],
+        [
+          1242.8,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_shadow_shaman",
+          16
+        ],
+        [
+          1242.8,
+          "npc_dota_hero_warlock",
+          "npc_dota_hero_skeleton_king",
+          5
+        ]
+      ],
+      "recentCasterEffects": [
+        [
+          1240.067,
+          "MODIFIER_ADD",
+          "modifier_stunned"
+        ],
+        [
+          1240.067,
+          "MODIFIER_ADD",
+          "modifier_skeleton_king_hellfire_blast"
+        ],
+        [
+          1241.933,
+          "MODIFIER_REMOVE",
+          "modifier_stunned"
+        ],
+        [
+          1242.733,
+          "MODIFIER_ADD",
+          "modifier_dragon_knight_corrosive_breath_dot"
+        ],
+        [
+          1242.733,
+          "MODIFIER_ADD",
+          "modifier_dragon_knight_frost_breath_slow"
+        ],
+        [
+          1242.733,
+          "MODIFIER_REMOVE",
+          "modifier_dragon_knight_frost_breath_slow"
+        ]
+      ]
+    }
+  }
+]
