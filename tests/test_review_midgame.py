@@ -37,6 +37,12 @@ class IndependentReview(unittest.TestCase):
         self.assertEqual(len(m.group_flags(flags)),1)
         self.assertEqual({f["kind"] for f in flags},{"areaControl","threeDeaths","deepWithoutCarry"})
 
+    def test_casualties_delayed_after_control(self):
+        flags = [dict(kind="areaControl",start=120,end=120),
+                 dict(kind="threeDeaths",start=321,end=620),
+                 dict(kind="threeDeaths",start=950,end=1060)]
+        self.assertEqual(len(m.group_flags(flags)),2)
+
     def test_objectives_and_missing_time(self):
         def detect(until,towers=[],pickups=[]):
             return [f["kind"] for f in m.triggers({},[0,until],[(5,6),(15,8)],{},towers,[],pickups)]

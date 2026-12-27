@@ -94,7 +94,11 @@ def triggers(series, bounds, deaths, controls, buildings, deep, pickups):
 def group_flags(flags):
     groups = []
     for f in sorted(flags,key=lambda e:e["start"]):
-        if not groups or f["start"] > groups[-1]["end"]+150:
+        # Keep the first twenty seconds following a control hit with the
+        # resulting casualties, even if the first death is delayed.
+        until = max((z["end"] + (600 if z["kind"]=="areaControl" else 150)
+                     for z in groups[-1]["flags"]), default=0) if groups else 0
+        if not groups or f["start"] > until:
             groups.append(dict(start=f["start"],end=f["end"],flags=[]))
         g = groups[-1]
         g["end"] = max(g["end"], f["end"])
@@ -139,10 +143,16 @@ def review(q):
             t = tick(w["t"])
             if bounds[0] < t <= bounds[-1] and w["hp"]>0:
                 points[t][i] = (w["x"],w["y"])
+    # Also screen contested first-tower dives. Proximity alone during
+    # an uncontested lane push is too weak a signal at that tier.
+    fighting = {(k//30 + offset, i) for k,i,_,_ in dmg for offset in (-1,0,1)}
+    first = ((6269,-2240), (832,848), (-5275,6036))
     deep = []
     for t,players in sorted(points.items()):
-        for tower in ((6400,384),(2704,2272),(-128,6016),(4944,4776)):
+        for tower in ((6400,384),(2704,2272),(-128,6016),(4944,4776)) + first:
             close = [i for i in players if math.dist(players[i],tower) <= 1200]
+            if tower in first and not any((t//30,i) in fighting and math.dist(players[i],tower)<=700 for i in close):
+                continue
             if len(close)>=2 and (0 not in players or math.dist(players[0],tower)>2400):
                 if deep and t-deep[-1][1] <= 60:
                     deep[-1][1]=t
