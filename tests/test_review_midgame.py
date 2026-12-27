@@ -8,6 +8,28 @@ import review_midgame as m
 
 
 class IndependentReview(unittest.TestCase):
+    def test_mek_effects_keep_teams_items_and_heroes_separate(self):
+        w = "npc_dota_hero_warlock"
+        y = "npc_dota_hero_shadow_shaman"
+        def heal(t, target, amount, team="2", item="item_mekansm", illusion="false"):
+            return [str(t),"HEAL","",team,team,w,target,item,str(amount),"","","","","",illusion]
+        events = [heal(300,y,50),heal(331,y,250),heal(331,w,173),heal(331,y,250,illusion="true"),
+                  heal(331,y,220,"3"),heal(331,w,325,item="item_guardian_greaves"),
+                  heal(331,"npc_dota_creep_badguys_melee",200),heal(601,w,90)]
+        order = f"[XY mek-submitted] t=11.000 hero={w} reason=urgent"
+        def review(log):
+            return m.team_heals(log,events,0,[300,600],[(340,2),(630,5)],[(610,3)])
+        data = review([order])
+        self.assertEqual([a["amount"] for a in data["activations"]],[325,423,220])
+        self.assertEqual(data["submissions"][0]["status"],"matched")
+        row = data["activations"][data["submissions"][0]["candidateActivations"][0]]
+        self.assertEqual((row["deaths20"],row["buildings60"]),([[340,2]],[]))
+        self.assertFalse(review(None)["logPresent"])
+        self.assertEqual(review(["[XY mek-submitted] t=11.0 hero="])["malformed"],1)
+        self.assertEqual([x["status"] for x in review([order,order])["submissions"]],["ambiguous"]*2)
+        others = review([order.replace(w,y),order.replace("11.000","19.900")])
+        self.assertEqual([x["status"] for x in others["submissions"]],["noHeroHealObserved","truncated"])
+
     def test_net_and_segments(self):
         ticks = [18005,27005,36005,45005]
         ledger = []

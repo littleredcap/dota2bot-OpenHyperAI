@@ -106,6 +106,69 @@ def group_flags(flags):
     return groups
 
 
+def team_heals(log, events, horn, bounds, deaths, buildings):
+    """Postgame evidence only. One hero heal can have multiple recipients."""
+    start, end = bounds[0], bounds[-1]
+    heroes = {"npc_dota_hero_" + h for h in FIXED}
+    heals = defaultdict(dict)
+    for e in events:
+        if e[1] != "HEAL" or e[7] not in ("item_mekansm", "item_guardian_greaves"):
+            continue
+        tick = int(e[0])
+        if not start < tick <= end or e[14] == "true" or e[6] not in heroes:
+            continue
+        if e[3] not in ("2", "3") or e[3] != e[4] or int(e[8]) <= 0:
+            continue
+        targets = heals[tick, int(e[3]), e[5], e[7]]
+        require(e[6] not in targets, "duplicate heal for a real hero in one activation")
+        targets[e[6]] = int(e[8])
+
+    orders = []
+    malformed = 0
+    if log is not None:
+        for line in log:
+            _, marker, rest = line.partition("[XY mek-submitted]")
+            if not marker:
+                continue
+            fields = dict(x.split("=", 1) for x in rest.split() if "=" in x)
+            try:
+                tick = horn + round(float(fields["t"]) * 30)
+                caster, reason = fields["hero"], fields["reason"]
+            except (KeyError, ValueError, OverflowError):
+                malformed += 1
+                continue
+            if start < tick <= end:
+                orders.append(dict(tick=tick, caster=caster, reason=reason,
+                                   candidateActivations=[]))
+
+    activations = []
+    for (tick, team, caster, item), actual in sorted(heals.items()):
+        row = dict(tick=tick, team=team, caster=caster, item=item, actual=actual,
+                   amount=sum(actual.values()), seconds=round((tick-horn)/30, 3),
+                   followupSeconds=round(min(end-tick, 1800)/30, 3),
+                   deaths20=[[k, i] for k, i in deaths if tick <= k <= min(tick+600, end)],
+                   buildings60=[[k, side] for k, side in buildings if tick <= k <= min(tick+1800, end)])
+        if team == 2 and item == "item_mekansm":
+            # Immediate cast. One tick of clock rounding, up to 0.5s for observation.
+            row["candidateOrders"] = []
+            for i, order in enumerate(orders):
+                if order["caster"] == caster and -1 <= tick-order["tick"] <= 15:
+                    row["candidateOrders"].append(i)
+                    order["candidateActivations"].append(len(activations))
+        activations.append(row)
+    for order in orders:
+        hits = order["candidateActivations"]
+        if not hits:
+            order["status"] = "truncated" if end-order["tick"] < 15 else "noHeroHealObserved"
+        elif len(hits) == 1 and len(activations[hits[0]]["candidateOrders"]) == 1:
+            order["status"] = "matched"
+        else:
+            order["status"] = "ambiguous"
+    return dict(logPresent=log is not None, malformed=malformed, submissions=orders, activations=activations,
+                note="10-25. Positive non-illusion hero healing only. Unmatched does not prove failure. "
+                     "Global deaths and buildings are context, not causal attribution.")
+
+
 def review(q):
     import hashlib
     read = lambda key:json.loads((q/(key+".json")).read_bytes())
@@ -121,12 +184,15 @@ def review(q):
     buildings = [(tick(x["seconds"]),int(x["team"])) for x in read("replay-review")["buildingDeaths"]]
     pickups = [(x["tick"],x["team"]) for x in (score.get("aegisEvidence") or {}).get("pickups",[])]
     controls = defaultdict(set)
+    heal_events = []
     waves,dmg = [],[]
     with (raw/"events.tsv").open(encoding="utf8") as src:
         for e in csv.reader(src,delimiter="\t"):
             t = int(e[0])
             if not bounds[0] < t <= bounds[-1] or e[14]=="true":
                 continue
+            if e[1] == "HEAL" and e[7] in ("item_mekansm", "item_guardian_greaves"):
+                heal_events.append(e)
             a,v = slot.get((e[3],e[5])),slot.get((e[4],e[6]))
             if e[1]=="MODIFIER_ADD" and e[3]=="3" and v is not None and v<5 and any(
                     token in e[7] for token in ("stunned","shackles","voodoo","rooted","silence","fear","taunt")):
@@ -173,12 +239,18 @@ def review(q):
                  withoutDirectHeroLastHit60=sum(t<=k<=end and not hit for k,hit in waves))
         for f in g["flags"]:
             f["seconds"]=[time(f["start"]),time(f["end"])]
+    log = q / f"console.{b['matchId']}.log"
+    if log.is_file():
+        with log.open(encoding="utf8", errors="replace") as src:
+            healing = team_heals(src, heal_events, horn, bounds, deaths, buildings)
+    else:
+        healing = team_heals(None, heal_events, horn, bounds, deaths, buildings)
     settings={k:plan[k] for k in ("opponentRuntime","opponentMirror","speed","human","heroes","steamAppBuild")}
     settings.update(lanes=b["laneMap"])
     return dict(round=b["round"],matchId=b["matchId"],code=b["playedCode"],build=b["client"]["build"],
                 batchStart=plan.get("batchStart",b["round"]),
                 settingsHash=hashlib.sha256(json.dumps(settings,sort_keys=True).encode()).hexdigest(),
-                horn=horn, cutoffs=bounds,segments=segments(series,bounds),groups=grouped,
+                horn=horn, cutoffs=bounds,teamHeals=healing,segments=segments(series,bounds),groups=grouped,
                 note="Postgame only. Fixed Sniper carry proxy. Creep deaths without direct hero credit include summons and denies. Verify visibility and opportunity manually.")
 
 
