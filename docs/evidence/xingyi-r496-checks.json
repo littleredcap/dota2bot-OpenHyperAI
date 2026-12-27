@@ -1,0 +1,3612 @@
+{
+  "coverage": {
+    "0": {
+      "samples": 1501,
+      "first": 0.6,
+      "last": 1500.6,
+      "maxGap": 1.0000000000000284,
+      "moves": 22
+    },
+    "1": {
+      "samples": 1501,
+      "first": 0.6,
+      "last": 1500.6,
+      "maxGap": 1.0000000000000284,
+      "moves": 27
+    },
+    "2": {
+      "samples": 1501,
+      "first": 0.6,
+      "last": 1500.6,
+      "maxGap": 1.0000000000000284,
+      "moves": 24
+    },
+    "3": {
+      "samples": 1501,
+      "first": 0.6,
+      "last": 1500.6,
+      "maxGap": 1.0000000000000284,
+      "moves": 25
+    },
+    "4": {
+      "samples": 1501,
+      "first": 0.6,
+      "last": 1500.6,
+      "maxGap": 1.0000000000000284,
+      "moves": 14
+    }
+  },
+  "idle": {
+    "strict": [
+      {
+        "hero": "龙骑",
+        "a": 377.6,
+        "b": 387.6,
+        "loc": [
+          -6148,
+          5501
+        ],
+        "zone": "敌上一塔前1024",
+        "hp": "850/980→932/980",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 767,
+        "camp": 1502,
+        "foe": 998,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "近敌，未普攻",
+        "moving": false
+      },
+      {
+        "hero": "火枪",
+        "a": 522.6,
+        "b": 533.6,
+        "loc": [
+          -7255,
+          -6740
+        ],
+        "zone": "泉区",
+        "hp": "291/1160→813/960",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 9746,
+        "camp": 4884,
+        "foe": 10105,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [
+          "item_power_treads"
+        ],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 131
+        },
+        "damage": 0,
+        "category": "泉区（治疗／复活待命）",
+        "moving": false
+      },
+      {
+        "hero": "骷髅王",
+        "a": 657.6,
+        "b": 671.6,
+        "loc": [
+          -7175,
+          -6670
+        ],
+        "zone": "泉区",
+        "hp": "181/1330→1205/1330",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 9289,
+        "camp": 4828,
+        "foe": 7966,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "泉区（治疗／复活待命）",
+        "moving": false
+      },
+      {
+        "hero": "骷髅王",
+        "a": 1223.6,
+        "b": 1234.6,
+        "loc": [
+          -7175,
+          -6670
+        ],
+        "zone": "泉区",
+        "hp": "159/1550→1391/1550",
+        "maxGap": 0,
+        "travel": 0,
+        "building": {},
+        "wave": 9475,
+        "camp": 4828,
+        "foe": 8003,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 60
+        },
+        "damage": 36,
+        "category": "泉区（治疗／复活待命）",
+        "moving": false
+      }
+    ],
+    "short": [],
+    "drift": [
+      {
+        "hero": "骷髅王",
+        "a": 62.6,
+        "b": 73.6,
+        "loc": [
+          6345,
+          -4666
+        ],
+        "zone": "地图野区／河道",
+        "hp": "614/720→600/720",
+        "maxGap": 118,
+        "travel": 443,
+        "building": {},
+        "wave": 270,
+        "camp": 1789,
+        "foe": 601,
+        "usable": 0,
+        "spells": [
+          "skeleton_king_hellfire_blast"
+        ],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "伤害": 59
+        },
+        "damage": 48,
+        "category": "停位但确认用技能／道具",
+        "moving": true
+      },
+      {
+        "hero": "骷髅王",
+        "a": 160.6,
+        "b": 170.6,
+        "loc": [
+          6357,
+          -4901
+        ],
+        "zone": "地图野区／河道",
+        "hp": "706/740→799/800",
+        "maxGap": 167,
+        "travel": 548,
+        "building": {},
+        "wave": 203,
+        "camp": 1921,
+        "foe": 697,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 68
+        },
+        "damage": 0,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 176.6,
+        "b": 187.6,
+        "loc": [
+          -6105,
+          5433
+        ],
+        "zone": "敌上一塔前1026",
+        "hp": "800/800→860/860",
+        "maxGap": 179,
+        "travel": 1263,
+        "building": {},
+        "wave": 309,
+        "camp": 1827,
+        "foe": 455,
+        "usable": 0,
+        "spells": [
+          "dragon_knight_breathe_fire"
+        ],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 86,
+          "伤害": 355
+        },
+        "damage": 0,
+        "category": "停位但确认用技能／道具",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 216.6,
+        "b": 227.6,
+        "loc": [
+          -6039,
+          4820
+        ],
+        "zone": "敌上一塔前1436",
+        "hp": "920/920→920/920",
+        "maxGap": 156,
+        "travel": 705,
+        "building": {},
+        "wave": 119,
+        "camp": 1301,
+        "foe": 481,
+        "usable": 1,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "射程内资源，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "术士",
+        "a": 277.6,
+        "b": 287.6,
+        "loc": [
+          -6030,
+          4987
+        ],
+        "zone": "敌上一塔前1292",
+        "hp": "667/740→548/740",
+        "maxGap": 126,
+        "travel": 555,
+        "building": {},
+        "wave": 129,
+        "camp": 1530,
+        "foe": 634,
+        "usable": 11,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 150,
+        "category": "射程内资源，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "骷髅王",
+        "a": 525.6,
+        "b": 537.6,
+        "loc": [
+          6548,
+          -3221
+        ],
+        "zone": "敌下一塔前1020",
+        "hp": "929/1190→1085/1190",
+        "maxGap": 166,
+        "travel": 763,
+        "building": {},
+        "wave": 807,
+        "camp": 1766,
+        "foe": 1180,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "术士",
+        "a": 588.6,
+        "b": 601.6,
+        "loc": [
+          -5732,
+          5307
+        ],
+        "zone": "敌上一塔前860",
+        "hp": "880/880→880/880",
+        "maxGap": 108,
+        "travel": 285,
+        "building": {},
+        "wave": 1154,
+        "camp": 1501,
+        "foe": 1462,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [
+          "item_arcane_boots"
+        ],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "伤害": 65
+        },
+        "damage": 0,
+        "category": "疑似施法，归属不明",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 590.6,
+        "b": 600.6,
+        "loc": [
+          -6045,
+          5503
+        ],
+        "zone": "敌上一塔前936",
+        "hp": "1080/1160→1066/1160",
+        "maxGap": 124,
+        "travel": 183,
+        "building": {},
+        "wave": 1864,
+        "camp": 1939,
+        "foe": 2187,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [
+          "item_power_treads"
+        ],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "治疗": 424
+        },
+        "damage": 110,
+        "category": "疑似施法，归属不明",
+        "moving": true
+      },
+      {
+        "hero": "骷髅王",
+        "a": 798.6,
+        "b": 811.6,
+        "loc": [
+          6000,
+          -3273
+        ],
+        "zone": "敌下一塔前1067",
+        "hp": "1330/1330→1330/1330",
+        "maxGap": 122,
+        "travel": 216,
+        "building": {},
+        "wave": 236,
+        "camp": 1330,
+        "foe": 987,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "骷髅王",
+        "a": 911.6,
+        "b": 927.6,
+        "loc": [
+          6245,
+          -3263
+        ],
+        "zone": "敌下一塔前1023",
+        "hp": "1370/1370→1370/1370",
+        "maxGap": 161,
+        "travel": 1053,
+        "building": {},
+        "wave": 484,
+        "camp": 1476,
+        "foe": 2415,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      },
+      {
+        "hero": "龙骑",
+        "a": 1344.6,
+        "b": 1357.6,
+        "loc": [
+          595,
+          -4660
+        ],
+        "zone": "己下二塔前1860",
+        "hp": "1184/1810→725/1810",
+        "maxGap": 153,
+        "travel": 195,
+        "building": {},
+        "wave": 4991,
+        "camp": 585,
+        "foe": 156,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [
+          "item_power_treads"
+        ],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {
+          "伤害": 159,
+          "治疗": 337
+        },
+        "damage": 800,
+        "category": "近敌，未普攻",
+        "moving": true
+      },
+      {
+        "hero": "小 Y",
+        "a": 1360.6,
+        "b": 1371.6,
+        "loc": [
+          302,
+          -3761
+        ],
+        "zone": "地图野区／河道",
+        "hp": "1320/1320→1320/1320",
+        "maxGap": 140,
+        "travel": 999,
+        "building": {},
+        "wave": 3801,
+        "camp": 1215,
+        "foe": 6587,
+        "usable": 0,
+        "spells": [],
+        "uncertain": [],
+        "states": [],
+        "activeSec": 0,
+        "outputs": {},
+        "damage": 0,
+        "category": "原地等待／无近目标",
+        "moving": true
+      }
+    ],
+    "simultaneous": [],
+    "provenance": {
+      "resourceFilter": "positive-health resources only",
+      "foeFilter": "positive-health heroes only",
+      "actions": "full actions.tsv; events.tsv supplies details only",
+      "missingDetailRows": 0
+    }
+  },
+  "teleports": [
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 243.033,
+      "b": 246.033,
+      "duration": 3.0,
+      "before": {
+        "t": 242.6,
+        "x": -4546,
+        "y": 5323,
+        "hp": 188
+      },
+      "after": {
+        "t": 246.6,
+        "x": 6743,
+        "y": 6245,
+        "hp": 239
+      },
+      "snapshotDisplacement": 11326.6,
+      "observedDisplacement": 11326.6,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.433,
+      "afterDelaySeconds": 0.567,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 313.6,
+      "b": 316.6,
+      "duration": 3.0,
+      "before": {
+        "t": 313.6,
+        "x": -4799,
+        "y": 5775,
+        "hp": 148
+      },
+      "after": {
+        "t": 317.6,
+        "x": 6751,
+        "y": 6240,
+        "hp": 205
+      },
+      "snapshotDisplacement": 11559.4,
+      "observedDisplacement": 11559.4,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.0,
+      "afterDelaySeconds": 1.0,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 372.067,
+      "b": 374.367,
+      "duration": 2.3,
+      "before": {
+        "t": 371.6,
+        "x": 71,
+        "y": 229,
+        "hp": 292
+      },
+      "after": {
+        "t": 375.6,
+        "x": 75,
+        "y": 232,
+        "hp": 0
+      },
+      "snapshotDisplacement": 5.0,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-after",
+      "beforeAgeSeconds": 0.467,
+      "afterDelaySeconds": 1.233,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 468.567,
+      "b": 471.567,
+      "duration": 3.0,
+      "before": {
+        "t": 467.6,
+        "x": -2522,
+        "y": 4566,
+        "hp": 74
+      },
+      "after": {
+        "t": 472.6,
+        "x": 6752,
+        "y": 6240,
+        "hp": 87
+      },
+      "snapshotDisplacement": 9423.9,
+      "observedDisplacement": 9423.9,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.967,
+      "afterDelaySeconds": 1.033,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 479.033,
+      "b": 482.033,
+      "duration": 3.0,
+      "before": {
+        "t": 478.6,
+        "x": -307,
+        "y": 4188,
+        "hp": 168
+      },
+      "after": {
+        "t": 482.6,
+        "x": 6816,
+        "y": 6176,
+        "hp": 218
+      },
+      "snapshotDisplacement": 7395.2,
+      "observedDisplacement": 7395.2,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.433,
+      "afterDelaySeconds": 0.567,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 513.567,
+      "b": 516.567,
+      "duration": 3.0,
+      "before": {
+        "t": 512.6,
+        "x": 581,
+        "y": 865,
+        "hp": 120
+      },
+      "after": {
+        "t": 517.6,
+        "x": 6743,
+        "y": 6245,
+        "hp": 182
+      },
+      "snapshotDisplacement": 8180.1,
+      "observedDisplacement": 8180.1,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.967,
+      "afterDelaySeconds": 1.033,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "0",
+      "side": "2",
+      "hero": "npc_dota_hero_sniper",
+      "a": 518.6,
+      "b": 521.6,
+      "duration": 3.0,
+      "before": {
+        "t": 518.6,
+        "x": -177,
+        "y": 77,
+        "hp": 207
+      },
+      "after": {
+        "t": 522.6,
+        "x": -7255,
+        "y": -6740,
+        "hp": 291
+      },
+      "snapshotDisplacement": 9827.0,
+      "observedDisplacement": 9827.0,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.0,
+      "afterDelaySeconds": 1.0,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 560.033,
+      "b": 563.033,
+      "duration": 3.0,
+      "before": {
+        "t": 559.6,
+        "x": -4180,
+        "y": 5905,
+        "hp": 21
+      },
+      "after": {
+        "t": 563.6,
+        "x": 6752,
+        "y": 6240,
+        "hp": 116
+      },
+      "snapshotDisplacement": 10937.1,
+      "observedDisplacement": 10937.1,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.433,
+      "afterDelaySeconds": 0.567,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 595.633,
+      "b": 598.133,
+      "duration": 2.5,
+      "before": {
+        "t": 595.6,
+        "x": 1066,
+        "y": 759,
+        "hp": 124
+      },
+      "after": {
+        "t": 599.6,
+        "x": 1066,
+        "y": 759,
+        "hp": 0
+      },
+      "snapshotDisplacement": 0.0,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-after",
+      "beforeAgeSeconds": 0.033,
+      "afterDelaySeconds": 1.467,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 646.033,
+      "b": 649.033,
+      "duration": 3.0,
+      "before": {
+        "t": 645.6,
+        "x": -1340,
+        "y": 5950,
+        "hp": 154
+      },
+      "after": {
+        "t": 649.6,
+        "x": 6743,
+        "y": 6245,
+        "hp": 216
+      },
+      "snapshotDisplacement": 8088.4,
+      "observedDisplacement": 8088.4,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.433,
+      "afterDelaySeconds": 0.567,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "2",
+      "side": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 654.1,
+      "b": 657.1,
+      "duration": 3.0,
+      "before": {
+        "t": 653.6,
+        "x": 1120,
+        "y": -4640,
+        "hp": 239
+      },
+      "after": {
+        "t": 658.6,
+        "x": -7175,
+        "y": -6670,
+        "hp": 254
+      },
+      "snapshotDisplacement": 8539.8,
+      "observedDisplacement": 8539.8,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.5,
+      "afterDelaySeconds": 1.5,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 683.2,
+      "b": 686.2,
+      "duration": 3.0,
+      "before": {
+        "t": 682.6,
+        "x": -5713,
+        "y": 4684,
+        "hp": 835
+      },
+      "after": {
+        "t": 687.6,
+        "x": 248,
+        "y": 1023,
+        "hp": 805
+      },
+      "snapshotDisplacement": 6995.5,
+      "observedDisplacement": 6995.5,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.6,
+      "afterDelaySeconds": 1.4,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "9",
+      "side": "3",
+      "hero": "npc_dota_hero_warlock",
+      "a": 692.467,
+      "b": 695.467,
+      "duration": 3.0,
+      "before": {
+        "t": 691.6,
+        "x": 6457,
+        "y": 5748,
+        "hp": 880
+      },
+      "after": {
+        "t": 696.6,
+        "x": 5893,
+        "y": -1965,
+        "hp": 880
+      },
+      "snapshotDisplacement": 7733.6,
+      "observedDisplacement": 7733.6,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.867,
+      "afterDelaySeconds": 1.133,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 697.767,
+      "b": 702.767,
+      "duration": 5.0,
+      "before": {
+        "t": 697.6,
+        "x": 6677,
+        "y": 6055,
+        "hp": 844
+      },
+      "after": {
+        "t": 703.6,
+        "x": 1530,
+        "y": 1059,
+        "hp": 860
+      },
+      "snapshotDisplacement": 7173.0,
+      "observedDisplacement": 7173.0,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.167,
+      "afterDelaySeconds": 0.833,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "6",
+      "side": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 705.2,
+      "b": 708.2,
+      "duration": 3.0,
+      "before": {
+        "t": 704.6,
+        "x": 399,
+        "y": -4626,
+        "hp": 201
+      },
+      "after": {
+        "t": 709.6,
+        "x": 6752,
+        "y": 6240,
+        "hp": 293
+      },
+      "snapshotDisplacement": 12586.9,
+      "observedDisplacement": 12586.9,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.6,
+      "afterDelaySeconds": 1.4,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "0",
+      "side": "2",
+      "hero": "npc_dota_hero_sniper",
+      "a": 717.467,
+      "b": 720.467,
+      "duration": 3.0,
+      "before": {
+        "t": 716.6,
+        "x": -1618,
+        "y": -1361,
+        "hp": 267
+      },
+      "after": {
+        "t": 721.6,
+        "x": -7255,
+        "y": -6740,
+        "hp": 387
+      },
+      "snapshotDisplacement": 7791.6,
+      "observedDisplacement": 7791.6,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.867,
+      "afterDelaySeconds": 1.133,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "9",
+      "side": "3",
+      "hero": "npc_dota_hero_warlock",
+      "a": 773.133,
+      "b": 776.133,
+      "duration": 3.0,
+      "before": {
+        "t": 772.6,
+        "x": 5680,
+        "y": -2318,
+        "hp": 758
+      },
+      "after": {
+        "t": 777.6,
+        "x": 1061,
+        "y": 728,
+        "hp": 817
+      },
+      "snapshotDisplacement": 5532.9,
+      "observedDisplacement": 5532.9,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.533,
+      "afterDelaySeconds": 1.467,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 775.733,
+      "b": 780.733,
+      "duration": 5.0,
+      "before": {
+        "t": 775.6,
+        "x": -3720,
+        "y": 4341,
+        "hp": 1330
+      },
+      "after": {
+        "t": 781.6,
+        "x": 645,
+        "y": 476,
+        "hp": 1330
+      },
+      "snapshotDisplacement": 5830.2,
+      "observedDisplacement": 5830.2,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.133,
+      "afterDelaySeconds": 0.867,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 793.867,
+      "b": 796.867,
+      "duration": 3.0,
+      "before": {
+        "t": 793.6,
+        "x": 312,
+        "y": 509,
+        "hp": 214
+      },
+      "after": {
+        "t": 797.6,
+        "x": 6752,
+        "y": 6240,
+        "hp": 238
+      },
+      "snapshotDisplacement": 8620.8,
+      "observedDisplacement": 8620.8,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.267,
+      "afterDelaySeconds": 0.733,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 800.033,
+      "b": 803.033,
+      "duration": 3.0,
+      "before": {
+        "t": 799.6,
+        "x": -5787,
+        "y": 3975,
+        "hp": 1040
+      },
+      "after": {
+        "t": 803.6,
+        "x": 6025,
+        "y": -2098,
+        "hp": 1040
+      },
+      "snapshotDisplacement": 13281.7,
+      "observedDisplacement": 13281.7,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.433,
+      "afterDelaySeconds": 0.567,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "6",
+      "side": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 820.833,
+      "b": 823.833,
+      "duration": 3.0,
+      "before": {
+        "t": 820.6,
+        "x": 6608,
+        "y": -1996,
+        "hp": 1440
+      },
+      "after": {
+        "t": 824.6,
+        "x": -4517,
+        "y": 5783,
+        "hp": 1440
+      },
+      "snapshotDisplacement": 13574.9,
+      "observedDisplacement": 13574.9,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.233,
+      "afterDelaySeconds": 0.767,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 884.367,
+      "b": 887.367,
+      "duration": 3.0,
+      "before": {
+        "t": 883.6,
+        "x": 5505,
+        "y": -2222,
+        "hp": 775
+      },
+      "after": {
+        "t": 888.6,
+        "x": 997,
+        "y": 801,
+        "hp": 1002
+      },
+      "snapshotDisplacement": 5427.8,
+      "observedDisplacement": 5427.8,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.767,
+      "afterDelaySeconds": 1.233,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 884.733,
+      "b": 887.733,
+      "duration": 3.0,
+      "before": {
+        "t": 884.6,
+        "x": 3519,
+        "y": -734,
+        "hp": 920
+      },
+      "after": {
+        "t": 888.6,
+        "x": -4652,
+        "y": 5637,
+        "hp": 920
+      },
+      "snapshotDisplacement": 10361.2,
+      "observedDisplacement": 10361.2,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.133,
+      "afterDelaySeconds": 0.867,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "9",
+      "side": "3",
+      "hero": "npc_dota_hero_warlock",
+      "a": 885.1,
+      "b": 890.1,
+      "duration": 5.0,
+      "before": {
+        "t": 884.6,
+        "x": 5443,
+        "y": -2253,
+        "hp": 980
+      },
+      "after": {
+        "t": 891.6,
+        "x": 850,
+        "y": 403,
+        "hp": 906
+      },
+      "snapshotDisplacement": 5305.7,
+      "observedDisplacement": 5305.7,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.5,
+      "afterDelaySeconds": 1.5,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 905.7,
+      "b": 908.7,
+      "duration": 3.0,
+      "before": {
+        "t": 905.6,
+        "x": -4652,
+        "y": 5737,
+        "hp": 4
+      },
+      "after": {
+        "t": 909.6,
+        "x": 6875,
+        "y": 6271,
+        "hp": 68
+      },
+      "snapshotDisplacement": 11539.4,
+      "observedDisplacement": 11539.4,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.1,
+      "afterDelaySeconds": 0.9,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "0",
+      "side": "2",
+      "hero": "npc_dota_hero_sniper",
+      "a": 978.633,
+      "b": 981.633,
+      "duration": 3.0,
+      "before": {
+        "t": 978.6,
+        "x": -97,
+        "y": -288,
+        "hp": 1280
+      },
+      "after": {
+        "t": 982.6,
+        "x": 4263,
+        "y": -6201,
+        "hp": 1280
+      },
+      "snapshotDisplacement": 7346.6,
+      "observedDisplacement": 7346.6,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.033,
+      "afterDelaySeconds": 0.967,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 1002.9,
+      "b": 1005.9,
+      "duration": 3.0,
+      "before": {
+        "t": 1002.6,
+        "x": -1707,
+        "y": 5963,
+        "hp": 1370
+      },
+      "after": {
+        "t": 1006.6,
+        "x": 6348,
+        "y": -1320,
+        "hp": 1370
+      },
+      "snapshotDisplacement": 10859.3,
+      "observedDisplacement": 10859.3,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.3,
+      "afterDelaySeconds": 0.7,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 1003.333,
+      "b": 1008.333,
+      "duration": 5.0,
+      "before": {
+        "t": 1002.6,
+        "x": -6129,
+        "y": 7075,
+        "hp": 604
+      },
+      "after": {
+        "t": 1009.6,
+        "x": 6522,
+        "y": -1542,
+        "hp": 634
+      },
+      "snapshotDisplacement": 15306.9,
+      "observedDisplacement": 15306.9,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.733,
+      "afterDelaySeconds": 1.267,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "6",
+      "side": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 1008.333,
+      "b": 1013.833,
+      "duration": 5.5,
+      "before": {
+        "t": 1007.6,
+        "x": -5163,
+        "y": 2916,
+        "hp": 0
+      },
+      "after": {
+        "t": 1014.6,
+        "x": 6455,
+        "y": -1572,
+        "hp": 1550
+      },
+      "snapshotDisplacement": 12454.7,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-before",
+      "beforeAgeSeconds": 0.733,
+      "afterDelaySeconds": 0.767,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "9",
+      "side": "3",
+      "hero": "npc_dota_hero_warlock",
+      "a": 1010.367,
+      "b": 1016.367,
+      "duration": 6.0,
+      "before": {
+        "t": 1009.6,
+        "x": 5052,
+        "y": -3796,
+        "hp": 0
+      },
+      "after": {
+        "t": 1017.6,
+        "x": 6437,
+        "y": -1658,
+        "hp": 968
+      },
+      "snapshotDisplacement": 2547.4,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-before",
+      "beforeAgeSeconds": 0.767,
+      "afterDelaySeconds": 1.233,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "4",
+      "side": "2",
+      "hero": "npc_dota_hero_warlock",
+      "a": 1032.3,
+      "b": 1035.3,
+      "duration": 3.0,
+      "before": {
+        "t": 1031.6,
+        "x": -459,
+        "y": 71,
+        "hp": 1020
+      },
+      "after": {
+        "t": 1036.6,
+        "x": 5205,
+        "y": -6072,
+        "hp": 1020
+      },
+      "snapshotDisplacement": 8355.7,
+      "observedDisplacement": 8355.7,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.7,
+      "afterDelaySeconds": 1.3,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "1",
+      "side": "2",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 1032.567,
+      "b": 1037.567,
+      "duration": 5.0,
+      "before": {
+        "t": 1031.6,
+        "x": -225,
+        "y": 85,
+        "hp": 1750
+      },
+      "after": {
+        "t": 1038.6,
+        "x": 5366,
+        "y": -5655,
+        "hp": 1750
+      },
+      "snapshotDisplacement": 8012.9,
+      "observedDisplacement": 8012.9,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.967,
+      "afterDelaySeconds": 1.033,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "3",
+      "side": "2",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 1053.333,
+      "b": 1058.833,
+      "duration": 5.5,
+      "before": {
+        "t": 1052.6,
+        "x": 5997,
+        "y": -2738,
+        "hp": 0
+      },
+      "after": {
+        "t": 1059.6,
+        "x": 4529,
+        "y": -6193,
+        "hp": 1196
+      },
+      "snapshotDisplacement": 3753.9,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-before",
+      "beforeAgeSeconds": 0.733,
+      "afterDelaySeconds": 0.767,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "0",
+      "side": "2",
+      "hero": "npc_dota_hero_sniper",
+      "a": 1070.967,
+      "b": 1075.967,
+      "duration": 5.0,
+      "before": {
+        "t": 1070.6,
+        "x": 5892,
+        "y": -5658,
+        "hp": 0
+      },
+      "after": {
+        "t": 1076.6,
+        "x": 4698,
+        "y": -5849,
+        "hp": 1280
+      },
+      "snapshotDisplacement": 1209.2,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-before",
+      "beforeAgeSeconds": 0.367,
+      "afterDelaySeconds": 0.633,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "6",
+      "side": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 1102.7,
+      "b": 1105.7,
+      "duration": 3.0,
+      "before": {
+        "t": 1102.6,
+        "x": 5671,
+        "y": 5455,
+        "hp": 1810
+      },
+      "after": {
+        "t": 1106.6,
+        "x": 6515,
+        "y": -2101,
+        "hp": 1810
+      },
+      "snapshotDisplacement": 7603.0,
+      "observedDisplacement": 7603.0,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.1,
+      "afterDelaySeconds": 0.9,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 1113.5,
+      "b": 1118.5,
+      "duration": 5.0,
+      "before": {
+        "t": 1112.6,
+        "x": 6800,
+        "y": 5688,
+        "hp": 1440
+      },
+      "after": {
+        "t": 1119.6,
+        "x": 6480,
+        "y": -1687,
+        "hp": 1240
+      },
+      "snapshotDisplacement": 7381.9,
+      "observedDisplacement": 7381.9,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.9,
+      "afterDelaySeconds": 1.1,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "9",
+      "side": "3",
+      "hero": "npc_dota_hero_warlock",
+      "a": 1126.667,
+      "b": 1132.167,
+      "duration": 5.5,
+      "before": {
+        "t": 1126.6,
+        "x": 4714,
+        "y": 4556,
+        "hp": 1120
+      },
+      "after": {
+        "t": 1133.6,
+        "x": 6093,
+        "y": -2007,
+        "hp": 1120
+      },
+      "snapshotDisplacement": 6706.3,
+      "observedDisplacement": 6706.3,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.067,
+      "afterDelaySeconds": 1.433,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 1133.267,
+      "b": 1136.167,
+      "duration": 2.9,
+      "before": {
+        "t": 1132.6,
+        "x": 6370,
+        "y": -2953,
+        "hp": 1383
+      },
+      "after": {
+        "t": 1137.6,
+        "x": 6113,
+        "y": -2759,
+        "hp": 760
+      },
+      "snapshotDisplacement": 322.0,
+      "observedDisplacement": 322.0,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.667,
+      "afterDelaySeconds": 1.433,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "0",
+      "side": "2",
+      "hero": "npc_dota_hero_sniper",
+      "a": 1153.633,
+      "b": 1156.633,
+      "duration": 3.0,
+      "before": {
+        "t": 1153.6,
+        "x": 6204,
+        "y": -4456,
+        "hp": 1360
+      },
+      "after": {
+        "t": 1157.6,
+        "x": -6673,
+        "y": 1792,
+        "hp": 1360
+      },
+      "snapshotDisplacement": 14312.7,
+      "observedDisplacement": 14312.7,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.033,
+      "afterDelaySeconds": 0.967,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 1200.1,
+      "b": 1203.1,
+      "duration": 3.0,
+      "before": {
+        "t": 1199.6,
+        "x": 6640,
+        "y": 5708,
+        "hp": 1240
+      },
+      "after": {
+        "t": 1204.6,
+        "x": 6511,
+        "y": -1477,
+        "hp": 1240
+      },
+      "snapshotDisplacement": 7186.2,
+      "observedDisplacement": 7186.2,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.5,
+      "afterDelaySeconds": 1.5,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "6",
+      "side": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 1200.467,
+      "b": 1205.467,
+      "duration": 5.0,
+      "before": {
+        "t": 1199.6,
+        "x": 3160,
+        "y": 288,
+        "hp": 0
+      },
+      "after": {
+        "t": 1206.6,
+        "x": 6510,
+        "y": -1422,
+        "hp": 1346
+      },
+      "snapshotDisplacement": 3761.2,
+      "observedDisplacement": null,
+      "positionEvidence": "dead-before",
+      "beforeAgeSeconds": 0.867,
+      "afterDelaySeconds": 1.133,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "2",
+      "side": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 1220.467,
+      "b": 1223.467,
+      "duration": 3.0,
+      "before": {
+        "t": 1219.6,
+        "x": 6017,
+        "y": -1140,
+        "hp": 128
+      },
+      "after": {
+        "t": 1224.6,
+        "x": -7175,
+        "y": -6670,
+        "hp": 290
+      },
+      "snapshotDisplacement": 14304.2,
+      "observedDisplacement": 14304.2,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.867,
+      "afterDelaySeconds": 1.133,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "7",
+      "side": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "a": 1245.833,
+      "b": 1248.833,
+      "duration": 3.0,
+      "before": {
+        "t": 1245.6,
+        "x": -1031,
+        "y": 4408,
+        "hp": 1490
+      },
+      "after": {
+        "t": 1249.6,
+        "x": 6337,
+        "y": 1091,
+        "hp": 1490
+      },
+      "snapshotDisplacement": 8080.2,
+      "observedDisplacement": 8080.2,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.233,
+      "afterDelaySeconds": 0.767,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "9",
+      "side": "3",
+      "hero": "npc_dota_hero_warlock",
+      "a": 1248.4,
+      "b": 1253.4,
+      "duration": 5.0,
+      "before": {
+        "t": 1247.6,
+        "x": 6376,
+        "y": 5590,
+        "hp": 1160
+      },
+      "after": {
+        "t": 1254.6,
+        "x": 6392,
+        "y": 726,
+        "hp": 1160
+      },
+      "snapshotDisplacement": 4864.0,
+      "observedDisplacement": 4864.0,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.8,
+      "afterDelaySeconds": 1.2,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "5",
+      "side": "3",
+      "hero": "npc_dota_hero_sniper",
+      "a": 1327.3,
+      "b": 1330.3,
+      "duration": 3.0,
+      "before": {
+        "t": 1326.6,
+        "x": 6248,
+        "y": 3414,
+        "hp": 1240
+      },
+      "after": {
+        "t": 1331.6,
+        "x": -32,
+        "y": 5561,
+        "hp": 1240
+      },
+      "snapshotDisplacement": 6636.9,
+      "observedDisplacement": 6636.9,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.7,
+      "afterDelaySeconds": 1.3,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 1354.033,
+      "b": 1357.033,
+      "duration": 3.0,
+      "before": {
+        "t": 1353.6,
+        "x": 1372,
+        "y": -2562,
+        "hp": 798
+      },
+      "after": {
+        "t": 1357.6,
+        "x": 34,
+        "y": 5811,
+        "hp": 841
+      },
+      "snapshotDisplacement": 8479.2,
+      "observedDisplacement": 8479.2,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.433,
+      "afterDelaySeconds": 0.567,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "1",
+      "side": "2",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 1391.633,
+      "b": 1394.633,
+      "duration": 3.0,
+      "before": {
+        "t": 1391.6,
+        "x": 3927,
+        "y": -743,
+        "hp": 1018
+      },
+      "after": {
+        "t": 1395.6,
+        "x": -1506,
+        "y": -670,
+        "hp": 1125
+      },
+      "snapshotDisplacement": 5433.5,
+      "observedDisplacement": 5433.5,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.033,
+      "afterDelaySeconds": 0.967,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "8",
+      "side": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "a": 1450.433,
+      "b": 1453.333,
+      "duration": 2.9,
+      "before": {
+        "t": 1449.6,
+        "x": -333,
+        "y": 1123,
+        "hp": 667
+      },
+      "after": {
+        "t": 1454.6,
+        "x": -61,
+        "y": 1122,
+        "hp": 15
+      },
+      "snapshotDisplacement": 272.0,
+      "observedDisplacement": 272.0,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.833,
+      "afterDelaySeconds": 1.267,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "0",
+      "side": "2",
+      "hero": "npc_dota_hero_sniper",
+      "a": 1464.767,
+      "b": 1467.767,
+      "duration": 3.0,
+      "before": {
+        "t": 1464.6,
+        "x": -1555,
+        "y": 1411,
+        "hp": 1580
+      },
+      "after": {
+        "t": 1468.6,
+        "x": 4307,
+        "y": -6204,
+        "hp": 1580
+      },
+      "snapshotDisplacement": 9610.0,
+      "observedDisplacement": 9610.0,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.167,
+      "afterDelaySeconds": 0.833,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "6",
+      "side": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "a": 1481.367,
+      "b": 1484.367,
+      "duration": 3.0,
+      "before": {
+        "t": 1480.6,
+        "x": 6010,
+        "y": -4228,
+        "hp": 549
+      },
+      "after": {
+        "t": 1485.6,
+        "x": 6752,
+        "y": 6240,
+        "hp": 1050
+      },
+      "snapshotDisplacement": 10494.3,
+      "observedDisplacement": 10494.3,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.767,
+      "afterDelaySeconds": 1.233,
+      "censored": false,
+      "channelEnded": true
+    },
+    {
+      "slot": "9",
+      "side": "3",
+      "hero": "npc_dota_hero_warlock",
+      "a": 1489.933,
+      "b": 1492.933,
+      "duration": 3.0,
+      "before": {
+        "t": 1489.6,
+        "x": 4800,
+        "y": -4170,
+        "hp": 1220
+      },
+      "after": {
+        "t": 1493.6,
+        "x": 6823,
+        "y": 6179,
+        "hp": 1220
+      },
+      "snapshotDisplacement": 10544.9,
+      "observedDisplacement": 10544.9,
+      "positionEvidence": "alive-snapshot-pair",
+      "beforeAgeSeconds": 0.333,
+      "afterDelaySeconds": 0.667,
+      "censored": false,
+      "channelEnded": true
+    }
+  ],
+  "reincarnations": [
+    {
+      "seconds": 750.1333333333333,
+      "attackerTeam": "2",
+      "targetTeam": "3",
+      "attacker": "npc_dota_warlock_golem",
+      "target": "npc_dota_hero_skeleton_king",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 48
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 357
+        },
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 18
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 182
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 132
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 126
+        },
+        {
+          "source": "npc_dota_goodguys_siege",
+          "ability": "dota_unknown",
+          "amount": 27
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 160
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 142
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "seconds": 871.4,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_warlock_golem",
+      "target": "npc_dota_hero_skeleton_king",
+      "inflictor": "warlock_golem_flaming_fists",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 99
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 229
+        },
+        {
+          "source": "npc_dota_creep_badguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 40
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 69
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 129
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 99
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 200
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 286
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 118
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_shackles",
+          "amount": 72
+        },
+        {
+          "source": "npc_dota_badguys_tower1_bot",
+          "ability": "dota_unknown",
+          "amount": 128
+        }
+      ]
+    },
+    {
+      "seconds": 1020.0666666666667,
+      "attackerTeam": "2",
+      "targetTeam": "3",
+      "attacker": "npc_dota_hero_sniper",
+      "target": "npc_dota_hero_skeleton_king",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 225
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 282
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 909
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "dota_unknown",
+          "amount": 128
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 14
+        }
+      ]
+    },
+    {
+      "seconds": 1061.0666666666666,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_warlock_golem",
+      "target": "npc_dota_hero_skeleton_king",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 229
+        },
+        {
+          "source": "npc_dota_neutral_forest_troll_berserker",
+          "ability": "dota_unknown",
+          "amount": 11
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 385
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 274
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 15
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 59
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 74
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 54
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 83
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 80
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 83
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 33
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "item_urn_of_shadows",
+          "amount": 18
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 46
+        }
+      ]
+    },
+    {
+      "seconds": 1281.8,
+      "attackerTeam": "3",
+      "targetTeam": "2",
+      "attacker": "npc_dota_hero_sniper",
+      "target": "npc_dota_hero_skeleton_king",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 691
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 109
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 48
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 120
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 66
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 57
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 312
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 121
+        },
+        {
+          "source": "npc_dota_badguys_tower2_mid",
+          "ability": "dota_unknown",
+          "amount": 130
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "item_urn_of_shadows",
+          "amount": 18
+        }
+      ]
+    },
+    {
+      "seconds": 1283.1333333333334,
+      "attackerTeam": "2",
+      "targetTeam": "3",
+      "attacker": "npc_dota_hero_sniper",
+      "target": "npc_dota_hero_skeleton_king",
+      "inflictor": "dota_unknown",
+      "last12sDamage": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 324
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 526
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 228
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 171
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 302
+        },
+        {
+          "source": "npc_dota_wraith_king_skeleton_warrior",
+          "ability": "skeleton_king_bone_guard",
+          "amount": 74
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "dota_unknown",
+          "amount": 53
+        }
+      ]
+    }
+  ],
+  "towerLegs": [
+    {
+      "actor": 0,
+      "start": 515.2,
+      "last": 517.8,
+      "hits": 2,
+      "amount": 103,
+      "lastHP": 195,
+      "name": "npc_dota_badguys_tower1_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          513.2,
+          -14,
+          200,
+          283
+        ],
+        [
+          515.2,
+          -97,
+          159,
+          293
+        ],
+        [
+          517.8,
+          -168,
+          83,
+          247
+        ],
+        [
+          520.8,
+          -177,
+          77,
+          217
+        ]
+      ]
+    },
+    {
+      "actor": 0,
+      "start": 580.07,
+      "last": 580.87,
+      "hits": 2,
+      "amount": 97,
+      "lastHP": 715,
+      "name": "npc_dota_badguys_tower1_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          578.1,
+          521,
+          418,
+          799
+        ],
+        [
+          580.1,
+          268,
+          173,
+          807
+        ],
+        [
+          580.9,
+          141,
+          211,
+          764
+        ],
+        [
+          583.9,
+          189,
+          40,
+          727
+        ]
+      ]
+    },
+    {
+      "actor": 0,
+      "start": 678.6,
+      "last": 679.4,
+      "hits": 2,
+      "amount": 91,
+      "lastHP": 960,
+      "name": "npc_dota_badguys_tower1_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          676.6,
+          255,
+          530,
+          1036
+        ],
+        [
+          678.6,
+          71,
+          191,
+          1002
+        ],
+        [
+          679.4,
+          71,
+          191,
+          1002
+        ],
+        [
+          682.4,
+          207,
+          194,
+          972
+        ]
+      ]
+    },
+    {
+      "actor": 0,
+      "start": 696.13,
+      "last": 700.53,
+      "hits": 5,
+      "amount": 231,
+      "lastHP": 814,
+      "name": "npc_dota_badguys_tower1_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          694.1,
+          70,
+          780,
+          1009
+        ],
+        [
+          696.1,
+          -21,
+          924,
+          1019
+        ],
+        [
+          700.5,
+          80,
+          195,
+          901
+        ],
+        [
+          703.5,
+          303,
+          53,
+          825
+        ]
+      ]
+    },
+    {
+      "actor": 0,
+      "start": 1021.13,
+      "last": 1023.6,
+      "hits": 3,
+      "amount": 139,
+      "lastHP": 1034,
+      "name": "npc_dota_badguys_tower1_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          1019.1,
+          6155,
+          -3031,
+          1235
+        ],
+        [
+          1021.1,
+          6202,
+          -2928,
+          1175
+        ],
+        [
+          1023.6,
+          6156,
+          -3500,
+          1034
+        ],
+        [
+          1026.6,
+          6065,
+          -4215,
+          681
+        ]
+      ]
+    },
+    {
+      "actor": 0,
+      "start": 1295.87,
+      "last": 1299.87,
+      "hits": 5,
+      "amount": 437,
+      "lastHP": 897,
+      "name": "npc_dota_badguys_tower2_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          1293.9,
+          2708,
+          1962,
+          1120
+        ],
+        [
+          1295.9,
+          2716,
+          1959,
+          1271
+        ],
+        [
+          1299.9,
+          2096,
+          1587,
+          993
+        ],
+        [
+          1302.9,
+          2096,
+          1587,
+          928
+        ]
+      ]
+    },
+    {
+      "actor": 0,
+      "start": 1311.27,
+      "last": 1313.13,
+      "hits": 3,
+      "amount": 238,
+      "lastHP": 951,
+      "name": "npc_dota_badguys_tower2_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          1309.3,
+          2335,
+          1761,
+          1058
+        ],
+        [
+          1311.3,
+          2292,
+          1728,
+          1160
+        ],
+        [
+          1313.1,
+          2325,
+          1680,
+          1024
+        ],
+        [
+          1316.1,
+          2442,
+          702,
+          979
+        ]
+      ]
+    },
+    {
+      "actor": 0,
+      "start": 1391.87,
+      "last": 1391.87,
+      "hits": 1,
+      "amount": 76,
+      "lastHP": 1559,
+      "name": "npc_dota_badguys_tower2_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          1389.9,
+          5756,
+          -59,
+          1578
+        ],
+        [
+          1391.9,
+          5875,
+          96,
+          1640
+        ],
+        [
+          1391.9,
+          5875,
+          96,
+          1640
+        ],
+        [
+          1394.9,
+          6053,
+          971,
+          1577
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 203.8,
+      "last": 203.8,
+      "hits": 1,
+      "amount": 65,
+      "lastHP": 855,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [],
+      "positions": [
+        [
+          201.8,
+          -5893,
+          5258,
+          920
+        ],
+        [
+          203.8,
+          -6005,
+          4650,
+          920
+        ],
+        [
+          203.8,
+          -6005,
+          4650,
+          920
+        ],
+        [
+          206.8,
+          -6107,
+          3968,
+          875
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 295.87,
+      "last": 295.87,
+      "hits": 1,
+      "amount": 62,
+      "lastHP": 842,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [],
+      "positions": [
+        [
+          293.9,
+          -5744,
+          5301,
+          880
+        ],
+        [
+          295.9,
+          -6108,
+          5126,
+          902
+        ],
+        [
+          295.9,
+          -6108,
+          5126,
+          902
+        ],
+        [
+          298.9,
+          -6398,
+          4618,
+          822
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 348.8,
+      "last": 348.8,
+      "hits": 1,
+      "amount": 61,
+      "lastHP": 919,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [
+        349.1
+      ],
+      "positions": [
+        [
+          346.8,
+          -5825,
+          5315,
+          980
+        ],
+        [
+          348.8,
+          -5896,
+          5244,
+          980
+        ],
+        [
+          348.8,
+          -5896,
+          5244,
+          980
+        ],
+        [
+          351.8,
+          -5556,
+          5208,
+          942
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 354.33,
+      "last": 364.4,
+      "hits": 6,
+      "amount": 359,
+      "lastHP": 491,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [
+        355.6
+      ],
+      "positions": [
+        [
+          352.3,
+          -5556,
+          5208,
+          942
+        ],
+        [
+          354.3,
+          -5805,
+          5305,
+          959
+        ],
+        [
+          364.4,
+          -5917,
+          5084,
+          574
+        ],
+        [
+          367.4,
+          -6223,
+          4805,
+          509
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 553.87,
+      "last": 556.33,
+      "hits": 3,
+      "amount": 158,
+      "lastHP": 856,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [
+        553.833,
+        555.5
+      ],
+      "positions": [
+        [
+          551.9,
+          -5839,
+          5076,
+          959
+        ],
+        [
+          553.9,
+          -5494,
+          5458,
+          953
+        ],
+        [
+          556.3,
+          -5283,
+          4949,
+          899
+        ],
+        [
+          559.3,
+          -5640,
+          4954,
+          851
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 588.73,
+      "last": 591.93,
+      "hits": 4,
+      "amount": 208,
+      "lastHP": 983,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [],
+      "positions": [
+        [
+          586.7,
+          -5338,
+          5683,
+          1160
+        ],
+        [
+          588.7,
+          -5410,
+          5693,
+          1160
+        ],
+        [
+          591.9,
+          -6169,
+          5506,
+          1030
+        ],
+        [
+          594.9,
+          -6119,
+          5538,
+          1008
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 615.8,
+      "last": 618.33,
+      "hits": 4,
+      "amount": 218,
+      "lastHP": 379,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [
+        616.767,
+        619.6
+      ],
+      "positions": [
+        [
+          613.8,
+          -5553,
+          5442,
+          1240
+        ],
+        [
+          615.8,
+          -5719,
+          5354,
+          877
+        ],
+        [
+          618.3,
+          -5739,
+          5269,
+          520
+        ],
+        [
+          621.3,
+          -5858,
+          4863,
+          331
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 746.47,
+      "last": 752.6,
+      "hits": 8,
+      "amount": 390,
+      "lastHP": 702,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [],
+      "positions": [
+        [
+          744.5,
+          -5855,
+          5613,
+          1380
+        ],
+        [
+          746.5,
+          -5738,
+          5538,
+          1380
+        ],
+        [
+          752.6,
+          -6101,
+          5531,
+          702
+        ],
+        [
+          755.6,
+          -6179,
+          4993,
+          196
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 899.93,
+      "last": 902.13,
+      "hits": 3,
+      "amount": 140,
+      "lastHP": 734,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [],
+      "positions": [
+        [
+          897.9,
+          -6017,
+          5274,
+          1007
+        ],
+        [
+          899.9,
+          -5711,
+          5465,
+          1048
+        ],
+        [
+          902.1,
+          -6198,
+          5324,
+          888
+        ],
+        [
+          905.1,
+          -5871,
+          5349,
+          870
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 917.27,
+      "last": 918.6,
+      "hits": 2,
+      "amount": 94,
+      "lastHP": 903,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [],
+      "positions": [
+        [
+          915.3,
+          -5883,
+          5336,
+          939
+        ],
+        [
+          917.3,
+          -6070,
+          5279,
+          967
+        ],
+        [
+          918.6,
+          -6046,
+          4578,
+          903
+        ],
+        [
+          921.6,
+          -6194,
+          3481,
+          948
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 1220.4,
+      "last": 1231.73,
+      "hits": 14,
+      "amount": 967,
+      "lastHP": 222,
+      "name": "npc_dota_badguys_tower2_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          1218.4,
+          6167,
+          -858,
+          1018
+        ],
+        [
+          1220.4,
+          6062,
+          -221,
+          897
+        ],
+        [
+          1231.7,
+          6152,
+          -580,
+          276
+        ],
+        [
+          1234.7,
+          6152,
+          -580,
+          463
+        ]
+      ]
+    },
+    {
+      "actor": 1,
+      "start": 1274.53,
+      "last": 1279.73,
+      "hits": 7,
+      "amount": 408,
+      "lastHP": 0,
+      "name": "npc_dota_badguys_tower2_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          1272.5,
+          3056,
+          1739,
+          1870
+        ],
+        [
+          1274.5,
+          2636,
+          1884,
+          1635
+        ],
+        [
+          1279.7,
+          2477,
+          1764,
+          62
+        ],
+        [
+          1282.7,
+          2477,
+          1764,
+          0
+        ]
+      ]
+    },
+    {
+      "actor": 2,
+      "start": 840.53,
+      "last": 840.53,
+      "hits": 1,
+      "amount": 57,
+      "lastHP": 1307,
+      "name": "npc_dota_badguys_tower1_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          838.5,
+          6472,
+          -3337,
+          1370
+        ],
+        [
+          840.5,
+          6499,
+          -3342,
+          1370
+        ],
+        [
+          840.5,
+          6499,
+          -3342,
+          1370
+        ],
+        [
+          843.5,
+          6546,
+          -3381,
+          1325
+        ]
+      ]
+    },
+    {
+      "actor": 2,
+      "start": 869.47,
+      "last": 870.27,
+      "hits": 2,
+      "amount": 128,
+      "lastHP": 144,
+      "name": "npc_dota_badguys_tower1_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          867.5,
+          6276,
+          -2636,
+          882
+        ],
+        [
+          869.5,
+          6238,
+          -3041,
+          550
+        ],
+        [
+          870.3,
+          6118,
+          -3144,
+          338
+        ],
+        [
+          873.3,
+          6118,
+          -3144,
+          0
+        ]
+      ]
+    },
+    {
+      "actor": 2,
+      "start": 1280.87,
+      "last": 1280.87,
+      "hits": 1,
+      "amount": 130,
+      "lastHP": 375,
+      "name": "npc_dota_badguys_tower2_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          1278.9,
+          2404,
+          1787,
+          1129
+        ],
+        [
+          1280.9,
+          2710,
+          1941,
+          501
+        ],
+        [
+          1280.9,
+          2710,
+          1941,
+          501
+        ],
+        [
+          1283.9,
+          2871,
+          1776,
+          0
+        ]
+      ]
+    },
+    {
+      "actor": 2,
+      "start": 1287.67,
+      "last": 1291.07,
+      "hits": 5,
+      "amount": 585,
+      "lastHP": 312,
+      "name": "npc_dota_badguys_tower2_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          1285.7,
+          2918,
+          1894,
+          1513
+        ],
+        [
+          1287.7,
+          2972,
+          2009,
+          1239
+        ],
+        [
+          1291.1,
+          3129,
+          2138,
+          508
+        ],
+        [
+          1294.1,
+          2762,
+          1992,
+          148
+        ]
+      ]
+    },
+    {
+      "actor": 3,
+      "start": 1291.93,
+      "last": 1292.8,
+      "hits": 2,
+      "amount": 188,
+      "lastHP": 1,
+      "name": "npc_dota_badguys_tower2_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          1289.9,
+          2758,
+          1741,
+          390
+        ],
+        [
+          1291.9,
+          2972,
+          1947,
+          297
+        ],
+        [
+          1292.8,
+          3213,
+          2145,
+          71
+        ],
+        [
+          1295.8,
+          2903,
+          1741,
+          21
+        ]
+      ]
+    },
+    {
+      "actor": 4,
+      "start": 347.4,
+      "last": 347.4,
+      "hits": 1,
+      "amount": 77,
+      "lastHP": 667,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [],
+      "positions": [
+        [
+          345.4,
+          -6080,
+          5523,
+          820
+        ],
+        [
+          347.4,
+          -6101,
+          5189,
+          812
+        ],
+        [
+          347.4,
+          -6101,
+          5189,
+          812
+        ],
+        [
+          350.4,
+          -5748,
+          5323,
+          616
+        ]
+      ]
+    },
+    {
+      "actor": 4,
+      "start": 390.47,
+      "last": 390.47,
+      "hits": 1,
+      "amount": 75,
+      "lastHP": 725,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [],
+      "positions": [
+        [
+          388.5,
+          -5586,
+          5251,
+          800
+        ],
+        [
+          390.5,
+          -5902,
+          5053,
+          800
+        ],
+        [
+          390.5,
+          -5902,
+          5053,
+          800
+        ],
+        [
+          393.5,
+          -5997,
+          5104,
+          732
+        ]
+      ]
+    },
+    {
+      "actor": 4,
+      "start": 611.6,
+      "last": 614.4,
+      "hits": 4,
+      "amount": 297,
+      "lastHP": 415,
+      "name": "npc_dota_badguys_tower1_top",
+      "moveTimes": [],
+      "positions": [
+        [
+          609.6,
+          -5799,
+          5574,
+          880
+        ],
+        [
+          611.6,
+          -5864,
+          5546,
+          806
+        ],
+        [
+          614.4,
+          -6098,
+          5380,
+          740
+        ],
+        [
+          617.4,
+          -6484,
+          5115,
+          431
+        ]
+      ]
+    },
+    {
+      "actor": 4,
+      "start": 1232.07,
+      "last": 1237.13,
+      "hits": 7,
+      "amount": 686,
+      "lastHP": 468,
+      "name": "npc_dota_badguys_tower2_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          1230.1,
+          6187,
+          -216,
+          989
+        ],
+        [
+          1232.1,
+          6187,
+          -216,
+          1009
+        ],
+        [
+          1237.1,
+          6274,
+          -507,
+          537
+        ],
+        [
+          1240.1,
+          6296,
+          -376,
+          625
+        ]
+      ]
+    },
+    {
+      "actor": 4,
+      "start": 1386.33,
+      "last": 1391.27,
+      "hits": 7,
+      "amount": 693,
+      "lastHP": 609,
+      "name": "npc_dota_badguys_tower2_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          1384.3,
+          6415,
+          -491,
+          1009
+        ],
+        [
+          1386.3,
+          6360,
+          -394,
+          1085
+        ],
+        [
+          1391.3,
+          6366,
+          -475,
+          657
+        ],
+        [
+          1394.3,
+          6099,
+          -183,
+          815
+        ]
+      ]
+    },
+    {
+      "actor": 6,
+      "start": 591.8,
+      "last": 595.2,
+      "hits": 4,
+      "amount": 190,
+      "lastHP": 757,
+      "name": "npc_dota_goodguys_tower1_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          589.8,
+          4587,
+          -5851,
+          1100
+        ],
+        [
+          591.8,
+          4825,
+          -5847,
+          899
+        ],
+        [
+          595.2,
+          5727,
+          -5537,
+          941
+        ],
+        [
+          598.2,
+          5695,
+          -5517,
+          852
+        ]
+      ]
+    },
+    {
+      "actor": 6,
+      "start": 970.13,
+      "last": 978.6,
+      "hits": 10,
+      "amount": 506,
+      "lastHP": 118,
+      "name": "npc_dota_goodguys_tower1_top",
+      "moveTimes": [],
+      "positions": [
+        [
+          968.1,
+          -6581,
+          2959,
+          1017
+        ],
+        [
+          970.1,
+          -6554,
+          2535,
+          1043
+        ],
+        [
+          978.6,
+          -5432,
+          3079,
+          118
+        ],
+        [
+          981.6,
+          -5163,
+          2916,
+          0
+        ]
+      ]
+    },
+    {
+      "actor": 6,
+      "start": 1048.0,
+      "last": 1052.13,
+      "hits": 6,
+      "amount": 279,
+      "lastHP": 1420,
+      "name": "npc_dota_goodguys_tower1_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          1046.0,
+          5541,
+          -5525,
+          1689
+        ],
+        [
+          1048.0,
+          4868,
+          -5814,
+          1712
+        ],
+        [
+          1052.1,
+          4326,
+          -5836,
+          1466
+        ],
+        [
+          1055.1,
+          4886,
+          -5973,
+          1446
+        ]
+      ]
+    },
+    {
+      "actor": 6,
+      "start": 1057.6,
+      "last": 1069.13,
+      "hits": 12,
+      "amount": 541,
+      "lastHP": 0,
+      "name": "npc_dota_goodguys_tower1_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          1055.6,
+          5038,
+          -5972,
+          1454
+        ],
+        [
+          1057.6,
+          5038,
+          -5972,
+          1097
+        ],
+        [
+          1069.1,
+          4846,
+          -6064,
+          40
+        ],
+        [
+          1072.1,
+          4993,
+          -5924,
+          0
+        ]
+      ]
+    },
+    {
+      "actor": 7,
+      "start": 715.87,
+      "last": 717.93,
+      "hits": 3,
+      "amount": 200,
+      "lastHP": 906,
+      "name": "npc_dota_goodguys_tower1_mid",
+      "moveTimes": [],
+      "positions": [
+        [
+          713.9,
+          -582,
+          -416,
+          1079
+        ],
+        [
+          715.9,
+          -904,
+          -521,
+          1091
+        ],
+        [
+          717.9,
+          -1333,
+          -232,
+          976
+        ],
+        [
+          720.9,
+          -1810,
+          570,
+          923
+        ]
+      ]
+    },
+    {
+      "actor": 7,
+      "start": 1060.93,
+      "last": 1062.53,
+      "hits": 3,
+      "amount": 195,
+      "lastHP": 325,
+      "name": "npc_dota_goodguys_tower1_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          1058.9,
+          4591,
+          -6057,
+          1197
+        ],
+        [
+          1060.9,
+          4582,
+          -6066,
+          1086
+        ],
+        [
+          1062.5,
+          4582,
+          -6066,
+          582
+        ],
+        [
+          1065.5,
+          4775,
+          -6061,
+          100
+        ]
+      ]
+    },
+    {
+      "actor": 9,
+      "start": 1077.27,
+      "last": 1078.53,
+      "hits": 2,
+      "amount": 130,
+      "lastHP": 671,
+      "name": "npc_dota_goodguys_tower1_bot",
+      "moveTimes": [],
+      "positions": [
+        [
+          1075.3,
+          4962,
+          -5891,
+          974
+        ],
+        [
+          1077.3,
+          4898,
+          -5784,
+          1031
+        ],
+        [
+          1078.5,
+          4802,
+          -5588,
+          783
+        ],
+        [
+          1081.5,
+          4984,
+          -4761,
+          514
+        ]
+      ]
+    }
+  ],
+  "isolated": [],
+  "review": {
+    "matchId": "9173369014",
+    "fullReview": true,
+    "unresolvedFaults": [
+      "MOVE-CONFINED-EXPOSURE"
+    ],
+    "seriousFaults": [
+      "MOVE-CONFINED-EXPOSURE"
+    ],
+    "pendingReview": [],
+    "summary": "五人各1501帧，0:00.60至25:00.60，最大间隔1秒，录像至25:03.40。逐段核对位移、技能、传送、撤退、承伤、死亡和目标，排除6次重生后阵亡14比26。净拆五座满足转化，盾未单独核齐。22:28附近的蛇棒围困是行为否决项。",
+    "windows": [
+      "1:03–1:14王移动443，有输出59。2:41–2:51回复68。2:57–3:08龙骑移动1263，伤害355。3:37–3:48龙骑近敌外塔只有一个采样见射程内资源。4:38–4:48术士有兵在手边，移555承伤150未出手，敌距最低634，保留辅助站位疑问，无关键指令冲突证据。",
+      "5:09及6:14敌火枪死亡。5:54龙骑承受六塔击359，术士5:41–6:05打王387。6:17.6–6:27.6龙骑站定，最近兵767、敌998，无射程内目标，血850回到932。8:03王收龙骑，王和小Y同期打龙骑562、411。8:38火枪传回恢复，9:58对位再死。10分净值上中下+624、+2347、−4。",
+      "9:49–10:02术士打65、龙骑获治疗424。10:11后两人吃塔，10:22和10:24术士有撤令及实际位移，10:25中锤，10:27死。10:57王TP回泉，小Y与蛇棒11:03击杀术士。",
+      "12:24术士受羊，12:28死，12:30地狱火逼出敌王重生，龙骑承塔390和蛇棒322、末段移动861，12:37死亡。13:02–13:07火枪中链接、暗言及连续晕，13:08死。王13:19–13:32近敌下一塔无可用近目标。",
+      "14:31王重生，14:56术士受锤，14:59死，15:09换敌王。15:12–15:28王实际移动1053。16:19–16:21术士与蛇棒分收龙骑、术士。地狱火对上塔311，16:42拿上外塔。",
+      "16:55小Y吃锤、链接和晕，17:00死。火枪逼出敌王重生，17:11再中锤，17:14死。17:39己下一塔侧四人同吃控，王17:41重生，己塔击杀敌龙骑，17:49–17:53己方小Y、龙骑、术士死。火枪17:55传到，17:58和18:05收两人，王18:05真死。四换四，塔保住。",
+      "18:59中一塔倒，19:09至19:49依次击杀敌术士、火枪、龙骑和王。20:02拿下一塔。20:11术士击杀对位，王20:20回泉恢复。20:20–20:33龙骑在下二塔前承14击共967，20:33约269血，未死。结合队友输出和未拆塔，继续顶的代价偏高。",
+      "21:14龙骑受控，21:17三核同晕，龙骑21:19被中二塔收走，21:21王重生。火枪和术士跟进，21:22至21:35拿三人，代价还有小Y，21:52拆中二。主力被控后仍有接应。",
+      "22:21.60龙骑变羊，22:23.60解除。22:23.93喷火、22:24.2晕人、22:24.6普攻，敌小Y退走。22:26.8–22:36.9日志连续为移动，队列空，22:28.13–22:32.13可见召唤物威胁590，附近十根蛇棒，龙骑未再次被控。22:28.9起多次相同位置591,−4507，模式2和19交替。22:27.9–22:38.1实收蛇棒600，约最大生命三分之一，未攻击或施法。",
+      "tick 44940围内全为8血敌棒，南侧652,−4709的实体4735300从22:23.6到22:37.6保持8血。龙骑攻击时间戳到22:37.6仍未变化；22:38.6和22:39.6变更两次，该棒8→4→0。22:39.53死亡事件归龙骑。22:41.6已走到1180,−5172。可以在确认持续走不动、无控制时直接打通一根，不能用后来逃掉抵消长时间空转。录像不说明每帧内部选点。",
+      "同时下二方向王22:38中锤，22:41阵亡。地狱火22:36收敌术士，火枪22:46–22:55收敌王、龙骑、火枪。术士23:06受塔七击，火枪输出塔伤488，23:11拿下二。龙骑脱身后可重新会合，不推断早脱困就一定能救王。",
+      "23:58小Y收敌王，24:16火枪击杀敌小Y，24:24火枪TP。余下观察时间不足，不对最后一轮战后60秒给出成功判定。"
+    ],
+    "conclusion": "比R495多4730，比跨版R488多6769。MOVE-CONFINED-EXPOSURE / 受伤持续移动无进展时给可执行出口 / 9173369014 22:26–22:40 fdcbdead / 一次，未见confined-move回执，移动持续无效，末段普攻才破口。首个可证断点是已知障碍仍无攻击破口，不能断言具体哪个GetDesire分支被选中。R491野区与本局实体围困同属脱困职责，早期R495术士有施法且时间短，另列反例。冻结单纯调移动阈值，收敛TeamRoam脱困出口，回退点fdcbdead。五局经济5/5、转化4/5、全员复核5/5，本局严重执行错误否决晋级。"
+  }
+}

@@ -1,0 +1,440 @@
+{
+  "round": 496,
+  "matchId": "9173369014",
+  "code": "fdcbdead486f3db5df7150f42df045118e9a94b2",
+  "build": 7052,
+  "batchStart": 492,
+  "settingsHash": "3ead4837c8e8d145472716951b26a083242ed3279d03c9d83869309230affe7d",
+  "horn": 4392,
+  "cutoffs": [
+    22410,
+    31410,
+    40410,
+    49410
+  ],
+  "segments": {
+    "10-15": {
+      "NetWorth": 195,
+      "CreepKillGold": 1975,
+      "BuildingGold": 0,
+      "HeroKillGold": -1913,
+      "TotalEarnedXP": -318
+    },
+    "15-20": {
+      "NetWorth": 4075,
+      "CreepKillGold": 2500,
+      "BuildingGold": 950,
+      "HeroKillGold": 1263,
+      "TotalEarnedXP": 6831
+    },
+    "20-25": {
+      "NetWorth": 6775,
+      "CreepKillGold": 1509,
+      "BuildingGold": 1625,
+      "HeroKillGold": 2142,
+      "TotalEarnedXP": 8537
+    },
+    "10-25": {
+      "NetWorth": 11045,
+      "CreepKillGold": 5984,
+      "BuildingGold": 2575,
+      "HeroKillGold": 1492,
+      "TotalEarnedXP": 15050
+    }
+  },
+  "groups": [
+    {
+      "start": 22590,
+      "end": 22680,
+      "flags": [
+        {
+          "kind": "deepWithoutCarry",
+          "start": 22590,
+          "end": 22680,
+          "seconds": [
+            606.6,
+            609.6
+          ]
+        }
+      ],
+      "anchor": 606.6,
+      "span": [
+        606.6,
+        609.6
+      ],
+      "deaths20": [],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        0,
+        340,
+        0,
+        0,
+        141
+      ],
+      "enemyCreeps60": 25,
+      "withoutDirectHeroLastHit60": 9,
+      "classification": "合理失败",
+      "assessment": "上路两人压塔，龙骑有340、术士141输出。术士随后中锤阵亡。"
+    },
+    {
+      "start": 26760,
+      "end": 26820,
+      "flags": [
+        {
+          "kind": "deepWithoutCarry",
+          "start": 26760,
+          "end": 26820,
+          "seconds": [
+            745.6,
+            747.6
+          ]
+        }
+      ],
+      "anchor": 745.6,
+      "span": [
+        745.6,
+        747.6
+      ],
+      "deaths20": [
+        [
+          748.533,
+          4
+        ],
+        [
+          757.2,
+          1
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        0,
+        295,
+        0,
+        365,
+        241
+      ],
+      "enemyCreeps60": 24,
+      "withoutDirectHeroLastHit60": 18,
+      "classification": "决策错误",
+      "assessment": "火枪远在己方半区，两人仍压敌上塔，虽逼重生却损失两人。"
+    },
+    {
+      "start": 30270,
+      "end": 30330,
+      "flags": [
+        {
+          "kind": "deepWithoutCarry",
+          "start": 30270,
+          "end": 30330,
+          "seconds": [
+            862.6,
+            864.6
+          ]
+        }
+      ],
+      "anchor": 862.6,
+      "span": [
+        862.6,
+        864.6
+      ],
+      "deaths20": [],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        0,
+        0,
+        530,
+        175,
+        0
+      ],
+      "enemyCreeps60": 26,
+      "withoutDirectHeroLastHit60": 4,
+      "classification": "合理失败",
+      "assessment": "下路王和小Y有输出，王随后交重生，未确认指令冲突。"
+    },
+    {
+      "start": 36174,
+      "end": 36944,
+      "flags": [
+        {
+          "kind": "areaControl",
+          "start": 36174,
+          "end": 36174,
+          "source": "npc_dota_hero_warlock",
+          "effect": "modifier_stunned",
+          "targets": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "seconds": [
+            1059.4,
+            1059.4
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 36472,
+          "end": 36596,
+          "seconds": [
+            1069.333,
+            1073.467
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 36516,
+          "end": 36944,
+          "seconds": [
+            1070.8,
+            1085.067
+          ]
+        }
+      ],
+      "anchor": 1059.4,
+      "span": [
+        1059.4,
+        1085.067
+      ],
+      "deaths20": [
+        [
+          1069.133,
+          6
+        ],
+        [
+          1069.333,
+          3
+        ],
+        [
+          1069.867,
+          7
+        ],
+        [
+          1070.8,
+          1
+        ],
+        [
+          1073.467,
+          4
+        ],
+        [
+          1078.4,
+          5
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        790,
+        647,
+        758,
+        804,
+        1255
+      ],
+      "enemyCreeps60": 31,
+      "withoutDirectHeroLastHit60": 22,
+      "classification": "有效",
+      "assessment": "己下一塔有实际火力，四人吃控后火枪补位，四换四并保塔。"
+    },
+    {
+      "start": 40530,
+      "end": 41910,
+      "flags": [
+        {
+          "kind": "deepWithoutCarry",
+          "start": 40530,
+          "end": 40890,
+          "seconds": [
+            1204.6,
+            1216.6
+          ]
+        },
+        {
+          "kind": "deepWithoutCarry",
+          "start": 40980,
+          "end": 41910,
+          "seconds": [
+            1219.6,
+            1250.6
+          ]
+        }
+      ],
+      "anchor": 1204.6,
+      "span": [
+        1204.6,
+        1250.6
+      ],
+      "deaths20": [
+        [
+          1211.667,
+          9
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        0,
+        1436,
+        205,
+        970,
+        2348
+      ],
+      "enemyCreeps60": 36,
+      "withoutDirectHeroLastHit60": 17,
+      "classification": "决策错误",
+      "assessment": "拆下一塔后拿到人头，但王已低血返泉，龙骑仍承塔过多，下二没有当场拆掉。"
+    },
+    {
+      "start": 42706,
+      "end": 42706,
+      "flags": [
+        {
+          "kind": "areaControl",
+          "start": 42706,
+          "end": 42706,
+          "source": "npc_dota_hero_warlock",
+          "effect": "modifier_stunned",
+          "targets": [
+            0,
+            1,
+            2
+          ],
+          "seconds": [
+            1277.133,
+            1277.133
+          ]
+        }
+      ],
+      "anchor": 1277.133,
+      "span": [
+        1277.133,
+        1277.133
+      ],
+      "deaths20": [
+        [
+          1279.733,
+          1
+        ],
+        [
+          1282.067,
+          9
+        ],
+        [
+          1283.8,
+          5
+        ],
+        [
+          1295.667,
+          3
+        ],
+        [
+          1295.733,
+          7
+        ]
+      ],
+      "buildings60": [
+        [
+          1312.133,
+          3
+        ]
+      ],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        3371,
+        0,
+        576,
+        970,
+        2469
+      ],
+      "enemyCreeps60": 26,
+      "withoutDirectHeroLastHit60": 20,
+      "classification": "有效",
+      "assessment": "火枪和术士跟进，三核吃控后两换三，拿中二。"
+    },
+    {
+      "start": 47542,
+      "end": 48074,
+      "flags": [
+        {
+          "kind": "conversionCensored",
+          "start": 47542,
+          "end": 48074,
+          "observedUntil": 49410,
+          "seconds": [
+            1438.333,
+            1456.067
+          ]
+        }
+      ],
+      "anchor": 1438.333,
+      "span": [
+        1438.333,
+        1456.067
+      ],
+      "deaths20": [
+        [
+          1438.333,
+          7
+        ],
+        [
+          1456.067,
+          8
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        1277,
+        0,
+        0,
+        3,
+        0
+      ],
+      "enemyCreeps60": 38,
+      "withoutDirectHeroLastHit60": 18,
+      "classification": "有效",
+      "assessment": "小Y、火枪各收一人。最后一波60秒转化未验证。"
+    }
+  ],
+  "note": "Postgame only. Fixed Sniper carry proxy. Creep deaths without direct hero credit include summons and denies. Verify visibility and opportunity manually.",
+  "batchMedians": {
+    "10-15": {
+      "NetWorth": 195,
+      "CreepKillGold": 1588,
+      "BuildingGold": 0,
+      "HeroKillGold": -171,
+      "TotalEarnedXP": 114
+    },
+    "15-20": {
+      "NetWorth": 3120,
+      "CreepKillGold": 262,
+      "BuildingGold": 625,
+      "HeroKillGold": 1263,
+      "TotalEarnedXP": 3812
+    },
+    "20-25": {
+      "NetWorth": 2332,
+      "CreepKillGold": 647,
+      "BuildingGold": 625,
+      "HeroKillGold": 760,
+      "TotalEarnedXP": 3456
+    },
+    "10-25": {
+      "NetWorth": 4004,
+      "CreepKillGold": 2148,
+      "BuildingGold": 1725,
+      "HeroKillGold": 1492,
+      "TotalEarnedXP": 8330
+    }
+  },
+  "medianRounds": [
+    492,
+    493,
+    494,
+    495,
+    496
+  ]
+}
