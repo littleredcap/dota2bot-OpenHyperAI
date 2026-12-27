@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "78a02933151cdb6cd07199384c3df5cbd8c18c46",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "0df96eecc6a7e3b05f88bc70f47bfeecf19652f5b82bc7dc5a668f9739f325bf",
+      "resultSha256": "bc7611f6ded330584468d7a5dbf44d5f96f5896402816317a83aa30434a73697",
+      "issues": [
+        "R474 422.7 and 424.3: revalidate the original mid retreat through a clear field edge while vulnerable, with no new move, extension or emergency latch."
+      ],
+      "operations": [
+        {
+          "startLine": 3714,
+          "before": [
+            "-- R415: the first clear frame at a field edge ends emergency priority,\r\n",
+            "-- not a move already in progress. Keep only that submitted, screened\r\n",
+            "-- segment. Never invent a field location or chase a hidden caster.\r\n",
+            "local function midFieldClearance(bot,risk,at)\r\n",
+            "    local leg=bot.publicLaneFieldExit\r\n",
+            "    if type(leg)~=\"table\" or risk.disengage or risk.fieldPresent or bot:IsInvulnerable()\r\n",
+            "        or at<leg.started or at>=leg.deadline or not midFieldActor(bot,at)\r\n",
+            "        or bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM\r\n"
+          ],
+          "after": [
+            "-- A field exit owns only the safe movement already issued. Recheck\r\n",
+            "-- both kinds of submission here, without promoting an ordinary move to\r\n",
+            "-- emergency priority or extending its original destination or deadline.\r\n",
+            "local function midFieldContinuation(bot,risk,at,previous)\r\n",
+            "    local clear=not risk.fieldPresent\r\n",
+            "    local leg=clear and bot.publicLaneFieldExit or nil\r\n",
+            "    local emergencyLeg=type(leg)==\"table\"\r\n",
+            "    if not emergencyLeg then leg=previous end\r\n",
+            "    if not leg or (not emergencyLeg and not leg.midField)\r\n",
+            "        or risk.disengage or at<leg.started or at>=leg.deadline\r\n",
+            "        or not midFieldActor(bot,at) or bot:IsInvulnerable()\r\n"
+          ]
+        },
+        {
+          "startLine": 3724,
+          "before": [
+            "        or J.IsAttacking(bot) or J.HasLaningCreepShot(bot,0.1,true)\r\n",
+            "        or GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance\r\n",
+            "        or selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return end\r\n",
+            "    return {destination=leg.destination,reason=\"finish-retreat-leg\",midField=true,fieldClearance=true}\r\n"
+          ],
+          "after": [
+            "        or J.IsAttacking(bot)\r\n",
+            "        or GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance then return end\r\n",
+            "    local mode=bot:GetActiveMode()\r\n",
+            "    if clear then\r\n",
+            "        -- At the edge a vulnerable, uncommitted walker can finish the\r\n",
+            "        -- current step. Release to a new target or a ready economic shot.\r\n",
+            "        if mode~=BOT_MODE_TEAM_ROAM or J.HasLaningCreepShot(bot,0.1,true) then return end\r\n",
+            "        if not emergencyLeg and (bot:GetTarget() or bot:GetAttackTarget()\r\n",
+            "            or bot:GetHealth()-risk.damage>=bot:GetMaxHealth()*laneTradeHealthReserve) then return end\r\n",
+            "    else\r\n",
+            "        -- Inside the field an unstarted deny cannot break an escape.\r\n",
+            "        if (mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM)\r\n",
+            "            or (risk.fieldDamage or 0)<=0\r\n",
+            "            or bot:GetHealth()-risk.damage>=bot:GetMaxHealth()*laneTradeHealthReserve\r\n",
+            "            or laneShotOnSide(bot,true,0.1,true) then return end\r\n",
+            "    end\r\n",
+            "    if selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return end\r\n",
+            "    return {destination=leg.destination,reason=\"finish-retreat-leg\",midField=true,fieldClearance=clear}\r\n"
+          ]
+        },
+        {
+          "startLine": 3738,
+          "before": [
+            "    -- An unstarted deny cannot interrupt an issued escape while the\r\n",
+            "    -- hostile field still breaks our reserve. A real last hit, a swing\r\n",
+            "    -- already in progress or a new commitment still owns its action.\r\n",
+            "    if previous then\r\n",
+            "        if not previous.midField or at < previous.started or at >= previous.deadline\r\n",
+            "            or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance\r\n",
+            "            or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO\r\n",
+            "            or J.IsAttacking(bot) or J.HasAbilityCommitment(bot)\r\n",
+            "            or laneShotOnSide(bot,true,0.1,true)\r\n",
+            "            or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination then return nil end\r\n",
+            "        return {destination=previous.destination,reason=\"finish-retreat-leg\",midField=true}\r\n",
+            "    end\r\n"
+          ],
+          "after": [
+            "    if previous then return nil end\r\n"
+          ]
+        },
+        {
+          "startLine": 4792,
+          "before": [
+            "        local exit=midFieldClearance(bot,risk,at) or midFieldTradeExit(bot,risk,at,previous,selected)\r\n"
+          ],
+          "after": [
+            "        local exit=midFieldContinuation(bot,risk,at,previous) or midFieldTradeExit(bot,risk,at,previous,selected)\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

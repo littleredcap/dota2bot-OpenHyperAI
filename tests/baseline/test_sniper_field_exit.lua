@@ -527,6 +527,11 @@ for _,row in ipairs({
         s.roam.Think()
         assert(#s.movements()==1 and s.bot.publicLaneRetreat==leg)
         s.bot.v.modifiers={};s.clock=s.clock+.15
+        -- R474: release immediately only if the clear frame restores reserve.
+        if s.bot.v.hp<s.bot.v.maxhp*.30 then
+            finishOnly(s)
+            s.clock=leg.deadline
+        end
         noExit(s)
     end)
 end
@@ -580,6 +585,81 @@ test('targetless attack is not an idle action',function()
     local s=idle471();s.bot.v.action=4;noExit(s)
 end)
 
+-- R474 422.7/424.3. Recorded movement origins, HP and destinations.
+-- Simulate removal of the slow during each issued move. No reads of
+-- field center, spell lifetime or enemy position are needed.
+local function ordinaryEdge(at,x,y,hp,tx,ty)
+    local s=fieldOnly(at,2,hp,880,x,y)
+    s.j.GetLocationTowardDistanceLocation=function() return {x=tx,y=ty} end
+    assert(s.roam.GetDesire()==1.1)
+    switch393(s,1,.033)
+    s.roam.Think()
+    local leg=assert(s.bot.publicLaneRetreat)
+    assert(not s.bot.publicLaneFieldExit and #s.movements()==1)
+    s.clock,s.game=s.clock+.5,s.game+.5
+    local b=s.bot.v
+    b.modifiers,b.x,b.y,b.action={},x-90,y-90,2
+    return s,leg
+end
+for _,sample in ipairs({
+    {422.7,-911,-636,216,-1343,-1053},
+    {424.3,-903,-649,201,-1336,-1064},
+})do
+    test('R474 original step survives clear edge '..sample[1],function()
+        local s,leg=ordinaryEdge(unpack(sample))
+        local stop=leg.deadline
+        finishOnly(s)
+        s.clock=s.clock+.2
+        finishOnly(s)
+        assert(s.bot.publicLaneRetreat==leg and leg.deadline==stop and not s.bot.publicLaneFieldExit)
+        s.clock=stop;noExit(s)
+        assert(not s.bot.publicLaneRetreat)
+    end)
+end
+local function cleared()
+    return ordinaryEdge(422.7,-911,-636,216,-1343,-1053)
+end
+for _,case in ipairs({
+    {'arrived',function(s,r)s.bot.v.x,s.bot.v.y=r.destination.x,r.destination.y end},
+    {'new intent',function(s)s.bot.v.target=s.enemy end},
+    {'attack lock',function(s)s.bot.v.attackTarget=s.enemy end},
+    {'windup',function(s)s.bot.v.activity=1503;s.bot.v.cycle=.01 end},
+    {'channel',function(s)s.bot.v.channel=true end},
+    {'cast',function(s)s.bot.v.casting=true end},
+    {'queue',function(s)s.bot.v.queued=1 end},
+    {'ready last hit or deny',function(s)s.j.HasLaningCreepShot=function()return true end end},
+    {'blocked route',function(s)s.env.IsLocationPassable=function()return false end end},
+    {'mode lost',function(s)s.bot.v.mode=1 end},
+    {'rotation',function(s)s.env.GetAmountAlongLane=function()return {distance=900}end end},
+    {'displaced',function(s)s.bot.v.action=1 end},
+    {'reserve recovered',function(s)s.bot.v.hp=600 end},
+    {'end of opening',function(s)s.clock=600 end},
+    {'clock reset',function(s)s.clock=0 end},
+    {'rooted',function(s)s.bot.v.rooted=true end},
+})do
+    test('R474 clear edge frees '..case[1],function()
+        local s,leg=cleared()
+        case[2](s,leg);noExit(s)
+        assert(not s.bot.publicLaneRetreat and not s.bot.publicLaneFieldExit and #s.movements()==1)
+    end)
+end
+test('R474 unknown reentry yields to emergency',function()
+    local s=cleared();finishOnly(s)
+    s.clock=s.clock+.2
+    s.bot.v.modifiers={modifier_sniper_shrapnel_slow=true}
+    local emergency,r=s.j.ShouldDisengageLane(s.bot)
+    assert(emergency and r.unknownField and not r.laneExit)
+end)
+test('R474 known reentry remains an ordinary step',function()
+    local s,leg=cleared();finishOnly(s)
+    s.enemies={s.enemy}
+    s.enemy.v.attackTarget=nil
+    s.clock=s.clock+.2
+    s.bot.v.modifiers={modifier_sniper_shrapnel_slow=true}
+    local emergency,r=s.j.ShouldDisengageLane(s.bot)
+    assert(not emergency and r.laneExit and r.laneExit.destination==leg.destination)
+    s.roam.Think();assert(#s.movements()==1)
+end)
 for _,e in ipairs(errors)do print(e) end
 print('Sniper mid field retreat: '..passed..' passed, '..#errors..' failed')
 assert(#errors==0,'Sniper mid field retreat regression')

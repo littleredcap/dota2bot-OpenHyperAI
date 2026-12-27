@@ -3712,20 +3712,37 @@ local function midFieldActor(bot,at)
     return along and type(along.distance)=="number" and along.distance<=600
 end
 
--- R415: the first clear frame at a field edge ends emergency priority,
--- not a move already in progress. Keep only that submitted, screened
--- segment. Never invent a field location or chase a hidden caster.
-local function midFieldClearance(bot,risk,at)
-    local leg=bot.publicLaneFieldExit
-    if type(leg)~="table" or risk.disengage or risk.fieldPresent or bot:IsInvulnerable()
-        or at<leg.started or at>=leg.deadline or not midFieldActor(bot,at)
-        or bot:GetActiveMode()~=BOT_MODE_TEAM_ROAM
+-- A field exit owns only the safe movement already issued. Recheck
+-- both kinds of submission here, without promoting an ordinary move to
+-- emergency priority or extending its original destination or deadline.
+local function midFieldContinuation(bot,risk,at,previous)
+    local clear=not risk.fieldPresent
+    local leg=clear and bot.publicLaneFieldExit or nil
+    local emergencyLeg=type(leg)=="table"
+    if not emergencyLeg then leg=previous end
+    if not leg or (not emergencyLeg and not leg.midField)
+        or risk.disengage or at<leg.started or at>=leg.deadline
+        or not midFieldActor(bot,at) or bot:IsInvulnerable()
         or bot:GetCurrentActionType()~=BOT_ACTION_TYPE_MOVE_TO
         or J.CanNotUseAction(bot) or bot:IsRooted() or J.HasAbilityCommitment(bot)
-        or J.IsAttacking(bot) or J.HasLaningCreepShot(bot,0.1,true)
-        or GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance
-        or selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return end
-    return {destination=leg.destination,reason="finish-retreat-leg",midField=true,fieldClearance=true}
+        or J.IsAttacking(bot)
+        or GetUnitToLocationDistance(bot,leg.destination)<=laneRetreatArrivalDistance then return end
+    local mode=bot:GetActiveMode()
+    if clear then
+        -- At the edge a vulnerable, uncommitted walker can finish the
+        -- current step. Release to a new target or a ready economic shot.
+        if mode~=BOT_MODE_TEAM_ROAM or J.HasLaningCreepShot(bot,0.1,true) then return end
+        if not emergencyLeg and (bot:GetTarget() or bot:GetAttackTarget()
+            or bot:GetHealth()-risk.damage>=bot:GetMaxHealth()*laneTradeHealthReserve) then return end
+    else
+        -- Inside the field an unstarted deny cannot break an escape.
+        if (mode~=BOT_MODE_LANING and mode~=BOT_MODE_TEAM_ROAM)
+            or (risk.fieldDamage or 0)<=0
+            or bot:GetHealth()-risk.damage>=bot:GetMaxHealth()*laneTradeHealthReserve
+            or laneShotOnSide(bot,true,0.1,true) then return end
+    end
+    if selectLaneRetreatWaypoint(bot,leg,risk,true)~=leg.destination then return end
+    return {destination=leg.destination,reason="finish-retreat-leg",midField=true,fieldClearance=clear}
 end
 
 -- Yield one losing lane exchange inside a valued hostile field. This is
@@ -3736,18 +3753,7 @@ local function midFieldTradeExit(bot, risk, at, previous, selected)
         or bot:GetHealth()-risk.damage >= bot:GetMaxHealth()*laneTradeHealthReserve then return nil end
     local mode = bot:GetActiveMode()
     if mode ~= BOT_MODE_LANING and not (mode == BOT_MODE_TEAM_ROAM and (selected or previous)) then return nil end
-    -- An unstarted deny cannot interrupt an issued escape while the
-    -- hostile field still breaks our reserve. A real last hit, a swing
-    -- already in progress or a new commitment still owns its action.
-    if previous then
-        if not previous.midField or at < previous.started or at >= previous.deadline
-            or GetUnitToLocationDistance(bot,previous.destination) <= laneRetreatArrivalDistance
-            or bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_MOVE_TO
-            or J.IsAttacking(bot) or J.HasAbilityCommitment(bot)
-            or laneShotOnSide(bot,true,0.1,true)
-            or selectLaneRetreatWaypoint(bot,previous,risk,true) ~= previous.destination then return nil end
-        return {destination=previous.destination,reason="finish-retreat-leg",midField=true}
-    end
+    if previous then return nil end
     local picked=type(selected)=="table" and selected.midField and selected
     local action=bot:GetCurrentActionType()
     -- An observed field can outlive the current target. A native lane
@@ -4790,7 +4796,7 @@ local function laneTradeExit(bot,risk,at,selected)
         return continueSideSafety(bot,risk,at,previous)
     end
     if not inSideLaneWindow(bot,at) then
-        local exit=midFieldClearance(bot,risk,at) or midFieldTradeExit(bot,risk,at,previous,selected)
+        local exit=midFieldContinuation(bot,risk,at,previous) or midFieldTradeExit(bot,risk,at,previous,selected)
         if not exit then bot.publicLaneRetreat=nil end
         bot.publicSummonTowerStep=nil
         return exit
