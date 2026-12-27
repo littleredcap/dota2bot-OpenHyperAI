@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "9ed4faf92c69b944099d43c03e9603ac5ad56c2c",
+  "files": {
+    "FunLib/jmz_func.lua": {
+      "baseSha256": "4088771b69be47d353624638c5e5e0bf448a775ca2aff320acecd98c68c1db87",
+      "resultSha256": "7f1448a898b2b142d4742bef411d31782123ed20e2ed4e0ce621565599c23848",
+      "issues": [
+        "R470 348.167: TeamRoam cleared an uncommitted chase during tower reentry. Keep the selected hero and tower identities until first Think. Require live public threat geometry, protect shots and revalidate through the existing retreat writer."
+      ],
+      "operations": [
+        {
+          "startLine": 3222,
+          "before": [
+            "local function isTowerReentry(bot)\r\n",
+            "    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or bot:GetAttackTarget() ~= nil\r\n",
+            "        or bot:GetAttackRange() >= 326 or not bot:WasRecentlyDamagedByTower(1.0) then\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    local target = bot:GetTarget()\r\n",
+            "    if not J.IsValidHero(target) or target:GetTeam() == bot:GetTeam()\r\n",
+            "        or GetUnitToUnitDistance(bot, target) <= bot:GetAttackRange() + 50\r\n",
+            "        or J.CanKillTarget(target, bot:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL) then\r\n",
+            "        return false\r\n",
+            "    end\r\n",
+            "    for _, tower in pairs(bot:GetNearbyTowers(1600, true)) do\r\n",
+            "        if J.IsValidBuilding(tower) and tower:GetTeam() ~= bot:GetTeam()\r\n",
+            "            and GetUnitToUnitDistance(bot, tower) > tower:GetAttackRange()\r\n",
+            "            and GetUnitToUnitDistance(target, tower) <= tower:GetAttackRange() then\r\n",
+            "            return true\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    return false\r\n",
+            "end\r\n",
+            "\r\n"
+          ],
+          "after": []
+        },
+        {
+          "startLine": 3302,
+          "before": [
+            "local function initialLaneTradeExitReason(bot, risk, health, reserve, exposure)\r\n"
+          ],
+          "after": [
+            "local function initialLaneTradeExitReason(bot, risk, health, reserve, exposure, reentry)\r\n"
+          ]
+        },
+        {
+          "startLine": 3311,
+          "before": [
+            "    elseif mode == BOT_MODE_ATTACK and isTowerReentry(bot) then\r\n"
+          ],
+          "after": [
+            "    elseif reentry then\r\n"
+          ]
+        },
+        {
+          "startLine": 4731,
+          "before": [],
+          "after": [
+            "-- A TeamRoam transition can clear the engine's chase before the first\r\n",
+            "-- Think. Carry only the identities from that bid. Re-read both positions,\r\n",
+            "-- the recent hit, current commitments and the proposed escape each time.\r\n",
+            "local function towerReentry(bot,at,selected)\r\n",
+            "    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()\r\n",
+            "    local received=type(selected)==\"table\" and selected.towerReentry\r\n",
+            "    local target=bot:GetTarget()\r\n",
+            "    if received and mode==BOT_MODE_TEAM_ROAM then\r\n",
+            "        if not selected.selectionHandoff or not freshRetreatSelection(bot,selected,at)\r\n",
+            "            or (target and target~=received.target)\r\n",
+            "            or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,received)) then return end\r\n",
+            "        target=received.target\r\n",
+            "    elseif mode~=BOT_MODE_ATTACK or action~=BOT_ACTION_TYPE_ATTACK then\r\n",
+            "        return\r\n",
+            "    end\r\n",
+            "    if bot:GetAttackTarget() or bot:GetAttackRange()>=326 or not bot:WasRecentlyDamagedByTower(1.0)\r\n",
+            "        or not J.IsValidHero(target) or target:GetTeam()==bot:GetTeam()\r\n",
+            "        or GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50\r\n",
+            "        or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)\r\n",
+            "        or J.HasLaningCreepShot(bot,0.1,true) then return end\r\n",
+            "    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do\r\n",
+            "        if (not received or received.tower==tower)\r\n",
+            "            and J.IsValidBuilding(tower) and tower:GetTeam()~=bot:GetTeam()\r\n",
+            "            and GetUnitToUnitDistance(bot,tower)>tower:GetAttackRange()\r\n",
+            "            and GetUnitToUnitDistance(target,tower)<=tower:GetAttackRange() then\r\n",
+            "            return {target=target,tower=tower}\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 4764,
+          "before": [
+            "        local reason=initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve)\r\n"
+          ],
+          "after": [
+            "        local reentry=towerReentry(bot,at,selected)\r\n",
+            "        local reason=initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve,nil,reentry)\r\n"
+          ]
+        },
+        {
+          "startLine": 4768,
+          "before": [
+            "                reason=camp and \"avoid-camp-while-retreating\" or reason,pickedAt=at}) end\r\n"
+          ],
+          "after": [
+            "                reason=camp and \"avoid-camp-while-retreating\" or reason,pickedAt=at,towerReentry=reentry}) end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -3220,27 +3220,6 @@ end
 -- A tower projectile can land after evasion has already broken its lock.
 -- Only stop an uncommitted melee approach back toward a visible protected
 -- hero. Use the same melee contact allowance as GetAttackProDelayTime.
-local function isTowerReentry(bot)
-    if bot:GetCurrentActionType() ~= BOT_ACTION_TYPE_ATTACK or bot:GetAttackTarget() ~= nil
-        or bot:GetAttackRange() >= 326 or not bot:WasRecentlyDamagedByTower(1.0) then
-        return false
-    end
-    local target = bot:GetTarget()
-    if not J.IsValidHero(target) or target:GetTeam() == bot:GetTeam()
-        or GetUnitToUnitDistance(bot, target) <= bot:GetAttackRange() + 50
-        or J.CanKillTarget(target, bot:GetAttackDamage(), DAMAGE_TYPE_PHYSICAL) then
-        return false
-    end
-    for _, tower in pairs(bot:GetNearbyTowers(1600, true)) do
-        if J.IsValidBuilding(tower) and tower:GetTeam() ~= bot:GetTeam()
-            and GetUnitToUnitDistance(bot, tower) > tower:GetAttackRange()
-            and GetUnitToUnitDistance(target, tower) <= tower:GetAttackRange() then
-            return true
-        end
-    end
-    return false
-end
-
 -- Before the first hit, consider only direct controls in the current
 -- public observation. Waiting for mana or walking away after a release
 -- cannot qualify as getting out before the enemy casts.
@@ -3300,7 +3279,7 @@ local function imminentLaneControl(bot, risk, pursuing, exposure, attackDeadline
     return false
 end
 
-local function initialLaneTradeExitReason(bot, risk, health, reserve, exposure)
+local function initialLaneTradeExitReason(bot, risk, health, reserve, exposure, reentry)
     local mode = bot:GetActiveMode()
     if mode ~= BOT_MODE_LANING and mode ~= BOT_MODE_ATTACK and mode ~= BOT_MODE_RETREAT
         and mode ~= BOT_MODE_TEAM_ROAM and mode ~= BOT_MODE_EVASIVE_MANEUVERS then
@@ -3309,7 +3288,7 @@ local function initialLaneTradeExitReason(bot, risk, health, reserve, exposure)
     local reason
     if exposure then
         reason = exposure=="tower-pursuit" and exposure or "control-exposure"
-    elseif mode == BOT_MODE_ATTACK and isTowerReentry(bot) then
+    elseif reentry then
         reason = "tower-reentry"
     elseif health - risk.damage >= reserve then
         return nil
@@ -4729,6 +4708,36 @@ local function continueSideSafety(bot,risk,at,leg)
     return nil
 end
 
+-- A TeamRoam transition can clear the engine's chase before the first
+-- Think. Carry only the identities from that bid. Re-read both positions,
+-- the recent hit, current commitments and the proposed escape each time.
+local function towerReentry(bot,at,selected)
+    local mode,action=bot:GetActiveMode(),bot:GetCurrentActionType()
+    local received=type(selected)=="table" and selected.towerReentry
+    local target=bot:GetTarget()
+    if received and mode==BOT_MODE_TEAM_ROAM then
+        if not selected.selectionHandoff or not freshRetreatSelection(bot,selected,at)
+            or (target and target~=received.target)
+            or (action~=BOT_ACTION_TYPE_ATTACK and not clearedRetreatHandoff(mode,action,received)) then return end
+        target=received.target
+    elseif mode~=BOT_MODE_ATTACK or action~=BOT_ACTION_TYPE_ATTACK then
+        return
+    end
+    if bot:GetAttackTarget() or bot:GetAttackRange()>=326 or not bot:WasRecentlyDamagedByTower(1.0)
+        or not J.IsValidHero(target) or target:GetTeam()==bot:GetTeam()
+        or GetUnitToUnitDistance(bot,target)<=bot:GetAttackRange()+50
+        or J.CanKillTarget(target,bot:GetAttackDamage(),DAMAGE_TYPE_PHYSICAL)
+        or J.HasLaningCreepShot(bot,0.1,true) then return end
+    for _,tower in pairs(bot:GetNearbyTowers(1600,true)) do
+        if (not received or received.tower==tower)
+            and J.IsValidBuilding(tower) and tower:GetTeam()~=bot:GetTeam()
+            and GetUnitToUnitDistance(bot,tower)>tower:GetAttackRange()
+            and GetUnitToUnitDistance(target,tower)<=tower:GetAttackRange() then
+            return {target=target,tower=tower}
+        end
+    end
+end
+
 local function laneTradeExit(bot,risk,at,selected)
     local previous=bot.publicLaneRetreat
     if previous and previous.sideSafety then
@@ -4762,11 +4771,12 @@ local function laneTradeExit(bot,risk,at,selected)
     if eligibleForTradeRetreat(bot,at) and not risk.disengage
         and not J.CanNotUseAction(bot) and not bot:IsRooted() and not J.IsAttacking(bot)
         and not J.HasAbilityCommitment(bot) then
-        local reason=initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve)
+        local reentry=towerReentry(bot,at,selected)
+        local reason=initialLaneTradeExitReason(bot,risk,bot:GetHealth(),bot:GetMaxHealth()*laneTradeHealthReserve,nil,reentry)
         if reason then
             local point,camp=selectLaneRetreatWaypoint(bot,nil,risk)
             if point then return sideSafetyIntent({destination=point,
-                reason=camp and "avoid-camp-while-retreating" or reason,pickedAt=at}) end
+                reason=camp and "avoid-camp-while-retreating" or reason,pickedAt=at,towerReentry=reentry}) end
         end
     end
     if bot:GetActiveMode()==BOT_MODE_TEAM_ROAM

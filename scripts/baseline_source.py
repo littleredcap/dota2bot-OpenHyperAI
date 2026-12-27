@@ -182,7 +182,8 @@ def adapt(relative,raw):
                           ('compatibility_tower_leg_release.json','tower-leg-release'),
                           ('compatibility_shaman_exit_cast.json','shaman-exit-cast'),
                           ('compatibility_summon_crossfire.json','summon-crossfire'),
-                          ('compatibility_closing_walk.json','closing-walk')]:
+                          ('compatibility_closing_walk.json','closing-walk'),
+                          ('compatibility_tower_reentry_handoff.json','tower-reentry-handoff')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
