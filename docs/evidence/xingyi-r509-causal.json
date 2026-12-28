@@ -1,0 +1,7073 @@
+{
+  "purchases": [
+    {
+      "t": "264.867",
+      "hero": "npc_dota_hero_skeleton_king",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "90",
+      "packs": "1",
+      "hp": "767/930",
+      "playerSlot": "2",
+      "ownerController": "4751365",
+      "newItemHandle": "591125",
+      "previousTangoItems": [
+        {
+          "itemHandle": "16206094",
+          "firstObserved": -89.73333333333333
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 265.26666666666665,
+          "container": "SkeletonKing",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 745,
+          "heroMaxHP": 930
+        },
+        {
+          "phase": "firstStash",
+          "seconds": 265.26666666666665,
+          "container": "SkeletonKing",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 745,
+          "heroMaxHP": 930
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 306.26666666666665,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 666,
+          "heroMaxHP": 1010
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 340.26666666666665,
+          "container": "SkeletonKing",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 495,
+          "heroMaxHP": 1010
+        }
+      ],
+      "courierLastObserved": 339.26666666666665,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 337.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 338.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 339.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 340.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "591125",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 341.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "591125",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 342.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "591125",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "306.000",
+          "hero": "npc_dota_hero_skeleton_king",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        },
+        {
+          "t": "383.633",
+          "hero": "npc_dota_hero_skeleton_king",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    },
+    {
+      "t": "270.933",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "90",
+      "packs": "1",
+      "hp": "423/760",
+      "playerSlot": "3",
+      "ownerController": "15663110",
+      "newItemHandle": "2327252",
+      "previousTangoItems": [
+        {
+          "itemHandle": "9275337",
+          "firstObserved": -89.73333333333333
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 271.26666666666665,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 426,
+          "heroMaxHP": 760
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 271.26666666666665,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 426,
+          "heroMaxHP": 760
+        }
+      ],
+      "courierLastObserved": 306.26666666666665,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 304.26666666666665,
+          "heroTangoCharges": 1,
+          "items": [
+            {
+              "handle": "9275337",
+              "slot": 0,
+              "charges": 1
+            }
+          ]
+        },
+        {
+          "seconds": 305.26666666666665,
+          "heroTangoCharges": 1,
+          "items": [
+            {
+              "handle": "9275337",
+              "slot": 0,
+              "charges": 1
+            }
+          ]
+        },
+        {
+          "seconds": 306.26666666666665,
+          "heroTangoCharges": 1,
+          "items": [
+            {
+              "handle": "9275337",
+              "slot": 0,
+              "charges": 1
+            }
+          ]
+        },
+        {
+          "seconds": 307.26666666666665,
+          "heroTangoCharges": 4,
+          "items": [
+            {
+              "handle": "9275337",
+              "slot": 0,
+              "charges": 4
+            }
+          ]
+        },
+        {
+          "seconds": 308.26666666666665,
+          "heroTangoCharges": 4,
+          "items": [
+            {
+              "handle": "9275337",
+              "slot": 0,
+              "charges": 4
+            }
+          ]
+        },
+        {
+          "seconds": 309.26666666666665,
+          "heroTangoCharges": 4,
+          "items": [
+            {
+              "handle": "9275337",
+              "slot": 0,
+              "charges": 4
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "270.933",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        },
+        {
+          "t": "342.100",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        },
+        {
+          "t": "410.000",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    },
+    {
+      "t": "338.100",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "180",
+      "packs": "2",
+      "hp": "443/800",
+      "playerSlot": "3",
+      "ownerController": "15663110",
+      "newItemHandle": "13221959",
+      "previousTangoItems": [
+        {
+          "itemHandle": "9275337",
+          "firstObserved": -89.73333333333333
+        },
+        {
+          "itemHandle": "2327252",
+          "firstObserved": 271.26666666666665
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 338.26666666666665,
+          "container": "ShadowShaman",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 446,
+          "heroMaxHP": 800
+        },
+        {
+          "phase": "firstStash",
+          "seconds": 338.26666666666665,
+          "container": "ShadowShaman",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 446,
+          "heroMaxHP": 800
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 342.26666666666665,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 490,
+          "heroMaxHP": 800
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 375.26666666666665,
+          "container": "ShadowShaman",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 260,
+          "heroMaxHP": 800
+        }
+      ],
+      "courierLastObserved": 374.26666666666665,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 372.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 373.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 374.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 375.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "13221959",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 376.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "13221959",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 377.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "13221959",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "342.100",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        },
+        {
+          "t": "410.000",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    },
+    {
+      "t": "383.633",
+      "hero": "npc_dota_hero_skeleton_king",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "180",
+      "packs": "2",
+      "hp": "512/1010",
+      "playerSlot": "2",
+      "ownerController": "4751365",
+      "newItemHandle": "115083",
+      "previousTangoItems": [
+        {
+          "itemHandle": "16206094",
+          "firstObserved": -89.73333333333333
+        },
+        {
+          "itemHandle": "591125",
+          "firstObserved": 265.26666666666665
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 384.26666666666665,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 521,
+          "heroMaxHP": 1010
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 384.26666666666665,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 521,
+          "heroMaxHP": 1010
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 412.26666666666665,
+          "container": "SkeletonKing",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 435,
+          "heroMaxHP": 1010
+        }
+      ],
+      "courierLastObserved": 411.26666666666665,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 409.26666666666665,
+          "heroTangoCharges": 1,
+          "items": [
+            {
+              "handle": "591125",
+              "slot": 0,
+              "charges": 1
+            }
+          ]
+        },
+        {
+          "seconds": 410.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 411.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 412.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "115083",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 413.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "115083",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 414.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "115083",
+              "slot": 0,
+              "charges": 3
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "383.633",
+          "hero": "npc_dota_hero_skeleton_king",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        },
+        {
+          "t": "511.400",
+          "hero": "npc_dota_hero_skeleton_king",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    },
+    {
+      "t": "398.900",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "270",
+      "packs": "3",
+      "hp": "221/800",
+      "playerSlot": "3",
+      "ownerController": "15663110",
+      "newItemHandle": "15368310",
+      "previousTangoItems": [
+        {
+          "itemHandle": "9275337",
+          "firstObserved": -89.73333333333333
+        },
+        {
+          "itemHandle": "2327252",
+          "firstObserved": 271.26666666666665
+        },
+        {
+          "itemHandle": "13221959",
+          "firstObserved": 338.26666666666665
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 399.26666666666665,
+          "container": "ShadowShaman",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 227,
+          "heroMaxHP": 800
+        },
+        {
+          "phase": "firstStash",
+          "seconds": 399.26666666666665,
+          "container": "ShadowShaman",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 227,
+          "heroMaxHP": 800
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 410.26666666666665,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 349,
+          "heroMaxHP": 800
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 442.26666666666665,
+          "container": "ShadowShaman",
+          "slot": 4,
+          "charges": 3,
+          "heroHP": 395,
+          "heroMaxHP": 800
+        }
+      ],
+      "courierLastObserved": 441.26666666666665,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 439.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 440.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 441.26666666666665,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 442.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "15368310",
+              "slot": 4,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 443.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "15368310",
+              "slot": 4,
+              "charges": 3
+            }
+          ]
+        },
+        {
+          "seconds": 444.26666666666665,
+          "heroTangoCharges": 3,
+          "items": [
+            {
+              "handle": "15368310",
+              "slot": 4,
+              "charges": 3
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "410.000",
+          "hero": "npc_dota_hero_shadow_shaman",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    },
+    {
+      "t": "457.500",
+      "hero": "npc_dota_hero_skeleton_king",
+      "item": "item_tango",
+      "cost": "90",
+      "spent": "270",
+      "packs": "3",
+      "hp": "547/1070",
+      "playerSlot": "2",
+      "ownerController": "4751365",
+      "newItemHandle": "2000565",
+      "previousTangoItems": [
+        {
+          "itemHandle": "16206094",
+          "firstObserved": -89.73333333333333
+        },
+        {
+          "itemHandle": "591125",
+          "firstObserved": 265.26666666666665
+        },
+        {
+          "itemHandle": "115083",
+          "firstObserved": 384.26666666666665
+        }
+      ],
+      "phases": [
+        {
+          "phase": "firstObservedNewPack",
+          "seconds": 458.26666666666665,
+          "container": "SkeletonKing",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 557,
+          "heroMaxHP": 1070
+        },
+        {
+          "phase": "firstStash",
+          "seconds": 458.26666666666665,
+          "container": "SkeletonKing",
+          "slot": 9,
+          "charges": 3,
+          "heroHP": 557,
+          "heroMaxHP": 1070
+        },
+        {
+          "phase": "firstCourier",
+          "seconds": 512.2666666666667,
+          "container": "courier",
+          "slot": 0,
+          "charges": 3,
+          "heroHP": 391,
+          "heroMaxHP": 1070
+        },
+        {
+          "phase": "firstReceivedSameHandle",
+          "seconds": 543.2666666666667,
+          "container": "SkeletonKing",
+          "slot": 1,
+          "charges": 2,
+          "heroHP": 426,
+          "heroMaxHP": 1070
+        }
+      ],
+      "courierLastObserved": 542.2666666666667,
+      "deliveryMergeSnapshots": [
+        {
+          "seconds": 540.2666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 541.2666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 542.2666666666667,
+          "heroTangoCharges": 0,
+          "items": []
+        },
+        {
+          "seconds": 543.2666666666667,
+          "heroTangoCharges": 2,
+          "items": [
+            {
+              "handle": "2000565",
+              "slot": 1,
+              "charges": 2
+            }
+          ]
+        },
+        {
+          "seconds": 544.2666666666667,
+          "heroTangoCharges": 2,
+          "items": [
+            {
+              "handle": "2000565",
+              "slot": 1,
+              "charges": 2
+            }
+          ]
+        },
+        {
+          "seconds": 545.2666666666667,
+          "heroTangoCharges": 2,
+          "items": [
+            {
+              "handle": "2000565",
+              "slot": 1,
+              "charges": 2
+            }
+          ]
+        }
+      ],
+      "submittedDelivery": [
+        {
+          "t": "511.400",
+          "hero": "npc_dota_hero_skeleton_king",
+          "item": "item_tango",
+          "phase": "take-submitted"
+        }
+      ],
+      "caveat": "Same-handle inventory receipt is strong. A missing handle may merge into held stock; charge deltas and actual heal effects remain separate."
+    }
+  ],
+  "minuteCreep": [
+    {
+      "start": 0,
+      "end": 60,
+      "own": 73,
+      "opponent": 38,
+      "delta": 35
+    },
+    {
+      "start": 60,
+      "end": 120,
+      "own": 205,
+      "opponent": 105,
+      "delta": 100
+    },
+    {
+      "start": 120,
+      "end": 180,
+      "own": 197,
+      "opponent": 278,
+      "delta": -81
+    },
+    {
+      "start": 180,
+      "end": 240,
+      "own": 76,
+      "opponent": 282,
+      "delta": -206
+    },
+    {
+      "start": 240,
+      "end": 300,
+      "own": 271,
+      "opponent": 280,
+      "delta": -9
+    },
+    {
+      "start": 300,
+      "end": 360,
+      "own": 0,
+      "opponent": 253,
+      "delta": -253
+    },
+    {
+      "start": 360,
+      "end": 420,
+      "own": 199,
+      "opponent": 156,
+      "delta": 43
+    },
+    {
+      "start": 420,
+      "end": 480,
+      "own": 330,
+      "opponent": 79,
+      "delta": 251
+    },
+    {
+      "start": 480,
+      "end": 540,
+      "own": 120,
+      "opponent": 114,
+      "delta": 6
+    },
+    {
+      "start": 540,
+      "end": 600,
+      "own": 288,
+      "opponent": 338,
+      "delta": -50
+    }
+  ],
+  "recoveryWindows": [],
+  "deathPhases": [
+    {
+      "death": 377.6,
+      "team": "3",
+      "hero": "npc_dota_hero_sniper",
+      "wraithStart": null,
+      "effectiveLethal": 377.6,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 544
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 57
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 386.3333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 382.09999084472656,
+      "effectiveLethal": 382.09999084472656,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 32
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 211
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 66
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 45
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 57
+        },
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 10
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 29
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 468.06666666666666,
+      "team": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 468.06666666666666,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 16
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 119
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 234
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 49
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 21
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 142
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 58
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 109
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 537.4,
+      "team": "3",
+      "hero": "npc_dota_hero_sniper",
+      "wraithStart": null,
+      "effectiveLethal": 537.4,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 129
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 307
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 582.5333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 582.5333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 95
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 70
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 91
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 150
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 21
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 188
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 40
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 80
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 131
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 36
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 12
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 590.2666666666667,
+      "team": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 586.0333408447266,
+      "effectiveLethal": 586.0333408447266,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 273
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 160
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 77
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 173
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 190
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 16
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 116
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 13
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 63
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 36
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 2
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 597.1333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 597.1333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 120
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 174
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 55
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 133
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 32
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 242
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 22
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 234
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 126
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 172
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 43
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 683.8,
+      "team": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 683.8,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 24
+        },
+        {
+          "source": "npc_dota_goodguys_tower1_top",
+          "ability": "dota_unknown",
+          "amount": 194
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 7
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 76
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 13
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 207
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 700.7333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 696.4999908447265,
+      "effectiveLethal": 696.4999908447265,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 211
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 113
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 8
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 69
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 54
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 44
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 726.0666666666667,
+      "team": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 726.0666666666667,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 192
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 223
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 168
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 142
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 11
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 10
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 112
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 14
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 130
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 18
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 737.2,
+      "team": "2",
+      "hero": "npc_dota_hero_warlock",
+      "wraithStart": null,
+      "effectiveLethal": 737.2,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 178
+        },
+        {
+          "source": "npc_dota_badguys_tower1_top",
+          "ability": "dota_unknown",
+          "amount": 451
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 60
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 110
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 14
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 111
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 239
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 761.7333333333333,
+      "team": "2",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 761.7333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 90
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 171
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 24
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 75
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 814.0,
+      "team": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 814.0,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 609
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 79
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 80
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 149
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 56
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 828.3333333333334,
+      "team": "3",
+      "hero": "npc_dota_hero_sniper",
+      "wraithStart": null,
+      "effectiveLethal": 828.3333333333334,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_goodguys_tower1_mid",
+          "ability": "dota_unknown",
+          "amount": 380
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 708
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 86
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 10
+        },
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 8
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 858.2,
+      "team": "2",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 858.2,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 162
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 21
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 222
+        },
+        {
+          "source": "npc_dota_neutral_centaur_khan",
+          "ability": "dota_unknown",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_neutral_centaur_outrunner",
+          "ability": "dota_unknown",
+          "amount": 15
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 135
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 866.0,
+      "team": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 861.7333508447266,
+      "effectiveLethal": 861.7333508447266,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_neutral_fel_beast",
+          "ability": "dota_unknown",
+          "amount": 49
+        },
+        {
+          "source": "npc_dota_neutral_ghost",
+          "ability": "dota_unknown",
+          "amount": 28
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 153
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 230
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 153
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 120
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 167
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 77
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 109
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 30
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 135
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 36
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 866.5333333333333,
+      "team": "2",
+      "hero": "npc_dota_hero_warlock",
+      "wraithStart": null,
+      "effectiveLethal": 866.5333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 154
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 175
+        },
+        {
+          "source": "npc_dota_shadow_shaman_ward_1",
+          "ability": "dota_unknown",
+          "amount": 587
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 120
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 167
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 226
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 63
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 871.8,
+      "team": "2",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 871.8,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 264
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 181
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 240
+        },
+        {
+          "source": "npc_dota_badguys_tower1_top",
+          "ability": "dota_unknown",
+          "amount": 482
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 175
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 359
+        },
+        {
+          "source": "npc_dota_shadow_shaman_ward_1",
+          "ability": "dota_unknown",
+          "amount": 390
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 115
+        },
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 30
+        },
+        {
+          "source": "npc_dota_creep_badguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 6
+        },
+        {
+          "source": "npc_dota_creep_badguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 5
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 906.7333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_sniper",
+      "wraithStart": null,
+      "effectiveLethal": 906.7333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 212
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 1002
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 960.7333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 960.7333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 221
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 70
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 225
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 177
+        },
+        {
+          "source": "npc_dota_shadow_shaman_ward_1",
+          "ability": "dota_unknown",
+          "amount": 464
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_shackles",
+          "amount": 75
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 72
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 31
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 965.4,
+      "team": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 965.4,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_shadow_shaman_ward_1",
+          "ability": "dota_unknown",
+          "amount": 260
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 130
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 60
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 147
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 54
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 138
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 975.0,
+      "team": "3",
+      "hero": "npc_dota_hero_warlock",
+      "wraithStart": null,
+      "effectiveLethal": 975.0,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 307
+        },
+        {
+          "source": "npc_dota_shadow_shaman_ward_1",
+          "ability": "dota_unknown",
+          "amount": 144
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 220
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 238
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 55
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "item_urn_of_shadows",
+          "amount": 126
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1005.5333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 1005.5333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 223
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 211
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 17
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 161
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 224
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 437
+        },
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 6
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 11
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 80
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 94
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 55
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 46
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 111
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 92
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "item_urn_of_shadows",
+          "amount": 36
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 18
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1006.3333333333334,
+      "team": "3",
+      "hero": "npc_dota_hero_sniper",
+      "wraithStart": null,
+      "effectiveLethal": 1006.3333333333334,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 224
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 528
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 212
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 40
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 77
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 105
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1013.6666666666666,
+      "team": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 1009.3999908447265,
+      "effectiveLethal": 1009.3999908447265,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 230
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 662
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 216
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 40
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 55
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 85
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 47
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 1018.4,
+      "team": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 1018.4,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 120
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 195
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 77
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 55
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 42
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 154
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 90
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 220
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "item_urn_of_shadows",
+          "amount": 36
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 97
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 247
+        },
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 8
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 20
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1074.4,
+      "team": "2",
+      "hero": "npc_dota_hero_warlock",
+      "wraithStart": null,
+      "effectiveLethal": 1074.4,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 565
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 173
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 66
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 117
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "item_urn_of_shadows",
+          "amount": 84
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 173
+        },
+        {
+          "source": "npc_dota_shadow_shaman_ward_1",
+          "ability": "dota_unknown",
+          "amount": 196
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 58
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 60
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 49
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 11
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 57
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 14
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1075.2666666666667,
+      "team": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 1071.0332908447265,
+      "effectiveLethal": 1071.0332908447265,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 28
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 7
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 13
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 230
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 91
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 153
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 275
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 138
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "item_urn_of_shadows",
+          "amount": 72
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 216
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 58
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 22
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 53
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 78
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 18
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 31
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 1078.3333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_warlock",
+      "wraithStart": null,
+      "effectiveLethal": 1078.3333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 572
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 160
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 110
+        },
+        {
+          "source": "npc_dota_wraith_king_skeleton_warrior",
+          "ability": "skeleton_king_bone_guard",
+          "amount": 316
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 38
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_concussive_grenade",
+          "amount": 138
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1080.9333333333334,
+      "team": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 1080.9333333333334,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 96
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 324
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 57
+        },
+        {
+          "source": "npc_dota_wraith_king_skeleton_warrior",
+          "ability": "skeleton_king_bone_guard",
+          "amount": 280
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_concussive_grenade",
+          "amount": 142
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 861
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 66
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 93
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 54
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 157
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1082.5333333333333,
+      "team": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 1078.0332908447265,
+      "effectiveLethal": 1078.0332908447265,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 399
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 228
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 68
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 86
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 45
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 208
+        },
+        {
+          "source": "npc_dota_badguys_tower2_mid",
+          "ability": "dota_unknown",
+          "amount": 603
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 110
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 181
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 266
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 132
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 55
+        },
+        {
+          "source": "npc_dota_shadow_shaman_ward_1",
+          "ability": "dota_unknown",
+          "amount": 703
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 228
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 34
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_shackles",
+          "amount": 45
+        },
+        {
+          "source": "npc_dota_wraith_king_skeleton_warrior",
+          "ability": "skeleton_king_bone_guard",
+          "amount": 17
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 1083.5333333333333,
+      "team": "2",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 1083.5333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_shadow_shaman_ward_1",
+          "ability": "dota_unknown",
+          "amount": 253
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 126
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 88
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 160
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_badguys_tower2_mid",
+          "ability": "dota_unknown",
+          "amount": 475
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 226
+        },
+        {
+          "source": "npc_dota_wraith_king_skeleton_warrior",
+          "ability": "skeleton_king_bone_guard",
+          "amount": 5
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1118.6666666666667,
+      "team": "3",
+      "hero": "npc_dota_hero_warlock",
+      "wraithStart": null,
+      "effectiveLethal": 1118.6666666666667,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 76
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 19
+        },
+        {
+          "source": "npc_dota_shadow_shaman_ward_1",
+          "ability": "dota_unknown",
+          "amount": 416
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 220
+        },
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 30
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 655
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "dota_unknown",
+          "amount": 104
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1123.5333333333333,
+      "team": "2",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 1123.5333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 218
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 165
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 63
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 219
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 82
+        },
+        {
+          "source": "npc_dota_badguys_tower2_mid",
+          "ability": "dota_unknown",
+          "amount": 252
+        },
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 23
+        },
+        {
+          "source": "npc_dota_creep_badguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 10
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 211
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1167.0666666666666,
+      "team": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 1167.0666666666666,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 152
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 406
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 219
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 228
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1169.0666666666666,
+      "team": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 1164.5666908447265,
+      "effectiveLethal": 1164.5666908447265,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 1180
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 79
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 23
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 1171.5333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 1171.5333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 223
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 114
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 213
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_upheaval",
+          "amount": 23
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 213
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_shackles",
+          "amount": 120
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 173
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 80
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 97
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 374
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "item_urn_of_shadows",
+          "amount": 36
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 64
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 257
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 54
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1174.3333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_sniper",
+      "wraithStart": null,
+      "effectiveLethal": 1174.3333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_upheaval",
+          "amount": 21
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 280
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 154
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 159
+        },
+        {
+          "source": "npc_dota_warlock_minor_imp",
+          "ability": "dota_unknown",
+          "amount": 7
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 180
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1225.0666666666666,
+      "team": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 1225.0666666666666,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 132
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 28
+        },
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 9
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_concussive_grenade",
+          "amount": 139
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 223
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 191
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 155
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 330
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 35
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "item_urn_of_shadows",
+          "amount": 90
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 213
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 433
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1229.6,
+      "team": "3",
+      "hero": "npc_dota_hero_sniper",
+      "wraithStart": null,
+      "effectiveLethal": 1229.6,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 48
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 153
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 1029
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 22
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 56
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 9
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1232.6,
+      "team": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 1228.1333908447266,
+      "effectiveLethal": 1228.1333908447266,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 227
+        },
+        {
+          "source": "npc_dota_badguys_tower2_mid",
+          "ability": "dota_unknown",
+          "amount": 873
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 44
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 821
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 57
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 1240.6,
+      "team": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 1236.1333908447266,
+      "effectiveLethal": 1236.1333908447266,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 1118
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 275
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 79
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 1314.7333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_warlock",
+      "wraithStart": null,
+      "effectiveLethal": 1314.7333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 260
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 907
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 219
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 32
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 67
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 28
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_upheaval",
+          "amount": 7
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1315.2,
+      "team": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 1315.2,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 269
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 85
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 544
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 552
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 128
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 246
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 72
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 227
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 101
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_shackles",
+          "amount": 55
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_upheaval",
+          "amount": 8
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 33
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1315.2666666666667,
+      "team": "3",
+      "hero": "npc_dota_hero_sniper",
+      "wraithStart": null,
+      "effectiveLethal": 1315.2666666666667,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 262
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 966
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 220
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 109
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 56
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_upheaval",
+          "amount": 7
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 44
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1325.5333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 1321.0332908447265,
+      "effectiveLethal": 1321.0332908447265,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 404
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 145
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 943
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 131
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 211
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 25
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 228
+        },
+        {
+          "source": "npc_dota_creep_goodguys_ranged",
+          "ability": "dota_unknown",
+          "amount": 9
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_upheaval",
+          "amount": 8
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 158
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 401
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 216
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 109
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 294
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "dota_unknown",
+          "amount": 78
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 104
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 115
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 1351.5333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 1351.5333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 714
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 9
+        },
+        {
+          "source": "npc_dota_wraith_king_skeleton_warrior",
+          "ability": "skeleton_king_bone_guard",
+          "amount": 43
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 135
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 138
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 196
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 31
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 68
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 28
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 21
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1360.8666666666666,
+      "team": "3",
+      "hero": "npc_dota_hero_warlock",
+      "wraithStart": null,
+      "effectiveLethal": 1360.8666666666666,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 144
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 571
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 200
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 104
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 75
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 62
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 51
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_upheaval",
+          "amount": 7
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1360.8666666666666,
+      "team": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 1360.8666666666666,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 162
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_permanent_immolation",
+          "amount": 176
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 181
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "warlock_golem_flaming_fists",
+          "amount": 200
+        },
+        {
+          "source": "npc_dota_warlock_golem",
+          "ability": "dota_unknown",
+          "amount": 87
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 78
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 603
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "item_urn_of_shadows",
+          "amount": 72
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 64
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "dota_unknown",
+          "amount": 70
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 87
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 53
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_upheaval",
+          "amount": 8
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 99
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1368.0,
+      "team": "2",
+      "hero": "npc_dota_hero_skeleton_king",
+      "wraithStart": 1363.5334908447267,
+      "effectiveLethal": 1363.5334908447267,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 242
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_fatal_bonds",
+          "amount": 404
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 226
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_imp_explode",
+          "amount": 228
+        },
+        {
+          "source": "npc_dota_hero_warlock",
+          "ability": "warlock_shadow_word",
+          "amount": 238
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 154
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 308
+        }
+      ],
+      "caveat": "Final death after wraith expiry must not be treated as a fresh lethal hit or a new avoidable retreat window."
+    },
+    {
+      "death": 1374.0,
+      "team": "2",
+      "hero": "npc_dota_hero_warlock",
+      "wraithStart": null,
+      "effectiveLethal": 1374.0,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 176
+        },
+        {
+          "source": "npc_dota_badguys_tower3_top",
+          "ability": "dota_unknown",
+          "amount": 759
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 459
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 116
+        },
+        {
+          "source": "npc_dota_wraith_king_skeleton_warrior",
+          "ability": "skeleton_king_bone_guard",
+          "amount": 47
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 111
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 229
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1431.1333333333334,
+      "team": "3",
+      "hero": "npc_dota_hero_warlock",
+      "wraithStart": null,
+      "effectiveLethal": 1431.1333333333334,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 37
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 197
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 28
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_dragon_tail",
+          "amount": 74
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 50
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 127
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 16
+        },
+        {
+          "source": "npc_dota_hero_shadow_shaman",
+          "ability": "shadow_shaman_ether_shock",
+          "amount": 197
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_assassinate",
+          "amount": 360
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 68
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1445.3333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 1445.3333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 92
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 635
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_concussive_grenade",
+          "amount": 123
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 68
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 125
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 354
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 21
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 196
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 92
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1445.4,
+      "team": "2",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "wraithStart": null,
+      "effectiveLethal": 1445.4,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "skeleton_king_hellfire_blast",
+          "amount": 232
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 561
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 76
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 91
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 139
+        },
+        {
+          "source": "npc_dota_shadow_shaman_ward_1",
+          "ability": "dota_unknown",
+          "amount": 256
+        },
+        {
+          "source": "npc_dota_hero_skeleton_king",
+          "ability": "dota_unknown",
+          "amount": 191
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 32
+        },
+        {
+          "source": "npc_dota_creep_badguys_melee",
+          "ability": "dota_unknown",
+          "amount": 11
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    },
+    {
+      "death": 1453.3333333333333,
+      "team": "3",
+      "hero": "npc_dota_hero_dragon_knight",
+      "wraithStart": null,
+      "effectiveLethal": 1453.3333333333333,
+      "last12BeforeEffectiveLethal": [
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_elder_dragon_form",
+          "amount": 313
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_wyrms_wrath",
+          "amount": 145
+        },
+        {
+          "source": "npc_dota_creep_goodguys_melee",
+          "ability": "dota_unknown",
+          "amount": 16
+        },
+        {
+          "source": "npc_dota_creep_goodguys_flagbearer",
+          "ability": "dota_unknown",
+          "amount": 18
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "dota_unknown",
+          "amount": 476
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dota_unknown",
+          "amount": 32
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "item_maelstrom",
+          "amount": 217
+        },
+        {
+          "source": "npc_dota_hero_sniper",
+          "ability": "sniper_shrapnel",
+          "amount": 159
+        },
+        {
+          "source": "npc_dota_hero_dragon_knight",
+          "ability": "dragon_knight_breathe_fire",
+          "amount": 222
+        }
+      ],
+      "caveat": "No preceding wraith modifier observed."
+    }
+  ],
+  "pilotMoves": {
+    "('npc_dota_hero_shadow_shaman', 'true', 'true')": 36,
+    "('npc_dota_hero_skeleton_king', 'true', 'true')": 56,
+    "('npc_dota_hero_dragon_knight', 'false', 'true')": 11,
+    "('npc_dota_hero_warlock', 'false', 'true')": 3,
+    "('npc_dota_hero_shadow_shaman', 'true', 'false')": 4,
+    "('npc_dota_hero_sniper', 'false', 'false')": 7,
+    "('npc_dota_hero_skeleton_king', 'true', 'false')": 3,
+    "('npc_dota_hero_dragon_knight', 'false', 'false')": 4,
+    "('npc_dota_hero_warlock', 'false', 'false')": 8
+  },
+  "publicReceipts": [
+    {
+      "t": "75.667",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "82.633",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "14.000"
+    },
+    {
+      "t": "99.433",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "106.400",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "14.000"
+    },
+    {
+      "t": "130.033",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "137.000",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "14.000"
+    },
+    {
+      "t": "224.633",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "230.600",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "264.167",
+      "hero": "npc_dota_hero_skeleton_king",
+      "control": "dragon_knight_dragon_tail",
+      "publiclySpentUntil": "272.133",
+      "releaseReceipt": "instant-hit-and-mana",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "16.000"
+    },
+    {
+      "t": "348.300",
+      "hero": "npc_dota_hero_warlock",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "354.267",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "366.067",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "371.967",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "380.833",
+      "hero": "npc_dota_hero_warlock",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "386.800",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "459.367",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "465.333",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "523.833",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "control": "dragon_knight_dragon_tail",
+      "publiclySpentUntil": "531.800",
+      "releaseReceipt": "instant-hit-and-mana",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "16.000"
+    },
+    {
+      "t": "572.267",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "578.233",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "584.833",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "590.800",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "629.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "635.867",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "630.067",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "636.033",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "12.000"
+    },
+    {
+      "t": "758.067",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "dragon_knight_dragon_tail",
+      "publiclySpentUntil": "766.033",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "16.000"
+    },
+    {
+      "t": "784.467",
+      "hero": "npc_dota_hero_sniper",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "789.433",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "10.000"
+    },
+    {
+      "t": "844.233",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "control": "dragon_knight_dragon_tail",
+      "publiclySpentUntil": "852.200",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "16.000"
+    },
+    {
+      "t": "884.533",
+      "hero": "npc_dota_hero_skeleton_king",
+      "control": "dragon_knight_dragon_tail",
+      "publiclySpentUntil": "892.500",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "16.000"
+    },
+    {
+      "t": "897.467",
+      "hero": "npc_dota_hero_skeleton_king",
+      "control": "dragon_knight_dragon_tail",
+      "publiclySpentUntil": "905.433",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "16.000"
+    },
+    {
+      "t": "1066.733",
+      "hero": "npc_dota_hero_skeleton_king",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "1071.733",
+      "releaseReceipt": "phase-release",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "10.000"
+    },
+    {
+      "t": "1066.733",
+      "hero": "npc_dota_hero_warlock",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "1071.733",
+      "releaseReceipt": "phase-release",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "10.000"
+    },
+    {
+      "t": "1067.500",
+      "hero": "npc_dota_hero_skeleton_king",
+      "control": "dragon_knight_dragon_tail",
+      "publiclySpentUntil": "1075.467",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "16.000"
+    },
+    {
+      "t": "1069.500",
+      "hero": "npc_dota_hero_dragon_knight",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "1074.467",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "10.000"
+    },
+    {
+      "t": "1129.467",
+      "hero": "npc_dota_hero_sniper",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "1134.433",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "10.000"
+    },
+    {
+      "t": "1228.100",
+      "hero": "npc_dota_hero_skeleton_king",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "1233.067",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "10.000"
+    },
+    {
+      "t": "1318.467",
+      "hero": "npc_dota_hero_sniper",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "1322.400",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "8.000"
+    },
+    {
+      "t": "1371.633",
+      "hero": "npc_dota_hero_warlock",
+      "control": "skeleton_king_hellfire_blast",
+      "publiclySpentUntil": "1375.600",
+      "releaseReceipt": "projectile",
+      "cooldownSource": "public-7026",
+      "baseCooldown": "8.000"
+    }
+  ],
+  "unmatchedPokeEffects": [],
+  "courierDangerReceipts": [
+    {
+      "t": "552.400",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "true",
+      "reason": "visible-hero",
+      "pos": "5185,-5098",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wind_lace",
+      "component": "item_ring_of_regen",
+      "inputs": "visible:9@850.5/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@770.6/c0/tnil/rnil/nnil"
+    },
+    {
+      "t": "552.400",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "3",
+      "danger": "true",
+      "reason": "visible-hero",
+      "pos": "5185,-5098",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wind_lace",
+      "component": "item_ring_of_regen",
+      "inputs": "visible:9@850.5/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@770.6/c0/tnil/rnil/nnil"
+    }
+  ],
+  "courierStockTransitions": [
+    {
+      "t": "0.000",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_wraith_band",
+      "inputs": "none"
+    },
+    {
+      "t": "0.000",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "0.000",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "0.000",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "0.000",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "30.033",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "item_clarity",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "30.033",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "item_clarity",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "30.067",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_clarity",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "30.067",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_clarity",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "34.400",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_recipe_wraith_band",
+      "cargo": "none",
+      "component": "item_flask",
+      "inputs": "none"
+    },
+    {
+      "t": "34.433",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_wraith_band",
+      "component": "item_flask",
+      "inputs": "none"
+    },
+    {
+      "t": "40.567",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "40.600",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_magic_stick",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "47.600",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "IDLE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "47.633",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_magic_stick",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "58.833",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1183,-935",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_flask",
+      "inputs": "none"
+    },
+    {
+      "t": "62.067",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6483,3735",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "visible:7@1595.8/cnil/tnil/r150/nnpc_dota_hero_skeleton_king;nearby:7@1595.8/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "64.833",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-2587,-2028",
+      "hp": "8/8",
+      "stash": "item_flask",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "67.933",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4959,-5788",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "visible:9@1480.4/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@1266.4/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;nearby:6@1266.4/cnil/tnil/r150/nnil;nearby:9@1480.4/cnil/tnil/r600/nnil"
+    },
+    {
+      "t": "69.933",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4437,-5989",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_null_talisman",
+      "inputs": "none"
+    },
+    {
+      "t": "72.833",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6067,3871",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "visible:7@1469.3/cnil/tnil/r150/nnpc_dota_hero_skeleton_king;visible:8@1442.4/cnil/tnil/r400/nnpc_dota_hero_shadow_shaman;nearby:8@1442.4/cnil/tnil/r400/nnil;nearby:7@1469.3/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "84.567",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6840,-5862",
+      "hp": "8/8",
+      "stash": "item_flask",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "84.567",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6840,-5862",
+      "hp": "8/8",
+      "stash": "item_flask",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "84.600",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6840,-5862",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_flask",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "90.200",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5773,-4337",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "visible:9@1328.0/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@1346.1/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;nearby:9@1328.0/cnil/tnil/r600/nnil;nearby:6@1346.1/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "94.200",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4633,-4334",
+      "hp": "8/8",
+      "stash": "item_gauntlets",
+      "cargo": "none",
+      "component": "item_recipe_bracer",
+      "inputs": "none"
+    },
+    {
+      "t": "95.700",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6695,-5983",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "106.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6811,-5877",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "106.900",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6370,-6305",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_null_talisman",
+      "inputs": "none"
+    },
+    {
+      "t": "106.900",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6370,-6305",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_null_talisman",
+      "inputs": "none"
+    },
+    {
+      "t": "106.933",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6370,-6305",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_magic_stick",
+      "component": "item_recipe_null_talisman",
+      "inputs": "none"
+    },
+    {
+      "t": "107.667",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1375,-765",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_magic_stick",
+      "inputs": "none"
+    },
+    {
+      "t": "115.667",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-3129,-2497",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "116.667",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "116.700",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_magic_wand",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "128.933",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "733,-4875",
+      "hp": "8/8",
+      "stash": "item_recipe_null_talisman",
+      "cargo": "item_magic_stick",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "132.533",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6839,-5861",
+      "hp": "8/8",
+      "stash": "item_magic_stick",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "132.667",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6388,-6272",
+      "hp": "8/8",
+      "stash": "item_gauntlets",
+      "cargo": "none",
+      "component": "item_recipe_bracer",
+      "inputs": "none"
+    },
+    {
+      "t": "136.100",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7223,-6279",
+      "hp": "8/8",
+      "stash": "item_magic_stick,item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "136.133",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7223,-6279",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_magic_stick,item_recipe_magic_wand",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "139.400",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6205,1298",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "144.333",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "144.367",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6688,-6616",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "145.767",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5722,-3855",
+      "hp": "8/8",
+      "stash": "item_recipe_null_talisman",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "visible:9@1445.2/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@1551.5/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;nearby:9@1445.2/cnil/tnil/r600/nnil;nearby:6@1551.5/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "153.967",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "item_gauntlets,item_recipe_bracer",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "154.000",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_gauntlets,item_recipe_bracer",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "157.900",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1514,-1231",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "163.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6815,-5919",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "165.633",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_gauntlets",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "165.667",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_gauntlets",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "178.400",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6069,4603",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "visible:7@1490.9/cnil/tnil/r150/nnpc_dota_hero_skeleton_king;nearby:7@1490.9/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "179.900",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6784,-5891",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "187.900",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6398,-6281",
+      "hp": "8/8",
+      "stash": "item_recipe_null_talisman",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "187.900",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6398,-6281",
+      "hp": "8/8",
+      "stash": "item_recipe_null_talisman",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "187.933",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6398,-6281",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_null_talisman",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "188.400",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6483,1562",
+      "hp": "8/8",
+      "stash": "item_sobi_mask",
+      "cargo": "none",
+      "component": "item_recipe_ring_of_basilius",
+      "inputs": "none"
+    },
+    {
+      "t": "193.400",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5892,-3967",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "visible:9@892.3/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@1304.9/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;nearby:9@892.3/cnil/tnil/r600/nnil;nearby:6@1304.9/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "198.133",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6012,4489",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "207.400",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "1676,-4787",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "213.133",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6602,-6025",
+      "hp": "8/8",
+      "stash": "item_sobi_mask",
+      "cargo": "none",
+      "component": "item_recipe_ring_of_basilius",
+      "inputs": "none"
+    },
+    {
+      "t": "213.133",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6602,-6025",
+      "hp": "8/8",
+      "stash": "item_sobi_mask",
+      "cargo": "none",
+      "component": "item_recipe_ring_of_basilius",
+      "inputs": "none"
+    },
+    {
+      "t": "213.167",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6602,-6025",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_sobi_mask",
+      "component": "item_recipe_ring_of_basilius",
+      "inputs": "none"
+    },
+    {
+      "t": "224.333",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7223,-6279",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_boots_of_elves",
+      "inputs": "none"
+    },
+    {
+      "t": "224.367",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7223,-6279",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_boots_of_elves",
+      "inputs": "none"
+    },
+    {
+      "t": "225.367",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5673,-4878",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "visible:6@1419.1/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;nearby:6@1419.1/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "232.267",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6814,-5919",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "235.133",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6402,-6270",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "235.133",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6402,-6270",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "235.167",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6402,-6270",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_magic_wand",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "242.633",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5541,3624",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_ring_of_basilius",
+      "inputs": "visible:8@1383.3/cnil/tnil/r400/nnpc_dota_hero_shadow_shaman;nearby:8@1383.3/cnil/tnil/r400/nnil"
+    },
+    {
+      "t": "247.500",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-933,-793",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots_of_elves",
+      "inputs": "visible:5@1425.1/cnil/tnil/r710/nnpc_dota_hero_sniper;nearby:5@1425.1/cnil/tnil/r710/nnil"
+    },
+    {
+      "t": "256.633",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6310,-559",
+      "hp": "8/8",
+      "stash": "item_recipe_ring_of_basilius",
+      "cargo": "none",
+      "component": "item_wizard_hat",
+      "inputs": "none"
+    },
+    {
+      "t": "265.167",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "3549,-6335",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "item_recipe_magic_wand",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "265.633",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6381,-6276",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "269.633",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4856,-5915",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "visible:9@748.9/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@717.0/c1/tfalse/r150/nnpc_dota_hero_dragon_knight;nearby:6@717.0/c1/tfalse/r150/nnil;nearby:9@748.9/cnil/tnil/r600/nnil"
+    },
+    {
+      "t": "270.933",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "270.967",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6760,-6496",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "271.633",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6765,-5880",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots_of_elves",
+      "inputs": "none"
+    },
+    {
+      "t": "274.633",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6545,-6103",
+      "hp": "8/8",
+      "stash": "item_recipe_ring_of_basilius",
+      "cargo": "none",
+      "component": "item_wizard_hat",
+      "inputs": "none"
+    },
+    {
+      "t": "274.633",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6545,-6103",
+      "hp": "8/8",
+      "stash": "item_recipe_ring_of_basilius",
+      "cargo": "none",
+      "component": "item_wizard_hat",
+      "inputs": "none"
+    },
+    {
+      "t": "274.667",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6545,-6103",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_ring_of_basilius",
+      "component": "item_wizard_hat",
+      "inputs": "none"
+    },
+    {
+      "t": "297.967",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "298.000",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "306.000",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6366,-6364",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "306.000",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6366,-6364",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "306.033",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6366,-6364",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "306.500",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5057,-5945",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "visible:9@1073.7/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@1031.0/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;nearby:6@1031.0/cnil/tnil/r150/nnil;nearby:9@1073.7/cnil/tnil/r600/nnil"
+    },
+    {
+      "t": "307.367",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6062,4739",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_wizard_hat",
+      "inputs": "visible:7@1155.0/cnil/tnil/r150/nnpc_dota_hero_skeleton_king;nearby:7@1155.0/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "315.700",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_boots_of_elves",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "315.733",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots_of_elves",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "317.367",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6237,1555",
+      "hp": "8/8",
+      "stash": "item_wizard_hat",
+      "cargo": "none",
+      "component": "item_recipe_arcane_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "327.000",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6035,3817",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "335.967",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1544,-1260",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "338.500",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5150,-6421",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "339.733",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5042,-5583",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "visible:9@1472.2/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@1556.3/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;nearby:9@1472.2/cnil/tnil/r600/nnil;nearby:6@1556.3/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "340.867",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6651,-5960",
+      "hp": "8/8",
+      "stash": "item_wizard_hat",
+      "cargo": "none",
+      "component": "item_recipe_arcane_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "340.867",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6651,-5960",
+      "hp": "8/8",
+      "stash": "item_wizard_hat",
+      "cargo": "none",
+      "component": "item_recipe_arcane_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "340.900",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6651,-5960",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wizard_hat",
+      "component": "item_recipe_arcane_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "342.100",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6324,-6475",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "342.100",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6324,-6475",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "342.133",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6324,-6475",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "357.233",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6802,-5907",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "357.233",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7010,-5817",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "370.400",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5860,4083",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_arcane_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "375.100",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4838,-5697",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "visible:9@936.3/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@639.0/c1/tfalse/r150/nnpc_dota_hero_dragon_knight;nearby:6@639.0/c1/tfalse/r150/nnil;nearby:9@936.3/cnil/tnil/r600/nnil"
+    },
+    {
+      "t": "375.400",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6329,-6374",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "377.633",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_gloves",
+      "cargo": "none",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "377.667",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_gloves",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "383.633",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "383.667",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6928,-6416",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "386.433",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_belt_of_strength",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "386.467",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_belt_of_strength",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "394.400",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6451,-3563",
+      "hp": "8/8",
+      "stash": "item_recipe_arcane_boots",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "399.467",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-2930,-6232",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "401.500",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-468,-392",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "402.000",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6641,-6010",
+      "hp": "8/8",
+      "stash": "item_recipe_arcane_boots",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "402.000",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6641,-6010",
+      "hp": "8/8",
+      "stash": "item_recipe_arcane_boots",
+      "cargo": "none",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "402.033",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6641,-6010",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_arcane_boots",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "403.500",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-964,-824",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_blade_of_alacrity",
+      "inputs": "none"
+    },
+    {
+      "t": "410.000",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6308,-6464",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "410.000",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6308,-6464",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "410.033",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6308,-6464",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "412.000",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "3074,-6104",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "none"
+    },
+    {
+      "t": "414.033",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6432,-1487",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand",
+      "cargo": "item_recipe_arcane_boots",
+      "component": "item_flask",
+      "inputs": "none"
+    },
+    {
+      "t": "417.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5812,4543",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "426.200",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6798,-5909",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_blade_of_alacrity",
+      "inputs": "none"
+    },
+    {
+      "t": "433.300",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6116,4703",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_flask",
+      "inputs": "none"
+    },
+    {
+      "t": "434.000",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-3940,-6323",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "441.200",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6312,-6396",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "441.200",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6312,-6396",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "441.233",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6312,-6396",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "441.600",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4439,-6122",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_boots",
+      "inputs": "visible:6@1410.4/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;nearby:6@1410.4/cnil/tnil/r150/nnil"
+    },
+    {
+      "t": "449.700",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6999,-5781",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "451.300",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6415,-1206",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand,item_flask",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "459.233",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "249,-6002",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "item_boots",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "461.600",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1946,-6335",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "465.700",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6654,-5960",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand,item_flask",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "465.700",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6654,-5960",
+      "hp": "8/8",
+      "stash": "item_recipe_magic_wand,item_flask",
+      "cargo": "none",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "465.733",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6654,-5960",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_flask,item_recipe_magic_wand",
+      "component": "item_sobi_mask",
+      "inputs": "none"
+    },
+    {
+      "t": "468.133",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "item_gloves",
+      "cargo": "none",
+      "component": "item_ring_of_protection",
+      "inputs": "none"
+    },
+    {
+      "t": "468.167",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7064,-6344",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_gloves",
+      "component": "item_ring_of_protection",
+      "inputs": "none"
+    },
+    {
+      "t": "469.733",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6413,-4013",
+      "hp": "8/8",
+      "stash": "item_sobi_mask",
+      "cargo": "item_flask,item_recipe_magic_wand",
+      "component": "item_ring_of_protection",
+      "inputs": "none"
+    },
+    {
+      "t": "475.200",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6318,-6481",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "475.200",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6318,-6481",
+      "hp": "8/8",
+      "stash": "item_boots",
+      "cargo": "none",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "475.233",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6318,-6481",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_boots",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "475.300",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5519,-5579",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "493.733",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_blade_of_alacrity",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "493.767",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_blade_of_alacrity",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "495.733",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6093,4556",
+      "hp": "8/8",
+      "stash": "item_sobi_mask,item_ring_of_protection",
+      "cargo": "item_flask,item_recipe_magic_wand",
+      "component": "item_circlet",
+      "inputs": "none"
+    },
+    {
+      "t": "496.167",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5857,3717",
+      "hp": "8/8",
+      "stash": "item_ring_of_protection",
+      "cargo": "item_gloves",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "496.500",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "870,-5031",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_wind_lace",
+      "inputs": "none"
+    },
+    {
+      "t": "496.700",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6095,4864",
+      "hp": "8/8",
+      "stash": "item_sobi_mask,item_ring_of_protection",
+      "cargo": "none",
+      "component": "item_circlet",
+      "inputs": "none"
+    },
+    {
+      "t": "498.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5885,4605",
+      "hp": "8/8",
+      "stash": "item_ring_of_protection",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "508.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6237,1335",
+      "hp": "8/8",
+      "stash": "item_ring_of_protection,item_gauntlets",
+      "cargo": "none",
+      "component": "item_gauntlets",
+      "inputs": "none"
+    },
+    {
+      "t": "511.400",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6366,-6378",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "511.400",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6366,-6378",
+      "hp": "8/8",
+      "stash": "item_tango",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "511.433",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6366,-6378",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_tango",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "514.500",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-4827,-6125",
+      "hp": "8/8",
+      "stash": "item_wind_lace",
+      "cargo": "none",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "514.700",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1135,-868",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "516.700",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6434,-1705",
+      "hp": "8/8",
+      "stash": "item_sobi_mask,item_ring_of_protection,item_circlet",
+      "cargo": "none",
+      "component": "item_recipe_urn_of_shadows",
+      "inputs": "none"
+    },
+    {
+      "t": "519.100",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6332,-6413",
+      "hp": "8/8",
+      "stash": "item_wind_lace",
+      "cargo": "none",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "519.100",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6332,-6413",
+      "hp": "8/8",
+      "stash": "item_wind_lace",
+      "cargo": "none",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "519.133",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6332,-6413",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wind_lace",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "520.900",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6661,-2601",
+      "hp": "8/8",
+      "stash": "item_ring_of_protection,item_gauntlets,item_gauntlets",
+      "cargo": "none",
+      "component": "item_recipe_soul_ring",
+      "inputs": "none"
+    },
+    {
+      "t": "529.600",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6654,-5963",
+      "hp": "8/8",
+      "stash": "item_sobi_mask,item_ring_of_protection,item_circlet",
+      "cargo": "none",
+      "component": "item_recipe_urn_of_shadows",
+      "inputs": "none"
+    },
+    {
+      "t": "529.600",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6654,-5963",
+      "hp": "8/8",
+      "stash": "item_sobi_mask,item_ring_of_protection,item_circlet",
+      "cargo": "none",
+      "component": "item_recipe_urn_of_shadows",
+      "inputs": "none"
+    },
+    {
+      "t": "529.633",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6654,-5963",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_sobi_mask,item_ring_of_protection,item_circlet",
+      "component": "item_recipe_urn_of_shadows",
+      "inputs": "none"
+    },
+    {
+      "t": "530.500",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7001,-5758",
+      "hp": "8/8",
+      "stash": "item_ring_of_protection,item_gauntlets,item_gauntlets",
+      "cargo": "none",
+      "component": "item_recipe_soul_ring",
+      "inputs": "none"
+    },
+    {
+      "t": "530.500",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7001,-5758",
+      "hp": "8/8",
+      "stash": "item_ring_of_protection,item_gauntlets,item_gauntlets",
+      "cargo": "none",
+      "component": "item_recipe_soul_ring",
+      "inputs": "none"
+    },
+    {
+      "t": "530.533",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7001,-5758",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_ring_of_protection,item_gauntlets,item_gauntlets",
+      "component": "item_recipe_soul_ring",
+      "inputs": "none"
+    },
+    {
+      "t": "536.300",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6773,-5879",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_belt_of_strength",
+      "inputs": "none"
+    },
+    {
+      "t": "537.467",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_belt_of_strength",
+      "cargo": "none",
+      "component": "item_recipe_dragon_lance",
+      "inputs": "none"
+    },
+    {
+      "t": "537.500",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_belt_of_strength",
+      "component": "item_recipe_dragon_lance",
+      "inputs": "none"
+    },
+    {
+      "t": "539.433",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "3379,-5231",
+      "hp": "8/8",
+      "stash": "item_belt_of_strength",
+      "cargo": "item_tango",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "542.900",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "4507,-5124",
+      "hp": "8/8",
+      "stash": "item_belt_of_strength",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "visible:9@1082.3/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@836.7/cnil/tnil/r150/nnpc_dota_hero_dragon_knight;nearby:6@836.7/cnil/tnil/r150/nnil;nearby:9@1082.3/cnil/tnil/r600/nnil"
+    },
+    {
+      "t": "552.400",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "true",
+      "reason": "visible-hero",
+      "pos": "5185,-5098",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wind_lace",
+      "component": "item_ring_of_regen",
+      "inputs": "visible:9@850.5/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@770.6/c0/tnil/rnil/nnil"
+    },
+    {
+      "t": "552.400",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "3",
+      "danger": "true",
+      "reason": "visible-hero",
+      "pos": "5185,-5098",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wind_lace",
+      "component": "item_ring_of_regen",
+      "inputs": "visible:9@850.5/cnil/tnil/r600/nnpc_dota_hero_warlock;visible:6@770.6/c0/tnil/rnil/nnil"
+    },
+    {
+      "t": "554.100",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-2187,-1821",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_dragon_lance",
+      "inputs": "none"
+    },
+    {
+      "t": "557.400",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "3590,-5285",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wind_lace",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "559.500",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-5763,4352",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_ring_of_protection",
+      "component": "item_recipe_soul_ring",
+      "inputs": "none"
+    },
+    {
+      "t": "559.600",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6038,4534",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_urn_of_shadows",
+      "inputs": "none"
+    },
+    {
+      "t": "571.200",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6788,-5894",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_recipe_dragon_lance",
+      "inputs": "none"
+    },
+    {
+      "t": "572.367",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "order",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1404,-5869",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wind_lace",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "572.400",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-1404,-5869",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_wind_lace",
+      "component": "item_ring_of_regen",
+      "inputs": "none"
+    },
+    {
+      "t": "574.400",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-792,-5730",
+      "hp": "8/8",
+      "stash": "item_ring_of_regen",
+      "cargo": "item_wind_lace",
+      "component": "item_recipe_magic_wand",
+      "inputs": "none"
+    },
+    {
+      "t": "575.800",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6364,-6352",
+      "hp": "8/8",
+      "stash": "item_belt_of_strength",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "575.800",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6364,-6352",
+      "hp": "8/8",
+      "stash": "item_belt_of_strength",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "575.833",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6364,-6352",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_belt_of_strength",
+      "component": "item_gloves",
+      "inputs": "none"
+    },
+    {
+      "t": "580.400",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "1159,-5329",
+      "hp": "8/8",
+      "stash": "item_ring_of_regen,item_recipe_magic_wand",
+      "cargo": "item_wind_lace",
+      "component": "item_flask",
+      "inputs": "none"
+    },
+    {
+      "t": "583.500",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6723,-3547",
+      "hp": "8/8",
+      "stash": "item_recipe_soul_ring",
+      "cargo": "item_ring_of_protection",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "583.600",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6501,-3411",
+      "hp": "8/8",
+      "stash": "item_recipe_urn_of_shadows",
+      "cargo": "none",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "590.100",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6996,-5788",
+      "hp": "8/8",
+      "stash": "item_recipe_soul_ring",
+      "cargo": "item_ring_of_protection",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "590.100",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6996,-5788",
+      "hp": "8/8",
+      "stash": "item_recipe_soul_ring",
+      "cargo": "item_ring_of_protection",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "590.133",
+      "hero": "npc_dota_hero_dragon_knight",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6996,-5788",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_ring_of_protection,item_recipe_soul_ring",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "591.100",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6650,-5964",
+      "hp": "8/8",
+      "stash": "item_recipe_urn_of_shadows",
+      "cargo": "none",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "591.100",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6650,-5964",
+      "hp": "8/8",
+      "stash": "item_recipe_urn_of_shadows",
+      "cargo": "none",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "591.133",
+      "hero": "npc_dota_hero_warlock",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-6650,-5964",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_urn_of_shadows",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "593.433",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "order",
+      "state": "AT_BASE",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "item_recipe_dragon_lance",
+      "cargo": "none",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "593.467",
+      "hero": "npc_dota_hero_sniper",
+      "phase": "snapshot",
+      "state": "3",
+      "danger": "false",
+      "reason": "none",
+      "pos": "-7224,-6280",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "item_recipe_dragon_lance",
+      "component": "nil",
+      "inputs": "none"
+    },
+    {
+      "t": "596.300",
+      "hero": "npc_dota_hero_shadow_shaman",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5775,-3066",
+      "hp": "8/8",
+      "stash": "item_ring_of_regen,item_recipe_magic_wand",
+      "cargo": "none",
+      "component": "item_flask",
+      "inputs": "none"
+    },
+    {
+      "t": "609.800",
+      "hero": "npc_dota_hero_skeleton_king",
+      "phase": "snapshot",
+      "state": "RETURNING",
+      "danger": "false",
+      "reason": "none",
+      "pos": "5414,-4567",
+      "hp": "8/8",
+      "stash": "none",
+      "cargo": "none",
+      "component": "item_gloves",
+      "inputs": "none"
+    }
+  ],
+  "contexts": [],
+  "tangoEffects": [
+    {
+      "seconds": 84.33334084472656,
+      "hero": "npc_dota_hero_dragon_knight",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 105.69999084472659,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 106.56666084472658,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 106.86669084472658,
+      "hero": "npc_dota_hero_sniper",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 130.50001084472655,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 131.73335084472654,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 148.23335084472654,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 149.50001084472655,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 164.06666084472658,
+      "hero": "npc_dota_hero_sniper",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 172.50001084472655,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 223.43333084472658,
+      "hero": "npc_dota_hero_sniper",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 236.60002084472654,
+      "hero": "npc_dota_hero_dragon_knight",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 270.9333308447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 321.56669084472657,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 335.50001084472655,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 338.10002084472654,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 355.79999084472655,
+      "hero": "npc_dota_hero_warlock",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 356.6666708447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 366.0333408447266,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 379.7999908447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 383.6333908447266,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 398.9000408447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 409.99999084472654,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 415.99999084472654,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 427.16669084472653,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 449.2333508447266,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 450.5333408447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 464.9666908447266,
+      "hero": "npc_dota_hero_warlock",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 468.66669084472653,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 541.9000408447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 543.0666908447265,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 559.5666908447265,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 564.2000308447266,
+      "hero": "npc_dota_hero_shadow_shaman",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 577.8666908447266,
+      "hero": "npc_dota_hero_skeleton_king",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 647.6666908447265,
+      "hero": "npc_dota_hero_warlock",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 668.7000308447266,
+      "hero": "npc_dota_hero_warlock",
+      "modifier": "modifier_tango_heal"
+    },
+    {
+      "seconds": 685.6666908447265,
+      "hero": "npc_dota_hero_warlock",
+      "modifier": "modifier_tango_heal"
+    }
+  ],
+  "observedBottomSlots": {
+    "2": [
+      2,
+      3
+    ],
+    "3": [
+      1,
+      4
+    ]
+  },
+  "manualWindowScope": "No inherited R345 custom recovery/context windows sampled; empty lists are not zero observed recoveries."
+}
