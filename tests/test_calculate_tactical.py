@@ -84,6 +84,24 @@ class TacticalScore(unittest.TestCase):
         r[1].update(endReason="postgame",endSeconds=2138)
         self.assertTrue(game.evaluate_batch(r)["stagePass"])
 
+    def test_late_disconnect(self):
+        attempt = dict(target=2402, state="input-preparation-failed", error="window unavailable",
+                       ended=False, reason="game-cutoff", gameSeconds=2402.2)
+        late = dict(target=2402, ended=True, sourceTVComplete=True, state="late-disconnect",
+                    gameSeconds=2656, reason="cutoff-input-failed", cutoffAttempt=attempt)
+        self.assertEqual(game.boundary([],100,79800,late),(None,"clock"))
+        for bad in ({},dict(attempt,gameSeconds=2530),dict(attempt,target=2700),dict(attempt,error="")):
+            with self.assertRaises(ValueError):
+                game.boundary([],100,79800,dict(late,cutoffAttempt=bad))
+        with self.assertRaises(ValueError):
+            game.boundary([],100,72099,late)
+
+    def test_post_cutoff_tower_does_not_hide_censored_exchange(self):
+        import review_midgame
+        flags = review_midgame.triggers({}, [0,72000], [(71000,5),(71300,6)],
+                                        {}, [(72100,3)], [], [])
+        self.assertEqual([f["kind"] for f in flags], ["conversionCensored"])
+
     def test_cutoff(self):
         cutoff = dict(target=2402, ended=True, sourceTVComplete=True, state="user-disconnected",
                       reason="game-cutoff", gameSeconds=2402)

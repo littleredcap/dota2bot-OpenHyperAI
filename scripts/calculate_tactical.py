@@ -28,9 +28,19 @@ def boundary(events, horn, final_tick, cutoff):
         require(horn <= t <= final_tick, "bad natural end")
         if t <= horn + 2400*30:
             return t, source
-    require(cutoff["state"] == "user-disconnected" and cutoff["reason"] == "game-cutoff"
-            and cutoff["gameSeconds"] >= 2400 and final_tick >= horn + 2400*30,
-            "short replay without a natural finish")
+    # Lost input focus may delay the actual disconnect. Only accept a
+    # documented on-time attempt and still sample the original common tick.
+    attempt = cutoff.get("cutoffAttempt", {})
+    delayed = (cutoff["state"] == "late-disconnect" and cutoff["reason"] == "cutoff-input-failed"
+               and attempt.get("target") == cutoff["target"]
+               and attempt.get("state") == "input-preparation-failed"
+               and attempt.get("reason") == "game-cutoff" and attempt.get("error")
+               and attempt.get("ended") is False
+               and 2402 <= attempt.get("gameSeconds", -1) < 2403
+               and attempt["gameSeconds"] <= cutoff["gameSeconds"])
+    normal = cutoff["state"] == "user-disconnected" and cutoff["reason"] == "game-cutoff"
+    require((normal or delayed) and cutoff["gameSeconds"] >= 2400 and final_tick >= horn + 2400*30,
+            "short replay or missing scheduled disconnect evidence")
     return None, "clock"
 
 

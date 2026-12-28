@@ -82,9 +82,9 @@ def triggers(series, bounds, deaths, controls, buildings, deep, pickups):
         if enemy < 2 or 2*enemy <= len(group):
             continue
         last = max(k for k,v in deaths if t <= k <= t+600 and v >= 5)
-        if any(last < k <= last+1800 and team==3 for k,team in buildings):
+        if any(last < k <= min(last+1800, end) and team==3 for k,team in buildings):
             continue
-        if any(last < k <= last+1800 and team==2 for k,team in pickups):
+        if any(last < k <= min(last+1800, end) and team==2 for k,team in pickups):
             continue
         flags.append(dict(kind="checkConversion" if last+1800 <= end else "conversionCensored",
                           start=t, end=last, observedUntil=min(end,last+1800)))
