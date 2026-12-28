@@ -194,7 +194,7 @@ def cutoff(ledger, horn, minute, heroes):
     return dict(minute=minute, tick=tick, clock=f"{minute}:{(tick-horn-minute*1800)/30:05.2f}", players=players)
 
 
-def calculate(root, minutes=MINUTES):
+def calculate(root, minutes=MINUTES, *, diagnostic_only=False):
     read = lambda name: json.loads((root / (name + ".json")).read_bytes())
     b, entry, ledger = map(read, ("brief", "entry-ready", "ledgers"))
     identities(b, entry)
@@ -232,9 +232,9 @@ def calculate(root, minutes=MINUTES):
     result = dict(round=b["round"], matchId=mid, code=b["playedCode"], clientBuild=b["client"]["build"],
                 observedLanes=lanes, vector=["NW", "earnedXP", "LH", "deny", "creepGold"],
                 periods=periods, harass=harass, standard=STANDARD,
-                numericPass=(periods[-1]["scores"]["all"]["delta"][0] >= 2500 if minutes == MINUTES else None))
+                numericPass=(periods[-1]["scores"]["all"]["delta"][0] >= 2500 if minutes == MINUTES and not diagnostic_only else None))
 
-    if minutes == MINUTES:
+    if minutes == MINUTES and not diagnostic_only:
         result["towerEvidence"] = tower_evidence(raw, meta, periods[1]["tick"], periods[-1]["tick"])
         if (root / "aegis-review.json").exists():
             evidence = read("aegis-review")

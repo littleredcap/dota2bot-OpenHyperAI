@@ -14,12 +14,12 @@ FIELDS = ("NetWorth", "CreepKillGold", "BuildingGold", "HeroKillGold", "TotalEar
 FIXED = ("sniper", "dragon_knight", "skeleton_king", "shadow_shaman", "warlock")
 
 
-def net_series(ledger):
-    bounds = [first_common_tick(ledger, m*60) for m in (10,15,20,25)]
+def net_series(ledger, minutes=(10,15,20,25), through=None):
+    bounds = [first_common_tick(ledger, m*60) for m in minutes]
     require(None not in bounds, "missing common tick")
     data = defaultdict(dict)
     for r in ledger:
-        if bounds[0] <= r["tick"] <= bounds[-1]:
+        if bounds[0] <= r["tick"] <= (through or bounds[-1]):
             side = str(r["team"])
             require(side not in data[r["tick"]] and len(r["players"]) == 5, "duplicate or short ledger")
             data[r["tick"]][side] = [sum(p["m_i"+k] for p in r["players"]) for k in FIELDS]
@@ -175,8 +175,14 @@ def review(q):
     b,score,plan = read("brief"),read("midgame"),read("plan")
     raw = q.parent/f"review-r{b['round']}-{b['matchId']}-analysis"
     horn = read("replay-review")["horn"]
-    series,bounds = net_series(read("ledgers"))
+    minutes = [p["minute"] for p in score["periods"][1:]]
+    if score.get("endTick") is None:
+        require(minutes == [10,15,20,25], "incomplete midgame periods")
+    series,bounds = net_series(read("ledgers"), minutes, score.get("endTick"))
     require(bounds == [p["tick"] for p in score["periods"][1:]], "cutoff mismatch")
+    cuts = list(bounds)
+    if score.get("endTick", bounds[-1]) > bounds[-1]:
+        bounds = [*bounds, score["endTick"]]
     def tick(s):return horn+round(s*30)
     def time(t):return round((t-horn)/30,3)
     slot = {(str(2+i//5),"npc_dota_hero_"+FIXED[i%5]):i for i in range(10)}
@@ -245,12 +251,18 @@ def review(q):
             healing = team_heals(src, heal_events, horn, bounds, deaths, buildings)
     else:
         healing = team_heals(None, heal_events, horn, bounds, deaths, buildings)
+    if score.get("endTick"):
+        healing["note"] = healing["note"].replace("10-25.", "From 10 minutes through review end.")
+    changes = {f"{a}-{b}": dict(zip(FIELDS, [x-y for x,y in zip(series[v],series[u])]))
+               for a,b,u,v in zip(minutes,minutes[1:],cuts,cuts[1:])}
+    if len(cuts) >= 4:
+        changes.update(segments(series, cuts[:4]))
     settings={k:plan[k] for k in ("opponentRuntime","opponentMirror","speed","human","heroes","steamAppBuild")}
     settings.update(lanes=b["laneMap"])
     return dict(round=b["round"],matchId=b["matchId"],code=b["playedCode"],build=b["client"]["build"],
                 batchStart=plan.get("batchStart",b["round"]),
                 settingsHash=hashlib.sha256(json.dumps(settings,sort_keys=True).encode()).hexdigest(),
-                horn=horn, cutoffs=bounds,teamHeals=healing,segments=segments(series,bounds),groups=grouped,
+                horn=horn, cutoffs=bounds,teamHeals=healing,segments=changes,groups=grouped,
                 note="Postgame only. Fixed Sniper carry proxy. Creep deaths without direct hero credit include summons and denies. Verify visibility and opportunity manually.")
 
 
