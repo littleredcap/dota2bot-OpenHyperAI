@@ -1,0 +1,604 @@
+{
+  "round": 506,
+  "matchId": "9174286679",
+  "code": "ca9687c1575d574cf95349e907eeeec36a56ef50",
+  "build": 7052,
+  "batchStart": 506,
+  "settingsHash": "3ead4837c8e8d145472716951b26a083242ed3279d03c9d83869309230affe7d",
+  "horn": 4364,
+  "cutoffs": [
+    22380,
+    31380,
+    40380,
+    49380
+  ],
+  "teamHeals": {
+    "logPresent": true,
+    "malformed": 0,
+    "submissions": [
+      {
+        "tick": 40366,
+        "caster": "npc_dota_hero_warlock",
+        "reason": "group",
+        "candidateActivations": [],
+        "status": "noHeroHealObserved"
+      },
+      {
+        "tick": 40391,
+        "caster": "npc_dota_hero_warlock",
+        "reason": "group",
+        "candidateActivations": [
+          0
+        ],
+        "status": "matched"
+      },
+      {
+        "tick": 43740,
+        "caster": "npc_dota_hero_warlock",
+        "reason": "urgent",
+        "candidateActivations": [
+          1
+        ],
+        "status": "matched"
+      },
+      {
+        "tick": 47690,
+        "caster": "npc_dota_hero_warlock",
+        "reason": "group",
+        "candidateActivations": [
+          4
+        ],
+        "status": "matched"
+      }
+    ],
+    "activations": [
+      {
+        "tick": 40392,
+        "team": 2,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_warlock": 250,
+          "npc_dota_hero_skeleton_king": 250,
+          "npc_dota_hero_dragon_knight": 247,
+          "npc_dota_hero_sniper": 250,
+          "npc_dota_hero_shadow_shaman": 251
+        },
+        "amount": 1248,
+        "seconds": 1200.933,
+        "followupSeconds": 60.0,
+        "deaths20": [
+          [
+            40506,
+            8
+          ],
+          [
+            40554,
+            9
+          ],
+          [
+            40714,
+            6
+          ],
+          [
+            40746,
+            2
+          ]
+        ],
+        "buildings60": [
+          [
+            41096,
+            3
+          ]
+        ],
+        "candidateOrders": [
+          1
+        ]
+      },
+      {
+        "tick": 43740,
+        "team": 2,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_warlock": 113,
+          "npc_dota_hero_shadow_shaman": 250,
+          "npc_dota_hero_skeleton_king": 250
+        },
+        "amount": 613,
+        "seconds": 1312.533,
+        "followupSeconds": 60.0,
+        "deaths20": [
+          [
+            44252,
+            9
+          ],
+          [
+            44306,
+            5
+          ]
+        ],
+        "buildings60": [],
+        "candidateOrders": [
+          2
+        ]
+      },
+      {
+        "tick": 44168,
+        "team": 3,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_sniper": 250,
+          "npc_dota_hero_warlock": 250,
+          "npc_dota_hero_dragon_knight": 250
+        },
+        "amount": 750,
+        "seconds": 1326.8,
+        "followupSeconds": 60.0,
+        "deaths20": [
+          [
+            44252,
+            9
+          ],
+          [
+            44306,
+            5
+          ],
+          [
+            44358,
+            6
+          ]
+        ],
+        "buildings60": [
+          [
+            45626,
+            3
+          ]
+        ]
+      },
+      {
+        "tick": 47570,
+        "team": 3,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_sniper": 215,
+          "npc_dota_hero_warlock": 209,
+          "npc_dota_hero_skeleton_king": 222,
+          "npc_dota_hero_dragon_knight": 250
+        },
+        "amount": 896,
+        "seconds": 1440.2,
+        "followupSeconds": 60.0,
+        "deaths20": [
+          [
+            47690,
+            9
+          ],
+          [
+            47878,
+            6
+          ],
+          [
+            47884,
+            5
+          ],
+          [
+            47926,
+            8
+          ],
+          [
+            48120,
+            7
+          ],
+          [
+            48120,
+            2
+          ]
+        ],
+        "buildings60": [
+          [
+            48628,
+            3
+          ]
+        ]
+      },
+      {
+        "tick": 47690,
+        "team": 2,
+        "caster": "npc_dota_hero_warlock",
+        "item": "item_mekansm",
+        "actual": {
+          "npc_dota_hero_sniper": 31,
+          "npc_dota_hero_dragon_knight": 250,
+          "npc_dota_hero_warlock": 250,
+          "npc_dota_hero_shadow_shaman": 88
+        },
+        "amount": 619,
+        "seconds": 1444.2,
+        "followupSeconds": 56.333,
+        "deaths20": [
+          [
+            47690,
+            9
+          ],
+          [
+            47878,
+            6
+          ],
+          [
+            47884,
+            5
+          ],
+          [
+            47926,
+            8
+          ],
+          [
+            48120,
+            7
+          ],
+          [
+            48120,
+            2
+          ]
+        ],
+        "buildings60": [
+          [
+            48628,
+            3
+          ]
+        ],
+        "candidateOrders": [
+          3
+        ]
+      }
+    ],
+    "note": "10-25. Positive non-illusion hero healing only. Unmatched does not prove failure. Global deaths and buildings are context, not causal attribution."
+  },
+  "segments": {
+    "10-15": {
+      "NetWorth": 557,
+      "CreepKillGold": 1970,
+      "BuildingGold": 375,
+      "HeroKillGold": -1171,
+      "TotalEarnedXP": 182
+    },
+    "15-20": {
+      "NetWorth": 3645,
+      "CreepKillGold": 2047,
+      "BuildingGold": 0,
+      "HeroKillGold": 273,
+      "TotalEarnedXP": 3675
+    },
+    "20-25": {
+      "NetWorth": 7151,
+      "CreepKillGold": 1955,
+      "BuildingGold": 1725,
+      "HeroKillGold": 3225,
+      "TotalEarnedXP": 13320
+    },
+    "10-25": {
+      "NetWorth": 11353,
+      "CreepKillGold": 5972,
+      "BuildingGold": 2100,
+      "HeroKillGold": 2327,
+      "TotalEarnedXP": 17177
+    }
+  },
+  "groups": [
+    {
+      "start": 23280,
+      "end": 23280,
+      "flags": [
+        {
+          "kind": "deepWithoutCarry",
+          "start": 23280,
+          "end": 23280,
+          "seconds": [
+            630.533,
+            630.533
+          ]
+        }
+      ],
+      "anchor": 630.533,
+      "span": [
+        630.533,
+        630.533
+      ],
+      "deaths20": [
+        [
+          633.133,
+          5
+        ],
+        [
+          650.067,
+          3
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        224,
+        18,
+        0,
+        31,
+        125
+      ],
+      "enemyCreeps60": 21,
+      "withoutDirectHeroLastHit60": 3,
+      "classification": "合理失败",
+      "assessment": "火枪在中收人与小Y另路阵亡分开。"
+    },
+    {
+      "start": 31710,
+      "end": 31770,
+      "flags": [
+        {
+          "kind": "deepWithoutCarry",
+          "start": 31710,
+          "end": 31770,
+          "seconds": [
+            911.533,
+            913.533
+          ]
+        }
+      ],
+      "anchor": 911.533,
+      "span": [
+        911.533,
+        913.533
+      ],
+      "deaths20": [
+        [
+          924.6,
+          5
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "enemyCreeps60": 30,
+      "withoutDirectHeroLastHit60": 10,
+      "classification": "合理失败",
+      "assessment": "上路双人施压，王小Y下路受压，跨路击杀无拆塔。"
+    },
+    {
+      "start": 35790,
+      "end": 37290,
+      "flags": [
+        {
+          "kind": "drawdown",
+          "start": 35790,
+          "end": 37290,
+          "loss": 3133,
+          "seconds": [
+            1047.533,
+            1097.533
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 36864,
+          "end": 37044,
+          "seconds": [
+            1083.333,
+            1089.333
+          ]
+        },
+        {
+          "kind": "threeDeaths",
+          "start": 36938,
+          "end": 37282,
+          "seconds": [
+            1085.8,
+            1097.267
+          ]
+        }
+      ],
+      "anchor": 1047.533,
+      "span": [
+        1047.533,
+        1097.533
+      ],
+      "deaths20": [
+        [
+          1048.333,
+          2
+        ]
+      ],
+      "buildings60": [],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "enemyCreeps60": 29,
+      "withoutDirectHeroLastHit60": 23,
+      "classification": "决策错误",
+      "assessment": "王倒后四人中路先后入场，前排和主输出未能同步，丢塔，后续反打不抵销。"
+    },
+    {
+      "start": 40366,
+      "end": 40366,
+      "flags": [
+        {
+          "kind": "areaControl",
+          "start": 40366,
+          "end": 40366,
+          "source": "npc_dota_hero_warlock",
+          "effect": "modifier_stunned",
+          "targets": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "seconds": [
+            1200.067,
+            1200.067
+          ]
+        }
+      ],
+      "anchor": 1200.067,
+      "span": [
+        1200.067,
+        1200.067
+      ],
+      "deaths20": [
+        [
+          1204.733,
+          8
+        ],
+        [
+          1206.333,
+          9
+        ],
+        [
+          1211.667,
+          6
+        ],
+        [
+          1212.733,
+          2
+        ]
+      ],
+      "buildings60": [
+        [
+          1224.4,
+          3
+        ]
+      ],
+      "availableSeconds": 60.0,
+      "directDamage20": [
+        2086,
+        866,
+        86,
+        451,
+        863
+      ],
+      "enemyCreeps60": 40,
+      "withoutDirectHeroLastHit60": 28,
+      "classification": "有效",
+      "assessment": "同吃控制后术士立刻恢复，换人破塔，另记术士野怪旁起传失败。"
+    },
+    {
+      "start": 47586,
+      "end": 47586,
+      "flags": [
+        {
+          "kind": "areaControl",
+          "start": 47586,
+          "end": 47586,
+          "source": "npc_dota_hero_warlock",
+          "effect": "modifier_stunned",
+          "targets": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "seconds": [
+            1440.733,
+            1440.733
+          ]
+        }
+      ],
+      "anchor": 1440.733,
+      "span": [
+        1440.733,
+        1440.733
+      ],
+      "deaths20": [
+        [
+          1444.2,
+          9
+        ],
+        [
+          1450.467,
+          6
+        ],
+        [
+          1450.667,
+          5
+        ],
+        [
+          1452.067,
+          8
+        ],
+        [
+          1458.533,
+          7
+        ],
+        [
+          1458.533,
+          2
+        ]
+      ],
+      "buildings60": [
+        [
+          1475.467,
+          3
+        ]
+      ],
+      "availableSeconds": 59.8,
+      "directDamage20": [
+        3052,
+        944,
+        328,
+        1324,
+        2880
+      ],
+      "enemyCreeps60": 32,
+      "withoutDirectHeroLastHit60": 23,
+      "classification": "有效",
+      "assessment": "中路晕后反手，火枪输出充分，一换五拿中二。"
+    }
+  ],
+  "note": "Postgame only. Fixed Sniper carry proxy. Creep deaths without direct hero credit include summons and denies. Verify visibility and opportunity manually.",
+  "batchMedians": {
+    "10-15": {
+      "NetWorth": 557,
+      "CreepKillGold": 1970,
+      "BuildingGold": 375,
+      "HeroKillGold": -1171,
+      "TotalEarnedXP": 182
+    },
+    "15-20": {
+      "NetWorth": 3645,
+      "CreepKillGold": 2047,
+      "BuildingGold": 0,
+      "HeroKillGold": 273,
+      "TotalEarnedXP": 3675
+    },
+    "20-25": {
+      "NetWorth": 7151,
+      "CreepKillGold": 1955,
+      "BuildingGold": 1725,
+      "HeroKillGold": 3225,
+      "TotalEarnedXP": 13320
+    },
+    "10-25": {
+      "NetWorth": 11353,
+      "CreepKillGold": 5972,
+      "BuildingGold": 2100,
+      "HeroKillGold": 2327,
+      "TotalEarnedXP": 17177
+    }
+  },
+  "medianRounds": [
+    506
+  ]
+}
