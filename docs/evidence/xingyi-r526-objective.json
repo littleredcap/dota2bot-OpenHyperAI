@@ -1,0 +1,516 @@
+{
+  "round": 526,
+  "matchId": "9178440177",
+  "code": "5e2090dd6177fc234e406c7d7b1bcdb49bea8e2c",
+  "method": "Observed (start, start+60] clipped at endpoint. Global events, not causal credit. Gross damage, not retained HP loss. Controlled includes illusions. Tier 4 shares one name. No wave damage does not imply absent creeps. Overlapping time windows must not be summed. No Roshan or Aegis inference.",
+  "vector": [
+    "netWorth",
+    "creepGold",
+    "buildingGold",
+    "heroKillGold",
+    "earnedXP"
+  ],
+  "windows": [
+    {
+      "start": 1258.0,
+      "observed": 60.0,
+      "complete": true,
+      "targets": {
+        "tower2_top": {
+          "hero": {
+            "firstAt": 1266.667,
+            "damage": 123
+          },
+          "lane": {
+            "firstAt": 1275.6,
+            "damage": 17
+          },
+          "controlled": {
+            "firstAt": 1279.533,
+            "damage": 14
+          },
+          "destroyedAt": [
+            1280.4
+          ]
+        },
+        "tower2_mid": {
+          "lane": {
+            "firstAt": 1294.267,
+            "damage": 365
+          }
+        },
+        "tower3_top": {
+          "lane": {
+            "firstAt": 1310.133,
+            "damage": 394
+          },
+          "controlled": {
+            "firstAt": 1310.2,
+            "damage": 207
+          }
+        }
+      },
+      "deaths20": [
+        [
+          1276.733,
+          3
+        ]
+      ],
+      "recorded": "effective",
+      "before": {
+        "tick": 42180,
+        "delta": [
+          7233,
+          5007,
+          1125,
+          522,
+          9716
+        ]
+      },
+      "after": {
+        "tick": 43980,
+        "delta": [
+          9168,
+          5552,
+          1625,
+          1377,
+          15453
+        ]
+      },
+      "change": [
+        1935,
+        545,
+        500,
+        855,
+        5737
+      ]
+    },
+    {
+      "start": 1405.0,
+      "observed": 60.0,
+      "complete": true,
+      "targets": {
+        "tower2_mid": {
+          "controlled": {
+            "firstAt": 1418.933,
+            "damage": 95
+          },
+          "hero": {
+            "firstAt": 1423.2,
+            "damage": 1088
+          },
+          "lane": {
+            "firstAt": 1423.667,
+            "damage": 243
+          },
+          "destroyedAt": [
+            1430.133
+          ]
+        },
+        "tower3_mid": {
+          "hero": {
+            "firstAt": 1437.0,
+            "damage": 208
+          },
+          "controlled": {
+            "firstAt": 1437.267,
+            "damage": 27
+          },
+          "lane": {
+            "firstAt": 1437.4,
+            "damage": 73
+          }
+        }
+      },
+      "deaths20": [],
+      "recorded": "effective",
+      "before": {
+        "tick": 46590,
+        "delta": [
+          9523,
+          5749,
+          2250,
+          645,
+          14787
+        ]
+      },
+      "after": {
+        "tick": 48390,
+        "delta": [
+          9486,
+          6153,
+          2750,
+          429,
+          14458
+        ]
+      },
+      "change": [
+        -37,
+        404,
+        500,
+        -216,
+        -329
+      ]
+    },
+    {
+      "start": 1509.0,
+      "observed": 60.0,
+      "complete": true,
+      "targets": {
+        "tower3_mid": {
+          "lane": {
+            "firstAt": 1522.733,
+            "damage": 6
+          }
+        }
+      },
+      "deaths20": [
+        [
+          1509.467,
+          5
+        ]
+      ],
+      "recorded": "reasonableFailure",
+      "before": {
+        "tick": 49710,
+        "delta": [
+          9942,
+          6495,
+          2750,
+          751,
+          16199
+        ]
+      },
+      "after": {
+        "tick": 51510,
+        "delta": [
+          12588,
+          7489,
+          2750,
+          1207,
+          19560
+        ]
+      },
+      "change": [
+        2646,
+        994,
+        0,
+        456,
+        3361
+      ]
+    },
+    {
+      "start": 1627.0,
+      "observed": 60.0,
+      "complete": true,
+      "targets": {
+        "tower3_mid": {
+          "controlled": {
+            "firstAt": 1641.6,
+            "damage": 21
+          },
+          "lane": {
+            "firstAt": 1642.667,
+            "damage": 130
+          },
+          "hero": {
+            "firstAt": 1656.933,
+            "damage": 1209
+          }
+        }
+      },
+      "deaths20": [],
+      "recorded": "reasonableFailure",
+      "before": {
+        "tick": 53250,
+        "delta": [
+          10940,
+          6979,
+          2750,
+          -76,
+          17222
+        ]
+      },
+      "after": {
+        "tick": 55050,
+        "delta": [
+          11310,
+          7987,
+          2750,
+          -263,
+          18097
+        ]
+      },
+      "change": [
+        370,
+        1008,
+        0,
+        -187,
+        875
+      ]
+    },
+    {
+      "start": 1718.0,
+      "observed": 60.0,
+      "complete": true,
+      "targets": {
+        "tower3_mid": {
+          "hero": {
+            "firstAt": 1723.067,
+            "damage": 747
+          },
+          "lane": {
+            "firstAt": 1726.0,
+            "damage": 79
+          },
+          "destroyedAt": [
+            1734.467
+          ]
+        },
+        "melee_rax_mid": {
+          "lane": {
+            "firstAt": 1755.133,
+            "damage": 606
+          },
+          "hero": {
+            "firstAt": 1755.6,
+            "damage": 1382
+          },
+          "controlled": {
+            "firstAt": 1766.067,
+            "damage": 283
+          },
+          "destroyedAt": [
+            1769.333
+          ]
+        },
+        "tower3_top": {
+          "hero": {
+            "firstAt": 1761.6,
+            "damage": 431
+          },
+          "lane": {
+            "firstAt": 1763.067,
+            "damage": 133
+          }
+        },
+        "range_rax_mid": {
+          "lane": {
+            "firstAt": 1770.467,
+            "damage": 301
+          },
+          "controlled": {
+            "firstAt": 1771.667,
+            "damage": 408
+          },
+          "hero": {
+            "firstAt": 1772.067,
+            "damage": 111
+          }
+        }
+      },
+      "deaths20": [
+        [
+          1732.2,
+          8
+        ]
+      ],
+      "recorded": "effective",
+      "before": {
+        "tick": 55980,
+        "delta": [
+          13208,
+          8086,
+          2750,
+          58,
+          18447
+        ]
+      },
+      "after": {
+        "tick": 57780,
+        "delta": [
+          16877,
+          8821,
+          4250,
+          1090,
+          22835
+        ]
+      },
+      "change": [
+        3669,
+        735,
+        1500,
+        1032,
+        4388
+      ]
+    },
+    {
+      "start": 1924.0,
+      "observed": 60.0,
+      "complete": true,
+      "targets": {
+        "tower4": {
+          "lane": {
+            "firstAt": 1970.467,
+            "damage": 83
+          }
+        }
+      },
+      "deaths20": [],
+      "recorded": "reasonableFailure",
+      "before": {
+        "tick": 62160,
+        "delta": [
+          7749,
+          8923,
+          4375,
+          -5985,
+          4366
+        ]
+      },
+      "after": {
+        "tick": 63960,
+        "delta": [
+          7771,
+          8581,
+          4375,
+          -5317,
+          5710
+        ]
+      },
+      "change": [
+        22,
+        -342,
+        0,
+        668,
+        1344
+      ]
+    },
+    {
+      "start": 2089.0,
+      "observed": 60.0,
+      "complete": true,
+      "targets": {
+        "tower3_top": {
+          "lane": {
+            "firstAt": 2099.0,
+            "damage": 34
+          }
+        },
+        "tower4": {
+          "hero": {
+            "firstAt": 2118.733,
+            "damage": 2434
+          },
+          "controlled": {
+            "firstAt": 2119.8,
+            "damage": 962
+          },
+          "lane": {
+            "firstAt": 2127.6,
+            "damage": 526
+          },
+          "destroyedAt": [
+            2146.533
+          ]
+        }
+      },
+      "deaths20": [],
+      "recorded": "effective",
+      "before": {
+        "tick": 67110,
+        "delta": [
+          10994,
+          9551,
+          3900,
+          -2636,
+          15859
+        ]
+      },
+      "after": {
+        "tick": 68910,
+        "delta": [
+          15968,
+          10270,
+          4825,
+          -559,
+          23654
+        ]
+      },
+      "change": [
+        4974,
+        719,
+        925,
+        2077,
+        7795
+      ]
+    },
+    {
+      "start": 2127.0,
+      "observed": 49.867,
+      "complete": false,
+      "targets": {
+        "tower4": {
+          "controlled": {
+            "firstAt": 2127.333,
+            "damage": 974
+          },
+          "lane": {
+            "firstAt": 2127.6,
+            "damage": 582
+          },
+          "hero": {
+            "firstAt": 2127.667,
+            "damage": 3104
+          },
+          "destroyedAt": [
+            2146.533,
+            2153.0
+          ]
+        },
+        "fort": {
+          "hero": {
+            "firstAt": 2153.867,
+            "damage": 4408
+          },
+          "lane": {
+            "firstAt": 2172.2,
+            "damage": 368
+          },
+          "destroyedAt": [
+            2176.867
+          ]
+        }
+      },
+      "deaths20": [],
+      "recorded": "unavailable",
+      "before": {
+        "tick": 68250,
+        "delta": [
+          13742,
+          9780,
+          3900,
+          -1159,
+          21428
+        ]
+      },
+      "after": {
+        "tick": 69750,
+        "delta": [
+          16920,
+          10767,
+          5750,
+          -559,
+          23991
+        ]
+      },
+      "change": [
+        3178,
+        987,
+        1850,
+        600,
+        2563
+      ]
+    }
+  ]
+}

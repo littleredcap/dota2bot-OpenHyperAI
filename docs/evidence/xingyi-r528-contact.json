@@ -1,0 +1,1074 @@
+{
+  "round": 528,
+  "matchId": "9178578403",
+  "code": "5e2090dd6177fc234e406c7d7b1bcdb49bea8e2c",
+  "method": "20m to end. A/A Radiant mode 2 with most recent team visibility <=250ms. Enemy half, visible slots within 1600 minus allies within 2400 >=2. Five-second grouping for screening only. No invulnerability, attack point, terrain or queue inference. All actual traces included independently from match start. Progress toward a submitted point is not causal proof. Consequences are global.",
+  "fullFrames": 8406,
+  "frames": 8406,
+  "unknownMasks": 0,
+  "windows": [
+    {
+      "first": 1976.033,
+      "observations": [
+        {
+          "seconds": 1976.033,
+          "frame": 1976.0,
+          "action": "4",
+          "actor": 0,
+          "allies": [
+            0,
+            1
+          ],
+          "visible": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "seconds": 1978.333,
+          "frame": 1978.2,
+          "action": "4",
+          "actor": 0,
+          "allies": [
+            0,
+            1
+          ],
+          "visible": [
+            6,
+            7,
+            8,
+            9
+          ]
+        }
+      ],
+      "deaths20": [
+        [
+          1978.267,
+          1
+        ]
+      ],
+      "buildings60": [],
+      "secondsObserved": 60,
+      "last": 1978.333
+    },
+    {
+      "first": 1984.767,
+      "observations": [
+        {
+          "seconds": 1984.767,
+          "frame": 1984.6,
+          "action": "6",
+          "actor": 0,
+          "allies": [
+            0
+          ],
+          "visible": [
+            5,
+            6,
+            7,
+            9
+          ]
+        },
+        {
+          "seconds": 1985.9,
+          "frame": 1985.8,
+          "action": "4",
+          "actor": 0,
+          "allies": [
+            0
+          ],
+          "visible": [
+            5,
+            7,
+            9
+          ]
+        },
+        {
+          "seconds": 1986.9,
+          "frame": 1986.8,
+          "action": "4",
+          "actor": 0,
+          "allies": [
+            0
+          ],
+          "visible": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "seconds": 1987.9,
+          "frame": 1987.8,
+          "action": "4",
+          "actor": 0,
+          "allies": [
+            0
+          ],
+          "visible": [
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "seconds": 1992.6,
+          "frame": 1992.6,
+          "action": "4",
+          "actor": 0,
+          "allies": [
+            0
+          ],
+          "visible": [
+            6,
+            7,
+            9
+          ]
+        }
+      ],
+      "deaths20": [
+        [
+          1997.0,
+          0
+        ]
+      ],
+      "buildings60": [],
+      "secondsObserved": 60,
+      "last": 1992.6
+    },
+    {
+      "first": 2189.3,
+      "observations": [
+        {
+          "seconds": 2189.3,
+          "frame": 2189.2,
+          "action": "4",
+          "actor": 0,
+          "allies": [
+            0
+          ],
+          "visible": [
+            5,
+            6,
+            8
+          ]
+        }
+      ],
+      "deaths20": [
+        [
+          2193.6,
+          0
+        ],
+        [
+          2193.733,
+          8
+        ],
+        [
+          2195.0,
+          4
+        ]
+      ],
+      "buildings60": [
+        [
+          2246.067,
+          "npc_dota_goodguys_tower2_bot"
+        ]
+      ],
+      "secondsObserved": 60,
+      "last": 2189.3
+    }
+  ],
+  "trace": [
+    {
+      "t": 1976.033,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "998,1903",
+      "dest": "584,1469",
+      "target": "npc_dota_hero_shadow_shaman:883",
+      "hp": 2573.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1976.0,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0,
+          1
+        ],
+        "visible": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "t": 1976.033,
+      "hero": "npc_dota_hero_sniper",
+      "event": "retreat-move-submitted",
+      "mode": 16.0,
+      "pos": "998,1903",
+      "dest": "584,1469",
+      "target": "none",
+      "hp": 2573.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1976.0,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0,
+          1
+        ],
+        "visible": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "deaths20": [
+        [
+          1978.267,
+          1
+        ]
+      ],
+      "buildings60": [],
+      "secondsObserved": 60,
+      "progress": [
+        [
+          1976.4,
+          33,
+          2575
+        ],
+        [
+          1977.0,
+          93,
+          2535
+        ],
+        [
+          1978.0,
+          127,
+          2575
+        ],
+        [
+          1980.0,
+          444,
+          2575
+        ]
+      ]
+    },
+    {
+      "t": 1977.7,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "910,1811",
+      "dest": "496,1377",
+      "target": "npc_dota_hero_shadow_shaman:1010",
+      "hp": 2543.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1977.6,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0,
+          1
+        ],
+        "visible": [
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "t": 1978.367,
+      "hero": "npc_dota_hero_sniper",
+      "event": "retreat-move-submitted",
+      "mode": 16.0,
+      "pos": "910,1811",
+      "dest": "496,1377",
+      "target": "none",
+      "hp": 2575.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1978.2,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0,
+          1
+        ],
+        "visible": [
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "deaths20": [
+        [
+          1997.0,
+          0
+        ]
+      ],
+      "buildings60": [],
+      "secondsObserved": 60,
+      "progress": [
+        [
+          1978.8,
+          132,
+          2575
+        ],
+        [
+          1979.2,
+          264,
+          2575
+        ],
+        [
+          1980.2,
+          251,
+          2575
+        ],
+        [
+          1982.2,
+          273,
+          2575
+        ]
+      ]
+    },
+    {
+      "t": 1980.2,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "739,1612",
+      "dest": "324,1178",
+      "target": "npc_dota_hero_skeleton_king:1315",
+      "hp": 2575.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1980.2,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          6,
+          7,
+          9
+        ]
+      }
+    },
+    {
+      "t": 1980.933,
+      "hero": "npc_dota_hero_sniper",
+      "event": "retreat-move-submitted",
+      "mode": 16.0,
+      "pos": "930,1761",
+      "dest": "514,1328",
+      "target": "none",
+      "hp": 2575.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1980.8,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          6,
+          7,
+          9
+        ]
+      },
+      "deaths20": [
+        [
+          1997.0,
+          0
+        ]
+      ],
+      "buildings60": [],
+      "secondsObserved": 60,
+      "progress": [
+        [
+          1981.4,
+          142,
+          2575
+        ],
+        [
+          1981.8,
+          271,
+          2575
+        ],
+        [
+          1982.8,
+          344,
+          2575
+        ],
+        [
+          1984.8,
+          290,
+          2412
+        ]
+      ]
+    },
+    {
+      "t": 1982.2,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "723,1597",
+      "dest": "308,1163",
+      "target": "npc_dota_warlock_golem:1073",
+      "hp": 2575.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1982.2,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          6,
+          7,
+          9
+        ]
+      }
+    },
+    {
+      "t": 1983.4,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "644,1537",
+      "dest": "230,1103",
+      "target": "npc_dota_hero_skeleton_king:996",
+      "hp": 2575.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1983.4,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          6,
+          7,
+          9
+        ]
+      }
+    },
+    {
+      "t": 1985.067,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "576,1475",
+      "dest": "162,1040",
+      "target": "npc_dota_hero_shadow_shaman:1570",
+      "hp": 2478.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1985.0,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "t": 1985.067,
+      "hero": "npc_dota_hero_sniper",
+      "event": "retreat-move-submitted",
+      "mode": 16.0,
+      "pos": "576,1475",
+      "dest": "162,1040",
+      "target": "none",
+      "hp": 2478.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1985.0,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "deaths20": [
+        [
+          1997.0,
+          0
+        ]
+      ],
+      "buildings60": [],
+      "secondsObserved": 60,
+      "progress": [
+        [
+          1985.4,
+          316,
+          2392
+        ],
+        [
+          1986.0,
+          316,
+          2343
+        ],
+        [
+          1987.0,
+          316,
+          2117
+        ],
+        [
+          1989.0,
+          373,
+          2100
+        ]
+      ]
+    },
+    {
+      "t": 1988.433,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "201,1102",
+      "dest": "216,502",
+      "target": "npc_dota_hero_skeleton_king:854",
+      "hp": 2050.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1988.4,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "t": 1988.433,
+      "hero": "npc_dota_hero_sniper",
+      "event": "retreat-move-submitted",
+      "mode": 16.0,
+      "pos": "201,1102",
+      "dest": "216,502",
+      "target": "none",
+      "hp": 2050.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1988.4,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "deaths20": [
+        [
+          1997.0,
+          0
+        ]
+      ],
+      "buildings60": [],
+      "secondsObserved": 60,
+      "progress": [
+        [
+          1988.8,
+          209,
+          2097
+        ],
+        [
+          1989.4,
+          367,
+          1927
+        ],
+        [
+          1990.4,
+          498,
+          1871
+        ],
+        [
+          1992.4,
+          4,
+          990
+        ]
+      ]
+    },
+    {
+      "t": 1989.433,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 16.0,
+      "pos": "137,721",
+      "dest": "141,121",
+      "target": "none",
+      "hp": 2034.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1989.4,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          6,
+          7,
+          9
+        ]
+      }
+    },
+    {
+      "t": 1989.433,
+      "hero": "npc_dota_hero_sniper",
+      "event": "retreat-move-submitted",
+      "mode": 16.0,
+      "pos": "137,721",
+      "dest": "141,121",
+      "target": "none",
+      "hp": 2034.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1989.4,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          6,
+          7,
+          9
+        ]
+      },
+      "deaths20": [
+        [
+          1997.0,
+          0
+        ]
+      ],
+      "buildings60": [],
+      "secondsObserved": 60,
+      "progress": [
+        [
+          1989.8,
+          105,
+          1933
+        ],
+        [
+          1990.4,
+          286,
+          1871
+        ],
+        [
+          1991.4,
+          351,
+          1278
+        ],
+        [
+          1993.4,
+          44,
+          904
+        ]
+      ]
+    },
+    {
+      "t": 1990.433,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 16.0,
+      "pos": "139,435",
+      "dest": "-291,17",
+      "target": "none",
+      "hp": 1871.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1990.4,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          6,
+          7,
+          9
+        ]
+      }
+    },
+    {
+      "t": 1990.433,
+      "hero": "npc_dota_hero_sniper",
+      "event": "retreat-move-submitted",
+      "mode": 16.0,
+      "pos": "139,435",
+      "dest": "-291,17",
+      "target": "none",
+      "hp": 1871.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 1990.4,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          6,
+          7,
+          9
+        ]
+      },
+      "deaths20": [
+        [
+          1997.0,
+          0
+        ]
+      ],
+      "buildings60": [],
+      "secondsObserved": 60,
+      "progress": [
+        [
+          1990.8,
+          121,
+          1286
+        ],
+        [
+          1991.4,
+          319,
+          1278
+        ],
+        [
+          1992.4,
+          495,
+          990
+        ],
+        [
+          1994.4,
+          145,
+          694
+        ]
+      ]
+    },
+    {
+      "t": 2186.667,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "6275,-1739",
+      "dest": "6023,-2284",
+      "target": "npc_dota_hero_shadow_shaman:518",
+      "hp": 2478.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 2186.6,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          8
+        ]
+      }
+    },
+    {
+      "t": 2187.967,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "6275,-1739",
+      "dest": "6023,-2284",
+      "target": "npc_dota_hero_shadow_shaman:591",
+      "hp": 2467.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 2187.8,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          8
+        ]
+      }
+    },
+    {
+      "t": 2189.634,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "6281,-1688",
+      "dest": "6030,-2233",
+      "target": "npc_dota_hero_shadow_shaman:529",
+      "hp": 1628.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 2189.6,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          8
+        ]
+      }
+    },
+    {
+      "t": 2189.667,
+      "hero": "npc_dota_hero_sniper",
+      "event": "retreat-move-submitted",
+      "mode": 16.0,
+      "pos": "6281,-1689",
+      "dest": "6030,-2235",
+      "target": "none",
+      "hp": 1594.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 2189.6,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          8
+        ]
+      },
+      "deaths20": [
+        [
+          2193.6,
+          0
+        ],
+        [
+          2193.733,
+          8
+        ],
+        [
+          2195.0,
+          4
+        ]
+      ],
+      "buildings60": [
+        [
+          2246.067,
+          "npc_dota_goodguys_tower2_bot"
+        ]
+      ],
+      "secondsObserved": 60,
+      "progress": [
+        [
+          2190.0,
+          31,
+          1436
+        ],
+        [
+          2190.6,
+          177,
+          1178
+        ],
+        [
+          2191.6,
+          334,
+          933
+        ]
+      ]
+    },
+    {
+      "t": 2191.267,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 2.0,
+      "pos": "6141,-1992",
+      "dest": "5882,-2533",
+      "target": "npc_dota_hero_shadow_shaman:850",
+      "hp": 1043.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 2191.2,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          8
+        ]
+      }
+    },
+    {
+      "t": 2191.267,
+      "hero": "npc_dota_hero_sniper",
+      "event": "retreat-move-submitted",
+      "mode": 16.0,
+      "pos": "6141,-1992",
+      "dest": "5882,-2533",
+      "target": "none",
+      "hp": 1043.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 2191.2,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          8
+        ]
+      },
+      "deaths20": [
+        [
+          2193.6,
+          0
+        ],
+        [
+          2193.733,
+          8
+        ],
+        [
+          2195.0,
+          4
+        ]
+      ],
+      "buildings60": [
+        [
+          2246.067,
+          "npc_dota_goodguys_tower2_bot"
+        ]
+      ],
+      "secondsObserved": 60,
+      "progress": [
+        [
+          2191.6,
+          0,
+          933
+        ],
+        [
+          2192.2,
+          26,
+          623
+        ],
+        [
+          2193.2,
+          174,
+          140
+        ]
+      ]
+    },
+    {
+      "t": 2192.634,
+      "hero": "npc_dota_hero_sniper",
+      "event": "visible-overmatch",
+      "mode": 16.0,
+      "pos": "6106,-2070",
+      "dest": "5539,-2267",
+      "target": "none",
+      "hp": 407.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 2192.6,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          8
+        ]
+      }
+    },
+    {
+      "t": 2192.733,
+      "hero": "npc_dota_hero_sniper",
+      "event": "retreat-move-submitted",
+      "mode": 16.0,
+      "pos": "6095,-2093",
+      "dest": "5528,-2288",
+      "target": "none",
+      "hp": 408.0,
+      "tradeExit": "visible-overmatch",
+      "frame": 2192.6,
+      "group": {
+        "actor": 0,
+        "allies": [
+          0
+        ],
+        "visible": [
+          5,
+          6,
+          8
+        ]
+      },
+      "deaths20": [
+        [
+          2193.6,
+          0
+        ],
+        [
+          2193.733,
+          8
+        ],
+        [
+          2195.0,
+          4
+        ]
+      ],
+      "buildings60": [
+        [
+          2246.067,
+          "npc_dota_goodguys_tower2_bot"
+        ]
+      ],
+      "secondsObserved": 60,
+      "progress": [
+        [
+          2193.2,
+          70,
+          140
+        ]
+      ]
+    }
+  ]
+}
