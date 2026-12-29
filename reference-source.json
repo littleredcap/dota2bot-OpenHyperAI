@@ -94,7 +94,7 @@
   "runtimeStatus": "R380/7030: native path estimate adopted once, actual near pickup still diverged with rune entity retained. Mirror+254/+778/0:0,team+3750,8:0,own0 deaths; current cohort1 valid1 numeric pass, not complete; offline3757/181/95 and strict source/mirror16 passed; no build.",
   "verbatimCommit": "cfdb7818edfae55e7b6ac185b949a91848788ea3",
   "activeFiles": {
-    "ability_item_usage_generic.lua": "52b6b52322eb8f58e5e9ac82e4500ca26cb821ba578b25cc86ded8a9de12dae8",
+    "ability_item_usage_generic.lua": "1462b41aeebe1d0c2c2012722366394cb5c857f23ba2c1792534b861bf32df19",
     "bot_generic.lua": "4647e651586aeaa8c91333b1b3a8eef11a2a6843fefeb34fbef61099a880a941",
     "hero_selection.lua": "cb500fc53f39eef815154be8dffb5944278effdcf1e1aaa2b33cb84bf76a7ea0",
     "item_purchase_generic.lua": "4b07ade20c8b045036c093c592127725dcad3d4e55be9148b9f8c075bb1ab896",
@@ -1325,6 +1325,13 @@
           "ITEM-OWNER / R503-505: restore missing Mekansm combat heal in the existing Lua-only item loop without enabling native TP or adding a second writer."
         ],
         "patchSha256": "ec6423da9df0d8555e2e98a582e447d2ade3d8e36e9d21ef19d1f0635461585f"
+      },
+      {
+        "kind": "defense-arrival",
+        "issues": [
+          "DEF-TP-ARRIVAL / R526 30:54 and R528 26:26. Stage defense at a covered same-lane rear tower when the requested tower is already visibly outnumbered even after this arrival. Recheck in the single item writer."
+        ],
+        "patchSha256": "83f6f953458402db99d469c8eb694e276b521d89608b0157e30a9e413677249a"
       }
     ],
     "BotLib/hero_arc_warden.lua": [
@@ -2566,16 +2573,16 @@
   "validation": {
     "lua51Syntax": 194,
     "luaTestEntries": 107,
-    "behaviorChecks": 5915,
+    "behaviorChecks": 5942,
     "roleBuildConfigurations": 265,
     "first15LevelPlans": 75,
     "build": false,
     "liveMatch": false,
     "liveMatchHeroCount": 0,
     "liveMatchPassed": false,
-    "status": "R523-525 visible outnumbered attack release. 5915 behavior checks, 194 Lua, 107 test entries. No build, unplayed.",
-    "expectedBehaviorChecks": 5915,
-    "targetedBehaviorChecks": 75,
+    "status": "R526-528 defensive TP arrival. 5942 behavior checks, 194 Lua, 107 test entries. No build, unplayed.",
+    "expectedBehaviorChecks": 5942,
+    "targetedBehaviorChecks": 27,
     "targetedLuaTestEntries": 1,
     "modifiedLuaSyntaxChecks": 2,
     "priorPartialVerification": {

@@ -1060,6 +1060,72 @@ local function coveredSideDefense(lane,point,stage)
     return true
 end
 
+-- A defense request can be justified while its closest tower is already
+-- exposed. Prefer the next tower only when it can stage a faster regroup
+-- than walking from here. The caller still owns the original TP admission.
+local function defenseArrival(lane,front,item,stage)
+    if not front or coveredSideDefense(lane,front,stage) then return nil end
+    if DotaTime()<600 then return front end
+    local ids=lane==LANE_TOP and {TOWER_TOP_1,TOWER_TOP_2,TOWER_TOP_3}
+        or lane==LANE_MID and {TOWER_MID_1,TOWER_MID_2,TOWER_MID_3}
+        or {TOWER_BOT_1,TOWER_BOT_2,TOWER_BOT_3}
+    local index,anchor,nearest=nil,nil,1600
+    for i,id in ipairs(ids) do
+        local tower=GetTower(GetTeam(),id)
+        if tower and not tower:IsNull() and tower:IsAlive() then
+            local d=GetUnitToLocationDistance(tower,front)
+            if d<nearest then index,anchor,nearest=i,tower,d end
+        end
+    end
+    if not index or not ids[index+1] then return front end
+    local rear=GetTower(GetTeam(),ids[index+1])
+    if not rear or rear:IsNull() or not rear:IsAlive() or rear:WasRecentlyDamagedByAnyHero(3) then return front end
+    local here,back=anchor:GetLocation(),rear:GetLocation()
+    local gap=J.GetLocationToLocationDistance(here,back)
+    if gap<=250 then return front end
+    local point=Vector(back.x+(here.x-back.x)*250/gap,back.y+(here.y-back.y)*250/gap,back.z)
+    local speed=bot:GetCurrentMovementSpeed()
+    if not IsLocationPassable(point) or speed<=0
+        or GetUnitToLocationDistance(bot,here)<=gap-250+speed*item:GetChannelTime() then return front end
+
+    -- Use team-visible real players only. Do not assume future reinforcements
+    -- or count a repeated handle as a second defender.
+    local allies,enemies=GetUnitList(UNIT_LIST_ALLIED_HEROES),GetUnitList(UNIT_LIST_ENEMY_HEROES)
+    if not allies or not enemies then return front end
+    local function player(u,team)
+        if not u or u:IsNull() or not u:CanBeSeen() or not u:IsAlive() or not u:IsHero()
+            or u:GetTeam()~=team or u:IsIllusion() or u:HasModifier('modifier_arc_warden_tempest_double') then return end
+        local id=u:GetPlayerID()
+        if id>=0 then return id end
+    end
+    local seen,pressure,cover,group={},0,0,false
+    for _,u in pairs(enemies) do
+        local id=player(u,GetOpposingTeam())
+        if id then
+            if GetUnitToLocationDistance(u,point)<=1600 then return front end
+            if not seen[id] and GetUnitToLocationDistance(u,here)<=1600 then
+                seen[id]=true
+                pressure=pressure+1
+            end
+        end
+    end
+    if pressure<3 then return front end
+    for _,u in pairs(allies) do
+        local id=player(u,GetTeam())
+        if id and id~=bot:GetPlayerID() and not seen[id] and not J.HasFiniteLife(u) then
+            seen[id]=true
+            if GetUnitToLocationDistance(u,here)<=1600 then cover=cover+1 end
+            if GetUnitToLocationDistance(u,point)<=1600 then group=true end
+        end
+    end
+    if not group or pressure<(cover+1)+2 then return front end
+    if bot.xingyiLaneSafetyTrace then
+        print(string.format("[XY tp-arrival] t=%.3f hero=%s stage=%s lane=%d tier=%d enemies=%d allies=%d front=%.0f,%.0f rear=%.0f,%.0f",
+            DotaTime(),bot:GetUnitName(),stage,lane,index,pressure,cover,front.x,front.y,point.x,point.y))
+    end
+    return point
+end
+
 function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
 
     local itemName = hItem:GetName()
@@ -1081,7 +1147,15 @@ function X.SetUseItem( hItem, hItemTarget, sCastType, sMotive )
         if not allowed then J.TraceLaneSafety(bot,"flask-rejected-at-submit",risk); return false end
     elseif itemName == "item_tpscroll" then
         local lane=sMotive=='前往守塔:tower_top' and LANE_TOP or (sMotive=='前往守塔:tower_bot' and LANE_BOT)
-        if lane and coveredSideDefense(lane,hItemTarget,"submit") then return false end
+            or (sMotive=='前往守塔:tower_mid' and LANE_MID)
+        if lane then
+            local mode=bot:GetActiveMode()
+            if not ((lane==LANE_TOP and mode==BOT_MODE_DEFEND_TOWER_TOP)
+                or (lane==LANE_MID and mode==BOT_MODE_DEFEND_TOWER_MID)
+                or (lane==LANE_BOT and mode==BOT_MODE_DEFEND_TOWER_BOT)) then return false end
+            local fresh=defenseArrival(lane,X.GetDefendTPLocation(lane),hItem,"submit")
+            if not fresh or not hItemTarget or J.GetLocationToLocationDistance(fresh,hItemTarget)>32 then return false end
+        end
         if sMotive=="LANE-RETURN" then
             local fresh=J.GetLaneReturnTeleport(bot,hItem)
             if fresh==nil or hItemTarget==nil
@@ -4859,7 +4933,8 @@ X.ConsiderItemDesire["item_tpscroll"] = function( hItem )
 		if tpLoc ~= nil
 			and GetUnitToLocationDistance( bot, tpLoc ) > nMinTPDistance - 500
 		then
-            if coveredSideDefense(nDefendLane,tpLoc,"selection") then return BOT_ACTION_DESIRE_NONE end
+            tpLoc=defenseArrival(nDefendLane,tpLoc,hItem,"selection")
+            if not tpLoc then return BOT_ACTION_DESIRE_NONE end
 			hEffectTarget = tpLoc
 			sCastMotive = '前往守塔:'..sLane
 			return BOT_ACTION_DESIRE_HIGH, hEffectTarget, sCastType, sCastMotive

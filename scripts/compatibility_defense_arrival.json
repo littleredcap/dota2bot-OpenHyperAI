@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "clientBuild": 7052,
+  "sourceRevision": 11365878,
+  "baselineCommit": "5e2090dd6177fc234e406c7d7b1bcdb49bea8e2c",
+  "files": {
+    "ability_item_usage_generic.lua": {
+      "baseSha256": "52b6b52322eb8f58e5e9ac82e4500ca26cb821ba578b25cc86ded8a9de12dae8",
+      "resultSha256": "1462b41aeebe1d0c2c2012722366394cb5c857f23ba2c1792534b861bf32df19",
+      "issues": [
+        "DEF-TP-ARRIVAL / R526 30:54 and R528 26:26. Stage defense at a covered same-lane rear tower when the requested tower is already visibly outnumbered even after this arrival. Recheck in the single item writer."
+      ],
+      "operations": [
+        {
+          "startLine": 1062,
+          "before": [],
+          "after": [
+            "-- A defense request can be justified while its closest tower is already\r\n",
+            "-- exposed. Prefer the next tower only when it can stage a faster regroup\r\n",
+            "-- than walking from here. The caller still owns the original TP admission.\r\n",
+            "local function defenseArrival(lane,front,item,stage)\r\n",
+            "    if not front or coveredSideDefense(lane,front,stage) then return nil end\r\n",
+            "    if DotaTime()<600 then return front end\r\n",
+            "    local ids=lane==LANE_TOP and {TOWER_TOP_1,TOWER_TOP_2,TOWER_TOP_3}\r\n",
+            "        or lane==LANE_MID and {TOWER_MID_1,TOWER_MID_2,TOWER_MID_3}\r\n",
+            "        or {TOWER_BOT_1,TOWER_BOT_2,TOWER_BOT_3}\r\n",
+            "    local index,anchor,nearest=nil,nil,1600\r\n",
+            "    for i,id in ipairs(ids) do\r\n",
+            "        local tower=GetTower(GetTeam(),id)\r\n",
+            "        if tower and not tower:IsNull() and tower:IsAlive() then\r\n",
+            "            local d=GetUnitToLocationDistance(tower,front)\r\n",
+            "            if d<nearest then index,anchor,nearest=i,tower,d end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not index or not ids[index+1] then return front end\r\n",
+            "    local rear=GetTower(GetTeam(),ids[index+1])\r\n",
+            "    if not rear or rear:IsNull() or not rear:IsAlive() or rear:WasRecentlyDamagedByAnyHero(3) then return front end\r\n",
+            "    local here,back=anchor:GetLocation(),rear:GetLocation()\r\n",
+            "    local gap=J.GetLocationToLocationDistance(here,back)\r\n",
+            "    if gap<=250 then return front end\r\n",
+            "    local point=Vector(back.x+(here.x-back.x)*250/gap,back.y+(here.y-back.y)*250/gap,back.z)\r\n",
+            "    local speed=bot:GetCurrentMovementSpeed()\r\n",
+            "    if not IsLocationPassable(point) or speed<=0\r\n",
+            "        or GetUnitToLocationDistance(bot,here)<=gap-250+speed*item:GetChannelTime() then return front end\r\n",
+            "\r\n",
+            "    -- Use team-visible real players only. Do not assume future reinforcements\r\n",
+            "    -- or count a repeated handle as a second defender.\r\n",
+            "    local allies,enemies=GetUnitList(UNIT_LIST_ALLIED_HEROES),GetUnitList(UNIT_LIST_ENEMY_HEROES)\r\n",
+            "    if not allies or not enemies then return front end\r\n",
+            "    local function player(u,team)\r\n",
+            "        if not u or u:IsNull() or not u:CanBeSeen() or not u:IsAlive() or not u:IsHero()\r\n",
+            "            or u:GetTeam()~=team or u:IsIllusion() or u:HasModifier('modifier_arc_warden_tempest_double') then return end\r\n",
+            "        local id=u:GetPlayerID()\r\n",
+            "        if id>=0 then return id end\r\n",
+            "    end\r\n",
+            "    local seen,pressure,cover,group={},0,0,false\r\n",
+            "    for _,u in pairs(enemies) do\r\n",
+            "        local id=player(u,GetOpposingTeam())\r\n",
+            "        if id then\r\n",
+            "            if GetUnitToLocationDistance(u,point)<=1600 then return front end\r\n",
+            "            if not seen[id] and GetUnitToLocationDistance(u,here)<=1600 then\r\n",
+            "                seen[id]=true\r\n",
+            "                pressure=pressure+1\r\n",
+            "            end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if pressure<3 then return front end\r\n",
+            "    for _,u in pairs(allies) do\r\n",
+            "        local id=player(u,GetTeam())\r\n",
+            "        if id and id~=bot:GetPlayerID() and not seen[id] and not J.HasFiniteLife(u) then\r\n",
+            "            seen[id]=true\r\n",
+            "            if GetUnitToLocationDistance(u,here)<=1600 then cover=cover+1 end\r\n",
+            "            if GetUnitToLocationDistance(u,point)<=1600 then group=true end\r\n",
+            "        end\r\n",
+            "    end\r\n",
+            "    if not group or pressure<(cover+1)+2 then return front end\r\n",
+            "    if bot.xingyiLaneSafetyTrace then\r\n",
+            "        print(string.format(\"[XY tp-arrival] t=%.3f hero=%s stage=%s lane=%d tier=%d enemies=%d allies=%d front=%.0f,%.0f rear=%.0f,%.0f\",\r\n",
+            "            DotaTime(),bot:GetUnitName(),stage,lane,index,pressure,cover,front.x,front.y,point.x,point.y))\r\n",
+            "    end\r\n",
+            "    return point\r\n",
+            "end\r\n",
+            "\r\n"
+          ]
+        },
+        {
+          "startLine": 1083,
+          "before": [
+            "        if lane and coveredSideDefense(lane,hItemTarget,\"submit\") then return false end\r\n"
+          ],
+          "after": [
+            "            or (sMotive=='前往守塔:tower_mid' and LANE_MID)\r\n",
+            "        if lane then\r\n",
+            "            local mode=bot:GetActiveMode()\r\n",
+            "            if not ((lane==LANE_TOP and mode==BOT_MODE_DEFEND_TOWER_TOP)\r\n",
+            "                or (lane==LANE_MID and mode==BOT_MODE_DEFEND_TOWER_MID)\r\n",
+            "                or (lane==LANE_BOT and mode==BOT_MODE_DEFEND_TOWER_BOT)) then return false end\r\n",
+            "            local fresh=defenseArrival(lane,X.GetDefendTPLocation(lane),hItem,\"submit\")\r\n",
+            "            if not fresh or not hItemTarget or J.GetLocationToLocationDistance(fresh,hItemTarget)>32 then return false end\r\n",
+            "        end\r\n"
+          ]
+        },
+        {
+          "startLine": 4861,
+          "before": [
+            "            if coveredSideDefense(nDefendLane,tpLoc,\"selection\") then return BOT_ACTION_DESIRE_NONE end\r\n"
+          ],
+          "after": [
+            "            tpLoc=defenseArrival(nDefendLane,tpLoc,hItem,\"selection\")\r\n",
+            "            if not tpLoc then return BOT_ACTION_DESIRE_NONE end\r\n"
+          ]
+        }
+      ]
+    }
+  }
+}

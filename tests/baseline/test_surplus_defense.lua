@@ -44,6 +44,7 @@ local function setup(hero)
         u.IsDisarmed=function()return u.disarmed==true end
         return u
     end
+    s.makeUnit=unit
     s.home=unit(-1,4860,-6379,1800,1800);s.home.hero=false
     s.top=unit(-1,-6336,1856,1416,1800);s.top.hero=false
     s.towers={[0]=s.top,[6]=s.home}
@@ -186,6 +187,110 @@ test('channel admission still rejects actual local danger',function()
     local s=setup();s.top.hp=500;s.bot.modifiers={modifier_skeleton_king_reincarnation_scepter_active=true}
     assert(s:select()==0 and #s.actions==0)
 end)
+-- Midgame defense. Use the recorded positions at submit, with the observed
+-- landing as a proxy for the missing GetLaneFrontLocation return value.
+-- The production item planner, origin checks, and item writer all run.
+local beforeArrival=passed
+local function arrival(round)
+    local s=setup((round==528 or round==527) and 'sniper' or 'skeleton_king')
+    local b,e=s.bot,s.env
+    s.mode,s.assigned,s.clock=12,2,1586.233
+    e.TOWER_MID_1,e.TOWER_MID_2,e.TOWER_MID_3=3,4,5
+    e.TOWER_TOP_2,e.TOWER_TOP_3,e.TOWER_BOT_2,e.TOWER_BOT_3=1,2,7,8
+    e.IsLocationPassable=function()return not s.blocked end
+    local function add(id,x,y)
+        local u=s.makeUnit(id,x,y,1400,1500)
+        if id<0 then u.hero=false
+        else
+            local list=id<5 and s.allies or s.visible
+            list[#list+1]=u
+        end
+        return u
+    end
+    b.GetPlayerID=function()return round==528 and 0 or 2 end
+    s.allies,s.visible={b},{}
+    s.outer=add(-1,-1234,-1232);s.rear=add(-1,-3008,-2744)
+    s.towers={[3]=s.outer,[4]=s.rear}
+    s.outer.hp,s.outer.maxhp=297,1800
+    if round==528 then
+        b.x,b.y=-7108,-6180
+        s.front={x=-861,y=-718,z=0}
+        add(2,-2618,-2510);add(3,-4050,-3921);add(4,-3535,-3457)
+        add(9,-585,-150);add(8,-340,-84);add(6,-210,-247);add(5,-240,-66)
+    elseif round==526 then
+        s.clock=1854.6
+        b.x,b.y=-6776,-6272
+        s.front={x=-1411,y=-1145,z=0}
+        s.outer.hp=268
+        add(4,-2286,4180);add(3,-2098,-1966);add(1,-3129,-2561)
+        add(9,-523,-622);add(5,-427,-230);add(6,-916,-708);add(8,-832,-835)
+    elseif round==527 then
+        s.clock,s.mode=1678.967,11
+        b.x,b.y=1799,-1517
+        s.front={x=-6359,y=1643,z=0};s.outer.x,s.outer.y=-6336,1856
+        s.rear.x,s.rear.y=-6501,-872;s.towers={[0]=s.outer,[1]=s.rear}
+        b.GetPlayerID=function()return 0 end
+        add(2,-6183,1973);add(4,-6216,1711);add(1,-6145,2396);add(3,-6199,2192)
+        add(6,-6086,2354);add(5,-5938,2964);add(9,-6085,2486);add(7,-6032,2278)
+    else
+        s.clock=1384;b.x,b.y=-6302,-6067
+        s.front={x=-755,y=-620,z=0}
+        add(3,-525,-1685);add(1,-2478,-2825);add(0,5932,-581)
+        add(9,6094,1664);add(5,-989,-777);add(6,-732,-1191);add(8,-550,-1195)
+    end
+    function s:redirect()
+        local d,p,k,m=self:select()
+        assert(d>0 and p~=self.front and k=='ground','exposed front selected')
+        assert(e.GetUnitToLocationDistance(self.rear,p)<=251,'wrong rear anchor')
+        assert(#self.actions==0 and self.x.SetUseItem(self.tp,p,k,m)~=false)
+        assert(#self.actions==1 and self.actions[1][1]==self.tp and self.actions[1][2]==p)
+    end
+    return s
+end
+test('R526 30:54 stage with the distant defenders',function()arrival(526):redirect()end)
+test('R528 26:26 avoid landing ahead of the front line',function()arrival(528):redirect()end)
+test('R526 23:04 preserve first responder with a nearby ally against three',function()arrival(1384):allow()end)
+test('R527 27:58 preserve covered counterattack',function()arrival(527):allow()end)
+for _,case in ipairs({
+    {'before ten minutes',function(s)s.clock=599 end},
+    {'no known tower near request',function(s)s.towers[3]=nil end},
+    {'target beyond tower area',function(s)s.front.x=900 end},
+    {'rear tower missing',function(s)s.towers[4]=nil end},
+    {'rear tower gone',function(s)s.rear.dead=true end},
+    {'rear tower under attack',function(s)s.rear.recent=true end},
+    {'no rear teammates',function(s)s.allies={s.bot} end},
+    {'ally illusion only',function(s)s.allies={s.bot,s.allies[2]};s.allies[2].illusion=true end},
+    {'an enemy is also at the rear',function(s)s.visible[5]=s.makeUnit(7,-2500,-2300,800,800)end},
+    {'duplicated enemy',function(s)s.visible={s.visible[1],s.visible[2],s.visible[2],s.visible[2]}end},
+    {'two illusions',function(s)s.visible[1].illusion=true;s.visible[2].illusion=true end},
+    {'hidden enemies',function(s)for i=1,2 do local u=s.visible[i];u.visible=false;u.GetLocation=function()error('fog')end end end},
+    {'support present',function(s)for i=2,3 do s.allies[i].x,s.allies[i].y=-1400,-1100 end end},
+    {'no walking time saved',function(s)s.tp.GetChannelTime=function()return 30 end end},
+    {'blocked approach',function(s)s.blocked=true end},
+})do test('preserve original ground target: '..case[1],function()local s=arrival(528);case[2](s);s:allow()end)end
+for _,case in ipairs({
+    {'rear gone',function(s)s.rear.dead=true end},
+    {'threat gone',function(s)s.visible={} end},
+    {'reinforcements arrived',function(s)for i=2,3 do s.allies[i].x,s.allies[i].y=-1200,-900 end end},
+    {'defense mode released',function(s)s.mode=4 end},
+    {'origin becomes unsafe',function(s)s.bot.modifiers={modifier_skeleton_king_reincarnation_scepter_active=true}end},
+})do test('no stale submission: '..case[1],function()
+    local s=arrival(528);local d,p,k,m=s:select();assert(d>0);case[2](s)
+    assert(s.x.SetUseItem(s.tp,p,k,m)==false and #s.actions==0)
+end)end
+test('front chosen then enemies arrive before submission',function()
+    local s=arrival(528);local enemies=s.visible;s.visible={}
+    local d,p,k,m=s:select();assert(d>0 and p==s.front);s.visible=enemies
+    assert(s.x.SetUseItem(s.tp,p,k,m)==false and #s.actions==0)
+end)
+test('tier two to tier three on a different lane',function()
+    local s=arrival(528);s.towers={[7]=s.outer,[8]=s.rear};s.mode=13;s:redirect()
+end)
+test('other item motive preserves target',function()
+    local s=arrival(528)
+    assert(s.x.SetUseItem(s.tp,s.front,'ground','other')~=false and #s.actions==1)
+end)
+print('Midgame defensive arrivals: '..(passed-beforeArrival)..' passed')
 for _,msg in ipairs(errors)do print(msg)end
 print(string.format('Surplus defense: %d passed, %d failed',passed,#errors))
 if #errors>0 then os.exit(1)end

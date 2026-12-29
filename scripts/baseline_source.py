@@ -197,7 +197,8 @@ def adapt(relative,raw):
                           ('compatibility_team_heal.json','team-heal'),
                           ('compatibility_tower_exit.json','tower-exit'),
                           ('compatibility_siege_cover.json','siege-cover'),
-                          ('compatibility_visible_overmatch.json','visible-overmatch')]:
+                          ('compatibility_visible_overmatch.json','visible-overmatch'),
+                          ('compatibility_defense_arrival.json','defense-arrival')]:
         patch_file=Path(__file__).with_name(filename)
         payload=json.loads(patch_file.read_text(encoding='utf8'))
         assert payload['format']==1
